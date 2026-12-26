@@ -40,12 +40,16 @@
   object-position: 50% 18%;
 }
 
+.land[data-kind='hero']::after {
+  background: var(--g-hero-shade);
+}
+
 .land[data-kind='band']::after {
-  background: rgb(8 16 28 / 0.4);
+  background: rgb(8 16 28 / 0.5);
 }
 
 .land[data-kind='band'][data-time='morn']::after {
-  background: rgb(8 16 28 / 0.52);
+  background: rgb(8 16 28 / 0.58);
 }
 
 .scape {
@@ -67,11 +71,11 @@
   }
 
   .land[data-kind='band'] {
-    height: 640px;
+    height: 560px;
   }
 
   .land[data-kind='band'] img {
-    object-position: 50% 24%;
+    object-position: 50% 12%;
   }
 
   .scape {
@@ -113,6 +117,6 @@
 .underSky {
   position: relative;
   isolation: isolate;
-  margin-top: -64px;
-  padding-top: 64px;
+  margin-top: calc(-1 * var(--nav-height));
+  padding-top: var(--nav-height);
 }

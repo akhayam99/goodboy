@@ -112,28 +112,28 @@
 }
 
 .guideCta {
-  --t1: #0b0c0d;
-  --t2: #44494f;
-  --btn-bg: #0b0c0d;
-  --btn-ink: #f1f2f3;
-  --btn-hover: #2a2e32;
-  --hover: rgb(0 0 0 / 0.06);
-  --line-strong: rgb(0 0 0 / 0.2);
   gap: 24px;
-  padding: 32px 24px;
-  border-radius: 20px;
-  background: #f1f2f3;
-  color: var(--t1);
+  margin-inline: 0;
+  padding: 32px 24px 40px;
+}
+
+.guideCta .land::after {
+  background: rgb(8 16 28 / 0.56);
+}
+
+.guideCta .prose,
+.contentPage .guideCta .refLink {
+  color: #ffffff;
 }
 
 @media (min-width: 760px) {
   .guideCta {
-    padding: 48px;
+    padding: 48px 48px 56px;
   }
 
   .guideCta .prose h2 {
     font-size: 38px;
     line-height: 44px;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.042em;
   }
 }

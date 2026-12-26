@@ -56,7 +56,7 @@ export const MULTI_REPO_GUIDE = {
       paragraphs: [
         'In Goodboy one session works across the repositories of a workspace, with one goal and one set of decisions for all of them.',
       ],
-      figure: 'repos',
+      figure: 'hero',
       items: [
         {
           id: 'which-folders',

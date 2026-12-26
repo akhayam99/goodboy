@@ -6,7 +6,7 @@
 
 .rolesTitle {
   max-width: 520px;
-  font: 600 24px/30px var(--display);
+  font: 560 24px/30px var(--display);
   letter-spacing: -0.035em;
   text-wrap: balance;
 }

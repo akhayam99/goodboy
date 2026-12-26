@@ -2,56 +2,48 @@
   display: grid;
   gap: 24px;
   padding-block: 72px;
-  view-timeline: --problem block;
 }
 
-.problemTitle {
-  font: 500 17px/26px var(--sans);
-  letter-spacing: -0.01em;
+.sectionTitle .problemWord {
+  display: inline;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.problemPair {
+  display: grid;
+  gap: 20px;
+}
+
+.problemPair p {
+  font: 450 20px/30px var(--sans);
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+}
+
+.problemBefore {
   color: var(--t3);
 }
 
-.problemText {
-  font: 550 27px/34px var(--display);
-  letter-spacing: -0.03em;
+.problemAfter {
   color: var(--t1);
-  text-wrap: pretty;
 }
 
 @media (min-width: 760px) {
   .problemShell {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    gap: 40px;
-    padding-block: 144px;
+    gap: 48px;
+    padding-block: 144px 128px;
   }
 
-  .problemTitle {
-    font-size: 19px;
-    line-height: 30px;
+  .problemPair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 72px;
   }
 
-  .problemText {
-    font-size: 50px;
-    line-height: 58px;
-    letter-spacing: -0.045em;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .problemText span {
-      animation: word-lit linear both;
-      animation-timeline: --problem;
-      animation-range: cover calc(22% + var(--w) * 34%) cover calc(28% + var(--w) * 34%);
-    }
-  }
-}
-
-@keyframes word-lit {
-  from {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
+  .problemPair p {
+    max-width: 520px;
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: -0.02em;
   }
 }

@@ -31,7 +31,7 @@ export const Levels = () => {
           headingId="levels-title"
           title="You decide how much it asks you"
           rest="and you can change it for every task"
-          lead="Pick one of five levels, and a spending limit if you want one. The work pauses when it gets there."
+          lead="Pick one of five levels, and set a spending limit if you want one. If the work gets that far, it pauses and asks you."
           href={`${SITE.features}#workflows`}
           about="levels and limits"
         />

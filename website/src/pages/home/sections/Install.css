@@ -5,6 +5,10 @@
   --btn-bg: #ffffff;
 }
 
+.install .land::after {
+  background: rgb(8 16 28 / 0.56);
+}
+
 .installShell {
   display: grid;
   justify-items: center;
@@ -60,8 +64,9 @@
   padding: 0 6px 0 20px;
   border-radius: 999px;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
   font: 400 14px/20px var(--mono);
   text-align: left;
 }
@@ -128,6 +133,6 @@
     max-width: 900px;
     font-size: 84px;
     line-height: 84px;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.047em;
   }
 }

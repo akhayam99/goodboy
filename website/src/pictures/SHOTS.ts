@@ -12,9 +12,9 @@ export type ShotData = Size & {
 export const SHOTS = {
   hero: {
     width: 2560,
-    height: 1600,
-    phone: { width: 800, height: 1270 },
-    alt: 'A Goodboy session with an Implementer and a Scout working on the same task',
+    height: 1760,
+    phone: { width: 800, height: 816 },
+    alt: 'A Goodboy session where agents from Cursor, Copilot, OpenCode and Moonshot work on one task',
   },
   start: {
     width: 2080,
@@ -24,19 +24,19 @@ export const SHOTS = {
   },
   plan: {
     width: 2080,
-    height: 1272,
-    phone: { width: 800, height: 1270 },
-    alt: 'The Lead asks to approve a plan with four steps',
+    height: 1116,
+    phone: { width: 800, height: 1168 },
+    alt: 'The Lead asks you to approve a plan with three steps',
   },
   run: {
     width: 2080,
-    height: 1188,
-    phone: { width: 800, height: 1148 },
-    alt: 'An Implementer and a Scout at work, with a Tester waiting for the build',
+    height: 1082,
+    phone: { width: 800, height: 1448 },
+    alt: 'Seven agents of one task, each on a different model, with what they are doing',
   },
   fix: {
     width: 2080,
-    height: 1176,
+    height: 1260,
     phone: { width: 800, height: 934 },
     alt: 'A comment on a line of the change, with the fix ready to apply under it',
   },
@@ -48,19 +48,27 @@ export const SHOTS = {
   },
   models: {
     width: 2080,
-    height: 1276,
-    alt: 'Heavy, standard and light models from Claude, Codex, Cursor and Gemini',
+    height: 1576,
+    phone: { width: 800, height: 976 },
+    alt: 'Heavy, standard and light models from eight providers, each with a switch',
+  },
+  order: {
+    width: 2080,
+    height: 1650,
+    phone: { width: 800, height: 1072 },
+    alt: 'Eight providers in order, with the first one at its limit',
   },
   meeting: {
     width: 2080,
-    height: 1292,
-    phone: { width: 800, height: 1490 },
+    height: 1368,
+    phone: { width: 800, height: 1540 },
     alt: 'A week in the calendar beside the report of a call',
   },
   browser: {
     width: 2080,
-    height: 1756,
-    alt: 'A Scout fills in a checkout form in the built-in browser',
+    height: 1988,
+    phone: { width: 800, height: 1392 },
+    alt: 'A Scout types a promo code in a shop checkout, in the built-in browser',
   },
   context: {
     width: 2080,
@@ -74,25 +82,19 @@ export const SHOTS = {
   },
   graph: {
     width: 2080,
-    height: 1308,
-    alt: 'The agents of a run in order, with what each one did',
+    height: 1306,
+    alt: 'The agents of a run in order, with one open to show its model',
   },
   spend: {
     width: 2080,
     height: 992,
-    alt: 'What Claude cost this month and how much of the limit is left',
+    alt: 'What one provider cost this month and how much of the limit is left',
   },
   voice: {
     width: 800,
-    height: 1174,
+    height: 1376,
     isPhoneOnly: true,
-    alt: 'One spoken sentence became three steps, and Goodboy is on the second',
-  },
-  repos: {
-    width: 800,
-    height: 972,
-    isPhoneOnly: true,
-    alt: 'The branches of one session, each with its own pull request',
+    alt: 'A spoken request to merge a pull request, waiting for a yes',
   },
 } as const satisfies Record<string, ShotData>;
 

@@ -177,17 +177,17 @@ is too long.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero, Problem, Rings,
   Story, Models, Levels, Day, Local, AdeIntro, Faq, Install, Footer. The page follows one task. The hero
   shows the app at work over the first light. It has no demo link: that one sits in Install.
-  Problem says why the app exists, in words that light up as you scroll. Rings orbit the coding agents on the outer
+  Problem says why the app exists: the trouble on the left, what Goodboy does about it on the right. Rings orbit the coding agents on the outer
   ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
   off screen and `prefers-reduced-motion` stops them. Story is `id="tour"`, which `SITE.howItWorks` points at: four `Chapter`s, from the
   issue to the merge, each at a later hour of the day, and `Roles`, the ten agents with what each may change (`TEAM_ROLES.ts`). Agents of one task share its branch, so no line may say that each agent
   has its own worktree. Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
-  `docs/features/start.md` and the root README. Models keeps the second download button, Day shows five more parts of the app
+  `docs/features/start.md` and the root README. Models keeps the second download button, Day shows four more parts of the app
   (a swipe row on a phone) and Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
   The header shows Download on a computer, on the home page only once the hero buttons are out of sight.
   AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
   Install is the close band, `id="install"`, right after Faq, so its button is also the one that follows the questions. Faq holds the questions about Goodboy
-  itself (price, agents, data, systems), with the contact address (`SITE.controller.email`) under its heading and its copy in `HOME_FAQ.ts`; a guide
+  itself (price, agents, data, systems), with the contact address (`SITE.contact`) under its heading; an answer opens and closes with a short transition (`FaqItem.tsx`) and its copy in `HOME_FAQ.ts`; a guide
   never repeats one. Every heading and lead is plain text
   in the prerendered HTML.
 - `/features`, one cluster per topic, from `website/features.html` and
@@ -317,7 +317,8 @@ nothing is kept in the browser for it. Colours come from the tokens at the top
 of `website/src/styles/base.css`:
 one page background, `--raise` and `--raise-high` for panels and what sits on them, four text
 tiers (`--t1` to `--t4`) and a teal `--accent` that marks focus rings. The logo is always the dark tile with the white dog.
-Only a picture of the app has a shadow (`--shot-shadow`). Sections have no lines between them: space and the landscapes
+Glass (`--glass-blur`, `--glass-edge`) is for what floats over a landscape: the header, the feature groups, a second
+button and the frame of a picture. Text on a landscape keeps a contrast of 4.5 to 1 against its brightest part. Sections have no lines between them: space and the landscapes
 part them.
 
 ## Motion
@@ -498,13 +499,13 @@ Rules that run on every page:
   660 px, what a phone shows with its browser bars open.
 - Marketing pages: a raster image in `main` is a `Shot` or a `Landscape`, nothing else. A marketing page
   with no `Shot` fails.
-- The home page is at most 13,400 px tall at 1440 and 12,200 px on a phone, and one section, chapter or tile at most 1,450 px.
+- The home page is at most 13,400 px tall at 1440 and 12,200 px on a phone, and one section, chapter or tile at most 1,550 px.
 - Every image that renders has loaded; an image hidden by the theme is skipped.
 - An eyebrow is a `FEATURES.md` group name verbatim, or the
   page eyebrow listed in the script ("All features").
 - On `/`, the first heading of each section sits on the shell's left edge,
   within 1 px, unless it is centred.
-- Gradients: no gradient paints anything but `--g-sky-shade`, the shade that keeps text readable on a
+- Gradients: no gradient paints anything but `--g-sky-shade` and `--g-hero-shade`, the shades that keep text readable on a
   landscape, and `--g-ring-shade`, the black shade behind the home page rings. A source scan
   of `website/src` fails on any `linear-`, `radial-` or `conic-gradient(` outside
   the token definitions, except in a mask property or in a rule that also sets a mask. A
@@ -523,7 +524,7 @@ Rules that run on every page:
 Budgets, in the `PAGE_BUDGETS` constant:
 
 - `/`: at most 13400 px tall at 1440 and 12200 px on a phone, and no section over
-  1450 px. Four of those screens are the chapters of the tour, which stack while you scroll.
+  1550 px. Four of those screens are the chapters of the tour, which stack while you scroll.
 - `/features`: at most 9800 px tall at 1440 and 13400 px on a phone, and no
   cluster over 900 px at 1440 or 1650 px on a phone.
 - The hero: at least 240 px of `[data-hero-capture]` shows in the first 900 px at

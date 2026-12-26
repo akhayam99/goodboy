@@ -28,7 +28,7 @@ export const Story = () => (
       <Chapter
         id="plan"
         title="The Lead reads your code and brings you a plan"
-        text="Approve it, or ask for a change in your own words. No agent writes code before that."
+        text="The Lead is the agent in charge of your task. Approve its plan, or ask for a change in your own words. No agent writes code before that."
         href={`${FEATURES}#workflows`}
         about="plans"
         guide={{ label: 'What a coding agent orchestrator does', href: SITE.guides.orchestrator }}
@@ -48,7 +48,7 @@ export const Story = () => (
       <Chapter
         id="review"
         title="You review the change and merge it"
-        text="Comment on a line, and an agent prepares the fix right under it. Nothing goes online until you say so."
+        text="Comment on a line, and an agent prepares the fix right under it. Nothing merges until you say so."
         href={`${FEATURES}#review`}
         about="review"
         guide={{ label: 'Fixing pull request review comments with AI', href: SITE.guides.review }}

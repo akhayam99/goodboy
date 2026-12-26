@@ -13,10 +13,7 @@
   grid-template-rows: auto minmax(0, 1fr);
   gap: 24px;
   min-width: 0;
-  overflow: clip;
-  border-radius: 24px;
-  background: var(--raise);
-  transition: background 0.3s ease-out;
+  margin-inline: 0;
 }
 
 .tileText {
@@ -26,8 +23,8 @@
 }
 
 .tileText h3 {
-  font: 600 22px/28px var(--sans);
-  letter-spacing: -0.03em;
+  font: 580 22px/28px var(--sans);
+  letter-spacing: -0.028em;
 }
 
 .tileText h3 a {
@@ -44,14 +41,14 @@
 }
 
 .tileText h3 svg {
-  color: var(--t3);
+  color: rgb(255 255 255 / 0.8);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tileText p {
   max-width: 420px;
-  font: 400 16px/24px var(--sans);
-  color: var(--t2);
+  font: 450 16px/24px var(--sans);
+  color: rgb(255 255 255 / 0.9);
   text-wrap: pretty;
 }
 
@@ -61,14 +58,7 @@
 }
 
 .tileShot .shot {
-  --r-shot: 12px 12px 0 0;
-  --shot-shadow: 0 0 0 1px rgb(255 255 255 / 0.13);
   transition: transform 0.6s var(--ease-settle);
-}
-
-.tile[data-shot='browser'] .shot {
-  --r-shot: 12px 0 0 0;
-  width: 540px;
 }
 
 .dayMore {
@@ -94,10 +84,6 @@
 }
 
 @media (hover: hover) {
-  .tile:hover {
-    background: var(--raise-high);
-  }
-
   .tile:hover .shot {
     transform: translateY(-8px);
   }
@@ -178,6 +164,6 @@
   }
 
   .tileShot {
-    height: 396px;
+    height: 430px;
   }
 }

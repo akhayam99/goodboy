@@ -1,8 +1,8 @@
 .hero {
   position: relative;
   isolation: isolate;
-  margin-top: -64px;
-  padding-top: 64px;
+  margin-top: calc(-1 * var(--nav-height));
+  padding-top: var(--nav-height);
 }
 
 .heroShell {
@@ -20,8 +20,8 @@
 
 .heroTitle {
   max-width: 1080px;
-  font: 600 44px/46px var(--display);
-  letter-spacing: -0.048em;
+  font: 560 44px/47px var(--display);
+  letter-spacing: -0.042em;
   text-wrap: balance;
 }
 
@@ -41,7 +41,7 @@
 .heroCtas .btn {
   height: 48px;
   padding: 0 24px;
-  font: 600 16px/20px var(--sans);
+  font: 560 16px/20px var(--sans);
 }
 
 .hero .ctaNote {
@@ -64,8 +64,8 @@
 
   .heroTitle {
     font-size: clamp(56px, 5.6vw, 84px);
-    line-height: 1.02;
-    letter-spacing: -0.052em;
+    line-height: 1.03;
+    letter-spacing: -0.045em;
   }
 
   .heroLead {

@@ -10,3 +10,26 @@
   width: 100%;
   height: auto;
 }
+
+.heroShot .shot,
+.scape .shot {
+  padding: 6px;
+  border-radius: calc(var(--r-shot) + 6px);
+  background: var(--glass-clear);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--shot-drop);
+}
+
+.heroShot .shot img,
+.scape .shot img {
+  border-radius: var(--r-shot);
+}
+
+@media (min-width: 760px) {
+  .heroShot .shot,
+  .scape .shot {
+    padding: 10px;
+    border-radius: calc(var(--r-shot) + 10px);
+  }
+}

@@ -33,7 +33,7 @@ export const FeaturesPage = () => {
               eyebrow="All features"
               eyebrowKind="page"
               heading="Everything Goodboy does"
-              lead="Nine groups, from setup to storage. Each shows the main features, with a picture."
+              lead="From your first setup to cleaning up old folders, one step after the other."
               level={1}
             >
               <div className="ctaRow ftHeadLinks">

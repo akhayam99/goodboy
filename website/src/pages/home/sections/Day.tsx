@@ -1,7 +1,9 @@
 import './Day.css';
 import { ArrowIcon } from '../../../components/ArrowIcon';
+import { Landscape } from '../../../components/Landscape';
 import { Shot } from '../../../components/Shot';
 import { SITE } from '../../../lib/site';
+import type { DayTime } from '../../../pictures/DayTime';
 import type { ShotId } from '../../../pictures/SHOTS';
 import { MORE_ITEMS } from './MORE_ITEMS';
 import { SectionHead } from './SectionHead';
@@ -13,6 +15,7 @@ type Tile = {
   readonly cluster: string;
   readonly isWide?: boolean;
   readonly shot: ShotId;
+  readonly time: DayTime;
   readonly isPhoneSize?: boolean;
 };
 
@@ -24,6 +27,7 @@ const TILES: readonly Tile[] = [
     cluster: 'running',
     isWide: true,
     shot: 'board',
+    time: 'noon',
   },
   {
     id: 'voice',
@@ -31,13 +35,7 @@ const TILES: readonly Tile[] = [
     text: 'Say what you want done. Goodboy asks before it merges or deletes.',
     cluster: 'running',
     shot: 'voice',
-  },
-  {
-    id: 'browser',
-    title: 'Browser',
-    text: 'Lend a tab to an agent that has to try your app.',
-    cluster: 'agents',
-    shot: 'browser',
+    time: 'dusk',
   },
   {
     id: 'meetings',
@@ -45,14 +43,17 @@ const TILES: readonly Tile[] = [
     text: 'Each call keeps its transcript, with the report you ask for.',
     cluster: 'running',
     shot: 'meeting',
+    time: 'gold',
     isPhoneSize: true,
   },
   {
-    id: 'workspace',
-    title: 'Several repositories',
-    text: 'One session works across them, with a pull request for each.',
-    cluster: 'context',
-    shot: 'repos',
+    id: 'browser',
+    title: 'Browser',
+    text: 'Lend a tab to an agent, and it tries your app the way a customer would.',
+    cluster: 'agents',
+    isWide: true,
+    shot: 'browser',
+    time: 'morn',
   },
 ];
 
@@ -71,10 +72,11 @@ export const Day = () => (
           <article
             key={tile.id}
             id={tile.id}
-            className="tile"
+            className="tile scape"
             data-shot={tile.shot}
             data-wide={tile.isWide === true ? '' : undefined}
           >
+            <Landscape time={tile.time} />
             <div className="tileText">
               <h3>
                 <a href={`${SITE.features}#${tile.cluster}`} data-see-more="">

@@ -1,15 +1,20 @@
 .ftRail {
   position: sticky;
-  top: 64px;
+  top: var(--nav-height);
   z-index: 5;
-  min-width: 0;
-  padding: 0;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  border-radius: 999px;
+  background: rgb(14 20 28 / 0.58);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    var(--glass-edge),
+    0 12px 40px rgb(3 7 13 / 0.36);
 }
 
 .ftRail::-webkit-scrollbar {
@@ -18,10 +23,9 @@
 
 .ftRailList {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   width: max-content;
-  margin-inline: auto;
-  padding: 10px 16px;
+  padding: 6px;
   list-style: none;
 }
 
@@ -32,7 +36,7 @@
   padding: 0 14px;
   border-radius: 999px;
   font: 500 14px/20px var(--sans);
-  color: var(--t3);
+  color: var(--t2);
   white-space: nowrap;
   transition:
     background 0.16s,
@@ -45,8 +49,7 @@
 }
 
 .ftRailLink[aria-current='true'] {
-  background: var(--hover);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: rgb(255 255 255 / 0.14);
   color: var(--t1);
 }
 
@@ -55,18 +58,18 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 600px) {
-  .ftRail {
-    margin: 0 calc(-1 * var(--shell-pad));
-    padding: 8px var(--shell-pad);
-  }
-}
-
 @media (min-width: 760px) {
   .ftRailLink {
     min-height: 40px;
     padding: 0 16px;
     font: 500 14px/20px var(--sans);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ftRailLink {
+    padding: 0 11px;
+    font-size: 13px;
   }
 }
 

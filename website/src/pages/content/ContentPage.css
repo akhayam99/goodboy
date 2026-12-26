@@ -40,7 +40,7 @@
   display: block;
   padding: 5px 0;
   font: 450 14px/20px var(--sans);
-  color: rgb(255 255 255 / 0.76);
+  color: rgb(255 255 255 / 0.84);
   text-wrap: pretty;
   transition: color 0.16s;
 }
@@ -73,8 +73,8 @@
 }
 
 .ixTitle {
-  font: 600 26px/32px var(--display);
-  letter-spacing: -0.035em;
+  font: 560 26px/32px var(--display);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -320,8 +320,8 @@
 
 .prose h2 {
   padding-top: 48px;
-  font: 600 28px/34px var(--display);
-  letter-spacing: -0.035em;
+  font: 560 28px/34px var(--display);
+  letter-spacing: -0.03em;
   color: var(--t1);
   scroll-margin-top: 24px;
 }
@@ -566,10 +566,10 @@
 
   .cpSide {
     position: sticky;
-    top: 64px;
+    top: var(--nav-height);
     display: block;
     align-self: start;
-    max-height: calc(100vh - 64px);
+    max-height: calc(100vh - var(--nav-height));
     padding: 80px 0 48px;
     overflow-y: auto;
     scrollbar-width: none;

@@ -1403,7 +1403,7 @@
       "title": "Providers, limits and cost",
       "lead": "Know how much of each plan is left, keep work moving when one runs out, and see the total bill.",
       "groups": ["Providers, limits and cost"],
-      "shot": "spend",
+      "shot": "order",
       "guides": [
         {
           "area": "providers",
@@ -1474,7 +1474,7 @@
     {
       "id": "agents",
       "title": "Work with agents directly",
-      "lead": "Ask questions, give each helper a job, and steer it from the keyboard or a real terminal.",
+      "lead": "Ask questions, give each agent a job, and steer it from the keyboard or a real terminal.",
       "groups": ["Agents", "Keyboard and terminal"],
       "shot": "browser",
       "guides": [

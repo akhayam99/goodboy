@@ -25,12 +25,6 @@
   border-radius: 12px;
 }
 
-@media (max-width: 759px) {
-  .modelsShot .shot {
-    width: 640px;
-  }
-}
-
 @media (min-width: 760px) {
   .modelsShell {
     gap: 64px;
@@ -54,6 +48,7 @@
 
   .modelsHead .sectionTitle {
     font-size: 46px;
-    line-height: 50px;
+    line-height: 51px;
+    letter-spacing: -0.04em;
   }
 }

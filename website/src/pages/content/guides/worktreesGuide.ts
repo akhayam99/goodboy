@@ -104,7 +104,7 @@ export const WORKTREES_GUIDE = {
       paragraphs: [
         'Goodboy runs the steps above for every branch an agent works on, and shows what stays shared.',
       ],
-      figure: 'repos',
+      figure: 'storage',
       items: [
         {
           id: 'one-per-branch',

@@ -5,8 +5,8 @@
 }
 
 .chapterName {
-  font: 600 32px/35px var(--display);
-  letter-spacing: -0.045em;
+  font: 560 32px/36px var(--display);
+  letter-spacing: -0.038em;
   text-wrap: balance;
 }
 
@@ -22,8 +22,8 @@
   text-wrap: pretty;
 }
 
-.chapter .sectionGuide,
-.chapter .readMore {
+.scape .sectionGuide,
+.scape .readMore {
   color: #ffffff;
 }
 
@@ -52,7 +52,8 @@
   .chapterName {
     max-width: 640px;
     font-size: clamp(38px, 3.6vw, 54px);
-    line-height: 1.04;
+    line-height: 1.06;
+    letter-spacing: -0.042em;
   }
 
   .chapterText p {
@@ -72,10 +73,10 @@
 @media (min-width: 1024px) and (min-height: 700px) {
   .chapter {
     position: sticky;
-    top: 72px;
+    top: 84px;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    height: calc(100svh - 84px);
+    height: calc(100svh - 96px);
     max-height: 960px;
   }
 

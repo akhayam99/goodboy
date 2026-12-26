@@ -7,8 +7,8 @@
 .contentPage .display,
 .featuresPage .display {
   max-width: 820px;
-  font: 600 40px/42px var(--display);
-  letter-spacing: -0.048em;
+  font: 560 40px/43px var(--display);
+  letter-spacing: -0.04em;
 }
 
 .contentPage .statement .eyebrow,
@@ -67,8 +67,8 @@
 @media (min-width: 760px) {
   .contentPage .display,
   .featuresPage .display {
-    font: 600 68px/69px var(--display);
-    letter-spacing: -0.054em;
+    font: 560 66px/68px var(--display);
+    letter-spacing: -0.045em;
   }
 
   .contentPage .statement .lead,

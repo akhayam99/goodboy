@@ -5,7 +5,11 @@ const FEATURES = SITE.features;
 
 export const MORE_ITEMS: readonly MoreItem[] = [
   { title: 'Shared notes', text: 'Every agent reads the decisions', href: `${FEATURES}#context` },
-  { title: 'Reports', text: 'See what changed and why', href: `${FEATURES}#tools` },
+  {
+    title: 'Several repositories',
+    text: 'One session, a pull request for each',
+    href: `${FEATURES}#context`,
+  },
   { title: 'Workflows', text: 'Save the steps you repeat', href: `${FEATURES}#workflows` },
   { title: 'Usage limits', text: 'See what each plan has left', href: `${FEATURES}#providers` },
   { title: 'Worktrees', text: 'One branch per session, kept apart', href: `${FEATURES}#context` },
