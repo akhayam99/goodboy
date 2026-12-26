@@ -17,7 +17,7 @@ export const DecisionSteps = ({ steps }: Props) => (
         <span className="min-w-0 wrap-anywhere text-foreground">
           {step.title}
           {step.note === null ? null : (
-            <span className="text-meta text-faint-foreground">{` ${step.note}`}</span>
+            <span className="text-meta text-primary">{` ${step.note}`}</span>
           )}
         </span>
       </li>

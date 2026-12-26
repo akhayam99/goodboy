@@ -349,7 +349,9 @@ latest** while it shows, and it moves neither the text nor the box.
 delivery that carries the results lets it pass once (`isAnnouncedIn`, `insertionQueueOf`).
 So the reply to your approval always comes after the line that says you approved.
 `dockPlanOf` decides its state; the glance, the placeholder and the retry targets read it
-too. It keeps its place through every state.
+too. It keeps its place through every state. A step that the version before did not have like
+that is marked **New** or **Changed** (`usePlanStepMarks`, `planStepMarksOf`); a failed read
+marks nothing.
 
 | State    | Item                                                                                                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

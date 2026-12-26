@@ -1,17 +1,22 @@
 import type { ArtifactId, SessionId } from '@goodboy/types';
-import { useSessionPlans } from '../../../store';
-import { DecisionSteps } from '../../decisions/decisionSurfaces';
+import { useSessionPlans } from '../../../../store';
+import { DecisionSteps } from '../../../decisions/decisionSurfaces';
+import type { PlanStep } from './planStep';
+import { usePlanStepMarks } from './hooks/usePlanStepMarks';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly artifactId: ArtifactId;
+  readonly revision: number;
 };
 
 const SHOWN_MAX = 6;
+const NO_STEPS: ReadonlyArray<PlanStep> = [];
 
-export const PlanStepList = ({ sessionId, artifactId }: Props) => {
+export const PlanStepList = ({ sessionId, artifactId, revision }: Props) => {
   const plan = useSessionPlans(sessionId).find((candidate) => candidate.id === artifactId);
-  const steps = plan?.clusters ?? [];
+  const steps = plan?.clusters ?? NO_STEPS;
+  const marks = usePlanStepMarks({ artifactId, revision, steps });
   if (steps.length === 0) {
     return null;
   }
@@ -19,7 +24,9 @@ export const PlanStepList = ({ sessionId, artifactId }: Props) => {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <DecisionSteps
-        steps={steps.slice(0, SHOWN_MAX).map((step) => ({ title: step.title, note: null }))}
+        steps={steps
+          .slice(0, SHOWN_MAX)
+          .map((step, index) => ({ title: step.title, note: marks[index] ?? null }))}
       />
       {hiddenCount === 0 ? null : (
         <p className="text-meta text-faint-foreground">
