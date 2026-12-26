@@ -350,13 +350,18 @@ const seed = ({ state }: AnswerParams): void => {
   mockIPC(sceneIpcAnswer({ handler: answerFor({ state }) }), {
     shouldMockEvents: state === 'cloning',
   });
-  useAppStore.setState({
+  useAppStore.setState(({ providers }) => ({
     hydrated: true,
+    providers: providers.map((provider) =>
+      provider.id === 'anthropic' || provider.id === 'codex'
+        ? { ...provider, connection: 'connected' as const }
+        : provider,
+    ),
     workspaces: [NORTHWIND],
     currentWorkspaceId: null,
     projects: [PAYMENTS],
     settings: { [SETTING_NEW_PROJECT_PARENT]: CODE },
-  });
+  }));
   if (state === 'conflict') {
     useAppStore.setState({
       previewProjectAdoption: async ({ rootPath }) =>

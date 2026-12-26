@@ -1,5 +1,6 @@
 import { prefixRuleFor } from '@goodboy/core/permissions';
-import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
+import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
+import { READS_ONLY, onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { HandlerParams, HandlerResult } from './handlerTypes';
 import type { DecideActionOf } from './decideAction';
@@ -78,7 +79,13 @@ export const answerPermission = async ({
       : refusedResult({ code: 'unknown-target', message: "This request isn't on your Mac." });
   }
   const folder = runFolderOf({ state: store, sessionId, agentId });
-  const hash = permissionHashOf({ toolName: ask.toolName, input: ask.input, folder: folder?.path });
+  const limits = onceLimitsOf({ state: store, sessionId, agentId, runId: ask.runId });
+  const hash = permissionHashOf({
+    toolName: ask.toolName,
+    input: ask.input,
+    folder: folder?.path,
+    limits,
+  });
   if (hash !== action.seenInputHash) {
     return refusedResult({
       code: 'version-changed',
@@ -94,7 +101,12 @@ export const answerPermission = async ({
     runId: ask.runId,
   };
   const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
-  const isWhole = phoneRequestOf({ toolName: ask.toolName, input: ask.input, folder }).isWhole;
+  const isWhole = phoneRequestOf({
+    toolName: ask.toolName,
+    input: ask.input,
+    folder,
+    limits,
+  }).isWhole;
   const isAllowed =
     action.verdict === 'deny' ||
     (isWhole && (await isKeptChange({ toolName: ask.toolName, input: ask.input, folder })));
@@ -108,9 +120,17 @@ export const answerPermission = async ({
   }
   const isRuleExact =
     ask.toolName !== 'Bash' || safeTextOf({ text: rule.label, max: 160 }) === rule.label;
+  const onceRefusal = onceRefusalOf({ state: store, ...target, input: ask.input });
   const refusal = {
-    allow: onceRefusalOf({ state: store, ...target, input: ask.input }) ?? unread,
-    allowAlways: rule.isSavable ? (isRuleExact ? unread : NOT_WHOLE) : NOT_SAVABLE,
+    allow: onceRefusal ?? unread,
+    allowAlways:
+      onceRefusal === READS_ONLY
+        ? READS_ONLY
+        : rule.isSavable
+          ? isRuleExact
+            ? unread
+            : NOT_WHOLE
+          : NOT_SAVABLE,
     deny: null,
   }[action.verdict];
   if (refusal !== null) {

@@ -373,7 +373,7 @@ The scenes are `work-lead-push` and `work-lead-dependency`.
 - `PullRequestFromRow/index.test.tsx`, `pullRequestFrom.sqlite.test.ts`: the open
   choice saves at once, a failed save and Retry, ask or open per level and goal.
 - `MergeReachSection/index.test.tsx`, `mergeReach.sqlite.test.ts`: the merging choice
-  saves at once, a failed save and Retry, the host auto merge per choice.
+  saves at once, a failed save and Retry, the host auto-merge per choice.
 - `publishGates.sqlite.test.ts`: force push on the run's own branch per level.
 - `admission/admissionRows.sqlite.test.ts`,
   `level/admissionLevels.sqlite.test.ts`,

@@ -1,4 +1,4 @@
-import type { Project, Workspace, WorkspaceId } from '@goodboy/types';
+import type { ClaudePermissionMode, Project, Workspace, WorkspaceId } from '@goodboy/types';
 import { deleteSetting } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { projectFolderCreate } from '../../../shared/lib/repo';
@@ -21,6 +21,7 @@ const projectOfWorkspace = (
 type Input = {
   readonly parentPath: string;
   readonly name: string;
+  readonly defaultPermissionMode?: ClaudePermissionMode;
 };
 
 export type NewProject = {
@@ -29,12 +30,13 @@ export type NewProject = {
 };
 
 export const createNewProject = (set: SetFn, get: GetFn) => {
-  return async ({ parentPath, name }: Input): Promise<NewProject> => {
+  return async ({ parentPath, name, defaultPermissionMode }: Input): Promise<NewProject> => {
     const trimmedName = name.trim();
     const created = await projectFolderCreate({ parentPath, name: trimmedName });
     const workspace = await get().addWorkspace({
       rootPath: created.rootPath,
       name: nameFromFolder({ path: created.rootPath }),
+      ...(defaultPermissionMode !== undefined && { defaultPermissionMode }),
     });
     const project = projectOfWorkspace(get().projects, workspace.id);
     if (project === undefined) {

@@ -10,6 +10,7 @@ export type ExecutePublishParams = Readonly<{
   mountId: string;
   worktreePath: string;
   record: ResultPublish;
+  releaseOlderMerges: () => Promise<string | null>;
 }>;
 
 type FailedParams = {
@@ -100,6 +101,10 @@ export const executePublish = async (params: ExecutePublishParams): Promise<Resu
   }
   if ((await onlineShaOf({ ports, worktreePath, branch })) === sha) {
     return pushed({ record });
+  }
+  const refusal = await params.releaseOlderMerges();
+  if (refusal !== null) {
+    return failed({ record, message: refusal, isRetryable: true });
   }
   const outcome = await pushOf({ ...params, branch, sha });
   if (outcome.kind === 'pushed') {

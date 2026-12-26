@@ -15,8 +15,8 @@ import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftA
 import { bumpTreeStatement } from './bumpTreeStatement';
 import { isStatementsWritten } from './isStatementsWritten';
 import { pullRequestRecordStatement } from './pullRequestRecordStatement';
-import { runAutoMergeNoteOf } from './runAutoMergeNoteOf';
-import { runMergeOf, type RunMerge } from './runMergeOf';
+import { runMergeOf } from './runMergeOf';
+import { runMergeResultOf } from './runMergeResultOf';
 
 const NO_SESSION = 'The session of this pull request is unknown.';
 const ABORT_GENERATION = 'pull_request_generation';
@@ -33,7 +33,7 @@ type Params = {
 type ClaimParams = Omit<Params, 'sha'>;
 
 type OpenHeldParams = Params & {
-  readonly merge: RunMerge;
+  readonly isDraft: boolean;
 };
 
 type GenerationParams = {
@@ -89,16 +89,12 @@ const openHeld = async ({
   delegation,
   record,
   sha,
-  merge,
+  isDraft,
 }: OpenHeldParams): Promise<ScribePublication> => {
   const sessionId = delegation.target['sessionId'];
   if (typeof sessionId !== 'string') {
     return { kind: 'failed', message: NO_SESSION };
   }
-  const isDraftAsked = await readIsPullRequestDraftAsked({
-    db: ctx.db,
-    sessionId: brandId<SessionId>({ value: sessionId }),
-  });
   return ctx.ports
     .publishScribePullRequest({
       sessionId: brandId<SessionId>({ value: sessionId }),
@@ -111,7 +107,7 @@ const openHeld = async ({
         changelogEntry: null,
       },
       sha,
-      isDraft: merge.kind === 'off' || isDraftAsked,
+      isDraft,
     })
     .catch((error: unknown): ScribePublication => ({
       kind: 'failed',
@@ -176,18 +172,24 @@ export const publishHeldPullRequest = async ({
     return false;
   }
   const merge = await runMergeOf({ ctx, delegation });
-  const published = await openHeld({ ctx, delegation, record: claimed, sha, merge });
-  const sessionId = delegation.target['sessionId'];
-  const note =
-    published.kind !== 'opened' || typeof sessionId !== 'string'
-      ? null
-      : await runAutoMergeNoteOf({
+  const target = delegation.target['sessionId'];
+  const sessionId = typeof target === 'string' ? brandId<SessionId>({ value: target }) : null;
+  const isDraft =
+    merge.kind === 'off' ||
+    (sessionId !== null && (await readIsPullRequestDraftAsked({ db: ctx.db, sessionId })));
+  const published = await openHeld({ ctx, delegation, record: claimed, sha, isDraft });
+  const { note, ask } =
+    published.kind !== 'opened' || sessionId === null
+      ? { note: null, ask: null }
+      : await runMergeResultOf({
           ctx,
           merge,
-          sessionId: brandId<SessionId>({ value: sessionId }),
+          delegation,
+          sessionId,
           mountId: record.mountId,
           number: published.number,
           sha,
+          isDraft,
         });
   const settled: ResultPullRequest =
     published.kind === 'opened'
@@ -197,6 +199,7 @@ export const publishHeldPullRequest = async ({
           number: published.number,
           url: published.url,
           message: note,
+          ...(ask !== null && { merge: ask }),
         }
       : { ...claimed, state: 'failed', message: published.message };
   if (!(await isSettledSaved({ ctx, delegation, settled }))) {

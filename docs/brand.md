@@ -56,7 +56,7 @@ the kind chip. `dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot`
 inside `BrandTile` alone and pins the importers of `BrandTile` to
 `BootBrand.tsx` and `WorkspaceLauncher/index.tsx`.
 
-The tile has one shape everywhere except the two exceptions below:
+The tile has one shape everywhere except the three exceptions below:
 
 | Ratio       | Value   | Meaning                             |
 | ----------- | ------- | ----------------------------------- |
@@ -71,7 +71,7 @@ two axes is a bug: it puts the mark off centre on every surface.
 `APP_ICON_MARK_SCALE_EXCEPTION` in `website/scripts/brand-assets/tileMetrics.mjs`,
 which is a smaller `0.66`. The dock shows the icon between 32 and 64px, and at
 that size the dog's outline needs space around it to stay readable. Nothing
-else changes: the badge and the site logo use the shared `0.76`, and the
+else changes: the badge uses the shared `0.76`, and the
 inset is still calculated on both axes.
 
 **The favicon is the second deliberate exception.** It uses
@@ -81,7 +81,13 @@ a rounded tile left a white ring around a small dog, while a full square
 becomes a black disc. The favicon mark scale is `FAVICON_MARK_SCALE_EXCEPTION`,
 `1`: at 16 to 28px in a results page the dog needs the whole disc to read, and
 its outline still clears the circle because the dog is wider than it is tall.
-A third exception needs a reason as concrete as these two.
+
+**The site logo is the third deliberate exception.** It is a circle, because it
+sits in a bar of round shapes, next to its own word in a pill. In the bar the
+circle and the pill take the same glass as the links and the GitHub button; in
+the footer, on the dark page, the circle is the plain black tile. The mark
+scale is `0.62`, in `website/src/components/Logo.tsx`, so the ears stay clear of the
+edge. A fourth exception needs a reason as concrete as these three.
 
 The word is always **Goodboy**: one word, capital G. Never `GoodBoy`, never
 `goodboy` in running text, never an abbreviation. `GB` is not a short form of
@@ -98,11 +104,13 @@ value on the site, in the favicon and in the app icon: `--brand-tile` in
 The generator refuses to run when those two disagree.
 
 The tile is the same `#0b0b0d` square with the white dog in the dark and the
-light theme, drawn flat on the background. Only the social pictures and the README
-logo give it a glass top ([Social formats](#social-formats)). The boot splash, Workspaces and the
+light theme, drawn flat on the background. Glass shows in two places only: the
+social pictures and the README logo have a glass top
+([Social formats](#social-formats)), and the circle in the site's bar is all
+glass, like the shapes around it. The boot splash, Workspaces and the
 setup header show it alone, where it reads as the app icon. The working chrome
 (top bar, sidebar) draws no mark.
-On the site, the favicon and the dock the tile stands alone.
+On the favicon and the dock the tile stands alone.
 `brand-mark-is-centered-in-its-tile.test.ts` checks the centring and the tile
 ratios.
 

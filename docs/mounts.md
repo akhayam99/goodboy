@@ -893,7 +893,7 @@ The Branches section draws the branch facts, read by `useBranchFacts`
     Bitbucket: the pull request is open and has no reviewer, so no decision.
   - A branch with both skipped reads Ready to merge ("No checks or review
     required"). A failing check is never skipped.
-  - A queued pull request (merge queue or auto merge, `queued` in
+  - A queued pull request (merge queue or auto-merge, `queued` in
     `PullRequestStateKind`) shows In merge queue on the Merge stage as the
     current step.
   - Every stage names itself and its state in the shared Tooltip ("Checks

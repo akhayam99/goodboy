@@ -48,10 +48,15 @@ workspace, project or session, and the most specific rule that fits wins.
   An edit and a call of any other tool are named by their whole input the same
   way, so another change to the same file asks again.
 - Where no rule names the call, the allow lasts until the turn ends, and the
-  button, the voice and the phone say so: "Allow reads in apps/billing until this
-  turn ends" (`onceReachOf`). That is a search in a folder, a tool with an odd
-  name, and in Read only any tool that is not a read, since the CLI ignores the
-  hook there.
+  button, the voice and the phone say so with the same words, from `onceWordsOf`:
+  "Allow reads in apps/billing until this turn ends". That is a search in a
+  folder, a tool with an odd name, in Read only any tool that is not a read, since
+  the CLI ignores the hook there, and every tool of an ACP agent, whose turn only
+  compares names (`onceLimitsOf`).
+- An agent that only reads throws away a yes for anything but a read. Its card has
+  no Allow and says why (`isReadingAgentOf`).
+- After an allowed edit the agent is told to make exactly that change, since
+  another one asks again.
   A Bash call with no command or an edit with no path is never granted.
 - When an act can't be allowed (`onceRefusalOf`: it names no target, or the
   session is Read only, where a hook can't allow a change), the card has no
@@ -108,11 +113,12 @@ new one can't skip it.
   many are not shown and its last 4. No answer that allows is on the card then,
   **Always allow** and the menu included; **Deny** is. After **Show all** they
   come. Above 200 lines the text scrolls, and they come once its last line was in
-  view.
+  view. The scroller takes the focus then, so the keys can do it.
 - **Show all** counts for one request and one text (`shownKey`). Another text in
   the same card starts again.
 - Allow works 400 ms after this very request came in view, whole
-  (`isSettling`). A request that waited folded, came next in its place or was
+  (`isSettling`). In view means it can be read: most of a short one, the end of
+  one taller than the window (`useIsTextInView`). A request that waited folded, came next in its place or was
   scrolled away starts again, so a press meant for the one before allows nothing.
   A key held down never allows, and Enter allows only a request that was whole
   from the start, holds no marks and stays in the sandbox.
@@ -139,12 +145,22 @@ new one can't skip it.
 An `Edit`, `Write` or `MultiEdit` is drawn as its changed lines under the path
 (`editChangesOf`), not as JSON. One of another shape shows its whole input.
 
-- A change that Changes keeps can be undone there, so it shows up to 40 changed
-  lines, then how many are not shown with **Show all**, and Allow is there without
-  it. `worktree_keeps_change` says so: the file is inside the folder of the run
-  with links followed, in a repository, not ignored by Git and not in `.git`.
+- A change that Changes can take back shows up to 40 changed lines, then how many
+  are not shown with **Show all**, and Allow is there without it.
 - Any other change follows the rule of a command, whole first. So does every
   change until the answer came, and one whose check failed.
+- `worktree_change_facts` says which it is. Changes can't take back a file outside
+  the folder of the run with links followed, one Git ignores, one of `.git`, of a
+  submodule or of a repository inside the folder, and a `Write` over a text that
+  Git doesn't have as it is now.
+- It says so too of a file that acts by itself: the settings and hooks of the
+  agents, git hooks and pipelines. The list is `acts_by_itself.rs`, on top of the
+  files the trust of a repository counts. A script of `package.json` is ordinary
+  code.
+- A `Write` over a file shows the lines that go away. Where the text there can't
+  be read, or may hold secrets, the card says that they aren't shown.
+- Lines far from a change fold to how many stay the same. A screen reader hears
+  "Added" or "Removed" before a line.
 
 ### A message while the ask is open
 

@@ -23,6 +23,11 @@ This release turns the first launch into one page that fills itself in, from the
 
 The first launch and **New workspace** list the repositories in your code folders, and the one you used last comes first. Goodboy reads only names and dates, never your files, and nothing leaves your Mac.
 
+#### Permissions of a new workspace
+<!-- gb area=settings -->
+
+**New workspace** says what new sessions may do, and **Change** lets you pick another mode before you create it.
+
 ### Improved
 
 #### The first launch on one page
@@ -44,6 +49,11 @@ You see the whole command, its folder and its branch before you can allow it. A 
 
 **Allow and continue** covers that one command and asks again for the next. Where only the whole tool can be allowed, the button says it lasts until the turn ends.
 
+#### Merge after you say yes
+<!-- gb area=review -->
+
+When your goal asks for a merge and you never chose how merging works, Goodboy opens the pull request and asks you in the chat first. A yes counts for that commit: if a newer one comes, it asks again.
+
 #### Import a backup
 <!-- gb area=settings -->
 
@@ -54,7 +64,7 @@ The preview says what an import adds, and names what you changed here that it re
 - Fixed an import that could erase working rules and settings the backup didn't have. <!-- gb area=settings -->
 - Fixed Sign in, which could install an agent again when a check got no answer. <!-- gb area=providers -->
 - Fixed the sign in of Copilot, which closed before you were done in the browser. <!-- gb area=providers -->
-- Fixed a pull request that could say it closes an issue of another project, and a Lead that could rename the wrong branch, when two projects had the same branch name. <!-- gb area=integrations -->
+- Fixed a pull request that could close another project's issue, and a Lead that could rename the wrong branch, when two projects had the same branch name. <!-- gb area=integrations -->
 - Fixed long notes and reminders that were cut and couldn't be opened, and reminders whose date couldn't be changed. <!-- gb area=app -->
 
 ## Goodboy v0.67.4

@@ -81,8 +81,16 @@ search found, `add` on the drop area.
    draft in memory (`useWorkspaceDraft`).
 2. **Name.** The workspace takes the folder's name (`nameFromFolder`), edited in
    place; Escape while editing restores it.
-3. **Create** calls `createWorkspaceWithFolders` once, with an id the draft made
-   before the write; Retry reuses it. Nothing is written before Create.
+3. **Permissions.** `PermissionLine` says what new sessions start with, in every stage
+   but the search. In `new`, **Change** opens `PermissionChoice`: the four modes, what
+   the picked one does, and what it becomes on the connected agents (`runsAsLineOf`).
+   `first-run` only says the line. The draft holds the pick, so a failed Create or
+   another folder keeps it, and every way of creating sends it as
+   `defaultPermissionMode`, Use included. `add`, and a setup that fills a workspace
+   already there, show nothing and never change its mode.
+4. **Create** calls `createWorkspaceWithFolders` once, with an id the draft made
+   before the write; Retry reuses it, and saves a new pick on a workspace the
+   first try already made. Nothing is written before Create.
 
 What a pick shows: a repository its Git and default branch; a subfolder of one snaps
 to its root and says so; a folder of repositories lists them checked; a plain folder

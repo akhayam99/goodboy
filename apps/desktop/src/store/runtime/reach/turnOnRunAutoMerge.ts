@@ -1,9 +1,9 @@
 import { brandId, type MountId } from '@goodboy/types';
-import { capabilityReasonOf } from '../../../features/branch/pullRequestCapabilityReason';
 import type { AppStore } from '../../store';
 import { pullRequestPortFor } from '../../slices/review-source/pullRequestPortFor';
 import { requestHostOf } from '../../slices/review-source/requestHostOf';
 import type { TurnOnAutoMergeOutcome, TurnOnAutoMergeParams } from '../auto/ports';
+import { runAutoMergeRefusalOf } from './runAutoMergeRefusalOf';
 
 const NO_PORT = 'Goodboy could not reach the host of this pull request.';
 
@@ -22,7 +22,7 @@ export const turnOnRunAutoMerge =
   }: TurnOnAutoMergeParams): Promise<TurnOnAutoMergeOutcome> => {
     const mountId = brandId<MountId>({ value: rawMountId });
     const host = requestHostOf({ state: getState(), sessionId, mountId });
-    const reason = capabilityReasonOf({ kind: host, capability: 'canMergeWhenGreen' });
+    const reason = runAutoMergeRefusalOf({ getState })({ sessionId, mountId });
     if (reason !== null) {
       return { kind: 'off', message: reason };
     }

@@ -9,6 +9,7 @@ import {
   type AutoAttempt,
 } from '@goodboy/db';
 import { brandId, type AutoAttemptId, type SessionId } from '@goodboy/types';
+import { releaseOlderMerges } from '../asks/releaseOlderMerges';
 import { executePublish } from '../executePublish';
 import { publishQueue } from '../publishQueue';
 import type { AgentVerbContext } from '../verbContext';
@@ -141,6 +142,13 @@ const pushPending = async ({
     mountId,
     worktreePath,
     record: { ...record, isConfirmed: true },
+    releaseOlderMerges: () =>
+      releaseOlderMerges({
+        ctx,
+        sessionId: brandId<SessionId>({ value: sessionId }),
+        mountId,
+        sha: record.sha ?? '',
+      }),
   });
   await writeSettled({ ctx, attempt, publish: executed, isClaimed: true });
   return executed.state === 'pushed' ? 'pushed' : 'failed';
