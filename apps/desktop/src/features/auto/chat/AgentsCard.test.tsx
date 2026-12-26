@@ -852,7 +852,7 @@ describe('the ring around the role icon of a row', () => {
     const tones = [...document.querySelectorAll('[data-agent-frame]')].map(
       (row) => row.querySelector('[data-ring]')?.getAttribute('data-tone') ?? 'none',
     );
-    expect(tones).toEqual(['success', 'neutral', 'none']);
+    expect(tones).toEqual(['success', 'danger', 'none']);
   });
 
   it('keeps the arc of an agent with no estimate still under reduced motion', () => {

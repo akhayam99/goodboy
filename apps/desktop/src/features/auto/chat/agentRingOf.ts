@@ -19,11 +19,11 @@ export const agentRingOf = ({ state, fraction }: Params): AgentRing | null => {
     case 'needsYou':
       return { fraction: 1, isIndeterminate: false, tone: 'warning' };
     case 'failed':
+    case 'stopped':
     case 'leadHandling':
       return { fraction: 1, isIndeterminate: false, tone: 'danger' };
     case 'done':
       return { fraction: 1, isIndeterminate: false, tone: 'success' };
-    case 'stopped':
     case 'retried':
       return { fraction: 1, isIndeterminate: false, tone: 'neutral' };
     case 'queued':
