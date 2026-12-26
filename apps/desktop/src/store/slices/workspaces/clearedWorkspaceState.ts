@@ -1,5 +1,7 @@
+import type { SessionId } from '@goodboy/types';
 import { dockScopeInitialState } from '../drawer/dockScopeState';
 import { EMPTY_DRAWER_GRID } from '../drawer/state';
+import type { UnplacedLane } from './unplacedSessionsOf';
 
 export const clearedWorkspaceState = () => ({
   currentSessionId: null,
@@ -41,4 +43,5 @@ export const clearedWorkspaceState = () => ({
   sessionAgentsError: {},
   boardReady: false,
   workspaceDetailError: null,
+  unplacedSessions: new Map<SessionId, UnplacedLane>(),
 });
