@@ -6,6 +6,7 @@ import type { MergeBox as MergeBoxModel, MergeBoxRow as Row } from './mergeBox';
 import { MergeBoxPassing } from './MergeBoxPassing';
 import { MergeBoxRow } from './MergeBoxRow';
 import { MergeBoxSkeleton } from './MergeBoxSkeleton';
+import { OpenOnHostButton, type HostControls } from './OpenOnHostButton';
 import { rerunnableCheckOf } from './rerunnableCheckOf';
 import { RowVerbs } from './RowVerbs';
 import { shownStepsOf } from './shownStepsOf';
@@ -18,7 +19,9 @@ type OpenParams = {
 export type MergeBoxControls = Pick<
   BranchControls,
   'controlsOf' | 'press' | 'rebaseWork' | 'byStep' | 'secondary' | 'step'
->;
+> & {
+  readonly pullRequestControls: HostControls;
+};
 
 type Props = {
   readonly sessionId: SessionId;
@@ -89,6 +92,15 @@ export const MergeBox = ({
     }
     if (row.id === 'work' && onStop !== null) {
       return <MergeBoxRow row={row} verbs={<StopWorkButton onStop={onStop} />} onOpen={onOpen} />;
+    }
+    if (row.id === 'threads') {
+      return (
+        <MergeBoxRow
+          row={row}
+          verbs={<OpenOnHostButton controls={controls.pullRequestControls} />}
+          onOpen={onOpen}
+        />
+      );
     }
     const isActing = shownStepsOf({ row, byStep: controls.byStep, isOffline }).length > 0;
     return (

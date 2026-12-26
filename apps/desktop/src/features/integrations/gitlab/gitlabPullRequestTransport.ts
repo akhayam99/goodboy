@@ -104,10 +104,9 @@ export const gitlabPullRequestTransport = ({
         const discussions = await gitlabListMrDiscussions(target);
         return discussions.map(({ id, notes }) => ({
           id,
-          notes: notes.map(({ system: isSystem, resolvable: isResolvable, ...note }) => ({
+          notes: notes.map(({ system: isSystem, ...note }) => ({
             ...note,
             isSystem,
-            isResolvable,
           })),
         }));
       }),

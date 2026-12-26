@@ -19,6 +19,7 @@ import { openStartRun } from '../../../../session/startRun/openStartRun';
 import { useConversationReads } from '../../../hooks/useConversationReads';
 import { CommentCard } from './CommentCard';
 import { ConversationBox } from './ConversationBox';
+import { commentRunTextOf } from './commentRunTextOf';
 import { conversationItemsOf } from './conversationItemsOf';
 import { EventsRow } from './EventsRow';
 
@@ -105,7 +106,7 @@ export const Conversation = ({
     openStartRun({
       sessionId,
       mountId,
-      text: `${comment.author.login} wrote on ${nouns.long} ${numberLabel}:\n\n${comment.body}`,
+      text: commentRunTextOf({ comment, request: `${nouns.long} ${numberLabel}` }),
     });
 
   return (

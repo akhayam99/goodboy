@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { gitlabThreadsOf } from '../gitlabReviewSource';
 import { gitlabDraftTitle, stripGitlabDraftPrefix } from '../gitlabDraftTitle';
 import {
   gitlabDefaultMergeMethodOf,
@@ -496,5 +497,60 @@ describe('gitlabPullRequestPort writes', () => {
       PullRequestPortUnsupported,
     );
     expect(fake.updates).toEqual([]);
+  });
+});
+
+describe('a plain comment that got an answer', () => {
+  const note = {
+    isSystem: false,
+    position: null,
+    author: NADIA,
+    createdAt: '2026-10-06T09:30:00Z',
+  };
+
+  it('stays in the conversation once GitLab made it a thread', async () => {
+    const { fake, port } = portOf();
+    vi.mocked(fake.transport.readDiscussions).mockResolvedValue([
+      {
+        id: 'plain',
+        notes: [
+          { ...note, id: 11, body: 'Is this safe?' },
+          { ...note, id: 12, body: 'Yes, the guard covers it.' },
+        ],
+      },
+    ]);
+
+    expect((await port.listComments()).map(({ id, replyTo }) => [id, replyTo])).toEqual([
+      ['11', 'plain'],
+      ['12', 'plain'],
+    ]);
+  });
+
+  it('is in one of the two lists, never in both and never in none', async () => {
+    const position = { newPath: 'src/relay.ts', oldPath: null, newLine: 4, oldLine: null };
+    const discussions = [
+      { id: 'plain', notes: [{ ...note, id: 11, body: 'Is this safe?' }] },
+      { id: 'line', notes: [{ ...note, id: 13, position, body: 'Cap this retry' }] },
+    ];
+    const { fake, port } = portOf();
+    vi.mocked(fake.transport.readDiscussions).mockResolvedValue(discussions);
+
+    const plain = await port.listComments();
+    const threads = gitlabThreadsOf({
+      mrUrl: null,
+      discussions: discussions.map((discussion) => ({
+        ...discussion,
+        individualNote: false,
+        notes: discussion.notes.map((entry) => ({
+          ...entry,
+          system: false,
+          resolvable: true,
+          resolved: false,
+        })),
+      })),
+    });
+
+    expect(plain.map(({ id }) => id)).toEqual(['11']);
+    expect(threads.map(({ providerThreadId }) => providerThreadId)).toEqual(['line']);
   });
 });

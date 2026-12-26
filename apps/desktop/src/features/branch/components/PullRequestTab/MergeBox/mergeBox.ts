@@ -4,7 +4,15 @@ import type { BranchTab } from '../../../../../store/slices/navigation/types';
 import type { BranchDueStep } from '../../../branchStepOf';
 
 export type MergeBoxRowId =
-  'work' | 'comments' | 'push' | 'online' | 'rebase' | 'conflicts' | 'checks' | 'review';
+  | 'work'
+  | 'comments'
+  | 'threads'
+  | 'push'
+  | 'online'
+  | 'rebase'
+  | 'conflicts'
+  | 'checks'
+  | 'review';
 
 export type MergeBoxGlyph =
   | 'failing'

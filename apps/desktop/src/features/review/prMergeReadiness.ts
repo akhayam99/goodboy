@@ -17,7 +17,7 @@ export type PrMergeReadiness = {
 };
 
 export type MergeReadinessFacts = {
-  readonly pr: Pick<PullRequestState, 'baseBranch' | 'mergeable'> | null;
+  readonly pr: Pick<PullRequestState, 'baseBranch' | 'mergeable' | 'isHeldByThreads'> | null;
   readonly phase: 'none' | 'draft' | 'open' | 'queued' | 'merged' | 'closed';
   readonly checks: 'none' | 'pending' | 'failing' | 'green' | 'unknown';
   readonly failingChecks: ReadonlyArray<string>;
@@ -41,6 +41,7 @@ const MERGE_CHECKED_BY_HOST = 'Bitbucket checks this when you merge';
 const UNKNOWN_REASON = 'GitHub has not finished checking whether this branch merges.';
 const FIX_RUN_LIVE = 'A run is live on this branch';
 export const MERGE_NOW_WORD = "The checks still run, and GitHub doesn't wait for them";
+const HELD_BY_THREADS = 'GitLab wants every comment resolved';
 const COMMENTS_UNREAD = 'Comments not read yet';
 const COMMENTS_FAILED = "Couldn't read the comments";
 
@@ -141,6 +142,7 @@ const blockersOf = ({ facts }: { readonly facts: MergeReadinessFacts }): Readonl
     conflictBlocker({ facts, base }),
     checksBlocker({ facts }),
     reviewBlocker({ facts }),
+    facts.pr?.isHeldByThreads === true ? `${HELD_BY_THREADS}.` : null,
   ];
   return found.filter((blocker): blocker is string => blocker !== null);
 };
@@ -215,7 +217,7 @@ const blockedWord = ({ facts }: { readonly facts: MergeReadinessFacts }): string
   if (facts.review === 'changes_requested') {
     return 'Changes requested';
   }
-  return waitingWord({ facts });
+  return waitingWord({ facts }) ?? (facts.pr?.isHeldByThreads === true ? HELD_BY_THREADS : null);
 };
 
 const wordOf = ({ facts }: { readonly facts: MergeReadinessFacts }): string => {

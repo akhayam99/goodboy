@@ -74,6 +74,7 @@ type SceneParams = {
   readonly onStop?: (() => Promise<void>) | null;
   readonly secondary?: BranchPrimary | null;
   readonly step?: BranchDueStep;
+  readonly hostActions?: MergeBoxControls['pullRequestControls']['actions'];
 };
 
 const renderBox = ({
@@ -83,9 +84,11 @@ const renderBox = ({
   onStop = null,
   secondary = null,
   step = 'fixComments',
+  hostActions = [],
 }: SceneParams = {}) => {
   const onOpen = vi.fn();
   const press = vi.fn<MergeBoxControls['press']>();
+  const trigger = vi.fn<MergeBoxControls['pullRequestControls']['trigger']>();
   render(
     <MergeBox
       sessionId={brandId<SessionId>({ value: 'session-credit-once' })}
@@ -95,6 +98,7 @@ const renderBox = ({
       controls={{
         controlsOf: () => null,
         press,
+        pullRequestControls: { actions: hostActions, trigger },
         rebaseWork: null,
         byStep: new Map(steps),
         secondary,
@@ -105,7 +109,7 @@ const renderBox = ({
       onOpen={onOpen}
     />,
   );
-  return { onOpen, press };
+  return { onOpen, press, trigger };
 };
 
 describe('MergeBox', () => {
@@ -117,6 +121,35 @@ describe('MergeBox', () => {
     expect(press).toHaveBeenCalledWith(STEPS[0]?.[1]);
     expect(onOpen).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Push 2 commits' }).textContent).toBe('Push');
+  });
+
+  it('opens GitLab when GitLab holds the merge for a comment on no line', () => {
+    const { trigger, press } = renderBox({
+      box: {
+        ...BOX,
+        rows: [
+          {
+            ...COMMENTS,
+            id: 'threads',
+            title: 'GitLab wants every comment resolved',
+            detail: 'Still open on GitLab, not on a line',
+            steps: [],
+          },
+        ],
+      },
+      hostActions: [
+        {
+          id: 'pullRequest.openOnGithub',
+          label: 'Open on GitLab',
+          blockedReason: null,
+        },
+      ],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open on GitLab' }));
+
+    expect(trigger).toHaveBeenCalledWith({ actionId: 'pullRequest.openOnGithub' });
+    expect(press).not.toHaveBeenCalled();
   });
 
   it('opens the tab of a row, and says which one', () => {

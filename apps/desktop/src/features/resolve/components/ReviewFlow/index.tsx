@@ -53,6 +53,7 @@ import { openFixComments } from '../../../../store/slices/resolve/openFixComment
 import type { CommentScope, CommentState } from './ReviewScopeBar';
 import { ReviewToolbar } from './ReviewToolbar';
 import { useBulkQuestions } from './useBulkQuestions';
+import { NoOpenComments } from './NoOpenComments';
 import { ReviewEmptyState } from './ReviewEmptyState';
 import { ReviewList } from './ReviewList';
 import { ReviewSkeleton } from './ReviewSkeleton';
@@ -474,7 +475,7 @@ export const ReviewFlow = ({ session, mountId = null, push }: Props) => {
       return <ReviewSkeleton />;
     }
     if (entries.length === 0) {
-      return <ReviewEmptyState sessionId={sessionId} provider={provider} />;
+      return <ReviewEmptyState sessionId={sessionId} mountId={mountId} provider={provider} />;
     }
     if (isAnswering && bulkRun !== null) {
       return (
@@ -490,12 +491,10 @@ export const ReviewFlow = ({ session, mountId = null, push }: Props) => {
       );
     }
     if (shownEntries.length === 0) {
-      return (
-        <EmptyState
-          size="page"
-          icon={MessageSquare}
-          title={commentState === 'resolved' ? 'No resolved comments' : 'No open comments'}
-        />
+      return commentState === 'resolved' ? (
+        <EmptyState size="page" icon={MessageSquare} title="No resolved comments" />
+      ) : (
+        <NoOpenComments mountId={mountId} icon={MessageSquare} />
       );
     }
     return (

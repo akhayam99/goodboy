@@ -63,6 +63,17 @@ describe('mergeBoxOf', () => {
     });
   });
 
+  it('says that GitLab holds the merge, and never that nothing is open', () => {
+    const held = { host: 'gitlab', review: 'approved', isHeldByThreads: true } as const;
+
+    expect(saysOf({ facts: held })).toEqual([
+      'GitLab wants every comment resolved | Still open on GitLab, not on a line',
+    ]);
+    expect(saysOf({ facts: held, unresolved: 2 })).toEqual([
+      'GitLab wants every comment resolved | 2 open comments on files',
+    ]);
+  });
+
   it('holds nothing after a merge or a close', () => {
     for (const state of ['merged', 'closed'] as const) {
       expect(boxOf({ facts: { state } })).toEqual({ rows: [], passing: [] });

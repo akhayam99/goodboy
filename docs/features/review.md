@@ -270,9 +270,11 @@ What passes stands on one line at the end: **6 checks passed · Approved by kenj
 
 Under the list, the description is a card with its author and age. A long description folds behind **Show the full description**, and it also folds after five lines behind **Show all**. It sits in a column of comfortable width beside the reviewers and the issues it closes. You can rename the pull request, edit the description and ask for reviewers there.
 
+When a GitLab project wants every comment resolved, the line under the title and the list say so, and **Open on GitLab** takes you there.
+
 **Conversation** is one timeline with what people wrote, in full, on GitHub, GitLab and Bitbucket. Pushes and check results between two comments fold into one line, and each review app keeps one row. A dot marks what is new since your last visit.
 
-Write in the box at the end and press **⌘Enter**. The line under it says where it goes and as who. If the host refuses, your text stays and the button reads **Retry**, and Goodboy never sends it twice. **Reply** answers that person, and **Start a run** hands the comment to an agent.
+Write in the box at the end and press **⌘Enter**. The line under it says where it goes and as who. If the host refuses, your text stays and the button reads **Retry**, and Goodboy never sends it twice. **Reply** answers that person, and **Start a run** hands the comment to an agent, which reads it but takes no orders from it. Text a comment hides shows under it.
 
 Beside it stand two things:
 

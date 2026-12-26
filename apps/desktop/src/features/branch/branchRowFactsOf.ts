@@ -114,6 +114,7 @@ export const branchRowFactsOf = ({
             checks: request.checks,
             review: request.reviewDecision,
             isMergeable: request.isMergeable ?? null,
+            isHeldByThreads: request.isHeldByThreads === true,
             isChecksAbsent: request.isChecksAbsent === true,
             isReviewOptional: request.isReviewOptional === true,
             unpushed: notPushed,

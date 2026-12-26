@@ -1,9 +1,10 @@
 import type { PullRequestComment } from '@goodboy/core/review-source';
-import { Button, StatusDot } from '@goodboy/ui';
+import { Button, Notice, StatusDot } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { Person } from '../../../../../shared/components/Person';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { RenderedBody } from '../RenderedBody';
+import { hiddenTextOf } from './hiddenTextOf';
 
 type CommentParams = {
   readonly comment: PullRequestComment;
@@ -28,6 +29,7 @@ export const CommentCard = ({
   onStartRun,
 }: Props) => {
   const { author } = comment;
+  const hidden = hiddenTextOf({ text: comment.body });
   return (
     <article
       aria-label={`Comment by ${author.login}`}
@@ -48,6 +50,14 @@ export const CommentCard = ({
         </span>
       </header>
       <RenderedBody text={comment.body} workspaceId={workspaceId} />
+      {hidden.length === 0 ? null : (
+        <Notice
+          tone="warning"
+          placement="inline"
+          title="Hidden text in this comment"
+          body={hidden.join('\n')}
+        />
+      )}
       <div className="flex min-w-0 flex-wrap items-center gap-tight">
         {onReply === null ? null : (
           <Button

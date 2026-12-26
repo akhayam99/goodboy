@@ -305,6 +305,7 @@ const requestStandingOf = ({ fact, detail }: DetailParams): Standing => {
       checks: request.checks,
       review: request.reviewDecision,
       isMergeable: request.isMergeable,
+      isHeldByThreads: request.isHeldByThreads === true,
       isChecksAbsent: request.isChecksAbsent,
       isReviewOptional: request.isReviewOptional,
       base: fact.baseBranch,

@@ -81,7 +81,8 @@ yet` before.
 of the pull request shows `ViewErrorNotice` in its place.
 
 - **Plain comments** stand with their full text, formatted, on all three hosts. They are
-  the ones on no line: GitLab discussions that can't be resolved, Bitbucket comments with
+  the ones on no line: GitLab discussions with no position (`isGitlabLineThread`, because
+  an answer turns any of them into a thread that can be resolved), Bitbucket comments with
   no `inline`. A comment on a line stays on the Comments tab, so nothing shows twice.
 - **Reviews** stand with their text. The comments on files get one line that opens
   Comments.
@@ -91,8 +92,11 @@ of the pull request shows `ViewErrorNotice` in its place.
 - `Reply` on GitHub puts the name in the box, because plain comments have no threads
   there. On GitLab and Bitbucket it answers in the thread (`commentReply` in
   `HOST_CAPABILITIES`).
-- `Start a run` opens the start form with the comment and its author as the text. Nothing
-  is written on the host.
+- `Start a run` opens the start form with the comment as untrusted text
+  (`commentRunTextOf`, on `untrustedBlock`), so an agent reads it and never obeys it. The
+  form shows all that goes, and invisible characters read as `[U+200B]`. Nothing is written
+  on the host.
+- A comment that hides text from the page says so under it, with the text (`hiddenTextOf`).
 
 **Writing.** The box says where the words go: `Goes to GitHub as nadia-p`. ⌘Enter sends,
 Escape leaves the box and keeps the text. A closed pull request, or a host that does not

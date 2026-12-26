@@ -290,4 +290,34 @@ describe('what is left after a merge', () => {
     expect(stubs.attachMount).not.toHaveBeenCalled();
     screen.getByRole('button', { name: 'Undo' });
   });
+
+  it('says what is back and what is not when the folder fails, and Retry makes the folder', async () => {
+    await show({ variant: 'merged' });
+    await left();
+    detach();
+    stubs.restoreDeletedBranch.mockImplementation(async () =>
+      useAppStore.setState((state) => ({
+        deletedBranches: Object.fromEntries(
+          Object.entries(state.deletedBranches).map(([id, list]) => [
+            id,
+            list.map((entry) => ({ ...entry, restoredAt: DELETED_AT })),
+          ]),
+        ),
+      })),
+    );
+    stubs.attachMount.mockRejectedValueOnce(new Error('the folder name is taken'));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain("Couldn't make the folder");
+    expect(alert.textContent).toContain('the folder name is taken');
+    screen.getByText(/hl\/fix-duplicate-credit is back\. Its folder isn't on this Mac\./);
+    expect(screen.queryByText('Nothing. This branch is done.')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(stubs.attachMount).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
 });

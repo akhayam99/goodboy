@@ -56,6 +56,7 @@ export type RequestVerdictFacts = {
   readonly settledAge: string | null;
   readonly commentsRead: FactRead;
   readonly comments: number;
+  readonly isHeldByThreads: boolean;
   readonly waitingFixes: number;
   readonly checks: 'none' | 'pending' | 'failing' | 'green' | 'unknown';
   readonly failingChecks: number;
@@ -92,6 +93,7 @@ export const NO_VERDICT_FACTS: RequestVerdictFacts = {
   settledAge: null,
   commentsRead: 'read',
   comments: 0,
+  isHeldByThreads: false,
   waitingFixes: 0,
   checks: 'none',
   failingChecks: 0,
@@ -124,8 +126,12 @@ type StepKindParams = FactsParams & {
   readonly step: BranchStepKind | 'working';
 };
 
-const askKindOf = ({ facts }: FactsParams): RequestVerdictKind =>
-  facts.review === 'changes_requested' ? 'askAgain' : 'notAsked';
+const askKindOf = ({ facts }: FactsParams): RequestVerdictKind => {
+  if (facts.isHeldByThreads) {
+    return 'toFix';
+  }
+  return facts.review === 'changes_requested' ? 'askAgain' : 'notAsked';
+};
 
 const stepKindOf = ({ step, facts }: StepKindParams): RequestVerdictKind => {
   switch (step) {
@@ -193,6 +199,9 @@ const openKindOf = ({ facts }: FactsParams): RequestVerdictKind => {
   if (facts.unpushed > 0) {
     return 'toPush';
   }
+  if (facts.isHeldByThreads) {
+    return 'toFix';
+  }
   if (facts.commentsRead !== 'read') {
     return facts.commentsRead === 'failed' ? 'commentsUnread' : 'checking';
   }
@@ -241,6 +250,11 @@ const failedWordOf = ({ facts }: FactsParams): string =>
     ? 'Checks failed'
     : `${countNoun({ count: facts.failingChecks, one: 'check' })} failed`;
 
+const OPEN_ON_GITLAB = 'comments open on GitLab';
+
+const isHeldElsewhere = ({ facts }: FactsParams): boolean =>
+  facts.isHeldByThreads && facts.comments === 0;
+
 const thingsToFixOf = ({ facts }: FactsParams): ReadonlyArray<string> => {
   const things = [
     ...(facts.comments > 0 ? [commentsWordOf({ facts })] : []),
@@ -248,6 +262,7 @@ const thingsToFixOf = ({ facts }: FactsParams): ReadonlyArray<string> => {
       ? [countNoun({ count: failingCountOf({ facts }), one: 'check' })]
       : []),
     ...(facts.hasConflicts ? ['conflicts'] : []),
+    ...(isHeldElsewhere({ facts }) ? [OPEN_ON_GITLAB] : []),
   ];
   return things.length === 0 ? ['a reviewer asked for changes'] : things;
 };
@@ -334,7 +349,10 @@ const toFixShortOf = ({ facts }: FactsParams): string => {
   if (failingCountOf({ facts }) > 0) {
     return failedWordOf({ facts });
   }
-  return facts.comments > 0 ? `${commentsWordOf({ facts })} to fix` : 'Changes requested';
+  if (facts.comments > 0) {
+    return `${commentsWordOf({ facts })} to fix`;
+  }
+  return facts.isHeldByThreads ? 'Comments open on GitLab' : 'Changes requested';
 };
 
 const withAgeOf = ({ facts, word, link }: AgeParams): string =>
