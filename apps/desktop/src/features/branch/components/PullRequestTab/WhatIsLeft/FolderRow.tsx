@@ -47,7 +47,7 @@ export const FolderRow = ({ action, controls, worktreePath, isOriginGoing, onSiz
   const size = bytes === null ? null : formatBytes({ bytes });
   const goes = [
     size,
-    'Files that git ignores go too',
+    'Installed packages and build output go too',
     isOriginGoing ? 'So does the branch on origin, by your after-merge setting' : null,
   ]
     .filter((part) => part !== null)

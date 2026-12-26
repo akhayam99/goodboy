@@ -17,6 +17,7 @@ export const deleteFolderAndBranch = async ({ facts, env, isOnItsPage }: Params)
     expectedBranch: facts.branch,
     mergedHeadSha: facts.mergedHeadSha ?? null,
     isRequested: true,
+    isRemovalRequired: true,
   });
   if (outcome.kind !== 'deleted') {
     throw new Error(cleanUpRefusalOf({ outcome, label: facts.label }));

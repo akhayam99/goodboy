@@ -187,7 +187,7 @@ describe('what is left after a merge', () => {
   it('says the size and what goes, and deletes in one press with no question', async () => {
     await show({ variant: 'merged' });
     const block = await left();
-    await within(block).findByText(/Files that git ignores go too/);
+    await within(block).findByText(/Installed packages and build output go too/);
     await within(block).findByText(/412 MB/);
     expect(document.querySelector('[data-branch-primary]')).toBeNull();
 

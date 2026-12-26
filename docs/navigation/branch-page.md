@@ -256,7 +256,7 @@ here (`useFirstTabAfterMerge`), and `WhatIsLeft` takes the place of the list. Ea
 shows only while it is true:
 
 1. **The folder and the branch**: `Delete folder and branch` (`diff.removeWorktree`). It
-   asks nothing here, because the row says the size and that files git ignores go too, and
+   asks nothing here, because the row says the size and that installed packages and build output go too, and
    that the branch on origin goes when the after-merge setting says so. In a row menu the
    question stays (`mount.cleanUp`).
 2. **The ticket**: `HL-204 is still In progress`, with `Move to Done` (`moveTrackerAction`).
@@ -265,7 +265,7 @@ shows only while it is true:
    (`hasOtherOpenBranchOf`).
 
 - The delete is `runAfterMergeCleanup`. It refuses, says why and keeps everything when a
-  file isn't committed, a commit is not in the base, an agent works there, the branch
+  file isn't committed, a file git ignores exists only there (it names it), a commit is not in the base, an agent works there, the branch
   moved, or Goodboy did not create the branch. The other rows still work.
 - `DeletedLine` says what went, with `Undo` (`restoreFolderAndBranch`): the branch comes
   back from the keep ref and the folder is made again, so ignored files do not return.
