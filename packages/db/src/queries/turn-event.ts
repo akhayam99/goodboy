@@ -252,6 +252,33 @@ export const insertTurnEventsBatch = async (
   );
 };
 
+type InsertLiveParams = {
+  readonly db: Database;
+  readonly inserts: ReadonlyArray<PendingTurnEventInsert>;
+};
+
+export const insertLiveTurnEvents = async ({ db, inserts }: InsertLiveParams): Promise<void> => {
+  const rows = inserts.flatMap(({ id, sessionId, agentId, event }) => {
+    const payload = serializeTurnEvent({ event });
+    return payload === null ? [] : [[id, sessionId, agentId, payload, eventTimestamp(event)]];
+  });
+  if (rows.length === 0) {
+    return;
+  }
+  await db.execute(
+    `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at)
+     SELECT incoming.column1, incoming.column2, incoming.column3, incoming.column4, incoming.column5
+       FROM (VALUES ${rows.map(() => '(?, ?, ?, ?, ?)').join(', ')}) AS incoming
+      WHERE EXISTS (
+        SELECT 1 FROM live_agents
+          JOIN sessions ON sessions.id = live_agents.session_id
+         WHERE live_agents.id = incoming.column3 AND sessions.deleted_at IS NULL
+      )
+     ON CONFLICT(id) DO NOTHING`,
+    rows.flat(),
+  );
+};
+
 type ListLatestParams = {
   readonly db: Database;
   readonly agentId: AgentId;

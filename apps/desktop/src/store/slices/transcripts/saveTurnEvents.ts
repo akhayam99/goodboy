@@ -1,6 +1,6 @@
 import {
+  insertLiveTurnEvents,
   insertTurnEventsBatch,
-  listDeletedAgentIds,
   type PendingTurnEventInsert,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -29,15 +29,8 @@ export type TurnEventsSaveResult = {
   readonly error: unknown;
 };
 
-const withoutDeletedAgents = async ({ rows }: RowsParams): Promise<Rows> => {
-  const agentIds = [...new Set(rows.map((row) => row.agentId))];
-  const deleted = new Set(await listDeletedAgentIds({ db: tauriDatabase, agentIds }));
-  return rows.filter((row) => !deleted.has(row.agentId));
-};
-
-const insertLate = async ({ rows }: RowsParams): Promise<void> => {
-  await insertTurnEventsBatch(tauriDatabase, await withoutDeletedAgents({ rows }));
-};
+const insertLate = ({ rows }: RowsParams): Promise<void> =>
+  insertLiveTurnEvents({ db: tauriDatabase, inserts: rows });
 
 const halvesOf = ({ rows }: RowsParams): ReadonlyArray<Rows> => {
   const middle = Math.ceil(rows.length / 2);

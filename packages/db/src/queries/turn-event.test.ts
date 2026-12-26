@@ -14,6 +14,7 @@ import {
   findUndecidedPermissionAsk,
   insertTurnEvent,
   insertTurnEventsBatch,
+  insertLiveTurnEvents,
   listAgentRunIdsForSession,
   listTurnEventEntriesForAgent,
   listLatestTurnEventsForAgent,
@@ -94,6 +95,37 @@ describe('turn event queries', () => {
 
     const stored = await listTurnEventEntriesForAgent({ db, agentId });
     expect(stored.map((entry) => entry.id)).toEqual(['event-1', 'event-2']);
+  });
+
+  it('writes the live events in order, once, and none of a deleted agent or session', async () => {
+    const entryOf = ({
+      id,
+      owner = agentId,
+    }: {
+      readonly id: string;
+      readonly owner?: AgentId;
+    }) => ({
+      id,
+      sessionId,
+      agentId: owner,
+      event: { kind: 'user_text' as const, runId, text: id, at },
+    });
+    const idsOf = async (owner: AgentId) =>
+      (await listTurnEventEntriesForAgent({ db, agentId: owner })).map((entry) => entry.id);
+    await db.execute('UPDATE agents SET deleted_at = 1 WHERE id = ?', [otherAgentId]);
+    const gone = entryOf({ id: 'gone', owner: otherAgentId });
+
+    await insertLiveTurnEvents({ db, inserts: [entryOf({ id: 'one' }), gone] });
+    await insertLiveTurnEvents({
+      db,
+      inserts: [entryOf({ id: 'one' }), entryOf({ id: 'two' }), entryOf({ id: 'three' })],
+    });
+    expect(await idsOf(agentId)).toEqual(['one', 'two', 'three']);
+    expect(await idsOf(otherAgentId)).toEqual([]);
+
+    await db.execute('UPDATE sessions SET deleted_at = 1 WHERE id = ?', [sessionId]);
+    await insertLiveTurnEvents({ db, inserts: [entryOf({ id: 'four' })] });
+    expect(await idsOf(agentId)).toEqual(['one', 'two', 'three']);
   });
 
   it('counts only user_text payloads for the requested agent', async () => {
