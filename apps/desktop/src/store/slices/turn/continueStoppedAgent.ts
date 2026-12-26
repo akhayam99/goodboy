@@ -2,6 +2,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
 import { READ_ONLY_RUN_MESSAGE } from '../../../features/workflows/orchestratorCopy';
 import { autoRetryRouteOf } from './autoRetryRouteOf';
+import { AUTO_CONFINED_ROLE } from './confinedRoleOf';
 import { resumeAfterRestart } from './resumeAfterRestart';
 import { withStepBoundary } from './kickoff';
 import { leadContinueMessageOf } from './continueLead/leadContinueMessageOf';
@@ -45,10 +46,7 @@ export const continueStoppedAgent = (get: GetFn) => {
         return;
       }
     }
-    const isLead = (get().autoTreeViews[sessionId] ?? []).some(
-      (view) => view.tree.rootAgentId === agentId,
-    );
-    if (isLead) {
+    if (agent?.kind === AUTO_CONFINED_ROLE) {
       await get().loadAutoTrees({ sessionId });
     }
     const text = leadContinueMessageOf({

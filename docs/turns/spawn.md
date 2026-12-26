@@ -107,12 +107,14 @@ refused cancel for a run already gone counts as `exited`.
   `stalled` after 5 s (**Still stopping** with **Force stop**, the same call
   again). A request for an earlier run never counts.
 
-### A session with a Lead
+### A stop with a Lead
 
-`stopWork` with scope `session` stops each Lead at work first (`stopLeadsAtWork`, `isTreeAtWork`),
-then the other agents. An agent of a Lead cancelled alone comes back as a result and wakes the Lead
+`stopWork` stops each Lead at work first (`stopLeadsAtWork`, `isTreeAtWork`), then the other agents:
+the Leads of one session, or of every session this window has loaded with scope `all`. An agent of a Lead cancelled alone comes back as a result and wakes the Lead
 for a new paid turn. `stopLeadRun` is the one stop of a Lead: its page, its row (`agent.stop`) and
-`stopWork` call it. The phone and the voice call the same tree port. Scope `all` does not stop trees.
+`stopWork` call it. The phone and the voice call the same tree port. A Lead
+that only waits for the person stays. A stopped tree holds no lease (`isStoppedAndQuiet`), so
+**Continue** goes out at once after a relaunch.
 `continueStoppedAgent` on a stopped Lead names the agents of the last stop (`leadContinueMessageOf`).
 
 ### Leaving everything
