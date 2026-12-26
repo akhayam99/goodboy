@@ -11,8 +11,8 @@ Goodboy runs your tasks on the coding agents you already pay for. This page says
 - A provider is a CLI on your machine, or an API key that runs through OpenCode.
   Goodboy finds the CLI on your `PATH`, starts it in a hidden terminal and reads
   what it prints
-- Goodboy runs the provider's own sign-in, so your credentials never pass through
-  Goodboy. API keys sit in the system keychain
+- You sign in with the provider's own sign-in flow. API keys sit in the system
+  keychain
 - One row per provider says what the app knows about it, in a Rust table and a
   TypeScript table that a test keeps equal. Code branches on a flag of that row,
   never on a provider id
