@@ -5,6 +5,7 @@ import type {
   IsoDateTime,
   MountId,
   MountPullRequestLink,
+  ProjectId,
   PrSeriesMembership,
   SessionExternalTask,
   SessionId,

@@ -2,15 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { ArrowUpToLine } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE, InlineConfirm, Tooltip, formatError } from '@goodboy/ui';
-import type { MountId, SessionExternalTask, SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { useResolution } from '../../../providers/hooks/useResolution';
 import { taskModelAgentSpawnConfig } from '../../../session/taskModelAgentSpawnConfig';
 import type { AgentSpawnConfigValue } from '../../../session/agentSpawnConfigValue';
 import { useWorktreeStatuses } from '../../../session/hooks/useWorktreeStatuses';
-import {
-  closingIssueReferences,
-  type ClosingIssueReference,
-} from '../../github/closingIssueReferences';
+import type { ClosingIssueReference } from '../../github/closingIssueReferences';
 import type { LocalBranchInfo } from '../../../worktree/worktree';
 import { useToast } from '../../../../shared/components/Toast';
 import { branchPushFactsOf } from '../../../../shared/lib/branchPushState';
@@ -35,6 +32,7 @@ import { ReviewSettings } from './ReviewSettings';
 import { ReviewTextCard } from './ReviewTextCard';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { ScribeBar } from './ScribeBar';
+import { useClosingReferences } from './useClosingReferences';
 import { useCreateReviewBases } from './useCreateReviewBases';
 import { useScribeJob } from './useScribeJob';
 import type {
@@ -83,8 +81,6 @@ type TextSnapshot = {
 
 const IDLE: Phase = { kind: 'idle' };
 
-const NO_TASKS: ReadonlyArray<SessionExternalTask> = [];
-
 export const CreateReviewForm = ({
   sessionId,
   mountId = null,
@@ -106,7 +102,6 @@ export const CreateReviewForm = ({
   const { showToast } = useToast();
   const repo = useSessionRepo({ sessionId, mountId });
   const branch = repo?.branch ?? null;
-  const projectId = repo?.projectId ?? null;
   const scribeMountId = mountId ?? repo?.mountId ?? null;
   const job = useScribeJob({ mountId: scribeMountId });
   const requestScribe = useAppStore((state) => state.requestScribe);
@@ -159,14 +154,7 @@ export const CreateReviewForm = ({
     [bases.branches, loadBases],
   );
 
-  const linkedTasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
-  const references = useMemo(
-    () =>
-      closingIssueReferences({ tasks: linkedTasks, projectId, branch, body }).filter(
-        (reference) => !dismissed.includes(reference.number),
-      ),
-    [body, branch, dismissed, linkedTasks, projectId],
-  );
+  const references = useClosingReferences({ sessionId, repo, body, dismissed });
 
   const statusTargets = useMemo(
     () => (repo === null ? [] : [{ worktreePath: repo.worktreePath }]),

@@ -13,12 +13,18 @@ type MountParams = Pick<SessionProjectMount, 'projectId' | 'isAttached'>;
 
 const mountAt = ({ projectId, isAttached }: MountParams): SessionProjectMount => ({
   mountId: brandId<MountId>({ value: `mount-${projectId}` }),
+  sessionId: aSession().id,
   projectId,
   mountName: projectId,
   worktreePath: `/work/${projectId}`,
+  lastWorktreePath: null,
   branch: BRANCH,
   repoRoot: `/repo/${projectId}`,
+  baseBranch: 'main',
+  parallelIndex: 0,
   isAttached,
+  diskState: 'present',
+  revision: 1,
 });
 
 const OLD_ROW: SessionExternalTask = {
