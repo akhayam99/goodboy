@@ -422,6 +422,7 @@ export const BrandLookupScene = () => {
       lookup={
         <InboxLookupGroup
           lookup={LOOKUP}
+          workspaceId={WORKSPACE_ID}
           workspaceName={BRAND_WORKSPACE_NAME}
           selectedKey={LOOKUP_RECORD.key}
           onSelect={noop}

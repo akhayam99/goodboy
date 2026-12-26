@@ -107,8 +107,8 @@ and it stops when the last frame that holds it closes (`SignInDesk` in
 The page gets the kind of the end (`SignInOutcome`), never the words of `gh`. The
 sign in stays with `gh`: Goodboy never sees that token.
 
-A missing right (`right="workflow"`) runs `gh auth refresh --scopes workflow`. Rust
-refuses any other right. **Use a token** is the quiet way, and the only one for a
+A missing right (`right="workflow"` or `right="repo"`) runs
+`gh auth refresh --scopes <right>`. Rust refuses any other right. **Use a token** is the quiet way, and the only one for a
 second account in one workspace.
 
 `gh_account_proof` reads who it is and the rights from the `X-OAuth-Scopes` header,
@@ -119,10 +119,31 @@ A clone of a private repository opens this frame under its line
 (`GithubDoorContext`, filled in `App.tsx`) and goes on by itself. GitLab and
 Bitbucket clones still name the command to run.
 
+## The doors
+
+`ToolDoor` opens the frame of any tool, GitHub included, where something is missing.
+What only reads goes on by itself after. What leaves this Mac never does: the
+button comes back and the person presses it.
+
+| Door                                                | Where                                                                | After                                                       |
+| --------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| An agent reads a tool that isn't connected          | above the message box, in every chat of the session (`ToolNeedDock`) | the read goes on, see [query-bridge.md](../query-bridge.md) |
+| A pasted issue or a search finds no tool            | `LookupStatusRow`, in Tasks and Search                               | the lookup runs again                                       |
+| A tool refuses its key in Tasks                     | `TaskFailureLine`                                                    | the tasks load again                                        |
+| A record of a tool that was disconnected            | `FocusedTaskBody`                                                    | the record loads                                            |
+| Checks or a merge request that the token can't read | `AccessNotice`                                                       | it reads again                                              |
+| A push that GitHub refuses for `workflow`           | `PushRightNotice`, `missingPushRightOf`                              | the person pushes again                                     |
+| A Slack reply without `chat:write`                  | `SlackDraftCard`                                                     | the person sends again                                      |
+
+Several agents of a chat that miss the same tool share one card (`toolNeeds` in
+the store, `addToolNeed`). **Go on without it** answers them all and asks no more in
+that session. A window that didn't connect the tool drops the card too.
+
 ## Scenes
 
 `?scene=connect-gitlab-open`, `-paste`, `-wrong`, `-refused`, `-offline`, `-weak`,
 `-ended`, `-other` and `-done`. `?scene=connect-github-install`, `-code`, `-waiting`,
 `-right`, `-unseen` and `-done`. `?scene=connect-linear-open`, `connect-linear-done`,
 `connect-bitbucket-open`, `connect-jira-choose`, `connect-sentry-open` and
-`connect-slack-weak`.
+`connect-slack-weak`. `?scene=connect-chat-need` is the card in a chat. `?scene=accounts-list`,
+`accounts-repair`, `accounts-first` and `accounts-no-workspace` are the list.

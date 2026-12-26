@@ -82,7 +82,7 @@ export const GithubConnect = ({
       steps={githubStepsOf({
         phase,
         errorId,
-        rightWhy: right === null ? null : 'This branch changes a workflow file.',
+        right,
         onInstall: () => void signIn.install(),
         onOpenCliPage: () => openLink({ url: CLI_PAGE, sessionId: null, place: 'outside' }),
         onLook: () => void look(),

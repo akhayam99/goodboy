@@ -2,8 +2,7 @@ import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
-import { ConnectTool } from '../../../connect/ConnectTool';
-import { GithubConnect } from '../../../connect/tools/GithubConnect';
+import { ToolDoor } from '../../../connect/ToolDoor';
 import type { ConnectionToolId } from '../../model/connectionState';
 import { ToolGlyph } from './ToolGlyph';
 
@@ -23,22 +22,7 @@ export const AlsoConnects = ({ workspaceId, tools, hasSome }: Props) => {
     <div className="flex min-w-0 flex-col gap-default">
       {open === null ? null : (
         <div className="min-w-0 max-w-[var(--form)]">
-          {open === 'github' ? (
-            <GithubConnect
-              workspaceId={workspaceId}
-              repo={null}
-              right={null}
-              why={null}
-              hasHead
-              isFlat={false}
-              shouldTakeFocus
-              shouldAskAtOnce
-              onDone={close}
-              onClose={close}
-            />
-          ) : (
-            <ConnectTool workspaceId={workspaceId} tool={open} onDone={close} onClose={close} />
-          )}
+          <ToolDoor workspaceId={workspaceId} tool={open} onDone={close} onClose={close} />
         </div>
       )}
       {rest.length === 0 ? null : (

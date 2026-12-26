@@ -7,11 +7,13 @@ import { loadIntegrations } from './loadIntegrations';
 import { noteToolUseCounts } from './noteToolUseCounts';
 import { refreshViewerIdentity } from './refreshViewerIdentity';
 import { saveToolConnection } from './saveToolConnection';
+import { createToolNeedsSlice } from '../tool-needs';
 import { updateSlackConfig } from './updateSlackConfig';
 import type { SliceDeps } from '../../slice-types';
 
 export const createIntegrationsSlice = ({ set, get }: SliceDeps) => {
   return {
+    ...createToolNeedsSlice({ set, get }),
     loadIntegrations: loadIntegrations(set, get),
     refreshViewerIdentity: refreshViewerIdentity({ set, get }),
     checkTools: checkTools({ set, get }),

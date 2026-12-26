@@ -5,10 +5,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { WorkspaceIssueLookup } from '../../../integrations/hooks/useWorkspaceIssueLookup';
 import type { LookupHit } from '../../../integrations/issueCode/lookupIssueByCode';
 
-const { openIntegration } = vi.hoisted(() => ({ openIntegration: vi.fn() }));
-vi.mock('../../../integrations/openIntegration', () => ({ openIntegration }));
-
+import { brandId, type WorkspaceId } from '@goodboy/types';
 import { InboxLookupGroup } from './InboxLookupGroup';
+
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'harborline' });
 
 afterEach(cleanup);
 
@@ -45,6 +45,7 @@ describe('InboxLookupGroup', () => {
     render(
       <InboxLookupGroup
         lookup={lookup({ state: { status: 'loading', key: 'CAS-231#0' } })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}
@@ -62,6 +63,7 @@ describe('InboxLookupGroup', () => {
           state: { status: 'loading', key: 'CAS-231#0' },
           loadingProviders: ['linear', 'jira'],
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}
@@ -101,6 +103,7 @@ describe('InboxLookupGroup', () => {
             },
           },
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}
@@ -137,6 +140,7 @@ describe('InboxLookupGroup', () => {
             },
           },
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={onSelect}
@@ -168,6 +172,7 @@ describe('InboxLookupGroup', () => {
             },
           },
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}
@@ -178,7 +183,7 @@ describe('InboxLookupGroup', () => {
     expect(screen.getAllByRole('option')).toHaveLength(1);
   });
 
-  it('offers Sign in again for a rejected key and Retry for a network failure', () => {
+  it('offers to renew a rejected key and Retry for a network failure', () => {
     const retry = vi.fn();
     render(
       <InboxLookupGroup
@@ -209,16 +214,14 @@ describe('InboxLookupGroup', () => {
             },
           },
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Linear stopped accepting your key. Sign in again' }),
-    );
-    expect(openIntegration).toHaveBeenCalledWith({ tool: 'linear' });
+    screen.getByRole('button', { name: 'Linear stopped accepting your key. Renew it' });
     fireEvent.click(screen.getByRole('button', { name: /Retry$/ }));
     expect(retry).toHaveBeenCalled();
   });
@@ -236,14 +239,14 @@ describe('InboxLookupGroup', () => {
             },
           },
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}
       />,
     );
-    expect(
-      screen.getByText('CAS-231 looks like a Linear or Jira issue. Connect one to look it up.'),
-    ).toBeDefined();
+    screen.getByRole('button', { name: 'CAS-231 could be in Linear. Connect Linear' });
+    screen.getByRole('button', { name: 'CAS-231 could be in Jira. Connect Jira' });
 
     rerender(
       <InboxLookupGroup
@@ -255,6 +258,7 @@ describe('InboxLookupGroup', () => {
             value: { route: { kind: 'no-repo', label: '#482' }, result: { hits: [], misses: [] } },
           },
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}
@@ -292,6 +296,7 @@ describe('InboxLookupGroup', () => {
             },
           },
         })}
+        workspaceId={WORKSPACE_ID}
         workspaceName="Harborline"
         selectedKey={null}
         onSelect={vi.fn()}

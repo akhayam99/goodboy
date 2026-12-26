@@ -20,15 +20,7 @@ import {
 import type { GithubRight } from '../../../integrations/github/signIn';
 import { GithubConnect } from './index';
 
-type Status = {
-  readonly available: boolean;
-  readonly mode: string;
-  readonly version: string;
-  readonly user: string | null;
-  readonly scopes: ReadonlyArray<string>;
-};
-
-const ABSENT: Status = {
+const ABSENT = {
   available: true,
   mode: 'absent',
   version: '2.102.0',
@@ -62,7 +54,7 @@ type ShowParams = {
 };
 
 type WireParams = {
-  readonly status?: Status;
+  readonly status?: typeof ABSENT | typeof SIGNED_IN;
   readonly proof?: unknown;
 };
 

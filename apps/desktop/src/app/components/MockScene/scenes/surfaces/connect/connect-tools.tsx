@@ -1,3 +1,4 @@
+import { ChatNeedScene } from './ChatNeedScene';
 import { ToolFrameScene } from './ToolFrameScene';
 
 export const CONNECT_TOOLS_SCENES = {
@@ -6,5 +7,6 @@ export const CONNECT_TOOLS_SCENES = {
   'connect-bitbucket-open': () => <ToolFrameScene tool="bitbucket" />,
   'connect-jira-choose': () => <ToolFrameScene tool="jira" hasPaste />,
   'connect-sentry-open': () => <ToolFrameScene tool="sentry" />,
+  'connect-chat-need': () => <ChatNeedScene />,
   'connect-slack-weak': () => <ToolFrameScene tool="slack" need="write" hasPaste />,
 };

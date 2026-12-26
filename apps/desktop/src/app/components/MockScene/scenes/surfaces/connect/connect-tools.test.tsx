@@ -20,6 +20,7 @@ const SAYS: ReadonlyArray<readonly [keyof typeof CONNECT_TOOLS_SCENES, string]> 
   ['connect-bitbucket-open', 'read:repository:bitbucket'],
   ['connect-jira-choose', 'Which project?'],
   ['connect-sentry-open', 'event:read'],
+  ['connect-chat-need', "Linear isn't connected here"],
   ['connect-slack-weak', "This token can read, but it can't reply"],
 ];
 

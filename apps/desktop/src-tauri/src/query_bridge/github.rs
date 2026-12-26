@@ -6,7 +6,7 @@ use super::mount::MountRow;
 use crate::github::{read_token, run_gh, GhRunResult};
 use crate::remote_auth::run_git_authenticated;
 
-const NOT_CONNECTED: &str =
+pub(super) const NOT_CONNECTED: &str =
     "github is not connected: paste a personal API key in Goodboy, or sign in with `gh auth login`";
 const NO_SESSION: &str = "no session context: this command only works inside a Goodboy agent turn";
 const NO_WORKTREE: &str = "this mount has no worktree on disk: attach it before pushing";

@@ -5,6 +5,7 @@ import type {
   IntegrationCredentialId,
   IntegrationCredentialUsage,
 } from '@goodboy/types';
+import { toolNeedsInitialState, type ToolNeedsState } from '../tool-needs/state';
 import type { ToolUseCounts } from './toolUses';
 
 export type IntegrationKeyStatus = 'works' | 'missing' | 'refused' | 'unanswered';
@@ -15,7 +16,7 @@ export type IntegrationKeyCheck = {
   readonly failedAt?: number;
 };
 
-export type IntegrationsState = {
+export type IntegrationsState = ToolNeedsState & {
   readonly workspaceIntegrations: Readonly<Record<WorkspaceId, ReadonlyArray<IntegrationBinding>>>;
   readonly integrationCredentials: ReadonlyArray<IntegrationCredential>;
   readonly integrationCredentialUsage: IntegrationCredentialUsage;
@@ -25,6 +26,7 @@ export type IntegrationsState = {
 };
 
 export const integrationsInitialState: IntegrationsState = {
+  ...toolNeedsInitialState,
   workspaceIntegrations: {},
   integrationCredentials: [],
   integrationCredentialUsage: {},

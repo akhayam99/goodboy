@@ -133,6 +133,8 @@ Goodboy asks each tool whether your key still works. A key that ended or was rem
 
 Every tool connects in three steps: the page where the key is made, a paste, and the proof with your name and what the key can do. An account this Mac already has comes first, in one button. The page asks to read. Another button asks to write too. GitHub needs no token: you give a short code to github.com and come back signed in. A Mac without the GitHub CLI installs it in the same place.
 
+Where a tool is missing, the same steps open there: in a chat whose agent needs it, on a pasted issue, on a record, on checks. What only reads goes on by itself after. A push or a reply waits for you.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-light.webp" alt="The GitHub page in Accounts: what GitHub does in Harborline (Your pull requests, Reviews waiting on you and Issues in Tasks), the all workspaces account connected as harborline-bot with a personal API key, and Use a different key for Harborline">

@@ -291,6 +291,27 @@ describe('BranchHeader push failure', () => {
     return { fixBranchPushWithAgent, prefillBranchPushTerminal };
   };
 
+  it('names the right that GitHub misses, and never pushes by itself', async () => {
+    withRequest(open);
+    status = upstreamAt({ ahead: 2, behind: 0 });
+    failPushWith({
+      error:
+        '! [remote rejected] feat/export (refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)',
+    });
+    renderHeader({ pr: open });
+    fireEvent.click(screen.getByRole('button', { name: /^Push/ }));
+
+    await screen.findByText('GitHub asks for one more right: workflow');
+    screen.getByText('It changes a workflow file, so nothing was pushed.');
+    expect(screen.queryByRole('button', { name: 'Fix with an agent' })).toBeNull();
+    screen.getByRole('button', { name: 'Retry' });
+    const { pushBranch } = useAppStore.getState();
+    stubStoryInvoke({ gh_status: { available: false }, gh_install_way: 'homebrew' });
+    fireEvent.click(screen.getByRole('button', { name: 'Add this right' }));
+    await screen.findByRole('region', { name: 'Connect GitHub' });
+    expect(pushBranch).toHaveBeenCalledOnce();
+  });
+
   it('offers Fix with an agent and Open in Terminal beside Retry when a plain push fails', async () => {
     withRequest(open);
     status = upstreamAt({ ahead: 2, behind: 0 });

@@ -1,107 +1,47 @@
-import { REVIEW_SOURCE_LABEL } from '@goodboy/core/review-source';
-import { Button, CommandPreview, CopyButton, Notice } from '@goodboy/ui';
-import { NAMES } from '../../../shared/utils/names';
+import type { WorkspaceId } from '@goodboy/types';
+import { Button } from '@goodboy/ui';
+import { AccessNotice } from '../../connect/AccessNotice';
 import type { ChecksHost } from '../checksViewOf';
 
+type Host = ChecksHost | 'github';
+
 type Props = {
-  readonly host: ChecksHost | 'github';
+  readonly workspaceId: WorkspaceId;
+  readonly host: Host;
   readonly repoName: string;
-  readonly isTokenBound: boolean;
   readonly isChecking: boolean;
   readonly error: string | null;
-  readonly onOpenSettings: () => void;
   readonly onCheckAgain: () => void;
 };
 
-const REFRESH_COMMAND = 'gh auth refresh -s repo';
+const BODY = {
+  github: "This GitHub access can't read checks.",
+  gitlab: 'The GitLab token needs the api right.',
+  bitbucket: "This Bitbucket token can't read pipelines.",
+} as const satisfies Record<Host, string>;
 
 export const ChecksDeniedNotice = ({
+  workspaceId,
   host,
   repoName,
-  isTokenBound,
   isChecking,
   error,
-  onOpenSettings,
   onCheckAgain,
-}: Props) => {
-  const label = REVIEW_SOURCE_LABEL[host];
-  if (host === 'gitlab') {
-    return (
-      <Notice
-        tone="warning"
-        placement="inline"
-        title={`Allow pipeline access for ${repoName}`}
-        body="The GitLab token can't read pipelines. Give it the `api` scope."
-        detail={error}
-        actions={
-          <>
-            <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-              Open GitLab in {NAMES.accounts}
-            </Button>
-            <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>
-              Check again
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-  if (host !== 'github') {
-    return (
-      <Notice
-        tone="warning"
-        placement="inline"
-        role="alert"
-        title={`Allow checks access for ${repoName}`}
-        body={error ?? `${label} did not let Goodboy read checks`}
-        actions={
-          <>
-            <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-              Open {label} in {NAMES.accounts}
-            </Button>
-            <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>
-              Check again
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-  return (
-    <Notice
-      tone="warning"
-      placement="inline"
-      title={`Allow checks access for ${repoName}`}
-      body="This GitHub access can't read checks."
-      detail={error}
-      actions={
-        <>
-          {isTokenBound ? (
-            <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-              Open GitHub in {NAMES.accounts}
-            </Button>
-          ) : null}
-          <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>
-            Check again
-          </Button>
-        </>
-      }
-    >
-      {isTokenBound ? (
-        <p className="text-meta text-muted-foreground">
-          Give the token read access to checks and commit statuses.
-        </p>
-      ) : (
-        <div className="flex min-w-0 flex-col items-start gap-tight">
-          <p className="text-meta text-muted-foreground">
-            Run this in a terminal, then check again.
-          </p>
-          <div className="flex min-w-0 items-center gap-1">
-            <CommandPreview command={REFRESH_COMMAND} />
-            <CopyButton presentation="icon" value={REFRESH_COMMAND} label="Copy command" />
-          </div>
-        </div>
-      )}
-    </Notice>
-  );
-};
+}: Props) => (
+  <AccessNotice
+    workspaceId={workspaceId}
+    tool={host}
+    need="write"
+    right={host === 'github' ? 'repo' : null}
+    title={`Allow ${host === 'gitlab' ? 'pipeline' : 'checks'} access for ${repoName}`}
+    body={BODY[host]}
+    detail={error}
+    openLabel="Give it access"
+    actions={
+      <Button variant="secondary" size="sm" isBusy={isChecking} onClick={onCheckAgain}>
+        Check again
+      </Button>
+    }
+    onDone={onCheckAgain}
+  />
+);

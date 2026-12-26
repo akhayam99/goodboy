@@ -10,4 +10,5 @@ export const settleGithubSignIn =
   async (): Promise<void> => {
     await refreshEveryGithubConnection({ get });
     void get().sweepRequests();
+    void get().meetToolNeeds({ workspaceId: null, tool: 'github' });
   };

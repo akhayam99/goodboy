@@ -54,7 +54,7 @@ test('renew a missing key under its own row in Accounts', async ({ page, context
   await frame.getByRole('button', { name: 'Paste' }).click();
 
   await expect(frame.getByText('Checked and saved')).toBeVisible();
-  await frame.getByRole('button', { name: 'Done' }).click();
+  await tools.getByRole('button', { name: 'Close' }).click();
   await expect(tools.getByRole('button', { name: 'Linear, Works' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Accounts' })).toBeVisible();
 });
@@ -66,4 +66,22 @@ test('add a tool from Accounts and stay on the page', async ({ page }) => {
   await expect(frame.getByRole('button', { name: 'Open Slack' })).toBeVisible();
   await frame.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('button', { name: 'Connect Slack' })).toBeVisible();
+});
+
+test('a chat asks for the tool an agent misses, and gives its place back', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openScene({ page, scene: 'connect-chat-need' });
+  await expect(page.getByText("Linear isn't connected here")).toBeVisible();
+  await page.getByRole('button', { name: 'Connect Linear' }).click();
+  const frame = page.getByRole('region', { name: 'Connect Linear' });
+  await frame.getByRole('button', { name: 'I have a key' }).click();
+  await page.evaluate(() => navigator.clipboard.writeText('stand-in-key'));
+  await frame.getByRole('button', { name: 'Paste' }).click();
+  await expect(frame.getByText('Checked and saved')).toBeVisible();
+  await frame.getByRole('button', { name: 'Close' }).click();
+  await expect(frame).toHaveCount(0);
+  await expect(page.getByText("Linear isn't connected here")).toHaveCount(0);
 });

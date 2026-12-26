@@ -1,5 +1,5 @@
 import { Button, CopyButton, ICON_SIZE } from '@goodboy/ui';
-import type { GithubSignInOutcome } from '../../../integrations/github/signIn';
+import type { GithubRight, GithubSignInOutcome } from '../../../integrations/github/signIn';
 import { ConnectProofView } from '../../ConnectFrame/ConnectProofView';
 import type { ConnectStep } from '../../connectStep';
 import type { GithubPhase } from '../../githubPhase';
@@ -10,7 +10,7 @@ import { toolStepOf } from './toolStepOf';
 type Params = {
   readonly phase: GithubPhase;
   readonly errorId: string;
-  readonly rightWhy: string | null;
+  readonly right: GithubRight | null;
   readonly onInstall: () => void;
   readonly onOpenCliPage: () => void;
   readonly onLook: () => void;
@@ -34,6 +34,11 @@ const ALLOWED: ConnectStep = {
   title: 'Allowed on github.com',
 };
 
+const RIGHT_WHY = {
+  workflow: 'This branch changes a workflow file.',
+  repo: 'Checks and private repositories need it.',
+} as const satisfies Record<GithubRight, string>;
+
 const END_TITLE: Readonly<Record<Exclude<GithubSignInOutcome, 'done'>, string>> = {
   expired: 'The code ran out',
   denied: 'You said no on github.com',
@@ -46,7 +51,7 @@ const END_TITLE: Readonly<Record<Exclude<GithubSignInOutcome, 'done'>, string>> 
 export const githubStepsOf = ({
   phase,
   errorId,
-  rightWhy,
+  right,
   onInstall,
   onOpenCliPage,
   onLook,
@@ -183,8 +188,8 @@ export const githubStepsOf = ({
         {
           id: 'proof',
           status: 'broken',
-          title: 'GitHub asks for one more right: workflow',
-          help: rightWhy,
+          title: `GitHub asks for one more right: ${right ?? ''}`,
+          help: right === null ? undefined : RIGHT_WHY[right],
           body: (
             <div className="flex min-w-0 flex-wrap gap-tight">
               <Button size="sm" onClick={onAddRight}>

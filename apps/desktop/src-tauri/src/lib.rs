@@ -742,6 +742,7 @@ pub fn run() {
             worktree_writer::worktree_write_set_release,
             query_bridge::query_bridge_serving,
             query_bridge::project::project_materialize_result,
+            query_bridge::tool_need::tool_need_answer,
             query_bridge::mount::mount_command_result,
             attachment::attachment_write,
             attachment::attachment_read,

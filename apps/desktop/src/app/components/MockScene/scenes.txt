@@ -406,6 +406,7 @@ confirm-signout
 confirm-worktree-remove
 confirmpopover
 connect-bitbucket-open
+connect-chat-need
 connect-github-code
 connect-github-done
 connect-github-install

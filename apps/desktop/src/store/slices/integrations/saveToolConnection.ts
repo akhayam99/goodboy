@@ -31,7 +31,7 @@ type Params = {
 };
 
 export const saveToolConnection = ({ set, get }: SliceDeps) => {
-  return async ({ workspaceId, provider, config, key }: Params): Promise<void> => {
+  const save = async ({ workspaceId, provider, config, key }: Params): Promise<void> => {
     const base = { set, workspaceId, provider };
     if (key.kind === 'renew') {
       const existing = toolBindingOf({ state: get(), workspaceId, provider });
@@ -79,5 +79,10 @@ export const saveToolConnection = ({ set, get }: SliceDeps) => {
       storeSecret: () => storeToolSecret({ provider, credentialId, secret: key.secret }),
     });
     markIntegrationKey({ set, credentialId, status: 'works' });
+  };
+  return async (params: Params): Promise<void> => {
+    await save(params);
+    const { workspaceId, provider: tool } = params;
+    void get().meetToolNeeds({ workspaceId, tool });
   };
 };

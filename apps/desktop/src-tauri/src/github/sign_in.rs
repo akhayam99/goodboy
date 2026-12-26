@@ -12,7 +12,7 @@ const VERIFICATION_URL: &str = "https://github.com/login/device";
 const CODE_WAIT: Duration = Duration::from_secs(30);
 const CODE_LIFE: Duration = Duration::from_secs(16 * 60);
 const TAIL_LINES: usize = 12;
-const EXTRA_RIGHTS: &[&str] = &["workflow"];
+const EXTRA_RIGHTS: &[&str] = &["workflow", "repo"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]

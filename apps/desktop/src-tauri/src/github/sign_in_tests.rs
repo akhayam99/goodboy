@@ -39,6 +39,7 @@ fn every_end_has_a_name() {
 #[test]
 fn only_a_known_right_is_asked_for() {
     assert!(checked_right(Some("workflow".to_string())).is_ok());
+    assert!(checked_right(Some("repo".to_string())).is_ok());
     assert!(checked_right(None).is_ok());
     assert!(checked_right(Some("delete_repo".to_string())).is_err());
 }

@@ -38,6 +38,7 @@ import { openRunningScript } from './features/scripts/openRunningScript';
 import { listenOrphansSwept } from './features/monitoring/listenOrphansSwept';
 import { listenWindowFacts } from './app/listenWindowFacts';
 import { startCompanionBridge } from './features/companion/startCompanionBridge';
+import { listenToolNeeds } from './features/connect/listenToolNeeds';
 import { listenProjectMaterializeRequests } from './features/session/projectMaterializeBridge';
 import { listenMountCommands } from './features/session/mountQueryBridge';
 import { startWorktreeWriterBridge } from './features/session/resolve/worktreeWriterBridge';
@@ -149,6 +150,7 @@ export const App = () => {
   useAsyncSubscription({ start: listenOrphansSwept });
   useAsyncSubscription({ start: listenWindowFacts });
   useAsyncSubscription({ start: listenProjectMaterializeRequests });
+  useAsyncSubscription({ start: listenToolNeeds });
   useAsyncSubscription({ start: listenMountCommands });
   useAsyncSubscription({ start: startAutoRuntimeLazily });
   useAsyncSubscription({ start: startLiveRunWatch });

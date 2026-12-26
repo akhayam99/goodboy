@@ -1,7 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 
-export type GithubRight = 'workflow';
+export type GithubRight = 'workflow' | 'repo';
 
 export type GithubSignInTicket = {
   readonly runId: string;

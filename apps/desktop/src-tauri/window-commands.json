@@ -461,6 +461,7 @@
     "terminal_resize",
     "terminal_snapshot",
     "terminal_write",
+    "tool_need_answer",
     "transcribe_language",
     "transcribe_model_cancel",
     "transcribe_model_retry",
