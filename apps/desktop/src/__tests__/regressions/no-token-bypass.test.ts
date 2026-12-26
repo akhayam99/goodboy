@@ -143,7 +143,7 @@ const RULES = [
       'apps/desktop/src/app/components/BootSplash/BootCover.tsx',
       'apps/desktop/src/app/components/BootSplash/index.tsx',
       'apps/desktop/src/app/components/BootSplash/NewerDatabaseScreen.tsx',
-      'apps/desktop/src/features/onboarding/OnboardingWizard/WizardFrame.tsx',
+      'apps/desktop/src/features/onboarding/OnboardingWizard/FirstLaunch.tsx',
     ],
     why: 'the cover backdrop paints the boot splash, its error screens and the Welcome cover that follows, so the handoff has no seam',
   },

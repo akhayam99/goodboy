@@ -18,7 +18,33 @@ import {
   INITIAL_HEALTH_MAP,
   type ProviderHealth,
 } from '../../../../store/slices/providers/providerHealth';
+import {
+  buildProviderList,
+  type ProviderStatus,
+  type ProviderStatuses,
+} from '../../../providers/providers';
 import { AuthRequiredCallout } from './index';
+
+const NO_STATUSES: ProviderStatuses = {
+  anthropic: null,
+  codex: null,
+  cursor: null,
+  gemini: null,
+  copilot: null,
+  opencode: null,
+  openrouter: null,
+  moonshot: null,
+  custom: null,
+  acp: null,
+};
+
+const CODEX_HERE: ProviderStatus = {
+  id: 'codex',
+  binary: 'codex',
+  available: true,
+  version: 'codex-cli 0.171.0',
+  error: null,
+};
 
 beforeAll(async () => {
   await import('../../../providers/components/ProviderConnect');
@@ -66,9 +92,17 @@ describe('AuthRequiredCallout', () => {
 
   it('opens the provider login step inline when Sign in again is clicked', async () => {
     seedHealth({ providerId: 'codex', health: { standing: 'signed_out' } });
+    useAppStore.setState({
+      providers: buildProviderList(
+        { ...NO_STATUSES, codex: CODEX_HERE },
+        { codex: { state: 'connected', identity: 'dana@harborline.dev' } },
+        new Set(),
+      ),
+    });
     render(<AuthRequiredCallout providerId="codex" onRefresh={() => undefined} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
-    expect(await screen.findByText(/Sign in to codex/i)).toBeDefined();
+    await screen.findByText('Your Codex sign in ended');
+    screen.getByRole('button', { name: 'Sign in to Codex' });
     expect(useAppStore.getState().appStudio).toBeNull();
   });
 

@@ -9,6 +9,7 @@ import { installYourListScene } from './yourListSceneSeed';
 
 type Props = {
   readonly isPenOpen: boolean;
+  readonly isLong?: boolean;
 };
 
 const NOOP = () => undefined;
@@ -17,15 +18,15 @@ const CLICK_MS = 300;
 const PEN_LABELS: ReadonlyArray<string> = ['Jot a todo'];
 const NO_LABELS: ReadonlyArray<string> = [];
 
-export const YourListScene = ({ isPenOpen }: Props) => {
+export const YourListScene = ({ isPenOpen, isLong = false }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    installYourListScene();
+    installYourListScene({ isLong });
     seedBoardScene();
     useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID });
     setIsReady(true);
-  }, []);
+  }, [isLong]);
 
   useSceneClicks({
     isReady,

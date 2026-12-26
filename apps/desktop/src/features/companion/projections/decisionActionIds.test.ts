@@ -203,6 +203,29 @@ describe('every decision carries an id the executor accepts', () => {
     expect(decision.alwaysRule.pattern).toMatch(/^Bash/);
   });
 
+  it('says how far the yes goes in a session that is Read only', () => {
+    const scope = scopeOf();
+    const events = scope.transcripts[AGENT] ?? [];
+    const decision = decisionOfMove({
+      scope: {
+        ...scope,
+        onceLimits: { [AGENT]: { isReadOnly: true, isNameOnly: false } },
+        transcripts: {
+          [AGENT]: events.map((event) =>
+            event.kind === 'permission_request'
+              ? { ...event, toolName: 'mcp__payments__refund', input: { amount: 10 } }
+              : event,
+          ),
+        },
+      },
+      move: moveOf('needs-approval', null),
+      question: undefined,
+    });
+    expect(decision?.kind === 'permission' ? decision.command : '').toBe(
+      '{"amount":10}\n\nYour yes means: Allow mcp__payments__refund until this turn ends.',
+    );
+  });
+
   it('carries the permission with the line that stopped the agent, without a home path', () => {
     const decision = decisionOfMove({
       scope: scopeOf(),

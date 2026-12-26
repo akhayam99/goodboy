@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 
 #[test]
-fn import_relinks_a_colliding_project_to_the_importing_workspace() {
+fn import_leaves_a_folder_in_the_workspace_that_has_it() {
     let conn = export_conn();
     conn.execute_batch(
         "INSERT INTO workspaces (id, name, slug, created_at, updated_at)
@@ -53,8 +53,8 @@ fn import_relinks_a_colliding_project_to_the_importing_workspace() {
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .expect("existing project should still be present");
-    assert_eq!(workspace_id, "importing");
-    assert_eq!(name, "desktop");
+    assert_eq!(workspace_id, "other");
+    assert_eq!(name, "old-name");
 
     let count: i64 = conn
         .query_row(
@@ -234,7 +234,8 @@ fn workspace_overrides_json_round_trips_as_a_typed_value_not_a_string() {
     let target = export_conn();
     target
         .execute_batch(
-            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);",
+            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);
+             INSERT INTO provider_credentials (id, provider_id, label, created_at) VALUES ('acct-1', 'anthropic', 'Work', 1);",
         )
         .unwrap();
     apply_bundle(&target, bundle, &HashMap::new(), &HashMap::new(), false).expect("import failed");
@@ -632,7 +633,8 @@ fn every_override_column_survives_export_and_import() {
     let target = export_conn();
     target
         .execute_batch(
-            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);",
+            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);
+             INSERT INTO provider_credentials (id, provider_id, label, created_at) VALUES ('codex', 'anthropic', 'Work', 1);",
         )
         .unwrap();
     apply_bundle(&target, bundle, &HashMap::new(), &HashMap::new(), false).expect("import failed");

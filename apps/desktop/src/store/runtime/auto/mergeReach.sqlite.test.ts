@@ -4,7 +4,7 @@ import { listAutoDelegations, setWorkspaceValue } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import { readAutoTreeViews } from '../../slices/auto-view/readAutoTreeViews';
-import { AUTO_MERGE_ON } from './asks/runAutoMergeNoteOf';
+import { AUTO_MERGE_ON, MERGE_ASKED } from './asks/mergeHold/mergeMessageOf';
 import { AUTO_MERGE_REFUSED } from './asks/runMergeOf';
 import { createAskAnswerer } from './asks/createAskAnswerer';
 import { leadAsksOf } from './asks/leadAsksOf';
@@ -24,18 +24,23 @@ const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 type WorldParams = {
   readonly reach: MergeReachSetting | null;
   readonly pullRequest?: 'ask' | 'allow';
+  readonly stored?: string | null;
 };
 
-const worldOf = async ({ reach, pullRequest = 'allow' }: WorldParams): Promise<RuntimeWorld> => {
+const worldOf = async ({
+  reach,
+  pullRequest = 'allow',
+  stored = reach === null ? null : JSON.stringify(reach),
+}: WorldParams): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
   world.state.ports.setMounts([LEDGER_MOUNT]);
   world.state.ports.setSnapshots(LEDGER_MOUNT.worktreePath ?? '', [START, END]);
-  if (reach !== null) {
+  if (stored !== null) {
     await setWorkspaceValue({
       db: world.state.world.db,
       workspaceId: WORKSPACE,
       key: 'reach.merging',
-      value: JSON.stringify(reach),
+      value: stored,
     });
   }
   await setWorkspaceValue({
@@ -100,7 +105,21 @@ describe('a pull request a run opens, by the workspace merging choice', () => {
     expect(lastLeadText(world)).not.toContain(AUTO_MERGE_ON);
   });
 
-  it('opens it ready for review and turns on the host auto merge when the goal asked for it', async () => {
+  it.each([
+    ['no choice was ever saved', null],
+    ['the saved choice is unreadable', 'not json'],
+    ['the saved choice is unknown', '{"merging":"always","method":"squash"}'],
+    ['the saved row names no choice', '{"method":"squash"}'],
+  ])('never merges by itself on the merge ask of the Lead when %s', async (_reason, stored) => {
+    const world = await worldOf({ reach: null, stored });
+    await runScribe({ world, child: scribe({ isMergeAsked: true }) });
+
+    expect(world.state.ports.publications).toHaveLength(1);
+    expect(world.state.ports.autoMerges).toEqual([]);
+    expect(lastLeadText(world)).toContain(MERGE_ASKED);
+  });
+
+  it('opens it ready for review and turns on the host auto-merge when the goal asked for it', async () => {
     const world = await worldOf({ reach: { merging: 'goal', method: 'rebase' } });
     await runScribe({ world, child: scribe({ isMergeAsked: true }) });
 
@@ -112,7 +131,7 @@ describe('a pull request a run opens, by the workspace merging choice', () => {
     expect(lastLeadText(world)).toContain(AUTO_MERGE_ON);
   });
 
-  it('turns on auto merge for every pull request a run opens at Merge when checks pass', async () => {
+  it('turns on auto-merge for every pull request a run opens at Merge when checks pass', async () => {
     const world = await worldOf({ reach: { merging: 'green', method: 'squash' } });
     await runScribe({ world, child: scribe({}) });
 
@@ -130,7 +149,7 @@ describe('a pull request a run opens, by the workspace merging choice', () => {
     expect(lastLeadText(world)).toContain(AUTO_MERGE_REFUSED);
   });
 
-  it('keeps the pull request open and names the reason when the host has no auto merge', async () => {
+  it('keeps the pull request open and names the reason when the host has no auto-merge', async () => {
     const world = await worldOf({ reach: { merging: 'green', method: 'squash' } });
     world.state.ports.setAutoMergeOutcome({
       kind: 'off',
@@ -144,18 +163,18 @@ describe('a pull request a run opens, by the workspace merging choice', () => {
     );
   });
 
-  it('keeps the pull request open and names the error when turning on auto merge throws', async () => {
+  it('keeps the pull request open and names the error when turning on auto-merge throws', async () => {
     const world = await worldOf({ reach: { merging: 'green', method: 'squash' } });
     world.state.ports.setAutoMergeOutcome(
-      new Error('auto merge is not allowed for this repository'),
+      new Error('auto-merge is not allowed for this repository'),
     );
     await runScribe({ world, child: scribe({}) });
 
     expect(world.state.ports.publications).toHaveLength(1);
-    expect(lastLeadText(world)).toContain('auto merge is not allowed for this repository');
+    expect(lastLeadText(world)).toContain('auto-merge is not allowed for this repository');
   });
 
-  it('turns on auto merge when you open a held pull request, and the record says so', async () => {
+  it('turns on auto-merge when you open a held pull request, and the record says so', async () => {
     const world = await worldOf({
       reach: { merging: 'goal', method: 'merge' },
       pullRequest: 'ask',

@@ -170,6 +170,19 @@ describe('commentMountIdOf names the branch a comment sits on', () => {
     ).toBe(LEDGER_MOUNT);
     expect(commentMountIdOf({ thread, notes: [], mounts: MOUNTS, sourceMountId: null })).toBeNull();
   });
+
+  it('names no mount for an older note when two projects have its branch', () => {
+    const branch = 'hl/ledger-export';
+
+    expect(
+      commentMountIdOf({
+        thread: threadOf({ threadId: FILTERS_NOTE, isNote: true }),
+        notes: [noteOf({ id: 'note-ledger-filters', branch })],
+        mounts: MOUNTS.map((mount) => ({ ...mount, branch })),
+        sourceMountId: null,
+      }),
+    ).toBeNull();
+  });
 });
 
 describe('commentRunPlacesOf names where each comment of a run sits', () => {

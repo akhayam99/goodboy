@@ -32,7 +32,7 @@ case "$1" in
         exit 1
         ;;
       *)
-        printf '{"loggedIn":true,"email":"avery@harborline.test","subscriptionType":"max"}\n'
+        printf '{"loggedIn":true,"email":"avery@harborline.test","subscriptionType":"max","loginExpiresAt":"2027-01-12T09:00:00Z"}\n'
         ;;
     esac
     ;;

@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { formatDayMonth } from './formatDayMonth';
 
-usePinnedTimeZone({ timeZone: 'Pacific/Auckland' });
+pinTimeZone({ timeZone: 'Pacific/Auckland' });
 
 describe('formatDayMonth', () => {
   it('puts the short month first, like Sep 29', () => {

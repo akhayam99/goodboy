@@ -161,8 +161,8 @@ export {
   FAIL_CLOSED_MERGE_REACH,
   MERGE_REACH_METHODS,
   MERGE_REACH_VALUES,
-  isRunMergeOn,
   parseMergeReach,
+  runMergeChoiceOf,
   type MergeReach,
   type MergeReachSetting,
 } from './mergeReach';
@@ -389,6 +389,7 @@ export {
   pullRequestAskTextOf,
   pullRequestOfResult,
   pullRequestTextVersionOf,
+  type ResultMergeAsk,
   type ResultPullRequest,
 } from './pullRequestAsk';
 

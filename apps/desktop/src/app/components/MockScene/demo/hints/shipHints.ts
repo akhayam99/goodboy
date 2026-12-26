@@ -58,7 +58,7 @@ const isApproved = ({ state }: StateParams): boolean =>
 export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'pick-line',
-    instruction: 'Your agents built this. Press line **29** to ask for a change.',
+    instruction: 'The pull request is open. Press line **29** to ask for a change.',
     working: [{ text: 'Writing your comment', when: always }],
     limitMs: 8000,
     beat: 0,

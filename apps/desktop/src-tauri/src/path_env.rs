@@ -305,6 +305,7 @@ fn common_install_paths_for(home: &str) -> String {
             "/.bun/bin",
             "/.cargo/bin",
             "/.local/bin",
+            "/.opencode/bin",
             "/.deno/bin",
             "/.volta/bin",
             "/.npm-global/bin",

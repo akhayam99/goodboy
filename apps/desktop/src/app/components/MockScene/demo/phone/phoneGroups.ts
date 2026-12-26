@@ -1,11 +1,10 @@
-import { GitPullRequest, Network, Plug, Send, type IconGlyph } from '@goodboy/ui/icons';
+import { GitPullRequest, Network, Plug, type IconGlyph } from '@goodboy/ui/icons';
 import { DEMO_GROUPS } from '../demoGroups';
 
 type GroupId = keyof typeof DEMO_GROUPS;
 
 const GROUP_ICON = {
   setup: Plug,
-  bring: Send,
   run: Network,
   ship: GitPullRequest,
 } as const satisfies Readonly<Record<GroupId, IconGlyph>>;

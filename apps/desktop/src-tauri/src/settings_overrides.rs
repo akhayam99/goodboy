@@ -95,10 +95,24 @@ pub(crate) fn override_placeholders(first: usize) -> String {
         .join(", ")
 }
 
-pub(crate) fn override_excluded_assignments() -> String {
+pub(crate) const EMPTY_VALUES: [&str; 5] = ["", "{}", "[]", "null", "\"\""];
+
+pub(crate) fn filled_or_kept(table: &str, column: &str) -> String {
+    let empty = EMPTY_VALUES
+        .iter()
+        .map(|value| format!("'{value}'"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!(
+        "{column} = CASE WHEN COALESCE(excluded.{column}, '') IN ({empty}) \
+         THEN {table}.{column} ELSE excluded.{column} END"
+    )
+}
+
+pub(crate) fn override_filled_assignments() -> String {
     OVERRIDE_COLUMNS
         .iter()
-        .map(|column| format!("{column} = excluded.{column}"))
+        .map(|column| filled_or_kept("workspaces", column))
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -477,7 +491,7 @@ mod tests {
         assert!(override_select_list().starts_with("default_provider_id, default_branch_prefix"));
         assert!(override_placeholders(6).starts_with("?6, ?7"));
         assert!(override_placeholders(6).ends_with("?24"));
-        assert!(override_excluded_assignments().contains("after_merge = excluded.after_merge"));
+        assert!(override_filled_assignments().contains("ELSE excluded.after_merge END"));
     }
 
     #[test]

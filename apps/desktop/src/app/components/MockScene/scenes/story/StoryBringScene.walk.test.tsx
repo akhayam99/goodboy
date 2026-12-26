@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -23,7 +23,8 @@ import type { DemoHintReport } from '../../demo/director/demoProtocol';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
 import { SETUP_HINTS } from '../../demo/hints/setupHints';
 import { StoryBringScene } from './StoryBringScene';
-import { STORY_TASK_COUNT } from './storyTasks';
+import { storyProvidersOf } from './storyProvidersOf';
+import { STORY_SESSION_ID } from './storySessionId';
 
 const OPEN_BUDGET = {
   remainingUsd: null,
@@ -39,13 +40,11 @@ const OPEN_BUDGET = {
 
 const CONTROL_BOX = new DOMRect(40, 40, 120, 32);
 const WIZARD = '[aria-label="Goodboy setup"]';
-const CODEX_SIGN_IN = '[data-step="agents"] [data-demo-anchor="setup-agent-signin"]';
-const AGENTS_CONTINUE = '[data-step="agents"] [data-demo-anchor="setup-continue"]';
-const WORKSPACE_CREATE =
-  '[data-step="workspace"] [data-demo-anchor="setup-create"]:not([disabled])';
-const LINEAR_CONNECT = '[data-step="tools"] button[aria-label="Connect Linear"]';
-const TASK_ROW = '[role="option"][aria-label^="HBL-412 "]';
+const USE = '[data-demo-anchor="setup-use"]:not([disabled])';
+const LINEAR = 'button[aria-label="Connect Linear"]';
+const START = '[data-demo-anchor="setup-first-start"]:not([disabled])';
 
+let stopWatching: () => void = () => undefined;
 let store: StoryStore;
 let engine: HintEngine | null = null;
 
@@ -69,6 +68,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  stopWatching();
   vi.restoreAllMocks();
   demoRuns.cancelAll();
   engine?.dispose();
@@ -129,8 +129,70 @@ const startEngine = ({ reports }: ReportsParams): void => {
 const triedOf = ({ reports }: ReportsParams): ReadonlyArray<string> =>
   reports.flatMap((report) => (report.type === 'tried' ? [report.hintId] : []));
 
+const STEPS = ['pick-agent', 'use-workspace', 'connect-tool', 'start'];
+
+const PICKS = [
+  { name: 'Claude', id: 'anthropic', other: 'codex' },
+  { name: 'Codex', id: 'codex', other: 'anthropic' },
+  { name: 'Cursor', id: 'cursor', other: 'anthropic' },
+] as const;
+
+const watchDemoClicks = (): { readonly count: () => number } => {
+  let clicks = 0;
+  const onClick = (event: MouseEvent) => {
+    if (!event.isTrusted) {
+      clicks += 1;
+    }
+  };
+  document.addEventListener('click', onClick, true);
+  stopWatching = () => document.removeEventListener('click', onClick, true);
+  return { count: () => clicks };
+};
+
+type TryParams = ReportsParams & {
+  readonly count: number;
+};
+
+const tryUntil = async ({ reports, count }: TryParams) =>
+  waitFor(() => expect(triedOf({ reports })).toEqual(STEPS.slice(0, count)), { timeout: 30000 });
+
 describe('the setup group', () => {
-  it('sets up Harborline in three presses and lands on HBL-412 in Tasks', async () => {
+  it.each(PICKS)(
+    'goes from the pick of $name to the question of the Lead in four presses',
+    async ({ name, id, other }) => {
+      const demoClicks = watchDemoClicks();
+      render(
+        <ToastProvider>
+          <StoryBringScene />
+        </ToastProvider>,
+      );
+      await act(async () => undefined);
+      const reports: Array<DemoHintReport> = [];
+      startEngine({ reports });
+
+      const agent = await screen.findByRole(
+        'button',
+        { name: new RegExp(`^${name}`) },
+        { timeout: 10000 },
+      );
+      expect(await visitorClick({ element: agent })).toBe(false);
+      await tryUntil({ reports, count: 1 });
+      await visitorClick({ element: await found({ selector: USE }) });
+      await tryUntil({ reports, count: 2 });
+      await visitorClick({ element: await found({ selector: LINEAR }) });
+      await tryUntil({ reports, count: 3 });
+      await visitorClick({ element: await found({ selector: START }) });
+      await tryUntil({ reports, count: 4 });
+
+      await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 10000 });
+      expect(store.getState().currentSessionId).toBe(STORY_SESSION_ID);
+      expect(storyProvidersOf({ state: store.getState() })).toEqual({ first: id, next: other });
+      expect(demoClicks.count()).toBe(0);
+    },
+    120000,
+  );
+
+  it('stops a press on a later step', async () => {
     render(
       <ToastProvider>
         <StoryBringScene />
@@ -139,51 +201,10 @@ describe('the setup group', () => {
     await act(async () => undefined);
     const reports: Array<DemoHintReport> = [];
     startEngine({ reports });
+    await screen.findByRole('button', { name: /^Claude/ }, { timeout: 10000 });
 
-    expect(await visitorClick({ element: await found({ selector: AGENTS_CONTINUE }) })).toBe(true);
-    await visitorClick({ element: await found({ selector: CODEX_SIGN_IN }) });
-    await waitFor(() => expect(triedOf({ reports })).toEqual(['setup-agents']), {
-      timeout: 10000,
-    });
-
-    await visitorClick({ element: await found({ selector: WORKSPACE_CREATE }) });
-    await waitFor(() => expect(triedOf({ reports })).toEqual(['setup-agents', 'setup-create']), {
-      timeout: 10000,
-    });
-    expect(store.getState().workspaces.map((workspace) => workspace.name)).toEqual(['Harborline']);
-
-    await visitorClick({ element: await found({ selector: LINEAR_CONNECT }) });
-    await waitFor(
-      () => expect(triedOf({ reports })).toEqual(['setup-agents', 'setup-create', 'setup-linear']),
-      { timeout: 30000 },
-    );
-    expect(document.querySelector(WIZARD)).toBeNull();
-    expect(document.querySelectorAll('[role="option"]')).toHaveLength(STORY_TASK_COUNT);
-    await waitFor(() =>
-      expect(document.querySelector(TASK_ROW)?.getAttribute('aria-selected')).toBe('true'),
-    );
-    expect(store.getState().sessions).toEqual([]);
-  }, 90000);
-
-  it('points back to Continue when Escape returns the wizard to Agents', async () => {
-    render(
-      <ToastProvider>
-        <StoryBringScene />
-      </ToastProvider>,
-    );
-    await act(async () => undefined);
-    const reports: Array<DemoHintReport> = [];
-    startEngine({ reports });
-
-    await visitorClick({ element: await found({ selector: CODEX_SIGN_IN }) });
-    await found({ selector: WORKSPACE_CREATE });
-    await act(async () => {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-
-    const back = await found({ selector: `${AGENTS_CONTINUE}:not([disabled])` });
-    expect(await visitorClick({ element: back })).toBe(false);
-    expect(await found({ selector: WORKSPACE_CREATE })).not.toBeNull();
-    expect(triedOf({ reports })).toEqual(['setup-agents']);
-  }, 90000);
+    const later = screen.getByRole('button', { name: 'Set up later' });
+    expect(await visitorClick({ element: later })).toBe(true);
+    expect(triedOf({ reports })).toEqual([]);
+  }, 60000);
 });

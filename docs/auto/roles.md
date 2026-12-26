@@ -228,15 +228,18 @@ there too.
   lands before deletes nothing, and a failure puts the ask back, so it can be
   retried.
 
-- `<<branch-rename from="old-name" to="new-name">><</branch-rename>>` renames a
-  local branch through `branch_rename_checked` (`git branch -m`, refused when the
+- `<<branch-rename mount="m1" from="old-name" to="new-name">><</branch-rename>>`
+  renames a local branch through `branch_rename_checked` (`git branch -m`, refused when the
   old name is missing or the new one is taken), also while a worktree holds it.
   The mount that holds the branch keeps it: the app finds it by the stored name
   or by the branch its folder is on, writes the new name and keeps the branch
   origin. The pull request link and the remote copy are not renamed. It reports
-  one line, `Renamed the branch a to b in <area>`.
+  one line, `Renamed the branch a to b in <area>`. `mount` takes an id or an area
+  name, as below. Without it (`areaToRename`) the only area on that branch is
+  taken, then the one the job works in. When neither tells, nothing is renamed and
+  the answer lists the areas by id, so the Lead names one.
 - `<<area-drop mount="m1">><</area-drop>>` takes a mount id or an area name. It
-  unmounts the area, removes its folder (the folder must go, a kept folder fails
+  unmounts the area (two areas with that name are refused, by id), removes its folder (the folder must go, a kept folder fails
   the action) and deletes its run branch, only when the app created that branch
   and its remote copy is absent. A branch that is pushed, adopted or was not
   created by the app stays, and the line says so. A second drop reports

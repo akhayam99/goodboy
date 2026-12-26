@@ -1,15 +1,18 @@
 use crate::config_export::binding_host::{binding_plan, BindingPlan, BindingScope};
-use crate::config_export::bundle::{ConfigBundle, ProjectBundle};
-use crate::config_export::convert::{normalized_root_path, workspace_projects};
+use crate::config_export::bundle::{preferences_to_import, AppPreferencesBundle, ConfigBundle};
+use crate::config_export::convert::workspace_projects;
 use crate::config_export::error::ConfigExportError;
-use crate::config_export::retarget::{retarget_bundle, RetargetParams, WorkspaceTargets};
+use crate::config_export::folders::{FolderHolder, FolderPlan, PlannedFolder};
+use crate::config_export::replaced_rows::replaced_names;
+use crate::config_export::retarget::{fit_bundle, FitRequest, WorkspaceTargets};
 use crate::config_export::validate::is_wildcard_allow;
+use crate::config_export::workspace_values::replaced_in;
 use crate::repo::{
     find_moved_projects_blocking, FindMovedProjectsArgs, MovedProjectInput, MovedProjectVerdict,
 };
 use rusqlite::OptionalExtension;
 use serde::Serialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,6 +30,11 @@ pub struct WorkspaceMatch {
     pub bundle_id: String,
     pub name: String,
     pub existing_id: Option<String>,
+    pub is_disconnected: bool,
+    pub is_name_only: bool,
+    pub has_replaced_settings: bool,
+    pub has_replaced_rules: bool,
+    pub replaced_names: Vec<String>,
     pub action: String,
 }
 
@@ -38,6 +46,8 @@ pub struct ProjectMatch {
     pub has_path: bool,
     pub resolved_path: Option<String>,
     pub verdict: String,
+    pub is_here: bool,
+    pub held_by: Option<FolderHolder>,
 }
 
 #[derive(Debug, Serialize)]
@@ -174,66 +184,24 @@ fn count_id_group<'a>(
     })
 }
 
-fn existing_projects(
-    conn: &rusqlite::Connection,
-) -> Result<Vec<(String, String)>, rusqlite::Error> {
-    conn.prepare("SELECT id, root_path FROM projects")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-fn project_group_stat(
-    conn: &rusqlite::Connection,
-    bundle: &ConfigBundle,
-    resolved_paths: &HashMap<String, String>,
-) -> Result<ImportGroupStat, rusqlite::Error> {
-    let all_projects: Vec<ProjectBundle> = bundle
-        .workspaces
-        .iter()
-        .flat_map(workspace_projects)
-        .collect();
-    let existing = existing_projects(conn)?;
-    let mut adds = 0usize;
-    let mut updates = 0usize;
-    for project in &all_projects {
-        let Some(root_path) = project
-            .root_path
-            .as_ref()
-            .or_else(|| resolved_paths.get(&project.id))
-        else {
-            continue;
-        };
-        let target = normalized_root_path(root_path);
-        let matched = existing
+fn project_group_stat(folders: &[PlannedFolder]) -> ImportGroupStat {
+    let count = |is_wanted: fn(&FolderPlan) -> bool| {
+        folders
             .iter()
-            .any(|(id, path)| *id == project.id || normalized_root_path(path) == target);
-        updates += usize::from(matched);
-        adds += usize::from(!matched);
-    }
-    Ok(ImportGroupStat {
+            .filter(|folder| is_wanted(&folder.plan))
+            .count()
+    };
+    ImportGroupStat {
         group: "projects".to_string(),
-        adds,
-        updates,
-    })
+        adds: count(|plan| matches!(plan, FolderPlan::Add { .. })),
+        updates: count(|plan| matches!(plan, FolderPlan::Keep { .. } | FolderPlan::Repoint { .. })),
+    }
 }
 
 fn tool_binding_preview(
     conn: &rusqlite::Connection,
     bundle: &ConfigBundle,
 ) -> Result<(ImportGroupStat, Vec<KeptHostPreview>), rusqlite::Error> {
-    let existing = existing_projects(conn)?;
-    let project_ids: HashMap<String, String> = bundle
-        .workspaces
-        .iter()
-        .flat_map(workspace_projects)
-        .filter_map(|project| {
-            let folder = normalized_root_path(project.root_path.as_deref()?);
-            let (id, _) = existing
-                .iter()
-                .find(|(_, path)| normalized_root_path(path) == folder)?;
-            Some((project.id, id.clone()))
-        })
-        .collect();
     let mut stat = ImportGroupStat {
         group: "toolBindings".to_string(),
         adds: 0,
@@ -241,13 +209,9 @@ fn tool_binding_preview(
     };
     let mut kept_hosts = Vec::new();
     for binding in &bundle.tool_bindings {
-        let project_id = binding
-            .project_id
-            .as_ref()
-            .map(|id| project_ids.get(id).unwrap_or(id).as_str());
         let scope = BindingScope {
             workspace_id: &binding.workspace_id,
-            project_id,
+            project_id: binding.project_id.as_deref(),
         };
         match binding_plan(conn, &scope, binding)? {
             BindingPlan::Create => stat.adds += 1,
@@ -277,6 +241,102 @@ fn verdict_label(verdict: &MovedProjectVerdict) -> String {
     }
 }
 
+fn preference_stat(
+    conn: &rusqlite::Connection,
+    preferences: &AppPreferencesBundle,
+) -> Result<ImportGroupStat, rusqlite::Error> {
+    let mut stat = ImportGroupStat {
+        group: "appPreferences".to_string(),
+        adds: 0,
+        updates: 0,
+    };
+    for (key, value) in preferences_to_import(preferences) {
+        let here: Option<String> = conn
+            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |row| {
+                row.get(0)
+            })
+            .optional()?;
+        stat.adds += usize::from(here.is_none());
+        stat.updates += usize::from(here.is_some_and(|here| here != value));
+    }
+    Ok(stat)
+}
+
+struct FoundWorkspace {
+    id: String,
+    is_disconnected: bool,
+    is_name_only: bool,
+}
+
+fn match_workspaces(
+    conn: &rusqlite::Connection,
+    bundle: &ConfigBundle,
+) -> Result<Vec<WorkspaceMatch>, rusqlite::Error> {
+    let mut by_id = conn.prepare(
+        "SELECT disconnected_at IS NOT NULL OR deleted_at IS NOT NULL
+         FROM workspaces WHERE id = ?1",
+    )?;
+    let mut by_name = conn.prepare(
+        "SELECT id FROM workspaces
+         WHERE name = ?1 AND deleted_at IS NULL AND disconnected_at IS NULL
+         ORDER BY created_at, id",
+    )?;
+    let mut offered: HashSet<String> = HashSet::new();
+    let mut found: Vec<Option<FoundWorkspace>> = Vec::new();
+    for w in &bundle.workspaces {
+        let is_disconnected: Option<bool> =
+            by_id.query_row([&w.id], |row| row.get(0)).optional()?;
+        found.push(is_disconnected.map(|is_disconnected| FoundWorkspace {
+            id: w.id.clone(),
+            is_disconnected,
+            is_name_only: false,
+        }));
+        if is_disconnected.is_some() {
+            offered.insert(w.id.clone());
+        }
+    }
+    for (w, slot) in bundle.workspaces.iter().zip(&mut found) {
+        if slot.is_some() {
+            continue;
+        }
+        let namesakes = by_name
+            .query_map([&w.name], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        let Some(id) = namesakes.into_iter().find(|id| !offered.contains(id)) else {
+            continue;
+        };
+        offered.insert(id.clone());
+        *slot = Some(FoundWorkspace {
+            id,
+            is_disconnected: false,
+            is_name_only: true,
+        });
+    }
+    Ok(bundle
+        .workspaces
+        .iter()
+        .zip(found)
+        .map(|(w, found)| {
+            let is_name_only = found.as_ref().is_some_and(|found| found.is_name_only);
+            let is_merged = found.is_some() && !is_name_only;
+            WorkspaceMatch {
+                bundle_id: w.id.clone(),
+                name: w.name.clone(),
+                is_disconnected: found.as_ref().is_some_and(|found| found.is_disconnected),
+                existing_id: found.map(|found| found.id),
+                is_name_only,
+                has_replaced_settings: false,
+                has_replaced_rules: false,
+                replaced_names: vec![],
+                action: match is_merged {
+                    true => "merge".to_string(),
+                    false => "add".to_string(),
+                },
+            }
+        })
+        .collect())
+}
+
 pub(super) fn build_import_preview(
     conn: &rusqlite::Connection,
     mut bundle: ConfigBundle,
@@ -299,34 +359,7 @@ pub(super) fn build_import_preview(
         workflow_count: bundle.phase_templates.len(),
     };
 
-    let mut workspace_matches = Vec::new();
-    for w in &bundle.workspaces {
-        let existing_by_id: Option<String> = conn
-            .query_row(
-                "SELECT id FROM workspaces WHERE id = ?1",
-                rusqlite::params![w.id],
-                |row| row.get(0),
-            )
-            .ok();
-        let existing_id = existing_by_id.or_else(|| {
-            conn.query_row(
-                "SELECT id FROM workspaces WHERE name = ?1 AND deleted_at IS NULL",
-                rusqlite::params![w.name],
-                |row| row.get(0),
-            )
-            .ok()
-        });
-        let action = match existing_id {
-            Some(_) => "merge",
-            None => "add",
-        };
-        workspace_matches.push(WorkspaceMatch {
-            bundle_id: w.id.clone(),
-            name: w.name.clone(),
-            existing_id,
-            action: action.to_string(),
-        });
-    }
+    let mut workspace_matches = match_workspaces(conn, &bundle)?;
 
     let mut project_matches = Vec::new();
     let mut path_less_inputs: Vec<MovedProjectInput> = Vec::new();
@@ -360,6 +393,8 @@ pub(super) fn build_import_preview(
                     has_path: true,
                     resolved_path: Some(path.clone()),
                     verdict: "same_repository".to_string(),
+                    is_here: false,
+                    held_by: None,
                 });
                 continue;
             }
@@ -368,10 +403,14 @@ pub(super) fn build_import_preview(
                 bundle_project_id: p.id.clone(),
                 name: p.name.clone(),
                 has_path: false,
-                resolved_path: found.and_then(|m| m.path.clone()),
+                resolved_path: found
+                    .filter(|m| m.verdict != MovedProjectVerdict::DifferentRepository)
+                    .and_then(|m| m.path.clone()),
                 verdict: found
                     .map(|m| verdict_label(&m.verdict))
                     .unwrap_or_else(|| "not_found".to_string()),
+                is_here: false,
+                held_by: None,
             });
         }
     }
@@ -382,17 +421,41 @@ pub(super) fn build_import_preview(
         .collect();
     let mut targets: WorkspaceTargets = workspace_matches
         .iter()
-        .filter_map(|m| Some((m.bundle_id.clone(), Some(m.existing_id.clone()?))))
+        .map(|m| {
+            let target = m.existing_id.clone().filter(|_| !m.is_name_only);
+            (m.bundle_id.clone(), target)
+        })
         .collect();
     targets.extend(workspace_targets.clone());
-    retarget_bundle(
+    let folders = fit_bundle(
         &mut bundle,
-        RetargetParams {
+        FitRequest {
             conn,
             targets: &targets,
             resolved_project_paths: &resolved_paths,
         },
     )?;
+    for (found, workspace) in workspace_matches.iter_mut().zip(&bundle.workspaces) {
+        let replaced = replaced_in(conn, workspace)?;
+        found.has_replaced_settings = replaced.has_settings;
+        found.has_replaced_rules = replaced.has_rules;
+        let folder_ids = folders
+            .iter()
+            .filter(|folder| folder.workspace_id == workspace.id)
+            .filter_map(|folder| folder.plan.landed_id())
+            .collect();
+        found.replaced_names = replaced_names(conn, &bundle, &workspace.id, &folder_ids)?;
+    }
+    for project in &mut project_matches {
+        let planned = folders
+            .iter()
+            .find(|folder| folder.project.id == project.bundle_project_id);
+        match planned.map(|folder| &folder.plan) {
+            Some(FolderPlan::Keep { .. }) => project.is_here = true,
+            Some(FolderPlan::Held(holder)) => project.held_by = Some(holder.clone()),
+            _ => {}
+        }
+    }
     let bundle = &bundle;
     let (tool_bindings, kept_hosts) = tool_binding_preview(conn, bundle)?;
     let mut group_stats = vec![
@@ -402,7 +465,7 @@ pub(super) fn build_import_preview(
             "workspaces",
             bundle.workspaces.iter().map(|w| w.id.as_str()),
         )?,
-        project_group_stat(conn, bundle, &resolved_paths)?,
+        project_group_stat(&folders),
         count_id_group(
             conn,
             "skills",
@@ -434,6 +497,7 @@ pub(super) fn build_import_preview(
             bundle.scripts.iter().map(|s| s.id.as_str()),
         )?,
         tool_bindings,
+        preference_stat(conn, &bundle.app_preferences)?,
     ];
     group_stats.retain(|stat| stat.adds > 0 || stat.updates > 0);
 

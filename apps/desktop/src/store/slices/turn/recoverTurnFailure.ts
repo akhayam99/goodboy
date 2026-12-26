@@ -10,6 +10,7 @@ import { updateProviderRunStatus } from '@goodboy/db';
 import type { ProviderId, TurnState } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CommandError } from '../../../shared/lib/invokeCommand';
+import { answersLeftOf } from '../permissions/answersLeftOf';
 import { ALREADY_SENT_MESSAGE } from './handDelivery';
 import { appTurnError } from './ownFailure/appTurnError';
 import { recordRenderLoop } from './ownFailure/recordRenderLoop';
@@ -106,9 +107,13 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   } = ctx;
   const confinedRole = childTurn?.role ?? ctx.input.confinedRole;
   const confinement = confinedRole === undefined ? {} : { confinedRole };
+  const { hasCalledTool } = progress;
   const answersOfAsks = {
-    resolvedAsks,
-    ...(permissionOnceAllows !== undefined && { permissionOnceAllows }),
+    resolvedAsks: {
+      ...resolvedAsks,
+      held: answersLeftOf({ held: resolvedAsks.held, hasCalledTool }),
+    },
+    ...(permissionOnceAllows !== undefined && !hasCalledTool && { permissionOnceAllows }),
   };
   const { assistantText } = progress;
   if (err instanceof CommandError && err.kind === 'admission_lost') {

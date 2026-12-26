@@ -6,7 +6,10 @@ import {
   type ResultRemote,
 } from '@goodboy/core/auto';
 import type { AutoAttempt, AutoDelegation } from '@goodboy/db';
+import { brandId, type SessionId } from '@goodboy/types';
 import { remoteOf, snapshotOf } from '../attemptBaseline';
+import { placeOfDelegation } from '../asks/mergeHold/placeOfDelegation';
+import { withMergeHeld } from '../asks/mergeHold/withMergeHeld';
 import { delegationRoleOf } from '../attemptEnvelope';
 import { landingRefusalOf } from '../launchGuard/landingRefusalOf';
 import { readCommittedPatchOf } from '../launchGuard/readCommittedPatchOf';
@@ -24,12 +27,14 @@ type AttributionParams = {
 
 type RemoteWatchParams = {
   readonly ctx: AgentVerbContext;
+  readonly delegation: AutoDelegation;
   readonly attempt: AutoAttempt;
   readonly worktreePath: string;
 };
 
 const remoteOfAttempt = async ({
   ctx,
+  delegation,
   attempt,
   worktreePath,
 }: RemoteWatchParams): Promise<ResultRemote | null> => {
@@ -41,6 +46,26 @@ const remoteOfAttempt = async ({
     worktreePath,
     branch: before.kind === 'unknown' ? null : before.branch,
   });
+  const sessionId = delegation.target['sessionId'];
+  const mountId = delegation.target['mountId'];
+  const isMoved = after.kind === 'sha' && (before.kind !== 'sha' || before.sha !== after.sha);
+  if (isMoved && typeof sessionId === 'string' && typeof mountId === 'string') {
+    await withMergeHeld({
+      ctx,
+      place: {
+        ...placeOfDelegation({
+          delegation,
+          sessionId: brandId<SessionId>({ value: sessionId }),
+          mountId,
+        }),
+        branch: after.branch,
+      },
+      sha: after.sha,
+      push: async () => undefined,
+      isOnline: () => true,
+      refused: () => undefined,
+    });
+  }
   return remoteVerdictOf({ before, after });
 };
 
@@ -61,7 +86,7 @@ export const attributionOf = async ({
     };
   }
   const result = await readSnapshot({ ports: ctx.ports, worktreePath });
-  const remote = await remoteOfAttempt({ ctx, attempt, worktreePath });
+  const remote = await remoteOfAttempt({ ctx, delegation, attempt, worktreePath });
   const baseline = snapshotOf({ baseline: attempt.baseline });
   const isWriter = isAutoWriterRole({ role: delegationRoleOf({ delegation }) });
   const committedPaths = isWriter

@@ -29,6 +29,7 @@ export type ScrollFadeProps = {
   readonly isPageScroller?: boolean;
   readonly isUnderPinned?: boolean;
   readonly isPaneBody?: boolean;
+  readonly isKeyScrolled?: boolean;
 };
 
 const SPACING_CLASS_PATTERN = /^[wh]-(\d+(?:\.\d+)?)$/;
@@ -85,6 +86,7 @@ export const ScrollFade = ({
   isPageScroller: canBePageScroller = true,
   isUnderPinned: isUnderPinnedProp = false,
   isPaneBody = false,
+  isKeyScrolled = false,
 }: ScrollFadeProps) => {
   const ownRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -211,6 +213,7 @@ export const ScrollFade = ({
         )}
         style={ownTop === null || ownTop === '0px' ? undefined : insetPaddingOf({ ownTop })}
         data-scroll-viewport=""
+        {...(isKeyScrolled && { tabIndex: 0 })}
         data-page-scroller={isPageScroller ? '' : undefined}
         data-under-pinned={isReachingUnder ? '' : undefined}
       >

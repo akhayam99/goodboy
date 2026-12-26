@@ -22,7 +22,6 @@ export type BackupState = {
   readonly backupImportProjectParent: string | null;
   readonly backupImportPreview: ImportPreview | null;
   readonly backupImportWorkspaceTargets: ImportWorkspaceTargets;
-  readonly backupImportResolvedPaths: Readonly<Record<string, string>>;
   readonly hasBackupImportWildcardConsent: boolean;
   readonly backupImportPhase: BackupImportPhase;
   readonly backupImportResult: ConfigBundleImportResult | null;
@@ -40,7 +39,6 @@ export const backupInitialState: BackupState = {
   backupImportProjectParent: null,
   backupImportPreview: null,
   backupImportWorkspaceTargets: {},
-  backupImportResolvedPaths: {},
   hasBackupImportWildcardConsent: false,
   backupImportPhase: 'idle',
   backupImportResult: null,

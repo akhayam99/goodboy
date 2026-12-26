@@ -20,6 +20,7 @@ mod calendar;
 mod changelog_images;
 mod chat;
 mod chat_images;
+mod code_folders;
 mod codex_app_server;
 mod codex_connectors;
 mod codex_mcp;
@@ -581,6 +582,7 @@ pub fn run() {
             scratch_dir::scratch_dir_remove,
             worktree::worktree_create,
             worktree::worktree_inspect,
+            worktree::worktree_change_facts,
             worktree::worktree_list_registered,
             worktree::worktree_git_common_dir,
             cursor_mcp_auth::cursor_mcp_status,
@@ -807,6 +809,7 @@ pub fn run() {
             repo::repo_init,
             project_folder::project_folder_create,
             repo::scan_child_repos,
+            code_folders::find_code_folders,
             repo_clone::clone_probe,
             repo_clone::clone_repository,
             repo_clone::clone_cancel,

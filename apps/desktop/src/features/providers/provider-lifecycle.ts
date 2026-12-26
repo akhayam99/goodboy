@@ -55,9 +55,10 @@ export const invokeProviderLifecycleRun = async (args: {
   cols: number;
   rows: number;
   env?: Readonly<Record<string, string>>;
-}): Promise<void> => {
+}): Promise<string | null> => {
   await lifecycleOutputBuffer.start({ runId: args.runId });
-  return invokeCommand<void>('provider_lifecycle_run', args);
+  const command = await invokeCommand<unknown>('provider_lifecycle_run', args);
+  return typeof command === 'string' && command !== '' ? command : null;
 };
 
 export const invokeProviderLifecycleWrite = (runId: string, data: string): Promise<void> => {

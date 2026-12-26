@@ -1,21 +1,16 @@
 import type { NewWorkspaceMode } from './newWorkspaceMode';
 
 type CopyParams = {
-  readonly mode: NewWorkspaceMode;
+  readonly mode: Exclude<NewWorkspaceMode, 'first-run'>;
   readonly targetName: string;
 };
 
 export const copyOf = ({ mode, targetName }: CopyParams) => {
   switch (mode) {
-    case 'first-run':
-      return {
-        title: 'Your first workspace',
-        lede: 'A workspace is what you work on: a repository, a folder of repositories, or a folder of documents. Agents read and edit files only inside its folders.',
-      };
     case 'new':
       return {
         title: 'New workspace',
-        lede: 'Pick the folder you work in. A folder that holds several repositories works too.',
+        lede: 'Pick what you work on: a repository, or a folder that holds several. Drop one here too.',
       };
     case 'add':
       return {

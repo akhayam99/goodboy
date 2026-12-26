@@ -1,5 +1,6 @@
-import type { SessionExternalTask } from '@goodboy/types';
+import type { ProjectId, SessionExternalTask } from '@goodboy/types';
 import { CLOSING_KEYWORDS } from './closingKeywords';
+import { isTaskOnBranch } from './isTaskOnBranch';
 
 export type ClosingIssueReference = Readonly<{
   number: number;
@@ -11,12 +12,14 @@ export type ClosingIssueReference = Readonly<{
 
 type Params = {
   readonly tasks: ReadonlyArray<SessionExternalTask>;
+  readonly projectId: ProjectId | null;
   readonly branch: string | null;
   readonly body: string;
 };
 
 export const closingIssueReferences = ({
   tasks,
+  projectId,
   branch,
   body,
 }: Params): ReadonlyArray<ClosingIssueReference> => {
@@ -25,8 +28,7 @@ export const closingIssueReferences = ({
     if (task.provider !== 'github' || task.relation === 'part-of') {
       continue;
     }
-    const taskBranch = task.branch ?? null;
-    if (taskBranch !== null && branch !== null && taskBranch !== branch) {
+    if (!isTaskOnBranch({ task, projectId, branch })) {
       continue;
     }
     const raw = task.externalId.trim();

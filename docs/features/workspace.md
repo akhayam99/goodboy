@@ -4,7 +4,7 @@ A workspace keeps your folders together, and one session can work across several
 
 ### Start from scratch
 
-Begin with an empty folder and no repository. **Start from scratch**, inside **New workspace**, makes the folder, starts a git repository with a first commit and opens a first session in it. **Publish** later creates a GitHub repository for it, or links one you already have.
+Begin with an empty folder and no repository. **Start a new one**, inside **New workspace**, makes the folder, starts a git repository with a first commit and opens a first session in it. **Publish** later creates a GitHub repository for it, or links one you already have.
 
 ### Track a folder with git later
 
@@ -223,7 +223,9 @@ Each Lead can change its own level from its page. No level merges, releases or d
 
 #### Default for new sessions
 
-**Default for new sessions** on **Workspace › Rules › Permissions** picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with Full access. The stricter of this mode and the initiative wins, for the Lead and every agent it starts. With Read only here, a run changes nothing at any level, and Start says so in one line. A provider that can't hold Read only does not start, and the run says why. On Claude, a command your own Claude settings allow still runs. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
+**Default for new sessions** on **Workspace › Rules › Permissions** picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with the mode shown in the form that makes it, Full access unless you change it. The stricter of this mode and the initiative wins, for the Lead and every agent it starts.
+
+With Read only here, a run changes nothing at any level, and Start says so in one line. A provider that can't hold Read only does not start, and the run says why. On Claude, a command your own Claude settings allow still runs. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
 
 #### Spend per provider
 

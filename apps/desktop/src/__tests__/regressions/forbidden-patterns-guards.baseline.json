@@ -67,7 +67,6 @@
     "apps/desktop/src/features/notifications/components/NotificationRow/NotificationRowDetail.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionDecisionCard/index.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionRequestCard/index.tsx": 2,
-    "apps/desktop/src/features/providers/components/ProviderConnect/GuidePanel.tsx": 1,
     "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/SpendInGoodboy.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/AnswersPanel/AnswerCard.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/FailedRun.tsx": 1,
@@ -96,9 +95,6 @@
     "apps/desktop/src/features/integrations/components/LaunchSessionPanel/index.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionModePicker/index.tsx": 2,
     "apps/desktop/src/features/providers/components/CliGateLine.tsx": 1,
-    "apps/desktop/src/features/providers/components/ProviderConnect/GuidePanel.tsx": 1,
-    "apps/desktop/src/features/providers/components/ProviderConnect/index.tsx": 2,
-    "apps/desktop/src/features/providers/components/ProviderConnect/TrustNote.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/FailedRun.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/PushFailedNote.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/ThreadGitFact.tsx": 1,
@@ -139,7 +135,6 @@
     "apps/desktop/src/features/integrations/slack/SlackStudio/useSlackThreads.ts": 1,
     "apps/desktop/src/features/integrations/useToolConnections.ts": 1,
     "apps/desktop/src/features/plans/components/PlanParts/usePlanPartRows.ts": 1,
-    "apps/desktop/src/features/providers/components/ProviderConnect/useConnectDetails.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderConnect/useDelayedReveal.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/useDefaultsPersistence.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/usePlanLabel.ts": 1,
@@ -160,8 +155,7 @@
     "apps/desktop/src/shared/keyboard/useShortcut.ts": 1,
     "apps/desktop/src/store/slices/project-mounts/useMountDiffStats.ts": 1,
     "apps/desktop/src/store/slices/project-mounts/useProjectMountsForSessions.ts": 1,
-    "apps/desktop/src/store/slices/worktrees/useSessionRepo.ts": 1,
-    "apps/desktop/src/test/usePinnedTimeZone.ts": 1
+    "apps/desktop/src/store/slices/worktrees/useSessionRepo.ts": 1
   },
   "props-named-props": {
     "apps/desktop/src/app/components/BootSplash/index.tsx": 1,

@@ -716,16 +716,13 @@ describe('InboxStudio', () => {
     expect(detailText()).toBe('GBY-1');
   });
 
-  it('asks to connect a tool when nothing is connected', () => {
+  it('asks where the tasks live when nothing is connected', () => {
     h.records = [];
     h.connected = [];
-    h.navigate.mockClear();
 
     renderStudio();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Connect a tool' }));
-
-    expect(h.navigate).toHaveBeenCalledWith({ studio: { kind: 'connections', focus: null } });
+    screen.getByRole('heading', { name: 'Where do your tasks live?' });
   });
 
   it('recovers from a deep-linked source with no records through clear filters', () => {

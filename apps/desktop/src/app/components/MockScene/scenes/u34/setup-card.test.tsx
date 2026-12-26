@@ -51,22 +51,11 @@ it('u34-u27-foot-board keeps Settings and the profile row at the foot of the sid
   expect(rail.textContent).not.toContain('Setup');
 });
 
-it('u34-u27-empty-board draws the setup card on the empty board until it is hidden', async () => {
+it('u34-u27-empty-board says where setup stopped, above the first task', async () => {
   mount(U34_SETUP_CARD_SCENES['u34-u27-empty-board']);
 
-  const setup = await screen.findByRole('region', { name: 'Setup' });
-  within(setup).getByRole('button', { name: 'Hide setup' });
-  expect(screen.queryByText('No sessions yet')).not.toBeNull();
-});
-
-it('u34-u27-setup-card sits a section gap above what follows, with its action secondary and the done line last', async () => {
-  mount(U34_SETUP_CARD_SCENES['u34-u27-setup-card']);
-
-  const setup = await screen.findByRole('region', { name: 'Setup' });
-  const card = document.querySelector('[data-slot="setup-card"]');
-  expect(card?.getAttribute('data-rhythm')).toBe('section');
-  within(setup).getByRole('meter', { name: 'Setup progress' });
-  expect(setup.querySelectorAll('[data-variant="primary"]')).toHaveLength(0);
-  expect(setup.querySelectorAll('[data-state="done"]')).toHaveLength(1);
-  expect(within(setup).queryByText('Next')).toBeNull();
+  const setup = within(await screen.findByRole('region', { name: 'Setup' }));
+  setup.getByRole('button', { name: 'Go on' });
+  setup.getByRole('button', { name: 'Hide setup' });
+  screen.getByRole('heading', { name: 'What should get done first?' });
 });

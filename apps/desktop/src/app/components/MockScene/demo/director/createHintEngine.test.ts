@@ -254,37 +254,6 @@ describe('the hint engine', () => {
     engine.dispose();
   });
 
-  it('presses the chained control on its own after the visitor pressed the first one', async () => {
-    document.body.innerHTML = `${BUTTONS}<button type="button" id="second">Second</button>`;
-    const pressed = vi.fn();
-    document.querySelector('#second')?.addEventListener('click', pressed);
-    const { engine, reports } = engineFor({
-      hints: [
-        step({
-          id: 'open',
-          doneWhen: () => false,
-          chain: { selector: '#second', delayMs: 800 },
-        }),
-      ],
-    });
-    engine.setTrack({ chapterId: 'test', settledIds: [] });
-    await frame();
-    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isClicked: false });
-
-    click({ selector: '#open' });
-    await frame();
-
-    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isClicked: true });
-    expect(pressed).not.toHaveBeenCalled();
-
-    vi.advanceTimersByTime(900);
-
-    expect(pressed).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(2000);
-    expect(pressed).toHaveBeenCalledTimes(1);
-    engine.dispose();
-  });
-
   it('says the visitor clicked the lit control, so the shell can lift the spotlight', async () => {
     document.body.innerHTML = BUTTONS;
     const { engine, reports } = engineFor({
@@ -700,6 +669,32 @@ describe('the hint engine', () => {
       document.body.dispatchEvent(new Event('scroll'));
       await frame();
       expect(scrolled).toHaveBeenCalledTimes(1);
+      engine.dispose();
+    });
+
+    it('brings the control back when the page moves it away, never when the visitor does', async () => {
+      const below = `100,${window.innerHeight + 400},40,24`;
+      document.body.innerHTML = `<button id="go" data-box="${below}"></button>`;
+      const button = document.querySelector('#go');
+      const scrolled = vi.fn(() => button?.setAttribute('data-box', '100,100,40,24'));
+      Element.prototype.scrollIntoView = scrolled;
+      boxed();
+      const { engine, reports } = engineFor({ hints: [probeHint({})] });
+      engine.setTrack({ chapterId: 'test', settledIds: [] });
+      await frame();
+      expect(scrolled).toHaveBeenCalledTimes(1);
+
+      button?.setAttribute('data-box', below);
+      document.body.dispatchEvent(new Event('scroll'));
+      await frame();
+      expect(scrolled).toHaveBeenCalledTimes(2);
+
+      window.dispatchEvent(new Event('wheel'));
+      button?.setAttribute('data-box', below);
+      document.body.dispatchEvent(new Event('scroll'));
+      await frame();
+      expect(scrolled).toHaveBeenCalledTimes(2);
+      expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', isOffscreen: true });
       engine.dispose();
     });
 

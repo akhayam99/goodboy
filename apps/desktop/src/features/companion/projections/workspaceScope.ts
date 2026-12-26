@@ -1,3 +1,5 @@
+import type { RunFolder } from './folderLabelled';
+import type { OnceLimits } from '@goodboy/core/permissions';
 import type { AutoLevel } from '@goodboy/core/auto';
 import type { PullRequestFacts } from '../../actions/kinds/pullRequestFacts';
 import type { MergeTrain } from '../../../store/slices/pr-series/mergeTrain';
@@ -71,6 +73,8 @@ export type WorkspaceScope = Readonly<{
   slackDrafts: Readonly<Record<string, ReadonlyArray<IntegrationDraft>>>;
   trees: Readonly<Record<string, ReadonlyArray<AutoTreeView>>>;
   transcripts: Readonly<Record<string, ReadonlyArray<TurnEvent>>>;
+  onceLimits?: Readonly<Record<string, OnceLimits>>;
+  runFolders?: Readonly<Record<string, RunFolder | null>>;
   turnStates: Readonly<Record<string, TurnState | undefined>>;
   endedAgentIds: ReadonlyArray<string>;
   decisions: Readonly<Record<string, ReadonlyArray<SessionDecision>>>;

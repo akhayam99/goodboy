@@ -169,6 +169,7 @@ const CLAUDE: ProviderDisplayInfo = {
 
 const LINKED_ISSUE: SessionExternalTask = {
   sessionId: SESSION_ID,
+  projectId: PROJECT_ID,
   provider: 'github',
   externalId: '204',
   identifier: 'HL-204',

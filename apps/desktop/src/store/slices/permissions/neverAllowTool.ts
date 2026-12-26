@@ -58,7 +58,7 @@ export const neverAllowTool = ({ get }: Deps) => {
         sessionId,
         agentId,
         content: withHeldAnswers({ held, prompt: denialNoticeOf({ toolName, reason: '' }) }),
-        permissionOnceAllows: heldOnceAllowsOf({ held }),
+        permissionOnceAllows: heldOnceAllowsOf({ state: get(), sessionId, agentId, held }),
         resolvedAsks: NO_RESOLVED_ASKS,
         ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held }),

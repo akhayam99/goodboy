@@ -192,7 +192,7 @@ describe('testPlanOf', () => {
     packages: [],
   });
 
-  it('keeps six shards for a full run', () => {
+  it('keeps every shard for a full run', () => {
     const plan = testPlanOf({ scope: 'full', selection: null });
     assert.equal(plan.desktopShards.length, DESKTOP_SHARDS);
     assert.deepEqual([plan.tests, plan.zones, plan.a11y], [true, true, true]);
@@ -205,12 +205,12 @@ describe('testPlanOf', () => {
 
   it('gives a related run one shard per half a full shard of files', () => {
     assert.deepEqual(
-      testPlanOf({ scope: 'related', selection: selection({ desktop: 40 }) }).desktopShards,
+      testPlanOf({ scope: 'related', selection: selection({ desktop: 30 }) }).desktopShards,
       ['1/1'],
     );
     assert.deepEqual(
       testPlanOf({ scope: 'related', selection: selection({ desktop: 120 }) }).desktopShards,
-      ['1/3', '2/3', '3/3'],
+      ['1/4', '2/4', '3/4', '4/4'],
     );
     assert.equal(
       testPlanOf({ scope: 'related', selection: selection({ desktop: 300 }) }).desktopShards.length,

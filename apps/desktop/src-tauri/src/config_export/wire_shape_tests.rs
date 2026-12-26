@@ -4,6 +4,7 @@ use crate::config_export::bundle::{
     PhaseDefinitionBundle, PhaseTemplateBundle, ProfileBundle, ProjectBundle, ScriptBundle,
     SkillBundle, ToolBindingBundle, WorkspaceBundle, WorkspaceOverridesBundle,
 };
+use crate::config_export::folders::{FolderHolder, HeldFolder};
 use crate::config_export::groups::{ExportCounts, ExportGroups, ExportPreview, LeftOutFinding};
 use crate::config_export::preview::{
     AllowRulePreview, ImportGroupStat, ImportManifest, ImportPreview, KeptHostPreview,
@@ -223,10 +224,18 @@ fn import_result_wire_json_is_pinned() {
             tool_bindings: 7,
             unresolved_projects: 7,
         },
+        held_folders: vec![HeldFolder {
+            name: "v_name".to_string(),
+            holder: FolderHolder {
+                workspace_name: "v_workspaceName".to_string(),
+                is_disconnected: true,
+                is_removed: true,
+            },
+        }],
     };
     assert_eq!(
         serde_json::to_string(&value).unwrap(),
-        r#"{"ok":true,"errors":[{"field":"v_field","message":"v_message"}],"stats":{"workspaces":7,"skills":7,"phaseTemplates":7,"permissionRules":7,"budgetRules":7,"scripts":7,"toolBindings":7,"unresolvedProjects":7}}"#
+        r#"{"ok":true,"errors":[{"field":"v_field","message":"v_message"}],"stats":{"workspaces":7,"skills":7,"phaseTemplates":7,"permissionRules":7,"budgetRules":7,"scripts":7,"toolBindings":7,"unresolvedProjects":7},"heldFolders":[{"name":"v_name","holder":{"workspaceName":"v_workspaceName","isDisconnected":true,"isRemoved":true}}]}"#
     );
 }
 
@@ -251,11 +260,16 @@ fn workspace_match_wire_json_is_pinned() {
         bundle_id: "v_bundleId".to_string(),
         name: "v_name".to_string(),
         existing_id: Some("v_existingId".to_string()),
+        is_disconnected: true,
+        is_name_only: true,
+        has_replaced_settings: true,
+        has_replaced_rules: true,
+        replaced_names: vec!["v_replacedName".to_string()],
         action: "v_action".to_string(),
     };
     assert_eq!(
         serde_json::to_string(&value).unwrap(),
-        r#"{"bundleId":"v_bundleId","name":"v_name","existingId":"v_existingId","action":"v_action"}"#
+        r#"{"bundleId":"v_bundleId","name":"v_name","existingId":"v_existingId","isDisconnected":true,"isNameOnly":true,"hasReplacedSettings":true,"hasReplacedRules":true,"replacedNames":["v_replacedName"],"action":"v_action"}"#
     );
 }
 
@@ -267,10 +281,16 @@ fn project_match_wire_json_is_pinned() {
         has_path: true,
         resolved_path: Some("v_resolvedPath".to_string()),
         verdict: "v_verdict".to_string(),
+        is_here: true,
+        held_by: Some(FolderHolder {
+            workspace_name: "v_workspaceName".to_string(),
+            is_disconnected: true,
+            is_removed: true,
+        }),
     };
     assert_eq!(
         serde_json::to_string(&value).unwrap(),
-        r#"{"bundleProjectId":"v_bundleProjectId","name":"v_name","hasPath":true,"resolvedPath":"v_resolvedPath","verdict":"v_verdict"}"#
+        r#"{"bundleProjectId":"v_bundleProjectId","name":"v_name","hasPath":true,"resolvedPath":"v_resolvedPath","verdict":"v_verdict","isHere":true,"heldBy":{"workspaceName":"v_workspaceName","isDisconnected":true,"isRemoved":true}}"#
     );
 }
 
@@ -302,6 +322,11 @@ fn import_preview_wire_json_is_pinned() {
             bundle_id: "v_bundleId".to_string(),
             name: "v_name".to_string(),
             existing_id: Some("v_existingId".to_string()),
+            is_disconnected: true,
+            is_name_only: true,
+            has_replaced_settings: true,
+            has_replaced_rules: true,
+            replaced_names: vec!["v_replacedName".to_string()],
             action: "v_action".to_string(),
         }],
         project_matches: vec![ProjectMatch {
@@ -310,6 +335,12 @@ fn import_preview_wire_json_is_pinned() {
             has_path: true,
             resolved_path: Some("v_resolvedPath".to_string()),
             verdict: "v_verdict".to_string(),
+            is_here: true,
+            held_by: Some(FolderHolder {
+                workspace_name: "v_workspaceName".to_string(),
+                is_disconnected: true,
+                is_removed: true,
+            }),
         }],
         group_stats: vec![ImportGroupStat {
             group: "v_group".to_string(),
@@ -340,7 +371,7 @@ fn import_preview_wire_json_is_pinned() {
     };
     assert_eq!(
         serde_json::to_string(&value).unwrap(),
-        r#"{"sha256":"v_sha256","manifest":{"schemaVersion":7,"exportedAt":"v_exportedAt","workspaceCount":7,"projectCount":7,"workflowCount":7},"workspaceMatches":[{"bundleId":"v_bundleId","name":"v_name","existingId":"v_existingId","action":"v_action"}],"projectMatches":[{"bundleProjectId":"v_bundleProjectId","name":"v_name","hasPath":true,"resolvedPath":"v_resolvedPath","verdict":"v_verdict"}],"groupStats":[{"group":"v_group","adds":7,"updates":7}],"allowRules":[{"id":"v_id","scope":"v_scope","patternTool":"v_patternTool","patternArgsMatcher":"v_patternArgsMatcher","isWildcard":true,"replacesDecision":"v_replacesDecision"}],"scripts":[{"id":"v_id","projectId":"v_projectId","name":"v_name","head":"v_head","isUpdate":true}],"keptHosts":[{"workspaceName":"v_workspaceName","provider":"v_provider","keptHost":"v_keptHost","importedHost":"v_importedHost"}]}"#
+        r#"{"sha256":"v_sha256","manifest":{"schemaVersion":7,"exportedAt":"v_exportedAt","workspaceCount":7,"projectCount":7,"workflowCount":7},"workspaceMatches":[{"bundleId":"v_bundleId","name":"v_name","existingId":"v_existingId","isDisconnected":true,"isNameOnly":true,"hasReplacedSettings":true,"hasReplacedRules":true,"replacedNames":["v_replacedName"],"action":"v_action"}],"projectMatches":[{"bundleProjectId":"v_bundleProjectId","name":"v_name","hasPath":true,"resolvedPath":"v_resolvedPath","verdict":"v_verdict","isHere":true,"heldBy":{"workspaceName":"v_workspaceName","isDisconnected":true,"isRemoved":true}}],"groupStats":[{"group":"v_group","adds":7,"updates":7}],"allowRules":[{"id":"v_id","scope":"v_scope","patternTool":"v_patternTool","patternArgsMatcher":"v_patternArgsMatcher","isWildcard":true,"replacesDecision":"v_replacesDecision"}],"scripts":[{"id":"v_id","projectId":"v_projectId","name":"v_name","head":"v_head","isUpdate":true}],"keptHosts":[{"workspaceName":"v_workspaceName","provider":"v_provider","keptHost":"v_keptHost","importedHost":"v_importedHost"}]}"#
     );
 }
 

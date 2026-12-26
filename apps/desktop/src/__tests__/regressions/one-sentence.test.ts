@@ -9,7 +9,9 @@ const SENTENCE = 'One goal in, a reviewed branch out.';
 
 const README_SENTENCE = 'Hand a task to your coding agents and get back a branch you can merge';
 
-const PUSH_LINE = 'Goodboy pushes nothing until you say so.';
+const LAUNCH_SENTENCE = 'You say what should get done. Agents do it in a branch of their own.';
+
+const LAUNCH_PUSH_LINE = 'Nothing is pushed until you say so.';
 
 const README_PUSH_LINE = 'the branch goes online if you say so, or if your level allows it.';
 
@@ -17,15 +19,14 @@ const SERVERS_LINE = 'Goodboy has no server, no account and no telemetry.';
 
 const README = 'README.md';
 
-const AGENTS_STEP = join(
+const FIRST_LAUNCH = join(
   'apps',
   'desktop',
   'src',
   'features',
   'onboarding',
   'OnboardingWizard',
-  'steps',
-  'AgentsStep.tsx',
+  'FirstLaunch.tsx',
 );
 
 const GUIDE_OVERVIEW = join(
@@ -40,13 +41,13 @@ const GUIDE_OVERVIEW = join(
 
 const SENTENCE_PLACES: ReadonlyArray<readonly [string, string, string]> = [
   ['the README', README, README_SENTENCE],
-  ['the Agents step', AGENTS_STEP, SENTENCE],
+  ['the first launch', FIRST_LAUNCH, LAUNCH_SENTENCE],
   ['the Guide overview', GUIDE_OVERVIEW, SENTENCE],
 ];
 
 const PUSH_PLACES: ReadonlyArray<readonly [string, string, string]> = [
   ['the README', README, README_PUSH_LINE],
-  ['the Agents step', AGENTS_STEP, PUSH_LINE],
+  ['the first launch', FIRST_LAUNCH, LAUNCH_PUSH_LINE],
 ];
 
 const flat = (path: string): string =>

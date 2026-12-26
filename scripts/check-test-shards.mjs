@@ -1,8 +1,8 @@
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { DESKTOP_SHARDS } from './ci-changes.mjs';
 
-const SHARD_COUNT = 6;
 const VITEST_NODE_ENTRY = 'vitest/node';
 
 export const verifyShards = ({ all, shards }) => {
@@ -45,7 +45,7 @@ const listUnitFiles = async ({ directory, shard }) => {
     root: directory,
     watch: false,
     project: ['unit'],
-    shard: shard ? `${shard}/${SHARD_COUNT}` : undefined,
+    shard: shard ? `${shard}/${DESKTOP_SHARDS}` : undefined,
   });
   try {
     const specifications = await vitest.globTestSpecifications();
@@ -64,7 +64,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const directory = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'desktop');
   const all = await listUnitFiles({ directory, shard: null });
   const shards = [];
-  for (let shard = 1; shard <= SHARD_COUNT; shard += 1) {
+  for (let shard = 1; shard <= DESKTOP_SHARDS; shard += 1) {
     shards.push(await listUnitFiles({ directory, shard }));
   }
   const problems = verifyShards({ all, shards });

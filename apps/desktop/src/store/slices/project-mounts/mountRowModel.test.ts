@@ -211,6 +211,23 @@ describe('buildMountRows', () => {
     expect(row?.observedBranchHolder).toEqual({ mountId: SECOND, label: null });
   });
 
+  it('names no holder for the same branch name in another repository', () => {
+    const state = makeState();
+    const views = state.sessionMounts[SESSION_ID] ?? [];
+    const rebuilt: MountRowState = {
+      ...state,
+      sessionMounts: {
+        [SESSION_ID]: views.map((view) =>
+          view.id === FIRST ? view : { ...view, repoRoot: '/repos/notify-relay' },
+        ),
+      },
+    };
+
+    const [group] = buildMountRows({ state: rebuilt, sessionId: SESSION_ID });
+
+    expect(group?.rows.find((row) => row.mountId === FIRST)?.observedBranchHolder).toBeNull();
+  });
+
   it('leaves the holder empty when no other mount is on the observed branch', () => {
     const state = makeState();
     const views = state.sessionMounts[SESSION_ID] ?? [];

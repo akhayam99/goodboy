@@ -1,7 +1,7 @@
 import { isRecord } from '@goodboy/types/helpers';
 import type { PrMergeMethod } from '@goodboy/types';
 
-export const MERGE_REACH_VALUES = ['goal', 'never', 'green'] as const;
+export const MERGE_REACH_VALUES = ['ask', 'goal', 'never', 'green'] as const;
 
 export type MergeReach = (typeof MERGE_REACH_VALUES)[number];
 
@@ -16,7 +16,7 @@ export type MergeReachSetting = Readonly<{
   method: PrMergeMethod;
 }>;
 
-export const DEFAULT_MERGE_REACH: MergeReachSetting = { merging: 'goal', method: 'squash' };
+export const DEFAULT_MERGE_REACH: MergeReachSetting = { merging: 'ask', method: 'squash' };
 
 export const FAIL_CLOSED_MERGE_REACH: MergeReachSetting = { merging: 'never', method: 'squash' };
 
@@ -48,19 +48,23 @@ export const parseMergeReach = ({ raw }: RawParams): MergeReachSetting => {
   };
 };
 
-type MergeOnParams = {
+export type RunMergeChoice = 'on' | 'ask' | 'off';
+
+type MergeChoiceParams = {
   readonly merging: MergeReach;
   readonly isMergeAsked: boolean;
 };
 
-export const isRunMergeOn = ({ merging, isMergeAsked }: MergeOnParams): boolean => {
+export const runMergeChoiceOf = ({ merging, isMergeAsked }: MergeChoiceParams): RunMergeChoice => {
   switch (merging) {
     case 'green':
-      return true;
+      return 'on';
     case 'goal':
-      return isMergeAsked;
+      return isMergeAsked ? 'on' : 'off';
+    case 'ask':
+      return isMergeAsked ? 'ask' : 'off';
     case 'never':
-      return false;
+      return 'off';
     default: {
       const exhaustive: never = merging;
       return exhaustive;

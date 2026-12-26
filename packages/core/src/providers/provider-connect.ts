@@ -23,12 +23,11 @@ export const PROVIDER_CONNECT_CAPABILITIES = {
     manualReason: null,
   },
   gemini: {
-    tier: 'manual',
-    browserOwner: 'none',
+    tier: 'one-click',
+    browserOwner: 'cli',
     reauthSignsOut: false,
     loginEnv: {},
-    manualReason:
-      'Antigravity has no login command: `agy` ships no auth subcommand at all. Sign in from the Antigravity app, or set GEMINI_API_KEY as a credential.',
+    manualReason: null,
   },
   copilot: {
     tier: 'one-click',

@@ -9,6 +9,8 @@ export const STORY_ISSUE = {
   ].join('\n'),
 } as const;
 
+export const STORY_TASK = [STORY_ISSUE.title, 'Find why, fix it and add a test.'].join('\n\n');
+
 export const STORY_QUESTION = {
   text: 'What should a repeated webhook return?',
   options: ['Return the original credit', 'Reject it with a 409', 'Return 200 and log a warning'],
@@ -63,7 +65,7 @@ export const STORY_LEAD = {
   approved:
     'Plan approved. An Implementer works in payments-api while a Scout reads ledger-core. Then a Tester runs both tests.',
   final:
-    'Fixed. A retry now finds the event id of the first credit and stops there, also when two arrive at the same moment. Three files changed in payments-api, and all tests pass.',
+    'Fixed. A retry now finds the event id of the first credit and stops there, also when two arrive at the same moment. Only payments-api changed, and all tests pass.',
 } as const;
 
 export const STORY_REVIEW = {

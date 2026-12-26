@@ -246,6 +246,11 @@ and diff refresh, and discards late results after its source changes.
 
 ## Identifier peek
 
+`worktree_change_facts` (`apps/desktop/src-tauri/src/worktree/change_facts.rs`)
+says if Changes could take back a change to a file, and gives the text a whole
+write would replace. It reads only inside the folder, up to 256 KB, and never a
+file whose name may hold secrets. The permission cards and the phone read it.
+
 `worktree_grep_word` (`apps/desktop/src-tauri/src/worktree/grep.rs`) backs the
 double click on a name in a diff line.
 

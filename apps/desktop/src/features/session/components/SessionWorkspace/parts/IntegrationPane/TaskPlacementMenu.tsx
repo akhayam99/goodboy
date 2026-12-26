@@ -23,10 +23,10 @@ const placementOf = ({ rows, choices }: PlacementParams): string => {
     if (row.scope !== 'branch') {
       return ['This session'];
     }
-    const choice = choices.find(
+    const [choice, other] = choices.filter(
       (candidate) => candidate.to.kind === 'branch' && candidate.to.branch === row.branch,
     );
-    return [choice?.label ?? row.branch ?? ''];
+    return [(other === undefined ? choice?.label : undefined) ?? row.branch ?? ''];
   });
   return [...new Set(held)].join(', ');
 };

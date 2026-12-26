@@ -1,3 +1,4 @@
+import { toolClassOf } from '@goodboy/core/permissions';
 import type { PermissionScope } from '@goodboy/types';
 
 type Params = {
@@ -18,7 +19,9 @@ export const decisionSentenceOf = ({ decision, scope, toolName, subject }: Param
   const verb = decision === 'allow' ? 'Allowed' : 'Denied';
   const what = subject ?? toolName;
   if (scope === 'once') {
-    return `${verb} ${what} for this call`;
+    const toolClass = toolClassOf({ toolName });
+    const isOneCall = toolClass === 'shell' || toolClass === 'edit';
+    return isOneCall ? `${verb} ${what} for this call` : `${verb} ${what}`;
   }
   if (scope === 'deny') {
     return `${verb} ${toolName} for the rest of this session`;

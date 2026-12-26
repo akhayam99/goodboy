@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
 import { Calendar, CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@goodboy/ui/icons';
 import {
+  Button,
   cn,
   FLOATING_SURFACE,
   ICON_SIZE,
   IconButton,
+  ScrollFade,
   tintClasses,
   TruncatedText,
   useEscapeLayer,
@@ -46,6 +48,8 @@ const KIND_ICON = {
   info: Info,
 } as const satisfies Record<ToastKind, unknown>;
 
+const LINE_FITS = 80;
+
 const isAssertive = ({ kind }: { kind: ToastKind }): boolean => kind === 'error';
 
 export const ToastCard = ({
@@ -57,6 +61,7 @@ export const ToastCard = ({
   const duration = toastDuration({ persist: toast.persist, hasAction: toast.action != null });
   const remainingRef = useRef<number | null>(duration);
   const [hasFocus, setHasFocus] = useState(false);
+  const [isWhole, setIsWhole] = useState(false);
   const isWindowFocused = useIsWindowFocused();
   const isPaused = isHeld || !isWindowFocused;
 
@@ -102,7 +107,12 @@ export const ToastCard = ({
   const line = joinFacts({ facts: [hasTitle ? toast.message : null, toast.context] });
   const hasLine = line !== '' && !isCompact;
   const { action, secondaryAction } = toast;
-  const hasActions = action !== undefined || secondaryAction !== undefined;
+  const isLineCut =
+    hasLine &&
+    toast.canShowWhole === true &&
+    !isWhole &&
+    (line.length > LINE_FITS || line.includes('\n'));
+  const hasActions = action !== undefined || secondaryAction !== undefined || isLineCut;
   const dismiss = () => onDismiss({ id: toast.id });
   const isLive = toast.announce === undefined;
 
@@ -110,6 +120,11 @@ export const ToastCard = ({
   const tint = tintClasses(KIND_TONE[toast.kind]);
   const actions = hasActions ? (
     <div className="flex shrink-0 grow items-center justify-end gap-tight">
+      {isLineCut ? (
+        <Button size="xs" variant="quiet" onClick={() => setIsWhole(true)}>
+          Show all
+        </Button>
+      ) : null}
       {secondaryAction === undefined ? null : (
         <ToastActionButton action={secondaryAction} onDone={dismiss} />
       )}
@@ -174,7 +189,21 @@ export const ToastCard = ({
         />
         {hasLine || actions !== null ? (
           <div className="col-span-2 col-start-2 flex min-w-0 flex-wrap items-center gap-x-tight gap-y-tight">
-            {hasLine && (
+            {hasLine && isWhole ? (
+              <ScrollFade
+                className="max-h-64 min-w-0 basis-full"
+                isPageScroller={false}
+                fadeSize="h-6"
+              >
+                <p
+                  data-toast-whole=""
+                  className="text-meta whitespace-pre-wrap wrap-anywhere text-muted-foreground select-text"
+                >
+                  {line}
+                </p>
+              </ScrollFade>
+            ) : null}
+            {hasLine && !isWhole && (
               <TruncatedText
                 as="p"
                 lines={2}

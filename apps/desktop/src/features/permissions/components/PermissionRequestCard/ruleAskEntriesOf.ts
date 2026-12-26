@@ -16,7 +16,7 @@ export const ruleAskEntriesOf = ({ ask, onAllowEverywhere }: Params): Entries =>
           kind: 'item' as const,
           key: 'allow-session',
           label: ask.sessionLabel,
-          isDisabled: ask.isBusy,
+          isDisabled: ask.isAllowHeld,
           shouldStayOpen: true,
           onSelect: ask.allowSession,
         },
@@ -28,7 +28,7 @@ export const ruleAskEntriesOf = ({ ask, onAllowEverywhere }: Params): Entries =>
           kind: 'item' as const,
           key: 'allow-everywhere',
           label: `${ask.ruleLabel} everywhere`,
-          isDisabled: ask.isBusy,
+          isDisabled: ask.isAllowHeld,
           onSelect: onAllowEverywhere,
         },
       ]

@@ -12,6 +12,61 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.67.5
+
+This release turns the first launch into one page that fills itself in, from the agent you use to your first task.
+
+### New
+
+#### Your code, found on this Mac
+<!-- gb area=app pr=2978 -->
+
+The first launch and **New workspace** list the repositories in your code folders, and the one you used last comes first. Goodboy reads only names and dates, never your files, and nothing leaves your Mac.
+
+#### Permissions of a new workspace
+<!-- gb area=settings pr=2978 -->
+
+**New workspace** says what new sessions may do, and **Change** lets you pick another mode before you create it.
+
+### Improved
+
+#### The first launch on one page
+<!-- gb area=app image=first-launch pr=2978 -->
+
+Goodboy finds the agents you're signed in to and your code, then asks what should get done first. What it already knows is one line that you can change. If you have no task in mind, ask it to explain your project: it only reads.
+
+If you stop halfway, the Board says where you were, and **Go on** takes you back.
+
+#### Install and sign in to an agent
+<!-- gb area=providers pr=2978 -->
+
+You see the official command first, and it runs only when you press **Install**. After you sign in, the page shows your account, your plan and how much of the week is left. You don't need Node any more.
+
+#### Allow a command
+<!-- gb area=agents pr=2978 -->
+
+You see the whole command, its folder and its branch before you can allow it. A long one shows its start and its end, and asks for **Show all** first. A change to a file shows the lines that change.
+
+**Allow and continue** covers that one command and asks again for the next. Where only the whole tool can be allowed, the button says it lasts until the turn ends.
+
+#### Merge after you say yes
+<!-- gb area=review pr=2978 -->
+
+When your goal asks for a merge and you never chose how merging works, Goodboy opens the pull request and asks you in the chat first. A yes counts for that commit: if a newer one comes, it asks again.
+
+#### Import a backup
+<!-- gb area=settings pr=2978 -->
+
+The preview says what an import adds, and names what you changed here that it replaces. A folder that another workspace has stays there, and a workspace you didn't choose is never touched. A workspace you disconnected comes back with its folders.
+
+### Fixed
+- Fixed a backup that didn't bring your folders back. <!-- gb area=settings pr=2978 -->
+- Fixed an import that could erase working rules and settings the backup didn't have. <!-- gb area=settings pr=2978 -->
+- Fixed Sign in, which could install an agent again when a check got no answer. <!-- gb area=providers pr=2978 -->
+- Fixed the sign in of Copilot, which closed before you were done in the browser. <!-- gb area=providers pr=2978 -->
+- Fixed a pull request that could close another project's issue, and a Lead that could rename the wrong branch, when two projects had the same branch name. <!-- gb area=integrations pr=2978 -->
+- Fixed long notes and reminders that were cut and couldn't be opened, and reminders whose date couldn't be changed. <!-- gb area=app pr=2978 -->
+
 ## Goodboy v0.67.4
 
 This release makes the pull request page say what is left to do, and lets you comment, fix and commit right where you read the code.

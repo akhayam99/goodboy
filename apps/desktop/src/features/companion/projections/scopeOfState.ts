@@ -1,6 +1,8 @@
 import { cachedEndedRunIdsOf } from '../../../store/slices/session-view/settle/cachedEndedRunIdsOf';
 import { DEFAULT_WORKFLOW_RULES, type Session, type Workspace } from '@goodboy/types';
 import type { AppState } from '../../../store/types';
+import { runFolderOf } from './runFolderOf';
+import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
 import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import { unpushedCommitsOf } from '../../branch/unpushedCommitsOf';
@@ -170,6 +172,32 @@ export const scopeOfState = ({
     slackDrafts: pickForSessions({ ids, record: state.sessionSlackDrafts }),
     trees: pickForSessions({ ids, record: state.autoTreeViews }),
     transcripts: pickForSessions({ ids: agentIds, record: state.transcripts }),
+    onceLimits: Object.fromEntries(
+      agents.flatMap((agent) => {
+        const turn = state.agentTurnState[agent.id];
+        return turn?.kind === 'blocked'
+          ? [
+              [
+                agent.id,
+                onceLimitsOf({
+                  state,
+                  sessionId: agent.sessionId,
+                  agentId: agent.id,
+                  runId: turn.runId,
+                }),
+              ],
+            ]
+          : [];
+      }),
+    ),
+    runFolders: Object.fromEntries(
+      agents
+        .filter((agent) => state.agentTurnState[agent.id]?.kind === 'blocked')
+        .map((agent) => [
+          agent.id,
+          runFolderOf({ state, sessionId: agent.sessionId, agentId: agent.id }),
+        ]),
+    ),
     turnStates: pickForSessions({ ids: agentIds, record: state.agentTurnState }),
     endedAgentIds: ids.flatMap((sessionId) => cachedEndedRunIdsOf({ state, sessionId })),
     decisions: pickForSessions({ ids, record: state.sessionDecisions }),

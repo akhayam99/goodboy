@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { brandId, type ProviderRunId } from '@goodboy/types';
 import type { AnsweredAsk } from '../../../features/permissions/askBatchOf';
 import { permissionRowOf } from './permissionRowOf';
 
 const ask = (overrides: Partial<AnsweredAsk>): AnsweredAsk => ({
   toolUseId: 'tu-1',
+  runId: brandId<ProviderRunId>({ value: 'run-1' }),
   toolName: 'Read',
   input: {},
   decision: 'allow',

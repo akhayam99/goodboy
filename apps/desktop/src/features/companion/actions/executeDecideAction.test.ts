@@ -60,6 +60,14 @@ const RUNNING_TREE = {
   },
 };
 
+const LEDGER = {
+  mountId: 'mount-ledger-core',
+  mountName: 'ledger-core',
+  branch: 'hl/replay-november',
+  worktreePath: '/work/harborline/ledger-core',
+  parallelIndex: 0,
+};
+
 const CASES: ReadonlyArray<Case> = [
   {
     kind: 'answerQuestion',
@@ -207,6 +215,12 @@ describe.each(CASES)('$kind', (kase) => {
   });
 });
 
+const keeping = vi.hoisted(() => ({
+  ask: vi.fn<(params: unknown) => Promise<{ isKept: boolean; isSaved: boolean }>>(),
+}));
+
+vi.mock('../../worktree/worktreeChangeFacts', () => ({ worktreeChangeFacts: keeping.ask }));
+
 const tagging = vi.hoisted(() => ({
   note: vi.fn<(params: { phoneId: string; ruleId: string }) => Promise<boolean>>(),
   drop: vi.fn<(params: { id: string }) => Promise<void>>(),
@@ -304,6 +318,144 @@ describe('answerPermission with allowAlways', () => {
     expect(outcome.refusal?.code).toBe('not-permitted');
     expect(outcome.refusal?.message).toContain("can't be always allowed");
     expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['is longer than the phone draws', { command: `echo ${'x'.repeat(500)}` }],
+    ['holds a path the phone shortens', { command: 'rm -rf /srv/harborline/ledger-core' }],
+    ['holds a character nobody sees', { command: 'sh \u202einstall.sh' }],
+  ])('refuses both ways to allow a command that %s, and still denies it', async (_name, input) => {
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName: 'Bash',
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const kit = buildTestStore({ state: { transcripts: { [AGENT]: [ask] } } });
+    const seenInputHash = permissionHashOf({ toolName: 'Bash', input });
+    for (const verdict of ['allow', 'allowAlways']) {
+      const outcome = await run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict } });
+      expect(outcome.refusal?.code).toBe('not-permitted');
+      expect(outcome.refusal?.message).toContain('on your Mac');
+    }
+    expect(kit.actions.allowAndContinue).not.toHaveBeenCalled();
+    expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
+    const denied = await run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict: 'deny' } });
+    expect(denied.result).toBe('done');
+  });
+
+  it('allows a change by its path only when Changes can give the old text back, and always denies it', async () => {
+    const input = {
+      file_path: `${LEDGER.worktreePath}/src/refund.ts`,
+      old_string: '1',
+      new_string: '2',
+    };
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName: 'Edit',
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const state = {
+      transcripts: { [AGENT]: [ask] },
+      sessionProjectMounts: { [SESSION]: [LEDGER] },
+    };
+    const seenInputHash = permissionHashOf({
+      toolName: 'Edit',
+      input,
+      folder: LEDGER.worktreePath,
+    });
+    const answer = ({ verdict }: { readonly verdict: string }) => {
+      clearActionLedger();
+      const kit = buildTestStore({ state });
+      return run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict } });
+    };
+    keeping.ask.mockResolvedValue({ isKept: true, isSaved: true });
+    expect((await answer({ verdict: 'allow' })).result).toBe('done');
+    expect(keeping.ask).toHaveBeenCalledWith({
+      worktreePath: LEDGER.worktreePath,
+      path: input.file_path,
+      isReplaced: false,
+    });
+    keeping.ask.mockResolvedValue({ isKept: true, isSaved: false });
+    expect((await answer({ verdict: 'allow' })).refusal?.message).toContain('on your Mac');
+    keeping.ask.mockResolvedValue({ isKept: false, isSaved: true });
+    expect((await answer({ verdict: 'allow' })).refusal?.message).toContain('on your Mac');
+    expect((await answer({ verdict: 'deny' })).result).toBe('done');
+  });
+
+  it('refuses a yes for one call once it would last until the turn ends', async () => {
+    const input = { amount: 10 };
+    const toolName = 'mcp__payments__refund';
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName,
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const kit = buildTestStore({
+      state: {
+        transcripts: { [AGENT]: [ask] },
+        autoTreeViews: {},
+        sessions: [
+          {
+            id: SESSION,
+            workspaceId: WORKSPACE,
+            permissionMode: 'plan',
+            providerPreference: { defaultProvider: 'anthropic' },
+          },
+        ],
+      },
+    });
+    const overrides = { verdict: 'allow', seenInputHash: permissionHashOf({ toolName, input }) };
+    expect((await run({ kit, kase: ALWAYS, overrides })).refusal?.code).toBe('version-changed');
+    const limits = { isReadOnly: true, isNameOnly: false };
+    const seen = { verdict: 'allow', seenInputHash: permissionHashOf({ toolName, input, limits }) };
+    expect((await run({ kit, kase: ALWAYS, overrides: seen })).result).toBe('done');
+  });
+
+  it('allows a command that names its own folder, and refuses it once the folder is another', async () => {
+    const input = { command: `cd ${LEDGER.worktreePath} && pnpm test` };
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName: 'Bash',
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const overrides = {
+      verdict: 'allow',
+      seenInputHash: permissionHashOf({
+        toolName: 'Bash',
+        input,
+        folder: LEDGER.worktreePath,
+      }),
+    };
+    const state = {
+      transcripts: { [AGENT]: [ask] },
+      sessionProjectMounts: { [SESSION]: [LEDGER] },
+    };
+    const kit = buildTestStore({ state });
+    expect((await run({ kit, kase: ALWAYS, overrides })).result).toBe('done');
+    expect(kit.actions.allowAndContinue).toHaveBeenCalledWith(expect.objectContaining({ input }));
+
+    clearActionLedger();
+    const moved = buildTestStore({
+      state: {
+        ...state,
+        sessionProjectMounts: { [SESSION]: [{ ...LEDGER, worktreePath: '/work/acme/other' }] },
+      },
+    });
+    const outcome = await run({ kit: moved, kase: ALWAYS, overrides });
+    expect(outcome.refusal?.code).toBe('version-changed');
+    expect(moved.actions.allowAndContinue).not.toHaveBeenCalled();
   });
 
   it('refuses a request that changed while the phone read it', async () => {

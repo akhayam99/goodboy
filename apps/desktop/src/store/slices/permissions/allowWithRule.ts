@@ -7,6 +7,8 @@ import type {
   SessionId,
 } from '@goodboy/types';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
+import { askedCallOf } from './askedCallOf';
+import { isCutInput } from './isCutInput';
 import type { GetFn } from './types';
 
 type Params = {
@@ -33,6 +35,10 @@ export const allowWithRule = ({ get }: Deps) => {
     scope,
     pattern,
   }: Params): Promise<PermissionRuleId | null> => {
+    const asked = askedCallOf({ events: get().transcripts[agentId] ?? [], toolUseId });
+    if (asked !== null && isCutInput({ input: asked.input })) {
+      throw new Error("Goodboy kept only a part of this request, so you can't allow it.");
+    }
     const ruleId = await get().resolvePermissionRequest({
       sessionId,
       agentId,

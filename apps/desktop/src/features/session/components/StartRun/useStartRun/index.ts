@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { AutoLevel } from '@goodboy/core/auto';
 import type {
+  ClaudePermissionMode,
   MountId,
   Session,
   SessionId,
@@ -19,6 +20,7 @@ import { RUN_ROUTE_COPY } from '../../../startRun/runRouteCopy';
 import type { RunRouteFacts, RunRouteResult } from '../../../startRun/runRouteOf';
 import { usePromptFiles } from '../../../../../shared/hooks/usePromptFiles';
 import { toAttachmentInputs } from '../../../../attachments/pendingAttachment';
+import { holdSessionMode } from '../../../startRun/holdSessionMode';
 import { guidanceToSendOf } from '../../../startRun/guidanceToSendOf';
 import { startRoutedRun } from '../../../startRun/startRoutedRun';
 import { suggestedWorkflowOf } from '../../../startRun/suggestedWorkflowOf';
@@ -36,7 +38,7 @@ import { draftStartOf } from '../../../startRun/draftStartOf';
 import type { StartRunFile } from '../../../startRun/startRunFileOf';
 import type { StartRunSources } from '../../../startRun/startRunSources';
 
-type Params = {
+export type UseStartRunParams = {
   readonly workspaceId: WorkspaceId;
   readonly sessionId: SessionId | null;
   readonly prepare: () => StartLimit;
@@ -46,6 +48,8 @@ type Params = {
   readonly seedMountId?: MountId | null;
   readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
+  readonly mode?: ClaudePermissionMode | null;
+  readonly shouldKeepOtherText?: boolean;
   readonly onStarted?: () => void;
   readonly onLaunched?: () => void;
 };
@@ -166,9 +170,11 @@ export const useStartRun = ({
   seedMountId = null,
   startRunAs = AUTO_RUN_AS,
   sources = null,
+  mode = null,
+  shouldKeepOtherText = false,
   onStarted,
   onLaunched,
-}: Params): StartRunModel => {
+}: UseStartRunParams): StartRunModel => {
   const [localText, setLocalText] = useState(seedText);
   const seedRef = useRef({ text: seedText, mountId: seedMountId, runAs: startRunAs });
   seedRef.current = { text: seedText, mountId: seedMountId, runAs: startRunAs };
@@ -367,6 +373,7 @@ export const useStartRun = ({
         workspace: workspaceGuidanceOf({ state, workspaceId }),
       });
       const run = async (created: Session): Promise<void> => {
+        await holdSessionMode({ session: created, mode });
         await startRoutedRun({
           sessionId: created.id,
           result,
@@ -381,6 +388,7 @@ export const useStartRun = ({
         ? startFromDraft({
             workspaceId,
             start: draftStartOf({ picked, mount, ask: result.ask, run }),
+            ...(shouldKeepOtherText && { shouldKeepOtherText }),
           })
         : startRoutedRun({
             sessionId,
@@ -425,6 +433,7 @@ export const useStartRun = ({
     mountId,
     clearModel,
     file,
+    mode,
     mount,
     onLaunched,
     onStarted,
@@ -438,6 +447,7 @@ export const useStartRun = ({
     setStagedFiles,
     sources,
     stagedFiles,
+    shouldKeepOtherText,
     startFromDraft,
     text,
     workspaceId,

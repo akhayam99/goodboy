@@ -54,6 +54,12 @@ import { BoardFactsScene } from '../scenes/BoardFactsScene';
 import { BoardShellScene } from '../scenes/BoardShellScene';
 import { LeadPermissionScene } from '../scenes/LeadPermissionScene';
 import {
+  MOCK_EDIT_INPUT,
+  MOCK_LONG_INPUT,
+  MOCK_MARKED_INPUT,
+  MOCK_OUTSIDE_INPUT,
+} from '../scenes/mockCommands';
+import {
   ArtifactGeneratingScene,
   ArtifactReportScene,
   ArtifactWireframeHighScene,
@@ -223,7 +229,7 @@ const themed = ({ id, render }: ThemedParams): ReadonlyArray<readonly [string, C
 
 const NEW_WORKSPACE_STATES: ReadonlyArray<NewWorkspaceSceneState> = [
   'empty',
-  'likely',
+  'found',
   'repo',
   'many',
   'plain',
@@ -236,15 +242,18 @@ const NEW_WORKSPACE_STATES: ReadonlyArray<NewWorkspaceSceneState> = [
 ];
 
 const WIZARD_STEP_STATES: ReadonlyArray<WizardSceneState> = [
-  'agents-ready',
-  'agents-signin',
+  'agents-looking',
+  'agents-several',
   'agents-none',
+  'agents-install',
+  'agents-signin',
   'agents-error',
-  'tools-github',
-  'tools-linear',
-  'tools-nogit',
-  'first-ask',
+  'code-found',
+  'code-many',
+  'code-nothing',
   'first-task',
+  'first-explain',
+  'first-gitlab',
 ];
 
 const HOME_STATES: ReadonlyArray<HomeSceneState> = ['list', 'new', 'empty'];
@@ -387,6 +396,12 @@ export const BASE_SCENES = {
   'board-facts': BoardFactsScene,
   'board-shell': BoardShellScene,
   'lead-permission-wait': LeadPermissionScene,
+  'lead-permission-long': () => createElement(LeadPermissionScene, { input: MOCK_LONG_INPUT }),
+  'lead-permission-edit': () =>
+    createElement(LeadPermissionScene, { toolName: 'Edit', input: MOCK_EDIT_INPUT }),
+  'lead-permission-outside': () =>
+    createElement(LeadPermissionScene, { input: MOCK_OUTSIDE_INPUT }),
+  'lead-permission-marked': () => createElement(LeadPermissionScene, { input: MOCK_MARKED_INPUT }),
   'artifact-report': ArtifactReportScene,
   'artifact-plan-comments': ArtifactPlanCommentsScene,
   'artifact-wireframe-low': ArtifactWireframeLowScene,

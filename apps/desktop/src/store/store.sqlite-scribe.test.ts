@@ -255,7 +255,7 @@ describe('after the app reloads', () => {
     expect(args[args.indexOf('--base') + 1]).toBe('release/0.19');
   });
 
-  it('opens a ready request when a run will turn on its auto merge, on a fresh and a kept text', async () => {
+  it('opens a ready request when a run will turn on its auto-merge, on a fresh and a kept text', async () => {
     rejectCreate({ stderr: 'gh: command not found' });
     await askAndSettle();
     const agentId = scribeAgentIdOf({ useAppStore });

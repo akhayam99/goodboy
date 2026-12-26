@@ -43,6 +43,7 @@ describe('branchRequests', () => {
   it('completes a work item from a merged merge request on the session branch', () => {
     const groups = buildWorkItems({
       tasks: [task],
+      currentProjectId: null,
       currentBranch: 'ak/refactor-auth',
       branchPrs: branchRequests({ prs: [], mr: makeMr({}), branch: 'ak/refactor-auth' }),
     });
