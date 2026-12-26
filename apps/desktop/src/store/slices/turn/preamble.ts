@@ -14,6 +14,7 @@ import type { FigmaFrameAccess } from '../../../features/session/figmaLink/figma
 import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
 import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
+import { closeOpenFence } from './priorTurns/closeOpenFence';
 
 const CONTEXT_MARKER_HINT =
   '## context handoff protocol (parsed into the shared context above, seen by every agent, never repeat what is already there)\n' +
@@ -161,7 +162,7 @@ const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
     return null;
   }
   const cut = line.text.slice(0, roomChars);
-  return `${line.label}: ${cut}\n[shortened: ${line.text.length - cut.length} characters left out]`;
+  return `${line.label}: ${closeOpenFence({ text: cut })}\n[shortened: ${line.text.length - cut.length} characters left out]`;
 };
 
 const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<PriorTurnLine> => {

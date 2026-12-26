@@ -91,21 +91,35 @@ disabled (a Full access Cursor turn still calls no MCP tool), and for Codex when
 `codex mcp list` shows an enabled `figma` server. Any other provider has no gate
 and reads nothing.
 
-### History for a provider that keeps none
+### History for a turn that resumes no session
 
-Claude and the opencode family resume the provider's own session when the
-agent's stored session belongs to the same provider. A mount continuation
-never resumes, because it runs in another directory.
+Claude, Copilot and the opencode family resume the provider's own session when
+the agent's stored session belongs to the same provider (`resumeSessionIdOf`,
+read by the prompt and by the spawn). A mount continuation never resumes,
+because it runs in another directory.
 
-Cursor, Codex and Gemini (`shouldReplayHistoryAsText` in `providerFlags.ts`)
-get a block of prior turns (`buildPriorTurnsBlock`), capped at
+`isHistoryReplayed` decides per turn who gets a block of prior turns:
+
+- Cursor, Codex, Gemini and the ACP agents (`shouldReplayHistoryAsText` in
+  `providerFlags.ts`), on every turn. Their block also holds the request being
+  sent.
+- Any other provider, only on a turn with no session to resume: a fallback or a
+  change of model from another provider, also back to one used before, and a
+  mount continuation. Their block stops before the request being sent
+  (`turnsBeforeRequest`), so a first message gets none.
+- Never the Lead or a turn Auto delivers (`origin: 'delegation'`) on those other
+  providers: Auto writes what they need into the message
+  ([auto/providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
+
+The block (`buildPriorTurnsBlock`) is capped at
 `PRIOR_TURNS_BUDGET_TOKENS` (8,000 estimated tokens, `preamble.ts`) and walked
 newest first.
 
 - The first user message is always carried, shortened to a quarter of the
   budget when longer.
 - A newest message that alone is over the budget is carried cut, ending with
-  `[shortened: n characters left out]`.
+  `[shortened: n characters left out]`. A fenced block the cut left open is
+  closed first (`closeOpenFence`), so an untrusted block never swallows the rest.
 - A gap in the middle reads `[n older turns left out]`.
 - It returns `{ text, carried, leftOut, isShortened }`, never an empty block
   with nothing said.
