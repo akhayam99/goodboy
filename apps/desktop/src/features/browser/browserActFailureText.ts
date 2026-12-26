@@ -22,7 +22,7 @@ const KNOWN: ReadonlySet<string> = new Set([
   'other-session',
 ]);
 
-const FALLBACK = "Couldn't do that. Try again.";
+const FALLBACK = "Couldn't do that. Retry.";
 
 export const browserActFailureText = ({ error }: Params): string => {
   const code = toCommandError(error).message;

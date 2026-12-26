@@ -17,25 +17,26 @@ const WORDS: ReadonlyMap<string, string> = new Map([
   ['other-session', 'This tab belongs to another session.'],
   ['host-unknown', 'The page moved to another site. Send it again.'],
   ['page-moved', 'The page changed while it was read. Send it again.'],
-  ['site-moved', 'The page moved to another site. Its data stays. Try again.'],
+  ['site-moved', 'The page moved to another site. Its data stays. Retry.'],
   ['site-data-unavailable', "Couldn't clear the browser data. The page stays as it was."],
   ['passkeys-unavailable', "Couldn't read the passkeys of this Mac. Nothing changed."],
-  ['profile-busy', 'Browser data is already clearing. Try again in a moment.'],
+  ['profile-busy', 'Browser data is still clearing. Retry in a moment.'],
+  ['profile-stuck', "A page of another workspace didn't close. Retry."],
   [
     'profile-shared',
     'This Mac keeps one browser store for every workspace. Clear the site from the browser menu.',
   ],
-  ['page-text-unavailable', "Couldn't read the page text. Try again."],
+  ['page-text-unavailable', "Couldn't read the page text. Retry."],
   ['agent-gone', "The agent isn't in this session anymore. Pick one and try again."],
   ['pick-unavailable', "Couldn't select on this page. Reload it and try again."],
   ['unsupported-platform', 'Inspect needs macOS 13.3 or later.'],
   ['session-closing', 'This session is closing.'],
   ['tab-row-gone', 'This tab is gone. Reload the session.'],
   ['tab-row-owner', 'This tab moved. Reload the session.'],
-  ['tab-not-saved', "The tab didn't save. Try again."],
+  ['tab-not-saved', "The tab didn't save. Retry."],
 ]);
 
-const FALLBACK = "The page didn't respond. Try again.";
+const FALLBACK = "The page didn't respond. Retry.";
 
 export const browserFailureText = ({ error }: Params): string =>
   WORDS.get(toCommandError(error).message) ?? FALLBACK;

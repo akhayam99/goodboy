@@ -44,6 +44,11 @@ running.
 - A live id the host answers `tab-gone` for is dropped, so the next frame
   reopens the row.
 - A failed hide stays on the list and is tried again next frame.
+- A show the host refused leaves the view in doubt: the host may still show it
+  after a data clear. The next overlay, or a close of the pane, hides it anyway.
+- A show or a wake refused with `profile-busy` waits for the clear: the loop
+  asks again every 400 ms for at most 12 s and says nothing meanwhile.
+- The error of a failed placement leaves the bar once the page is shown.
 - A wake that answers after the wanted tab changed is never placed or shown. A
   failed wake stops trying that tab until Reload or a new address.
 - Closing the pane hides the view. A pane gone mid call or after a failed hide

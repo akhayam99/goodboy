@@ -17,7 +17,7 @@ describe('the words of a refused act or answer', () => {
 
   it('falls back to a plain line for a reason it does not know', () => {
     expect(browserActFailureText({ error: { kind: 'refused', message: 'something-new' } })).toBe(
-      "Couldn't do that. Try again.",
+      "Couldn't do that. Retry.",
     );
   });
 });

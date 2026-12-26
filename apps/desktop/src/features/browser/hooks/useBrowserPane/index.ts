@@ -8,7 +8,6 @@ import type { BrowserTab } from '../../../../store/slices/browser/types';
 import { openLinkOrThrow } from '../../../open/openLinkOrThrow';
 import { addressOf } from '../../addressOf';
 import { addressTextOf } from '../../addressTextOf';
-import { browserFailureText } from '../../browserFailureText';
 import { browserHost } from '../../browserHost';
 import { browserPaneRequests } from '../../browserPaneRequests';
 import { hostOf } from '../../hostOf';
@@ -41,6 +40,7 @@ import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWork
 import { useTabStates } from '../useTabStates';
 import { useSiteTrail } from '../useSiteTrail';
 import { useSiteRecords } from '../useSiteRecords';
+import { usePaneError } from '../usePaneError';
 import { usePasskeys } from '../usePasskeys';
 import { recordsClearedText } from '../../recordsClearedText';
 import { currentPlatform } from '../../../../shared/platform';
@@ -139,7 +139,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const shownLive = visitedTab === null ? live : visitLive;
   const liveOf = ({ tab }: TitleParams) => (tab.id === visitedTab?.id ? visitLive : live)?.[tab.id];
   const draftEnds = useAppStore((state) => state.browserDraftEnds[sessionId] ?? 0);
-  const [error, setError] = useState<string | null>(null);
+  const { error, setError, fail, end } = usePaneError();
   const [notice, setNotice] = useState<string | null>(null);
   const { states, reconcile } = useTabStates();
   const isOnScreen = useAppStore((state) => selectDockDrawer({ state })?.kind === 'browser');
@@ -165,7 +165,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
         });
       });
     },
-    onError: ({ error: failure }) => setError(browserFailureText({ error: failure })),
+    onError: ({ error: failure }) => fail({ error: failure }),
   });
   const [isDrafting, setIsDrafting] = useState(false);
   const [wakeAttempt, setWakeAttempt] = useState(0);
@@ -225,6 +225,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       setNotice(null);
     },
     onCleared: ({ tabId, cleared }) => {
+      end({ kind: 'busy' });
       refresh();
       if (shownLiveIdRef.current === tabId) {
         setNotice(recordsClearedText({ cleared, workspace: workspaceName }));
@@ -232,12 +233,12 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     },
     onFailed: ({ tabId, error: failure }) => {
       if (shownLiveIdRef.current === tabId) {
-        setError(browserFailureText({ error: failure }));
+        fail({ error: failure });
       }
     },
   });
   const passkeys = usePasskeys({
-    onFailed: ({ error: failure }) => setError(browserFailureText({ error: failure })),
+    onFailed: ({ error: failure }) => fail({ error: failure }),
   });
   const allTabs = useMemo(() => [...tabs, ...pins], [tabs, pins]);
   const pageSend = useSendPageToAgent({
@@ -326,7 +327,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       refresh();
       return true;
     } catch (failure) {
-      setError(browserFailureText({ error: failure }));
+      fail({ error: failure });
       return false;
     }
   };
@@ -435,6 +436,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     reload: () => reloadWith({ command: browserHost.reload }),
     reloadFromOrigin: () => reloadWith({ command: browserHost.reloadFromOrigin }),
     siteHost,
+    pageUrl: url,
     siteTrail,
     hasShownView,
     clearData: ({ scope }) => {
@@ -458,13 +460,14 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
         .then(
           (cleared) => {
             refresh();
+            end({ kind: 'busy' });
             if (shownLiveIdRef.current === tabId) {
               setNotice(dataClearedText({ cleared, workspace: workspaceName }));
             }
           },
           (failure: unknown) => {
             if (shownLiveIdRef.current === tabId) {
-              setError(browserFailureText({ error: failure }));
+              fail({ error: failure });
             }
           },
         );
@@ -548,16 +551,14 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
         return;
       }
       openLinkOrThrow({ url, sessionId: null, place: 'outside' }).catch((failure: unknown) =>
-        setError(browserFailureText({ error: failure })),
+        fail({ error: failure }),
       );
     },
     copyAddress: () => {
       if (address === '') {
         return;
       }
-      void copyToClipboard({ text: address }).catch((failure: unknown) =>
-        setError(browserFailureText({ error: failure })),
-      );
+      void copyToClipboard({ text: address }).catch((failure: unknown) => fail({ error: failure }));
     },
     duplicate: () => {
       if (url === '') {
@@ -618,7 +619,12 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       },
     },
     lends,
-    showError: ({ error: failure }) => setError(browserFailureText({ error: failure })),
+    showError: ({ error: failure }) => fail({ error: failure }),
+    failView: ({ error: failure }) => fail({ error: failure, isFromView: true }),
+    settleView: () => {
+      end({ kind: 'view' });
+      end({ kind: 'busy' });
+    },
     shownLiveId:
       shownLiveId === undefined || isLiveAsleep({ liveId: shownLiveId }) ? null : shownLiveId,
   };
