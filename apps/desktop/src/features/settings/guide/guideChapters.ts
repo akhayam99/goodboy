@@ -241,19 +241,19 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Decisions',
-        desc: 'Each decision gets a number and a byline, and a recorded one keeps why. Click one in Context to edit or remove it, with Undo while the pane is open.',
+        desc: 'Each decision gets a number and a byline, and a recorded one keeps why. Click one in Context to edit or withdraw it, with Undo while the tab is open.',
       },
       {
         term: 'Running summary',
-        desc: 'After each turn, State, Next and Learned are updated for the next agent, and an edit you made is kept. The State heads Context with its blockers; Next reads as steps and Learned as facts.',
+        desc: 'After each turn, State, Next and Learned are updated for the next agent, and an edit you made is kept. Context shows them as Where it stands, and the first line of the Overview says it in one sentence.',
       },
       {
-        term: 'Context pane',
-        desc: `Context, a tab of the session (${shortcutGlyphs('lens.context')}), holds the goal, decisions, summary and explanations in one column, with Copy context. Changes carry a mark until Mark as read, and Update now queues an update.`,
+        term: 'Context tab',
+        desc: `Context, a tab of the session (${shortcutGlyphs('lens.context')}), is the page agents read with every message: goal, where it stands, decisions, files and open questions. New marks what changed since your last visit, and Update now queues an update.`,
       },
       {
         term: 'Visible to',
-        desc: 'Change visibility, in the menu of each card, says which roles receive it. Planners, implementers, reviewers, debuggers and resolvers read the decisions.',
+        desc: "Pick a role to read the page as that agent does. What it doesn't get turns pale.",
       },
       {
         term: 'Explanations',

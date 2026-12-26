@@ -249,6 +249,23 @@ const CONTEXT_SLOTS: ReadonlyArray<ContextSlot> = [
     enabled: true,
   },
   {
+    key: 'files_touched',
+    value: [
+      '- payments-api/migrations/0042-event-id.sql',
+      '- payments-api/src/ledger/postCredit.ts',
+      '- payments-api/src/webhooks/applyWebhook.ts',
+      '- payments-api/test/webhooks/redelivery.test.ts',
+      '- payments-api/scripts/backfillEventIds.ts',
+      '- notify-relay/src/deliveries/RetryLabel.tsx',
+    ].join('\n'),
+    enabled: true,
+  },
+  {
+    key: 'open_questions',
+    value: '- Which failures should count toward a stuck delivery?',
+    enabled: true,
+  },
+  {
     key: STANDING_SLOT,
     value: JSON.stringify({
       text: "The double credit is fixed. Support can't see yet why a delivery waits.",

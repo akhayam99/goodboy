@@ -341,7 +341,6 @@ export { SectionHeader, type SectionHeaderProps } from './components/SectionHead
 export {
   Band,
   BandRow,
-  BandStack,
   BAND_ROW_CLASS,
   STRIPED_BLOCK_LIST,
   STRIPED_LIST,

@@ -339,7 +339,7 @@ same `icon`, `hint`, `action` and `headingLevel` slots `SectionHeader` gives).
 A group inside a section names itself on the band's first row (`groupLabel`),
 in sentence case on `text-meta` medium muted. A group of one row drops its label. Rows inside are
 `BandRow`: `rounded-sm` (8 minus 4, concentric) with `bg-hover` when they act.
-Bands of one block stack 8px apart (`BandStack`, `gap-tight`), sections 32px (`gap-section`).
+Bands of one block stack 8px apart (`gap-tight`), sections 32px (`gap-section`).
 
 Use a band where something is configured in groups: defaults, the provider
 page, settings, a tool's detail, skills. Never on a navigation or selection

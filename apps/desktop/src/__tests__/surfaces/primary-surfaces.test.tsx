@@ -42,7 +42,6 @@ import { SessionDraftPane } from '../../features/session/components/SessionDraft
 import { WorkspaceSwitcher } from '../../features/workspace/components/WorkspaceSwitcher';
 import { ContextDrawer } from '../../features/session/components/ContextDrawer';
 import { BranchPage } from '../../features/branch/components/BranchPage';
-import { CONTEXT_SECTION_LABEL } from '../../features/session/contextSections';
 
 const LINKED_PR_URL = 'https://example.invalid/cascade/pull/231';
 
@@ -363,32 +362,29 @@ describe('primary surfaces mount on real store selectors', () => {
     expectNoRenderLoop();
   });
 
-  it.each(['goal', 'decisions', 'summary'] as const)(
-    'opens the context drawer at its %s section',
-    async (tab) => {
-      const sessionId = seedSessionWithMounts({ useAppStore });
+  it.each([
+    ['goal', 'Goal'],
+    ['decisions', 'Decision records'],
+    ['summary', 'Where it stands'],
+  ] as const)('opens the context page at its %s part', async (tab, name) => {
+    const sessionId = seedSessionWithMounts({ useAppStore });
+    useAppStore.setState({
+      sessionSlots: {
+        [sessionId]: [
+          { key: 'goal', value: 'Credit each invoice once.', enabled: true },
+          { key: 'decisions', value: '- D1 Key on the event id', enabled: true },
+          { key: 'last_output_summary', value: '#### State\n- It is fixed', enabled: true },
+        ],
+      },
+    });
 
-      await mountSurface({
-        ui: (
-          <ContextDrawer
-            sessionId={sessionId}
-            section={tab}
-            view="current"
-            onClose={() => undefined}
-          />
-        ),
-      });
+    await mountSurface({
+      ui: <ContextDrawer sessionId={sessionId} section={tab} view="current" />,
+    });
 
-      expect(
-        screen
-          .getByRole('region', {
-            name: tab === 'decisions' ? 'Decision records' : CONTEXT_SECTION_LABEL[tab],
-          })
-          .getAttribute('data-context-section'),
-      ).toBe(tab);
-      expectNoRenderLoop();
-    },
-  );
+    expect(screen.getByRole('region', { name }).getAttribute('data-context-section')).toBe(tab);
+    expectNoRenderLoop();
+  });
 
   it('opens the workspace popover', async () => {
     seedBoardScene();

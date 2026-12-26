@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import type { SessionDecision } from '@goodboy/types';
 import { importStore, resetStoryStore, type StoryStore } from '../../store/storyHarness';
 import { ContextTab } from '../../features/session/components/ContextTab';
+import { openLens } from '../../features/session/openLens';
 import {
   SESSION_ID,
   seedActivityRunScene,
@@ -35,6 +36,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   seedActivityRunScene();
+  store.setState({ navigate: store.getInitialState().navigate });
   h.ledger = store.getState().sessionDecisions[SESSION_ID] ?? [];
   h.persistRead.mockReset();
   h.persistRead.mockResolvedValue(undefined);
@@ -50,55 +52,57 @@ const session = () => {
 };
 const mount = () => render(<ContextTab session={session()} />);
 const open = () => store.getState().openContextDrawer({ sessionId: SESSION_ID });
+const leave = () => openLens({ sessionId: SESSION_ID, lens: null });
 
 describe('Context tab', () => {
-  it('opens on Goal and keeps marks until an explicit read, including leave and return', async () => {
+  it('keeps New until you leave the tab, then has read them', async () => {
     const before = store.getState().sessionContextSeenAt[SESSION_ID];
     open();
     const view = mount();
-    await screen.findByText('Added');
-    const tab = screen.getByTestId('context-tab');
-    within(tab).getByText('Withdrawn');
+    await screen.findByText('New');
     expect(store.getState().drawer).toBeNull();
     expect(store.getState().sessionContextSeenAt[SESSION_ID]).toBe(before);
-    expect(screen.queryByRole('region', { name: 'Changed since you last looked' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
-    await waitFor(() => expect(screen.queryByText('Added')).toBeNull());
-    expect(h.persistRead).toHaveBeenCalledOnce();
-    view.unmount();
-    mount();
-    screen.getByTestId('context-tab');
-    expect(screen.queryByText('Added')).toBeNull();
-  });
 
-  it('keeps a failed read visible and retries it in place', async () => {
-    h.persistRead.mockRejectedValueOnce(new Error('disk full'));
+    leave();
+    view.unmount();
+    await waitFor(() => expect(h.persistRead).toHaveBeenCalledOnce());
     open();
     mount();
-    fireEvent.click(await screen.findByRole('button', { name: 'Mark as read' }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Mark as read' }).hasAttribute('disabled')).toBe(
-        false,
-      ),
-    );
-    screen.getByText('Added');
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
-    await waitFor(() => expect(screen.queryByText('Added')).toBeNull());
+    await screen.findByTestId('context-tab');
+    expect(screen.queryByText('New')).toBeNull();
   });
 
-  it('draws State in its own box above the Summary and keeps the complete context for copying', async () => {
+  it('keeps New when the page is only drawn again', async () => {
+    open();
+    const view = mount();
+    await screen.findByText('New');
+    view.unmount();
+    mount();
+    await screen.findByText('New');
+    expect(h.persistRead).not.toHaveBeenCalled();
+  });
+
+  it('keeps New for the next visit when the read could not be saved', async () => {
+    h.persistRead.mockRejectedValueOnce(new Error('disk full'));
+    open();
+    const view = mount();
+    await screen.findByText('New');
+    leave();
+    view.unmount();
+    await waitFor(() => expect(h.persistRead).toHaveBeenCalledOnce());
+    open();
+    mount();
+    await screen.findByText('New');
+  });
+
+  it('draws where it stands as one part and keeps the complete context for copying', async () => {
     open();
     mount();
     const tab = await screen.findByTestId('context-tab');
-    const summary = within(tab).getByRole('region', { name: 'Summary' });
-    const state = within(tab).getByRole('region', { name: 'State' });
-    expect(summary.contains(state)).toBe(false);
-    within(summary).getByRole('region', { name: 'Next' });
-    within(summary).getByRole('region', { name: 'Learned' });
+    const where = within(within(tab).getByRole('region', { name: 'Where it stands' }));
+    where.getByText('Dedupe check and idempotency column are live in payments-api');
+    where.getByRole('list', { name: 'Next' });
+    where.getByRole('list', { name: 'Learned' });
     screen.getByRole('button', { name: 'Copy context' });
-    expect(
-      store.getState().sessionSlots[SESSION_ID]?.find((slot) => slot.key === 'last_output_summary')
-        ?.value,
-    ).toContain('State');
   });
 });

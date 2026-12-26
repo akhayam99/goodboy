@@ -646,7 +646,7 @@
     "apps/desktop/src/features/session/mountQueryBridge/index.ts": 9,
     "apps/desktop/src/features/session/mountQueryBridge/series.ts": 3,
     "apps/desktop/src/features/session/pageCountWord.ts": 3,
-    "apps/desktop/src/features/session/roleVisibility.ts": 3,
+    "apps/desktop/src/features/session/roleVisibility.ts": 1,
     "apps/desktop/src/features/session/session-stage.ts": 2,
     "apps/desktop/src/features/session/sessionArchive.ts": 1,
     "apps/desktop/src/features/session/sessionRunsOf.ts": 1,

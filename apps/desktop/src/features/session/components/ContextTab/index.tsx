@@ -1,7 +1,6 @@
 import type { Session } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
-import { openLens } from '../../openLens';
 import { ContextDrawer } from '../ContextDrawer';
 import { useContextFocus } from './useContextFocus';
 
@@ -25,8 +24,6 @@ export const ContextTab = ({ session }: Props) => {
           section={focus.section}
           view={focus.view}
           highlight={focus.highlight}
-          isPage
-          onClose={() => openLens({ sessionId, lens: null })}
         />
       </section>
     </PaneShell>

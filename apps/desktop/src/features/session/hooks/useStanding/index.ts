@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { parseSummaryDocument, standingOf } from '@goodboy/core/context';
-import { inlineMarkdownText } from '@goodboy/ui';
 import type { IsoDateTime, SessionId } from '@goodboy/types';
 import { useContextUpdatedAt, useSessionSlots } from '../../../../store';
 import { slotValue } from '../../components/ContextDrawer/slotValue';
-import { summaryStatusOf } from '../../components/ContextDrawer/summaryStatusOf';
+import { stateLineOf } from '../../components/ContextDrawer/stateLineOf';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -24,12 +23,9 @@ export const useStanding = ({ sessionId }: Params): StandingView | null => {
     if (written !== null) {
       return { ...written, isWritten: true };
     }
-    const status = summaryStatusOf({
+    const text = stateLineOf({
       document: parseSummaryDocument({ text: slotValue({ slots, key: 'last_output_summary' }) }),
     });
-    const line = status?.line ?? status?.blockers[0] ?? null;
-    return line === null
-      ? null
-      : { text: inlineMarkdownText({ text: line }), at: updatedAt, isWritten: false };
+    return text === null ? null : { text, at: updatedAt, isWritten: false };
   }, [slots, updatedAt]);
 };

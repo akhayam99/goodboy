@@ -42,8 +42,8 @@ the chat's handoff, as the post-step summarizer is a workflow's.
   line.
 - Its spend is summarizer telemetry, apart from turn spend.
 - Each pass stores its round in `summarizerRounds` (turns read, route, tokens,
-  cost, which of goal, decisions and summary changed) for the drawer's
-  **Context updates** row, in memory only.
+  cost, which of goal, decisions and summary changed) for the menu of the Context
+  page, in memory only.
 
 The time of the last update survives a restart: `loadSessionSlots` reads
 `lastContextUpdateAt` from the slot history the summarizer wrote (your own edits

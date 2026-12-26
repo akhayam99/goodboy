@@ -1,5 +1,6 @@
 import { ArrowRight, Undo2 } from '@goodboy/ui/icons';
-import { Button, cn, ICON_SIZE, Markdown, FOCUS_RING } from '@goodboy/ui';
+import { Button, cn, ICON_SIZE, FOCUS_RING } from '@goodboy/ui';
+import { ContextProse } from './ContextProse';
 import { DecisionNumber } from './DecisionNumber';
 import type { ClosedDecisionByline } from './decisionByline';
 
@@ -8,6 +9,7 @@ type Props = {
   readonly isHighlighted: boolean;
   readonly rowRef: (element: HTMLDivElement | null) => void;
   readonly text: string;
+  readonly mark: string | null;
   readonly reason: string | null;
   readonly byline: ClosedDecisionByline;
   readonly isLocked: boolean;
@@ -20,6 +22,7 @@ export const ClosedDecisionRow = ({
   isHighlighted,
   rowRef,
   text,
+  mark,
   reason,
   byline,
   isLocked,
@@ -36,10 +39,9 @@ export const ClosedDecisionRow = ({
   >
     <DecisionNumber number={number} isClosed />
     <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <div className="line-clamp-2 text-faint-foreground line-through [overflow-wrap:anywhere]">
-        <Markdown text={text} />
-      </div>
+      <ContextProse text={text} isClamped className="text-faint-foreground line-through" />
       <p className="flex flex-wrap items-center gap-1 text-meta text-faint-foreground">
+        {mark === null ? null : <span className="text-chip text-primary">{mark}</span>}
         <span>{`${byline.author} · ${byline.verb}`}</span>
         {byline.target === null ? null : (
           <button

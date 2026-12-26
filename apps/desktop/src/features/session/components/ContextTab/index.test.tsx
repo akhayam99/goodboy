@@ -75,14 +75,14 @@ const TASK: SessionExternalTask = {
 };
 
 describe('the Context tab', () => {
-  it('holds every section of the old panel, goal, decisions, summary and explanations, and no Ask', async () => {
+  it('holds the goal, where it stands, the decisions and what was explained, and no Ask', async () => {
     mount();
 
     const tab = await screen.findByTestId('context-tab');
     within(tab).getByRole('region', { name: 'Goal' });
     within(tab).getByRole('region', { name: 'Decision records' });
-    within(tab).getByRole('region', { name: 'Summary' });
-    within(tab).getByRole('region', { name: 'Explanations' });
+    within(tab).getByRole('region', { name: 'Where it stands' });
+    within(tab).getByRole('region', { name: 'Explained to you' });
     expect(within(tab).queryByRole('region', { name: 'Ask' })).toBeNull();
     within(tab).getByRole('button', { name: 'Copy context' });
   });
@@ -94,7 +94,7 @@ describe('the Context tab', () => {
     store.getState().openContextDrawer({ sessionId: SESSION_ID });
     mount();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Summary actions' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Where it stands actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Versions' }));
 
     await waitFor(() => {

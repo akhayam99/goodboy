@@ -1,10 +1,4 @@
-import {
-  budgetedSlotsOf,
-  isSlotKey,
-  leadNotesOf,
-  PREAMBLE_SLOT_TOTAL_BUDGET,
-  type SlotKey,
-} from '@goodboy/core/context';
+import { PREAMBLE_SLOT_TOTAL_BUDGET, type SlotKey } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
 import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
@@ -14,6 +8,7 @@ import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
 import { closeOpenFence } from './priorTurns/closeOpenFence';
 import { startsWithFence } from './priorTurns/startsWithFence';
+import { sharedContextOf } from './sharedContext/sharedContextOf';
 
 const CONTEXT_MARKER_HINT =
   '## context handoff protocol (parsed into the shared context above, seen by every agent, never repeat what is already there)\n' +
@@ -38,11 +33,7 @@ export const contextPreambleParts = ({
   figmaFrameUrl = null,
   figmaAccess = { kind: 'tools' },
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
-  const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false && isSlotKey(slot.key));
-  const filtered =
-    slotFilter === undefined
-      ? enabledSlots
-      : enabledSlots.filter((slot) => (slotFilter as ReadonlyArray<string>).includes(slot.key));
+  const shared = sharedContextOf({ slots: sharedSlots, slotFilter, isLead });
   const roleNotes =
     contextItems.length > 0
       ? [
@@ -57,29 +48,14 @@ export const contextPreambleParts = ({
         ? ''
         : figmaFramePromptLine({ url: figmaFrameUrl, access: figmaAccess, isLead }),
   };
-  if (isLead) {
-    const hasNotes = filtered.some((slot) => slot.value.trim() !== '');
-    return [
-      { name: 'shared', text: hasNotes ? leadNotesOf({ slots: filtered }).text : '' },
-      figma,
-      { name: 'notes', text: roleNotes },
-      { name: 'markers', text: CONTEXT_MARKER_HINT },
-    ];
-  }
-  const { text: rendered, parts } =
-    filtered.length > 0 ? budgetedSlotsOf({ slots: filtered }) : { text: '', parts: [] };
-  if (import.meta.env.DEV && rendered.length > PREAMBLE_SLOT_TOTAL_BUDGET * 0.8) {
+  if (import.meta.env.DEV && !isLead && shared.text.length > PREAMBLE_SLOT_TOTAL_BUDGET * 0.8) {
     console.debug('[context-preamble] serialized slot budget usage', {
-      totalChars: rendered.length,
-      slotChars: Object.fromEntries(parts.map((part) => [part.key, part.text.length])),
+      totalChars: shared.text.length,
+      slotChars: Object.fromEntries(shared.parts.map((part) => [part.key, part.text.length])),
     });
   }
-  const shared =
-    rendered.length > 0
-      ? '## shared context (already loaded by orchestrator, do not re-derive)\n' + rendered
-      : '';
   return [
-    { name: 'shared', text: shared },
+    { name: 'shared', text: shared.text },
     figma,
     { name: 'notes', text: roleNotes },
     { name: 'markers', text: CONTEXT_MARKER_HINT },

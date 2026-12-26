@@ -161,10 +161,10 @@ Plans, reports and wireframes live next to the task, not inside a chat. You can 
 What one agent learns, the next one reads. The goal, decisions and a running summary travel with the session, so a new agent starts informed instead of from a blank chat.
 
 - **Decisions**: Record a decision once for the roles that receive it.
-- **Running summary**: After a reply, the Context tab opens on the State, so you see where things stand.
-- **Context tab**: The Context tab holds the goal, decisions, summary and explanations, and Copy context copies them.
-- **Who receives what**: Change visibility in the card menu shows which roles receive each part of the context.
-- **Explanations**: The Explanations card shows what agents explained about the topics you follow.
+- **Running summary**: After a reply, the summary says where the work stands, for you and for the next agent.
+- **Context tab**: The Context tab is one page, the one agents read with every message.
+- **Who receives what**: Pick a role above the page to read it as that agent does.
+- **Explanations**: Explained to you sits under the page and shows what agents explained about the topics you follow.
 
 [More on shared context](docs/features/context.md)
 

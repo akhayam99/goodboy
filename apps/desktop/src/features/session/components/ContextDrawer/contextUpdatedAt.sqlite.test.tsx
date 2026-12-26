@@ -7,7 +7,7 @@ import { getDefaultTurnModel } from '@goodboy/core/providers';
 import { insertWorkspace, lastContextUpdateAt } from '@goodboy/db';
 import { nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
 import type { AgentId, ProviderRunId, SessionId, TurnEvent } from '@goodboy/types';
-import { ContextUpdates } from '../../../../features/session/components/ContextDrawer/ContextUpdates';
+import { ContextDrawer } from '.';
 import { summarizerQueues } from '../../../../store/slices/turn/turnHelpers';
 import {
   buildStoryWorkspace,
@@ -98,8 +98,8 @@ const startAppAgain = async (): Promise<void> => {
 };
 
 const openUpdates = (): void => {
-  render(<ContextUpdates sessionId={sessionId} />);
-  fireEvent.click(screen.getByRole('button', { name: /^Context updates:/ }));
+  render(<ContextDrawer sessionId={sessionId} section="goal" view="current" />);
+  fireEvent.click(screen.getByRole('button', { name: 'Context updates' }));
 };
 
 beforeEach(async () => {
@@ -164,7 +164,7 @@ describe('the last context update after a restart', () => {
     await startAppAgain();
     openUpdates();
 
-    screen.getByRole('button', { name: /^Context updates: Updated / });
+    screen.getByText(/ Updated .+\.$/);
     expect(screen.getByRole('definition', { name: 'Last update' }).textContent).not.toBe('Not yet');
     fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
     await vi.waitFor(() => expect(summaries).toBeGreaterThan(before));
@@ -196,7 +196,7 @@ describe('the last context update after a restart', () => {
     await startAppAgain();
     openUpdates();
 
-    screen.getByRole('button', { name: 'Context updates: Not updated yet' });
+    screen.getByText(/ It fills after the first answer\.$/);
     expect(screen.getByRole('button', { name: 'Update now' }).hasAttribute('disabled')).toBe(true);
   });
 

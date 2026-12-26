@@ -46,13 +46,13 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
       if (name.startsWith('u36-p19-')) {
         const drawer = await screen.findByRole('region', { name: 'Context' });
         within(drawer).getByRole('heading', { name: 'Goal' });
-        within(drawer).getByRole('region', { name: 'State' });
+        within(drawer).getByRole('region', { name: 'Where it stands' });
         if (name === 'u36-p19-read') {
-          expect(within(drawer).queryByText('Added')).toBeNull();
+          expect(within(drawer).queryByText('New')).toBeNull();
         }
         if (name === 'u36-p19-menu') {
           const menu = await screen.findByRole('menu', { name: 'Decisions actions' });
-          expect(within(menu).getAllByRole('menuitem')).toHaveLength(3);
+          expect(within(menu).getAllByRole('menuitem')).toHaveLength(2);
         }
         return;
       }

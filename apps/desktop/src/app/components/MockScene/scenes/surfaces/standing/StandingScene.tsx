@@ -4,11 +4,14 @@ import type { ContextSlot } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
 import { SESSION_ID } from '../../activityRunSeed';
 import { ActivityRunScene } from '../../ActivityRunScene';
+import { seedFullRoom } from './seedFullRoom';
 
 export type StandingState = 'full' | 'fresh' | 'finished' | 'state-line' | 'no-goal';
 
 type Props = {
   readonly state: StandingState;
+  readonly isContextShown?: boolean;
+  readonly isRoomFull?: boolean;
 };
 
 const MINUTE_MS = 60_000;
@@ -32,7 +35,7 @@ const AGE_MINUTES: Readonly<Record<StandingState, number>> = {
   'no-goal': 2,
 };
 
-type SlotsParams = Props & {
+type SlotsParams = Pick<Props, 'state'> & {
   readonly slots: ReadonlyArray<ContextSlot>;
 };
 
@@ -50,7 +53,7 @@ const slotsFor = ({ state, slots }: SlotsParams): ReadonlyArray<ContextSlot> => 
   ];
 };
 
-export const StandingScene = ({ state }: Props) => {
+export const StandingScene = ({ state, isContextShown = false, isRoomFull = false }: Props) => {
   const seed = useCallback(() => {
     useAppStore.setState((current) => {
       const agents = current.sessionPhaseRuns[SESSION_ID] ?? [];
@@ -71,6 +74,8 @@ export const StandingScene = ({ state }: Props) => {
           sessionPhaseRuns: {
             [SESSION_ID]: agents.filter((agent) => agent.status === 'running').slice(0, 1),
           },
+          sessionDecisions: { [SESSION_ID]: [] },
+          contextUpdatedAt: {},
           sessionOpenQuestions: { [SESSION_ID]: [] },
           sessionEvents: { [SESSION_ID]: [] },
           sessionPlans: { [SESSION_ID]: [] },
@@ -84,6 +89,15 @@ export const StandingScene = ({ state }: Props) => {
         }),
       };
     });
-  }, [state]);
-  return <ActivityRunScene onSeeded={seed} isFinished={state === 'finished'} />;
+    if (isRoomFull) {
+      seedFullRoom();
+    }
+  }, [isRoomFull, state]);
+  return (
+    <ActivityRunScene
+      onSeeded={seed}
+      isFinished={state === 'finished'}
+      {...(isContextShown && { contextSection: 'goal' as const })}
+    />
+  );
 };

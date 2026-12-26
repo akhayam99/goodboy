@@ -124,7 +124,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
       useAppStore.getState().openContextDrawer({ sessionId: ctx.sessionId });
     },
     lands: async () => {
-      await visible('region', 'Decision records');
+      await visible('region', 'Goal');
       expect(screen.queryByRole('region', { name: 'Ask' })).toBeNull();
     },
   },
