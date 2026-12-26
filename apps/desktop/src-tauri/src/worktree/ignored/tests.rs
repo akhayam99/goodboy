@@ -4,7 +4,7 @@ use crate::worktree::git::git;
 use std::path::{Path, PathBuf};
 
 const IGNORES: &str =
-    "node_modules/\ndist/\ntarget/\nvendor/*\n.cache/\n*.tsbuildinfo\n.env*\n*.db\nlocal/\n.goodboy/\n";
+    "node_modules/\ndist/\ntarget/\nvendor/*\n.cache/\n*.tsbuildinfo\n.env*\n*.db\nlocal/\n.goodboy/\nnext-env.d.ts\ngenerated/\n";
 
 fn git_ok(cwd: &Path, args: &[&str]) {
     git(cwd, args).unwrap_or_else(|error| panic!("git {} failed: {error}", args.join(" ")));
@@ -59,6 +59,8 @@ fn rebuilt_folders_and_caches_are_no_risk_at_any_depth() {
         "packages/api/tsconfig.tsbuildinfo",
         "vendor/autoload.php",
         ".cache/entry",
+        "apps/web/next-env.d.ts",
+        "packages/api/generated/client.ts",
     ] {
         write(&worktree, relative, "x");
     }

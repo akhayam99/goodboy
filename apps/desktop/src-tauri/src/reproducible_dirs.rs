@@ -107,12 +107,14 @@ const TOOL_CACHE_DIRS: &[&str] = &[
     ".angular",
 ];
 
-const REBUILT_FILES: &[&str] = &[".DS_Store", ".eslintcache"];
+const GENERATED_DIRS: &[&str] = &["generated", "__generated__"];
+
+const REBUILT_FILES: &[&str] = &[".DS_Store", ".eslintcache", "next-env.d.ts"];
 
 const REBUILT_EXTENSION: &str = ".tsbuildinfo";
 
 pub(crate) fn is_rebuilt_dir(name: &str) -> bool {
-    scope_of(name).is_some() || TOOL_CACHE_DIRS.contains(&name)
+    scope_of(name).is_some() || TOOL_CACHE_DIRS.contains(&name) || GENERATED_DIRS.contains(&name)
 }
 
 pub(crate) fn is_rebuilt_at_any_depth(name: &str) -> bool {
@@ -188,11 +190,26 @@ mod tests {
             assert!(!is_reproducible_at_top(name), "{name}");
             assert!(!is_skipped_in_walk(name), "{name}");
         }
-        for name in [".DS_Store", ".eslintcache", "tsconfig.tsbuildinfo"] {
+        for name in [
+            ".DS_Store",
+            ".eslintcache",
+            "next-env.d.ts",
+            "tsconfig.tsbuildinfo",
+        ] {
             assert!(is_rebuilt_file(name), "{name}");
         }
         for name in [".env.local", "local.db", "notes.txt", "server.log"] {
             assert!(!is_rebuilt_file(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_generated_folder_counts_as_rebuilt_only_when_git_ignores_all_of_it() {
+        for name in GENERATED_DIRS {
+            assert!(is_rebuilt_dir(name), "{name}");
+            assert!(!is_rebuilt_at_any_depth(name), "{name}");
+            assert!(!is_reproducible_at_top(name), "{name}");
+            assert!(!is_skipped_in_walk(name), "{name}");
         }
     }
 

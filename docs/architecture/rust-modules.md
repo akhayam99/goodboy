@@ -82,7 +82,8 @@ The ignored files check decides what a worktree removal would lose. A folder of
 the table counts at any depth when Git ignores the whole folder. When Git lists
 single files or subfolders inside it, only a `Dependency` folder or a tool cache
 (`is_rebuilt_at_any_depth`) makes them rebuilt: a `build` folder with a local
-database in it can be the project's own. Tool caches (`TOOL_CACHE_DIRS`) and
-rebuilt files (`is_rebuilt_file`) are known to this check only. A file with a
+database in it can be the project's own. Tool caches (`TOOL_CACHE_DIRS`),
+generated code folders (`GENERATED_DIRS`) and rebuilt files (`is_rebuilt_file`,
+such as `next-env.d.ts`) are known to this check only. A file with a
 secret name listed on its own never counts as rebuilt. A copy identical to the main checkout is no loss, up to 500 entries
 and 10 MiB compared.
