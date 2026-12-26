@@ -1571,7 +1571,7 @@
   },
   "apps/desktop/src/features/branch/components/BranchChecks.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/desktop/src/features/branch/components/BranchFiles.tsx": {
@@ -1646,9 +1646,6 @@
   },
   "apps/desktop/src/features/budget/hooks/useWorkspaceSpend/index.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
     }
   },
@@ -7246,7 +7243,7 @@
   },
   "apps/desktop/src/store/slices/integrations/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 38
+      "count": 17
     }
   },
   "apps/desktop/src/store/slices/issue-briefs/issueBriefKey.ts": {
