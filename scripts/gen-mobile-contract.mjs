@@ -378,7 +378,7 @@ const braceBlockOf = ({ css, selector }) => {
 };
 
 const COLOR_DECLARATION = /^\s*(--color-[a-z0-9-]+)\s*:\s*([^;]+);/gm;
-const DESKTOP_ONLY_RULE = 'data-material';
+const DESKTOP_ONLY_RULES = ['data-material', '@utility'];
 
 const themeColorCountOf = ({ css }) => {
   const selectors = [];
@@ -386,7 +386,10 @@ const themeColorCountOf = ({ css }) => {
   let total = 0;
   for (const line of css.split('\n')) {
     const isDeclaration = /^\s*--color-[a-z0-9-]+\s*:/.test(line);
-    if (isDeclaration && !selectors.some((selector) => selector.includes(DESKTOP_ONLY_RULE))) {
+    if (
+      isDeclaration &&
+      !selectors.some((selector) => DESKTOP_ONLY_RULES.some((rule) => selector.includes(rule)))
+    ) {
       total += 1;
     }
     const selector = `${pending} ${line}`;

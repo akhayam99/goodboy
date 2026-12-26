@@ -6,7 +6,7 @@ Open the page at **Settings › This Mac › Storage and search**, or from **Cle
 
 ### Cleanup
 
-Clean every leftover from one list. **Cleanup** is the first section of **Storage**, and it lists everything nothing uses anymore. That includes worktrees of merged pull requests or archived sessions, temporary folders, safety copies, test copies and browser data. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
+Clean every other leftover from one list. **Cleanup** sits under **Worktrees** and **Branch cleanup** in **Storage**. It lists the worktrees of merged pull requests, temporary folders, safety copies, test copies and browser data. The folders of archived and deleted sessions are only in **Worktrees**, so nothing is offered twice. With nothing else to clean the section is not there. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
 
 - Every row starts ticked. Untick what you want to keep, then click **Clean 5 items · 1.2 GB**. Nothing goes until you click.
 - Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.
@@ -84,7 +84,7 @@ This part is for contributors and agents who change the feature.
 - Folder verdict: `folder_verdict` in `apps/desktop/src-tauri/src/worktree/remove.rs`, sent as `verdict` by `worktree_folder_facts`. Ignored files come from `ignored_files_at_risk` in `apps/desktop/src-tauri/src/worktree/ignored.rs`. `loadStorage` asks it for every mount, the ones in use too.
 - Worktrees sheet: `features/storage/components/ProjectWorktrees/`, its rows and every count from `tracksOfWorkspace` in `features/track/`. A folder in use goes through `removeMountWorktree` with the path, branch and revision Storage read, and is kept when the mount no longer matches them; its undo reloads the session with `loadSessionMounts`.
 - Sizes on open: `loadStorage({ shouldMeasureAll: false })`, then `measureStorageSizes({ paths })` measures only the sheet's folders.
-- Every window: `worktreesChannel` emits `goodboy:worktrees-changed` from `forkMount`, `removeMountWorktree` and a Storage removal or undo; a closed project block reads its count again without measuring.
+- Every window: `worktreesChannel` emits `goodboy:worktrees-changed` from `forkMount`, `removeMountWorktree` and a Storage removal or undo; an open Worktrees list of a project reads its folders again.
 - Open terminals: `terminalsInFolder` is the test the removal uses.
 - Undo of a removal: `worktree_folder_restore`.
 - Branch verdict: `is_safe_to_delete` on each scanned branch.

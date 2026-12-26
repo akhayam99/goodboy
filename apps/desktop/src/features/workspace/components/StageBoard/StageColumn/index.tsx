@@ -2,14 +2,13 @@ import { useState, type ReactNode } from 'react';
 import {
   Button,
   cn,
-  Eyebrow,
   ListItemMotion,
+  PANE_RHYTHM,
   ScrollFade,
-  StatusDot,
   Tooltip,
   useListMotion,
 } from '@goodboy/ui';
-import type { Session, SessionId } from '@goodboy/types';
+import type { Session, SessionId, SessionStage } from '@goodboy/types';
 import { ARCHIVED_LANE, describeStageBucket } from '../../../../session/session-stage';
 import {
   stateDescription,
@@ -17,17 +16,20 @@ import {
 } from '../../../../../shared/utils/statePresentation';
 import { sentenceCase } from '../../../../../shared/utils/sentenceCase';
 import { StageBoardCard } from '../StageBoardCard';
-import { ColumnSkeleton } from './ColumnSkeleton';
+import { ArchiveRow } from './ArchiveRow';
 import { DoneLaneMenu } from './DoneLaneMenu';
 import type { BoardNavigation } from '../useBoardNavigation';
-import type { BoardLaneSpec } from '../boardLaneSpecs';
-import { EMPTY_COPY, type ColumnKey } from './emptyCopy';
-import { PANE_RHYTHM } from '@goodboy/ui';
+import { EMPTY_COPY } from './emptyCopy';
 
 const LANE_WINDOW = 50;
 
+const ROW_BLEED = 'relative -left-3 w-[calc(100%+24px)]';
+
+type BoardLaneSpec =
+  { readonly kind: 'stage'; readonly stage: SessionStage } | { readonly kind: 'archived' };
+
 type ColumnView = {
-  readonly key: ColumnKey;
+  readonly key: SessionStage | 'archived';
   readonly presentation: StatePresentation;
   readonly archived: boolean;
 };
@@ -72,7 +74,6 @@ type StageColumnProps = {
   readonly selection: ColumnSelection;
   readonly onClearSelection: () => void;
   readonly onRestore: (session: Session) => Promise<void>;
-  readonly placement?: 'lane' | 'half';
   readonly isLoading?: boolean;
   readonly motionResetKey?: string;
   readonly travelerIds?: ReadonlySet<string>;
@@ -90,7 +91,6 @@ export const StageColumn = ({
   selection,
   onClearSelection,
   onRestore,
-  placement = 'lane',
   isLoading = false,
   motionResetKey = '',
   travelerIds,
@@ -100,13 +100,11 @@ export const StageColumn = ({
   const view = viewFor(spec);
   const count = sessions.length + leadCount;
   const isEmpty = count === 0;
-  const isHalf = placement === 'half';
   const { isSelected } = selection;
   const [isWindowOpen, setIsWindowOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const isFinished = view.key === 'done' || view.key === 'archived';
-  const isCollapsible = view.key === 'archived' && !isEmpty && !isLoading;
-  const isCollapsed = isCollapsible && !isArchiveOpen;
+  const isCollapsed = view.archived && !isArchiveOpen;
   const hiddenCount = isFinished && !isWindowOpen ? Math.max(0, sessions.length - LANE_WINDOW) : 0;
   const drawn = isCollapsed ? [] : hiddenCount === 0 ? sessions : sessions.slice(0, LANE_WINDOW);
   const motion = useListMotion({
@@ -114,6 +112,10 @@ export const StageColumn = ({
     resetKey: motionResetKey,
     silentKeys: travelerIds,
   });
+
+  if (view.archived && isEmpty && !isLoading) {
+    return null;
+  }
 
   return (
     <div
@@ -124,54 +126,59 @@ export const StageColumn = ({
       className={cn(
         'flex max-h-full min-h-0 w-full min-w-0 flex-col self-start',
         PANE_RHYTHM.board.lane,
-        isHalf && (isEmpty || isCollapsed ? 'flex-none' : 'flex-initial'),
+        isCollapsed && 'flex-none',
       )}
     >
-      <div className="flex h-6 shrink-0 items-center justify-between gap-2 pl-1">
-        <Tooltip content={stateDescription({ presentation: view.presentation })}>
-          <span className="flex shrink-0 items-center gap-2">
-            <StatusDot
-              tone={view.presentation.tone}
-              size="sm"
-              pulsing={view.key === 'running' && !isEmpty}
-            />
-            <Eyebrow label={sentenceCase({ text: view.presentation.label })} muted={isEmpty} />
-            {!isEmpty && (
-              <span className="text-meta tabular-nums text-faint-foreground">{count}</span>
-            )}
-          </span>
-        </Tooltip>
-        {action === undefined ? null : <div className="flex min-w-0 justify-end">{action}</div>}
-        {view.key === 'done' && !isEmpty && !isLoading && <DoneLaneMenu sessions={sessions} />}
-        {isCollapsible && (
-          <Button
-            variant="ghost"
-            size="xs"
-            aria-expanded={isArchiveOpen}
-            onClick={() => setIsArchiveOpen((isOpen) => !isOpen)}
-          >
-            {isArchiveOpen ? 'Hide' : 'Show all'}
-          </Button>
-        )}
-      </div>
+      {view.archived ? (
+        <div className={ROW_BLEED}>
+          <ArchiveRow
+            count={isLoading ? null : count}
+            isOpen={isArchiveOpen}
+            onToggle={() => setIsArchiveOpen((isOpen) => !isOpen)}
+          />
+        </div>
+      ) : (
+        <div className="flex min-h-6 shrink-0 flex-wrap items-center justify-between gap-x-2">
+          <Tooltip content={stateDescription({ presentation: view.presentation })}>
+            <span className="flex shrink-0 items-baseline gap-2">
+              <span
+                className={cn(
+                  'text-ui text-strong',
+                  isEmpty ? 'text-muted-foreground' : 'text-foreground',
+                )}
+              >
+                {sentenceCase({ text: view.presentation.label })}
+              </span>
+              {!isEmpty && (
+                <span className="text-meta tabular-nums text-faint-foreground">{count}</span>
+              )}
+            </span>
+          </Tooltip>
+          {action === undefined ? null : <div className="flex min-w-0 justify-end">{action}</div>}
+          {view.key === 'done' && !isEmpty && (
+            <div className="flex translate-x-2">
+              <DoneLaneMenu sessions={sessions} />
+            </div>
+          )}
+        </div>
+      )}
 
-      {isLoading && <ColumnSkeleton label="Loading sessions" />}
-
-      {!isLoading && isEmpty && (
-        <p
-          data-slot="lane-empty"
-          className="flex h-9 shrink-0 items-center rounded-md border border-dashed border-border-soft px-3 text-meta text-faint-foreground"
-        >
+      {isEmpty && view.key !== 'archived' && (
+        <p data-slot="lane-empty" className="text-meta text-faint-foreground">
           {EMPTY_COPY[view.key].title}
         </p>
       )}
 
       {!isEmpty && !isCollapsed && (
-        <ScrollFade orientation="vertical" className="min-h-0 flex-initial">
+        <ScrollFade
+          orientation="vertical"
+          className={cn('min-h-0 flex-initial', isFinished && ROW_BLEED)}
+        >
           <div
             className={cn(
-              'flex flex-col group-data-[selecting=true]/select-list:pb-24',
-              isFinished ? 'gap-1' : PANE_RHYTHM.board.cardGap,
+              'flex flex-col',
+              !isFinished && PANE_RHYTHM.board.cardGap,
+              view.key !== 'done' && 'group-data-[selecting=true]/select-list:pb-24',
             )}
           >
             {lead}

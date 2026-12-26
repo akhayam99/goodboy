@@ -1,7 +1,7 @@
 import type { Agent, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { NAMES } from '../../../shared/utils/names';
-import type { ConversationShow, ConversationStop } from '../../../shared/types/conversationStop';
+import type { ConversationStop } from '../../../shared/types/conversationStop';
 import { autoTreeLive } from '../../live-state/adapters/autoTreeLive';
 
 type Params = {
@@ -10,7 +10,6 @@ type Params = {
   readonly rootAgent: Pick<Agent, 'status' | 'stoppedBy' | 'stoppedAt'>;
   readonly isStopping: boolean;
   readonly stop: () => void;
-  readonly extras?: ReadonlyArray<ConversationShow>;
 };
 
 export const autoDockStopOf = ({
@@ -19,7 +18,6 @@ export const autoDockStopOf = ({
   rootAgent,
   isStopping,
   stop,
-  extras = [],
 }: Params): ConversationStop | null => {
   const facts = autoTreeLive({ view, rootTurn, rootAgent, lastTool: null, project: null });
   const isTreeStopping = isStopping || view.tree.phase === 'stopping';
@@ -31,6 +29,5 @@ export const autoDockStopOf = ({
     phase: isTreeStopping ? 'stopping' : 'idle',
     sentence: '',
     stop,
-    ...(extras.length > 0 && { extras }),
   };
 };

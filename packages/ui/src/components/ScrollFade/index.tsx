@@ -210,6 +210,7 @@ export const ScrollFade = ({
             'relative -top-[var(--reveal-inset,0px)] h-[calc(100%+var(--reveal-inset,0px))]',
         )}
         style={ownTop === null || ownTop === '0px' ? undefined : insetPaddingOf({ ownTop })}
+        data-scroll-viewport=""
         data-page-scroller={isPageScroller ? '' : undefined}
         data-under-pinned={isReachingUnder ? '' : undefined}
       >

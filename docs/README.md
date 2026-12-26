@@ -104,6 +104,7 @@ The recipe column links the steps for the change you are about to make: [recipes
 | context        | `apps/desktop/src/features/context/**`                                | [features/context.md](features/context.md)                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | security       | `apps/desktop/src/features/backup/**`                                 | [features/security.md](features/security.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | calendar       | `apps/desktop/src/features/calendar/**`                               | [features/calendar.md](features/calendar.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| mail           | `apps/desktop/src/features/mail/**`                                   | [features/mail.md](features/mail.md)                               | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | meetings       | `apps/desktop/src/features/meetings/**`                               | [features/meetings.md](features/meetings.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | meeting-report | `apps/desktop/src/features/meetings/report/**`                        | [features/meeting-report.md](features/meeting-report.md)           | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | transcription  | `apps/desktop/src/features/transcribe/**`                             | [features/transcription.md](features/transcription.md)             | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
@@ -401,9 +402,9 @@ only when your task reaches the case it covers.
   you show or gate on git status, or add a command that changes git.
 - [release.md](release.md): when you need the technical detail of a
   release, like signing, notarization, the updater or Homebrew.
-- [release-command.md](release-command.md): when an agent is running a
-  release and needs the steps in order, the release notes format and the
-  Guide alignment.
+- [changelog.md](changelog.md): when you write a section of the changelog, or
+  your change is one a user sees and the docs, figures, site and Guide move
+  with it.
 - [ci/macos.md](ci/macos.md): when you change macOS-only Rust, an
   entitlement or a plist, or you tag a release candidate and need the clean
   machine matrix.
@@ -424,7 +425,7 @@ that matches its task. Whoever starts the agent points it here.
   `docs/testing.md`.
 - Changing the schema: `AGENTS.md`, `docs/architecture.md`,
   `docs/testing.md`.
-- Touching a release: `docs/release-command.md`, `docs/release.md`,
+- Touching the release pipeline: `docs/release.md`, `docs/changelog.md`,
   `docs/versioning.md`, `docs/ci/macos.md`.
 - Reviewing a PR: `AGENTS.md`, `CONVENTIONS.md`, `docs/testing.md`.
 - Editing docs: this map, the doc that already covers the topic, and
@@ -451,7 +452,7 @@ that matches its task. Whoever starts the agent points it here.
   An orphan gets listed here or deleted. It never stays unlinked.
 - Every doc opens with a `Read this when` header, with two exceptions. The
   release flow writes `CHANGELOG.md`, and agents read it through
-  [release-command.md](release-command.md), the doc that owns it. The root
+  [changelog.md](changelog.md), the doc that owns it. The root
   `README.md` is the public landing page GitHub shows first, and
   `FEATURES.md` is the public feature index it links to; the feature-area
   docs it links to are the guide. Their entries in this map are their headers.

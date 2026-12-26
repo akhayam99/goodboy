@@ -99,7 +99,7 @@ export const FileRow = ({
         className={cn(
           'flex w-full min-w-0 items-center gap-2 rounded-md pr-2 text-left text-body',
           ROW_INTERACTIVE,
-          isActive && 'material-raised bg-selected',
+          isActive && 'bg-selected',
           isViewed ? 'text-muted-foreground' : 'text-foreground',
         )}
       >

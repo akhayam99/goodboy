@@ -7,6 +7,7 @@ import { useAppStore } from '../../../../store';
 import { openWorkspacePage } from '../../../workspace/openWorkspacePage';
 import { AppScopePanel } from './AppScopePanel';
 import { SettingsScopesLayout } from './SettingsScopesLayout';
+import { appSectionPage } from '../../pages/appSectionPage';
 import { UPDATES_SECTION_ID, appSectionOf } from '../../pages/appSections';
 import type { SettingsFocus, SettingsScopeChange } from '../../settingsFocus';
 import { useSettingsStatus } from '../../hooks/useSettingsStatus';
@@ -96,6 +97,7 @@ export const SettingsStudio = ({
       icon={CONCEPT_ICONS.settings}
       tone={CONCEPT_TONE.settings}
       title="Settings"
+      page={appSectionPage({ section: appSectionOf({ section: focus.section }) })}
       onClose={onClose}
     >
       {() => (

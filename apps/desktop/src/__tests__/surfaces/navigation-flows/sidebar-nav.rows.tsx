@@ -125,7 +125,7 @@ let otherId = '';
 
 export const SIDEBAR_NAV_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'rail: a session keeps the Board lit on the places rail above no session level',
+    name: 'rail: a session lights its own row alone, above no session level',
     covers: ['navigate', 'sidebar:current-sign', 'rail:session-level'],
     open: async () => {
       await openCrumb(/^Overview/);
@@ -134,7 +134,7 @@ export const SIDEBAR_NAV_ROWS: ReadonlyArray<Row> = [
       await waitFor(() => {
         const signs = currentSigns();
         expect(signs).toHaveLength(1);
-        expect(signs[0]?.getAttribute('data-shell-rail-item')).toBe('board');
+        expect(signs[0]?.getAttribute('data-shell-rail-item')).toBe(`session-${ctx.sessionId}`);
       }, WAIT);
       expect(useAppStore.getState().currentSessionId).toBe(ctx.sessionId);
       expect(document.querySelector('[data-shell-rail] [data-level-layer]')).toBeNull();

@@ -2,6 +2,7 @@ import { Chip, Eyebrow, PANE_RHYTHM, cn } from '@goodboy/ui';
 
 const ROLE_SAMPLES = [
   { role: 'text-display', className: 'text-display', sample: 'Connect your first provider' },
+  { role: 'text-page', className: 'text-page', sample: 'Look and alerts' },
   { role: 'text-title', className: 'text-title', sample: 'Fix the half-cent rounding drift' },
   { role: 'text-heading', className: 'text-heading', sample: 'How do you want to start?' },
   { role: 'text-ui', className: 'text-ui', sample: 'Rewrite the Harborline retry queue' },
@@ -33,7 +34,7 @@ const RADII = [
   { name: 'sm 4', className: 'h-6 w-14 rounded-sm bg-fill' },
   { name: 'md 6', className: 'h-8 w-20 rounded-md border border-border' },
   { name: 'lg 8', className: 'h-16 w-24 rounded-lg border border-border-soft bg-elevated' },
-  { name: 'frame 10', className: 'h-16 w-28 rounded-l-frame border border-r-0 border-frame-edge' },
+  { name: 'frame 14', className: 'h-16 w-28 rounded-l-frame border border-r-0 border-frame-edge' },
   { name: 'full', className: 'size-8 rounded-full bg-fill' },
 ] as const;
 
@@ -41,7 +42,7 @@ const LEVELS = [
   { name: '2 band', className: 'rounded-lg bg-fill px-2 py-2' },
   {
     name: '3 card',
-    className: 'rounded-lg border border-border-soft bg-elevated px-2 py-2 shadow-sm',
+    className: 'rounded-lg border border-border-soft bg-elevated px-2 py-2',
   },
   {
     name: '4 floating',

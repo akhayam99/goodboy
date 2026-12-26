@@ -635,5 +635,19 @@
     "count": 2,
     "reason": "0.66.2 adds Start listening and Stop listening, and drops seven names of the old voice page that nothing reads",
     "release": "0.66.2"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 2,
+    "reason": "0.67.0 adds Mail, the name of the new mail page",
+    "release": "0.67.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 2,
+    "reason": "0.67.1 drops More next steps, Summary and Open rebase, which nothing reads after the new Overview",
+    "release": "0.67.1"
   }
 ]

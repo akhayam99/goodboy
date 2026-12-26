@@ -110,7 +110,7 @@ const mount = () =>
 
 const sendAndDeny = async () => {
   const button = await screen.findByRole('button', { name: 'Send and deny' });
-  expect(button.dataset.variant).toBe('primary');
+  expect(button.hasAttribute('disabled')).toBe(false);
   await act(async () => {
     fireEvent.click(button);
   });

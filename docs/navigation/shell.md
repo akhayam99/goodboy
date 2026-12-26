@@ -13,7 +13,7 @@ edits this section first.
 
 1. **Left is where you go. Holds.** The places rail
    ([surfaces.md](surfaces.md#the-places-rail)) holds New and the places in one
-   even column (every day, then reference, then set up at the foot), each with its meaning, and no tool. An open session keeps the Board lit, since it is the Board's child. The Sessions
+   even column (every day, then reference, then set up at the foot), each with its meaning, and no tool. One row is lit, always one: an open session lights its own row. The Sessions
    section of the sidebar moves between sessions without the Board
    (`ShellLeft/index.test.tsx`, `regressions/places-rail.test.tsx`).
 2. **Right is what you hold. Holds.** The right rail sits at the sheet's right edge
@@ -90,8 +90,8 @@ the bell its own popover.
   centre group sits truly centred on the window: the sidebar toggle at the left (with a compact New
   session only while the sidebar is hidden), movement, the command center and the
   pen in the centre, and on the right the status chips (Now, Providers) then,
-  8px apart, the theme switch and the bell, 4px apart, the bell last and in the
-  far corner. The empty space of the two outer columns drags the window. When the right
+  8px apart, the bell in the far corner. The theme and the glass switch are
+  preferences: they live in Settings and in Search or run. The empty space of the two outer columns drags the window. When the right
   group outgrows its column the grid grows it, never clips it, and the centre moves
   off true centre; the left column shrinks first.
 - The five tools and the New session row are not in the bar. The tools sit in the
@@ -108,9 +108,9 @@ anywhere (`SidebarToggle`).
 
 - The sessions are in the sidebar itself ([surfaces.md](surfaces.md#the-sidebar)),
   not in a popover: a **Pinned** section, then a **Sessions** section with the others,
-  newest activity first. Search or run (⌘K) finds a session by title in any
+  newest activity first, and one **N finished** row that opens the done ones in place. Search or run (⌘K) finds a session by title in any
   workspace, and **Pin session** is in the session's **⋯** menu and in ⌘K.
-- A row shows the status mark and the title, like a pinned row
+- A row shows the title and, at its right end, the status mark, like a pinned row
   ([session-rail.md](session-rail.md#a-sessions-row)).
 - Repositories moved into the workspace selector ([below](#workspace-popover-and-theme)).
 
@@ -154,13 +154,7 @@ of the bar, in that order.
    `mm:ss` from `useNowRecording`, with the word `Transcribing` only from a 1440
    wide bar. The popover gets a Transcribing group with **Open meeting**.
 2. **Providers**: one button of provider logos, `ProvidersChip`, the last status chip.
-3. **Theme switch**: a sun or moon `IconButton` (`ThemeToggle`) that flips the
-   applied theme between light and dark; Settings keeps the System choice.
-4. **Material switch**: a layers `IconButton` (`MaterialToggle`) right after the
-   theme switch. It turns the glass material on and off (`switchMaterial`,
-   `data-material="glass"` on the root, kept in local storage and followed by
-   other windows) and stays highlighted while glass is on. Off by default.
-5. **The bell**: the last item of the bar, in the far top right corner. Its unread
+3. **The bell**: the last item of the bar, in the far top right corner. Its unread
    count is drawn like a tab count (one number, capped at 9+, the quiet unread tone,
    warning when an unread item carries an action). It opens the notification popover
    and stays pressed while Notifications is open.
@@ -340,7 +334,7 @@ word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 - Every studio keeps a visible door: the flow table in
   `__tests__/surfaces/navigation-flows` gives each row that reaches a studio a
   `door` of `visible` or `palette`, and `studio-doors.test.ts` fails on a studio
-  kind with no `visible` row.
+  kind with no `visible` row. Mail is the one exception: it opens from the palette only.
 
 ## Menu bar
 

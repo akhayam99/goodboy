@@ -7,6 +7,7 @@ import { SessionFilterPopover } from './SessionFilterPopover';
 
 type Props = {
   readonly isShown: boolean;
+  readonly hasFilter: boolean;
   readonly workspaceId: WorkspaceId;
   readonly filterSessions: ReadonlyArray<Session>;
   readonly hiddenCount: number;
@@ -16,6 +17,7 @@ type Props = {
 
 export const SessionsHeader = ({
   isShown,
+  hasFilter,
   workspaceId,
   filterSessions,
   hiddenCount,
@@ -31,14 +33,16 @@ export const SessionsHeader = ({
           isOnColumn
           rhythm="section"
           title={NAMES.board}
-          toolbar={
-            <SessionFilterPopover
-              workspaceId={workspaceId}
-              sessions={filterSessions}
-              hiddenCount={hiddenCount}
-              onClearFilters={onClearFilters}
-            />
-          }
+          {...(hasFilter && {
+            actions: (
+              <SessionFilterPopover
+                workspaceId={workspaceId}
+                sessions={filterSessions}
+                hiddenCount={hiddenCount}
+                onClearFilters={onClearFilters}
+              />
+            ),
+          })}
           guide={<PageGuideButton />}
         />
       ) : null

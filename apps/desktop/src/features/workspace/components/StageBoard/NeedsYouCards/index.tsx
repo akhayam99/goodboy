@@ -9,15 +9,19 @@ import { useNow } from '../../../../../shared/hooks/useNow';
 import type { NeedsYouCard as Card } from '../../../../board/needsYou/needsYouOf';
 import { openAttentionTarget } from '../../../../session/openAttentionTarget';
 import { NeedsYouCard } from '../NeedsYouCard';
-import { cardContextOf } from '../cardContextOf';
+import { ATTENTION_REASON_META } from '../../../../session/session-stage';
+import { projectLineOf } from '../projectLineOf';
+import type { CardHover } from '../StageBoardCard/useCardHover';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessions: ReadonlyArray<Session>;
   readonly cards: ReadonlyArray<Card>;
+  readonly onCardEnter?: (target: CardHover) => void;
+  readonly onCardLeave?: () => void;
 };
 
-type MetaParams = {
+type WordsParams = {
   readonly card: Card;
   readonly now: number;
 };
@@ -28,24 +32,33 @@ type OpenParams = {
 
 const AGE_MS = 30_000;
 
-const metaOf = ({ card, now }: MetaParams): string => {
+const waitWordsOf = ({ card, now }: WordsParams): string => {
   const age = formatSpan({ from: card.move.since, to: now });
-  const questions = card.questionCount > 1 ? `${card.questionCount} questions` : '';
-  return [age === '' ? '' : `Waiting ${age}`, questions, card.move.title]
+  const wait = [
+    age === '' ? '' : `Waiting ${age}`,
+    card.questionCount > 1 ? `${card.questionCount} questions` : '',
+  ]
     .filter((part) => part !== '')
-    .join(' · ');
+    .join(', ');
+  return wait === '' ? card.move.title : `${wait}. ${card.move.title}`;
 };
 
-export const NeedsYouCards = ({ workspaceId, sessions, cards }: Props) => {
+export const NeedsYouCards = ({
+  workspaceId,
+  sessions,
+  cards,
+  onCardEnter,
+  onCardLeave,
+}: Props) => {
   const now = useNow(AGE_MS);
   const titles = useMemo(
     () => new Map(sessions.map((session) => [session.id, sessionTitle({ session })])),
     [sessions],
   );
-  const contexts = useAppStore(
+  const projects = useAppStore(
     useShallow((state) =>
       cards.map((card) =>
-        cardContextOf({ mounts: state.sessionProjectMounts[card.sessionId] ?? EMPTY_ARRAY }),
+        projectLineOf({ mounts: state.sessionProjectMounts[card.sessionId] ?? EMPTY_ARRAY }),
       ),
     ),
   );
@@ -70,10 +83,13 @@ export const NeedsYouCards = ({ workspaceId, sessions, cards }: Props) => {
       key={card.sessionId}
       sessionId={card.sessionId}
       title={titles.get(card.sessionId) ?? ''}
-      context={contexts[index] ?? ''}
+      projects={projects[index] ?? ''}
       reason={card.move.title}
-      meta={metaOf({ card, now })}
+      words={waitWordsOf({ card, now })}
+      tone={ATTENTION_REASON_META[card.move.reason].tone}
       onOpen={() => open({ card })}
+      onHoverEnter={onCardEnter}
+      onHoverLeave={onCardLeave}
     />
   ));
 };

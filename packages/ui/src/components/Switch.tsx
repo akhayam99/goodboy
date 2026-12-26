@@ -50,8 +50,8 @@ export const Switch = ({
       <span
         data-switch-track=""
         className={cn(
-          'material-well relative h-4 w-7 shrink-0 rounded-full transition-colors',
-          !isDisabled && checked && 'bg-primary',
+          'relative h-5 w-8.5 shrink-0 rounded-full transition-colors',
+          !isDisabled && checked && 'bg-primary-solid',
           !isDisabled && !checked && 'bg-idle',
           isDisabled && checked && 'bg-disabled-foreground',
           isDisabled && !checked && 'bg-fill',
@@ -61,7 +61,7 @@ export const Switch = ({
         <span
           data-switch-thumb=""
           data-checked={checked ? '' : undefined}
-          className="switch-thumb material-rim absolute left-0.5 top-0.5 size-3 rounded-full bg-background shadow-sm [--switch-travel:0.75rem]"
+          className="switch-thumb absolute left-0.5 top-0.5 size-4 rounded-full bg-on-tone [--switch-travel:14px]"
         />
       </span>
       {label}

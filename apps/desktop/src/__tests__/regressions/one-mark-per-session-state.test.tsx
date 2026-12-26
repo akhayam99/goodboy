@@ -26,7 +26,7 @@ const SESSION_STATE_SURFACES: ReadonlyArray<string> = [
   ROW,
   HOVER_CARD,
   'features/workspace/components/SessionSwitcher/SwitcherRow.tsx',
-  'features/workspace/components/StageBoard/SignalBody.tsx',
+  'shared/components/BoardCard/CardNowLine.tsx',
   'app/components/AppTopBar/NowChip/NeedsYouSessionRow.tsx',
   'features/palette/sources/needsYouEntries.ts',
   'features/settings/components/GuideStudio/parts/LegendSessionMarks.tsx',

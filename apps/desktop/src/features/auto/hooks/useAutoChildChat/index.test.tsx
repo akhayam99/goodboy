@@ -16,7 +16,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { dueInsertionsOf } from '../../../chat/components/ChatView/dueInsertionsOf';
+import { insertionQueueOf } from '../../../chat/components/ChatView/insertionQueueOf';
 import type { AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { aDelegation, aView, FIXTURE_NOW } from '../../testing/autoViewFixtures';
 import { useAutoChildChat } from './index';
@@ -110,9 +110,9 @@ describe('useAutoChildChat', () => {
     const events = [...deliveredRun(), ...followUp()];
     const insertions = chatOf({ state: 'settled', events });
     const dueAt = ({ atMs }: { readonly atMs: number }) =>
-      dueInsertionsOf({ insertions, placed: new Set<string>(), beforeMs: atMs }).map(
-        (insertion) => insertion.key,
-      );
+      insertionQueueOf({ insertions })
+        .take({ beforeMs: atMs })
+        .map((insertion) => insertion.key);
 
     expect(dueAt({ atMs: FOLLOW_UP_AT }).some((key) => key.startsWith(END_KEY_PREFIX))).toBe(true);
     expect(

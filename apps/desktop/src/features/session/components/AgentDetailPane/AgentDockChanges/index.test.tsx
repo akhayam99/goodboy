@@ -36,11 +36,9 @@ const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 const OWN_MOUNT = brandId<MountId>({ value: 'mount-payments-api' });
 const OTHER_MOUNT = brandId<MountId>({ value: 'mount-notify-relay' });
 const THIRD_MOUNT = brandId<MountId>({ value: 'mount-ledger-core' });
-const FOURTH_MOUNT = brandId<MountId>({ value: 'mount-northwind-web' });
 const OWN_PATH = '/work/payments-api';
 const OTHER_PATH = '/work/notify-relay';
 const THIRD_PATH = '/work/ledger-core';
-const FOURTH_PATH = '/work/northwind-web';
 
 const mountOf = (mountId: MountId, worktreePath: string, name: string): SessionProjectMount => ({
   mountId,
@@ -141,7 +139,7 @@ describe('AgentDockChanges', () => {
     expect(screen.queryByText(/notify-relay/)).toBeNull();
   });
 
-  it('lists every branch a Lead works on, one row per mount with changes', async () => {
+  it('says what changed in every project on one line, and opens the branches from it', async () => {
     seedMounts([
       mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
       mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
@@ -150,10 +148,15 @@ describe('AgentDockChanges', () => {
     seedStatuses({ [OWN_PATH]: ahead(10), [OTHER_PATH]: dirty(7), [THIRD_PATH]: dirty(1) });
     renderChanges({ agent: aLead() });
 
-    await screen.findByRole('button', { name: 'ak/payments-api, 10 commits' });
+    const line = await screen.findByRole('button', {
+      name: '8 files changed, 10 commits to push in 3 projects',
+    });
+    expect(line.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(line);
+    expect(line.getAttribute('aria-expanded')).toBe('true');
+    screen.getByRole('button', { name: 'ak/payments-api, 10 commits' });
     screen.getByRole('button', { name: 'ak/notify-relay, 7 files changed' });
     screen.getByRole('button', { name: 'ak/ledger-core, 1 file changed' });
-    expect(screen.getAllByRole('button')).toHaveLength(3);
   });
 
   it('does not list a branch with nothing on it', async () => {
@@ -164,34 +167,11 @@ describe('AgentDockChanges', () => {
     expect(screen.queryByText('ak/notify-relay')).toBeNull();
   });
 
-  it('shows three branches and +1 more, and the rest after pressing it', async () => {
-    seedMounts([
-      mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
-      mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
-      mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'),
-      mountOf(FOURTH_MOUNT, FOURTH_PATH, 'northwind-web'),
-    ]);
-    seedStatuses({
-      [OWN_PATH]: dirty(1),
-      [OTHER_PATH]: dirty(2),
-      [THIRD_PATH]: dirty(3),
-      [FOURTH_PATH]: dirty(4),
-    });
-    renderChanges({ agent: aLead() });
-
-    await screen.findByRole('button', { name: '+1 more' });
-    expect(screen.queryByText('ak/northwind-web')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '+1 more' }));
-    screen.getByRole('button', { name: 'ak/northwind-web, 4 files changed' });
-    expect(screen.queryByRole('button', { name: '+1 more' })).toBeNull();
-  });
-
   it('opens the changes of that branch when its row is pressed', async () => {
     renderChanges({ agent: aLead() });
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'ak/notify-relay, 7 files changed' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: '9 files changed in 2 projects' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ak/notify-relay, 7 files changed' }));
 
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith({
@@ -199,7 +179,7 @@ describe('AgentDockChanges', () => {
     });
   });
 
-  it('marks a branch with conflicts by its row alone, with no button added', async () => {
+  it('says the conflicts first, and marks the branch that has them', async () => {
     seedMounts([
       mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
       mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
@@ -207,14 +187,17 @@ describe('AgentDockChanges', () => {
     seedStatuses({ [OWN_PATH]: dirty(1), [OTHER_PATH]: conflicted() });
     renderChanges({ agent: aLead() });
 
-    const row = await screen.findByRole('button', { name: 'ak/notify-relay, 2 conflicts' });
+    fireEvent.click(
+      await screen.findByRole('button', { name: '2 conflicts, 1 file changed in 2 projects' }),
+    );
+    const row = screen.getByRole('button', { name: 'ak/notify-relay, 2 conflicts' });
     expect(row.hasAttribute('data-has-conflicts')).toBe(true);
     expect(
       screen
         .getByRole('button', { name: 'ak/payments-api, 1 file changed' })
         .hasAttribute('data-has-conflicts'),
     ).toBe(false);
-    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.getAllByRole('button')).toHaveLength(3);
     expect(screen.queryByRole('button', { name: /resolve/i })).toBeNull();
     expect(document.querySelector('[data-variant="primary"]')).toBeNull();
 
@@ -244,42 +227,6 @@ describe('AgentDockChanges', () => {
     expect(storySpies.worktreeStatus).not.toHaveBeenCalledWith(
       expect.objectContaining({ worktreePath: THIRD_PATH }),
     );
-  });
-
-  it('folds back to three rows when the set of branches changes', async () => {
-    const four = [
-      mountOf(OWN_MOUNT, OWN_PATH, 'payments-api'),
-      mountOf(OTHER_MOUNT, OTHER_PATH, 'notify-relay'),
-      mountOf(THIRD_MOUNT, THIRD_PATH, 'ledger-core'),
-      mountOf(FOURTH_MOUNT, FOURTH_PATH, 'northwind-web'),
-    ];
-    seedMounts(four);
-    seedStatuses({
-      [OWN_PATH]: dirty(1),
-      [OTHER_PATH]: dirty(2),
-      [THIRD_PATH]: dirty(3),
-      [FOURTH_PATH]: dirty(4),
-    });
-    renderChanges({ agent: aLead() });
-    fireEvent.click(await screen.findByRole('button', { name: '+1 more' }));
-    await screen.findByRole('button', { name: 'ak/northwind-web, 4 files changed' });
-
-    seedStatuses({
-      [OWN_PATH]: dirty(1),
-      [OTHER_PATH]: dirty(2),
-      [THIRD_PATH]: dirty(3),
-      [FOURTH_PATH]: dirty(4),
-      '/work/fifth': dirty(5),
-    });
-    act(() =>
-      seedMounts([
-        ...four,
-        mountOf(brandId<MountId>({ value: 'mount-fifth' }), '/work/fifth', 'fifth'),
-      ]),
-    );
-
-    await screen.findByRole('button', { name: '+2 more' });
-    expect(screen.queryByText('ak/northwind-web')).toBeNull();
   });
 
   it('offers nothing to an agent with no project, never another one first in the list', async () => {

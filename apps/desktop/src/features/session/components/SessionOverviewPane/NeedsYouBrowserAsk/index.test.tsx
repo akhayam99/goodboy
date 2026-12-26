@@ -17,20 +17,11 @@ import {
 } from '../../../../../store/storyHarness';
 import { READ_ONLY_FACTS } from '../../../../../__tests__/helpers/lendFixtures';
 import type { BrowserLend } from '../../../../../store/slices/browser-lend/types';
-import type { PointerHold } from '../../../../../shared/hooks/usePointerHold';
+import { IDLE_HOLD } from '../../../testing/idleHold';
 import { NeedsYouSection } from '../NeedsYouSection';
+import { needsYouItemsOf } from '../needsYouItemsOf';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
-
-const IDLE_HOLD: PointerHold = {
-  isHeld: false,
-  handlers: {
-    ref: () => undefined,
-    onPointerEnter: () => undefined,
-    onPointerLeave: () => undefined,
-    onPointerDown: () => undefined,
-  },
-};
 
 const LEND: BrowserLend = {
   tabId: 'live-invoices',
@@ -89,10 +80,15 @@ const show = ({ lend = LEND }: ShowParams = {}) =>
   render(
     <NeedsYouSection
       sessionId={SESSION_ID}
-      slots={[]}
-      questions={[]}
-      permission={null}
-      browserAsk={lend}
+      slots={needsYouItemsOf({
+        moves: [],
+        questions: [],
+        permission: null,
+        leadWaits: [],
+        browserAsk: lend,
+      }).map((item) => ({ item, isGone: false }))}
+      mode="free"
+      noteById={new Map()}
       actionsFor={() => {
         throw new Error('no card');
       }}
@@ -115,7 +111,8 @@ describe('a browser ask in the Needs you section', () => {
   it('asks for the sign in with the same door', () => {
     show({ lend: { ...LEND, ask: null, isAtSignIn: true } });
 
-    screen.getByText('The Scout waits for you to sign in to acme.test');
+    screen.getByText('Sign in to acme.test');
+    screen.getByText('The Scout waits in the browser.');
     screen.getByRole('button', { name: 'Open the tab' });
   });
 

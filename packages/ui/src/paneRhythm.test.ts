@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { EDGE_PX } from './paneRhythm';
+import { EDGE_PX, PANE_RHYTHM } from './paneRhythm';
 
 describe('pane rhythm', () => {
-  it('puts the column edges on the page inset and the card padding', () => {
-    expect((EDGE_PX.text - EDGE_PX.cardBleed) % 8).toBe(0);
+  it('lets a row fill reach half the page inset past the text, so it never touches the pane', () => {
+    expect(EDGE_PX.rowBleed * 2).toBe(EDGE_PX.text);
+  });
+
+  it('gives a Board lane a gap and no box of its own', () => {
+    expect(PANE_RHYTHM.board.lane).toBe('gap-tight');
   });
 });

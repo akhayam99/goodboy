@@ -3,11 +3,12 @@ import { cn } from '../cn';
 
 const GUTTER_CLASS = 'w-full px-inset @max-[720px]:px-4';
 
-export type PageColumnWidth = 'column' | 'measure' | 'full';
+export type PageColumnWidth = 'column' | 'measure' | 'form' | 'full';
 
 const WIDTH_CLASS: Readonly<Record<PageColumnWidth, string>> = {
   column: `mx-auto max-w-[var(--column-frame)] ${GUTTER_CLASS}`,
   measure: `mx-auto max-w-[var(--measure-frame)] ${GUTTER_CLASS}`,
+  form: `mx-auto max-w-[var(--form-frame)] ${GUTTER_CLASS}`,
   full: GUTTER_CLASS,
 };
 

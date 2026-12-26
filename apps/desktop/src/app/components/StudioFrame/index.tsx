@@ -13,6 +13,7 @@ import {
   cn,
   DrawerColumn,
   PAGE_FRAME,
+  PAGE_MEASURE,
   readStudioRailWidth,
   SHEET_CLASSES,
   ShellDockContext,
@@ -131,7 +132,7 @@ export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Pr
   const bandNode = isBandDrawn ? (
     <StudioBand
       label={title}
-      width={meta.tier}
+      width={chrome?.page === undefined ? meta.tier : PAGE_MEASURE[chrome.page]}
       isClosable={isBandClose}
       accessory={accessory}
       onClose={requestClose}

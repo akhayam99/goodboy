@@ -1523,6 +1523,7 @@
         }
       ],
       "risk": "confirm",
+      "outcomes": ["done"],
       "isCore": true
     },
     {
@@ -4396,7 +4397,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "outcomes": ["done"]
     },
     {
       "id": "ses-25",
@@ -4411,7 +4413,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "outcomes": ["done"]
     },
     {
       "id": "ses-26",
@@ -4426,7 +4429,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "outcomes": ["done"]
     },
     {
       "id": "gen-session.archive-en",
@@ -11923,7 +11927,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "outcomes": ["done"]
     },
     {
       "id": "chat-01",
@@ -12211,7 +12216,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "outcomes": ["done"]
     },
     {
       "id": "chat-02",
@@ -14168,6 +14174,7 @@
         }
       ],
       "risk": "confirm",
+      "outcomes": ["done"],
       "why": "Coding work in a session with no Lead at work starts a run there with the words already written, and waits for a yes."
     },
     {
@@ -14185,6 +14192,7 @@
         }
       ],
       "risk": "confirm",
+      "outcomes": ["done"],
       "why": "Coding work in a session with no Lead at work starts a run there with the words already written, and waits for a yes."
     },
     {
@@ -14344,6 +14352,266 @@
       "plan": [],
       "outcomes": ["none", "choice", "answer"],
       "why": "Too vague to act on: it ends in the no match line, a plain statement or a question with choices, never in a bare question."
+    },
+    {
+      "id": "held-hello-en",
+      "lang": "en",
+      "on": "board",
+      "said": "hey mate, how are you? everything is good",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "why": "Words said with the key held are for Goodboy: small talk gets an answer, never the no match line."
+    },
+    {
+      "id": "held-hello-it",
+      "lang": "it",
+      "on": "board",
+      "said": "ehi, tutto bene",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "why": "Words said with the key held are for Goodboy: small talk gets an answer, never the no match line."
+    },
+    {
+      "id": "held-thanks-en",
+      "lang": "en",
+      "on": "board",
+      "said": "well, this is a good first version, thank you so much",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "why": "Words said with the key held are for Goodboy: small talk gets an answer, never the no match line."
+    },
+    {
+      "id": "held-work-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "in this session I'd like to find everything that is legacy in the exports and needs to be resolved",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": {
+            "session": {
+              "spoken": "this"
+            },
+            "goal": "find everything that is legacy in the exports and needs to be resolved"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "outcomes": ["done"],
+      "isHeld": true,
+      "why": "Work named in plain words while looking at a session starts a run there with those words."
+    },
+    {
+      "id": "held-work-it",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "in questa sessione vorrei capire se i test degli export sono pronti per la produzione",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": {
+            "session": {
+              "spoken": "questa"
+            },
+            "goal": "capire se i test degli export sono pronti per la produzione"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "outcomes": ["done"],
+      "isHeld": true,
+      "why": "Work named in plain words while looking at a session starts a run there with those words."
+    },
+    {
+      "id": "site-search-en",
+      "lang": "en",
+      "on": "board",
+      "said": "can you search in the browser on YouTube for webhook retries?",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "YouTube",
+            "search": "webhook retries"
+          }
+        }
+      ],
+      "isHeld": true,
+      "why": "A search on a website runs on that site, never in the app."
+    },
+    {
+      "id": "site-search-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cercami su Google i retry dei webhook",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "Google",
+            "search": "retry dei webhook"
+          }
+        }
+      ],
+      "isHeld": true,
+      "why": "A search on a website runs on that site, never in the app."
+    },
+    {
+      "id": "read-workflows-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how many workflows do we have?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.workflows"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-workflows-it",
+      "lang": "it",
+      "on": "board",
+      "said": "che workflow abbiamo salvato?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.workflows"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-usage-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how many tokens do I have left this week?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.usage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-usage-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quanta quota mi resta sui provider?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.usage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-storage-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how much disk space do we have left?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.storage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-storage-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quanto spazio occupa Goodboy?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.storage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "project-describe-en",
+      "lang": "en",
+      "on": "board",
+      "said": "set the description of ledger-core to the payout engine",
+      "plan": [
+        {
+          "cmd": "project.describe",
+          "args": {
+            "project": {
+              "spoken": "ledger-core"
+            },
+            "text": "the payout engine"
+          }
+        }
+      ],
+      "isHeld": true,
+      "why": "The description of a project is written with the words said, and undo restores the old one."
+    },
+    {
+      "id": "git-draft-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "can you please open the pull request in draft?",
+      "plan": [
+        {
+          "cmd": "mount.createDraft",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "isHeld": true,
+      "outcomes": ["waiting", "done", "failed"],
+      "why": "A pull request asked for in draft is one step, never a form and then a change to draft."
+    },
+    {
+      "id": "git-draft-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "crea la pull request in bozza",
+      "plan": [
+        {
+          "cmd": "mount.createDraft",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "isHeld": true,
+      "outcomes": ["waiting", "done", "failed"],
+      "why": "A pull request asked for in draft is one step, never a form and then a change to draft."
+    },
+    {
+      "id": "project-describe-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cambia la descrizione di ledger-core in motore dei pagamenti",
+      "plan": [
+        {
+          "cmd": "project.describe",
+          "args": {
+            "project": {
+              "spoken": "ledger-core"
+            },
+            "text": "motore dei pagamenti"
+          }
+        }
+      ],
+      "isHeld": true,
+      "why": "The description of a project is written with the words said, and undo restores the old one."
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore is a pause before the turn: the conversation goes on after it. Question turns (expect answer) need U13.",

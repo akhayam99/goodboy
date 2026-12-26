@@ -36,53 +36,31 @@ afterEach(() => {
   cleanup();
 });
 
-type RowParams = {
-  readonly index: number;
-};
-
-const rowOf = ({ index }: RowParams): HTMLElement => {
-  const row = document.querySelectorAll<HTMLElement>('[data-board-row]')[index];
-  if (row === undefined) {
-    throw new Error('The scene must draw five rows.');
-  }
-  return row;
-};
-
-const verbsOf = ({ index }: RowParams): ReadonlyArray<string | null> =>
-  [...rowOf({ index }).querySelectorAll('button')]
-    .filter(
-      (button) =>
-        button.getAttribute('role') !== 'link' &&
-        !button.hasAttribute('data-board-word') &&
-        button.closest('[data-board-actions]') === null,
-    )
-    .map((button) => button.textContent);
-
 describe('the u50 branch rows scene', () => {
-  it('draws one word in the facts line and at most one action on the right per row', () => {
+  it('says one state per branch, on any host, and holds no step', () => {
     const Scene = U50_BRANCH_ROWS_SCENES['u50-branch-rows-light'];
     if (Scene === undefined) {
       throw new Error('The scene must exist.');
     }
     render(<Scene />);
 
-    const words = [...document.querySelectorAll('[data-board-row] [data-board-word]')].map(
-      (word) => word.textContent,
+    const states = [...document.querySelectorAll('[data-branch-row] [data-branch-state]')].map(
+      (state) => state.textContent,
     );
-    expect(words).toEqual([
-      'Conflicts',
-      'Needs permission',
+    expect(states).toEqual([
+      '#412 · Checks failing',
+      '!41 · Changes requested',
+      '#412 · Conflicts',
       'Rebase stopped',
-      'Running',
-      'Ready to merge',
+      '#412 · Checks running',
+      '!44 · Ready to merge',
+      'Not pushed',
+      '',
+      'Not read',
+      '#412 · Closed, folder kept',
+      '#198 · Merged',
     ]);
-    expect(document.querySelectorAll('[data-board-chip]')).toHaveLength(0);
-    expect([0, 1, 2, 3, 4].map((index) => verbsOf({ index }))).toEqual([
-      ['Rebase'],
-      ['Open'],
-      ['Open rebase'],
-      [],
-      ['Open'],
-    ]);
+    expect(document.querySelector('[data-branch-row] [data-variant="primary"]')).toBeNull();
+    expect(document.querySelectorAll('[data-read-retry]')).toHaveLength(1);
   });
 });

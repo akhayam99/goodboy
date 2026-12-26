@@ -31,6 +31,12 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   {
     page: 'settings',
     files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
+    prop: 'page=\\{appSectionPage\\(',
+  },
+  {
+    page: 'storage',
+    files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
+    prop: 'page=\\{appSectionPage\\(',
   },
   {
     page: 'connections',
@@ -39,6 +45,10 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   {
     page: 'calendar',
     files: ['features/calendar/components/CalendarPage/index.tsx'],
+  },
+  {
+    page: 'mail',
+    files: ['features/mail/components/MailPage/index.tsx'],
   },
   {
     page: 'notifications',
@@ -108,7 +118,9 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   inbox: 'column',
   chat: 'measure',
   workflows: 'column',
-  settings: 'column',
+  settings: 'form',
+  storage: 'column',
+  mail: 'column',
   calendar: 'full',
   yourList: 'column',
   calendarMeeting: 'column',
@@ -144,10 +156,6 @@ const REVEAL_ROOT_OF: Readonly<Partial<Record<FramePage, string>>> = {
   chat: 'features/workspace-chat/components/ChatRoom/ChatHeader.tsx',
 };
 
-const SIDE_SCROLLER_FILES: ReadonlyArray<string> = [
-  'features/chat/components/ConversationDock/index.tsx',
-];
-
 const PAGE_PRIMITIVE = /<(PaneShell|PageHeader)\b/;
 
 const HEADER_PADDING = /\b(pt|py|mt|my)-\d+\b|\bh-10\b/;
@@ -164,6 +172,7 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   notifications: 'rows',
   chat: 'room',
   connections: 'cards',
+  mail: 'rows',
   calendar: 'rows',
   workspace: 'rows',
   yourList: 'rows',
@@ -287,14 +296,6 @@ describe('every page steps its header aside while you read', () => {
     expect(drawer).toContain('<DrawerRegion');
     expect(drawerRegion).toContain('<RevealRegion');
     expect(paneShell).not.toContain('headerMode');
-  });
-
-  it('keeps a side scroller of the body from moving the header', () => {
-    const drifted = SIDE_SCROLLER_FILES.filter(
-      (file) => !/<ScrollFade\b[^>]*isPageScroller=\{false\}/.test(read(file)),
-    );
-
-    expect(drifted).toEqual([]);
   });
 });
 

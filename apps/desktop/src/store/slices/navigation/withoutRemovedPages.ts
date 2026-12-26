@@ -64,6 +64,7 @@ const KNOWN_STUDIOS = {
   notifications: true,
   connections: true,
   chat: true,
+  mail: true,
   calendar: true,
   workspace: true,
   yourList: true,

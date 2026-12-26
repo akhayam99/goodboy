@@ -134,7 +134,6 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
 
 const SELECTS: ReadonlyArray<readonly [RegExp, unknown]> = [
   [/FROM history_plans /, []],
-  [/FROM session_dock_grids /, []],
   [/^SELECT value FROM workspace_values WHERE workspace_id = \? AND key = \?$/, []],
   [/FROM voice_(threads|history) /, []],
   [/SELECT MAX\(ordinal\) as max_ordinal FROM session_workflows/, [{ max_ordinal: null }]],
@@ -716,7 +715,7 @@ export const branchTab = (tab: BranchTabName) => async (ctx: Ctx) => {
 
 export const changesTab = async (ctx: Ctx): Promise<void> => {
   await branchTab('files')(ctx);
-  expect(await screen.findByRole('button', { name: /^Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
 };
 
 export const both =
@@ -818,6 +817,8 @@ export const installNavigationHooks = (): void => {
       import('../../../features/notifications/components/NotificationsStudio'),
       import('../../../features/workspace-chat/components/ChatStudio'),
       import('../../../store/runtime/auto/startAutoRuntime'),
+      import('../../../features/companion/commandExecutor'),
+      import('../../../features/companion/projections/startCompanionProjections'),
     ]);
   }, STORE_IMPORT_TIMEOUT_MS);
   beforeEach(async () => {

@@ -70,12 +70,12 @@ const sentenceOf = ({ text }: { readonly text: string }): HTMLElement =>
   );
 
 describe('MountBranchDecision', () => {
-  it('is a warning notice on the inline rail with three neutral buttons in one order', async () => {
+  it('is a plain warning row with three neutral buttons in one order', async () => {
     renderDecision();
 
     const notice = screen.getByRole('alert');
     expect(notice.getAttribute('data-tone')).toBe('warning');
-    expect(notice.getAttribute('data-placement')).toBe('inline');
+    expect(notice.getAttribute('data-placement')).toBe('row');
     expect(notice.querySelector('[data-confirm-cancel]')).toBeNull();
     await waitFor(() =>
       expect(

@@ -21,7 +21,7 @@ export const MountActionFailureNotice = ({ projectName, controls }: Props) => {
   return (
     <Notice
       tone="danger"
-      placement="inline"
+      placement="row"
       role="alert"
       title={view.title}
       body={view.body}

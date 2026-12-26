@@ -9,7 +9,9 @@ import { isAgentStopInDockOf } from '../../../chat/isAgentStopInDockOf';
 import { TailLine } from '../../../live-state/TailLine';
 import { autoChildLive } from '../../../live-state/adapters/autoChildLive';
 import type { TailActionId, TailFacts } from '../../../live-state/tailFacts';
+import { AgentPush } from '../../chat/AgentPush';
 import { DelegationResult } from '../../chat/DelegationResult';
+import { publishRowsOf } from '../../chat/publishRowsOf';
 import { useBrowserStart } from '../../chat/hooks/useBrowserStart';
 import { useChecksRerun } from '../../chat/useChecksRerun';
 import { useDelegationDecision } from '../../chat/useDelegationDecision';
@@ -94,13 +96,19 @@ export const AutoChildEnd = ({
   const settled = live ?? (delegation.state === 'settled' && !isHandedOn ? RETURNED : null);
   const isStopInDock = isAgentStopInDockOf({ turn, status: agent.status });
   const facts =
-    isAgentStopDeliberate({ status: agent.status, outcome: delegation.outcome }) || settled === null
+    turn?.kind === 'blocked' ||
+    isAgentStopDeliberate({ status: agent.status, outcome: delegation.outcome }) ||
+    settled === null ||
+    (isStopInDock && settled.state === 'working')
       ? null
       : settled.state === 'failed' || delegation.outcome === 'timed_out'
         ? { ...settled, actions: [] }
         : isStopInDock
           ? { ...settled, actions: settled.actions.filter((action) => action.id !== 'stopAgent') }
           : settled;
+  const pushed = publishRowsOf({ delegations: [delegation] }).filter(
+    (row) => row.line.state !== 'awaiting_confirm',
+  );
   const decide = ({ choice }: DecideParams): void => {
     if (decision.busyId === delegation.id) {
       return;
@@ -125,6 +133,7 @@ export const AutoChildEnd = ({
           onRerunChecks={() => void rerun({ delegationId: delegation.id, sessionId })}
         />
       )}
+      {pushed.length === 0 ? null : <AgentPush sessionId={sessionId} rows={pushed} />}
       {facts === RETURNED ? (
         <div>
           <Button

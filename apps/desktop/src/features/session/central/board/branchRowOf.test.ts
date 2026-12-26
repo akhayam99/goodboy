@@ -11,11 +11,9 @@ import type {
 } from '@goodboy/types';
 import type { BranchFacts, BranchRequestFacts } from '../branches/branchFactsOf';
 import { branchEntriesOf } from '../branches/branchStoryOf';
-import type { ActionCardModel } from '../next/actionCardsOf';
 import { NAMES } from '../../../../shared/utils/names';
-import type { BoardAsk } from './boardTypes';
 import { branchBoardOf } from './branchBoardOf';
-import { branchRowOf, type BranchRowOverlap } from './branchRowOf';
+import { branchRowOf } from './branchRowOf';
 
 const DATE = brandId<IsoDateTime>({ value: '2026-08-04T00:00:00.000Z' });
 
@@ -97,311 +95,113 @@ const branchOf = ({
   series: null,
 });
 
-const ASK: BoardAsk = { id: 'ask-1', mountId: 'ledger', leadId: null };
-
-type CardKind = ActionCardModel['kind'];
-
 type RowParams = {
   readonly branch: BranchFacts;
-  readonly asks?: ReadonlyArray<BoardAsk>;
-  readonly runningCount?: number;
-  readonly cards?: ReadonlyArray<CardKind>;
-  readonly shownAskIds?: ReadonlySet<string>;
-  readonly isPermissionShown?: boolean;
   readonly isRebaseStopped?: boolean;
-  readonly failingCheckName?: string | null;
-  readonly overlap?: BranchRowOverlap | null;
-  readonly attention?: 'plan-approval' | 'needs-approval' | 'pr-approved';
+  readonly failingChecks?: ReadonlyArray<string>;
+  readonly overlap?: { readonly fileCount: number; readonly otherName: string } | null;
 };
-
-const NO_ASKS: ReadonlySet<string> = new Set();
 
 const rowFor = ({
   branch,
-  asks = [],
-  runningCount = 0,
-  cards = [],
-  shownAskIds = NO_ASKS,
-  isPermissionShown = false,
   isRebaseStopped = false,
-  failingCheckName = null,
+  failingChecks = [],
   overlap = null,
-  attention = undefined,
 }: RowParams) => {
-  const board = branchBoardOf({ session, branches: [branch], asks, agents: [], leads: [] });
+  const board = branchBoardOf({ session, branches: [branch], asks: [], agents: [], leads: [] });
   const [row] = board.rows;
-  if (row === undefined) {
+  const entries = branchEntriesOf({ facts: [branch], detailByMountId: new Map() });
+  const [entry] = [...entries.live, ...entries.finished];
+  if (row === undefined || entry === undefined) {
     throw new Error('no row');
   }
-  const entries = branchEntriesOf({ facts: [branch], detailByMountId: new Map() });
-  const entry = [...entries.live, ...entries.finished][0] ?? null;
-  return branchRowOf({
-    row:
-      attention === undefined
-        ? row
-        : { ...row, group: 'needs-you', stage: { ...row.stage, attention } },
-    entry,
-    runningCount,
-    cards: cards.map((kind) => ({ kind })),
-    shownAskIds,
-    isPermissionShown,
-    isRebaseStopped,
-    failingCheckName,
-    overlap,
-  });
+  return branchRowOf({ row, entry, isRebaseStopped, failingChecks, overlap });
 };
 
 describe('branchRowOf', () => {
-  it('rung 1: says Merged with Remove worktree, and Closed with nothing', () => {
-    expect(rowFor({ branch: branchOf({ state: 'merged', checks: 'success' }) })).toMatchObject({
+  it('says Merged or Closed, quietly, whatever the checks say', () => {
+    expect(rowFor({ branch: branchOf({ state: 'merged', checks: 'failure' }) })).toEqual({
       rung: 'settled',
-      word: { word: 'Merged', tone: 'merged' },
-      action: { kind: 'remove', mountId: 'ledger' },
-    });
-    expect(rowFor({ branch: branchOf({ state: 'closed', checks: 'success' }) })).toMatchObject({
-      rung: 'settled',
-      word: { word: 'Closed', tone: 'neutral' },
-      action: { kind: 'none' },
-    });
-  });
-
-  it('rung 2: says Asks you with Answer over failing checks, and never offers Rebase', () => {
-    expect(
-      rowFor({
-        branch: branchOf({ checks: 'failure' }),
-        asks: [ASK],
-        cards: ['rebase-project', 'question'],
-      }),
-    ).toEqual({
-      rung: 'asked',
-      word: { word: NAMES.asksYou, tone: 'warning' },
-      action: { kind: 'card', index: 1 },
+      word: { word: 'Merged', tone: 'neutral' },
+      fact: null,
       hoverFacts: [],
-      caution: null,
     });
+    expect(rowFor({ branch: branchOf({ state: 'closed' }) }).word.word).toBe('Closed');
   });
 
-  it('rung 2: opens the first question no card answers, and none when Needs you shows it all', () => {
-    expect(rowFor({ branch: branchOf({}), asks: [ASK], cards: ['rebase-project'] }).action).toEqual(
-      { kind: 'question', questionId: 'ask-1' },
-    );
+  it('says Rebase stopped over every other state and opens the rebase', () => {
     expect(
-      rowFor({
-        branch: branchOf({}),
-        asks: [ASK],
-        cards: ['rebase-project'],
-        shownAskIds: new Set(['ask-1']),
-      }).action,
-    ).toEqual({ kind: 'none' });
-  });
-
-  it('rung 3: says Rebase stopped with Open rebase', () => {
-    expect(
-      rowFor({
-        branch: branchOf({}),
-        isRebaseStopped: true,
-        runningCount: 1,
-        cards: ['rebase-project'],
-      }),
+      rowFor({ branch: branchOf({ checks: 'failure' }), isRebaseStopped: true }),
     ).toMatchObject({
       rung: 'stopped',
       word: { word: NAMES.rebaseStopped, tone: 'warning' },
-      action: { kind: 'open', label: NAMES.openRebase, fact: 'rebasing' },
+      fact: 'rebasing',
     });
   });
 
-  it('rung 4: says Needs permission with Open, and the plan approval as Needs approval', () => {
+  it('counts the failed checks, names them on hover and opens the checks', () => {
     expect(
-      rowFor({ branch: branchOf({ checks: 'pending' }), attention: 'needs-approval' }),
-    ).toMatchObject({
-      rung: 'permission',
-      word: { word: NAMES.waitingForPermission, tone: 'warning' },
-      action: { kind: 'open', label: 'Open', fact: null },
-    });
-    expect(
-      rowFor({
-        branch: branchOf({ checks: 'pending' }),
-        cards: ['approve-tool'],
-        attention: 'plan-approval',
-      }),
-    ).toMatchObject({
-      word: { word: NAMES.needsApproval },
-      action: { kind: 'card', index: 0 },
-    });
-  });
-
-  it('rung 4: drops the permission word while the Needs you tile asks for it', () => {
-    expect(
-      rowFor({
-        branch: branchOf({ checks: 'pending' }),
-        isPermissionShown: true,
-        cards: ['rebase-project'],
-        attention: 'needs-approval',
-      }),
-    ).toMatchObject({ rung: 'permission', word: null, action: { kind: 'none' } });
-  });
-
-  it('keeps Ready to merge and Open on an approved pull request under Needs you', () => {
-    expect(
-      rowFor({
-        branch: branchOf({ checks: 'success', reviewDecision: 'approved' }),
-        isPermissionShown: true,
-        attention: 'pr-approved',
-      }),
-    ).toMatchObject({
-      rung: 'ready',
-      word: { word: 'Approved' },
-      action: { kind: 'open', label: NAMES.open },
-    });
-  });
-
-  it('rung 5: says Checks failing in red, or the named check, over Running', () => {
-    expect(rowFor({ branch: branchOf({ checks: 'failure' }), runningCount: 1 })).toMatchObject({
+      rowFor({ branch: branchOf({ checks: 'failure' }), failingChecks: ['lint', 'integration'] }),
+    ).toEqual({
       rung: 'blocked',
-      word: { word: 'Checks failing', tone: 'danger' },
-      action: { kind: 'open', label: 'Open check', fact: 'checks-failing' },
+      word: { word: '2 checks failed', tone: 'danger' },
+      fact: 'checks-failing',
+      hoverFacts: ['lint', 'integration'],
     });
     expect(
-      rowFor({
-        branch: branchOf({ checks: 'failure' }),
-        failingCheckName: 'static-analysis',
-        cards: ['fix-checks'],
-      }),
-    ).toMatchObject({
-      word: { word: 'static-analysis failed' },
-      action: { kind: 'card', index: 0 },
-    });
+      rowFor({ branch: branchOf({ checks: 'failure' }), failingChecks: ['lint'] }).word.word,
+    ).toBe('1 check failed');
   });
 
-  it('rung 5: offers Rebase on Conflicts and Open comments on Changes requested', () => {
-    expect(
-      rowFor({
-        branch: branchOf({ checks: 'success', isMergeable: false, behind: 3 }),
-        cards: ['push-branch', 'rebase-project'],
-      }),
-    ).toMatchObject({
-      rung: 'blocked',
-      word: { word: 'Conflicts' },
-      action: { kind: 'card', index: 1 },
-    });
-    expect(
-      rowFor({
-        branch: branchOf({ checks: 'success', reviewDecision: 'changes_requested' }),
-      }),
-    ).toMatchObject({
-      word: { word: 'Changes requested' },
-      action: { kind: 'open', label: 'Open comments', fact: 'changes-requested' },
-    });
+  it('says Checks failing while the checks are not read one by one', () => {
+    expect(rowFor({ branch: branchOf({ checks: 'failure' }) }).word.word).toBe('Checks failing');
   });
 
-  it('rung 6: says Running with no action', () => {
-    expect(
-      rowFor({ branch: branchOf({ checks: 'pending' }), runningCount: 2, cards: ['push-branch'] }),
-    ).toMatchObject({
-      rung: 'running',
-      word: { word: NAMES.running, tone: 'info' },
-      action: { kind: 'none' },
-    });
-  });
+  it.each([
+    [{ checks: 'success', isMergeable: false }, 'Conflicts', 'warning', 'conflicts'],
+    [
+      { checks: 'success', reviewDecision: 'changes_requested' },
+      'Changes requested',
+      'warning',
+      'changes-requested',
+    ],
+    [{ checks: 'pending' }, 'Checks running', 'info', 'checks-running'],
+    [{ checks: 'success' }, 'Ready to merge', 'success', null],
+    [{ isDraft: true }, 'Draft', 'neutral', null],
+    [{ reviewDecision: 'review_required' }, 'In review', 'neutral', null],
+    [{}, 'Open', 'neutral', null],
+    [{ noun: '!', checks: 'success' }, 'Ready to merge', 'success', null],
+    [{ hasRequest: false }, 'Not pushed', 'neutral', null],
+    [{ hasRequest: false, push: 'pushed' }, NAMES.noPullRequest, 'neutral', null],
+  ] satisfies ReadonlyArray<readonly [BranchParams, string, string, string | null]>)(
+    'reads %j as %s',
+    (params, word, tone, fact) => {
+      expect(rowFor({ branch: branchOf(params) })).toMatchObject({ word: { word, tone }, fact });
+    },
+  );
 
-  it('rung 7: says Checks running with no action', () => {
-    expect(
-      rowFor({ branch: branchOf({ checks: 'pending' }), cards: ['push-branch'] }),
-    ).toMatchObject({
-      rung: 'waiting',
-      word: { word: 'Checks running' },
-      action: { kind: 'none' },
-    });
-  });
-
-  it('rung 8: says Ready to merge with Open, never a merge card', () => {
-    expect(
-      rowFor({ branch: branchOf({ checks: 'success' }), cards: ['push-branch'] }),
-    ).toMatchObject({
-      rung: 'ready',
-      word: { word: 'Ready to merge', tone: 'success' },
-      action: { kind: 'open', label: NAMES.open },
-    });
-  });
-
-  it('rung 9: says Not pushed with Push, No pull request with Open PR, Draft with Open', () => {
-    expect(
-      rowFor({ branch: branchOf({ hasRequest: false }), cards: ['push-branch'] }),
-    ).toMatchObject({
-      rung: 'your-move',
-      word: { word: 'Not pushed' },
-      action: { kind: 'card', index: 0 },
-    });
-    expect(
-      rowFor({ branch: branchOf({ hasRequest: false, push: 'pushed' }), cards: ['open-pr'] }),
-    ).toMatchObject({ word: { word: NAMES.noPullRequest }, action: { kind: 'card', index: 0 } });
-    expect(rowFor({ branch: branchOf({ isDraft: true }) })).toMatchObject({
-      word: { word: 'Draft' },
-      action: { kind: 'open', label: NAMES.open, fact: 'draft' },
-    });
-  });
-
-  it('rung 9: says N behind main with Rebase on an open branch that fell behind', () => {
-    expect(rowFor({ branch: branchOf({ behind: 4 }), cards: ['rebase-project'] })).toMatchObject({
+  it('says how far an open branch fell behind, once', () => {
+    expect(rowFor({ branch: branchOf({ behind: 4 }) })).toMatchObject({
       rung: 'your-move',
       word: { word: '4 behind main' },
-      action: { kind: 'card', index: 0 },
-    });
-  });
-
-  it('names the open pull request by its kind, the number living in the same line', () => {
-    expect(rowFor({ branch: branchOf({}) }).word?.word).toBe('PR open');
-    expect(rowFor({ branch: branchOf({ noun: '!' }) }).word?.word).toBe('MR open');
-  });
-
-  it('keeps what lost the ladder in the hover facts, once each', () => {
-    expect(
-      rowFor({ branch: branchOf({ checks: 'failure', behind: 2 }), runningCount: 2 }).hoverFacts,
-    ).toEqual(['2 runs', '2 behind main']);
-  });
-
-  it('puts the overlap caution on a ready row only, once, and never on a settled one', () => {
-    const overlap = { fileCount: 3, otherName: 'Northwind invoice cleanup' };
-    const sentence = '3 shared files. Merge Northwind invoice cleanup first.';
-
-    expect(rowFor({ branch: branchOf({ checks: 'success' }), overlap })).toMatchObject({
-      caution: sentence,
       hoverFacts: [],
     });
-    expect(rowFor({ branch: branchOf({ checks: 'failure' }), overlap }).caution).toBeNull();
-    expect(rowFor({ branch: branchOf({ state: 'merged' }), overlap }).hoverFacts).toEqual([]);
   });
 
-  it('never lets the word and the action come from two rungs', () => {
-    const cases: ReadonlyArray<RowParams> = [
-      { branch: branchOf({ state: 'merged' }) },
-      { branch: branchOf({}), asks: [ASK], cards: ['rebase-project'] },
-      { branch: branchOf({}), isRebaseStopped: true, cards: ['rebase-project'] },
-      { branch: branchOf({ checks: 'pending' }), attention: 'needs-approval' },
-      { branch: branchOf({ checks: 'failure' }), cards: ['rebase-project', 'fix-checks'] },
-      { branch: branchOf({ checks: 'pending' }), runningCount: 1, cards: ['rebase-project'] },
-      { branch: branchOf({ checks: 'pending' }), cards: ['rebase-project'] },
-      { branch: branchOf({ checks: 'success', behind: 3 }), cards: ['rebase-project'] },
-      { branch: branchOf({ hasRequest: false }), cards: ['rebase-project', 'push-branch'] },
-    ];
-    const rows = cases.map((params) => ({
-      params,
-      row: rowFor(params),
-    }));
-    expect(rows.map(({ row }) => [row.rung, row.word?.word, row.action.kind])).toEqual([
-      ['settled', 'Merged', 'remove'],
-      ['asked', 'Asks you', 'question'],
-      ['stopped', 'Rebase stopped', 'open'],
-      ['permission', 'Needs permission', 'open'],
-      ['blocked', 'Checks failing', 'card'],
-      ['running', 'Running', 'none'],
-      ['waiting', 'Checks running', 'none'],
-      ['ready', 'Ready to merge', 'open'],
-      ['your-move', 'Not pushed', 'card'],
+  it('keeps how far it fell behind for the hover when another word wins', () => {
+    expect(
+      rowFor({ branch: branchOf({ checks: 'failure', behind: 2 }), failingChecks: ['lint'] })
+        .hoverFacts,
+    ).toEqual(['lint', '2 behind main']);
+  });
+
+  it('warns about shared files on a branch that can merge, and only there', () => {
+    const overlap = { fileCount: 3, otherName: 'Northwind invoice cleanup' };
+
+    expect(rowFor({ branch: branchOf({ checks: 'success' }), overlap }).hoverFacts).toEqual([
+      '3 shared files. Merge Northwind invoice cleanup first.',
     ]);
-    const mergeRow = rows[7];
-    const pushRow = rows[8];
-    expect(mergeRow?.row.action).toMatchObject({ kind: 'open', label: NAMES.open });
-    expect(pushRow?.row.action).toEqual({ kind: 'card', index: 1 });
+    expect(rowFor({ branch: branchOf({ checks: 'failure' }), overlap }).hoverFacts).toEqual([]);
+    expect(rowFor({ branch: branchOf({ state: 'merged' }), overlap }).hoverFacts).toEqual([]);
   });
 });

@@ -5,11 +5,14 @@ type PointerDownParams = {
   readonly target: EventTarget | null;
 };
 
-type Params = {
-  readonly root: HTMLElement;
+export type UserInputHandlers = {
   readonly onInput: () => void;
   readonly onPointerDown: (params: PointerDownParams) => void;
   readonly onRelease: () => void;
+};
+
+type Params = UserInputHandlers & {
+  readonly root: HTMLElement;
 };
 
 export const listenUserInput = ({

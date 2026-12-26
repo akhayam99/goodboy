@@ -6,7 +6,7 @@ import {
   type ProviderRunId,
   type TurnState,
 } from '@goodboy/types';
-import { conversationStopOf } from './components/ConversationDock/conversationStopOf';
+import { conversationStopOf } from './components/ConversationTail/conversationStopOf';
 import { isAgentRunningOf } from './isAgentRunningOf';
 import { isAgentStopInDockOf } from './isAgentStopInDockOf';
 

@@ -146,6 +146,7 @@ describe('the branch commands', () => {
   it.each([
     'mount.push',
     'mount.createPullRequest',
+    'mount.createDraft',
     'mount.abortRebase',
     'mount.close',
     'mount.forget',
@@ -153,6 +154,62 @@ describe('the branch commands', () => {
     'mount.resolveRebaseWithAuto',
   ])('%s is confirm', (id) => {
     expect(riskOf({ command: byId({ id }) })).toBe('confirm');
+  });
+});
+
+describe('mount.createDraft', () => {
+  const draftStep: PlanInputStep = { commandId: 'mount.createDraft', args: { mount: MOUNT_ID } };
+
+  it('asks once, then makes a draft with the words of the commits through the one action', async () => {
+    const createPrForSession = vi.fn(async () => ({ number: 42, url: null }));
+    store.setState({ createPrForSession });
+    stubStoryInvoke({
+      worktree_status: () => statusOf({ unpushed: 2 }),
+      worktree_remote_url: () => REMOTE_URL,
+      worktree_commits: () => [{ subject: 'Retry webhooks once', timestamp: 1 }],
+    });
+
+    const { step } = await runStep({ step: draftStep });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Push and create a draft pull request for fix/webhooks',
+    );
+    expect(createPrForSession).not.toHaveBeenCalled();
+
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(stepNow()?.status).toBe('done');
+    expect(createPrForSession).toHaveBeenCalledTimes(1);
+    expect(createPrForSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionId: session.id,
+        mountId: MOUNT_ID,
+        title: 'Retry webhooks once',
+        draft: true,
+      }),
+    );
+  });
+
+  it('makes nothing when the branch moved after the question, and says why a create failed', async () => {
+    const createPrForSession = vi.fn(async () => {
+      throw new Error('No GitHub repository is linked to this mount.');
+    });
+    store.setState({ createPrForSession });
+    await runStep({ step: draftStep });
+    moveStatus({ unpushed: 5 });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+    expect(stepNow()?.status).toBe('failed');
+    expect(createPrForSession).not.toHaveBeenCalled();
+
+    await readStatus({ unpushed: 5 });
+    stubStoryInvoke({
+      worktree_status: () => statusOf({ unpushed: 5 }),
+      worktree_remote_url: () => REMOTE_URL,
+      worktree_commits: () => [],
+    });
+    await runStep({ step: draftStep });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+    expect(stepNow()?.reason).toContain('No GitHub repository');
   });
 });
 

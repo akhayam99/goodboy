@@ -6,5 +6,5 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "node"]
   },
-  "include": ["src"]
+  "include": ["src", "e2e", "playwright.*.ts"]
 }

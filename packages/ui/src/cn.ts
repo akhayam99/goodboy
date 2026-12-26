@@ -12,7 +12,6 @@ const merge = extendTailwindMerge({
       'bg-image': ['bg-hover', 'bg-selected'],
       'font-size': [{ text: [...TYPE_ROLES] }],
       'font-weight': [{ text: [...TYPE_WEIGHTS] }],
-      shadow: [{ shadow: ['button-secondary'] }],
     },
   },
 });
