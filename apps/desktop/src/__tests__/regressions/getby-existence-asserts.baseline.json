@@ -128,7 +128,7 @@
   "apps/desktop/src/features/diff/components/DiffView/context.test.tsx": 7,
   "apps/desktop/src/features/diff/components/DiffView/index.test.tsx": 10,
   "apps/desktop/src/features/diff/components/DiffView/threads.test.tsx": 20,
-  "apps/desktop/src/features/diff/components/DiffViewSelector/index.test.tsx": 15,
+  "apps/desktop/src/features/diff/components/DiffViewSelector/index.test.tsx": 14,
   "apps/desktop/src/features/diff/components/FileWholeDrawer/index.test.tsx": 2,
   "apps/desktop/src/features/explore/components/ExploreFileDrawer.test.tsx": 1,
   "apps/desktop/src/features/history/components/CommitsHistory/index.test.tsx": 7,
