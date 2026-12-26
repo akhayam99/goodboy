@@ -7,7 +7,7 @@ const SRC = join(__dirname, '..', '..');
 const SCANNED_ROOTS = ['features', 'app', 'shared'];
 const RAIL_ROOT = join(SRC, 'app', 'components', 'ShellLeft');
 const SESSION_RAIL_ROOT = join(SRC, 'app', 'components', 'SessionRail');
-const OPEN_SESSIONS_FILE = join(SRC, 'features', 'workspace', 'components', 'OpenSessions.tsx');
+const OPEN_SESSIONS_ROOT = join(SRC, 'features', 'workspace', 'components', 'OpenSessions');
 const PINNED_ROOT = join(SRC, 'features', 'workspace', 'components', 'PinnedSessions');
 const BELL_ROOT = join(SRC, 'features', 'notifications', 'components', 'NotificationCenter');
 const TOP_BAR_ROOT = join(SRC, 'app', 'components', 'AppTopBar');
@@ -55,12 +55,12 @@ describe('one selected sign across the navigation surfaces', () => {
     path: pathOf(path),
     source: readFileSync(path, 'utf8'),
   }));
-  const signSources = [...SIGN_ROOTS.flatMap((root) => walk(root)), OPEN_SESSIONS_FILE].map(
-    (path) => ({
+  const signSources = [...SIGN_ROOTS, OPEN_SESSIONS_ROOT]
+    .flatMap((root) => walk(root))
+    .map((path) => ({
       path: pathOf(path),
       source: readFileSync(path, 'utf8'),
-    }),
-  );
+    }));
 
   const marksOf = () =>
     signSources.flatMap(({ path, source }) =>
@@ -115,18 +115,19 @@ describe('one selected sign across the navigation surfaces', () => {
     expect(topBar?.source).toContain("isCurrent={place === 'notifications'}");
   });
 
-  it('lights the places rail from the one column place, the Board standing for an open session', () => {
+  it('lights one row of the sidebar from the one column place, the session row while a session is open', () => {
     const rail = signSources.find(({ path }) => path === 'app/components/ShellLeft/index.tsx');
-    const railPlace = readFileSync(join(SRC, 'shared', 'navigation', 'railPlaceOf.ts'), 'utf8');
+    const railRow = readFileSync(join(SRC, 'shared', 'navigation', 'railRowOf.ts'), 'utf8');
 
     expect(rail?.source).toContain(
       'const columnPlace = placeOverride === undefined ? storePlace : placeOverride;',
     );
-    expect(rail?.source).toContain('railPlaceOf({ place: columnPlace })');
+    expect(rail?.source).toContain('railRowOf({ place: columnPlace, isSessionListed })');
+    expect(rail?.source).toContain("const isInSession = place === 'session';");
     expect(readFileSync(join(RAIL_ROOT, 'RailDoor.tsx'), 'utf8')).toContain(
       'isCurrent={place === door.id}',
     );
-    expect(railPlace).toContain("place === null ? 'board' : place");
+    expect(railRow).toMatch(/case null:\s*return isSessionListed \? 'session' : 'workspace';/);
   });
 
   it('reads the place from one selector, the same one the places rail reads', () => {

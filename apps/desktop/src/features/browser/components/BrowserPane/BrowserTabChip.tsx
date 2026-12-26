@@ -94,7 +94,7 @@ export const BrowserTabChip = ({
         'flex h-7 items-center overflow-hidden rounded-md text-ui',
         'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
         isShown
-          ? 'border border-border bg-button-secondary text-foreground shadow-button-secondary'
+          ? 'border border-button-edge bg-button-secondary text-foreground'
           : 'text-muted-foreground hover:bg-hover hover:text-foreground',
         isPin && 'w-7 shrink-0 basis-7',
         !isPin && 'min-w-30 max-w-50 shrink basis-30 pr-0.5',

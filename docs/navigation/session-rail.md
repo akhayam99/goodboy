@@ -86,9 +86,10 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 
 ### The title row
 
-- The session title, the linked key in gray mono before it
-  (`SessionOverviewPane/OverviewTitle`), then **New**, More session actions and
-  Close. New and Close are icons with a tooltip on every tab.
+- The session title (`SessionOverviewPane/OverviewTitle`), then **New**, More
+  session actions and Close. Under it one details line (`OverviewFacts`): the key of
+  the ticket, the spend, the agent time. It holds its height with nothing to say, so
+  the tabs never move. New and Close are icons with a tooltip on every tab.
 - **New** (`OverviewActions`, ⌘N, named "New in this session") is a menu from the
   `newForm` kind whose pick opens its form in the New drawer.
 - **More session actions** (`⋯` over the `session` kind,
@@ -238,8 +239,8 @@ not load says "Couldn't load this run" with Retry and Back (an `ErrorStrip`), ne
 
 ### A Sessions row
 
-One line: one leading `StatusMark` and the readable title (`PinnedSessionRow`, the
-same row in Pinned and in Sessions).
+One line: the readable title, then one `StatusMark` at the right end (`PinnedSessionRow`,
+the same row in Pinned and in Sessions).
 
 - A linked task's key leads when the goal starts with `[KEY]` in the sidebar row,
   the switcher row and the hover card title: `sessionRowTitle` strips and returns
@@ -250,8 +251,8 @@ same row in Pinned and in Sessions).
   question glyph, the approval hand, the amber alert, the green check of an
   approved pull request, and the red failed glyph only for an agent error, a
   stopped run, a failed push or failing checks. Running is the ring, done the
-  merged check; in review, building and archived leave the box empty. Colour is
-  never the only sign.
+  merged check; in review, building and archived draw nothing, and the title takes the
+  room. Colour is never the only sign.
 
 ### The hover card
 
@@ -474,10 +475,10 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   branch; otherwise `branchBoardOf` hands its spend, time and counts to the facts
   line through `settled`.
 - **Groups are Needs you, In progress, Merged and Not on a branch.** They order the
-  rows of each project block (`projectBlocksOf`) and draw no head. Merged shows
+  rows of the one Branches list (`branchListOf`) and draw no head. Merged shows
   the 3 newest (`MERGED_FOLD_LIMIT`) unless it is the only group.
-- **Delete local branches.** The button on the first block with a merged branch
-  (and Delete local branch on a merged row with a cleanup proposal) asks, then runs
+- **Delete local branches.** The button under the list, shown while a merged branch has a
+  cleanup proposal, asks, then runs
   `runAfterMergeCleanup` for each branch with `isLocalOnly` and
   `isRemovalRequired`: the folder and the local branch go, never the branch on
   origin, and a folder that refuses keeps its mount attached.
@@ -499,13 +500,13 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - **A row's stage comes from that branch only** (`branchFactsFor`, worded by
   `deriveSessionStage`); the session's error state and unread mark never reach a
   row.
-- **Agent time is counted by id.** `sessionKpisOf` reads the board for the
-  Overview facts line. A Lead on two branches is two rows and one Lead.
+- **Agent time counts an agent once.** `sessionAgentTimeOf` adds the time of the
+  agents for the details line of the session head, whatever branches they worked on.
 
 ### The one session filter
 
 **Filter sessions** (`StageBoard/SessionFilterPopover`, a `FilterButton`) sits in
-the Board's tool row with the count of filters on (`displayStateOf`). Its popover
+the Board's title row with the count of filters on (`displayStateOf`). Its popover
 is a labelled dialog: **Sort** (`DisplayValueRow`: Needs you first, the default,
 Alphabetical, Last activity, Created), **Projects** as `Checkbox` rows
 (`FilterCheckRow`, "ledger-core, 2", shown only when two or more projects have

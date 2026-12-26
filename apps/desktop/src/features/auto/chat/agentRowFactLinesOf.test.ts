@@ -1,58 +1,55 @@
 import { describe, expect, it } from 'vitest';
-import { agentRowFactLinesOf } from './agentRowFactLinesOf';
 import { aDelegation } from '../testing/autoViewFixtures';
+import { agentRowFactLinesOf } from './agentRowFactLinesOf';
 
-const RESULT = {
-  verified: {
-    changedFiles: [],
-    changedTotals: { files: 4, added: 30, removed: 2 },
-    checks: [],
-    checksRun: { verdict: 'green', reason: null, commit: 'a1b2c3d' },
-    publish: { mode: 'push', state: 'pushed', branch: 'fix/pay-142', sha: 'a1b2c3d' },
-    pullRequest: {
-      state: 'opened',
-      mountId: 'payments-api',
-      grantId: null,
-      textVersion: 'v1',
-      title: 'Keep survey answers',
-      body: null,
-      number: 214,
-      url: null,
-      message: null,
-      startedAt: null,
-    },
-  },
+const PULL_REQUEST = {
+  state: 'opened',
+  mountId: 'payments-api',
+  grantId: null,
+  textVersion: 'v1',
+  title: 'Credit every event once',
+  body: null,
+  number: 214,
+  url: null,
+  message: null,
+  startedAt: null,
 };
 
-describe('agentRowFactLinesOf', () => {
-  it('prints start, commit, push and pull request with no Lead turn', () => {
-    const delegation = aDelegation({
+type FactsParams = {
+  readonly verified: Readonly<Record<string, unknown>>;
+};
+
+const factsOf = ({ verified }: FactsParams) =>
+  agentRowFactLinesOf({
+    delegation: aDelegation({
       key: 'one',
       role: 'implementer',
       state: 'settled',
       outcome: 'completed',
-      result: RESULT,
-    });
-
-    expect(agentRowFactLinesOf({ delegation, state: 'done' })).toEqual([
-      'Started on payments-api',
-      'Committed 4 files',
-      'Pushed the branch',
-      'Opened pull request #214',
-    ]);
+      result: { verified: { changedFiles: [], checks: [], ...verified } },
+    }),
   });
 
-  it('prints nothing for a job that has not started', () => {
-    const delegation = aDelegation({ key: 'two', role: 'implementer', state: 'accepted' });
+const PUSHED = { mode: 'push', state: 'pushed', branch: 'hl/credit-once', sha: 'a1b2c3d' };
 
-    expect(agentRowFactLinesOf({ delegation, state: 'queued' })).toEqual([]);
+describe('agentRowFactLinesOf', () => {
+  it('leaves the project, the commit and green checks to the page of the agent', () => {
+    const checksRun = { verdict: 'green', reason: null, commit: 'a1b2c3d' };
+
+    expect(factsOf({ verified: { changedTotals: { files: 4 }, checksRun } })).toEqual([]);
   });
 
-  it('prints only the start while the job runs', () => {
-    const delegation = aDelegation({ key: 'three', role: 'implementer', state: 'running' });
+  it('says a push the agent made by itself', () => {
+    expect(factsOf({ verified: { publish: PUSHED } })).toEqual(['Pushed']);
+  });
 
-    expect(agentRowFactLinesOf({ delegation, state: 'running' })).toEqual([
-      'Started on payments-api',
+  it('leaves a push you confirmed to its own line', () => {
+    expect(factsOf({ verified: { publish: { ...PUSHED, isConfirmed: true } } })).toEqual([]);
+  });
+
+  it('says the pull request alone when there is one', () => {
+    expect(factsOf({ verified: { publish: PUSHED, pullRequest: PULL_REQUEST } })).toEqual([
+      'Opened #214',
     ]);
   });
 });

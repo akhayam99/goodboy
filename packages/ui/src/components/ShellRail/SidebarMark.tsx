@@ -32,7 +32,14 @@ export const SidebarMark = ({ mark }: Props) => {
         </span>
       );
     }
-    return <CountBadge count={mark.count} tone={tone} isAnnounced={false} />;
+    return (
+      <CountBadge
+        count={mark.count}
+        tone={tone}
+        isAnnounced={false}
+        className="text-meta text-faint-foreground"
+      />
+    );
   }
   if (mark.kind === 'dot') {
     return <StatusDot tone="unread" size="sm" className="shrink-0" />;

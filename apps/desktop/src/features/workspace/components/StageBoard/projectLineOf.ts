@@ -5,13 +5,9 @@ type Params = {
 };
 
 export const projectLineOf = ({ mounts }: Params): string => {
-  const names = [...new Set(mounts.map((mount) => mount.mountName))];
-  const [first] = names;
-  if (first === undefined) {
-    return '';
-  }
-  if (names.length === 1) {
+  const [first = '', second, ...rest] = [...new Set(mounts.map((mount) => mount.mountName))];
+  if (second === undefined) {
     return first;
   }
-  return `${first} +${names.length - 1}`;
+  return rest.length === 0 ? `${first} and ${second}` : `${first} and ${rest.length + 1} more`;
 };

@@ -22,7 +22,7 @@ export const TriggerLabel = ({ provider, label, prefix }: Props) => {
           <TriggerSeparator />
         </span>
       )}
-      <span className="min-w-0 truncate font-sans font-medium text-foreground @max-sm:hidden">
+      <span className="min-w-0 truncate font-sans font-medium text-foreground @max-2xs:hidden">
         {routingNameText(label)}
       </span>
       {label.detail.map((segment) => (

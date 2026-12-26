@@ -12,7 +12,7 @@ export const demoStepProblemOf = ({ entry }) => {
     return 'ring centre is not a control; pressed another control inside the ring';
   }
   if (entry.resultMs < 0) {
-    return `result never showed; header: ${entry.headerAfter}`;
+    return `the guide never went on; dock: ${entry.headerAfter}`;
   }
   if (entry.advanceMs !== undefined && entry.advanceMs < 0) {
     return `group never moved on; hash: ${entry.advancedTo}`;

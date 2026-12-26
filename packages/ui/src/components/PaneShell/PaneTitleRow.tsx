@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../cn';
+import { PAGE_TITLE_CLASS } from '../../pageTitleClass';
 import { PANE_RHYTHM } from '../../paneRhythm';
 
 export type PaneTitleRowProps = {
@@ -16,6 +17,9 @@ export type PaneTitleRowProps = {
 };
 
 const WRAP = 'whitespace-normal break-words';
+
+const ENDS_ON_A_FILL =
+  'has-[>:is([data-variant=primary],[data-variant=secondary]):last-child,>:last-child>:is([data-variant=primary],[data-variant=secondary]):last-child,>:last-child>:last-child>:is([data-variant=primary],[data-variant=secondary]):last-child]:translate-x-0';
 
 type TitleParams = {
   readonly title: ReactNode;
@@ -54,7 +58,7 @@ export const PaneTitleRow = ({
   isHeading = true,
   isWrapping = false,
 }: PaneTitleRowProps) => (
-  <div data-slot="pane-title-block" className="flex min-w-0 flex-col">
+  <div data-slot="pane-title-block" className="@container/title flex min-w-0 flex-col">
     <div
       data-slot="pane-title-row"
       data-testid={rowTestId}
@@ -67,7 +71,11 @@ export const PaneTitleRow = ({
         <div className="flex min-w-0 items-center gap-tight">
           {titleNodeOf({
             title,
-            className: cn('min-w-0 text-title text-foreground', isWrapping ? WRAP : 'truncate'),
+            className: cn(
+              'min-w-0 text-foreground',
+              PAGE_TITLE_CLASS,
+              isWrapping ? WRAP : 'truncate',
+            ),
             testId: titleTestId,
             isHeading,
           })}
@@ -76,13 +84,22 @@ export const PaneTitleRow = ({
       ) : (
         titleNodeOf({
           title,
-          className: cn('min-w-0 text-title text-foreground', isWrapping ? WRAP : 'truncate'),
+          className: cn(
+            'min-w-0 text-foreground',
+            PAGE_TITLE_CLASS,
+            isWrapping ? WRAP : 'truncate',
+          ),
           testId: titleTestId,
           isHeading,
         })
       )}
       {actions != null || guide != null ? (
-        <div className="flex min-w-max shrink-0 grow basis-0 translate-x-2 items-center justify-end gap-tight">
+        <div
+          className={cn(
+            'flex min-w-max shrink-0 grow basis-0 translate-x-2 items-center justify-end gap-tight',
+            ENDS_ON_A_FILL,
+          )}
+        >
           {actions}
           {guide}
         </div>

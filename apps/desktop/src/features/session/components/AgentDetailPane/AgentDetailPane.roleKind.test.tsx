@@ -77,7 +77,7 @@ describe('an agent row saved by an older release with a role kind', () => {
     );
 
     const box = await screen.findByRole('textbox', { name: /^Message/ });
-    expect(box.getAttribute('placeholder')).not.toBe('Message Lead');
+    expect(box.getAttribute('placeholder')).not.toBe('Message the Lead');
     expect(screen.queryByRole('button', { name: /^Switch run/ })).toBeNull();
   });
 });

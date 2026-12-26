@@ -7,9 +7,15 @@ type Props = {
   readonly question: OpenQuestion;
   readonly sessionId: SessionId;
   readonly isDocked?: boolean;
+  readonly look?: 'page' | 'row';
 };
 
-export const OpenQuestionRow = ({ question, sessionId, isDocked = false }: Props) => {
+export const OpenQuestionRow = ({
+  question,
+  sessionId,
+  isDocked = false,
+  look = 'page',
+}: Props) => {
   const isArchived = useAppStore(
     (state) => sessionById(state.sessions, sessionId)?.archivedAt != null,
   );
@@ -31,6 +37,7 @@ export const OpenQuestionRow = ({ question, sessionId, isDocked = false }: Props
         sessionId={sessionId}
         variant="compact"
         isDocked={isDocked}
+        look={look}
       />
     </div>
   );

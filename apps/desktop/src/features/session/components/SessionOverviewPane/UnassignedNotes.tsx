@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import type { MountId, SessionId } from '@goodboy/types';
 import { Button, SectionHeader } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import {
   selectActiveMount,
   selectWritableMounts,
@@ -12,9 +13,10 @@ import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 
 type Props = {
   readonly sessionId: SessionId;
+  readonly hold: PointerHold;
 };
 
-export const UnassignedNotes = ({ sessionId }: Props) => {
+export const UnassignedNotes = ({ sessionId, hold }: Props) => {
   const { unassigned } = useBranchNotes({ sessionId });
   const loadDiffComments = useAppStore((s) => s.loadDiffComments);
   const assignDiffComment = useAppStore((s) => s.assignDiffComment);
@@ -56,7 +58,12 @@ export const UnassignedNotes = ({ sessionId }: Props) => {
     void assignDiffComment(sessionId, noteId, mountId);
 
   return (
-    <section aria-label="Unassigned comments" className="flex min-w-0 flex-col gap-tight">
+    <section
+      aria-label="Unassigned comments"
+      data-overview-section="comments"
+      {...hold.handlers}
+      className="flex min-w-0 flex-col gap-1"
+    >
       <SectionHeader
         label="Unassigned comments"
         headingLevel={2}
@@ -75,7 +82,7 @@ export const UnassignedNotes = ({ sessionId }: Props) => {
           ) : undefined
         }
       />
-      <ul className="flex min-w-0 flex-col gap-tight">
+      <ul className="flex min-w-0 flex-col gap-1">
         {unassigned.map((note) => (
           <UnassignedNote
             key={note.id}

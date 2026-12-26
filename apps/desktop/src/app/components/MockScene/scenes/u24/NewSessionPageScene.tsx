@@ -109,6 +109,7 @@ export const NewSessionPageScene = ({ state }: Props) => {
   return (
     <StudioFrame
       target={{ place: null, tool: null }}
+      columnPlace="new"
       main={<SessionDraftPane workspaceId={WORKSPACE_ID} />}
     />
   );

@@ -175,6 +175,7 @@ export const useSceneDirector = ({ sceneName }: Params): void => {
               chapterId: track.chapterId,
               settledIds: track.settledIds,
               isGuarding: track.isGuarding,
+              isFocusing: track.isFocusing,
             });
           }
           return;

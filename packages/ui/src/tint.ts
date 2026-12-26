@@ -71,7 +71,7 @@ const TINT: Record<Tone, TintClasses> = {
     hoverText: 'hover:text-warning',
     text: 'text-warning',
     icon: 'text-warning',
-    dot: 'bg-warning',
+    dot: 'bg-warning-mark',
     solid: 'bg-warning-solid text-on-warning [&_svg]:text-current',
     rail: 'border-l-warning',
   },

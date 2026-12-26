@@ -1806,7 +1806,7 @@ const startFind = async (text: string): Promise<void> => {
 
 const openDiff = async (): Promise<void> => {
   await press('lens.files')();
-  expect(await screen.findByRole('button', { name: /^Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
 };
 
 const activeTreeFile = async (): Promise<string> =>

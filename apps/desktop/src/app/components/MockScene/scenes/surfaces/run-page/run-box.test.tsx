@@ -66,22 +66,22 @@ const ROWS: ReadonlyArray<{
   readonly name: SceneName;
   readonly chip: string;
   readonly stops: number;
-  readonly notice: RegExp | null;
+  readonly isLimitAsked: boolean;
 }> = [
-  { name: 'run-box-idle', chip: 'Spent $2.36 of $50.00', stops: 0, notice: null },
-  { name: 'run-box-no-limit', chip: 'Spent $2.36', stops: 0, notice: null },
-  { name: 'run-box-running', chip: 'Spent $2.36 of $50.00', stops: 1, notice: null },
+  { name: 'run-box-idle', chip: 'Spent $2.36 of $50.00', stops: 0, isLimitAsked: false },
+  { name: 'run-box-no-limit', chip: 'Spent $2.36', stops: 0, isLimitAsked: false },
+  { name: 'run-box-running', chip: 'Spent $2.36 of $50.00', stops: 1, isLimitAsked: false },
   {
     name: 'run-box-near',
     chip: 'Spent $46.10 of $50.00',
     stops: 1,
-    notice: /^\$3\.90 left of \$50\.00$/,
+    isLimitAsked: false,
   },
   {
     name: 'run-box-limit',
     chip: 'Spent $50.00 of $50.00',
     stops: 1,
-    notice: /^Paused at the \$50\.00 limit/,
+    isLimitAsked: true,
   },
 ];
 
@@ -92,18 +92,10 @@ describe('the message box of a run', () => {
     expect(screen.getAllByRole('button', { name: /^Spent / })).toHaveLength(1);
     within(box).getByRole('button', { name: row.chip });
     const stops = screen.queryAllByRole('button', { name: /^Stop/ });
-    expect(stops).toHaveLength(row.stops);
-    expect(stops.every((stop) => box.contains(stop))).toBe(true);
-    const notice = box.querySelector<HTMLElement>('[data-lead-budget]');
-    if (row.notice === null) {
-      expect(notice).toBeNull();
-      return;
-    }
-    if (notice === null) {
-      throw new Error('no budget row');
-    }
-    expect(within(notice).getByRole('status').textContent).toMatch(row.notice);
-    within(notice).getByRole('button', { name: 'Raise to $75.00' });
+    expect(stops.filter((stop) => box.contains(stop))).toHaveLength(row.stops);
+    const asked = screen.queryByRole('group', { name: /^The run reached its limit/ });
+    expect(asked !== null).toBe(row.isLimitAsked);
+    expect(asked === null || !box.contains(asked)).toBe(true);
   });
 
   it('names one model in the head and in the box', async () => {
@@ -113,20 +105,10 @@ describe('the message box of a run', () => {
     expect(box.textContent).toContain('Opus 5.5');
   });
 
-  it('puts the notice on one row and the plan, the notes and Stop on the next', async () => {
+  it('holds no plan and no notes, they are in the head menu', async () => {
     const box = await mount({ name: 'run-box-limit-420' });
 
-    const live = box.querySelector<HTMLElement>('[data-dock-live]');
-    if (live === null) {
-      throw new Error('no stop row');
-    }
-    const labels = within(live)
-      .getAllByRole('button')
-      .map((button) => button.textContent);
-    expect(labels).toEqual(['Open plan', 'See notes', 'Stop run']);
-    const notices = [...box.querySelectorAll('[data-lead-budget]')];
-    expect(notices).toHaveLength(1);
-    expect(notices.some((notice) => live.contains(notice))).toBe(false);
+    expect(within(box).queryByRole('button', { name: /plan|notes/i })).toBeNull();
   });
 
   it('draws a skeleton and no amount until the spend is read', async () => {

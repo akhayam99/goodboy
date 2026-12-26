@@ -32,6 +32,13 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   },
   { id: 'srch-01', said: 'search for double credit', commandId: 'search.run', slots: ['query'] },
   { id: 'srch-02', said: 'cerca retry guard', commandId: 'search.run', slots: ['query'] },
+  { id: 'ses-overview-en', said: 'open the overview', commandId: 'session.lens', slots: ['lens'] },
+  {
+    id: 'ses-full-en',
+    said: 'expand fullscreen, good boy',
+    commandId: 'session.maximize',
+    slots: [],
+  },
   {
     id: 'ses-01',
     said: 'apri la sessione del rounding drift',

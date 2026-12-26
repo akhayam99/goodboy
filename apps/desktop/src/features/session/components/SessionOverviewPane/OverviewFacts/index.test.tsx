@@ -21,7 +21,7 @@ import {
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { aSession, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -91,20 +91,21 @@ const facts = (): HTMLElement => {
 
 describe('OverviewFacts origin', () => {
   it('leads with nothing when no ticket and no chat started the session', () => {
-    render(<OverviewFacts sessionId={SESSION_ID} elapsedMs={0} />);
+    render(<OverviewFacts sessionId={SESSION_ID} />);
 
     expect(facts().querySelector('[data-overview-ticket]')).toBeNull();
     expect(within(facts()).queryByText(/From chat/)).toBeNull();
   });
 
-  it('leads with the one linked ticket: glyph, key, title, and opens it', () => {
+  it('leads with the key of the one linked ticket, says its title, and opens it', () => {
     useAppStore.setState({ sessionExternalTasks: { [SESSION_ID]: [HBL_412] } });
-    render(<OverviewFacts sessionId={SESSION_ID} elapsedMs={0} />);
+    render(<OverviewFacts sessionId={SESSION_ID} />);
 
     expect(facts().firstElementChild?.matches('[data-overview-ticket]')).toBe(true);
-    const open = within(facts()).getByRole('button', { name: 'Open HBL-412' });
-    expect(open.getAttribute('title')).toBe('Stop retried webhooks posting a second credit');
-    expect(open.textContent).toBe('HBL-412Stop retried webhooks posting a second credit');
+    const open = within(facts()).getByRole('button', {
+      name: 'Open HBL-412, Stop retried webhooks posting a second credit',
+    });
+    expect(open.textContent).toBe('HBL-412');
     expect(within(facts()).queryByRole('button', { name: /linked tasks/ })).toBeNull();
 
     fireEvent.click(open);
@@ -112,14 +113,22 @@ describe('OverviewFacts origin', () => {
     expect(useAppStore.getState().focusedExternalTask[SESSION_ID]?.externalId).toBe('hbl-412');
   });
 
-  it('offers Open in Linear in the ticket menu', () => {
-    useAppStore.setState({ sessionExternalTasks: { [SESSION_ID]: [HBL_412] } });
-    render(<OverviewFacts sessionId={SESSION_ID} elapsedMs={0} />);
+  it('says ticket, spend and agent time on one line', () => {
+    useAppStore.setState({
+      sessionExternalTasks: { [SESSION_ID]: [HBL_412] },
+      sessionPhaseRuns: {
+        [SESSION_ID]: [
+          anAgent({
+            sessionId: SESSION_ID,
+            startedAt: NOW,
+            completedAt: brandId<IsoDateTime>({ value: '2026-11-20T14:48:00.000Z' }),
+          }),
+        ],
+      },
+    });
+    render(<OverviewFacts sessionId={SESSION_ID} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'More actions for HBL-412' }));
-
-    expect(screen.getByRole('menuitem', { name: /Open in Linear/ })).toBeInstanceOf(HTMLElement);
-    expect(screen.queryByRole('menuitem', { name: /^Open$/ })).toBeNull();
+    expect(facts().textContent).toBe('HBL-412·Set a limit· 5h 48m of agent time');
   });
 
   it('names the session part-of ticket first and keeps the others behind +N', () => {
@@ -137,9 +146,9 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} elapsedMs={0} />);
+    render(<OverviewFacts sessionId={SESSION_ID} />);
 
-    expect(within(facts()).getByRole('button', { name: 'Open HBL-412' })).toBeInstanceOf(
+    expect(within(facts()).getByRole('button', { name: /^Open HBL-412,/ })).toBeInstanceOf(
       HTMLElement,
     );
     expect(within(facts()).queryByText('HBL-398')).toBeNull();
@@ -166,9 +175,9 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} elapsedMs={0} />);
+    render(<OverviewFacts sessionId={SESSION_ID} />);
 
-    expect(within(facts()).getByRole('button', { name: 'Open HBL-412' })).toBeInstanceOf(
+    expect(within(facts()).getByRole('button', { name: /^Open HBL-412,/ })).toBeInstanceOf(
       HTMLElement,
     );
     expect(
@@ -212,7 +221,7 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} elapsedMs={0} />);
+    render(<OverviewFacts sessionId={SESSION_ID} />);
 
     expect(facts().firstElementChild?.matches('[data-overview-ticket]')).toBe(true);
     expect(within(facts()).queryByText(/From chat|Payments retry design/)).toBeNull();

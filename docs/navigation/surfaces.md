@@ -98,13 +98,13 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
 1. **The workspace head** (`WorkspaceIdentityRow`): the tile with the name beside
    it. ⌘O or a click opens a dialog right of the sidebar (`SHELL_RAIL_POPOVER`)
    with Home, Workflows and Impact, then the switcher; ⌘1 to ⌘9 switch without it.
-2. **The places** (Places section): Board (⌘⇧H), Tasks, Chat, Calendar and Accounts,
+2. **The places** (the Places group, with no label on screen): Board (⌘⇧H), Tasks, Chat, Calendar and Accounts,
    one row each, the same gap, never a line. Each place declares its `group` and its
    `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
    `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
    top bar.
 3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, each a
-   `PinnedRow` with its status mark and a readable title. Right click, Shift+F10 and
+   `PinnedRow` with a readable title and its status mark at the right end. Right click, Shift+F10 and
    the menu key on a row open the `session` menu (`useObjectMenuTrigger`); the row has no
    three dots. Rename from there opens the session and edits in its head. The section is absent while
    nothing is pinned, and past a bounded height it scrolls (`SidebarSection` with
@@ -112,7 +112,9 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
 4. **Sessions** (`OpenSessions`): the sessions of the workspace that are not archived
    and not pinned, newest activity first (`openSessionsOf`), as the same
    `PinnedSessionRow`, so a click, Option click and drag behave as in Pinned. The
-   session you have open is lit here, and a pinned session is never repeated. This is
+   session you have open is lit here, and a pinned session is never repeated. The done
+   sessions (stage `done`, `openSessionsOf`) fold into one **N finished** row at the end
+   (`FinishedRow`), which opens them in place; the one you have open is never folded. This is
    the one scroll region of the sidebar (`SidebarSection` with `scroll="fill"`, on
    `ScrollFade`): the foot stays in view. Only the rows in view and a few beside them
    are drawn (`useRowWindow`, 34px a row), so hundreds of sessions cost the rows you
@@ -128,15 +130,19 @@ Ports has no row (`home: 'menu'` in `destinations.ts`).
   workspaces, amber, or red when one is broken; a dot says another workspace had
   activity. While a switch loads the word names the target and the mark is busy; a
   failed switch stays on the target and says `Couldn't open {name}.` with **Retry**.
-- **One lit item**, from the column place through `railPlaceOf`: a session keeps the
-  Board lit, a page lights its own. A current item does nothing, except the Board lit
-  under a session, which goes to the Board (`canReselect` on `ShellRailItem`).
+- **One lit row, always one**, from the column place through `railRowOf`. A session
+  lights its own row, New session lights while the draft is open, and Home and the
+  pages with no row of their own (Impact, Notifications, Help, New workspace) light
+  the workspace row. It is the light pill of the design system, and nothing else uses
+  that look. A click on the lit place does nothing, but for the workspace row, which
+  still opens its dialog. `railPlaceOf` answers another question: which place a page
+  belongs to, so the voice can say Board while a session is open.
 - **Two marks** (`useDoorSignals`, chosen by `railMarkOf`): the needs-you count on
   the Board, as a warning count, and a dot on Tasks for new tasks. The reasons go in
   the accessible name: "Board, 2 sessions need you: Checks failing, 1 question for
   you" (`doorSignalOf`). Running terminals and browser tabs count on the right rail.
 - **One count of sessions that need you.** The Board count reads
-  `useNowSessions().attention`, `useWorkspaceAttention` over every session of the
+  `useWorkspaceAttention` over every session of the
   workspace, whatever the project filter. The Now chip does not show it; the
   Sessions control carries a dot. The palette's Needs you rows and the screen reader
   line read the same sessions (`useNowSessions().needsYou`), longest waiting first.

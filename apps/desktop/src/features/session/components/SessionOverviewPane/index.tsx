@@ -1,4 +1,4 @@
-import { PaneShell } from '@goodboy/ui';
+import { cn, PANE_RHYTHM, PaneShell } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { WorkTimeProvider } from '../../../workTreeModel/WorkTimeProvider';
 import { CentralColumn } from './CentralColumn';
@@ -12,13 +12,15 @@ type Props = {
 
 export const SessionOverviewPane = ({ session }: Props) => (
   <PaneShell page="overview" animationClassName="animate-fade-in">
-    <div className="flex min-w-0 flex-col gap-tight empty:hidden">
-      <GoalTeaser session={session} />
-      <SessionDropPill />
+    <div className={cn('min-w-0 pt-default', PANE_RHYTHM.stack)}>
+      <div className="flex min-w-0 flex-col gap-tight empty:hidden">
+        <GoalTeaser session={session} />
+        <SessionDropPill />
+      </div>
+      <WorkTimeProvider sessionId={session.id} workspaceId={session.workspaceId}>
+        <CentralColumn session={session} />
+      </WorkTimeProvider>
     </div>
     <TaskDragLayer />
-    <WorkTimeProvider sessionId={session.id} workspaceId={session.workspaceId}>
-      <CentralColumn session={session} />
-    </WorkTimeProvider>
   </PaneShell>
 );

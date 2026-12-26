@@ -12,6 +12,8 @@ export const CHAT_PREFIX_RE = new RegExp(
   `^\\s*[${CHAT_PREFIXES.map((prefix) => escapeForClass(prefix.symbol)).join('')}][^\\s]*$`,
 );
 
+const LEAD_NOUN = 'Lead';
+
 type ComposerPlaceholderParams = {
   readonly firstMessagePrompt: string | null;
   readonly agentNoun: string | null;
@@ -23,6 +25,9 @@ export const composerPlaceholder = ({
 }: ComposerPlaceholderParams): string => {
   if (firstMessagePrompt !== null) {
     return firstMessagePrompt;
+  }
+  if (agentNoun === LEAD_NOUN) {
+    return 'Message the Lead';
   }
   if (agentNoun !== null) {
     return `Message ${agentNoun}`;

@@ -104,7 +104,7 @@ holds the item, then the same branch, session and project, then the most recent.
 - The **Overview** is a session's page. A tool opened from the right rail opens in
   the dock beside it and stays open from one place to the next; a session
   remembers how you laid the tools out.
-- A pull request's changes open from its row in the Overview's Projects block.
+- A pull request's changes open from the row of its branch on the Overview.
 - A **move** takes a session forward, with its reason and verb. **Needs you**
   holds the moves only you can make, **Next** the ones after, and `needsYouOf`
   counts the first, the same number on the Board and in Sessions

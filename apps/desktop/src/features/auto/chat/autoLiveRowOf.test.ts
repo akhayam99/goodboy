@@ -65,7 +65,6 @@ describe('autoLiveRowOf', () => {
     });
 
     expect(row).toMatchObject({ state: 'working', phrase: 'Thinking' });
-    expect(row?.startedAt).toBe('2026-10-13T12:00:00.000Z');
   });
 
   it('names the tool the Lead runs, and the file it reads', () => {
@@ -88,7 +87,7 @@ describe('autoLiveRowOf', () => {
     expect(reading?.phrase).toBe('Reading checkout.ts');
   });
 
-  it('says who the Lead waits for while it delegates', () => {
+  it('is gone while agents work, because their rows are the live part', () => {
     const view = aView({
       phase: 'waiting',
       delegations: [
@@ -97,33 +96,50 @@ describe('autoLiveRowOf', () => {
       ],
     });
 
-    const row = autoLiveRowOf({
-      view,
-      rootTurn: null,
-      rootAgent: AGENT,
-      lastItem: undefined,
-      project: null,
-    });
-
-    expect(row).toMatchObject({ state: 'waiting', phrase: 'Waiting for Implementer and Reviewer' });
+    expect(
+      autoLiveRowOf({
+        view,
+        rootTurn: null,
+        rootAgent: AGENT,
+        lastItem: undefined,
+        project: null,
+      }),
+    ).toBeNull();
   });
 
-  it('keeps the waiting line free of any counter', () => {
+  it('stays while the only agent at work has its row above your last message', () => {
+    const working = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
+    const view = {
+      ...aView({ phase: 'waiting', delegations: [{ ...working, createdAt: 1_000 }] }),
+      askTimes: [500, 2_000],
+    };
+
+    expect(
+      autoLiveRowOf({
+        view,
+        rootTurn: null,
+        rootAgent: AGENT,
+        lastItem: undefined,
+        project: null,
+      }),
+    ).toEqual({ state: 'waiting', phrase: 'Waiting for Implementer' });
+  });
+
+  it('comes back over the rows when the Lead itself works', () => {
     const view = aView({
       phase: 'waiting',
       delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
     });
 
-    const row = autoLiveRowOf({
-      view,
-      rootTurn: null,
-      rootAgent: AGENT,
-      lastItem: undefined,
-      project: null,
-    });
-
-    expect(row?.phrase).toBe('Waiting for Implementer');
-    expect(row?.phrase).not.toMatch(/\d+ of \d+/);
+    expect(
+      autoLiveRowOf({
+        view,
+        rootTurn: RUNNING,
+        rootAgent: AGENT,
+        lastItem: undefined,
+        project: null,
+      }),
+    ).toEqual({ state: 'working', phrase: 'Thinking' });
   });
 
   it('says the agents start while the Lead delegates and the merge reads the results', () => {

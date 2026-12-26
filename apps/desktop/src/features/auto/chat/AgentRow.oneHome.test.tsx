@@ -19,7 +19,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { aDelegation, FIXTURE_SESSION } from '../testing/autoViewFixtures';
+import { aDelegation, FIXTURE_ROOT, FIXTURE_SESSION } from '../testing/autoViewFixtures';
 import { AgentRow } from './AgentRow';
 import { delegationCardOf } from './delegationCardOf';
 
@@ -69,6 +69,7 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
       <ObjectMenuProvider>
         <AgentRow
           sessionId={FIXTURE_SESSION}
+          rootAgentId={FIXTURE_ROOT}
           delegation={delegation}
           card={delegationCardOf({
             isReplaced: false,
@@ -78,7 +79,6 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
           })}
           name="Post one credit per retry"
           revision={null}
-          position="only"
           isNotOk={false}
           waitText="Waiting"
           estimateKey={null}

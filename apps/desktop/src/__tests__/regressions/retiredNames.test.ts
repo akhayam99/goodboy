@@ -75,7 +75,7 @@ describe('retired names match whatever the casing', () => {
 
   it.each([
     'Lead needs you',
-    'Message Lead',
+    'Message the Lead',
     'Auto',
     'Auto picks the model',
     'Auto in Models',

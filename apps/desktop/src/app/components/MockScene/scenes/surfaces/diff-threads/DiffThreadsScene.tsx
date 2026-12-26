@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '../../../../../../store';
 import { ShellFrame } from '../../shellChrome';
 import { NOTE_IDS, resolveNotesFor, type NotePlace } from '../../resolveNotesSeed';
+import { BRAND_SESSION } from '../../brand/canon';
 import {
+  CTX_PAYMENTS_ID,
   CTX_PAYMENTS_MOUNT_ID,
   CTX_SESSION,
   CTX_SESSION_ID,
@@ -33,7 +35,13 @@ export const DiffThreadsScene = () => {
       isStarted: false,
     });
     useAppStore.setState({
-      diffComments: { [CTX_SESSION_ID]: notes },
+      diffComments: {
+        [CTX_SESSION_ID]: notes.map((note) => ({
+          ...note,
+          projectId: CTX_PAYMENTS_ID,
+          branch: BRAND_SESSION.branch,
+        })),
+      },
       sessionResolveQueueItems: { [CTX_SESSION_ID]: entries },
       sessionResolveAttempts: { [CTX_SESSION_ID]: attempts },
       mountGithub: { [CTX_PAYMENTS_MOUNT_ID]: hostThreadsGithub() },

@@ -99,7 +99,7 @@ export const StatCard = ({
 
   const shell = cn(
     icon && tint ? 'flex items-start gap-default' : 'flex flex-col gap-tight',
-    'material-rim rounded-lg bg-fill p-default',
+    'rounded-lg bg-fill p-default',
     alert === true && cn('ring-1 ring-inset', warningTint.ring),
     className,
   );

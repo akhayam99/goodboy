@@ -413,7 +413,7 @@ describe('journey: the Lead page', () => {
       </ToastProvider>,
     );
 
-    await screen.findByPlaceholderText('Message Lead');
+    await screen.findByPlaceholderText('Message the Lead');
     expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: /^Record of/ })).toBeNull();

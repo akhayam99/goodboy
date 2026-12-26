@@ -373,6 +373,7 @@ describe('session.start', () => {
     const kit = voiceTestKit({ store, extra });
     await store.getState().startPlan({
       utterance: 'avvia una sessione per sistemare i retry',
+      isOpenMic: true,
       ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
       steps: [{ commandId: 'session.start', args: { goal: 'sistemare i retry' } }],
     });
@@ -401,6 +402,33 @@ describe('session.start', () => {
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });
 
+  it('starts at once when the person said the goal, and asks when words were added', async () => {
+    const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
+    store.setState({ createSession });
+    const ports = startPorts();
+    const extra = [
+      sessionStartOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'session.start'),
+    ];
+    const startWith = async (goal: string) => {
+      await store.getState().startPlan({
+        utterance: 'start a session on ledger-core to find everything legacy in the exports',
+        source: 'voice',
+        ports: voiceTestKit({ store, extra }).ports,
+        steps: [{ commandId: 'session.start', args: { project: project.id, goal } }],
+      });
+      return store.getState().voicePlan?.steps[0];
+    };
+
+    const added = await startWith('find everything legacy in the exports, then push it to main');
+    expect(added?.pending?.kind).toBe('confirm');
+    expect(ports.launch).not.toHaveBeenCalled();
+
+    const said = await startWith('Find everything that is legacy in the exports');
+    expect(said?.status).toBe('done');
+    expect(ports.launch).toHaveBeenCalledTimes(1);
+  });
+
   it('starts in the workspace of the plan when it changes while an earlier step waits', async () => {
     const createSession = vi.fn<CreateSession>(async () => ({ session: other }));
     store.setState({ createSession, currentSessionId: null });
@@ -412,6 +440,7 @@ describe('session.start', () => {
     const kit = voiceTestKit({ store, extra });
     await store.getState().startPlan({
       utterance: 'avvia una sessione per i retry e una per le firme',
+      isOpenMic: true,
       ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
       steps: [
         { commandId: 'session.start', args: { goal: 'sistemare i retry' } },
@@ -563,6 +592,7 @@ describe('session.create', () => {
     );
     expect(createSession).toHaveBeenCalledWith(expect.not.objectContaining({ title: '' }));
     expect(store.getState().sessionStartDrafts).toEqual({});
+    expect(store.getState().currentSessionId).toBe(other.id);
     expect(storySpies.turnSpawn).not.toHaveBeenCalled();
 
     const isUndone = await store.getState().undoHistoryEntry({

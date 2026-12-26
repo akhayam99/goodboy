@@ -38,17 +38,16 @@ selected agent.
 The toolbar is a container (`@container` on `ComposerToolbar`), so it answers
 to the composer's width. Labels never wrap. Under 512px, 448px and 384px it
 drops, in order, the usage pill and "pinned", then the effort, the `Auto`
-prefix and the Send now and Queue key hints, then the model name and access
+prefix, then the model name and access
 label; the hidden words stay in the tooltip and accessible
 name. The main composer keeps every label.
 
-### Send, Queue and the placeholder
+### Send, Stop and the placeholder
 
-- Idle: `SendControl` is the shared `SendStopControl`, the same button the Ask
-  and Chat composers use.
-- Running with a draft: Queue (Enter) is primary and Send now (⌘Enter) quiet,
-  both disabled until there is something to deliver. An empty running box
-  shows no send control.
+- One round button (`SendControl`, over the shared `SendStopControl`): Stop while something
+  runs and the box is empty, Send as soon as there is text or a file.
+- While the agent runs, Enter and Send queue the message, and ⌘Enter sends it now.
+- While a permission of this agent waits, the button is named **Send and deny**.
 - `composerPlaceholder` (`ChatInput/lib.ts`): a role's first turn gets its
   `firstMessagePrompt`, otherwise `Message <role>`, and `Message the agent`
   when the role is unknown.
@@ -58,14 +57,14 @@ name. The main composer keeps every label.
 
 ### Stop
 
-Stop is one labeled button in the dock (`DockLiveLine`, `DockStopButton`), fed
-by `useConversationStop`. No page head has one.
+Stop is the round button of the box, fed by `useConversationStop`. The menu of the page head
+has it too, for when the box holds text.
 
 - Auto hands in `autoDockStopOf`, which stops the tree.
 - Anything else stops the agent, a turn waiting on a permission ask included
   (`useAgentStop` reads it as live; the ask stays undecided).
 - A step page labels it **Stop this reply**.
-- It reads Stopping, then Force stop once it stalls
+- It turns busy, then into Force stop once it stalls
   ([spawn.md](spawn.md#stop-is-confirmed)).
 
 Esc twice presses it (`useEscapeStop`, id `agent.stop`): the first press shows
@@ -78,13 +77,14 @@ composer stands, and no global Esc while a drawer covers the page.
 ### The text box
 
 The text box is a `PromptField` of kind `message` in its `bare` variant
-inside `ComposerSurface`, with the dock and the gates above it and the toolbar
-in a `ComposerFooter` below.
+inside `ComposerSurface`, with the gates above it and the toolbar in a `ComposerFooter`
+below. It grows to six rows, then scrolls. What stopped, failed or runs is said in the chat
+([../auto/chat.md](../auto/chat.md#the-end-of-the-chat)).
 
 ### The tray
 
-Queued messages and the agent's suggestion sit in a tray above the shell when
-either has something to show. A routing fallback or all-budgets-exceeded
+The agent's suggestion sits in a tray above the shell. Queued messages are grey bubbles at
+the end of the chat (`QueuedBubbles`). A routing fallback or all-budgets-exceeded
 notice (`RoutingIndicator`) sits above that, as a warning.
 
 ## A send is durable
@@ -104,7 +104,7 @@ same way.
 - The row owns Retry (`retryQueuedMessage`). RoutingIndicator's Send anyway
   forces the held row when the box is empty.
 - Deleting or editing a row drains again, so rows behind a held head move on.
-- A sending row hides from the tray once its text is in the transcript.
+- A sending row leaves the bubbles once its text is in the transcript.
 
 `drainAgentQueue` sends nothing while any row of the agent is `sending`, the
 head row is held, a permission ask is open (a reloaded agent reads its
