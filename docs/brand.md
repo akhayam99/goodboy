@@ -175,9 +175,14 @@ is, and the whole app, flat and never tilted, on the website's sunrise. The X
 header and the LinkedIn covers have no lockup, because the picture next to them
 already shows it.
 
+The window is wider than the space it gets and runs off the right edge, like on
+a real desk. The model names fall outside the picture, so a white row above it shows
+every agent and tool with a mark (`website/scripts/brand-assets/readers/readLogoPaths.mjs` reads them from the README
+row `docs/readme/readme-logos-dark.svg`).
+
 The pictures live in `website/scripts/brand-assets/source/`: `window.avif` is
-the Agents view shot with a transparent shell and no account name, to retake
-when that view changes. `sky-card.avif` and `sky-tall.avif` come from
+the Agents view shot at 1280x640 with a transparent shell, to retake when that
+view changes. `sky-card.avif` and `sky-tall.avif` come from
 `website/scripts/draw-landscape.mjs` with the `card` hour of
 `website/scripts/landscape/HOURS.mjs`, the sun behind the window.
 
