@@ -62,7 +62,7 @@ const { state, hooks, useDynamicActionsMock } = vi.hoisted(() => ({
     host: 'github' as PullRequestHost,
     shortReason: 'none',
     isRealTooltip: false,
-    stats: new Map<string, { additions: number; deletions: number }>(),
+    diffs: Array.of<{ additions: number; deletions: number }>(),
   },
   useDynamicActionsMock: vi.fn((): ReadonlyArray<MockDynamicAction> => []),
 }));
@@ -76,7 +76,7 @@ vi.mock('../../../../../store', async () => ({
   useNonResolverStandaloneAgents: () => hooks.agents,
   useSessionCost: () => hooks.cost,
   useSessionRequestHost: () => hooks.host,
-  useMountDiffStats: () => hooks.stats,
+  useSessionDiffTotal: () => hooks.diffs[0] ?? null,
   useSessionStageInfo: () => ({
     stage: hooks.stage,
     reason: hooks.reason,
@@ -192,7 +192,7 @@ beforeEach(() => {
   hooks.host = 'github';
   hooks.shortReason = 'none';
   hooks.isRealTooltip = false;
-  hooks.stats = new Map();
+  hooks.diffs = [];
 });
 
 afterEach(cleanup);
@@ -414,10 +414,7 @@ describe('StageBoardCard says one thing about now', () => {
   });
 
   it('adds one line with the size of the change and its checks, each in its colour', () => {
-    hooks.stats = new Map([
-      ['/mock/a', { additions: 100, deletions: 30 }],
-      ['/mock/b', { additions: 42, deletions: 7 }],
-    ]);
+    hooks.diffs = [{ additions: 142, deletions: 37 }];
     state.sessionGithub = {
       [SESSION_ID]: { pr: { ...pullRequest, state: 'open', checks: 'success' } },
     };
