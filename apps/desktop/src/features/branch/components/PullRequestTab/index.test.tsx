@@ -494,7 +494,7 @@ describe('the Overview grid', () => {
   };
 
   it.each(['github', 'draft', 'merged'] as const)(
-    'puts the title, then the merge box, above the description in the reading column, beside the rail, in the %s state',
+    'puts the merge box above the description in the reading column, beside the rail, in the %s state',
     async (variant) => {
       await show({ variant });
 
@@ -503,8 +503,7 @@ describe('the Overview grid', () => {
       const reading = children.find(
         (child) => child.getAttribute('data-slot') === 'reading-column',
       );
-      expect(reading?.children[0]?.querySelector('h2')).not.toBeNull();
-      expect(reading?.children[1]).toBe(screen.getByRole('region', { name: 'Merge status' }));
+      expect(reading?.children[0]).toBe(screen.getByRole('region', { name: 'Merge status' }));
       expect(reading?.contains(description())).toBe(true);
       const side = screen.getByRole('group', { name: 'Properties' });
       expect(children[0]?.contains(side)).toBe(true);

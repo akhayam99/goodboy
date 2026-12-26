@@ -421,7 +421,7 @@ describe('the branch rows', () => {
       'request',
     );
     expect(titled.getAttribute('aria-label')).toBe(
-      `Retry window, #418, Open, branch ${mount.branch}`,
+      `Retry window, #418, Ready to merge, branch ${mount.branch}`,
     );
     const bare = worktreeButton(projectRows('ledger-core'));
     expect(bare.textContent).toBe(ledgerMount.branch);
@@ -457,7 +457,7 @@ describe('the branch rows', () => {
     );
     const failing = within(rowButton('payments-api', /#418/)).getAllByTestId('branch-row-chip');
     expect(failing).toHaveLength(1);
-    expect(failing[0]?.textContent).toBe('1 failing');
+    expect(failing[0]?.textContent).toBe('1 check failed');
   });
 
   it.each(['queued', 'approved', 'open'] as const)(

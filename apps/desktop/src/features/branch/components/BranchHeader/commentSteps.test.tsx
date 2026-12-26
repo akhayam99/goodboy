@@ -260,7 +260,7 @@ describe('the branch menu keeps the push the header does not show', () => {
       status: UNPUSHED,
     });
 
-    expect(primaries().map((button) => button.textContent)).toEqual(['Answer']);
+    expect(primaries().map((button) => button.textContent)).toEqual(['Answer the question']);
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     fireEvent.click(
       screen.getAllByRole('menuitem').find((item) => (item.textContent ?? '').startsWith('Push')) ??
@@ -321,7 +321,7 @@ describe('the branch header comment steps do the work on any tab', () => {
     });
 
     expect(primaries()).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Answer the question' }));
 
     expect(navigate).toHaveBeenCalledWith(
       expect.objectContaining({

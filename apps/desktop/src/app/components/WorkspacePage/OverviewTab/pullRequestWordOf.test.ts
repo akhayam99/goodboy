@@ -24,23 +24,25 @@ describe('pullRequestWordOf', () => {
     expect(pullRequestWordOf({ pr: prOf({ isDraft: true }) })).toBe('Draft');
   });
 
-  it('says Checks running while checks are pending', () => {
-    expect(pullRequestWordOf({ pr: prOf({ checks: 'pending' }) })).toBe('Checks running');
+  it('says the checks run while they are pending', () => {
+    expect(pullRequestWordOf({ pr: prOf({ checks: 'pending' }) })).toBe('Checks run');
   });
 
-  it('says Checks failing when checks failed', () => {
-    expect(pullRequestWordOf({ pr: prOf({ checks: 'failure' }) })).toBe('Checks failing');
+  it('says the checks failed', () => {
+    expect(pullRequestWordOf({ pr: prOf({ checks: 'failure' }) })).toBe('Checks failed');
   });
 
-  it('says Approved once the review is approved', () => {
-    expect(pullRequestWordOf({ pr: prOf({ reviewDecision: 'approved' }) })).toBe('Approved');
+  it('says Ready to merge once the review is approved', () => {
+    expect(pullRequestWordOf({ pr: prOf({ reviewDecision: 'approved' }) })).toBe('Ready to merge');
   });
 
-  it('says In the merge queue for a queued request', () => {
-    expect(pullRequestWordOf({ pr: prOf({ state: 'queued' }) })).toBe('In the merge queue');
+  it('says In the queue for a queued request', () => {
+    expect(pullRequestWordOf({ pr: prOf({ state: 'queued' }) })).toBe('In the queue');
   });
 
-  it('says In review otherwise', () => {
-    expect(pullRequestWordOf({ pr: prOf({}) })).toBe('In review');
+  it('says who it waits for when a review is required', () => {
+    expect(pullRequestWordOf({ pr: prOf({ reviewDecision: 'review_required' }) })).toBe(
+      'Waits for a review',
+    );
   });
 });

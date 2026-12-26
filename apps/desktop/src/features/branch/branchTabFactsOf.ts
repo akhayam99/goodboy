@@ -135,7 +135,7 @@ export const branchTabFactsOf = ({
     checksUnreadReason,
   });
   return {
-    pr: tabFactOf({ entry: entries.pr }),
+    pr: NO_FACT,
     comments: commentsFactOf({ commentsNeedYou, commentsOpen }),
     files: tabFactOf({ entry: entries.files, count: files }),
     commits: tabFactOf({ entry: entries.commits, count: commits }),

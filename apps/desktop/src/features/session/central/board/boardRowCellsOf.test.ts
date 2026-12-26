@@ -129,19 +129,19 @@ const wordsOf = ({ cells }: WordsParams): ReadonlyArray<string> =>
     .map((text) => text.toLowerCase());
 
 describe('boardRowCellsOf', () => {
-  it('says checks failing once when the stage already says it', () => {
+  it('says checks failed once when the stage already says it', () => {
     const cells = cellsOf({
       branch: branchOf({ id: 'fix-rounding', checks: 'failure', state: 'open' }),
     });
-    expect(cells.stage).toBe('Checks failing');
+    expect(cells.stage).toBe('Checks failed');
     expect(cells.checks.text).toBe('');
   });
 
-  it('says checks running once when the stage already says it', () => {
+  it('says the checks run once when the stage already says it', () => {
     const cells = cellsOf({
       branch: branchOf({ id: 'retry-state', checks: 'pending', state: 'open' }),
     });
-    expect(wordsOf({ cells }).filter((word) => word === 'checks running')).toHaveLength(1);
+    expect(wordsOf({ cells }).filter((word) => word === 'checks run')).toHaveLength(1);
   });
 
   it('drops the checks word on a merged branch', () => {

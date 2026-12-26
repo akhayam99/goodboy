@@ -96,6 +96,8 @@ export type BranchControls = {
   readonly steps: ReadonlyArray<BranchDueStep>;
   readonly step: BranchStep;
   readonly checkWork: BranchCheckWork;
+  readonly isAwaitingRun: boolean;
+  readonly conflictFiles: number;
   readonly primary: BranchPrimary | null;
   readonly secondary: BranchPrimary | null;
   readonly press: (action: BranchPrimary) => void;
@@ -424,6 +426,8 @@ export const useBranchControls = ({
     steps,
     step,
     checkWork: checkStep.work,
+    isAwaitingRun: checkStep.facts.isAwaitingRun,
+    conflictFiles: conflictCount,
     primary,
     secondary,
     press,

@@ -16,7 +16,7 @@ import {
   REVIEW_SOURCE_CAPABILITIES,
   REVIEW_SOURCE_LABEL,
 } from '@goodboy/core/review-source';
-import type { PrMergeMethod, SessionId } from '@goodboy/types';
+import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { openWebAction } from '../openWebAction';
 import { pullRequestViewOf } from '../../../store/slices/pull-request-view/pullRequestViewOf';
@@ -48,14 +48,12 @@ import { isTargetShown } from '../../../shared/hooks/useFollowToast/isTargetShow
 import { branchPlace } from '../../../store/slices/navigation/place';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type {
-  ActionConfirmOption,
   ActionDefinition,
   ActionEnv,
   ObjectKindDefinition,
   PullRequestActionTarget,
 } from '../types';
 import {
-  ALL_MERGE_METHODS,
   fixSignalsOf,
   pullRequestChecksOf,
   pullRequestThreadsOf,
@@ -66,6 +64,7 @@ import {
 import { pullRequestDetailOf } from './pullRequestDetailOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { numberedPullRequestOf } from './numberedPullRequestOf';
+import { defaultMergeMethod, isMergeMethod, mergeOptions } from './mergeMethods';
 import { ASK_AGAIN_ACTION } from './askAgainAction';
 import { requestReviewersOf } from './requestReviewersOf';
 import { writeAutoMerge } from './writeAutoMerge';
@@ -111,56 +110,10 @@ const mergeBlock = ({ facts }: FactsOnly): string | null =>
 const isMergeClear = ({ facts }: FactsOnly): boolean =>
   mergeIsClear({ readiness: readinessOf({ facts }) });
 
-export const MERGE_METHOD_LABEL: Readonly<Record<PrMergeMethod, string>> = {
-  squash: 'Squash and merge',
-  merge: 'Merge commit',
-  rebase: 'Rebase and merge',
-};
-
-const mergeMethodDetail = ({
-  method,
-  facts,
-}: {
-  readonly method: PrMergeMethod;
-  readonly facts: PullRequestFacts;
-}): string => {
-  const base = baseOf({ facts });
-  const count = facts.commitCount;
-  if (method === 'squash') {
-    return `One commit on ${base}`;
-  }
-  if (method === 'merge') {
-    return count === null
-      ? 'Every commit and a merge commit'
-      : `All ${count} commits and a merge commit`;
-  }
-  return count === null ? `Commits on top of ${base}` : `${count} commits on top of ${base}`;
-};
-
-const mergeOptions = ({
-  facts,
-}: {
-  readonly facts: PullRequestFacts;
-}): ReadonlyArray<ActionConfirmOption> =>
-  ALL_MERGE_METHODS.map((method) => ({
-    id: method,
-    label: MERGE_METHOD_LABEL[method],
-    detail: mergeMethodDetail({ method, facts }),
-    disabledReason: facts.mergeMethods.includes(method)
-      ? null
-      : (facts.mergeMethodReasons[method] ?? 'Turned off for this repository'),
-  }));
-
-const defaultMergeMethod = ({ facts }: { readonly facts: PullRequestFacts }): PrMergeMethod =>
-  facts.mergeMethods[0] ?? 'squash';
-
 const mergeLabel = ({ facts }: FactsOnly): string => {
   const blocker = readinessOf({ facts }).labelBlocker;
   return blocker === null ? 'Merge' : `Merge · ${blocker}`;
 };
-
-const isMergeMethod = (value: string | null): value is PrMergeMethod =>
-  value === 'squash' || value === 'merge' || value === 'rebase';
 
 const writeBlock = ({ facts }: FactsOnly): string | null =>
   facts.writeInFlight === null ? null : `${facts.writeInFlight}.`;
@@ -573,6 +526,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
         projectId: repo?.projectId ?? null,
         prNumber: pr?.number ?? null,
       }),
+      comments: detail?.comments ?? [],
     });
     const view =
       pullRequestViewOf({

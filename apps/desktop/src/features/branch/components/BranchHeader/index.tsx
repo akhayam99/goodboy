@@ -9,24 +9,33 @@ import {
   Tooltip,
   TruncatedText,
 } from '@goodboy/ui';
-import { MiddleText } from '../../../../shared/components/MiddleText';
+import { NAMES } from '../../../../shared/utils/names';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { actionButtonStateOf } from '../../../actions/actionButtonStateOf';
 import type { BranchControls } from '../../hooks/useBranchControls';
 import { branchShownIdsOf, type BranchPrimary } from '../../branchPrimary';
+import type { LostHost } from '../../lostHostOf';
+import type { BranchStep } from '../../branchStepOf';
 import { BranchOverflow } from './BranchOverflow';
 
 type Props = {
-  readonly title: string;
-  readonly isPath?: boolean;
+  readonly title: ReactNode;
   readonly controls: BranchControls;
   readonly isPushBusy: boolean;
   readonly isPrimaryYielding: boolean;
   readonly isStepHidden?: boolean;
   readonly line?: ReactNode;
+  readonly lostHost?: LostHost | null;
 };
 
-const FILE_NAME = /[^/]*$/;
+const LOCAL_STEPS: ReadonlySet<BranchStep> = new Set<BranchStep>([
+  'answer',
+  'apply',
+  'fixComments',
+  'suggestRun',
+  'fixChecks',
+  'startCheckFix',
+]);
 
 type ButtonParams = {
   readonly action: BranchPrimary;
@@ -36,15 +45,16 @@ type ButtonParams = {
 
 export const BranchHeader = ({
   title,
-  isPath = false,
   controls,
   isPushBusy,
   isPrimaryYielding,
   isStepHidden = false,
   line = null,
+  lostHost = null,
 }: Props) => {
-  const primary = isStepHidden ? null : controls.primary;
-  const secondary = isStepHidden ? null : controls.secondary;
+  const isStepAway = isStepHidden || (lostHost !== null && !LOCAL_STEPS.has(controls.step));
+  const primary = isStepAway ? null : controls.primary;
+  const secondary = isStepAway || lostHost !== null ? null : controls.secondary;
 
   const buttonOf = ({ action, slot, variant }: ButtonParams) => {
     const rebaseWork = action.actionId === 'diff.rebase' ? controls.rebaseWork : null;
@@ -101,18 +111,23 @@ export const BranchHeader = ({
   const primaryVariant = isYielding ? 'secondary' : 'primary';
   return (
     <PaneTitleRow
-      title={
-        <TruncatedText as="span" tooltip={title}>
-          {isPath ? <MiddleText value={title} tail={FILE_NAME} /> : title}
-        </TruncatedText>
-      }
+      title={typeof title === 'string' ? <TruncatedText as="span">{title}</TruncatedText> : title}
       meta={line}
       actions={
         <HeaderActions
           secondary={
-            secondary === null
-              ? null
-              : buttonOf({ action: secondary, slot: 'secondary', variant: 'secondary' })
+            lostHost !== null ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                isBusy={lostHost.isRetrying}
+                onClick={lostHost.onRetry}
+              >
+                {NAMES.retry}
+              </Button>
+            ) : secondary === null ? null : (
+              buttonOf({ action: secondary, slot: 'secondary', variant: 'secondary' })
+            )
           }
           primary={
             primary === null

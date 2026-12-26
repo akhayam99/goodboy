@@ -3,7 +3,6 @@ import { ChevronDown } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { REVIEW_SOURCE_CAPABILITIES } from '@goodboy/core/review-source';
 import type { PullRequestHost, PullRequestState } from '@goodboy/types';
-import { pullRequestLineOf } from '../../../pullRequestLineOf';
 import { RequestTargetSelect, type RequestPlace } from './RequestTargetSelect';
 
 type Props = {
@@ -36,20 +35,19 @@ export const BranchTarget = ({ pr, host, base, startLine, ownPlace, onChangeBase
       </span>
     );
   }
-  const canChange = pr.baseBranch !== '' && REVIEW_SOURCE_CAPABILITIES[host].canChangeTarget;
-  if (ownPlace === null || !canChange) {
-    return pullRequestLineOf({ pr, host });
+  if (pr.baseBranch === '') {
+    return null;
+  }
+  if (ownPlace === null || !REVIEW_SOURCE_CAPABILITIES[host].canChangeTarget) {
+    return <span className="truncate">into {pr.baseBranch}</span>;
   }
   return (
-    <span className={LINE}>
-      <span className="shrink-0">{pullRequestLineOf({ pr: { ...pr, baseBranch: '' }, host })}</span>
-      <RequestTargetSelect
-        key={`${ownPlace.mountId}:${pr.number}`}
-        {...ownPlace}
-        prNumber={pr.number}
-        target={pr.baseBranch}
-        ownBranch={pr.headBranch}
-      />
-    </span>
+    <RequestTargetSelect
+      key={`${ownPlace.mountId}:${pr.number}`}
+      {...ownPlace}
+      prNumber={pr.number}
+      target={pr.baseBranch}
+      ownBranch={pr.headBranch}
+    />
   );
 };

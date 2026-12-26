@@ -1,6 +1,9 @@
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
+import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
 import type { StageTrackState, Tone } from '@goodboy/ui';
+import { requestGlanceOf } from '../../../branch/requestGlanceOf';
+import type { RequestVerdictKind } from '../../../branch/requestVerdictOf';
 import type { BranchFacts, BranchRequestFacts } from './branchFactsOf';
 import { BRANCH_STATE_TONE, type BranchState } from './branchStateTone';
 
@@ -27,6 +30,7 @@ type BranchStory = Readonly<{
 export type BranchDetailWords = Readonly<{
   failingChecks: ReadonlyArray<string>;
   openThreads: number;
+  failingCount?: number;
 }>;
 
 type StepSpec = Readonly<{ id: BranchStepId; label: string }>;
@@ -135,6 +139,134 @@ const readyBlockerOf = ({ request, isChecksSkipped, isReviewSkipped }: ReadyPara
   return isReviewSkipped ? 'No review required' : 'Every check passed';
 };
 
+type VerdictStateParams = {
+  readonly request: BranchRequestFacts;
+  readonly kind: RequestVerdictKind;
+};
+
+const requestBranchStateOf = ({ request, kind }: VerdictStateParams): BranchState => {
+  switch (kind) {
+    case 'merged':
+    case 'closed':
+    case 'queued':
+    case 'conflicts':
+      return kind;
+    case 'toFix':
+    case 'draft':
+      if (request.checks === 'failure') {
+        return 'checks-failing';
+      }
+      return kind === 'draft' ? 'draft' : 'changes-requested';
+    case 'toPush':
+    case 'pushing':
+      return 'not-pushed';
+    case 'askAgain':
+      return 'changes-requested';
+    case 'waiting':
+      return request.checks === 'pending' ? 'checks-running' : 'in-review';
+    case 'armed':
+      return 'checks-running';
+    case 'ready':
+    case 'theirs':
+      return request.reviewDecision === 'approved' ? 'approved' : 'ready';
+    case 'stopped':
+      return 'rebasing';
+    case 'unread':
+    case 'question':
+    case 'working':
+    case 'fixes':
+    case 'checking':
+    case 'checksUnread':
+    case 'commentsUnread':
+    case 'notAsked':
+    case 'blocked':
+      return 'open';
+    default: {
+      const unexpected: never = kind;
+      return unexpected;
+    }
+  }
+};
+
+const STEP_OF_STATE: Readonly<Record<BranchState, number>> = {
+  unread: 0,
+  rebasing: 0,
+  'nothing-committed': 0,
+  gone: 1,
+  'not-pushed': 1,
+  'no-request': 2,
+  draft: 2,
+  open: 2,
+  closed: 2,
+  'checks-failing': 3,
+  'checks-running': 3,
+  'changes-requested': 4,
+  'in-review': 4,
+  conflicts: 4,
+  approved: 5,
+  ready: 5,
+  queued: 5,
+  merged: 5,
+};
+
+const unpushedOf = ({ fact }: FactParams): number => {
+  const push = fact.status?.push;
+  return push?.kind === 'ahead' || push?.kind === 'diverged' ? push.ahead : 0;
+};
+
+type BlockerParams = DetailParams & {
+  readonly request: BranchRequestFacts;
+  readonly branchState: BranchState;
+};
+
+const draftBlockerOf = ({ request }: Pick<BlockerParams, 'request'>): string => {
+  if (request.checks === 'pending') {
+    return 'Checks run, then mark it ready';
+  }
+  return request.checks === 'success' ? 'Checks passed' : 'Not ready for review';
+};
+
+const requestBlockerOf = ({ fact, detail, request, branchState }: BlockerParams): string => {
+  const skips = skipsOf({ fact });
+  const isChecksSkipped = skips.includes('checks');
+  const isReviewSkipped = skips.includes('review');
+  switch (branchState) {
+    case 'queued':
+      return `Merging into ${fact.baseBranch}`;
+    case 'checks-failing':
+      return failingBlockerOf({ detail });
+    case 'checks-running':
+      return 'Review comes next';
+    case 'changes-requested':
+      return changesBlockerOf({ detail });
+    case 'draft':
+      return draftBlockerOf({ request });
+    case 'in-review':
+      return 'Waiting for a reviewer';
+    case 'conflicts':
+      return behindPhraseOf({ fact }) ?? 'Needs a rebase';
+    case 'not-pushed':
+      return `${countNoun({ count: unpushedOf({ fact }), one: 'commit' })} to push`;
+    case 'approved':
+    case 'ready':
+      return readyBlockerOf({ request, isChecksSkipped, isReviewSkipped });
+    case 'open':
+      return isChecksSkipped ? 'No checks on this repo' : 'No check results yet';
+    case 'unread':
+    case 'rebasing':
+    case 'gone':
+    case 'nothing-committed':
+    case 'no-request':
+    case 'merged':
+    case 'closed':
+      return '';
+    default: {
+      const unexpected: never = branchState;
+      return unexpected;
+    }
+  }
+};
+
 const requestStandingOf = ({ fact, detail }: DetailParams): Standing => {
   const request = fact.request;
   if (request === null) {
@@ -164,84 +296,26 @@ const requestStandingOf = ({ fact, detail }: DetailParams): Standing => {
       blocker: fact.checkedAgo === null ? 'Not checked lately' : `Checked ${fact.checkedAgo}`,
     };
   }
-  if (request.state === 'queued') {
-    return {
-      at: 5,
-      branchState: 'queued',
-      word: NAMES.inMergeQueue,
-      blocker: `Merging into ${fact.baseBranch}`,
-    };
-  }
-  if (request.checks === 'failure') {
-    return {
-      at: 3,
-      branchState: 'checks-failing',
-      word: 'Checks failing',
-      blocker: failingBlockerOf({ detail }),
-    };
-  }
-  if (request.checks === 'pending') {
-    return {
-      at: 3,
-      branchState: 'checks-running',
-      word: 'Checks running',
-      blocker: request.isDraft ? 'Then mark it ready' : 'Review comes next',
-    };
-  }
-  if (request.reviewDecision === 'changes_requested') {
-    return {
-      at: 4,
-      branchState: 'changes-requested',
-      word: 'Changes requested',
-      blocker: changesBlockerOf({ detail }),
-    };
-  }
-  if (request.isDraft) {
-    return {
-      at: 2,
-      branchState: 'draft',
-      word: 'Draft',
-      blocker: request.checks === 'success' ? 'Checks passed' : 'Not ready for review',
-    };
-  }
-  if (request.reviewDecision === 'review_required') {
-    return {
-      at: 4,
-      branchState: 'in-review',
-      word: 'In review',
-      blocker: 'Waiting for a reviewer',
-    };
-  }
-  if (request.isMergeable === false) {
-    const behind = behindPhraseOf({ fact });
-    return {
-      at: 4,
-      branchState: 'conflicts',
-      word: 'Conflicts',
-      blocker: behind ?? 'Needs a rebase',
-    };
-  }
-  const skips = skipsOf({ fact });
-  const isChecksSkipped = skips.includes('checks');
-  const isReviewSkipped = skips.includes('review');
-  const isApproved = request.reviewDecision === 'approved';
-  if (
-    request.checks === 'success' ||
-    request.reviewDecision === 'approved' ||
-    (isChecksSkipped && isReviewSkipped)
-  ) {
-    return {
-      at: 5,
-      branchState: isApproved ? 'approved' : 'ready',
-      word: isApproved ? 'Approved' : 'Ready to merge',
-      blocker: readyBlockerOf({ request, isChecksSkipped, isReviewSkipped }),
-    };
-  }
+  const verdict = requestGlanceOf({
+    facts: {
+      state: pullRequestKindOf({ state: request.state, isDraft: request.isDraft }),
+      checks: request.checks,
+      review: request.reviewDecision,
+      isMergeable: request.isMergeable,
+      isChecksAbsent: request.isChecksAbsent,
+      isReviewOptional: request.isReviewOptional,
+      base: fact.baseBranch,
+      unpushed: unpushedOf({ fact }),
+      failingChecks: detail?.failingCount ?? detail?.failingChecks.length ?? 0,
+      openThreads: detail?.openThreads ?? null,
+    },
+  });
+  const branchState = requestBranchStateOf({ request, kind: verdict.kind });
   return {
-    at: 2,
-    branchState: 'open',
-    word: 'Open',
-    blocker: isChecksSkipped ? 'No checks on this repo' : 'No check results yet',
+    at: STEP_OF_STATE[branchState],
+    branchState,
+    word: verdict.short,
+    blocker: requestBlockerOf({ fact, detail, request, branchState }),
   };
 };
 

@@ -319,11 +319,11 @@ describe('the project blocks on the Overview', () => {
         .map((button) => button.textContent),
     ).toEqual(['Open check']);
     expect(tileOf({ branch: TENANT }).querySelector('[data-board-word]')?.textContent).toBe(
-      'static-analysis failed',
+      'Draft, 1 check failed',
     );
   });
 
-  it('names the failing check as the one fact in tone, and keeps the request as text', async () => {
+  it('says how many checks failed as the one fact in tone, and keeps the request as text', async () => {
     seedCentralColumn({ kind: 'branches' });
     act(() => {
       useAppStore.setState({ sessionOpenQuestions: {} });
@@ -333,7 +333,7 @@ describe('the project blocks on the Overview', () => {
 
     expect(tenant.querySelectorAll('[data-board-word]')).toHaveLength(1);
     expect(tenant.querySelector('[data-board-chip]')).toBeNull();
-    expect(tenant.querySelector('[data-board-word]')?.textContent).toBe('static-analysis failed');
+    expect(tenant.querySelector('[data-board-word]')?.textContent).toBe('Draft, 1 check failed');
     expect(
       [
         ...tenant.querySelectorAll(

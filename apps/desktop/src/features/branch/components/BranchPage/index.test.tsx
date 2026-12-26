@@ -276,7 +276,9 @@ describe('Branch page header and sections', () => {
   it('names the branch and lists Conversation, Changes, Review, Checks, Commits and Runs in the rail', async () => {
     await mount();
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(MOUNT.branch);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Stop retried webhooks posting a second credit',
+    );
     expect(sectionNames()).toEqual([
       'Conversation',
       'Changes',
@@ -396,7 +398,7 @@ describe('Branch page sections by state', () => {
     expect(document.querySelectorAll('[data-branch-primary]')).toHaveLength(0);
     expect(document.querySelector('[data-slot="branch-state"]')).toBeNull();
     expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toContain(
-      ' · Merged · ',
+      'Merged into main',
     );
     expect(document.querySelector('[data-merge-box] [data-verdict]')?.textContent).toContain(
       'Merged',
@@ -1101,7 +1103,7 @@ describe('Branch page tab and head facts', () => {
     expect(stripCount(/^Changes/)).toBe('2');
 
     const pick = async (label: string): Promise<void> => {
-      fireEvent.click(screen.getByRole('button', { name: /^(Compared with|Working tree|Commit)/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^payments-api / }));
       fireEvent.click(screen.getByText(label));
       await settle();
     };

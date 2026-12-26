@@ -103,7 +103,7 @@ Each project is one block with its name in the head. Its branches sit inside by 
 Each branch is one tile, like a pull request in a list.
 
 - The first line names the branch. The second line holds a few quiet facts. They are the pull request, such as **PR #12**, then one word for where the branch stands, then the lines added and removed and the runs.
-- The word is always on the second line, never on the right, and it takes the tone of an alert when the branch needs you. Examples are **Asks you**, **Rebase stopped**, **Needs permission**, **Checks failing**, **Running** and **Ready to merge**.
+- The word is always on the second line, never on the right, and it takes the tone of an alert when the branch needs you. Examples are **Asks you**, **Rebase stopped**, **Needs permission**, **1 check failed**, **Running** and **Ready to merge**.
 - A merged or closed branch says **Merged** or **Closed** in the same place. The pull request number there opens the pull request, even after the branch is removed. When a check fails, the word names the check, such as **integration-tests failed**.
 - The right side holds one button, or nothing, and the button always belongs to the word.
 - **Answer** goes with **Asks you**. **Open rebase** goes with **Rebase stopped**, **Open** with **Needs permission**, **Rebase** with **Conflicts**, **Merge** with **Ready to merge**, and **Push** with **Not pushed**.
@@ -244,8 +244,8 @@ This part is for contributors and agents who change the feature.
 - The rungs, in order: settled, asked, stopped, permission, blocked, running, waiting, ready, your move, and a tile with no branch.
 - Settled says Merged or Closed, with **Remove worktree** on a merged tile. Asked says **Asks you**, with **Answer**.
 - Stopped says **Rebase stopped**, with **Open rebase**. `BoardTile` reads it from `hasOpenRebaseStopOf`, so a stop with a pull request or a saved stop counts. The button opens the tab its fact names (`tabForFactOf`), as **Open check** and **Open comments** do.
-- Permission says **Needs approval** or **Needs permission**, with **Open**. Blocked says the failing check, **Conflicts**, **Changes requested** or **Branch gone**. Its button is the card of that state, **Open check** or **Open comments**.
-- Waiting says **Checks running**, **In review**, **In merge queue** or **PR open**. Ready says **Ready to merge** or **Approved**, with the merge card. Your move says **Not pushed**, **No pull request**, **Draft** or **N behind main**, with its card.
+- Permission says **Needs approval** or **Needs permission**, with **Open**. Blocked says how many checks failed, **Conflicts**, **Changes requested** or **Branch gone**. Its button is the card of that state, **Open check** or **Open comments**.
+- Waiting says **Checks run**, **Waits for a review**, **In the queue** or **No review yet**. Ready says **Ready to merge**, with the merge card. Your move says **Not pushed**, **No pull request**, **Draft** or **N behind main**, with its card.
 - `BoardTile` calls it once. It hands the word to `BoardTileFacts` (`data-board-word`) and the action to `BoardTileAction`.
 - `branchRowOf.test.ts` and the `u50-branch-rows` scene cover the rungs.
 - Activity: `OverviewRecentRows` draws the newest three top-level rows of `useActivitySpine` (`recentRowsOf`, lanes shut) through `ActivitySpine`, deferred like `LogPane`.

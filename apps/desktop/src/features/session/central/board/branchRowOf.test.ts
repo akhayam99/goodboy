@@ -109,7 +109,6 @@ type RowParams = {
   readonly shownAskIds?: ReadonlySet<string>;
   readonly isPermissionShown?: boolean;
   readonly isRebaseStopped?: boolean;
-  readonly failingCheckName?: string | null;
   readonly overlap?: BranchRowOverlap | null;
   readonly attention?: 'plan-approval' | 'needs-approval' | 'pr-approved';
 };
@@ -124,7 +123,6 @@ const rowFor = ({
   shownAskIds = NO_ASKS,
   isPermissionShown = false,
   isRebaseStopped = false,
-  failingCheckName = null,
   overlap = null,
   attention = undefined,
 }: RowParams) => {
@@ -146,7 +144,6 @@ const rowFor = ({
     shownAskIds,
     isPermissionShown,
     isRebaseStopped,
-    failingCheckName,
     overlap,
   });
 };
@@ -250,25 +247,23 @@ describe('branchRowOf', () => {
       }),
     ).toMatchObject({
       rung: 'ready',
-      word: { word: 'Approved' },
+      word: { word: 'Ready to merge' },
       action: { kind: 'open', label: NAMES.open },
     });
   });
 
-  it('rung 5: says Checks failing in red, or the named check, over Running', () => {
+  it('rung 5: says how many checks failed in red over Running', () => {
     expect(rowFor({ branch: branchOf({ checks: 'failure' }), runningCount: 1 })).toMatchObject({
       rung: 'blocked',
-      word: { word: 'Checks failing', tone: 'danger' },
+      word: { word: 'Checks failed', tone: 'danger' },
       action: { kind: 'open', label: 'Open check', fact: 'checks-failing' },
     });
     expect(
       rowFor({
         branch: branchOf({ checks: 'failure' }),
-        failingCheckName: 'static-analysis',
         cards: ['fix-checks'],
       }),
     ).toMatchObject({
-      word: { word: 'static-analysis failed' },
       action: { kind: 'card', index: 0 },
     });
   });
@@ -304,12 +299,12 @@ describe('branchRowOf', () => {
     });
   });
 
-  it('rung 7: says Checks running with no action', () => {
+  it('rung 7: says the checks run with no action', () => {
     expect(
       rowFor({ branch: branchOf({ checks: 'pending' }), cards: ['push-branch'] }),
     ).toMatchObject({
       rung: 'waiting',
-      word: { word: 'Checks running' },
+      word: { word: 'Checks run' },
       action: { kind: 'none' },
     });
   });
@@ -349,9 +344,9 @@ describe('branchRowOf', () => {
     });
   });
 
-  it('names the open pull request by its kind, the number living in the same line', () => {
-    expect(rowFor({ branch: branchOf({}) }).word?.word).toBe('PR open');
-    expect(rowFor({ branch: branchOf({ noun: '!' }) }).word?.word).toBe('MR open');
+  it('says nobody reviewed an open pull request with no check result, on every host', () => {
+    expect(rowFor({ branch: branchOf({}) }).word?.word).toBe('No review yet');
+    expect(rowFor({ branch: branchOf({ noun: '!' }) }).word?.word).toBe('No review yet');
   });
 
   it('keeps what lost the ladder in the hover facts, once each', () => {
@@ -393,9 +388,9 @@ describe('branchRowOf', () => {
       ['asked', 'Asks you', 'question'],
       ['stopped', 'Rebase stopped', 'open'],
       ['permission', 'Needs permission', 'open'],
-      ['blocked', 'Checks failing', 'card'],
+      ['blocked', 'Checks failed', 'card'],
       ['running', 'Running', 'none'],
-      ['waiting', 'Checks running', 'none'],
+      ['waiting', 'Checks run', 'none'],
       ['ready', 'Ready to merge', 'open'],
       ['your-move', 'Not pushed', 'card'],
     ]);

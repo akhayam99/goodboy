@@ -96,12 +96,12 @@ names the repository when the session has several.
 
 ## Header
 
-1. **The title**, the one h1, on one line: the branch name. With a file or a commit
-   open on Changes it is that file's path, cut in the middle, or the commit's subject
-   (`branchFocusOf`).
-2. **One quiet line.** With a pull request, its number, its state and `into` the base
-   (`pullRequestLineOf`); without one, `Not pushed`, `Pushed` or `Rebasing` and the
-   distance to the base; on a file or a commit, the lines added and removed. `into
+1. **The title**, the one h1, on one line and the same on every tab, Changes with a file
+   open included: the name of the pull request, or the branch name without one.
+2. **The answer** (`BranchHeadLine`). With a pull request the line starts with the
+   verdict ([below](#the-verdict)), then the number, the branch and `into` the base.
+   Under 720px the branch leaves first, then the number. Without a pull request it reads
+   `Not pushed`, `Pushed` or `Rebasing` and the distance to the base. `into
 main` is a button (`BranchTarget`) on your own live request where the host can
    move it (`canChangeTarget`: GitHub, GitLab): it lists the branches and runs
    `changePrTarget`, with an Undo that stops when the target moved since or the
@@ -110,10 +110,30 @@ main` is a button (`BranchTarget`) on your own live request where the host can
 3. **One primary and `⋯`**, both 28px, `⋯` last. A blocked primary's reason (`1
 check still running.` on Merge) reads in its tooltip.
 
-The pull request's own title is the first line of Conversation
-(`PullRequestHeading`). On a pull request you can edit, a click or `E` (scope
-`pullRequest`) makes it an input; `Enter` saves to the host, `Esc` cancels, a failure
-is an inline notice with Retry.
+On a pull request you can edit, a click on the title, or `E` on the first tab (scope
+`pullRequest`), makes it an input; `Enter` saves to the host, `Esc` cancels, a failure
+is an inline notice with Retry (`BranchTitleNote`).
+
+### The verdict
+
+`requestVerdictOf` gives one answer: a kind, a tone, a long sentence for the line and a
+short one for every other place. The Overview row, the Projects row and the Workspace
+page read the short form through `requestGlanceOf`, which walks the same steps with the
+fewer facts a row has, so two places never disagree. The Board card speaks for a whole
+session and takes the same words from `session-stage.ts`.
+
+- **The step decides the kind.** `Ready to merge` shows if and only if the head merges
+  (`headAgreesWithVerdict.test.ts` walks every mix of facts).
+- `Can't merge yet` names two things at most, comments first, then checks.
+- **One count.** What waits for you is `commentsNeedYou` of `sessionMergeFacts`: the
+  comments in the queue, or the open threads of the host until the queue has them. The
+  box, the step and the merge read that number.
+- Until the comments are read (`commentsReadOf`) the line says `Reading the comments` and
+  nothing merges. When the read failed it says so, with `Retry`.
+- When the host does not answer, the line says it with the time of the last read, `Retry`
+  takes the second place, and a step that writes to the host steps away. A step that works
+  on this Mac stays.
+- The line is a `status` region that speaks only when the kind changes (`VerdictStatus`).
 
 **There is no branch switcher in the header.** Choosing a branch in the Projects
 tree (`SessionLevel/WorktreeRow`) makes it the active mount and replaces the address
@@ -136,7 +156,7 @@ disabled. One function picks the step, the same on every tab (`branchStepOf`), f
 match wins:
 
 1. a push already going up;
-2. `Answer` when a fix asks something, opening that comment;
+2. `Answer the question` when a fix asks something, opening that comment;
 3. no fill while an agent works on the branch;
 4. `Apply N fixes`;
 5. `Retry push`;
@@ -192,15 +212,15 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
 
 ### The pull request's own step
 
-`pullRequestNextStepOf`: `Mark ready for review` on a draft; `Request review` while
-nobody was asked; `Ask omar-t again` once changes were requested and nothing is left
+`pullRequestNextStepOf`: `Mark ready for review` on a draft; the first request while
+nobody was asked (`Ask for a review`); `Ask omar-t again` once changes were requested and nothing is left
 to fix (`pullRequest.askAgain`, one press, no picker, only the people whose last
 answer is a request for changes: `askAgainLoginsOf`); the
 merge method (`Squash and merge`) once ready; `Rebase on main` when only the base
 moved; `Reopen` when closed. None while a reviewer, a check or a comment that needs
 you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
-open request the step is `Review` (`pullRequest.writeReview`).
+open request the step is `Write a review` (`pullRequest.writeReview`).
 
 The second button is `Merge when green` (`pullRequest.mergeWhenGreen`) while the
 running checks are the one thing missing, on GitHub only: its tooltip and its question
@@ -318,14 +338,13 @@ once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page he
 - `BranchPage` loads the mount's history draft (`loadHistoryDraft`) once on open,
   so Commits has a number on every section.
 
-| Tab          | Count                                                                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pull request | `Draft`, `Merged` or `Closed`                                                                                                                |
-| Review       | the open entries of the branch scope (`useBranchReview().branchEntries`), warning when some need you; the notes alone without a pull request |
-| Changes      | the file count and `+added -removed` of the branch                                                                                           |
-| Commits      | the commit total (the ahead count); `↑N` (`N not pushed`) only when no total is known                                                        |
-| Checks       | failing (danger) or running (info), else passed                                                                                              |
-| Work         | [branch-work.md](branch-work.md#the-count)                                                                                                   |
+| Tab     | Count                                                                                                                                        |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Review  | the open entries of the branch scope (`useBranchReview().branchEntries`), warning when some need you; the notes alone without a pull request |
+| Changes | the file count and `+added -removed` of the branch                                                                                           |
+| Commits | the commit total (the ahead count); `↑N` (`N not pushed`) only when no total is known                                                        |
+| Checks  | failing (danger) or running (info), else passed                                                                                              |
+| Work    | [branch-work.md](branch-work.md#the-count)                                                                                                   |
 
 - Inside Changes the rail head and `Viewed N of M` count the loaded diff
   (`filesHeadFactOf`), while the tab keeps the polled summary.

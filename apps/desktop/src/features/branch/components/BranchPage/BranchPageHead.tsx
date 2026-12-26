@@ -1,21 +1,28 @@
 import type { ComponentProps } from 'react';
 import { PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState } from '@goodboy/types';
-import { branchFocusOf } from '../../branchFocusOf';
+import type { PullRequestTitleEdit } from '../../hooks/usePullRequestTitleEdit';
+import { pullRequestNumberLabel } from '../../pullRequestNumberLabel';
+import { requestNounLabel } from '../../requestNounLabel';
+import type { RequestVerdict } from '../../requestVerdictOf';
 import { BranchHeader } from '../BranchHeader';
 import { BranchStartLine } from '../BranchStartLine';
 import { BranchTabStrip } from '../BranchTabStrip';
+import { PullRequestTitle } from '../PullRequestTab/PullRequestTitle';
+import { BranchHeadLine } from './BranchHeadLine';
 import { BranchTarget } from './BranchTarget';
 import { ownPlaceOf } from './BranchTarget/ownPlaceOf';
 import { BranchTabActionsSlot } from './BranchTabActionsSlot';
+import { BranchTitleNote } from './BranchTitleNote';
 
 type Props = {
   readonly names: ReadonlyArray<string | null | undefined>;
-  readonly focused: ReturnType<typeof branchFocusOf>;
   readonly pr: PullRequestState | null;
   readonly host: PullRequestHost;
+  readonly verdict: RequestVerdict | null;
+  readonly titleEdit: PullRequestTitleEdit;
   readonly start: ComponentProps<typeof BranchStartLine>['start'];
-  readonly header: Omit<ComponentProps<typeof BranchHeader>, 'title' | 'isPath' | 'line'>;
+  readonly header: Omit<ComponentProps<typeof BranchHeader>, 'title' | 'line'>;
   readonly strip: ComponentProps<typeof BranchTabStrip>;
   readonly onSlot: ComponentProps<typeof BranchTabActionsSlot>['onSlot'];
 };
@@ -24,9 +31,10 @@ const CHANGE_BASE_ID = 'diff.changeBase';
 
 export const BranchPageHead = ({
   names,
-  focused,
   pr,
   host,
+  verdict,
+  titleEdit,
   start,
   header,
   strip,
@@ -34,7 +42,7 @@ export const BranchPageHead = ({
 }: Props) => {
   const branchName = names.find((name) => name != null && name !== '') ?? '';
   const { diffControls } = header.controls;
-  const branchLine = (
+  const target = (
     <BranchTarget
       pr={pr}
       host={host}
@@ -52,10 +60,27 @@ export const BranchPageHead = ({
     <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows)}>
       <BranchHeader
         {...header}
-        title={focused?.title ?? branchName}
-        isPath={focused?.kind === 'file'}
-        line={focused === null ? branchLine : focused.line}
+        title={
+          pr === null || pr.title.trim() === '' ? (
+            branchName
+          ) : (
+            <PullRequestTitle title={pr.title} edit={titleEdit} noun={requestNounLabel({ host })} />
+          )
+        }
+        line={
+          pr === null || verdict === null ? (
+            target
+          ) : (
+            <BranchHeadLine
+              verdict={verdict}
+              number={pullRequestNumberLabel({ host, number: pr.number })}
+              branch={pr.headBranch === '' ? branchName : pr.headBranch}
+              target={target}
+            />
+          )
+        }
       />
+      <BranchTitleNote edit={titleEdit} />
       <BranchTabStrip {...strip} />
       <BranchTabActionsSlot onSlot={onSlot} />
     </div>

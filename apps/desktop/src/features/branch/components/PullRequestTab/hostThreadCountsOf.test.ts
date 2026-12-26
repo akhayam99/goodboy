@@ -115,14 +115,14 @@ describe('hostThreadCountsOf', () => {
     });
   });
 
-  it('counts nothing for replies and issue comments', () => {
+  it('counts a thread once, and nothing for its replies and for plain comments', () => {
     const reply: PrComment = { ...BOT_THREAD, id: 'c', inReplyToId: 'a' };
     const summary: PrComment = { ...BOT_THREAD, id: 'd', threadId: 'thread-d', source: 'issue' };
 
-    expect(hostThreadCountsOf({ comments: [reply, summary], entries: [] })).toEqual({
-      open: 0,
+    expect(hostThreadCountsOf({ comments: [BOT_THREAD, reply, summary], entries: [] })).toEqual({
+      open: 1,
       resolved: 0,
-      needYou: 0,
+      needYou: 1,
     });
   });
 

@@ -43,9 +43,9 @@ const BASE = {
 } satisfies Parameters<typeof branchRowFactsOf>[0];
 
 const STATES: ReadonlyArray<readonly [PullRequestStateKind, string]> = [
-  ['queued', 'In merge queue'],
-  ['approved', 'Approved'],
-  ['open', 'Open'],
+  ['queued', 'In the queue'],
+  ['approved', 'Ready to merge'],
+  ['open', 'No review yet'],
   ['draft', 'Draft'],
   ['merged', 'Merged'],
   ['closed', 'Closed'],
@@ -64,8 +64,10 @@ describe('the facts of a branch row', () => {
     expect(branchRowFactsOf({ ...BASE, branch: '', request: null }).title).toBe('payments-api');
   });
 
-  it('says Open for an open pull request, the same word the rest of the app uses', () => {
-    expect(branchRowFactsOf(BASE).stateWord).toBe('Open');
+  it('says the short word of the verdict, so the row never disagrees with the page', () => {
+    const request = { ...requestOf(), checks: 'success', reviewDecision: 'approved' } as const;
+    expect(branchRowFactsOf({ ...BASE, request }).stateWord).toBe('Ready to merge');
+    expect(branchRowFactsOf({ ...BASE, request, notPushed: 2 }).stateWord).toBe('Not pushed');
   });
 
   it.each(STATES)('reads the %s state as %s on every host', (state, word) => {
@@ -139,7 +141,7 @@ describe('the facts of a branch row', () => {
 
   it('puts not pushed after behind', () => {
     expect(branchRowFactsOf({ ...BASE, behind: 6, notPushed: 3 }).signal?.text).toBe('6 behind');
-    expect(branchRowFactsOf({ ...BASE, notPushed: 3 }).signal?.text).toBe('3 not pushed');
+    expect(branchRowFactsOf({ ...BASE, notPushed: 3 }).signal?.text).toBe('Not pushed');
   });
 
   it('shows no signal for running checks, a clean branch or an unknown distance', () => {
@@ -157,7 +159,7 @@ describe('the facts of a branch row', () => {
         checks,
       });
       expect(facts.checks).toEqual({ failing: 1, running: 1, passed: 2, skipped: 1 });
-      expect(facts.signal?.text).toBe('1 failing');
+      expect(facts.signal?.text).toBe('1 check failed');
     }
   });
 
@@ -165,12 +167,12 @@ describe('the facts of a branch row', () => {
     const request = { ...requestOf({ provider: 'bitbucket' }), checks: 'failure' } as const;
     const facts = branchRowFactsOf({ ...BASE, request });
     expect(facts.checks).toBeNull();
-    expect(facts.signal?.text).toBe('Checks failing');
+    expect(facts.signal?.text).toBe('Checks failed');
   });
 
   it('reads aloud the title, number, state, branch and signal', () => {
     expect(branchRowFactsOf({ ...BASE, checks: [run('failure')] }).label).toBe(
-      'Stop retried webhooks posting a second credit, #318, Open, branch hl/fix-duplicate-credit, 1 failing',
+      'Stop retried webhooks posting a second credit, #318, No review yet, branch hl/fix-duplicate-credit, 1 check failed',
     );
     expect(branchRowFactsOf({ ...BASE, request: null }).label).toBe('hl/fix-duplicate-credit');
   });

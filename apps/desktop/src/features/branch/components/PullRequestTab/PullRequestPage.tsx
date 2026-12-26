@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import {
   PULL_REQUEST_NOUNS,
   REVIEW_SOURCE_LABEL,
@@ -41,7 +41,6 @@ export type PullRequestPageProps = {
   readonly session: Session;
   readonly host: PullRequestHost;
   readonly pr: PullRequestState;
-  readonly heading: ReactNode;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
   readonly branch: PullRequestBranchFacts;
@@ -66,7 +65,6 @@ export const PullRequestPage = ({
   session,
   host,
   pr,
-  heading,
   mountId,
   readiness: prReadiness,
   branch,
@@ -97,11 +95,11 @@ export const PullRequestPage = ({
   );
   const threads = useMemo(
     () => ({
-      unresolved: hostCounts.open,
-      needYou: hostCounts.needYou,
+      unresolved: facts.commentsUnresolved,
+      needYou: facts.commentsNeedYou,
       unread: commentsUnread,
     }),
-    [commentsUnread, hostCounts],
+    [commentsUnread, facts.commentsNeedYou, facts.commentsUnresolved],
   );
   const box = mergeBoxOf({
     state: pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft }),
@@ -174,7 +172,6 @@ export const PullRequestPage = ({
         data-slot="reading-column"
         className="order-1 flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
       >
-        {heading}
         <MergeBox
           box={box}
           onOpen={(target) => {

@@ -21,10 +21,12 @@ import { useBitbucketRemote } from '../../hooks/useBitbucketRemote';
 import { useBranchIdentity } from '../../hooks/useBranchIdentity';
 import { useBranchStart } from '../../hooks/useBranchStart';
 import { usePullRequestReadiness } from '../../hooks/usePullRequestReadiness';
+import { useRequestVerdict } from '../../hooks/useRequestVerdict';
+import { lostHostOf } from '../../lostHostOf';
 import { pullRequestNextStepOf } from '../../pullRequestNextStepOf';
 import { pushPhaseYieldsOf } from '../../pushPhaseYieldsOf';
 import { hasOpenRebaseStopOf } from '../../hasOpenRebaseStopOf';
-import { MERGE_METHOD_LABEL } from '../../../actions/kinds/pullRequest';
+import { MERGE_METHOD_LABEL } from '../../../actions/kinds/mergeMethods';
 import { useBranchTab } from '../../hooks/useBranchTab';
 import { useSelectBranchTab } from '../../hooks/useSelectBranchTab';
 import { useBranchTabFacts } from '../../hooks/useBranchTabFacts';
@@ -36,14 +38,12 @@ import { branchTabsOf, isBranchReadOnly, resolveBranchTab } from '../../branchTa
 import { branchTabLiveOf } from '../../branchTabLiveOf';
 import { branchScopeOf } from '../../../../store/slices/session-view/branchScopeOf';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
-import { branchFocusOf } from '../../branchFocusOf';
 import { loadedBranchFilesOf } from '../../loadedBranchFilesOf';
 import { BranchChecks } from '../BranchChecks';
 import { BranchCommits } from '../BranchCommits';
 import { BranchFiles } from '../BranchFiles';
 import { NoPullRequest } from '../PullRequestTab/NoPullRequest';
 import { PullRequestTab } from '../PullRequestTab';
-import { PullRequestHeading } from '../PullRequestTab/PullRequestHeading';
 import type { ReviewerRequest } from '../PullRequestTab/ReviewersProperty';
 import { BranchBaseRow } from './BranchBaseRow';
 import { BranchBodyTop } from './BranchBodyTop';
@@ -254,13 +254,11 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     (action) => action.id === 'pullRequest.requestReview',
   );
   const canEditTitle = hasEditAction && capabilities.canEditTitle;
-  const openConversation = useCallback(() => selectTab('pr'), [selectTab]);
   const titleEdit = usePullRequestTitleEdit({
     sessionId,
     pr,
     canEdit: canEditTitle,
     isKeyActive: isActive && tab === 'pr',
-    onStart: openConversation,
     onSaved: onMutated,
   });
   const canEditBody = hasEditAction && capabilities.canEditBody;
@@ -293,11 +291,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               session={session}
               host={host}
               pr={pr}
-              heading={
-                pr === null ? null : (
-                  <PullRequestHeading title={pr.title} host={host} edit={titleEdit} />
-                )
-              }
               isBitbucketRemote={bitbucketRemote.isBitbucket}
               isBitbucketConnected={bitbucketRemote.isConnected}
               newPullRequestUrl={bitbucketRemote.newPullRequestUrl}
@@ -393,17 +386,22 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const isWritingReview = isReviewWriting && pr !== null && pr.state === 'open';
   const isChanges = tab === 'files' && identity.mountPath !== null && !isWritingReview;
 
-  const focused = isChanges
-    ? branchFocusOf({ focus: diffFocus, diff: { ...diff, isLoading: diff.loading } })
-    : null;
+  const verdict = useRequestVerdict({
+    ...{ pr, host, controls, review, run, github, readiness: prReadiness },
+    read: pullRequestView,
+    comments: branchReview.comments.facts,
+  });
+  const isRetrying = github?.loading === true || pullRequestView.isLoading;
+  const lostHost = lostHostOf({ verdict, isRetrying, onRetry: onMutated });
   const head = (
     <BranchPageHead
       names={[identity.mount?.branch, pr?.headBranch, identity.label]}
-      focused={focused}
       pr={pr}
       host={host}
+      verdict={verdict}
+      titleEdit={titleEdit}
       start={start}
-      header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden }}
+      header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden, lostHost }}
       strip={{ tabs, facts: entryFacts, live: tabLive, value: tab, onSelect: selectTab }}
       onSlot={setTabActionsSlot}
     />

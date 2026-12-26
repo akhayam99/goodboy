@@ -47,9 +47,9 @@ export const checksWordsOf = ({ entry }: ChecksParams): ChecksWords => {
     case 'success':
       return { text: 'Checks passing', tone: null };
     case 'failure':
-      return { text: 'Checks failing', tone: 'danger' };
+      return { text: 'Checks failed', tone: 'danger' };
     case 'pending':
-      return { text: 'Checks running', tone: null };
+      return { text: 'Checks run', tone: null };
     case null:
       return { text: '', tone: null };
     default: {

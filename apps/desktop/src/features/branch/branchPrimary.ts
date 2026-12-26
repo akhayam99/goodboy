@@ -291,7 +291,7 @@ const stepPrimaryOf = ({
   };
   switch (step) {
     case 'answer':
-      return stepAction({ action: 'answer', label: 'Answer', icon: MessageSquare });
+      return stepAction({ action: 'answer', label: 'Answer the question', icon: MessageSquare });
     case 'apply':
       return stepAction({
         action: 'apply',
@@ -330,14 +330,18 @@ const stepPrimaryOf = ({
         requestAction({ id: 'pullRequest.askAgain', icon: UserPlus }) ??
         requestAction({
           id: 'pullRequest.requestReview',
-          label: 'Request review',
+          label: 'Ask for a review',
           icon: UserPlus,
         })
       );
     case 'merge':
       return requestAction({ id: 'pullRequest.merge', label: mergeLabel, icon: GitMerge });
     case 'review':
-      return requestAction({ id: 'pullRequest.writeReview', label: 'Review', icon: Pencil });
+      return requestAction({
+        id: 'pullRequest.writeReview',
+        label: 'Write a review',
+        icon: Pencil,
+      });
     case 'reopen':
       return requestAction({ id: 'pullRequest.reopen', label: 'Reopen', icon: RotateCcw });
     case 'removeWorktree':

@@ -359,7 +359,9 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
         nodeText(within(group('Needs you')).getAllByRole('listitem')[0] ?? document.body),
       ).toContain('Question');
       expect(screen.queryByTestId('review-push-line')).toBeNull();
-      expect(document.querySelector('[data-branch-primary]')?.textContent).toBe('Answer');
+      expect(document.querySelector('[data-branch-primary]')?.textContent).toBe(
+        'Answer the question',
+      );
       sidebarNamesTheBranches();
     },
   },

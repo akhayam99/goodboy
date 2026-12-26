@@ -235,7 +235,7 @@ describe('the branch row inside the Projects card', () => {
     expect(
       within(worktreeButton(projectRows('payments-api'))).getByTestId('branch-row-chip')
         .textContent,
-    ).toBe('1 failing');
+    ).toBe('1 check failed');
   });
 
   it('folds the card from its header, remembers it, and keeps a state dot on the folded header', async () => {

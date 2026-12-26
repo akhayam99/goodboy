@@ -112,14 +112,14 @@ describe('the reason table', () => {
   it.each<[SessionAttentionReason, string, string, string]>([
     ['agent-error', '!', 'danger', 'An agent failed'],
     ['push-failed', '!', 'danger', "1 comment didn't go out"],
-    ['ci-failed', '!', 'danger', 'Checks failing'],
+    ['ci-failed', '!', 'danger', 'Checks failed'],
     ['open-question', '?', 'warning', '1 question for you'],
     ['fix-needs-you', '?', 'warning', '1 comment needs you'],
     ['needs-approval', 'approval', 'warning', 'Needs permission'],
     ['plan-approval', 'approval', 'warning', 'Needs approval'],
     ['changes-requested', '!', 'warning', 'Changes requested'],
     ['fix-couldnt-fix', '!', 'warning', '1 comment failed'],
-    ['pr-approved', 'approved', 'success', 'Approved, ready to merge'],
+    ['pr-approved', 'approved', 'success', 'Ready to merge'],
     ['unread-reply', 'none', 'info', 'New reply'],
     ['run-stopped', '!', 'danger', 'Failed'],
     ['run-paused-at-limit', '!', 'warning', 'A run paused at its limit'],
@@ -172,7 +172,7 @@ describe('otherAttentionLinesOf', () => {
 
     expect(lines).toEqual([
       { reason: 'open-question', tone: 'warning', words: '2 questions for you' },
-      { reason: 'ci-failed', tone: 'danger', words: 'Checks failing' },
+      { reason: 'ci-failed', tone: 'danger', words: 'Checks failed' },
     ]);
   });
 

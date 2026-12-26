@@ -9,7 +9,6 @@ import type { BranchEntry } from '../branches/branchStoryOf';
 import type { BranchState } from '../branches/branchStateTone';
 import { BRANCH_STATE_TONE } from '../branches/branchStateTone';
 import type { BoardRow } from './boardTypes';
-import { requestShortOf } from './requestShortOf';
 
 export type BranchRowRung =
   | 'settled'
@@ -56,7 +55,6 @@ type Params = {
   readonly shownAskIds: ReadonlySet<string>;
   readonly isPermissionShown: boolean;
   readonly isRebaseStopped: boolean;
-  readonly failingCheckName: string | null;
   readonly overlap: BranchRowOverlap | null;
 };
 
@@ -177,18 +175,8 @@ const behindWordOf = ({ entry }: EntryParams): BranchRowWord => ({
   tone: 'neutral',
 });
 
-type StateParams = EntryParams & {
-  readonly failingCheckName: string | null;
-};
-
-const storyWordOf = ({ entry, failingCheckName }: StateParams): BranchRowWord => {
-  const { story, fact } = entry;
-  if (story.state === 'checks-failing' && failingCheckName !== null) {
-    return { word: `${failingCheckName} failed`, tone: story.tone };
-  }
-  if (story.state === 'open' && fact.request !== null) {
-    return { word: `${requestShortOf({ request: fact.request })} open`, tone: story.tone };
-  }
+const storyWordOf = ({ entry }: EntryParams): BranchRowWord => {
+  const { story } = entry;
   return { word: story.word, tone: story.tone };
 };
 
@@ -230,10 +218,10 @@ const blockedActionOf = ({ entry, cards }: RungParams): BranchRowAction => {
 };
 
 const entryResultOf = ({ ...params }: RungParams): RungResult => {
-  const { entry, cards, failingCheckName } = params;
+  const { entry, cards } = params;
   const rung = entryRungOf(params);
   const state = entry.story.state;
-  const story = storyWordOf({ entry, failingCheckName });
+  const story = storyWordOf({ entry });
   if (rung === 'running') {
     return { rung, word: { word: NAMES.running, tone: STAGE_TONE.running }, action: NONE };
   }

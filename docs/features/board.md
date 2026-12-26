@@ -117,10 +117,10 @@ A click on a card, or Enter on its title, always opens the session on its Overvi
 
 The line about now is the first of these that applies:
 
-- the reason a quiet card waits, such as "Approved, ready to merge"
+- the reason a quiet card waits, such as "Ready to merge"
 - an open question or a failed check
 - what the agent does, such as "Running pnpm test in payments-api", or how many agents run
-- a plain fact, such as "Draft" or "Checks running"
+- a plain fact, such as "Draft" or "Checks run"
 
 Its dot is the one color on a card: yellow waits for you, blue works, red failed, green is ready. A plain fact has no dot. The hover card and the Now chip say the same words. When the line names something you can act on, such as "1 question for you", the line itself is the button.
 

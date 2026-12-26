@@ -1,6 +1,5 @@
 import { brandId, type MountId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { failingChecksOf } from '../../../../branch/checks/failingChecksOf';
 import { hasOpenRebaseStopOf } from '../../../../branch/hasOpenRebaseStopOf';
 import type { BoardRow } from '../../../central/board/boardTypes';
 import { branchRowOf, type BranchRow } from '../../../central/board/branchRowOf';
@@ -28,19 +27,6 @@ export const useBranchRow = ({
   isPermissionShown,
 }: Params): BranchRow | null => {
   const mountId = entry === null ? null : brandId<MountId>({ value: entry.fact.mountId });
-  const failingCheckName = useAppStore((state) =>
-    mountId === null ||
-    entry === null ||
-    entry.story.state !== 'checks-failing' ||
-    entry.fact.request === null
-      ? null
-      : (failingChecksOf({
-          state,
-          sessionId,
-          mountId,
-          prNumber: entry.fact.request.number,
-        })?.checks[0]?.name ?? null),
-  );
   const isRebaseStopped = useAppStore((state) =>
     mountId === null ? false : hasOpenRebaseStopOf({ state, sessionId, mountId }),
   );
@@ -56,7 +42,6 @@ export const useBranchRow = ({
     shownAskIds,
     isPermissionShown,
     isRebaseStopped,
-    failingCheckName,
     overlap:
       caution === null ? null : { fileCount: caution.fileCount, otherName: caution.otherBranch },
   });

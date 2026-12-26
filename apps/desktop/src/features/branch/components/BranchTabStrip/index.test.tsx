@@ -102,7 +102,7 @@ describe('the facts on the branch tabs', () => {
     expect(countOf(/^Checks/)?.className).not.toContain('text-faint-foreground');
   });
 
-  it('draws the state word on a merged pull request', () => {
+  it('leaves the state word of a merged pull request to the line under the title', () => {
     render(
       <BranchTabStrip
         tabs={[BRANCH_TAB_REGISTRY.pr]}
@@ -122,6 +122,6 @@ describe('the facts on the branch tabs', () => {
       />,
     );
 
-    expect(screen.getByRole('tab', { name: /^Conversation/ }).textContent).toContain('Merged');
+    expect(screen.getByRole('tab', { name: /^Conversation/ }).textContent).not.toContain('Merged');
   });
 });
