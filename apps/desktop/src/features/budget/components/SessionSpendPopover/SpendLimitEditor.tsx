@@ -7,6 +7,7 @@ import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { SpendLimitFields } from '../SpendLimitFields';
 import { parseSpendLimit } from '../../../../shared/utils/spendLimit/parseSpendLimit';
 import { spendLimitDoubtOf } from '../../../../shared/utils/spendLimit/spendLimitDoubtOf';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 const NEVER_STOPS = 'Never stops';
 
@@ -105,6 +106,7 @@ export const SpendLimitEditor = ({ sessionId, limit, onDone }: Props) => {
         leading={
           limit === null ? null : (
             <Button
+              intent={actionIntentOf({ verb: 'remove limit' })}
               variant="ghost"
               size="sm"
               isBusy={isSaving}

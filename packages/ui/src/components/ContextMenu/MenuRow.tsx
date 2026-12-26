@@ -5,6 +5,7 @@ import { BUSY_FLUSH } from '../../busyStyle';
 import { OptionalTooltip } from '../OptionalTooltip';
 import { tintClasses } from '../../tint';
 import { hasSubmenu } from './hasSubmenu';
+import { isDestroyingLabel } from './isDestroyingLabel';
 import type { MenuItemEntry } from './menuTypes';
 import { ICON_SIZE } from '../../iconSize';
 
@@ -32,6 +33,7 @@ export const MenuRow = ({
   const Icon = entry.icon;
   const isBlocked = entry.blockedReason != null || entry.isDisabled === true;
   const isBusy = entry.isBusy === true;
+  const isDestructive = entry.isDestructive === true || isDestroyingLabel({ label: entry.label });
   const hasChoices = hasSubmenu({ entry });
   const detail = entry.description ?? null;
   return (
@@ -62,7 +64,7 @@ export const MenuRow = ({
           detail === null ? 'items-center py-2' : 'items-start py-2',
           isBlocked
             ? 'cursor-not-allowed text-disabled-foreground focus:bg-hover'
-            : entry.isDestructive === true
+            : isDestructive
               ? cn(dangerTint.text, dangerTint.hoverBg, dangerTint.hoverText, 'focus:bg-hover')
               : 'text-foreground hover:bg-hover focus:bg-hover',
           (isExpanded || entry.isActive === true) && 'bg-hover',
@@ -77,7 +79,7 @@ export const MenuRow = ({
               className={cn(
                 isBlocked
                   ? 'text-disabled-foreground'
-                  : entry.isDestructive === true
+                  : isDestructive
                     ? dangerTint.icon
                     : (entry.iconClassName ?? 'text-faint-foreground'),
               )}

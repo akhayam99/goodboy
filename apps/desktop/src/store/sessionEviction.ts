@@ -86,6 +86,7 @@ export const SESSION_EVICTION = [
   { key: 'slotHistory', keyedBy: 'session', evictOn: 'archive' },
   { key: 'slotHistoryCounts', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionSlotsLoad', keyedBy: 'session', evictOn: 'archive' },
+  { key: 'contextUpdatedAt', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerStatus', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerRounds', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerPending', keyedBy: 'session', evictOn: 'archive' },

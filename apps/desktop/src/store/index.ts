@@ -57,6 +57,7 @@ export {
 } from './slices/slots/selectors';
 export {
   useSummarizerPending,
+  useContextUpdatedAt,
   useSummarizerRound,
   useSummarizerStatus,
 } from './slices/summaries/selectors';

@@ -1,4 +1,4 @@
-import type { ButtonIntent } from '@goodboy/ui';
+import { isDestroyingLabel, type ButtonIntent } from '@goodboy/ui';
 import { isStopVerb } from './isStopVerb';
 
 type Params = {
@@ -29,30 +29,12 @@ const CAUTION_VERBS: ReadonlySet<string> = new Set([
 ]);
 
 const DESTRUCTIVE_VERBS: ReadonlySet<string> = new Set([
-  'diff.removeWorktree',
-  'worktree.remove',
   'mount.cleanUp',
-  'mount.removeGone',
-  'mount.forget',
-  'branch.delete',
   'project.detach',
-  'artifact.deletePermanently',
-  'writeReview.discard',
-  'planComments.discard',
-  'projectAsk.discard',
   'port.forceStop',
-  'remove worktree',
-  'remove worktrees',
-  'delete branch',
-  'discard',
-  'discard changes',
-  'discard draft',
   'archive and remove',
-  'delete all data',
   'clear site data',
   'clear browser data',
-  'remove iphone',
-  'remove passkey',
 ]);
 
 const PRIMARY_VERBS: ReadonlySet<string> = new Set([
@@ -87,9 +69,7 @@ export const actionIntentOf = ({ verb }: Params): ButtonIntent => {
     isStopVerb({ verb }) ||
     DESTRUCTIVE_VERBS.has(verb) ||
     DESTRUCTIVE_VERBS.has(verb.toLowerCase()) ||
-    verb.endsWith('.delete') ||
-    verb.endsWith('.discard') ||
-    verb === 'commit.remove'
+    isDestroyingLabel({ label: verb.split('.').at(-1) ?? verb })
   ) {
     return 'destructive';
   }

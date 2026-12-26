@@ -6,6 +6,7 @@ import {
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { pruneChatImages } from '../../../features/workspace-chat/pruneChatImages';
+import { shownContextItems } from '../contextItems/shownContextItems';
 import type { GetFn, SetFn } from './types';
 
 type Input = {
@@ -43,7 +44,7 @@ export const mergeWorkspaces = (set: SetFn, get: GetFn) => {
         delete workspaceLearnings[id];
         delete starredIssues[id];
       }
-      workspaceLearnings[targetWorkspaceId] = targetLearnings;
+      workspaceLearnings[targetWorkspaceId] = shownContextItems({ items: targetLearnings });
       starredIssues[targetWorkspaceId] = targetStars;
       const sessionContextItems = Object.fromEntries(
         Object.entries(current.sessionContextItems).map(([sessionId, items]) => [

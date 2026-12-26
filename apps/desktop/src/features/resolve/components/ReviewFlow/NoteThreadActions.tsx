@@ -10,6 +10,7 @@ import { useActionEnv } from '../../../actions/useActionEnv';
 import { isOpenNote, noteIdOfThread, noteThreadId } from '../../notes/noteThread';
 import { postNotesResultMessage, postNotesToPr } from '../../notes/postNotesToPr';
 import type { ReviewEntry } from './useReviewEntries';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -85,6 +86,7 @@ export const NoteThreadActions = ({ sessionId, entry }: Props) => {
         </Button>
       ) : null}
       <Button
+        intent={actionIntentOf({ verb: 'delete' })}
         size="sm"
         variant="ghost"
         disabled={isBusy}
