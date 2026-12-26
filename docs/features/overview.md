@@ -22,7 +22,7 @@ Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions*
 
 #### What the Overview shows
 
-The page opens with one line on where the session stands, such as **The double credit is fixed. Support can't see yet why a delivery waits.** Its age stands at the right. The goal is one line under it, and a click opens it whole. Until a first summary says where things stand, the goal opens the page. The page opens once what it needs from the session is read. The Overview then reads top to bottom, always in this order:
+The page opens with one line on where the session stands, such as **The double credit is fixed. Support can't see yet why a delivery waits.** It is in the language you use in the session, and its age stands at the right. The goal is one line under it, and a click opens it whole. Until a first summary says where things stand, the goal opens the page. The page opens once what it needs from the session is read. The Overview then reads top to bottom, always in this order:
 
 - **Needs you** is the one filled block of the page, and it holds everything that waits for you. A question shows its answers in place, with who asks, since when and what waits for it. It is the same card as in the chat, with the same keys. With more than one, the first is open and each other one is a line with **Answer**.
 - **Now** lists each agent at work once, on a branch or not, with what it does right now and for how long. It shows three rows and **N more**, and a click on a row opens that agent.

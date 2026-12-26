@@ -53,7 +53,10 @@ of a pass in this window. A failed pass keeps the time of the last good one.
 ## The line for the person
 
 The same call also returns `standing`, one line for the person who comes back: what is
-done and what is missing, at most 90 characters, in the language of the summary.
+done and what is missing, at most 90 characters. It is in the language of the person
+(`personLanguageOf`), while the summary stays English: the language set for the workspace,
+else the one of the last message of yours, of the first one, of the line it replaces, or of
+the goal. When none tells, the line is English.
 `standingTextOf` drops one that is empty or far too long, and the old one stays.
 
 - It lives in the `standing` row of `context_slots` as `{ text, at }`, where `at` is the

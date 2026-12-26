@@ -40,6 +40,7 @@ export type SummarizeInput = {
   readonly lockedKeys?: ReadonlyArray<SlotKey>;
   readonly lockedHeadings?: ReadonlyArray<string>;
   readonly turnSource?: 'user' | 'agent';
+  readonly personLanguage?: string | null;
 };
 
 export type SummarizerResult = {
@@ -142,6 +143,11 @@ const decisionsLine = ({ decisions }: DecisionsLineParams): string => {
 const CONSOLIDATION_REQUEST =
   'CONSOLIDATION pass: there is no new turn. Merge near-duplicate decisions and withdraw those that no longer hold, each withdraw with its reason; rewrite last_output_summary as final.';
 
+type LanguageParams = Pick<SummarizeInput, 'personLanguage'>;
+
+const standingLanguageLine = ({ personLanguage }: LanguageParams): string =>
+  `Write "standing" in ${personLanguage ?? 'English'}, every word of it. Every slot value and decision is in English.`;
+
 function buildUserPrompt(input: SummarizeInput): string {
   const slotLines = SLOT_KEYS.map((key) => {
     if (key === 'decisions' && input.decisions !== undefined) {
@@ -160,6 +166,7 @@ function buildUserPrompt(input: SummarizeInput): string {
       '',
       CONSOLIDATION_REQUEST,
       'Return the JSON object now.',
+      standingLanguageLine(input),
     ].join('\n');
   }
 
@@ -187,6 +194,7 @@ function buildUserPrompt(input: SummarizeInput): string {
     '',
     'Change decisions only through decisionOps. A decision you do not name stays as it is. Omitting a slot means it is unchanged.',
     'Return the JSON object now.',
+    standingLanguageLine(input),
   ].join('\n');
 }
 

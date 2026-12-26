@@ -159,7 +159,7 @@ one, else none. `sessionLanguageTurnRule` and `sessionLanguageRule` render its a
 title prompts (`titleReplyRulesOf`, checked by `parseGeneratedTitle` against the set language), the Ask system prompt and
 the work brief all read it. `loadPreferredLanguage` reads it for the target workspace of the turn, never the current
 one. The rule never translates the operator's words, code or commit messages. The slot summarizer stays English by
-contract, whatever the language. The Cursor parser holds a half-read "> Auto routed to ..." line
+contract, whatever the language, except its line for the person ([context-updates.md](context-updates.md#the-line-for-the-person)). The Cursor parser holds a half-read "> Auto routed to ..." line
 until it ends and emits it as its own `decision_note`, keeping the text around
 it as it was.
 
