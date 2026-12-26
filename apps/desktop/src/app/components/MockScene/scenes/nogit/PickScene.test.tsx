@@ -37,11 +37,15 @@ type MountParams = {
   readonly state: PickSceneState;
 };
 
+const TICKS = 10;
+
 const mount = async ({ state }: MountParams) => {
   render(<PickScene state={state} theme="light" />);
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1000);
-  });
+  for (let tick = 0; tick < TICKS; tick += 1) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+  }
   return within(screen.getByRole('list', { name: 'Projects' }));
 };
 

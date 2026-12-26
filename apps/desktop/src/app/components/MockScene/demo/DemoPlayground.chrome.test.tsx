@@ -6,12 +6,9 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { DemoPlayground } from './DemoPlayground';
 import { DEMO_THEME_KEY } from './demoThemeKey';
 import { HINT_PROGRESS_KEY } from './hints/hintProgressKey';
-import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { DEMO_CHAPTERS } from './demoChapters';
 import { DEMO_PROTOCOL } from './director/demoProtocol';
 import { currentPlatform } from '../../../../shared/platform';
-
-const SETUP_ID = DEFAULT_GROUP_ID;
 
 const STAGE_BOX = new DOMRect(0, 0, 1440, 900);
 
@@ -80,9 +77,10 @@ const seedDone = ({ ids }: DoneParams) => {
     HINT_PROGRESS_KEY,
     JSON.stringify(
       Object.fromEntries(
-        DEMO_CHAPTERS.filter((chapter) => [SETUP_ID, ...ids].includes(chapter.id)).map(
-          (chapter) => [chapter.id, { tried: chapter.hints.map((entry) => entry.id), epoch: 0 }],
-        ),
+        DEMO_CHAPTERS.filter((chapter) => ids.includes(chapter.id)).map((chapter) => [
+          chapter.id,
+          { tried: chapter.hints.map((entry) => entry.id), epoch: 0 },
+        ]),
       ),
     ),
   );
@@ -129,7 +127,7 @@ describe('demo playground chrome', () => {
     for (const [index, id] of ALL_IDS.entries()) {
       window.sessionStorage.clear();
       if (index > 0) {
-        seedDone({ ids: ALL_IDS.slice(1, index) });
+        seedDone({ ids: ALL_IDS.slice(0, index) });
       }
       window.history.replaceState(null, '', `/?scene=demo#${id}`);
       const view = render(<DemoPlayground />);
@@ -192,7 +190,6 @@ describe('demo playground chrome', () => {
       'open',
       'locked',
       'locked',
-      'locked',
     ]);
   });
 
@@ -221,12 +218,7 @@ describe('demo playground chrome', () => {
         .getByRole('navigation', { name: 'Playground groups' })
         .querySelectorAll('button[data-access]'),
     );
-    expect(rows.map((row) => row.getAttribute('data-access'))).toEqual([
-      'done',
-      'done',
-      'done',
-      'open',
-    ]);
+    expect(rows.map((row) => row.getAttribute('data-access'))).toEqual(['done', 'done', 'open']);
   });
 
   it('offers the Linux download to a Linux visitor', () => {
@@ -276,7 +268,7 @@ describe('demo playground chrome', () => {
     expect(screen.getByRole('heading', { level: 1 }).className).toContain('sr-only');
   });
 
-  it('shows only the four moments until the story has reached Get Goodboy', () => {
+  it('shows only the three moments until the story has reached Get Goodboy', () => {
     render(<DemoPlayground />);
     const rail = screen.getByRole('navigation', { name: 'Playground groups' });
     const rows = Array.from(rail.querySelectorAll('button[data-access]'));
@@ -305,7 +297,7 @@ describe('demo playground chrome', () => {
   });
 
   it('opens in the theme named in the url, which beats the stored one, then drops it from the url', () => {
-    seedDone({ ids: ['bring'] });
+    seedDone({ ids: ['setup'] });
     window.localStorage.setItem(DEMO_THEME_KEY, 'dark');
     window.history.replaceState(null, '', '/?scene=demo&theme=light#run');
     render(<DemoPlayground />);
@@ -404,7 +396,7 @@ describe('demo playground chrome', () => {
   });
 
   it('drops a held shortcut when another group opens before its frame is ready', () => {
-    seedDone({ ids: ['bring'] });
+    seedDone({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const first = visibleFrame();
@@ -412,7 +404,7 @@ describe('demo playground chrome', () => {
     fireEvent.keyDown(rootOf(), { key: 'k', code: 'KeyK', metaKey: isMac, ctrlKey: !isMac });
     fireEvent.click(
       within(screen.getByRole('navigation', { name: 'Playground groups' })).getByRole('button', {
-        name: /^Hand off the work/,
+        name: /^Set up Goodboy/,
       }),
     );
     const frames = Array.from(document.querySelectorAll('iframe')).filter(
@@ -443,7 +435,7 @@ describe('demo playground chrome', () => {
   });
 
   it('keeps the preloaded frame out of the focus order and takes focus back from it', () => {
-    seedDone({ ids: ['bring'] });
+    seedDone({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const shown = visibleFrame();
@@ -462,7 +454,7 @@ describe('demo playground chrome', () => {
   });
 
   it('takes focus back from a frame that grabs it while it boots, seen as the window blur', () => {
-    seedDone({ ids: ['bring'] });
+    seedDone({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     warmNext({ frame: visibleFrame() });
@@ -480,7 +472,7 @@ describe('demo playground chrome', () => {
   });
 
   it('leaves focus on the shown frame when the visitor works inside it', () => {
-    seedDone({ ids: ['bring'] });
+    seedDone({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const shown = visibleFrame();

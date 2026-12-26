@@ -171,7 +171,7 @@ const answerFor =
 
 const clickChooseFolder = (): void => {
   const button = Array.from(document.querySelectorAll<HTMLButtonElement>('form button')).find(
-    (candidate) => candidate.textContent?.startsWith('Choose folder') === true,
+    (candidate) => candidate.textContent?.startsWith('Choose a folder') === true,
   );
   button?.click();
 };
@@ -208,7 +208,7 @@ export const PickScene = ({ state, theme }: Props) => {
   return (
     <main className="flex h-screen w-screen justify-center overflow-hidden bg-background text-foreground">
       <div className="flex w-full max-w-[600px] flex-col" style={{ paddingTop: COLUMN_TOP_PX }}>
-        <NewWorkspaceForm mode="first-run" onCancel={() => undefined} />
+        <NewWorkspaceForm mode="new" onCancel={() => undefined} />
       </div>
     </main>
   );

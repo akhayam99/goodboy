@@ -8,6 +8,7 @@ import {
   type Project,
   type ProjectId,
   type ProviderId,
+  type ProviderLimits,
   type Workspace,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -19,26 +20,42 @@ import {
 } from '../../../../../features/providers/providers';
 import { storyIssuesOf } from '../story/storyIssues';
 import { SETTING_NEW_PROJECT_PARENT } from '../../../../../features/settings/settings';
-import { IDLE_CONNECT, INITIAL_CONNECT_MAP } from '../../../../../store/slices/providers/types';
+import {
+  IDLE_CONNECT,
+  INITIAL_CONNECT_MAP,
+  type ProviderConnectState,
+} from '../../../../../store/slices/providers/types';
 import { useAppStore } from '../../../../../store';
 import type { AppStore } from '../../../../../store/store';
 import { sceneClock } from '../../sceneClock';
 import { installSceneDatabase } from '../sceneDatabase';
-import { setupSceneAnswer } from './setupSceneAnswer';
+import {
+  SCENE_CODE_FOLDERS,
+  SCENE_MANY_CODE_FOLDERS,
+  SCENE_NO_CODE_FOLDERS,
+  setupSceneAnswer,
+} from './setupSceneAnswer';
 import { startSampleScout } from './startSampleScout';
 import { sampleScoutRuns } from './sampleScoutRuns';
 
-export type WizardSceneAgents = 'ready' | 'signin' | 'none' | 'error' | 'outdated';
+export type WizardSceneAgents =
+  'looking' | 'ready' | 'several' | 'signin' | 'none' | 'error' | 'outdated';
+
+export type WizardSceneCode = 'found' | 'many' | 'nothing';
 
 export type WizardSceneWorkspace = 'none' | 'repo' | 'folder';
 
 export const WIZARD_SCENE_AGENTS: ReadonlyArray<WizardSceneAgents> = [
+  'looking',
   'ready',
+  'several',
   'signin',
   'none',
   'error',
   'outdated',
 ];
+
+export const WIZARD_SCENE_CODE: ReadonlyArray<WizardSceneCode> = ['found', 'many', 'nothing'];
 
 export const WIZARD_SCENE_WORKSPACES: ReadonlyArray<WizardSceneWorkspace> = [
   'none',
@@ -150,16 +167,20 @@ const missing = ({ id, binary }: StatusParams): ProviderStatus =>
 const CLAUDE_READY = status({
   id: 'anthropic',
   binary: 'claude',
-  version: '2.1.280 (Claude Code)',
+  version: '2.1.321 (Claude Code)',
 });
-const CODEX_FOUND = status({ id: 'codex', binary: 'codex', version: 'codex-cli 0.62.0' });
+const CODEX_FOUND = status({ id: 'codex', binary: 'codex', version: 'codex-cli 0.171.0' });
 
 type Agents = {
   readonly statuses: ProviderStatuses;
   readonly auth: Partial<Record<ProviderId, AuthState>>;
 };
 
-const SIGNED_IN: AuthState = { state: 'connected', identity: 'dana@harborline.dev' };
+const SIGNED_IN: AuthState = {
+  state: 'connected',
+  identity: 'dana@harborline.dev',
+  plan: 'max',
+};
 const SIGNED_OUT: AuthState = { state: 'disconnected', identity: null };
 
 const NO_API: Pick<ProviderStatuses, 'opencode' | 'openrouter' | 'moonshot' | 'custom' | 'acp'> = {
@@ -197,10 +218,33 @@ const agentsFor = ({ agents }: AgentsParams): Agents => {
       auth: {},
     };
   }
+  if (agents === 'several') {
+    return {
+      statuses: {
+        ...BASE_AGENTS.statuses,
+        cursor: status({ id: 'cursor', binary: 'cursor-agent', version: '2026.10.09' }),
+      },
+      auth: {
+        anthropic: SIGNED_IN,
+        codex: { state: 'connected', identity: 'dana@harborline.dev', plan: 'plus' },
+        cursor: { state: 'connected', identity: 'dana@harborline.dev', plan: 'pro' },
+      },
+    };
+  }
+  if (agents === 'signin') {
+    return {
+      statuses: {
+        ...BASE_AGENTS.statuses,
+        anthropic: missing({ id: 'anthropic', binary: 'claude' }),
+      },
+      auth: { codex: SIGNED_OUT },
+    };
+  }
   if (agents === 'error') {
     return {
       statuses: {
         ...BASE_AGENTS.statuses,
+        anthropic: missing({ id: 'anthropic', binary: 'claude' }),
         codex: status({
           id: 'codex',
           binary: 'codex',
@@ -208,7 +252,7 @@ const agentsFor = ({ agents }: AgentsParams): Agents => {
           errorKind: 'exit',
         }),
       },
-      auth: { anthropic: SIGNED_IN },
+      auth: {},
     };
   }
   if (agents === 'outdated') {
@@ -247,8 +291,27 @@ type AnswerParams = {
   readonly payload: InvokeArgs | undefined;
 };
 
+type LimitParams = {
+  readonly providerId: ProviderId;
+  readonly used: number;
+};
+
+const weekOf = ({ providerId, used }: LimitParams): ProviderLimits => ({
+  providerId,
+  plan: null,
+  status: 'ok',
+  observedAt: NOW,
+  windows: [{ kind: 'weekly', model: null, status: 'ok', usedFraction: used, resetsAt: null }],
+});
+
+const SEVERAL_LIMITS = {
+  anthropic: weekOf({ providerId: 'anthropic', used: 0.62 }),
+  codex: weekOf({ providerId: 'codex', used: 0.34 }),
+};
+
 type SeedParams = AgentsParams & {
   readonly ws: WizardSceneWorkspace;
+  readonly code?: WizardSceneCode;
   readonly hasLinear: boolean;
   readonly hasGithub?: boolean;
   readonly answer?: (params: AnswerParams) => unknown;
@@ -271,23 +334,82 @@ const WITHOUT_GITHUB = {
   }) satisfies AppStore['refreshGithubConnection'],
 } satisfies Partial<AppStore>;
 
-const wizardAnswer = ({ command, payload }: AnswerParams): unknown => {
-  switch (command) {
-    case 'worktree_remote_url':
-      return 'git@github.com:harborline/payments-api.git';
-    case 'linear_fetch_assigned_issues':
-      return storyIssuesOf();
-    default:
-      return setupSceneAnswer({ command, payload });
-  }
+const CODE_ANSWER: Readonly<Record<WizardSceneCode, unknown>> = {
+  found: SCENE_CODE_FOLDERS,
+  many: SCENE_MANY_CODE_FOLDERS,
+  nothing: SCENE_NO_CODE_FOLDERS,
 };
+
+type WizardAnswerParams = {
+  readonly code: WizardSceneCode;
+};
+
+const wizardAnswerOf =
+  ({ code }: WizardAnswerParams) =>
+  ({ command, payload }: AnswerParams): unknown => {
+    switch (command) {
+      case 'find_code_folders':
+        return CODE_ANSWER[code];
+      case 'worktree_remote_url':
+        return 'git@github.com:harborline/payments-api.git';
+      case 'linear_fetch_assigned_issues':
+        return storyIssuesOf();
+      default:
+        return setupSceneAnswer({ command, payload });
+    }
+  };
+
+type SceneConnectParams = {
+  readonly detected: Agents;
+};
+
+type ShowParams = {
+  readonly next: Partial<ProviderConnectState>;
+};
+
+const CONNECT_BEAT_MS = 400;
+
+const CLI_VERSION = '1.0.0';
+
+const connectSceneAgent =
+  ({ detected }: SceneConnectParams): AppStore['connectProvider'] =>
+  async (providerId) => {
+    const show = ({ next }: ShowParams): void =>
+      useAppStore.setState((state) => ({
+        providerConnect: {
+          ...state.providerConnect,
+          [providerId]: { ...IDLE_CONNECT, ...next },
+        },
+      }));
+    const found = detected.statuses[providerId];
+    show({
+      next: { phase: 'working', step: found?.available === true ? 'login' : 'install' },
+    });
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, CONNECT_BEAT_MS);
+    });
+    const statuses: ProviderStatuses = {
+      ...detected.statuses,
+      [providerId]:
+        found?.available === true
+          ? found
+          : status({ id: providerId, binary: found?.binary ?? providerId, version: CLI_VERSION }),
+    };
+    const authResults = { ...useAppStore.getState().authResults, [providerId]: SIGNED_IN };
+    useAppStore.setState({
+      authResults,
+      providers: buildProviderList(statuses, authResults, new Set()),
+    });
+    show({ next: { phase: 'success', step: 'login', identity: SIGNED_IN.identity } });
+  };
 
 export const seedWizardScene = ({
   agents,
   ws,
+  code = 'found',
   hasLinear,
   hasGithub = true,
-  answer = wizardAnswer,
+  answer = wizardAnswerOf({ code }),
 }: SeedParams): Seeded => {
   sampleScoutRuns.cancel();
   const detected = agentsFor({ agents });
@@ -305,7 +427,8 @@ export const seedWizardScene = ({
     workspaceOverrides: {},
     settings: { ...useAppStore.getState().settings, [SETTING_NEW_PROJECT_PARENT]: CODE },
     ...(hasGithub ? WITH_GITHUB : WITHOUT_GITHUB),
-    providerStatus: detected.statuses.anthropic,
+    providerLimits: agents === 'several' ? SEVERAL_LIMITS : {},
+    providerStatus: agents === 'looking' ? null : detected.statuses.anthropic,
     codexStatus: detected.statuses.codex,
     cursorStatus: detected.statuses.cursor,
     geminiStatus: detected.statuses.gemini,
@@ -324,18 +447,10 @@ export const seedWizardScene = ({
             },
           }
         : INITIAL_CONNECT_MAP,
-    probeAgent: async () => undefined,
+    probeAgent:
+      agents === 'looking' ? () => new Promise<void>(() => undefined) : async () => undefined,
     refreshProviders: async () => undefined,
-    connectProvider: (async (providerId) => {
-      if (detected.statuses[providerId]?.available !== true) {
-        return;
-      }
-      const authResults = { ...useAppStore.getState().authResults, [providerId]: SIGNED_IN };
-      useAppStore.setState({
-        authResults,
-        providers: buildProviderList(detected.statuses, authResults, new Set()),
-      });
-    }) satisfies AppStore['connectProvider'],
+    connectProvider: connectSceneAgent({ detected }),
     cancelProviderConnect: async () => undefined,
     refreshGithubStatus: async () => undefined,
     setCurrentWorkspace: (async ({ id }) =>

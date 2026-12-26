@@ -8,6 +8,8 @@ export const STORY_ISSUE = {
   ].join('\n'),
 } as const;
 
+export const STORY_TASK = [STORY_ISSUE.title, 'Find why, fix it and add a test.'].join('\n\n');
+
 export const STORY_QUESTION = {
   text: 'What should a repeated webhook return?',
   options: ['Return the original credit', 'Reject it with a 409', 'Return 200 and log a warning'],

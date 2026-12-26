@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react';
-import { WizardFrame } from '../../../../../features/onboarding/OnboardingWizard/WizardFrame';
-import type { WizardStepId } from '../../../../../features/onboarding/OnboardingWizard/wizardSteps';
+import { FirstLaunch } from '../../../../../features/onboarding/OnboardingWizard/FirstLaunch';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
+import { clickWhenThere } from './clickWhenThere';
 import {
   SETTLED_MOTION,
   seedWizardScene,
   type WizardSceneAgents,
+  type WizardSceneCode,
   type WizardSceneWorkspace,
 } from './wizardSceneSeed';
 
 export type WizardSceneState =
-  | 'agents-ready'
-  | 'agents-signin'
+  | 'agents-looking'
+  | 'agents-several'
   | 'agents-none'
+  | 'agents-install'
+  | 'agents-signin'
   | 'agents-error'
-  | 'tools-github'
-  | 'tools-linear'
-  | 'tools-nogit'
-  | 'first-ask'
-  | 'first-task';
+  | 'code-found'
+  | 'code-many'
+  | 'code-nothing'
+  | 'first-task'
+  | 'first-explain'
+  | 'first-gitlab';
 
 type Props = {
   readonly state: WizardSceneState;
@@ -26,81 +30,51 @@ type Props = {
 };
 
 type SceneSetup = {
-  readonly step: WizardStepId;
   readonly agents: WizardSceneAgents;
-  readonly ws: WizardSceneWorkspace;
-  readonly hasLinear: boolean;
+  readonly ws?: WizardSceneWorkspace;
+  readonly code?: WizardSceneCode;
+  readonly hasLinear?: boolean;
+  readonly press?: string;
 };
 
 const SETUP: Readonly<Record<WizardSceneState, SceneSetup>> = {
-  'agents-ready': { step: 'agents', agents: 'ready', ws: 'none', hasLinear: false },
-  'agents-signin': { step: 'agents', agents: 'signin', ws: 'none', hasLinear: false },
-  'agents-none': { step: 'agents', agents: 'none', ws: 'none', hasLinear: false },
-  'agents-error': { step: 'agents', agents: 'error', ws: 'none', hasLinear: false },
-  'tools-github': { step: 'tools', agents: 'ready', ws: 'repo', hasLinear: false },
-  'tools-linear': { step: 'tools', agents: 'ready', ws: 'repo', hasLinear: false },
-  'tools-nogit': { step: 'tools', agents: 'ready', ws: 'folder', hasLinear: false },
-  'first-ask': { step: 'first-session', agents: 'ready', ws: 'repo', hasLinear: true },
-  'first-task': { step: 'first-session', agents: 'ready', ws: 'repo', hasLinear: true },
-};
-
-type ClickParams = {
-  readonly name: string;
-};
-
-const clickButton = ({ name }: ClickParams): void => {
-  const button = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
-    (candidate) => candidate.getAttribute('aria-label') === name || candidate.textContent === name,
-  );
-  button?.click();
-};
-
-const FOLLOW_UP: Partial<Readonly<Record<WizardSceneState, string>>> = {
-  'tools-linear': 'Connect Linear',
-  'agents-error': 'Show output',
-  'first-ask': 'Ask about the code',
-  'first-task': 'Pick an issue',
+  'agents-looking': { agents: 'looking' },
+  'agents-several': { agents: 'several' },
+  'agents-none': { agents: 'none' },
+  'agents-install': { agents: 'none', press: 'Codex' },
+  'agents-signin': { agents: 'signin', press: 'Codex' },
+  'agents-error': { agents: 'error', press: 'Codex' },
+  'code-found': { agents: 'ready' },
+  'code-many': { agents: 'ready', code: 'many' },
+  'code-nothing': { agents: 'ready', code: 'nothing' },
+  'first-task': { agents: 'ready', ws: 'repo', hasLinear: true, press: 'Retried webhooks' },
+  'first-explain': { agents: 'ready', ws: 'repo', press: 'Explain how acme-web works' },
+  'first-gitlab': { agents: 'ready', ws: 'repo', press: 'Connect GitLab' },
 };
 
 type Seeded = ReturnType<typeof seedWizardScene>;
 
 export const WizardStepScene = ({ state, theme }: Props) => {
   const [seeded, setSeeded] = useState<Seeded | null>(null);
-  const setup = SETUP[state];
 
   useEffect(() => {
     applyDocumentTheme({ theme });
-    const { agents, ws, hasLinear } = SETUP[state];
-    setSeeded(seedWizardScene({ agents, ws, hasLinear }));
+    const { agents, ws = 'none', code = 'found', hasLinear = false } = SETUP[state];
+    setSeeded(seedWizardScene({ agents, ws, code, hasLinear }));
   }, [state, theme]);
 
   useEffect(() => {
-    const name = FOLLOW_UP[state];
-    if (seeded === null || name === undefined) {
-      return;
-    }
-    const timer = window.setTimeout(() => clickButton({ name }), 300);
-    return () => window.clearTimeout(timer);
+    const name = SETUP[state].press;
+    return seeded === null || name === undefined ? undefined : clickWhenThere({ name });
   }, [seeded, state]);
 
   if (seeded === null) {
     return null;
   }
-  const { workspace, folders } = seeded;
   return (
     <>
       <style>{SETTLED_MOTION}</style>
-      <WizardFrame
-        mode="full"
-        start={setup.step}
-        providersConnected={1}
-        hasWorkspace={workspace !== null}
-        workspace={workspace}
-        workspaceId={workspace?.id ?? null}
-        projectCount={folders.length}
-        projects={folders}
-        onClose={() => undefined}
-      />
+      <FirstLaunch workspaceId={seeded.workspace?.id ?? null} onClose={() => undefined} />
     </>
   );
 };

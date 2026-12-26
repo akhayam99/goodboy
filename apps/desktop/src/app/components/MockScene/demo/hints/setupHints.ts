@@ -1,103 +1,110 @@
-import {
-  WIZARD_STEPS,
-  type WizardStepId,
-} from '../../../../../features/onboarding/OnboardingWizard/wizardSteps';
+import type { WizardStepId } from '../../../../../features/onboarding/OnboardingWizard/wizardSteps';
+import { NAMES } from '../../../../../shared/utils/names';
 import type { AppStore } from '../../../../../store/store';
-import { STORY_KEY_FIELD } from '../../scenes/story/storyKeyField';
+import { STORY_TASK } from '../../scenes/story/storyContent';
+import { STORY_SESSION_ID } from '../../scenes/story/storySessionId';
 import { always } from './always';
 import type { BlockParams, DemoHint, HintCheck } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isAnyControl } from './isAnyControl';
 
 const WIZARD = '[aria-label="Goodboy setup"]';
-const CODEX_SIGN_IN = '[data-step="agents"] [data-demo-anchor="setup-agent-signin"]';
-const AGENTS_CONTINUE = '[data-step="agents"] [data-demo-anchor="setup-continue"]';
-const WORKSPACE_CREATE = '[data-step="workspace"] [data-demo-anchor="setup-create"]';
-const OPEN_TOOLS = '[data-step="first-session"] [data-demo-anchor="setup-open-tools"]';
-const LINEAR_CONNECT = '[data-step="tools"] button[aria-label="Connect Linear"]';
-const TOOLS_CONTINUE = '[data-step="tools"] [data-demo-anchor="setup-continue"]';
-const TASK_ROW = '[role="option"][aria-label^="HBL-412 "]';
+const AGENTS = `${WIZARD} [data-demo-anchor="setup-agents"]`;
+const USE = `${WIZARD}[data-step="workspace"] [data-demo-anchor="setup-use"]:not([disabled])`;
+const LINEAR = `${WIZARD}[data-step="first-session"] button[aria-label="Connect Linear"]`;
+const START = `${WIZARD} [data-demo-anchor="setup-first-start"]:not([disabled])`;
 
 type StateParams = {
   readonly state: AppStore;
 };
 
-type RootParams = {
-  readonly root: Document;
+type SelectorParams = {
+  readonly selector: string;
 };
 
 type StepParams = {
   readonly step: WizardStepId;
 };
 
-type FirstParams = RootParams & {
-  readonly selectors: ReadonlyArray<string>;
-};
+const isShown =
+  ({ selector }: SelectorParams): HintCheck =>
+  ({ root }) =>
+    hasElement({ root, selector });
 
-const stepIndexOf = ({ root }: RootParams): number => {
-  const step = root.querySelector(WIZARD)?.getAttribute('data-step');
-  return WIZARD_STEPS.findIndex((entry) => entry === step);
-};
+const isOffPath = ({ target }: BlockParams): boolean => isAnyControl({ target });
 
-const isPastStep =
+const isAtStep =
   ({ step }: StepParams): HintCheck =>
   ({ root }) =>
-    stepIndexOf({ root }) > WIZARD_STEPS.indexOf(step);
+    hasElement({ root, selector: `${WIZARD}[data-step="${step}"]` });
 
-const firstPresent = ({ root, selectors }: FirstParams): string | null =>
-  selectors.find((selector) => hasElement({ root, selector })) ?? null;
+const hasLinear = ({ state }: StateParams): boolean =>
+  Object.values(state.workspaceIntegrations)
+    .flat()
+    .some((binding) => binding.provider === 'linear');
 
-const AGENTS_PATH = [CODEX_SIGN_IN, AGENTS_CONTINUE];
-const CREATE_PATH = [WORKSPACE_CREATE, OPEN_TOOLS, AGENTS_CONTINUE];
-const LINEAR_PATH = [LINEAR_CONNECT, STORY_KEY_FIELD, TOOLS_CONTINUE, ...CREATE_PATH];
+const isTaskWritten = ({ state }: StateParams): boolean =>
+  state.currentWorkspaceId !== null &&
+  state.sessionDrafts[state.currentWorkspaceId]?.workflowGoal === STORY_TASK;
 
-const hasCodex = ({ state }: StateParams): boolean =>
-  state.providers.some(
-    (provider) => provider.id === 'codex' && provider.connection === 'connected',
-  );
+const hasRun = ({ state }: StateParams): boolean =>
+  state.sessions.some((session) => session.id === STORY_SESSION_ID);
 
-const isLanded = ({ root }: RootParams): boolean =>
-  !hasElement({ root, selector: WIZARD }) && hasElement({ root, selector: TASK_ROW });
+const hasScout = ({ state }: StateParams): boolean =>
+  (state.autoTreeViews[STORY_SESSION_ID]?.[0]?.delegations ?? []).length > 0;
 
-const isOffPath = ({ target }: BlockParams): boolean =>
-  isAnyControl({ target }) || target.closest('[role="option"]') !== null;
+const hasQuestion = ({ state }: StateParams): boolean =>
+  (state.sessionOpenQuestions[STORY_SESSION_ID] ?? []).length > 0;
 
 export const SETUP_HINTS: ReadonlyArray<DemoHint> = [
   {
-    id: 'setup-agents',
-    instruction: 'Claude is signed in. Press **Sign in** on Codex to add a second agent.',
-    working: [{ text: 'Claude stays your default agent', when: always }],
+    id: 'pick-agent',
+    instruction: 'Press the agent that works first.',
+    working: [{ text: 'Looking for your code', when: always }],
     limitMs: 8000,
-    chain: { selector: AGENTS_CONTINUE, delayMs: 800 },
     beat: 0,
-    anchor: ({ root }) => firstPresent({ root, selectors: AGENTS_PATH }),
+    anchor: AGENTS,
     isBlocked: isOffPath,
-    revealWhen: ({ root }) => firstPresent({ root, selectors: AGENTS_PATH }) !== null,
-    doneWhen: ({ state, root }) =>
-      hasCodex({ state }) && stepIndexOf({ root }) > WIZARD_STEPS.indexOf('agents'),
+    revealWhen: isShown({ selector: AGENTS }),
+    doneWhen: isAtStep({ step: 'workspace' }),
   },
   {
-    id: 'setup-create',
-    instruction:
-      'Press **Create** to keep payments-api, ledger-core and notify-relay together in Harborline.',
-    working: [{ text: 'Harborline needs an issue source', when: always }],
+    id: 'use-workspace',
+    instruction: 'Press **Use Harborline**, where you worked last.',
+    working: [{ text: 'Making your workspace', when: always }],
     limitMs: 8000,
-    chain: { selector: OPEN_TOOLS, delayMs: 900 },
     beat: 0,
-    anchor: ({ root }) => firstPresent({ root, selectors: CREATE_PATH }),
+    anchor: USE,
     isBlocked: isOffPath,
-    revealWhen: ({ root }) => firstPresent({ root, selectors: CREATE_PATH }) !== null,
-    doneWhen: isPastStep({ step: 'first-session' }),
+    revealWhen: isShown({ selector: USE }),
+    doneWhen: isAtStep({ step: 'first-session' }),
   },
   {
-    id: 'setup-linear',
-    instruction: 'Press **Connect** on Linear to bring its issues into Goodboy.',
-    working: [{ text: 'Goodboy checks the demo key with Linear', when: always }],
-    limitMs: 8000,
+    id: 'connect-tool',
+    instruction: 'Press **Linear** to bring your issues in.',
+    working: [
+      { text: 'Linear makes a key for the demo', when: always },
+      { text: 'Writing a task for you', when: hasLinear },
+    ],
+    limitMs: 10_000,
     beat: 0,
-    anchor: ({ root }) => firstPresent({ root, selectors: LINEAR_PATH }),
+    anchor: LINEAR,
     isBlocked: isOffPath,
-    revealWhen: ({ root }) => firstPresent({ root, selectors: LINEAR_PATH }) !== null,
-    doneWhen: isLanded,
+    revealWhen: isShown({ selector: LINEAR }),
+    doneWhen: isTaskWritten,
+  },
+  {
+    id: 'start',
+    instruction: `The task is written. Press **${NAMES.start}**.`,
+    working: [
+      { text: 'The Lead reads the task', when: always },
+      { text: 'A Scout looks for the cause', when: hasScout },
+    ],
+    limitMs: 10_000,
+    beat: 0,
+    anchor: START,
+    isBlocked: isOffPath,
+    revealWhen: isShown({ selector: START }),
+    doneWhen: ({ state }) => hasRun({ state }) && hasQuestion({ state }),
   },
 ];
