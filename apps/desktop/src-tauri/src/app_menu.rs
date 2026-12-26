@@ -135,12 +135,12 @@ const GO_ROWS: &[Row] = &[
     command("menu.home", "Home", None),
     command("place.2", "Board", Some("ctrl+Digit2")),
     command("menu.tasks", "Tasks", None),
-    command("menu.workflows", "Workflows", None),
     command("menu.chat", "Chat", None),
     command("menu.calendar", "Calendar", None),
     command("menu.workspace", "Workspace", None),
-    command("menu.voice", "Voice", None),
     command("menu.connections", "Accounts", None),
+    SEPARATOR,
+    command("menu.workflows", "Workflows", None),
     command("menu.impact", "Impact", None),
     command("menu.notifications", "Notifications", None),
     SEPARATOR,
@@ -589,7 +589,7 @@ mod tests {
     }
 
     #[test]
-    fn lists_the_go_menu_destinations_in_the_order_of_the_destination_list() {
+    fn lists_the_go_menu_in_the_order_of_the_column_then_the_other_pages() {
         let ids: Vec<&str> = GO_ROWS
             .iter()
             .filter_map(|row| match row {
@@ -605,12 +605,11 @@ mod tests {
                 "menu.home",
                 "place.2",
                 "menu.tasks",
-                "menu.workflows",
                 "menu.chat",
                 "menu.calendar",
                 "menu.workspace",
-                "menu.voice",
                 "menu.connections",
+                "menu.workflows",
                 "menu.impact",
                 "menu.notifications",
                 "terminal.studio",
@@ -620,13 +619,13 @@ mod tests {
     }
 
     #[test]
-    fn groups_the_go_menu_as_history_then_places_then_tools() {
+    fn groups_the_go_menu_as_history_then_places_then_pages_then_tools() {
         let separators: Vec<usize> = GO_ROWS
             .iter()
             .enumerate()
             .filter_map(|(index, row)| (*row == SEPARATOR).then_some(index))
             .collect();
-        assert_eq!(separators, vec![2, 14]);
+        assert_eq!(separators, vec![2, 10, 14]);
     }
 
     #[test]

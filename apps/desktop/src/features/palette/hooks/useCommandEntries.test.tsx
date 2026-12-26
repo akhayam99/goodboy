@@ -325,7 +325,7 @@ describe('the palette Go to rows', () => {
       ['Mail', undefined],
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
-      ['Workspace', undefined],
+      ['Workspace', 'place.6'],
       ['Voice', undefined],
     ]);
   });

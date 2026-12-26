@@ -37,7 +37,7 @@
   "apps/desktop/src/features/worktree/worktree.ts": 953,
   "apps/desktop/src/shared/components/PromptField/index.tsx": 261,
   "apps/desktop/src/shared/components/RoutingPicker/RoutingPickerBody.tsx": 430,
-  "apps/desktop/src/shared/keyboard/registry.ts": 675,
+  "apps/desktop/src/shared/keyboard/registry.ts": 647,
   "apps/desktop/src/store/slices/artifacts/artifactScoutRun.ts": 852,
   "apps/desktop/src/store/slices/turn/turnHelpers.ts": 1050,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 659,

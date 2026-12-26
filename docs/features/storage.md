@@ -8,7 +8,7 @@ Open the page at **Settings › This Mac › Storage**, or from **Clean up in St
 
 ### Cleanup
 
-Clean every other leftover from one list. **Cleanup** sits under **Worktrees** and **Branch cleanup** in **Storage**. It lists the worktrees of merged pull requests, temporary folders, safety copies, test copies and browser data. The folders of archived and deleted sessions are only in **Worktrees**, so nothing is offered twice. With nothing else to clean the section is not there. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
+Clean every other leftover from one list. **Cleanup** sits under **Worktrees** and **Branch cleanup** in **Storage**. It lists the worktrees of merged pull requests, temporary folders, safety copies, test copies and browser data. The folders of archived and deleted sessions are only in **Worktrees**, so nothing is offered twice. It follows the workspace you picked at the top and never ticks anything outside it. **Show the whole Mac** opens the rest. With nothing else to clean the section is not there. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
 
 - Every row starts ticked. Untick what you want to keep, then click **Clean 5 items · 1.2 GB**. Nothing goes until you click.
 - Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.

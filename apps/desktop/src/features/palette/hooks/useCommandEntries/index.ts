@@ -204,7 +204,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         kind: 'action',
         group: 'action',
         icon: RotateCcw,
-        shortcut: 'ask.reset',
         run: () => {
           requestAskReset({ sessionId });
         },

@@ -17,7 +17,6 @@ import { startWorkFromAsk } from '../../startWorkFromAsk';
 import { useAskActionFacts } from '../../hooks/useAskActionFacts';
 import { useAskChipOpen } from '../../hooks/useAskChipOpen';
 import { useAskResetRequest } from '../../hooks/useAskResetRequest';
-import { useAskResetShortcut } from '../../hooks/useAskResetShortcut';
 import { useAskRightNow } from '../../hooks/useAskRightNow';
 import { AskComposer } from '../AskDrawer/AskComposer';
 import { AskTurn } from '../AskDrawer/AskTurn';
@@ -89,7 +88,6 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
     requestAskFocus();
   }, [isAnyStreaming, newAskThread, sessionId]);
 
-  useAskResetShortcut({ onReset: reset });
   useAskResetRequest({ sessionId, onReset: reset });
 
   const thread = useMemo(
@@ -166,7 +164,6 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
       <IconButton
         icon={RotateCcw}
         label={NAMES.newQuestion}
-        shortcut="ask.reset"
         disabled={isAnyStreaming || turns.length === 0}
         onClick={reset}
       />

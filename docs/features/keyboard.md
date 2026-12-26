@@ -13,7 +13,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
 - Drag a shell tab to reorder it, out of the strip to split it into a new Terminal panel beside or below, or onto another strip to join it. You can have three Terminal panels. **Split right**, **Split down** and ⌘K do the same without the mouse, or press Shift+Enter on a tab, choose with the arrows, then Enter. ⌘Z undoes it. Each Terminal panel then moves like any other panel, and its + adds a shell to that panel.
-- **⌘T** adds a tab in place. **⌘N** opens a picker of folders and existing worktrees, one row each with the project and the branch. Type to filter.
+- **⌘T** adds a tab in place. **+** opens a picker of folders and existing worktrees, one row each with the project and the branch. Type to filter.
 - Drag a dock tab to the foot of the page to run it under the page, on any page. The preview shows the final layout before you let go, **Esc** puts everything back and **⌘Z** undoes the move. With the keyboard, focus the tab, press **Enter**, walk the targets with the arrow keys and press **Enter** again.
 - In the dock the header has one scope picker (project, then branch). **+** adds a tab in the current scope.
 
@@ -91,7 +91,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘⌥A**            | The list of runs of the session.                                                                                                                |
 | **⌘⌥W**            | The same: Runs opens the list of runs.                                                                                                          |
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
-| **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
+| **⌃1** to **⌃8**   | Open a place of the sidebar, in its order, Home to Settings. **Ctrl+Shift+1** to **8** off macOS.                                               |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Do what the back button of a session page does. On a session tab ⌘↑ goes to Home and Esc does nothing. A workflow goes to the list.             |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |

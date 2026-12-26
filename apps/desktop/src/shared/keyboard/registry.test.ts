@@ -37,25 +37,10 @@ describe('shortcut registry', () => {
     }
   });
 
-  it('gives cmd+N one meaning per place: new session, or new where you are', () => {
-    const byScope = new Map(
-      entries
-        .filter(([, entry]) => entry.combo === 'cmd+KeyN')
-        .map(([id, entry]) => [domainOf(entry), id] as const),
-    );
+  it('gives cmd+N one meaning, a new session, and a new workspace where none is open', () => {
+    const holders = entries.filter(([, entry]) => entry.combo === 'cmd+KeyN').map(([id]) => id);
 
-    expect(Object.fromEntries(byScope)).toEqual({
-      global: 'session.new',
-      ask: 'ask.reset',
-      overview: 'overview.newHere',
-      chatPage: 'chat.newHere',
-      terminalPanel: 'terminal.newHere',
-      workspaces: 'home.newWorkspace',
-    });
-    expect(SHORTCUTS['ask.reset'].label).toBe('New question');
-    expect(SHORTCUTS['chat.newHere'].label).toBe('New chat');
-    expect(SHORTCUTS['terminal.newHere'].label).toBe('New terminal');
-    expect(SHORTCUTS['home.newWorkspace'].label).toBe('New workspace');
+    expect(holders).toEqual(['session.new', 'home.newWorkspace']);
   });
 
   it('lets only scoped undo and scoped new override their global chord', () => {

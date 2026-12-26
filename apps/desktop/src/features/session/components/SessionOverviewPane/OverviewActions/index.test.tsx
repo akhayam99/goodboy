@@ -99,10 +99,10 @@ describe('OverviewActions', () => {
     await expect(started).resolves.toEqual({ text: '' });
   });
 
-  it('opens the menu with the contextual new chord, and the drawer only on a pick', async () => {
+  it('opens the drawer only on a pick, and takes no key from New session', async () => {
     render(<OverviewActions session={SESSION} />);
 
-    await act(async () => pressShortcut({ id: 'overview.newHere' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New in this session' }));
     expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(0);
     expect(openedKind()).toBeNull();
 

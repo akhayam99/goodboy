@@ -318,7 +318,7 @@ describe('the Chat door', () => {
 });
 
 describe('the Chat page new chat chord', () => {
-  it('starts a new chat and never a new session', async () => {
+  it('leaves New session its key, here too', async () => {
     await renderStudio();
     const newSession = vi.fn();
     const stop = registerShortcut('session.new', newSession);
@@ -330,8 +330,8 @@ describe('the Chat page new chat chord', () => {
     });
     stop();
 
-    expect(openedChat()).toBeNull();
-    expect(newSession).not.toHaveBeenCalled();
+    expect(openedChat()).not.toBeNull();
+    expect(newSession).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the new chat room and no rail on the first visit', async () => {

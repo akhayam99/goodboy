@@ -6,7 +6,6 @@ import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
-import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { isBranchlessSession } from '../../../../shared/utils/isBranchlessSession';
 import { useAppStore } from '../../../../store';
 import { mountIdOfWorktreeKey } from '../../../../store/slices/terminal/terminalWorktree';
@@ -106,7 +105,6 @@ export const TerminalDrawerBody = ({
     onArm: closeArm.arm,
     isEnabled: panel.isFocused,
   });
-  useShortcut('terminal.newHere', openTerminalHere, !isGone && panel.isFocused);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['terminal.newTab'] })) {

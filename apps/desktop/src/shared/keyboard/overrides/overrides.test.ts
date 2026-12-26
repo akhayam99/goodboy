@@ -36,15 +36,17 @@ describe('conflict detection', () => {
   });
 
   it('lets two different places share a chord and blocks the same place', () => {
-    const overrides = { 'terminal.newHere': 'cmd+alt+KeyZ' };
+    const overrides = { 'terminal.renameTab': 'cmd+alt+KeyZ' };
 
-    expect(findComboConflict({ id: 'chat.newHere', combo: 'cmd+alt+KeyZ', overrides })).toBeNull();
+    expect(
+      findComboConflict({ id: 'browser.newTab', combo: 'cmd+alt+KeyZ', overrides }),
+    ).toBeNull();
     expect(
       findComboConflict({ id: 'terminal.closeTab', combo: 'cmd+alt+KeyZ', overrides }),
     ).toEqual({
       kind: 'clash',
-      otherId: 'terminal.newHere',
-      label: SHORTCUTS['terminal.newHere'].label,
+      otherId: 'terminal.renameTab',
+      label: SHORTCUTS['terminal.renameTab'].label,
     });
   });
 

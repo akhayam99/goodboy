@@ -26,7 +26,7 @@ export const StoragePage = () => {
     <div className="flex flex-col gap-section">
       <WorktreeSection scope={scope} />
       {scope.kind === 'removed' ? null : <BranchesPage scope={scope} />}
-      <CleanupSection />
+      <CleanupSection scope={scope} />
       <ArtifactSection scope={scope} />
       <StorageHistory />
       <OtherToolsSection />
