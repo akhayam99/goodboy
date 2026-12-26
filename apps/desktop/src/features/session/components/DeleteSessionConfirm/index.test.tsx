@@ -14,7 +14,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Button } from '@goodboy/ui';
-import { aSession } from '@goodboy/types/testing';
+import { aSession, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -33,6 +33,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  onClose.mockClear();
   await resetStoryStore();
   stubStoryInvoke({ workflows_for_session: () => [], cleanup_trash: [] });
   useAppStore.setState({
@@ -44,12 +45,14 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+const onClose = vi.fn();
+
 const mount = () => {
   const result = render(
     <ToastProvider>
       <DeleteSessionConfirm
         session={session}
-        onClose={() => undefined}
+        onClose={onClose}
         trigger={({ arm }) => <Button onClick={arm}>Delete session</Button>}
       />
     </ToastProvider>,
@@ -77,6 +80,38 @@ describe('DeleteSessionConfirm', () => {
     mount();
     screen.getByText('Kept: cost.');
     expect(screen.queryByText(/Kept: branches/)).toBeNull();
+  });
+
+  it('says that the agents at work are stopped first', () => {
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [session.id]: [
+          anAgent({ sessionId: session.id, status: 'running' }),
+          anAgent({ sessionId: session.id, status: 'running' }),
+        ],
+      },
+    });
+    mount();
+    screen.getByText('Stops 2 agents first.');
+  });
+
+  it('says nothing about agents when none is at work', () => {
+    mount();
+    expect(screen.queryByText(/^Stops /)).toBeNull();
+  });
+
+  it('stays open with the reason when the session could not be deleted', async () => {
+    useAppStore.setState({
+      deleteTask: async () => {
+        throw new Error("An agent didn't stop, so the session stays where it was.");
+      },
+    });
+    mount();
+    const dialog = screen.getByRole('dialog', { name: `Delete ${session.goal}?` });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete session' }));
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toBe("An agent didn't stop, so the session stays where it was.");
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('Escape returns focus to the unchanged trigger', async () => {

@@ -110,6 +110,7 @@ export const storyDbStubs = () => ({
   renameSession: vi.fn(async () => true),
   deleteSession: storySpies.deleteSession,
   purgeSessionForDelete: vi.fn(async () => undefined),
+  isSessionDeleted: vi.fn(async () => false),
   archiveSession: vi.fn(async () => undefined),
   unarchiveSession: vi.fn(async () => undefined),
   markSessionOpened: storySpies.markSessionOpened,

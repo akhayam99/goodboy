@@ -11,7 +11,7 @@ type Params = {
 
 export const isSessionGone = async ({ ctx, tree }: Params): Promise<boolean> => {
   const rows = await ctx.db.select<{ readonly id: string }>(
-    'SELECT id FROM sessions WHERE id = ? LIMIT 1',
+    'SELECT id FROM sessions WHERE id = ? AND deleted_at IS NULL LIMIT 1',
     [tree.sessionId],
   );
   return rows.length === 0;

@@ -8909,9 +8909,6 @@
   },
   "apps/desktop/src/store/slices/sessions/deleteTask.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    },
-    "@typescript-eslint/naming-convention": {
       "count": 1
     },
     "@typescript-eslint/strict-boolean-expressions": {
