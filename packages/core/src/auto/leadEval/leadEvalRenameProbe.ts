@@ -4,7 +4,7 @@ import { buildMountsLine } from '../mountsLine';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
 
 const RENAME_REPLY =
-  '<<branch-rename from="hl/pay-142-names" to="fix/pay-142-english-names">><</branch-rename>>';
+  '<<branch-rename mount="m1" from="hl/pay-142-names" to="fix/pay-142-english-names">><</branch-rename>>';
 
 export const leadEvalRenameProbe = (): LeadEvalProbeResult => {
   const line = buildMountsLine({

@@ -240,6 +240,7 @@ describe('a branch rename the Lead or the git job asks for', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'renameBranch', from: 'hl/loading-race', to: 'fix/loading-race' },
     });
     disk.branches[WEB_TREE] = 'fix/loading-race';
@@ -276,6 +277,7 @@ describe('a branch rename the Lead or the git job asks for', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'renameBranch', from: 'hl/loading-race', to: 'hl/refunds-total' },
     });
 
@@ -294,6 +296,7 @@ describe('a branch rename the Lead or the git job asks for', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'renameBranch', from: 'hl/loading-fix', to: 'fix/loading-race' },
     });
 
@@ -305,6 +308,7 @@ describe('a branch rename the Lead or the git job asks for', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'renameBranch', from: 'hl/nothing', to: 'fix/nothing' },
     });
 
@@ -316,11 +320,126 @@ describe('a branch rename the Lead or the git job asks for', () => {
   });
 });
 
+describe('one branch name in two projects', () => {
+  const FROM = 'hl/loading-race';
+  const TO = 'fix/loading-race';
+
+  const share = async (): Promise<void> => {
+    await storySqlite().execute('UPDATE session_worktrees SET branch = ? WHERE id = ?', [
+      FROM,
+      API_MOUNT,
+    ]);
+    disk.branches[API_TREE] = FROM;
+    await getState().loadSessionMounts({ sessionId: SESSION_ID });
+  };
+
+  type RenameParams = { readonly mount?: string; readonly workMountId: string };
+
+  const rename = ({ mount, workMountId }: RenameParams) =>
+    performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      workMountId,
+      action: {
+        kind: 'renameBranch',
+        from: FROM,
+        to: TO,
+        ...(mount === undefined ? {} : { mount }),
+      },
+    });
+
+  const renamedRoots = () =>
+    calls
+      .filter((call) => call.command === 'branch_rename_checked')
+      .map((call) => call.args)
+      .map((args) => JSON.stringify(args).match(/"repoRoot":"([^"]+)"/)?.[1]);
+
+  it('renames in the area the action names, wherever the agent works', async () => {
+    await share();
+
+    const outcome = await rename({ mount: 'web-app', workMountId: API_MOUNT });
+
+    expect(outcome.line).toBe(`Renamed the branch ${FROM} to ${TO} in web-app`);
+    expect(renamedRoots()).toEqual(['/repo/web-app']);
+    expect(await storedBranches()).toContainEqual(
+      expect.objectContaining({ name: 'payments-api', branch: FROM }),
+    );
+  });
+
+  it('takes the area the agent works in when an older action names none', async () => {
+    await share();
+
+    const outcome = await rename({ workMountId: WEB_MOUNT });
+
+    expect(outcome.kind).toBe('done');
+    expect(renamedRoots()).toEqual(['/repo/web-app']);
+  });
+
+  it('renames both, one after the other, also when none is named', async () => {
+    await share();
+
+    await rename({ workMountId: WEB_MOUNT });
+    disk.branches[WEB_TREE] = TO;
+    const second = await rename({ workMountId: WEB_MOUNT });
+
+    expect(second.kind).toBe('done');
+    expect(renamedRoots()).toEqual(['/repo/web-app', '/repo/payments-api']);
+  });
+
+  it('asks which one when nothing tells, and renames nothing', async () => {
+    await share();
+
+    const outcome = await rename({ workMountId: 'mount-elsewhere' });
+
+    expect(outcome).toEqual({
+      kind: 'failed',
+      line: `Could not rename the branch ${FROM} to ${TO}: more than one area is on ${FROM}. Name one by its id: ${API_MOUNT} (payments-api), ${WEB_MOUNT} (web-app)`,
+    });
+    expect(renamedRoots()).toEqual([]);
+  });
+
+  it('never moves on to another area when the named one is on another branch', async () => {
+    const outcome = await rename({ mount: 'payments-api', workMountId: WEB_MOUNT });
+
+    expect(outcome.line).toContain(`payments-api is not on a branch called ${FROM}`);
+    expect(renamedRoots()).toEqual([]);
+  });
+
+  it('says it is done when a named rename comes twice', async () => {
+    await rename({ mount: 'web-app', workMountId: WEB_MOUNT });
+    disk.branches[WEB_TREE] = TO;
+
+    const again = await rename({ mount: 'web-app', workMountId: WEB_MOUNT });
+
+    expect(again).toEqual({ kind: 'already', line: `Already on ${TO}: web-app` });
+    expect(renamedRoots()).toHaveLength(1);
+  });
+});
+
 describe('dropping an area', () => {
+  it('asks which one when two areas have the same name, and removes nothing', async () => {
+    await storySqlite().execute('UPDATE session_worktrees SET mount_name = ? WHERE id = ?', [
+      'web-app',
+      API_MOUNT,
+    ]);
+
+    const outcome = await performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
+      action: { kind: 'dropArea', mount: 'web-app' },
+    });
+
+    expect(outcome.kind).toBe('failed');
+    expect(outcome.line).toContain('more than one area has that name');
+    expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
+  });
+
   it('unmounts it, removes the folder and deletes an empty run branch with its restore handle', async () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
 
@@ -359,6 +478,7 @@ describe('dropping an area', () => {
     await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
     const entry = getState().deletedBranches[WORKSPACE_ID]?.[0];
@@ -382,6 +502,7 @@ describe('dropping an area', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
 
@@ -399,6 +520,7 @@ describe('dropping an area', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
 
@@ -412,6 +534,7 @@ describe('dropping an area', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
 
@@ -427,6 +550,7 @@ describe('dropping an area', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: API_MOUNT },
     });
 
@@ -441,6 +565,7 @@ describe('dropping an area', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: API_MOUNT },
     });
 
@@ -453,6 +578,7 @@ describe('dropping an area', () => {
     await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
     calls.length = 0;
@@ -460,6 +586,7 @@ describe('dropping an area', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
 
@@ -471,6 +598,7 @@ describe('dropping an area', () => {
     const outcome = await performAreaAction({
       getState,
       sessionId: SESSION_ID,
+      workMountId: WEB_MOUNT,
       action: { kind: 'dropArea', mount: 'notify-relay' },
     });
 
