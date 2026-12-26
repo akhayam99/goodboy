@@ -1,4 +1,5 @@
 import { READ_ONLY_UNHELD_REASONS } from './READ_ONLY_UNHELD_REASONS';
+import { httpStatusesOf } from './httpStatusesOf';
 import { parseUsageLimitResetAt } from './parseUsageLimitResetAt';
 import type { ModelUnavailableAction, ProviderErrorClassification } from './types';
 import { withoutCliNoise } from './withoutCliNoise';
@@ -21,7 +22,6 @@ const AUTH_ERROR_PATTERNS = [
   /please log in/i,
   /please sign in/i,
   /unauthenticated/i,
-  /\b401\b/,
   /unauthorized/i,
   /login required/i,
   /not signed in/i,
@@ -78,6 +78,7 @@ const TIMEOUT_PATTERNS = [
 
 const USAGE_LIMIT_PATTERNS = [
   /usage limit/i,
+  /\b5-hour limit reached\b/i,
   /\bhit your (?:\w+ ){0,3}limit\b/i,
   /\bout of extra usage\b/i,
   /\bquota exceeded\. check your plan\b/i,
@@ -89,11 +90,10 @@ const RATE_LIMIT_PATTERNS = [
   /rate.?limit/i,
   /quota exceeded/i,
   /exceeded your quota/i,
-  /token limit/i,
-  /limit reached/i,
+  /(?<!\bmodel )token limit/i,
+  /(?<!\b(?:context|context window|thread) )limit reached/i,
   /too many requests/i,
   /\bresource_exhausted\b/i,
-  /\b429\b/,
 ];
 
 const UNREACHABLE_PATTERNS = [
@@ -113,8 +113,9 @@ const UNREACHABLE_PATTERNS = [
   /error sending request/i,
   /stream disconnected before completion/i,
   /unable to connect to api/i,
-  /\b50[234]\b/,
 ];
+
+const UNREACHABLE_STATUSES = [502, 503, 504];
 
 export const classifyProviderError = ({ message: said }: Params): ProviderErrorClassification => {
   const message = withoutCliNoise({ text: said });
@@ -125,7 +126,8 @@ export const classifyProviderError = ({ message: said }: Params): ProviderErrorC
       reason: READ_ONLY_UNHELD_REASONS.find((reason) => reason === unheld) ?? null,
     };
   }
-  if (AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message))) {
+  const statuses = httpStatusesOf({ message });
+  if (statuses.has(401) || AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message))) {
     return { kind: 'authentication' };
   }
 
@@ -169,11 +171,14 @@ export const classifyProviderError = ({ message: said }: Params): ProviderErrorC
     };
   }
 
-  if (RATE_LIMIT_PATTERNS.some((pattern) => pattern.test(message))) {
+  if (statuses.has(429) || RATE_LIMIT_PATTERNS.some((pattern) => pattern.test(message))) {
     return { kind: 'rate_limit' };
   }
 
-  if (UNREACHABLE_PATTERNS.some((pattern) => pattern.test(message))) {
+  if (
+    UNREACHABLE_STATUSES.some((status) => statuses.has(status)) ||
+    UNREACHABLE_PATTERNS.some((pattern) => pattern.test(message))
+  ) {
     return { kind: 'unreachable' };
   }
 
