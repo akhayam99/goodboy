@@ -98,8 +98,17 @@ describe('What Goodboy sends', () => {
       part.getAttribute('data-send-part'),
     );
     expect(parts).toEqual(['goal', 'decisions', 'open_questions', 'last_output_summary']);
-    within(planner).getByText(/^\d+(\.\d+k)? tokens$/);
-    within(card).getByText(/^Up to [\d.]+k tokens a turn$/);
+    within(planner).getByText(/^About \d+(\.\d+k)? tokens$/);
+  });
+
+  it('says its limit is for the added block, not for the whole turn', async () => {
+    mount();
+
+    const card = await screen.findByRole('region', { name: NAMES.whatGoodboySends });
+    within(card).getByText(
+      'Up to 6,100 characters are added to each turn. The chat, files and tools come on top.',
+    );
+    expect(within(card).queryByText(/tokens a turn/)).toBeNull();
   });
 
   it('keeps the scout and docs agents off the decisions', async () => {
