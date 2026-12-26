@@ -52,8 +52,8 @@ re-exports.
 
 Backup and setup export ([backup.md](backup.md)). `export` builds a bundle and
 lists the findings a writer can leave out, `file` writes the `0600` file,
-`preview` matches a bundle to what exists, `apply` writes an import in one
-transaction, and `commands` holds the four Tauri commands.
+`preview` matches a bundle to what exists, `folders` plans what happens to each
+folder for both, `apply` writes an import in one transaction, and `commands` holds the four Tauri commands.
 `wire_shape_tests.rs` pins the json of every bundle struct. The writer map
 counts Rust writes per file, so its baseline names `config_export/apply.rs`.
 

@@ -43,7 +43,7 @@ transcripts, meetings with their recordings, transcripts, notes and reports
 Import is a read-only preview followed by an explicit apply, never one step.
 
 1. `config_import_preview` matches each bundle workspace to an existing one by
-   id, then by name. It matches each project without a folder path against
+   id, then by the name of a connected one. It matches each project without a folder path against
    candidate folders under a chosen parent, reusing `find_moved_projects`
    ([project-move.md](project-move.md)).
 2. The preview also returns `groupStats`, a per-group adds and updates tally
@@ -55,11 +55,40 @@ Import is a read-only preview followed by an explicit apply, never one step.
    could not place.
 4. `config_import_apply` writes the import in one transaction.
 
-Import only inserts and updates; it never deletes a row. A project it cannot
-resolve a folder for is skipped and counted, with its scripts and its linked
-integrations, not dropped from the file.
+Import only inserts and updates; it never deletes a row, and it never moves a
+folder out of a workspace. `plan_folders` (`config_export/folders.rs`) decides once per folder,
+and the preview and the apply both follow that plan.
 
+### What an import does, case by case
+
+Each row has a test in `config_export/folders/tests.rs`, or in
+`config_export/preview/tests.rs` for the two that go by name.
+
+| The workspace of the backup                 | What the import does                                                |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| New on this Mac                             | Added with its settings                                             |
+| Already here, **Merge into**                | Takes the settings of the backup, keeps its folders                 |
+| Already here, **Add as a new workspace**    | A second one is added, the one here stays as it is                  |
+| Disconnected, **Reconnect**                 | Connected again with every folder it had, then takes the settings   |
+| Disconnected, **Add as a new workspace**    | A new one is added, the old one stays disconnected with its folders |
+| Disconnected, and only the name is the same | Not offered: a new one is added                                     |
+
+| The folder of the backup                      | What the import does                                       |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| New on this Mac                               | Added                                                      |
+| Already in this workspace                     | Stays as it is. Only empty details are filled in           |
+| In this workspace, but its old place is gone  | Points to the one found                                    |
+| In this workspace, and another copy is chosen | Stays where it is                                          |
+| In another workspace                          | Stays there. The page names that workspace                 |
+| In a disconnected workspace                   | Stays there. The page says it is disconnected              |
+| Twice in the backup                           | The first workspace gets it, the second is told who has it |
+| Not found                                     | Skipped and counted as missing                             |
+| Same name, no saved identity                  | Added, and shown as a guess before the import              |
+| Same name, another history                    | Not taken, shown as a different repository                 |
+
+- A folder that stays out leaves its scripts and its linked integrations out too
 - `read_bundle_file` forgets a folder path that is not a folder on this Mac, so a
   backup with the paths of another Mac asks for them like one without
-- `applyBackupImport` sends the folders the preview found (`resolvedPath`). Another
-  repository with the same name is shown as different and never taken
+- `heldFolders` names the folders another workspace has. `unresolvedProjects`
+  counts them together with the missing ones, and `importedFoldersLineOf` says the
+  two apart, in setup and in Settings

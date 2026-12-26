@@ -229,7 +229,12 @@ const applyImportRequest = async ({ set, get, request }: ApplyParams): Promise<b
         ),
       )
     ).flat();
-    set({ workspaces, projects });
+    const shown = new Set(workspaces.map((workspace) => workspace.id));
+    set((state) => ({
+      workspaces,
+      projects,
+      disconnectedWorkspaces: state.disconnectedWorkspaces.filter(({ id }) => !shown.has(id)),
+    }));
     await Promise.all([
       ...workspaces.map((workspace) =>
         get()

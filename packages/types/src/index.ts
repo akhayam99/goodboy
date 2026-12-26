@@ -400,6 +400,8 @@ export type {
   ExportPreview,
   ImportGroupStat,
   ImportManifest,
+  FolderHolder,
+  HeldFolder,
   ImportPreview,
   AllowRulePreview,
   ScriptPreview,

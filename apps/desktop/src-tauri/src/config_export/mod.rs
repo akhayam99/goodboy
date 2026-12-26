@@ -8,6 +8,7 @@ mod export;
 mod file;
 #[cfg(test)]
 mod fixtures;
+mod folders;
 mod groups;
 mod preview;
 mod retarget;

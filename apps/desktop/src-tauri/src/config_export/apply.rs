@@ -1,20 +1,22 @@
 use crate::config_export::binding_host::{binding_plan, BindingPlan, BindingScope};
 use crate::config_export::bundle::{
     editor_binary_to_import, is_supported_schema_version, json_value_to_text, ConfigBundle,
-    SCHEMA_VERSION,
+    ProjectBundle, SCHEMA_VERSION,
 };
-use crate::config_export::convert::{
-    iso_to_ms, normalized_root_path, workspace_projects, workspace_slug,
-};
+use crate::config_export::convert::{iso_to_ms, workspace_slug};
 use crate::config_export::error::ConfigExportError;
 use crate::config_export::file::read_bundle_file;
+use crate::config_export::folders::{
+    follow_folders, held_folders, missing_count, plan_folders, FolderPlan, HeldFolder,
+    PlannedFolder,
+};
 use crate::config_export::retarget::{retarget_bundle, RetargetParams, WorkspaceTargets};
 use crate::config_export::validate::{validate_bundle, ValidationError};
 use crate::settings_overrides::{
     override_excluded_assignments, override_placeholders, override_select_list,
 };
 use serde::Serialize;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 #[derive(Debug, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -30,10 +32,12 @@ pub struct ImportStats {
 }
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ImportResult {
     pub ok: bool,
     pub errors: Vec<ValidationError>,
     pub stats: ImportStats,
+    pub held_folders: Vec<HeldFolder>,
 }
 
 pub(super) struct ApplyFileRequest<'a> {
@@ -68,11 +72,93 @@ fn workspace_upsert_sql() -> String {
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name,
            {excluded},
+           deleted_at = NULL,
+           disconnected_at = NULL,
            updated_at = excluded.updated_at",
         columns = override_select_list(),
         placeholders = override_placeholders(6),
         excluded = override_excluded_assignments(),
     )
+}
+
+fn folders_to_reconnect(
+    conn: &rusqlite::Connection,
+    workspace_id: &str,
+) -> Result<Vec<String>, rusqlite::Error> {
+    conn.prepare(
+        "SELECT p.id FROM projects p JOIN workspaces w ON w.id = p.workspace_id
+         WHERE w.id = ?1 AND (w.disconnected_at IS NOT NULL OR w.deleted_at IS NOT NULL)",
+    )?
+    .query_map([workspace_id], |row| row.get(0))?
+    .collect()
+}
+
+fn fill_folder(
+    conn: &rusqlite::Connection,
+    id: &str,
+    root_path: Option<&str>,
+    project: Option<&ProjectBundle>,
+) -> Result<(), rusqlite::Error> {
+    conn.execute(
+        "UPDATE projects SET
+           disconnected_at = NULL,
+           root_path   = COALESCE(?2, root_path),
+           description = COALESCE(NULLIF(description, ''), ?3),
+           starred_at  = COALESCE(starred_at, ?4),
+           base_branch = COALESCE(base_branch, ?5),
+           root_commit = COALESCE(root_commit, ?6),
+           remote_url  = COALESCE(remote_url, ?7)
+         WHERE id = ?1",
+        rusqlite::params![
+            id,
+            root_path,
+            project.and_then(|p| p.description.as_deref()),
+            project
+                .and_then(|p| p.starred_at.as_deref())
+                .and_then(iso_to_ms),
+            project.and_then(|p| p.base_branch.as_deref()),
+            project.and_then(|p| p.root_commit.as_deref()),
+            project.and_then(|p| p.remote_url.as_deref()),
+        ],
+    )?;
+    Ok(())
+}
+
+fn write_folder(
+    conn: &rusqlite::Connection,
+    folder: &PlannedFolder,
+    now_ms: i64,
+) -> Result<(), rusqlite::Error> {
+    let project = &folder.project;
+    let (id, root_path) = match &folder.plan {
+        FolderPlan::Held(_) | FolderPlan::Missing { .. } => return Ok(()),
+        FolderPlan::Keep { id } => return fill_folder(conn, id, None, Some(project)),
+        FolderPlan::Repoint { id, root_path } => {
+            return fill_folder(conn, id, Some(root_path), Some(project))
+        }
+        FolderPlan::Add { id, root_path } => (id, root_path),
+    };
+    conn.execute(
+        "INSERT INTO projects
+           (id, workspace_id, name, root_path, kind, created_at, updated_at,
+            description, starred_at, base_branch, root_commit, remote_url)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+        rusqlite::params![
+            id,
+            folder.workspace_id,
+            project.name,
+            root_path,
+            project.kind,
+            iso_to_ms(&project.created_at).unwrap_or(now_ms),
+            iso_to_ms(&project.updated_at).unwrap_or(now_ms),
+            project.description,
+            project.starred_at.as_deref().and_then(iso_to_ms),
+            project.base_branch,
+            project.root_commit,
+            project.remote_url,
+        ],
+    )?;
+    Ok(())
 }
 
 pub(super) fn apply_bundle(
@@ -94,9 +180,10 @@ pub(super) fn apply_bundle(
         RetargetParams {
             conn,
             targets: workspace_targets,
-            resolved_project_paths,
         },
     )?;
+    let folders = plan_folders(conn, &bundle, resolved_project_paths)?;
+    follow_folders(&mut bundle, &folders);
 
     let errors = validate_bundle(&bundle, accept_wildcard_allow);
     if !errors.is_empty() {
@@ -104,6 +191,7 @@ pub(super) fn apply_bundle(
             ok: false,
             errors,
             stats: ImportStats::default(),
+            held_folders: vec![],
         });
     }
 
@@ -111,14 +199,14 @@ pub(super) fn apply_bundle(
 
     let result = (|| -> Result<ImportStats, rusqlite::Error> {
         let now_ms = crate::util::now_ms();
-        let mut unresolved_projects = 0usize;
-        let mut project_id_remap: HashMap<String, String> = HashMap::new();
-        let mut skipped_projects: HashSet<String> = HashSet::new();
         let workspace_upsert_sql = workspace_upsert_sql();
 
         for w in &bundle.workspaces {
             let created_ms = iso_to_ms(&w.created_at).unwrap_or(now_ms);
             let updated_ms = iso_to_ms(&w.updated_at).unwrap_or(now_ms);
+            for id in &folders_to_reconnect(conn, &w.id)? {
+                fill_folder(conn, id, None, None)?;
+            }
             conn.execute(
                 &workspace_upsert_sql,
                 rusqlite::params![
@@ -171,86 +259,8 @@ pub(super) fn apply_bundle(
                 )?;
             }
 
-            for p in workspace_projects(w) {
-                let updated_at_ms = iso_to_ms(&p.updated_at).unwrap_or(updated_ms);
-                let root_path = match &p.root_path {
-                    Some(path) => Some(path.clone()),
-                    None => resolved_project_paths.get(&p.id).cloned(),
-                };
-                let Some(root_path) = root_path else {
-                    unresolved_projects += 1;
-                    let is_here = conn
-                        .prepare_cached("SELECT 1 FROM projects WHERE id = ?1")?
-                        .exists([&p.id])?;
-                    if !is_here {
-                        skipped_projects.insert(p.id);
-                    }
-                    continue;
-                };
-                let target_root_path = normalized_root_path(&root_path);
-                let existing_id: Option<String> = {
-                    let mut stmt = conn.prepare("SELECT id, root_path FROM projects")?;
-                    let mut rows = stmt.query([])?;
-                    let mut found = None;
-                    while let Some(row) = rows.next()? {
-                        let id: String = row.get(0)?;
-                        let existing_root_path: String = row.get(1)?;
-                        if normalized_root_path(&existing_root_path) == target_root_path {
-                            found = Some(id);
-                            break;
-                        }
-                    }
-                    found
-                };
-                match existing_id {
-                    Some(existing) if existing != p.id => {
-                        conn.execute(
-                            "UPDATE projects SET workspace_id = ?1, name = ?2, kind = ?3, updated_at = ?4,
-                               description = ?5, starred_at = ?6, base_branch = ?7,
-                               root_commit = ?8, remote_url = ?9
-                             WHERE id = ?10",
-                            rusqlite::params![
-                                w.id, p.name, p.kind, updated_at_ms,
-                                p.description, p.starred_at.as_deref().and_then(iso_to_ms),
-                                p.base_branch, p.root_commit, p.remote_url,
-                                existing,
-                            ],
-                        )?;
-                        project_id_remap.insert(p.id.clone(), existing);
-                    }
-                    _ => {
-                        conn.execute(
-                            "INSERT INTO projects
-                               (id, workspace_id, name, root_path, kind, created_at, updated_at,
-                                description, starred_at, base_branch, root_commit, remote_url)
-                             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
-                             ON CONFLICT(id) DO UPDATE SET
-                               name         = excluded.name,
-                               root_path    = excluded.root_path,
-                               kind         = excluded.kind,
-                               updated_at   = excluded.updated_at,
-                               description  = excluded.description,
-                               starred_at   = excluded.starred_at,
-                               base_branch  = excluded.base_branch,
-                               root_commit  = excluded.root_commit,
-                               remote_url   = excluded.remote_url",
-                            rusqlite::params![
-                                p.id,
-                                w.id,
-                                p.name,
-                                root_path,
-                                p.kind,
-                                iso_to_ms(&p.created_at).unwrap_or(created_ms),
-                                updated_at_ms,
-                                p.description,
-                                p.starred_at.as_deref().and_then(iso_to_ms),
-                                p.base_branch,
-                                p.root_commit,
-                                p.remote_url,
-                            ],
-                        )?;
-                    }
-                }
+            for folder in folders.iter().filter(|folder| folder.workspace_id == w.id) {
+                write_folder(conn, folder, now_ms)?;
             }
         }
 
@@ -386,16 +396,7 @@ pub(super) fn apply_bundle(
             )?;
         }
 
-        let scripts: Vec<_> = bundle
-            .scripts
-            .iter()
-            .filter(|s| !skipped_projects.contains(&s.project_id))
-            .collect();
-        for s in &scripts {
-            let project_id = project_id_remap
-                .get(&s.project_id)
-                .cloned()
-                .unwrap_or_else(|| s.project_id.clone());
+        for s in &bundle.scripts {
             conn.execute(
                 "INSERT INTO project_scripts (id, project_id, name, body, sort_order, created_at, updated_at, is_enabled)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0)
@@ -411,7 +412,7 @@ pub(super) fn apply_bundle(
                    updated_at = excluded.updated_at",
                 rusqlite::params![
                     s.id,
-                    project_id,
+                    s.project_id,
                     s.name,
                     s.body,
                     s.sort_order,
@@ -423,26 +424,13 @@ pub(super) fn apply_bundle(
 
         let mut credential_counter: u64 = 0;
         let mut written_bindings = 0usize;
-        let has_folder = |id: &Option<String>| match id {
-            Some(id) => !skipped_projects.contains(id),
-            None => true,
-        };
-        for t in bundle
-            .tool_bindings
-            .iter()
-            .filter(|t| has_folder(&t.project_id))
-        {
+        for t in &bundle.tool_bindings {
             let workspace_id = &t.workspace_id;
-            let project_id = t.project_id.as_ref().map(|id| {
-                project_id_remap
-                    .get(id)
-                    .cloned()
-                    .unwrap_or_else(|| id.clone())
-            });
+            let project_id = t.project_id.as_deref();
 
             let scope = BindingScope {
                 workspace_id: &t.workspace_id,
-                project_id: project_id.as_deref(),
+                project_id,
             };
             let credential_id = match binding_plan(conn, &scope, t)? {
                 BindingPlan::KeepHost(_) => continue,
@@ -472,7 +460,7 @@ pub(super) fn apply_bundle(
                 rusqlite::params![
                     format!(
                         "integration-binding:{workspace_id}:{}:{}",
-                        project_id.clone().unwrap_or_default(),
+                        project_id.unwrap_or_default(),
                         t.provider
                     ),
                     workspace_id,
@@ -513,9 +501,9 @@ pub(super) fn apply_bundle(
             phase_templates: bundle.phase_templates.len(),
             permission_rules: bundle.permission_rules.len(),
             budget_rules: bundle.budget_rules.len(),
-            scripts: scripts.len(),
+            scripts: bundle.scripts.len(),
             tool_bindings: written_bindings,
-            unresolved_projects,
+            unresolved_projects: missing_count(&folders),
         })
     })();
 
@@ -526,6 +514,7 @@ pub(super) fn apply_bundle(
                 ok: true,
                 errors: vec![],
                 stats,
+                held_folders: held_folders(&folders),
             })
         }
         Err(e) => {
