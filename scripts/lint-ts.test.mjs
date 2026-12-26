@@ -150,6 +150,7 @@ describe('lint:ts bare conditions and loose compares', () => {
         'apps/desktop/src',
         'packages',
         'website/src',
+        'apps/desktop/e2e',
       ],
     );
     runs.forEach((run) => {

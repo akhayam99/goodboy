@@ -47,7 +47,7 @@ const SHARED_PATTERNS = [
   /^apps\/desktop\/src\/store\/storyHarness\.ts$/,
 ];
 
-const LINTED_SOURCE = /^(apps\/desktop\/src|packages\/[^/]+\/src|website\/src)\/.*\.tsx?$/;
+const LINTED_SOURCE = /^(apps\/desktop\/(?:src|e2e)|packages\/[^/]+\/src|website\/src)\/.*\.tsx?$/;
 const REGRESSION_BASELINE = /^apps\/desktop\/src\/__tests__\/regressions\/[^/]+\.baseline\.json$/;
 const SUPPRESSIONS = /^eslint-suppressions\.json$/;
 const DOC_PATH = /^docs\/|\.md$/;

@@ -26,6 +26,8 @@ type SlotParams = {
   readonly name: string;
 };
 
+const LONE_FILTER = /^actions=\{\s*<[A-Z][A-Za-z0-9]*Filter[A-Za-z0-9]*(?:\s[^<]*)?\/>\s*\}$/;
+
 const slotOf = ({ tag, name }: SlotParams): string => {
   const start = tag.indexOf(`${name}={`);
   if (start === -1) {
@@ -44,7 +46,11 @@ const slotOf = ({ tag, name }: SlotParams): string => {
 
 const countToolsInTitleRow = ({ text }: TextParams): number =>
   HEADS.flatMap((name) => openingTags({ text, name }))
-    .map((tag) => slotOf({ tag, name: 'actions' }))
+    .map((tag) => ({
+      slot: slotOf({ tag, name: 'actions' }),
+      hasToolRow: slotOf({ tag, name: 'toolbar' }) !== '',
+    }))
+    .map(({ slot, hasToolRow }) => (!hasToolRow && LONE_FILTER.test(slot) ? '' : slot))
     .reduce((sum, slot) => sum + (slot.match(TOOL_IN_TITLE_ROW) ?? []).length, 0);
 
 const measure = (): FileCounts =>
@@ -80,6 +86,24 @@ describe('a page head is two rows: the title row, then the tool row', () => {
     ).toBe(2);
   });
 
+  it('lets one Filter alone end the title row, and only when the head has no tool row', () => {
+    const filter = '<SessionFilterPopover workspaceId={id} />';
+
+    expect(countToolsInTitleRow({ text: `<PageHeader title="Board" actions={${filter}} />` })).toBe(
+      0,
+    );
+    expect(
+      countToolsInTitleRow({
+        text: `<PageHeader title="Board" actions={${filter}} toolbar={<Sort />} />`,
+      }),
+    ).toBe(1);
+    expect(
+      countToolsInTitleRow({
+        text: `<PageHeader title="Board" actions={<><SearchField value={query} />${filter}</>} />`,
+      }),
+    ).toBe(2);
+  });
+
   it('puts no tool in the title row beyond the baseline, which only falls', () => {
     const current = measure();
     if (IS_UPDATING) {
@@ -94,7 +118,8 @@ describe('a page head is two rows: the title row, then the tool row', () => {
       [
         'The title row holds the title, the meta line, at most one primary action and the',
         'overflow menu. Search, scope, filter and group sit in the tool row under it, in that',
-        'order, through the toolbar slot (packages/ui/design/layout.md, Pane anatomy).',
+        'order, through the toolbar slot. A page whose one tool is a Filter ends its title row',
+        'with it (packages/ui/design/layout.md, Pane anatomy).',
         'The baseline only falls.',
         grown.join('\n'),
       ].join('\n'),

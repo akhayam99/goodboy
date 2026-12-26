@@ -93,7 +93,7 @@ describe('the plan drawer of an Auto plan', () => {
     expect(within(toolbar).getByText('Needs approval')).toBeDefined();
     expect(within(toolbar).getByText('v2')).toBeDefined();
     expect(within(toolbar).getByRole('button', { name: /Ask for changes/ })).toBeDefined();
-    expect(within(toolbar).getByRole('button', { name: /Approve and start Build/ })).toBeDefined();
+    expect(within(toolbar).getByRole('button', { name: /Approve and build/ })).toBeDefined();
     expect(screen.queryByTestId('plan-drawer-toolbar')).toBeNull();
   });
 
@@ -102,7 +102,7 @@ describe('the plan drawer of an Auto plan', () => {
     approveAutoPlan.mockResolvedValue({ kind: 'approved', revision: 2 });
     renderDrawer();
 
-    fireEvent.click(screen.getByRole('button', { name: /Approve and start Build/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Approve and build/ }));
 
     await waitFor(() => expect(approveAutoPlan).toHaveBeenCalledOnce());
     expect(approveAutoPlan).toHaveBeenCalledWith(
@@ -133,7 +133,7 @@ describe('the plan drawer of an Auto plan', () => {
     });
     renderDrawer();
 
-    fireEvent.click(screen.getByRole('button', { name: /Approve and start Build/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Approve and build/ }));
 
     await waitFor(() => expect(reportError).toHaveBeenCalledOnce());
     expect(reportError).toHaveBeenCalledWith(
@@ -160,16 +160,16 @@ describe('the plan drawer of an Auto plan', () => {
     approveAutoPlan.mockResolvedValueOnce({ kind: 'approved', revision: 2 });
     renderDrawer();
 
-    fireEvent.click(screen.getByRole('button', { name: /Approve and start Build/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Approve and build/ }));
     await waitFor(() => expect(approveAutoPlan).toHaveBeenCalledTimes(1));
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Approve and start Build/ })).toHaveProperty(
+      expect(screen.getByRole('button', { name: /Approve and build/ })).toHaveProperty(
         'disabled',
         false,
       ),
     );
     expect(useAppStore.getState().drawer).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Approve and start Build/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Approve and build/ }));
 
     await waitFor(() => expect(approveAutoPlan).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(useAppStore.getState().drawer).toBeNull());
@@ -194,7 +194,7 @@ describe('the plan drawer of an Auto plan', () => {
     });
     renderDrawer();
 
-    fireEvent.click(screen.getByRole('button', { name: /Approve and start Build/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Approve and build/ }));
     const tell = await screen.findByRole('button', { name: 'Resend approval' });
     screen.getByText("Approved. Couldn't send it to the Lead.");
     expect(useAppStore.getState().drawer).not.toBeNull();
@@ -215,7 +215,7 @@ describe('the plan drawer of an Auto plan', () => {
 
     renderDrawer();
 
-    const approve = screen.getByRole('button', { name: /Approve and start Build/ });
+    const approve = screen.getByRole('button', { name: /Approve and build/ });
     expect(approve).toHaveProperty('disabled', false);
   });
 
@@ -249,7 +249,7 @@ describe('the plan drawer of an Auto plan', () => {
     renderDrawer();
 
     expect(screen.queryByTestId('auto-plan-toolbar')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Approve and build' })).toBeNull();
   });
 
   it('keeps the plan toolbar of today for a plan that no Auto tree owns', () => {

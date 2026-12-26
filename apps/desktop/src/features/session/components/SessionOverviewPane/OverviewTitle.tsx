@@ -100,13 +100,6 @@ export const OverviewTitle = ({ session }: Props) => {
     );
   }
 
-  const text = (
-    <>
-      {keyLead}
-      <InlineMarkdown text={title} className="min-w-0 truncate" />
-    </>
-  );
-
   return (
     <button
       ref={titleRef}
@@ -131,7 +124,7 @@ export const OverviewTitle = ({ session }: Props) => {
       }}
       className={cn(TITLE_LINE, 'group/title text-left focus-visible:outline-none')}
     >
-      {text}
+      <InlineMarkdown text={title} className="min-w-0 truncate" />
       <span
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 rounded-full group-hover/title:bg-border-soft group-focus-visible/title:bg-focus-ring"

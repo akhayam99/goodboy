@@ -59,8 +59,8 @@ describe('the next step card scene', () => {
       </ToastProvider>,
     );
 
-    const card = await screen.findByRole('region', { name: 'Next step' }, WAIT);
-    expect(card.querySelectorAll('[role="option"]')).toHaveLength(3);
+    const card = await screen.findByRole('group', { name: 'What comes next?' }, WAIT);
+    expect(card.querySelectorAll('[role="radio"]')).toHaveLength(4);
     expect(screen.queryByRole('textbox', { name: 'Add a hint' })).toBeNull();
     screen.getByRole('button', { name: 'Add a hint' });
     expect(screen.queryByRole('group', { name: 'Confirm this work' })).toBeNull();

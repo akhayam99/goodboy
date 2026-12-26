@@ -21,6 +21,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { IDLE_HOLD } from '../../testing/idleHold';
 import { UnassignedNotes } from './UnassignedNotes';
 
 const SESSION = 'session-ledger-export' as SessionId;
@@ -72,7 +73,7 @@ describe('UnassignedNotes', () => {
       diffComments: { [SESSION]: [note('a', { projectId: PROJECT, branch: 'feat/export' })] },
       loadDiffComments: async () => undefined,
     });
-    render(<UnassignedNotes sessionId={SESSION} />);
+    render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
     expect(screen.queryByRole('region', { name: 'Unassigned comments' })).toBeNull();
   });
 
@@ -81,7 +82,7 @@ describe('UnassignedNotes', () => {
       diffComments: { [SESSION]: [note('a'), note('c')] },
       loadDiffComments: async () => undefined,
     });
-    render(<UnassignedNotes sessionId={SESSION} />);
+    render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
 
     const heading = screen.getByRole('heading', { level: 2 });
     expect(heading.textContent).toBe('Unassigned comments');
@@ -103,7 +104,7 @@ describe('UnassignedNotes', () => {
       loadDiffComments: async () => undefined,
       assignDiffComment: assign,
     });
-    render(<UnassignedNotes sessionId={SESSION} />);
+    render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
     screen.getByText('Cast the ledger id in a');
     screen.getByText('Link the export from the page header');
     expect(screen.queryByText('Cast the ledger id in b')).toBeNull();
@@ -128,7 +129,7 @@ describe('UnassignedNotes', () => {
         loadDiffComments: async () => undefined,
         assignDiffComment: assign,
       });
-      render(<UnassignedNotes sessionId={SESSION} />);
+      render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
       return assign;
     };
 
@@ -168,7 +169,7 @@ describe('UnassignedNotes', () => {
         },
         loadDiffComments: async () => undefined,
       });
-      render(<UnassignedNotes sessionId={SESSION} />);
+      render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
 
       fireEvent.click(screen.getByRole('button', { name: 'Move to' }));
 
@@ -185,7 +186,7 @@ describe('UnassignedNotes', () => {
         sessionProjectMounts: { [SESSION]: [mount] },
         loadDiffComments: async () => undefined,
       });
-      render(<UnassignedNotes sessionId={SESSION} />);
+      render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
 
       expect(screen.getByRole('button', { name: /^Move to/ })).toBeDefined();
       expect(screen.getByRole('button', { name: 'Discard' })).toBeDefined();
@@ -200,7 +201,7 @@ describe('UnassignedNotes', () => {
         loadDiffComments: async () => undefined,
         discardDiffComments: discard,
       });
-      render(<UnassignedNotes sessionId={SESSION} />);
+      render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
       return discard;
     };
 
@@ -236,7 +237,7 @@ describe('UnassignedNotes', () => {
         loadDiffComments: async () => undefined,
         discardDiffComments: discard,
       });
-      render(<UnassignedNotes sessionId={SESSION} />);
+      render(<UnassignedNotes sessionId={SESSION} hold={IDLE_HOLD} />);
 
       expect(screen.queryByRole('button', { name: /Move to/ })).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Discard' }));

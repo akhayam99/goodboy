@@ -97,8 +97,9 @@ waits (`turnGate`, the budget reason), but nothing running stops.
   and may spend past the limit; the row says so.
 - A child paused on a question is never timed out, so the Lead can still answer.
 - Children waiting for a slot keep waiting; a raise starts them.
-- The row above the text reads **Paused at the $50.00 limit** with **Raise to
-  $75.00**. **Stop run** stays on its own line under it.
+- The chat asks **The run reached its limit of $50.00. Raise it?** (`LeadLimit`,
+  `leadBudgetNoticeOf`) with three amounts as rows, **Raise and continue** and
+  **Stop run**. Money takes no key.
 
 A raise drives the tree: the waiting results reach Auto in one turn. With nothing
 left to deliver the pause ends too (`leaveBudgetBlock`). A raise that still does not cover Auto's turn keeps it paused with the results kept. How it
@@ -108,25 +109,21 @@ reads is in
 ## A low budget
 
 When what is left of a limit is a tenth of it or less, and not nothing
-(`isAutoBudgetLow`, from the same facts as every other figure), one row above the
-text of the Lead's message box says "$3.90 left of $50.00" with **Raise to $75.00**
-(`leadBudgetNoticeOf`, `LeadBudgetNotice`). It never wraps: in a narrow box it reads
-"$3.90 left" and **Raise**, whose accessible name keeps the amount. The app decides
-this from the figures, never from what the Lead wrote.
+(`isAutoBudgetLow`, from the same facts as every other figure), the spend chip in the
+message box turns to the warning tone (`leadSpendToneOf`). No row is added. The app
+decides this from the figures, never from what the Lead wrote.
 
-- **Raise** takes the first step of `leadBudgetStepsOf`, more than once when agents
-  went past the limit, so the new limit always leaves room for one more answer
-  (`nextCapOf`).
-  The other steps and the box for another amount are in the popover of the chip.
-- The row and the popover write through one hook (`useLeadBudgetRaise`, over
-  `useAutoTreeCap` and `setAutoTreeCap`) with the cap it read. The new limit shows
-  once it is written, in the chip and by the row going away, and Undo puts the old one
-  back.
-- A write that fails keeps the old limit and says why under the row ("The limit
-  changed in another window."); pressing again retries from the stored limit. A
-  pausing session limit comes first (`sessionLimitFirstOf`).
-- A Lead at rest with nothing left reads "Nothing left of $50.00": it is not paused,
-  its next turn would be.
+- The first amount of the limit card is the first step of `leadBudgetStepsOf`, more than
+  once when agents went past the limit, so the new limit always leaves room for one more
+  answer (`nextCapOf`). The other steps and the box for another amount are in the popover
+  of the chip.
+- The card and the popover write through one hook (`useLeadBudgetRaise`, over
+  `useAutoTreeCap` and `setAutoTreeCap`) with the cap it read. The new limit shows once it
+  is written, in the chip and by the card folding, and Undo puts the old one back.
+- A write that fails keeps the old limit and says why in the card ("The limit changed in
+  another window."); pressing again retries from the stored limit. A pausing session limit
+  comes first (`sessionLimitFirstOf`).
+- A Lead at rest with nothing left is not asked: it is not paused, its next turn would be.
 
 ## Spend on screen
 
@@ -136,8 +133,7 @@ background summaries left out. One function owns each number.
 - `agentOwnSpendById` (`shared/utils/`) is an agent's own spend: every run in
   its history and its current run. Tree rows, branch lines and the phone read it,
   so a helper of a helper counts once.
-- `agentSpendById` adds every agent under it. Timeline rows, run costs and the
-  cost of a row in the agents card (`useAgentSpendById`, worded by `spendTextOf`)
+- `agentSpendById` adds every agent under it. Timeline rows and run costs
   read it, so a row cost is the same number as that agent's part of the head split.
 - `leadSpendOf` gives one agent both, and `leadSpendRowsOf` words them: the chip
   says the total once, and the popover lists **Lead** and the three costliest

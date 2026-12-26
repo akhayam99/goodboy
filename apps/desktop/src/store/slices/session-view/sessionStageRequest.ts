@@ -85,6 +85,7 @@ export const sessionStageRequestOf = ({ state, sessionId }: Params): StageReques
       key: requestIdentityKeyOf({ request }),
       number: request.number,
       state: request.state,
+      host: request.provider,
     })),
   };
 };

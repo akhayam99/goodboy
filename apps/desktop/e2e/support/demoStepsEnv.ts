@@ -1,0 +1,1 @@
+export const DEMO_STEPS_ENV = 'GOODBOY_E2E_DEMO_STEPS';

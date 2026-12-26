@@ -80,10 +80,11 @@ export const ListGrid = ({
           data-list-grid=""
           onKeyDown={moveFocus}
           style={{
-            gridTemplateColumns: `${isSelectable ? '1.25rem' : '0px'} ${listGridTemplate({ columns, hiddenKeys: value.hiddenKeys })} 0px`,
+            gridTemplateColumns: `${isSelectable ? '12px' : '0px'} ${listGridTemplate({ columns, hiddenKeys: value.hiddenKeys })} 0px`,
           }}
           className={cn(
-            'grid min-w-0 gap-x-3 text-ui',
+            'relative grid min-w-0 gap-x-3 text-ui',
+            isSelectable ? '-left-6 w-[calc(100%+36px)]' : '-left-3 w-[calc(100%+24px)]',
             isGrouped ? 'gap-y-8' : 'gap-y-0',
             className,
           )}

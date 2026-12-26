@@ -2,7 +2,7 @@
 
 > **Read this when** you change a Lead run that follows a workflow, the hold
 > card, how a plan is approved and used, or the **Next step** card that
-> confirms a child. **Not for** the plan line in the dock
+> confirms a child. **Not for** the plan card in the chat
 > ([chat.md](chat.md#the-plan-line)), the permission rows that turn these
 > gates on ([permissions.md](permissions.md)) or the workflows themselves
 > ([workflows.md](../workflows.md)).
@@ -60,10 +60,10 @@ Lead's message above the block is the question. Any message to the Lead lifts th
 hold into `continued`: `submitUserMessage` adds `liftRunHoldStatement` to the
 transaction that queues it, so the answer and the release commit together.
 
-A rested Lead with a hold shows **the hold card** in the dock (`AutoDockHold`,
+A rested Lead with a hold shows **the hold card** at the end of the chat (`LeadHold`,
 `holdCardOf`): the reason, **Switch to <suggestion>**, **Continue with
-<workflow>** and **Stop the run** (no Switch without a suggestion). It replaces
-the dock's other rows and focuses its first button when nothing else has focus.
+<workflow>** and **Stop the run** (no Switch without a suggestion). A waiting plan and a
+next step stay out while it shows, and it takes neither the focus nor the scroll.
 Each button is busy while it runs; a second click does nothing.
 
 - **Switch** (`switchHeldRun`): `changeRunRoute` starts a second Lead on the
@@ -101,7 +101,7 @@ deviations.
 
 A Planner's plan opens in the right drawer. Its second row shows **Needs
 approval**, **Approved** or **Revising to v2**, the version, **Ask for changes**
-and **Approve and start Build**.
+and **Approve and build**.
 
 Approval is a compare and swap on the version the drawer shows, then Auto is told
 once ("Approved plan v1."). A newer version, a used or a discarded plan refuse it
@@ -109,8 +109,8 @@ with a sentence and the drawer stays open. A revise in progress does not refuse
 it: approving the latest version clears the revise and stops it (a waiting one
 settles as declined, a running one is cancelled), and a late landing of that
 revise is dropped. A second click or window on an approved version does not tell
-Auto again. **Ask for changes** opens Auto's chat, where a change in words makes
-Auto rework the plan into the next version. The dock shows the newest waiting
+Auto again. **Ask for changes** on the plan page opens Auto's chat, where a change in words
+makes Auto rework the plan into the next version. The chat asks for the newest waiting
 plan, never a discarded one (`planAwaitsYou` reads only `active` plans).
 
 A revise whose text equals its base publishes no version: it fails as `no new
@@ -147,8 +147,8 @@ again waits for the next step. A new message from the owner resets that.
 
 A plan the Lead writes with a `plan` block ([blocks.md](blocks.md#plan)) is a
 plan artifact owned by the Lead's agent, registered like a Planner's (its owner
-role reads `planner` because the registry has no other value for it). Approval,
-the dock and **Ask for changes** work as for any plan, and the Lead can approve
+role reads `planner` because the registry has no other value for it). Approval
+and the card in the chat work as for any plan, and the Lead can approve
 on your word with `approve`.
 
 It differs in three ways.
@@ -191,7 +191,7 @@ refresh cannot undo a saved edit. Without this the Next box keeps offering
 ## Confirming
 
 A child that waits for an OK shows one **Next step** card under its line, never a
-Confirm row (`AutoNextAction`, from `nextActionOf`): the proposed child as the primary tile
+Confirm row (`LeadNextStep`, from `nextActionOf`): the proposed child as the primary tile
 ("Start implementer", "Revise Retry-safe credit retries to v3"), the
 alternatives as tiles 2 and 3, and an optional hint field. The button reads
 **Continue** (**Retry** after a failure). Keys 1 to 3 pick a tile while focus is

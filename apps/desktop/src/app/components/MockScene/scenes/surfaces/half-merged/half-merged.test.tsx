@@ -83,8 +83,7 @@ describe('the half merged scenes', () => {
       }
       expect(card.closest('[data-lane]')?.getAttribute('data-lane')).toBe('review');
       expect(within(card).getAllByText(/1 of 2 pull requests merged/).length).toBeGreaterThan(0);
-      within(card).getByText('#63');
-      within(card).getByText('#92');
+      within(card).getByText('#63 · #92');
     },
   );
 });

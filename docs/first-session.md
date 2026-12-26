@@ -15,11 +15,11 @@ Go from install to a merged pull request in one session. The steps use Harborlin
 
 ### 2. Write the ask
 
-Press ⌘K and choose **Start a run**. On the New session page, write the goal in your own words, such as "Stop retried webhooks posting a second credit". Press **Start**. A Lead runs it. It plans only when the work has parts, and then it starts the agents it needs.
+Press ⌘N. On the New session page, write the goal in your own words, such as "Stop retried webhooks posting a second credit". Press **Start**. A Lead runs it and starts an agent for each job, such as reading the code, writing the fix and testing it. A small change can go to one agent, with no plan. The level you pick decides when it stops to ask you.
 
 ### 3. Watch it on the board
 
-The Board shows every session in lanes: **Open**, **Running**, **Needs you**, **In review**, **Done** and **Archive**. Your session sits in the lane that matches what is happening in it. When an agent needs an answer or an OK, the card moves to **Needs you** and says why. Press ⌥⌘↓ to jump to the next session that needs you.
+The Board shows every session in five lanes: **Open**, **Running**, **In review**, **Done** and **Archive**. Your session sits in the lane that matches what is happening in it. When an agent needs an answer or an OK, the card turns yellow, moves to the top of **Running** and says why. Press ⌥⌘↓ to jump to the next session that needs you.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">
@@ -30,7 +30,7 @@ The Board shows every session in lanes: **Open**, **Running**, **Needs you**, **
 
 ### 4. Review in place
 
-When the work is ready, Next in the session offers **Open a pull request for hl/fix-duplicate-credit**. Open the branch under **Projects** to reach the Branch page. Read the diff in **Changes**. Check the review comments you want fixed and press **Fix**. An agent works in its own copy of the branch, and you accept, edit or skip each result.
+When the work is ready, Next in the session offers **Open a pull request for hl/fix-duplicate-credit**. Open the branch under **Projects** to reach the Branch page. Read the diff in **Changes**. Once the pull request has comments, tick the ones you want fixed in **Review**, press **Fix** with their number, then **Start fix**. An agent works in its own copy of the branch, and you accept, edit or skip each result.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-dark.webp">

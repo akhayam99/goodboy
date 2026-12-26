@@ -252,7 +252,7 @@
         },
         {
           "title": "Cards",
-          "text": "See where each branch of each project stands, and what finished, under Projects.",
+          "text": "See where each branch of the session stands, and what finished, under Branches.",
           "group": "Overview and activity",
           "main": true
         },
@@ -379,14 +379,14 @@
         },
         {
           "title": "Session card",
-          "text": "Read a task at a glance: repository and branch, its title, its state and last move, and one signal, such as an open question or the pull request. The rest waits in the hover card.",
+          "text": "Read a task at a glance: its title in full, its repository and pull request, and one line about what happens now, such as an open question. The branches and the rest wait in the hover card.",
           "group": "The board",
           "also": "session cards",
           "shown": true
         },
         {
           "title": "Done and Archived lanes",
-          "text": "Done and Archived are lanes of their own, always in view, each with a line that says when it is empty.",
+          "text": "Done keeps its finished sessions in view as compact rows, with the archive one click away under them.",
           "group": "The board",
           "also": "done lane",
           "shown": true
@@ -497,7 +497,7 @@
         },
         {
           "title": "Settings",
-          "text": "Settings has a Meetings group with two rows.",
+          "text": "Settings has a Meetings group for the call prompt, the speech model, the transcription language and your transcripts.",
           "group": "Meetings",
           "also": "settings"
         },
@@ -1553,16 +1553,16 @@
         },
         {
           "title": "Queue or send now",
-          "text": "Keep talking while an agent works. Enter queues your message for its next turn, and every waiting message sits in one list above the message box with Edit, Remove and Send now.",
+          "text": "Keep talking while an agent works. Enter queues your message for its next turn, and every waiting message sits at the end of the chat with Edit, Remove and Send now.",
           "group": "Agents",
           "also": "queue or send now",
           "shown": true
         },
         {
-          "title": "One dock",
-          "text": "Everything that needs you sits in one block joined to the box you type in: permissions, failures, stops and the next step.",
+          "title": "Questions in the chat",
+          "text": "Everything that needs you is a card in the chat, at the place where it came up: questions, permissions, plans, limits and the next step.",
           "group": "Agents",
-          "also": "one dock",
+          "also": "one dock, questions in the chat",
           "shown": true
         },
         {
@@ -1704,7 +1704,7 @@
       "items": [
         {
           "title": "Cleanup",
-          "text": "Clean every leftover from one list.",
+          "text": "Clean every other leftover from one list.",
           "group": "Storage",
           "main": true
         },

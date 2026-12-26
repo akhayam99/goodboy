@@ -21,10 +21,10 @@ places rail. `StudioFrame` with `placement="content"` draws its band on that
 sheet. Settings keeps its scopes in a page rail beside its detail.
 
 **Sessions open from the sidebar.** `PinnedSessions` and `OpenSessions` list them,
-Pinned first and the open ones below, newest activity first. A row
-opens the session on Overview. Its pages are tabs below the title, replaced
-by one back button on a detail; Projects and Linked live in Context. The places rail
-keeps Board current while a session is open. The session head and cards are
+Pinned first and the open ones below, newest activity first. The finished ones fold into
+one **N finished** row at the end. A row opens the session on Overview. Its pages are tabs below the title, replaced
+by one back button on a detail; Projects and Linked live in Context. While a session is
+open its own row is the light pill, and no place is lit. The session head and cards are
 owned by [the session page tabs](../../../docs/navigation/session-rail.md).
 
 A list that belongs to a studio's page (Chat's chats, Changelog's releases) or
@@ -99,7 +99,7 @@ owns the gap below the header, and children add no top margins. The root is
 **One header grid.** Every page, sub-page, studio and the Board draws its header
 through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`): the
 8px header inset (`PANE_RHYTHM.headerInset`), or a 40px studio band where the band
-still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-title` and the
+still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-page` (22px, 18 under 560px) and the
 actions at its right, 32px under the row (16px on a tool page), and an optional 16px muted meta line in the row's
 block, so the band is 72px (88px with the meta line, 56px on a tool page). The
 title's centre is therefore 24px under the pane top (56px under a band) and its left
@@ -133,7 +133,8 @@ has no intro line either, Runs included.
 from `NAMES`), the meta on one line, at most one primary action and the `⋯`.
 The tool row under it, the `toolbar` slot, holds search, scope, filter and
 group, in that order. Search and filters never sit in the title row, the way
-Tasks draws it (`InboxListHeader`). At 1024px with Terminal open the tool row
+Tasks draws it (`InboxListHeader`). One exception: a page whose only tool is one
+quiet Filter, as the Board, ends the title row with it and has no tool row. At 1024px with Terminal open the tool row
 wraps, it never clips. Every list filter is a `SearchField` whose placeholder
 names the things it searches ("Search ports", "Search reviewers", "Search
 commits"); a search inside content keeps "Find in page" and "Find in
@@ -370,9 +371,9 @@ Artifacts exempted by `DESIGN.md`, including the text of an open question, never
 
 **One card action grammar.** Two fixed slots. Navigation sits top right and is
 always visible. Lifecycle and destructive actions sit bottom right, visible at
-rest. A card says its state once, with its `ToneBar`: the quick action stays
-`muted-foreground` at rest and takes its tone only on hover, and a closed pull
-request glyph on a Done card is quiet too. `CardAction` has no resting tint unless
+rest. A Board card says its state once, with the dot of its line about now: the quick
+action stays `muted-foreground` at rest and takes its tone only on hover, and a pull
+request number is quiet in every state. `CardAction` has no resting tint unless
 a caller passes `highlighted` for a state of its own (an inspected or armed row). The
 warning line paints with `warning-mark` (the same amber as `warning` in dark, a
 lighter amber in light), because the text amber reads brick red as a line. Icon actions use the shared `Tooltip`, never the native `title`. No action

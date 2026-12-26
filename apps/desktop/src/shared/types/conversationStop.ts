@@ -1,17 +1,11 @@
 import type { AgentId, IsoDateTime } from '@goodboy/types';
 import type { StopPhase } from '../hooks/useAgentStop';
 
-export type ConversationShow = Readonly<{
-  label: string;
-  run: () => void;
-}>;
-
 export type ConversationStop = Readonly<{
   label: string;
   phase: StopPhase;
   sentence: string | null;
   stop: () => void;
-  extras?: ReadonlyArray<ConversationShow>;
 }>;
 
 export type ConversationLive = Readonly<{

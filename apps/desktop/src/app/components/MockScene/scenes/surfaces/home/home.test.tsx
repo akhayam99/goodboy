@@ -68,7 +68,8 @@ describe('the Home place scenes', () => {
       await waitFor(() =>
         expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull(),
       );
-      expect(document.querySelector('[data-home-widget="nextUp"]')).not.toBeNull();
+      expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
+      await screen.findByRole('button', { name: 'Connect a calendar' }, WAIT);
       expect(document.querySelector('[data-home-widget="branchesToClean"]')).not.toBeNull();
       expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
       screen.getByRole('button', { name: 'Help' });

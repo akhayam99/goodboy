@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import type { ProviderRunId } from '@goodboy/types';
 import type { RetryRunParams } from '../../../retryRun';
 import type { TranscriptItem } from '../../../utils/transcript-items';
-import { dockFailureOf, type DockFailure } from '../../ConversationDock/dockFailureOf';
-import { lastFailureOf } from '../../ConversationDock/lastFailureOf';
+import { dockFailureOf, type DockFailure } from '../../ConversationTail/dockFailureOf';
+import { lastFailureOf } from '../../ConversationTail/lastFailureOf';
 import type { ErrorDock } from '../../TranscriptCards/errorDock';
 
 type Params = {

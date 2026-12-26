@@ -177,8 +177,7 @@ import { BrandLimitsScene } from '../scenes/brand/LimitsScene';
 import { BrandCodexScene } from '../scenes/brand/CodexScene';
 import { BrandStorageScene } from '../scenes/brand/StorageScene';
 import { StoryBringScene } from '../scenes/story/StoryBringScene';
-import { StoryDirectionScene } from '../scenes/story/StoryDirectionScene';
-import { StoryPlanScene } from '../scenes/story/StoryPlanScene';
+import { StoryRunScene } from '../scenes/story/StoryRunScene';
 import { StoryReviewScene } from '../scenes/story/StoryReviewScene';
 import { StoryStartScene } from '../scenes/story/StoryStartScene';
 import { DemoStorageScene } from '../scenes/demo/DemoStorageScene';
@@ -523,8 +522,7 @@ export const BASE_SCENES = {
   'brand-codex': BrandCodexScene,
   'brand-storage': BrandStorageScene,
   'story-bring': StoryBringScene,
-  'story-direction': StoryDirectionScene,
-  'story-plan': StoryPlanScene,
+  'story-run': StoryRunScene,
   'story-review': StoryReviewScene,
   'story-start': StoryStartScene,
   'demo-storage': DemoStorageScene,

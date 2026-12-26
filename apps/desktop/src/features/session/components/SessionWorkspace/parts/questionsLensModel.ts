@@ -1,6 +1,6 @@
 import type { Agent, OpenQuestion, OpenQuestionId, SessionMountView } from '@goodboy/types';
 import { partitionDelegatedQuestions } from '../../../../context/questionDelegate';
-import { questionParts } from '../../../../context/components/QuestionsTab/questionParts';
+import { questionParts } from '../../../../context/questionParts';
 import type { MountRowView } from '../../../../../store/slices/project-mounts/mountRowModel';
 import { branchKeyedGroupsOf, NO_BRANCH_KEY, type BranchGroupHead } from '../../../branchGroupsOf';
 import type { WorkBranch, WorkBranchProject } from '../../../workBranchesOf';

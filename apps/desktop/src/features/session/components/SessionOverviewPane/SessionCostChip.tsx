@@ -86,10 +86,9 @@ export const SessionCostChip = ({ sessionId, placement = 'line' }: Props) => {
     [agentKindOverride, agentRunHistory, agents, records],
   );
   const presentation = sessionSpendPresentation({ totalUsd: spend.totalUsd, limit });
-  const fill = Math.min(presentation.ratio ?? 0, 1) * 100;
   const isUnspent = limit === null && spend.totalUsd < MIN_SHOWN_USD;
   const fullLabel = `${presentation.label}${presentation.ratio === null ? '' : ' limit'}`;
-  const shownLabel = isUnspent ? UNSPENT_LABEL : presentation.compactLabel;
+  const shownLabel = isUnspent ? UNSPENT_LABEL : presentation.label;
   const tooltip = isUnspent
     ? 'Nothing spent in this session yet. Set a limit'
     : limit === null
@@ -197,7 +196,8 @@ export const SessionCostChip = ({ sessionId, placement = 'line' }: Props) => {
             <Button
               ref={triggerRef}
               variant="quiet"
-              size="sm"
+              size="xs"
+              isFlush
               onClick={toggle}
               aria-haspopup="dialog"
               aria-expanded={open}
@@ -205,32 +205,12 @@ export const SessionCostChip = ({ sessionId, placement = 'line' }: Props) => {
               data-level={presentation.level}
               data-tone={isUnspent ? 'faint' : presentation.tone}
               data-session-spend=""
-              className={cn('w-full min-w-0 justify-start font-normal tabular-nums', textClass)}
+              className={cn('min-w-0 justify-start font-normal tabular-nums', textClass)}
             >
               {glyph}
-              <span
-                key={tick}
-                className={cn('min-w-0 flex-1 truncate text-left', tick > 0 && 'cost-tick')}
-              >
+              <span key={tick} className={cn('min-w-0 truncate', tick > 0 && 'cost-tick')}>
                 {shownLabel}
               </span>
-              {presentation.ratio === null ? null : (
-                <span
-                  aria-hidden
-                  data-slot="spend-bar"
-                  className="h-[3px] w-7 shrink-0 overflow-hidden rounded-full bg-fill"
-                >
-                  <span
-                    className={cn(
-                      'block h-full rounded-full',
-                      presentation.tone === 'neutral'
-                        ? 'bg-primary'
-                        : tintClasses(presentation.tone).solid,
-                    )}
-                    style={{ width: `${fill}%` }}
-                  />
-                </span>
-              )}
             </Button>
           </Tooltip>
         )

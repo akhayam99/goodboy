@@ -11,7 +11,7 @@ import { addDemoOverlay } from './addDemoOverlay';
 import type { DirectorStore } from './directorTypes';
 import { installResolveActions } from './installResolveActions';
 import { openStoryPushConfirm } from './openStoryPushConfirm';
-import { storyRebasedRunOf, storyStatusOf, type StoryGitPhase } from './storyReviewGit';
+import { storyRebasedRunOf, storyReviewStatusOf, type StoryGitPhase } from './storyReviewGit';
 import { waitDemoMs } from './waitDemoMs';
 
 const REFRESH_DELAYS_MS = [0, 600, 1800] as const;
@@ -41,7 +41,7 @@ export const installStoryReview = ({ store }: Params): void => {
   addDemoOverlay({
     answers: {
       get worktree_status() {
-        return storyStatusOf({ phase });
+        return storyReviewStatusOf({ phase });
       },
     },
   });

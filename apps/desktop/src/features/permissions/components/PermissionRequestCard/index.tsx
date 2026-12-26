@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Lock, ShieldCheck } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
@@ -20,6 +20,8 @@ import { DenyReasonPanel } from './DenyReasonPanel';
 import { PermissionDockAsk } from './PermissionDockAsk';
 import { askedCommandOf } from './askedCommandOf';
 import { ruleAskEntriesOf } from './ruleAskEntriesOf';
+import { agentPlace, useAppStore } from '../../../../store';
+import { useAskerLine } from '../../../../store/hooks/useAskerLine';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
 
 const warningTint = tintClasses('warning');
@@ -29,9 +31,8 @@ type Props = {
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;
   readonly isDocked?: boolean;
-  readonly isMessageTyped?: boolean;
-  readonly pager?: string | null;
-  readonly openAsker?: ReactNode;
+  readonly look?: 'page' | 'row';
+  readonly isOtherAgent?: boolean;
 };
 
 type OverflowView = 'menu' | 'denyReason';
@@ -41,9 +42,8 @@ export const PermissionRequestCard = ({
   sessionId,
   agentId,
   isDocked = false,
-  isMessageTyped = false,
-  pager = null,
-  openAsker = null,
+  look = 'page',
+  isOtherAgent = false,
 }: Props) => {
   const [overflowView, setOverflowView] = useState<OverflowView>('menu');
   const [isConfirmingGlobal, setIsConfirmingGlobal] = useState(false);
@@ -56,6 +56,9 @@ export const PermissionRequestCard = ({
     isEnabled: open && overflowView === 'denyReason',
   });
   const ask = usePermissionAsk({ item, sessionId, agentId, isDocked, onAnswered: close });
+
+  const askerLine = useAskerLine({ sessionId, agentId });
+  const navigate = useAppStore((state) => state.navigate);
 
   const inputPreview = formatRequestInput({ input: item.input });
   const commandText = item.toolName === 'Bash' ? askedCommandOf({ input: item.input }) : null;
@@ -149,16 +152,21 @@ export const PermissionRequestCard = ({
   if (isDocked) {
     return (
       <PermissionDockAsk
-        title={ask.title}
-        pager={pager}
-        preview={preview}
-        isMessageTyped={isMessageTyped}
+        id={`permission:${item.toolUseId}`}
+        asker={askerLine}
+        question={item.toolName === 'Bash' ? 'Run this command?' : `Use ${item.toolName}?`}
+        look={look}
+        command={commandText ?? inputPreview}
         canAct={ask.canAct}
         isBusy={ask.isBusy}
         pending={ask.pending}
         alwaysAllowLabel={ask.canAlwaysAllow ? ask.alwaysAllowLabel : null}
         allowRefusal={ask.allowRefusal}
-        openAsker={openAsker}
+        openAsker={
+          isOtherAgent && sessionId !== null && agentId !== null
+            ? () => navigate({ to: agentPlace({ sessionId, agentId }) })
+            : null
+        }
         moreActions={moreActions}
         onAllow={ask.allow}
         onAlwaysAllow={() => void ask.alwaysAllow({ scope: 'workspace' })}

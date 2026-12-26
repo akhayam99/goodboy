@@ -131,7 +131,7 @@ describe('tone is a rail, not a fill', () => {
   });
 
   it('marks a waiting state in the Auto chat with a status dot, never a rail', () => {
-    const autoChat = join(SOURCE_ROOTS[0] ?? '', 'features', 'auto', 'chat');
+    const autoChat = join(SOURCE_ROOTS[0] ?? '', 'features', 'auto');
     const offenders = listSourceFiles({ dir: autoChat, acc: [] })
       .filter((file) => /\bToneBar\b/.test(readFileSync(file, 'utf8')))
       .map((file) => relative(REPO_ROOT, file).split(sep).join('/'));
@@ -139,9 +139,12 @@ describe('tone is a rail, not a fill', () => {
       offenders,
       `A waiting card is a StatusDot, not a ToneBar:\n${offenders.join('\n')}`,
     ).toEqual([]);
-    const nextStep = readFileSync(join(autoChat, 'AutoNextAction', 'index.tsx'), 'utf8');
-    expect(nextStep).toMatch(/<StatusDot tone=\{TONE\} size="sm" \/>/);
-    expect(nextStep).not.toMatch(/tintClasses|\.text\b/);
+    const card = readFileSync(
+      join(REPO_ROOT, 'packages', 'ui', 'src', 'components', 'DecisionCard.tsx'),
+      'utf8',
+    );
+    expect(card).toMatch(/<StatusDot tone=\{tone\} size="sm" \/>/);
+    expect(card).not.toMatch(/tintClasses|\.text\b/);
   });
 
   it('shrinks the allowlist as fills go away', () => {

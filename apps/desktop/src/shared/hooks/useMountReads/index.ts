@@ -37,10 +37,13 @@ type Params = {
 type MountReads = {
   readonly unreadMountIds: ReadonlySet<string>;
   readonly failedMountIds: ReadonlySet<MountId>;
+  readonly retryingMountIds: ReadonlySet<MountId>;
   readonly retry: (params: RetryMountReadParams) => void;
 };
 
 const NO_IDS: ReadonlySet<string> = new Set();
+
+const NO_MOUNT_IDS: ReadonlySet<MountId> = new Set();
 
 export const useMountReads = ({
   sessionId,
@@ -78,7 +81,7 @@ export const useMountReads = ({
     return byPath;
   }, [pending, statuses, targets]);
   const [expired, setExpired] = useState<ReadonlySet<string>>(NO_IDS);
-  const [retrying, setRetrying] = useState<ReadonlySet<string>>(NO_IDS);
+  const [retrying, setRetrying] = useState<ReadonlySet<MountId>>(NO_MOUNT_IDS);
   const { unreadMountIds, failedMountIds } = useMemo(() => {
     const unread = new Set<string>();
     const failed = new Set<MountId>();
@@ -92,7 +95,7 @@ export const useMountReads = ({
         push,
         remote: remoteReadByMount[mount.mountId] ?? 'reading',
       });
-      const isExpired = expired.has(mount.mountId);
+      const isExpired = read !== 'read' && expired.has(mount.mountId);
       if (isExpired || (read === 'failed' && !retrying.has(mount.mountId))) {
         failed.add(mount.mountId);
         continue;
@@ -115,6 +118,7 @@ export const useMountReads = ({
         setTimeout(() => {
           running.delete(mountId);
           setExpired((current) => new Set([...current, mountId]));
+          setRetrying((current) => new Set([...current].filter((id) => id !== mountId)));
         }, MOUNT_READ_DEADLINE_MS),
       );
     }
@@ -167,5 +171,5 @@ export const useMountReads = ({
     },
     [sessionId, worktreePathByMount],
   );
-  return { unreadMountIds, failedMountIds, retry };
+  return { unreadMountIds, failedMountIds, retryingMountIds: retrying, retry };
 };

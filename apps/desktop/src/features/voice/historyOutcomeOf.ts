@@ -1,4 +1,5 @@
 import type { VoiceHistoryStatus, VoiceHistoryStep } from '@goodboy/types';
+import { REPLACED_BY_NEWER } from '../../store/slices/voice/replacedByNewer';
 import { CONFIRM_EXPIRED } from './confirmExpired';
 import { doneLineOf } from './doneLineOf';
 
@@ -35,10 +36,11 @@ const stoppedOf = ({ steps }: Pick<Params, 'steps'>): string => {
   if (step === undefined) {
     return steps.length === 0 ? NOT_UNDERSTOOD : 'Stopped';
   }
-  const reason =
-    (step.status === 'failed' || step.reason === CONFIRM_EXPIRED) && step.reason !== null
-      ? step.reason
-      : 'you cancelled';
+  const isTold =
+    step.status === 'failed' ||
+    step.reason === CONFIRM_EXPIRED ||
+    step.reason === REPLACED_BY_NEWER;
+  const reason = isTold && step.reason !== null ? step.reason : 'you cancelled';
   return `Stopped at step ${at + 1}: ${clauseOf({ text: reason })}`;
 };
 

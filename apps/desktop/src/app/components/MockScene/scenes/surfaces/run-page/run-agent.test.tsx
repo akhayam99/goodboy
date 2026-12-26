@@ -84,7 +84,7 @@ const backButton = (): HTMLElement => {
 const shownStops = (): ReadonlyArray<Element> =>
   [...document.querySelectorAll('button')]
     .filter((button) => button.closest('[inert]') === null)
-    .filter((button) => button.textContent?.trim() === 'Stop');
+    .filter((button) => button.getAttribute('aria-label') === 'Stop');
 
 const agentNow = () => {
   const { place } = captureLocation({ state: useAppStore.getState() });
@@ -164,12 +164,18 @@ describe('the agent pages of a run', () => {
     }
   });
 
-  it('shows one Stop on a running agent page, in the dock', async () => {
+  it('shows one Stop on a running agent page, in the box, until there is text to send', async () => {
     await mount({ name: 'run-page-agent' });
+    const box = document.querySelector('[data-composer-field] textarea');
+    if (!(box instanceof HTMLTextAreaElement)) {
+      throw new Error('no message box');
+    }
 
-    const stops = shownStops();
-    expect(stops).toHaveLength(1);
-    expect(stops[0]?.closest('[data-dock-live]')).not.toBeNull();
+    fireEvent.change(box, { target: { value: '' } });
+    expect(shownStops()).toHaveLength(1);
+    fireEvent.change(box, { target: { value: 'keep the flag' } });
+    expect(shownStops()).toHaveLength(0);
+    screen.getByRole('button', { name: 'Send' });
   });
 
   it('shows the model Auto chose for the agent in its composer', async () => {

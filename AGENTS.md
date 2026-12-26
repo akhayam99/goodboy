@@ -146,14 +146,15 @@ the body, and the claim it proves stays true there.
 `node scripts/check-doc-budget.mjs`, run by `pnpm check:doc-refs`, counts the
 breaches per page against `doc-budget.baseline.json`: a count may fall and
 never grows. [docs/writing.md](./docs/writing.md) lists the budgets and
-how docs, the changelog, commits and PR bodies read.
+how docs, commits and PR bodies read, and [docs/changelog.md](./docs/changelog.md)
+holds the changelog format.
 
 ## Git and releases
 
 Rules for branches, commits, PRs, hooks, CI, and the repository language live
-in [CONVENTIONS.md](./CONVENTIONS.md). Release requests follow
-[docs/release-command.md](./docs/release-command.md). Its technical runbook and
-who can sign are in [docs/release.md](./docs/release.md). Which number a
+in [CONVENTIONS.md](./CONVENTIONS.md). The maintainer cuts the releases, and
+the steps live in the private `goodboy-atlas` repository. How the pipeline works and who signs are in
+[docs/release.md](./docs/release.md). Which number a
 release gets (patch, or minor for a one-way door like a migration) is in
 [docs/versioning.md](./docs/versioning.md). Autonomous release
 cycles must also meet a safety floor kept in the private `goodboy-atlas`

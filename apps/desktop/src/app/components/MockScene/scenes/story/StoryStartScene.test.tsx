@@ -23,7 +23,8 @@ import type { DemoHintReport } from '../../demo/director/demoProtocol';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
 import { BRING_HINTS } from '../../demo/hints/bringHints';
 import { StoryStartScene } from './StoryStartScene';
-import { STORY_PLANNER_ID, STORY_SESSION_ID } from './storyWorld';
+import { STORY_CAST } from './storyCast';
+import { STORY_SESSION_ID } from './storySessionId';
 
 const OPEN_BUDGET = {
   remainingUsd: null,
@@ -160,7 +161,8 @@ describe('the start of the story', () => {
       timeout: 10000,
     });
     await waitFor(
-      () => expect(store.getState().transcripts[STORY_PLANNER_ID]?.length ?? 0).toBeGreaterThan(0),
+      () =>
+        expect(store.getState().transcripts[STORY_CAST.look.id]?.length ?? 0).toBeGreaterThan(0),
       { timeout: 10000 },
     );
     expect(triedOf({ reports })).toEqual([]);

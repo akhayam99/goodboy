@@ -69,7 +69,10 @@ export const lookConclusionOf = ({ tool, data }: Params): string => {
     return countNoun({ count: conclusionCountOf({ value: data, key: 'watches' }), one: 'watch' });
   }
   if (tool === 'look.calendar') {
-    return countNoun({ count: conclusionCountOf({ value: data, key: 'events' }), one: 'event' });
+    return countNoun({
+      count: Number(conclusionTextOf({ value: data, key: 'count' }) ?? 0),
+      one: 'event',
+    });
   }
   if (tool === 'look.settings') {
     return countNoun({

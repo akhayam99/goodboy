@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { ReminderEntry } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useNow } from '../../../../shared/hooks/useNow';
-import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import type { ReminderActionTarget } from '../../../actions/types';
@@ -24,7 +23,7 @@ const AGE_MS = 30_000;
 
 const waitLineOf = ({ reminder, now }: WaitParams): string => {
   const age = formatSpan({ from: dueSinceOf({ entry: reminder }), to: now });
-  return joinFacts({ facts: ['Reminder', age === '' ? null : `Waiting ${age}`] });
+  return age === '' ? 'Reminder' : `Waiting ${age}. Reminder`;
 };
 
 export const ReminderNeedsYouCards = ({ reminders }: Props) => {
@@ -72,7 +71,7 @@ export const ReminderNeedsYouCards = ({ reminders }: Props) => {
           reminderId={owner.reminder.id}
           title={owner.reminder.text}
           context={owner.context}
-          meta={waitLineOf({ reminder: owner.reminder, now })}
+          words={waitLineOf({ reminder: owner.reminder, now })}
           onOpen={() => openReminderOwner({ owner })}
         />
       </ObjectMenuArea>

@@ -48,6 +48,7 @@ export const branchFactsFor = ({
     hasUnread: false,
     openQuestionCount: asks.length,
     hasBlockedAgent: runs.some((run) => run.isBlocked),
+    hasPlanWaiting: leads.some((lead) => lead.isPlanWaiting),
     hasAutoFailed: runs.some((run) => run.isFailed),
     hasRunningAgent: runs.some((run) => run.isRunning),
     isBranchless: branch === null,

@@ -2,8 +2,6 @@
   "apps/desktop/src/features/artifacts/components/ArtifactShell/ArtifactDocumentShell.tsx": 1,
   "apps/desktop/src/features/artifacts/components/PlanEditor/index.tsx": 1,
   "apps/desktop/src/features/auto/adopt/AdoptedNotice.tsx": 1,
-  "apps/desktop/src/features/auto/chat/AutoDockAsk.tsx": 1,
-  "apps/desktop/src/features/auto/chat/AutoDockPlanComments.tsx": 1,
   "apps/desktop/src/features/bootstrap/PublishPanel/index.tsx": 1,
   "apps/desktop/src/features/browser/components/BrowserPane/index.tsx": 1,
   "apps/desktop/src/features/companion/components/IphonePage/PairingCode.tsx": 1,
