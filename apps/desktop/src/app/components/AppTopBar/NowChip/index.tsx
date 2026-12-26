@@ -1,6 +1,6 @@
 import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import type { SessionAttentionReason, SessionId } from '@goodboy/types';
 import { AnchoredPopover, Divider, PopoverPin } from '@goodboy/ui';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
@@ -85,7 +85,6 @@ export const NowChip = ({ onOpenScript }: Props) => {
     }
   }, [isOpen, closeHover]);
 
-  const runningIds = useMemo(() => running.map((session) => session.id), [running]);
   const active = running.length + scripts.length;
   const total = active + (recording.isRecording ? 1 : 0);
   const hasThisMac = portsInUse !== null || iphone.isShown;
@@ -144,7 +143,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
           <span className="min-w-0 flex-1 truncate text-meta font-semibold text-foreground">
             {workspace == null ? 'Now' : `Now in ${workspace.name}`}
           </span>
-          <StopEverythingButton sessionIds={runningIds} />
+          <StopEverythingButton workspaceId={workspace?.id} />
         </header>
         <Divider />
       </PopoverPin>

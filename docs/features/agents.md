@@ -288,7 +288,7 @@ Stop an agent without losing its work.
 
 **Stop 2 agents** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included. A Lead at work stops first, with its agents, so it starts nothing by itself. A Lead that only waits for your answer stays as it is.
 
-To stop them all at once, open the list of what runs in the top bar and press **Stop 3 agents**. It stops the agents of every session in that list, in this workspace. Your scripts and a transcript go on. The message that follows has **Continue** for all of them, and **Retry** when one didn't stop.
+To stop them all at once, open the list of what runs in the top bar and press **Stop 3 agents**. It stops the agents of every session in this workspace, the ones that wait for your permission too, and a Lead with its whole run. Nothing starts again by itself. Your scripts and a transcript go on. The message that follows has **Continue** for all of them, and **Retry** when one didn't stop.
 
 A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again. For a Lead it sends one message that names the agents the stop cut off. If you wrote to the Lead in the meantime, **Continue** in the toast leaves it alone and says so. You can still press **Continue** on each agent.
 

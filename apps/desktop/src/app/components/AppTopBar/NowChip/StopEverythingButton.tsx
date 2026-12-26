@@ -1,18 +1,21 @@
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@goodboy/ui';
-import type { SessionId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { liveAgentCountIn } from '../../../../store/runtime/live-work/liveAgentCountIn';
+import { liveSessionIdsOf } from '../../../../store/runtime/live-work/liveSessionIdsOf';
 import { actionIntentOf } from '../../../../features/actions/actionIntentOf';
 import { stopAgentsLabelOf } from '../../../../features/session/stopAgentsLabelOf';
 import { stopEverything } from '../../../../features/session/stopEverything';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 
 type Props = {
-  readonly sessionIds: ReadonlyArray<SessionId>;
+  readonly workspaceId: WorkspaceId | undefined;
 };
 
-export const StopEverythingButton = ({ sessionIds }: Props) => {
+export const StopEverythingButton = ({ workspaceId }: Props) => {
+  const sessionIds = useAppStore(useShallow((state) => liveSessionIdsOf({ state, workspaceId })));
   const count = useAppStore((state) => liveAgentCountIn({ state, sessionIds }));
   const showToast = useShowToast();
   const [isStopping, setIsStopping] = useState(false);

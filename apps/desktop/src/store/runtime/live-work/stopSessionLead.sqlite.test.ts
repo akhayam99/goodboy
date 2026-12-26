@@ -7,6 +7,7 @@ import {
   type AgentId,
   type IsoDateTime,
   type ProviderRunId,
+  type SessionId,
   type TurnState,
 } from '@goodboy/types';
 import { aSession, anAgent } from '@goodboy/types/testing';
@@ -14,6 +15,7 @@ import { bindTarget } from '../../../features/actions/registry';
 import type { ActionEnv, ObjectTarget } from '../../../features/actions/types';
 import { registerTreeStopPort } from '../../../features/auto/treeStopPort';
 import { stopAllWithResume } from '../../../features/session/stopAllWithResume';
+import { stopEverything } from '../../../features/session/stopEverything';
 import type { AppStore } from '../../store';
 import {
   importStore,
@@ -31,6 +33,8 @@ import {
   type RuntimeWorld,
 } from '../auto/testing/runtimeWorld';
 import { endedTurn } from '../auto/testing/deliveryWorld';
+import { liveAgentCountIn } from './liveAgentCountIn';
+import { liveSessionIdsOf } from './liveSessionIdsOf';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -44,6 +48,8 @@ vi.mock('../../../shared/lib/db', async () =>
 
 const AT = brandId<IsoDateTime>({ value: '2026-12-26T09:00:00.000Z' });
 const PLAIN = brandId<AgentId>({ value: 'agent-plain' });
+const ASKING = brandId<AgentId>({ value: 'agent-asking' });
+const RELAY = brandId<SessionId>({ value: 'session-notify-relay' });
 const TWO_WRITERS = {
   children: [
     { role: 'implementer', task: 'add the export', reason: 'code', mount: 'mount-ledger-core' },
@@ -73,9 +79,13 @@ const idle = ({ agentId }: AgentParams): void =>
   useAppStore.setState((state) => ({
     agentTurnState: { ...state.agentTurnState, [agentId]: { kind: 'idle', lastActivityAt: AT } },
     sessionPhaseRuns: {
-      ...state.sessionPhaseRuns,
-      [AUTO_SEED_SESSION]: (state.sessionPhaseRuns[AUTO_SEED_SESSION] ?? []).map((agent) =>
-        agent.id === agentId ? { ...agent, status: 'stopped' as const } : agent,
+      ...Object.fromEntries(
+        Object.entries(state.sessionPhaseRuns).map(([sessionId, agents]) => [
+          sessionId,
+          agents.map((agent) =>
+            agent.id === agentId ? { ...agent, status: 'stopped' as const } : agent,
+          ),
+        ]),
       ),
     },
   }));
@@ -332,5 +342,81 @@ describe('Stop run on the row of a Lead', () => {
       .map(({ id }) => id);
 
     expect(ids).not.toContain('agent.stop');
+  });
+});
+
+describe('Stop 4 agents, for a Lead with its agents, a plain agent and one that waits', () => {
+  const seedTwoSessions = async (): Promise<void> => {
+    await seed({ isLeadAtWork: false });
+    const { workspaceId } = useAppStore.getState().sessions[0] ?? aSession({});
+    const relay = aSession({ id: RELAY, workspaceId });
+    useAppStore.setState((state) => ({
+      sessions: [...state.sessions, relay],
+      sessionPhaseRuns: {
+        ...state.sessionPhaseRuns,
+        [RELAY]: [
+          anAgent({ id: ASKING, sessionId: RELAY, kind: 'implementer', status: 'blocked' }),
+        ],
+      },
+      agentTurnState: {
+        ...state.agentTurnState,
+        [ASKING]: {
+          kind: 'blocked',
+          runId: brandId<ProviderRunId>({ value: `run-${ASKING}` }),
+          blockedAt: AT,
+        },
+      },
+    }));
+  };
+
+  const liveIds = (): ReadonlyArray<SessionId> => {
+    const state = useAppStore.getState();
+    return liveSessionIdsOf({ state, workspaceId: state.sessions[0]?.workspaceId });
+  };
+
+  it('stops all of them, and no paid turn starts by itself', async () => {
+    await seedTwoSessions();
+    const sent = sendsThroughTheRuntime();
+    const sessionIds = liveIds();
+
+    expect(sessionIds).toEqual([AUTO_SEED_SESSION, RELAY]);
+    expect(liveAgentCountIn({ state: useAppStore.getState(), sessionIds })).toBe(4);
+    const result = await stopEverything({
+      getState: useAppStore.getState,
+      sessionIds,
+      showToast: () => undefined,
+    });
+    await world.runtime.settled();
+
+    expect(result).toEqual({ stopped: 4, stillRunning: 0 });
+    expect(new Set(cancelled)).toEqual(new Set([PLAIN, ASKING]));
+    expect(await treeNow()).toEqual({ phase: 'stopped', turns: 1 });
+    expect((await childrenOf()).map(({ outcome }) => outcome)).toEqual(['stopped', 'stopped']);
+    expect(sent).toEqual([]);
+    await useAppStore.getState().loadAutoTrees({ sessionId: AUTO_SEED_SESSION });
+    expect(liveIds()).toEqual([]);
+  });
+
+  it('brings all of them back with one press, the agents of the Lead through the Lead', async () => {
+    await seedTwoSessions();
+    const sent = sendsThroughTheRuntime();
+    await stopEverything({
+      getState: useAppStore.getState,
+      sessionIds: liveIds(),
+      showToast: () => undefined,
+    });
+
+    await useAppStore.getState().undoLastOperation();
+
+    expect(sent.map(({ agentId }) => agentId).sort()).toEqual(
+      [AUTO_SEED_ROOT, PLAIN, ASKING].sort(),
+    );
+  });
+
+  it('includes a Lead that is about to take its next turn while no agent works', async () => {
+    await seed({ isLeadAtWork: false });
+    useAppStore.setState({ agentTurnState: {}, sessionPhaseRuns: { [AUTO_SEED_SESSION]: [] } });
+
+    expect(liveIds()).toEqual([AUTO_SEED_SESSION]);
   });
 });
