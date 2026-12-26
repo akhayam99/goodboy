@@ -50,6 +50,19 @@ The time of the last update survives a restart: `loadSessionSlots` reads
 don't count) into `contextUpdatedAt`, and `useContextUpdatedAt` prefers the time
 of a pass in this window. A failed pass keeps the time of the last good one.
 
+## The line for the person
+
+The same call also returns `standing`, one line for the person who comes back: what is
+done and what is missing, at most 90 characters, in the language of the summary.
+`standingTextOf` drops one that is empty or far too long, and the old one stays.
+
+- It lives in the `standing` row of `context_slots` as `{ text, at }`, where `at` is the
+  start of the pass. `writeStanding` writes over an older `at` only, in one statement,
+  so a late pass never replaces a newer line, from two windows too.
+- It is not in `SLOT_KEYS`: no prompt, no Lead notes, no copied context and no history
+  carry it (`preamble.test.ts`). The Overview reads it with `standingOf`.
+- A failed pass leaves the last line with its own age.
+
 ## Lead notes
 
 A Lead keeps no chat memory, so a session with a Lead agent reads its slots as

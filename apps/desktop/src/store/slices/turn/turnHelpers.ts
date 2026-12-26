@@ -27,6 +27,8 @@ import {
   updateAgentDomains,
   upsertContextSlot,
 } from '@goodboy/db';
+import { recordStanding } from './summarizerQueue/recordStanding';
+import { slotChangesOf } from './summarizerQueue/slotChangesOf';
 import type {
   AgentId,
   ContextSlot,
@@ -421,6 +423,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
   });
 
   let failedModel = taskModel;
+  const passStartedAt = now();
   try {
     const prevSlots = get().sessionSlots[sessionId] ?? [];
     const slotValueSnapshot = new Map(prevSlots.map((slot) => [slot.key, slot.value]));
@@ -481,12 +484,12 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             key: upsert.key,
             value: upsert.value,
             previousValue: null,
-            didChange: false,
+            wasChanged: false,
             hasConflict: true,
           };
         }
-        const didChange = existing?.value !== upsert.value;
-        const previousValue = existing != null && didChange ? existing.value : null;
+        const wasChanged = existing?.value !== upsert.value;
+        const previousValue = existing != null && wasChanged ? existing.value : null;
         const next: ContextSlot = {
           key: upsert.key,
           value: upsert.value,
@@ -497,22 +500,13 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
           key: upsert.key,
           value: upsert.value,
           previousValue,
-          didChange,
+          wasChanged,
           hasConflict: false,
         };
       }),
     );
-    const changedSlots = new Set(
-      upsertResults
-        .filter((upsert) => upsert.didChange && !upsert.hasConflict)
-        .map((upsert) => upsert.key),
-    );
-    const changedKeys = upsertResults
-      .filter(
-        (upsert): upsert is typeof upsert & { previousValue: string } =>
-          upsert.previousValue !== null,
-      )
-      .map((upsert) => upsert.key);
+    const { changedSlots, changedKeys } = slotChangesOf({ results: upsertResults });
+    await recordStanding({ sessionId, text: result.delta.standing, at: passStartedAt });
     if (result.delta.decisionOps.length > 0) {
       const applied = await get().applySessionDecisionOps({
         sessionId,
@@ -536,7 +530,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const hasChangedOversizeSlot = upsertResults.some(
       (upsert) =>
         !upsert.hasConflict &&
-        upsert.didChange &&
+        upsert.wasChanged &&
         upsert.value.length > SLOT_BUDGETS[upsert.key] * 2,
     );
     if (hasConflict) {

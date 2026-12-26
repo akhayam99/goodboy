@@ -15,6 +15,7 @@ export { budgetedSlotsOf } from './budgetedSlotsOf';
 export { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS } from './budgets';
 export { keepLockedHeadings } from './keepLockedHeadings';
 export { leadNotesOf, type LeadNoteKey } from './leadNotesOf';
+export { STANDING_SLOT, standingOf, type Standing } from './standingOf';
 export { type SentPart } from './shareRoomOf';
 export { leadSectionBodyOf } from './leadSectionBodyOf';
 export { leadSummaryOf } from './leadSummaryOf';

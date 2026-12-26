@@ -2,12 +2,12 @@ import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { AnchoredPopover, Button, MenuList, useDropdown, type MenuEntry } from '@goodboy/ui';
 import type { Project, ProjectId, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../../store';
-import { projectById } from '../../../../../store/slices/projects/projectIndex';
-import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
-import { NAMES } from '../../../../../shared/utils/names';
-import { projectNewBranchEventOf } from '../../../../actions/kinds/project';
-import { sessionProjectIdsOf } from '../../../sessionProjectIdsOf';
+import { useAppStore } from '../../../../store';
+import { projectById } from '../../../../store/slices/projects/projectIndex';
+import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { NAMES } from '../../../../shared/utils/names';
+import { projectNewBranchEventOf } from '../../../actions/kinds/project';
+import { sessionProjectIdsOf } from '../../sessionProjectIdsOf';
 
 type Props = {
   readonly sessionId: SessionId;

@@ -22,7 +22,7 @@ Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions*
 
 #### What the Overview shows
 
-The goal opens the page when it says more than the title. The page opens once what it needs from the session is read. The Overview then reads top to bottom, always in this order:
+The page opens with one line on where the session stands, such as **The double credit is fixed. Support can't see yet why a delivery waits.** Its age stands at the right. The goal is one line under it, and a click opens it whole. Until a first summary says where things stand, the goal opens the page. The page opens once what it needs from the session is read. The Overview then reads top to bottom, always in this order:
 
 - **Needs you** is the one filled block of the page, and it holds everything that waits for you. A question shows its answers in place, with who asks, since when and what waits for it. It is the same card as in the chat, with the same keys. With more than one, the first is open and each other one is a line with **Answer**.
 - **Now** lists each agent at work once, on a branch or not, with what it does right now and for how long. It shows three rows and **N more**, and a click on a row opens that agent.
@@ -46,7 +46,7 @@ What arrives never moves what is under your pointer. A new item in the section y
 
 You can tell where a task stands from the page alone, without a raw diff or a file list.
 
-1. **The goal.** The page opens on what the task is for, in the words you gave it.
+1. **Where it stands.** The first line says what is done and what is missing, and the goal under it says what the task is for.
 2. **What waits for you.** **Needs you** comes next, and each move says why in words.
 3. **Where each branch stands.** Every row under **Branches** says the state of its pull request in its colour.
 4. **What it costs.** The line under the title adds up the spend and the time of every agent.
@@ -234,6 +234,7 @@ This part is for contributors and agents who change the feature.
 - Close a session: `SessionCloseButton` calls `closeSession` (`store/slices/navigation/`), which runs `upTo` with the Home place; `closePlaceOf` is the parent a session tab takes for ⌘↑ and ⌘W. `closeSession.test.ts` pins Back, no archive and the id it names.
 - Reading order: `CentralColumn` draws `NeedsYouSection`, `NowSection`, `NextSection`, `BranchList`, `FolderCard`, `UnassignedNotes` and `OverviewLog`, spaced with `PANE_RHYTHM.stack`. `CentralColumn.readingOrder.test.tsx` pins the order.
 - Facts: `SessionHead` draws `OverviewFacts` as the details line of the title row, on every tab, so the head keeps one height. `LinkedWork` reads the tasks with no fetch and names the first session part-of task (`originOf`). Its menu is the `task` kind, and `+N` and `+` open one list (`OverviewFacts/index.test.tsx`, `LinkedWork/index.test.tsx`). Then come `SessionCostChip`, the one spend number, and the agent time of `sessionAgentTimeOf` (`useSessionAgentTime`), which adds the measured turns of each agent (`sessionTurnSpans`) and the one it works on. An agent with no measured turn counts from its start to its end, or to where it was stopped.
+- Where it stands: `WhereWeAre` draws the line of `useStanding`, the sentence the summary call writes for the person (`standingOf`). A summary from before it gives the first line of its State. With neither, the goal stays whole (`WhereWeAre/index.test.tsx`). `GoalLine` opens the goal in place.
 - Goal: `GoalTeaser` reads the goal as flat text (`flatGoalOf`), so a goal of only spaces or markup that renders to nothing counts as no goal. `isGoalRepeated` leaves out a goal that says the title again with other endings. `useGoalOffer` decides the offer from linked work, and `GoalOfferRow` draws it as the last row of Next. Its button sends `writeGoalFromWorkEvent`, which `GoalTeaser` answers with the proposal.
 - Permission wait: `useSessionPermissionAsk` finds the first agent with an open ask through `openPermissionAsksOf`. `NeedsYouSection` draws it as `NeedsYouPermission`, whose button runs `usePermissionAsk().allow`. `needsYouItemsOf` drops the `approve-tool` move of the same agent, so one command is asked once. A blocked agent with no transcript loads it first. `NeedsYouPermission/index.test.tsx` and the `lead-permission-wait` scene cover it.
 - Moves: `overviewMovesOf` splits the cards once. Band 0 goes to Needs you and the others to Next, where `NEXT_LIMIT` folds the list. `needsYouItemsOf` puts moves, questions, the permission and the browser ask in one list. `MoveCard` draws a move in two densities, `needs` for a Needs you row (`needsYouLinesOf` words its title and meta line) and `row` elsewhere. Tones come from `STAGE_TONE`.

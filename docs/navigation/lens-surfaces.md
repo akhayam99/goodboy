@@ -53,7 +53,7 @@
 
 The Overview is the reference page: it shows the whole surface grammar on one
 screen, so read it before designing a new surface. One column on the 960 column of
-the session pages (`PAGE_MEASURE.overview`): goal, Needs you, Now, Next, Branches,
+the session pages (`PAGE_MEASURE.overview`): where it stands, Needs you, Now, Next, Branches,
 Activity.
 
 - **Rhythm.** Each section has an eyebrow label and at most one primary. Sections
@@ -64,8 +64,10 @@ Activity.
   quiet action row (link an issue, start a run, attach a workflow), so an empty
   session reads as a young version of the same document. Finished work collapses
   into one summary row per category.
-- **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal) and
-  shows only when it says more than the title. Ticket, spend and agent time are the
+- **Where it stands** opens the page (`WhereWeAre`): one line with its age, then the
+  goal in one line that opens in place. With no summary yet the goal reads as prose
+  (`GoalTeaser`) and opens the Context tab. It shows only when it says more than the
+  title. Ticket, spend and agent time are the
   details line of the session head (`OverviewFacts`), not a part of the page.
 - **Notices** (`OverviewNotices`) are the first rows of Next and hold what a worktree
   asks you to decide

@@ -1,18 +1,11 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { TriangleAlert, Search } from '@goodboy/ui/icons';
-import {
-  Divider,
-  EmptyLine,
-  ICON_SIZE,
-  Kbd,
-  PopoverPin,
-  SegmentedTabs,
-  SkeletonRow,
-} from '@goodboy/ui';
+import { Divider, EmptyLine, ICON_SIZE, PopoverPin, SegmentedTabs, SkeletonRow } from '@goodboy/ui';
 import type { SessionExternalTaskProvider } from '@goodboy/types';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import type { LaunchExternalTask } from '../../../inbox/launchSpecFor';
 
+import { LinkWorkKeys } from './LinkWorkKeys';
 import { LinkWorkOptions } from './LinkWorkOptions';
 import { linkOptionIdOf } from './linkOptionIdOf';
 import { linkedKeyStyleOf } from './linkedKeyStyleOf';
@@ -53,12 +46,6 @@ const NONE_ACTIVE = -1;
 const NO_KEYS: ReadonlyArray<string> = [];
 
 const LIST_FORMAT = new Intl.ListFormat('en', { type: 'disjunction' });
-
-const KEY_HINTS = [
-  ['↑↓', 'move'],
-  ['Enter', 'link'],
-  ['Esc', 'close'],
-] as const;
 
 const ALL_TRACKERS = LIST_FORMAT.format(Object.values(LINK_WORK_PROVIDER_LABEL));
 
@@ -259,14 +246,7 @@ export const LinkWorkPicker = ({
           </p>
         ) : null}
         <Divider />
-        <div className="flex items-center gap-default bg-muted px-3 py-2 text-meta text-faint-foreground">
-          {KEY_HINTS.map(([key, word]) => (
-            <span key={word} className="flex items-center gap-tight">
-              <Kbd look="cap">{key}</Kbd>
-              {word}
-            </span>
-          ))}
-        </div>
+        <LinkWorkKeys />
       </PopoverPin>
     </>
   );

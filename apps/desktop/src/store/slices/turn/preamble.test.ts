@@ -21,6 +21,23 @@ describe('buildContextPreamble', () => {
     expect(out).not.toContain('## shared context');
   });
 
+  it('keeps the sentence for the person out of every prompt', () => {
+    const standing = slot(
+      'standing',
+      '{"text":"The credit is fixed.","at":"2026-12-26T09:00:00Z"}',
+    );
+    for (const isLead of [false, true]) {
+      const alone = buildContextPreamble({ sharedSlots: [standing], isLead });
+      const beside = buildContextPreamble({
+        sharedSlots: [slot('goal', 'Ship it'), standing],
+        isLead,
+      });
+
+      expect(alone).toBe(buildContextPreamble({ sharedSlots: [], isLead }));
+      expect(beside).toBe(buildContextPreamble({ sharedSlots: [slot('goal', 'Ship it')], isLead }));
+    }
+  });
+
   it('adds one figma line for a linked frame, for a lead turn too, and none without a link', () => {
     const url = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';
     const normal = buildContextPreamble({ sharedSlots: [], figmaFrameUrl: url });

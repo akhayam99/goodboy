@@ -1,3 +1,4 @@
+import { STANDING_SLOT } from '@goodboy/core/context';
 import type { DurationHistory, DurationSample } from '@goodboy/core/estimates';
 import type {
   Agent,
@@ -245,6 +246,14 @@ const CONTEXT_SLOTS: ReadonlyArray<ContextSlot> = [
       '- Flip the backfill out of read only after a week of live traffic',
       '- Decide whether support can replay a delivery by hand',
     ].join('\n'),
+    enabled: true,
+  },
+  {
+    key: STANDING_SLOT,
+    value: JSON.stringify({
+      text: "The double credit is fixed. Support can't see yet why a delivery waits.",
+      at: NOW,
+    }),
     enabled: true,
   },
 ];

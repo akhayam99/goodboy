@@ -64,7 +64,7 @@ const Page = ({ current }: Required<MountParams>) => {
   const offer = useGoalOffer({ sessionId: current.id });
   return (
     <>
-      <GoalTeaser session={current} />
+      <GoalTeaser session={current} isUnderStanding={false} />
       {offer === null ? null : <GoalOfferRow offer={offer} />}
     </>
   );

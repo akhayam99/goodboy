@@ -1,5 +1,6 @@
 import {
   budgetedSlotsOf,
+  isSlotKey,
   leadNotesOf,
   PREAMBLE_SLOT_TOTAL_BUDGET,
   type SlotKey,
@@ -37,7 +38,7 @@ export const contextPreambleParts = ({
   figmaFrameUrl = null,
   figmaAccess = { kind: 'tools' },
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
-  const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false);
+  const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false && isSlotKey(slot.key));
   const filtered =
     slotFilter === undefined
       ? enabledSlots

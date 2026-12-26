@@ -693,6 +693,11 @@ overview-projects-head-dark
 overview-projects-head-light
 overview-projects-many
 overview-refreshing
+overview-standing-finished
+overview-standing-fresh
+overview-standing-full
+overview-standing-no-goal
+overview-standing-state-line
 overview-unassigned-notes
 p20-usage-card-dark
 p20-usage-card-light

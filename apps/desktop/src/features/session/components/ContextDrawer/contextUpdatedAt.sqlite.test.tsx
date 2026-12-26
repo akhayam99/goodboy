@@ -2,6 +2,7 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { standingOf } from '@goodboy/core/context';
 import { getDefaultTurnModel } from '@goodboy/core/providers';
 import { insertWorkspace, lastContextUpdateAt } from '@goodboy/db';
 import { nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
@@ -169,6 +170,26 @@ describe('the last context update after a restart', () => {
     await vi.waitFor(() => expect(summaries).toBeGreaterThan(before));
     await summarizerRests();
     expect(useAppStore.getState().summarizerStatus[sessionId]?.error).toBeNull();
+  });
+
+  it('brings back the sentence for the person, and no agent reads it', async () => {
+    const text = 'The export is ready. Nobody has opened it yet.';
+    stubStoryInvoke({
+      workspaces_with_unread: [],
+      summarize_session: () =>
+        answerWith({ text: JSON.stringify({ upserts: [], standing: text }) }),
+    });
+    await useAppStore.getState().sendTurn({ sessionId, agentId, content: 'Go ahead' });
+    await summarizerRests();
+    await startAppAgain();
+
+    const slots = useAppStore.getState().sessionSlots[sessionId] ?? [];
+    expect(standingOf({ slots })?.text).toBe(text);
+    storySpies.runTurn.mockClear();
+    await useAppStore.getState().sendTurn({ sessionId, agentId, content: 'And now?' });
+    await summarizerRests();
+    expect(storySpies.runTurn).toHaveBeenCalled();
+    expect(JSON.stringify(storySpies.runTurn.mock.calls)).not.toContain('Nobody has opened it');
   });
 
   it('says not yet for a session no agent answered in', async () => {

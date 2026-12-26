@@ -1,3 +1,4 @@
+import { STANDING_SLOT } from '@goodboy/core/context';
 import type { SessionExternalTask, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../../../store/store';
 import { useAppStore } from '../../../../../store';
@@ -57,7 +58,17 @@ export const seedStoryReview = (): void => {
       ),
       sessionSlots: {
         ...state.sessionSlots,
-        [SESSION_ID]: [{ key: 'goal', value: STORY_ISSUE.title, enabled: true }],
+        [SESSION_ID]: [
+          { key: 'goal', value: STORY_ISSUE.title, enabled: true },
+          {
+            key: STANDING_SLOT,
+            value: JSON.stringify({
+              text: 'The fix is written and the pull request is open. It waits for your review.',
+              at,
+            }),
+            enabled: true,
+          },
+        ],
       },
       sessionResolveQueueItems: { ...state.sessionResolveQueueItems, [SESSION_ID]: [] },
       sessionResolveAttempts: { ...state.sessionResolveAttempts, [SESSION_ID]: [] },
