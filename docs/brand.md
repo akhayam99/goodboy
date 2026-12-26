@@ -159,7 +159,7 @@ suggests. Every one of these is generated, never cropped by hand.
 | --------------------------- | ------------------------- | -------------------------------------------------------------------------- |
 | Avatar                      | 1024x1024                 | The corners, because of the circle crop                                    |
 | og-image                    | 1200x630, rendered at 2x  | The bottom left corner, where X writes the domain                          |
-| GitHub social preview       | 1280x640, rendered at 2x  | The outer 40 px, which some apps cut                                       |
+| GitHub social preview       | 1280x640, rendered at 2x  | The top and bottom 80 px, which GitHub cuts in its lists                   |
 | X header                    | 1500x500, rendered at 2x  | Bottom left, under the avatar, and the top and bottom edges, cut on mobile |
 | X post                      | 1600x900, rendered at 2x  | Nothing, X shows all of it                                                 |
 | LinkedIn company cover      | 1128x191, rendered at 2x  | Bottom left, under the company logo                                        |

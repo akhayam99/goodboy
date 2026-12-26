@@ -29,10 +29,11 @@ export const LAYOUTS = {
   },
   'GitHub social preview': {
     ...CARD,
-    words: { left: 62, top: 56 },
-    text: 69,
-    logos: { left: 588, top: 70, width: 630 },
-    window: { left: 588, top: 126, width: 980 },
+    sky: { file: 'sky-card', y: 40, shade: 90 },
+    words: { left: 64, top: 104 },
+    text: 63,
+    logos: { left: 580, top: 116, width: 636 },
+    window: { left: 580, top: 162, width: 820 },
   },
   'X header': {
     ...COVER,
