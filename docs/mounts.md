@@ -835,7 +835,7 @@ The Branches section draws the branch facts, read by `useBranchFacts`
   `useBranchFacts` reads `finishedRows` too, and `branchEntriesOf` hands
   merged and closed branches back as `finished`, outside the list: the Done
   card names them in one line. The story names a `BranchState` and its tone
-  comes only from `BRANCH_STATE_TONE` (`branchStateTone.ts`), the table in
+  comes only from `WORK_STATE_TONE` (`workStateTone.ts`), the table in
   [rail-and-work.md](../packages/ui/design/rail-and-work.md); never from whether the
   branch has a card in Next. An approved branch that cannot merge says
   Conflicts, amber.

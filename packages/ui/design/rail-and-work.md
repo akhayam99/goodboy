@@ -451,29 +451,31 @@ bar: it says "Nothing needs you in <workspace>", "This is the only one" or
 "Opened <session>, outside your project filter" for two seconds, never in a
 toast.
 
-A branch and its pull request follow one state table on every surface: the
-Now card branch rows (`BRANCH_STATE_TONE` in
-`features/session/central/branches/branchStateTone.ts`), the pull request pill
-and icon (`PULL_REQUEST_PRESENTATION`, `pullRequestStateToneOf`) and the
-attention reasons above. Color says the state of the thing in the row, never
-whether it has a card in Next. `stateToneMap.test.ts` walks every map and fails
-on a disagreement.
+A state has one colour in the whole app: `WORK_STATE_TONE`
+(`apps/desktop/src/shared/utils/workStateTone.ts`). Branch rows, the pull request
+icon and word (`PULL_REQUEST_PRESENTATION`, `pullRequestStateToneOf`), the lanes of
+the Board (`STAGE_TONE`) and the attention reasons above all read it, and none keeps
+a table of its own. The colour sits on the icon and on the word of the state, never on
+a box, a border or a side bar. `stateToneMap.test.ts` walks every map and fails on a
+disagreement.
 
-| state                                                  | tone    | words                        |
-| ------------------------------------------------------ | ------- | ---------------------------- |
-| merged                                                 | merged  | Merged                       |
-| approved, ready to merge                               | success | Approved, Ready to merge     |
-| in merge queue                                         | primary | In merge queue               |
-| open, in review                                        | info    | Open, In review              |
-| checks running, rebasing                               | info    | Checks running, Rebasing     |
-| draft                                                  | neutral | Draft                        |
-| no pull request, not pushed, nothing committed, closed | neutral | No pull request, Not pushed  |
-| changes requested, conflicts, remote branch gone       | warning | Changes requested, Conflicts |
-| checks failing                                         | danger  | Checks failing               |
-| done agent or step                                     | neutral | a muted check, never green   |
+| state                                            | tone    | words                             |
+| ------------------------------------------------ | ------- | --------------------------------- |
+| draft                                            | draft   | Draft, gray                       |
+| open, in review, approved, ready to merge        | success | Open, In review, Approved, green  |
+| in merge queue                                   | warning | In merge queue, amber             |
+| merged                                           | merged  | Merged, purple                    |
+| closed, checks failing, failed                   | danger  | Closed, Checks failing, red       |
+| running, checks running, rebasing                | info    | Running, Checks running, blue     |
+| waits for you                                    | warning | Needs you, yellow                 |
+| changes requested, conflicts, remote branch gone | warning | Changes requested, Conflicts      |
+| no pull request, not pushed, nothing committed   | neutral | No pull request, Not pushed, gray |
+| done agent or step                               | neutral | a muted check, never green        |
 
-Green for an open pull request would make approved stop standing out, so open
-is `info`. The run step meter paints by state only: a done segment fills
+Open and approved are both green: the word and the check tell them apart. Lines added
+are `success` and lines removed `danger` (`text-success`, `text-danger`).
+
+The run step meter paints by state only: a done segment fills
 `muted-foreground`, the running segment `primary` with a soft pulse, a step at a
 ready gate or a question `warning`, a failed one `danger` and one not started
 `border`. The role never colors a segment, it stays on the row icon, and green
