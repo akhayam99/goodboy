@@ -833,8 +833,9 @@ The README and feature-area guide docs are captured from these scenes. The
 branch `hl/fix-duplicate-credit`, payments-api #318 and notify-relay #57, with
 ledger-core only read), and `scenes/brand/canon.ts` holds the names and numbers
 every picture shares. Add `&brand=1` to skip onboarding and hide the toasts a
-browser tab raises. The README images live in `docs/readme/`: seven dark glass shots, one per
-feature, shot from the scenes in the table under Glass shots. The
+browser tab raises. The README images live in `docs/readme/`, each as a dark and a light
+file: a hero that moves through nine pages, eight tiles cropped to one detail, and three diagrams
+(`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. The
 feature-area guide images live in the public
 [goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
 light `.webp` pairs. The website home page shows the app through captures, the files
@@ -845,7 +846,7 @@ where, and how it is cropped, is in `website/README.md` under Product views.
 ### Glass shots
 
 `scripts/glass-shots.mjs` (`pnpm site:shots`, or `pnpm site:hero` for the hero
-alone) makes every README image and every home capture in one pass, all in the
+alone) makes every home capture in one pass, all in the
 dark theme, from the mock dev server (`--base <url>`, `GOODBOY_SHOT_URL`, else
 `http://localhost:5230`). `--frozen-at 2026-12-15T14:03:00` fixes the page
 clock, so the calendar week and the meeting report keep the same days from one
@@ -884,16 +885,15 @@ panel on the same wallpaper, with no sidebar and no settings nav:
   bottom.
 - One wallpaper is drawn in `scripts/lib/glassBackdrops.mjs`, at 4K: layered
   blurred ridges under a soft glow. It has two palettes: `site`, a muted
-  teal-slate that fits the page, and `readme`, a muted slate blue. Each shot
-  writes both: the README file with the `readme` palette and the site files with
-  the `site` one. Nothing is downloaded.
-- README files are encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored
-  text keeps its edge, and their pixels are never resampled. A site file is scaled
+  teal-slate that fits the page, and `readme`, a muted slate blue. A shot writes
+  the site files with the `site` palette, and a README file with the `readme` one
+  when it has a `readme` name. No shot has one today. Nothing is downloaded.
+- A README file of a shot is encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored
+  text keeps its edge, and its pixels are never resampled. A site file is scaled
   to each width in `website/src/lib/captureWidths.json` with `ffmpeg`, then encoded
   with `avifenc` in full color (4:4:4, 10 bit) at the highest quality that stays
   under 100 KB. `scripts/lib/siteCaptureFiles.mjs` finds that quality. Install both
-  with `brew install ffmpeg libavif`. The hero window is 1640 by 1120 in a 1906 by 1244 canvas, so its README file is
-  5718 pixels wide. A feature shot is as wide as its page, about 1160 canvas
+  with `brew install ffmpeg libavif`. The hero window is 1640 by 1120 in a 1906 by 1244 canvas. A feature shot is as wide as its page, about 1160 canvas
   pixels at 3x.
 - `--keep <folder>` saves the pass 1 and the composed PNGs. Name the shots to
   shoot a few (`pnpm site:shots team weight`). Look at every file before
@@ -921,8 +921,7 @@ panel on the same wallpaper, with no sidebar and no settings nav:
 | `spend`     | `u26s-impact-spend`            | none                                                          |
 | `workflows` | `frame-studio-workflows`       | none                                                          |
 
-The README names them `readme-<name>-dark.webp`, `calendar` is `meetings`. The last six are guide
-shots: they have no `readme` file and only write the site files.
+The last six are guide shots.
 `hero-desk-glass` is a Lead session with three agents, two done and one
 reviewing, a test run in the terminal below and the changes on the right, and no
 browser. Changing the window or the step of a shot changes the size of its file:
