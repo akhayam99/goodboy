@@ -8,7 +8,7 @@ type Props = {
 
 export const TrimmedTranscriptStart = ({ agent }: Props) => {
   const trim = useTranscriptTrim({ agent });
-  if (trim !== 'trimmed') {
+  if (trim.kind !== 'trimmed') {
     return null;
   }
   return (

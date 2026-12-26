@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import type { AgentId, Session } from '@goodboy/types';
+import { ErrorStrip } from '@goodboy/ui';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { useProviderHealth } from '../../../../../shared/hooks/useProviderHealth';
 import { useTranscriptTrim } from '../../../hooks/useTranscriptTrim';
@@ -22,10 +23,20 @@ export const TranscriptPlaceholder = ({ session, agentId, slotRef }: Props) => {
   const isSignedOut = useProviderHealth({ providerId: provider }).standing === 'signed_out';
   const identity = useAppStore((state) => state.authResults?.[provider]?.identity ?? null);
   const refreshProviders = useAppStore((state) => state.refreshProviders);
-  if (trim === 'reading') {
+  if (trim.kind === 'reading') {
     return <TranscriptSkeleton />;
   }
-  if (trim === 'trimmed') {
+  if (trim.kind === 'failed') {
+    return (
+      <div className="flex w-full flex-col gap-default">
+        <ErrorStrip labels={['this transcript']} error={trim.error} onRetry={trim.retry} />
+        <ul className="w-full">
+          <ChatTailSlot slotRef={slotRef} />
+        </ul>
+      </div>
+    );
+  }
+  if (trim.kind === 'trimmed') {
     return (
       <ul className="flex w-full flex-col gap-default">
         <li>
