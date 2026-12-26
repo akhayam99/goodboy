@@ -223,7 +223,7 @@ Each Lead can change its own level from its page. No level merges, releases or d
 
 #### Default for new sessions
 
-**Default for new sessions** on **Workspace › Rules › Permissions** picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with Full access. The stricter of this mode and the initiative wins, for the Lead and every agent it starts. With Read only here, a run changes nothing at any level, and Start says so in one line. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
+**Default for new sessions** on **Workspace › Rules › Permissions** picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with Full access. The stricter of this mode and the initiative wins, for the Lead and every agent it starts. With Read only here, a run changes nothing at any level, and Start says so in one line. A provider that can't hold Read only does not start, and the run says why. On Claude, a command your own Claude settings allow still runs. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
 
 #### Spend per provider
 

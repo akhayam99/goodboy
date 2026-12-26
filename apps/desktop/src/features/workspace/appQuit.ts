@@ -9,20 +9,31 @@ type AskParams = {
   readonly count: number;
 };
 
+type AskPayload = AskParams & {
+  readonly id: number;
+};
+
+type StopResult = {
+  readonly stillRunning: number;
+};
+
 type ListenParams = {
   readonly onAsk: (params: AskParams) => void;
-  readonly onStop: () => Promise<void>;
+  readonly onStop: () => Promise<StopResult>;
 };
 
 type StopParams = Pick<ListenParams, 'onStop'>;
 
 const stopThenAnswer = async ({ onStop }: StopParams): Promise<void> => {
   try {
-    await onStop();
+    const { stillRunning } = await onStop();
+    if (stillRunning > 0) {
+      return;
+    }
+    await invokeCommand<void>('app_quit_stopped');
   } catch (error) {
     console.warn('[window] stopping the agents before the quit failed', error);
   }
-  await invokeCommand<void>('app_quit_stopped');
 };
 
 const appPage = (): WebviewWindow | null => {
@@ -42,8 +53,8 @@ export const listenAppQuit = async ({ onAsk, onStop }: ListenParams): Promise<()
     return () => undefined;
   }
   const stops = await Promise.all([
-    page.listen<AskParams>(QUIT_ASK_EVENT, ({ payload }) => {
-      void invokeCommand<void>('app_quit_claim');
+    page.listen<AskPayload>(QUIT_ASK_EVENT, ({ payload }) => {
+      void invokeCommand<void>('app_quit_claim', { id: payload.id });
       onAsk({ count: payload.count });
     }),
     page.listen(QUIT_STOP_EVENT, () => void stopThenAnswer({ onStop })),

@@ -299,7 +299,11 @@ export { providerFailureOfError } from './failure/providerFailureOfError';
 export { providerRunFailureOf } from './failure/providerRunFailureOf';
 export { ProviderRunError } from './failure/ProviderRunError';
 export { withoutCliNoise } from './failure/withoutCliNoise';
-export type { ProviderErrorClassification, ProviderFailure } from './failure/types';
+export type {
+  ProviderErrorClassification,
+  ProviderFailure,
+  ReadOnlyUnheldReason,
+} from './failure/types';
 
 export { getModelDescriptor, getModelProvider } from './model-display';
 

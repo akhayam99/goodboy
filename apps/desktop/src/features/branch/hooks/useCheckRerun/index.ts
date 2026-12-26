@@ -15,11 +15,6 @@ type Params = {
   readonly pullRequest: { readonly state: PullRequestState['state'] };
 };
 
-type SiblingParams = {
-  readonly checks: ReadonlyArray<PrCheckRun>;
-  readonly runId: string;
-};
-
 export type CheckRerun = {
   readonly canRun: boolean;
   readonly phase: CheckRerunPhase;
@@ -32,13 +27,6 @@ const FAILED: ReadonlySet<PrCheckRun['conclusion']> = new Set<PrCheckRun['conclu
   'timed_out',
 ]);
 
-const failedUrlsOf = ({ checks, runId }: SiblingParams): ReadonlyArray<string> =>
-  checks.flatMap(({ conclusion, detailsUrl }) =>
-    detailsUrl !== null && FAILED.has(conclusion) && actionsJobOf({ detailsUrl })?.runId === runId
-      ? [detailsUrl]
-      : [],
-  );
-
 export const useCheckRerun = ({ sessionId, mountId, check, pullRequest }: Params): CheckRerun => {
   const { detailsUrl } = check;
   const job = actionsJobOf({ detailsUrl });
@@ -47,13 +35,12 @@ export const useCheckRerun = ({ sessionId, mountId, check, pullRequest }: Params
   const listen = useCallback((onChange: () => void) => checkReruns.listen({ onChange }), []);
   const phase = useSyncExternalStore(listen, () => checkReruns.phaseOf({ url: detailsUrl ?? '' }));
   const [failure, setFailure] = useState<string | null>(null);
-  const runId = job?.runId ?? null;
 
   const run = (): void => {
     const state = useAppStore.getState();
     const repo = getSessionRepo({ get: useAppStore.getState, sessionId, mountId });
     const workspaceId = sessionById(state.sessions, sessionId)?.workspaceId;
-    if (runId === null || detailsUrl === null) {
+    if (detailsUrl === null) {
       return;
     }
     if (repo === null || workspaceId === undefined) {
@@ -61,12 +48,11 @@ export const useCheckRerun = ({ sessionId, mountId, check, pullRequest }: Params
       return;
     }
     const checks = branchGithubOf({ state, sessionId, mountId })?.detail?.checks ?? [];
-    const urls = new Set([detailsUrl, ...failedUrlsOf({ checks, runId })]);
     setFailure(null);
     checkReruns
       .ask({
-        urls: [...urls],
-        runId,
+        url: detailsUrl,
+        checks,
         mountId,
         cwd: repo.repoRoot,
         workspaceId,

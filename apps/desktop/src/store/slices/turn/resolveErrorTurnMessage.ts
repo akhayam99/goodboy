@@ -61,6 +61,8 @@ export const resolveErrorTurnMessage = ({
     case 'unreachable':
     case 'timeout':
       return message;
+    case 'read_only_unheld':
+      return providerFailureLineOf({ cause: classification, providerId, hasReason: true });
     default: {
       const exhaustive: never = classification;
       return exhaustive;

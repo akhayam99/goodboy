@@ -134,6 +134,7 @@ const portOf = ({ number }: { readonly number: number }): PullRequestPort => ({
   updateBody: unused,
   searchReviewers: unused,
   requestReviewers: unused,
+  listTargets: unused,
   changeTarget: unused,
   setDraft: unused,
   merge: unused,

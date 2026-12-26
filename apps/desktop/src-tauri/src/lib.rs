@@ -911,6 +911,7 @@ pub fn run() {
             gitlab::gitlab_get_mr,
             gitlab::gitlab_project_merge_methods,
             gitlab::gitlab_search_project_users,
+            gitlab::gitlab_project_branches,
             gitlab::gitlab_mr_pipeline_jobs,
             gitlab::gitlab_mr_commits,
             jira::jira_validate_connection,

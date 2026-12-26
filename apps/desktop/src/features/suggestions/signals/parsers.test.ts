@@ -78,6 +78,7 @@ describe('small helpers', () => {
     expect(
       actionsJobOf({ detailsUrl: 'https://github.com/acme/ledger-core/actions/runs/9/job/4' }),
     ).toEqual({
+      repository: 'acme/ledger-core',
       runId: '9',
       jobId: '4',
     });

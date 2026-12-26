@@ -232,7 +232,9 @@ unfolded context. A comment counts once its file is drawn. Drawn code carries
 `data-find-line`, a changed file in the rail `data-find-file`, and both are left to
 the source. A jump to a match that isn't drawn mounts the file, opens it, asks for
 its body and shows the line (`DiffReveal.spot`); the marks follow as the diff draws.
-Until the patch is read the bar says "Reading files" and gives no count.
+Until the patch is read the bar says "Reading files" and gives no count. If it could
+not be read, the count covers the names and the loaded code and says "not all files
+read".
 
 ## Find in the terminal
 

@@ -2,7 +2,7 @@ import { ownValue } from '@goodboy/core/own-value';
 import type { DiffView, MountId, SessionId } from '@goodboy/types';
 import { STORAGE_PREFIXES, persistedPref } from '../../../shared/lib/storage-keys';
 
-export type ViewedState = 'none' | 'viewed' | 'stale' | 'checking';
+export type ViewedState = 'none' | 'viewed' | 'stale' | 'checking' | 'unread';
 
 type ReviewedMark = {
   readonly content: string;

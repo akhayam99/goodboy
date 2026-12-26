@@ -5,12 +5,14 @@ type Params = Readonly<{
   confinedRole: string | undefined;
   isAutoChild: boolean;
   mountRoots?: ReadonlyArray<string>;
+  isReadOnly?: boolean;
 }>;
 
 export const roleToolsOf = ({
   confinedRole,
   isAutoChild,
   mountRoots = [],
+  isReadOnly = false,
 }: Params): RoleToolFlags | null => {
   if (!isAutoChild || confinedRole === undefined) {
     return null;
@@ -19,5 +21,5 @@ export const roleToolsOf = ({
   if (role === null) {
     return null;
   }
-  return roleToolFlagsOf({ role, mountRoots });
+  return roleToolFlagsOf({ role, mountRoots, isReadOnly });
 };
