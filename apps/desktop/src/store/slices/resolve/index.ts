@@ -1,3 +1,4 @@
+import { onDemandActions } from '../../onDemandActions';
 import type { AgentId } from '@goodboy/types';
 import { cancelPublication } from './publication/cancelPublication';
 import { answerQuestions } from './answerQuestions';
@@ -8,10 +9,7 @@ import { rebuildTakenUpFix } from './rebuildTakenUpFix';
 import { reconcileResolveLane } from './reconcileResolveLane';
 import { restoreLaneRebuild } from './rebuildFailure/restoreLaneRebuild';
 import { stopResolveLane } from './stopResolveLane';
-import { preparePublication } from './publication/preparePublication';
-import { publishConversations } from './publication/publishConversations';
 import { retryCouldntFix } from './retryCouldntFix';
-import { retryPublication } from './publication/retryPublication';
 import { drainResolveWorktree } from './drainResolveWorktree';
 import { loadResolveCandidatesInto } from './loadResolveCandidatesInto';
 import { loadResolveSession } from './loadResolveSession';
@@ -59,8 +57,6 @@ import type {
   RetryCouldntFixParams,
   DrainParams,
   PhaseParams,
-  PreparePublicationParams,
-  RetryPublicationParams,
   PublishParams,
   LaneParams,
   SessionParams,
@@ -86,6 +82,12 @@ import type {
 
 export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions => {
   const writes = createKeyedQueue();
+  const later = onDemandActions({
+    get,
+    title: "Couldn't send your replies",
+    load: async () =>
+      (await import('./publication/publicationActions')).createPublicationActions({ set, get }),
+  });
   type WriteParams<T> = SessionParams & { readonly run: () => Promise<T> };
   const serialize = <T>({ sessionId, run }: WriteParams<T>): Promise<T> =>
     writes.run({ key: sessionId, task: run });
@@ -354,10 +356,9 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
         sessionId: params.sessionId,
         run: () => materializeReviewThreads({ set, get, ...params }),
       }),
-    preparePublication: (params: PreparePublicationParams) =>
-      preparePublication({ set, get, ...params }),
-    publishConversations: (params: PublishParams) => publishConversations({ set, get, ...params }),
-    retryPublication: (params: RetryPublicationParams) => retryPublication({ set, get, ...params }),
+    preparePublication: later((actions) => actions.preparePublication),
+    publishConversations: later((actions) => actions.publishConversations),
+    retryPublication: later((actions) => actions.retryPublication),
     cancelPublication: (params: PublishParams) => cancelPublication({ set, get, ...params }),
     createResolveBatch: (params: CreateBatchParams) =>
       serialize({
