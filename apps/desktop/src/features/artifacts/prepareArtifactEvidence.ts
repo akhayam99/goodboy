@@ -13,6 +13,7 @@ import type { WireframeTarget } from '../wireframes/wireframeTarget';
 import type { ArtifactAttachment } from './artifactAttachments';
 import { artifactEvidenceAgents } from './artifactEvidenceAgents';
 import { artifactEvidenceInventory, type RecordArtifactProvenanceArgs } from './artifactProvenance';
+import { evidenceTranscriptsOf } from './evidenceTranscriptsOf';
 import { sessionGoalText } from './sessionGoalText';
 
 type Params = Readonly<{
@@ -52,12 +53,12 @@ export const prepareArtifactEvidence = async ({
 }: Params): Promise<PreparedEvidence> => {
   const sessionId = session.id;
   const artifacts = state.sessionArtifacts?.[sessionId] ?? [];
-  const transcripts = state.transcripts ?? {};
   const agents = artifactEvidenceAgents({
     agents: state.sessionPhaseRuns?.[sessionId] ?? [],
-    transcripts,
+    transcripts: state.transcripts,
     executingAgentId,
   });
+  const transcripts = await evidenceTranscriptsOf({ state, agents, workflowRunId });
   const slots = await state.ensureSessionSlots(sessionId);
   const goal = sessionGoalText({ slots, session });
   if (choice.kind === 'report') {

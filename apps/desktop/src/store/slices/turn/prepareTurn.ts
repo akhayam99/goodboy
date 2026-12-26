@@ -23,6 +23,7 @@ import { persistAttachments } from './persistAttachments';
 import { readableAttachmentRefs } from './attachments/readableAttachmentRefs';
 import type { GetFn, SetFn, SendTurnInput, TurnPhaseValue } from './types';
 import { sessionById } from '../sessions/sessionIndex';
+import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { projectById } from '../projects/projectIndex';
 import { selectFirstLapProject } from '../bootstrap/firstLap';
 import { inPlaceFoldersOf } from '../project-mounts/inPlaceFoldersOf';
@@ -323,10 +324,15 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
           return completedAgent == null ? [] : [completedAgent];
         });
         const immediatePredecessor = completedPredecessors.at(-1) ?? null;
-        const hasAssistantTurn = (before.transcripts[activeAgentId] ?? []).some(
-          (event) => event.kind === 'assistant_text',
-        );
-        if (immediatePredecessor != null && !hasAssistantTurn) {
+        const isHandoffDue =
+          immediatePredecessor != null &&
+          !(before.transcripts[activeAgentId] ?? []).some(
+            (event) => event.kind === 'assistant_text',
+          ) &&
+          !(await fullTranscriptOf({ get, agentId: activeAgentId })).some(
+            (event) => event.kind === 'assistant_text',
+          );
+        if (isHandoffDue) {
           const carryForwardContext = buildChainCarryForward({
             steps: completedPredecessors.map((agent) => ({
               ordinal: agent.ordinal,

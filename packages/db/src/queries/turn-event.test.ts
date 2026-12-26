@@ -15,7 +15,7 @@ import {
   insertTurnEvent,
   listAgentRunIdsForSession,
   listTurnEventEntriesForAgent,
-  listTurnEventsForAgent,
+  listLatestTurnEventsForAgent,
   readFirstUserText,
 } from './turn-event';
 
@@ -196,7 +196,7 @@ describe('turn event queries', () => {
       },
     });
 
-    const events = await listTurnEventsForAgent(db, agentId);
+    const { events } = await listLatestTurnEventsForAgent({ db, agentId, limit: 50 });
 
     expect(events.map((event) => event.kind)).toEqual(['user_text', 'operator_text', 'user_text']);
     expect(events[0]).toMatchObject({ deliveredBy: 'auto' });
@@ -289,7 +289,7 @@ describe('turn event queries', () => {
       },
     });
 
-    const events = await listTurnEventsForAgent(db, agentId);
+    const { events } = await listLatestTurnEventsForAgent({ db, agentId, limit: 50 });
     const decision = events.find((event) => event.kind === 'orchestrator_decision');
     expect(decision).toBeDefined();
     if (decision?.kind !== 'orchestrator_decision') {
@@ -313,7 +313,10 @@ describe('turn event queries', () => {
       },
     });
 
-    await expect(listTurnEventsForAgent(db, agentId)).resolves.toEqual([]);
+    await expect(listLatestTurnEventsForAgent({ db, agentId, limit: 50 })).resolves.toEqual({
+      events: [],
+      isWhole: true,
+    });
   });
 
   it('stores oversized payloads as valid bounded events with a marker', async () => {
@@ -335,7 +338,7 @@ describe('turn event queries', () => {
       'SELECT payload FROM turn_events WHERE id = ?',
       ['event-large'],
     );
-    const events = await listTurnEventsForAgent(db, agentId);
+    const { events } = await listLatestTurnEventsForAgent({ db, agentId, limit: 50 });
     expect(new TextEncoder().encode(rows[0]?.payload).byteLength).toBeLessThanOrEqual(64 * 1024);
     expect(events[0]).toMatchObject({ kind: 'tool_call_end', output: '…[truncated]' });
   });
@@ -348,8 +351,25 @@ describe('turn event queries', () => {
       event: { kind: 'user_text', runId, text: 'x'.repeat(100_000), sentVia: 'queued', at },
     });
 
-    const events = await listTurnEventsForAgent(db, agentId);
+    const { events } = await listLatestTurnEventsForAgent({ db, agentId, limit: 50 });
     expect(events[0]).toMatchObject({ kind: 'user_text', sentVia: 'queued' });
+  });
+
+  it('counts an unreadable row when it says whether older ones are left', async () => {
+    for (const id of ['event-1', 'event-2', 'event-3']) {
+      await insertTurnEvent(db, {
+        id,
+        sessionId,
+        agentId,
+        event: { kind: 'user_text', runId, text: id, at },
+      });
+    }
+    await db.execute("UPDATE turn_events SET payload = '{}' WHERE id = 'event-3'");
+
+    const page = await listLatestTurnEventsForAgent({ db, agentId, limit: 2 });
+
+    expect(page.events).toMatchObject([{ text: 'event-2' }]);
+    expect(page.isWhole).toBe(false);
   });
 
   it('lists each run of each agent once, in the order it first spoke', async () => {

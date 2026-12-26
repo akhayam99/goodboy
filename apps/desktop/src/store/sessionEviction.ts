@@ -145,6 +145,7 @@ export const SESSION_EVICTION = [
   { key: 'diffComments', keyedBy: 'session', evictOn: 'archive' },
   { key: 'artifactComments', keyedBy: 'session', evictOn: 'archive' },
   { key: 'transcripts', keyedBy: 'agent', evictOn: 'archive' },
+  { key: 'transcriptGaps', keyedBy: 'agent', evictOn: 'archive' },
   { key: 'messages', keyedBy: 'agent', evictOn: 'archive' },
   { key: 'agentDraft', keyedBy: 'agent', evictOn: 'delete' },
   { key: 'agentUnseenSince', keyedBy: 'agent', evictOn: 'archive' },

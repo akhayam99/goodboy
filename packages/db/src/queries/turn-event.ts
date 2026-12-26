@@ -250,25 +250,29 @@ export const insertTurnEventsBatch = async (
   );
 };
 
-export const listTurnEventsForAgent = async (
-  db: Database,
-  agentId: AgentId,
-  opts?: { readonly limit?: number },
-): Promise<ReadonlyArray<TurnEvent>> => {
-  if (opts?.limit !== undefined) {
-    const rows = await db.select<TurnEventRow>(
-      'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
-      [agentId, opts.limit],
-    );
-    const events = rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
-    events.reverse();
-    return events;
-  }
+type ListLatestParams = {
+  readonly db: Database;
+  readonly agentId: AgentId;
+  readonly limit: number;
+};
+
+type LatestTurnEvents = {
+  readonly events: ReadonlyArray<TurnEvent>;
+  readonly isWhole: boolean;
+};
+
+export const listLatestTurnEventsForAgent = async ({
+  db,
+  agentId,
+  limit,
+}: ListLatestParams): Promise<LatestTurnEvents> => {
   const rows = await db.select<TurnEventRow>(
-    'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at ASC, rowid ASC',
-    [agentId],
+    'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
+    [agentId, limit],
   );
-  return rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+  const events = rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+  events.reverse();
+  return { events, isWhole: rows.length < limit };
 };
 
 export type StoredTurnEvent = {

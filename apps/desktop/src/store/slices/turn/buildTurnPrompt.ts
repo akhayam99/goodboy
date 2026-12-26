@@ -37,6 +37,7 @@ import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { clusterBoundaryMarker, composeClusterBoundary } from '../workflows/clusterImplementation';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
+import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { fanOutChildKind } from '../agents/fanOutChildKind';
 import type { GetFn, WithInput } from './types';
 import type { PreparedTurn } from './prepareTurn';
@@ -241,7 +242,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
 
   const priorTurns = providerFlags({ id: provider }).shouldReplayHistoryAsText
     ? buildPriorTurnsBlock({
-        transcripts: get().transcripts[activeAgentId] ?? [],
+        transcripts: await fullTranscriptOf({ get, agentId: activeAgentId }),
         maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
       })
     : null;
