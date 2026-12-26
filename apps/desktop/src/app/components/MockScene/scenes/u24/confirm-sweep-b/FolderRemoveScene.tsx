@@ -27,6 +27,8 @@ const FOLDER: StorageFolder = {
     localOnlyCommits: 0,
     changedFiles: 3,
     changedSample: 'ledger.ts',
+    ignoredFiles: 0,
+    ignoredSample: null,
     reasons: [],
     verdict: 'dirty',
   },

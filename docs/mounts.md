@@ -661,8 +661,11 @@ turn already carries `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`,
   instead of deleting a folder and gets back `removed`, `missing` or `kept`
   with a reason. Archive, delete, storage settings, merge cleanup, unmount and
   orphan cleanup share one refusal policy: a running agent, a bound terminal,
-  a writer lease, a lock, a git operation in progress, or dirty tracked or
-  untracked work. The local branch survives every one of them except the
+  a writer lease, a lock, a git operation in progress, dirty tracked or
+  untracked work, or ignored files that exist only there, such as a local
+  `.env` or database (`ignored_files_at_risk`, unread counts as present).
+  Folders a tool rebuilds and copies identical to the main checkout never
+  block. The local branch survives every one of them except the
   after-merge rule below, and `mount attach` recreates a worktree from it.
 - **After a pull request merges, a rule decides.** Workspace settings carry
   `After a pull request merges` (`workspaces.after_merge`): `Ask first`,

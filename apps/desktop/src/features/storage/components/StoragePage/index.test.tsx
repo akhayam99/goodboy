@@ -20,6 +20,8 @@ const facts = (path: string, overrides: Partial<NonNullable<StorageFolder['facts
   localOnlyCommits: 0,
   changedFiles: 0,
   changedSample: null,
+  ignoredFiles: 0,
+  ignoredSample: null,
   reasons: [],
   verdict: 'safe' as const,
   ...overrides,
@@ -440,6 +442,33 @@ describe('StoragePage', () => {
 
     expect(state.removeStorageFolders).toHaveBeenCalledWith({
       paths: [dirty.path],
+      mode: 'confirmed',
+    });
+  });
+
+  it('names the ignored files a confirmed removal deletes', () => {
+    const ignored = folder('fx-sandbox', {
+      facts: facts('/repos/ledger-core/.goodboy/worktrees/fx-sandbox', {
+        ignoredFiles: 2,
+        ignoredSample: '.env.local',
+        reasons: ['ignored-files'],
+        verdict: 'dirty',
+      }),
+    });
+    Object.assign(state, { storageFolders: [ignored] });
+    render(<StoragePage />);
+    const row = screen.getByTestId('storage-folder-row');
+    expect(within(row).getByText('2 ignored files only here')).toBeDefined();
+
+    fireEvent.click(within(row).getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove anyway/ }));
+
+    const confirm = screen.getByRole('group', { name: /2 ignored files will be lost/ });
+    expect(within(confirm).getByText(/^\.env\.local and 1 more are ignored by git/)).toBeDefined();
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Remove folder' }));
+
+    expect(state.removeStorageFolders).toHaveBeenCalledWith({
+      paths: [ignored.path],
       mode: 'confirmed',
     });
   });

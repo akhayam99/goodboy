@@ -288,11 +288,18 @@ describe('the directory cleanup policy', () => {
     isRepoProject: true,
   });
 
-  it('keeps a directory the removal command refuses over a live writer lease', async () => {
+  it.each([
+    { reasons: ['writer-lease-held'], text: 'writer-lease-held' },
+    { reasons: ['ignored-files'], text: 'it has files git ignores that exist only there' },
+    {
+      reasons: ['untracked-files', 'ignored-files'],
+      text: 'untracked-files, it has files git ignores that exist only there',
+    },
+  ])('keeps a directory the removal command refuses and says $text', async ({ reasons, text }) => {
     h.removeWorktreeChecked.mockResolvedValue({
       kind: 'kept',
       path: WORKTREE_PATH,
-      reasons: ['writer-lease-held'],
+      reasons,
     });
     const { state } = makeSlice();
 
@@ -302,7 +309,7 @@ describe('the directory cleanup policy', () => {
     });
 
     expect(h.worktreeWriterStatus).not.toHaveBeenCalled();
-    expect(result.decision).toMatchObject({ kind: 'kept', reason: 'writer-lease-held' });
+    expect(result.decision).toMatchObject({ kind: 'kept', reason: text });
   });
 
   it('removes a directory whose holder the registry has already let go', async () => {

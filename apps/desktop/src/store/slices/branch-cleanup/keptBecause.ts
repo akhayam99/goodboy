@@ -1,5 +1,6 @@
 import type { BranchMergeState } from '../../../features/worktree/worktree';
 import type { BranchCleanupError } from '../../../features/worktree/branchCleanup';
+import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { pluralize } from '../../../shared/utils/pluralize';
 
 type MergeParams = {
@@ -70,6 +71,9 @@ export const keptBecauseFolder = ({ branch, reason }: FolderParams): string => {
   }
   if (hasDirtyReason({ reason })) {
     return `Kept ${branch}: its worktree has uncommitted changes. Remove the worktree first.`;
+  }
+  if (reason.includes(IGNORED_FILES_REASON)) {
+    return `Kept ${branch}: its worktree has files git ignores that exist only there. Copy them out or remove the worktree first.`;
   }
   return `Kept ${branch}: ${reason}`;
 };
