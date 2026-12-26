@@ -1,5 +1,13 @@
-import { ChevronRight } from '@goodboy/ui/icons';
-import { cn, ICON_SIZE, ROW_INTERACTIVE, StatusDot, Tooltip, treeIndentPx } from '@goodboy/ui';
+import { Check, ChevronRight } from '@goodboy/ui/icons';
+import {
+  cn,
+  ICON_SIZE,
+  ICON_WEIGHT,
+  ROW_INTERACTIVE,
+  StatusDot,
+  Tooltip,
+  treeIndentPx,
+} from '@goodboy/ui';
 
 import { ViewedRing } from '../ViewedRing';
 import type { TreeRow } from '../../lib/changeTree';
@@ -33,6 +41,7 @@ export const FolderRow = ({
   hasDelta,
   onToggle,
 }: Props) => {
+  const isDone = row.isGroup === true && viewedCount === row.fileCount;
   const menu = useObjectMenuTrigger({
     target: {
       kind: 'item',
@@ -72,17 +81,32 @@ export const FolderRow = ({
             isOpen && 'rotate-90',
           )}
         />
-        <ViewedRing viewed={viewedCount} total={row.fileCount} />
+        {row.isGroup === true ? null : <ViewedRing viewed={viewedCount} total={row.fileCount} />}
         <Tooltip
           content={`${countNoun({ count: row.fileCount, one: 'file' })}`}
           anchorClassName="min-w-0 flex-1"
         >
-          <span className="block min-w-0 truncate">{row.label}</span>
+          <span className={cn('block min-w-0 truncate', isDone && 'text-faint-foreground')}>
+            {row.label}
+            {row.isGroup === true ? (
+              <span className="text-meta tabular-nums text-faint-foreground">{`  ${row.fileCount}`}</span>
+            ) : null}
+          </span>
         </Tooltip>
         {isMarked ? (
           <StatusDot size="sm" tone="primary" ariaLabel="contains the file in view" />
         ) : null}
-        {isOpen || !hasDelta ? null : (
+        {row.isGroup !== true ? null : isDone ? (
+          <Check
+            size={ICON_SIZE.mark}
+            weight={ICON_WEIGHT.check}
+            aria-label="All viewed"
+            className="shrink-0 text-success"
+          />
+        ) : (
+          <span className="shrink-0 text-meta text-faint-foreground">{row.hint}</span>
+        )}
+        {isOpen || !hasDelta || row.isGroup === true ? null : (
           <>
             <Delta additions={row.additions} deletions={row.deletions} isMuted />
             <span aria-hidden className="w-3 shrink-0" />

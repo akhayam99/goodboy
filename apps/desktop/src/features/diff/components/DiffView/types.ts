@@ -6,6 +6,8 @@ import type {
   SessionId,
 } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
+import type { ChangeGroup } from '../../lib/changeGroupsOf';
+import type { DiffUnit } from '../../lib/diffStepsOf';
 import type { ViewedState } from '../../lib/reviewedFiles';
 
 type DiffThreadSource = 'note' | 'host';
@@ -122,6 +124,17 @@ export type DiffViewed = {
   readonly onToggle: (file: FileDiff, next: boolean) => void;
   readonly onToggleAll?: (params: ToggleAllParams) => void;
   readonly sinceOf?: (file: FileDiff) => SinceMark | null;
+};
+
+type GroupIdParams = {
+  readonly id: string;
+};
+
+export type DiffGroups = {
+  readonly units: ReadonlyMap<string, DiffUnit>;
+  readonly openAt: ReadonlyMap<string, ChangeGroup>;
+  readonly openIds: ReadonlySet<string>;
+  readonly onToggleOpen: (params: GroupIdParams) => void;
 };
 
 export type DiffFileActions = {

@@ -59,6 +59,16 @@ test('go to the fix that waits with Next, and keep it open when its file is view
   await expect(comment.getByRole('button', { name: 'Apply' })).toBeVisible();
 });
 
+test('read the same edit in 212 files once, and mark them all with one press', async ({ page }) => {
+  await openScene({ page, scene: 'changes-300-files-mixed' });
+  await page.getByRole('tab', { name: '300 left' }).waitFor();
+  const card = page.getByRole('region', { name: 'The same edit in 212 files' });
+  await card.getByRole('checkbox', { name: 'Viewed, all 212' }).check();
+
+  await expect(page.getByRole('tab', { name: '88 left' })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Show the 212 files' })).toHaveCount(0);
+});
+
 test('fix a review comment, apply it and push the branch', async ({ page }) => {
   await openScene({ page, scene: 'story-review', isPlayed: true });
   await page

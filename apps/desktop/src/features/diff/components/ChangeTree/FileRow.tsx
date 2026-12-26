@@ -108,6 +108,7 @@ export const FileRow = ({
             <span
               className={cn(
                 'truncate',
+                row.dir !== null && 'max-w-full shrink-0',
                 row.file.status === 'deleted' && 'text-faint-foreground line-through',
               )}
             >
@@ -121,7 +122,9 @@ export const FileRow = ({
               )}
             </span>
             {row.dir === null ? null : (
-              <span className="min-w-0 truncate text-meta text-faint-foreground">{row.dir}</span>
+              <span className="min-w-0 truncate text-meta text-faint-foreground">
+                {row.dir.slice(row.dir.lastIndexOf('/') + 1)}
+              </span>
             )}
           </span>
           {row.fromPath === null ? null : (

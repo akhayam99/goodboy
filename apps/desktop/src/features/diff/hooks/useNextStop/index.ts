@@ -28,17 +28,17 @@ export const useNextStop = ({
   pickFile,
   onThread,
 }: Params): NextStopState => {
-  const { activePath, allFiles, tree, viewed } = review;
+  const { activePath, allFiles, steps, viewed, fileViewed } = review;
   const { onToggle, stateOf } = viewed;
   const seenThreadIds = useRef<ReadonlySet<string>>(new Set());
   const left = useMemo(() => {
-    const states = allFiles.map((file) => stateOf(file));
+    const states = allFiles.map((file) => fileViewed.stateOf(file));
     return states.includes('checking') ? null : states.filter((state) => state !== 'viewed').length;
-  }, [allFiles, stateOf]);
+  }, [allFiles, fileViewed]);
   const next = useCallback(() => {
-    const active = tree.files.find((file) => file.path === activePath) ?? null;
+    const active = steps.find((file) => file.path === activePath) ?? null;
     const stop = nextStopOf({
-      files: tree.files,
+      files: steps,
       waiting,
       seenThreadIds: seenThreadIds.current,
       stateOf,
@@ -63,6 +63,6 @@ export const useNextStop = ({
       ? new Set([stop.thread.id])
       : new Set([...kept, stop.thread.id]);
     onThread({ thread: stop.thread });
-  }, [activePath, isReadOnly, onThread, onToggle, pickFile, stateOf, tree.files, waiting]);
+  }, [activePath, isReadOnly, onThread, onToggle, pickFile, stateOf, steps, waiting]);
   return { left, isDone: left === 0 && waiting.length === 0, next };
 };

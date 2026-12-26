@@ -34,6 +34,7 @@ export const ChangesRail = ({
   const filterRef = useRef<HTMLInputElement | null>(null);
   const { query, setQuery, isLeftOnly, setIsLeftOnly, clearFilters } = review;
   const { isAll, selectMode } = reading;
+  const { fileViewed: viewed, order } = review;
   const head = useMemo(
     () => ({
       shown: isAll ? ('all' as const) : isLeftOnly ? ('left' as const) : ('changed' as const),
@@ -46,10 +47,10 @@ export const ChangesRail = ({
       query,
       onQuery: setQuery,
       filterRef,
+      order: isAll ? null : order,
     }),
-    [find, isAll, isReadOnly, left, query, selectMode, setQuery, setIsLeftOnly, isLeftOnly],
+    [find, isAll, isReadOnly, left, order, query, selectMode, setQuery, setIsLeftOnly, isLeftOnly],
   );
-  const { viewed } = review;
   const toggleViewed = useCallback(
     (file: FileDiff) => viewed.onToggle(file, viewed.stateOf(file) !== 'viewed'),
     [viewed],

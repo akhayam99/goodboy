@@ -41,9 +41,11 @@ vi.mock('../useDiffNotes', () => ({
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import type { FileDiff, IsoDateTime, SessionId } from '@goodboy/types';
+import { brandId, type FileDiff, type IsoDateTime, type SessionId } from '@goodboy/types';
 import { STORE_IMPORT_TIMEOUT_MS, importStore } from '../../../../store/storyHarness';
 import type { DiffThread } from '../../components/DiffView/types';
+import type { TreeRow } from '../../lib/changeTree';
+import { STORAGE_KEYS } from '../../../../shared/lib/storage-keys';
 import type { SessionDiff } from '../useSessionDiff';
 import { useReviewState } from '.';
 
@@ -540,7 +542,45 @@ describe('useReviewState file-level comments', () => {
   });
 });
 
-describe('useReviewState on a big change', () => {
+describe('useReviewState on a change over 60 files', () => {
+  const files = [
+    ...Array.from({ length: 58 }, (_, index) => fileAt(`apps/web/c${index}.ts`)),
+    ...Array.from({ length: 4 }, (_, index) => fileAt(`docs/part${index}.md`)),
+  ];
+  const runWith = (shown: ReadonlyArray<FileDiff>) =>
+    renderHook(() =>
+      useReviewState({
+        sessionId: brandId<SessionId>({ value: 'session-1' }),
+        worktreePath: '/w/ledger',
+        diff: { ...diffOf(), files: shown },
+      }),
+    );
+  const labels = (rows: ReadonlyArray<TreeRow>): ReadonlyArray<string> =>
+    rows.flatMap((row) => (row.kind === 'folder' ? [row.label] : []));
+
+  it('sorts by what matters with the code open and the rest closed, and remembers Show folders', () => {
+    const first = runWith(files);
+    expect(labels(first.result.current.tree.rows)).toEqual(['Code', 'Config and docs']);
+    expect([...first.result.current.collapsed]).toEqual(['group:config']);
+
+    act(() => first.result.current.order?.onToggle());
+    expect(labels(first.result.current.tree.rows)).toEqual(['apps/web', 'docs']);
+    first.unmount();
+
+    expect(labels(runWith(files).result.current.tree.rows)).toEqual(['apps/web', 'docs']);
+  });
+
+  it('keeps the folders and offers no order on a small change', () => {
+    const { result } = runWith(files.slice(0, 60));
+
+    expect(result.current.order).toBeNull();
+    expect(labels(result.current.tree.rows)).toEqual(['apps/web', 'docs']);
+  });
+});
+
+describe('useReviewState on a big change, by folder', () => {
+  beforeEach(() => localStorage.setItem(STORAGE_KEYS.diffFilesByFolders, 'true'));
+
   const bigFiles = [
     ...Array.from({ length: 320 }, (_, index) => fileAt(`apps/web/c${index}.ts`)),
     ...Array.from({ length: 20 }, (_, index) => fileAt(`apps/api/r${index}.ts`)),

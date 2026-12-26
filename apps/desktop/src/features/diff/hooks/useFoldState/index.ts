@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { FileDiff, MountId, SessionId } from '@goodboy/types';
 import { buildChangeTree, defaultCollapsed } from '../../lib/changeTree';
+import { groupedTreeOf } from '../../lib/groupedTreeOf';
 import {
   foldKeyOf,
   isFoldedIn,
@@ -15,7 +16,10 @@ type Params = {
   readonly sessionId: SessionId;
   readonly mountId: MountId | null;
   readonly files: ReadonlyArray<FileDiff>;
+  readonly isGrouped?: boolean;
 };
+
+const GROUPED_SUFFIX = ':by-weight';
 
 type Edit = {
   readonly key: string;
@@ -28,9 +32,17 @@ export type FoldState = {
   readonly openFolders: (ids: ReadonlyArray<string>) => void;
 };
 
-export const useFoldState = ({ sessionId, mountId, files }: Params): FoldState => {
-  const key = foldKeyOf({ sessionId, mountId });
-  const folderTree = useMemo(() => buildChangeTree({ files }), [files]);
+export const useFoldState = ({
+  sessionId,
+  mountId,
+  files,
+  isGrouped = false,
+}: Params): FoldState => {
+  const key = `${foldKeyOf({ sessionId, mountId })}${isGrouped ? GROUPED_SUFFIX : ''}`;
+  const folderTree = useMemo(
+    () => (isGrouped ? groupedTreeOf({ files }) : buildChangeTree({ files })),
+    [files, isGrouped],
+  );
   const defaults = useMemo(() => defaultCollapsed({ tree: folderTree }), [folderTree]);
   const validIds = useMemo(
     () => new Set(folderTree.rows.filter((row) => row.kind === 'folder').map((row) => row.id)),

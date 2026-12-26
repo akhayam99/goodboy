@@ -47,7 +47,7 @@ export const OwnLines = ({ file }: Props) => {
                 <span
                   aria-hidden
                   className={cn(
-                    'h-full select-none pr-2 text-right tabular-nums text-faint-foreground',
+                    'flex h-full select-none items-center justify-end pr-2 tabular-nums text-faint-foreground',
                     GUTTER_FILL[line.kind],
                   )}
                 >

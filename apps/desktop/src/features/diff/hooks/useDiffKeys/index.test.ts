@@ -35,7 +35,7 @@ const mount = ({ activePath, viewedPaths = [], isReading = false, isReadOnly = f
   const onFocusFilter = vi.fn();
   const tree = buildChangeTree({ files: PATHS.map(fileAt) });
   const review = {
-    tree,
+    steps: tree.files,
     activePath,
     jumpTo,
     stepTo,

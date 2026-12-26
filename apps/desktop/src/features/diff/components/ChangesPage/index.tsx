@@ -130,10 +130,9 @@ export const ChangesPage = ({
   const fact = filesFact ?? { text: null, count: null, diff: null };
   const total = fact.count ?? review.allFiles.length;
   const copyText = useCopyText();
-  const { patch } = diff;
   const copyPatch = useMemo(
-    () => (patch === '' ? null : () => void copyText({ text: patch })),
-    [copyText, patch],
+    () => (diff.patch === '' ? null : () => void copyText({ text: diff.patch })),
+    [copyText, diff.patch],
   );
   const branches = useChangesBranches({ sessionId, worktreePath });
   const scope = (
@@ -202,7 +201,8 @@ export const ChangesPage = ({
       }
       diffView={
         <DiffView
-          files={review.tree.files}
+          files={review.steps}
+          groups={review.groups}
           bodies={diff.bodies}
           loadFileSides={loadFileSides}
           comments={jump.comments}

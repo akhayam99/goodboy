@@ -29,13 +29,13 @@ import { PeekHost, type IdentifierPeekConfig } from '../IdentifierPeek/PeekHost'
 import { readOnlyCommentsOf } from '../../lib/readOnlyComments';
 import { threadsByFileOf } from '../../lib/threadsByFileOf';
 import { LineDraftsContext, type LineDrafts } from '../../lineDraftsContext';
-import { DiffFile } from './DiffFile';
+import { GroupedFile } from './GroupedFile';
 import { GoneFileThreads } from './GoneFileThreads';
 import { PaneFrame } from './PaneFrame';
-import type { DiffBodies, DiffComments, DiffFileActions, DiffThread, DiffViewed } from './types';
-import type { DiffReveal } from './types';
+import type { DiffBodies, DiffComments, DiffFileActions, DiffGroups } from './types';
+import type { DiffReveal, DiffThread, DiffViewed } from './types';
 
-export type { DiffComments, DiffThread } from './types';
+export type { DiffComments } from './types';
 
 const BATCH_SIZE = 20;
 const SETTLE_FRAMES = 30;
@@ -51,6 +51,7 @@ type Props = {
   readonly comments?: DiffComments | null;
   readonly viewed?: DiffViewed | null;
   readonly fileActions?: DiffFileActions | null;
+  readonly groups?: DiffGroups | null;
   readonly focusPath?: string | null;
   readonly focusThreadId?: string | null;
   readonly focusLine?: number | null;
@@ -84,6 +85,7 @@ export const DiffView = ({
   comments = null,
   viewed = null,
   fileActions = null,
+  groups = null,
   focusPath = null,
   focusThreadId = null,
   focusLine = null,
@@ -421,8 +423,10 @@ export const DiffView = ({
     <LineDraftsContext.Provider value={lineDrafts.current}>
       <div ref={setBody} data-reading-region="" className="flex flex-col gap-default pb-6">
         {files.slice(0, mountedCount).map((file) => (
-          <DiffFile
+          <GroupedFile
             key={file.path}
+            groups={groups}
+            refOf={registerRef}
             file={file}
             loadFileSides={loadFileSides}
             registerExpandAll={trackExpandAll}
@@ -433,7 +437,6 @@ export const DiffView = ({
             onToggleViewed={viewed?.onToggle ?? null}
             since={isReadOnly ? null : (viewed?.sinceOf?.(file) ?? null)}
             fileActions={fileActions}
-            registerRef={registerRef(file.path)}
             isVisible={seen.has(file.path)}
             bodyState={bodies?.stateOf({ path: file.path }) ?? 'loaded'}
             onRetryBody={bodies?.retry ?? null}

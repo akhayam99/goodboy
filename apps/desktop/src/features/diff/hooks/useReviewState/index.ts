@@ -8,8 +8,16 @@ import { isDraftOnTarget } from '../../../../store/slices/review-drafts/resolveR
 import { mountReviewOf } from '../../../review/mountReviewOf';
 import { draftThread } from '../../lib/draftThreads';
 import { NO_KINDS, type CommentKinds } from '../../lib/commentKinds';
-import type { DiffComments, DiffThread, DiffViewed } from '../../components/DiffView/types';
+import type {
+  DiffComments,
+  DiffGroups,
+  DiffThread,
+  DiffViewed,
+} from '../../components/DiffView/types';
 import { ancestorIds, buildChangeTree, filterFiles, type ChangeTree } from '../../lib/changeTree';
+import { groupedTreeOf } from '../../lib/groupedTreeOf';
+import { useDiffSteps } from '../useDiffSteps';
+import { useFilesOrder } from '../useFilesOrder';
 import type { SessionDiff } from '../useSessionDiff';
 import { useDiffNotes } from '../useDiffNotes';
 import { useDiffReviewThreads } from '../useDiffReviewThreads';
@@ -19,6 +27,11 @@ type Params = {
   readonly sessionId: SessionId;
   readonly worktreePath: string | null;
   readonly diff: SessionDiff;
+};
+
+type FilesOrderChoice = {
+  readonly isByFolders: boolean;
+  readonly onToggle: () => void;
 };
 
 export type ReviewState = {
@@ -32,6 +45,10 @@ export type ReviewState = {
   readonly clearFilters: () => void;
   readonly comments: DiffComments;
   readonly viewed: DiffViewed;
+  readonly fileViewed: DiffViewed;
+  readonly steps: ReadonlyArray<FileDiff>;
+  readonly groups: DiffGroups;
+  readonly order: FilesOrderChoice | null;
   readonly kindsOf: (path: string) => CommentKinds;
   readonly activePath: string | null;
   readonly setActivePath: (path: string) => void;
@@ -44,6 +61,7 @@ export type ReviewState = {
   readonly focusFile: (path: string) => void;
 };
 
+const BIG_CHANGE_FILES = 60;
 const NO_THREADS: ReadonlyArray<DiffThread> = [];
 
 export const useReviewState = ({ sessionId, worktreePath, diff }: Params): ReviewState => {
@@ -125,10 +143,14 @@ export const useReviewState = ({ sessionId, worktreePath, diff }: Params): Revie
   const { stateOf } = diff.viewed;
   const isFiltering = query.trim() !== '' || isLeftOnly;
   const [activePath, setActivePath] = useState<string | null>(null);
+  const { isByFolders, toggleOrder } = useFilesOrder();
+  const isBig = diff.files.length > BIG_CHANGE_FILES;
+  const isGrouped = isBig && !isByFolders;
   const { collapsed, toggleFolder, openFolders } = useFoldState({
     sessionId,
     mountId,
     files: diff.files,
+    isGrouped,
   });
   const scroller = useRef<((path: string) => void) | null>(null);
   const registerScroller = useCallback((scroll: ((path: string) => void) | null) => {
@@ -170,7 +192,25 @@ export const useReviewState = ({ sessionId, worktreePath, diff }: Params): Revie
       (file) => !isLeftOnly || stateOf(file) !== 'viewed',
     );
   }, [diff.files, isFiltering, query, stateOf, isLeftOnly]);
-  const tree = useMemo(() => buildChangeTree({ files: shownFiles }), [shownFiles]);
+  const tree = useMemo(
+    () =>
+      isGrouped ? groupedTreeOf({ files: shownFiles }) : buildChangeTree({ files: shownFiles }),
+    [isGrouped, shownFiles],
+  );
+  const { steps, groups, viewed, landingOf } = useDiffSteps({
+    tree,
+    threads: comments.threads,
+    viewed: diff.viewed,
+    activePath,
+  });
+  const pendingLanding = useRef<string | null>(null);
+  useEffect(() => {
+    const path = pendingLanding.current;
+    if (path !== null && steps.some((file) => file.path === path)) {
+      pendingLanding.current = null;
+      scroller.current?.(path);
+    }
+  }, [steps]);
   const rowsRef = useRef(tree.rows);
   rowsRef.current = tree.rows;
 
@@ -195,11 +235,16 @@ export const useReviewState = ({ sessionId, worktreePath, diff }: Params): Revie
 
   const jumpTo = useCallback(
     (path: string) => {
-      setActivePath(path);
+      const landing = landingOf({ path });
+      setActivePath(landing);
       reveal(path);
-      scroller.current?.(path);
+      if (steps.some((file) => file.path === landing)) {
+        scroller.current?.(landing);
+        return;
+      }
+      pendingLanding.current = landing;
     },
-    [reveal],
+    [landingOf, reveal, steps],
   );
 
   const stepTo = useCallback((path: string) => {
@@ -217,7 +262,11 @@ export const useReviewState = ({ sessionId, worktreePath, diff }: Params): Revie
     isFiltering,
     clearFilters,
     comments,
-    viewed: diff.viewed,
+    viewed,
+    fileViewed: diff.viewed,
+    steps,
+    groups,
+    order: isBig ? { isByFolders, onToggle: toggleOrder } : null,
     kindsOf,
     activePath,
     setActivePath,

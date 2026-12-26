@@ -1,9 +1,14 @@
 import { useState, type RefObject } from 'react';
-import { cn, FOCUS_RING, IconButton, SearchField, useEscapeLayer } from '@goodboy/ui';
+import { Button, cn, FOCUS_RING, IconButton, SearchField, useEscapeLayer } from '@goodboy/ui';
 import { Search } from '@goodboy/ui/icons';
 import { NAMES } from '../../../../shared/utils/names';
 import type { FileFind } from '../../hooks/useFileFind';
 import { ModeControl, type FilesShown, type ShownParams } from './ModeControl';
+
+type FilesOrderChoice = {
+  readonly isByFolders: boolean;
+  readonly onToggle: () => void;
+};
 
 type Props = {
   readonly shown: FilesShown;
@@ -13,6 +18,7 @@ type Props = {
   readonly query: string;
   readonly onQuery: (query: string) => void;
   readonly filterRef: RefObject<HTMLInputElement | null>;
+  readonly order?: FilesOrderChoice | null;
   readonly shownCount: number;
   readonly total: number;
 };
@@ -27,6 +33,7 @@ export const TreeHead = ({
   query,
   onQuery,
   filterRef,
+  order = null,
   shownCount,
   total,
 }: Props) => {
@@ -67,6 +74,16 @@ export const TreeHead = ({
           data-diff-filter=""
         />
       ) : null}
+      {order === null || query.trim() !== '' ? null : (
+        <div className="flex min-h-6 min-w-0 items-center justify-between gap-tight text-meta text-muted-foreground">
+          <span className="min-w-0 truncate">
+            {order.isByFolders ? 'Sorted by folder' : 'Sorted by what matters'}
+          </span>
+          <Button size="xs" variant="ghost" onClick={order.onToggle}>
+            {order.isByFolders ? 'Sort by what matters' : 'Show folders'}
+          </Button>
+        </div>
+      )}
       {query.trim() === '' ? null : (
         <p className="flex items-center gap-2 text-meta tabular-nums text-muted-foreground">
           <span>

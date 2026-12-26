@@ -4,7 +4,7 @@ import { nextFileOf } from '../../lib/nextFileOf';
 import { stepPath } from '../../lib/fileOrder';
 import type { ReviewState } from '../useReviewState';
 
-type DiffKeysReview = Pick<ReviewState, 'tree' | 'activePath' | 'jumpTo' | 'stepTo' | 'viewed'>;
+type DiffKeysReview = Pick<ReviewState, 'steps' | 'activePath' | 'jumpTo' | 'stepTo' | 'viewed'>;
 
 type Params = {
   readonly enabled: boolean;
@@ -25,8 +25,8 @@ export const useDiffKeys = ({
   onFocusTree,
   onFocusFilter,
 }: Params): void => {
-  const { tree, activePath, jumpTo, stepTo, viewed } = review;
-  const order = useMemo(() => tree.files.map((file) => file.path), [tree.files]);
+  const { steps, activePath, jumpTo, stepTo, viewed } = review;
+  const order = useMemo(() => steps.map((file) => file.path), [steps]);
 
   const move = useCallback(
     (delta: 1 | -1) => {
@@ -47,15 +47,15 @@ export const useDiffKeys = ({
     if (isReading) {
       return;
     }
-    const current = tree.files.find((file) => file.path === activePath);
+    const current = steps.find((file) => file.path === activePath);
     if (current !== undefined && !isReadOnly && viewed.stateOf(current) !== 'viewed') {
       viewed.onToggle(current, true);
     }
-    const target = nextFileOf({ files: tree.files, stateOf: viewed.stateOf, active: activePath });
+    const target = nextFileOf({ files: steps, stateOf: viewed.stateOf, active: activePath });
     if (target !== null) {
       jumpTo(target);
     }
-  }, [activePath, isReadOnly, isReading, jumpTo, tree.files, viewed]);
+  }, [activePath, isReadOnly, isReading, jumpTo, steps, viewed]);
 
   const down = useCallback(() => move(1), [move]);
   const up = useCallback(() => move(-1), [move]);

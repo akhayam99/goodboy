@@ -11,6 +11,7 @@ export const STORAGE_KEYS = {
   callNoticeShown: `${PREFIX}call-notice-shown:v1`,
   pricingSortKey: `${PREFIX}pricing-sort-key`,
   diffLayoutMode: `${PREFIX}diff-layout-mode`,
+  diffFilesByFolders: `${PREFIX}diff-files-by-folders`,
   diffWrap: `${PREFIX}diff-wrap`,
   exploreWrap: `${PREFIX}explore-wrap:v1`,
   sessionRailCollapsed: `${PREFIX}session-rail-collapsed:v1`,

@@ -376,6 +376,7 @@ changes-3-files
 changes-3-files-dark
 changes-300-files
 changes-300-files-dark
+changes-300-files-mixed
 changes-files-all
 chat-empty-stage
 chat-first-run

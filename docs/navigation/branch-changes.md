@@ -80,6 +80,22 @@ changes`.
 - Generated files (lockfiles, `dist`, `build`, `vendor`, minified and map files) sit
   in a closed `Generated` row at the bottom and at the end of the diff.
 
+### A big change
+
+From 61 changed files the list is sorted by what matters (`changeGroupsOf`): Code with
+the most changed lines first, Tests, Same edit, Config and docs, Moved with nothing
+edited, Generated. Only Code starts open.
+
+- `Show folders` gives the folders back, and the choice is kept per person on this Mac
+  (`useFilesOrder`).
+- **Same edit** holds five files or more whose changed lines are equal, indent apart
+  (`changeGroupsOf`). The diff draws it once, as one card with `Viewed, all 212`. `Show the
+212 files` draws each of them.
+- Files that only moved are one card with their old and new paths.
+- A card is one stop (`diffStepsOf`): J, K, V, `Next` and its tick act on all its files.
+- A file of a card is drawn on its own when it has an open comment or you pick it in the
+  list. When the groups appear while you read, the file in view stays where it is.
+
 ### Viewed marks, folds and scroll
 
 - Viewed marks are stored per session, mount and view, so two repos keep their own
@@ -228,7 +244,7 @@ isUntracked }` from `git diff --numstat` and `--name-status` plus `ls-files
 ### Big and folded cases
 
 `shared/utils/windowRows.ts`: past 120 visible rows the tree draws only the rows in
-view plus a margin (fixed 28px rows, 44px for a rename), so 512 files scroll like 20. A change over 300 files starts with its deepest folders over 50 files closed (a
+view plus a margin (fixed 28px rows, 44px for a rename), so 512 files scroll like 20. By folder, a change over 300 files starts with its deepest folders over 50 files closed (a
 parent of a big folder stays open), and again when a different set of files
 arrives, not on a reload. The patch parse stays on the main thread because a
 512-file patch parses and becomes a tree in about 2ms (`largeChange.test.ts` fails
