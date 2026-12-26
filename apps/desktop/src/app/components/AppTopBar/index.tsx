@@ -10,7 +10,9 @@ import { ProvidersChip } from './ProvidersChip';
 import { NavCluster } from './NavCluster';
 import { ListenButton } from '../../../features/voice/components/ListenButton';
 import { PenButton } from './PenButton';
+import { MaterialToggle } from './MaterialToggle';
 import { SidebarToggle } from './SidebarToggle';
+import { ThemeToggle } from './ThemeToggle';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -52,6 +54,8 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
             <ProvidersChip />
           </div>
           <div data-top-bar-group="controls" className="flex shrink-0 items-center gap-1">
+            <ThemeToggle />
+            <MaterialToggle />
             <NotificationCenter isCurrent={place === 'notifications'} />
           </div>
         </div>

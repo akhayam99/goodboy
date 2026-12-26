@@ -182,7 +182,7 @@ describe('branchStoryOf, pull request', () => {
       fact: factOf({ request: { isDraft: true, checks: 'success' }, status: status({}) }),
     });
     expect(draft.word).toBe('Draft');
-    expect(draft.tone).toBe('neutral');
+    expect(draft.tone).toBe('draft');
     expect(
       storyOf({ fact: factOf({ request: { checks: 'pending' }, status: status({}) }) }).word,
     ).toBe('Checks running');
@@ -193,7 +193,7 @@ describe('branchStoryOf, pull request', () => {
       }),
     });
     expect(review.word).toBe('In review');
-    expect(review.tone).toBe('info');
+    expect(review.tone).toBe('success');
   });
 
   it('says Approved in green when approved and green', () => {
@@ -434,7 +434,7 @@ describe('branchStoryOf, steps that do not apply', () => {
     const story = storyOf({ fact });
     expect(story.word).toBe('In merge queue');
     expect(story.steps[5]?.state).toBe('current');
-    expect(story.tone).toBe('neutral');
+    expect(story.tone).toBe('warning');
   });
 
   it('keeps the circle on a queued PR that was not read lately', () => {

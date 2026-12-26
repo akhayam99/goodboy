@@ -1,5 +1,6 @@
 import type { PullRequestState, PullRequestStateKind } from '@goodboy/types';
 import type { GitlabMergeRequest } from '../../../../integrations/gitlab/client';
+import { pullRequestKindOf } from '../../../../../shared/utils/pullRequestKind';
 import { gitlabMrStateKind } from '../../../../integrations/gitlab/gitlabMrStateKind';
 
 type Params = {
@@ -17,7 +18,7 @@ export type LinkedRequest = {
 export const getLinkedRequest = ({ pullRequest, mergeRequest }: Params): LinkedRequest => {
   if (pullRequest != null) {
     return {
-      state: pullRequest.state,
+      state: pullRequestKindOf({ state: pullRequest.state, isDraft: pullRequest.isDraft }),
       number: pullRequest.number,
     };
   }

@@ -13,7 +13,7 @@ A tab ([../browser.md](../browser.md)) is a native webview drawn above the app's
 
 A menu, toast, ⌘K or drawer over the tab's rect is drawn under it: move it out or hide the tab, never raise a `z-index`.
 
-- The pane hides the view only for an element matching `OVERLAY_SELECTOR` (`shared/keyboard/overlaySelector.ts`) that intersects the placeholder. A new floating surface carries `dialog`, `menu`, `listbox`, `alertdialog` or `data-dropdown-portal`.
+- The pane hides the view only for an element matching `COVER_SELECTOR` (`createOverlayWatch.ts`) that intersects the placeholder. Put `data-floating-layer=""` on the box that floats, not on what it holds: the question of the right click menu once replaced the `role="menu"` list and went under the page. `floating-surfaces-cover-the-page` fails on a floating box with no mark.
 - A surface that covers the session without unmounting it, like the studio slot, joins the cover list in `createOverlayWatch`.
 - `[role="tooltip"]` is in that list but not in `OVERLAY_SELECTOR` (which also gates shortcuts), so an intersecting tooltip hides the view; give a control above it `tooltipSide="top"`.
 

@@ -54,7 +54,7 @@ describe('the u50 branch rows scene', () => {
       'Rebase stopped',
       '#412 · Checks running',
       '!44 · Ready to merge',
-      'Not pushed',
+      '2 commits ahead',
       '',
       'Not read',
       '#412 · Closed, folder kept',

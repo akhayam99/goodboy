@@ -27,10 +27,9 @@ export const youMarkerOf = ({ view, requestIndex }: Params): SpineRowData => {
     stateWord: '',
     title:
       text === null || text.trim() === '' ? `You · ${clock}` : `You · ${clock} · ${text.trim()}`,
-    model: null,
-    time: null,
-    glyph: null,
-    provider: null,
+    mark: null,
+    head: null,
+    news: null,
     action: null,
     story: null,
   };

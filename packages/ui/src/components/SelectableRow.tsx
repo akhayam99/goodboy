@@ -90,7 +90,12 @@ export const SelectableRow = ({
   menu,
 }: SelectableRowProps) => {
   return (
-    <OptionalTooltip content={title} shortcut={shortcut} side={tooltipSide}>
+    <OptionalTooltip
+      content={title}
+      shortcut={shortcut}
+      side={tooltipSide}
+      {...(isDisabled && { anchorClassName: 'w-full' })}
+    >
       <button
         type="button"
         id={id}
@@ -102,7 +107,7 @@ export const SelectableRow = ({
         role={role}
         aria-selected={ariaSelected}
         aria-checked={isChecked}
-        disabled={isDisabled}
+        {...(isDisabled && { disabled: true })}
         aria-expanded={isExpanded}
         aria-controls={ariaControls}
         onFocus={onFocus}

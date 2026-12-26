@@ -7,6 +7,7 @@ import {
   buildStoryWorkspace,
   importStore,
   resetStoryStore,
+  storySpies,
   stubStoryInvoke,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
@@ -31,6 +32,7 @@ const SESSION_ID = nextSessionId();
 const LOCAL_URL = 'http://localhost:5005/start';
 const STEP_URL = 'http://localhost:5005/authorize?client_id=ledger-core&redirect_uri=one';
 const SEEN_KEY = 'goodboy:browser-sign-in-notice:v1';
+const READ = 'browser_console_read';
 const NOTICE_TITLE = 'Sign in here once, or open the page in your browser.';
 
 type EntriesParams = {
@@ -101,7 +103,7 @@ const renderPane = async () => {
       <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
     </ToastProvider>,
   );
-  await screen.findByRole('button', { name: 'Edit address, Start, localhost:5005' });
+  await screen.findByRole('button', { name: /^Edit address, Start, / });
 };
 
 beforeAll(async () => {
@@ -164,6 +166,39 @@ describe('the sign-in notice of the browser', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Open in your browser' })).toBeNull(),
     );
+  });
+
+  it('stays silent on a public page whose own calls are refused', async () => {
+    shownUrl = 'https://www.search.example/results?q=northwind';
+    await renderPane();
+    await screen.findByRole('button', { name: 'Edit address, Start, search.example' });
+    await waitFor(() =>
+      expect(storySpies.tauriInvoke.mock.calls.some(([name]) => name === READ)).toBe(true),
+    );
+
+    await waitFor(() => expect(screen.queryByText(NOTICE_TITLE)).toBeNull());
+  });
+
+  it('shows on a sign-in page, and a dismiss holds for every host of that site', async () => {
+    entries = [PLAIN_LOG];
+    shownUrl = 'https://login.acme.example/';
+    localStorage.setItem(SEEN_KEY, JSON.stringify([]));
+    await renderPane();
+    await screen.findByText(NOTICE_TITLE);
+    localStorage.setItem(SEEN_KEY, JSON.stringify(['another|cascadia.example']));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+
+    expect(JSON.parse(localStorage.getItem(SEEN_KEY) ?? 'null')).toEqual([
+      'another|cascadia.example',
+      `${WORKSPACE_ID}|acme.example`,
+    ]);
+
+    cleanup();
+    shownUrl = 'https://app.acme.example/login';
+    await renderPane();
+    await screen.findByRole('button', { name: 'Edit address, Start, app.acme.example' });
+
+    expect(screen.queryByText(NOTICE_TITLE)).toBeNull();
   });
 
   it('stays silent while the page raises no sign-in error', async () => {

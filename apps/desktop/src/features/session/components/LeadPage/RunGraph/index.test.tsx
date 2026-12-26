@@ -45,6 +45,7 @@ import {
 } from '../../../../auto/testing/runGraphFixtures';
 import { useRunGraph } from '../../../../auto/chat/hooks/useRunGraph';
 import { RunGraph } from '.';
+import { laneParentKeyOf } from './laneParentKeyOf';
 
 const session = aSession({ id: FIXTURE_SESSION });
 const root = gRootAgent();
@@ -112,6 +113,26 @@ const Harness = ({ view = VIEW, initialOpenKey = null }: HarnessProps) => {
   );
 };
 
+const helperTree = () => {
+  const view = gView({
+    delegations: [
+      gDelegation({ key: 'b', role: 'planner', at: AT + 1, runId: 'run-1' }),
+      gDelegation({ key: 'c', role: 'reviewer', at: AT + 2, runId: 'run-2' }),
+      gDelegation({ key: 'a', role: 'scout', at: AT + 3, runId: 'run-3' }),
+    ],
+    results: [
+      gResult({ runId: 'run-2', key: 'b', role: 'planner' }),
+      gResult({ runId: 'run-3', key: 'c', role: 'reviewer' }),
+    ],
+  });
+  return {
+    graph: graphOf({
+      view,
+      agents: descendantAgentsOf({ agents: AGENTS.slice(0, 4), rootId: root.id }),
+    }),
+  };
+};
+
 type SeedParams = {
   readonly status?: OpenQuestion['status'];
   readonly agents?: ReadonlyArray<Agent>;
@@ -177,7 +198,6 @@ describe('RunGraph', () => {
     ]);
     expect(names.some((name) => name?.endsWith(', Failed') === true)).toBe(true);
     expect(names.some((name) => name?.endsWith(', Refused') === true)).toBe(true);
-    screen.getByText('NOW');
   });
 
   it('counts the agents in the head from the same graph as the rows', () => {
@@ -239,10 +259,9 @@ describe('RunGraph', () => {
 
     fireEvent.click(refusedRow());
 
-    const story = document.querySelector('[data-agent-story]');
-    expect(story?.textContent).toContain('Refused.');
-    expect(story?.textContent).not.toContain('same_brief_relaunch');
-    expect(story?.textContent).toContain('Asked by');
+    expect(refusedRow().textContent).toContain('Refused: ');
+    expect(document.body.textContent).not.toContain('same_brief_relaunch');
+    expect(document.querySelector('[data-agent-story]')?.textContent).toContain('Asked by');
   });
 
   it('shows Answer on the row that waits on you and drops it once the question is answered', () => {
@@ -274,19 +293,47 @@ describe('RunGraph', () => {
     expect(rowButtons()).toHaveLength(1);
   });
 
-  it('folds a finished request and opens it on a click', () => {
+  it('says the role, the number and what came out, with the colour of the state', () => {
+    seed();
+    render(<Harness />);
+
+    const refused = refusedRow();
+    expect(refused.querySelector('[data-run-news] .text-danger')?.textContent).toBe('Refused: ');
+    expect(refused.querySelector('[data-agent-node]')?.getAttribute('data-agent-node')).toBe(
+      'failed',
+    );
+    for (const row of rowButtons()) {
+      const number = row.getAttribute('aria-label')?.split(' ')[0] ?? '';
+      expect(row.textContent).toMatch(new RegExp(`^[A-Z][a-z]+ ${number.replace('.', '\\.')}`));
+      expect(row.querySelector('[data-agent-node] svg')).not.toBeNull();
+    }
+  });
+
+  it('hangs a helper of a helper on the same line, so no mark floats', () => {
+    const { graph } = helperTree();
+    const parents = graph.rows.map((row) => laneParentKeyOf({ row, graph }));
+    const top = graph.rows[0]?.key;
+    expect(parents).toEqual([null, top, top]);
+  });
+
+  type FinishedParams = {
+    readonly count: number;
+  };
+
+  const seedFinished = ({ count }: FinishedParams): AutoTreeView => {
+    const keys = Array.from({ length: count }, (_, index) => `f${index}`);
     seed({
       agents: [
         root,
-        gAgent({ key: 'a', kind: 'scout' }),
-        gAgent({ key: 'b', kind: 'planner' }),
+        ...keys.map((key) => gAgent({ key, kind: 'scout' })),
         gAgent({ key: 'e', kind: 'implementer', status: 'running' }),
       ],
     });
-    const view = gView({
+    return gView({
       delegations: [
-        gDelegation({ key: 'a', role: 'scout', at: AT + 1, runId: 'run-1' }),
-        gDelegation({ key: 'b', role: 'planner', at: AT + 2, runId: 'run-1' }),
+        ...keys.map((key, index) =>
+          gDelegation({ key, role: 'scout', at: AT + 1 + index, runId: 'run-1' }),
+        ),
         gDelegation({
           key: 'e',
           role: 'implementer',
@@ -297,14 +344,25 @@ describe('RunGraph', () => {
       ],
       messageTimes: [AT + 5_000],
     });
-    render(<Harness view={view} />);
+  };
 
-    const fold = screen.getByRole('button', { name: /^Agents 1 to 2: 2 done/ });
+  it('shows a small finished request agent by agent', () => {
+    render(<Harness view={seedFinished({ count: 2 })} />);
+
+    expect(rowButtons()).toHaveLength(3);
+    expect(document.body.textContent).not.toContain('Closed');
+  });
+
+  it('folds a big finished request, says who was in it and opens it on a click', () => {
+    render(<Harness view={seedFinished({ count: 5 })} />);
+
+    const fold = screen.getByRole('button', { name: /^5 agents, \S+ to \S+, 5 done$/ });
+    expect(fold.textContent).toContain('5 Scouts');
     expect(rowButtons()).toHaveLength(1);
 
     fireEvent.click(fold);
 
-    expect(rowButtons()).toHaveLength(3);
+    expect(rowButtons()).toHaveLength(6);
     expect(screen.getAllByText(/^You · /).length).toBeGreaterThan(0);
   });
 });

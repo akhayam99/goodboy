@@ -7,7 +7,7 @@ use super::guard::{self, AppOrigins};
 use super::host::{spawn_webview, webview_of};
 use super::local;
 use super::profile;
-use super::reason::{self, INVALID_ADDRESS, NOT_WEB_ADDRESS, PROFILE_BUSY, TAB_GONE};
+use super::reason::{self, INVALID_ADDRESS, NOT_WEB_ADDRESS, PROFILE_STUCK, TAB_GONE};
 use super::registry::{BrowserRegistry, TabFacts, TabState};
 use crate::util::{now_ms, MessageError};
 
@@ -121,7 +121,7 @@ pub(crate) fn close_switched(
         }
     }
     match stuck {
-        true => Err(reason::failed(PROFILE_BUSY)),
+        true => Err(reason::failed(PROFILE_STUCK)),
         false => Ok(()),
     }
 }

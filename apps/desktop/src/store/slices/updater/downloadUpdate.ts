@@ -1,22 +1,39 @@
+import { check, type Update } from '@tauri-apps/plugin-updater';
 import { formatError } from '@goodboy/ui';
 import { parseUpdateNotes } from '../../../features/changelog/parseUpdateNotes';
 import { prefetchReleaseImages } from '../../../features/changelog/prefetchReleaseImages';
 import { progressFrom } from './downloadProgress';
-import { getPendingUpdate } from './pendingUpdate';
+import { getPendingUpdate, setPendingUpdate } from './pendingUpdate';
 import type { GetFn, SetFn } from './types';
+
+type FreshParams = {
+  readonly known: Update;
+};
+
+const freshUpdateOf = async ({ known }: FreshParams): Promise<Update> => {
+  const fresh = await check();
+  if (fresh === null) {
+    return known;
+  }
+  setPendingUpdate(fresh);
+  return fresh;
+};
 
 export const downloadUpdate = (set: SetFn, get: GetFn) => {
   return async (): Promise<void> => {
-    const update = getPendingUpdate();
-    if (update === null) {
+    const known = getPendingUpdate();
+    if (known === null) {
       return;
     }
+    const isRetry = get().updateFailure?.phase === 'download';
     set({
       updaterStatus: 'downloading-bg',
       updateFailure: null,
       updateProgress: { downloaded: 0, total: null },
     });
     try {
+      const update = isRetry ? await freshUpdateOf({ known }) : known;
+      set({ updateVersion: update.version });
       await update.download((event) => {
         const current = get().updateProgress ?? { downloaded: 0, total: null };
         set({ updateProgress: progressFrom({ event, current }) });

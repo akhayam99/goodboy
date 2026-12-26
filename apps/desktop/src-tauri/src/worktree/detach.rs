@@ -1,6 +1,7 @@
 use super::base::branch_integration;
 use super::error::WorktreeError;
 use super::git::git;
+use super::ignored::ignored_files_at_risk;
 use super::status::parse_status_v2;
 use super::types::{GitWorkingTree, WorktreeDetachAssessment};
 use std::path::Path;
@@ -21,41 +22,6 @@ pub(crate) fn local_only_commit_count(cwd: &Path) -> Option<u32> {
     git(cwd, &["rev-list", "--count", "HEAD", "--not", "--remotes"])
         .ok()
         .and_then(|raw| raw.trim().parse::<u32>().ok())
-}
-
-fn is_reproducible_ignored_path(relative: &str) -> bool {
-    let top_level = relative.split('/').next().unwrap_or(relative);
-    crate::reproducible_dirs::is_reproducible_at_top(top_level)
-}
-
-pub(crate) struct IgnoredFilesAtRisk {
-    pub(crate) count: u32,
-    pub(crate) samples: Vec<String>,
-}
-
-pub(crate) fn ignored_files_at_risk(worktree_path: &Path) -> Option<IgnoredFilesAtRisk> {
-    let raw = git(
-        worktree_path,
-        &[
-            "ls-files",
-            "--others",
-            "--ignored",
-            "--exclude-standard",
-            "--directory",
-            "-z",
-        ],
-    )
-    .ok()?;
-    let mut at_risk: Vec<String> = raw
-        .split_terminator('\0')
-        .filter(|line| !line.is_empty())
-        .filter(|line| !is_reproducible_ignored_path(line))
-        .map(|line| line.to_string())
-        .collect();
-    at_risk.sort_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)));
-    let count = u32::try_from(at_risk.len()).ok()?;
-    let samples = at_risk.into_iter().take(5).collect();
-    Some(IgnoredFilesAtRisk { count, samples })
 }
 
 fn worktree_detach_assessment_blocking(

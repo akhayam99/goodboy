@@ -306,12 +306,12 @@ describe('StageColumn finished lanes', () => {
     );
   });
 
-  it('draws an empty lane as one quiet line and no dot', () => {
+  it('draws an empty lane as its dot, its name and one quiet line', () => {
     renderColumn({ spec: { kind: 'stage', stage: 'running' } });
     const lane = screen.getByRole('group', { name: 'running' });
 
     expect(within(lane).getByText('Nothing running').getAttribute('data-slot')).toBe('lane-empty');
-    expect(lane.querySelector('[role="presentation"]')).toBeNull();
+    expect(lane.querySelectorAll('[role="presentation"]')).toHaveLength(1);
   });
 });
 

@@ -85,6 +85,7 @@ export const FindBar = ({
       role="search"
       aria-label={label}
       data-find-skip
+      data-floating-layer={placement === 'window' ? '' : undefined}
       data-placement={placement}
       className={cn(
         FLOATING_SURFACE,

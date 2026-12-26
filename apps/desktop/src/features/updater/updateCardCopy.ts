@@ -1,4 +1,5 @@
 import type { UpdateFailure } from '../../store/slices/updater/state';
+import { updateFailureLineOf } from './updateFailureLineOf';
 import type { UpdateCardState } from './updateCardState';
 
 type CopyParams = {
@@ -61,7 +62,7 @@ export const updateCardCopy = ({
       return {
         title: `${name} didn't install`,
         body: 'Nothing changed on this Mac.',
-        detail: failure === null ? null : failure.message,
+        detail: failure === null ? null : updateFailureLineOf({ message: failure.message }),
       };
     case 'queued':
       return {

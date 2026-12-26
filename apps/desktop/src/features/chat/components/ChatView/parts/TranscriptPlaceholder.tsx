@@ -1,28 +1,40 @@
 import type { Ref } from 'react';
-import type { Agent, AgentId, Session } from '@goodboy/types';
-import { useAppStore } from '../../../../../store';
+import type { AgentId, Session } from '@goodboy/types';
+import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
+import { useProviderHealth } from '../../../../../shared/hooks/useProviderHealth';
+import { useTranscriptTrim } from '../../../hooks/useTranscriptTrim';
 import { AuthRequiredCallout } from '../../AuthRequiredCallout';
 import { ChatEmptyState } from '../ChatEmptyState';
 import { ChatTailSlot } from './ChatTailSlot';
+import { TranscriptSkeleton } from './TranscriptSkeleton';
+import { TrimmedTranscriptNotice } from './TrimmedTranscriptNotice';
 
 type Props = {
   readonly session: Session;
   readonly agentId: AgentId | null;
-  readonly phaseRuns: ReadonlyArray<Agent>;
-  readonly isSignedOut: boolean;
   readonly slotRef: Ref<HTMLLIElement>;
 };
 
-export const TranscriptPlaceholder = ({
-  session,
-  agentId,
-  phaseRuns,
-  isSignedOut,
-  slotRef,
-}: Props) => {
+export const TranscriptPlaceholder = ({ session, agentId, slotRef }: Props) => {
   const provider = session.providerPreference.defaultProvider;
+  const phaseRuns = useAppStore((state) => state.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
+  const trim = useTranscriptTrim({ agent: phaseRuns.find((run) => run.id === agentId) ?? null });
+  const isSignedOut = useProviderHealth({ providerId: provider }).standing === 'signed_out';
   const identity = useAppStore((state) => state.authResults?.[provider]?.identity ?? null);
   const refreshProviders = useAppStore((state) => state.refreshProviders);
+  if (trim === 'reading') {
+    return <TranscriptSkeleton />;
+  }
+  if (trim === 'trimmed') {
+    return (
+      <ul className="flex w-full flex-col gap-default">
+        <li>
+          <TrimmedTranscriptNotice title="This transcript is no longer stored" />
+        </li>
+        <ChatTailSlot slotRef={slotRef} />
+      </ul>
+    );
+  }
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-default">
       {isSignedOut ? (

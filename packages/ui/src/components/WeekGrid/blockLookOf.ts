@@ -2,6 +2,7 @@ import type { WeekGridPhase, WeekGridReply } from './types';
 
 export type BlockLook = {
   readonly className: string;
+  readonly hasOutline: boolean;
   readonly background: string | null;
   readonly backgroundImage: string | null;
   readonly selectedBackground: string | null;
@@ -43,6 +44,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
   if (reply === 'cancelled' || reply === 'declined') {
     return {
       className: 'text-muted-foreground',
+      hasOutline: false,
       background: 'transparent',
       backgroundImage: null,
       selectedBackground: null,
@@ -56,6 +58,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
   if (phase === 'past') {
     return {
       className: 'text-muted-foreground',
+      hasOutline: false,
       background: mixOf({ tone: color, share: 'var(--cal-tint-past)' }),
       backgroundImage: null,
       selectedBackground: mixOf({ tone: color, share: 'var(--cal-tint-selected)' }),
@@ -69,6 +72,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
   if (phase === 'live') {
     return {
       className: 'text-foreground',
+      hasOutline: false,
       background: mixOf({ tone: 'var(--color-primary)', share: '24%' }),
       backgroundImage: null,
       selectedBackground: mixOf({ tone: 'var(--color-primary)', share: '34%' }),
@@ -82,6 +86,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
   if (phase === 'soon') {
     return {
       className: 'text-foreground',
+      hasOutline: false,
       background: mixOf({ tone: 'var(--color-warning)', share: '22%' }),
       backgroundImage: null,
       selectedBackground: mixOf({ tone: 'var(--color-warning)', share: '32%' }),
@@ -94,7 +99,8 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
   }
   if (reply === 'waiting' || reply === 'maybe') {
     return {
-      className: 'text-foreground outline outline-1 -outline-offset-1 outline-border',
+      className: 'text-foreground',
+      hasOutline: true,
       background: 'var(--color-background)',
       backgroundImage: stripesOf({ color }),
       selectedBackground: mixOf({ tone: color, share: 'var(--cal-tint-selected)' }),
@@ -107,6 +113,7 @@ export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
   }
   return {
     className: 'text-foreground',
+    hasOutline: false,
     background: mixOf({ tone: color, share: 'var(--cal-tint)' }),
     backgroundImage: null,
     selectedBackground: mixOf({ tone: color, share: 'var(--cal-tint-selected)' }),

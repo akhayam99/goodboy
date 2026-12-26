@@ -2,7 +2,7 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const DATABASE_RETENTION = {
   permissionAuditLog: { maxAgeDays: 30, maxRows: 5000 },
-  turnEvents: { maxAgeDays: 90, maxRows: 200_000 },
+  turnEvents: { maxAgeDays: 90, maxRows: 200_000, keepClosedDays: 30 },
   providerRuns: { maxAgeDays: 90 },
   inFlightProviderRuns: { cancelAfterDays: 1 },
   telemetryRecords: { maxAgeDays: 35 },

@@ -62,6 +62,23 @@ const failHideOnce = () => {
   });
 };
 
+type RefuseParams = {
+  readonly message: string;
+  readonly times: number;
+};
+
+const refuseShow = ({ message, times }: RefuseParams) => {
+  const handler = storySpies.tauriInvoke.getMockImplementation();
+  let left = times;
+  storySpies.tauriInvoke.mockImplementation(async (name?: unknown, args?: unknown) => {
+    if (name === 'browser_tab_show' && left > 0) {
+      left -= 1;
+      throw { kind: 'refused', message };
+    }
+    return handler?.(name, args);
+  });
+};
+
 const holdNextPlace = () => {
   const handler = storySpies.tauriInvoke.getMockImplementation();
   let isHeld = false;
@@ -226,6 +243,63 @@ describe('a pane that goes away', () => {
     await hideOwnedViews();
 
     expect(namesOf({ command: 'browser_tab_hide' })).toEqual([{ args: { tabId: 'live-1' } }]);
+    pane.stop();
+  });
+});
+
+describe('a show the host refused', () => {
+  it('still hides the view for a popover, since the host may show it by itself', async () => {
+    const pane = createNativePlacement({ sessionId: SESSION_ID, onError: quiet });
+    refuseShow({ message: 'profile-busy', times: 1 });
+    pane.want({ view: { tab: TAB, bounds: PANE_BOUNDS } });
+    await waitFor(() => expect(namesOf({ command: 'browser_tab_show' })).toHaveLength(1));
+    await settle();
+
+    pane.want({ view: null });
+
+    await waitFor(() =>
+      expect(namesOf({ command: 'browser_tab_hide' })).toEqual([{ args: { tabId: 'live-1' } }]),
+    );
+    pane.stop();
+  });
+
+  it('hides the view when the pane closes after the refusal', async () => {
+    const pane = createNativePlacement({ sessionId: SESSION_ID, onError: quiet });
+    refuseShow({ message: 'site-unavailable', times: 1 });
+    pane.want({ view: { tab: TAB, bounds: PANE_BOUNDS } });
+    await waitFor(() => expect(namesOf({ command: 'browser_tab_show' })).toHaveLength(1));
+    await settle();
+
+    pane.stop();
+
+    await waitFor(() => expect(namesOf({ command: 'browser_tab_hide' })).toHaveLength(1));
+  });
+
+  it('waits for the end of a clear and shows the page with no error', async () => {
+    const onError = vi.fn();
+    const onShown = vi.fn();
+    const pane = createNativePlacement({ sessionId: SESSION_ID, onError, onShown });
+    refuseShow({ message: 'profile-busy', times: 2 });
+
+    pane.want({ view: { tab: TAB, bounds: PANE_BOUNDS } });
+
+    await waitFor(() => expect(onShown).toHaveBeenCalled(), { timeout: 3_000 });
+    expect(namesOf({ command: 'browser_tab_show' })).toHaveLength(3);
+    expect(onError).not.toHaveBeenCalled();
+    pane.stop();
+  });
+
+  it('asks once and says so when the refusal is not a clear', async () => {
+    const onError = vi.fn();
+    const pane = createNativePlacement({ sessionId: SESSION_ID, onError });
+    refuseShow({ message: 'window-gone', times: 5 });
+
+    pane.want({ view: { tab: TAB, bounds: PANE_BOUNDS } });
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+    pane.want({ view: { tab: TAB, bounds: PANE_BOUNDS } });
+    await settle();
+
+    expect(namesOf({ command: 'browser_tab_show' })).toHaveLength(1);
     pane.stop();
   });
 });

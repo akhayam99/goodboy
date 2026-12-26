@@ -160,6 +160,25 @@ fn a_worktree_with_changes_is_never_copied() {
 }
 
 #[test]
+fn a_worktree_with_an_ignored_file_of_its_own_is_never_copied() {
+    let repo = init_repo("ignored");
+    let folder = add_worktree(&repo, "fx-sandbox");
+    let exclude = repo.join(".git").join("info").join("exclude");
+    std::fs::write(exclude, ".env.local\n").unwrap();
+    std::fs::write(folder.join(".env.local"), "TOKEN=1\n").unwrap();
+    let trash = temp_root("ignored-trash");
+
+    let result = trash_with(&repo, &folder, &trash, 0).unwrap();
+
+    assert_eq!(
+        result,
+        WorktreeTrashResult::Refused {
+            reason: WorktreeTrashRefusal::NotSafe
+        }
+    );
+}
+
+#[test]
 fn a_folder_git_does_not_list_as_a_worktree_is_never_copied() {
     let repo = init_repo("unregistered");
     let folder = repo.join(".goodboy").join("worktrees").join("loose");

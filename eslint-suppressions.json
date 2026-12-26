@@ -11760,11 +11760,6 @@
       "count": 2
     }
   },
-  "packages/ui/src/components/ContextMenu/MenuChoicePanel.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "packages/ui/src/components/ContextMenu/menuKeys.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 3

@@ -1,6 +1,7 @@
 import type { WorktreeRemovalMode } from '@goodboy/types';
 import type { StorageFolder } from '../../store/slices/storage/types';
 import { storageFolderLastChange } from '../../store/slices/storage/classifyStorageFolder';
+import { countNoun } from '../../shared/utils/countNoun';
 import { formatBytes } from '../../shared/utils/formatBytes';
 import { formatAge } from '../../shared/utils/time/formatAge';
 
@@ -39,15 +40,42 @@ const changedPhrase = ({ count, sample }: ChangedParams): string => {
   return `${sample} and ${count - 1} more aren't committed.`;
 };
 
+const ignoredPhrase = ({ count, sample }: ChangedParams): string => {
+  if (count === 1) {
+    return `${sample ?? 'It'} is ignored by git and exists only here.`;
+  }
+  const names = sample === null ? 'They' : `${sample} and ${count - 1} more`;
+  return `${names} are ignored by git and exist only here.`;
+};
+
 export const folderRemoveCopyOf = ({ folder, intent }: CopyParams): FolderRemoveCopy => {
   const size = folder.sizeBytes === null ? 'Its size' : formatBytes({ bytes: folder.sizeBytes });
-  if (intent === 'force') {
-    const count = Math.max(1, folder.facts?.changedFiles ?? 1);
-    const files = count === 1 ? '1 changed file' : `${count} changed files`;
-    const which = changedPhrase({ count, sample: folder.facts?.changedSample ?? null });
+  if (intent === 'force' && folder.facts?.verdict === 'unavailable') {
     return {
-      title: `Remove anyway? ${files} will be lost.`,
-      description: `${which} ${branchPhrase({ folder })}`,
+      title: "Remove anyway? This folder couldn't be checked.",
+      description: `Changes and ignored files in it will be lost. ${branchPhrase({ folder })}`,
+      confirmLabel: 'Remove folder',
+      mode: 'confirmed',
+    };
+  }
+  if (intent === 'force') {
+    const ignored = folder.facts?.ignoredFiles ?? 0;
+    const changed = Math.max(ignored > 0 ? 0 : 1, folder.facts?.changedFiles ?? 1);
+    const files: ReadonlyArray<string> = [
+      ...(changed > 0 ? [countNoun({ count: changed, one: 'changed file' })] : []),
+      ...(ignored > 0 ? [countNoun({ count: ignored, one: 'ignored file' })] : []),
+    ];
+    const which: ReadonlyArray<string> = [
+      ...(changed > 0
+        ? [changedPhrase({ count: changed, sample: folder.facts?.changedSample ?? null })]
+        : []),
+      ...(ignored > 0
+        ? [ignoredPhrase({ count: ignored, sample: folder.facts?.ignoredSample ?? null })]
+        : []),
+    ];
+    return {
+      title: `Remove anyway? ${files.join(' and ')} will be lost.`,
+      description: [...which, branchPhrase({ folder })].join(' '),
       confirmLabel: 'Remove folder',
       mode: 'confirmed',
     };

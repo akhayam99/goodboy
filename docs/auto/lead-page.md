@@ -34,9 +34,18 @@ the chat takes the page at the reading width (`PAGE_MEASURE.agent`). The run hea
 holds a **Chat | Agents** switch (`RunViewSwitch`, state in `useRunView`, kept in
 `Focus.runView` so reload, Back and Forward restore it). **Agents** swaps the chat
 for `RunGraph`: every agent of the run as a numbered row on the `RunSpine`, newest
-on top, built by `runGraphOf` and `agentEventsOf`. A click opens the `AgentStory`
-under the row, in place; the row that waits on you carries **Answer**, which goes
-through `openQuestion`. Older requests fold into one row each. The head meta shows
+on top, built by `runGraphOf` and `agentEventsOf`, in the same column as the chat
+(`PageColumn width="measure"`). A row reads like a row of the chat, with the same head
+(`AgentRowHead`) and the same mark (`AgentRowNode`): role, number, task, model and time
+on line one, what came out on line two (`rowSentenceOf`, `RunRowFacts`). The ring and the
+state word take one colour, `rowToneOf` over `WORK_STATE_TONE`: a refused agent and a
+verdict of not ok are red, never under green. A role the app doesn't know draws as the
+Generalist (`rowKindOf`). A helper hangs on the line of its top agent when both ran in the
+same request (`laneParentKeyOf`). A click opens the `AgentStory` under the row, in place;
+the row that waits on you carries **Answer**, which goes through `openQuestion`. A finished
+request of five agents or more folds into one row, which names its roles and counts its
+states; a smaller one shows its agents. The scene `run-graph-old` holds the shape of an old
+run, and `scripts/validateScenesRunGraph.mjs` measures the column and the line in it. The head meta shows
 requests, agents, spend (`spentOfLimitTextOf`) and the **Starts in** chip.
 
 An agent has one address everywhere: its role and its graph number, "Reviewer

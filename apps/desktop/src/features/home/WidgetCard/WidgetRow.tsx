@@ -11,7 +11,7 @@ type Props = {
 };
 
 export const WidgetRow = ({ lead, title, meta, label, onOpen, trailing }: Props) => (
-  <li className="flex min-h-12 min-w-0 flex-1 items-center">
+  <li className="flex min-h-12 min-w-0 shrink-0 grow items-center">
     <InteractiveRow
       label={label}
       isSelected={false}

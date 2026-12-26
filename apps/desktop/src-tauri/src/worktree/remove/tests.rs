@@ -103,6 +103,80 @@ fn clean_registered_worktree_with_ignored_dependencies_is_removed() {
 }
 
 #[test]
+fn a_clean_worktree_with_an_ignored_file_of_its_own_is_kept_until_confirmed() {
+    for name in [".env.local", "local.db"] {
+        let root = init_repo("remove-ignored");
+        std::fs::write(root.join(".gitignore"), "node_modules/\n.env.local\n*.db\n").unwrap();
+        git_ok(&root, &["commit", "-am", "ignore local files"]);
+        let target = add_worktree(&root, "ignored");
+        std::fs::write(target.join(name), "only here\n").unwrap();
+
+        let kept = kept_reasons(remove(&root, &target));
+
+        assert_eq!(kept, vec![WorktreeRemovalReason::IgnoredFiles], "{name}");
+        assert!(target.join(name).exists(), "{name}");
+        let confirmed = remove_with_mode(&root, &target, WorktreeRemovalMode::Confirmed);
+        assert!(matches!(confirmed, WorktreeRemovalResult::Removed { .. }));
+        assert!(!target.exists());
+    }
+}
+
+#[test]
+fn a_failed_read_of_the_ignored_files_keeps_the_worktree() {
+    let root = init_repo("remove-ignored-unread");
+    let target = add_worktree(&root, "unread");
+
+    let result = remove_worktree_checked_with(
+        &root,
+        &target,
+        WorktreeRemovalMode::Safe,
+        &mut |cwd, args| {
+            if args.contains(&"--ignored") {
+                return Err(not_empty());
+            }
+            git(cwd, args)
+        },
+        &mut |_| false,
+    )
+    .unwrap();
+
+    assert_eq!(
+        kept_reasons(result),
+        vec![WorktreeRemovalReason::StatusUnavailable]
+    );
+    assert!(target.exists());
+}
+
+#[test]
+fn an_ignored_file_written_while_git_retries_stops_the_fallback_delete() {
+    let root = init_repo("remove-ignored-late");
+    std::fs::write(root.join(".gitignore"), "node_modules/\n.env.local\n").unwrap();
+    git_ok(&root, &["commit", "-am", "ignore local files"]);
+    let target = add_worktree(&root, "late");
+
+    let result = remove_worktree_checked_with(
+        &root,
+        &target,
+        WorktreeRemovalMode::Safe,
+        &mut |cwd, args| {
+            if args.starts_with(&["worktree", "remove"]) {
+                std::fs::write(target.join(".env.local"), "TOKEN=1\n").unwrap();
+                return Err(not_empty());
+            }
+            git(cwd, args)
+        },
+        &mut |_| false,
+    )
+    .unwrap();
+
+    assert_eq!(
+        kept_reasons(result),
+        vec![WorktreeRemovalReason::IgnoredFiles]
+    );
+    assert!(target.join(".env.local").exists());
+}
+
+#[test]
 fn dirty_worktree_is_kept_with_each_change_reason() {
     let root = init_repo("remove-dirty");
     let target = add_worktree(&root, "dirty");
@@ -415,6 +489,7 @@ mod verdict {
             WorktreeRemovalReason::StagedChanges,
             WorktreeRemovalReason::UnstagedChanges,
             WorktreeRemovalReason::UntrackedFiles,
+            WorktreeRemovalReason::IgnoredFiles,
         ] {
             assert_eq!(folder_verdict(&[reason], 1, true), FolderVerdict::Dirty);
         }

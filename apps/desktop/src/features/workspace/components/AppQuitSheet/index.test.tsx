@@ -2,6 +2,8 @@
 
 type QuitHandler = (event: { readonly payload: unknown }) => void;
 
+const insertTurnEventsBatch = vi.hoisted(() => vi.fn<() => Promise<void>>(async () => undefined));
+
 const quit = vi.hoisted((): { handlers: Map<string, QuitHandler> } => ({ handlers: new Map() }));
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -9,6 +11,9 @@ vi.mock('@tauri-apps/api/core', async () =>
 );
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../../store/storyHarness')).dbModuleMock({ insertTurnEventsBatch }),
 );
 vi.mock('@tauri-apps/api/webviewWindow', () => ({
   getCurrentWebviewWindow: () => ({
@@ -196,5 +201,29 @@ describe('the question before Goodboy quits', () => {
       agentId: agent.id,
       reason: 'leave',
     });
+  });
+
+  it('tells the app only once the last words of the agents are saved', async () => {
+    let finishWrite: () => void = () => undefined;
+    insertTurnEventsBatch.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishWrite = resolve;
+        }),
+    );
+    render(<AppQuitSheet />);
+    useAppStore.getState().appendTurnEvent(agent.id, session.id, {
+      kind: 'assistant_text',
+      runId: brandId<ProviderRunId>({ value: 'run-first' }),
+      delta: 'The webhook retries twice now.',
+      at: AT,
+    });
+
+    await send({ event: 'goodboy://quit-stop' });
+    await waitFor(() => expect(insertTurnEventsBatch).toHaveBeenCalledOnce());
+    expect(calledCommands()).not.toContain('app_quit_stopped');
+    finishWrite();
+
+    await waitFor(() => expect(calledCommands()).toContain('app_quit_stopped'));
   });
 });

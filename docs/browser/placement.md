@@ -44,6 +44,11 @@ running.
 - A live id the host answers `tab-gone` for is dropped, so the next frame
   reopens the row.
 - A failed hide stays on the list and is tried again next frame.
+- A show the host refused leaves the view in doubt: the host may still show it
+  after a data clear. The next overlay, or a close of the pane, hides it anyway.
+- A show or a wake refused with `profile-busy` waits for the clear: the loop
+  asks again every 400 ms for at most 12 s and says nothing meanwhile.
+- The error of a failed placement leaves the bar once the page is shown.
 - A wake that answers after the wanted tab changed is never placed or shown. A
   failed wake stops trying that tab until Reload or a new address.
 - Closing the pane hides the view. A pane gone mid call or after a failed hide
@@ -54,10 +59,17 @@ running.
 
 ## Overlays
 
-An overlay is any element that matches `OVERLAY_SELECTOR`
-(`shared/keyboard/overlaySelector.ts`): a menu, a popover, a dialog, Search or
-run. While one intersects the placeholder the view is hidden; elsewhere in the
-window it stays shown.
+An overlay is any element that matches `COVER_SELECTOR`
+(`createOverlayWatch.ts`): a menu, a popover, a dialog, Search or run, or any
+box marked `data-floating-layer`. While one intersects the placeholder the view
+is hidden; elsewhere in the window it stays shown.
+
+A surface moves before the page hides. `placeFloating` reads the shown pages
+(`nativeViewRects`) and, when its box would cross one, slides sideways while it
+still touches its trigger, or opens on the other side. A right click menu does
+the same around the pointer. Only when no place is free does it stay and the
+page hides. A page under another page or a dialog is not in the way. A list held
+by its field (`AnchoredLayer`, the address suggestions) never moves.
 
 - A popover is measured by the children of `[data-dropdown-portal]`, since the
   wrapper has no height. An element with no area never counts.
@@ -124,7 +136,9 @@ lifts the stack.
 - Corner clip: `apps/desktop/src-tauri/src/platform/web_corners.rs`, called from `spawn_webview`.
 - `createNativePlacement.ts`, `hooks/useNativePlacement` and
   `createOverlayWatch.ts`.
-- Tests: `createNativePlacement.test.ts`, `createOverlayWatch.test.ts`,
+- Tests: `placeFloatingBesidePage.test.ts`, `floatingOver.test.tsx` (the question
+  of the right click menu), `floating-surfaces-cover-the-page.test.ts` (every
+  floating box has a mark), `createNativePlacement.test.ts`, `createOverlayWatch.test.ts`,
   `splitDragCover.test.ts`,
   `keeps_a_page_live_under_a_drag_cover_and_shows_it_at_the_release_place` in
   `registry.rs`, and `BrowserPane/index.test.tsx`.

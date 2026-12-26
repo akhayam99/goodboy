@@ -90,8 +90,8 @@ the bell its own popover.
   centre group sits truly centred on the window: the sidebar toggle at the left (with a compact New
   session only while the sidebar is hidden), movement, the command center and the
   pen in the centre, and on the right the status chips (Now, Providers) then,
-  8px apart, the bell in the far corner. The theme and the glass switch are
-  preferences: they live in Settings and in Search or run. The empty space of the two outer columns drags the window. When the right
+  8px apart, the theme switch, the glass switch and the bell, 4px apart, the bell last
+  and in the far corner. Both switches are in Settings and in Search or run too. The empty space of the two outer columns drags the window. When the right
   group outgrows its column the grid grows it, never clips it, and the centre moves
   off true centre; the left column shrinks first.
 - The five tools and the New session row are not in the bar. The tools sit in the
@@ -110,7 +110,7 @@ anywhere (`SidebarToggle`).
   not in a popover: a **Pinned** section, then a **Sessions** section with the others,
   newest activity first, and one **N finished** row that opens the done ones in place. Search or run (⌘K) finds a session by title in any
   workspace, and **Pin session** is in the session's **⋯** menu and in ⌘K.
-- A row shows the title and, at its right end, the status mark, like a pinned row
+- A row shows the title and, at its right end, the status mark (a quiet session in review takes a dot in the colour of its pull request, `columnMarkOf`), like a pinned row
   ([session-rail.md](session-rail.md#a-sessions-row)).
 - Repositories moved into the workspace selector ([below](#workspace-popover-and-theme)).
 
@@ -154,7 +154,11 @@ of the bar, in that order.
    `mm:ss` from `useNowRecording`, with the word `Transcribing` only from a 1440
    wide bar. The popover gets a Transcribing group with **Open meeting**.
 2. **Providers**: one button of provider logos, `ProvidersChip`, the last status chip.
-3. **The bell**: the last item of the bar, in the far top right corner. Its unread
+3. **Theme switch**: a sun or moon `IconButton` (`ThemeToggle`) that flips the
+   applied theme between light and dark; Settings keeps the System choice.
+4. **Glass switch**: a drop `IconButton` (`MaterialToggle`) right after it. One press
+   turns the glass on or off (`switchMaterial`), and it stays filled while glass is on.
+5. **The bell**: the last item of the bar, in the far top right corner. Its unread
    count is drawn like a tab count (one number, capped at 9+, the quiet unread tone,
    warning when an unread item carries an action). It opens the notification popover
    and stays pressed while Notifications is open.

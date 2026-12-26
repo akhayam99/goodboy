@@ -9,24 +9,38 @@ type Params = {
 };
 
 type SpotParams = {
+  readonly step: DemoStep;
   readonly control: OutlinedControl | null;
+};
+
+type SamePlaceParams = {
+  readonly before: OutlinedControl | null;
+  readonly after: OutlinedControl | null;
 };
 
 const HINT_LIMIT_MS = 15_000;
 const STILL_LIMIT_MS = 6_000;
+const SAMPLE_MS = 100;
+const STILL_SAMPLES = 3;
 
-const problemOf = ({ control }: SpotParams): string => {
+const problemOf = ({ step, control }: SpotParams): string => {
   if (control === null) {
     return 'nothing is outlined';
   }
   if (control.isCovered) {
     return 'something covers the outlined control';
   }
+  if (step.word !== null && !control.name.includes(step.word)) {
+    return `the words say "${step.word}" and the outline is on "${control.name}"`;
+  }
   if (!control.isEnabled) {
     return `"${control.name}" is outlined and cannot be pressed`;
   }
   return 'ready';
 };
+
+const isSamePlace = ({ before, after }: SamePlaceParams): boolean =>
+  before?.x === after?.x && before?.y === after?.y && before?.name === after?.name;
 
 export const stepControl = async ({ page, step }: Params): Promise<OutlinedControl> => {
   await expect(
@@ -42,27 +56,29 @@ export const stepControl = async ({ page, step }: Params): Promise<OutlinedContr
     `step ${step.id}: its control is off the screen`,
   ).toHaveCount(0);
 
-  let previous: OutlinedControl | null = null;
-  let current: OutlinedControl | null = null;
+  let control: OutlinedControl | null = null;
+  let stillSamples = 0;
   await expect
     .poll(
       async () => {
-        previous = current;
-        current = await outlinedControl({ page });
-        const isStill = previous?.x === current?.x && previous?.y === current?.y;
-        return isStill ? problemOf({ control: current }) : 'the outlined control keeps moving';
+        const seen = await outlinedControl({ page });
+        stillSamples = isSamePlace({ before: control, after: seen }) ? stillSamples + 1 : 0;
+        control = seen;
+        const problem = problemOf({ step, control });
+        if (problem !== 'ready') {
+          return problem;
+        }
+        return stillSamples < STILL_SAMPLES ? 'the outlined control keeps moving' : 'ready';
       },
-      { message: `step ${step.id}: its control`, timeout: STILL_LIMIT_MS, intervals: [80] },
+      {
+        message: `step ${step.id}: its control`,
+        timeout: STILL_LIMIT_MS,
+        intervals: [SAMPLE_MS],
+      },
     )
     .toBe('ready');
-  const control = await outlinedControl({ page });
   if (control === null) {
     throw new Error(`step ${step.id}: its control went away`);
-  }
-  if (step.word !== null) {
-    expect(control.name, `step ${step.id}: the words and the outline name one control`).toContain(
-      step.word,
-    );
   }
   return control;
 };

@@ -66,9 +66,12 @@ fn wire_shape_worktree_removal_result() {
     assert_wire_value(
         &WorktreeRemovalResult::Kept {
             path: "/w/a".to_string(),
-            reasons: vec![WorktreeRemovalReason::WriterLeaseHeld],
+            reasons: vec![
+                WorktreeRemovalReason::WriterLeaseHeld,
+                WorktreeRemovalReason::IgnoredFiles,
+            ],
         },
-        json!({ "kind": "kept", "path": "/w/a", "reasons": ["writer-lease-held"] }),
+        json!({ "kind": "kept", "path": "/w/a", "reasons": ["writer-lease-held", "ignored-files"] }),
     );
 }
 
