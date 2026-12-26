@@ -291,6 +291,7 @@ export {
 } from './queries/turn-admission';
 export {
   listAgentsForSessions,
+  listDeletedAgentIds,
   listProviderSessionIds,
   purgeAgentForDelete,
   updateAgentConfig,
@@ -508,13 +509,7 @@ export {
   type ArtifactRevisionPinnedNode,
   type ArtifactRevisionSummary,
 } from './queries/artifactRevision';
-export {
-  putArtifactProvenance,
-  getArtifactProvenance,
-  updateArtifactRun,
-  type PutArtifactProvenanceInput,
-  type UpdateArtifactRunInput,
-} from './queries/artifact-provenance';
+export * from './queries/artifact-provenance';
 export {
   listPlansForSession,
   upsertPlan,

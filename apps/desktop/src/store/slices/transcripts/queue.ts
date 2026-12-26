@@ -1,15 +1,33 @@
-import { insertTurnEventsBatch, type PendingTurnEventInsert } from '@goodboy/db';
+import type { PendingTurnEventInsert } from '@goodboy/db';
 import type { AgentId, IsoDateTime, ProviderRunId } from '@goodboy/types';
-import { formatError } from '@goodboy/ui';
-import { tauriDatabase } from '../../../shared/lib/db';
+import { saveTurnEvents } from './saveTurnEvents';
+import { turnEventLosses } from './turnEventLosses';
 
 const TEXT_HOLD_MS = 250;
 
 let pendingTurnEventInserts: PendingTurnEventInsert[] = [];
 let turnEventFlushScheduled = false;
+let isSaving = false;
 let lastTurnEventBatch: Promise<void> = Promise.resolve();
 const heldText = new Map<AgentId, PendingTurnEventInsert>();
 let heldTextTimer: ReturnType<typeof setTimeout> | null = null;
+
+type SavePendingParams = {
+  readonly hasWaited: boolean;
+};
+
+const savePendingInserts = async ({ hasWaited }: SavePendingParams): Promise<void> => {
+  const rows = pendingTurnEventInserts;
+  if (rows.length === 0) {
+    return;
+  }
+  pendingTurnEventInserts = [];
+  isSaving = true;
+  const result = await saveTurnEvents({ rows, hasWaited }).finally(() => {
+    isSaving = false;
+  });
+  turnEventLosses.settle({ result, hasSaved: result.lost.length < rows.length });
+};
 
 function scheduleTurnEventFlush(): void {
   if (turnEventFlushScheduled) {
@@ -18,17 +36,8 @@ function scheduleTurnEventFlush(): void {
   turnEventFlushScheduled = true;
   queueMicrotask(() => {
     turnEventFlushScheduled = false;
-    if (pendingTurnEventInserts.length === 0) {
-      return;
-    }
-    const batch = pendingTurnEventInserts;
-    pendingTurnEventInserts = [];
-    lastTurnEventBatch = insertTurnEventsBatch(tauriDatabase, batch).catch((err) => {
-      if (import.meta.env.DEV) {
-        const message = formatError(err);
-        console.warn(`[turn-events] batch insert failed (${batch.length} rows): ${message}`);
-      }
-    });
+    const hasWaited = isSaving;
+    lastTurnEventBatch = lastTurnEventBatch.then(() => savePendingInserts({ hasWaited }));
   });
 }
 
