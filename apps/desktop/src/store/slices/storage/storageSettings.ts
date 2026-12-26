@@ -1,3 +1,16 @@
+import {
+  TRANSCRIPT_RETENTION_DAYS,
+  TRANSCRIPT_RETENTION_KEEP_CLOSED_DAYS,
+  TRANSCRIPT_RETENTION_KEY,
+  TRANSCRIPT_RETENTION_MAX_ROWS,
+  TRANSCRIPT_RETENTION_NEVER,
+  transcriptRetentionDaysOf,
+} from '@goodboy/db/transcripts';
+
+export const STORAGE_TRANSCRIPT_PERIOD_KEY = TRANSCRIPT_RETENTION_KEY;
+export const TRANSCRIPT_PERIOD_NEVER = TRANSCRIPT_RETENTION_NEVER;
+export const ARCHIVED_EVENT_LIMIT = TRANSCRIPT_RETENTION_MAX_ROWS;
+export const ARCHIVED_EVENT_LIMIT_AFTER_DAYS = TRANSCRIPT_RETENTION_KEEP_CLOSED_DAYS;
 export const STORAGE_SUGGEST_AFTER_KEY = 'storage.suggestAfterDays';
 export const STORAGE_KEPT_ARCHIVED_KEY = 'storage.keptArchived';
 export const STORAGE_LAST_NUDGE_AT_KEY = 'storage.lastNudgeAt';
@@ -25,6 +38,18 @@ export const suggestAfterDaysOf = ({ settings }: SettingsParams): number => {
   }
   const parsed = Number.parseInt(raw, 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_SUGGEST_AFTER_DAYS;
+};
+
+export const TRANSCRIPT_PERIOD_OPTIONS: ReadonlyArray<string> = [
+  ...TRANSCRIPT_RETENTION_DAYS.map(String),
+  TRANSCRIPT_PERIOD_NEVER,
+];
+
+export const transcriptPeriodOf = ({ settings }: SettingsParams): string => {
+  const days = transcriptRetentionDaysOf({
+    value: settings[STORAGE_TRANSCRIPT_PERIOD_KEY] ?? null,
+  });
+  return days === null ? TRANSCRIPT_PERIOD_NEVER : String(days);
 };
 
 type StoredNumberParams = SettingsParams & {

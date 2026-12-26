@@ -24,7 +24,6 @@ import { conversationRows } from '../../utils/conversationRows';
 import { livePhraseOf } from '../../utils/livePhraseOf';
 import { permissionFor, toolStatus } from '../../utils/toolStatus';
 import { turnFootersFor } from '../../utils/turnOutcome';
-import { AuthRequiredCallout } from '../AuthRequiredCallout';
 import { useProviderHealth } from '../../../../shared/hooks/useProviderHealth';
 import { ChatInput } from '../ChatInput';
 import { ConversationColumn } from '../ConversationColumn';
@@ -33,7 +32,6 @@ import { MountSuggestionStack } from './parts/MountSuggestionStack';
 import { useTranscriptMountProposals } from '../../../suggestions/useTranscriptMountProposals';
 import { useMountProposalActions } from '../../../suggestions/useMountProposalActions';
 import { mountProposalsByRun } from '../../../suggestions/transcriptMountProposals';
-import { ChatEmptyState } from './ChatEmptyState';
 import { OtherAgentQuestionButton } from './parts/OtherAgentQuestionButton';
 import { TranscriptRows } from './TranscriptRows';
 import { ChatImageLoaderProvider } from './ChatImageLoaderProvider';
@@ -45,7 +43,9 @@ import { anchorKeyOf } from './anchorKeyOf';
 import { listenUserInput } from './listenUserInput';
 import { useAskDock } from './useAskDock';
 import { useTranscriptAnchor } from './useTranscriptAnchor';
+import { EmptyTranscript } from './parts/EmptyTranscript';
 import { TranscriptSkeleton } from './parts/TranscriptSkeleton';
+import { TrimmedTranscriptStart } from './parts/TrimmedTranscriptStart';
 import { TranscriptFloats } from './parts/TranscriptFloats';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
 import { useDockFailure } from './useDockFailure';
@@ -140,7 +140,6 @@ export const ChatView = ({
       branch: s.sessionBranches[session.id],
     }),
   );
-  const authResults = useAppStore((s) => s.authResults);
   const refreshProviders = useAppStore((s) => s.refreshProviders);
   const openQuestions = useSessionOpenQuestions(session.id);
   const agentQuestionCount = openQuestions.filter(
@@ -167,7 +166,6 @@ export const ChatView = ({
   const fadeHostRef = useRef<HTMLDivElement>(null);
 
   const provider = session.providerPreference.defaultProvider;
-  const providerIdentity = authResults?.[provider]?.identity ?? null;
   const providerHealth = useProviderHealth({ providerId: provider });
   const isProviderDisconnected = providerHealth.standing === 'signed_out';
 
@@ -460,31 +458,17 @@ export const ChatView = ({
             ) : deferredItems.length === 0 &&
               oqByTurnOrdinal.size === 0 &&
               slackDrafts.length === 0 &&
-              isProviderDisconnected ? (
-              <div className="flex h-full items-center justify-center">
-                <div>
-                  <AuthRequiredCallout
-                    providerId={provider}
-                    identity={providerIdentity}
-                    onRefresh={() => void refreshProviders()}
-                  />
-                </div>
-              </div>
-            ) : deferredItems.length === 0 &&
-              oqByTurnOrdinal.size === 0 &&
-              slackDrafts.length === 0 &&
-              (insertions ?? []).length === 0 ? (
-              <div className="flex h-full items-center justify-center">
-                <ChatEmptyState
-                  sessionId={session.id}
-                  selectedAgentId={selectedAgentId}
-                  phaseRuns={phaseRuns}
-                  hasWorkflow={session.workflowRuns.length > 0}
-                />
-              </div>
+              (isProviderDisconnected || (insertions ?? []).length === 0) ? (
+              <EmptyTranscript
+                session={session}
+                agent={selectedRun ?? null}
+                phaseRuns={phaseRuns}
+                disconnectedProvider={isProviderDisconnected ? provider : null}
+              />
             ) : (
               <>
                 <ul data-find-root data-scroll-content="" className={PANE_RHYTHM.transcript.turns}>
+                  <TrimmedTranscriptStart agent={selectedRun ?? null} />
                   <ChatImageLoaderProvider key={session.id} sessionId={session.id}>
                     <TranscriptRows
                       rows={rows}

@@ -227,6 +227,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     formerNames: ['Cleanup policy'],
   }),
   row({
+    key: 'transcript-period',
+    label: 'Delete archived transcripts after',
+    help: 'Open sessions keep their transcripts, however old.',
+    page: STORAGE,
+    band: 'Transcripts and app data',
+    formerNames: ['Transcript retention', 'Chat history'],
+  }),
+  row({
     key: 'backup-export',
     label: 'Export backup',
     help: 'Saves a backup file with the groups you ticked.',

@@ -7,6 +7,7 @@ import {
   type RemovedOpenQuestion,
 } from '../queries/session-workflow';
 
+import { pruneClosedChatEvents } from './pruneClosedChatEvents';
 import { pruneInBatches } from './pruneInBatches';
 import {
   DATABASE_RETENTION,
@@ -73,22 +74,12 @@ export const runDatabaseHygiene = async ({
     offsetRows: permissionAuditLog.maxRows,
   });
 
-  const oldTurnEvents = await pruneInBatches({
+  const closedChatEvents = await pruneClosedChatEvents({
     db,
-    table: 'turn_events',
-    selectRowids: 'SELECT rowid FROM turn_events WHERE created_at < ? LIMIT ?',
-    params: [now - turnEvents.maxAgeDays * DAY_MS],
+    now,
     batchRows,
-  });
-  const excessTurnEvents = await pruneInBatches({
-    db,
-    table: 'turn_events',
-    selectRowids: `SELECT rowid FROM turn_events
-       ORDER BY created_at DESC, rowid DESC
-       LIMIT ? OFFSET ?`,
-    params: [],
-    batchRows,
-    offsetRows: turnEvents.maxRows,
+    maxRows: turnEvents.maxRows,
+    keepClosedDays: turnEvents.keepClosedDays,
   });
 
   const oldTelemetryRecords = await pruneInBatches({
@@ -185,7 +176,7 @@ export const runDatabaseHygiene = async ({
 
   return {
     permissionAuditRowsDeleted: oldPermissionRows + excessPermissionRows,
-    turnEventRowsDeleted: oldTurnEvents + excessTurnEvents,
+    turnEventRowsDeleted: closedChatEvents,
     githubPrCacheRowsDeleted: githubPrCacheRows.rowsAffected,
     mergedPullRequestEventsWritten: mergedPullRequestEvents,
     providerRunsCancelled,

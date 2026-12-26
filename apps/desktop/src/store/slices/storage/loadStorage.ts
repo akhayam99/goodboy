@@ -20,6 +20,7 @@ import { buildStorageFolders } from './buildStorageFolders';
 import {
   STORAGE_KEPT_ARCHIVED_KEY,
   STORAGE_SUGGEST_AFTER_KEY,
+  STORAGE_TRANSCRIPT_PERIOD_KEY,
   keptArchivedOf,
 } from './storageSettings';
 import type { GetFn, SetFn, StorageRoot } from './types';
@@ -71,6 +72,7 @@ export const loadStorage = (set: SetFn, get: GetFn) => {
       await Promise.all([
         get().loadSetting(STORAGE_SUGGEST_AFTER_KEY),
         get().loadSetting(STORAGE_KEPT_ARCHIVED_KEY),
+        get().loadSetting(STORAGE_TRANSCRIPT_PERIOD_KEY),
       ]).catch(() => undefined);
       await get()
         .reconcileOrphanWorktrees()
