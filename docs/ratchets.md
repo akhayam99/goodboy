@@ -233,6 +233,7 @@ its folders. `scripts/spacing-codemod.mjs` does the mechanical part.
 | `empty-before-loaded.baseline.json`                      | a file with an empty state, a data read and no loaded flag                                                |
 | `rust-reason-copy.baseline.json`                         | a failure sentence written in Rust instead of a reason code                                               |
 | `rust-goodboy-subject.test.ts`                           | a Rust string with Goodboy as the subject, outside `query_bridge`; no baseline, it stays at zero          |
+| `fido-is-the-assistant.test.ts`                          | the name in capitals in copy, where the word is passkey; no baseline, it stays at zero                    |
 | `eslint-suppressions.json` (root)                        | the typed lint, one pass: eight rules, bare conditions and loose compares included                        |
 | `hand-made-chips.baseline.json`                          | hand-rolled status pills                                                                                  |
 | `hand-made-dots.baseline.json`                           | a round status span, not `StatusDot`                                                                      |

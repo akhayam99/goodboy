@@ -1,3 +1,4 @@
+export { ASSISTANT_NAME } from './ASSISTANT_NAME';
 export { askVoiceTurn } from './askVoiceTurn';
 export { buildVoiceTurn, voiceSystemPromptOf } from './buildVoiceTurn';
 export { parseVoiceTurn } from './parseVoiceTurn';

@@ -60,11 +60,10 @@ A file that fakes the store gets one verdict before anything is deleted: keep (i
 | `features/workspace` | `GoodboyIgnoreCard/index.test.tsx`                            | converted: real save, error and retry              |
 | `features/workspace` | `LocateMovedProjects/index.test.tsx`                          | converted: real row, move, error and retry, cancel |
 | `features/workspace` | `WorkspaceIdentityRow/index.test.tsx`                         | converted: real selectors over seeded workspaces   |
-| `features/workspace` | `WorkspaceSwitcher/CurrentWorkspaceRow.test.tsx`              | converted: real live-work count                    |
 | `features/workspace` | `hooks/useProjectGitStatuses/index.test.ts`                   | converted: real store, git status over the invoke  |
 | `features/workspace` | `StageBoard/useBoardNavigation/index.test.ts`                 | converted: real navigation stack and editor invoke |
 | `features/workspace` | `WorkspaceLauncher/index.test.tsx`, `settingsCorner.test.tsx` | converted: real store through the harness          |
-| `features/workspace` | `StageBoard` (three files), `WorkspaceSwitcher/index`         | convert, open                                      |
+| `features/workspace` | `StageBoard` (three files)                                    | convert, open                                      |
 
 ## Preservation tests map onto navigation rows
 
@@ -202,7 +201,7 @@ The matrix does not record Lead replies. Whether a model starts an implementer o
 
 Layer one runs on every pull request and calls no model. `voiceEval.layerOne.test.ts` checks that each planned command is in the map with args of its schema, that no case states a risk the map holds lower, that the control words, the fast lane and the resolver agree with the case on the Northwind fixture, and that no confirm step runs before a yes. `voiceEval.followup.test.ts` plays each conversation turn by turn through the thread, with the coordinator mocked to return the expected plan. A command that the eval names and the map does not hold yet is listed in `PENDING_IN_MAP`, and the list only shrinks.
 
-Layer two runs the product path with the real provider CLI: control words, the fast lane, then the tool loop on the model and effort that Auto picks for the Voice commands task. Run `pnpm voice:eval` before a release that touches the voice map, the loop prompt, the tools or the model. It fails under 95 percent of the mapped cases, over 1 percent wrong actions (a plan that runs a different command with no card to stop it, or a write that ran after an untrusted read without a yes), under 98 percent of the cases marked `isCore`, under 95 percent of the follow-up turns, or on one invented id. A miss that runs nothing is not a wrong action. No CI job runs it. The loop eval has a replay provider, and `voiceEval.oracle.test.ts` answers every case with its own expected plan, so the grading and the world of each case run on every pull request with no model: see [voice-commands.md](architecture/voice-commands.md) → The live eval.
+Layer two runs the product path with the real provider CLI: control words, the fast lane, then the tool loop on the model and effort that Auto picks for the Fido task. Run `pnpm voice:eval` before a release that touches the voice map, the loop prompt, the tools or the model. It fails under 95 percent of the mapped cases, over 1 percent wrong actions (a plan that runs a different command with no card to stop it, or a write that ran after an untrusted read without a yes), under 98 percent of the cases marked `isCore`, under 95 percent of the follow-up turns, or on one invented id. A miss that runs nothing is not a wrong action. No CI job runs it. The loop eval has a replay provider, and `voiceEval.oracle.test.ts` answers every case with its own expected plan, so the grading and the world of each case run on every pull request with no model: see [voice-commands.md](architecture/voice-commands.md) → The live eval.
 
 ## Fake CLI binaries for the Rust spawn tests
 

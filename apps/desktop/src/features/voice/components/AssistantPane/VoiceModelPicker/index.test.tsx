@@ -55,21 +55,21 @@ afterEach(() => {
   cleanup();
 });
 
-describe('the model picker of the Goodboy box', () => {
+describe('the model picker of the Fido box', () => {
   it('shows Auto with the glyph and the resolved name, never raw words', () => {
     render(<VoiceModelPicker />);
 
-    const trigger = screen.getByRole('button', { name: /^Model for Goodboy:/ });
+    const trigger = screen.getByRole('button', { name: /^Model for Fido:/ });
     expect(trigger.textContent).toMatch(/^Auto/);
     expect(trigger.textContent).toMatch(/Sonnet \d/);
     expect(trigger.textContent).not.toContain('claude-');
     expect(trigger.querySelector('svg')).not.toBeNull();
   });
 
-  it('writes the Voice commands preference of the workspace on a pick', () => {
+  it('writes the Fido preference of the workspace on a pick', () => {
     render(<VoiceModelPicker />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^Model for Goodboy:/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Model for Fido:/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Haiku' }));
 
     const workspaceId = store.getState().currentWorkspaceId;

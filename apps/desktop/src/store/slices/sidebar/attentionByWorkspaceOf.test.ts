@@ -57,11 +57,14 @@ describe('attentionByWorkspaceOf', () => {
 });
 
 describe('attentionElsewhereOf', () => {
+  const CONNECTED = new Set<string>([HARBORLINE, NORTHWIND, CASCADIA]);
+
   it('adds every workspace but the current one', () => {
     expect(
       attentionElsewhereOf({
         byWorkspace: { [HARBORLINE]: entryOf(4), [NORTHWIND]: entryOf(2), [CASCADIA]: entryOf(1) },
         currentId: HARBORLINE,
+        connectedIds: CONNECTED,
       }),
     ).toEqual({ count: 3, tone: 'warning' });
   });
@@ -71,13 +74,28 @@ describe('attentionElsewhereOf', () => {
       attentionElsewhereOf({
         byWorkspace: { [NORTHWIND]: entryOf(2), [CASCADIA]: entryOf(1, 'danger') },
         currentId: null,
+        connectedIds: CONNECTED,
       }).tone,
     ).toBe('danger');
   });
 
-  it('has no tone when nothing waits elsewhere', () => {
+  it('leaves out a disconnected workspace, where nobody can answer', () => {
     expect(
-      attentionElsewhereOf({ byWorkspace: { [HARBORLINE]: entryOf(4) }, currentId: HARBORLINE }),
+      attentionElsewhereOf({
+        byWorkspace: { [CASCADIA]: entryOf(5, 'danger') },
+        currentId: HARBORLINE,
+        connectedIds: new Set([HARBORLINE, NORTHWIND]),
+      }),
+    ).toEqual({ count: 0, tone: null });
+  });
+
+  it('counts nothing when nothing waits elsewhere', () => {
+    expect(
+      attentionElsewhereOf({
+        byWorkspace: { [HARBORLINE]: entryOf(4) },
+        currentId: HARBORLINE,
+        connectedIds: CONNECTED,
+      }),
     ).toEqual({ count: 0, tone: null });
   });
 });

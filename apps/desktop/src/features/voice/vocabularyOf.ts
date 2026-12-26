@@ -1,5 +1,6 @@
 import { SELECTABLE_AGENT_ROLES } from '@goodboy/core/roles';
 import type { AppStore } from '../../store/store';
+import { ASSISTANT_NAME } from './ASSISTANT_NAME';
 import { DEVELOPER_WORDS } from './developerWords';
 import { spokenNamesOf } from './spokenNamesOf';
 import { titleWordsOf } from './titleWordsOf';
@@ -31,6 +32,7 @@ export const vocabularyOf = ({ state }: Params): ReadonlyArray<string> => {
   return [
     ...new Set([
       ...projects.slice(0, MAX_PROJECTS),
+      ASSISTANT_NAME,
       ...DEVELOPER_WORDS,
       ...titlesOrWordsOf({ titles: sessionTitles }),
       ...titlesOrWordsOf({ titles: taskTitles }),

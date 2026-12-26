@@ -11,6 +11,7 @@ import { useAppStore } from '../../../../../store';
 import { selectResolution } from '../../../../../store/runtime/models/selectResolution';
 import { voiceWorkspaceIdOf } from '../../../../../store/slices/voice/voiceWorkspaceIdOf';
 import type { AppState } from '../../../../../store/types';
+import { ASSISTANT_NAME } from '../../../ASSISTANT_NAME';
 
 const TASK = 'voice_coordinator';
 
@@ -90,7 +91,7 @@ export const VoiceModelPicker = () => {
     <RoutingPicker
       variant="pill"
       availability="setup"
-      ariaLabel="Model for Goodboy"
+      ariaLabel={`Model for ${ASSISTANT_NAME}`}
       connectedProviders={connectedProviderIds}
       provider={preference?.providerId ?? resolution.provider}
       model={preference?.model ?? ''}

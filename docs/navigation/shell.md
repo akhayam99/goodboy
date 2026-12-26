@@ -87,8 +87,8 @@ the bell its own popover.
 - The bar is a deep drag region: any spot that is not a control moves the window,
   a double click zooms it, and controls never drag.
 - One row, 40px high, a three column grid (`minmax(0,1fr) auto minmax(max-content,1fr)`) so the
-  centre group sits truly centred on the window: the sidebar toggle at the left (with a compact New
-  session only while the sidebar is hidden), movement, the command center and the
+  centre group sits truly centred on the window: the sidebar toggle at the left (with the workspace tile and a
+  compact New session only while the sidebar is hidden), movement, the command center and the
   pen in the centre, and on the right the status chips (Now, Providers) then,
   8px apart, the theme switch, the glass switch and the bell, 4px apart, the bell last
   and in the far corner. Both switches are in Settings and in Search or run too. The empty space of the two outer columns drags the window. When the right
@@ -112,7 +112,7 @@ anywhere (`SidebarToggle`).
   workspace, and **Pin session** is in the session's **⋯** menu and in ⌘K.
 - A row shows the title and, at its right end, the status mark (a quiet session in review takes a dot in the colour of its pull request, `columnMarkOf`), like a pinned row
   ([session-rail.md](session-rail.md#a-sessions-row)).
-- Repositories moved into the workspace selector ([below](#workspace-popover-and-theme)).
+- Repositories are on the Workspace page ([below](#workspace-popover-and-theme)).
 
 ### Centre: movement and the command center
 
@@ -240,33 +240,36 @@ window, so words only drop under zoom.
 
 ### Workspace popover and theme
 
-- **One switcher.** The workspace mark is mounted once; ⌘O opens its one anchored
-  popover, and the palette lists workspaces as rows of its own.
-- The popover reads top to bottom: the current workspace in its own row (its
-  folder count (`folderCountLabel`), the only gear into Workspace settings,
-  **Add project** (the folder picker, then an undo toast) and **Manage folders**),
-  the Home, Workflows and Impact doors, the **Projects** section, then **Switch
-  workspace** with `Search workspaces` (name and folder path) over the other
-  workspaces. The foot holds one **New workspace**, which opens the one form.
-- **Projects** (`RepoEntry`, drawn by `RepoEntryPanel`) is where repositories live,
-  not the top bar. The selector row carries a quiet chip, a blue dot, a pull arrow and the
-  number of projects behind or diverged, named "N projects to pull"
-  (`repoEntryFactsOf`, `workspaceMarkOf`), only when there is one; another workspace that needs you takes the one mark slot first. The
-  section lists the repos that need attention first, each with its state, **Pull**
-  or **Retry**, plus **Pull all** once two or more can pull and a **Check now**
-  icon. The ones with nothing to pull fold into one line. From 7 projects a
-  `Filter projects` field shows, and the list scrolls in a bounded `ScrollFade`
-  that draws at most 40 rows. The arrows move between the filter and the rows; Escape
-  closes the popover and returns focus to the selector. It is a popover, never a
-  modal.
-- Every other workspace shows one verb, `Open`, replacing the workspace in this
-  window; `⌘Enter` opens a new window, and a row open elsewhere says `In another
-window`. Open over running agents asks first, inline under the row: the primary
-  keeps them going in a new window, the ghost alternative stops them and opens
-  here.
-- A closed `Disconnected` group lists workspaces removed from disk, each with
-  `Reconnect`. With no other workspace no empty row is drawn; a search with no
-  match says `No other workspaces match`.
+- **One switcher.** `WorkspaceIdentityRow` is mounted once: the name at the top of
+  the sidebar, or its tile in the top bar while the sidebar is hidden
+  (`CompactWorkspace`). A press or ⌘O opens its one anchored popover, and the palette
+  lists workspaces as rows of its own.
+- **The popover holds workspaces only** (`WorkspaceSwitcher`): this one with a tick,
+  the others by last use, the disconnected with `Reconnect`, then **New workspace** and
+  **Workspace settings** (the Workspace page). Impact and the projects are on the
+  Workspace page, Home is a place of the sidebar.
+- A row says what waits there in words with the yellow dot, or `In another window`, or
+  `New activity` (`workspaceWaitOf`). The dot on the name reads the same count
+  (`useAttentionElsewhere`), which the database answers for a workspace that was never
+  opened here. A disconnected workspace never counts, since nobody can answer there.
+- **Keys** (`useSwitcherFocus`): the focus starts on the workspace used last, or in the
+  search field, which shows from seven workspaces up. The arrows, Home and End move
+  through every row. Typing searches by name and folder path at any size. Enter opens,
+  `⌘Enter` opens a new window, Escape closes and gives the focus back.
+- **Projects behind** show on the Projects tab of the Workspace page, on the one list
+  of projects (`ProjectLinkList`), never as a second list. A row carries its state,
+  **Pull** or **Retry**, and the reason under it (`RepoStateMark`, `RepoStateAction`,
+  `useRepoStatus`); an up to date one carries nothing. The projects that need
+  something come first in their group (`repoAttentionRankOf`). One line on top
+  (`RepoStatusLine`) says how many are behind, when it was checked, **Pull all** once
+  two or more can pull, and **Check now**. The fold of a row holds the rest
+  (`RepoGitDetail`). The **Workspace** row of the sidebar carries a quiet chip, a blue
+  dot, a pull arrow and the same number, named "N projects are behind"
+  (`repoEntryFactsOf`, `doorSignalOf`, `railMarkOf`), and the Projects card of the
+  Overview says it and leads there.
+- Opening over running agents asks first, under the row: the primary keeps them going
+  in a new window, **Stop them and switch** stops them and opens here. Escape goes back
+  to the row. A search with no match says `No other workspaces match`.
 - **Theme is not in the bar.** Settings > This Mac > Look and alerts > Appearance
   holds the three-way choice, and the palette answers **Theme** with **Theme:
   dark**, **light** and **system**. Both call `switchTheme({ to })` in
@@ -495,13 +498,14 @@ Auto is described in [auto.md](../auto.md); this is where it sits.
 ## Column doors
 
 - **Settings** (the foot door and ⌘,) opens the last settings page (Look and alerts
-  at first), with or without a workspace. Workspace settings opens only from the
-  gear on the current-workspace row of the workspace popover.
+  at first), with or without a workspace. Workspace settings is the
+  Workspace page: its row in the sidebar, or **Workspace settings** in the workspace
+  popover.
 - **Impact** is a quiet place of the reference group (`group: 'reference'`)
-  opened from the workspace menu, ⌃7, the palette and the **Spend**
+  opened from **This month** on the Workspace page, ⌃7, the palette and the **Spend**
   card on Home. It opens its Overview tab; Spend opens from the spend figure and
   from Impact. **Workflows** is no door: it is the **Workflows** tab of the
-  Workspace page (`WORKFLOWS_TAB_PLACE`), reached by ⌃6, the workspace menu, the
+  Workspace page (`WORKFLOWS_TAB_PLACE`), reached by ⌃6, the
   palette and the **Workflow** chip of the new session field.
 - **The Providers menu** is not a door: it changes things in place
   (`app/components/ProvidersMenu`). It lists the same `ProviderPolicyList` as the

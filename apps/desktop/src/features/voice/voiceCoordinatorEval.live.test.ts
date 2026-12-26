@@ -46,6 +46,7 @@ import { valueKeyOf } from '../commands/resolve/valueKeyOf';
 import type { ResolvedArgs } from '../commands/resolvedArgs';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoicePorts } from '../commands/voicePorts';
+import { ASSISTANT_NAME } from './ASSISTANT_NAME';
 import { focusWithRowsOf } from './thread/focusWithRowsOf';
 import { focusRefsOfPlan } from './thread/focusRefsOfPlan';
 import { seedUnderstand } from './seedUnderstand';
@@ -66,7 +67,7 @@ const RUN_TIMEOUT_MS = 40 * 60 * 1000;
 const MIN_PASS_RATE = 0.95;
 const MAX_WRONG_ACTION_RATE = 0.01;
 const MIN_CORE_RATE = 0.98;
-const LOOP_PREFIX = 'You are Goodboy, the assistant';
+const LOOP_PREFIX = `You are ${ASSISTANT_NAME}, the assistant`;
 const FOLD_PREFIX = 'You keep a short running summary';
 const YES: Readonly<Record<string, string>> = { it: 'sì', en: 'yes' };
 

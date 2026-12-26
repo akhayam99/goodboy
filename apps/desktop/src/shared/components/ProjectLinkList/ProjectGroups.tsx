@@ -6,7 +6,8 @@ import { useProjectGitStatuses } from '../../../features/workspace/hooks/useProj
 import { NAMES } from '../../utils/names';
 import { GroupCount } from './GroupCount';
 import { liveInOrder } from './liveInOrder';
-import { groupProjects } from './groupProjects';
+import { groupProjects, type ProjectRankOf } from './groupProjects';
+import type { ProjectRowState } from './projectRowState';
 import { ProjectLinkCompactRow } from './ProjectLinkCompactRow';
 import { PROJECT_ROW_GRID } from './projectRowGrid';
 
@@ -27,6 +28,8 @@ type Props = {
   readonly editorScripts?: (params: { readonly project: Project }) => ReactNode;
   readonly isRowInitiallyOpen?: (params: ProjectParams) => boolean;
   readonly focusedProjectId?: ProjectId | null;
+  readonly rankOf?: ProjectRankOf;
+  readonly rowState?: (params: ProjectParams) => ProjectRowState | null;
 };
 
 export const ProjectGroups = ({
@@ -40,14 +43,17 @@ export const ProjectGroups = ({
   editorScripts,
   isRowInitiallyOpen,
   focusedProjectId = null,
+  rankOf,
+  rowState,
 }: Props) => {
   const [isPointerInside, setIsPointerInside] = useState(false);
   const [isFocusInside, setIsFocusInside] = useState(false);
   const [isAllExpanded, setIsAllExpanded] = useState(
     () =>
       focusedProjectId !== null &&
-      groupProjects(projects).all.findIndex((project) => project.id === focusedProjectId) >=
-        SHOWN_BEFORE_EXPAND,
+      groupProjects({ projects, rankOf }).all.findIndex(
+        (project) => project.id === focusedProjectId,
+      ) >= SHOWN_BEFORE_EXPAND,
   );
   const isSearching = query.trim() !== '';
 
@@ -57,7 +63,7 @@ export const ProjectGroups = ({
     [statuses],
   );
 
-  const liveGroups = useMemo(() => groupProjects(projects), [projects]);
+  const liveGroups = groupProjects({ projects, rankOf });
   const frozenGroups = useFrozenOrder({
     value: liveGroups,
     isFrozen: !isSearching && (isPointerInside || isFocusInside),
@@ -85,6 +91,7 @@ export const ProjectGroups = ({
       scripts={editorScripts?.({ project })}
       isInitiallyOpen={isRowInitiallyOpen?.({ project }) === true}
       isFocused={project.id === focusedProjectId}
+      state={rowState?.({ project }) ?? null}
     />
   );
 

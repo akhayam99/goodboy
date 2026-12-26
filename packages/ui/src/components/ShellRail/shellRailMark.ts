@@ -11,6 +11,7 @@ export type ShellRailMark =
   | {
       readonly kind: 'dot';
       readonly name: string;
+      readonly tone?: 'unread' | 'warning';
     }
   | {
       readonly kind: 'ring';

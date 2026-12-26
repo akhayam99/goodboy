@@ -569,7 +569,7 @@
         },
         {
           "title": "One chat",
-          "text": "Say or type your phrase in Goodboy, in Italian and English, in one chat in the dock that opens wide from Search or run.",
+          "text": "Fido is the assistant that listens and runs the app for you. Say or type your phrase, in Italian and English, in one chat in the dock that opens wide from Search or run.",
           "group": "Voice control",
           "also": "one chat"
         },
@@ -605,7 +605,7 @@
         },
         {
           "title": "Follow-up phrases",
-          "text": "Goodboy remembers what you are talking about, so a follow-up can say it or that PR.",
+          "text": "Fido remembers what you are talking about, so a follow-up can say it or that PR.",
           "group": "Voice control",
           "also": "follow-up phrases"
         },
@@ -617,7 +617,7 @@
         },
         {
           "title": "Answers read aloud",
-          "text": "Turn on Reply voice in Settings and Goodboy reads aloud the answers to what you say, with a voice that runs on your Mac.",
+          "text": "Turn on Reply voice in Settings and Fido reads aloud the answers to what you say, with a voice that runs on your Mac.",
           "group": "Voice control",
           "also": "answers read aloud"
         },
@@ -640,14 +640,14 @@
           "also": "confirm and undo"
         },
         {
-          "title": "Goodboy in the dock",
-          "text": "Goodboy is a chat in the dock rail, where you type or talk and each phrase shows what it did.",
+          "title": "Fido in the dock",
+          "text": "Fido is a chat in the dock rail, where you type or talk and each phrase shows what it did.",
           "group": "Voice control",
-          "also": "goodboy in the dock"
+          "also": "fido in the dock"
         },
         {
           "title": "When something happens, do this",
-          "text": "Say when checks pass, a pull request is approved or merged, or a session needs you, and Goodboy acts then.",
+          "text": "Say when checks pass, a pull request is approved or merged, or a session needs you, and Fido acts then.",
           "group": "Voice control",
           "also": "watches"
         }

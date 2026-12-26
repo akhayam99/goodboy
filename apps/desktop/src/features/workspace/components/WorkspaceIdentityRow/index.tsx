@@ -4,7 +4,6 @@ import {
   Button,
   cn,
   FLOATING_SURFACE,
-  SHELL_RAIL_POPOVER,
   ShellRailItem,
   useDropdown,
 } from '@goodboy/ui';
@@ -16,23 +15,18 @@ import {
 } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { folderCountLabel } from '../../folderCountLabel';
-import { useRepoEntries } from '../../hooks/useRepoEntries';
-import { RepoEntry } from '../RepoEntry';
-import { repoEntryFactsOf } from '../RepoEntry/repoEntryFactsOf';
 import { WorkspaceSwitcher } from '../WorkspaceSwitcher';
 import { useWorkspaceSwitchState } from './useWorkspaceSwitchState';
-import { WorkspaceDoorRows } from './WorkspaceDoorRows';
+import { WorkspaceBarButton } from './WorkspaceBarButton';
 import { WorkspaceTileGlyph } from './WorkspaceTileGlyph';
 import { workspaceMarkOf } from './workspaceMarkOf';
 
 type Props = {
   readonly isCurrent: boolean;
-  readonly isStandIn: boolean;
-  readonly onOpenHome: () => void;
-  readonly onOpenImpact: () => void;
+  readonly place?: 'sidebar' | 'bar';
 };
 
-export const WorkspaceIdentityRow = ({ isCurrent, isStandIn, onOpenHome, onOpenImpact }: Props) => {
+export const WorkspaceIdentityRow = ({ isCurrent, place = 'sidebar' }: Props) => {
   const currentWorkspace = useCurrentWorkspace();
   const subtitle = useAppStore((state) =>
     folderCountLabel({ projects: state.projects, workspaceId: currentWorkspace?.id ?? null }),
@@ -40,13 +34,12 @@ export const WorkspaceIdentityRow = ({ isCurrent, isStandIn, onOpenHome, onOpenI
   const { switchingToName, failure, retry } = useWorkspaceSwitchState();
   const hasUnreadElsewhere = useHasUnreadElsewhere(currentWorkspace?.id ?? null);
   const elsewhere = useAttentionElsewhere({ currentId: currentWorkspace?.id ?? null });
-  const entries = useRepoEntries({ workspaceId: currentWorkspace?.id ?? null });
-  const behind = repoEntryFactsOf({ entries });
   const dropdown = useDropdown({
-    ...SHELL_RAIL_POPOVER,
-    width: 'w-96',
-    expectedWidth: 340,
-    expectedHeight: 560,
+    side: 'bottom',
+    align: 'start',
+    width: 'w-90',
+    expectedWidth: 360,
+    expectedHeight: 360,
     openEvent: 'goodboy:open-workspace-switcher',
   });
 
@@ -54,54 +47,50 @@ export const WorkspaceIdentityRow = ({ isCurrent, isStandIn, onOpenHome, onOpenI
     return null;
   }
 
-  const mark = workspaceMarkOf({
-    count: elsewhere.count,
-    tone: elsewhere.tone,
-    hasUnreadElsewhere,
-    behind,
-  });
+  const mark = workspaceMarkOf({ count: elsewhere.count, hasUnreadElsewhere });
+  const label = `Switch workspace: ${currentWorkspace.name}`;
+  const tooltip = `${currentWorkspace.name}, ${subtitle}`;
 
   return (
-    <div data-workspace-mark="" className="w-full">
+    <div data-workspace-mark="" className={place === 'bar' ? 'flex shrink-0' : 'w-full'}>
       <AnchoredPopover
         dropdown={dropdown}
         role="dialog"
         ariaLabel="Switch or open a workspace"
-        anchorClassName="w-full"
+        anchorClassName={place === 'bar' ? undefined : 'w-full'}
         hasBackdrop
-        bodyClassName="max-h-[min(40rem,calc(100vh-2rem))]"
+        bodyClassName="max-h-[min(24.75rem,calc(100vh-12rem))]"
         trigger={
-          <ShellRailItem
-            id="workspace"
-            icon={WorkspaceTileGlyph}
-            label={`Switch workspace: ${currentWorkspace.name}`}
-            word={switchingToName ?? currentWorkspace.name}
-            tooltip={`${currentWorkspace.name}, ${subtitle}`}
-            shortcut="workspace.switcher"
-            mark={mark}
-            hasPopup="dialog"
-            isExpanded={dropdown.open}
-            isBusy={switchingToName !== null}
-            isCurrent={isCurrent}
-            isStandIn={isStandIn}
-            canReselect
-            onSelect={dropdown.toggle}
-          />
+          place === 'bar' ? (
+            <WorkspaceBarButton
+              label={label}
+              tooltip={tooltip}
+              mark={mark}
+              isExpanded={dropdown.open}
+              isBusy={switchingToName !== null}
+              onSelect={dropdown.toggle}
+            />
+          ) : (
+            <ShellRailItem
+              id="workspace"
+              icon={WorkspaceTileGlyph}
+              label={label}
+              word={switchingToName ?? currentWorkspace.name}
+              tooltip={tooltip}
+              shortcut="workspace.switcher"
+              mark={mark}
+              hasPopup="dialog"
+              isExpanded={dropdown.open}
+              isBusy={switchingToName !== null}
+              isCurrent={isCurrent}
+              isStandIn
+              canReselect
+              onSelect={dropdown.toggle}
+            />
+          )
         }
       >
-        <WorkspaceSwitcher
-          onClose={dropdown.close}
-          sections={
-            <>
-              <WorkspaceDoorRows
-                onOpenHome={onOpenHome}
-                onOpenImpact={onOpenImpact}
-                onClose={dropdown.close}
-              />
-              <RepoEntry workspaceId={currentWorkspace.id} />
-            </>
-          }
-        />
+        <WorkspaceSwitcher onClose={dropdown.close} />
       </AnchoredPopover>
       {failure !== null ? (
         <AnchoredLayer side="right" className={cn(FLOATING_SURFACE, 'px-2 py-1')}>

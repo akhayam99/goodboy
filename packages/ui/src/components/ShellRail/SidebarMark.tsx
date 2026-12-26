@@ -42,7 +42,7 @@ export const SidebarMark = ({ mark }: Props) => {
     );
   }
   if (mark.kind === 'dot') {
-    return <StatusDot tone="unread" size="sm" className="shrink-0" />;
+    return <StatusDot tone={mark.tone ?? 'unread'} size="sm" className="shrink-0" />;
   }
   if (mark.percent === null) {
     return null;

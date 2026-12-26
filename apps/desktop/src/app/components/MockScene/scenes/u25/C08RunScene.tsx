@@ -50,7 +50,6 @@ const actionsOf = ({ open }: ActionsParams): ColumnActions => ({
   openConnections: open,
   openCalendar: open,
   openWorkspacePage: open,
-  openImpact: open,
   openSettings: open,
   openChangelog: open,
 });

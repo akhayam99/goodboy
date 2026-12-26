@@ -371,7 +371,6 @@
     "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/useDynamicActions/index.test.ts": 1,
     "apps/desktop/src/features/workspace/components/StageBoard/StageColumn/index.test.tsx": 1,
     "apps/desktop/src/features/workspace/components/StageBoard/useBoardSelection/index.test.ts": 1,
-    "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.test.tsx": 5,
     "apps/desktop/src/features/workTreeModel/rowState.test.ts": 1,
     "apps/desktop/src/shared/utils/planConsumer.test.ts": 1,
     "apps/desktop/src/shared/utils/sessionTitle.test.ts": 1,

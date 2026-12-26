@@ -122,7 +122,7 @@ describe('session tools rows stay reachable', () => {
     expect(mounts.map((mount) => mount.worktreePath)).toContain(tab?.cwd);
   });
 
-  it('the tools column holds the four session tools and Goodboy, no Explore or Agents button', async () => {
+  it('the tools column holds the four session tools and Fido, no Explore or Agents button', async () => {
     const sessionId = seedSessionWithMounts({ useAppStore });
     await mountSession({ sessionId });
 

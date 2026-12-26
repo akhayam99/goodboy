@@ -59,7 +59,7 @@ type KeyRowParams = {
 };
 
 const voiceRow = ({ id, open, lands }: KeyRowParams): Row => ({
-  name: `key ${id} (${shortcutGlyphs(id)}) in the Goodboy chat`,
+  name: `key ${id} (${shortcutGlyphs(id)}) in the Fido chat`,
   covers: [`key:${id}`],
   open,
   lands,

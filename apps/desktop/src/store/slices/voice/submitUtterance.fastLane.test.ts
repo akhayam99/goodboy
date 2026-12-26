@@ -89,6 +89,29 @@ describe('the fast lane inside submitUtterance', () => {
     expect(renameTask).toHaveBeenCalledWith(fx.s2.id, 'Signatures');
   });
 
+  it.each(['Fido, pin the webhook retry session', 'Goodboy, pin the webhook retry session'])(
+    'runs "%s" as if the name was not said, and shows the words as they were',
+    async (text) => {
+      const pinSession = vi.fn(async () => undefined);
+      store.setState({ pinSession });
+      const understand = vi.fn(async () => null);
+
+      await say({ text, ports: portsOf({ understand }) });
+
+      expect(understand).not.toHaveBeenCalled();
+      expect(pinSession).toHaveBeenCalledWith(fx.s2.id);
+      expect(store.getState().voiceHeard?.said).toBe(text);
+    },
+  );
+
+  it('hands the coordinator the sentence without the name', async () => {
+    const understand = vi.fn(async () => null);
+
+    await say({ text: 'Fido, pin the zzzz session', ports: portsOf({ understand }) });
+
+    expect(understand).toHaveBeenCalledWith({ text: 'pin the zzzz session', language: null });
+  });
+
   it('asks which session when two names are close, without the coordinator', async () => {
     const understand = vi.fn(async () => null);
 
@@ -184,6 +207,22 @@ describe('control words after a fast plan', () => {
     expect(deleteTask).not.toHaveBeenCalled();
 
     await say({ text: 'conferma', ports });
+
+    expect(deleteTask).toHaveBeenCalledTimes(1);
+    expect(deleteTask).toHaveBeenCalledWith(fx.s4.id);
+  });
+
+  it('"Fido, conferma" confirms the delete that waits, the same without the name', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({});
+
+    await say({ text: 'elimina la sessione parquet', ports });
+
+    expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('confirm');
+    expect(deleteTask).not.toHaveBeenCalled();
+
+    await say({ text: 'Fido, conferma', ports });
 
     expect(deleteTask).toHaveBeenCalledTimes(1);
     expect(deleteTask).toHaveBeenCalledWith(fx.s4.id);

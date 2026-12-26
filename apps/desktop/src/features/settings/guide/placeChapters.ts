@@ -196,7 +196,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'voice',
     group: 'places',
     place: 'voice',
-    title: NAMES.voice,
+    title: NAMES.assistant,
     lead: `${placeMeaning({ id: 'voice' })} The sound never leaves your Mac and is never saved.`,
     points: [
       {

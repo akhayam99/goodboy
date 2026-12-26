@@ -139,7 +139,7 @@ const GO_ROWS: &[Row] = &[
     command("menu.chat", "Chat", None),
     command("menu.calendar", "Calendar", None),
     command("menu.workspace", "Workspace", None),
-    command("menu.voice", "Voice", None),
+    command("menu.voice", "Fido", None),
     command("menu.connections", "Accounts", None),
     command("menu.impact", "Impact", None),
     command("menu.notifications", "Notifications", None),

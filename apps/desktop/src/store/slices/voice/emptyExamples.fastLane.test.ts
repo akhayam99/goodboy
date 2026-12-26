@@ -21,7 +21,7 @@ beforeAll(async () => {
   commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
 }, STORE_IMPORT_TIMEOUT_MS);
 
-describe('the example phrases of the empty Goodboy chat', () => {
+describe('the example phrases of the empty Fido chat', () => {
   it('shows four phrases, and every one runs on the fast lane, without the model', () => {
     const misses = EMPTY_EXAMPLES.filter(
       (phrase) => matchFastLane({ text: phrase, commands }).kind !== 'match',

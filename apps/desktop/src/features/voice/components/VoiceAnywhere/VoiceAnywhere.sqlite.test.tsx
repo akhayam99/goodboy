@@ -435,7 +435,7 @@ describe('one tap and it listens', () => {
     expect(callsTo({ command: 'voice_listen_start' })).toHaveLength(1);
   });
 
-  it('a tap keeps the phrase Goodboy is working on in view', async () => {
+  it('a tap keeps the phrase Fido is working on in view', async () => {
     renderBar();
     const working = {
       id: 'heard-1',

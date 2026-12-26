@@ -70,7 +70,7 @@ const working = {
 
 const waitOf = (isWaiting: boolean) => ({ windowLabel: 'main', listenId: LISTEN, isWaiting });
 
-describe('telling the engine that the person waits for Goodboy', () => {
+describe('telling the engine that the person waits for Fido', () => {
   it('says nothing while it listens and nothing is in work', () => {
     renderHook(() => useListeningWait());
     listenOn();
@@ -136,7 +136,7 @@ describe('telling the engine that the person waits for Goodboy', () => {
     expect(waits().at(-1) ?? waitOf(false)).toEqual(waitOf(false));
   });
 
-  it('tells a listening that starts while Goodboy already works', () => {
+  it('tells a listening that starts while Fido already works', () => {
     renderHook(() => useListeningWait());
     act(() => store.getState().voiceShowHeard({ heard: working }));
 

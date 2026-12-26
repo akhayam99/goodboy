@@ -28,7 +28,7 @@ const SCENES = 'app/components/MockScene/';
 const LABELLED_DOORS: ReadonlyArray<string> = [
   'features/workspace/components/WorkspaceLauncher/index.tsx',
   'features/workspace/components/WorkspaceLauncher/LauncherEmpty.tsx',
-  'features/workspace/components/WorkspaceSwitcher/index.tsx',
+  'features/workspace/components/WorkspaceSwitcher/SwitcherFoot.tsx',
   'features/workspace/components/WorkspaceLinkStudio/index.tsx',
   'features/palette/hooks/useCommandEntries/index.ts',
 ];

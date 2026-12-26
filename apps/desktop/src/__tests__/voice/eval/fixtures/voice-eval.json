@@ -1093,6 +1093,156 @@
       ]
     },
     {
+      "id": "fido-open-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-open-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-chat-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri la chat di Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-chat-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open the Fido chat",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-it",
+      "lang": "it",
+      "on": "board",
+      "said": "Fido, apri il calendario",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-call-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Fido, open the calendar",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-call-plain-it",
+      "lang": "it",
+      "on": "board",
+      "said": "Fido torna indietro",
+      "plan": [
+        {
+          "cmd": "nav.back"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-hey-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Hey Fido, go back",
+      "plan": [
+        {
+          "cmd": "nav.back"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-old-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Goodboy, open the calendar",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-clear-it",
+      "lang": "it",
+      "on": "board",
+      "said": "svuota la conversazione con Fido",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "fido-clear-en",
+      "lang": "en",
+      "on": "board",
+      "said": "clear the Fido conversation",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "fido-who-it",
+      "lang": "it",
+      "on": "board",
+      "said": "chi sei?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": ["fido"],
+      "why": "It says its name, Fido, in the language of the question."
+    },
+    {
+      "id": "fido-who-en",
+      "lang": "en",
+      "on": "board",
+      "said": "who are you?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": ["fido"],
+      "why": "It says its name, Fido, in the language of the question."
+    },
+    {
       "id": "follow-01",
       "lang": "it",
       "on": "board",

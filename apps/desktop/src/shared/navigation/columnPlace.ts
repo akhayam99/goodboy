@@ -6,7 +6,6 @@ export type ColumnDoorId = Exclude<
   DestinationId,
   | 'notifications'
   | 'yourList'
-  | 'home'
   | 'workflows'
   | 'impact'
   | 'voice'
@@ -17,7 +16,6 @@ export type ColumnDoorId = Exclude<
 
 export type ColumnPlace =
   | ColumnDoorId
-  | 'home'
   | 'impact'
   | 'mail'
   | 'yourList'

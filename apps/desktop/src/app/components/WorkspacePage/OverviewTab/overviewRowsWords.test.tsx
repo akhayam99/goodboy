@@ -33,7 +33,15 @@ afterEach(cleanup);
 
 describe('the Projects card words', () => {
   it('reads a missing description and no work as quiet facts', () => {
-    render(<ProjectsCard projects={[EMPTY]} work={{}} onOpen={noop} onOpenProject={noop} />);
+    render(
+      <ProjectsCard
+        behindLine={null}
+        projects={[EMPTY]}
+        work={{}}
+        onOpen={noop}
+        onOpenProject={noop}
+      />,
+    );
 
     expect(screen.queryByText('Add a description')).toBeNull();
     screen.getByText('No description');
@@ -43,7 +51,13 @@ describe('the Projects card words', () => {
   it('opens the editor from a project without a description', () => {
     const onOpenProject = vi.fn();
     render(
-      <ProjectsCard projects={[EMPTY]} work={{}} onOpen={noop} onOpenProject={onOpenProject} />,
+      <ProjectsCard
+        behindLine={null}
+        projects={[EMPTY]}
+        work={{}}
+        onOpen={noop}
+        onOpenProject={onOpenProject}
+      />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit notify-relay' }));
@@ -52,14 +66,57 @@ describe('the Projects card words', () => {
   });
 
   it('prints a long description whole, wraps it in two lines and names it for assistive tech', () => {
-    render(<ProjectsCard projects={[LONG]} work={{}} onOpen={noop} onOpenProject={noop} />);
+    render(
+      <ProjectsCard
+        behindLine={null}
+        projects={[LONG]}
+        work={{}}
+        onOpen={noop}
+        onOpenProject={noop}
+      />,
+    );
 
     expect(screen.getByText(LONG_DESCRIPTION).hasAttribute('data-truncated-text')).toBe(true);
     screen.getByRole('button', { name: `Edit acme-merchant-notices. ${LONG_DESCRIPTION}` });
   });
 
+  it('says how many projects have something to pull, and goes to them', () => {
+    const onOpen = vi.fn();
+    const { rerender } = render(
+      <ProjectsCard
+        behindLine="2 projects are behind"
+        projects={[EMPTY]}
+        work={{}}
+        onOpen={onOpen}
+        onOpenProject={noop}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '2 projects are behind' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+
+    rerender(
+      <ProjectsCard
+        behindLine={null}
+        projects={[EMPTY]}
+        work={{}}
+        onOpen={onOpen}
+        onOpenProject={noop}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: /behind/ })).toBeNull();
+  });
+
   it('never cuts a long name', () => {
-    render(<ProjectsCard projects={[EMPTY, WIDE]} work={{}} onOpen={noop} onOpenProject={noop} />);
+    render(
+      <ProjectsCard
+        behindLine={null}
+        projects={[EMPTY, WIDE]}
+        work={{}}
+        onOpen={noop}
+        onOpenProject={noop}
+      />,
+    );
 
     expect(screen.getByText(LONG_NAME).hasAttribute('data-truncated-text')).toBe(false);
   });

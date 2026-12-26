@@ -63,7 +63,7 @@ beforeEach(async () => {
   await openStorySqlite();
 });
 
-describe('the language Goodboy settled on', () => {
+describe('the language Fido settled on', () => {
   it('survives a restart and is named in Settings', async () => {
     await hear({ transcript: FINAL });
     await vi.waitFor(() => expect(store.getState().voiceLanguage.spoken).toEqual(['it']));

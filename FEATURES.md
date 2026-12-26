@@ -193,7 +193,7 @@ A workspace keeps your folders together, and one session can work across several
 - **Workspace with several folders**: Keep your repos together as one workspace, and let one session work across several of them.
 - **Worktrees**: Let agents edit in parallel without touching your checkout.
 - **New worktrees start usable**: A new worktree is a clean checkout, so the folder settings carry what it lacks.
-- **Repo status across folders**: See which repos have something to pull, in the workspace switcher at the top of the sidebar.
+- **Repo status across folders**: See which repos have something to pull, on Workspace › Projects.
 - **Monitoring**: See what runs on this Mac, grouped by session, and stop what you don't need.
 
 [More on workspaces and folders](docs/features/workspace.md)
@@ -332,19 +332,19 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 
 [More on capture](docs/features/capture.md)
 
-<a id="one-chat"></a><a id="click-and-it-listens"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="answers-read-aloud"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
+<a id="one-chat"></a><a id="click-and-it-listens"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="answers-read-aloud"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="fido-in-the-dock"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
 
 ## Voice control
 
 Say or type what you want done, check the steps, confirm and undo.
 
-- **One chat**: Goodboy is one chat, in the dock.
+- **One chat**: Fido is the assistant that listens and runs the app for you.
 - **Click and it listens**: Click the microphone next to Search or run, or tap ⌃ Space.
 - **Hold to talk**: On a Mac, hold fn while Goodboy is in front.
 - **Dictate into a field**: Put the cursor in a text field and hold fn.
-- **Ask a question**: Ask Goodboy about your work and it answers in one short line.
+- **Ask a question**: Ask Fido about your work and it answers in one short line.
 - **Confirm and undo**: Each step is a row with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
-- **Goodboy in the dock**: Goodboy is the last tool in the dock rail.
+- **Fido in the dock**: Fido is the last tool in the dock rail.
 
 [More on voice control](docs/features/voice.md)
 

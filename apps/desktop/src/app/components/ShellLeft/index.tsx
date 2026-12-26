@@ -51,12 +51,7 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
       {isInWorkspace ? (
         <>
           <div className="flex w-full shrink-0 flex-col gap-tight">
-            <WorkspaceIdentityRow
-              isCurrent={place === 'workspace'}
-              isStandIn={columnPlace !== 'home'}
-              onOpenHome={actions.openHome}
-              onOpenImpact={actions.openImpact}
-            />
+            <WorkspaceIdentityRow isCurrent={place === 'workspace'} />
             <NewSessionRow isCurrent={place === 'new'} />
           </div>
           <SidebarSection label="Places" isLabelShown={false}>

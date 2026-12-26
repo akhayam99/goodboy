@@ -3,6 +3,7 @@ import { toggleBrowserDock } from '../../../../../features/browser/toggleBrowser
 import { openMonitoringPane } from '../../../../../features/monitoring/openMonitoringPane';
 import { toggleTerminalDock } from '../../../../../features/terminal/toggleTerminalDock';
 import { openWorkspacePage } from '../../../../../features/workspace/openWorkspacePage';
+import { openDestination } from '../../../../../shared/navigation/openDestination';
 import { dispatchWindowEvent } from '../../../../../shared/lib/dispatchWindowEvent';
 import { useAppStore } from '../../../../../store';
 import { installIphoneIpc } from '../surfaces/settings-tree/settingsTree/installIphoneIpc';
@@ -52,7 +53,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       useAppStore.getState().navigate({ studio: { kind: 'impact', scope: { kind: 'spend' } } });
       return;
     case 'impact':
-      openers.openImpact();
+      openDestination({ id: 'impact' });
       return;
     case 'changelog':
       openers.openChangelog();

@@ -1,23 +1,10 @@
-import { useId, useState } from 'react';
-import {
-  TriangleAlert,
-  ArrowDown,
-  ArrowUp,
-  Check,
-  FolderOpen,
-  GitMerge,
-  Pencil,
-  Upload,
-} from '@goodboy/ui/icons';
-import { Button, FieldError, formatError, ICON_SIZE, SkeletonRow } from '@goodboy/ui';
+import { TriangleAlert, ArrowDown, ArrowUp, Check, GitMerge, Pencil } from '@goodboy/ui/icons';
+import { Button, ICON_SIZE, SkeletonRow } from '@goodboy/ui';
 import type { Project, WorkspaceGitStatus } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
-import { openFolder } from '../../../open/openFolder';
 import { initRepo } from '../../../../shared/lib/repo';
-import { BaseBranchSelect } from '../../../worktree/BaseBranchSelect';
-import { commitBaseBranch as commitProjectBaseBranch } from '../../../worktree/commitBaseBranch';
 import {
   changedCount,
   distanceAhead,
@@ -26,7 +13,6 @@ import {
   unknownReasonLabel,
   unmergedCount,
 } from '../../../../shared/lib/gitStatus';
-import { PublishPanel } from '../../../bootstrap/PublishPanel';
 import { InitGuide } from './InitGuide';
 import {
   hasReadFailure,
@@ -36,6 +22,7 @@ import {
 type Props = {
   readonly project: Project;
   readonly status: WorkspaceGitStatus | null;
+  readonly isPullElsewhere?: boolean;
 };
 
 type Detail = {
@@ -50,10 +37,6 @@ type StatusParams = {
 
 type CapitalizeParams = {
   readonly value: string;
-};
-
-type CommitBaseBranchParams = {
-  readonly candidate: string | null;
 };
 
 const unknownNotesOf = ({ status }: StatusParams): ReadonlyArray<string> => {
@@ -102,24 +85,18 @@ const sentenceOf = ({ value }: CapitalizeParams): string => {
   return text.endsWith('.') ? text : `${text}.`;
 };
 
-export const ProjectGitDetail = ({ project, status }: Props) => {
-  const [baseBranchError, setBaseBranchError] = useState<string | null>(null);
-  const baseBranchErrorId = useId();
+export const ProjectGitDetail = ({ project, status, isPullElsewhere = false }: Props) => {
   const reportError = useAppStore((state) => state.reportError);
-  const [isPublishing, setIsPublishing] = useState(false);
   const pulling = useAppStore((state) => state.projectCheckoutPulling[project.id] === true);
   const fastForwardProjectCheckout = useAppStore((state) => state.fastForwardProjectCheckout);
-  const updateProjectBaseBranch = useAppStore((state) => state.updateProjectBaseBranch);
   const loadProjectGitStatus = useAppStore((state) => state.loadProjectGitStatus);
   const isFirstLap = useAppStore(
     (state) => state.bootstrapPhase[project.id]?.stage === 'first-lap',
   );
   const isReady = status?.state === 'ready';
-  const canPublish =
-    isReady &&
-    status.upstream == null &&
-    (project.remoteUrl === undefined || project.remoteUrl === '');
-  const details = isReady ? detailsOf({ status }) : [];
+  const details = isReady
+    ? detailsOf({ status }).filter(({ key }) => !isPullElsewhere || key !== 'behind')
+    : [];
   const notes = isReady ? unknownNotesOf({ status }) : [];
   const readFailure = isReady && hasReadFailure({ status });
   const branch = isReady ? (status.branch ?? 'detached HEAD') : '';
@@ -131,7 +108,6 @@ export const ProjectGitDetail = ({ project, status }: Props) => {
       : `Fast-forward ${branch}`
     : 'Fast-forward';
 
-  const onOpen = () => openFolder({ path: project.rootPath });
   const onStartRepository = async () => {
     await initRepo({ path: project.rootPath });
     await loadProjectGitStatus({ projectId: project.id });
@@ -153,26 +129,12 @@ export const ProjectGitDetail = ({ project, status }: Props) => {
       return false;
     }
   };
-  const commitBaseBranch = async ({ candidate }: CommitBaseBranchParams) => {
-    setBaseBranchError(null);
-    try {
-      await commitProjectBaseBranch({
-        projectId: project.id,
-        currentBaseBranch: project.baseBranch ?? null,
-        candidate,
-        updateProjectBaseBranch,
-      });
-    } catch (error) {
-      setBaseBranchError(formatError(error));
-    }
-  };
-
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-1">
       {status == null ? (
-        <SkeletonRow label="Reading git status" className="m-2" />
+        <SkeletonRow label="Reading git status" />
       ) : status.state === 'missing' ? (
-        <div className="flex items-start gap-tight p-default text-meta text-danger">
+        <div className="flex items-start gap-tight text-meta text-danger">
           <TriangleAlert size={ICON_SIZE.row} aria-hidden className="shrink-0" />
           <span>
             <span className="font-mono text-meta">{project.rootPath}</span> is out of reach.
@@ -182,9 +144,9 @@ export const ProjectGitDetail = ({ project, status }: Props) => {
       ) : status.state === 'absent' || status.state === 'unborn' ? (
         <InitGuide rootPath={project.rootPath} state={status.state} onStart={onStartRepository} />
       ) : (
-        <div className="flex flex-col gap-tight p-default">
-          <div className="flex flex-col gap-2">
-            {details.length === 0 && notes.length === 0 ? (
+        <div className="flex flex-col items-start gap-1">
+          <div className="flex flex-wrap gap-x-default gap-y-1">
+            {details.length === 0 && notes.length === 0 && !isPullElsewhere ? (
               <span className="flex items-center gap-1 text-meta text-muted-foreground">
                 <Check size={ICON_SIZE.mark} aria-hidden />
                 {status.upstream != null ? 'In sync and clean' : 'Clean, no upstream yet'}
@@ -211,54 +173,20 @@ export const ProjectGitDetail = ({ project, status }: Props) => {
               </span>
             ))}
           </div>
-          <div className="flex flex-col gap-1 border-t border-border-soft pt-2">
-            <span className="flex items-center gap-2 text-meta text-muted-foreground">
-              <span className="shrink-0">Base branch</span>
-              <BaseBranchSelect
-                repoPath={project.rootPath}
-                value={project.baseBranch ?? null}
-                {...(baseBranchError === null ? {} : { errorId: baseBranchErrorId })}
-                onCommit={(candidate) => commitBaseBranch({ candidate })}
-              />
-            </span>
-            <FieldError id={baseBranchErrorId} error={baseBranchError} />
+          {!isPullElsewhere && (canPull || pulling) ? (
             <Button size="sm" variant="ghost" disabled={!canPull} onClick={() => void onPull()}>
               <ArrowDown size={ICON_SIZE.row} aria-hidden />
               {pulling ? 'Pulling' : pullLabel}
             </Button>
-            {blockedReason != null ? (
-              blockedReason === 'already up to date' ? (
-                <span className="flex items-center gap-1 px-1 text-meta text-muted-foreground">
-                  <Check size={ICON_SIZE.mark} aria-hidden />
-                  {sentenceOf({ value: blockedReason })}
-                </span>
-              ) : (
-                <span className="px-1 text-meta text-muted-foreground">
-                  {sentenceOf({ value: blockedReason })}
-                </span>
-              )
-            ) : null}
-            <Button size="sm" variant="ghost" onClick={() => void onOpen()}>
-              <FolderOpen size={ICON_SIZE.row} aria-hidden />
-              Open in editor
-            </Button>
-            {canPublish && !isPublishing ? (
-              <Button size="sm" variant="ghost" onClick={() => setIsPublishing(true)}>
-                <Upload size={ICON_SIZE.row} aria-hidden />
-                Publish
-              </Button>
-            ) : null}
-          </div>
-          {canPublish && isPublishing ? (
-            <PublishPanel
-              project={project}
-              onPublished={() => setIsPublishing(false)}
-              onCancel={() => setIsPublishing(false)}
-            />
           ) : null}
+          {blockedReason === null || blockedReason === 'already up to date' ? null : (
+            <span className="text-meta text-muted-foreground">
+              {sentenceOf({ value: blockedReason })}
+            </span>
+          )}
         </div>
       )}
-      <span className="border-t border-border-soft px-3 py-2 text-meta text-faint-foreground">
+      <span className="text-meta text-faint-foreground">
         {isFirstLap
           ? 'Work happens in this folder itself until it is published.'
           : 'Sessions keep working in their own worktree, never on this checkout.'}

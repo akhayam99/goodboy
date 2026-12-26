@@ -32,7 +32,7 @@ const TILES: readonly Tile[] = [
   {
     id: 'voice',
     title: 'Voice control',
-    text: 'Say what you want done. Goodboy asks before it merges or deletes.',
+    text: 'Tell Fido what you want done. It asks before it merges or deletes.',
     cluster: 'running',
     shot: 'voice',
     time: 'dusk',

@@ -690,7 +690,7 @@ describe('a phrase while it listens', () => {
   });
 });
 
-describe('talking while Goodboy works', () => {
+describe('talking while Fido works', () => {
   it('joins the new words to the phrase when nothing ran yet, and runs once', async () => {
     const gate = gateOf();
     model.say({ text: sayText('Old answer.'), gate: gate.promise });
