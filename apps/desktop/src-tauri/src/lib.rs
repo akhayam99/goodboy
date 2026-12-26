@@ -170,6 +170,7 @@ pub(crate) fn drain_child_processes(app: &tauri::AppHandle, is_app_exit: bool) {
     ended_work::persist(app);
     stop_running_work(app);
     provider_lifecycle::shutdown(&app.state::<provider_lifecycle::ProviderLifecycleRegistry>());
+    github::sign_in::shutdown();
     query_bridge::shutdown();
 }
 
@@ -741,6 +742,7 @@ pub fn run() {
             worktree_writer::worktree_write_set_release,
             query_bridge::query_bridge_serving,
             query_bridge::project::project_materialize_result,
+            query_bridge::tool_need::tool_need_answer,
             query_bridge::mount::mount_command_result,
             attachment::attachment_write,
             attachment::attachment_read,
@@ -873,6 +875,7 @@ pub fn run() {
             integration_credentials::integration_credential_has_secret,
             integration_credentials::integration_binding_replace_secret,
             linear::linear_validate_connection,
+            linear::key_proof::linear_key_proof,
             linear::linear_connect,
             linear::linear_fetch_assigned_issues,
             linear::linear_fetch_issue,
@@ -895,6 +898,13 @@ pub fn run() {
             sentry::sentry_resolve_short_id,
             sentry::sentry_fetch_issue_detail,
             gitlab::gitlab_validate_connection,
+            gitlab::gitlab_token_proof,
+            github::account_proof::gh_account_proof,
+            github::install::gh_install,
+            github::install::gh_install_way,
+            github::sign_in::gh_sign_in_start,
+            github::sign_in::gh_sign_in_wait,
+            github::sign_in::gh_sign_in_cancel,
             gitlab::gitlab_connect,
             gitlab::gitlab_fetch_assigned_issues,
             gitlab::gitlab_fetch_issue,
@@ -940,6 +950,7 @@ pub fn run() {
             jira::jira_list_transitions,
             jira::jira_transition_issue,
             bitbucket::bitbucket_validate_connection,
+            bitbucket::token_proof::bitbucket_token_proof,
             bitbucket::bitbucket_connect,
             bitbucket::bitbucket_list_pull_requests,
             bitbucket::bitbucket_get_pull_request,
@@ -959,6 +970,7 @@ pub fn run() {
             bitbucket::bitbucket_create_pull_request_comment,
             bitbucket::bitbucket_reply_to_pull_request_comment,
             slack::slack_validate_connection,
+            slack::token_proof::slack_token_proof,
             slack::slack_connect,
             slack::slack_list_channels,
             slack::slack_list_thread_heads,

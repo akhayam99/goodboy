@@ -1,10 +1,12 @@
-import { useId, type KeyboardEvent } from 'react';
+import { useContext, useId, type KeyboardEvent } from 'react';
 import { Button, Input, SegmentedTabs } from '@goodboy/ui';
 import { CLONE_FORMS } from '../cloneForms';
 import { CLONE_HOSTS } from '../cloneHosts';
 import type { CloneRepository as CloneRepositoryModel } from '../useCloneRepository';
+import { GithubDoorContext } from '../../githubDoorContext';
 import { CloneFailureLine } from './CloneFailureLine';
 import { CloneProgressLine } from './CloneProgressLine';
+import { CloneSignIn } from './CloneSignIn';
 
 type Props = {
   readonly clone: CloneRepositoryModel;
@@ -22,6 +24,15 @@ export const CloneRepository = ({ clone, isBusy }: Props) => {
   const addressId = useId();
   const intoId = useId();
   const hintId = useId();
+  const hasDoor = useContext(GithubDoorContext) !== null;
+  const { failure } = clone;
+  const signInRemote =
+    hasDoor &&
+    failure?.host === 'github' &&
+    (failure.kind === 'auth_refused' || failure.kind === 'not_found') &&
+    clone.reading.kind === 'ready'
+      ? clone.reading.remote
+      : null;
   const isRunning = clone.status !== 'idle';
   const canStart = clone.canStart && !isBusy;
 
@@ -116,9 +127,10 @@ export const CloneRepository = ({ clone, isBusy }: Props) => {
           onCancel={() => void clone.cancel()}
         />
       )}
-      {clone.failure === null ? null : (
+      {signInRemote === null ? null : <CloneSignIn remote={signInRemote} onSignedIn={startClone} />}
+      {failure === null || signInRemote !== null ? null : (
         <CloneFailureLine
-          failure={clone.failure}
+          failure={failure}
           onRetry={startClone}
           onUseSuggestion={clone.applySuggestion}
         />

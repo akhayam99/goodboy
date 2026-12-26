@@ -76,7 +76,7 @@ type StageColumnProps = {
   readonly onClearSelection: () => void;
   readonly onRestore: (session: Session) => Promise<void>;
   readonly isLoading?: boolean;
-  readonly motionResetKey?: string;
+  readonly motionResetKey?: string | null;
   readonly travelerIds?: ReadonlySet<string>;
   readonly onCardEnter?: (target: CardHover) => void;
   readonly onCardLeave?: () => void;

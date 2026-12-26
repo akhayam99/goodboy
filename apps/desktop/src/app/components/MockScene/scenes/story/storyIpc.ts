@@ -97,6 +97,16 @@ export const storyIpcAnswer = ({ command, payload }: AnswerParams): unknown => {
         throw demoIpcRejection({ message: 'Linear did not accept that API key' });
       }
       return STORY_VIEWER;
+    case 'linear_key_proof':
+      if (!isAcceptedKey({ payload })) {
+        throw demoIpcRejection({ message: 'Linear did not accept that API key' });
+      }
+      return {
+        viewer: STORY_VIEWER,
+        issues: storyLinearIssues()
+          .slice(0, 3)
+          .map(({ identifier, title }) => ({ identifier, title })),
+      };
     case 'db_select':
       return planVersionOf({ payload });
     case 'worktree_status': {

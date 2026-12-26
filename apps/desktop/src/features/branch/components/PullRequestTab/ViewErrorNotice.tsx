@@ -1,42 +1,34 @@
-import { REVIEW_SOURCE_LABEL, type PullRequestFailureKind } from '@goodboy/core/review-source';
+import type { PullRequestFailureKind } from '@goodboy/core/review-source';
 import { Button, Notice } from '@goodboy/ui';
-import type { PullRequestHost } from '@goodboy/types';
-import { NAMES } from '../../../../shared/utils/names';
-import { openIntegration } from '../../../integrations/openIntegration';
+import type { PullRequestHost, WorkspaceId } from '@goodboy/types';
+import { AccessNotice } from '../../../connect/AccessNotice';
 
 type Props = {
+  readonly workspaceId: WorkspaceId | null;
   readonly host: PullRequestHost;
   readonly kind: PullRequestFailureKind | null;
   readonly error: string;
   readonly onReload: () => void;
 };
 
-export const ViewErrorNotice = ({ host, kind, error, onReload }: Props) => {
+export const ViewErrorNotice = ({ workspaceId, host, kind, error, onReload }: Props) => {
   const retry = (
     <Button size="sm" variant="secondary" onClick={onReload}>
       Retry
     </Button>
   );
-  if (host === 'gitlab' && kind === 'denied') {
+  if (host === 'gitlab' && kind === 'denied' && workspaceId !== null) {
     return (
-      <Notice
-        tone="warning"
-        placement="inline"
+      <AccessNotice
+        workspaceId={workspaceId}
+        tool="gitlab"
+        need="write"
         title="This merge request needs more GitLab access"
-        body="The GitLab token can't reach it. Give it the `api` scope."
+        body="The GitLab token needs the api right."
         detail={error}
-        actions={
-          <>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => openIntegration({ tool: 'gitlab' })}
-            >
-              Open {REVIEW_SOURCE_LABEL[host]} in {NAMES.accounts}
-            </Button>
-            {retry}
-          </>
-        }
+        openLabel="Give it access"
+        actions={retry}
+        onDone={onReload}
       />
     );
   }

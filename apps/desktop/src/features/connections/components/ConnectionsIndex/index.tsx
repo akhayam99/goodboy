@@ -1,91 +1,69 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { Workspace } from '@goodboy/types';
-import { PageTabs, PaneShell, RefreshIconButton, ScrollFade, useScrollMemory } from '@goodboy/ui';
+import {
+  Button,
+  EmptyLine,
+  ICON_SIZE,
+  PaneShell,
+  RefreshIconButton,
+  ScrollFade,
+  useScrollMemory,
+} from '@goodboy/ui';
+import { Plus } from '@goodboy/ui/icons';
 import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
-import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
-import type { AccountsTab } from '../../accountsTabs';
-import { ACCOUNTS_TABS } from '../../accountsTabs';
-import { CalendarAccounts } from './CalendarAccounts';
 import { useConnectionGroups } from '../../hooks/useConnectionGroups';
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';
 import { connectionsSubtitle } from '../../model/connectionsSubtitle';
-import { openConnection } from '../../openConnection';
-import { ConnectionsSection } from './ConnectionsSection';
-import { IntegrationTile } from './IntegrationTile';
-import { ProviderTile } from './ProviderTile';
-import { AcpAgents } from '../AcpAgents';
+import { AcpAgentRow } from '../AcpAgents/AcpAgentRow';
 import { AddProviderGrid } from '../AddProviderGrid';
-import { CustomProviders } from '../CustomProviders';
-import { SetupTile } from './SetupTile';
-import { ToolGlyph } from './ToolGlyph';
+import { CustomProviderRow } from '../CustomProviders/CustomProviderRow';
+import { AccountsSection } from './AccountsSection';
+import { AlsoConnects } from './AlsoConnects';
+import { CalendarAccounts } from './CalendarAccounts';
+import { MailRows } from './MailRows';
+import { ProviderRow } from './ProviderRow';
+import { ToolRow } from './ToolRow';
 
 type Props = {
   readonly workspace: Workspace | null;
-  readonly tab: AccountsTab;
-  readonly onTabChange: (tab: AccountsTab) => void;
 };
 
 const CLOCK_MS = 60_000;
 
 const NO_WORKSPACE = 'Open a workspace to connect tools.';
 
-export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
+export const ConnectionsIndex = ({ workspace }: Props) => {
   const workspaceId = workspace?.id ?? null;
   const nowMs = useNow(CLOCK_MS);
   const providers = useAppStore((state) => state.providers);
+  const customProviders = useAppStore((state) => state.customProviders);
+  const acpAgents = useAppStore((state) => state.acpAgents);
   const groups = useConnectionGroups({ workspaceId });
   const { refresh, isRefreshing, error } = useConnectionsRefresh({ workspaceId });
   const checkError = useToolChecks({ workspaceId });
+  const [isAdding, setIsAdding] = useState(false);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const onScroll = useScrollMemory({
-    memoryKey: `connections:${workspaceId ?? 'none'}:${tab}`,
+    memoryKey: `connections:${workspaceId ?? 'none'}`,
     isLoaded: providers.length > 0,
     viewportRef,
   });
-
-  const providerTiles = groups.providers.tiles.map((id) => (
-    <ProviderTile
-      key={id}
-      providerId={id}
-      nowMs={nowMs}
-      onOpen={() => openConnection({ focus: { kind: 'provider', provider: id } })}
-    />
-  ));
-  const tools = groups.tools;
-  const toolTiles =
-    workspaceId === null || tools === null
-      ? []
-      : tools.tiles.map((tool) => (
-          <IntegrationTile
-            key={tool}
-            tool={tool}
-            workspaceId={workspaceId}
-            onOpen={() => openConnection({ focus: { kind: 'tool', tool } })}
-          />
-        ));
-  const toolSetup =
-    tools === null
-      ? []
-      : tools.setup.map((tool) => (
-          <SetupTile
-            key={tool}
-            id={tool}
-            glyph={<ToolGlyph tool={tool} />}
-            name={integrationLabel({ provider: tool })}
-            verb="Connect"
-            onOpen={() => openConnection({ focus: { kind: 'tool', tool } })}
-          />
-        ));
+  const hasNoAgent =
+    providers.length > 0 &&
+    groups.providers.readyCount === 0 &&
+    customProviders.length === 0 &&
+    acpAgents.length === 0;
+  const isAddOpen = isAdding || hasNoAgent;
+  const { tools } = groups;
 
   return (
     <PaneShell
       page="connections"
       scroll="body"
-      contentKey={tab}
       title={NAMES.accounts}
       meta={connectionsSubtitle({ groups })}
       actions={
@@ -97,45 +75,72 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
         />
       }
       guide={<PageGuideButton />}
-      tabs={
-        <PageTabs
-          ariaLabel={`${NAMES.accounts} sections`}
-          options={ACCOUNTS_TABS}
-          value={tab}
-          onChange={onTabChange}
-        />
-      }
     >
       <ScrollFade
         viewportClassName="flex flex-col gap-section pb-section"
         viewportRef={viewportRef}
         onViewportScroll={onScroll}
       >
-        {tab === 'providers' ? (
-          <>
-            <ConnectionsSection
-              id="providers"
-              label={NAMES.providers}
-              tiles={providerTiles}
-              setup={[]}
-              empty={null}
+        <AccountsSection
+          id="agents"
+          label="Agents"
+          action={
+            hasNoAgent ? undefined : (
+              <Button
+                size="sm"
+                variant={isAddOpen ? 'ghost' : 'quiet'}
+                aria-expanded={isAddOpen}
+                onClick={() => setIsAdding(!isAdding)}
+              >
+                {isAddOpen ? null : <Plus size={ICON_SIZE.row} aria-hidden />}
+                {isAddOpen ? 'Close' : 'Add an agent'}
+              </Button>
+            )
+          }
+          rows={
+            groups.providers.tiles.length + customProviders.length + acpAgents.length ===
+            0 ? null : (
+              <>
+                {groups.providers.tiles.map((id) => (
+                  <ProviderRow key={id} providerId={id} nowMs={nowMs} />
+                ))}
+                {customProviders.map((provider) => (
+                  <CustomProviderRow key={provider.id} provider={provider} />
+                ))}
+                {acpAgents.map((agent) => (
+                  <AcpAgentRow key={agent.id} agent={agent} />
+                ))}
+              </>
+            )
+          }
+        >
+          {isAddOpen ? <AddProviderGrid setup={groups.providers.setup} /> : null}
+        </AccountsSection>
+        <AccountsSection
+          id="tools"
+          label="Code and tasks"
+          {...(workspace === null ? {} : { place: `for ${workspace.name}` })}
+          rows={
+            workspaceId === null || tools === null || tools.tiles.length === 0
+              ? null
+              : tools.tiles.map((tool) => (
+                  <ToolRow key={tool} tool={tool} workspaceId={workspaceId} nowMs={nowMs} />
+                ))
+          }
+        >
+          {workspaceId === null || tools === null ? (
+            <EmptyLine>{NO_WORKSPACE}</EmptyLine>
+          ) : (
+            <AlsoConnects
+              key={workspaceId}
+              workspaceId={workspaceId}
+              tools={tools.setup}
+              hasSome={tools.tiles.length > 0}
             />
-            <CustomProviders />
-            <AcpAgents />
-            <AddProviderGrid setup={groups.providers.setup} />
-          </>
-        ) : null}
-        {tab === 'calendar' ? <CalendarAccounts /> : null}
-        {tab === 'integrations' ? (
-          <ConnectionsSection
-            id="tools"
-            label={NAMES.integrations}
-            place={workspace === null ? undefined : `For ${workspace.name}`}
-            tiles={toolTiles}
-            setup={toolSetup}
-            empty={workspace === null ? NO_WORKSPACE : null}
-          />
-        ) : null}
+          )}
+        </AccountsSection>
+        <CalendarAccounts />
+        <MailRows workspaceId={workspaceId} />
       </ScrollFade>
     </PaneShell>
   );

@@ -4,6 +4,8 @@ import { Button, cn, ICON_SIZE, Textarea, tintClasses } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { CHECK_STATE, NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { AccessNotice } from '../../../connect/AccessNotice';
+import { isMissingSlackRight } from '../../../connect/isMissingSlackRight';
 import { slackUserNames } from '../../../integrations/slack/nameMaps';
 import { slackThreadFirstLine } from '../../../integrations/slack/threadFormulas';
 import { useSlackThread } from '../../../integrations/slack/useSlackThread';
@@ -29,6 +31,7 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [postedBody, setPostedBody] = useState<string | null>(null);
+  const [isRightMissing, setIsRightMissing] = useState(false);
   const isPosted = postedBody !== null;
   const tint = tintClasses('info');
 
@@ -61,6 +64,10 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
         body: sentBody,
       });
     } catch (failure) {
+      if (sentBody === null && isMissingSlackRight({ error: failure })) {
+        setIsRightMissing(true);
+        return;
+      }
       void reportError({
         recovery: CHECK_STATE,
         title:
@@ -119,6 +126,17 @@ export const SlackDraftCard = ({ draft, sessionId }: Props) => {
       ) : (
         <p className="text-meta text-foreground">{body}</p>
       )}
+      {isRightMissing ? (
+        <AccessNotice
+          workspaceId={workspaceId}
+          tool="slack"
+          need="write"
+          title="Slack asks for one more right: chat:write"
+          body="This token can only read, so nothing was sent."
+          openLabel="Let it reply"
+          onDone={() => setIsRightMissing(false)}
+        />
+      ) : null}
       <div className="flex items-center gap-2">
         <Button
           variant="primary"

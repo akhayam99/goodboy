@@ -34,7 +34,7 @@ export const toolAccountOf = ({ binding }: Params): ToolAccount => {
       };
     case 'bitbucket':
       return {
-        who: binding.config.displayName ?? binding.config.email,
+        who: binding.config.displayName ?? binding.config.workspaceSlug,
         where: binding.config.workspaceName ?? binding.config.workspaceSlug,
         keyKind: 'API token',
       };

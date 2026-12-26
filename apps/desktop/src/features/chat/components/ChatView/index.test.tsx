@@ -55,6 +55,7 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
     agentRunHistory: {},
     runRouting: {},
     agentTurnState: {} as Record<string, unknown>,
+    toolNeeds: {},
     agentKindOverride: {} as Record<string, string>,
     agentUnseenSince: Object.fromEntries<string>([]),
     sessionWorkflows: {} as Record<string, ReadonlyArray<unknown>>,

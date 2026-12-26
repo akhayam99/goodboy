@@ -18,7 +18,6 @@ import { useSessionRepo } from '../../../store/slices/worktrees/useSessionRepo';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import { useActionControls } from '../../actions/useActionControls';
 import { useGithubConnection } from '../../integrations/github/useGithubConnection';
-import { openIntegration } from '../../integrations/openIntegration';
 import { ChecksMode } from '../../review/components/ChecksMode';
 import { checksViewOf, type ChecksHost, type ChecksHostKind } from '../checksViewOf';
 import { useAnalyzedCheck } from '../hooks/useAnalyzedCheck';
@@ -195,15 +194,14 @@ export const BranchChecks = ({ sessionId, mountId = null, remoteHost = 'github' 
         />
       );
     }
-    if (view.kind === 'denied') {
+    if (view.kind === 'denied' && workspaceId !== null) {
       return (
         <ChecksDeniedNotice
+          workspaceId={workspaceId}
           host={portHost ?? 'github'}
           repoName={repoNameOf({ url: pr?.url ?? host.url ?? '' })}
-          isTokenBound={connection.mode === 'pat' || hasBinding}
           isChecking={isChecking}
           error={view.error}
-          onOpenSettings={() => openIntegration({ tool: portHost ?? 'github' })}
           onCheckAgain={checkAgain}
         />
       );
