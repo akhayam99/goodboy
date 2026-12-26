@@ -12,6 +12,7 @@ type ActParams = {
 type Props = {
   readonly rows: ReadonlyArray<PublishRow>;
   readonly busyIds: ReadonlyArray<string>;
+  readonly look?: 'page' | 'row';
   readonly onAct: (params: ActParams) => void;
 };
 
@@ -22,7 +23,7 @@ const groupLabelOf = ({ rows }: Pick<Props, 'rows'>): string => {
   return rows.every((row) => !row.isForce) ? 'Push' : 'Publish';
 };
 
-export const PublishRunRow = ({ rows, busyIds, onAct }: Props) => {
+export const PublishRunRow = ({ rows, busyIds, look = 'row', onAct }: Props) => {
   const waiting = rows.filter((row) => row.line.state === 'awaiting_confirm');
   const answered = rows.filter((row) => row.line.state !== 'awaiting_confirm');
   const forceWaiting = waiting.filter((row) => row.isForce);
@@ -30,15 +31,22 @@ export const PublishRunRow = ({ rows, busyIds, onAct }: Props) => {
   return (
     <div role="group" aria-label={groupLabelOf({ rows })} className="flex min-w-0 flex-col gap-2">
       {forceWaiting.length === 0 ? null : (
-        <PublishPushAsk rows={forceWaiting} busyIds={busyIds} isForce onAct={onAct} />
+        <PublishPushAsk rows={forceWaiting} busyIds={busyIds} isForce look={look} onAct={onAct} />
       )}
       {plainWaiting.length === 0 ? null : (
-        <PublishPushAsk rows={plainWaiting} busyIds={busyIds} isForce={false} onAct={onAct} />
+        <PublishPushAsk
+          rows={plainWaiting}
+          busyIds={busyIds}
+          isForce={false}
+          look={look}
+          onAct={onAct}
+        />
       )}
       {answered.map((row) => (
         <PublishResultLine
           key={row.delegationId}
           row={row}
+          look={look}
           isBusy={busyIds.includes(row.delegationId)}
           onRetry={() => onAct({ act: 'retry', delegationIds: [row.delegationId] })}
           onPutBack={() => onAct({ act: 'put_back', delegationIds: [row.delegationId] })}

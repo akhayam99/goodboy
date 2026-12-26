@@ -245,17 +245,14 @@ describe('what the hover card says', () => {
     return within(screen.getByTestId('session-hover-card'));
   };
 
-  it.each(['Retry policy for 429s'])('draws the same mark as the board card of %s', (title) => {
+  it('says the same words as the line of the board card', () => {
     mount();
-    const markOf = (scope: HTMLElement) => {
-      const box = scope.querySelector('[data-status-mark]');
-      return [box?.getAttribute('data-status-mark'), box?.getAttribute('data-status-state')];
-    };
-    const row = markOf(rowOf(title));
-    fireEvent.mouseEnter(rowOf(title));
+    const row = rowOf('Retry policy for 429s');
+    const line = row.querySelector<HTMLElement>('[data-slot="card-now"]');
+    expect(line?.dataset.tone).toBe('success');
+    fireEvent.mouseEnter(row);
     rest(500);
-    expect(markOf(screen.getByTestId('session-hover-card'))).toEqual(row);
-    expect(row[0]).toBe('state');
+    within(screen.getByTestId('session-hover-card')).getByText(line?.textContent ?? '');
   });
 
   it('says what waits on you in the words of the reason table', () => {
@@ -398,7 +395,7 @@ describe('what the hover card says', () => {
         patch: { isArchivedShown: true },
       });
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archive 1' }));
     fireEvent.mouseEnter(rowOf('Legacy hook cleanup'));
     rest(500);
     within(screen.getByTestId('session-hover-card')).getByText('Archived');

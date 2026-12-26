@@ -123,6 +123,7 @@ const show = () => {
         moves: cards,
         questions: [],
         permission: null,
+        leadWaits: [],
         browserAsk: null,
       }).map((item) => ({ item, isGone: false }))}
       mode="free"
@@ -162,6 +163,7 @@ const showQuestions = ({ hasMove }: ShowQuestionsParams) => {
         moves: cards,
         questions: QUESTIONS,
         permission: null,
+        leadWaits: [],
         browserAsk: null,
       }).map((item) => ({ item, isGone: false }))}
       mode="free"
@@ -178,7 +180,7 @@ describe('NeedsYouSection, questions as the front of the section', () => {
   it('focuses the first question tile from a cold Overview so a number key and Enter answer it', () => {
     showQuestions({ hasMove: false });
 
-    const first = document.querySelector('[data-needs-you-question="oq-1"] [data-question-card]');
+    const first = document.querySelector('[data-needs-you-question="oq-1"] [data-decision]');
     expect(document.activeElement).toBe(first);
   });
 
@@ -201,15 +203,15 @@ describe('NeedsYouSection, questions as the front of the section', () => {
 });
 
 const cardsShown = (): ReadonlyArray<string | null> =>
-  [...document.querySelectorAll('[data-question-card]')].map((card) =>
-    card.getAttribute('data-question-card'),
+  [...document.querySelectorAll('[data-decision]')].map((card) =>
+    card.getAttribute('data-decision'),
   );
 
 describe('NeedsYouSection with several questions', () => {
   it('opens one question and keeps the next one as a line that says who asks', () => {
     showQuestions({ hasMove: false });
 
-    expect(cardsShown()).toEqual(['oq-1']);
+    expect(cardsShown()).toEqual(['question:oq-1']);
     const folded = document.querySelector<HTMLElement>('[data-needs-you-question="oq-2"]');
     expect(folded?.textContent).toContain('Which queue does oq-2 use?');
     expect(folded?.textContent).toContain('Implementer asks, 14m ago');
@@ -220,8 +222,8 @@ describe('NeedsYouSection with several questions', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer: Which queue does oq-2 use?' }));
 
-    expect(cardsShown()).toEqual(['oq-2']);
-    expect(document.activeElement?.getAttribute('data-question-card')).toBe('oq-2');
+    expect(cardsShown()).toEqual(['question:oq-2']);
+    expect(document.activeElement?.getAttribute('data-decision')).toBe('question:oq-2');
   });
 
   it('opens the question a search or a notification points at', () => {
@@ -231,7 +233,7 @@ describe('NeedsYouSection with several questions', () => {
       store.setState({ questionFocusTarget: QUESTIONS[1]?.id ?? null });
     });
 
-    expect(cardsShown()).toEqual(['oq-2']);
+    expect(cardsShown()).toEqual(['question:oq-2']);
   });
 
   it('goes on to the next question once one is answered, and the answer can still change', () => {
@@ -240,14 +242,12 @@ describe('NeedsYouSection with several questions', () => {
     act(() => {
       useOpenQuestions.setState({ staged: QUESTIONS.slice(0, 1).map((question) => question.id) });
     });
-    expect(cardsShown()).toEqual(['oq-2']);
+    expect(cardsShown()).toEqual(['question:oq-2']);
     const answered = document.querySelector<HTMLElement>('[data-needs-you-question="oq-1"]');
-    expect(answered?.textContent).toContain('Answered, sends with the rest');
+    expect(answered?.textContent).toContain('sends with the rest');
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Change answer: Which queue does oq-1 use?' }),
-    );
-    expect(cardsShown()).toEqual(['oq-1']);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(cardsShown()).toEqual(['question:oq-1']);
   });
 });
 

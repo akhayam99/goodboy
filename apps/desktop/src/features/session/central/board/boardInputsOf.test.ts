@@ -2,9 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AutoPhase } from '@goodboy/db';
 import { brandId, type AgentId, type AgentStatus, type MountId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 import { agentFixture } from '../../../../__tests__/helpers/actionFixtures';
-import { FIXTURE_ROOT, aDelegation, aView } from '../../../auto/testing/autoViewFixtures';
+import { FIXTURE_ROOT, aDelegation, aPlanRow, aView } from '../../../auto/testing/autoViewFixtures';
+import { deriveSessionStage } from '../../../../store/slices/session-view/deriveSessionStage';
 import { boardInputsOf } from './boardInputsOf';
+import { branchFactsFor } from './branchFactsFor';
 
 type LeadParams = {
   readonly phase: AutoPhase;
@@ -16,7 +19,7 @@ const leadOf = ({ phase, status }: LeadParams) =>
     agents: [agentFixture({ id: FIXTURE_ROOT, status })],
     questions: [],
     views: [aView({ phase })],
-    rootTurns: {},
+    runTurns: {},
     endedAgentIds: new Set(),
   }).leads[0];
 
@@ -35,7 +38,7 @@ describe('boardInputsOf', () => {
       ],
       questions: [],
       views: [aView({ phase: 'deciding' })],
-      rootTurns: {},
+      runTurns: {},
       endedAgentIds: new Set(),
     });
 
@@ -72,6 +75,26 @@ describe('boardInputsOf', () => {
     });
   });
 
+  it('tells a plan that waits for approval from an ask, and the row stage says so', () => {
+    const { leads } = boardInputsOf({
+      agents: [agentFixture({ id: FIXTURE_ROOT, status: 'running' })],
+      questions: [],
+      views: [aView({ phase: 'waiting', artifacts: [aPlanRow()] })],
+      runTurns: {},
+      endedAgentIds: new Set(),
+    });
+
+    expect(leads).toEqual([expect.objectContaining({ isBlocked: false, isPlanWaiting: true })]);
+    const facts = branchFactsFor({
+      session: aSession(),
+      branch: null,
+      asks: [],
+      agents: [],
+      leads,
+    });
+    expect(deriveSessionStage(facts).attention).toBe('plan-approval');
+  });
+
   it('lists the branches its children used and never the routing default', () => {
     const inputs = boardInputsOf({
       agents: [
@@ -86,7 +109,7 @@ describe('boardInputsOf', () => {
       ],
       questions: [],
       views: [aView({ phase: 'deciding' })],
-      rootTurns: {},
+      runTurns: {},
       endedAgentIds: new Set(),
     });
 
@@ -108,7 +131,7 @@ describe('boardInputsOf', () => {
           ],
         }),
       ],
-      rootTurns: {},
+      runTurns: {},
       endedAgentIds: new Set(),
     });
 
@@ -123,7 +146,7 @@ describe('boardInputsOf', () => {
       ],
       questions: [],
       views: [aView({ phase: 'deciding' })],
-      rootTurns: {},
+      runTurns: {},
       endedAgentIds: new Set(),
       touchedMountIds: new Map([[HELPER, [brandId<MountId>({ value: LEDGER })]]]),
     });

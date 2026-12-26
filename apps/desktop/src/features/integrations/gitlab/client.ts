@@ -646,7 +646,7 @@ export type GitlabMergeSettings = {
   onlyAllowMergeIfPipelineSucceeds: boolean;
 };
 
-type ProjectTarget = Omit<MrTarget, 'mrIid'>;
+export type ProjectTarget = Omit<MrTarget, 'mrIid'>;
 
 export const gitlabProjectMergeMethods = async ({
   workspaceId,

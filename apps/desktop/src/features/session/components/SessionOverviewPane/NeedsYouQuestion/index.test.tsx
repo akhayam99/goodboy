@@ -108,6 +108,23 @@ type RenderParams = {
   readonly extraAgents?: ReadonlyArray<ReturnType<typeof buildStoryAgent>>;
 };
 
+const Tiles = ({ questions }: Pick<RenderParams, 'questions'>) => {
+  const staged = useOpenQuestions((state) => state.staged);
+  return questions.map((question) => (
+    <NeedsYouQuestion
+      key={question.id}
+      sessionId={SESSION_ID}
+      question={question}
+      note="Implementer asks, 14m ago"
+      isOpen
+      isStaged={staged.includes(question.id)}
+      isGone={false}
+      isActed={false}
+      onOpen={() => undefined}
+    />
+  ));
+};
+
 const renderTiles = async ({ questions, extraAgents = [] }: RenderParams) => {
   act(() => {
     useAppStore.setState({
@@ -135,19 +152,7 @@ const renderTiles = async ({ questions, extraAgents = [] }: RenderParams) => {
   });
   render(
     <ToastProvider>
-      {questions.map((question) => (
-        <NeedsYouQuestion
-          key={question.id}
-          sessionId={SESSION_ID}
-          question={question}
-          note="Implementer asks, 14m ago"
-          isOpen
-          isStaged={false}
-          isGone={false}
-          isActed={false}
-          onOpen={() => undefined}
-        />
-      ))}
+      <Tiles questions={questions} />
     </ToastProvider>,
   );
   await act(async () => {
@@ -169,8 +174,8 @@ describe('NeedsYouQuestion', () => {
   it('shows every question with its own answer box, the asker left to the page', async () => {
     await renderTiles({ questions: [DB_QUESTION, CACHE_QUESTION] });
 
-    screen.getByRole('heading', { name: 'Use Postgres or SQLite?' });
-    screen.getByRole('heading', { name: 'Redis or Memcached?' });
+    screen.getByRole('group', { name: 'Use Postgres or SQLite?' });
+    screen.getByRole('group', { name: 'Redis or Memcached?' });
     expect(screen.queryByText('scout')).toBeNull();
     expect(screen.queryByText('1 of 2')).toBeNull();
   });
@@ -181,7 +186,7 @@ describe('NeedsYouQuestion', () => {
     fireEvent.click(within(tile('oq-1')).getByRole('radio', { name: 'Postgres' }));
     fireEvent.click(within(tile('oq-1')).getByRole('button', { name: 'Answer' }));
 
-    within(tile('oq-1')).getByText('Answered · sends with the rest');
+    within(tile('oq-1')).getByText('sends with the rest');
     expect(answerOpenQuestions).not.toHaveBeenCalled();
   });
 
@@ -200,23 +205,6 @@ describe('NeedsYouQuestion', () => {
           { id: 'oq-1', text: 'Use Postgres or SQLite?', answer: 'Postgres' },
           { id: 'oq-2', text: 'Redis or Memcached?', answer: 'Redis' },
         ],
-        SCOUT_ID,
-        expect.any(Function),
-      ),
-    );
-  });
-
-  it('answers with the number key and Enter', async () => {
-    await renderTiles({ questions: [DB_QUESTION] });
-
-    const card = screen.getByRole('article');
-    fireEvent.keyDown(card, { key: '2' });
-    fireEvent.keyDown(card, { key: 'Enter' });
-
-    await waitFor(() =>
-      expect(answerOpenQuestions).toHaveBeenCalledWith(
-        SESSION_ID,
-        [{ id: 'oq-1', text: 'Use Postgres or SQLite?', answer: 'SQLite' }],
         SCOUT_ID,
         expect.any(Function),
       ),
@@ -329,7 +317,7 @@ describe('NeedsYouQuestion', () => {
     });
 
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
-    expect(document.activeElement).toBe(within(second).getByRole('article'));
+    expect(document.activeElement).toBe(within(second).getByRole('group'));
     expect(useAppStore.getState().questionFocusTarget).toBeNull();
   });
 
@@ -376,9 +364,7 @@ describe('NeedsYouQuestion, a blocking question the agent asked in prose', () =>
     await renderTiles({ questions: [PROSE_QUESTION] });
 
     expect(screen.queryByRole('button', { name: 'Dismiss question' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Send as message' }).hasAttribute('disabled')).toBe(
-      true,
-    );
+    expect(screen.queryByRole('button', { name: 'Send as message' })).toBeNull();
     typeReply('Not that one, I left a note on a line of the diff.');
     fireEvent.click(screen.getByRole('button', { name: 'Send as message' }));
 

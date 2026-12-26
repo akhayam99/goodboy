@@ -95,8 +95,11 @@ const agentOf = (id: string, mountId: string | null, leadId = 'lead-1'): BoardAg
 const leadOf = (id: string, mountIds: ReadonlyArray<string>): BoardLead => ({
   id,
   mountIds,
+  word: 'Running',
   isRunning: false,
   isBlocked: false,
+  isPlanWaiting: false,
+  isPausedAtLimit: false,
   isFailed: false,
 });
 

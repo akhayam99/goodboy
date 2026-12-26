@@ -44,10 +44,11 @@ type Params = {
   readonly recencyByMountId?: ReadonlyMap<string, number>;
 };
 
-type LiveWork = Pick<BoardAgent, 'isRunning' | 'isBlocked' | 'isFailed'>;
+type LiveWork = Pick<BoardAgent, 'isRunning' | 'isBlocked' | 'isFailed'> &
+  Partial<Pick<BoardLead, 'isPlanWaiting'>>;
 
-const isLiveWork = ({ isRunning, isBlocked, isFailed }: LiveWork): boolean =>
-  isRunning || isBlocked || isFailed;
+const isLiveWork = ({ isRunning, isBlocked, isFailed, isPlanWaiting = false }: LiveWork): boolean =>
+  isRunning || isBlocked || isFailed || isPlanWaiting;
 
 type UniqueParams<Item extends { readonly id: string }> = {
   readonly items: ReadonlyArray<Item>;

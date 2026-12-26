@@ -29,8 +29,8 @@ vi.mock('../../hooks/useDiffTokens', () => ({
   tokensForLine: () => null,
 }));
 
-vi.mock('./ChangesScopePill', () => ({
-  ChangesScopePill: () => null,
+vi.mock('../../hooks/useChangesPlace', () => ({
+  useChangesPlace: () => ({ project: '', branches: [] }),
 }));
 
 vi.mock('../DiffViewSelector', () => ({
@@ -131,6 +131,7 @@ const diffOf = (files: ReadonlyArray<FileDiff>): SessionDiff => ({
   isRefreshing: false,
   bodies: null,
   error: null,
+  patchError: null,
   view: { kind: 'branch' },
   setView: vi.fn(),
   alternate: null,

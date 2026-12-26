@@ -145,7 +145,14 @@ export const CentralColumn = ({ session }: Props) => {
         {isArchived || isEmpty ? null : <FolderCard sessionId={sessionId} hold={hold} />}
         {isArchived ? null : <UnassignedNotes sessionId={sessionId} hold={hold} />}
         <HeightMotion isOpen={!isEmpty} parentGapPx={SPACE_PX.section}>
-          {isEmpty ? null : <OverviewLog session={session} hold={hold} />}
+          {isEmpty ? null : (
+            <OverviewLog
+              session={session}
+              isWorkTold={nowItems.length > 0}
+              isAskTold={needsYouItems.length > 0}
+              hold={hold}
+            />
+          )}
         </HeightMotion>
       </div>
     </div>

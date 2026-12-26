@@ -48,6 +48,9 @@ describe('composerPlaceholder', () => {
     expect(composerPlaceholder({ firstMessagePrompt: null, agentNoun: 'Implementer' })).toBe(
       'Message Implementer',
     );
+    expect(composerPlaceholder({ firstMessagePrompt: null, agentNoun: 'Lead' })).toBe(
+      'Message the Lead',
+    );
   });
 
   it('falls back to the agent when no role is known', () => {

@@ -26,7 +26,7 @@ at the address the Auto page always had (`s/{session}/workflows/agent/{agent}`),
 for its root and every agent under it. `AgentOverlay` draws it whenever the shown
 agent's root (`resolveRootAgent`) is of kind `auto`, keyed by the root, and
 `AgentDetailPane` alone otherwise. The centre is the shown agent's
-`AgentDetailPane`: the chat and `AutoDock` for the root, the transcript for any
+`AgentDetailPane`: the chat and `AutoDockLive` for the root, the transcript for any
 other.
 
 There is no Agents rail: the left slot of the frame stays empty on a Lead page, and
@@ -71,6 +71,10 @@ A message to it reopens it.
    Needs you), the dock, the glance, `runHistoryState` and the phone. Its
    `isEnded` is required: every reader passes the fact from `endedRunIdsOf`, so a
    Lead that failed or stopped and was replaced reads **Done** everywhere.
+   `isAgentAsking` is required too: an agent of the run that is held on a permission
+   (`isAgentAskingOf`) makes the head, the Runs list, the Work page, the Board and the glance
+   read **Needs you**. The sidebar has its own reason for a permission, and the phone keeps
+   the Lead's own state, because it offers Stop only on a run that reads running.
 
 A Lead at rest with an open ask reads **Needs you**, and its glance says **The
 Lead asks**.

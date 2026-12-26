@@ -7,28 +7,32 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   importStore,
   resetStoryStore,
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
+  type StoryStore,
 } from '../../../../../../store/storyHarness';
 import { resetWorktreeStatusCache } from '../../../../../../store/runtime/worktreeStatuses/cache';
 import { installFakeResizeObserver } from '../../../../../../test/fakeResizeObserver';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { MOCK_SCENES } from '../../../registry';
 import { OVERVIEW_CALM_SCENES } from './overview-calm';
+import { CALM_SESSION_ID } from './overviewCalmSeed';
 
 type SceneName = keyof typeof OVERVIEW_CALM_SCENES;
 
 const WAIT = { timeout: 5000 };
 
+let useAppStore: StoryStore;
+
 beforeAll(async () => {
   installFakeResizeObserver();
   Element.prototype.scrollIntoView = vi.fn();
-  await importStore();
+  useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -45,6 +49,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
   clearSceneInvoke();
 });
@@ -77,10 +82,37 @@ describe('the calm Overview scenes', () => {
     await show({ name: 'overview-calm-one' });
 
     const needsYou = within(await screen.findByRole('region', { name: 'Needs you' }, WAIT));
-    needsYou.getByRole('heading', { name: 'Which failures should count toward a stuck delivery?' });
+    needsYou.getByRole('group', { name: 'Which failures should count toward a stuck delivery?' });
     needsYou.getByText(/^Implementer asks, .*\. The work in payments-api waits for this\.$/);
     expect(document.querySelectorAll('[data-needs-you-rows]')).toHaveLength(1);
     expect(filled()).toEqual([]);
+  });
+
+  it('answers from the keyboard: a number marks, Enter sends', async () => {
+    const answerOpenQuestions = vi.fn(async () => undefined);
+    await show({ name: 'overview-calm-one' });
+    const card = await screen.findByRole(
+      'group',
+      { name: 'Which failures should count toward a stuck delivery?' },
+      WAIT,
+    );
+    act(() => {
+      useAppStore.setState({ answerOpenQuestions });
+    });
+    const later = performance.now() + 60_000;
+    vi.spyOn(performance, 'now').mockReturnValue(later);
+
+    fireEvent.keyDown(card, { key: '2' });
+    fireEvent.keyDown(card, { key: 'Enter' });
+
+    await waitFor(() =>
+      expect(answerOpenQuestions).toHaveBeenCalledWith(
+        CALM_SESSION_ID,
+        [expect.objectContaining({ answer: 'Every failed attempt' })],
+        expect.anything(),
+        expect.any(Function),
+      ),
+    );
   });
 
   it('holds five kinds of asks in the same block with one question open', async () => {

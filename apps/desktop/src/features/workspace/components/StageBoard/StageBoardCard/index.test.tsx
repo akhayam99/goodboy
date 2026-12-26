@@ -10,7 +10,7 @@ import {
   type SessionAttentionReason,
   type SessionExternalTask,
   type SessionId,
-  type SessionPrFetchState,
+  type PullRequestHost,
   type SessionStage,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -56,7 +56,8 @@ const { state, hooks, useDynamicActionsMock } = vi.hoisted(() => ({
     runningCount: 0,
     agents: [] as ReadonlyArray<unknown>,
     cost: 0,
-    prFetchState: 'known' as SessionPrFetchState,
+    host: 'github' as PullRequestHost,
+    shortReason: 'none',
     isRealTooltip: false,
   },
   useDynamicActionsMock: vi.fn((): ReadonlyArray<MockDynamicAction> => []),
@@ -70,11 +71,11 @@ vi.mock('../../../../../store', async () => ({
   }),
   useNonResolverStandaloneAgents: () => hooks.agents,
   useSessionCost: () => hooks.cost,
-  useSessionPrFetchState: () => hooks.prFetchState,
-  useSessionRequestHost: () => 'github' as const,
+  useSessionRequestHost: () => hooks.host,
   useSessionStageInfo: () => ({
     stage: hooks.stage,
     reason: hooks.reason,
+    ...(hooks.shortReason !== 'none' && { shortReason: hooks.shortReason }),
     addsFact: hooks.addsFact,
     attention: hooks.attention,
     prState: null,
@@ -182,15 +183,26 @@ beforeEach(() => {
   hooks.runningCount = 0;
   hooks.agents = [];
   hooks.cost = 0;
-  hooks.prFetchState = 'known';
+  hooks.host = 'github';
+  hooks.shortReason = 'none';
   hooks.isRealTooltip = false;
 });
 
 afterEach(cleanup);
 
+const movedTwoHoursAgo = aSession({
+  ...session,
+  updatedAt: brandId<IsoDateTime>({ value: new Date(Date.now() - 7_200_000).toISOString() }),
+});
+
 const cardTitle = () => screen.getByRole('button', { name: session.goal });
 
-const signalSlot = () => screen.getByRole('article').querySelector('[data-slot="card-signal"]');
+type SlotParams = { readonly name: 'card-meta' | 'card-now' };
+
+const slotOf = ({ name }: SlotParams) =>
+  screen.getByRole('article').querySelector(`[data-slot="${name}"]`);
+
+const dots = () => screen.queryAllByTestId('status-dot');
 
 type ElementOfParams = { readonly node: Element | null };
 
@@ -201,54 +213,43 @@ const elementOf = ({ node }: ElementOfParams): Element => {
   return node;
 };
 
-const reservedSlot = () =>
-  screen.getByRole('article').querySelector('[data-slot="card-signal-reserve"]');
-
 describe('StageBoardCard layout', () => {
-  it('takes its height from its content: a two-line title over one meta line', () => {
+  it('puts the title first, in full, then where it runs, with no edge line and no tooltip', () => {
+    state.sessionProjectMounts = {
+      [SESSION_ID]: [{ projectId: 'project-1', mountName: 'payments-api', branch: 'ak/retry' }],
+    };
     render(<StageBoardCard session={session} nav={nav} />);
     const card = screen.getByRole('article');
     const title = screen.getByText(session.goal);
-    expect(title.className).toContain('line-clamp-2');
+    expect(title.className).toContain('line-clamp-6');
     expect(title.className).toContain('text-ui');
-    expect(cardTitle().getAttribute('title')).toBeNull();
-    expect(cardTitle().closest('[data-tooltip]')?.getAttribute('data-tooltip')).toBe(session.goal);
-    const facts = elementOf({ node: card.querySelector('[data-slot="card-facts"]') });
-    expect(facts.parentElement?.contains(signalSlot())).toBe(true);
-    expect(facts.parentElement?.parentElement).toBe(card);
+    expect(cardTitle().closest('[data-tooltip]')).toBeNull();
+    const meta = elementOf({ node: slotOf({ name: 'card-meta' }) });
+    expect(
+      cardTitle().compareDocumentPosition(meta) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByTestId('tone-bar')).toBeNull();
     expect(card.getAttribute('data-density')).toBe('card');
   });
 
-  it('says nothing under the title: no reason line, no progress, no chevron', () => {
+  it('says nothing under the title when nothing happens: no reason, no progress, no chevron', () => {
+    hooks.addsFact = false;
     render(<StageBoardCard session={session} nav={nav} />);
     expect(screen.queryByText('no PR yet')).toBeNull();
     expect(screen.queryByTestId('session-progress')).toBeNull();
     expect(findGlyph({ root: document, icon: ChevronRight })).toBeNull();
+    expect(slotOf({ name: 'card-now' })).toBeNull();
   });
 
-  it('renders a backticked goal as inline code and keeps the tooltip plain', () => {
+  it('renders a backticked goal as inline code', () => {
     const marked = aSession({ ...session, goal: 'run `/explore` first' });
     render(<StageBoardCard session={marked} nav={nav} />);
     const title = screen.getByText(/run/);
     expect(title.querySelector('code')?.textContent).toBe('/explore');
     expect(title.textContent).not.toContain('`');
-    expect(title.closest('[data-tooltip]')?.getAttribute('data-tooltip')).toBe(
-      'run /explore first',
-    );
   });
 
-  it('names the repository and its branch in gray above the title, with a count when there are several', () => {
-    state.sessionProjectMounts = {
-      [SESSION_ID]: [{ projectId: 'project-1', mountName: 'payments-api', branch: 'ak/retry' }],
-    };
-    render(<StageBoardCard session={session} nav={nav} />);
-    const context = screen.getByText('payments-api · ak/retry');
-    expect(context.getAttribute('data-slot')).toBe('card-context');
-    expect(
-      context.compareDocumentPosition(cardTitle()) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
-    cleanup();
+  it('names every repository under the title and leaves the branch to the hover card', () => {
     state.sessionProjectMounts = {
       [SESSION_ID]: [
         { projectId: 'project-1', mountName: 'payments-api', branch: 'ak/retry' },
@@ -256,58 +257,42 @@ describe('StageBoardCard layout', () => {
       ],
     };
     render(<StageBoardCard session={session} nav={nav} />);
-    screen.getByText('payments-api +1 · ak/retry');
+    screen.getByText('payments-api and ledger-core');
+    expect(screen.queryByText(/ak\/retry/)).toBeNull();
   });
 
-  it('draws no empty context line for a session with no repository', () => {
-    render(<StageBoardCard session={session} nav={nav} />);
-    expect(screen.getByRole('article').querySelector('[data-slot="card-context"]')).toBeNull();
-    expect(screen.getByRole('article').querySelector('[data-slot="card-facts"]')).not.toBeNull();
+  it('says when the session last moved next to its repository', () => {
+    render(<StageBoardCard session={movedTwoHoursAgo} nav={nav} />);
+    expect(slotOf({ name: 'card-meta' })?.textContent).toBe('·2h ago');
   });
 
-  it('says the state and when the session last moved on its meta line', () => {
-    hooks.reason = 'draft #9484';
-    const updated = aSession({
-      ...session,
-      updatedAt: brandId<IsoDateTime>({ value: new Date(Date.now() - 7_200_000).toISOString() }),
-    });
-    render(<StageBoardCard session={updated} nav={nav} />);
-    const facts = elementOf({
-      node: screen.getByRole('article').querySelector('[data-slot="card-facts"]'),
-    });
-    expect(facts.textContent).toBe('·Draft #9484·2h ago');
-    screen.getByText('Draft #9484');
+  it('drops the age while something happens, since the line below says it', () => {
+    hooks.isRunning = true;
+    render(<StageBoardCard session={movedTwoHoursAgo} nav={nav} />);
+    expect(screen.queryByText('2h ago')).toBeNull();
+    screen.getByText('1 agent running');
+  });
+
+  it('writes a plain state in words with no dot, and keeps the age', () => {
+    hooks.reason = 'draft PR #9484';
+    hooks.shortReason = 'draft';
+    render(<StageBoardCard session={movedTwoHoursAgo} nav={nav} />);
+    expect(slotOf({ name: 'card-now' })?.textContent).toBe('Draft');
+    expect(dots()).toHaveLength(0);
     screen.getByText('2h ago');
   });
 
-  it('wraps a long state word onto a second line instead of cutting it mid word', () => {
-    hooks.reason = 'Checking GitHub';
-    const updated = aSession({
-      ...session,
-      updatedAt: brandId<IsoDateTime>({ value: new Date(Date.now() - 7_200_000).toISOString() }),
-    });
-    render(<StageBoardCard session={updated} nav={nav} />);
-    const facts = elementOf({
-      node: screen.getByRole('article').querySelector('[data-slot="card-facts"]'),
-    });
-    const state = screen.getByText('Checking GitHub');
-    const age = screen.getByText('2h ago');
-
-    expect(state.getAttribute('data-truncated')).toBeNull();
-    expect(age.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
-    expect(age.firstElementChild?.textContent).toBe('·');
-  });
-
-  it('draws a compact row in one line with the title and its signal, and no meta line', () => {
+  it('draws a compact row in one line with the title and its number, nothing else', () => {
     state.sessionProjectMounts = {
       [SESSION_ID]: [{ projectId: 'project-1', mountName: 'payments-api', branch: 'ak/retry' }],
     };
+    state.sessionGithub = { [SESSION_ID]: { pr: pullRequest } };
     render(<StageBoardCard session={session} nav={nav} density="row" />);
     const card = screen.getByRole('article');
     expect(card.getAttribute('data-density')).toBe('row');
-    expect(card.querySelector('[data-slot="card-context"]')).toBeNull();
-    expect(card.querySelector('[data-slot="card-facts"]')).toBeNull();
-    expect(signalSlot()).not.toBeNull();
+    expect(slotOf({ name: 'card-now' })).toBeNull();
+    expect(slotOf({ name: 'card-meta' })?.textContent).toBe('#9484');
+    expect(screen.queryByText('payments-api')).toBeNull();
   });
 });
 
@@ -372,102 +357,75 @@ describe('StageBoardCard selection', () => {
   });
 });
 
-describe('StageBoardCard one signal', () => {
-  it('shows nothing at the right when nothing asks for attention', () => {
-    render(<StageBoardCard session={session} nav={nav} />);
-    expect(reservedSlot()?.children.length).toBe(0);
-  });
-
-  it('puts an open question first, above a failed check, a pull request and running work', () => {
+describe('StageBoardCard says one thing about now', () => {
+  it('puts an open question first, above a failed check and running work, with one dot', () => {
     hooks.openQuestionCount = 2;
-    hooks.attention = 'ci-failed';
     hooks.isRunning = true;
-    state.sessionGithub = { [SESSION_ID]: { pr: pullRequest } };
     render(<StageBoardCard session={session} nav={nav} />);
-    expect(screen.getByRole('img', { name: '2 questions for you' })).toBeDefined();
-    expect(signalSlot()?.querySelectorAll('[data-board-signal]')).toHaveLength(1);
+    expect(slotOf({ name: 'card-now' })?.textContent).toBe('2 questions for you');
+    expect(slotOf({ name: 'card-now' })?.getAttribute('data-tone')).toBe('warning');
+    expect(dots()).toHaveLength(1);
   });
 
-  it('puts a failed check above the pull request token', () => {
+  it('marks a failed check red and still names the pull request', () => {
     hooks.attention = 'ci-failed';
     state.sessionGithub = { [SESSION_ID]: { pr: pullRequest } };
     render(<StageBoardCard session={session} nav={nav} />);
-    expect(screen.getByRole('img', { name: 'Checks failing' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: /Open pull request/ })).toBeNull();
+    expect(slotOf({ name: 'card-now' })?.textContent).toBe('Checks failing');
+    expect(slotOf({ name: 'card-now' })?.getAttribute('data-tone')).toBe('danger');
+    screen.getByText('#9484');
   });
 
-  it('opens the pull request from its token, keeping its state color, never the session', () => {
+  it('opens the pull request from its number, never the session', () => {
     state.sessionGithub = { [SESSION_ID]: { pr: pullRequest } };
     render(<StageBoardCard session={session} nav={nav} />);
-    const token = screen.getByRole('button', { name: 'Open pull request 9484' });
-    expect(token.textContent).toContain('#9484');
-    fireEvent.click(token);
+    const number = screen.getByRole('button', { name: 'Open pull request 9484 draft' });
+    expect(number.textContent).toBe('#9484');
+    fireEvent.click(number);
     expect(nav.openPullRequest).toHaveBeenCalledWith(session);
     expect(nav.selectCard).not.toHaveBeenCalled();
   });
 
-  it('opens the Branch page from a GitLab merge request token', () => {
-    state.sessionRequests = {
-      [SESSION_ID]: { kind: 'gitlab', mr: mergeRequest({ state: 'opened' }) },
-    };
-    render(<StageBoardCard session={session} nav={nav} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open pull request 12' }));
-    expect(nav.openPullRequest).toHaveBeenCalledWith(session);
-  });
-
   it.each([
-    ['opened', false, 'Open'],
-    ['opened', true, 'Draft'],
-    ['merged', false, 'Merged'],
-    ['closed', false, 'Closed'],
-  ])('maps GitLab %s with draft %s to the %s word', (mrState, draft, word) => {
+    ['opened', false, 'open'],
+    ['opened', true, 'draft'],
+    ['merged', false, 'merged'],
+    ['closed', false, 'closed'],
+  ])('names a GitLab merge request that is %s with draft %s', (mrState, draft, word) => {
+    hooks.host = 'gitlab';
     state.sessionRequests = {
       [SESSION_ID]: { kind: 'gitlab', mr: mergeRequest({ state: mrState, draft }) },
     };
     render(<StageBoardCard session={session} nav={nav} />);
-    expect(
-      signalSlot()?.querySelector('[data-tooltip]')?.getAttribute('data-tooltip')?.toLowerCase(),
-    ).toContain(word.toLowerCase());
+    const number = screen.getByRole('button', { name: `Open merge request 12 ${word}` });
+    expect(number.textContent).toBe('!12');
+    fireEvent.click(number);
+    expect(nav.openPullRequest).toHaveBeenCalledWith(session);
   });
 
-  it('shows the running dot with its count when nothing else speaks', () => {
+  it('says running once: one dot and how many agents', () => {
+    hooks.stage = 'running';
     hooks.isRunning = true;
     hooks.runningCount = 2;
     render(<StageBoardCard session={session} nav={nav} />);
-    expect(screen.getByRole('img', { name: '2 agents running' })).toBeDefined();
+    expect(slotOf({ name: 'card-now' })?.textContent).toBe('2 agents running');
+    expect(slotOf({ name: 'card-now' })?.getAttribute('data-tone')).toBe('info');
+    expect(dots()).toHaveLength(1);
   });
 
-  it('leaves the slot empty while GitHub has not answered, no skeleton per card', () => {
-    hooks.prFetchState = 'unknown';
+  it('adds no line while the host has not answered', () => {
+    hooks.reason = 'checking GitHub';
+    hooks.shortReason = '';
     render(<StageBoardCard session={session} nav={nav} />);
-    expect(reservedSlot()?.children.length).toBe(0);
+    expect(slotOf({ name: 'card-now' })).toBeNull();
   });
 
-  it('reserves the pull request width before GitHub answers and fills the same slot in place', () => {
-    hooks.prFetchState = 'unknown';
-    const { rerender } = render(<StageBoardCard session={session} nav={nav} />);
-    const slotBefore = reservedSlot();
-    expect(slotBefore?.children.length).toBe(0);
-
-    hooks.prFetchState = 'known';
-    state.sessionGithub = { [SESSION_ID]: { pr: pullRequest } };
-    rerender(<StageBoardCard session={aSession({ ...session })} nav={nav} />);
-
-    expect(reservedSlot()).toBe(slotBefore);
-    expect(reservedSlot()?.querySelector('[data-board-signal]')).not.toBeNull();
-  });
-
-  it('marks the slot offline when GitHub could not be reached', () => {
-    hooks.prFetchState = 'unreachable';
-    render(<StageBoardCard session={session} nav={nav} />);
-    expect(screen.getByLabelText("Couldn't reach GitHub, will retry")).toBeTruthy();
-  });
-
-  it('keeps an archived card to its pull request, never a live signal', () => {
+  it('keeps an archived card to its pull request, never a live line', () => {
     hooks.openQuestionCount = 1;
     hooks.isRunning = true;
-    render(<StageBoardCard session={session} nav={nav} archived />);
-    expect(reservedSlot()?.children.length).toBe(0);
+    render(<StageBoardCard session={session} nav={nav} archived density="row" />);
+    expect(slotOf({ name: 'card-now' })).toBeNull();
+    expect(dots()).toHaveLength(0);
   });
 });
 
@@ -481,44 +439,25 @@ describe('StageBoardCard actions', () => {
     expect(nav.selectCard).toHaveBeenCalledTimes(2);
   });
 
-  it.each([
-    ['warning', '1 open question'],
-    ['danger', 'Confirm skip and continue'],
-  ] as const)(
-    'keeps a %s quick action quiet at rest, so the stage track is the one tone',
-    (tone, label) => {
-      useDynamicActionsMock.mockReturnValue([
-        { key: 'attention', icon: HelpCircle, tone, label, onClick: vi.fn() },
-        { key: 'run', icon: Play, tone: 'primary', label: 'run next step', onClick: vi.fn() },
-      ]);
-      render(<StageBoardCard session={session} nav={nav} />);
-
-      expect(screen.getByLabelText(label).hasAttribute('data-highlighted')).toBe(false);
-      expect(screen.getAllByTestId('tone-bar')).toHaveLength(1);
-      expect(screen.queryByLabelText('run next step')).toBeNull();
-    },
-  );
-
-  it.each([
-    ['building', 'neutral'],
-    ['running', 'info'],
-    ['attention', 'warning'],
-    ['review', 'success'],
-    ['done', 'merged'],
-  ] as const)('draws the %s stage as a %s track at the card edge', (stage, tone) => {
-    hooks.stage = stage;
+  it('writes the first action as the line when nothing else happens, and runs it on a press', () => {
+    hooks.addsFact = false;
+    const mount = vi.fn();
+    useDynamicActionsMock.mockReturnValue([
+      {
+        key: 'mount:p',
+        icon: HelpCircle,
+        tone: 'warning',
+        label: 'Mount ledger-core',
+        onClick: mount,
+      },
+      { key: 'run', icon: Play, tone: 'primary', label: 'run next step', onClick: vi.fn() },
+    ]);
     render(<StageBoardCard session={session} nav={nav} />);
-    const track = screen.getByTestId('tone-bar');
-    expect(track.getAttribute('data-tone')).toBe(tone);
-    expect(track.className.includes('animate-soft-pulse')).toBe(stage === 'running');
-  });
 
-  it('keeps an archived card on a neutral, still track', () => {
-    hooks.stage = 'running';
-    render(<StageBoardCard session={session} nav={nav} archived />);
-    const track = screen.getByTestId('tone-bar');
-    expect(track.getAttribute('data-tone')).toBe('neutral');
-    expect(track.className.includes('animate-soft-pulse')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Mount ledger-core' }));
+    expect(mount).toHaveBeenCalledTimes(1);
+    expect(nav.selectCard).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('run next step').hasAttribute('data-highlighted')).toBe(false);
   });
 
   it('draws no menu glyph on the card: the lifecycle menu is its right click', () => {
@@ -528,7 +467,7 @@ describe('StageBoardCard actions', () => {
   });
 
   it('shows restore as the one visible action on an archived card', () => {
-    render(<StageBoardCard session={session} nav={nav} archived />);
+    render(<StageBoardCard session={session} nav={nav} archived density="row" />);
     const restore = screen.getByLabelText('Restore');
     expect(restore.className).not.toContain('opacity-0');
     const group = screen.getByRole('group', { name: 'Session quick actions' });
@@ -543,7 +482,9 @@ describe('StageBoardCard actions', () => {
           finish = resolve;
         }),
     );
-    render(<StageBoardCard session={session} nav={nav} archived onRestore={onRestore} />);
+    render(
+      <StageBoardCard session={session} nav={nav} archived density="row" onRestore={onRestore} />,
+    );
 
     const restore = screen.getByLabelText('Restore');
     fireEvent.click(restore);
@@ -583,6 +524,7 @@ describe('StageBoardCard actions', () => {
         session={session}
         nav={nav}
         archived
+        density="row"
         onHoverEnter={onHoverEnter}
         onHoverLeave={onHoverLeave}
       />,
@@ -597,26 +539,6 @@ describe('StageBoardCard actions', () => {
       sessionId: SESSION_ID,
       anchor: screen.getByRole('article'),
     });
-  });
-
-  it('pauses the hover card on the unreachable signal, which has the only explanation', () => {
-    hooks.prFetchState = 'unreachable';
-    const onHoverLeave = vi.fn();
-    render(<StageBoardCard session={session} nav={nav} onHoverLeave={onHoverLeave} />);
-
-    fireEvent.mouseEnter(screen.getByRole('img', { name: /Couldn't reach/ }));
-
-    expect(onHoverLeave).toHaveBeenCalledTimes(1);
-  });
-
-  it('keeps the hover card armed over the empty signal slot of an unreachable card', () => {
-    hooks.prFetchState = 'unreachable';
-    const onHoverLeave = vi.fn();
-    render(<StageBoardCard session={session} nav={nav} onHoverLeave={onHoverLeave} />);
-
-    fireEvent.mouseEnter(elementOf({ node: signalSlot() }));
-
-    expect(onHoverLeave).not.toHaveBeenCalled();
   });
 
   it('lets go of the hover card when it unmounts under the pointer', () => {
@@ -646,12 +568,12 @@ describe('StageBoardCard actions', () => {
     expect(onHoverLeave).not.toHaveBeenCalled();
   });
 
-  it('leaves the hover card armed over a plain signal, the card carries its words', () => {
+  it('leaves the hover card armed over the line, the card carries its words', () => {
     hooks.isRunning = true;
     const onHoverLeave = vi.fn();
     render(<StageBoardCard session={session} nav={nav} onHoverLeave={onHoverLeave} />);
 
-    fireEvent.mouseEnter(elementOf({ node: signalSlot() }));
+    fireEvent.mouseEnter(elementOf({ node: slotOf({ name: 'card-now' }) }));
 
     expect(onHoverLeave).not.toHaveBeenCalled();
   });
@@ -677,15 +599,12 @@ describe('StageBoardCard actions', () => {
   });
 });
 
-describe('StageBoardCard in the Needs you lane', () => {
-  it('writes the reason in words and makes the round button the thing that clears it', () => {
+describe('StageBoardCard with a reason', () => {
+  it('writes the reason in words and makes the words the thing that opens its place', () => {
     hooks.stage = 'attention';
     hooks.attention = 'changes-requested';
     render(<StageBoardCard session={session} nav={nav} />);
 
-    expect(screen.getByRole('img', { name: 'Changes requested' }).textContent).toBe(
-      'Changes requested',
-    );
     fireEvent.click(screen.getByLabelText('Changes requested', { selector: 'button' }));
     expect(state.navigate).toHaveBeenCalledTimes(1);
     expect(nav.selectCard).not.toHaveBeenCalled();
@@ -701,9 +620,7 @@ describe('StageBoardCard in the Needs you lane', () => {
     render(<StageBoardCard session={session} nav={nav} />);
 
     expect(screen.queryByLabelText('Answer now')).toBeNull();
-    expect(
-      within(screen.getByRole('group', { name: 'Session quick actions' })).queryAllByRole('button'),
-    ).toHaveLength(0);
+    expect(screen.queryByRole('group', { name: 'Session quick actions' })).toBeNull();
     fireEvent.click(screen.getByLabelText('1 question for you', { selector: 'button' }));
     expect(answer).toHaveBeenCalledTimes(1);
     expect(nav.selectCard).not.toHaveBeenCalled();
@@ -718,7 +635,8 @@ describe('StageBoardCard in the Needs you lane', () => {
     render(<StageBoardCard session={session} nav={nav} />);
 
     screen.getByLabelText('Continue', { selector: 'button' });
-    expect(screen.queryByLabelText('1 question for you', { selector: 'button' })).toBeNull();
+    fireEvent.click(screen.getByLabelText('1 question for you', { selector: 'button' }));
+    expect(state.navigate).toHaveBeenCalledTimes(1);
   });
 
   it('draws no reason button outside the lane', () => {
@@ -796,15 +714,5 @@ describe('StageBoardCard with the real tooltip beside the hover card', () => {
     wait(1000);
 
     expect(tooltips()).toHaveLength(0);
-  });
-
-  it('shows the unreachable tooltip once the pointer rests on the glyph', () => {
-    hooks.prFetchState = 'unreachable';
-    render(<CardWithSurface />);
-    fireEvent.mouseEnter(screen.getByRole('article'));
-    fireEvent.mouseEnter(screen.getByRole('img', { name: /Couldn't reach/ }));
-    wait(500);
-
-    expect(tooltips()).toHaveLength(1);
   });
 });

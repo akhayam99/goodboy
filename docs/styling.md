@@ -534,12 +534,12 @@ column (`PAGE_MEASURE.agent`, the `measure` width).
 Tables and code scroll inside the column. A user message is the only filled surface of a
 transcript: a bubble that hugs its text, no border, at most 36rem and 96px clear of the
 start edge (`PANE_RHYTHM.message.user`), its time and copy button under it, in the agent
-transcript, Chat, the Ask pane and the fix run drawer. A card the system draws, such as the
-agents card, has an outline and no fill, so it never reads as your message. The rhythm is set by the parent's gap
+transcript, Chat, the Ask pane and the fix run drawer. The agents of a Lead
+are rows with no border: in a run chat only a decision is a card. The rhythm is set by the parent's gap
 (`PANE_RHYTHM.transcript`): 32px between turns, 16px between the blocks of a
-turn, 12px between paragraphs of a message. The last line sits 32px above the composer,
-the turn gap (`TRANSCRIPT_FLOOR_PX`, 24, plus the composer's 8px top), and a sent message 40px
-under the top of the view, both in `useScrollPin`.
+turn, 12px between paragraphs of a message. The last line sits 68px above the composer
+(`TRANSCRIPT_FLOOR_PX`, 60, plus the composer's 8px top), room for the line that floats over the
+box, and a sent message 40px under the top of the view, both in `useScrollPin`.
 
 **The Branch page** is one detail whose header, Ask button and every section body share the 960px
 column, so nothing moves from one section to the next. Its sections are the tab strip under its

@@ -80,7 +80,7 @@ between them instead of mixing one surface through opacity.
 | 2    | panel    | `bg-subtle`     | grouped content on the sheet                          |
 | 2b   | nested   | `bg-nested`     | a row inside a panel or a card                        |
 | 3    | inset    | `bg-muted`      | opaque rails, highlighted code rows                   |
-| 4    | raised   | `bg-elevated`   | cards: board cards                                    |
+| 4    | raised   | `bg-elevated`   | a card on a band                                      |
 | 5    | floating | `bg-floating`   | popovers, menus, centred dialogs, toasts, the palette |
 | 6    | tooltip  | `bg-floating`   | the label tooltip, one line on the floating surface   |
 
@@ -315,19 +315,8 @@ shows the current tab as a quiet `bg-selected` pill after the title. Tabs change
 page is and sit under the page title; the boxed
 `SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
 
-`ChoiceChips` is the compact choice: one wrapping row of chips for two to nine
-short answers to one question, where `ChoiceCards` is a column of cards with a
-hint. It is a horizontal `listbox` of `option` buttons, not a tablist and not a menu, with
-roving focus: one tab stop on the picked chip, the arrows (and Home and End) move
-and pick, wrapping, and the keys 1 to 9 pick by the faint number each chip
-shows (`keyScope` widens the number keys to a whole card, and a field inside it
-keeps its own typing). A chip is 28px (`min-h-7`) and wraps a long label
-instead of cutting it. The selected chip follows the selected row rule with a
-stronger border and no ring; the others sit on a hairline. The advised answer
-carries quiet `Recommended` text, never a tone. Past nine chips the numbers and their keys go away. `AutoNextAction` is
-the first use: a neutral `bg-subtle` card of about 116px (12px padding, a title
-row, a chip row, an action row, 8px gaps) whose only colour is a 6px warning
-`StatusDot` before its label, one primary and a quiet `Not now`.
+`ChoiceRows` is the compact choice of a decision in a chat: numbered rows, one marked
+([controls.md](design/controls.md#decisions)).
 
 A row that holds its own links or buttons is `InteractiveRow`: one overlay
 button stretched over the row opens it, and the inner controls sit above it.
@@ -390,8 +379,8 @@ state is a `StateDot` or a glyph in a 16px column.
   a row, so a title keeps the width of a column that row leaves blank. The Questions
   grid sets it on the question column: a waiting question has no answer line.
 - `ListGridGroup` takes an optional `mark` drawn right before its name, over
-  the rows' leading glyph column: the Sessions List puts one
-  6px `StatusDot` in the stage tone there (`stageTrackOf`), so rows keep only
+  the rows' leading glyph column: a list can put one
+  6px `StatusDot` in the tone of the group there, so rows keep only
   their state node and no row carries a track.
 - `ListGridGroup` names a group in sentence case with its count right after
   the name, like a Board lane and a sidebar group (a count alone in the last
@@ -894,8 +883,8 @@ together, and there is no arbitrary shadow.
 | ---------- | --------------------------- | ----------- | ----------------------------- | -------------------------- | -------------------------------- |
 | 0 frame    | `chrome`                    | none        | none                          | n/a                        | top bar, left column, rail       |
 | 1 sheet    | `background`                | none        | `frame-edge`                  | `frame` where chrome wraps | content, studio detail           |
-| 2 band     | `subtle` (band card, panel) | none        | none                          | `lg`                       | groups, panels on the sheet      |
-| 3 card     | `elevated`                  | none        | `border-soft`, hover `border` | `lg`                       | board cards                      |
+| 2 band     | `subtle` (band card, panel) | none        | none                          | `lg`                       | groups, panels, board cards      |
+| 3 card     | `elevated`                  | none        | `border-soft`, hover `border` | `lg`                       | a card on a band                 |
 | 4 floating | `floating`                  | `shadow-lg` | `floating-edge`               | `lg`                       | popovers, menus, toasts, dialogs |
 | 5 tooltip  | `floating`                  | `shadow-lg` | `border-soft`                 | `md`                       | label tooltips                   |
 
@@ -1164,8 +1153,8 @@ default and any `size` for a bigger mark. It has three modes. A `fraction` from
 0 to 1 draws a determinate arc that eases with `--duration-base` and
 `--ease-enter`. `isIndeterminate` draws a quarter arc that turns once per
 `--loop-spin` and stays still under reduced motion. A null `fraction` draws the
-track alone. The `tone` is neutral, warning or danger. A feature never draws its
-own ring: the usage gauge, the agent nodes of the agents card and the trace use
+track alone. The `tone` is neutral, info, success, warning or danger. A feature never draws its
+own ring: the usage gauge and the agent rows of a Lead chat use
 this one.
 
 ### Usage gauge
@@ -1810,8 +1799,8 @@ update only themselves.
   (a `WorkNode`'s ring, and every busy control through `BUSY` in
   `busyStyle.ts`: `Button`, `IconButton`, `GhostActionButton`, `CardAction`,
   `Switch`, `ListboxTrigger`, `MenuTriggerButton`; `spin-border-current` rings
-  a filled primary or danger button in its own text colour). A session card carries its tone in a
-  `ToneBar` instead, a bar inside the surface rather than a border around it,
+  a filled primary or danger button in its own text colour). A Board card carries its tone in the
+  `StatusDot` of its line about now, never in a border or a bar,
   breathing through `soft-pulse` while running. A session row in the column has
   no bar: its `WorkNode` is the sign. Needs you on the Overview, and every move
   that waits on you, takes the same strip: a neutral fill, a warning `ToneBar`
@@ -1821,7 +1810,7 @@ update only themselves.
   a state that holds and is alive: the centre dot of a running
   `WorkNode` that carries no step number, the head of a running `WorkNode`'s
   progress arc (which then replaces the centre dot), a running tool icon or
-  scout dot, a running session's `ToneBar`. On the
+  scout dot, the dot of a running Board card. On the
   rail it sits inside the `spin-border` ring, or on the arc, so the pair reads
   as one running state, not two claims. The bar for another lasting-state
   animation is high.

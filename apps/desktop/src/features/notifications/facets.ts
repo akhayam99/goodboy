@@ -1,16 +1,8 @@
-import type {
-  Notification,
-  NotificationCountBucket,
-  NotificationKind,
-  NotificationSeverity,
-} from '@goodboy/db';
+import type { Notification, NotificationCountBucket, NotificationSeverity } from '@goodboy/db';
 import { isNotificationDebt, notificationActionClass } from './actionClass';
 import { notificationBadgeOf } from './notificationBadgeOf';
-import { NOTIFICATION_SOURCES, notificationSource, type NotificationSource } from './source';
 
 export type NotificationView = 'all' | 'unread' | 'action';
-
-export type NotificationSeverityFacet = 'error' | 'warning' | 'info';
 
 export const NOTIFICATION_VIEWS = [
   'all',
@@ -18,28 +10,16 @@ export const NOTIFICATION_VIEWS = [
   'action',
 ] as const satisfies ReadonlyArray<NotificationView>;
 
-export const NOTIFICATION_SEVERITY_FACETS = [
-  'error',
-  'warning',
-  'info',
-] as const satisfies ReadonlyArray<NotificationSeverityFacet>;
-
 export type NotificationFilters = {
   readonly view: NotificationView;
-  readonly severity: NotificationSeverityFacet | null;
-  readonly source: NotificationSource | null;
 };
 
 export const NO_NOTIFICATION_FILTERS = {
   view: 'all',
-  severity: null,
-  source: null,
 } as const satisfies NotificationFilters;
 
 type NotificationFacts = {
   readonly severity: NotificationSeverity;
-  readonly kind: NotificationKind;
-  readonly hasSession: boolean;
   readonly isOwed: boolean;
   readonly read: boolean;
 };
@@ -48,13 +28,6 @@ type MatchParams = {
   readonly facts: NotificationFacts;
   readonly filters: NotificationFilters;
 };
-
-type SeverityFacetParams = {
-  readonly severity: NotificationSeverity;
-};
-
-const severityFacet = ({ severity }: SeverityFacetParams): NotificationSeverityFacet =>
-  severity === 'success' ? 'info' : severity;
 
 type ViewMatchParams = {
   readonly facts: NotificationFacts;
@@ -77,10 +50,7 @@ const matchesView = ({ facts, view }: ViewMatchParams): boolean => {
 };
 
 const matchesFilters = ({ facts, filters }: MatchParams): boolean =>
-  matchesView({ facts, view: filters.view }) &&
-  (filters.severity == null || severityFacet({ severity: facts.severity }) === filters.severity) &&
-  (filters.source == null ||
-    notificationSource({ kind: facts.kind, hasSession: facts.hasSession }) === filters.source);
+  matchesView({ facts, view: filters.view });
 
 type NotificationFactsParams = {
   readonly notification: Notification;
@@ -88,8 +58,6 @@ type NotificationFactsParams = {
 
 const notificationFacts = ({ notification }: NotificationFactsParams): NotificationFacts => ({
   severity: notification.severity,
-  kind: notification.kind,
-  hasSession: notification.sessionId != null,
   isOwed: isNotificationDebt({ notification }) && notification.actedAt === null,
   read: notification.read,
 });
@@ -100,8 +68,6 @@ type BucketFactsParams = {
 
 const bucketFacts = ({ bucket }: BucketFactsParams): NotificationFacts => ({
   severity: bucket.severity,
-  kind: bucket.kind,
-  hasSession: bucket.hasSession,
   isOwed:
     bucket.actionKind !== null &&
     notificationActionClass({ kind: bucket.actionKind }) === 'debt' &&
@@ -132,10 +98,6 @@ export type NotificationFacetCounts = {
   readonly unread: number;
   readonly matching: number;
   readonly view: Readonly<Record<NotificationView, number>>;
-  readonly severity: Readonly<Record<NotificationSeverityFacet, number>>;
-  readonly source: Readonly<Record<NotificationSource, number>>;
-  readonly workspace: number;
-  readonly all: number;
 };
 
 type CountFacetsParams = {
@@ -143,20 +105,6 @@ type CountFacetsParams = {
   readonly filters: NotificationFilters;
   readonly isWorkspaceScoped: boolean;
 };
-
-type TallyParams<T extends string> = {
-  readonly keys: ReadonlyArray<T>;
-  readonly buckets: ReadonlyArray<NotificationCountBucket>;
-  readonly matches: (params: { bucket: NotificationCountBucket; key: T }) => boolean;
-};
-
-const tally = <T extends string>({ keys, buckets, matches }: TallyParams<T>) =>
-  Object.fromEntries(
-    keys.map((key) => [
-      key,
-      buckets.reduce((sum, bucket) => sum + (matches({ bucket, key }) ? bucket.count : 0), 0),
-    ]),
-  ) as Record<T, number>;
 
 type SumParams = {
   readonly buckets: ReadonlyArray<NotificationCountBucket>;
@@ -171,33 +119,18 @@ export const countNotificationFacets = ({
   isWorkspaceScoped,
 }: CountFacetsParams): NotificationFacetCounts => {
   const scoped = isWorkspaceScoped ? buckets.filter((bucket) => bucket.inWorkspace) : buckets;
+  const countOf = ({ view }: Pick<NotificationFilters, 'view'>): number =>
+    sum({
+      buckets: scoped.filter((bucket) => matchesView({ facts: bucketFacts({ bucket }), view })),
+    });
   return {
     total: sum({ buckets: scoped }),
     unread: notificationBadgeOf({ buckets: scoped, isWorkspaceScoped: false }),
-    matching: sum({
-      buckets: scoped.filter((bucket) =>
-        matchesFilters({ facts: bucketFacts({ bucket }), filters }),
-      ),
-    }),
-    view: tally({
-      keys: NOTIFICATION_VIEWS,
-      buckets: scoped,
-      matches: ({ bucket, key }) =>
-        matchesFilters({ facts: bucketFacts({ bucket }), filters: { ...filters, view: key } }),
-    }),
-    severity: tally({
-      keys: NOTIFICATION_SEVERITY_FACETS,
-      buckets: scoped,
-      matches: ({ bucket, key }) =>
-        matchesFilters({ facts: bucketFacts({ bucket }), filters: { ...filters, severity: key } }),
-    }),
-    source: tally({
-      keys: NOTIFICATION_SOURCES,
-      buckets: scoped,
-      matches: ({ bucket, key }) =>
-        matchesFilters({ facts: bucketFacts({ bucket }), filters: { ...filters, source: key } }),
-    }),
-    workspace: sum({ buckets: buckets.filter((bucket) => bucket.inWorkspace) }),
-    all: sum({ buckets }),
+    matching: countOf(filters),
+    view: {
+      all: countOf({ view: 'all' }),
+      unread: countOf({ view: 'unread' }),
+      action: countOf({ view: 'action' }),
+    },
   };
 };

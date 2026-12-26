@@ -56,7 +56,7 @@ const renderLines = ({ view, onOpenChild = vi.fn() }: RenderParams) => {
 };
 
 describe('AutoDelegationLines', () => {
-  it('shows a running child as a live card: role, task, state word, opening by the card', () => {
+  it('shows a running child as a live card: role, task, news, opening by the card', () => {
     const onOpenChild = vi.fn();
     renderLines({
       view: aView({
@@ -71,7 +71,7 @@ describe('AutoDelegationLines', () => {
     expect(within(line).getByText('Implementer')).toBeDefined();
     expect(within(line).getByText('work for impl')).toBeDefined();
     expect(within(line).queryByText(/Reserved up to/)).toBeNull();
-    within(line).getByText('Running');
+    within(line).getByText('Working');
     fireEvent.click(within(line).getByRole('button', { name: /^Open / }));
     expect(onOpenChild).toHaveBeenCalledWith('agent-impl');
   });
@@ -198,7 +198,7 @@ describe('AutoDelegationLines', () => {
       }),
     });
 
-    expect(screen.getByText('revising v2')).toBeDefined();
+    expect(screen.getByText('Revising v2')).toBeDefined();
   });
 });
 
@@ -263,13 +263,12 @@ describe('the one confirm row of a batch of force pushes', () => {
   it('names every branch once and offers one Force push and one Do not push', () => {
     renderPushes();
 
-    expect(screen.getAllByRole('group', { name: 'Confirm the force push' })).toHaveLength(1);
+    expect(screen.getAllByRole('group', { name: 'Force push 2 branches?' })).toHaveLength(1);
     expect(
       screen.getByText(
         'harborline/fix-ledger, harborline/fix-notify. Each earlier version is kept as a backup.',
       ),
     ).toBeDefined();
-    screen.getByText('Force push 2 branches?');
   });
 
   it('says on the row what differs for one branch', () => {
@@ -346,7 +345,7 @@ describe('the one confirm row of a batch of force pushes', () => {
       }),
     });
 
-    expect(screen.queryByRole('group', { name: 'Confirm the force push' })).toBeNull();
+    expect(screen.queryByRole('group', { name: /^Force push/ })).toBeNull();
   });
 });
 
@@ -404,7 +403,7 @@ describe('the live child card', () => {
     renderLines({ view: aView({ phase: 'done', delegations: [SETTLED_PLAN] }), onOpenChild });
     const row = screen.getByRole('listitem');
     within(row).getByText('A three part plan.');
-    expect(row.querySelector('[data-agents-state="done"]')?.textContent).toBe('Done');
+    expect(row.querySelector('[data-agents-row]')?.getAttribute('data-state')).toBe('done');
     expect(within(row).getAllByRole('button', { name: /^Open / })).toHaveLength(1);
     expect(within(row).queryByText('Open')).toBeNull();
     fireEvent.click(within(row).getByRole('button', { name: /^Open / }));

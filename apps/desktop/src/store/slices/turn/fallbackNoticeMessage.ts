@@ -24,6 +24,8 @@ const reasonFor = ({ failure }: { readonly failure: TurnFailureKind }): string =
       return 'runs a CLI too old for this model';
     case 'timeout':
       return 'took too long';
+    case 'read_only_unheld':
+      return "can't hold Read only here";
     case 'other':
       return 'failed';
     default: {

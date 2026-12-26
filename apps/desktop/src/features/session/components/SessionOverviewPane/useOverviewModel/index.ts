@@ -23,6 +23,8 @@ import { sessionSettleOf } from '../../../../../store/slices/session-view/settle
 import { inPlaceFoldersOf } from '../../../../../store/slices/project-mounts/inPlaceFoldersOf';
 import { useBranchNotes } from '../../../../resolve/notes/useBranchNotes';
 import { useBranchBoard } from '../../BranchList/useBranchBoard';
+import { leadWaitsOf } from '../leadWaitsOf';
+import { toldAgentIdsOf } from '../toldAgentIdsOf';
 import { needsYouItemsOf } from '../needsYouItemsOf';
 import { nowItemsOf } from '../nowItemsOf';
 import { questionNoteOf } from '../questionNoteOf';
@@ -69,11 +71,6 @@ export const useOverviewModel = ({ session }: Params) => {
   const browserAsk = useAppStore((state) =>
     isArchived ? null : (waitingLendsOf({ lends: state.browserLends[sessionId] })[0] ?? null),
   );
-  const needsYou = useMemo(
-    () =>
-      needsYouItemsOf({ moves: moves.needsYou, questions: looseQuestions, permission, browserAsk }),
-    [browserAsk, looseQuestions, moves.needsYou, permission],
-  );
   const { facts } = useBranchFacts({ sessionId, groups });
   const detailByMountId = useBranchDetails({ sessionId, facts });
   const branches = useMemo(
@@ -85,6 +82,32 @@ export const useOverviewModel = ({ session }: Params) => {
     [branches.finished, branches.live],
   );
   const board = useBranchBoard({ session, entries });
+  const leadWaits = useMemo(
+    () =>
+      isArchived
+        ? EMPTY_ARRAY
+        : leadWaitsOf({
+            leads: board.leads,
+            views: model.autoTrees,
+            toldAgentIds: toldAgentIdsOf({
+              cards: moves.needsYou,
+              questions: looseQuestions,
+              permission,
+            }),
+          }),
+    [board.leads, isArchived, looseQuestions, model.autoTrees, moves.needsYou, permission],
+  );
+  const needsYou = useMemo(
+    () =>
+      needsYouItemsOf({
+        moves: moves.needsYou,
+        questions: looseQuestions,
+        permission,
+        leadWaits,
+        browserAsk,
+      }),
+    [browserAsk, leadWaits, looseQuestions, moves.needsYou, permission],
+  );
   const nowModel = useNowModel({ sessionId, groups });
   const now = useMemo(() => nowItemsOf({ model: nowModel }), [nowModel]);
   const projectByMount = useMemo(

@@ -156,6 +156,21 @@ export const useStoryBring = (): SceneStatus => {
       setIsLanded(true);
       void leave();
     };
+    let isOpeningTools = false;
+    const openTools = async (): Promise<void> => {
+      if (isOpeningTools) {
+        return;
+      }
+      isOpeningTools = true;
+      const isOpen = await waitUntil({
+        isDone: () => document.querySelector(TOOLS_STEP) !== null,
+        isCancelled: () => isDisposed || isLeavingRef.current,
+      });
+      isOpeningTools = false;
+      if (isOpen) {
+        window.setTimeout(connectStoryTools, TOOLS_SETTLE_MS);
+      }
+    };
     const connectLinear = async (): Promise<void> => {
       const isTyped = await waitUntil({
         isDone: () => typeExampleKey({ root: document }),
@@ -223,7 +238,7 @@ export const useStoryBring = (): SceneStatus => {
           return;
         }
         if (event.target.closest(OPEN_TOOLS) !== null) {
-          window.setTimeout(connectStoryTools, TOOLS_SETTLE_MS);
+          void openTools();
           return;
         }
         if (event.target.closest(LINEAR_CONNECT) !== null) {

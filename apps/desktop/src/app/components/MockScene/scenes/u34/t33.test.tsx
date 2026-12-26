@@ -26,11 +26,11 @@ describe('the u34 skeleton scenes', () => {
     ).toBeNull();
   });
 
-  it('draws the column skeleton as one status with card-height blocks', () => {
+  it('draws the session level and the Archive row while they load', () => {
     const Scene = U34_T33_SCENES['u34-t34-column-loading'];
     render(<Scene />);
 
-    screen.getByRole('status', { name: 'Loading sessions' });
+    screen.getByRole('status', { name: 'Loading the archive' });
     const level = screen.getByRole('status', { name: 'Loading session' });
     expect(
       [...level.querySelectorAll('[data-level-card]')].map((card) =>

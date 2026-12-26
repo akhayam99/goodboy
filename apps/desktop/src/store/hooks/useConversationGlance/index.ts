@@ -43,6 +43,7 @@ export const useConversationGlance = ({ sessionId, agent, autoView }: Params): G
             view: autoView,
             rootTurn: turnState,
             isEnded: endedAgentIds.has(agent.id),
+            isAgentAsking: permissions.some((ask) => ask.agentId !== agent.id),
           }),
     askSentence,
   });

@@ -10,30 +10,39 @@ export type RecentRow = Readonly<{
   entry: TimelineTopLevelEntry | null;
 }>;
 
-type Params = {
+type Told = Readonly<{
+  isWorkTold: boolean;
+  isAskTold: boolean;
+}>;
+
+type Params = Told & {
   readonly items: ReadonlyArray<SpineItem>;
   readonly limit: number;
 };
 
-const TOLD_ABOVE: ReadonlySet<SpineState> = new Set<SpineState>([
-  'running',
-  'queued',
-  'needsYou',
-  'needsApproval',
-]);
+type StateParams = Told & {
+  readonly state: SpineState;
+};
 
-type RowParams = {
+const isToldAbove = ({ state, isWorkTold, isAskTold }: StateParams): boolean => {
+  if (state === 'running') {
+    return isWorkTold;
+  }
+  return isAskTold && (state === 'needsYou' || state === 'needsApproval');
+};
+
+type RowParams = Told & {
   readonly item: SpineItem;
 };
 
-const recentRowOf = ({ item }: RowParams): RecentRow | null => {
+const recentRowOf = ({ item, isWorkTold, isAskTold }: RowParams): RecentRow | null => {
   if (item.kind === 'day') {
     return null;
   }
   if (item.kind === 'fact') {
     return { id: item.id, text: item.text, atMs: item.atMs, agentId: null, entry: item.entry };
   }
-  if (TOLD_ABOVE.has(item.state)) {
+  if (isToldAbove({ state: item.state, isWorkTold, isAskTold })) {
     return null;
   }
   return {
@@ -45,10 +54,15 @@ const recentRowOf = ({ item }: RowParams): RecentRow | null => {
   };
 };
 
-export const recentRowsOf = ({ items, limit }: Params): ReadonlyArray<RecentRow> =>
+export const recentRowsOf = ({
+  items,
+  limit,
+  isWorkTold,
+  isAskTold,
+}: Params): ReadonlyArray<RecentRow> =>
   items
     .flatMap((item) => {
-      const row = recentRowOf({ item });
+      const row = recentRowOf({ item, isWorkTold, isAskTold });
       return row === null ? [] : [row];
     })
     .slice(0, limit);

@@ -40,7 +40,7 @@ const modelOf = ({ approval }: ModelParams): AutoPlanApprovalModel => ({
 describe('AutoPlanToolbar', () => {
   it('shows the approve button while a plan waits for approval', () => {
     render(<AutoPlanToolbar model={modelOf({ approval: NEEDS })} />);
-    expect(screen.queryByRole('button', { name: 'Approve and start Build' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Approve and build' })).not.toBeNull();
   });
 
   it('shows no approve button and no ask button when no approval is needed', () => {

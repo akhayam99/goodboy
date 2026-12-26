@@ -19,6 +19,7 @@ export type LeadStopFacts = Readonly<{
   isBlockRecovered?: boolean;
   isChildLive?: boolean;
   hasOpenAsk?: boolean;
+  isAgentAsking?: boolean;
 }>;
 
 type StateParams = {
@@ -41,6 +42,7 @@ export const leadStopOf = ({
   isBlockRecovered = false,
   isChildLive = false,
   hasOpenAsk = false,
+  isAgentAsking = false,
 }: LeadStopFacts): LeadStopState => {
   if (phase === 'stopping') {
     return stopStateOf({ stop: 'stopped', reason: 'stopping' });
@@ -56,6 +58,9 @@ export const leadStopOf = ({
       return stopStateOf({ stop: 'resting', reason: 'recovered' });
     }
     return stopStateOf({ stop: 'waitsForYou', reason: isPausedAtLimit ? 'limit' : 'failed' });
+  }
+  if (isAgentAsking && !isPlanReady) {
+    return stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
   }
   if (isHeld && (phase === 'done' || phase === 'answering' || phase === 'waiting')) {
     return isRootTurnLive

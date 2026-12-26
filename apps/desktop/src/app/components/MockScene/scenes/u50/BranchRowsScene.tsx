@@ -232,6 +232,7 @@ export const BranchRowsScene = ({ theme }: Props) => {
       board,
       entryByRowId: new Map([...live, ...finished].map((entry) => [entry.fact.mountId, entry])),
       newRowIds: new Set([mountIdOf({ id: 'ready' })]),
+      leads: [],
     };
   }, []);
   if (!isReady) {

@@ -15,6 +15,7 @@ import { runKindLineOf } from './startKind/runKindLineOf';
 import type { DotState } from '@goodboy/ui';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { autoDotOf } from '../auto/autoDotOf';
+import { isAgentAskingOf } from '../auto/isAgentAskingOf';
 import { autoTreeWordOf } from '../auto/autoTreeWordOf';
 import {
   agentKindPalette,
@@ -150,6 +151,7 @@ type AutoRowParams = {
   readonly agents: ReadonlyArray<Agent>;
   readonly autoViews: ReadonlyArray<AutoTreeView>;
   readonly rootTurns: Params['rootTurns'];
+  readonly turnByAgentId: Params['turnByAgentId'];
   readonly route: RunRoute | null;
   readonly places: Readonly<Record<string, string>>;
   readonly endedAgentIds: ReadonlySet<AgentId>;
@@ -176,10 +178,16 @@ type TreeFaceParams = {
   readonly view: AutoTreeView;
   readonly turn: TurnState | null;
   readonly isEnded: boolean;
+  readonly turnByAgentId: Params['turnByAgentId'];
 };
 
-const treeFaceOf = ({ view, turn, isEnded }: TreeFaceParams): FaceParams => {
-  const { state, run, word } = autoTreeWordOf({ view, rootTurn: turn, isEnded });
+const treeFaceOf = ({ view, turn, isEnded, turnByAgentId }: TreeFaceParams): FaceParams => {
+  const { state, run, word } = autoTreeWordOf({
+    view,
+    rootTurn: turn,
+    isEnded,
+    isAgentAsking: isAgentAskingOf({ view, turnOf: ({ agentId }) => turnByAgentId.get(agentId) }),
+  });
   return { dot: autoDotOf({ state }), run, word };
 };
 
@@ -190,6 +198,7 @@ const autoRowOf = ({
   agents,
   autoViews,
   rootTurns,
+  turnByAgentId,
   route,
   places,
   endedAgentIds,
@@ -199,7 +208,7 @@ const autoRowOf = ({
   const face =
     view === undefined
       ? agentFaceOf({ agent: root, turn: rootTurns[root.id], isEnded })
-      : treeFaceOf({ view, turn: rootTurns[root.id] ?? null, isEnded });
+      : treeFaceOf({ view, turn: rootTurns[root.id] ?? null, isEnded, turnByAgentId });
   const children = descendantAgentsOf({ agents, rootId: root.id });
   const agentIds = [root.id, ...children.map((child) => child.id)];
   return {
@@ -336,6 +345,7 @@ export const sessionRunsOf = ({
         agents,
         autoViews,
         rootTurns,
+        turnByAgentId,
         route: routes[agent.id] ?? null,
         places: commentPlaces,
         endedAgentIds,

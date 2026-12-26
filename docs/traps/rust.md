@@ -70,7 +70,7 @@ On macOS the main window hides instead of closing, because it hosts the Auto run
 The native Quit item ends the process with no question, so the menu bar has its own row (`Row::Quit`) and `app_quit.rs` decides:
 
 1. Rust counts the live turns of the process, so agents of every window count (`LiveTurns::count`). None: it exits.
-2. It emits `goodboy://quit-ask` to the window in front, or shows the main one first. The page answers with `app_quit_claim` before it draws `AppQuitSheet`. No answer in 2 seconds: it exits.
-3. `app_quit_confirm` emits `goodboy://quit-stop`. Each window stops its agents as stopped by you and calls `app_quit_stopped`. Rust exits when all did, or after 5 seconds.
+2. It emits `goodboy://quit-ask` with the id of this ask to the window in front, or shows the main one first. The page answers with `app_quit_claim` and the same id before it draws `AppQuitSheet`. An answer with an older id, or from another window, does not count. No answer in 2 seconds: it exits.
+3. `app_quit_confirm` emits `goodboy://quit-stop`. Each window stops its agents as stopped by you and calls `app_quit_stopped` only when none is left. Rust exits when all did, or after 5 seconds.
 
 A second ⌘Q asks again with a new 2 seconds, so a page that froze under the question is left too. Quit from the Dock, a log out and a shutdown come as `terminate:` and an update as a relaunch: none passes this row, and `drain_child_processes` handles them as before.

@@ -25,14 +25,14 @@ describe('traceWaitsForOf', () => {
   it('names the earlier step that still runs', () => {
     const running = aStep({ key: 'b', step: '2', role: 'tester', state: 'running', at: 2_000 });
     expect(lastWaitOf({ delegations: [aStep({ key: 'a', step: '1' }), running, waiting] })).toBe(
-      'Waits for Tester',
+      'After the Tester',
     );
   });
 
   it('names no failed step that a later agent has fixed', () => {
     const failed = aStep({ key: 'a', step: '1', at: 1_000, verdict: 'not_ok', needs: 'a fix' });
     const fixer = aStep({ key: 'b', step: '2', at: 2_000 });
-    expect(lastWaitOf({ delegations: [failed, waiting] })).toBe('Waits for Implementer');
+    expect(lastWaitOf({ delegations: [failed, waiting] })).toBe('After the Implementer');
     expect(lastWaitOf({ delegations: [failed, fixer, waiting] })).toBeNull();
   });
 
@@ -50,6 +50,6 @@ describe('traceWaitsForOf', () => {
       throw new Error('no trace');
     }
     expect(traceWaitsForOf({ node: first, all })).toBeNull();
-    expect(traceWaitsForOf({ node: third, all })).toBe('Starts after step 2');
+    expect(traceWaitsForOf({ node: third, all })).toBe('After step 2');
   });
 });

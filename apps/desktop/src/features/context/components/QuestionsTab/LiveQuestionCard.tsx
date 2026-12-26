@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useContext, useEffect, useRef } from 'react';
 import { appScrollIntoView } from '@goodboy/ui';
 import type { Agent, OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
-import { classifyAgent } from '../../../session/agent-kind';
+import { useAskerLine } from '../../../../store/hooks/useAskerLine';
+import { DecisionListContext } from '../../../decisions/decisionListContext';
 import { useAnswerQuestion } from '../../hooks/useAnswerQuestion';
 import { useOfferAnswerUndo } from '../../hooks/useOfferAnswerUndo';
 import {
@@ -22,6 +23,7 @@ type Props = {
   readonly sessionId: SessionId;
   readonly variant: 'full' | 'compact';
   readonly isDocked?: boolean;
+  readonly look?: 'page' | 'row';
   readonly isFramed?: boolean;
   readonly note?: string | null;
   readonly pager?: QuestionPagerModel | null;
@@ -38,6 +40,7 @@ export const LiveQuestionCard = ({
   sessionId,
   variant,
   isDocked = false,
+  look = 'page',
   isFramed = true,
   note = null,
   pager = null,
@@ -70,11 +73,10 @@ export const LiveQuestionCard = ({
     anchorKey: `question-card:${question.id}`,
   });
 
-  const kindOverride = useAppStore((state) =>
-    question.createdByAgentId == null
-      ? null
-      : (state.agentKindOverride?.[question.createdByAgentId] ?? null),
-  );
+  const askerLine = useAskerLine({ sessionId, agentId: question.createdByAgentId ?? null });
+  const list = useContext(DecisionListContext);
+  const clearDraft = useOpenQuestions((state) => state.clearDraft);
+
   const asker =
     question.createdByAgentId == null
       ? null
@@ -102,11 +104,14 @@ export const LiveQuestionCard = ({
     if (!isFocusTarget) {
       return;
     }
+    list?.choose({ id: `question:${question.id}` });
     const root = rootRef.current;
     appScrollIntoView({ element: root, behavior: 'smooth', block: 'center' });
-    root?.querySelector<HTMLElement>('[data-question-card]')?.focus({ preventScroll: true });
+    root
+      ?.querySelector<HTMLElement>('[data-question-card], [data-decision]')
+      ?.focus({ preventScroll: true });
     clearQuestionFocus();
-  }, [clearQuestionFocus, isFocusTarget]);
+  }, [clearQuestionFocus, isFocusTarget, list, question.id]);
   const age = formatAge({ from: question.createdAt, now });
 
   const handleAnswer = useCallback(() => {
@@ -134,11 +139,12 @@ export const LiveQuestionCard = ({
         question={question}
         variant={variant}
         isDocked={isDocked}
+        look={look}
+        askerLine={note ?? askerLine}
+        onClear={() => clearDraft(question.id)}
         isFramed={isFramed}
-        note={note}
         state={state}
         askerName={asker?.name ?? null}
-        askerKind={asker === null ? null : classifyAgent({ agent: asker, override: kindOverride })}
         age={age}
         draft={draft}
         pager={pager}

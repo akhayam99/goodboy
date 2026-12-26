@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -55,24 +55,19 @@ const mount = async (): Promise<HTMLElement> => {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(SETTLE_MS);
   });
-  const dock = document.querySelector<HTMLElement>('[data-conversation-dock]');
-  if (dock === null) {
-    throw new Error('no dock');
-  }
-  return dock;
+  return screen.getByRole('group', { name: 'Where should the payment retry live?' });
 };
 
 describe('the u47 Lead asks scene', () => {
-  it('docks the Lead question as an answer field, under a composer that names the Lead', async () => {
-    const dock = await mount();
+  it('asks the Lead question in the chat, over a composer that names the Lead', async () => {
+    const card = await mount();
 
-    within(dock).getByText('Where should the payment retry live?');
-    within(dock).getAllByRole('button', { name: 'Answer' });
+    within(card).getAllByRole('button', { name: 'Answer' });
     expect(
-      within(dock).queryAllByRole('radio').length +
-        within(dock).queryAllByRole('textbox', { name: 'Your answer' }).length,
+      within(card).queryAllByRole('radio').length +
+        within(card).queryAllByRole('textbox', { name: 'Your answer' }).length,
     ).toBeGreaterThan(0);
     const composer = document.querySelector<HTMLTextAreaElement>('[data-composer-field] textarea');
-    expect(composer?.placeholder).toBe('Message Lead');
+    expect(composer?.placeholder).toBe('Message the Lead');
   });
 });

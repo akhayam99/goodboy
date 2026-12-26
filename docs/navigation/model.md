@@ -12,13 +12,12 @@
   landed on; every capability stays one step away.
 - **The Board frame.** The Board is the one list across sessions: no List view, no
   switch, no stored page view. Its title row, its **Filter** (`SessionFilterPopover`,
-  "N hidden · Clear"), the five lanes and the cards are in
+  "N hidden · Clear"), the four lanes and the cards are in
   [features/board.md](../features/board.md). The filter writes the one
   `SessionViewPrefs` record; a view menu never changes data.
 - **Board geometry.** Header and lanes share one frame centred in the pane, so the
-  title starts on the first lane's edge. `boardLanesOf` picks how many lanes fit, and
-  `laneWidthOf` is the one lane width, which the Needs you cards read too. A card's
-  stage track is `stageTrackOf`, its one signal `boardSignalOf`.
+  title starts on the first lane's edge. `boardLayoutOf` gives the one lane width and says
+  when the four lanes scroll. A card's line about now is `cardNowOf`.
 - Repository state lives in the Projects section of the workspace selector
   (`RepoEntry`), and New session is the row under that selector on the places rail. The Board door works from every place, the
   draft included.

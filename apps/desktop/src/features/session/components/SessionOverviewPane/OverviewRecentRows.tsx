@@ -10,6 +10,8 @@ import { recentRowsOf } from './recentRowsOf';
 
 type Props = {
   readonly session: Session;
+  readonly isWorkTold: boolean;
+  readonly isAskTold: boolean;
 };
 
 const RECENT_ROWS = 3;
@@ -17,7 +19,7 @@ const NO_MOUNTS: ReadonlyArray<never> = [];
 const NO_MOUNT_IDS: ReadonlySet<string> = new Set();
 const NO_ENTRIES: ReadonlyArray<never> = [];
 
-export const OverviewRecentRows = ({ session }: Props) => {
+export const OverviewRecentRows = ({ session, isWorkTold, isAskTold }: Props) => {
   const sessionId = session.id;
   const mounts = useAppStore((s) => s.sessionProjectMounts[sessionId] ?? NO_MOUNTS);
   const drawnSessionId = useDeferredValue<SessionId | null>(sessionId, null);
@@ -30,7 +32,10 @@ export const OverviewRecentRows = ({ session }: Props) => {
     focusAgentId: null,
     extraEntries: NO_ENTRIES,
   });
-  const recent = useMemo(() => recentRowsOf({ items: spine.all, limit: RECENT_ROWS }), [spine.all]);
+  const recent = useMemo(
+    () => recentRowsOf({ items: spine.all, limit: RECENT_ROWS, isWorkTold, isAskTold }),
+    [isAskTold, isWorkTold, spine.all],
+  );
   if (drawnSessionId !== sessionId || (!spine.isLoaded && spine.all.length === 0)) {
     return <SkeletonRows label="Loading the activity" count={RECENT_ROWS} />;
   }
@@ -46,14 +51,16 @@ export const OverviewRecentRows = ({ session }: Props) => {
                 onClick={target?.open}
                 title={target?.label}
                 {...(menu !== null && { menu })}
-                className="relative -left-3 min-h-8 w-[calc(100%+24px)] min-w-0 items-center gap-default px-3"
+                className="relative -left-3 min-h-8 w-[calc(100%+24px)] min-w-0 shrink-0 items-center gap-default px-3"
               >
                 <TruncatedText className="min-w-0 flex-1 text-ui text-foreground">
                   {row.text}
                 </TruncatedText>
-                <span className="shrink-0 text-meta text-faint-foreground">
-                  <RelativeTime iso={new Date(row.atMs).toISOString()} />
-                </span>
+                {row.atMs > 0 ? (
+                  <span className="shrink-0 text-meta text-faint-foreground">
+                    <RelativeTime iso={new Date(row.atMs).toISOString()} />
+                  </span>
+                ) : null}
               </SelectableRow>
             )}
           </ActivityRunMenu>

@@ -65,7 +65,7 @@ export {
   BOARD_LANE_GAP_PX,
   BOARD_LANE_MAX_REM,
   BOARD_LANE_MIN_REM,
-  BOARD_LANE_SCROLL_MIN_REM,
+  BOARD_LANE_SCROLL_MAX_REM,
   PANE_RHYTHM,
   SPACE_PX,
 } from './paneRhythm';
@@ -544,11 +544,10 @@ export {
   type ChoiceCardOption,
   type ChoiceCardsProps,
 } from './components/ChoiceCards';
-export {
-  ChoiceChips,
-  type ChoiceChipOption,
-  type ChoiceChipsProps,
-} from './components/ChoiceChips';
+export { ChoiceRow, type ChoiceRowKind, type ChoiceRowProps } from './components/ChoiceRow';
+export { ChoiceRows, type ChoiceRowOption, type ChoiceRowsProps } from './components/ChoiceRows';
+export { DecisionCard, type DecisionCardProps } from './components/DecisionCard';
+export { FoldLine, type FoldLineProps } from './components/FoldLine';
 export { KeyHint, type KeyHintProps } from './components/KeyHint';
 export { KeyFooter, type KeyFooterHint, type KeyFooterProps } from './components/KeyFooter';
 export { TOP_BAR_CONTROL } from './topBarControl';

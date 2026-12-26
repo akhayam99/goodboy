@@ -10,7 +10,13 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { EMPTY_DURATION_HISTORY } from '@goodboy/core/estimates';
 import type { AutoDelegation, AutoPhase } from '@goodboy/db';
-import { brandId, type AgentId, type WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type IsoDateTime,
+  type ProviderRunId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { aSession, anAgent } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../shared/components/Toast';
 import {
@@ -19,7 +25,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { ConversationDock } from '../../chat/components/ConversationDock';
+import { TailUnderTest } from '../../chat/components/ConversationTail/testing/TailUnderTest';
 import { ObjectMenuProvider } from '../../actions/components/ObjectMenuProvider';
 import { WorkTimeProvider } from '../../workTreeModel/components/WorkTimeProvider';
 import { autoGroupOf } from '../autoGroupOf';
@@ -85,9 +91,10 @@ const nextOf = ({
 type MountParams = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly phase: AutoPhase;
+  readonly onOpenChild?: (agentId: AgentId) => void;
 };
 
-const cardOf = ({ delegations, phase }: MountParams) => {
+const cardOf = ({ delegations, phase, onOpenChild = vi.fn() }: MountParams) => {
   const view = aView({ phase, delegations: [...delegations] });
   useAppStore.setState({
     autoTreeViews: { [FIXTURE_SESSION]: [view] },
@@ -109,7 +116,7 @@ const cardOf = ({ delegations, phase }: MountParams) => {
               view={view}
               delegations={delegations}
               agents={[]}
-              onOpenChild={vi.fn()}
+              onOpenChild={onOpenChild}
               onOpenArtifact={vi.fn()}
             />
           </AutoTurnCard>
@@ -144,15 +151,13 @@ const dockOf = ({ delegations, phase, childKey, status = 'failed' }: DockParams)
     autoTreeViews: { [session.id]: [aView({ phase, delegations: [...delegations] })] },
   });
   render(
-    <ConversationDock
+    <TailUnderTest
       session={session}
       agentId={brandId<AgentId>({ value: `agent-${childKey}` })}
       lead={null}
       hasAsks={false}
-      isMessageTyped={false}
       live={null}
       stop={null}
-      isStopArmed={false}
       failure={null}
     />,
   );
@@ -162,7 +167,7 @@ const dockOf = ({ delegations, phase, childKey, status = 'failed' }: DockParams)
 const RETRY = { name: 'Retry' } as const;
 
 describe('a failed child the Lead is acting on', () => {
-  it('says Running, paints no row red and names each replacement while an agent runs', () => {
+  it('keeps one row that says which try it is, and paints nothing red while it runs', () => {
     const delegations = [
       failedOf({ key: 'a', at: 1_000 }),
       nextOf({
@@ -175,26 +180,72 @@ describe('a failed child the Lead is acting on', () => {
       nextOf({ key: 'c', at: 4_000, replaces: 'delegation-b', state: 'running' }),
     ];
     render(cardOf({ delegations, phase: 'waiting' }));
-    fireEvent.click(screen.getByRole('button', { name: '2 earlier tries' }));
 
-    screen.getByText('Running');
-    expect(screen.queryByText('Failed')).toBeNull();
+    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(1);
     expect(document.querySelector('[data-state="failed"]')).toBeNull();
-    expect(screen.getAllByText(/The Lead replaced it with/)).toHaveLength(2);
-    screen.getByText('0 of 1 done');
-    screen.getByRole('button', { name: 'Hide earlier tries' });
+    expect(screen.queryByText(/Failed/)).toBeNull();
+    screen.getByRole('button', { name: '3rd try' });
   });
 
-  it('folds the replaced attempts into one row that opens', () => {
+  it('opens the reason of each earlier try under the row, with a way to that try', () => {
+    const onOpenChild = vi.fn();
     const delegations = [
       failedOf({ key: 'a', at: 1_000 }),
       nextOf({ key: 'b', at: 2_000, replaces: 'delegation-a', state: 'running' }),
     ];
+    render(cardOf({ delegations, phase: 'waiting', onOpenChild }));
+    const more = screen.getByRole('button', { name: '2nd try' });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(more);
+
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    screen.getByText("Its model isn't available on this account. The Lead started it again.");
+    fireEvent.click(screen.getByRole('button', { name: 'Open that try' }));
+    expect(onOpenChild).toHaveBeenCalledExactlyOnceWith('agent-a');
+  });
+
+  it('says The Lead is on it and offers no Retry on the row while the run goes on', () => {
+    const delegations = [
+      failedOf({ key: 'a', at: 1_000 }),
+      { ...nextOf({ key: 'b', at: 2_000, state: 'running' }), role: 'tester' },
+    ];
     render(cardOf({ delegations, phase: 'waiting' }));
 
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: '1 earlier try' }));
-    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(2);
+    screen.getByText("Its model isn't available on this account. The Lead is on it.");
+    expect(screen.queryByRole('button', RETRY)).toBeNull();
+  });
+
+  it('retries a failed row once the run is at rest, and once only', async () => {
+    const continueStoppedAgent = vi.fn(() => new Promise<undefined>(() => undefined));
+    useAppStore.setState({ continueStoppedAgent });
+    render(cardOf({ delegations: [failedOf({ key: 'a', at: 1_000 })], phase: 'answering' }));
+    const retry = screen.getByRole('button', RETRY);
+
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    fireEvent.click(retry);
+
+    expect(continueStoppedAgent).toHaveBeenCalledExactlyOnceWith({
+      sessionId: FIXTURE_SESSION,
+      agentId: 'agent-a',
+    });
+  });
+
+  it('offers no Retry on the row while the Lead turn runs', () => {
+    useAppStore.setState({
+      agentTurnState: {
+        [ROOT_ID]: {
+          kind: 'running',
+          runId: brandId<ProviderRunId>({ value: 'run-lead' }),
+          startedAt: brandId<IsoDateTime>({ value: '2026-10-13T12:00:00.000Z' }),
+        },
+      },
+    });
+    render(cardOf({ delegations: [failedOf({ key: 'a', at: 1_000 })], phase: 'answering' }));
+
+    expect(screen.queryByRole('button', RETRY)).toBeNull();
   });
 
   it('shows Lead is handling it, and no Retry on the page, while the run waits on another agent', () => {
@@ -298,30 +349,21 @@ describe('a failed child the Lead is acting on', () => {
     expect(second.container.textContent).toBe(firstText);
   });
 
-  it.each([
-    { phase: 'blocked' as const, text: 'The Lead replaced it with', state: 'retried' },
-    {
-      phase: 'waiting' as const,
-      text: 'The Lead is still working on this step.',
-      state: 'leadHandling',
-    },
-  ])('gives the rail and the chat card one state ($state)', ({ phase, text, state }) => {
-    const delegations =
-      state === 'retried'
-        ? [
-            failedOf({ key: 'a', at: 1_000 }),
-            nextOf({ key: 'b', at: 2_000, replaces: 'delegation-a', state: 'running' }),
-          ]
-        : [failedOf({ key: 'a', at: 1_000 }), nextOf({ key: 'b', at: 2_000, state: 'running' })];
+  it('gives the rail and the chat row one state while the Lead is on it', () => {
+    const delegations = [
+      failedOf({ key: 'a', at: 1_000 }),
+      nextOf({ key: 'b', at: 2_000, state: 'running' }),
+    ];
     const rail = autoGroupOf({
-      view: aView({ phase, delegations: [...delegations] }),
+      view: aView({ phase: 'waiting', delegations }),
       agents: [],
       now: 10_000,
     })?.children[0]?.state;
-    render(cardOf({ delegations, phase }));
-    fireEvent.click(screen.queryByRole('button', { name: /earlier tr/ }) ?? document.body);
+    render(cardOf({ delegations, phase: 'waiting' }));
 
-    expect(rail).toBe(state);
-    expect(document.body.textContent).toContain(text);
+    expect(rail).toBe('leadHandling');
+    expect(
+      document.querySelector('[data-agents-row="delegation-a"]')?.getAttribute('data-state'),
+    ).toBe(rail);
   });
 });

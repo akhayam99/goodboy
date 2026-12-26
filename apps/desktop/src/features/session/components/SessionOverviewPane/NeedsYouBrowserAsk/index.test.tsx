@@ -84,6 +84,7 @@ const show = ({ lend = LEND }: ShowParams = {}) =>
         moves: [],
         questions: [],
         permission: null,
+        leadWaits: [],
         browserAsk: lend,
       }).map((item) => ({ item, isGone: false }))}
       mode="free"

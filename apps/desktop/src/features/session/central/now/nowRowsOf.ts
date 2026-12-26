@@ -54,6 +54,8 @@ type GroupParams = {
 
 const LEAD = 'Lead';
 
+const WORKING = 'Working';
+
 const nowFamilyOf = ({ group }: GroupParams): Family => {
   switch (group.kind) {
     case 'auto':
@@ -116,6 +118,7 @@ export const nowRowsOf = ({ groups, work, writerWaits, nounById }: Params): NowM
   const rows: Array<NowRow> = [];
   for (const group of groups) {
     const family = nowFamilyOf({ group });
+    const before = rows.length;
     const rootWork = family.root === null ? undefined : workByAgent.get(family.root.agentId);
     if (family.root !== null && rootWork !== undefined) {
       rows.push(nowRowOf({ member: family.root, work: rootWork }));
@@ -131,6 +134,21 @@ export const nowRowsOf = ({ groups, work, writerWaits, nounById }: Params): NowM
       }
       rows.push(nowRowOf({ member: child, work: childWork }));
       placed.add(child.agentId);
+    }
+    const isTold =
+      rows.length > before ||
+      family.root === null ||
+      placed.has(family.root.agentId) ||
+      family.children.some((child) => placed.has(child.agentId));
+    if (group.state === 'working' && !isTold && family.root !== null) {
+      rows.push({
+        agentId: family.root.agentId,
+        who: family.root.who,
+        place: null,
+        phrase: WORKING,
+        startedAt: group.startedAt > 0 ? group.startedAt : null,
+      });
+      placed.add(family.root.agentId);
     }
   }
   for (const entry of work) {

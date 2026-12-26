@@ -334,7 +334,18 @@ const planRowOf = ({
     openRevise,
     title: 'Retry-safe credit retries',
   });
-  return { ...row, artifact: { ...row.artifact, artifactId: AUTO_PLAN_ID } };
+  const writtenAt = ms({ time: '12:05:30' });
+  return {
+    ...row,
+    updatedAt: writtenAt,
+    artifact: {
+      ...row.artifact,
+      artifactId: AUTO_PLAN_ID,
+      ownerAgentId: PLANNER_ID,
+      ownerDelegationId: plannerDone().id,
+      createdAt: writtenAt,
+    },
+  };
 };
 
 export type AutoSceneData = Readonly<{

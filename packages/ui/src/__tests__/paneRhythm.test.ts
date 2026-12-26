@@ -97,9 +97,8 @@ describe('PANE_RHYTHM', () => {
   });
 
   describe('the board', () => {
-    it('spaces lanes and halves 16 apart and the cards 8', () => {
+    it('spaces lanes 16 apart and the cards 8', () => {
       expect(PANE_RHYTHM.board.laneGap).toBe('gap-default');
-      expect(PANE_RHYTHM.board.halves).toBe('gap-default');
       expect(PANE_RHYTHM.board.cardGap).toBe('gap-tight');
       expect(PANE_RHYTHM.board.pad).toBe('px-inset pb-inset');
     });

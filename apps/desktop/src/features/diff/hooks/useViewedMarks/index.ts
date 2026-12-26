@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DiffView, MountId, SessionId } from '@goodboy/types';
 import type { DiffViewed } from '../../components/DiffView/types';
-import { fileContentsOf } from '../../lib/fileContentsOf';
+import { fileContentsOf, type FileContentOf } from '../../lib/fileContentsOf';
 import {
   readReviewedMap,
   reviewedKeyOf,
@@ -16,6 +16,7 @@ type Params = {
   readonly view: DiffView;
   readonly mountId: MountId | null;
   readonly patch: string | null;
+  readonly bodyContentOf: FileContentOf | null;
 };
 
 type PathParams = {
@@ -40,14 +41,24 @@ const marksOf = ({ key }: KeyParams): Marks => ({
   waiting: NOTHING_WAITING,
 });
 
-export const useViewedMarks = ({ sessionId, view, mountId, patch }: Params): DiffViewed => {
+export const useViewedMarks = ({
+  sessionId,
+  view,
+  mountId,
+  patch,
+  bodyContentOf,
+}: Params): DiffViewed => {
   const key = reviewedKeyOf({ sessionId, view, mountId });
   const [held, setMarks] = useState<Marks>(() => marksOf({ key }));
   const fresh = useMemo(() => marksOf({ key }), [key]);
   const marks = held.key === key ? held : fresh;
   const marksRef = useRef(marks);
   marksRef.current = marks;
-  const contentOf = useMemo(() => fileContentsOf({ patch }), [patch]);
+  const contentOf = useMemo(
+    () => bodyContentOf ?? fileContentsOf({ patch }),
+    [bodyContentOf, patch],
+  );
+  const isFailed = bodyContentOf !== null;
 
   const readAgain = useCallback(() => {
     const before = marksRef.current;
@@ -93,11 +104,16 @@ export const useViewedMarks = ({ sessionId, view, mountId, patch }: Params): Dif
   }, [contentOf, key, readAgain]);
 
   const stateOf = useCallback(
-    ({ path }: PathParams): ViewedState =>
-      marks.waiting.has(path)
+    ({ path }: PathParams): ViewedState => {
+      const content = contentOf({ path });
+      if (isFailed && content === null) {
+        return 'unread';
+      }
+      return marks.waiting.has(path)
         ? 'checking'
-        : viewedStateOf({ path, map: marks.saved, content: contentOf({ path }) }),
-    [contentOf, marks],
+        : viewedStateOf({ path, map: marks.saved, content });
+    },
+    [contentOf, isFailed, marks],
   );
 
   const onToggle = useCallback<DiffViewed['onToggle']>(
@@ -106,6 +122,9 @@ export const useViewedMarks = ({ sessionId, view, mountId, patch }: Params): Dif
       const content = isViewed ? contentOf({ path }) : null;
       const others = [...waiting].filter((candidate) => candidate !== path);
       const isUnread = isViewed && content === null;
+      if (isUnread && isFailed) {
+        return;
+      }
       if (isUnread && viewedStateOf({ path, map: saved, content }) === 'checking') {
         return;
       }
@@ -123,7 +142,7 @@ export const useViewedMarks = ({ sessionId, view, mountId, patch }: Params): Dif
       marksRef.current = next;
       setMarks(next);
     },
-    [contentOf, key],
+    [contentOf, isFailed, key],
   );
 
   return useMemo<DiffViewed>(() => ({ stateOf, onToggle }), [onToggle, stateOf]);

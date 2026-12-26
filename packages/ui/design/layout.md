@@ -133,7 +133,8 @@ has no intro line either, Runs included.
 from `NAMES`), the meta on one line, at most one primary action and the `⋯`.
 The tool row under it, the `toolbar` slot, holds search, scope, filter and
 group, in that order. Search and filters never sit in the title row, the way
-Tasks draws it (`InboxListHeader`). At 1024px with Terminal open the tool row
+Tasks draws it (`InboxListHeader`). One exception: a page whose only tool is one
+quiet Filter, as the Board, ends the title row with it and has no tool row. At 1024px with Terminal open the tool row
 wraps, it never clips. Every list filter is a `SearchField` whose placeholder
 names the things it searches ("Search ports", "Search reviewers", "Search
 commits"); a search inside content keeps "Find in page" and "Find in
@@ -370,9 +371,9 @@ Artifacts exempted by `DESIGN.md`, including the text of an open question, never
 
 **One card action grammar.** Two fixed slots. Navigation sits top right and is
 always visible. Lifecycle and destructive actions sit bottom right, visible at
-rest. A card says its state once, with its `ToneBar`: the quick action stays
-`muted-foreground` at rest and takes its tone only on hover, and a closed pull
-request glyph on a Done card is quiet too. `CardAction` has no resting tint unless
+rest. A Board card says its state once, with the dot of its line about now: the quick
+action stays `muted-foreground` at rest and takes its tone only on hover, and a pull
+request number is quiet in every state. `CardAction` has no resting tint unless
 a caller passes `highlighted` for a state of its own (an inspected or armed row). The
 warning line paints with `warning-mark` (the same amber as `warning` in dark, a
 lighter amber in light), because the text amber reads brick red as a line. Icon actions use the shared `Tooltip`, never the native `title`. No action

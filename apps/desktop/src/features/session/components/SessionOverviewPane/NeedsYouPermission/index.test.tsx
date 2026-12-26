@@ -72,9 +72,13 @@ const Probe = () => {
   return (
     <NeedsYouSection
       sessionId={SESSION_ID}
-      slots={needsYouItemsOf({ moves: [], questions: [], permission, browserAsk: null }).map(
-        (item) => ({ item, isGone: false }),
-      )}
+      slots={needsYouItemsOf({
+        moves: [],
+        questions: [],
+        permission,
+        leadWaits: [],
+        browserAsk: null,
+      }).map((item) => ({ item, isGone: false }))}
       mode="free"
       noteById={new Map()}
       actionsFor={actionsFor}

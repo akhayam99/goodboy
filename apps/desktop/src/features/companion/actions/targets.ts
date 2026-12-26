@@ -159,7 +159,7 @@ type Face = Readonly<{
 
 const faceOf = ({ turn, agent, view, isEnded }: FaceParams): Face => {
   if (view !== undefined) {
-    const tree = autoTreeWordOf({ view, rootTurn: turn ?? null, isEnded });
+    const tree = autoTreeWordOf({ view, rootTurn: turn ?? null, isEnded, isAgentAsking: false });
     return { run: tree.run, isFailed: tree.state === 'failed' };
   }
   const state = workAgentStateOf({ agent, turn, openQuestions: NO_QUESTIONS, isEnded });

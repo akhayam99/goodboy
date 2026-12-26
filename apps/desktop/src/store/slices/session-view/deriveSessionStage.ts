@@ -36,7 +36,10 @@ type Params = AttentionFactsParams & {
   readonly stoppedRunWord?: string | null;
 };
 
-type StageWithoutRequest = Pick<SessionStageInfo, 'stage' | 'reason' | 'attention'> & {
+type StageWithoutRequest = Pick<
+  SessionStageInfo,
+  'stage' | 'reason' | 'shortReason' | 'attention'
+> & {
   readonly isRunning?: boolean;
   readonly isStageDefault?: true;
 };
@@ -224,6 +227,7 @@ const deriveStage = (params: Params): StageWithoutRequest => {
     return {
       stage: 'building',
       reason: `checking ${REVIEW_SOURCE_LABEL[requestHost]}`,
+      shortReason: '',
       attention: null,
     };
   }
@@ -231,6 +235,7 @@ const deriveStage = (params: Params): StageWithoutRequest => {
     return {
       stage: 'building',
       reason: `${REVIEW_SOURCE_LABEL[requestHost]} unreachable`,
+      shortReason: `couldn't reach ${REVIEW_SOURCE_LABEL[requestHost]}, will retry`,
       attention: null,
     };
   }
@@ -269,10 +274,15 @@ const deriveStage = (params: Params): StageWithoutRequest => {
     return { stage: 'review', reason: tally, attention: null };
   }
   if (pr.isDraft) {
-    return { stage: 'review', reason: `draft ${label}`, attention: null };
+    return { stage: 'review', reason: `draft ${label}`, shortReason: 'draft', attention: null };
   }
   if (pr.checks === 'pending') {
-    return { stage: 'review', reason: `${label}: checks running`, attention: null };
+    return {
+      stage: 'review',
+      reason: `${label}: checks running`,
+      shortReason: 'checks running',
+      attention: null,
+    };
   }
   return {
     stage: 'review',

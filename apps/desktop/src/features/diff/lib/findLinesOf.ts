@@ -1,7 +1,8 @@
 import { parseUnifiedDiff } from '@goodboy/core/github';
 import type { FileDiff } from '@goodboy/types';
-import type { FindLine } from '../../../shared/lib/findSources/types';
+import type { FindLine, FindRead } from '../../../shared/lib/findSources/types';
 import { hunkLabel } from '../../../shared/utils/hunkLabel';
+import type { DiffBodies } from '../components/DiffView/types';
 import { hunkContextOf } from './hunkContextOf';
 import { hunkSpotOf, lineSpotOf, PATH_SPOT } from './findSpotOf';
 
@@ -36,20 +37,25 @@ const linesOfFile = ({ file }: FileParams): ReadonlyArray<FindLine> => {
 
 type Params = {
   readonly files: ReadonlyArray<FileDiff>;
-  readonly wholePatch: string | null | undefined;
+  readonly bodies: Pick<DiffBodies, 'patchRead' | 'wholePatch'> | null;
 };
 
-export const findLinesOf = ({ files, wholePatch }: Params): ReadonlyArray<FindLine> | null => {
-  if (wholePatch === null) {
-    return null;
+export const findLinesOf = ({ files, bodies }: Params): FindRead => {
+  const ownLines = () => files.flatMap((file) => linesOfFile({ file }));
+  if (bodies === null) {
+    return { kind: 'read', lines: ownLines() };
   }
-  if (wholePatch === undefined) {
-    return files.flatMap((file) => linesOfFile({ file }));
+  if (bodies.patchRead === 'failed') {
+    return { kind: 'partial', lines: ownLines() };
+  }
+  if (bodies.wholePatch === null) {
+    return { kind: 'reading' };
   }
   const read = new Map(
-    parseUnifiedDiff(wholePatch).map((file) => [file.path, file.hunks] as const),
+    parseUnifiedDiff(bodies.wholePatch).map((file) => [file.path, file.hunks] as const),
   );
-  return files.flatMap((file) =>
+  const lines = files.flatMap((file) =>
     linesOfFile({ file: { ...file, hunks: read.get(file.path) ?? file.hunks } }),
   );
+  return { kind: 'read', lines };
 };

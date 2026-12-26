@@ -151,10 +151,6 @@ const REVEAL_ROOT_OF: Readonly<Partial<Record<FramePage, string>>> = {
   chat: 'features/workspace-chat/components/ChatRoom/ChatHeader.tsx',
 };
 
-const SIDE_SCROLLER_FILES: ReadonlyArray<string> = [
-  'features/chat/components/ConversationDock/index.tsx',
-];
-
 const PAGE_PRIMITIVE = /<(PaneShell|PageHeader)\b/;
 
 const HEADER_PADDING = /\b(pt|py|mt|my)-\d+\b|\bh-10\b/;
@@ -294,14 +290,6 @@ describe('every page steps its header aside while you read', () => {
     expect(drawer).toContain('<DrawerRegion');
     expect(drawerRegion).toContain('<RevealRegion');
     expect(paneShell).not.toContain('headerMode');
-  });
-
-  it('keeps a side scroller of the body from moving the header', () => {
-    const drifted = SIDE_SCROLLER_FILES.filter(
-      (file) => !/<ScrollFade\b[^>]*isPageScroller=\{false\}/.test(read(file)),
-    );
-
-    expect(drifted).toEqual([]);
   });
 });
 

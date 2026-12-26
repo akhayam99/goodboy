@@ -98,60 +98,53 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.getByText('Not checked: timed out')).toBeDefined();
   });
 
-  it('Auto phase words and the one Stop: the live row in the chat and the message box', async () => {
+  it('Auto phase words and the one Stop: the row of the agent and the message box', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
     const row = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-auto-live-row]');
+      const found = document.querySelector<HTMLElement>('[data-agents-row][data-state="running"]');
       expect(found?.textContent).toContain('Implementer');
       return found;
     }, WAIT);
     if (row === null) {
-      throw new Error('no live row');
+      throw new Error('no running row');
     }
-    const dock = document.querySelector<HTMLElement>('[data-dock-live]');
-    expect(dock?.textContent ?? '').not.toContain('Implementer');
-    expect(row.closest('[data-dock-live]')).toBeNull();
+    expect(document.querySelector('[data-chat-live]')).toBeNull();
+    expect(document.querySelector('[data-auto-live-row]')).toBeNull();
     const stop = await screen.findByRole('button', { name: 'Stop run' }, WAIT);
-    expect(dock?.contains(stop)).toBe(true);
+    expect(stop.closest('[data-composer-toolbar]')).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Change approach' })).toBeNull();
   });
 
-  it('Composer placeholder by state: Message Lead while the Lead waits', async () => {
+  it('Composer placeholder by state: Message the Lead while the Lead waits', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
-    expect(await screen.findByPlaceholderText('Message Lead', undefined, WAIT)).toBeDefined();
+    expect(await screen.findByPlaceholderText('Message the Lead', undefined, WAIT)).toBeDefined();
   });
 
-  it('Revision line: the same producer line says revising v2', async () => {
+  it('Revision line: the same producer line says Revising v2', async () => {
     mount({ Scene: U24_AUTO_CHAT_SCENES['auto-chat-revising'] });
 
-    expect(await screen.findByText('revising v2', undefined, WAIT)).toBeDefined();
+    expect(await screen.findByText('Revising v2', undefined, WAIT)).toBeDefined();
   });
 
-  it('Confirm a revise: the Next step card with Not now under its line', async () => {
+  it('Confirm a revise: the Next step card with Not now as its last row', async () => {
     mount({ Scene: U24_AUTO_CHAT_SCENES['auto-chat-confirm'] });
 
-    const card = await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    const card = await screen.findByRole('group', { name: 'What comes next?' }, WAIT);
     expect(
       within(card).getAllByText('Revise Retry-safe credit retries to v2').length,
     ).toBeGreaterThan(0);
-    expect(within(card).getByRole('button', { name: 'Decline' })).toBeDefined();
+    within(card).getByRole('radio', { name: 'Not now' });
   });
 
-  it('Auto plan approval: the dock asks with the approve label and keeps Open plan one click away', async () => {
+  it('Auto plan approval: the chat asks with the approve label and keeps the plan one click away', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-plan'] });
 
-    expect(await screen.findByText('Plan v1 needs approval', undefined, WAIT)).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Approve and start Build' })).toBeDefined();
-    const openPlan = screen.getByText('Open plan').closest('button');
-    if (openPlan === null) {
-      throw new Error('no Open plan');
-    }
-    fireEvent.click(openPlan);
-    expect(await screen.findAllByText('Approve and start Build', undefined, WAIT)).not.toHaveLength(
-      0,
-    );
+    const card = await screen.findByRole('group', { name: 'Approve the plan?' }, WAIT);
+    within(card).getByRole('button', { name: 'Approve and build' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Read the plan' }));
+    expect(await screen.findAllByText('Approve and build', undefined, WAIT)).not.toHaveLength(0);
   });
 
   it('Child page notice: the head holds the task, the back button names the Lead', async () => {

@@ -5,11 +5,12 @@ import { useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { unreadAgentsOf } from '../../../../../store/slices/agents/unreadAgentsOf';
 import { useSessionMountHosts } from '../../../../../shared/hooks/useSessionMountHosts';
+import { runTurnsOf } from '../../../../auto/runTurnsOf';
 import { liveAutoViewsOf } from '../../../../auto/liveAutoViewsOf';
 import type { BranchEntry } from '../../../central/branches/branchStoryOf';
 import { boardInputsOf } from '../../../central/board/boardInputsOf';
 import { branchBoardOf } from '../../../central/board/branchBoardOf';
-import type { BranchBoard } from '../../../central/board/boardTypes';
+import type { BoardLead, BranchBoard } from '../../../central/board/boardTypes';
 import { useEndedRunIds } from '../../../../../shared/hooks/useEndedRunIds';
 import { useTouchedMountIds } from '../../../hooks/useTouchedMountIds';
 import { workedMountIdsOf } from '../../../workedMountIdsOf';
@@ -24,6 +25,7 @@ export type BranchBoardView = Readonly<{
   board: BranchBoard;
   entryByRowId: ReadonlyMap<string, BranchEntry>;
   newRowIds: ReadonlySet<string>;
+  leads: ReadonlyArray<BoardLead>;
 }>;
 
 const NO_AGENTS: ReadonlyArray<Agent> = [];
@@ -45,12 +47,8 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
     [agents, allViews, mounts, spanMountIds],
   );
   const views = useMemo(() => liveAutoViewsOf({ views: allViews, agents }), [agents, allViews]);
-  const rootTurns = useAppStore(
-    useShallow((state) =>
-      Object.fromEntries(
-        views.map((view) => [view.tree.rootAgentId, state.agentTurnState[view.tree.rootAgentId]]),
-      ),
-    ),
+  const runTurns = useAppStore(
+    useShallow((state) => runTurnsOf({ views, turns: state.agentTurnState })),
   );
   const settledAtByMountId = useMemo(() => {
     const byMount = new Map<string, number>();
@@ -75,11 +73,11 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
         agents: placedAgents,
         questions,
         views,
-        rootTurns,
+        runTurns,
         endedAgentIds,
         touchedMountIds,
       }),
-    [endedAgentIds, placedAgents, questions, rootTurns, touchedMountIds, views],
+    [endedAgentIds, placedAgents, questions, runTurns, touchedMountIds, views],
   );
   const board = useMemo(
     () =>
@@ -107,5 +105,6 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
     board,
     entryByRowId,
     newRowIds,
+    leads: inputs.leads,
   };
 };

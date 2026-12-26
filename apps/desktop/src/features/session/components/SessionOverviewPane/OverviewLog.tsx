@@ -8,10 +8,12 @@ import { OverviewRecentRows } from './OverviewRecentRows';
 
 type Props = {
   readonly session: Session;
+  readonly isWorkTold: boolean;
+  readonly isAskTold: boolean;
   readonly hold: PointerHold;
 };
 
-export const OverviewLog = ({ session, hold }: Props) => {
+export const OverviewLog = ({ session, isWorkTold, isAskTold, hold }: Props) => {
   const regionName = useRegionName({ name: NAMES.activitySection });
   return (
     <section
@@ -33,7 +35,7 @@ export const OverviewLog = ({ session, hold }: Props) => {
           {NAMES.openActivity}
         </Button>
       </span>
-      <OverviewRecentRows session={session} />
+      <OverviewRecentRows session={session} isWorkTold={isWorkTold} isAskTold={isAskTold} />
     </section>
   );
 };

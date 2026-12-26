@@ -1,6 +1,7 @@
 import type { OpenQuestion } from '@goodboy/types';
 import type { BrowserLend } from '../../../../store/slices/browser-lend/types';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
+import type { LeadWait } from './leadWaitsOf';
 import type { SessionPermissionAsk } from './useSessionPermissionAsk';
 
 export type NeedsYouItem =
@@ -11,12 +12,14 @@ export type NeedsYouItem =
       readonly id: string;
       readonly permission: SessionPermissionAsk;
     }
+  | { readonly kind: 'lead'; readonly id: string; readonly wait: LeadWait }
   | { readonly kind: 'browser'; readonly id: string; readonly lend: BrowserLend };
 
 type Params = {
   readonly moves: ReadonlyArray<ActionCardModel>;
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly permission: SessionPermissionAsk | null;
+  readonly leadWaits: ReadonlyArray<LeadWait>;
   readonly browserAsk: BrowserLend | null;
 };
 
@@ -34,6 +37,7 @@ export const needsYouItemsOf = ({
   moves,
   questions,
   permission,
+  leadWaits,
   browserAsk,
 }: Params): ReadonlyArray<NeedsYouItem> => [
   ...moves
@@ -53,6 +57,7 @@ export const needsYouItemsOf = ({
           permission,
         },
       ]),
+  ...leadWaits.map((wait): NeedsYouItem => ({ kind: 'lead', id: `lead:${wait.id}`, wait })),
   ...(browserAsk === null
     ? []
     : [

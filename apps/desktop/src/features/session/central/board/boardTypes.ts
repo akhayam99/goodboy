@@ -18,8 +18,11 @@ export type BoardAgent = Readonly<{
 export type BoardLead = Readonly<{
   id: string;
   mountIds: ReadonlyArray<string>;
+  word: string;
   isRunning: boolean;
   isBlocked: boolean;
+  isPlanWaiting: boolean;
+  isPausedAtLimit: boolean;
   isFailed: boolean;
 }>;
 

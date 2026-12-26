@@ -92,7 +92,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
   const selection = useBoardSelection({ sessions: boardSessions });
   const { selectedIds } = selection;
   const boardRef = useRef<HTMLDivElement | null>(null);
-  const { ref: frameRef, layout, laneRem } = useBoardLayout();
+  const { ref: frameRef, layout } = useBoardLayout();
   const selectionTarget = useMemo<ObjectTarget | null>(
     () => (selectedIds.length === 0 ? null : { kind: 'sessions', sessionIds: selectedIds }),
     [selectedIds],
@@ -153,7 +153,9 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
   ).length;
   const hoveredId = hover.target?.sessionId ?? null;
   const hoveredSession =
-    hoveredId === null ? null : (boardSessions.find((session) => session.id === hoveredId) ?? null);
+    hoveredId === null
+      ? null
+      : (filterSessions.find((session) => session.id === hoveredId) ?? null);
 
   return (
     <div ref={boardRef} className={cn('relative flex h-full w-full', PANE_RHYTHM.board.pad)}>
@@ -163,6 +165,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
       >
         <SessionsHeader
           isShown={pending || !empty || hasProjects}
+          hasFilter={!empty}
           workspaceId={workspaceId}
           filterSessions={filterSessions}
           hiddenCount={pending || empty ? 0 : hiddenCount}
@@ -170,7 +173,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
         >
           {!pending && hasProjects && empty && <SetupCard isMainWindow={isMainWindow} />}
 
-          {pending && <BoardSkeleton layout={layout} laneRem={laneRem} />}
+          {pending && <BoardSkeleton layout={layout} />}
 
           {!pending && empty && !hasProjects && workspace !== null && (
             <ScrollFade
@@ -197,7 +200,6 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
             <BoardFactsFrame workspaceId={workspaceId}>
               <BoardLanes
                 layout={layout}
-                laneRem={laneRem}
                 byStage={byStage}
                 archived={projectArchived}
                 needsYou={
@@ -206,6 +208,8 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
                       workspaceId={workspaceId}
                       sessions={sessions}
                       cards={needsYouCards}
+                      onCardEnter={hover.enter}
+                      onCardLeave={hover.leave}
                     />
                     <ReminderNeedsYouCards reminders={dueReminders} />
                   </>

@@ -63,6 +63,7 @@ describe('needsYouItemsOf', () => {
       moves: [...cardOf({ key: 'implementer' }), ...cardOf({ key: 'tester' })],
       questions: [],
       permission: PERMISSION,
+      leadWaits: [],
       browserAsk: null,
     });
 
@@ -77,6 +78,7 @@ describe('needsYouItemsOf', () => {
       moves: cardOf({ key: 'implementer' }),
       questions: [],
       permission: null,
+      leadWaits: [],
       browserAsk: null,
     });
 

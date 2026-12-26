@@ -4,6 +4,7 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectMountBaseBranch } from '../../../../store/slices/project-mounts/selectors';
 import { DiffViewSelector } from '../DiffViewSelector';
+import { useChangesPlace } from '../../hooks/useChangesPlace';
 import { useDiffKeys } from '../../hooks/useDiffKeys';
 import { useDiffFileActions } from '../../hooks/useDiffFileActions';
 import { useFilesReading } from '../../hooks/useFilesReading';
@@ -27,7 +28,7 @@ import { ChangesRailLayout } from './ChangesRailLayout';
 import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
 import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
-import { ChangesScopePill } from './ChangesScopePill';
+import { PatchFailureNotice } from './PatchFailureNotice';
 import { ReviewProgress } from './ReviewProgress';
 import { ResultsButton } from './ResultsButton';
 
@@ -123,19 +124,18 @@ export const ChangesPage = ({
 
   const nextUnviewed = useNextUnviewed({ review, pickFile });
 
+  const place = useChangesPlace({ sessionId, worktreePath });
   const selector = (
-    <>
-      <ChangesScopePill sessionId={sessionId} worktreePath={worktreePath} />
-      <DiffViewSelector
-        view={diff.view}
-        onChange={diff.setView}
-        commits={diff.commits}
-        status={diff.status}
-        baseBranch={baseBranch}
-        loading={diff.loading}
-        commitTotal={commitTotal}
-      />
-    </>
+    <DiffViewSelector
+      place={place}
+      view={diff.view}
+      onChange={diff.setView}
+      commits={diff.commits}
+      status={diff.status}
+      baseBranch={baseBranch}
+      loading={diff.loading}
+      commitTotal={commitTotal}
+    />
   );
   const end = (
     <>
@@ -152,6 +152,7 @@ export const ChangesPage = ({
         <div className={cn('shrink-0 pb-2 empty:hidden', !isFramed && 'pl-4 pr-6')}>{notice}</div>
       )}
       {diff.metaError === null ? null : <BranchCommitsNotice error={diff.metaError} />}
+      <PatchFailureNotice diff={diff} />
     </>
   );
   const ownToolbar = isFramed ? (

@@ -384,10 +384,10 @@ about its effect is a worse defect than one that reads badly.
   [packages/ui/design/feedback.md](packages/ui/design/feedback.md) → Notices.
 
 - **The element is the signal.** A running session shows a moving signal, not a
-  spinner placed beside it. On a board card, its `ToneBar`
-  breathes the info tone, because that is where a card keeps its tone: every
-  stage carries the bar, running is the one that breathes. A card never gets a
-  tinted box around it.
+  spinner placed beside it. On a Board card it is the info dot on the line that
+  says what happens now, and it breathes. A Board card has one dot and no bar:
+  yellow waits for you, blue works, red failed, green is ready, and a card where
+  nothing happens has none. A card never gets a tinted box around it.
 - **One filled primary per surface.** A page header, a drawer, a card and a
   confirm each hold at most one filled button. While a header's own confirm is
   open, the header primary steps down to secondary and the confirm holds the
@@ -538,9 +538,8 @@ second home for them.
   tile sits on the boot splash's tile.
 - **Empty states teach the board model.** They say what the thing is, why it
   matters, and offer one action to create it. Teach the board, not the chat.
-  Never a dead end, never a "start chatting" prompt. An empty board draws the
-  five lanes muted at their normal size, one sentence each, with the single New
-  session button in the first lane. An empty Activity shows the shape work will
+  Never a dead end, never a "start chatting" prompt. An empty board says
+  what a session is, with the single New session button. An empty Activity shows the shape work will
   take: a ghost run of three queued steps (Scout, Planner, Implementer), no
   model and no estimate, because nothing is chosen yet. No tour and no
   onboarding popup: an empty state teaches every time it is needed and leaves

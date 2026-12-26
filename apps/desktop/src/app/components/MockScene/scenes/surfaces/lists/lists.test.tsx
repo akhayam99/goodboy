@@ -127,30 +127,14 @@ describe('the u31 lists scenes', () => {
     }
   });
 
-  it('u31-question-card holds four option rows, who asks under the title and one footer row', async () => {
+  it('u31-question-card is the card of the chat with four choices and who asks above', async () => {
     mount({ name: 'u31-question-card' });
 
-    const card = await screen.findByRole('article', undefined, WAIT);
+    const card = await screen.findByRole('group', { name: /./ }, WAIT);
+    expect(card.getAttribute('data-decision')).toMatch(/^question:/);
     expect(within(card).getAllByRole('radio')).toHaveLength(4);
-    expect(card.querySelectorAll('[role="radiogroup"] > div')).toHaveLength(4);
-    const title = within(card).getByRole('heading', { level: 2 });
-    const note = card.querySelector('[data-question-note]');
-    expect(note?.textContent).toBe('Implementer asks, 14m ago');
-    expect(title.contains(note)).toBe(false);
-    const footer = card.querySelector('[data-slot="form-actions"]');
-    expect(footer?.contains(within(card).getByRole('button', { name: 'Answer' }))).toBe(true);
-    expect(footer?.contains(within(card).getByTestId('delegate-answer-row'))).toBe(true);
-  });
-
-  it('u31-question-card keeps keys 1 to 4 on the option rows', async () => {
-    mount({ name: 'u31-question-card' });
-
-    const card = await screen.findByRole('article', undefined, WAIT);
-    const keys = [...card.querySelectorAll('[role="radiogroup"] > div > span[aria-hidden]')].map(
-      (key) => key.textContent,
-    );
-    expect(keys).toEqual(['1', '2', '3', '4']);
-    fireEvent.keyDown(card, { key: '2' });
-    expect(within(card).getAllByRole('radio')[1]?.getAttribute('aria-checked')).toBe('true');
+    within(card).getByText('Implementer asks, 14m ago');
+    within(card).getByRole('button', { name: /^Answer/ });
+    within(card).getByRole('button', { name: 'Let an agent decide' });
   });
 });

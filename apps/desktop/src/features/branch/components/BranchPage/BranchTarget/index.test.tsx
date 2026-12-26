@@ -1,9 +1,5 @@
 // @vitest-environment happy-dom
 
-const h = vi.hoisted(() => ({
-  listBranchNames: vi.fn(async () => ['main', 'release/2.4', 'hl/fix-duplicate-credit']),
-}));
-
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
@@ -15,7 +11,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { brandId, type MountId, type PullRequestState } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -25,7 +21,9 @@ import {
 } from '../../../../../store/storyHarness';
 import { BranchTarget } from '.';
 
-const SESSION = aSession({ goal: 'Stop the duplicate credit' });
+const WORKSPACE = aWorkspace({ name: 'Harborline' });
+const PROJECT = aProject({ workspaceId: WORKSPACE.id, name: 'payments-api', baseBranch: 'main' });
+const SESSION = aSession({ workspaceId: WORKSPACE.id, goal: 'Stop the duplicate credit' });
 const MOUNT_ID = brandId<MountId>({ value: 'mount-payments' });
 
 const PR: PullRequestState = {
@@ -46,7 +44,27 @@ const PR: PullRequestState = {
 
 type StoreState = ReturnType<StoryStore['getState']>;
 
-const OWN_PLACE = { sessionId: SESSION.id, mountId: MOUNT_ID, repoPath: '/repos/payments-api' };
+const OWN_PLACE = { sessionId: SESSION.id, mountId: MOUNT_ID };
+
+type BranchesParams = { readonly args: ReadonlyArray<string> };
+
+let hasMore = false;
+
+const branchesOf = ({ args }: BranchesParams) => {
+  const isRequestRepository =
+    args.includes('owner=harborline') && args.includes('name=payments-api');
+  const names = isRequestRepository ? ['main', 'release/2.4', PR.headBranch] : ['wrong-repository'];
+  return {
+    data: {
+      repository: {
+        refs: {
+          nodes: args.includes('after=next') ? [] : names.map((name) => ({ name })),
+          pageInfo: { hasNextPage: hasMore, endCursor: 'next' },
+        },
+      },
+    },
+  };
+};
 
 let useAppStore: StoryStore;
 
@@ -56,7 +74,61 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ worktree_list_branch_names: h.listBranchNames });
+  hasMore = false;
+  stubStoryInvoke({
+    worktree_list_branch_names: ['main', 'local-only', 'other-remote/feature'],
+    gh_run: ({ args }: { readonly args: ReadonlyArray<string> }) => ({
+      stdout: JSON.stringify(args[1] === 'graphql' ? branchesOf({ args }) : {}),
+      stderr: '',
+      exitCode: 0,
+    }),
+  });
+  useAppStore.setState({
+    workspaces: [WORKSPACE],
+    projects: [PROJECT],
+    sessions: [SESSION],
+    sessionProjectMounts: {
+      [SESSION.id]: [
+        {
+          mountId: MOUNT_ID,
+          sessionId: SESSION.id,
+          projectId: PROJECT.id,
+          mountName: 'payments-api',
+          worktreePath: '/worktrees/payments-api',
+          lastWorktreePath: null,
+          repoRoot: '/repos/payments-api',
+          branch: PR.headBranch,
+          baseBranch: null,
+          parallelIndex: 0,
+          isAttached: true,
+          diskState: 'present',
+          revision: 1,
+        },
+      ],
+    },
+    mountGithub: {
+      [MOUNT_ID]: {
+        mountId: MOUNT_ID,
+        projectId: PROJECT.id,
+        revision: 1,
+        repository: null,
+        host: null,
+        branch: PR.headBranch,
+        prs: [],
+        links: [],
+        pr: PR,
+        linkedIssues: [],
+        fetchedAt: null,
+        failedAt: null,
+        loading: false,
+        error: null,
+        detail: null,
+        detailFetchedAt: null,
+        detailLoading: false,
+        detailError: null,
+      },
+    },
+  });
 });
 
 afterEach(cleanup);
@@ -106,6 +178,44 @@ describe('the target in the line of the branch', () => {
       target: 'release/2.4',
     });
     expect(screen.queryByRole('option', { name: 'hl/fix-duplicate-credit' })).toBeNull();
+  });
+
+  it('offers only branches the repository of the request has', async () => {
+    show();
+    const trigger = picker();
+    if (trigger === null) {
+      throw new Error('no picker');
+    }
+    fireEvent.click(trigger);
+    await screen.findByRole('option', { name: 'release/2.4' });
+
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'main',
+      'release/2.4',
+    ]);
+  });
+
+  it('takes a typed name only when the repository has more branches than it lists', async () => {
+    hasMore = true;
+    const changePrTarget = vi.fn<StoreState['changePrTarget']>(async () => undefined);
+    useAppStore.setState({ changePrTarget });
+    show();
+    const trigger = picker();
+    if (trigger === null) {
+      throw new Error('no picker');
+    }
+    fireEvent.click(trigger);
+    await screen.findByRole('option', { name: 'release/2.4' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search branches' }), {
+      target: { value: 'release/1.0' },
+    });
+    fireEvent.click(await screen.findByText('Use release/1.0'));
+
+    await waitFor(() =>
+      expect(changePrTarget).toHaveBeenCalledWith(
+        expect.objectContaining({ target: 'release/1.0' }),
+      ),
+    );
   });
 
   it('keeps the old target on the line when the host refuses', async () => {

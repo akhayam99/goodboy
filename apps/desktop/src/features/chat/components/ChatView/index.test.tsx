@@ -280,7 +280,7 @@ describe('ChatView', () => {
     const tail = container.querySelector<HTMLElement>('[data-transcript-tail]');
 
     expect(tail?.style.height).toBe(`${TRANSCRIPT_FLOOR_PX}px`);
-    expect(TRANSCRIPT_FLOOR_PX).toBe(24);
+    expect(TRANSCRIPT_FLOOR_PX).toBe(60);
     expect(tail?.previousElementSibling?.hasAttribute('data-scroll-content')).toBe(true);
   });
 
@@ -346,6 +346,35 @@ describe('ChatView', () => {
     state.selectedAgentId = { 'sess-1': 'agent-1' };
     render(<ChatView session={session} isActive />);
     expect(screen.queryByRole('status', { name: 'Loading transcript' })).toBeNull();
+  });
+
+  it.each([
+    { on: 'loads', load: () => new Promise<undefined>(() => undefined), role: 'status' },
+    {
+      on: 'fails to load',
+      load: () => Promise.reject(new Error('disk read failed')),
+      role: 'alert',
+    },
+  ])('keeps a decision in the chat while the transcript $on', async ({ load, role }) => {
+    state.selectedAgentId = { 'sess-1': 'agent-1' };
+    state.transcripts = {};
+    transcriptItems.current = [];
+    state.loadAgentTranscript.mockImplementationOnce(load);
+    transcriptRowsMock.mockClear();
+    const decision = {
+      id: 'plan:1',
+      askedAtMs: 1,
+      isBlocking: false,
+      node: <p>Approve the plan?</p>,
+    };
+    render(<ChatView session={session} isActive mode="conversation" decisions={[decision]} />);
+
+    expect((await screen.findAllByRole(role)).length).toBeGreaterThan(0);
+    expect(transcriptRowsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        insertions: [expect.objectContaining({ key: 'decision:plan:1' })],
+      }),
+    );
   });
 
   it('shows the load error, then the rows after Retry reloads that agent', async () => {

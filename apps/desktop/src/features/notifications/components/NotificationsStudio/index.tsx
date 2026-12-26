@@ -1,13 +1,10 @@
-import { notificationActiveFilterCount } from './notificationActiveFilterCount';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useState } from 'react';
-import { EmptyState, Eyebrow, PaneShell, StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
+import { Button, EmptyState, Eyebrow, PaneShell } from '@goodboy/ui';
 import { LoadOlderButton } from './LoadOlderButton';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../shared/components/StudioShell';
-import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { PageGuideButton } from '../../../../features/help/PageGuideButton';
-import { FilterButton } from '../../../../shared/components/FilterButton';
 import { useAppStore } from '../../../../store';
 import { mapNotificationAction } from '../NotificationToastBridge/mapNotificationAction';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
@@ -19,9 +16,9 @@ import {
   type NotificationFilters,
 } from '../../facets';
 import { NotificationRow } from '../NotificationRow';
-import { NotificationFacetRail } from './NotificationFacetRail';
 import { NotificationsSkeleton } from './NotificationsSkeleton';
 import { NotificationsHeaderActions } from './NotificationsHeaderActions';
+import { NotificationsToolbar } from './NotificationsToolbar';
 import { visibleDaysOf } from './visibleDaysOf';
 import { revealNotificationGroup } from './revealNotificationGroup';
 import type { NotificationsFacts } from '../../../actions/kinds/notifications';
@@ -49,7 +46,6 @@ export const NotificationsStudio = ({ onClose }: Props) => {
   const clearNotifications = useAppStore((state) => state.clearNotifications);
   const [filters, setFilters] = useState<NotificationFilters>(NO_NOTIFICATION_FILTERS);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const fold = useStudioRailFold({ surface: 'notifications' });
 
   useEffect(() => {
     void loadNotifications();
@@ -67,8 +63,6 @@ export const NotificationsStudio = ({ onClose }: Props) => {
   const loadedMatching = notifications.filter((notification) =>
     notificationMatches({ notification, filters }),
   ).length;
-  const activeCount = notificationActiveFilterCount({ filters });
-  const isFiltered = activeCount > 0;
 
   const groupByKey = (key: string) =>
     orderedGroups.find((group) => notificationGroupKey({ group }) === key);
@@ -133,20 +127,6 @@ export const NotificationsStudio = ({ onClose }: Props) => {
       ? undefined
       : `${counts.total} ${counts.total === 1 ? 'notification' : 'notifications'} · ${counts.unread} unread`;
 
-  const facets = (
-    <NotificationFacetRail
-      filters={filters}
-      counts={counts}
-      scope={scope}
-      workspaceName={hasManyWorkspaces ? workspaceName : null}
-      onFiltersChange={setFilters}
-      onScopeChange={(next) => {
-        setSelectedKey(null);
-        void setNotificationScope(next);
-      }}
-    />
-  );
-
   return (
     <StudioShell
       icon={CONCEPT_ICONS.notifications}
@@ -155,120 +135,99 @@ export const NotificationsStudio = ({ onClose }: Props) => {
       onClose={onClose}
     >
       {() => (
-        <div className="flex h-full min-h-0 min-w-0 flex-1">
-          <StudioRailLayout
-            railLabel="Notification filters"
-            railWidth="standard"
-            surface="notifications"
-            placement="page"
-            rail={facets}
-            isCollapsed={fold.isCollapsed}
-            onCollapsedChange={fold.setFolded}
-            detail={
-              <StudioDetail>
-                <PaneShell
-                  page="notifications"
-                  scroll="body"
-                  title="Notifications"
-                  meta={headerMeta}
-                  guide={<PageGuideButton />}
-                  actions={<NotificationsHeaderActions facts={bulkFacts} />}
-                  toolbar={
-                    fold.isCollapsed ? (
-                      <FilterButton
-                        popoverLabel="Notification filters"
-                        activeCount={activeCount}
-                        facets={facets}
-                      />
-                    ) : null
-                  }
-                >
-                  {isLoading && notifications.length === 0 && <NotificationsSkeleton />}
-                  {!isLoading && notifications.length === 0 && (
-                    <EmptyState
-                      icon={CONCEPT_ICONS.notifications}
-                      tone={CONCEPT_TONE.notifications}
-                      title="No notifications"
-                      size="page"
-                      headingLevel={2}
-                    />
-                  )}
-                  {notifications.length > 0 && visibleGroups.length === 0 && (
-                    <EmptyState
-                      icon={CONCEPT_ICONS.notifications}
-                      tone={CONCEPT_TONE.notifications}
-                      title="No notifications match"
-                      description={
-                        hasOlder
-                          ? 'Nothing loaded matches these filters. Older notifications may.'
-                          : "Try another filter or include notifications you've already read."
-                      }
-                      action={
-                        isFiltered ? (
-                          <button
-                            type="button"
-                            onClick={clearFilters}
-                            className="rounded-full px-2 py-1 text-meta text-foreground ring-1 ring-inset ring-border hover:bg-hover"
-                          >
-                            Clear filters
-                          </button>
-                        ) : undefined
-                      }
-                      size="page"
-                      headingLevel={2}
-                    />
-                  )}
-                  {days.length > 0 && (
-                    <div className="flex flex-col gap-default">
-                      {days.map((entry) => (
-                        <section
-                          key={entry.day}
-                          aria-label={entry.label}
-                          className="flex flex-col gap-0.5"
-                        >
-                          <div className="flex items-baseline gap-2 px-3">
-                            <Eyebrow label={entry.label} />
-                          </div>
-                          <ul className="flex flex-col gap-0.5">
-                            {entry.items.map((group) => {
-                              const key = notificationGroupKey({ group });
-                              return (
-                                <NotificationRow
-                                  key={key}
-                                  scrollKey={key}
-                                  notifications={group}
-                                  density="cozy"
-                                  isSelected={selectedKey === key}
-                                  onOpen={() => {
-                                    markGroupRead(key);
-                                    if (selectedKey === key) {
-                                      setSelectedKey(null);
-                                      return;
-                                    }
-                                    selectGroup(key);
-                                  }}
-                                  onDismiss={() => dismissGroup(key)}
-                                />
-                              );
-                            })}
-                          </ul>
-                        </section>
-                      ))}
-                    </div>
-                  )}
-                  {hasOlder && notifications.length > 0 && (
-                    <div className="flex items-center justify-between gap-tight px-3 text-meta text-muted-foreground">
-                      <span className="tabular-nums">
-                        Showing {loadedMatching} of {counts.matching}
-                      </span>
-                      <LoadOlderButton />
-                    </div>
-                  )}
-                </PaneShell>
-              </StudioDetail>
-            }
-          />
-        </div>
+        <PaneShell
+          page="notifications"
+          scroll="body"
+          title="Notifications"
+          meta={headerMeta}
+          guide={<PageGuideButton />}
+          actions={<NotificationsHeaderActions facts={bulkFacts} />}
+          toolbar={
+            <NotificationsToolbar
+              view={filters.view}
+              counts={counts}
+              scope={scope}
+              workspaceName={hasManyWorkspaces ? workspaceName : null}
+              onViewChange={(view) => setFilters({ view })}
+              onScopeChange={(next) => {
+                setSelectedKey(null);
+                void setNotificationScope(next);
+              }}
+            />
+          }
+        >
+          {isLoading && notifications.length === 0 && <NotificationsSkeleton />}
+          {!isLoading && notifications.length === 0 && (
+            <EmptyState
+              icon={CONCEPT_ICONS.notifications}
+              tone={CONCEPT_TONE.notifications}
+              title="No notifications"
+              size="page"
+              headingLevel={2}
+            />
+          )}
+          {notifications.length > 0 && visibleGroups.length === 0 && (
+            <EmptyState
+              icon={CONCEPT_ICONS.notifications}
+              tone={CONCEPT_TONE.notifications}
+              title="No notifications match"
+              description={
+                hasOlder
+                  ? 'Nothing loaded matches. Older notifications may.'
+                  : 'Nothing here right now.'
+              }
+              action={
+                <Button variant="secondary" onClick={clearFilters}>
+                  Show all
+                </Button>
+              }
+              size="page"
+              headingLevel={2}
+            />
+          )}
+          {days.length > 0 && (
+            <div className="flex flex-col gap-default">
+              {days.map((entry) => (
+                <section key={entry.day} aria-label={entry.label} className="flex flex-col gap-0.5">
+                  <div className="flex items-baseline gap-2 px-3">
+                    <Eyebrow label={entry.label} />
+                  </div>
+                  <ul className="flex flex-col gap-0.5">
+                    {entry.items.map((group) => {
+                      const key = notificationGroupKey({ group });
+                      return (
+                        <NotificationRow
+                          key={key}
+                          scrollKey={key}
+                          notifications={group}
+                          density="cozy"
+                          isSelected={selectedKey === key}
+                          onOpen={() => {
+                            markGroupRead(key);
+                            if (selectedKey === key) {
+                              setSelectedKey(null);
+                              return;
+                            }
+                            selectGroup(key);
+                          }}
+                          onDismiss={() => dismissGroup(key)}
+                        />
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+          {hasOlder && notifications.length > 0 && (
+            <div className="flex items-center justify-between gap-tight px-3 text-meta text-muted-foreground">
+              <span className="tabular-nums">
+                Showing {loadedMatching} of {counts.matching}
+              </span>
+              <LoadOlderButton />
+            </div>
+          )}
+        </PaneShell>
       )}
     </StudioShell>
   );

@@ -21,6 +21,8 @@ const items = spineOfFixture({
   agents: [gRootAgent(), gAgent({ key: 'a' })],
 });
 
+const TOLD = { isWorkTold: true, isAskTold: true };
+
 type RunParams = {
   readonly state: SpineRun['state'];
   readonly stateWord: string;
@@ -38,7 +40,9 @@ describe('recentRowsOf', () => {
   it('keeps the newest rows in the order of the spine, no day head', () => {
     const facts = items.flatMap((item) => (item.kind === 'fact' ? [item.id] : []));
 
-    expect(recentRowsOf({ items, limit: 3 }).map((row) => row.id)).toEqual(facts.slice(0, 3));
+    expect(recentRowsOf({ items, limit: 3, ...TOLD }).map((row) => row.id)).toEqual(
+      facts.slice(0, 3),
+    );
   });
 
   it.each([
@@ -46,17 +50,37 @@ describe('recentRowsOf', () => {
     { state: 'needsYou', stateWord: 'Needs you' },
     { state: 'needsApproval', stateWord: 'Needs approval' },
   ] as const)('leaves out a run that is $state, which the page tells above', (params) => {
-    expect(recentRowsOf({ items: [runIn(params)], limit: 3 })).toEqual([]);
+    expect(recentRowsOf({ items: [runIn(params)], limit: 3, ...TOLD })).toEqual([]);
+  });
+
+  it('keeps a run the page tells nowhere above, and one that has not started', () => {
+    const untold = { limit: 3, isWorkTold: false, isAskTold: false };
+
+    expect(
+      recentRowsOf({ items: [runIn({ state: 'running', stateWord: 'Running' })], ...untold }),
+    ).toHaveLength(1);
+    expect(
+      recentRowsOf({ items: [runIn({ state: 'needsYou', stateWord: 'Needs you' })], ...untold }),
+    ).toHaveLength(1);
+    expect(
+      recentRowsOf({
+        items: [runIn({ state: 'queued', stateWord: 'Queued' })],
+        limit: 3,
+        ...TOLD,
+      }),
+    ).toHaveLength(1);
   });
 
   it('says how a run ended', () => {
     const [done] = recentRowsOf({
       items: [runIn({ state: 'done', stateWord: 'Done' })],
       limit: 1,
+      ...TOLD,
     });
     const [failed] = recentRowsOf({
       items: [runIn({ state: 'failed', stateWord: 'Failed' })],
       limit: 1,
+      ...TOLD,
     });
 
     expect(done?.text).toMatch(/, done$/);
@@ -64,6 +88,6 @@ describe('recentRowsOf', () => {
   });
 
   it('returns nothing for a spine without rows', () => {
-    expect(recentRowsOf({ items: [], limit: 3 })).toEqual([]);
+    expect(recentRowsOf({ items: [], limit: 3, ...TOLD })).toEqual([]);
   });
 });

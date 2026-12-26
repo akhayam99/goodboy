@@ -14,9 +14,13 @@ export type FindLookup = {
   readonly cardOf: (params: LineParams) => Element | null;
 };
 
+export type FindRead =
+  | { readonly kind: 'reading' }
+  | { readonly kind: 'read' | 'partial'; readonly lines: ReadonlyArray<FindLine> };
+
 export type FindSource = {
   readonly root: () => HTMLElement | null;
-  readonly lines: () => ReadonlyArray<FindLine> | null;
+  readonly read: () => FindRead;
   readonly lookup: () => FindLookup;
   readonly reveal: (params: LineParams) => void;
 };
