@@ -603,9 +603,7 @@ describe('NewWorkspaceForm', () => {
     await renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
 
-    expect(
-      screen.getByText('If you reconnect Northwind, it keeps the permissions it had.'),
-    ).toBeDefined();
+    screen.getByText('If you reconnect Northwind, it keeps the permissions it had.');
     click('Reconnect Northwind');
 
     await waitFor(() =>

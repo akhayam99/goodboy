@@ -23,6 +23,7 @@ import { createBlock } from '../createBlock';
 import { createRequest } from '../createRequest';
 import { draftFolders } from '../draftFolders';
 import type { FolderEntry, FoundSummary, MoveChoice, RepositoryScope } from '../folderEntry';
+import { mergeFolders } from '../mergeFolders';
 import type { NewWorkspaceMode } from '../newWorkspaceMode';
 import { readFolder } from '../readFolder';
 
@@ -153,21 +154,6 @@ const EMPTY: DraftState = {
 };
 
 const newWorkspaceId = (): WorkspaceId => brandId<WorkspaceId>({ value: crypto.randomUUID() });
-
-type MergeParams = {
-  readonly current: ReadonlyArray<FolderEntry>;
-  readonly incoming: ReadonlyArray<FolderEntry>;
-  readonly replaces: number | 'all' | null;
-};
-
-const mergeFolders = ({ current, incoming, replaces }: MergeParams): ReadonlyArray<FolderEntry> => {
-  if (replaces === 'all') {
-    return incoming;
-  }
-  const kept = current.filter((folder) => folder.pick !== replaces);
-  const known = new Set(kept.map((folder) => folder.path));
-  return [...kept, ...incoming.filter((folder) => !known.has(folder.path))];
-};
 
 type UpdateParams = {
   readonly folders: ReadonlyArray<FolderEntry>;

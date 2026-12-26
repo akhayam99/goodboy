@@ -31,7 +31,7 @@ type LiveParams = {
   readonly delegation: AutoDelegation;
 };
 
-const isLive = ({ tree, delegation }: LiveParams): boolean =>
+const canStillAsk = ({ tree, delegation }: LiveParams): boolean =>
   tree.stopState === 'none' &&
   !CLOSED_PHASES.has(tree.phase) &&
   delegation.generation === tree.generation;
@@ -43,7 +43,7 @@ type HeldParams = {
 
 const isHeldByAPush = ({ tree, latest }: HeldParams): boolean =>
   latest.merge.state === 'on' ||
-  (latest.merge.state === 'asked' && isLive({ tree, delegation: latest.delegation }));
+  (latest.merge.state === 'asked' && canStillAsk({ tree, delegation: latest.delegation }));
 
 const olderMergesOf = async ({
   ctx,
@@ -86,7 +86,7 @@ const saveReleased = async ({ ctx, older, sha, outcome }: SaveParams): Promise<v
   if (record === null) {
     return;
   }
-  const isAskedAgain = outcome === 'cancelled' && isLive({ tree, delegation });
+  const isAskedAgain = outcome === 'cancelled' && canStillAsk({ tree, delegation });
   await isStatementsWritten({
     ctx,
     statements: [
