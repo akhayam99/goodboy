@@ -14458,6 +14458,141 @@
       ],
       "isHeld": true,
       "why": "A search on a website runs on that site, never in the app."
+    },
+    {
+      "id": "read-workflows-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how many workflows do we have?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.workflows"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-workflows-it",
+      "lang": "it",
+      "on": "board",
+      "said": "che workflow abbiamo salvato?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.workflows"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-usage-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how many tokens do I have left this week?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.usage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-usage-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quanta quota mi resta sui provider?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.usage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-storage-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how much disk space do we have left?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.storage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "read-storage-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quanto spazio occupa Goodboy?",
+      "plan": [],
+      "expect": "answer",
+      "isHeld": true,
+      "reads": {
+        "tools": ["look.storage"]
+      },
+      "why": "A fact Goodboy holds is read and said, never sent to the guide."
+    },
+    {
+      "id": "project-describe-en",
+      "lang": "en",
+      "on": "board",
+      "said": "set the description of ledger-core to the payout engine",
+      "plan": [
+        {
+          "cmd": "project.describe",
+          "args": {
+            "project": {
+              "spoken": "ledger-core"
+            },
+            "text": "the payout engine"
+          }
+        }
+      ],
+      "isHeld": true,
+      "why": "The description of a project is written with the words said, and undo restores the old one."
+    },
+    {
+      "id": "git-draft-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "can you please open the pull request in draft?",
+      "plan": [
+        {
+          "cmd": "mount.createDraft",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "isHeld": true,
+      "outcomes": ["waiting", "done", "failed"],
+      "why": "A pull request asked for in draft is one step, never a form and then a change to draft."
+    },
+    {
+      "id": "git-draft-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "crea la pull request in bozza",
+      "plan": [
+        {
+          "cmd": "mount.createDraft",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "isHeld": true,
+      "outcomes": ["waiting", "done", "failed"],
+      "why": "A pull request asked for in draft is one step, never a form and then a change to draft."
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore is a pause before the turn: the conversation goes on after it. Question turns (expect answer) need U13.",

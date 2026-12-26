@@ -17,6 +17,7 @@ import {
   type CalendarSourceId,
   type PrCheckRun,
   type PullRequestState,
+  type PullRequestView,
   type SessionMountView,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
@@ -34,7 +35,10 @@ import { prChecksAnswerOf } from '../../../commands/answers/prChecksAnswerOf';
 import { sessionPullRequestsOf } from '../../../commands/resolve/sessionPullRequestsOf';
 import { pullRequestSnapshotOf } from '../../watch/readers/pullRequestSnapshotOf';
 import { VOICE_SETTINGS } from '../../../commands/map/voiceSettings';
+import { withPullRequestViewEntry } from '../../../../store/slices/pull-request-view/pullRequestViewAt';
+import { pullRequestAtOf } from '../../../commands/answers/pullRequestAtOf';
 import { handleTableOf } from '../handleTableOf';
+import { warmLooks } from '../warmLooks';
 import { lookBoard } from './lookBoard';
 import { lookCalendar } from './lookCalendar';
 import { lookPullRequest } from './lookPullRequest';
@@ -342,6 +346,71 @@ describe('look.pullRequest', () => {
     }
     return value;
   };
+
+  it('loads the page of the named request first, then gives its description fenced', async () => {
+    failingPullRequest();
+    const handles = handleTableOf();
+    const pullRequest = refOf(handles);
+    const look = () =>
+      lookPullRequest({ state: store.getState(), handles, now: NOW, pullRequest }).pullRequest;
+    const loadPullRequestView = vi.fn(async () => undefined);
+    store.setState({ loadPullRequestView });
+
+    await warmLooks({
+      looks: [{ tool: 'look.pullRequest', args: { pullRequest: { handle: 'pr1' } } }],
+      state: store.getState(),
+      workspaceId: null,
+      handles,
+    });
+
+    expect(loadPullRequestView).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: fx.s2.id }),
+    );
+    expect(look()?.description).toBe('not read');
+
+    const found = pullRequestAtOf({ state: store.getState(), pullRequest });
+    const view: PullRequestView = {
+      host: 'github',
+      number: pullRequest.number,
+      title: 'Round half to even',
+      body: 'Rounds half to even.',
+      url: 'https://github.com/northwind/ledger-core/pull/57',
+      state: 'open',
+      isDraft: false,
+      author: null,
+      baseBranch: 'main',
+      headBranch: 'fix/rounding',
+      headSha: null,
+      createdAt: '2026-12-10T08:00:00Z',
+      updatedAt: '2026-12-10T08:00:00Z',
+      mergedAt: null,
+      mergeable: null,
+      reviewDecision: null,
+      reviewers: [],
+      resolves: [],
+      checks: { read: 'ok', error: null, runs: [] },
+      files: { count: 0, first: [] },
+      commits: [],
+      mergeMethods: [],
+      mergeMethodReasons: {},
+    };
+    store.setState({
+      pullRequestViews: withPullRequestViewEntry({
+        views: {},
+        sessionId: fx.s2.id,
+        entry: {
+          prNumber: pullRequest.number,
+          mountId: found?.mountId ?? null,
+          view,
+          isLoading: false,
+          error: null,
+          fetchedAt: null,
+          edits: [],
+        },
+      }),
+    });
+    expect(plainOf(look()?.description)).toBe('Rounds half to even.');
+  });
 
   it('lists each check with its state and the rollup as failing', () => {
     failingPullRequest();

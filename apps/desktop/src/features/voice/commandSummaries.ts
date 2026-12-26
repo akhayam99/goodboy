@@ -112,6 +112,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Answer yes (y) or no (n), or press a digit, enter, esc, tab, space, arrow or ctrl c in a terminal.',
   'terminal.answer':
     'Type a word and Enter where a program waits; asks first. For yes or no: terminal.press.',
+  'project.describe': 'Set the short description of a project. The text is what to write.',
   'project.updateMain':
     'Pull main for one project, or for all with no project given: update all my projects. Never forces.',
   'diff.openFile': 'Open the diff of one changed file of a session by its spoken name.',
@@ -311,7 +312,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'port.hide': 'Hide a port from the list.',
   'mount.push':
     'Send one branch up to origin, when the words are ship or send. For push use diff.push.',
-  'mount.createPullRequest': 'Make, create or raise the pull request of this branch, after a yes.',
+  'mount.createDraft':
+    'Create the pull request of this branch as a draft in one step: in draft, in bozza.',
+  'mount.createPullRequest': 'Create or raise the pull request of this branch: opens its form.',
   'mount.rebase':
     'Rebase one branch on its base, also when a session is named: rebase the webhook session on main.',
   'mount.abortRebase':

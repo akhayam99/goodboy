@@ -456,7 +456,8 @@ export const runVoiceLoop =
       calls += total;
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { calls } });
-      await warmLooks({ looks: answer.looks, state: get(), workspaceId: phraseWorkspaceId });
+      const { looks } = answer;
+      await warmLooks({ looks, state: get(), workspaceId: phraseWorkspaceId, handles });
       if (!claim.isCurrent()) {
         return 'over';
       }
