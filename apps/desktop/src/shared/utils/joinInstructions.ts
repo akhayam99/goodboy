@@ -1,3 +1,5 @@
+import { linesNotIn } from './linesNotIn';
+
 type Params = {
   readonly guidance: string;
   readonly workingRules: string | null;
@@ -5,9 +7,9 @@ type Params = {
 
 export const joinInstructions = ({ guidance, workingRules }: Params): string => {
   const first = guidance.trim();
-  const second = workingRules?.trim() ?? '';
-  if (second === '' || first.includes(second)) {
-    return first;
+  const second = linesNotIn({ text: workingRules ?? '', held: first });
+  if (first === '' || second === '') {
+    return `${first}${second}`;
   }
-  return first === '' ? second : `${first}\n\n${second}`;
+  return `${first}\n\n${second}`;
 };

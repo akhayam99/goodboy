@@ -154,7 +154,9 @@ describe('the level chip on the Lead', () => {
     openMenu();
 
     await act(async () => {
-      fireEvent.click(menu().getByRole('button', { name: 'Make it the default in Harborline' }));
+      fireEvent.click(
+        menu().getByRole('button', { name: 'Make level 2 the default in Harborline' }),
+      );
     });
 
     expect(stopsWrites).toHaveBeenCalledWith({ workspaceId: workspace.id, level: 2 });
@@ -164,7 +166,7 @@ describe('the level chip on the Lead', () => {
     render(<Harness />);
     openMenu();
 
-    expect(menu().queryByRole('button', { name: /^Make it the default/ })).toBeNull();
+    expect(menu().queryByRole('button', { name: /the default in/ })).toBeNull();
   });
 
   it('lists what the update changed once, and hides the note on request', async () => {

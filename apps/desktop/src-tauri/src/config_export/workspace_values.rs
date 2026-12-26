@@ -1,5 +1,6 @@
 use crate::config_export::bundle::{json_value_to_text, ProfileBundle, WorkspaceBundle};
-use crate::settings_overrides::{override_select_list, EMPTY_VALUES};
+use crate::config_export::instructions::{instructions_here, instructions_in, without_guidance};
+use crate::settings_overrides::{override_select_list, EMPTY_VALUES, OVERRIDE_COLUMNS};
 use rusqlite::types::Value;
 use rusqlite::{Connection, OptionalExtension};
 
@@ -46,11 +47,10 @@ pub(super) fn override_values(workspace: &WorkspaceBundle) -> [Value; 19] {
     ]
 }
 
-fn profile_values(profile: &ProfileBundle) -> [Value; 4] {
+fn profile_values(profile: &ProfileBundle) -> [Value; 3] {
     [
         text(&profile.roles_json),
         text(&profile.about_work),
-        text(&profile.working_rules),
         text(&profile.explain_more_json),
     ]
 }
@@ -91,6 +91,18 @@ fn saved_values(
     .optional()
 }
 
+fn settings_only(mut values: Vec<Value>) -> Vec<Value> {
+    for (value, column) in values.iter_mut().zip(OVERRIDE_COLUMNS) {
+        if column != "workflow_rules" {
+            continue;
+        }
+        if let Value::Text(rules) = value {
+            *value = without_guidance(rules).map_or(Value::Null, Value::Text);
+        }
+    }
+    values
+}
+
 pub(super) fn replaced_in(
     conn: &Connection,
     workspace: &WorkspaceBundle,
@@ -103,19 +115,23 @@ pub(super) fn replaced_in(
         ),
         &workspace.id,
     )?;
-    let rules = saved_values(
+    let about = saved_values(
         conn,
-        "SELECT roles_json, about_work, working_rules, explain_more_json
+        "SELECT roles_json, about_work, explain_more_json
          FROM workspace_profiles WHERE workspace_id = ?1",
         &workspace.id,
     )?;
-    let mut incoming = override_values(workspace).to_vec();
+    let mut incoming = settings_only(override_values(workspace).to_vec());
     incoming.push(Value::Text(workspace.name.clone()));
+    let is_about_replaced = match (&about, &workspace.profile) {
+        (Some(here), Some(profile)) => is_any_replaced(here, &profile_values(profile)),
+        _ => false,
+    };
+    let here = instructions_here(conn, &workspace.id)?.text();
+    let next = instructions_in(workspace);
     Ok(Replaced {
-        has_settings: settings.is_some_and(|here| is_any_replaced(&here, &incoming)),
-        has_rules: match (&rules, &workspace.profile) {
-            (Some(here), Some(profile)) => is_any_replaced(here, &profile_values(profile)),
-            _ => false,
-        },
+        has_settings: is_about_replaced
+            || settings.is_some_and(|saved| is_any_replaced(&settings_only(saved), &incoming)),
+        has_rules: !here.is_empty() && !next.is_empty() && here != next,
     })
 }

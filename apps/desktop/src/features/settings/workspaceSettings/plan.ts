@@ -7,6 +7,7 @@ import { editPostedReplyKey } from '../../resolve/editPostedReplySetting';
 import { isWorkspaceOwnedOverride, pageKeys, type WorkspaceSettingField } from '../pageKeys';
 import { PLAN_PAGES, type PlanPage } from './planPages';
 import { effectiveValue, fieldDef, isChanged, sameValue } from './fields';
+import { withInstructions } from './withInstructions';
 import {
   mergeWrites,
   type WorkspaceSettingsSnapshot,
@@ -108,43 +109,68 @@ export const planSize = ({ plan }: { readonly plan: ReadonlyArray<PagePlan> }): 
 export type ApplyState = Pick<
   AppStore,
   | 'workspaces'
+  | 'workspaceOverrides'
   | 'patchWorkspaceOverrides'
   | 'updateWorkspaceProfile'
   | 'setWorkspacePermissionDefault'
   | 'saveSetting'
+  | 'writeWorkspaceSettings'
 >;
+
+type ApplyParams = {
+  readonly state: ApplyState;
+  readonly workspaceId: WorkspaceId;
+  readonly writes: ReadonlyArray<Partial<WorkspaceSettingsWrite>>;
+};
 
 export const applyWorkspaceSettings = async ({
   state,
   workspaceId,
   writes,
-}: {
-  readonly state: ApplyState;
-  readonly workspaceId: WorkspaceId;
-  readonly writes: ReadonlyArray<Partial<WorkspaceSettingsWrite>>;
-}): Promise<void> => {
-  const write = mergeWrites({ writes });
-  const patch = Object.fromEntries(
+}: ApplyParams): Promise<void> => {
+  const write = withInstructions({ state, workspaceId, write: mergeWrites({ writes }) });
+  const overrides = Object.fromEntries(
     Object.entries(write.overrides).filter(([key]) => isWorkspaceOwnedOverride(key)),
   );
-  if (Object.keys(patch).length > 0) {
-    await state.patchWorkspaceOverrides({ workspaceId, patch });
+  const saved = normalizeWorkspaceProfile({
+    profile: state.workspaces.find((candidate) => candidate.id === workspaceId)?.profile,
+  });
+  const profile =
+    Object.keys(write.profile).length === 0
+      ? null
+      : normalizeWorkspaceProfile({ profile: { ...saved, ...write.profile } });
+  if (saved.workingRules !== null && write.profile.workingRules === null) {
+    await addRulesToOpenRuns({ db: tauriDatabase, workspaceId, rules: saved.workingRules });
   }
-  if (Object.keys(write.profile).length > 0) {
-    const workspace = state.workspaces.find((candidate) => candidate.id === workspaceId);
-    const base = normalizeWorkspaceProfile({ profile: workspace?.profile });
-    if (base.workingRules !== null && write.profile.workingRules === null) {
-      await addRulesToOpenRuns({ db: tauriDatabase, workspaceId, rules: base.workingRules });
-    }
-    await state.updateWorkspaceProfile({
+  const key = editPostedReplyKey({ workspaceId });
+  const settings = write.editPostedReply === null ? [] : [{ key, value: write.editPostedReply }];
+  const hasOverrides = Object.keys(overrides).length > 0;
+  const parts = [
+    hasOverrides,
+    profile !== null,
+    write.permissionMode !== null,
+    settings.length > 0,
+  ].filter((isWritten) => isWritten).length;
+  if (parts > 1) {
+    await state.writeWorkspaceSettings({
       workspaceId,
-      profile: normalizeWorkspaceProfile({ profile: { ...base, ...write.profile } }),
+      overrides,
+      profile,
+      permissionMode: write.permissionMode,
+      settings,
     });
+    return;
+  }
+  if (hasOverrides) {
+    await state.patchWorkspaceOverrides({ workspaceId, patch: overrides });
+  }
+  if (profile !== null) {
+    await state.updateWorkspaceProfile({ workspaceId, profile });
   }
   if (write.permissionMode !== null) {
     await state.setWorkspacePermissionDefault({ workspaceId, mode: write.permissionMode });
   }
   if (write.editPostedReply !== null) {
-    await state.saveSetting(editPostedReplyKey({ workspaceId }), write.editPostedReply);
+    await state.saveSetting(key, write.editPostedReply);
   }
 };

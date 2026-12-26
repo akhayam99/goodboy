@@ -56,6 +56,7 @@ describe('pageKeys', () => {
     expect(FIELD_PAGE).toEqual({
       verbosity: 'general',
       workflowRules: 'general',
+      instructions: 'instructions',
       branchPrefix: 'branches',
       branchTemplate: 'branches',
       afterMerge: 'branches',
@@ -182,19 +183,15 @@ describe('workspace settings plans', () => {
     });
     const untouched = restorePlan({
       scope: 'all',
-      current: snapshot({ workflowRules: DEFAULT_WORKFLOW_RULES }),
+      current: snapshot({ workflowRules: { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 5 } }),
     });
 
     expect(copy.map((page) => page.page)).toEqual(['general']);
     expect(copy[0]?.items.map((item) => [item.from, item.to, item.write])).toEqual([
-      [
-        'No limit · No instructions',
-        '$25 limit · No instructions',
-        { overrides: { workflowRules: rules }, profile: { workingRules: null } },
-      ],
+      ['$5 limit', '$25 limit', { overrides: { workflowRules: rules } }],
     ]);
     expect(restore[0]?.items.map((item) => item.write)).toEqual([
-      { overrides: { workflowRules: null }, profile: { workingRules: null } },
+      { overrides: { workflowRules: null } },
     ]);
     expect(untouched).toEqual([]);
   });

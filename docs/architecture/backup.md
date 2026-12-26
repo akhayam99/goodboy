@@ -52,7 +52,10 @@ Import is a read-only preview followed by an explicit apply, never one step.
    (workspaces, projects, skills, workflows, permission rules, limits, scripts,
    linked integrations, app preferences), computed by checking each bundle row
    against the local database before any write. The confirm step shows what will
-   change, and says so when a merge replaces settings or working rules that are here.
+   change, and says so when a merge replaces settings or instructions that are here.
+   The instructions are one value in two boxes, `standingGuidance` and `working_rules`
+   (`config_export/instructions.rs`): a backup is read as the joined text. A text in
+   either replaces both here, and none leaves both.
 3. The caller picks, per workspace, `merge into <existing>` or
    `add as a new workspace`, and resolves a folder for projects the engine
    could not place.

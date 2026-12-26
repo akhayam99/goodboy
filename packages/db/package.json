@@ -13,6 +13,10 @@
       "types": "./src/queries/parseModelWeights.ts",
       "default": "./src/queries/parseModelWeights.ts"
     },
+    "./workspace-settings": {
+      "types": "./src/queries/workspace-settings.ts",
+      "default": "./src/queries/workspace-settings.ts"
+    },
     "./meetings": {
       "types": "./src/meetings.ts",
       "default": "./src/meetings.ts"

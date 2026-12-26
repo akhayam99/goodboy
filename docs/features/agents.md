@@ -437,7 +437,7 @@ The plan waits in the chat, after the Planner, with its steps, **Approve and bui
 - Next to the Lead's amount, a percent such as **18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
 - The **Limit** popover shows **Spent so far**, the amount the limit is checked against. It can differ from **This run**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
-- A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, and a pick changes this Lead only, from what it starts next. **Make it the default** saves the pick for the workspace, with **Undo**. An agent already waiting for your go keeps waiting.
+- A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, and a pick changes this Lead only, from what it starts next. **Make level 2 the default** saves the pick for the workspace, with **Undo**. An agent already waiting for your go keeps waiting.
 
 #### Messages to a Lead
 

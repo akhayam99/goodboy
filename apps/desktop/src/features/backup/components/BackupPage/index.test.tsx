@@ -352,7 +352,7 @@ describe('BackupPage', () => {
 
     state.backupImportWorkspaceTargets = { 'w-1': 'here' };
     render(<BackupPage />);
-    screen.getByText('Replaces its settings and working rules.');
+    screen.getByText('Replaces its settings and instructions.');
     screen.getByText('Different here, and replaced: release, Ship, Bash(git push) and 2 more.');
   });
 

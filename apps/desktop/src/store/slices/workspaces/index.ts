@@ -17,6 +17,7 @@ import { setCurrentWorkspace } from './setCurrentWorkspace';
 import { setWorkspacePermissionDefault } from './setWorkspacePermissionDefault';
 import { updateWorkspaceProfile } from './updateWorkspaceProfile';
 import { wipeLocalDatabase } from './wipeLocalDatabase';
+import { writeWorkspaceSettings } from './writeWorkspaceSettings';
 import type { SliceDeps } from '../../slice-types';
 import type { AppState } from '../../types';
 
@@ -49,6 +50,7 @@ export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps
       get,
       reads: permissionReads,
     }),
+    writeWorkspaceSettings: writeWorkspaceSettings({ set, get, permissionReads, profileReads }),
     wipeLocalDatabase: wipeLocalDatabase(set, get, initialState),
   };
 };

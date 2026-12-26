@@ -6,7 +6,6 @@ import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullReque
 import { useModeHold } from '../../../../shared/hooks/useModeHold';
 import { MakeDefaultLine } from '../../../../shared/components/MakeDefaultLine';
 import { useAppStore } from '../../../../store';
-import { LEVEL_COPY } from '../levelCopy';
 import { LevelChip } from '../LevelChip';
 import { LevelUpgradeNotice } from '../LevelUpgradeNotice';
 
@@ -39,7 +38,7 @@ export const LevelSetting = ({ sessionId, workspaceId }: Props) => {
           picked={level}
           saved={workspaceLevel}
           place={place}
-          labelOf={({ value }) => LEVEL_COPY[value].name}
+          labelOf={({ value }) => `level ${value}`}
           onSave={({ value }) => changeStopsLevel({ workspaceId, level: value })}
         />
       }

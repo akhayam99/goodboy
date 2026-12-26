@@ -1,5 +1,6 @@
 import type { Database } from '@goodboy/db';
 import type { AgentId, WorkspaceId, WorkspaceProfile } from '@goodboy/types';
+import { linesNotIn } from '../../../../shared/utils/linesNotIn';
 import { normalizeWorkspaceProfile } from '../../../../shared/utils/normalizeWorkspaceProfile';
 import { workspaceInstructionsOf } from '../../../../shared/utils/workspaceInstructionsOf';
 import { hasRunGuidanceEntry } from '../../../runtime/runGuidance/hasRunGuidanceEntry';
@@ -35,6 +36,6 @@ export const turnProfileOf = async ({
   const instructions = entry.hasEntry
     ? (profile.workingRules ?? '')
     : workspaceInstructionsOf({ state, workspaceId });
-  const isHeld = instructions === '' || entry.text?.includes(instructions) === true;
-  return { ...profile, workingRules: isHeld ? null : instructions };
+  const missing = linesNotIn({ text: instructions, held: entry.text ?? '' });
+  return { ...profile, workingRules: missing === '' ? null : missing };
 };

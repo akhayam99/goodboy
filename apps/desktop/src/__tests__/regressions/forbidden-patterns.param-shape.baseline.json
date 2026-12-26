@@ -668,7 +668,7 @@
     "apps/desktop/src/features/settings/pages/appSections.ts": 2,
     "apps/desktop/src/features/settings/verbosity.ts": 1,
     "apps/desktop/src/features/settings/workspaceSettings/fields.ts": 43,
-    "apps/desktop/src/features/settings/workspaceSettings/plan.ts": 8,
+    "apps/desktop/src/features/settings/workspaceSettings/plan.ts": 7,
     "apps/desktop/src/features/settings/workspaceSettings/snapshot.ts": 2,
     "apps/desktop/src/features/settings/workspaceSettings/sources.ts": 1,
     "apps/desktop/src/features/storage/branches/branchCopy.ts": 3,

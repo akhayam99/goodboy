@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Check, RotateCcw, X } from '@goodboy/ui/icons';
+import { X } from '@goodboy/ui/icons';
 import type { WorkspaceId } from '@goodboy/types';
-import { Button, FormActions, formatError, ICON_SIZE, IconButton } from '@goodboy/ui';
+import { Button, FormActions, formatError, IconButton } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-
+import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import {
   applyWorkspaceSettings,
@@ -12,12 +12,12 @@ import {
   type PlanScope,
 } from '../../workspaceSettings/plan';
 import { workspaceSettingsSnapshot } from '../../workspaceSettings/snapshot';
-import type { WorkspaceSettingsWrite } from '../../workspaceSettings/snapshot';
+import { fieldDef } from '../../workspaceSettings/fields';
+import type { WorkspaceSettingField } from '../../pageKeys';
 import { loadFlowSources, type FlowSource } from '../../workspaceSettings/sources';
 import { FlowPlanPreview } from './FlowPlanPreview';
 import { FlowSourcePicker } from './FlowSourcePicker';
 import { planPageLabel } from '../../workspaceSettings/planPages';
-import { NAMES } from '../../../../shared/utils/names';
 
 export type FlowMode = 'copy' | 'restore';
 
@@ -28,10 +28,23 @@ type Props = {
   readonly onClose: () => void;
 };
 
-type Done = {
-  readonly message: string;
-  readonly undo: ReadonlyArray<Partial<WorkspaceSettingsWrite>>;
+const SHOWN_FIELDS: ReadonlySet<WorkspaceSettingField> = new Set([
+  'permissionMode',
+  'instructions',
+]);
+
+type PlanParams = {
+  readonly plan: ReadonlyArray<PagePlan>;
 };
+
+const openPagesOf = ({ plan }: PlanParams): ReadonlySet<string> =>
+  new Set(
+    plan
+      .filter(
+        ({ items }, index) => index === 0 || items.some(({ field }) => SHOWN_FIELDS.has(field)),
+      )
+      .map(({ page }) => page),
+  );
 
 const scopeLabel = ({ scope }: { readonly scope: PlanScope }): string =>
   scope === 'all' ? 'All workspace pages' : planPageLabel({ page: scope });
@@ -61,12 +74,12 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
       : [],
   );
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
-    () => new Set(restore.slice(0, 1).map((page) => page.page)),
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() =>
+    openPagesOf({ plan: restore }),
   );
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<Done | null>(null);
+  const showToast = useShowToast();
 
   useEffect(() => {
     if (mode !== 'copy') {
@@ -103,8 +116,13 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
       : 'Restore defaults';
 
   const showPreview = () => {
-    setExpanded(new Set(plan.length === 0 ? [] : [plan[0]!.page]));
+    setExpanded(openPagesOf({ plan }));
     setStep('preview');
+  };
+
+  const valuesOf = (): string => {
+    const snapshot = workspaceSettingsSnapshot({ state: useAppStore.getState(), workspaceId });
+    return JSON.stringify(items.map(({ field }) => fieldDef({ field }).stored(snapshot)));
   };
 
   const apply = async () => {
@@ -116,31 +134,22 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
         workspaceId,
         writes: items.map((item) => item.write),
       });
-      setDone({
+      const saved = valuesOf();
+      useAppStore.getState().undoable({
+        showToast,
         message:
           mode === 'copy'
             ? `Copied ${pluralize(count, 'setting')} from ${source?.name ?? 'the other workspace'}.`
             : `Restored ${pluralize(count, 'setting')} to the default.`,
-        undo: items.map((item) => item.undo),
-      });
-    } catch (err) {
-      setError(formatError(err));
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const undo = async () => {
-    if (done === null) {
-      return;
-    }
-    setIsBusy(true);
-    setError(null);
-    try {
-      await applyWorkspaceSettings({
-        state: useAppStore.getState(),
-        workspaceId,
-        writes: done.undo,
+        conflictMessage: 'Those settings changed again, so nothing was undone.',
+        doneMessage: 'The settings are back as they were.',
+        isCurrent: () => valuesOf() === saved,
+        undo: () =>
+          applyWorkspaceSettings({
+            state: useAppStore.getState(),
+            workspaceId,
+            writes: items.map((item) => item.undo),
+          }),
       });
       onClose();
     } catch (err) {
@@ -148,24 +157,6 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
       setIsBusy(false);
     }
   };
-
-  if (done !== null) {
-    return (
-      <div
-        role="status"
-        className="flex flex-wrap items-center gap-2 rounded-lg bg-fill px-3 py-2 text-meta text-foreground"
-      >
-        <Check size={ICON_SIZE.row} aria-hidden className="text-success" />
-        <span className="min-w-0 flex-1">{done.message}</span>
-        {error === null ? null : <span className="text-meta text-danger">{error}</span>}
-        <Button variant="ghost" size="sm" isBusy={isBusy} onClick={() => void undo()}>
-          <RotateCcw size={ICON_SIZE.row} aria-hidden />
-          Undo
-        </Button>
-        <IconButton icon={X} label={NAMES.dismissNotice} variant="ghost" onClick={onClose} />
-      </div>
-    );
-  }
 
   return (
     <section

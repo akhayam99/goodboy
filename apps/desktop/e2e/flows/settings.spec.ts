@@ -65,10 +65,10 @@ test('make the level of one Lead the default, and take it back', async ({ page }
   await expect(chip).toHaveAccessibleName(/^Initiative level 2/);
 
   await chip.click();
-  await page.getByRole('button', { name: 'Make it the default in Harborline' }).click();
+  await page.getByRole('button', { name: 'Make level 2 the default in Harborline' }).click();
   await expect(page.getByText('The default in Harborline is now', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(
-    page.getByRole('button', { name: 'Make it the default in Harborline' }),
+    page.getByRole('button', { name: 'Make level 2 the default in Harborline' }),
   ).toBeVisible();
 });

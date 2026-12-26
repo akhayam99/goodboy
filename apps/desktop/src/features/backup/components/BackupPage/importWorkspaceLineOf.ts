@@ -10,10 +10,10 @@ export const importWorkspaceLineOf = ({ match, targetId }: Params): string | nul
     return match.isNameOnly ? 'A workspace here has the same name.' : null;
   }
   if (match.hasReplacedSettings && match.hasReplacedRules) {
-    return 'Replaces its settings and working rules.';
+    return 'Replaces its settings and instructions.';
   }
   if (match.hasReplacedSettings) {
     return 'Replaces its settings.';
   }
-  return match.hasReplacedRules ? 'Replaces its working rules.' : null;
+  return match.hasReplacedRules ? 'Replaces its instructions.' : null;
 };

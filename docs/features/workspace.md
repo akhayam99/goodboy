@@ -261,7 +261,7 @@ With nothing running the page says **Nothing is running**. It works on macOS and
 
 ### Copy settings from another workspace
 
-Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. You see what changes before anything is saved, the first words of the instructions too, and folders and accounts are never copied.
+Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. You see what changes before anything is saved, with the permissions and the first words of the instructions always open. All of it is saved, or none of it. **Undo** stays in the notice after the box closes, and says so if those settings changed again. Folders and accounts are never copied.
 
 #### Opening another workspace
 

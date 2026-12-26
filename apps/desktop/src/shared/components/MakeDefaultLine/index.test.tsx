@@ -29,7 +29,8 @@ const Harness = ({ write }: HarnessProps) => {
   );
 };
 
-const offer = () => screen.getByRole('button', { name: 'Make it the default in Harborline' });
+const offer = () =>
+  screen.getByRole('button', { name: 'Make Read only the default in Harborline' });
 
 afterEach(cleanup);
 

@@ -6,6 +6,7 @@ import {
   REPLY_VOICES,
   RESOLVE_COMMIT_STYLES,
   type OverrideSettings,
+  type WorkflowRules,
 } from '@goodboy/types';
 import { DEFAULT_AFTER_MERGE_RULE } from '../../../store/slices/branch-cleanup';
 import { DEFAULT_MODE_COPY } from '../../permissions/defaultModeCopy';
@@ -82,8 +83,12 @@ const oneOf =
 const textOrNull = (value: string | null | undefined): string | null =>
   value == null || value.trim() === '' ? null : value;
 
-const listOrNull = (value: ReadonlyArray<string>): ReadonlyArray<string> | null =>
-  value.length === 0 ? null : value;
+type ListParams = {
+  readonly labels: ReadonlyArray<string>;
+};
+
+const listOrNull = ({ labels }: ListParams): ReadonlyArray<string> | null =>
+  labels.length === 0 ? null : labels;
 
 const erase = <Value extends FieldValue>(def: TypedDef<Value>): WorkspaceFieldDef => ({
   id: def.id,
@@ -110,22 +115,17 @@ const override = <Key extends keyof OverrideSettings>(
   value: OverrideSettings[Key],
 ): Partial<WorkspaceSettingsWrite> => ({ overrides: { [key]: value } });
 
-const runRulesOf = ({ overrides, profile }: WorkspaceSettingsSnapshot): string | null => {
-  const rules = overrides?.workflowRules ?? null;
-  if (rules === null && profile.workingRules === null) {
-    return null;
-  }
-  const base = rules ?? { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: DEFAULT_RUN_LIMIT_USD };
-  return canonicalWorkflowRules({
-    rules: {
-      ...base,
-      standingGuidance: joinInstructions({
-        guidance: base.standingGuidance,
-        workingRules: profile.workingRules,
-      }),
-    },
-  });
+const RUN_DEFAULTS: WorkflowRules = {
+  ...DEFAULT_WORKFLOW_RULES,
+  spendLimitUsd: DEFAULT_RUN_LIMIT_USD,
 };
+
+type RulesParams = {
+  readonly rules: WorkflowRules;
+};
+
+const runRulesText = ({ rules }: RulesParams): string =>
+  canonicalWorkflowRules({ rules: { ...rules, standingGuidance: '' } });
 
 const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   erase({
@@ -257,7 +257,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     label: NAMES.yourJob,
     fallback: [],
     parse: asList,
-    stored: ({ profile }) => listOrNull(profile.roles),
+    stored: ({ profile }) => listOrNull({ labels: profile.roles }),
     display: listText,
     write: (value) => ({ profile: { roles: value ?? [] } }),
   }),
@@ -275,25 +275,37 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     label: 'Explain more about',
     fallback: [],
     parse: asList,
-    stored: ({ profile }) => listOrNull(profile.explainMore),
+    stored: ({ profile }) => listOrNull({ labels: profile.explainMore }),
     display: listText,
     write: (value) => ({ profile: { explainMore: value ?? [] } }),
   }),
   erase({
     id: 'workflowRules',
     label: NAMES.runs,
-    fallback: canonicalWorkflowRules({ rules: DEFAULT_WORKFLOW_RULES }),
+    fallback: runRulesText({ rules: RUN_DEFAULTS }),
     parse: (value) =>
       typeof value === 'string' && parseWorkflowRulesText({ text: value }) !== null ? value : null,
-    stored: runRulesOf,
+    stored: ({ overrides }) =>
+      overrides?.workflowRules == null ? null : runRulesText({ rules: overrides.workflowRules }),
     display: (value) =>
-      workflowRulesSummary({
-        rules: parseWorkflowRulesText({ text: value }) ?? DEFAULT_WORKFLOW_RULES,
-      }),
-    write: (value) => ({
-      ...override('workflowRules', value === null ? null : parseWorkflowRulesText({ text: value })),
-      profile: { workingRules: null },
-    }),
+      workflowRulesSummary({ rules: parseWorkflowRulesText({ text: value }) ?? RUN_DEFAULTS }),
+    write: (value) =>
+      override('workflowRules', value === null ? null : parseWorkflowRulesText({ text: value })),
+  }),
+  erase({
+    id: 'instructions',
+    label: 'Instructions',
+    fallback: '',
+    parse: asText,
+    stored: ({ overrides, profile }) =>
+      textOrNull(
+        joinInstructions({
+          guidance: overrides?.workflowRules?.standingGuidance ?? '',
+          workingRules: profile.workingRules,
+        }),
+      ),
+    display: oneLine,
+    write: (value) => ({ instructions: value ?? '' }),
   }),
 ];
 

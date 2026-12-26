@@ -17,6 +17,7 @@ import { aWorkspace, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  injectDbFault,
   openStorySqlite,
   resetStoryStore,
   storySqlite,
@@ -24,6 +25,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { workspaceInstructionsOf } from '../../../shared/utils/workspaceInstructionsOf';
+import { SQLITE_OVERRIDES_HOST } from '../testing/sqliteOverridesHost';
 import { applyWorkspaceSettings } from './plan';
 import { loadFlowSources } from './sources';
 
@@ -34,18 +36,12 @@ const OLD = aWorkspace({
 });
 const EDITED = aWorkspace({ name: 'Northwind', slug: 'northwind' });
 
-type PatchArgs = {
-  readonly workspaceId: WorkspaceId;
-  readonly patch: Partial<OverrideSettings>;
-};
-
 type CopyParams = {
   readonly from: WorkspaceId;
   readonly to: WorkspaceId;
 };
 
 let useAppStore: StoryStore;
-let saved: Record<string, OverrideSettings> = {};
 
 const itemsFor = async ({ from, to }: CopyParams) => {
   const sources = await loadFlowSources({ workspaceId: to, scope: 'all' });
@@ -73,42 +69,64 @@ beforeEach(async () => {
   await openStorySqlite();
   await insertWorkspace({ db: storySqlite(), workspace: OLD });
   await insertWorkspace({ db: storySqlite(), workspace: EDITED });
-  saved = {
-    [OLD.id]: EMPTY_OVERRIDES,
-    [EDITED.id]: {
-      ...EMPTY_OVERRIDES,
-      workflowRules: {
-        ...DEFAULT_WORKFLOW_RULES,
-        spendLimitUsd: 25,
-        standingGuidance: 'Use pnpm.',
-      },
+  const edited: OverrideSettings = {
+    ...EMPTY_OVERRIDES,
+    workflowRules: {
+      ...DEFAULT_WORKFLOW_RULES,
+      spendLimitUsd: 25,
+      standingGuidance: 'Use pnpm.',
     },
   };
-  stubStoryInvoke({
-    get_workspace_overrides: ({ workspaceId }: PatchArgs) => saved[workspaceId] ?? null,
-    patch_workspace_overrides: ({ workspaceId, patch }: PatchArgs) => {
-      const next = { ...(saved[workspaceId] ?? EMPTY_OVERRIDES), ...patch };
-      saved = { ...saved, [workspaceId]: next };
-      return next;
-    },
+  await SQLITE_OVERRIDES_HOST.patch_workspace_overrides({
+    workspaceId: EDITED.id,
+    patch: { workflowRules: edited.workflowRules },
   });
-  useAppStore.setState({ workspaces: [OLD, EDITED], workspaceOverrides: saved });
+  stubStoryInvoke(SQLITE_OVERRIDES_HOST);
+  useAppStore.setState({
+    workspaces: [OLD, EDITED],
+    workspaceOverrides: { [OLD.id]: EMPTY_OVERRIDES, [EDITED.id]: edited },
+  });
 });
 
 describe('Copy settings between a workspace with the old field and an edited one', () => {
   it('names one row for the instructions and shows the text it brings', async () => {
     const items = await itemsFor({ from: OLD.id, to: EDITED.id });
 
-    expect(items.map(({ field }) => field)).toEqual(['roles', 'workflowRules']);
-    expect(items.at(-1)?.from).toBe('$25 limit · Instructions: Use pnpm.');
-    expect(items.at(-1)?.to).toContain('Instructions: Ask first.');
+    expect(items.map(({ field, from, to }) => [field, from, to])).toEqual([
+      ['roles', 'None', 'Designer'],
+      ['instructions', 'Use pnpm.', 'Ask first.'],
+    ]);
+  });
+
+  it('keeps the limit of the workspace that gets only the text', async () => {
+    await copy({ from: OLD.id, to: EDITED.id });
+
+    const stored = await SQLITE_OVERRIDES_HOST.get_workspace_overrides({ workspaceId: EDITED.id });
+    expect(stored?.workflowRules).toMatchObject({
+      spendLimitUsd: 25,
+      standingGuidance: 'Ask first.',
+    });
+  });
+
+  it('writes all of it or none of it', async () => {
+    injectDbFault({ match: /workspace_profiles/ });
+
+    await expect(copy({ from: OLD.id, to: EDITED.id })).rejects.toThrow();
+
+    expect(instructionsOf(EDITED.id)).toBe('Use pnpm.');
+    const stored = await SQLITE_OVERRIDES_HOST.get_workspace_overrides({ workspaceId: EDITED.id });
+    expect(stored?.workflowRules?.standingGuidance).toBe('Use pnpm.');
+    expect(
+      (await getWorkspaceById({ db: storySqlite(), id: EDITED.id }))?.profile?.roles ?? [],
+    ).toEqual([]);
   });
 
   it('brings the old field into the edited workspace as its one text', async () => {
     await copy({ from: OLD.id, to: EDITED.id });
 
     expect(instructionsOf(EDITED.id)).toBe('Ask first.');
-    expect(saved[EDITED.id]?.workflowRules?.standingGuidance).toBe('Ask first.');
+    const rules = await SQLITE_OVERRIDES_HOST.get_workspace_overrides({ workspaceId: EDITED.id });
+    expect(rules?.workflowRules?.standingGuidance).toBe('Ask first.');
     const stored = await getWorkspaceById({ db: storySqlite(), id: EDITED.id });
     expect(stored?.profile?.workingRules).toBeNull();
     expect(instructionsOf(OLD.id)).toBe('Ask first.');

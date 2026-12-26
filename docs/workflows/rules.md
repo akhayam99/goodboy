@@ -105,10 +105,12 @@ The rules carry a markdown text every new run starts with, called **Instructions
 the page. An empty text adds nothing.
 
 - It is one text with two old homes: `standingGuidance` of the rules and `workingRules`
-  of the profile. `workspaceInstructionsOf` joins them for every reader. The first save
+  of the profile. `workspaceInstructionsOf` joins them for every reader, and drops a line of the second
+  only when the first has the same line (`linesNotIn`). The first save
   (`saveWorkspaceInstructions`) writes the whole text to `standingGuidance`, adds the old
   `workingRules` to every open run that holds a text (`addRulesToOpenRuns`), then clears
-  them; when a later write fails the first is put back, so both stay
+  them; when a later write fails the first is put back, so both stay. Copy settings and
+  the way back to the defaults go through `writeWorkspaceSettings`, one transaction
 - An agent gets the text once (`turnProfileOf`): a run carries it as its guidance, and an
   agent outside a run reads it with the profile, for the roles that read working rules
   (`PROFILE_ACCESS`). A workspace chat gets it in `buildChatSystemPrompt`

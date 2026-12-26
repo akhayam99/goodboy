@@ -720,7 +720,7 @@
     "apps/desktop/src/features/settings/components/SettingsStudio/SecurityFindingsSection.tsx": 2,
     "apps/desktop/src/features/settings/components/SettingsStudio/ShortcutRowKeys.tsx": 1,
     "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProjectsSection.tsx": 1,
-    "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceSettingsFlow.tsx": 2,
+    "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceSettingsFlow.tsx": 1,
     "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceTerminalFolderRow.tsx": 1,
     "apps/desktop/src/features/storage/components/BranchesPage/RecentlyDeletedBranches.tsx": 3,
     "apps/desktop/src/features/storage/components/BranchesSection/index.tsx": 1,

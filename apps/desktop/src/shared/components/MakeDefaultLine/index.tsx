@@ -95,7 +95,7 @@ export const MakeDefaultLine = <Value,>({
         isBusy={isSaving}
         onClick={() => void write({ value: picked, before: saved })}
       >
-        {`Make it the default in ${place}`}
+        {`Make ${labelOf({ value: picked })} the default in ${place}`}
       </Button>
     </div>
   );

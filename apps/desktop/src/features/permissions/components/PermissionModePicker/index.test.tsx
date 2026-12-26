@@ -85,7 +85,7 @@ describe('PermissionModePicker', () => {
     openPicker();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Make it the default in Harborline' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Make .* the default in Harborline$/ }));
     });
 
     expect(setDefaultMock).toHaveBeenCalledWith({ workspaceId: 'ws-1', mode: 'default' });
@@ -97,7 +97,7 @@ describe('PermissionModePicker', () => {
     render(<PermissionModePicker session={makeSession()} activeProvider="anthropic" />);
     openPicker();
 
-    expect(screen.queryByRole('button', { name: /^Make it the default/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /the default in/ })).toBeNull();
   });
 
   it('reads a do not ask session as ask first', () => {

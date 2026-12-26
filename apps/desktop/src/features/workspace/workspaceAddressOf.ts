@@ -33,6 +33,7 @@ export const DETAILS_SECTION_ID = 'details';
 const PLAN_PAGE_ADDRESS = {
   projects: PROJECTS,
   profile: rulesAt({ section: 'about-you' }),
+  instructions: rulesAt({ section: 'instructions' }),
   general: rulesAt({ section: 'initiative' }),
   permissions: rulesAt({ section: 'permissions' }),
   branches: rulesAt({ section: 'branches' }),
