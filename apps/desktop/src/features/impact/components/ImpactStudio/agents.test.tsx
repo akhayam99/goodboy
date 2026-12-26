@@ -48,6 +48,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { formatDate } from '../../../../shared/utils/time/formatDate';
 import { ImpactStudio } from './index';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -206,6 +207,18 @@ describe('Impact, Agents tab', () => {
     await waitFor(() => expect(tileText('Agent turns')).toContain('2'));
 
     expect(spy.insightSql()).toHaveLength(2);
+  });
+
+  it('says since when All time counts agent turns', async () => {
+    renderStudio();
+    fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
+    await waitFor(() => expect(tileText('Agent turns')).toContain('3'));
+    expect(screen.queryByText(/^Counts turns kept since/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
+
+    const line = await screen.findByText(/^Counts turns kept since/);
+    expect(line.textContent).toContain(formatDate({ at: NOW - 20 * DAY_MS }));
   });
 
   it('shows roles by turns, and a role opens to its models', async () => {

@@ -109,6 +109,7 @@ export const refreshAgentAsks = ({ set, get }: Deps) => {
           ...state.transcripts,
           [agentId]: mergeTranscript({ stored, live: state.transcripts[agentId] ?? [] }),
         },
+        transcriptGaps: { ...state.transcriptGaps, [agentId]: undefined },
         sessionPhaseRuns: { ...state.sessionPhaseRuns, [sessionId]: agents },
       }));
       applyAgentTurnState(set, sessionId, agentId, next, at);

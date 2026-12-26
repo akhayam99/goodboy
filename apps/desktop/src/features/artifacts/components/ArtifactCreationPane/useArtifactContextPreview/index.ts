@@ -20,6 +20,7 @@ import type { ArtifactAttachment } from '../../../artifactAttachments';
 import type { ArtifactContextInventoryRow } from '../../../artifactContextInventory';
 import { selectArtifactMountOptions } from '../../../artifactMountChoice';
 import { artifactEvidenceAgents } from '../../../artifactEvidenceAgents';
+import { evidenceTranscriptsOf } from '../../../evidenceTranscriptsOf';
 import { sessionGoalText } from '../../../sessionGoalText';
 import type { GeneratedArtifactKind } from '../../../artifactCollection';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
@@ -73,12 +74,12 @@ const collect = async ({
   }
   const workflowRunId = basedOn.kind === 'workflow-run' ? basedOn.workflowRunId : null;
   const capturedAt = new Date().toISOString() as IsoDateTime;
-  const transcripts = state.transcripts ?? {};
   const agents = artifactEvidenceAgents({
     agents: state.sessionPhaseRuns?.[sessionId] ?? [],
-    transcripts,
+    transcripts: state.transcripts,
     executingAgentId: null,
   });
+  const transcripts = await evidenceTranscriptsOf({ state, agents, workflowRunId });
   const slots = await state.ensureSessionSlots(sessionId);
   const goal = sessionGoalText({ slots, session });
   if (kind === 'report') {

@@ -93,6 +93,7 @@ const buildStore = () => {
     sessions: [{ id: SESSION_ID, state: { kind: 'idle', lastActivityAt: AT } }],
     sessionPhaseRuns: { [SESSION_ID]: [{ id: AGENT_ID, name: 'Implement' }] },
     transcripts: { [AGENT_ID]: [{ kind: 'user_text', text: 'build it', at: AT }] },
+    transcriptGaps: {},
     appendTurnEvent: (_agent: AgentId, _session: SessionId, event: TurnEvent) => {
       appended.push(event);
     },

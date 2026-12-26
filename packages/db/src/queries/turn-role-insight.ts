@@ -39,6 +39,7 @@ export type TurnRoleEntry = TurnPickCounts &
 export type TurnRoleInsight = TurnPickCounts &
   Readonly<{
     turns: number;
+    firstTurnAtMs: number | null;
     pricedTurns: number;
     costUsd: number | null;
     costPerTurnUsd: number | null;
@@ -59,6 +60,7 @@ type GroupRow = {
   readonly model: string;
   readonly effort: string | null;
   readonly turns: number;
+  readonly first_ended_at: number;
   readonly priced_turns: number;
   readonly cost_usd: number;
   readonly failed_turns: number;
@@ -72,7 +74,7 @@ type GroupRow = {
 const selectGroups = ({ db, workspaceId, sinceMs }: TurnRoleInsightParams) =>
   db.select<GroupRow>(
     `WITH turn_picks AS (
-       SELECT s.step_role, s.provider, s.model, s.effort, s.cost_usd, s.end_reason,
+       SELECT s.step_role, s.provider, s.model, s.effort, s.cost_usd, s.end_reason, s.ended_at,
               p.source AS pick
          FROM agent_turn_spans s
          LEFT JOIN agent_turn_picks p ON p.run_id = s.run_id
@@ -80,6 +82,7 @@ const selectGroups = ({ db, workspaceId, sinceMs }: TurnRoleInsightParams) =>
      )
      SELECT step_role, provider, model, effort,
             COUNT(*) AS turns,
+            MIN(ended_at) AS first_ended_at,
             COUNT(cost_usd) AS priced_turns,
             COALESCE(SUM(cost_usd), 0) AS cost_usd,
             SUM(CASE WHEN end_reason = 'failed' THEN 1 ELSE 0 END) AS failed_turns,
@@ -215,6 +218,8 @@ export const getTurnRoleInsight = async ({
   const costUsd = sumOf({ values: groups.map((row) => row.cost_usd) });
   return {
     turns: sumOf({ values: groups.map((row) => row.turns) }),
+    firstTurnAtMs:
+      groups.length === 0 ? null : Math.min(...groups.map((row) => row.first_ended_at)),
     pricedTurns,
     costUsd: pricedCostOf({ costUsd, pricedTurns }),
     costPerTurnUsd: perTurn({ costUsd, pricedTurns }),

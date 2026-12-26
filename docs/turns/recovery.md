@@ -97,8 +97,11 @@ reload (View > Reload Goodboy), so a cursor means "this window was streaming thi
 2. `reattachLiveTurn` asks Rust for what came after the cursor, skips the
    events it already stored, drops live lines it already replayed and stores
    the rest.
+   When the chat was not loaded, these are its only rows in memory, so they are
+   marked `unread` and opening the chat reads the rest ([stream.md](stream.md)).
 3. When the run ends it settles like `sendTurn`: span, provider run, step
    completion, message, summary, artifacts, materialize requests and autorun.
+   The summary takes the request from the whole transcript (`fullTranscriptOf`).
 
 A re-attached run does not plan a fallback, settle a scribe, rewriter or
 resolve attempt, capture file versions, or send drift and nudge notices. If
@@ -165,13 +168,15 @@ runs as failed. The next load marks those agents `stopped_by = app`.
 When a workspace loads, `resumeInterruptedAgents` resumes every
 `stopped_by = app` agent the marker names and takes it off the marker with a
 compare-and-swap (`replaceSettingIfUnchanged`), so each run is resumed by
-exactly one window or load. `planRestartResume` picks how:
+exactly one window or load. `planRestartResume` picks how, from the whole
+transcript (`fullTranscriptOf`), so a last turn longer than the first page
+still resumes:
 
 | Provider                                  | Resume                                                               |
 | ----------------------------------------- | -------------------------------------------------------------------- |
 | Claude, the opencode family               | Its own session, with a short "check before you run it again" prompt |
 | Codex, Cursor, Gemini                     | The same prompt plus the prior turns block                           |
-| A turn cut before Claude opened a session | Sent again as it was                                                 |
+| A turn cut before Claude opened a session | Sent again as it was, plus any earlier turns                         |
 
 A `decision_note` goes first ("Resumed after Goodboy restarted." or
 "updated."), naming any tool call that had started and not ended. The turn goes

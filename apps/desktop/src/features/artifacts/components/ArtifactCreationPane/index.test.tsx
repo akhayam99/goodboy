@@ -37,6 +37,7 @@ const {
       sessionArtifacts: {} as Record<string, ReadonlyArray<unknown>>,
       sessionEvents: {} as Record<string, ReadonlyArray<unknown>>,
       scriptRuns: {} as Record<string, Record<string, unknown>>,
+      transcriptGaps: {},
       transcripts: {} as Record<string, ReadonlyArray<unknown>>,
       summarizerStatus: {} as Record<string, { readonly status: string }>,
       agentTurnState: {} as Record<string, { readonly kind: string }>,
@@ -156,7 +157,7 @@ beforeEach(() => {
   state.sessionArtifacts = {};
   state.sessionEvents = {};
   state.scriptRuns = {};
-  state.transcripts = {};
+  state.transcripts = { 'agent-implementer': [] };
   state.summarizerStatus = {};
   state.agentTurnState = {};
   state.providers = [{ id: 'anthropic', connection: 'connected' }];

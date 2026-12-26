@@ -48,7 +48,7 @@
   "packages/db/src/index.ts": 766,
   "packages/db/src/migrations/m118-workspace-containers.ts": 701,
   "packages/db/src/migrations/m125-normalize-timestamps.ts": 767,
-  "packages/db/src/queries/impact.ts": 773,
+  "packages/db/src/queries/impact.ts": 737,
   "packages/db/src/queries/session-workflow.ts": 627,
   "packages/db/src/queries/workflow.ts": 614,
   "packages/ui/src/components/Listbox/index.tsx": 339,
