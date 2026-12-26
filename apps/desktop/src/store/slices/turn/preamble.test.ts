@@ -280,6 +280,22 @@ describe('buildPriorTurnsBlock', () => {
     expect(out.text).toMatch(/z\n```\n\[shortened: \d+ characters left out\]/);
   });
 
+  it('keeps the opening fence of a message on a line of its own, cut or whole', () => {
+    const whole = userSays('```ts\nconst cap = 5;\n```');
+    const cut = userSays(`~~~text\n${'z'.repeat(40_000)}\n~~~`);
+
+    const out = prior([whole, cut], 2000);
+
+    expect(out.text).toContain('user:\n```ts\nconst cap = 5;\n```');
+    expect(out.text).toMatch(/user:\n~~~text\nz+\n~~~\n\[shortened: \d+ characters left out\]/);
+  });
+
+  it('puts the label of every shortened message on a line of its own', () => {
+    const out = prior([userSays('Read it'), userSays('z'.repeat(40_000))], 2000);
+
+    expect(out.text).toMatch(/user:\nz+\n\[shortened/);
+  });
+
   it('a budget too small to carry anything leaves everything out', () => {
     const events: TurnEvent[] = [userSays('x'.repeat(4000))];
     expect(prior(events, 10)).toEqual({ text: '', carried: 0, leftOut: 1, isShortened: false });

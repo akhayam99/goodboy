@@ -19,8 +19,7 @@ import { asWireframeTarget } from '../../../../wireframes/wireframeTarget';
 import type { ArtifactAttachment } from '../../../artifactAttachments';
 import type { ArtifactContextInventoryRow } from '../../../artifactContextInventory';
 import { selectArtifactMountOptions } from '../../../artifactMountChoice';
-import { artifactEvidenceAgents } from '../../../artifactEvidenceAgents';
-import { evidenceTranscriptsOf } from '../../../evidenceTranscriptsOf';
+import { readArtifactEvidenceAgents } from '../../../readArtifactEvidenceAgents';
 import { sessionGoalText } from '../../../sessionGoalText';
 import type { GeneratedArtifactKind } from '../../../artifactCollection';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
@@ -55,11 +54,11 @@ const EMPTY: ArtifactContextPreview = {
 
 type CollectParams = Params &
   Readonly<{
-    state: AppStore;
+    get: () => AppStore;
   }>;
 
 const collect = async ({
-  state,
+  get,
   sessionId,
   kind,
   basedOn,
@@ -68,18 +67,21 @@ const collect = async ({
   attachments,
   mountIds,
 }: CollectParams): Promise<ArtifactContextPreview | null> => {
+  const state = get();
   const session = sessionById(state.sessions, sessionId) ?? null;
   if (session === null) {
     return null;
   }
   const workflowRunId = basedOn.kind === 'workflow-run' ? basedOn.workflowRunId : null;
   const capturedAt = new Date().toISOString() as IsoDateTime;
-  const agents = artifactEvidenceAgents({
-    agents: state.sessionPhaseRuns?.[sessionId] ?? [],
-    transcripts: state.transcripts,
+  const limits = kind === 'report' ? REPORT_CONTEXT_LIMITS : WIREFRAME_CONTEXT_LIMITS;
+  const { agents, transcripts } = await readArtifactEvidenceAgents({
+    get,
+    sessionId,
+    workflowRunId,
     executingAgentId: null,
+    quotedAgents: limits.agents,
   });
-  const transcripts = await evidenceTranscriptsOf({ state, agents, workflowRunId });
   const slots = await state.ensureSessionSlots(sessionId);
   const goal = sessionGoalText({ slots, session });
   if (kind === 'report') {
@@ -168,7 +170,7 @@ export const useArtifactContextPreview = ({
     setPreview((current) => ({ ...current, status: 'collecting' }));
     const timer = window.setTimeout(() => {
       collect({
-        state: useAppStore.getState(),
+        get: useAppStore.getState,
         sessionId,
         kind,
         basedOn:

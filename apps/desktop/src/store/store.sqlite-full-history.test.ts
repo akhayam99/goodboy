@@ -486,18 +486,22 @@ describe('a transcript that holds only its last rows', () => {
 });
 
 describe('a report or a wireframe made with the chats never opened', () => {
+  const choiceOf = ({ kind }: { readonly kind: 'report' | 'wireframe' }) =>
+    kind === 'report'
+      ? ({ kind, reportType: 'session-summary' } as const)
+      : ({ kind, fidelity: 'low', target: 'both' } as const);
+
   const evidenceOf = async (
     choice:
       | { readonly kind: 'report'; readonly reportType: 'session-summary' }
       | { readonly kind: 'wireframe'; readonly fidelity: 'low'; readonly target: 'both' },
   ): Promise<string> => {
-    const state = useAppStore.getState();
-    const session = state.sessions[0];
+    const session = useAppStore.getState().sessions[0];
     if (session === undefined) {
       throw new Error('no session');
     }
     const prepared = await prepareArtifactEvidence({
-      state,
+      get: useAppStore.getState,
       session,
       workflowRunId: null,
       brief: null,
@@ -518,6 +522,80 @@ describe('a report or a wireframe made with the chats never opened', () => {
     await expect(
       evidenceOf({ kind: 'wireframe', fidelity: 'low', target: 'both' }),
     ).resolves.toContain(lastReply);
+  });
+
+  it('quotes the words an agent has just written, before they reach the store', async () => {
+    await open();
+    await vi.waitFor(() => expect(transcript()).toHaveLength(STORED_ROWS));
+    const words = 'The Cascadia export is closed.';
+    for (const label of ['Almost there. ', words]) {
+      useAppStore
+        .getState()
+        .appendTurnEvent(seeded.agentId, seeded.sessionId, liveEvent({ label }));
+    }
+    expect(JSON.stringify(transcript())).not.toContain(words);
+
+    await expect(evidenceOf({ kind: 'report', reportType: 'session-summary' })).resolves.toContain(
+      words,
+    );
+  });
+
+  it.each(['report', 'wireframe'] as const)(
+    'quotes in a %s a pending agent whose output is only stored',
+    async (kind) => {
+      useAppStore.setState({
+        sessionPhaseRuns: {
+          [seeded.sessionId]: [
+            anAgent({ id: seeded.agentId, sessionId: seeded.sessionId, status: 'pending' }),
+          ],
+        },
+      });
+
+      await expect(evidenceOf(choiceOf({ kind }))).resolves.toContain(
+        `Batch ${STORED_ROWS - 1} matches the payments-api export.`,
+      );
+    },
+  );
+
+  it.each([
+    { kind: 'report', quoted: 12 },
+    { kind: 'wireframe', quoted: 8 },
+  ] as const)('reads for a $kind only the $quoted agents it quotes', async ({ kind, quoted }) => {
+    const older = anAgent({
+      id: nextAgentId(),
+      sessionId: seeded.sessionId,
+      status: 'completed',
+      ordinal: 0,
+    });
+    const others = Array.from({ length: quoted - 1 }, (_, index) =>
+      anAgent({
+        id: nextAgentId(),
+        sessionId: seeded.sessionId,
+        status: 'completed',
+        ordinal: index + 1,
+      }),
+    );
+    const newest = anAgent({
+      id: seeded.agentId,
+      sessionId: seeded.sessionId,
+      status: 'completed',
+      ordinal: quoted,
+    });
+    useAppStore.setState({
+      sessionPhaseRuns: { [seeded.sessionId]: [older, ...others, newest] },
+    });
+    const db = storySqlite();
+    const select = db.select.bind(db);
+    vi.spyOn(db, 'select').mockImplementation(async (sql, params) => {
+      if (sql.includes('FROM turn_events') && params?.includes(older.id) === true) {
+        throw new Error('database is locked');
+      }
+      return select(sql, params);
+    });
+
+    await expect(evidenceOf(choiceOf({ kind }))).resolves.toContain(
+      `Batch ${STORED_ROWS - 1} matches the payments-api export.`,
+    );
   });
 
   it('is not made when the stored turns cannot be read', async () => {
