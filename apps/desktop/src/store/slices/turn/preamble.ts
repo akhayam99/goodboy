@@ -1,6 +1,6 @@
 import {
   budgetedSlotsOf,
-  leadNotesBlockOf,
+  leadNotesOf,
   PREAMBLE_SLOT_TOTAL_BUDGET,
   type SlotKey,
 } from '@goodboy/core/context';
@@ -59,7 +59,7 @@ export const contextPreambleParts = ({
   if (isLead) {
     const hasNotes = filtered.some((slot) => slot.value.trim() !== '');
     return [
-      { name: 'shared', text: hasNotes ? leadNotesBlockOf({ slots: filtered }) : '' },
+      { name: 'shared', text: hasNotes ? leadNotesOf({ slots: filtered }).text : '' },
       figma,
       { name: 'notes', text: roleNotes },
       { name: 'markers', text: CONTEXT_MARKER_HINT },

@@ -1,4 +1,4 @@
-import { leadNotesBlockOf } from '@goodboy/core/context';
+import { leadNotesOf } from '@goodboy/core/context';
 import type { SessionId } from '@goodboy/types';
 import type { LeadStartPorts } from './leadStartPorts';
 
@@ -24,7 +24,7 @@ const startOf = async ({ sessionId, goal, ports }: Params): Promise<StartedLead>
   if (task === null) {
     throw new Error('This task is no longer here');
   }
-  const notes = leadNotesBlockOf({ slots: task.slots, isGoalShown: false });
+  const notes = leadNotesOf({ slots: task.slots, isGoalShown: false }).text;
   const carry = await ports.carryOf({ sessionId });
   const createdId = await ports.createTask({
     workspaceId: task.workspaceId,

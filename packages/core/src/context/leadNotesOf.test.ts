@@ -1,7 +1,7 @@
 import type { ContextSlot } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
-import { LEAD_NOTES_BUDGETS } from './budgets';
-import { leadNotesBlockOf } from './leadNotes';
+import { LEAD_NOTES_BUDGETS, PREAMBLE_SLOT_TOTAL_BUDGET } from './budgets';
+import { leadNotesOf } from './leadNotesOf';
 
 type SlotParams = Readonly<{
   key: string;
@@ -10,9 +10,9 @@ type SlotParams = Readonly<{
 
 const slot = ({ key, value }: SlotParams): ContextSlot => ({ key, value, enabled: true });
 
-describe('leadNotesBlockOf', () => {
+describe('leadNotesOf', () => {
   it('writes the five fixed headings in order, empty ones as a dot', () => {
-    const text = leadNotesBlockOf({ slots: [] });
+    const { text } = leadNotesOf({ slots: [] });
     const headings = text.split('\n').filter((line) => line.startsWith('## '));
 
     expect(headings).toEqual([
@@ -26,7 +26,7 @@ describe('leadNotesBlockOf', () => {
   });
 
   it('keeps the goal, the decisions and both Lead sections of the summary', () => {
-    const text = leadNotesBlockOf({
+    const { text } = leadNotesOf({
       slots: [
         slot({ key: 'goal', value: 'Pause a subscription in payments-api.' }),
         slot({ key: 'decisions', value: '- D2 Webhook carries paused' }),
@@ -47,7 +47,7 @@ describe('leadNotesBlockOf', () => {
   });
 
   it('shows an older summary apart instead of calling it a failure', () => {
-    const text = leadNotesBlockOf({
+    const { text } = leadNotesOf({
       slots: [slot({ key: 'last_output_summary', value: '#### Learned\n- The queue is slow' })],
     });
 
@@ -55,20 +55,45 @@ describe('leadNotesBlockOf', () => {
     expect(text).toContain('## What failed and why\n·');
   });
 
-  it('cuts a section over its budget on a line and says so', () => {
+  it('sends a long list of decisions whole while the other notes leave room', () => {
+    const lines = Array.from({ length: 40 }, (_, index) => `- D${index} a decision of some length`);
+    const value = lines.join('\n');
+    const { text, parts } = leadNotesOf({
+      slots: [
+        slot({ key: 'goal', value: 'Pause a subscription' }),
+        slot({ key: 'decisions', value }),
+      ],
+    });
+
+    expect(value.length).toBeGreaterThan(LEAD_NOTES_BUDGETS.decided);
+    expect(text).toContain(value);
+    expect(parts.flatMap((part) => part.leftOut)).toEqual([]);
+  });
+
+  it('never passes the ceiling, serves the decisions before an old summary and names what it cut', () => {
     const lines = Array.from(
-      { length: 200 },
+      { length: 120 },
       (_, index) => `- D${index} a decision of some length`,
     );
-    const text = leadNotesBlockOf({ slots: [slot({ key: 'decisions', value: lines.join('\n') })] });
-    const decided = text.split('## ')[2] ?? '';
+    const { text, parts } = leadNotesOf({
+      slots: [
+        slot({ key: 'decisions', value: lines.join('\n') }),
+        slot({
+          key: 'last_output_summary',
+          value: `#### Learned\n${lines.join('\n')}`,
+        }),
+      ],
+    });
+    const partOf = (key: string) => parts.find((part) => part.key === key);
 
-    expect(decided.length).toBeLessThanOrEqual(LEAD_NOTES_BUDGETS.decided + 'Decided\n'.length);
-    expect(decided).toContain('- ...');
+    expect(text.length).toBeLessThanOrEqual(PREAMBLE_SLOT_TOTAL_BUDGET);
+    expect(text).toContain('- ...');
+    expect(partOf('decided')?.leftOut).toEqual([]);
+    expect(partOf('earlier')?.leftOut.length).toBeGreaterThan(0);
   });
 
   it('leaves out a slot that is switched off', () => {
-    const text = leadNotesBlockOf({ slots: [{ key: 'goal', value: 'Hidden', enabled: false }] });
+    const { text } = leadNotesOf({ slots: [{ key: 'goal', value: 'Hidden', enabled: false }] });
 
     expect(text).not.toContain('Hidden');
   });

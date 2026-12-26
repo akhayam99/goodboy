@@ -53,11 +53,13 @@ of a pass in this window. A failed pass keeps the time of the last good one.
 ## Lead notes
 
 A Lead keeps no chat memory, so a session with a Lead agent reads its slots as
-fixed notes (`leadNotesBlockOf`): **Goal**, **Decided**, **Constraints you
+fixed notes (`leadNotesOf`): **Goal**, **Decided**, **Constraints you
 stated**, **Open questions** and **What failed and why**. The preamble of a
 Lead turn renders only these, from the `goal`, `decisions`, `open_questions`
-and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
-(`LEAD_NOTES_BUDGETS`). A summary from before the notes shows apart as
+and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each with its own share
+(`LEAD_NOTES_BUDGETS`). What is left of the 6,100 characters of the block goes to the
+notes that were cut, decisions first (`shareRoomOf`, the rule the other agents'
+block uses too). A summary from before the notes shows apart as
 **Earlier summary**.
 
 - The summarizer runs on the same queue with the Lead prompt
