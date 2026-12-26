@@ -6,7 +6,7 @@ import { FieldError } from './FieldError';
 import { StatusDot } from './StatusDot';
 
 export type DecisionCardProps = {
-  readonly asker: string;
+  readonly asker: string | null;
   readonly question: string;
   readonly detail?: ReactNode;
   readonly count?: string | null;
@@ -52,13 +52,15 @@ export const DecisionCard = ({
       )}
     >
       <div className="flex min-w-0 flex-col gap-1">
-        <div className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground">
-          <StatusDot tone={tone} size="sm" />
-          <span className="min-w-0 flex-1 truncate">{asker}</span>
-          {count === null ? null : (
-            <span className="shrink-0 tabular-nums text-faint-foreground">{count}</span>
-          )}
-        </div>
+        {asker === null ? null : (
+          <div className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground">
+            <StatusDot tone={tone} size="sm" />
+            <span className="min-w-0 flex-1 truncate">{asker}</span>
+            {count === null ? null : (
+              <span className="shrink-0 tabular-nums text-faint-foreground">{count}</span>
+            )}
+          </div>
+        )}
         <p className="min-w-0 text-heading wrap-anywhere text-foreground">{question}</p>
         {detail === null ? null : (
           <div className="min-w-0 text-ui wrap-anywhere text-muted-foreground">{detail}</div>

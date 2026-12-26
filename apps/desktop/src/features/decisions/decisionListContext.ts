@@ -7,6 +7,7 @@ type ChooseParams = {
 export type DecisionList = Readonly<{
   openId: string | null;
   count: number;
+  isAskerHidden?: boolean;
   choose: (params: ChooseParams) => void;
 }>;
 

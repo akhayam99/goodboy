@@ -7,6 +7,7 @@ import { permissionSubjectOf } from '../../../../permissions/permissionSubjectOf
 import type { OpenPermissionAsk } from '../../../../permissions/openPermissionAsksOf';
 import { formatRequestInput } from '../../../../permissions/formatRequestInput';
 import { usePermissionAsk } from '../../../../permissions/permissionAsk';
+import type { NeedLook } from '../../MoveCard/needLook';
 import { NeedsYouTile } from '../../MoveCard/NeedsYouTile';
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
   readonly agentId: AgentId;
   readonly ask: OpenPermissionAsk;
   readonly isPrimary: boolean;
+  readonly look?: NeedLook;
 };
 
 const ALLOW = 'Allow and continue';
@@ -24,7 +26,7 @@ const SHOW = 'Show full request';
 
 const HIDE = 'Hide full request';
 
-export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props) => {
+export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary, look = 'row' }: Props) => {
   const permission = usePermissionAsk({
     item: ask,
     sessionId,
@@ -34,12 +36,12 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
   });
   const [isOpen, setIsOpen] = useState(false);
   const full = formatRequestInput({ input: ask.input });
-  const look = actionButtonLookOf({ verb: ALLOW, variant: isPrimary ? 'primary' : 'quiet' });
+  const verbLook = actionButtonLookOf({ verb: ALLOW, variant: isPrimary ? 'primary' : 'quiet' });
   const allow = (
     <Button
       size="sm"
-      variant={look.variant}
-      intent={look.intent}
+      variant={verbLook.variant}
+      intent={verbLook.intent}
       isFlush={!isPrimary}
       data-move-verb=""
       className="shrink-0"
@@ -52,6 +54,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
   );
   return (
     <NeedsYouTile
+      look={look}
       moveId={`permission:${ask.toolUseId}`}
       sentKey={null}
       isPrimary={isPrimary}
