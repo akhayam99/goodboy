@@ -223,7 +223,7 @@ describe('restoreMountFile', () => {
 
 describe('an ordinary agent at work in the folder', () => {
   type WorkParams = {
-    readonly kind: 'implementer' | 'resolver';
+    readonly kind: 'implementer' | 'resolver' | 'auto' | 'scout';
   };
 
   const work = ({ kind }: WorkParams) =>
@@ -298,6 +298,16 @@ describe('an ordinary agent at work in the folder', () => {
       expect(cancelCurrentTurn).toHaveBeenCalledWith(sessionId, agentId, 'user');
       expect(await useAppStore.getState().undoLastOperation()).toBe(true);
       expect(write).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(['auto', 'scout'] as const)(
+    'does not wait for a %s, which writes no file',
+    async (kind) => {
+      stubStoryInvoke({ worktree_restore_file: RESTORED });
+      work({ kind });
+
+      expect(await useAppStore.getState().restoreMountFile(RESTORE)).toBe(true);
     },
   );
 

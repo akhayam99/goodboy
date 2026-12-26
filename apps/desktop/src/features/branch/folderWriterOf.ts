@@ -2,7 +2,7 @@ import type { Agent, MountId, SessionId } from '@goodboy/types';
 import type { FolderWriter } from '../../store/slices/folder-writes/folderWriter';
 import type { AppState } from '../../store/types';
 import { isAgentRunningOf } from '../chat/isAgentRunningOf';
-import { isReadOnlyAgent } from '../session/isReadOnlyAgent';
+import { classifyAgent, kindWritesFiles } from '../session/agent-kind';
 
 type WriterState = Pick<
   AppState,
@@ -28,7 +28,7 @@ const isInCopy = ({ state, sessionId, agent }: AgentParams): boolean =>
 
 const isAtWork = ({ state, sessionId, agent }: AgentParams): boolean =>
   isAgentRunningOf({ turn: state.agentTurnState[agent.id] ?? null, status: agent.status }) &&
-  !isReadOnlyAgent({ agent }) &&
+  kindWritesFiles({ kind: classifyAgent({ agent, override: null }) }) &&
   !isInCopy({ state, sessionId, agent });
 
 const writerInMountOf = ({ state, sessionId, mountId }: Params): Agent | null => {
