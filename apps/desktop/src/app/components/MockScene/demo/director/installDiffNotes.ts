@@ -134,7 +134,10 @@ export const installDiffNotes = ({ store }: Params): void => {
   const createResolveBatch = store.getState().createResolveBatch;
   store.setState({
     createResolveBatch: async ({ ...params }) => {
-      refuseNoteFix(params);
+      refuseNoteFix({
+        threadIds: params.threadIds,
+        notes: store.getState().diffComments[params.sessionId] ?? [],
+      });
       return createResolveBatch(params);
     },
     restoreMountFile: async () => {

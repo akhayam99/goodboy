@@ -176,6 +176,7 @@ export const CommentComposer = ({
           <Button
             variant="secondary"
             size="sm"
+            data-comment-now=""
             disabled={isBlocked}
             isBusy={isWorking && isSendingNow}
             onClick={sendNow}

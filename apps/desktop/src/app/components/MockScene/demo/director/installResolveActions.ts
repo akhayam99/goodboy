@@ -22,7 +22,7 @@ import { patchAgent } from './patchAgent';
 import { refuseNoteFix } from './refuseNoteFix';
 import { patchResolveThreads } from './patchResolveThreads';
 import { installDemoWorld } from './installDemoWorld';
-import { STORY_REVIEW } from '../../scenes/story/storyContent';
+import { WEBHOOK_FIX_PATCH } from '../../scenes/brand/webhookFixPatch';
 import { addDemoOverlay } from './addDemoOverlay';
 import { demoPublicationPreview } from './demoPublicationPreview';
 import { waitDemoMs } from './waitDemoMs';
@@ -192,8 +192,7 @@ type PatchItemParams = {
 };
 
 const RESOLVE_ANSWERS: Readonly<Record<string, unknown>> = {
-  worktree_diff: STORY_REVIEW.diff,
-  worktree_diff_range: STORY_REVIEW.diff,
+  worktree_diff_range: WEBHOOK_FIX_PATCH,
 };
 
 export const installResolveActions = ({ store }: Params): void => {
@@ -217,7 +216,7 @@ export const installResolveActions = ({ store }: Params): void => {
     threadIds,
     launchChoice,
   }) => {
-    refuseNoteFix({ threadIds });
+    refuseNoteFix({ threadIds, notes: store.getState().diffComments[sessionId] ?? [] });
     const batch = {
       id: `demo-batch-${crypto.randomUUID()}`,
       sessionId,

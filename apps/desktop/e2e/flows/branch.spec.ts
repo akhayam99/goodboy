@@ -4,6 +4,8 @@ import { test } from '../support/test';
 
 const COMMENT = 'Name the account in the assertion message.';
 
+const STORY_COMMENT = 'Say which event failed before this rethrows.';
+
 test('leave a comment on a line of the diff, delete it and undo', async ({ page }) => {
   await openScene({ page, scene: 'story-review', isPlayed: true });
   await page.getByRole('tab', { name: /^Changes/ }).click();
@@ -69,10 +71,14 @@ test('read the same edit in 212 files once, and mark them all with one press', a
   await expect(card.getByRole('button', { name: 'Show the 212 files' })).toHaveCount(0);
 });
 
-test('fix a comment, push it, merge when checks pass and clean up', async ({ page }) => {
+test('ask for a change on a line, apply the fix, push it, merge when checks pass and clean up', async ({
+  page,
+}) => {
   await openScene({ page, scene: 'story-review', isPlayed: true });
-  await page.getByRole('button', { name: 'Fix 1 comment' }).click();
-  await page.getByRole('button', { name: 'Apply fix' }).first().click();
+  await page.getByRole('button', { name: 'Comment on new line 29' }).first().click();
+  await expect(page.getByRole('textbox', { name: /^Comment on/ })).toHaveValue(STORY_COMMENT);
+  await page.getByRole('button', { name: 'Fix now' }).click();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await page.getByRole('button', { name: 'Push 1 commit' }).first().click();
 
   await page.getByRole('button', { name: 'Merge when checks pass' }).click();

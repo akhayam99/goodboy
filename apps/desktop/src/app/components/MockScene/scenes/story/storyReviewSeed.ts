@@ -1,35 +1,16 @@
-import type { PrComment, SessionExternalTask, SessionId } from '@goodboy/types';
+import type { SessionExternalTask, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../../../store/store';
 import { useAppStore } from '../../../../../store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
-import {
-  FIX_RUN_MOUNT,
-  MOUNT_TARGET,
-  SESSION,
-  SESSION_ID,
-  THREAD_IDS,
-  seedResolveScene,
-} from '../resolveSeed';
+import { FIX_RUN_MOUNT, MOUNT_TARGET, SESSION, SESSION_ID, seedResolveScene } from '../resolveSeed';
 import { STORY_ISSUE, STORY_REVIEW } from './storyContent';
 import { storyReviewProject } from './storyReviewProject';
 
-export const STORY_REVIEW_THREAD = THREAD_IDS.retryConstant;
 export const STORY_REVIEW_SESSION_ID = SESSION_ID;
 export const STORY_REVIEW_MOUNT_ID = MOUNT_TARGET.mountId;
 export const STORY_REVIEW_SESSION = { ...SESSION, goal: STORY_ISSUE.title };
 
 const PR_AUTHOR = { login: 'dana-r', name: 'Dana R.', avatarUrl: null };
-
-type CommentParams = {
-  readonly comment: PrComment;
-};
-
-const reworded = ({ comment }: CommentParams): PrComment => ({
-  ...comment,
-  body: STORY_REVIEW.comment,
-  path: STORY_REVIEW.path,
-  line: STORY_REVIEW.line,
-});
 
 type ViewsParams = {
   readonly views: AppStore['pullRequestViews'][SessionId];
@@ -57,10 +38,6 @@ export const seedStoryReview = (): void => {
   seedResolveScene({ expandedThreadId: null });
   const at = nowIso({});
   useAppStore.setState((state) => {
-    const queue = (state.sessionResolveQueueItems[SESSION_ID] ?? []).filter(
-      (entry) => entry.thread.threadId === STORY_REVIEW_THREAD,
-    );
-    const itemIds = new Set(queue.map((entry) => entry.item.id));
     const [workspace] = state.workspaces;
     const github = state.sessionGithub[SESSION_ID];
     const task: SessionExternalTask = {
@@ -82,15 +59,16 @@ export const seedStoryReview = (): void => {
         ...state.sessionSlots,
         [SESSION_ID]: [{ key: 'goal', value: STORY_ISSUE.title, enabled: true }],
       },
-      sessionResolveQueueItems: { ...state.sessionResolveQueueItems, [SESSION_ID]: queue },
+      sessionResolveQueueItems: { ...state.sessionResolveQueueItems, [SESSION_ID]: [] },
       sessionResolveAttempts: { ...state.sessionResolveAttempts, [SESSION_ID]: [] },
       sessionResolveCandidates: {
         ...state.sessionResolveCandidates,
         [SESSION_ID]: (state.sessionResolveCandidates[SESSION_ID] ?? []).map((entry) => ({
           ...entry,
-          items: entry.items.filter((item) => itemIds.has(item.queueItemId)),
+          items: [],
         })),
       },
+      diffComments: { ...state.diffComments, [SESSION_ID]: [] },
       sessionResolvePublications: { ...state.sessionResolvePublications, [SESSION_ID]: [] },
       sessionResolveSourceSnapshots: { ...state.sessionResolveSourceSnapshots, [SESSION_ID]: {} },
       sessionOpenQuestions: { ...state.sessionOpenQuestions, [SESSION_ID]: [] },
@@ -111,14 +89,7 @@ export const seedStoryReview = (): void => {
                   author: { login: PR_AUTHOR.login, avatarUrl: PR_AUTHOR.avatarUrl },
                   title: STORY_REVIEW.prTitle,
                 },
-                detail: {
-                  ...github.detail,
-                  comments: github.detail.comments.flatMap((comment) =>
-                    comment.threadId === STORY_REVIEW_THREAD && comment.inReplyToId === undefined
-                      ? [reworded({ comment })]
-                      : [],
-                  ),
-                },
+                detail: { ...github.detail, comments: [] },
               },
             },
       pullRequestViews: {

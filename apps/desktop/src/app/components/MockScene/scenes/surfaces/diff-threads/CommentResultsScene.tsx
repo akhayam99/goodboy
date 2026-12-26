@@ -27,6 +27,7 @@ import {
   POST_CREDIT_PATH,
 } from '../../brand/contextDiffPatch';
 import { DiffStage, handlersFor } from '../../brand/DiffStage';
+import { WEBHOOK_FIX_PATCH } from '../../brand/webhookFixPatch';
 import type { FakeHandlers } from '../../brand/fakeTauri';
 
 export type CommentResultsVariant =
@@ -96,32 +97,6 @@ const NO_CHANGE =
 const QUESTION =
   'Should a replayed event keep answering 200 with `credited: false`, or answer 409 so the processor stops retrying?';
 
-const FIX_PATCH = [
-  `diff --git a/${APPLY_WEBHOOK_PATH} b/${APPLY_WEBHOOK_PATH}`,
-  'index 8e4b7d0..5d2e8b1 100644',
-  `--- a/${APPLY_WEBHOOK_PATH}`,
-  `+++ b/${APPLY_WEBHOOK_PATH}`,
-  '@@ -1,5 +1,6 @@',
-  " import type { ProcessorEvent } from '../processor/types';",
-  " import { db } from '../db';",
-  "+import { log } from '../log';",
-  " import { postCredit } from '../ledger/postCredit';",
-  " import { isUniqueViolation } from '../db/errors';",
-  ' ',
-  '@@ -26,6 +27,10 @@ export const applyWebhook = async (event: ProcessorEvent) => {',
-  "     if (isUniqueViolation(error, 'processed_events_account_event')) {",
-  '       return { status: 200, credited: false };',
-  '     }',
-  "+    log.warn('webhook credit failed', {",
-  '+      eventId: event.id,',
-  '+      accountId: event.data.accountId,',
-  '+    });',
-  '     throw error;',
-  '   }',
-  ' };',
-  '',
-].join('\n');
-
 const PLACES: Readonly<Record<NoteKey, NotePlace>> = {
   open: { filePath: RETIRED_PATH, line: 4 },
   openSecond: { filePath: POST_CREDIT_PATH, line: 400 },
@@ -160,7 +135,7 @@ const SHAPES: Readonly<Record<CommentResultsVariant, Shape>> = {
 
 const HANDLERS: FakeHandlers = {
   ...handlersFor(BRANCH_FILES_PATCH),
-  worktree_diff_range: () => FIX_PATCH,
+  worktree_diff_range: () => WEBHOOK_FIX_PATCH,
   'plugin:event|listen': () => new Promise<never>(() => undefined),
 };
 

@@ -15,7 +15,7 @@ const REVIEWED = [
 
 const FIX = {
   sha: 'c7d20f4e915',
-  subject: 'Test a worker that restarts between deliveries',
+  subject: 'Log the event id before the rethrow',
 } as const;
 
 export const storyCommitsOf = ({ phase }: Params): ReadonlyArray<BranchCommit> => {

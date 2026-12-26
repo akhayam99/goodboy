@@ -14,6 +14,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { STORY_REVIEW } from '../../scenes/story/storyContent';
 import { SHIP_HINTS } from '../hints/shipHints';
 import { createHintEngine } from './createHintEngine';
 import type { DemoHintReport } from './demoProtocol';
@@ -25,7 +26,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 const HEADER_RECT = new DOMRect(500, 20, 90, 28);
-const DRAWER_RECT = new DOMRect(500, 500, 90, 28);
+const LINE_RECT = new DOMRect(500, 500, 90, 28);
 const OTHER_RECT = new DOMRect(0, 0, 1000, 700);
 
 beforeEach(async () => {
@@ -40,8 +41,8 @@ beforeEach(async () => {
     if (this.matches('[data-branch-primary], [data-branch-secondary]')) {
       return HEADER_RECT;
     }
-    if (this.matches('[data-review-verb]')) {
-      return DRAWER_RECT;
+    if (this.matches('[data-thread-verb]')) {
+      return LINE_RECT;
     }
     return OTHER_RECT;
   });
@@ -91,7 +92,7 @@ const visitorClick = ({ selector }: ClickParams): boolean => {
 
 const BRANCH_PAGE = `
   <button type="button" data-branch-primary="step.apply">Apply fix</button>
-  <button type="button" data-review-verb="reviewComment.accept">Apply fix</button>
+  <button type="button" data-thread-verb="apply">Apply</button>
   <button type="button" id="other">Other</button>
 `;
 
@@ -99,7 +100,7 @@ describe('the ship hints on the real branch page', () => {
   it('lights Push once the fix is a commit', async () => {
     document.body.innerHTML =
       '<button type="button" data-branch-primary="review.push">Push 1 commit</button>';
-    const { engine, lastAnchor } = start({ settledIds: ['fix-start', 'fix-apply'] });
+    const { engine, lastAnchor } = start({ settledIds: ['pick-line', 'fix-line', 'fix-apply'] });
     await elapse();
     expect(lastAnchor()).toMatchObject({ hintId: 'fix-push' });
     engine.dispose();
@@ -110,7 +111,7 @@ describe('the ship hints on the real branch page', () => {
       <button type="button" data-branch-primary="review.push">Push 1 commit</button>
       <button type="button" id="other">Other</button>
     `;
-    const { engine, blocked } = start({ settledIds: ['fix-start', 'fix-apply'] });
+    const { engine, blocked } = start({ settledIds: ['pick-line', 'fix-line', 'fix-apply'] });
     await elapse();
     expect(visitorClick({ selector: '[data-branch-primary]' })).toBe(false);
     expect(visitorClick({ selector: '#other' })).toBe(true);
@@ -123,37 +124,52 @@ describe('the ship hints on the real branch page', () => {
     document.body.innerHTML =
       '<button type="button" data-demo-anchor="delete-folder" disabled>Delete</button>';
     const { engine, lastAnchor } = start({
-      settledIds: ['fix-start', 'fix-apply', 'fix-push', 'merge'],
+      settledIds: ['pick-line', 'fix-line', 'fix-apply', 'fix-push', 'merge'],
     });
     await elapse();
     expect(lastAnchor()).toBeUndefined();
     engine.dispose();
   });
 
-  it('points Apply fix at the visible header button first', async () => {
+  it('points Apply at the fix on its line, not at the one in the header', async () => {
     document.body.innerHTML = BRANCH_PAGE;
-    const { engine, lastAnchor } = start({ settledIds: ['fix-start'] });
+    const { engine, lastAnchor } = start({ settledIds: ['pick-line', 'fix-line'] });
     await elapse();
-    expect(lastAnchor()).toMatchObject({ hintId: 'fix-apply', rect: { y: HEADER_RECT.y } });
+    expect(lastAnchor()).toMatchObject({ hintId: 'fix-apply', rect: { y: LINE_RECT.y } });
     engine.dispose();
   });
 
-  it('still lights Apply fix on the drawer button when the header has none', async () => {
+  it('shows Fix now only when the whole comment stands in the box', async () => {
     document.body.innerHTML = `
-      <button type="button" data-review-verb="reviewComment.accept">Apply fix</button>
+      <div data-file-path="${STORY_REVIEW.path}">
+        <div data-slot="comment-composer">
+          <textarea aria-label="Comment on line ${STORY_REVIEW.line}"></textarea>
+          <button type="button" data-comment-now="">Fix now</button>
+        </div>
+      </div>
     `;
-    const { engine, lastAnchor } = start({ settledIds: ['fix-start'] });
+    const { engine, lastAnchor } = start({ settledIds: ['pick-line'] });
     await elapse();
-    expect(lastAnchor()).toMatchObject({ hintId: 'fix-apply', rect: { y: DRAWER_RECT.y } });
+    expect(lastAnchor()).toBeUndefined();
+
+    const box = document.querySelector('textarea');
+    if (box === null) {
+      throw new Error('no box');
+    }
+    box.value = STORY_REVIEW.comment;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    vi.advanceTimersByTime(400);
+
+    expect(lastAnchor()).toMatchObject({ hintId: 'fix-line' });
     engine.dispose();
   });
 
   it('accepts a press on either Apply fix and blocks any other control', async () => {
     document.body.innerHTML = BRANCH_PAGE;
-    const { engine, blocked } = start({ settledIds: ['fix-start'] });
+    const { engine, blocked } = start({ settledIds: ['pick-line', 'fix-line'] });
     await elapse();
     expect(visitorClick({ selector: '[data-branch-primary]' })).toBe(false);
-    expect(visitorClick({ selector: '[data-review-verb]' })).toBe(false);
+    expect(visitorClick({ selector: '[data-thread-verb]' })).toBe(false);
     expect(blocked()).toEqual([]);
     expect(visitorClick({ selector: '#other' })).toBe(true);
     await elapse();

@@ -1,4 +1,3 @@
-import { formatError } from '@goodboy/ui';
 import { refreshWorktreeStatuses } from '../../../../../store/runtime/worktreeStatuses/cache';
 import { branchPlace } from '../../../../../store/slices/navigation/place';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
@@ -6,13 +5,11 @@ import type { AppStore } from '../../../../../store/store';
 import { MOUNT_TARGET } from '../../scenes/resolveSeed';
 import type { StoryBranchPhase } from '../../scenes/story/storyBranchPhase';
 import { showStoryBranch } from '../../scenes/story/storyBranchWorld';
+import { storyDiffOf } from '../../scenes/story/storyDiffOf';
+import { typeStoryComment } from '../../scenes/story/typeStoryComment';
 import { storyDeletedBranch } from '../../scenes/story/storyDeletedBranch';
 import { storyMountView } from '../../scenes/story/storyMountView';
-import {
-  STORY_REVIEW_MOUNT_ID,
-  STORY_REVIEW_SESSION_ID,
-  STORY_REVIEW_THREAD,
-} from '../../scenes/story/storyReviewSeed';
+import { STORY_REVIEW_MOUNT_ID, STORY_REVIEW_SESSION_ID } from '../../scenes/story/storyReviewSeed';
 import { addDemoOverlay } from './addDemoOverlay';
 import { createStoryComments } from './createStoryComments';
 import type { DirectorStore } from './directorTypes';
@@ -26,6 +23,7 @@ import { waitDemoMs } from './waitDemoMs';
 const REFRESH_DELAYS_MS = [0, 600, 1800] as const;
 const GIT_WORK_MS = 1500;
 const DELETE_MS = 1300;
+const BOX_POLL_MS = 200;
 const ARMED_AT_MS = 200;
 const MERGED_AT_MS = 2600;
 const FOLDER_BYTES = 432_013_312;
@@ -45,11 +43,6 @@ type PhaseParams = {
 type PayloadParams = {
   readonly payload: unknown;
 };
-
-const isWorkingOf = ({ state }: StateParams): boolean =>
-  (state.sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? []).some(
-    (entry) => entry.thread.stage === 'working',
-  );
 
 const acceptedCountOf = ({ state }: StateParams): number =>
   (state.sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? []).filter(
@@ -88,6 +81,9 @@ export const installStoryReview = ({ store }: Params): void => {
     storyGhAnswerOf({ payload, comments, onAutoMerge: mergeByItself });
   addDemoOverlay({
     answers: {
+      get worktree_diff() {
+        return storyDiffOf({ phase });
+      },
       get worktree_status() {
         return storyReviewStatusOf({ phase });
       },
@@ -112,16 +108,14 @@ export const installStoryReview = ({ store }: Params): void => {
     return result;
   }) satisfies AppStore['publishConversations'];
   const pushBranch = (async ({ sessionId }) => {
-    const { publicationId } = await store
-      .getState()
-      .preparePublication({ sessionId, mountId: STORY_REVIEW_MOUNT_ID });
-    if (publicationId === null) {
+    if (phase !== 'fixed' || sessionId !== STORY_REVIEW_SESSION_ID) {
       return { ok: false, error: 'There is nothing to push.', reason: 'failed' };
     }
-    return publishConversations({ sessionId, publicationId }).then(
-      () => ({ ok: true }) as const,
-      (error: unknown) => ({ ok: false, error: formatError(error), reason: 'failed' }) as const,
-    );
+    if (!(await waitDemoMs({ ms: GIT_WORK_MS }))) {
+      return { ok: false, error: 'The demo was restarted.', reason: 'failed' };
+    }
+    enter({ phase: 'pushed' });
+    return { ok: true };
   }) satisfies AppStore['pushBranch'];
   const runAfterMergeCleanup = (async () => {
     if (phase !== 'merged' || !(await waitDemoMs({ ms: DELETE_MS }))) {
@@ -145,17 +139,28 @@ export const installStoryReview = ({ store }: Params): void => {
     refreshSessionPrDetail: async () => undefined,
     loadPullRequestView: async () => undefined,
   });
+  const watchCommentBox = (): void => {
+    scheduleCues({
+      store,
+      now: () => nowIso({}),
+      cues: [
+        {
+          atMs: BOX_POLL_MS,
+          apply: ({ store: { getState } }) => {
+            if ((getState().diffComments[STORY_REVIEW_SESSION_ID] ?? []).length > 0) {
+              return;
+            }
+            typeStoryComment({ root: document });
+            watchCommentBox();
+          },
+        },
+      ],
+    });
+  };
+  watchCommentBox();
   showStoryBranch({ phase });
   store.subscribe((state, previous) => {
-    if (isWorkingOf({ state }) && !isWorkingOf({ state: previous })) {
-      state.openDrawer({
-        kind: 'conversation',
-        sessionId: STORY_REVIEW_SESSION_ID,
-        payload: { threadId: STORY_REVIEW_THREAD },
-      });
-    }
     if (acceptedCountOf({ state }) > acceptedCountOf({ state: previous })) {
-      state.closeDrawer();
       enter({ phase: 'fixed' });
       state.navigate({
         to: branchPlace({

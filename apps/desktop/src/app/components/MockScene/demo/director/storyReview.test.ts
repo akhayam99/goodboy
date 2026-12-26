@@ -21,7 +21,6 @@ import { STORY_REVIEW } from '../../scenes/story/storyContent';
 import {
   STORY_REVIEW_MOUNT_ID,
   STORY_REVIEW_SESSION_ID,
-  STORY_REVIEW_THREAD,
   seedStoryReview,
 } from '../../scenes/story/storyReviewSeed';
 import { demoRuns } from './demoRunRegistry';
@@ -52,68 +51,83 @@ afterEach(() => {
   Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
 });
 
-const entryOf = () =>
-  (store.getState().sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? []).find(
-    (entry) => entry.thread.threadId === STORY_REVIEW_THREAD,
-  );
+const entryOf = () => (store.getState().sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? [])[0];
 
-const fixAndApply = async () => {
-  await store.getState().spawnAgent(STORY_REVIEW_SESSION_ID, {
-    kindOverride: 'resolver',
-    sourceThreadIds: [STORY_REVIEW_THREAD],
-    name: 'Resolve: 1 review comment',
-    humanPrompt: 'Fix this review comment.',
+const notesOf = () => store.getState().diffComments[STORY_REVIEW_SESSION_ID] ?? [];
+
+type CommentParams = {
+  readonly body: string;
+};
+
+const comment = async ({ body }: CommentParams) => {
+  await store.getState().addDiffComment(STORY_REVIEW_SESSION_ID, STORY_REVIEW.path, body, {
+    side: 'new',
+    lineNumber: STORY_REVIEW.line,
   });
-  vi.advanceTimersByTime(5000);
-  const entry = entryOf();
-  if (entry === undefined) {
+  const threadId = entryOf()?.thread.threadId;
+  if (threadId === undefined) {
     throw new Error('no comment');
   }
-  await store.getState().acceptResolveQueueItem({
-    sessionId: STORY_REVIEW_SESSION_ID,
-    itemId: entry.item.id,
-    revision: entry.item.candidateRevision,
-    reply: entry.thread.replyDraft ?? '',
+  return threadId;
+};
+
+const startFix = async () => {
+  const threadId = await comment({ body: STORY_REVIEW.comment });
+  await store.getState().spawnAgent(STORY_REVIEW_SESSION_ID, {
+    kindOverride: 'resolver',
+    sourceThreadIds: [threadId],
+    name: 'Resolve: 1 comment',
+    humanPrompt: STORY_REVIEW.comment,
   });
+  return threadId;
+};
+
+const fixAndApply = async () => {
+  const threadId = await startFix();
+  vi.advanceTimersByTime(5000);
+  await store
+    .getState()
+    .acceptReviewComments({ sessionId: STORY_REVIEW_SESSION_ID, threadIds: [threadId] });
 };
 
 describe('the review checkpoint', () => {
-  it('shows one comment from nadia-p on a pull request dana-r opened', () => {
-    const queue = store.getState().sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? [];
-    expect(queue).toHaveLength(1);
-    expect(store.getState().sessionGithub[STORY_REVIEW_SESSION_ID]?.pr?.author?.login).toBe(
-      'dana-r',
-    );
-    const comments =
-      store.getState().sessionGithub[STORY_REVIEW_SESSION_ID]?.detail?.comments ?? [];
-    expect(comments.map((comment) => comment.body)).toEqual([STORY_REVIEW.comment]);
+  it('starts with a pull request dana-r opened and no comment on it', () => {
+    expect(notesOf()).toEqual([]);
+    expect(entryOf()).toBeUndefined();
+    const github = store.getState().sessionGithub[STORY_REVIEW_SESSION_ID];
+    expect(github?.pr?.author?.login).toBe('dana-r');
+    expect(github?.detail?.comments).toEqual([]);
+  });
+
+  it('works on the line of the visitor and stops at a fix that waits', async () => {
+    await startFix();
+    expect(notesOf()[0]).toMatchObject({
+      body: STORY_REVIEW.comment,
+      filePath: STORY_REVIEW.path,
+      anchor: { side: 'new', lineNumber: STORY_REVIEW.line },
+    });
+    expect(entryOf()?.thread.stage).toBe('working');
+    vi.advanceTimersByTime(5000);
+    expect(entryOf()?.thread).toMatchObject({ stage: 'proposed', replyDraft: STORY_REVIEW.reply });
+    expect(entryOf()?.item.approvalState).not.toBe('accepted');
+  });
+
+  it('says that nothing starts here for any other comment', async () => {
+    const threadId = await comment({ body: 'Rename this.' });
+    await expect(
+      store.getState().createResolveBatch({
+        sessionId: STORY_REVIEW_SESSION_ID,
+        threadIds: [threadId],
+        launchChoice: { provider: null, model: null, effort: null, commitStyle: null, hint: null },
+      }),
+    ).rejects.toThrow('In the app, an agent starts on it at once.');
     expect(entryOf()?.thread.stage).toBe('new');
   });
 
-  it('adds the test and drafts the reply, then opens the comment to apply it', async () => {
-    await store.getState().spawnAgent(STORY_REVIEW_SESSION_ID, {
-      kindOverride: 'resolver',
-      sourceThreadIds: [STORY_REVIEW_THREAD],
-      name: 'Resolve: 1 review comment',
-      humanPrompt: 'Fix this review comment.',
-    });
-    expect(entryOf()?.thread.stage).toBe('working');
-    expect(store.getState().drawer).toMatchObject({
-      kind: 'conversation',
-      payload: { threadId: STORY_REVIEW_THREAD },
-    });
-    const opened = store.getState().drawer;
-    vi.advanceTimersByTime(5000);
-    expect(entryOf()?.thread).toMatchObject({ stage: 'proposed', replyDraft: STORY_REVIEW.reply });
-    expect(store.getState().drawer).toBe(opened);
-  });
-
-  it('applies the fix locally and leaves the host thread open', async () => {
+  it('applies the fix on the branch and pushes nothing', async () => {
     await fixAndApply();
     expect(entryOf()?.item.approvalState).toBe('accepted');
-    expect(entryOf()?.thread.state).not.toBe('closed');
-    expect(entryOf()?.thread.replyPostedAt).toBeNull();
-    expect(store.getState().drawer).toBeNull();
+    expect(requestOf()).toMatchObject({ state: 'open', reviewDecision: 'review_required' });
   });
 });
 
@@ -145,14 +159,12 @@ const cleanUp = () =>
 const mountsOf = () => store.getState().sessionProjectMounts[STORY_REVIEW_SESSION_ID] ?? [];
 
 describe('from the fix to a clean Mac', () => {
-  it('answers and closes the comment only when the push lands', async () => {
+  it('lets nadia-p approve only when the push lands', async () => {
     await fixAndApply();
-    expect(entryOf()?.thread.replyPostedAt).toBeNull();
     expect(requestOf()).toMatchObject({ state: 'open', reviewDecision: 'review_required' });
 
     expect((await push()).ok).toBe(true);
 
-    expect(entryOf()?.thread).toMatchObject({ state: 'closed', stage: 'resolved' });
     expect(requestOf()).toMatchObject({
       state: 'open',
       reviewDecision: 'approved',
@@ -208,6 +220,6 @@ describe('from the fix to a clean Mac', () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect((await pushed).ok).toBe(false);
-    expect(entryOf()?.thread.state).not.toBe('closed');
+    expect(requestOf()?.reviewDecision).toBe('review_required');
   });
 });
