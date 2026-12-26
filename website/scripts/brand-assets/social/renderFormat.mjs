@@ -4,8 +4,16 @@ import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CHROME } from '../chrome.mjs';
+import { GLASS_LOGOS } from './GLASS_LOGOS.mjs';
 import { outputPathFor } from './outputPathFor.mjs';
 import { slugFor } from './slugFor.mjs';
+
+const pixelFormatFor = ({ surface, outputPath }) => {
+  if (outputPath.endsWith('.jpg')) {
+    return 'yuvj444p';
+  }
+  return GLASS_LOGOS[surface]?.isCutOut === true ? 'rgba' : 'rgb24';
+};
 
 export const renderFormat = ({ format, html }) => {
   const outputPath = outputPathFor(format.surface);
@@ -23,6 +31,7 @@ export const renderFormat = ({ format, html }) => {
       '--disable-gpu',
       '--allow-file-access-from-files',
       '--hide-scrollbars',
+      '--default-background-color=00000000',
       `--force-device-scale-factor=${format.scale}`,
       `--window-size=${format.width},${format.height}`,
       `--screenshot=${picturePath}`,
@@ -30,7 +39,7 @@ export const renderFormat = ({ format, html }) => {
     ]);
     execFileSync('ffmpeg', [
       ...['-v', 'error', '-y', '-i', picturePath],
-      ...['-q:v', '2', '-pix_fmt', outputPath.endsWith('.jpg') ? 'yuvj444p' : 'rgb24'],
+      ...['-q:v', '2', '-pix_fmt', pixelFormatFor({ surface: format.surface, outputPath })],
       outputPath,
     ]);
     console.log('rendered', outputPath);

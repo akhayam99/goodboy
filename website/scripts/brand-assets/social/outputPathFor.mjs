@@ -6,6 +6,8 @@ const FILES = {
   'og-image': 'og-image.jpg',
   Avatar: 'brand/avatar.png',
   'LinkedIn logo': 'brand/linkedin-logo.png',
+  'X logo': 'brand/x-logo.png',
+  'README logo': '../../docs/readme/readme-logo.png',
 };
 
 export const outputPathFor = (surface) =>
