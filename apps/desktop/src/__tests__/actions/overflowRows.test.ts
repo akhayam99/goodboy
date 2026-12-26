@@ -541,6 +541,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/browser/components/BrowserPane/BrowserMoreMenu.tsx': ['browserTab', 'item'],
   'features/capture/components/YourListPage/YourListRow.tsx': ['captureLine'],
   'features/history/components/CommitsHistory/HistoryRowActions.tsx': ['commit'],
+  'features/mail/components/MailHome/MailRowMore.tsx': ['mail'],
   'features/meetings/components/MeetingActions.tsx': ['meeting'],
   'features/meetings/report/ReportActionRow.tsx': ['reportAction'],
   'features/notifications/components/NotificationRow/NotificationRowActions.tsx': ['notification'],

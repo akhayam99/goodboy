@@ -80,6 +80,7 @@ const AREAS = [
     'Calendar and reminders',
     ['Your day and your week', 'Before a call', 'The call chip'],
   ],
+  ['mail', 'Mail', ['What needs you', 'Reading a mail', 'Check sender', 'Connect a mailbox']],
   [
     'meetings',
     'Meetings',

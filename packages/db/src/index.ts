@@ -103,12 +103,7 @@ export {
   deleteIntegrationBinding,
   deleteIntegrationBindingsForProvider,
 } from './queries/integration-binding';
-export {
-  listIntegrationCredentials,
-  upsertIntegrationCredential,
-  deleteIntegrationCredential,
-  countWorkspacesPerIntegrationCredential,
-} from './queries/integration-credential';
+export * from './queries/integration-credential';
 export {
   upsertSessionExternalTask,
   listExternalTasksForWorkspace,
@@ -138,7 +133,6 @@ export {
   type SessionTitleRef,
 } from './queries/session';
 export { getSessionContextSeenAt, setSessionContextSeenAt } from './queries/session-context-seen';
-export { getNewestWorkspaceDockGrid } from './queries/session-dock-grid';
 export * from './queries/work-events';
 export * from './queries/session-context-item';
 export { listSessionDecisions, saveSessionDecisions } from './queries/session-decision';
@@ -432,6 +426,7 @@ export {
 } from './queries/notification';
 export { listThreadReads, markThreadsRead, type ThreadRead } from './queries/thread-read';
 export * from './queries/calendar-source';
+export * from './queries/mail';
 export * from './queries/reminder';
 export {
   deleteNudgeEvent,

@@ -8,6 +8,7 @@ const ROWS: ReadonlyArray<readonly [ColumnPlace, RailRow]> = [
   ['home', 'workspace'],
   ['impact', 'workspace'],
   ['help', 'workspace'],
+  ['mail', 'workspace'],
   ['notifications', 'workspace'],
   ['addWorkspace', 'workspace'],
   ['yourList', 'calendar'],

@@ -88,6 +88,7 @@ describe('the chapter list', () => {
         'Home',
         'Board',
         'Tasks',
+        'Mail',
         'Chat',
         'Calendar',
         'Workspace',
