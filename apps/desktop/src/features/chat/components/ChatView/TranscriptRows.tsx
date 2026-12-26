@@ -36,7 +36,7 @@ import { InsertionRow } from './InsertionRow';
 import { usePlacedRows } from './usePlacedRows';
 import { bodylessUsageKeysOf } from './bodylessUsageKeysOf';
 import { footerPropsOf } from './footerPropsOf';
-import { dueInsertionsOf } from './dueInsertionsOf';
+import { insertionQueueOf, type TakeInsertionsParams } from './insertionQueueOf';
 import { isTurnStartRow } from './isTurnStartRow';
 
 type Props = {
@@ -63,10 +63,6 @@ type Props = {
   errorDock?: ErrorDock | null;
   newFromKey?: string | null;
   scrollerRef?: RefObject<HTMLElement | null>;
-};
-
-type FlushParams = {
-  readonly beforeMs: number | null;
 };
 
 export const TranscriptRows = ({
@@ -120,10 +116,9 @@ export const TranscriptRows = ({
       out.push(<li key={`mount-suggestion-${runId}`}>{node}</li>);
     }
   };
-  const placedInsertions = new Set<string>();
-  const flushInsertions = ({ beforeMs }: FlushParams) => {
-    for (const insertion of dueInsertionsOf({ insertions, placed: placedInsertions, beforeMs })) {
-      placedInsertions.add(insertion.key);
+  const { take } = insertionQueueOf({ insertions });
+  const flushInsertions = ({ beforeMs, item }: TakeInsertionsParams) => {
+    for (const insertion of take({ beforeMs, item })) {
       out.push(<InsertionRow key={`insertion-${insertion.key}`} insertion={insertion} />);
     }
   };
@@ -188,7 +183,7 @@ export const TranscriptRows = ({
         userTurnOrdinal += 1;
       }
       const at = row.item.at;
-      flushInsertions({ beforeMs: Date.parse(at) });
+      flushInsertions({ beforeMs: Date.parse(at), item: row.item });
       if (isTurnStart) {
         turnStarts.add(out.length);
         if (isNewDivider) {

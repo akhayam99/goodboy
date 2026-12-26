@@ -1,0 +1,51 @@
+use tokio::time::timeout;
+
+use super::account::{blocking, sign_in, Deps};
+use super::endpoint::{checked_address, checked_endpoint};
+use super::error::MailError;
+use super::vault::{key_of, new_account_id, save_secret, Secret};
+use super::wire::{MailAccount, MailConnectRequest};
+use crate::util::now_ms;
+
+const INBOX: &[u8] = b"INBOX";
+
+pub(crate) async fn connect_with(
+    request: MailConnectRequest,
+    deps: &Deps,
+) -> Result<MailAccount, MailError> {
+    let address = checked_address(&request.address)?;
+    let endpoint = checked_endpoint(&request.host, request.port)?;
+    if request.password.is_empty() {
+        return Err(MailError::Refused("type the mail password".to_string()));
+    }
+    timeout(deps.limits.account, async {
+        let mut session = sign_in(deps, &endpoint, &address, &request.password).await?;
+        session.examine(INBOX).await.map(|_| ())
+    })
+    .await
+    .map_err(|_| MailError::Timeout(endpoint.host.clone()))??;
+    let id = new_account_id();
+    let secret = Secret {
+        address: address.clone(),
+        host: endpoint.host.clone(),
+        port: endpoint.port,
+        password: request.password,
+    };
+    let vault = deps.vault.clone();
+    let saved_id = id.clone();
+    blocking(move || save_secret(vault.as_ref(), &saved_id, &secret)).await?;
+    Ok(MailAccount {
+        id,
+        address,
+        host: endpoint.host,
+        port: endpoint.port,
+        created_at: now_ms(),
+    })
+}
+
+pub(crate) async fn forget_with(id: &str, deps: &Deps) -> Result<(), MailError> {
+    let key = key_of(id)?;
+    deps.cache.forget(id);
+    let vault = deps.vault.clone();
+    blocking(move || vault.forget(&key)).await
+}

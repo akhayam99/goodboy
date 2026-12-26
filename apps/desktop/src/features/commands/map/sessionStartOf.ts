@@ -3,6 +3,7 @@ import { projectById } from '../../../store/slices/projects/projectIndex';
 import type { AppStore } from '../../../store/store';
 import { MAX_GOAL_LENGTH } from '../../companion/actions/startState';
 import type { Blocked } from '../blocked';
+import { areWordsSaid } from '../areWordsSaid';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { launchNewSession, type LaunchPorts } from './launchNewSession';
@@ -64,6 +65,8 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
       risk: 'confirm',
       undo: 'none',
       verb: 'Start',
+      canRunWhenSaid: true,
+      isSaid: ({ args, said }) => areWordsSaid({ text: args.goal, said }),
       phrases: {
         it: [
           'avvia una sessione su payments-api per sistemare i retry',

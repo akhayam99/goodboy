@@ -86,7 +86,9 @@ const present = ({ value, what }: PresentParams): HTMLElement => {
   return value;
 };
 
-const notices = () => within(screen.getByRole('region', { name: 'Notices' }));
+const next = () => within(screen.getByRole('region', { name: 'Next' }));
+
+const branches = () => within(screen.getByRole('region', { name: 'Branches' }));
 
 describe('Overview capabilities from the session Overview', () => {
   it('shows the goal as prose and opens it in the Context tab', async () => {
@@ -147,39 +149,40 @@ describe('Overview capabilities from the session Overview', () => {
     expect(action.querySelector('svg')).not.toBeNull();
   });
 
-  it('turns a single mount cleanup proposal into exactly one Delete local branch control on the merged row', async () => {
+  it('keeps a merged branch with a cleanup proposal as a row, and one delete under the list', async () => {
     await mountScene({ name: 'c05-overview-merged-next' });
-    const projects = screen.getByRole('region', { name: 'Projects' });
+    const state = useAppStore.getState();
+    const [proposal] = state.mountCleanupProposals[state.currentSessionId ?? ''] ?? [];
 
-    expect(within(projects).getAllByRole('button', { name: /^Delete local branch/ })).toHaveLength(
-      1,
-    );
+    branches().getByRole('button', {
+      name: new RegExp(`^${proposal?.branch ?? 'none'}, .*, Merged`),
+    });
+    branches().getByRole('button', { name: /^Delete \d+ merged branch/ });
   });
 
-  it('keeps the branch drift decision in the notices slot', async () => {
+  it('asks for the branch drift decision as a row of Next, outside the filled block', async () => {
     await mountScene({ name: 'c05-overview-notices' });
 
-    notices().getByRole('button', { name: 'Use this branch here' });
-    notices().getByRole('button', { name: 'Keep both branches' });
+    const decide = next().getByRole('button', { name: 'Use this branch here' });
+    next().getByRole('button', { name: 'Keep both branches' });
+    expect(decide.closest('[data-needs-you-rows]')).toBeNull();
   });
 
-  it('keeps the notices in the column, never inside the Needs you card', async () => {
+  it('offers Restore branch on the row of a deleted branch and Unmount in its menu', async () => {
     await mountScene({ name: 'c05-overview-notices' });
 
-    const section = screen.getByRole('region', { name: 'Notices' });
-    const card = document.querySelector<HTMLElement>('[data-overview-card="needs-you"]');
-    expect(card === null || !card.contains(section)).toBe(true);
-    expect(section.closest('[data-central-column]')).not.toBeNull();
+    const restore = branches().getByRole('button', { name: /^Restore branch / });
+    const row = present({
+      value: restore.closest<HTMLElement>('[data-branch-row]'),
+      what: 'the row',
+    });
+    expect(row.textContent).toContain('Branch deleted');
+    fireEvent.click(within(row).getByRole('button', { name: /actions$/ }));
+    await advance();
+    screen.getByRole('menuitem', { name: /^Unmount/ });
   });
 
-  it('keeps Restore branch and Unmount for a deleted branch in the notices slot', async () => {
-    await mountScene({ name: 'c05-overview-notices' });
-
-    notices().getByRole('button', { name: /^Restore branch for/ });
-    notices().getByRole('button', { name: /^Unmount for / });
-  });
-
-  it('keeps Reopen on a closed worktree and a failed Reopen raises a notice with Retry', async () => {
+  it('keeps Reopen on a closed branch, and a failed Reopen says why in Next with Retry', async () => {
     render(
       <ToastProvider>
         <MountsScene variant="closed-rows" />
@@ -196,13 +199,13 @@ describe('Overview capabilities from the session Overview', () => {
 
     fireEvent.click(
       present({
-        value: notices().getAllByRole('button', { name: /^Reopen for/ })[0],
+        value: branches().getAllByRole('button', { name: /^Reopen / })[0],
         what: 'Reopen',
       }),
     );
     await advance();
 
-    const alert = notices().getByRole('alert');
+    const alert = next().getByRole('alert');
     expect(alert.textContent).toMatch(/^Couldn't reopen /);
     fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
     await advance();
@@ -322,17 +325,14 @@ describe('Overview capabilities from the session Overview', () => {
     expect(useAppStore.getState().drawer ?? null).toBeNull();
   });
 
-  it('keeps the full log with its search one press away under Activity, and the spend once in the facts row', async () => {
+  it('keeps the full log with its search one press away under Activity, and the spend once in the head', async () => {
     await mountScene({ name: 'c05-overview-running' });
     const column = present({
       value: document.querySelector<HTMLElement>('[data-central-column]'),
       what: 'the cards',
     });
-    const facts = present({
-      value: column.querySelector<HTMLElement>('[data-overview-facts]'),
-      what: 'the facts row',
-    });
-    expect(facts.querySelectorAll('[data-session-spend]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-session-spend]')).toHaveLength(1);
+    expect(column.querySelector('[data-session-spend]')).toBeNull();
 
     const log = present({
       value: column.querySelector<HTMLElement>('[data-overview-log]'),

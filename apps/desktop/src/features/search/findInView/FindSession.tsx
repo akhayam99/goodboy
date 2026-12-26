@@ -202,8 +202,12 @@ export const FindSession = ({ viewFind }: Props) => {
   }, [resolved, current, source]);
 
   const isIdle = resolved === null || query.trim() === '';
-  const isReading = resolved?.isReading === true;
-  const summary = isReading ? READING_SUMMARY : findSummaryOf({ count: total, index: current });
+  const counted = findSummaryOf({ count: total, index: current });
+  const summary = {
+    reading: READING_SUMMARY,
+    partial: `${counted}, not all files read`,
+    read: counted,
+  }[resolved?.read ?? 'read'];
 
   return (
     <FindBar

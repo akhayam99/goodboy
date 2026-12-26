@@ -1,3 +1,4 @@
+import { SPOKEN_TOMORROW } from '../../actions/kinds/SPOKEN_TOMORROW';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { reminderActionCommand } from './reminderActionCommand';
 
@@ -31,6 +32,7 @@ export const REMINDER_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   reminderActionCommand({
     actionId: 'reminder.snoozeTomorrow',
+    choice: SPOKEN_TOMORROW,
     verb: 'Snooze until tomorrow',
     effect: 'write',
     undo: 'toast',

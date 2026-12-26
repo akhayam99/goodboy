@@ -131,6 +131,7 @@ const diffOf = (files: ReadonlyArray<FileDiff>): SessionDiff => ({
   isRefreshing: false,
   bodies: null,
   error: null,
+  patchError: null,
   view: { kind: 'branch' },
   setView: vi.fn(),
   alternate: null,

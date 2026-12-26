@@ -16,6 +16,7 @@ export type PlanRun = {
   readonly isTainted?: () => boolean;
   readonly isMemoryTainted?: () => boolean;
   readonly said?: string;
+  readonly isOpenMic?: boolean;
   readonly handles?: HandleTable<ResolvedValue>;
   readonly onSettled?: (params: SettledParams) => Promise<void>;
 };

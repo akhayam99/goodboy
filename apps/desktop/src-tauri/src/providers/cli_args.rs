@@ -1,4 +1,5 @@
 use super::once_allows::{is_one_rule, once_allows_of, OnceAllows};
+use super::read_only_hold::{agy_settings_args, is_read_only, OPENCODE_READ_ONLY_AGENT};
 use super::role_tools::{grant_only, prompt_with_query_bin, with_query_bin, RoleToolsArgs};
 use super::spec::{cli_of_binary_name, spec_of};
 use crate::aux_spawn::CLAUDE_SETTING_SOURCES;
@@ -176,12 +177,7 @@ pub(crate) fn read_only_policy(cli: Cli, job: Job) -> Policy {
         },
         (Cli::Copilot, _) => Policy {
             pairs: &[],
-            switches: &[
-                COPILOT_ALLOW_TOOLS,
-                COPILOT_DENY_WRITE,
-                COPILOT_DENY_SHELL,
-                COPILOT_DENY_MEMORY,
-            ],
+            switches: &[COPILOT_DENY_WRITE, COPILOT_DENY_SHELL, COPILOT_DENY_MEMORY],
             forbidden: &[
                 "--allow-all",
                 "--allow-all-paths",
@@ -200,7 +196,14 @@ pub(crate) fn read_only_policy(cli: Cli, job: Job) -> Policy {
             prompt_after_separator: false,
             prompt_on_stdin: true,
         },
-        (Cli::Opencode, _) => Policy {
+        (Cli::Opencode, Job::Turn) => Policy {
+            pairs: &[("--agent", OPENCODE_READ_ONLY_AGENT)],
+            switches: &[],
+            forbidden: &["--dangerously-skip-permissions", "--auto"],
+            prompt_after_separator: true,
+            prompt_on_stdin: false,
+        },
+        (Cli::Opencode, Job::Summarizer) => Policy {
             pairs: &[("--agent", "plan")],
             switches: &[],
             forbidden: &[],
@@ -492,6 +495,7 @@ const READ_ONLY_ROLES: &[&str] = &[
 ];
 const WRITER_ROLES: &[&str] = &["implementer", "tester", "docs", "ci-fixer", "rewriter"];
 const READ_ONLY_CLAUDE_TOOLS: &str = "Read,Grep,Glob";
+const READING_CLAUDE_TOOLS: [&str; 5] = ["Read", "Grep", "Glob", "WebFetch", "WebSearch"];
 const LEAD_SEARCH_CLAUDE_TOOLS: &str = "Grep,Glob";
 const NATIVE_SUBAGENT_TOOLS: &[&str] = &["Task", "Agent"];
 const READ_ONLY_DENIED_TOOLS: &[&str] = &["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit"];
@@ -529,6 +533,11 @@ fn claude_read_tools(args: &SpawnOneArgs<'_>) -> &'static str {
     READ_ONLY_CLAUDE_TOOLS
 }
 
+fn is_reading_rule(rule: &str) -> bool {
+    let tool = rule.split('(').next().unwrap_or(rule);
+    READING_CLAUDE_TOOLS.contains(&tool)
+}
+
 fn is_scoped_read_grant(grant: &str) -> bool {
     let Some(scope) = grant
         .strip_prefix("Read(")
@@ -552,15 +561,16 @@ fn claude_allowed_tools(
     access: Option<RoleAccess>,
     once: &OnceAllows,
 ) -> Vec<String> {
-    let granted = args
+    let is_held = is_read_only(args.permission_mode);
+    let saved: Vec<&String> = args
         .allowed_tools
         .iter()
-        .filter(|rule| is_one_rule(rule))
-        .chain(
-            once.rules
-                .iter()
-                .filter(|rule| !args.allowed_tools.contains(rule)),
-        );
+        .filter(|rule| is_one_rule(rule) && (!is_held || is_reading_rule(rule)))
+        .collect();
+    let granted = saved
+        .iter()
+        .copied()
+        .chain(once.rules.iter().filter(|rule| !saved.contains(rule)));
     if access == Some(RoleAccess::ReadOnly) {
         let mut grants: Vec<String> = granted
             .filter(|grant| is_scoped_read_grant(grant))
@@ -686,6 +696,9 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                     "--sandbox".to_string(),
                 ]),
             }
+            if is_read_only(args.permission_mode) {
+                v.extend(agy_settings_args());
+            }
             v.shrink_to_fit();
             v
         }
@@ -704,7 +717,9 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 args.working_dir.to_string(),
             ];
             v.extend(COPILOT_BASE_FLAGS.iter().map(|flag| flag.to_string()));
-            v.push(COPILOT_ALLOW_TOOLS.to_string());
+            if !is_read_only(args.permission_mode) {
+                v.push(COPILOT_ALLOW_TOOLS.to_string());
+            }
             match permission_mode {
                 "bypassPermissions" => v.push(COPILOT_ALLOW_URLS.to_string()),
                 "acceptEdits" => v.push(COPILOT_DENY_SHELL.to_string()),
@@ -806,7 +821,10 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
             }
             if permission_mode != "bypassPermissions" {
                 v.push("--agent".to_string());
-                v.push("plan".to_string());
+                v.push(match is_read_only(args.permission_mode) {
+                    true => OPENCODE_READ_ONLY_AGENT.to_string(),
+                    false => "plan".to_string(),
+                });
             }
             v.extend(effort_args(cli, args.effort));
             if let Some(session_id) = args.resume_session_id {
@@ -1111,7 +1129,7 @@ mod tests {
     }
 
     #[test]
-    fn side_jobs_reject_every_bypass_flag_but_an_opencode_turn_keeps_its_own() {
+    fn side_jobs_and_read_only_turns_reject_every_bypass_flag_on_opencode() {
         for flag in ["--dangerously-skip-permissions", "--force", "--yolo"] {
             let argv = strings(&["run", "--agent", "plan", flag, "--", "a prompt"]);
             assert_eq!(
@@ -1123,11 +1141,14 @@ mod tests {
             "run",
             "--dangerously-skip-permissions",
             "--agent",
-            "plan",
+            "goodboy-read-only",
             "--",
             "a prompt",
         ]);
-        assert!(read_only_violations(Cli::Opencode, Job::Turn, &turn).is_empty());
+        assert_eq!(
+            read_only_violations(Cli::Opencode, Job::Turn, &turn),
+            strings(&["--dangerously-skip-permissions must not be set"])
+        );
     }
 
     #[test]
@@ -1716,6 +1737,51 @@ mod tests {
     }
 
     #[test]
+    fn a_read_only_session_runs_opencode_on_the_agent_that_only_reads() {
+        for role in [None, Some("scout"), Some("implementer"), Some("auto")] {
+            let argv = turn_args("opencode", &spawn_args("plan", role, &[], &[], &[]));
+            assert_eq!(
+                value_after(&argv, "--agent").as_deref(),
+                Some("goodboy-read-only"),
+                "{role:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_read_only_session_denies_antigravity_every_way_to_write() {
+        let argv = turn_args("agy", &spawn_args("plan", None, &[], &[], &[]));
+        let settings = value_after(&argv, "--settings").expect("settings");
+        for rule in ["command(*)", "write_file(*)", "mcp(*)"] {
+            assert!(settings.contains(rule), "{rule}");
+        }
+        let edits = turn_args("agy", &spawn_args("acceptEdits", None, &[], &[], &[]));
+        assert!(!edits.contains(&"--settings".to_string()));
+    }
+
+    #[test]
+    fn a_read_only_session_gives_copilot_no_blanket_allow() {
+        let argv = turn_args("copilot", &spawn_args("plan", None, &[], &[], &[]));
+        assert!(!argv.contains(&COPILOT_ALLOW_TOOLS.to_string()));
+        assert!(argv.contains(&COPILOT_DENY_SHELL.to_string()));
+        let edits = turn_args("copilot", &spawn_args("acceptEdits", None, &[], &[], &[]));
+        assert!(edits.contains(&COPILOT_ALLOW_TOOLS.to_string()));
+    }
+
+    #[test]
+    fn a_read_only_session_drops_the_saved_rules_that_run_or_write_on_claude() {
+        let saved = strings(&["Bash(pnpm build:*)", "Edit", "Read(//repo/**)", "WebFetch"]);
+        let argv = turn_args("claude", &spawn_args("plan", None, &saved, &[], &[]));
+        let allowed = value_after(&argv, "--allowedTools").expect("rules");
+        assert!(allowed.starts_with("Read(//repo/**),WebFetch"));
+        assert!(!allowed.contains("Bash") && !allowed.contains("Edit"));
+        let loose = turn_args("claude", &spawn_args("default", None, &saved, &[], &[]));
+        assert!(value_after(&loose, "--allowedTools")
+            .expect("rules")
+            .contains("Bash(pnpm build:*)"));
+    }
+
+    #[test]
     fn opencode_follows_the_level_and_only_full_access_gets_the_bypass_flag() {
         let modes = ["default", "plan", "acceptEdits", "bypassPermissions"];
         for mode in modes {
@@ -1733,8 +1799,11 @@ mod tests {
                     !argv.contains(&"--dangerously-skip-permissions".to_string()),
                     "{role} in {mode}: {argv:?}"
                 );
-                assert_eq!(value_after(&argv, "--agent").as_deref(), Some("plan"));
-                assert!(read_only_violations(Cli::Opencode, Job::Summarizer, &argv).is_empty());
+                let agent = match mode {
+                    "plan" => "goodboy-read-only",
+                    _ => "plan",
+                };
+                assert_eq!(value_after(&argv, "--agent").as_deref(), Some(agent));
             }
             for role in [Some("implementer"), Some("tester"), Some("docs"), None] {
                 let args = spawn_args(mode, role, &[], &[], &[]);
@@ -1749,7 +1818,11 @@ mod tests {
                     assert_eq!(agent, None);
                     continue;
                 }
-                assert_eq!(agent.as_deref(), Some("plan"));
+                let reading = match mode {
+                    "plan" => "goodboy-read-only",
+                    _ => "plan",
+                };
+                assert_eq!(agent.as_deref(), Some(reading));
             }
         }
     }
@@ -1813,10 +1886,14 @@ mod tests {
                 "--no-auto-update",
                 "--disable-builtin-mcps",
                 "--no-ask-user",
-                "--allow-all-tools",
             ] {
                 assert!(argv.contains(&flag.to_string()), "{mode} lacks {flag}");
             }
+            assert_eq!(
+                argv.contains(&"--allow-all-tools".to_string()),
+                mode != "plan",
+                "{mode}"
+            );
             assert!(!argv.contains(&"--allow-all".to_string()), "{mode}");
             assert!(!argv.contains(&"--yolo".to_string()), "{mode}");
             assert!(!argv.contains(&"--allow-all-paths".to_string()), "{mode}");

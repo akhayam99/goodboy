@@ -69,21 +69,19 @@ describe('the u33 overview needs you scene', () => {
     expect(frame?.style.padding).toBe('');
   });
 
-  it('draws one board whose rows each hold at most one filled verb', async () => {
+  it('draws the branches with no filled verb on a row', async () => {
     const { container } = mount();
 
-    const board = await screen.findByRole('region', { name: 'Projects' }, WAIT);
-    expect(board.querySelectorAll('[data-board-row]').length).toBeGreaterThan(0);
-    for (const row of board.querySelectorAll('[data-board-row]')) {
-      expect(row.querySelectorAll('[data-variant="primary"]').length).toBeLessThanOrEqual(1);
-    }
+    const board = await screen.findByRole('region', { name: 'Branches' }, WAIT);
+    expect(board.querySelectorAll('[data-branch-row]').length).toBeGreaterThan(0);
+    expect(board.querySelector('[data-branch-row] [data-variant="primary"]')).toBeNull();
     expect(container.querySelector('[data-overview-glance]')).toBeNull();
   });
 
   it('has no accessibility violations', async () => {
     const { container } = mount();
 
-    await screen.findByRole('region', { name: 'Projects' }, WAIT);
+    await screen.findByRole('region', { name: 'Branches' }, WAIT);
     const { violations } = await runA11yCheck(container);
     expect(violations.map((violation) => violation.id)).toEqual([]);
   });

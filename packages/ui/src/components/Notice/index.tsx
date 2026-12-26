@@ -10,7 +10,7 @@ import { ScrollFade } from '../ScrollFade';
 
 export type NoticeTone = 'danger' | 'warning' | 'info' | 'success';
 
-export type NoticePlacement = 'transcript' | 'inline' | 'banner' | 'floating';
+export type NoticePlacement = 'transcript' | 'inline' | 'banner' | 'floating' | 'row';
 
 type Props = {
   readonly tone: NoticeTone;
@@ -38,6 +38,7 @@ const PLACEMENT_SURFACE = {
   inline: 'rounded-md bg-subtle p-default',
   banner: 'rounded-md bg-subtle p-default',
   floating: cn(FLOATING_SURFACE, 'p-default'),
+  row: 'bg-transparent py-1',
 } as const satisfies Record<NoticePlacement, string>;
 
 const PLACEMENT_TITLE = {
@@ -45,6 +46,7 @@ const PLACEMENT_TITLE = {
   inline: 'text-meta',
   banner: 'text-meta',
   floating: 'text-body',
+  row: 'text-ui',
 } as const satisfies Record<NoticePlacement, string>;
 
 type HasContentParams = {
@@ -83,7 +85,8 @@ export const Notice = ({
   const Icon = icon ?? TONE_ICON[tone];
   const hasDetail = detail !== null && detail.trim() !== '';
   const isTitleOnly = !hasContent({ node: body }) && !hasDetail && !hasContent({ node: children });
-  const isActionsBeside = countActions({ node: actions }) <= MAX_ACTIONS_BESIDE;
+  const isRow = placement === 'row';
+  const isActionsBeside = isRow || countActions({ node: actions }) <= MAX_ACTIONS_BESIDE;
 
   return (
     <div
@@ -106,22 +109,28 @@ export const Notice = ({
       <div
         data-notice-layout
         className={cn(
-          'grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2',
-          isActionsBeside && '@md/notice:grid-cols-[auto_minmax(0,1fr)_auto]',
+          'grid items-start gap-x-3 gap-y-2',
+          isRow
+            ? 'grid-cols-[minmax(0,1fr)] items-center @md/notice:grid-cols-[minmax(0,1fr)_auto]'
+            : 'grid-cols-[auto_minmax(0,1fr)]',
+          !isRow && isActionsBeside && '@md/notice:grid-cols-[auto_minmax(0,1fr)_auto]',
           isTitleOnly && isActionsBeside && '@md/notice:items-center',
         )}
       >
-        <Icon
-          size={ICON_SIZE.notice}
-          weight={ICON_WEIGHT.notice}
-          aria-hidden
-          {...(iconTestId !== undefined ? { 'data-testid': iconTestId } : {})}
-          className={cn('shrink-0', !isTitleOnly && 'mt-0.5', tint.icon)}
-        />
-        <div className="flex min-w-0 flex-col items-start gap-1">
+        {isRow ? null : (
+          <Icon
+            size={ICON_SIZE.notice}
+            weight={ICON_WEIGHT.notice}
+            aria-hidden
+            {...(iconTestId !== undefined ? { 'data-testid': iconTestId } : {})}
+            className={cn('shrink-0', !isTitleOnly && 'mt-0.5', tint.icon)}
+          />
+        )}
+        <div className={cn('flex min-w-0 flex-col items-start', isRow ? 'gap-0' : 'gap-1')}>
           <p
             className={cn(
-              'w-full break-words font-semibold text-foreground',
+              'w-full break-words text-foreground',
+              !isRow && 'font-semibold',
               PLACEMENT_TITLE[placement],
             )}
           >
@@ -171,8 +180,10 @@ export const Notice = ({
         {hasContent({ node: actions }) && (
           <div
             className={cn(
-              'col-start-2 flex flex-wrap items-center gap-2',
-              isActionsBeside && '@md/notice:col-start-3 @md/notice:row-start-1',
+              'flex flex-wrap items-center gap-2',
+              isRow ? '@md/notice:col-start-2' : 'col-start-2',
+              isActionsBeside && '@md/notice:row-start-1',
+              !isRow && isActionsBeside && '@md/notice:col-start-3',
             )}
           >
             {actions}

@@ -4,6 +4,9 @@ const PRESS_HOLD_MS = 400;
 
 export type PointerHold = {
   readonly isHeld: boolean;
+  readonly isPressed: boolean;
+  readonly over: Element | null;
+  readonly release: () => void;
   readonly handlers: {
     readonly ref: (node: HTMLElement | null) => (() => void) | undefined;
     readonly onPointerEnter: (event: Pick<PointerEvent, 'currentTarget'>) => void;
@@ -13,10 +16,10 @@ export type PointerHold = {
 };
 
 export const usePointerHold = (): PointerHold => {
-  const [isOver, setIsOver] = useState(false);
+  const [over, setOver] = useState<Element | null>(null);
   const [isPressed, setIsPressed] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const overRef = useRef<EventTarget | null>(null);
+  const overRef = useRef<Element | null>(null);
   useEffect(
     () => () => {
       if (timerRef.current !== null) {
@@ -27,7 +30,7 @@ export const usePointerHold = (): PointerHold => {
   );
   const leave = useCallback(() => {
     overRef.current = null;
-    setIsOver(false);
+    setOver(null);
   }, []);
   const ref = useCallback(
     (node: HTMLElement | null) => {
@@ -53,12 +56,15 @@ export const usePointerHold = (): PointerHold => {
     }, PRESS_HOLD_MS);
   };
   return {
-    isHeld: isOver || isPressed,
+    isHeld: over !== null || isPressed,
+    isPressed,
+    over,
+    release: leave,
     handlers: {
       ref,
       onPointerEnter: ({ currentTarget }) => {
         overRef.current = currentTarget;
-        setIsOver(true);
+        setOver(currentTarget);
       },
       onPointerLeave: leave,
       onPointerDown,

@@ -1,6 +1,7 @@
-import { STORY_SESSION_ID } from '../../scenes/story/storyWorld';
+import { STORY_SESSION_ID } from '../../scenes/story/storySessionId';
 import type { AppStore } from '../../../../../store/store';
 import { NAMES } from '../../../../../shared/utils/names';
+import { always } from './always';
 import type { BlockParams, DemoHint, HintProbe } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isAnyControl } from './isAnyControl';
@@ -33,6 +34,9 @@ const hasNewIssueSession = ({ state, start }: HintProbe): boolean => {
 const hasStoryQuestion = ({ state }: StateParams): boolean =>
   (state.sessionOpenQuestions[STORY_SESSION_ID] ?? []).length > 0;
 
+const hasStoryScout = ({ state }: StateParams): boolean =>
+  (state.autoTreeViews[STORY_SESSION_ID]?.[0]?.delegations ?? []).length > 0;
+
 const isTaskRowSelected = ({ root }: RootParams): boolean =>
   root.querySelector(TASK_ROW)?.getAttribute('aria-selected') === 'true';
 
@@ -51,18 +55,22 @@ const startAnchorOf = ({ root }: RootParams): string | null => {
 export const BRING_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'bring-start',
-    label: NAMES.start,
-    copy: 'Hand it to your agents',
     instruction: `Claude, Codex and Linear are ready: press **${NAMES.start}** to hand HBL-412 to your agents.`,
-    progressCopy: 'The Lead is handing HBL-412 to a planner',
-    chain: { selector: START, copy: 'Goodboy fills the brief from HBL-412', delayMs: 800 },
-    progress: 'The Lead reads HBL-412, hands it to a planner, and the planner reads the code.',
-    result: 'Work started. The Lead hands it to a planner, which has one question first.',
+    working: [
+      { text: 'Goodboy fills the brief from HBL-412', when: always },
+      {
+        text: 'The Lead reads the task',
+        when: ({ state, start, root, isAnchorClicked }) =>
+          hasNewIssueSession({ state, start, root, isAnchorClicked }),
+      },
+      { text: 'A Scout looks for the cause', when: hasStoryScout },
+    ],
+    limitMs: 8000,
+    chain: { selector: START, delayMs: 800 },
     beat: 0,
     anchor: ({ root }) => startAnchorOf({ root }),
     recoveryAnchor: TASK_ROW,
     recovery: {
-      copy: 'Reopen HBL-412',
       instruction: 'Press HBL-412 to open it again and go on.',
     },
     isBlocked: isOffPath,

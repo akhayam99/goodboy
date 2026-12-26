@@ -38,6 +38,9 @@ describe('the start offer', () => {
 
   it('offers Read only, Ask first and Edits allowed, never Full access', () => {
     const offer = startOfferOf({ scope: scopeOf(), now: 1_000 });
+    expect(offer.accessChoices.find((choice) => choice.access === 'askFirst')?.promise).toBe(
+      'Follows the mode and level of the workspace.',
+    );
     expect(offer.accessChoices.map((choice) => choice.label)).toEqual([
       'Read only',
       'Ask first',

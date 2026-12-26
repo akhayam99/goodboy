@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEscapeLayer } from '@goodboy/ui';
 import { CLOSING_ID } from './closingId';
-import { CLOSING_TITLE } from './closingTitle';
 import { DEMO_CHAPTERS } from './demoChapters';
 import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { DemoTopBar } from './DemoTopBar';
@@ -14,8 +13,9 @@ import { useChapterHash } from './useChapterHash';
 import { useDemoKeys, type FrameShortcutParams } from './useDemoKeys';
 import { useDemoTheme } from './useDemoTheme';
 import { groupAccessOf } from './hints/groupAccessOf';
-import { headerInstruction } from './hints/headerInstruction';
-import { useDemoHints, type DemoHints } from './useDemoHints';
+import { stepLineOf } from './hints/stepLineOf';
+import { stepNumberOf } from './hints/stepNumberOf';
+import { useDemoHints } from './useDemoHints';
 import { useHintProgress } from './useHintProgress';
 import { useAutoAdvance } from './useAutoAdvance';
 import { dwellOf } from './hints/dwellOf';
@@ -31,16 +31,6 @@ type ShownParams = {
 
 type ToggleHintsParams = {
   readonly isEnabled: boolean;
-};
-
-type AnnouncementParams = {
-  readonly coach: DemoHints['coach'];
-  readonly offscreen: DemoHints['offscreen'];
-};
-
-const hintAnnouncement = ({ coach, offscreen }: AnnouncementParams): string => {
-  const copy = coach?.copy ?? offscreen?.copy;
-  return copy === undefined ? '' : `Hint: ${copy}`;
 };
 
 const RAIL_IDS: ReadonlyArray<string> = [...DEMO_CHAPTERS.map((entry) => entry.id), CLOSING_ID];
@@ -227,15 +217,19 @@ export const DemoPlayground = () => {
     const access = accessOf({ id });
     return id === CLOSING_ID && access === 'open' && hasVisitedClosing ? 'done' : access;
   };
-  const instruction = isClosing
-    ? undefined
-    : headerInstruction({
+  const line = isClosing
+    ? null
+    : stepLineOf({
         held: hints.held,
         acting: hints.acting,
         active: hints.activeHint,
         last: lastHint,
+        working: hints.working,
         isRecovering: hints.isRecovering,
+        isStuck: hints.isStuck,
       });
+  const step =
+    line?.kind === 'press' ? stepNumberOf({ chapters: DEMO_CHAPTERS, hintId: line.hintId }) : null;
 
   return (
     <div
@@ -247,7 +241,6 @@ export const DemoPlayground = () => {
       <DemoTopBar
         theme={theme}
         chapters={DEMO_CHAPTERS}
-        progress={progressControls.progress}
         activeId={chapterId}
         accessOf={tickAccessOf}
         onSelect={onSelectGroup}
@@ -261,14 +254,9 @@ export const DemoPlayground = () => {
         onToggleTheme={swapTheme}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 px-4 pb-4">
-        <h1 className="sr-only">{isClosing ? CLOSING_TITLE : chapter.title}</h1>
+        {isClosing ? null : <h1 className="sr-only">{chapter.title}</h1>}
         {isClosing ? (
-          <DemoClosing
-            copy={closingCopy}
-            theme={theme}
-            groups={DEMO_CHAPTERS}
-            onRestart={onRestart}
-          />
+          <DemoClosing copy={closingCopy} theme={theme} onRestart={onRestart} />
         ) : (
           <DemoStage
             theme={theme}
@@ -287,16 +275,10 @@ export const DemoPlayground = () => {
             onHintReport={hints.onHintReport}
             onHideHint={hints.dismiss}
             onRevealHint={hints.revealHint}
-            working={hints.working}
-            instruction={instruction}
+            line={line}
+            step={step}
           />
         )}
-        <p className="sr-only" aria-live="polite">
-          {hintAnnouncement({
-            coach: hints.coach,
-            offscreen: hints.offscreen,
-          })}
-        </p>
       </main>
     </div>
   );

@@ -2,8 +2,7 @@
 
 > **Read this when** you change macOS-only Rust, entitlements or a plist, or
 > you are about to tag a release candidate. **Not for** the release step order
-> ([release-command.md](../release-command.md)) or signing detail
-> ([release.md](../release.md)).
+> or signing detail ([release.md](../release.md)).
 
 ## What runs on every pull request
 
@@ -56,8 +55,10 @@ has no manual trigger on purpose.
    `-rc.2`, never a re-pushed tag.
 3. When the draft pre-release is green, run the clean machine matrix below on
    its dmg, not on a local build.
-4. Verify Gatekeeper, the ticket and the team as
-   [release-command.md](../release-command.md) step 4 says.
+4. Copy `Goodboy.app` out of the mounted dmg and run `spctl -a -vvv`,
+   `codesign -dv --verbose=4` and `xcrun stapler validate` on the copy. Expect
+   `accepted, source=Notarized Developer ID`, the team of
+   [release.md](../release.md) and `The validate action worked!`.
 5. Delete the rc in all three places (release, remote tag, local tag). Then cut
    the real tag.
 

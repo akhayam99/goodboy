@@ -42,7 +42,9 @@ export const LeadPlanDecision = ({ id, sessionId, plan, discardAsk, isHeld, onOp
   const name = planNameOf({ version });
   const readAct = { label: READ_LABEL, onSelect: () => onOpen(rawId) };
   const readButton = <PlanReadButton title={plan.row.title} onOpen={() => onOpen(rawId)} />;
-  const steps = <PlanStepList sessionId={sessionId} artifactId={artifactId} />;
+  const steps = (
+    <PlanStepList sessionId={sessionId} artifactId={artifactId} revision={plan.row.revision} />
+  );
 
   if (plan.kind === 'reading') {
     return (

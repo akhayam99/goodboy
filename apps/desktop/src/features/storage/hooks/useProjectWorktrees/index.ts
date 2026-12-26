@@ -10,10 +10,6 @@ type Params = {
   readonly isOpen: boolean;
 };
 
-type ReloadParams = {
-  readonly shouldMeasure: boolean;
-};
-
 export type ProjectWorktreesView = ProjectWorktrees &
   Readonly<{
     measuringPath: string | null;
@@ -32,40 +28,37 @@ export const useProjectWorktrees = ({ repoRoot, isOpen }: Params): ProjectWorktr
     [folders, repoRoot, terminals],
   );
 
-  const reload = useCallback(
-    async ({ shouldMeasure }: ReloadParams) => {
-      try {
-        await loadStorage({ shouldMeasureAll: false });
-        if (!shouldMeasure) {
-          return;
-        }
-        const paths = useAppStore
-          .getState()
-          .storageFolders.filter((folder) => folder.repoRoot === repoRoot)
-          .map((folder) => folder.path);
-        await measureStorageSizes({ paths });
-      } catch (error) {
-        await reportError({ recovery: READ_FAILED, title: "Couldn't read the worktrees", error });
-      }
-    },
-    [loadStorage, measureStorageSizes, repoRoot, reportError],
-  );
+  const reload = useCallback(async () => {
+    try {
+      await loadStorage({ shouldMeasureAll: false });
+      const paths = useAppStore
+        .getState()
+        .storageFolders.filter((folder) => folder.repoRoot === repoRoot)
+        .map((folder) => folder.path);
+      await measureStorageSizes({ paths });
+    } catch (error) {
+      await reportError({ recovery: READ_FAILED, title: "Couldn't read the worktrees", error });
+    }
+  }, [loadStorage, measureStorageSizes, repoRoot, reportError]);
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
-    void reload({ shouldMeasure: true });
+    void reload();
   }, [isOpen, reload]);
 
   useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
     let isLive = true;
     let unlisten: (() => void) | null = null;
     worktreesChannel
       .listen({
         onChange: ({ repoRoots }) => {
           if (repoRoots.includes(repoRoot)) {
-            void reload({ shouldMeasure: isOpen });
+            void reload();
           }
         },
       })

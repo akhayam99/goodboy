@@ -28,6 +28,11 @@ const CLOSED_BRANCH_ROWS: ReadonlyArray<string> = [
   'mount.restoreBranch',
   ...COPY_ROWS,
   'mount.forget',
+];
+
+const GONE_BRANCH_ROWS: ReadonlyArray<string> = [
+  'mount.restoreBranch',
+  ...COPY_ROWS,
   'mount.removeGone',
 ];
 
@@ -35,10 +40,12 @@ const CLOSED_IDS: ReadonlySet<string> = new Set([
   'mount.reopen',
   'mount.restoreBranch',
   'mount.forget',
-  'mount.removeGone',
 ]);
 
 export const mountRowMenuOf: ActionListOf = ({ actions }) => {
+  if (actions.some((action) => action.id === 'mount.removeGone')) {
+    return GONE_BRANCH_ROWS;
+  }
   if (actions.some((action) => CLOSED_IDS.has(action.id))) {
     return CLOSED_BRANCH_ROWS;
   }

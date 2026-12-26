@@ -37,6 +37,7 @@ export type DemoHintsCommand = {
   readonly chapterId: string;
   readonly settledIds: ReadonlyArray<string>;
   readonly isGuarding: boolean;
+  readonly isFocusing: boolean;
 };
 
 export type DemoRevealCommand = {
@@ -58,7 +59,7 @@ type DemoAnchorReport = {
   readonly isClicked?: boolean;
   readonly isPressed?: boolean;
   readonly isRecovering?: boolean;
-  readonly isChaining?: boolean;
+  readonly workingIndex?: number | null;
 };
 
 type DemoTriedReport = {

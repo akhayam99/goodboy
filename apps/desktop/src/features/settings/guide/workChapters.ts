@@ -115,7 +115,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Worktrees',
-        desc: 'The worktree folders of archived, deleted or gone sessions, with their size and whether each is safe to remove. Folders with changes or running agents are skipped, with the reason. Worktrees on a project block lists one project across sessions.',
+        desc: 'Worktree folders of archived, deleted or gone sessions, with size and whether each is safe to remove. Folders with changes or running agents are skipped, with the reason.',
       },
       {
         term: 'Scope',

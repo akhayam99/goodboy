@@ -17,6 +17,7 @@ import { doneTextOf } from './doneTextOf';
 import { foldedLineOf } from './foldedLineOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
 import { canRepeatTurnOf } from './canRepeatTurnOf';
+import { isAnsweredAfterAsk } from './isAnsweredAfterAsk';
 import { noticeCardOf } from './noticeCardOf';
 import { openChoiceOf } from './openChoiceOf';
 import { UNHEARD_LINE } from './unheardLine';
@@ -326,8 +327,13 @@ export const cardViewOf = ({
   noticeDismissedKey,
 }: Params): CardView => {
   const notice = noticeCardOf({ mic, note, dismissedKey: noticeDismissedKey });
-  const ask = planAskOf({ plan }) ?? turnChoiceOf({ turn: choiceTurn });
   const phrase = phraseCardOf({ heard, mic, turn: heardTurn, plan, spoken });
+  const isPhraseFirst =
+    heard?.verdict === 'working' ||
+    (phrase.kind === 'answer' &&
+      isAnsweredAfterAsk({ plan, turn: heardTurn }) &&
+      cardKeyOf({ view: phrase }) !== dismissedKey);
+  const ask = isPhraseFirst ? null : (planAskOf({ plan }) ?? turnChoiceOf({ turn: choiceTurn }));
   if (ask === null && notice !== null && phrase.kind === 'live') {
     return { ...phrase, note: notice.line };
   }

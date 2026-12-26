@@ -23,7 +23,7 @@ memory only, until you leave the session.
 The Activity page draws one **spine**, newest first, grouped by day with a
 rule per day (the first reads "Today, now"). The page head holds the title, **Mark as read**,
 the project filter and the search. Questions sit above the spine
-(`QuestionsPane`). There is no second view and no kind filter.
+(`QuestionsPane`).
 
 - A **run** is one head on the spine: a ring for its state, the title, one state
   word, the Lead, agent count, spend and start time, and the time of its
@@ -71,8 +71,7 @@ question · 5 fixes ready", counted in comments, in the words of the rows:
 **fixes ready**, **questions**, **push failed**, **failed**), a run ("Retry policy · 1
 question"), a stopped rebase (a short cause, never the engine sentence). Each
 row's **Open** goes to whoever owns the action: the first comment that waits,
-the exact question, the branch. Push is never offered there, and the block
-needs no filter.
+the exact question, the branch. Push stays on the pages that own it.
 
 A fix run's Activity row reads "Fix run · #318 · 9 comments", one row per run.
 **New** is always the outline button, offering **Start a run**, a report or a

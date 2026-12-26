@@ -409,7 +409,7 @@ export const DiffView = ({
     measureRef: inner.ref,
     fileRefs,
     files,
-    wholePatch: bodies?.wholePatch,
+    bodies,
     onReveal: ({ line: { path, spot } }) => {
       setReveal({ path, threadId: null, line: null, spot });
       bodies?.request({ path });

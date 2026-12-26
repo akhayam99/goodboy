@@ -50,6 +50,6 @@ describe('the Documents face says no git word', () => {
   it('describes a Documents folder on the overview without a git word', () => {
     const copy = folderCardCopyOf({ purpose: 'documents', counts: undefined });
 
-    expect([copy.face, copy.changes, copy.readOnly].join(' ')).not.toMatch(GIT_WORDS);
+    expect([copy.changes, copy.how].join(' ')).not.toMatch(GIT_WORDS);
   });
 });

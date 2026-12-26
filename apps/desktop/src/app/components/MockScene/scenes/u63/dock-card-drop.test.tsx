@@ -113,7 +113,7 @@ type HandleParams = {
 };
 
 const handleOf = async ({ branch }: HandleParams): Promise<HTMLElement> =>
-  screen.findByRole('link', { name: `Open ${branch} overview` });
+  screen.findByRole('button', { name: new RegExp(`^${branch}, `) });
 
 const isDockUntouched = (): boolean =>
   store.getState().drawerGrid.columns.length === 0 &&
@@ -184,20 +184,15 @@ describe('dragging an overview branch row to the foot of an empty dock', () => {
   it('opens nothing when the drag starts on the open button of a row', async () => {
     render(<MountsScene variant="full" onSeeded={seedPullRequest} />);
 
-    await dragToFoot({ from: await screen.findByLabelText('Open PR #412') });
+    await dragToFoot({ from: await screen.findByRole('link', { name: 'Open #412' }) });
 
     expect(isDockUntouched()).toBe(true);
   });
 
-  it('opens nothing when the drag starts on the project card head', async () => {
+  it('opens nothing when the drag starts on the head of the section', async () => {
     render(<MountsScene variant="full" onSeeded={seedPullRequest} />);
     await handleOf({ branch: BRANCH });
-    const head = document.querySelector(
-      '[data-board-project="ledger-core"] [data-board-project-head]',
-    );
-    if (head === null) {
-      throw new Error('the project card has a head');
-    }
+    const head = screen.getByRole('heading', { name: 'Branches' });
 
     await dragToFoot({ from: head });
 

@@ -3,7 +3,6 @@ const db = vi.hoisted(() => {
   const heldLoads: Array<() => void> = [];
   return {
     values: new Map<string, string>(),
-    rows: new Map<string, { readonly grid: string; readonly savedAt: number }>(),
     failSaves: false,
     holdLoads: false,
     heldLoads,
@@ -17,10 +16,6 @@ type ValueTarget = {
 
 type ValueWrite = ValueTarget & {
   readonly value: string | null;
-};
-
-type RowTarget = {
-  readonly workspaceId: string;
 };
 
 const valueKeyOf = ({ workspaceId, key }: ValueTarget): string => `${workspaceId}|${key}`;
@@ -38,9 +33,6 @@ vi.mock('@goodboy/db', async () =>
         await new Promise<void>((resolve) => db.heldLoads.push(resolve));
       }
       return db.values.get(valueKeyOf(target)) ?? null;
-    }),
-    getNewestWorkspaceDockGrid: vi.fn(async ({ workspaceId }: RowTarget) => {
-      return db.rows.get(workspaceId) ?? null;
     }),
     setWorkspaceValue: vi.fn(async ({ value, ...target }: ValueWrite) => {
       if (db.failSaves) {
@@ -149,14 +141,6 @@ const saveWindow = ({ workspaceId, grid }: SaveParams) => {
   db.values.set(valueKeyOf({ workspaceId, key: KEY }), storedDockGridOf({ grid }));
 };
 
-type RowParams = SaveParams & {
-  readonly savedAt?: number;
-};
-
-const saveSessionRow = ({ workspaceId, grid, savedAt = 1 }: RowParams) => {
-  db.rows.set(workspaceId, { grid: storedDockGridOf({ grid }), savedAt });
-};
-
 const savedWindow = ({ workspaceId }: { readonly workspaceId: WorkspaceId }) =>
   JSON.parse(db.values.get(valueKeyOf({ workspaceId, key: KEY })) ?? '{}');
 
@@ -173,7 +157,6 @@ const watch = async () => {
 beforeEach(async () => {
   vi.useFakeTimers();
   db.values.clear();
-  db.rows.clear();
   db.failSaves = false;
   db.holdLoads = false;
   db.heldLoads.splice(0, db.heldLoads.length);
@@ -212,18 +195,6 @@ describe('one dock for the workspace window', () => {
     expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
   });
 
-  it('reads no row of a session when the window changes session', async () => {
-    saveWindow({ workspaceId: WS, grid: AT_BOTTOM });
-    await watch();
-    await goTo({ sessionId: S1 });
-    const shown = state().drawerGrid;
-    saveSessionRow({ workspaceId: WS, grid: SAVED, savedAt: Date.now() + 5000 });
-
-    await goTo({ sessionId: S2 });
-
-    expect(state().drawerGrid).toBe(shown);
-  });
-
   it('brings every saved tool back in its place after a restart', async () => {
     saveWindow({ workspaceId: WS, grid: AT_BOTTOM });
 
@@ -255,26 +226,7 @@ describe('one dock for the workspace window', () => {
     expect(panelFocusKeyOf({ panels: shellPanelsOf({ state: state() }) })).not.toBe('browser');
   });
 
-  it('takes the shape of the newest saved session row on the first launch and keeps it', async () => {
-    saveSessionRow({ workspaceId: WS, grid: AT_BOTTOM });
-
-    await watch();
-
-    expect(toolKinds()).toEqual([['browser'], ['terminal']]);
-    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
-    expect(savedWindow({ workspaceId: WS })).toMatchObject({ bottom: { keys: ['terminal'] } });
-  });
-
-  it('reads the old rows for the first import only', async () => {
-    saveWindow({ workspaceId: WS, grid: AT_BOTTOM });
-    saveSessionRow({ workspaceId: WS, grid: SAVED, savedAt: Date.now() + 5000 });
-
-    await watch();
-
-    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
-  });
-
-  it('opens nothing for a window with no saved dock and no old row', async () => {
+  it('opens nothing for a window with no saved dock', async () => {
     await watch();
 
     expect(toolKinds()).toEqual([]);
@@ -660,8 +612,9 @@ describe('moving a panel and resetting the layout', () => {
 
 describe('a value written with a face and a detail by an older build', () => {
   it('reads the layout and writes the next value without the face', async () => {
-    db.rows.set(WS, {
-      grid: JSON.stringify({
+    db.values.set(
+      valueKeyOf({ workspaceId: WS, key: KEY }),
+      JSON.stringify({
         version: 3,
         columns: [[BROWSER]],
         used: ['browser'],
@@ -670,8 +623,7 @@ describe('a value written with a face and a detail by an older build', () => {
         face: 'desk',
         detail: [{ kind: 'transcript', agentId: 'agent-implementer' }],
       }),
-      savedAt: 1,
-    });
+    );
 
     await watch();
     state().resizeDockColumn({ kind: 'browser', width: 600 });

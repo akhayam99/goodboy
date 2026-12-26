@@ -1,5 +1,6 @@
 import type { AppStore } from '../../../../../store/store';
 import { STORY_REVIEW_SESSION_ID } from '../../scenes/story/storyReviewSeed';
+import { always } from './always';
 import type { BlockParams, DemoHint } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isOtherControl } from './isOtherControl';
@@ -36,12 +37,9 @@ const hasClosedThread = ({ state }: StateParams): boolean =>
 export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'fix-start',
-    label: 'Start review fix',
-    copy: 'Start the review fix',
-    progressCopy: 'The agent is fixing it',
-    instruction: "Press **Start fix** to address nadia-p's request for a restart regression test.",
-    progress: 'The agent is adding the test and drafting a reply to nadia-p.',
-    result: "The agent wrote nadia-p's test and drafted a reply for you to review.",
+    instruction: 'nadia-p asked for a test on your pull request. Press **Start fix**.',
+    working: [{ text: 'An agent writes the test and a reply', when: always }],
+    limitMs: 8000,
     beat: 0,
     isBlocked: isOtherControl,
     anchor: START_FIX,
@@ -50,10 +48,9 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'fix-apply',
-    label: 'Apply review fix',
-    copy: 'Apply the reviewed fix',
     instruction: 'Press **Apply fix** to accept the test and the reply.',
-    result: 'The test is in your branch, now rebasing on main with a backup.',
+    working: [{ text: 'The fix goes on your branch', when: always }],
+    limitMs: 8000,
     beat: 0,
     isBlocked: isApplyBlocked,
     anchor: ({ root }) => (hasElement({ root, selector: HEADER_APPLY }) ? HEADER_APPLY : APPLY_FIX),
@@ -63,12 +60,13 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'fix-push',
-    label: 'Push reviewed fix',
-    copy: 'Confirm the push',
-    progressCopy: 'Pushing and resolving the thread',
     instruction: 'Press **Force push** to publish your fix, rebased on main with a backup kept.',
-    progress: "Pushing your branch and posting the reply on nadia-p's thread.",
-    result: "The branch is pushed and nadia-p's thread is resolved.",
+    working: [
+      { text: 'The branch goes online with your reply', when: always },
+      { text: 'Pushed, and nadia-p has the reply', when: hasClosedThread },
+    ],
+    limitMs: 8000,
+    dwellMs: 2400,
     beat: 0,
     isBlocked: isOtherControl,
     anchor: CONFIRM,

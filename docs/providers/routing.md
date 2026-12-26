@@ -10,8 +10,8 @@
 
 When you leave a model on **Auto**, Goodboy picks the provider, model and effort for you. A child of the Lead and a workflow step pick by weight: the Lead or
 the step asks for heavy, standard or light and an effort, and the first model of
-that weight with room runs (the weight bullets of [Candidates](#candidates)). No
-page sets a model for a role or a task any more. For the chat, the Lead and the
+that weight with room runs (the weight bullets of [Candidates](#candidates)). Roles
+and tasks have no model setting of their own. For the chat, the Lead and the
 background jobs Auto picks the model chosen for that job on the default provider,
 then the next model in that list when your CLI is too old for the first, then the
 next provider in the fallback order when the default is not connected.
@@ -204,9 +204,10 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
 - Every routing read takes `selectBlockedModels`; `blocked-models-imports.test.ts`
   fails on another import of `selectHiddenModels`
 
-- `bestCandidate` takes the best valid row, and never a lighter one while a row at
-  the asked rung can run. Not at a real reading of 80% or more (an estimate never skips a
-  provider), then the order. A pin wins over it. A lighter row is taken only when no other row is valid
+- `bestCandidate` takes the first pinned model that can run. When no pin can run, or
+  the request asks for a weight, it takes a row at the asked rung, and a lighter one only when no row at that rung is valid.
+  A provider with a real reading of 80% or more goes after the others (an estimate
+  never does this), and then the provider order decides
 - `checkPick` keeps a pick, moves it to the best row with its cause, or refuses it
   only when no row is valid. A pick at an effort no row lists is moved. A pick on
   a model the account cannot run moves to the best row of the same provider,

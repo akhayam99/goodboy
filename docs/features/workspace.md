@@ -127,7 +127,7 @@ Close the last tool and the page is whole again. The tools stay open as you move
 #### In the dock
 
 - Terminal, Browser, Ports and Ask fill it in up to four columns of two, and every one of them drags, as wide as the page's minimum allows.
-- The agent or a pull request opens beside them. Drag a branch tile from the Overview into the dock to open it where the pointer lands.
+- The agent or a pull request opens beside them. Drag a branch row from the Overview into the dock to open it where the pointer lands.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
 - Drag a tool from the right rail into the dock or under the page, and back. The moves in ⌘K do the same. Every panel head menu has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**.
 - Drag a tool by its head to place it anywhere in the dock. Thin lines show only the places that change the layout, and one outline shows where the tool lands. The panels already there slide aside to make room, and slide back if you let go elsewhere or press Esc.
@@ -223,7 +223,7 @@ Each Lead can change its own level from its page. No level merges, releases or d
 
 #### Default for new sessions
 
-**Default for new sessions** on **Workspace › Rules › Permissions** picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with Full access. The stricter of this mode and the initiative wins, for the Lead and every agent it starts. With Read only here, a run changes nothing at any level, and Start says so in one line. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
+**Default for new sessions** on **Workspace › Rules › Permissions** picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with Full access. The stricter of this mode and the initiative wins, for the Lead and every agent it starts. With Read only here, a run changes nothing at any level, and Start says so in one line. A provider that can't hold Read only does not start, and the run says why. On Claude, a command your own Claude settings allow still runs. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
 
 #### Spend per provider
 

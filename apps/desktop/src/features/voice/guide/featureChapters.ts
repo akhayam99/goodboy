@@ -8,6 +8,7 @@ export const FEATURE_CHAPTERS: Readonly<Record<string, string>> = {
   context: 'context',
   inbox: 'tasks',
   keyboard: 'keyboard',
+  mail: 'mail',
   'meeting-report': 'calendar',
   meetings: 'calendar',
   overview: 'agents',

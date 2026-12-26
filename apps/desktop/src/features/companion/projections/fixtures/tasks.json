@@ -53,7 +53,7 @@
       {
         "access": "askFirst",
         "label": "Ask first",
-        "promise": "Stops before anything it hasn't been allowed, and asks you."
+        "promise": "Follows the mode and level of the workspace."
       },
       {
         "access": "editsAllowed",

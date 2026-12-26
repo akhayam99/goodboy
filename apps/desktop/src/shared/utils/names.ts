@@ -251,6 +251,7 @@ export const NAMES = {
   stopAfterThisOne: 'Stop after this one',
   workflows: 'Workflows',
   chat: 'Chat',
+  mail: 'Mail',
   calendar: 'Calendar',
   voice: 'Voice',
   voiceControl: 'Voice',

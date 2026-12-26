@@ -98,7 +98,8 @@ export const AutoChildEnd = ({
   const facts =
     turn?.kind === 'blocked' ||
     isAgentStopDeliberate({ status: agent.status, outcome: delegation.outcome }) ||
-    settled === null
+    settled === null ||
+    (isStopInDock && settled.state === 'working')
       ? null
       : settled.state === 'failed' || delegation.outcome === 'timed_out'
         ? { ...settled, actions: [] }

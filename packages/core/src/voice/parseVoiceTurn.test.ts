@@ -138,18 +138,11 @@ describe('parseVoiceTurn', () => {
     expect(parse({ steps: [], notUnderstood: true })).toEqual({ kind: 'notUnderstood' });
   });
 
-  it('ends a say that is only a question in not understood, and keeps a question after an answer', () => {
-    expect(parse({ calls: [{ tool: 'say', args: { text: 'Which should I do again?' } }] })).toEqual(
-      {
-        kind: 'notUnderstood',
-      },
-    );
+  it('hands over a say that is only a question as a question, and keeps one after an answer', () => {
     expect(parse({ calls: [{ tool: 'say', args: { text: 'Quale devo rifare?' } }] })).toEqual({
-      kind: 'notUnderstood',
+      kind: 'clarify',
+      question: 'Quale devo rifare?',
     });
-    expect(
-      parse({ calls: [{ tool: 'say', args: { text: 'Which project? Which branch?' } }] }),
-    ).toEqual({ kind: 'notUnderstood' });
     expect(
       parse({ calls: [{ tool: 'say', args: { text: 'Merged. Anything else?' } }] }),
     ).toMatchObject({ kind: 'say' });
@@ -234,6 +227,6 @@ describe('the sentence as it was meant', () => {
       isSpoken: true,
     });
     expect(spoken.systemPrompt).toContain('"heard":"<the sentence as it was meant>"');
-    expect(spoken.userMessage).toContain('The sentence was spoken.');
+    expect(spoken.userMessage).toContain('The sentence was spoken with the key held.');
   });
 });

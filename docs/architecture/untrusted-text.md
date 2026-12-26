@@ -25,6 +25,26 @@ roots and no saved session (`meeting_report.rs`), so a line in a call cannot
 start an action. Only the `anthropic` provider is accepted; every other id is
 refused because it has no mode without tools.
 
+A mail is stranger text. The builders in
+`apps/desktop/src/features/mail/work/` keep these rules:
+
+- A mail of kind private is refused before anything else.
+- `maskMailSecrets` covers codes, passwords, keys, sign in links and long
+  tokens in a link, in the subject and the text, before a call.
+- GitLab headers count only from gitlab.com or the host of a project of the
+  workspace (`trustedHostMailsOf`).
+- The mail reaches a model only inside `untrustedBlock`, in a side job with no
+  folder. Only a provider with `canRunWithoutTools` in `PROVIDER_FLAGS` reads
+  it, in the order of the workspace. Claude takes it on stdin and keeps no
+  session. Copilot and the opencode family take it as an argument of the
+  process, and no flag of ours stops them keeping a session.
+- The answer is JSON of one shape, cut and kept as text. A reply draft with a
+  link, a bare domain or an address that the given facts don't hold is
+  refused.
+- A check of a question starts a read only Investigator that gets the question
+  and nothing of the mail, on a provider the app can hold to reading. A session gets the mail only when the person asks,
+  inside `untrustedBlock`, and starts at initiative level 2.
+
 ## In the renderer
 
 - **Callouts.** `parseMarkdown` opens at most six nested `<<tag>>` callouts
@@ -84,6 +104,53 @@ a new range changes both lists.
   one `Deadline` (15 s, 180 s for a video) over the DNS lookup, the first
   request, the one GitHub redirect and the streamed body. A redirect gets what
   is left, and a lookup also stops after 5 s (`DNS_TIMEOUT`).
+
+## From a mail server
+
+Everything an IMAP server sends is written by a stranger. The reader in
+`apps/desktop/src-tauri/src/mail/` caps each line, literal, response and fetch
+batch, the depth and count of parsed values and the parts of one mail, and puts
+a deadline on each response and each account.
+
+- **One bad mail costs itself.** An answer over a limit is drained and dropped
+  (`apps/desktop/src-tauri/src/mail/imap/reader.rs`). A mail the server refuses,
+  breaks on or leaves out is asked again alone, then left out
+  (`apps/desktop/src-tauri/src/mail/list.rs`).
+- **What was read is kept in memory only.** The cache is by account, box,
+  uidvalidity and uid, capped in bytes per account, oldest out first
+  (`apps/desktop/src-tauri/src/mail/cache.rs`). Forget, erase and a new
+  uidvalidity empty it. `isCut` says a box had more than the cap, `isPartial`
+  that the next read has more to bring.
+- **Text.** HTML becomes text in Rust, and nothing a mail names is fetched. A
+  web link is written after its own words with its real address. Direction
+  marks and zero width characters are dropped from text and names, never from an
+  address.
+- **Authentication results.** A header is trusted only when its server id
+  belongs to the host the mail was read from, and for each check only the
+  topmost one counts. A header that is not well formed passes nothing, because a
+  host may copy a sender's address into a comment unescaped
+  (`apps/desktop/src-tauri/src/mail/authres.rs`). The raw header never reaches
+  the webview.
+- **Writing.** A cargo test fails on any command that would change or select a
+  mailbox, and on an append outside the draft writer.
+- **Logs** carry the kind of a failure, never a host, a domain or an address.
+
+## In a mail sender check
+
+`mail_sender/` takes a domain from the webview and reads what that domain and
+its registry publish. Every address it follows goes through the guards of
+`remote_image.rs` above.
+
+- The brand record is a TXT question to the computer's own DNS server
+  (`apps/desktop/src-tauri/src/mail_sender/dns/client.rs`). Its answer can be
+  forged on a bad network, so it only says where a certificate is: the
+  certificate decides. On Windows nothing is asked and no logo shows.
+- A logo is the picture inside a mark certificate, never the one the DNS record
+  links. The chain must reach a root in `mail_sender/roots/`, carry the BIMI key
+  usage and name the domain (`apps/desktop/src-tauri/src/mail_sender/certificate.rs`).
+- The SVG is unpacked to at most 64 KB and refused for a script, an outside
+  reference, an event attribute, a style import or a doctype (`apps/desktop/src-tauri/src/mail_sender/svg.rs`). The
+  webview shows it in an `img` tag only.
 
 ## In a browser tab
 

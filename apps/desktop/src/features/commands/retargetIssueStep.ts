@@ -1,4 +1,5 @@
 import type { AppStore } from '../../store/store';
+import { trackerItemsOf } from './answers/trackerItemsOf';
 import { issueStartStep } from './issueStartStep';
 import type { PlanInputStep } from './plan';
 import type { RawArg } from './rawArgs';
@@ -77,12 +78,25 @@ const isLinked = ({ spoken, state }: MatchParams): boolean => {
   );
 };
 
+const isSessionTitle = ({ spoken, state }: MatchParams): boolean => {
+  const key = spokenIssueKeyOf({ spoken });
+  if (key === null) {
+    return false;
+  }
+  const linked = Object.values(state.sessionExternalTasks).flatMap((list) => list ?? []);
+  const issues = [...linked, ...trackerItemsOf({ state }).map(({ record }) => record)];
+  return (
+    !issues.some(({ identifier }) => identifier?.toLowerCase() === key) &&
+    state.sessions.some(({ goal }) => goal.toLowerCase().includes(key))
+  );
+};
+
 const isNamedObject = ({ spoken }: TextParams): boolean =>
   spokenIssueKeyOf({ spoken }) !== null || spoken.split(/\s+/u).length > 2;
 
 const isMove = ({ twin, spoken, state }: MoveParams): boolean => {
   if (twin.when === 'issueKey') {
-    return spokenIssueKeyOf({ spoken }) !== null;
+    return spokenIssueKeyOf({ spoken }) !== null && !isSessionTitle({ spoken, state });
   }
   if (twin.when === 'linked') {
     return isLinked({ spoken, state });

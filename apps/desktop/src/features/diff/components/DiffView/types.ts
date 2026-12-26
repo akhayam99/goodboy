@@ -148,8 +148,11 @@ export type DiffBodyTarget = {
   readonly path: string;
 };
 
+export type DiffPatchRead = 'reading' | 'failed' | 'read';
+
 export type DiffBodies = {
   readonly wholePatch: string | null;
+  readonly patchRead: DiffPatchRead;
   readonly stateOf: (target: DiffBodyTarget) => DiffBodyState;
   readonly request: (target: DiffBodyTarget) => void;
   readonly retry: (target: DiffBodyTarget) => void;

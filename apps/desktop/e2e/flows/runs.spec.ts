@@ -3,6 +3,8 @@ import { openScene } from '../support/openScene';
 import { test } from '../support/test';
 
 const SESSION = 'Retried webhooks post a second credit';
+const QUESTION = 'What should a repeated webhook return?';
+const PLAN_LINE = 'Write it in the credit transaction';
 
 test('start a run from an issue and follow it to its first question', async ({ page }) => {
   await openScene({ page, scene: 'story-start', isPlayed: true });
@@ -14,38 +16,45 @@ test('start a run from an issue and follow it to its first question', async ({ p
   await main.getByRole('button', { name: 'Start', exact: true }).click();
 
   await expect(main.getByRole('heading', { name: SESSION, level: 1 })).toBeVisible();
-  await expect(main.getByRole('radiogroup', { name: 'Pick one answer' })).toBeVisible();
+  await expect(main.getByRole('group', { name: QUESTION })).toBeVisible();
 
-  await main.getByRole('tab', { name: /^Runs/ }).click();
-  await main
-    .getByRole('button', { name: /Planner/ })
-    .first()
-    .click();
-  await expect(main.getByRole('heading', { name: /Plan the fix for HBL-412/ })).toBeVisible();
+  await main.getByRole('button', { name: /Scout/ }).first().click();
+  await expect(
+    main.getByRole('heading', { name: 'Find where the second credit comes from' }),
+  ).toBeVisible();
 });
 
 test('answer a question with another option and get the plan', async ({ page }) => {
-  await openScene({ page, scene: 'story-direction', isPlayed: true });
-  const needsYou = page.getByRole('region', { name: 'Needs you' });
+  await openScene({ page, scene: 'story-run', isPlayed: true });
+  const question = page.getByRole('group', { name: QUESTION });
 
-  await needsYou.getByRole('radio', { name: 'Reject it with a 409' }).click();
-  await needsYou.getByRole('button', { name: 'Answer', exact: true }).click();
+  await question.getByRole('radio', { name: /Reject it with a 409/ }).click();
+  await question.getByRole('button', { name: /^Answer/ }).click();
 
-  await expect(page.getByRole('radiogroup', { name: 'Pick one answer' })).toHaveCount(0);
-  await expect(needsYou.getByRole('button', { name: 'Review plan' })).toBeVisible();
+  await expect(question).toHaveCount(0);
+  const plan = page.getByRole('group', { name: 'Approve the plan?' });
+  await expect(plan.getByText('Test one event that arrives three times')).toBeVisible();
 });
 
 test('read a plan, approve it and see the agents finish the work', async ({ page }) => {
-  await openScene({ page, scene: 'story-plan', isPlayed: true });
+  await openScene({ page, scene: 'story-run', isPlayed: true });
+  await page
+    .getByRole('group', { name: QUESTION })
+    .getByRole('button', { name: /^Answer/ })
+    .click();
+  const card = page.getByRole('group', { name: 'Approve the plan?' });
 
-  await page.getByRole('button', { name: 'Review plan' }).click();
-  const plan = page.getByRole('region', { name: 'Idempotent webhook credits' });
-  await expect(plan.getByText('Return the original credit for a repeat').first()).toBeVisible();
-  await plan.getByRole('button', { name: 'Approve and start Build' }).click();
+  await card.getByRole('button', { name: 'Read the plan' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Credit every event once' }).getByText(PLAN_LINE).first(),
+  ).toBeVisible();
+  await card.getByRole('button', { name: /^Approve and build/ }).click();
 
-  const work = page.getByRole('list', { name: 'Delegations' }).last();
-  await expect(work.getByRole('button', { name: /^Open Implementer.*Done$/ })).toBeVisible();
-  await expect(work.getByRole('button', { name: /^Open Tester.*Done$/ })).toBeVisible();
+  await expect(page.getByText('Each credit keeps its event id, under a unique key.')).toBeVisible();
+  await expect(
+    page.getByText('Three retries, and two at once: one credit each time.'),
+  ).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Open the pull request?' })).toBeVisible();
 });
 
 test('allow the command an agent asks for', async ({ page }) => {

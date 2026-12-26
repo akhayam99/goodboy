@@ -101,7 +101,7 @@ const stateSource = `(() => {
   const rectOf = (box) => box === null ? null : { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height) };
   const coach = document.querySelector('[data-testid=demo-coach-mark]');
   const ring = coach === null ? null : coach.querySelector('div.ring-2');
-  const callout = document.querySelector('[data-testid=demo-dock][role=note]');
+  const callout = document.querySelector('[data-testid=demo-dock]');
   const stage = document.querySelector('[data-testid=demo-stage]');
   const stageBox = stage === null ? null : stage.getBoundingClientRect();
   const guideLayers = stage === null ? [] : [...stage.children].filter((child) => child.tagName !== 'IFRAME' && child.dataset.testid !== 'demo-coach-mark' && child.dataset.testid !== 'demo-stage-loading').map((child) => child.dataset.testid ?? child.tagName.toLowerCase()).concat(coach === null ? [] : [...coach.children].filter((child) => !child.classList.contains('ring-2')).map((child) => child.dataset.testid ?? child.tagName.toLowerCase()));
@@ -116,7 +116,7 @@ const stateSource = `(() => {
   return {
     hash: location.hash,
     header: document.querySelector('[data-testid=demo-instruction]')?.textContent ?? null,
-    coachCopy: callout?.querySelector('p')?.textContent ?? null,
+    step: callout?.dataset.kind === 'press' ? callout.firstElementChild?.textContent ?? null : null,
     ticks,
     stage: rectOf(stageBox),
     guideLayers,
@@ -297,7 +297,7 @@ const createPage = ({ send }) => {
     while (Date.now() - start < ms) {
       state = await evaluate({ expression: stateSource });
       if (state !== null) {
-        const mark = `${state.header ?? '-'} | ${state.coachCopy ?? '-'}`;
+        const mark = `${state.step ?? '-'} | ${state.header ?? '-'}`;
         if (trace.at(-1)?.mark !== mark) {
           trace.push({ ms: Date.now() - start, mark });
         }
@@ -367,10 +367,11 @@ const createPage = ({ send }) => {
 };
 
 const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
-  const entry = { group: chapter.title, id: hint.id, copy: hint.copy };
+  const entry = { group: chapter.title, id: hint.id };
+  const instruction = hint.instruction.replace(/\*\*/g, '');
   await page.evaluate({ expression: perfTakeSource });
   const isShown = ({ state }) =>
-    state.coachCopy === hint.copy && state.ring !== null && state.callout !== null;
+    state.header === instruction && state.ring !== null && state.callout !== null;
   let shown = await page.waitFor({ isDone: isShown, ms: COACH_WAIT_MS });
   if (shown.ms < 0 && shown.state?.slot) {
     const slot = await page.evaluate({ expression: showControlSource });
@@ -399,15 +400,17 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
     isMeeting({ left: callout, right: settled.state.stage });
   await shoot({ kind: 'coach' });
   await page.click(settled.click ?? center);
-  entry.clickAt = Math.round((await page.evaluate({ expression: 'performance.timeOrigin + performance.now()' })) ?? -1);
+  entry.clickAt = Math.round(
+    (await page.evaluate({ expression: 'performance.timeOrigin + performance.now()' })) ?? -1,
+  );
   if (hint.id === BRIEF_STEP) {
     entry.hasBrief = await page.waitForBrief({ brief });
   }
   const isLast = index === chapter.hints.length - 1;
-  const result = hint.result.replace(/\*\*/g, '');
   const hasMoved = ({ state }) => state.hash !== '' && state.hash !== `#${chapter.id}`;
   const done = await page.waitFor({
-    isDone: ({ state }) => state.header === result || (isLast && hasMoved({ state })),
+    isDone: ({ state }) =>
+      (state.step !== null && state.step !== settled.state.step) || (isLast && hasMoved({ state })),
     ms: RESULT_WAIT_MS,
   });
   entry.resultMs = done.ms;
@@ -465,7 +468,7 @@ const main = async () => {
     await send('Page.navigate', { url: `${base}/?scene=demo&theme=${theme}` });
     await sleep(4000);
     chapters = await page.evaluate({
-      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, copy: hint.copy, result: hint.result })) })))`,
+      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, instruction: hint.instruction })) })))`,
     });
   }
   if (!Array.isArray(chapters)) {
@@ -517,7 +520,10 @@ const main = async () => {
       );
       if (entry.layoutShift > 0.05) {
         const lines = shiftLinesOf({ entry });
-        writeFileSync(join(outDir, `${number}-${hint.id}-shifts-${tag}.txt`), `${lines.join('\n')}\n`);
+        writeFileSync(
+          join(outDir, `${number}-${hint.id}-shifts-${tag}.txt`),
+          `${lines.join('\n')}\n`,
+        );
         console.log(lines.join('\n'));
       }
       if (entry.coachMs < 0) {

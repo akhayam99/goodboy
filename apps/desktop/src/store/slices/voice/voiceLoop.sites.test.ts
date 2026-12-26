@@ -154,6 +154,43 @@ describe('a site said by its name', () => {
     expect(urlsInFront()).toEqual([FIGMA]);
   });
 
+  it('searches inside the site, never inside the app', async () => {
+    model.say({
+      text: round({
+        calls: [{ tool: 'browser.open', args: { url: 'YouTube', search: 'webhook retries' } }],
+        isFinal: true,
+      }),
+    });
+
+    await hear({ text: 'search YouTube for webhook retries', language: 'en' });
+
+    expect(plan()?.steps.map((step) => step.commandId)).toEqual(['browser.open']);
+    expect(plan()?.steps.map((step) => step.status)).toEqual(['done']);
+    expect(urlsInFront()).toEqual([
+      'https://www.youtube.com/results?search_query=webhook%20retries',
+    ]);
+  });
+
+  it('asks before it searches for words nobody said, and says which site it cannot search', async () => {
+    model.say({
+      text: round({
+        calls: [{ tool: 'browser.open', args: { url: 'YouTube', search: 'northwind payouts' } }],
+        isFinal: true,
+      }),
+    });
+    await hear({ text: 'search YouTube for webhook retries', language: 'en' });
+    expect(plan()?.steps[0]?.pending?.kind).toBe('confirm');
+
+    model.say({
+      text: round({
+        calls: [{ tool: 'browser.open', args: { url: 'Figma', search: 'webhook retries' } }],
+        isFinal: true,
+      }),
+    });
+    await hear({ text: 'search Figma for webhook retries', language: 'en' });
+    expect(plan()?.steps[0]?.reason).toContain('search inside "Figma"');
+  });
+
   it('asks before an address the model made up from a name', async () => {
     model.say({
       text: round({

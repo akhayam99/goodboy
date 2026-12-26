@@ -31,6 +31,7 @@ import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
 import { ChangesRailLayout } from './ChangesRailLayout';
 import { NextStopButton } from './NextStopButton';
+import { PatchFailureNotice } from './PatchFailureNotice';
 import { RailHead } from './RailHead';
 import { ScopeNote } from './ScopeNote';
 
@@ -154,6 +155,7 @@ export const ChangesPage = ({
     <>
       {isRailless ? <div className="flex min-w-0">{scope}</div> : null}
       {diff.metaError === null ? null : <BranchCommitsNotice error={diff.metaError} />}
+      <PatchFailureNotice diff={diff} />
       {notice}
       {isRailless ? null : (
         <ScopeNote view={diff.view} commits={diff.commits} onChange={diff.setView} />

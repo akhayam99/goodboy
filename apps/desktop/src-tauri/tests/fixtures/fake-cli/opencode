@@ -16,6 +16,13 @@ case "$1" in
         ;;
     esac
     ;;
+  debug)
+    is_bash_on=false
+    if [ "$fake_mode" = read-only-unheld ]; then
+      is_bash_on=true
+    fi
+    printf '{"name":"%s","tools":{"bash":%s,"edit":false,"read":true}}\n' "$3" "$is_bash_on"
+    ;;
   run)
     fake_turn opencode.jsonl "$@"
     ;;

@@ -41,7 +41,7 @@ Each group shows three items, and **Show all** opens the rest. A long path is sh
 
 ### Context tab
 
-The **Context** tab holds the goal, decisions, summary and explanations, with Projects and Linked beside them, and **Copy context** copies them. The **State** of the running summary leads the tab, then Projects and Linked, then the cards from Goal down.
+The **Context** tab holds the goal, decisions, summary and explanations, with Projects and Linked beside them, and **Copy context** copies them. The **State** of the running summary comes first, then Projects and Linked, then the cards from Goal down.
 
 Every card has the same head, with its title, a count from two and its actions on the right. Goal, Decisions and Summary each have one menu with **Edit**, **Versions** and **Change visibility**. An empty card says what it will hold and offers one action.
 
@@ -68,7 +68,7 @@ Two roles have their own row. Agents the Lead starts read only the goal, and an 
 
 ### Explanations
 
-The **Explanations** card shows what agents explained about the topics you follow. List topics under **Explain more when it touches** in About you, and a short explanation appears when an agent explains one. **Dismiss** hides it, with **Undo**. It isn't the summary's **Learned** block, which holds what the work found out, written for the next agent.
+The **Explanations** card shows what agents explained about the topics you follow. List topics under **Explain more when it touches** in About you, and a short explanation appears when an agent explains one. **Dismiss** hides it, with **Undo**. The summary's **Learned** block is different: it holds what the work found out, written for the next agent.
 
 ### Context budgets
 
@@ -80,7 +80,9 @@ An Ask question reads the live work, not only the summary. That means the last t
 
 A plan goes straight to the implementer. It moves from **Ready to run** to **Ran** and shows which agent used it.
 
-**Add a Figma design.** A session can hold one Figma design. Click **+** in the message box and pick **Add Figma design**. Paste a figma.com link that has a frame selected. In the in-app browser, open the page menu on a Figma tab and pick **Link this frame to the session**. Both ways add the same chip.
+#### Add a Figma design
+
+A session can hold one Figma design. Click **+** in the message box and pick **Add Figma design**. Paste a figma.com link that has a frame selected. In the in-app browser, open the page menu on a Figma tab and pick **Link this frame to the session**. Both ways add the same chip.
 
 The chip sits in the message box next to the attached files. It stays after you send a message. Only its remove button unlinks the design. The Lead and every agent it hands the work to get the link and its node id with the message. Agents read the frame through the Figma MCP read tools. A link without a node id, or from another host, is refused and nothing is saved.
 

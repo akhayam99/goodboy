@@ -15,6 +15,7 @@ import type { PlanRun } from './planPorts';
 import { coveredStepsOf } from './planSteps/coveredStepsOf';
 import { isGrantHeld } from './planSteps/isGrantHeld';
 import { nameWaitingSteps } from './planSteps/nameWaitingSteps';
+import { saidStepOf } from './planSteps/saidStepOf';
 import { registerUndo } from './registerUndo';
 import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
@@ -459,7 +460,12 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
     const patch = { commandId: moved.command.id, resolved: moved.args };
     patchStep({ set, planId, index, patch });
   }
-  const settled = { ...base, ...moved, step: grantedStepOf({ ...base, ...moved }) };
+  const granted = grantedStepOf({ ...base, ...moved });
+  const said = saidStepOf({ ...moved, step: granted, run, state: get() });
+  if (said !== granted) {
+    patchStep({ set, planId, index, patch: { isConfirmed: true } });
+  }
+  const settled = { ...base, ...moved, step: said };
   const covers = await coveredStepsOf({
     ...settled,
     text: moved.command.describe({ args: moved.args, state: get() }),

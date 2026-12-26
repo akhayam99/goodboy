@@ -52,6 +52,47 @@ describe('githubPullRequestPort writes', () => {
     expect(calls).toEqual([['pr', 'edit', '318', '--add-reviewer', 'kenji-w,omar-t']]);
   });
 
+  it('lists the branches of the repository of the request, page after page', async () => {
+    const pageOf = (names: ReadonlyArray<string>, endCursor: string | null) =>
+      jsonOk({
+        data: {
+          repository: {
+            refs: {
+              nodes: names.map((name) => ({ name })),
+              pageInfo: { hasNextPage: endCursor !== null, endCursor },
+            },
+          },
+        },
+      });
+    const { port, calls } = portOf({
+      override: (args) =>
+        args.includes('after=c1') ? pageOf(['release/2.4'], null) : pageOf(['main'], 'c1'),
+    });
+
+    expect(await port.listTargets()).toEqual({ names: ['main', 'release/2.4'], isCut: false });
+    const [owner = '', name = ''] = GITHUB_PR_REPO.split('/');
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual(expect.arrayContaining([`owner=${owner}`, `name=${name}`]));
+  });
+
+  it('says the list is cut after ten pages, and fails when the repository gives none', async () => {
+    const endless = portOf({
+      override: () =>
+        jsonOk({
+          data: {
+            repository: {
+              refs: { nodes: [{ name: 'x' }], pageInfo: { hasNextPage: true, endCursor: 'c' } },
+            },
+          },
+        }),
+    });
+    expect((await endless.port.listTargets()).isCut).toBe(true);
+    expect(endless.calls).toHaveLength(10);
+
+    const gone = portOf({ override: () => jsonOk({ data: { repository: null } }) });
+    await expect(gone.port.listTargets()).rejects.toBeInstanceOf(PullRequestPortError);
+  });
+
   it('changes the target through the api and refuses an answer that kept the old one', async () => {
     const answer =
       (ref: string): RunnerOverride =>

@@ -12,7 +12,7 @@ const TITLE_FIELDS: ReadonlyMap<string, ReadonlyArray<string>> = new Map([
   ['look.pullRequest', ['pullRequest']],
   ['look.session', ['task', 'pullRequest']],
   ['look.tasks', ['tasks']],
-  ['look.calendar', ['events']],
+  ['look.calendar', ['days']],
 ]);
 
 const isFilled = ({ data, name }: FieldParams): boolean => {

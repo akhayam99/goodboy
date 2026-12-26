@@ -5,7 +5,6 @@ import { DEMO_LINKS } from './demoLinks';
 import type { DemoTheme } from './director/demoProtocol';
 import { DemoTicks } from './DemoTicks';
 import type { DemoChapter } from './demoChapters';
-import type { HintProgress } from './hints/hintProgressTypes';
 import type { GroupAccess } from './hints/groupAccessOf';
 
 type HintsParams = {
@@ -19,7 +18,6 @@ type IdParams = {
 type Props = {
   readonly theme: DemoTheme;
   readonly chapters: ReadonlyArray<DemoChapter>;
-  readonly progress: HintProgress;
   readonly activeId: string;
   readonly accessOf: (params: IdParams) => GroupAccess;
   readonly onSelect: (params: IdParams) => void;
@@ -38,7 +36,6 @@ const BRAND_TILE_PX = 24;
 export const DemoTopBar = ({
   theme,
   chapters,
-  progress,
   activeId,
   accessOf,
   onSelect,
@@ -77,7 +74,6 @@ export const DemoTopBar = ({
       </div>
       <DemoTicks
         chapters={chapters}
-        progress={progress}
         activeId={activeId}
         accessOf={accessOf}
         onSelect={onSelect}

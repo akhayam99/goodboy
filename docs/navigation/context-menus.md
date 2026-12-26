@@ -22,6 +22,9 @@ read the same list, so a verb never lives on one surface only.
   object render the same resolved list, with no `only` filter. At most six rows,
   no submenu when six fit, only verbs valid now. A verb that does not make the
   list takes `placement: 'palette'` and stays in Search or run (⌘K).
+- **A row that stands for two things** adds one submenu named after the second. A branch
+  row of the Overview has the submenu of its project (`RelatedMenu`, `useRelatedEntry`),
+  outside the six rows.
 - **One order**: Open, Act, Copy, then stop, archive and destructive verbs after one
   rule. `MenuList` draws rules only from five rows up, and an icon on every row or
   none (`menuShapeOf` in `packages/ui`).
@@ -213,7 +216,8 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
 
 ## Pointer, keys and focus
 
-- The menu opens at the pointer and flips to stay 8px inside the window. ⇧F10
+- The menu opens at the pointer and flips to stay 8px inside the window. It takes
+  the focus once it is placed, since a hidden menu refuses it (`ContextMenu`). ⇧F10
   (`menu.open`) and the Menu key open it on the focused row; Control-click is a
   right click.
 - Arrows, Home and End move, typing jumps to the first match, Enter runs,
@@ -223,7 +227,7 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
   leaves focus on the next row, across a group, or the one before on the last row.
   The right click and `⋯` capture the neighbour before the write (`keepRowFocus`, on
   `captureReturnFocus`). Rows carry `data-row` (`ListGridRow`, `InteractiveRow`, the
-  rail branch row, the Overview branch tile) or `data-select-id` (the Board card), so
+  rail branch row, the Overview branch row) or `data-select-id` (the Board card), so
   a redrawn neighbour is found again. The search stays in the row's landmark: a
   list's sole row hands focus to its list. Undo puts focus back on the restored row
   once done; a row that only changes keeps focus. `ActionConfirmPanel` passes the

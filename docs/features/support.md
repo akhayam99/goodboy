@@ -15,4 +15,4 @@ Tell us what broke in one line. Open **Help** with the **?** in a page head and 
 
 ## Under the hood
 
-- Report a bug: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders `ProfileRow` in the sidebar foot; the Report a bug button of the Help panel in `apps/desktop/src/features/help/HelpPanel/HelpFoot.tsx` opens the report sheet.
+- Report a bug: the **?** in a page head (`apps/desktop/src/features/help/PageGuideButton/index.tsx`) opens the Help panel, and the Report a bug button of `apps/desktop/src/features/help/HelpPanel/HelpFoot.tsx` opens the report sheet.

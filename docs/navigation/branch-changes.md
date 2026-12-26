@@ -4,7 +4,7 @@
 
 Changes is the branch against its base as one two-column page under the Branch
 header (`ChangesPage` in `features/diff/components`, mounted by `BranchFiles`, the
-one entry for the pull request page and the Projects block's pull request row, `BoardTile`).
+one entry for the pull request page and the Overview's branch row, `BranchRow`).
 The header and the diff stay on the 960 column (`PAGE_MEASURE.branchChanges` is
 `column`), and the file list is its own full-height column on the left, the only
 rail in the session frame. A merged or closed pull request hides Viewed,
@@ -116,6 +116,10 @@ ago`, with `Show the whole change` and the count of the comments that stay in it
   version is gone, was never kept, or the file is over 2 MB, a link or deleted.
 - When the version on disk is no longer the one on screen at the moment of the mark
   (`seenBlobOf`), no version is kept: what you did not see is never called seen.
+- When the list came and the patch failed (`patchError`), the list stays and a strip
+  over the code says why, with Retry. A file then takes its content from its own
+  body: once that is loaded it can be marked, and the mark holds after a Retry.
+  Until then it is `unread`: open, its box off, never counted as viewed.
 - A mark saved before 0.66.12 holds the counts only. It can't say what was read, so
   the file is not viewed.
 - A mark merges one file into what is saved at that moment, and a `storage` event or

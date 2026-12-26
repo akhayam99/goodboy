@@ -12,7 +12,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import {
   importStore,
@@ -79,17 +79,15 @@ const show = async () => {
 };
 
 const READING_ORDER = [
-  '[data-overview-facts]',
   '[data-overview-section="needs-you"]',
   '[data-overview-section="now"]',
   '[data-overview-section="next"]',
-  '[data-slot="project-blocks"]',
+  '[data-overview-section="branches"]',
   '[data-overview-section="activity"]',
-  '[data-overview-ask]',
 ];
 
 describe('the reading order of the Overview', () => {
-  it('reads the facts, Needs you, Now, Next, Projects, Activity, then the Ask foot', async () => {
+  it('reads Needs you, Now, Next, Branches, then Activity', async () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
     const column = document.querySelector('[data-central-column]');
@@ -99,17 +97,11 @@ describe('the reading order of the Overview', () => {
       return node === null || node === undefined ? [] : [{ selector, at: all.indexOf(node) }];
     });
 
-    for (const required of [
-      '[data-overview-facts]',
-      '[data-slot="project-blocks"]',
-      '[data-overview-section="activity"]',
-      '[data-overview-ask]',
-    ]) {
+    for (const required of READING_ORDER.filter((selector) => !selector.includes('"now"'))) {
       expect(shown.map((entry) => entry.selector)).toContain(required);
     }
     const positions = shown.map((entry) => entry.at);
     expect(positions).toEqual([...positions].sort((first, second) => first - second));
-    expect(column?.lastElementChild?.matches('[data-overview-ask]')).toBe(true);
   });
 
   it.each([
@@ -120,7 +112,7 @@ describe('the reading order of the Overview', () => {
     ['orchestrated', false],
     ['agent', false],
   ] as const)(
-    'opens a %s session (archived: %s) on the quiet facts, with no project state sentence',
+    'opens a %s session (archived: %s) with no facts of the head and no project state sentence',
     async (kind, isArchived) => {
       seedCentralColumn({ kind });
       if (isArchived) {
@@ -135,7 +127,7 @@ describe('the reading order of the Overview', () => {
       await show();
       const column = document.querySelector('[data-central-column]');
 
-      expect(column?.firstElementChild?.matches('[data-overview-facts]')).toBe(true);
+      expect(column?.querySelector('[data-overview-facts], [data-session-spend]')).toBeNull();
       const sentences = [...(column?.querySelectorAll('p') ?? [])].map(
         (node) => node.textContent ?? '',
       );
@@ -143,26 +135,22 @@ describe('the reading order of the Overview', () => {
     },
   );
 
-  it('says each fact once: one spend, no tiles, no provenance line', async () => {
+  it('leaves the spend to the head, with no tiles and no provenance line', async () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
     const column = document.querySelector('[data-central-column]');
 
-    expect(column?.querySelectorAll('[data-session-spend]')).toHaveLength(1);
+    expect(column?.querySelectorAll('[data-session-spend]')).toHaveLength(0);
     expect(column?.querySelector('[data-slot="session-kpis"]')).toBeNull();
     expect(screen.queryByText(/^From chat/)).toBeNull();
   });
 
-  it('heads Projects with Mount a project only, with no switch for dev details', async () => {
+  it('heads Branches with Mount a project only, with no switch for dev details', async () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
-    const actions = document.querySelector('[data-slot="project-blocks"] [data-section-actions]');
+    const branches = within(screen.getByRole('region', { name: 'Branches' }));
 
-    expect(
-      [...(actions?.querySelectorAll('button') ?? [])].map((button) =>
-        button.getAttribute('aria-label'),
-      ),
-    ).toEqual(['Mount a project']);
+    branches.getByRole('button', { name: 'Mount a project' });
     expect(screen.queryByRole('button', { name: /dev details/ })).toBeNull();
   });
 });

@@ -25,11 +25,13 @@ lost it once on load (`Identity::drop_merge_once`, guarded by `permissions_rev`)
 and its row shows a notice until `bridge_dismiss_merge_notice` clears it or the
 merge switch is touched.
 A session the phone starts with Read only or Edits allowed never does more than
-that: Read only holds the session, Edits allowed lowers its level to 2 at most.
+that. Read only holds the session and keeps the level you picked, which counts
+once you lift the mode. Edits allowed saves level 2 at most, because on a session
+with a Lead that mode can also come from a level, so it holds nothing by itself.
 Ask first is the value the phone form opens with, and the action doesn't say
 whether a person picked it, so it changes nothing: that session follows the
 default mode and the level of the workspace, and can run with permissions
-bypassed.
+bypassed. The form says so under the choice.
 A session started the older way (spawn, create from an issue) runs with
 permissions bypassed, and so does any session a phone may message, so a phone
 that may send or start can end in any command the agent chooses to run. Treat a paired
@@ -565,7 +567,7 @@ Contract version 11 changes only the agent colors in the tokens; a phone on
 version 10 keeps its own colors and asks for nothing new. Version 12 does the
 same: the agent colors shrink to five tones. Version 13 changes only the
 status, text and chip tones and adds `nested`; a phone on version 12 keeps its
-own colors and asks for nothing new. Version 14 only adds the `landing-wash` color of the drop landing; a phone on version 13 ignores it.
+own colors and asks for nothing new. Version 14 only adds the `landing-wash` color of the drop landing; a phone on version 13 ignores it. Version 15 changes only the colors of the calm look; a phone on version 14 keeps its own.
 
 ### Needs you across workspaces
 

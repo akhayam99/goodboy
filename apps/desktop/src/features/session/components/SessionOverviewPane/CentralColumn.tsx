@@ -1,29 +1,33 @@
-import { useRef } from 'react';
-import { HeightMotion, PANE_RHYTHM, SPACE_PX } from '@goodboy/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { appScrollIntoView, HeightMotion, PANE_RHYTHM, SPACE_PX } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
-import { AskFoot } from '../../ask/components/AskFoot';
 import { useAtFirstPaint } from '../../../../shared/hooks/useAtFirstPaint';
 import { useHeldSlots } from '../../../../shared/hooks/useHeldSlots';
 import { useHeldValue } from '../../../../shared/hooks/useHeldValue';
 import { usePointerHold } from '../../../../shared/hooks/usePointerHold';
+import { useGoalOffer } from '../../hooks/useGoalOffer';
 import { useMoveKeys } from '../../hooks/useMoveKeys';
 import { useVoiceMoves } from '../../hooks/useVoiceMoves';
-import { ProjectBlocks } from '../ProjectBlocks';
+import { BranchList } from '../BranchList';
+import { arrivalOf } from './arrivalOf';
+import { ArrivalPill } from './ArrivalPill';
 import { EmptySessionStart } from './EmptySessionStart';
 import { FolderCard } from './FolderCard';
 import { NeedsYouSection } from './NeedsYouSection';
-import { NextOverflow } from './NextOverflow';
 import { NextSection } from './NextSection';
 import { NowSection } from './NowSection';
 import { OverviewLog } from './OverviewLog';
-import { OverviewNotices } from './OverviewNotices';
-import { OverviewFacts } from './OverviewFacts';
+import { sectionHoldOf } from './sectionHoldOf';
 import { UnassignedNotes } from './UnassignedNotes';
 import { useOverviewModel } from './useOverviewModel';
+import type { OverviewNoticesView } from './useOverviewNotices';
 
 type Props = {
   readonly session: Session;
 };
+
+const failureCountOf = ({ notices }: Pick<OverviewNoticesView, 'notices'>): number =>
+  notices.filter((notice) => notice.kind === 'failure').length;
 
 export const CentralColumn = ({ session }: Props) => {
   const sessionId = session.id;
@@ -31,97 +35,126 @@ export const CentralColumn = ({ session }: Props) => {
     isArchived,
     isReading,
     failedMountIds,
+    retryingMountIds,
     retryMountRead,
     isEmpty,
     actionsFor,
     moves,
-    looseQuestions,
-    permission,
-    browserAsk,
-    shownAskIds,
-    hasNeedsYou,
+    needsYou: needsYouItems,
     kickerById,
+    noteById,
     board,
-    placed,
-    now,
-    isNowShown,
+    now: nowItems,
     noticesView: liveNoticesView,
   } = useOverviewModel({ session });
+  const goalOffer = useGoalOffer({ sessionId });
   const hold = usePointerHold();
-  const noticesView = useHeldValue({ value: liveNoticesView, isHeld: hold.isHeld });
+  const needsYouMode = sectionHoldOf({ hold, section: 'needs-you' });
+  const nowMode = sectionHoldOf({ hold, section: 'now' });
+  const nextMode = sectionHoldOf({ hold, section: 'next' });
   const needsYou = useHeldSlots({
-    items: moves.needsYou,
+    items: needsYouItems,
     keyOf: ({ item }) => item.id,
-    isHeld: hold.isHeld,
+    mode: needsYouMode,
   });
-  const hasHeldNeedsYou =
-    needsYou.slots.length > 0 ||
-    looseQuestions.length > 0 ||
-    permission !== null ||
-    browserAsk !== null;
+  const now = useHeldSlots({ items: nowItems, keyOf: ({ item }) => item.id, mode: nowMode });
+  const steps = useMemo(() => [...moves.next, ...moves.rest], [moves.next, moves.rest]);
+  const next = useHeldSlots({ items: steps, keyOf: ({ item }) => item.id, mode: nextMode });
+  const noticesView = useHeldValue({ value: liveNoticesView, isHeld: nextMode !== 'free' });
   const columnRef = useRef<HTMLDivElement>(null);
+  const hasNeedsYou = needsYouItems.length > 0;
   const hasNeedsYouAtEntry = useAtFirstPaint({ key: sessionId, value: hasNeedsYou });
-  const hasLiveAsk = looseQuestions.length > 0 || permission !== null || browserAsk !== null;
+  const hasLiveAsk = needsYouItems.some((item) => item.kind !== 'move');
   const hasFilledMove = hasNeedsYouAtEntry ? !hasNeedsYou : !hasLiveAsk;
+  const arrival = hold.isPressed
+    ? null
+    : arrivalOf({
+        needsYou: needsYou.hasDeferred ? needsYouItems : [],
+        shownIds: needsYou.slots.map(({ item }) => item.id),
+        hasNewFailure: failureCountOf(liveNoticesView) > failureCountOf(noticesView),
+        hasNewWork: now.hasDeferred,
+        hasNewStep: next.hasDeferred || liveNoticesView.notices.length > noticesView.notices.length,
+      });
+  const [isShowing, setIsShowing] = useState(false);
   useMoveKeys({ sessionId, containerRef: columnRef, moves, actionsFor });
   useVoiceMoves({ sessionId, moves, actionsFor });
+  useEffect(() => {
+    if (!isShowing || hold.isHeld) {
+      return;
+    }
+    setIsShowing(false);
+    appScrollIntoView({
+      element: columnRef.current?.querySelector('[data-overview-section]') ?? null,
+      behavior: 'smooth',
+      block: 'nearest',
+    });
+  }, [hold.isHeld, isShowing]);
+  const hasLead = needsYou.slots.length > 0 || now.slots.length > 0;
   return (
-    <div ref={columnRef} data-central-column className={PANE_RHYTHM.stack}>
-      {isEmpty ? null : <OverviewFacts sessionId={sessionId} elapsedMs={board.kpis.elapsedMs} />}
-      {isArchived ? null : (
-        <HeightMotion
-          isOpen={noticesView.rows.length > 0 || noticesView.isPublishShown}
-          parentGapPx={SPACE_PX.section}
-        >
-          <OverviewNotices session={session} view={noticesView} />
-        </HeightMotion>
-      )}
-      {isArchived ? null : <UnassignedNotes sessionId={sessionId} />}
-      {isEmpty ? <EmptySessionStart session={session} /> : null}
-      <HeightMotion isOpen={hasHeldNeedsYou || isNowShown} parentGapPx={SPACE_PX.section}>
-        <div data-overview-lead="" className={PANE_RHYTHM.stack}>
-          <NeedsYouSection
-            sessionId={sessionId}
-            slots={needsYou.slots}
-            questions={looseQuestions}
-            permission={permission}
-            browserAsk={browserAsk}
-            actionsFor={actionsFor}
-            kickerById={kickerById}
-            isMovePrimary={hasNeedsYouAtEntry}
-            hold={hold}
-          />
-          <NowSection sessionId={sessionId} model={now} />
-        </div>
-      </HeightMotion>
-      <NextSection
-        sessionId={sessionId}
-        cards={moves.next}
-        actionsFor={actionsFor}
-        hasFilledMove={hasFilledMove}
-        isReading={isReading}
-        failedMountIds={failedMountIds}
-        onRetryRead={retryMountRead}
-        hold={hold}
-      />
-      <NextOverflow sessionId={sessionId} cards={placed.loose} actionsFor={actionsFor} />
-      {isEmpty || board.board.rows.length === 0 ? null : (
-        <ProjectBlocks
-          key={sessionId}
-          session={session}
-          view={board}
-          cards={moves.rest}
-          cardsByRowId={placed.byRowId}
-          actionsFor={actionsFor}
-          shownAskIds={shownAskIds}
-          permissionMount={permission === null ? null : { mountId: permission.mountId }}
+    <div ref={columnRef} data-central-column className="relative min-w-0">
+      {arrival === null ? null : (
+        <ArrivalPill
+          kind={arrival}
+          hold={hold}
+          onShow={() => {
+            setIsShowing(true);
+            hold.release();
+          }}
         />
       )}
-      {isArchived || isEmpty ? null : <FolderCard sessionId={sessionId} />}
-      <HeightMotion isOpen={!isEmpty} parentGapPx={SPACE_PX.section}>
-        {isEmpty ? null : <OverviewLog session={session} />}
-      </HeightMotion>
-      {isArchived || isEmpty ? null : <AskFoot session={session} />}
+      <div className={PANE_RHYTHM.stack}>
+        {isEmpty ? <EmptySessionStart session={session} /> : null}
+        <HeightMotion isOpen={hasLead} parentGapPx={SPACE_PX.section}>
+          <div data-overview-lead="" className={PANE_RHYTHM.stack}>
+            <NeedsYouSection
+              sessionId={sessionId}
+              slots={needsYou.slots}
+              mode={needsYouMode}
+              actionsFor={actionsFor}
+              kickerById={kickerById}
+              noteById={noteById}
+              isMovePrimary={hasNeedsYouAtEntry}
+              hold={hold}
+            />
+            <NowSection sessionId={sessionId} slots={now.slots} hold={hold} />
+          </div>
+        </HeightMotion>
+        <NextSection
+          session={session}
+          slots={next.slots}
+          mode={nextMode}
+          noticesView={isArchived ? null : noticesView}
+          goalOffer={isArchived ? null : goalOffer}
+          actionsFor={actionsFor}
+          hasFilledMove={hasFilledMove}
+          isReading={isReading}
+          hold={hold}
+        />
+        {isEmpty ? null : (
+          <BranchList
+            key={sessionId}
+            session={session}
+            view={board}
+            mountRows={liveNoticesView.rows}
+            failedMountIds={failedMountIds}
+            retryingMountIds={retryingMountIds}
+            onRetryRead={retryMountRead}
+            hold={hold}
+          />
+        )}
+        {isArchived || isEmpty ? null : <FolderCard sessionId={sessionId} hold={hold} />}
+        {isArchived ? null : <UnassignedNotes sessionId={sessionId} hold={hold} />}
+        <HeightMotion isOpen={!isEmpty} parentGapPx={SPACE_PX.section}>
+          {isEmpty ? null : (
+            <OverviewLog
+              session={session}
+              isWorkTold={nowItems.length > 0}
+              isAskTold={needsYouItems.length > 0}
+              hold={hold}
+            />
+          )}
+        </HeightMotion>
+      </div>
     </div>
   );
 };

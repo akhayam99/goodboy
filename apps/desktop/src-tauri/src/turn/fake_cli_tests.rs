@@ -790,6 +790,39 @@ fn a_read_only_turn_spawns_every_cli_with_its_read_only_posture() {
 }
 
 #[test]
+fn a_read_only_turn_does_not_start_on_a_cli_that_cannot_hold_it() {
+    for binary in ["opencode", "codex"] {
+        let run = Run::new("read-only-unheld");
+
+        let refused = run
+            .spawn_full(binary, PROMPT, "plan", None)
+            .expect_err("refused");
+
+        assert_eq!(refused.kind(), "read_only_unheld", "{binary}");
+        assert!(
+            refused.to_string().starts_with("read_only_unheld:"),
+            "{binary}"
+        );
+        assert!(
+            run.fake.work_file("fake-cli-argv.txt").is_none(),
+            "{binary}"
+        );
+    }
+}
+
+#[test]
+fn a_read_only_codex_turn_starts_with_every_connector_off() {
+    let run = Run::new("ok");
+    run.spawn_full("codex", PROMPT, "plan", None).unwrap();
+    run.turn_events_until_end();
+
+    let argv = argv_of(&run);
+
+    assert!(argv.contains(&"mcp_servers.notify-relay.enabled=false".to_string()));
+    assert_eq!(argv.last().map(String::as_str), Some("-"));
+}
+
+#[test]
 fn cursor_spawns_with_force_only_for_a_full_access_turn() {
     let full = Run::new("ok");
     full.spawn_full("cursor-agent", PROMPT, "bypassPermissions", None)

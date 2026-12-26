@@ -88,8 +88,6 @@ type ButtonParams = {
 
 const isActionButton = ({ button }: ButtonParams): boolean =>
   button.closest('[data-search-field]') === null &&
-  button.closest('[data-board-project-head]') === null &&
-  button.closest('[data-overview-ask]') === null &&
   (button.hasAttribute('data-variant') || button.closest('[data-action-card]') !== null);
 
 const isTileCardControl = ({ button }: ButtonParams): boolean =>
@@ -133,9 +131,7 @@ describe('the CTA rule of the central column', () => {
     (params) => {
       const { container } = show(params);
       const column = container.querySelector('[data-central-column]');
-      const primaries = [...(column?.querySelectorAll('[data-variant="primary"]') ?? [])].filter(
-        (primary) => primary.closest('[data-overview-ask]') === null,
-      );
+      const primaries = [...(column?.querySelectorAll('[data-variant="primary"]') ?? [])];
       const move = column?.querySelector('[data-overview-section="needs-you"] [data-move]');
       const firstNext = column?.querySelector('[data-overview-section="next"] [data-move]');
 

@@ -266,9 +266,7 @@ describe('one run state, every reader', () => {
       questions: [],
       views: scene.view === null ? [] : [scene.view],
       runTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: endedOf({ scene }),
-      now: 0,
     });
     const boardRun = [...board.leads, ...board.agents].find(
       (candidate) => candidate.id === scene.agent.id,
@@ -281,9 +279,11 @@ describe('one run state, every reader', () => {
     expect(counts.runningRuns).toBe(scene.run === 'running' ? 1 : 0);
     expect(counts.waitingRuns).toBe(scene.run === 'needsYou' ? 1 : 0);
     expect(boardRun?.isRunning).toBe(scene.run === 'running');
-    expect(boardRun?.isBlocked === true || boardRun?.isFailed === true).toBe(
-      scene.run === 'needsYou',
-    );
+    expect(
+      boardRun?.isBlocked === true ||
+        (boardRun !== undefined && 'isPlanWaiting' in boardRun && boardRun.isPlanWaiting) ||
+        boardRun?.isFailed === true,
+    ).toBe(scene.run === 'needsYou');
   });
 
   it.each(SCENES)('$name reads $run on the phone, the glance and the Work page', (scene) => {
@@ -293,6 +293,7 @@ describe('one run state, every reader', () => {
       agent: scene.agent,
       view: scene.view ?? undefined,
       isEnded,
+      isRunAsking: false,
     });
     expect(phone).toBe(
       scene.run === 'needsYou' && scene.agent.status === 'failed' ? 'failed' : PHONE_OF[scene.run],
@@ -304,7 +305,7 @@ describe('one run state, every reader', () => {
       view: scene.view,
       rootTurn: null,
       isEnded,
-      isAgentAsking: false,
+      isRunAsking: false,
     });
     expect(GLANCE_OF[scene.run]).toContain(glance.state);
     const work = workRowsOf({
@@ -321,6 +322,7 @@ describe('one run state, every reader', () => {
         },
       ],
       runTurns: {},
+      questions: [],
       endedAgentIds: endedOf({ scene }),
       filter: 'open',
     });
@@ -345,7 +347,7 @@ describe('one run state, every reader', () => {
         view,
         rootTurn: null,
         isEnded: endedOf({ scene }).has(scene.agent.id),
-        isAgentAsking: false,
+        isRunAsking: false,
       });
       const history = runHistoryState({
         run: aRunHistoryRow({ overrides: { lead: leadFactsOf({ view }) } }),

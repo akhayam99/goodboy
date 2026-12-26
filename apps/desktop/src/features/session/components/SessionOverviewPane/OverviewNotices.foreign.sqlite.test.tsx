@@ -165,6 +165,8 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+const NO_MOUNTS: ReadonlySet<string> = new Set();
+
 describe('a teammate pull request opened from Goodboy', () => {
   it('moves the stranded worktree onto the pull request commits and records it as adopted', async () => {
     storySpies.remoteBranchState.mockResolvedValue({
@@ -199,7 +201,13 @@ describe('a teammate pull request opened from Goodboy', () => {
       },
     });
     const session = aSession({ id: SESSION_ID, workspaceId: WORKSPACE_ID });
-    const hook = renderHook(() => useOverviewNotices({ sessionId: SESSION_ID, isEnabled: true }));
+    const hook = renderHook(() =>
+      useOverviewNotices({
+        sessionId: SESSION_ID,
+        isEnabled: true,
+        rebaseCardMountIds: NO_MOUNTS,
+      }),
+    );
     const noticesOf = () => (
       <ToastProvider>
         <OverviewNotices session={session} view={hook.result.current} />

@@ -10,8 +10,6 @@ export type BoardAgent = Readonly<{
   id: string;
   leadId: string | null;
   mountId: string | null;
-  spendUsd: number;
-  elapsedMs: number;
   isRunning: boolean;
   isBlocked: boolean;
   isFailed: boolean;
@@ -20,10 +18,11 @@ export type BoardAgent = Readonly<{
 export type BoardLead = Readonly<{
   id: string;
   mountIds: ReadonlyArray<string>;
-  spendUsd: number;
-  elapsedMs: number;
+  word: string;
   isRunning: boolean;
   isBlocked: boolean;
+  isPlanWaiting: boolean;
+  isPausedAtLimit: boolean;
   isFailed: boolean;
 }>;
 
@@ -45,8 +44,6 @@ export type BoardRow = Readonly<{
   agentIds: ReadonlyArray<string>;
   leadIds: ReadonlyArray<string>;
   needsYouIds: ReadonlyArray<string>;
-  spendUsd: number;
-  elapsedMs: number;
 }>;
 
 export type BoardGroup = Readonly<{
@@ -57,17 +54,7 @@ export type BoardGroup = Readonly<{
   hiddenCount: number;
 }>;
 
-export type BoardSettled = Readonly<{
-  spendUsd: number;
-  elapsedMs: number;
-  agentIds: ReadonlyArray<string>;
-  leadIds: ReadonlyArray<string>;
-}>;
-
 export type BranchBoard = Readonly<{
   rows: ReadonlyArray<BoardRow>;
-  settled: BoardSettled;
   groups: ReadonlyArray<BoardGroup>;
-  isGrouped: boolean;
-  isAlone: boolean;
 }>;

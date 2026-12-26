@@ -57,6 +57,7 @@ export const SendStopControl = ({
       tooltip={isReasonShown ? disabledReason : hint}
       shortcut={isReasonShown ? undefined : 'composer.send'}
       disabled={!canSend}
+      data-demo-anchor="composer-send"
       onClick={onSend}
       className={canSend ? SEND_READY : SEND_IDLE}
     />

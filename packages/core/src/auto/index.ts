@@ -500,6 +500,7 @@ export {
 } from './leadPlanText';
 
 export {
+  AUTO_RESULTS_HEADING,
   buildDeliveryParts,
   buildDeliveryText,
   type BuildDeliveryParams,

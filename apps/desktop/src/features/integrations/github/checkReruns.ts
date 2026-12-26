@@ -1,4 +1,5 @@
-import type { MountId, ProjectId, WorkspaceId } from '@goodboy/types';
+import type { MountId, PrCheckRun, ProjectId, WorkspaceId } from '@goodboy/types';
+import { actionsJobOf, type ActionsJob } from '../../suggestions/signals/actionsJobOf';
 import { WATCH } from './hooks/useGithubPolling/WATCH';
 import { rerunFailedJobs } from './rerunFailedJobs';
 import { rerunNotes } from './rerunNotes';
@@ -6,13 +7,14 @@ import { rerunNotes } from './rerunNotes';
 export type CheckRerunPhase = 'idle' | 'asking' | 'asked';
 
 type Entry = {
+  readonly lastJobId: number;
   readonly phase: Exclude<CheckRerunPhase, 'idle'>;
   readonly at: number;
 };
 
 type AskParams = {
-  readonly urls: ReadonlyArray<string>;
-  readonly runId: string;
+  readonly url: string;
+  readonly checks: ReadonlyArray<Pick<PrCheckRun, 'detailsUrl'>>;
   readonly mountId: MountId;
   readonly cwd: string;
   readonly workspaceId: WorkspaceId;
@@ -24,9 +26,11 @@ type UrlParams = {
 };
 
 type MarkParams = {
-  readonly urls: ReadonlyArray<string>;
+  readonly key: string;
   readonly entry: Entry | null;
 };
+
+type JobsParams = Pick<AskParams, 'url' | 'checks'>;
 
 type ListenParams = {
   readonly onChange: () => void;
@@ -41,20 +45,22 @@ const tellRows = (): void => {
   }
 };
 
-const mark = ({ urls, entry }: MarkParams): void => {
-  for (const url of urls) {
-    if (entry === null) {
-      entries.delete(url);
-      continue;
-    }
-    entries.set(url, entry);
+const runKeyOf = ({ repository, runId }: ActionsJob): string => `${repository}/${runId}`;
+
+const mark = ({ key, entry }: MarkParams): void => {
+  if (entry === null) {
+    entries.delete(key);
+  }
+  if (entry !== null) {
+    entries.set(key, entry);
   }
   tellRows();
 };
 
 const rerunPhaseOf = ({ url }: UrlParams): CheckRerunPhase => {
-  const entry = entries.get(url);
-  if (entry === undefined) {
+  const job = actionsJobOf({ detailsUrl: url });
+  const entry = job === null ? undefined : entries.get(runKeyOf(job));
+  if (job === null || entry === undefined || Number(job.jobId) > entry.lastJobId) {
     return 'idle';
   }
   return entry.phase === 'asked' && Date.now() - entry.at >= WATCH.rerunGraceMs
@@ -62,19 +68,33 @@ const rerunPhaseOf = ({ url }: UrlParams): CheckRerunPhase => {
     : entry.phase;
 };
 
+const lastJobIdOf = ({ url, checks }: JobsParams): number => {
+  const own = actionsJobOf({ detailsUrl: url });
+  const ids = [url, ...checks.map((check) => check.detailsUrl)].flatMap((detailsUrl) => {
+    const job = actionsJobOf({ detailsUrl });
+    return job !== null && own !== null && runKeyOf(job) === runKeyOf(own)
+      ? [Number(job.jobId)]
+      : [];
+  });
+  return Math.max(...ids);
+};
+
 export const checkReruns = {
-  ask: async ({ urls, runId, mountId, ...place }: AskParams): Promise<void> => {
-    if (urls.some((url) => rerunPhaseOf({ url }) !== 'idle')) {
+  ask: async ({ url, checks, mountId, ...place }: AskParams): Promise<void> => {
+    const job = actionsJobOf({ detailsUrl: url });
+    if (job === null || rerunPhaseOf({ url }) !== 'idle') {
       return;
     }
-    mark({ urls, entry: { phase: 'asking', at: Date.now() } });
+    const key = runKeyOf(job);
+    const lastJobId = lastJobIdOf({ url, checks });
+    mark({ key, entry: { phase: 'asking', at: Date.now(), lastJobId } });
     try {
-      await rerunFailedJobs({ runId, ...place });
+      await rerunFailedJobs({ runId: job.runId, ...place });
     } catch (error) {
-      mark({ urls, entry: null });
+      mark({ key, entry: null });
       throw error;
     }
-    mark({ urls, entry: { phase: 'asked', at: Date.now() } });
+    mark({ key, entry: { phase: 'asked', at: Date.now(), lastJobId } });
     rerunNotes.note({ mountId, at: Date.now() });
     setTimeout(tellRows, WATCH.rerunGraceMs + 1);
   },

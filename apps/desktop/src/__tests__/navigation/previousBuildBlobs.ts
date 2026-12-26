@@ -46,6 +46,7 @@ const STUDIOS: Readonly<Record<string, object>> = {
   changelog: { kind: 'changelog' },
   notifications: { kind: 'notifications' },
   chat: { kind: 'chat', chatId: 'chat-northwind' },
+  mail: { kind: 'mail' },
   calendar: { kind: 'calendar' },
   yourList: { kind: 'yourList' },
   calendarMeeting: { kind: 'calendarMeeting' },

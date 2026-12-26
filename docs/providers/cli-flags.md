@@ -145,7 +145,7 @@ The Rust tests run a scripted fake codex
 ## Antigravity CLI
 
 ```
-agy -p <PROMPT> --model <MODEL> --mode <plan|accept-edits> --sandbox
+agy -p <PROMPT> --model <MODEL> --mode <plan|accept-edits> --sandbox [--settings <JSON, Read only>]
 ```
 
 - `agy` (v1.1.9) has no sign-in commands; `agy login` does not exist. The app

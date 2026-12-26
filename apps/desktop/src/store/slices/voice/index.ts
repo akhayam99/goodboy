@@ -18,6 +18,7 @@ import { pickTurnChoice } from './pickTurnChoice';
 import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { renewConfirmWait } from './renewConfirmWait';
+import { refuseChoice } from './card/refuseChoice';
 import { retryStep } from './retryStep';
 import { createReplyActions } from './reply/replyActions';
 import { createReplyNotes } from './reply/replyNotes';
@@ -49,6 +50,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     cancelVoiceLoop: cancelVoiceLoop({ set, get, latest, runs }),
     pickCandidate: pickCandidate({ set, get, planPorts }),
     pickTurnChoice: pickTurnChoice({ set, get }),
+    refuseChoice: refuseChoice({ set, get }),
     retryStep: retryStep({ set, get, planPorts }),
     undoHistoryEntry: undoHistoryEntry({ set, get }),
     runControl: runControl({ set, get }),

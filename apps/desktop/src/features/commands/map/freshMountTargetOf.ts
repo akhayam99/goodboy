@@ -1,9 +1,9 @@
-import type { GitlabIntegrationBinding } from '@goodboy/types';
 import { readWorktreeStatusNow } from '../../../store/runtime/worktreeStatuses/cache';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 import type { MountActionTarget } from '../../actions/types';
 import { resolveRemoteHostKind } from '../../worktree/resolveRemoteHostKind';
+import { gitlabHostsOf } from './gitlabHostsOf';
 import { mountOwnerOf } from './mountOwnerOf';
 import { mountStatusKeyOf } from './mountStatusKeyOf';
 
@@ -29,9 +29,7 @@ export const freshMountTargetOf = async ({
           baseBranch: statusKey.baseBranch,
         });
   const workspaceId = sessionById(state.sessions, owner.sessionId)?.workspaceId ?? null;
-  const gitlabHosts = (workspaceId === null ? [] : (state.workspaceIntegrations[workspaceId] ?? []))
-    .filter((binding): binding is GitlabIntegrationBinding => binding.provider === 'gitlab')
-    .map((binding) => binding.config.host);
+  const gitlabHosts = gitlabHostsOf({ state, workspaceId });
   const remoteKind =
     owner.view.repoRoot === ''
       ? null

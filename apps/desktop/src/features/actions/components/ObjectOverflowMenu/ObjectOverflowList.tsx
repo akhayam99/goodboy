@@ -5,6 +5,9 @@ import { useActionEnv } from '../../useActionEnv';
 import { useObjectActions } from '../../useObjectActions';
 import { toMenuEntries } from '../../toMenuEntries';
 import { useObjectRun } from '../../hooks/useObjectRun';
+import { useRelatedEntry } from '../../hooks/useRelatedEntry';
+import { withRelatedEntry } from '../../withRelatedEntry';
+import type { RelatedMenu } from '../../relatedMenu';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
 import { readingEntriesOf } from './readingEntriesOf';
@@ -30,6 +33,7 @@ type Props = ActionMenuBehavior & {
   readonly onArm?: OnArm | undefined;
   readonly leading?: ReadonlyArray<MenuEntry>;
   readonly trailing?: ReadonlyArray<MenuEntry>;
+  readonly related?: RelatedMenu | null;
 };
 
 export const ObjectOverflowList = ({
@@ -48,6 +52,7 @@ export const ObjectOverflowList = ({
   isHeld,
   leading = NO_ENTRIES,
   trailing = NO_ENTRIES,
+  related = null,
 }: Props) => {
   const base = useActionEnv({ origin: 'overflow', anchorKey, viewing });
   const [opener] = useState(() =>
@@ -60,6 +65,7 @@ export const ObjectOverflowList = ({
   const env = useMemo(() => ({ ...base, showToast: rowFocus.showToast }), [base, rowFocus]);
   const { actions, reading, run: runAction } = useObjectActions({ target, env });
   const busy = useObjectRun({ target });
+  const relatedEntries = useRelatedEntry({ related, env });
   const run = useCallback(
     async (params: RunParams) => {
       if (track === undefined) {
@@ -81,7 +87,10 @@ export const ObjectOverflowList = ({
   const entries = useMemo((): ReadonlyArray<MenuEntry> => {
     const visible = visibleActionsOf({ actions, omit, only, relabel, onlyOf });
     const drawn = [
-      ...toMenuEntries({ actions: visible, env, run, onPreview, pool: actions, busy }),
+      ...withRelatedEntry({
+        entries: toMenuEntries({ actions: visible, env, run, onPreview, pool: actions, busy }),
+        related: relatedEntries,
+      }),
       ...readingEntriesOf({ reading, omit, only }),
     ];
     const held =
@@ -136,6 +145,7 @@ export const ObjectOverflowList = ({
     onlyOf,
     reading,
     relabel,
+    relatedEntries,
     run,
     trailing,
   ]);

@@ -38,12 +38,42 @@ describe('the words of an answer that are read aloud', () => {
     expect(say(markdown)).toBe('Two failed: Both time out.');
   });
 
-  it('skips a sentence with a path, a link, a file or code', () => {
+  it('names a path, a link and a file in words and skips a sentence of code', () => {
     expect(
       say(
-        'It is in apps/ledger-core/src. See https://acme.test/runs. Open retry.ts first. Call `send()` twice. It works now.',
+        'It is in apps/ledger-core/src. See https://acme.test/runs. Open retry.ts first. Call `send()` twice.',
       ),
-    ).toBe('It works now.');
+    ).toBe('It is in src. See acme.test.');
+    expect(say('Open retry.ts first. Call `send()` twice.')).toBe(
+      'Open retry ts first. Call send twice.',
+    );
+    expect(say('Set `{ retries: 2 }` there. It works now.')).toBe('It works now.');
+  });
+
+  it('never goes silent because one word is a code name or a branch', () => {
+    expect(
+      say(
+        'You have 33 tasks, mostly about the `RETRY_MODE` flag and bugs in `startRefund` on /start.',
+      ),
+    ).toBe('You have 33 tasks, mostly about the retry mode flag and bugs in startRefund on start.');
+    expect(say('The work is on ak/fix-nw-42-refund, with no pull request yet.')).toBe(
+      'The work is on fix nw 42 refund, with no pull request yet.',
+    );
+    expect(say('Next is Acme / Northwind at 11:30.')).toBe('Next is Acme Northwind at 11:30.');
+  });
+
+  it('does not end a sentence at an abbreviation', () => {
+    expect(say("Today is only the St. Stephen's Day holiday. Nothing else.")).toBe(
+      "Today is only the St. Stephen's Day holiday. Nothing else.",
+    );
+  });
+
+  it('cuts a long sentence at the end of a clause', () => {
+    const tail = Array.from({ length: 40 }, () => 'webhook').join(' ');
+
+    expect(
+      say(`Today is free, your next working day has the Harborline review at 10:00; then ${tail}.`),
+    ).toBe('Today is free, your next working day has the Harborline review at 10:00.');
   });
 
   it('keeps short pairs and versions', () => {

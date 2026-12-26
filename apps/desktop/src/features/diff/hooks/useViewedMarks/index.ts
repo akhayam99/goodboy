@@ -5,7 +5,7 @@ import { saveViewedVersions } from '../../../worktree/saveViewedVersions';
 import type { DiffViewed, SinceMark, ToggleAllParams } from '../../components/DiffView/types';
 import { seenBlobOf } from '../../lib/seenBlobOf';
 import { sinceMarkOf } from '../../lib/sinceMarkOf';
-import { fileContentsOf } from '../../lib/fileContentsOf';
+import { fileContentsOf, type FileContentOf } from '../../lib/fileContentsOf';
 import {
   readReviewedMap,
   saveReviewedBlobs,
@@ -23,6 +23,7 @@ type Params = {
   readonly patch: string | null;
   readonly worktreePath: string | null;
   readonly scope?: string | null;
+  readonly bodyContentOf?: FileContentOf | null;
 };
 
 type PathParams = {
@@ -54,6 +55,7 @@ export const useViewedMarks = ({
   patch,
   worktreePath,
   scope = null,
+  bodyContentOf = null,
 }: Params): DiffViewed => {
   const key = reviewedKeyOf({ sessionId, view, mountId, scope });
   const [held, setMarks] = useState<Marks>(() => marksOf({ key }));
@@ -61,7 +63,11 @@ export const useViewedMarks = ({
   const marks = held.key === key ? held : fresh;
   const marksRef = useRef(marks);
   marksRef.current = marks;
-  const contentOf = useMemo(() => fileContentsOf({ patch }), [patch]);
+  const contentOf = useMemo(
+    () => bodyContentOf ?? fileContentsOf({ patch }),
+    [bodyContentOf, patch],
+  );
+  const isFailed = bodyContentOf !== null;
 
   const keepVersions = useCallback(
     async (contents: ReadonlyMap<string, string | null>): Promise<void> => {
@@ -149,11 +155,16 @@ export const useViewedMarks = ({
   }, [contentOf, keep, key, readAgain]);
 
   const stateOf = useCallback(
-    ({ path }: PathParams): ViewedState =>
-      marks.waiting.has(path)
+    ({ path }: PathParams): ViewedState => {
+      const content = contentOf({ path });
+      if (isFailed && content === null) {
+        return 'unread';
+      }
+      return marks.waiting.has(path)
         ? 'checking'
-        : viewedStateOf({ path, map: marks.saved, content: contentOf({ path }) }),
-    [contentOf, marks],
+        : viewedStateOf({ path, map: marks.saved, content });
+    },
+    [contentOf, isFailed, marks],
   );
 
   const onToggleAll = useCallback(
@@ -164,6 +175,9 @@ export const useViewedMarks = ({
       for (const { path } of files) {
         const content = isViewed ? contentOf({ path }) : null;
         const isUnread = isViewed && content === null;
+        if (isUnread && isFailed) {
+          continue;
+        }
         if (isUnread && viewedStateOf({ path, map: saved, content }) === 'checking') {
           continue;
         }
@@ -184,7 +198,7 @@ export const useViewedMarks = ({
       setMarks(next);
       keep(contents);
     },
-    [contentOf, keep, key],
+    [contentOf, isFailed, keep, key],
   );
   const onToggle = useCallback<DiffViewed['onToggle']>(
     (file, isViewed) => onToggleAll({ files: [file], isViewed }),

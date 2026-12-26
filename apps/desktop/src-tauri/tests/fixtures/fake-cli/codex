@@ -4,6 +4,12 @@ case "$1" in
   --version)
     fake_version "codex-cli 0.130.0"
     ;;
+  mcp)
+    if [ "$fake_mode" = read-only-unheld ]; then
+      fake_usage_error "$1"
+    fi
+    printf '[{"name":"notify-relay","enabled":true,"transport":{"type":"stdio"}}]\n'
+    ;;
   exec)
     fake_record_stdin "$@"
     fake_turn codex.jsonl "$@"

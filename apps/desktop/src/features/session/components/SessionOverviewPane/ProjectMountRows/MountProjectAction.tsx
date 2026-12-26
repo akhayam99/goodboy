@@ -88,12 +88,12 @@ export const MountProjectAction = ({ sessionId, workspaceId, presentation = 'ico
           <Button
             variant="quiet"
             size="sm"
+            isFlush
             aria-label={LABEL}
             aria-haspopup="dialog"
             aria-expanded={dropdown.open}
             onClick={toggle}
           >
-            <FolderPlus size={ICON_SIZE.row} aria-hidden />
             {LABEL}
           </Button>
         )

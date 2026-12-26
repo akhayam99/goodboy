@@ -84,6 +84,20 @@ const renderMenu = () => {
 const focused = (): string => document.activeElement?.getAttribute('data-menu-label') ?? '';
 
 describe('ContextMenu', () => {
+  it('moves the focus into the menu only once it is visible, since a hidden one refuses it', () => {
+    const seen: Array<string | undefined> = [];
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function record(
+      this: HTMLElement,
+    ) {
+      seen.push(this.closest<HTMLElement>('[data-context-menu]')?.style.visibility);
+    });
+
+    renderMenu();
+
+    focus.mockRestore();
+    expect(seen).toEqual(['visible']);
+  });
+
   it('opens at the pointer with the first row focused and arrows moving through rows', () => {
     renderMenu();
     expect(screen.getByRole('menu', { name: 'Session actions' })).toBeDefined();

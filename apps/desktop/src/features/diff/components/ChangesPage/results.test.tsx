@@ -123,6 +123,7 @@ const diffOf = ({ files, view = { kind: 'branch' } }: DiffParams): SessionDiff =
   isRefreshing: false,
   bodies: null,
   error: null,
+  patchError: null,
   view,
   setView: vi.fn(),
   alternate: null,

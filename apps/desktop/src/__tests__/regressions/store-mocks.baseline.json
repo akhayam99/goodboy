@@ -136,7 +136,6 @@
   "apps/desktop/src/store/slices/branch-cleanup/index.test.ts": 1,
   "apps/desktop/src/store/slices/file-versions/index.test.ts": 1,
   "apps/desktop/src/store/slices/github/postThreadReply.test.ts": 3,
-  "apps/desktop/src/store/slices/github/selectors.test.ts": 1,
   "apps/desktop/src/store/slices/history/index.test.ts": 1,
   "apps/desktop/src/store/slices/nudges/acceptSessionNudgeHandoff.test.ts": 1,
   "apps/desktop/src/store/slices/project-mounts/refreshMountRequest.test.ts": 1,

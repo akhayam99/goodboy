@@ -63,6 +63,8 @@ describe('overviewNoticesOf', () => {
         statusOf: noStatus,
         foreignMountIds: new Set(['mount-foreign']),
         dismissedKeys: NO_MOUNTS,
+        rebaseCardMountIds: NO_MOUNTS,
+        failedMountIds: NO_MOUNTS,
         isPublishShown: false,
       }).map((notice) => notice.id),
     ).toEqual(['mismatch:mount-mismatch', 'foreign:mount-foreign']);
@@ -75,9 +77,11 @@ describe('overviewNoticesOf', () => {
         statusOf: noStatus,
         foreignMountIds: NO_MOUNTS,
         dismissedKeys: NO_MOUNTS,
+        rebaseCardMountIds: NO_MOUNTS,
+        failedMountIds: NO_MOUNTS,
         isPublishShown: true,
       }),
-    ).toEqual([{ id: 'publish', kind: 'publish' }]);
+    ).toEqual([{ id: 'publish', kind: 'publish', mountId: null }]);
   });
 
   it('counts nothing for a matched branch or a mismatch you dismissed', () => {
@@ -92,6 +96,8 @@ describe('overviewNoticesOf', () => {
             observation: observationOf({ key: 'later', state: 'mismatch' }),
           }),
         ]),
+        rebaseCardMountIds: NO_MOUNTS,
+        failedMountIds: NO_MOUNTS,
         isPublishShown: false,
       }),
     ).toEqual([]);
@@ -115,20 +121,41 @@ describe('overviewNoticesOf', () => {
             observation: observationOf({ key: 'later', state: 'mismatch' }),
           }),
         ]),
+        rebaseCardMountIds: NO_MOUNTS,
+        failedMountIds: NO_MOUNTS,
         isPublishShown: false,
       }).map((notice) => notice.id),
     ).toEqual(['mismatch:mount-later']);
   });
 
-  it('draws only the stopped rebase for a worktree that is rebasing', () => {
+  it.each([
+    { told: NO_MOUNTS, expected: ['rebase:mount-busy'] },
+    { told: new Set(['mount-busy']), expected: [] },
+  ])('tells a stopped rebase once: $expected when a step tells it for $told', (params) => {
     expect(
       overviewNoticesOf({
         rows: [rowOf({ key: 'busy', state: 'mismatch' })],
         statusOf: rebasing,
         foreignMountIds: new Set(['mount-busy']),
         dismissedKeys: NO_MOUNTS,
+        rebaseCardMountIds: params.told,
+        failedMountIds: NO_MOUNTS,
         isPublishShown: false,
-      }),
-    ).toEqual([]);
+      }).map((notice) => notice.id),
+    ).toEqual(params.expected);
+  });
+
+  it('keeps a failed action of a branch, closed or not', () => {
+    expect(
+      overviewNoticesOf({
+        rows: [rowOf({ key: 'closed', isAttached: false })],
+        statusOf: noStatus,
+        foreignMountIds: NO_MOUNTS,
+        dismissedKeys: NO_MOUNTS,
+        rebaseCardMountIds: NO_MOUNTS,
+        failedMountIds: new Set(['mount-closed']),
+        isPublishShown: false,
+      }).map((notice) => notice.id),
+    ).toEqual(['failure:mount-closed']);
   });
 });

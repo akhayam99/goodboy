@@ -1,7 +1,10 @@
 import { brandId, type OpenQuestion, type OpenQuestionId } from '@goodboy/types';
+import { sceneClock } from '../../sceneClock';
 import { AUTO_ROOT_ID, AUTO_SESSION } from '../u24/autoSceneSeed';
 
-const AT = '2026-11-17T09:30:00.000Z';
+const clock = sceneClock({ anchor: '2026-10-13T12:21:00.000Z' });
+
+const AT = clock.iso({ at: '2026-10-13T12:09:06.000Z' });
 
 export const LEAD_LONG_QUESTION_ID = brandId<OpenQuestionId>({
   value: 'mock-u47-lead-ask-retry',
@@ -34,7 +37,7 @@ const questionOf = ({ id, text, answers }: QuestionParams): OpenQuestion => ({
   isBlocking: true,
   userAnswer: null,
   status: 'open',
-  createdAt: brandId({ value: AT }),
+  createdAt: AT,
 });
 
 export const LEAD_LONG_QUESTIONS: ReadonlyArray<OpenQuestion> = [

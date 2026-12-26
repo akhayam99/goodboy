@@ -3,8 +3,10 @@ export type DemoStep = {
   readonly groupId: string;
   readonly groupTitle: string;
   readonly tick: string;
-  readonly copy: string;
   readonly instruction: string;
-  readonly result: string;
+  readonly word: string | null;
+  readonly limitMs: number;
+  readonly number: number;
+  readonly total: number;
   readonly isLastOfGroup: boolean;
 };

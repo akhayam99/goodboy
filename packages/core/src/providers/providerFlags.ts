@@ -21,6 +21,7 @@ export type ProviderFlags = {
   readonly canDraftWorkBrief: boolean;
   readonly hasBrandLogo: boolean;
   readonly warmTransport: WarmTransport | null;
+  readonly canRunWithoutTools: boolean;
 };
 
 export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
@@ -41,6 +42,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: true,
     hasBrandLogo: true,
     warmTransport: 'streamJson',
+    canRunWithoutTools: true,
   },
   cursor: {
     binary: 'cursor-agent',
@@ -59,6 +61,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: true,
     warmTransport: null,
+    canRunWithoutTools: false,
   },
   codex: {
     binary: 'codex',
@@ -77,6 +80,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: true,
     hasBrandLogo: true,
     warmTransport: null,
+    canRunWithoutTools: false,
   },
   gemini: {
     binary: 'agy',
@@ -95,6 +99,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: true,
     warmTransport: null,
+    canRunWithoutTools: false,
   },
   copilot: {
     binary: 'copilot',
@@ -113,6 +118,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: true,
     warmTransport: 'acp',
+    canRunWithoutTools: true,
   },
   opencode: {
     binary: 'opencode',
@@ -131,6 +137,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: true,
     warmTransport: 'acp',
+    canRunWithoutTools: true,
   },
   openrouter: {
     binary: 'opencode',
@@ -149,6 +156,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: true,
     warmTransport: 'acp',
+    canRunWithoutTools: true,
   },
   moonshot: {
     binary: 'opencode',
@@ -167,6 +175,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: true,
     warmTransport: 'acp',
+    canRunWithoutTools: true,
   },
   custom: {
     binary: 'opencode',
@@ -185,6 +194,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: false,
     warmTransport: null,
+    canRunWithoutTools: true,
   },
   acp: {
     binary: 'goodboy-acp',
@@ -203,6 +213,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canDraftWorkBrief: false,
     hasBrandLogo: false,
     warmTransport: null,
+    canRunWithoutTools: false,
   },
 };
 

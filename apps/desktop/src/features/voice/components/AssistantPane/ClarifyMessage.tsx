@@ -33,6 +33,7 @@ export const ClarifyMessage = ({ planId, stepIndex, clarify, isInList, ports }: 
           onPick={({ index }) =>
             void useAppStore.getState().pickCandidate({ planId, stepIndex, candidateIndex: index })
           }
+          onRefuse={() => void useAppStore.getState().refuseChoice()}
         />
         <MoreWaiting count={held} />
       </div>

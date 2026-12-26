@@ -45,7 +45,7 @@ const CANT_SCOPE_EDITS: ModeSupport = {
 };
 
 const OPENCODE_TABLE: ModeSupportTable = {
-  plan: partly({ mode: 'plan', reason: 'Edits are blocked, shell commands still run' }),
+  plan: partly({ mode: 'plan', reason: 'Reads and searches only, no shell commands' }),
   dontAsk: CANT_ASK,
   default: CANT_ASK,
   acceptEdits: CANT_SCOPE_EDITS,
@@ -109,7 +109,7 @@ const MODE_SUPPORT: Record<ProviderId, ModeSupportTable> = {
     bypassPermissions: works({ mode: 'bypassPermissions' }),
   },
   cursor: {
-    plan: partly({ mode: 'plan', reason: "Plan mode hasn't been fully checked" }),
+    plan: partly({ mode: 'plan', reason: 'Reads and searches only, no shell commands' }),
     dontAsk: CANT_ASK,
     default: CANT_ASK,
     acceptEdits: CANT_SCOPE_EDITS,

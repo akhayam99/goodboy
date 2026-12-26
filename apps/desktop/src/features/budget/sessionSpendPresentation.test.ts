@@ -23,37 +23,25 @@ const limitOf = ({
 });
 
 describe('sessionSpendPresentation', () => {
-  it('reads the spend alone, compact and full, with no limit', () => {
+  it('reads the spend alone with no limit', () => {
     const shown = sessionSpendPresentation({ totalUsd: 3.47, limit: null });
 
     expect(shown.label).toBe('$3.47');
-    expect(shown.compactLabel).toBe('$3.47');
     expect(shown.sentence).toBe('$3.47 spent in this session');
   });
 
-  it('drops the cents of a whole limit in the compact form and keeps the sentence', () => {
+  it('names the spend and the limit in the label and in the sentence', () => {
     const shown = sessionSpendPresentation({ totalUsd: 0, limit: limitOf({ softCapUsd: 10 }) });
 
-    expect(shown.compactLabel).toBe('$0 / $10');
     expect(shown.label).toBe('$0 of $10.00');
     expect(shown.sentence).toBe('$0 spent of the $10.00 limit in this session');
     expect(shown.level).toBe('clear');
   });
 
-  it('keeps the cents of a limit that has them', () => {
-    const shown = sessionSpendPresentation({
-      totalUsd: 2.77,
-      limit: limitOf({ softCapUsd: 12.5 }),
-    });
-
-    expect(shown.compactLabel).toBe('$2.77 / $12.50');
-  });
-
-  it('says paused in the sentence once a pausing limit is passed, not in the compact form', () => {
+  it('says paused in the label and the sentence once a pausing limit is passed', () => {
     const shown = sessionSpendPresentation({ totalUsd: 10.2, limit: limitOf({ softCapUsd: 10 }) });
 
     expect(shown.isPaused).toBe(true);
-    expect(shown.compactLabel).toBe('$10.20 / $10');
     expect(shown.label).toBe('Paused · $10.20 of $10.00');
     expect(shown.sentence).toBe('Paused, $10.20 spent of the $10.00 limit in this session');
     expect(shown.tone).toBe('danger');

@@ -183,6 +183,7 @@ export const fakeGitlabTransport = (overrides: TransportOverrides = {}): FakeTra
       fail(overrides.writeError);
     }),
     projectMergeSettings: vi.fn(async () => overrides.settings ?? SETTINGS_JSON),
+    listBranches: vi.fn(async () => ({ names: ['main', 'release/2.4'], isCut: false })),
     searchUsers: vi.fn(async ({ query }) => {
       searches.push(query);
       return overrides.users ?? [KENJI, PRIYA, OMAR];

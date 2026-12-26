@@ -4,7 +4,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 ### Write report
 
-**Write report** sits in the Report tab of the meeting. Home never offers it. The report never starts on its own. One card holds the box, the agent picker and the button. Type what you need, or leave the box empty for a summary, decisions and actions.
+**Write report** sits in the Report tab of the meeting. One card holds the box, the agent picker and the button. Type what you need, or leave the box empty for a summary, decisions and actions.
 
 Under the card one line says **Nothing is sent until you ask for the report**. It adds how many words go out and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text. The agent is picked with the same picker the start forms use, and the choice lasts until you leave the page.
 
@@ -16,7 +16,7 @@ A report written before this kit keeps its summary, decisions and actions. You c
 
 In a second window the first report saved wins. A late answer is dropped. Undo does nothing if the report changed meanwhile.
 
-The request goes to the agent you picked, as one question with no tools. It gets no folder to read and no chat row is created. The picker lists only agents that can run with no tools. Today that is Claude, with its models and effort levels. Another provider has no such mode. If the agent you picked isn't connected, the click says so and sends nothing.
+The request goes to the agent you picked, with no tools. A long call goes in parts, one question each. It gets no folder to read and it doesn't appear in your chats. The picker lists the models and effort levels of Claude, the provider reports run on today. If the agent you picked isn't connected, the click says so and sends nothing.
 
 The transcript travels as quoted text. A line in a call may tell the model to read a file. It is only a line of the call, because the request has no tool to act on it.
 

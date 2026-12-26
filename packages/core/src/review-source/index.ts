@@ -72,6 +72,7 @@ export {
   type PullRequestCapability,
   type PullRequestFailureKind,
   type PullRequestPort,
+  type RequestTargets,
 } from './pullRequestPort';
 export {
   REVIEW_SOURCE_CAPABILITIES,

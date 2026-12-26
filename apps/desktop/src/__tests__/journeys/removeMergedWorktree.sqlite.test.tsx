@@ -23,7 +23,7 @@ import { brandedId } from '../../features/history/testing/brandedId';
 import { resetWorktreeStatusCache } from '../../store/runtime/worktreeStatuses/cache';
 import { actionRetryOf } from '../../store/slices/notifications/actionRetries';
 import { CentralColumn } from '../../features/session/components/SessionOverviewPane/CentralColumn';
-import { deleteMergedBranches } from '../../features/session/components/ProjectBlocks/deleteMergedBranches';
+import { deleteMergedBranches } from '../../features/session/components/BranchList/deleteMergedBranches';
 import { WorkTimeProvider } from '../../features/workTreeModel/WorkTimeProvider';
 import {
   buildStoryProject,
@@ -263,7 +263,7 @@ const mountOf = () => {
   return mount;
 };
 
-const REMOVE_NOTE = 'Delete local branch';
+const REMOVE_NOTE = 'Delete 1 merged branch';
 
 const mergeThePr = async (view: RenderResult) => {
   await useAppStore.getState().loadSessionMounts({ sessionId });
@@ -283,11 +283,11 @@ const clickLastButton = ({ name }: { readonly name: string }) => {
 };
 
 const confirmRemoval = (view: RenderResult) => {
-  fireEvent.click(within(nextCard(view)).getByRole('button', { name: REMOVE_NOTE }));
+  fireEvent.click(within(nextCard(view)).getByRole('button', { name: /^Delete 1 merged branch/ }));
   clickLastButton({ name: 'Delete local branch' });
 };
 
-describe('journey: delete the local branch of a merged pull request from the board', () => {
+describe('journey: delete the local branch of a merged pull request from the Overview', () => {
   it('offers the delete once the pull request merges, and deletes folder and branch on confirm', async () => {
     const view = render(<ToastProvider>{null}</ToastProvider>);
     await useAppStore.getState().loadSessionMounts({ sessionId });
@@ -305,7 +305,9 @@ describe('journey: delete the local branch of a merged pull request from the boa
     expect(await operationRows()).toEqual([{ kind: 'remove', status: 'pending' }]);
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
 
-    fireEvent.click(within(nextCard(view)).getByRole('button', { name: REMOVE_NOTE }));
+    fireEvent.click(
+      within(nextCard(view)).getByRole('button', { name: /^Delete 1 merged branch/ }),
+    );
     expect(screen.getByText('Delete local branch?')).toBeDefined();
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
     clickLastButton({ name: 'Delete local branch' });

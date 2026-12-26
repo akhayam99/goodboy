@@ -29,7 +29,7 @@ export type DiffStepsState = {
 
 const NO_GROUPS: NonNullable<ChangeTree['groups']> = [];
 const NOTHING: ReadonlySet<string> = new Set();
-const UNIT_STATES: ReadonlyArray<ViewedState> = ['checking', 'stale', 'none'];
+const UNIT_STATES: ReadonlyArray<ViewedState> = ['checking', 'stale', 'unread', 'none'];
 
 export const useDiffSteps = ({ tree, threads, viewed, activePath }: Params): DiffStepsState => {
   const [openGroupIds, setOpenGroupIds] = useState(NOTHING);

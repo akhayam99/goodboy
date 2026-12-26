@@ -12,6 +12,11 @@ export type MergeWhenGreenParams = Readonly<{
   expectedHeadSha: string;
 }>;
 
+export type RequestTargets = Readonly<{
+  names: ReadonlyArray<string>;
+  isCut: boolean;
+}>;
+
 type ChangeTargetParams = Readonly<{
   target: string;
 }>;
@@ -25,6 +30,7 @@ export type PullRequestPort = Readonly<{
     readonly query: string;
   }) => Promise<ReadonlyArray<PullRequestPerson>>;
   requestReviewers: (params: { readonly logins: ReadonlyArray<string> }) => Promise<void>;
+  listTargets: () => Promise<RequestTargets>;
   changeTarget: (params: ChangeTargetParams) => Promise<void>;
   setDraft: (params: { readonly isDraft: boolean }) => Promise<void>;
   merge: (params: {

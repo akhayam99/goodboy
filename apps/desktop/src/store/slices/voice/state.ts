@@ -47,6 +47,7 @@ export type VoiceHeardVerdict =
 
 export type VoiceHeard = {
   readonly id: string;
+  readonly answersTurnId?: string;
   readonly captureId: string | null;
   readonly said: string;
   readonly pendingWords: string;

@@ -34,7 +34,6 @@ const SHOTS = [
     scene: 'hero-desk-glass',
     window: { width: 1640, height: 1120 },
     site: 'hero',
-    readme: 'readme-hero-dark.webp',
   },
   {
     name: 'workspace',
@@ -44,15 +43,6 @@ const SHOTS = [
     after: [pinBelowTop({ selector: 'section[aria-label="Projects"]', topPx: 157 })],
     region: sheetRegion({ indexes: [0] }),
     site: 'workspace',
-    readme: 'readme-workspace-dark.webp',
-  },
-  {
-    name: 'overview',
-    scene: 'workspace-overview',
-    window: { width: 1440, height: 940 },
-    scale: 4,
-    region: sheetRegion({ indexes: [0] }),
-    readme: 'readme-workspace-overview-dark.webp',
   },
   {
     name: 'team',
@@ -66,7 +56,6 @@ const SHOTS = [
     ],
     region: sheetRegion({ indexes: [1] }),
     site: 'team',
-    readme: 'readme-team-dark.webp',
   },
   {
     name: 'weight',
@@ -75,7 +64,6 @@ const SHOTS = [
     after: [hideSettingsChrome(), scrollToText({ text: 'Models by weight' })],
     region: sheetRegion({ indexes: [0] }),
     site: 'weight',
-    readme: 'readme-weight-dark.webp',
   },
   {
     name: 'report',
@@ -85,7 +73,6 @@ const SHOTS = [
     after: [scrollToTop()],
     region: sheetRegion({ indexes: [0] }),
     site: 'report',
-    readme: 'readme-report-dark.webp',
   },
   {
     name: 'review',
@@ -94,7 +81,6 @@ const SHOTS = [
     scale: 4,
     region: selectorRegion({ selector: 'aside[aria-label="Comment drawer"]' }),
     site: 'review',
-    readme: 'readme-review-dark.webp',
   },
   {
     name: 'calendar',
@@ -102,7 +88,6 @@ const SHOTS = [
     window: { width: 1500, height: 930 },
     region: sheetRegion({ indexes: [1, 2] }),
     site: 'calendar',
-    readme: 'readme-meetings-dark.webp',
   },
   {
     name: 'desk',

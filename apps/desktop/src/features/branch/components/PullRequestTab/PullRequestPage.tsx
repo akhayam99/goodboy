@@ -117,6 +117,7 @@ export const PullRequestPage = ({
       runningChecks: facts.runningChecks,
     },
     reviewers: [...reviewers.people, ...reviewers.bots.filter((bot) => bot.state !== 'commented')],
+    changesRequestedBy: facts.changesRequestedBy,
     readiness,
     hasConflicts: facts.hasConflicts,
     mergeWord,

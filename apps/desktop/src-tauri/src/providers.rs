@@ -16,6 +16,7 @@ pub(crate) mod cli_args;
 pub(crate) mod cli_probe;
 pub(crate) mod launch_guard;
 pub(crate) mod once_allows;
+pub(crate) mod read_only_hold;
 pub(crate) mod role_tools;
 pub(crate) mod spec;
 pub mod test_connection;

@@ -21,6 +21,7 @@ type Result = {
   readonly settled: ReadonlyArray<SettledRow>;
   readonly isReading: boolean;
   readonly failedMountIds: ReadonlySet<MountId>;
+  readonly retryingMountIds: ReadonlySet<MountId>;
   readonly retryMountRead: SessionMoves['retryMountRead'];
 };
 
@@ -36,6 +37,7 @@ export const useNextCards = ({ session, model, autoTargets }: Params): Result =>
     settled,
     isReading,
     failedMountIds,
+    retryingMountIds,
     retryMountRead,
   } = useSessionMoves({
     session,
@@ -64,5 +66,13 @@ export const useNextCards = ({ session, model, autoTargets }: Params): Result =>
     [autoTargets, isHidden, model.owners, suggestions, transcriptOwned],
   );
 
-  return { cards, actionsFor, settled, isReading, failedMountIds, retryMountRead };
+  return {
+    cards,
+    actionsFor,
+    settled,
+    isReading,
+    failedMountIds,
+    retryingMountIds,
+    retryMountRead,
+  };
 };

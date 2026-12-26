@@ -134,4 +134,17 @@ describe('a guessed issue step lands on the command that owns the key', () => {
       retarget({ commandId: 'session.open', name: 'session', spoken: 'webhooks' }).commandId,
     ).toBe('session.open');
   });
+
+  it('opens the session whose title holds a word that only looks like an issue key', () => {
+    const exportsRead = aSession({ goal: 'Read UTF-8 and ISO-8859 exports' });
+    store.setState({ sessions: [S, exportsRead] });
+    const spoken = 'Read UTF-8 and ISO-8859 exports';
+
+    expect(retarget({ commandId: 'session.open', name: 'session', spoken }).commandId).toBe(
+      'session.open',
+    );
+    expect(
+      retarget({ commandId: 'session.open', name: 'session', spoken: 'har-42' }).commandId,
+    ).toBe('record.openSession');
+  });
 });

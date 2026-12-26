@@ -106,6 +106,16 @@ export const STUDIO_META = {
     railWidth: 'standard',
     canHostDrawer: true,
   },
+  mail: {
+    icon: CONCEPT_ICONS.mail,
+    tone: CONCEPT_TONE.mail,
+    title: NAMES.mail,
+    close: 'none',
+    tier: 'column',
+    page: 'mail',
+    skeleton: { shape: 'rows', hasRail: false },
+    canHostDrawer: true,
+  },
   calendar: {
     icon: CONCEPT_ICONS.calendar,
     tone: CONCEPT_TONE.calendar,

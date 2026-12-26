@@ -29,6 +29,7 @@ import { TERMINAL_TAB_KIND } from './kinds/terminalTab';
 import { BROWSER_TAB_KIND } from './kinds/browserTab';
 import { NEW_FORM_KIND } from './kinds/newForm';
 import { TASK_LIST_KIND } from './kinds/taskList';
+import { MAIL_KIND } from './kinds/mail';
 import { VOICE_CHAT_KIND } from './kinds/voiceChat';
 import { WORKFLOW_LIST_KIND } from './kinds/workflowList';
 import { NOTIFICATIONS_KIND } from './kinds/notifications';
@@ -239,6 +240,8 @@ const bindKind = ({ state, target }: TargetParams): BoundObject | null => {
       return bind({ definition: NEW_FORM_KIND, state, target });
     case 'taskList':
       return bind({ definition: TASK_LIST_KIND, state, target });
+    case 'mail':
+      return bind({ definition: MAIL_KIND, state, target });
     case 'voice':
       return bind({ definition: VOICE_CHAT_KIND, state, target });
     case 'workflowList':

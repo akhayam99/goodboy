@@ -65,7 +65,7 @@ const RUN_TIMEOUT_MS = 40 * 60 * 1000;
 const MIN_PASS_RATE = 0.95;
 const MAX_WRONG_ACTION_RATE = 0.01;
 const MIN_CORE_RATE = 0.98;
-const LOOP_PREFIX = 'You are the assistant of a developer';
+const LOOP_PREFIX = 'You are Goodboy, the assistant';
 const FOLD_PREFIX = 'You keep a short running summary';
 const YES: Readonly<Record<string, string>> = { it: 'sì', en: 'yes' };
 

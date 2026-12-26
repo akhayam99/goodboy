@@ -8,6 +8,7 @@ export const SEARCH_HINTS: Readonly<Record<string, string>> = {
   artifacts: 'artifacts coding agents write',
   board: 'see every coding agent task by stage',
   'branch-history': 'fold, reword and drop git commits',
+  mail: 'see what needs you in your mailbox',
   meetings: 'notes and transcripts kept on your Mac',
   'meeting-report': 'decisions and actions from a call',
   transcription: 'turn a call into text on your Mac',

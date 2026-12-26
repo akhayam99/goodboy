@@ -61,4 +61,5 @@ export type VoiceTurnInput = {
   readonly isTainted: boolean;
   readonly sentResults?: number;
   readonly isSpoken?: boolean;
+  readonly isOpenMic?: boolean;
 };

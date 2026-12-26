@@ -54,7 +54,26 @@ const send = async ({ event, payload = null }: SendParams): Promise<void> => {
 };
 
 const ask = (count: number): Promise<void> =>
-  send({ event: 'goodboy://quit-ask', payload: { count } });
+  send({ event: 'goodboy://quit-ask', payload: { id: 7, count } });
+
+type WorkParams = {
+  readonly cancelTurnConfirmed: () => Promise<CancelOutcome>;
+};
+
+const workInThisWindow = ({ cancelTurnConfirmed }: WorkParams): void => {
+  useAppStore.setState({
+    sessions: [session],
+    sessionPhaseRuns: { [session.id]: [agent] },
+    agentTurnState: {
+      [agent.id]: {
+        kind: 'running',
+        runId: brandId<ProviderRunId>({ value: 'run-first' }),
+        startedAt: AT,
+      },
+    },
+    cancelTurnConfirmed,
+  });
+};
 
 const calledCommands = (): ReadonlyArray<string> =>
   storySpies.tauriInvoke.mock.calls.map(([command]) => String(command));
@@ -88,7 +107,7 @@ describe('the question before Goodboy quits', () => {
 
     screen.getByRole('dialog', { name: '3 agents still at work' });
     screen.getByRole('button', { name: 'Stop 3 agents and quit' });
-    expect(calledCommands()).toContain('app_quit_claim');
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('app_quit_claim', { id: 7 });
   });
 
   it('counts one agent as one agent', async () => {
@@ -127,23 +146,46 @@ describe('the question before Goodboy quits', () => {
     screen.getByRole('button', { name: 'Stop 2 agents and quit' });
   });
 
+  it('keeps quiet when an agent is still at work, so the app waits its five seconds', async () => {
+    const cancelTurnConfirmed = vi.fn(async (): Promise<CancelOutcome> => ({
+      outcome: 'still_running',
+      exitedAt: null,
+    }));
+    workInThisWindow({ cancelTurnConfirmed });
+    render(<AppQuitSheet />);
+
+    await send({ event: 'goodboy://quit-stop' });
+
+    await waitFor(() => expect(cancelTurnConfirmed).toHaveBeenCalled());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(calledCommands()).not.toContain('app_quit_stopped');
+  });
+
+  it('keeps quiet when stopping the agents fails', async () => {
+    const reportError = vi.fn(async () => undefined);
+    useAppStore.setState({ reportError });
+    const cancelTurnConfirmed = vi.fn(() => Promise.reject(new Error('the app is busy')));
+    workInThisWindow({ cancelTurnConfirmed });
+    render(<AppQuitSheet />);
+
+    await send({ event: 'goodboy://quit-stop' });
+
+    await waitFor(() => expect(cancelTurnConfirmed).toHaveBeenCalled());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(calledCommands()).not.toContain('app_quit_stopped');
+  });
+
   it('stops the agents of this window as stopped by you, then tells the app', async () => {
     const cancelTurnConfirmed = vi.fn(async (): Promise<CancelOutcome> => ({
       outcome: 'exited',
       exitedAt: AT,
     }));
-    useAppStore.setState({
-      sessions: [session],
-      sessionPhaseRuns: { [session.id]: [agent] },
-      agentTurnState: {
-        [agent.id]: {
-          kind: 'running',
-          runId: brandId<ProviderRunId>({ value: 'run-first' }),
-          startedAt: AT,
-        },
-      },
-      cancelTurnConfirmed,
-    });
+    workInThisWindow({ cancelTurnConfirmed });
     render(<AppQuitSheet />);
 
     await send({ event: 'goodboy://quit-stop' });
