@@ -97,8 +97,8 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
 
 1. **The workspace head** (`WorkspaceIdentityRow`): the tile with the name beside
    it. ⌘O or a click opens a dialog right of the sidebar (`SHELL_RAIL_POPOVER`)
-   with Home, Workflows and Impact, then the switcher; ⌘1 to ⌘9 switch without it.
-2. **The places** (the Places group, with no label on screen): Board (⌘⇧H), Tasks, Chat, Calendar and Accounts,
+   with Impact, then the switcher; ⌘1 to ⌘9 switch without it.
+2. **The places** (the Places group, with no label on screen): Home (⌃1), Board (⌘⇧H), Tasks, Chat, Calendar and Accounts,
    one row each, the same gap, never a line. Each place declares its `group` and its
    `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
    `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
@@ -131,7 +131,7 @@ Ports has no row (`home: 'menu'` in `destinations.ts`).
   activity. While a switch loads the word names the target and the mark is busy; a
   failed switch stays on the target and says `Couldn't open {name}.` with **Retry**.
 - **One lit row, always one**, from the column place through `railRowOf`. A session
-  lights its own row, New session lights while the draft is open, and Home and the
+  lights its own row, New session lights while the draft is open, Home lights Home, and the
   pages with no row of their own (Impact, Notifications, Help, New workspace) light
   the workspace row. It is the light pill of the design system, and nothing else uses
   that look. A click on the lit place does nothing, but for the workspace row, which

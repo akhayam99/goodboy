@@ -54,7 +54,7 @@ beforeAll(async () => {
   await import('../../../features/session/components/SessionWorkspace/parts/FilesPane');
 });
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
+const WORKSPACE_DOORS: ReadonlyArray<string> = ['impact'];
 
 const workspaceDoorIn = (id: string): HTMLElement => {
   const existing = screen.queryByTestId(`workspace-door-${id}`);

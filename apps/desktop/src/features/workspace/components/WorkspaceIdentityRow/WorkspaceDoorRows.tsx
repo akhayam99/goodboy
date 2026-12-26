@@ -2,21 +2,17 @@ import { ICON_SIZE, SelectableRow } from '@goodboy/ui';
 import { destinationOf } from '../../../../shared/navigation/destinationOf';
 
 type Props = {
-  readonly onOpenHome: () => void;
   readonly onOpenImpact: () => void;
   readonly onClose: () => void;
 };
 
 type DoorParams = {
-  readonly id: 'home' | 'impact';
+  readonly id: 'impact';
   readonly open: () => void;
 };
 
-export const WorkspaceDoorRows = ({ onOpenHome, onOpenImpact, onClose }: Props) => {
-  const doors: ReadonlyArray<DoorParams> = [
-    { id: 'home', open: onOpenHome },
-    { id: 'impact', open: onOpenImpact },
-  ];
+export const WorkspaceDoorRows = ({ onOpenImpact, onClose }: Props) => {
+  const doors: ReadonlyArray<DoorParams> = [{ id: 'impact', open: onOpenImpact }];
   return (
     <>
       <div role="group" aria-label="Workspace" className="flex flex-col gap-0.5 p-1">

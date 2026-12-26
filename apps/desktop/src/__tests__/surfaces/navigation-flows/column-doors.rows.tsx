@@ -24,7 +24,7 @@ import {
 
 let clipboardWrites: Array<string> = [];
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
+const WORKSPACE_DOORS: ReadonlyArray<string> = ['impact'];
 
 const workspaceDoorIn = (id: string): HTMLElement => {
   const existing = screen.queryByTestId(`workspace-door-${id}`);
@@ -58,6 +58,7 @@ const openHelpPanel = async (): Promise<void> => {
 };
 
 const DOOR_ORDER: ReadonlyArray<string> = [
+  'home',
   'board',
   'inbox',
   'chat',

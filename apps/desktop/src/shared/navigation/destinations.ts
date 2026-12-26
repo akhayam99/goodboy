@@ -83,6 +83,7 @@ export const CHORD_PLACE_ORDER: ReadonlyArray<(typeof PLACE_ORDER)[number]> = PL
 );
 
 export const RAIL_ORDER = [
+  'home',
   'board',
   'inbox',
   'chat',
@@ -104,7 +105,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     label: NAMES.home,
     icon: CONCEPT_ICONS.home,
     menuId: 'menu.home',
-    home: 'workspace',
+    home: 'column',
     scope: 'workspace',
     aliases: ['Go to Home', 'Dashboard'],
     group: 'daily',

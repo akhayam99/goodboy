@@ -111,12 +111,7 @@ const renderMark = () =>
   render(
     <ToastProvider>
       <ShellRail label="Places" form="wide">
-        <WorkspaceIdentityRow
-          isCurrent={false}
-          isStandIn={false}
-          onOpenHome={vi.fn()}
-          onOpenImpact={vi.fn()}
-        />
+        <WorkspaceIdentityRow isCurrent={false} onOpenImpact={vi.fn()} />
       </ShellRail>
     </ToastProvider>,
   );
@@ -361,12 +356,7 @@ describe('WorkspaceIdentityRow', () => {
       render(
         <div data-testid="clip" style={{ width: 320, overflow: 'hidden' }}>
           <ShellRail label="Places" form="wide">
-            <WorkspaceIdentityRow
-              isCurrent={false}
-              isStandIn={false}
-              onOpenHome={vi.fn()}
-              onOpenImpact={vi.fn()}
-            />
+            <WorkspaceIdentityRow isCurrent={false} onOpenImpact={vi.fn()} />
           </ShellRail>
         </div>,
       );

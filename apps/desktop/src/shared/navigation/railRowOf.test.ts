@@ -5,7 +5,7 @@ import { railRowOf, type RailRow } from './railRowOf';
 
 const ROWS: ReadonlyArray<readonly [ColumnPlace, RailRow]> = [
   [null, 'session'],
-  ['home', 'workspace'],
+  ['home', 'home'],
   ['impact', 'workspace'],
   ['help', 'workspace'],
   ['mail', 'workspace'],

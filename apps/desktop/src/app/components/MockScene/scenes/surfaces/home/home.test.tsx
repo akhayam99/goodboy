@@ -54,7 +54,7 @@ afterEach(async () => {
 
 describe('the Home place scenes', () => {
   it.each(Object.entries(HOME_PLACE_SCENES).filter(([id]) => id.startsWith('home-place')))(
-    'shows Home with no rail door in %s, with its page guide button and no usage or spend card',
+    'shows Home with its row lit in %s, with its page guide button and no usage or spend card',
     async (_id, Scene) => {
       render(
         <ToastProvider>
@@ -64,7 +64,9 @@ describe('the Home place scenes', () => {
 
       await screen.findByRole('heading', { name: 'Home' }, WAIT);
 
-      expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Home' }).getAttribute('aria-current')).toBe(
+        'page',
+      );
       await waitFor(() =>
         expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull(),
       );
@@ -164,7 +166,7 @@ describe('the Home place scenes', () => {
     expect(document.querySelectorAll('[data-widget-resize]').length).toBeGreaterThan(0);
   });
 
-  it('opens the name menu on the busy Home with Home and Impact doors and no Workflows row', async () => {
+  it('opens the name menu on the busy Home with the Impact door and no Home or Workflows row', async () => {
     const Scene = HOME_PLACE_SCENES['home-busy'];
 
     render(
@@ -175,7 +177,7 @@ describe('the Home place scenes', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Switch workspace/ }, WAIT));
     await screen.findByLabelText('Open Workspace', undefined, WAIT);
-    screen.getByTestId('workspace-door-home');
+    expect(screen.queryByTestId('workspace-door-home')).toBeNull();
     screen.getByTestId('workspace-door-impact');
     expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
   });

@@ -66,6 +66,9 @@ type OpenDoorParams = {
 
 export const openColumnDoor = ({ id, actions }: OpenDoorParams): void => {
   switch (id) {
+    case 'home':
+      actions.openHome();
+      return;
     case 'board':
       actions.openBoard();
       return;

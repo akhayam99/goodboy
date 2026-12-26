@@ -53,8 +53,6 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
           <div className="flex w-full shrink-0 flex-col gap-tight">
             <WorkspaceIdentityRow
               isCurrent={place === 'workspace'}
-              isStandIn={columnPlace !== 'home'}
-              onOpenHome={actions.openHome}
               onOpenImpact={actions.openImpact}
             />
             <NewSessionRow isCurrent={place === 'new'} />

@@ -23,8 +23,9 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the six places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
+  it('lists the seven places in rail order, Home first, with no Workflows, Impact, tool or Ports door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
+      'Home',
       'Board',
       'Tasks',
       'Chat',
@@ -36,6 +37,7 @@ describe('the column doors', () => {
 
   it('puts every day first, then set up', () => {
     expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',
@@ -131,6 +133,7 @@ describe('the column doors', () => {
 
   it('gives each door the place chord of its position in the rail, none for Workspace', () => {
     expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
+      'place.1',
       'place.2',
       'place.3',
       'place.4',

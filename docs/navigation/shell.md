@@ -245,7 +245,7 @@ window, so words only drop under zoom.
 - The popover reads top to bottom: the current workspace in its own row (its
   folder count (`folderCountLabel`), the only gear into Workspace settings,
   **Add project** (the folder picker, then an undo toast) and **Manage folders**),
-  the Home, Workflows and Impact doors, the **Projects** section, then **Switch
+  the Impact door, the **Projects** section, then **Switch
   workspace** with `Search workspaces` (name and folder path) over the other
   workspaces. The foot holds one **New workspace**, which opens the one form.
 - **Projects** (`RepoEntry`, drawn by `RepoEntryPanel`) is where repositories live,
