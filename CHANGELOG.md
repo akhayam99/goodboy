@@ -12,6 +12,29 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.67.2
+
+This release brings back the colours that say how your work stands, and the trace of what was done in a session.
+
+### Improved
+
+#### State at a glance
+<!-- gb area=app image=state-colours pr=0000 -->
+
+A draft is gray, a pull request in review green, one in the merge queue amber, a merged one purple and a closed one red, everywhere in the app. Board cards show the size of the change, the checks and who is at work. The buttons for theme and glass are back in the top bar.
+
+#### The trace of a session
+<!-- gb area=sessions image=session-trace pr=0000 -->
+
+Activity shows again each thing that was done: runs, commits, pushes, reviews and merges, when, by whom and with what result. Each branch says its state and how many lines it adds and removes.
+
+### Fixed
+- Fixed updates that failed with "403 Forbidden" on a shared network. <!-- gb area=app pr=0000 -->
+- Fixed Merge when green, which merged at once on a branch with no required check. <!-- gb area=review pr=0000 -->
+- Fixed questions and menus that opened under a browser page. <!-- gb area=app pr=0000 -->
+- Fixed the Agents tab of a run: same width as the chat, and each row says who did what. <!-- gb area=agents pr=0000 -->
+- Fixed the corners of calendar events and Home cards that covered each other. <!-- gb area=app pr=0000 -->
+
 ## Goodboy v0.67.1
 
 This release makes Goodboy calmer: questions wait in the chat where they came up, and the Board and the session page say one thing once.
