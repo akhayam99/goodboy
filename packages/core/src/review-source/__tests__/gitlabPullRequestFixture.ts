@@ -29,12 +29,19 @@ export const OMAR = person({ id: 4, username: 'omar-t', name: 'Omar Tan' });
 export const KENJI = person({ id: 7, username: 'kenji-w', name: 'Kenji Watanabe' });
 export const PRIYA = person({ id: 8, username: 'priya-n', name: 'Priya Nair' });
 
+const ON_A_LINE = {
+  newPath: 'src/webhooks/applyWebhook.ts',
+  oldPath: null,
+  newLine: 26,
+  oldLine: null,
+} as const;
+
 const noteOf = (
   note: Partial<GitlabDiscussionPayload['notes'][number]> & { readonly id: number },
 ): GitlabDiscussionPayload['notes'][number] => ({
   body: 'Does this also cover refunds?',
   isSystem: false,
-  isResolvable: false,
+  position: null,
   author: OMAR,
   createdAt: '2026-10-05T10:00:00Z',
   ...note,
@@ -43,7 +50,7 @@ const noteOf = (
 export const DISCUSSIONS_JSON: ReadonlyArray<GitlabDiscussionPayload> = [
   { id: 'plain', notes: [noteOf({ id: 11 })] },
   { id: 'system', notes: [noteOf({ id: 12, isSystem: true, body: 'added 2 commits' })] },
-  { id: 'on-a-line', notes: [noteOf({ id: 13, isResolvable: true, body: 'Cap this retry' })] },
+  { id: 'on-a-line', notes: [noteOf({ id: 13, position: ON_A_LINE, body: 'Cap this retry' })] },
 ];
 
 export const MR_JSON: GitlabMergeRequestPayload = {

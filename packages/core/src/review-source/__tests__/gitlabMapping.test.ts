@@ -40,11 +40,12 @@ describe('gitlabThreadsOf', () => {
     expect(threads.map((thread) => thread.isResolved)).toEqual([false, true]);
   });
 
-  it('skips discussions with no resolvable note and drops system notes', () => {
+  it('keeps the discussions on a line, resolvable or not, and drops system notes', () => {
     const threads = gitlabThreadsOf({
       mrUrl: null,
       discussions: [
-        { id: 'plain', individualNote: true, notes: [note({ resolvable: false })] },
+        { id: 'plain', individualNote: true, notes: [note({ position: null })] },
+        { id: 'answered', individualNote: false, notes: [note({ id: 3, position: null })] },
         {
           id: 'diff',
           individualNote: false,

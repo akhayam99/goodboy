@@ -25,6 +25,7 @@ import {
   type WriteCommentParams,
 } from './pullRequestPort';
 import { HOST_CAPABILITIES } from './hostCapabilities';
+import { isGitlabLineThread, type GitlabNotePosition } from './isGitlabLineThread';
 import { REVIEW_SOURCE_CAPABILITIES, type ReviewSourceCapabilities } from './types';
 
 export type GitlabPersonPayload = Readonly<{
@@ -93,7 +94,7 @@ export type GitlabNotePayload = Readonly<{
   id: number;
   body: string;
   isSystem: boolean;
-  isResolvable: boolean;
+  position: GitlabNotePosition | null;
   author: GitlabPersonPayload | null;
   createdAt: string;
 }>;
@@ -368,7 +369,7 @@ const plainNotesOf = ({
   mrUrl,
 }: PlainNotesParams): ReadonlyArray<PullRequestComment> =>
   discussions
-    .filter((discussion) => !discussion.notes.some((note) => note.isResolvable))
+    .filter((discussion) => !isGitlabLineThread(discussion))
     .flatMap((discussion) =>
       discussion.notes
         .filter((note) => !note.isSystem)

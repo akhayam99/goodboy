@@ -1,6 +1,7 @@
 import type { PrComment } from '@goodboy/types';
 import { commitLinkOf } from './commitLink';
 import { gitlabPullRequestPort, type GitlabPullRequestTransport } from './gitlabPullRequestPort';
+import { isGitlabLineThread, type GitlabNotePosition } from './isGitlabLineThread';
 import { REVIEW_SOURCE_CAPABILITIES, type ReviewSource, type ReviewSourceThread } from './types';
 
 export const GITLAB_THREAD_PREFIX = 'gitlab:';
@@ -13,12 +14,7 @@ export type GitlabReviewNote = Readonly<{
   createdAt: string;
   resolvable: boolean;
   resolved: boolean | null;
-  position: Readonly<{
-    newPath: string | null;
-    oldPath: string | null;
-    newLine: number | null;
-    oldLine: number | null;
-  }> | null;
+  position: GitlabNotePosition | null;
 }>;
 
 export type GitlabReviewDiscussion = Readonly<{
@@ -99,7 +95,7 @@ export const gitlabThreadsOf = ({
 }): ReadonlyArray<ReviewSourceThread> =>
   discussions.flatMap((discussion): ReadonlyArray<ReviewSourceThread> => {
     const notes = discussion.notes.filter((note) => !note.system);
-    if (!notes.some((note) => note.resolvable)) {
+    if (!isGitlabLineThread({ notes })) {
       return [];
     }
     const threadId = gitlabThreadId({ discussionId: discussion.id });
