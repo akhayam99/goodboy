@@ -288,7 +288,9 @@ One rule decides the step, the line, the list and the merge action
 
 - Blockers: a merged, closed, queued or draft pull request, conflicts, checks
   unknown, failing or running, changes requested, a required review, a write
-  already running, and commits not on origin (`unpushed` in `MergeReadinessFacts`,
+  already running, GitLab's rule that every comment is resolved (`isMrHeldByThreads`:
+  `discussions_not_resolved`, or `blocking_discussions_resolved` false; a comment on no
+  line counts, so the list offers `Open on GitLab`), and commits not on origin (`unpushed` in `MergeReadinessFacts`,
   from the push's status: the list reads `3 commits are only on this Mac` and `⋯` shows
   the reason). `useSessionDiff` follows the status cache (`subscribe`), so a push
   reopens the merge without a reload.

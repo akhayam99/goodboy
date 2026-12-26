@@ -641,6 +641,12 @@ pub struct GitlabMergeRequestFields {
     pub created_at: Option<String>,
     #[serde(alias = "detailed_merge_status", default)]
     pub detailed_merge_status: Option<String>,
+    #[serde(
+        rename = "hasResolvedBlockingDiscussions",
+        alias = "blocking_discussions_resolved",
+        default
+    )]
+    pub blocking_discussions_resolved: Option<bool>,
     #[serde(alias = "head_pipeline", default)]
     pub head_pipeline: Option<GitlabHeadPipeline>,
 }

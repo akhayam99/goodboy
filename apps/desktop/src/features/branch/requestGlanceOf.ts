@@ -15,6 +15,7 @@ export type RequestGlanceFacts = {
   readonly checks: PullRequestChecks;
   readonly review: PullRequestState['reviewDecision'];
   readonly isMergeable: boolean | null;
+  readonly isHeldByThreads?: boolean;
   readonly isChecksAbsent?: boolean;
   readonly isReviewOptional?: boolean;
   readonly host?: PullRequestHost;
@@ -67,7 +68,11 @@ const glanceStepOf = ({ facts }: FactsParams): BranchStep => {
   const hasConflicts = facts.isMergeable === false;
   const readiness = evaluatePrMergeReadiness({
     facts: {
-      pr: { baseBranch: facts.base ?? 'main', mergeable: facts.isMergeable ?? true },
+      pr: {
+        baseBranch: facts.base ?? 'main',
+        mergeable: facts.isMergeable ?? true,
+        isHeldByThreads: facts.isHeldByThreads === true,
+      },
       phase: PHASE[facts.state],
       checks,
       failingChecks: [],
@@ -117,6 +122,7 @@ export const requestGlanceOf = ({ facts }: FactsParams): RequestVerdict =>
       host: facts.host ?? 'github',
       base: facts.base ?? 'main',
       comments: facts.openThreads ?? 0,
+      isHeldByThreads: facts.isHeldByThreads === true,
       checks: checksPhaseOf({ facts }),
       failingChecks: facts.failingChecks ?? 0,
       review: facts.review,

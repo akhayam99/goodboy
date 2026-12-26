@@ -13,5 +13,6 @@ export const pullRequestWordOf = ({ pr }: Params): string =>
       checks: pr.checks,
       review: pr.reviewDecision,
       isMergeable: pr.mergeable,
+      isHeldByThreads: pr.isHeldByThreads === true,
     },
   }).short;

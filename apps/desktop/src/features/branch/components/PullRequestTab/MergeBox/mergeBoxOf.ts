@@ -106,7 +106,7 @@ const commentsRowOf = ({
       steps: own,
     });
   }
-  return unresolved === 0
+  return unresolved === 0 || facts.isHeldByThreads
     ? null
     : listRowOf({
         id: 'comments',
@@ -195,6 +195,21 @@ const onlineRowOf = ({ facts, steps }: MergeBoxParams): MergeBoxRow | null =>
         opens: 'commits',
         steps: steps.filter((step) => step === 'bringIn'),
       });
+
+const threadsRowOf = ({ facts, unresolved }: MergeBoxParams): MergeBoxRow | null =>
+  facts.isHeldByThreads
+    ? listRowOf({
+        id: 'threads',
+        glyph: 'comments',
+        title: `${REVIEW_SOURCE_LABEL[facts.host]} wants every comment resolved`,
+        detail:
+          unresolved > 0
+            ? `${countNoun({ count: unresolved, one: 'open comment' })} on files`
+            : `Still open on ${REVIEW_SOURCE_LABEL[facts.host]}, not on a line`,
+        tone: 'warning',
+        opens: unresolved > 0 ? 'comments' : 'pr',
+      })
+    : null;
 
 const conflictsRowOf = ({ facts, steps, conflictPaths }: MergeBoxParams): MergeBoxRow | null => {
   if (facts.isStopOpen) {
@@ -386,6 +401,7 @@ const NOTHING: MergeBox = { rows: [], passing: [] };
 const ROWS = [
   workRowOf,
   commentsRowOf,
+  threadsRowOf,
   onlineRowOf,
   pushRowOf,
   conflictsRowOf,

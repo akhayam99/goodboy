@@ -108,6 +108,7 @@ export const requestVerdictFactsOf = ({
     settledAge: settledAgeOf({ pr, state, now }),
     commentsRead: facts.commentsRead ?? 'read',
     comments: facts.commentsNeedYou,
+    isHeldByThreads: pr.isHeldByThreads === true,
     waitingFixes: comments.waitingFixes,
     checks: facts.checks,
     failingChecks: facts.failingChecks.length,
