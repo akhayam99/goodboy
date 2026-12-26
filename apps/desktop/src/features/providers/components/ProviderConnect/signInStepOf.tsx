@@ -123,6 +123,9 @@ export const signInStepOf = ({
       return unreachable;
     }
   }
+  if (proof.isSignedIn && !proof.isVerified && connect.phase !== 'success') {
+    return { id: ID, status: 'done', title: `${label} keeps its own sign in` };
+  }
   if (proof.isSignedIn) {
     return {
       id: ID,

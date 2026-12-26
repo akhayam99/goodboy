@@ -65,6 +65,8 @@ export type ProviderConnectState = {
   readonly identity: string | null;
   readonly errorTail: string | null;
   readonly startedAt: number | null;
+  readonly brokenPath: string | null;
+  readonly wasReady: boolean;
 };
 
 export const IDLE_CONNECT: ProviderConnectState = {
@@ -76,6 +78,8 @@ export const IDLE_CONNECT: ProviderConnectState = {
   identity: null,
   errorTail: null,
   startedAt: null,
+  brokenPath: null,
+  wasReady: false,
 };
 
 export type ProviderConnectMap = Readonly<Record<ProviderId, ProviderConnectState>>;
@@ -92,6 +96,9 @@ export const INITIAL_CONNECT_MAP: ProviderConnectMap = {
   custom: IDLE_CONNECT,
   acp: IDLE_CONNECT,
 };
+
+export const UNFINISHED_CONNECT_PHASES: ReadonlySet<ProviderConnectPhase> =
+  new Set<ProviderConnectPhase>(['failed', 'blocked', 'cancelled', 'finished-unverified']);
 
 export const ACTIVE_CONNECT_PHASES: ReadonlySet<ProviderConnectPhase> =
   new Set<ProviderConnectPhase>([

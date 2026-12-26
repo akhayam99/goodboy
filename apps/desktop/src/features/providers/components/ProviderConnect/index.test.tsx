@@ -142,6 +142,24 @@ describe('an agent that is not on this Mac', () => {
     });
   });
 
+  it('says which copy runs when the install worked and it still does not start', () => {
+    const path = '/mock/npm/bin/claude';
+    seed({
+      version: null,
+      failed: { error: 'exited with 127', errorKind: 'exit' },
+      connect: { phase: 'failed', step: 'install', brokenPath: path },
+    });
+    const refreshProviders = vi.fn(async () => undefined);
+    store.setState({ refreshProviders });
+    mount();
+
+    screen.getByText("Claude still doesn't start");
+    screen.getByText(`The copy that runs is ${path}. Remove it if it is old.`);
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(refreshProviders).toHaveBeenCalledOnce();
+    expect(store.getState().providerConnect.anthropic.phase).toBe('idle');
+  });
+
   it('can be stopped while it installs', () => {
     seed({ version: null, connect: { phase: 'working', step: 'install' } });
     mount();

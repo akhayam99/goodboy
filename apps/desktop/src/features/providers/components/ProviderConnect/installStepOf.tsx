@@ -46,6 +46,21 @@ export const installStepOf = ({
       ),
     };
   }
+  if (isInstallRun && connect.phase === 'failed' && connect.brokenPath !== null) {
+    return {
+      id: ID,
+      status: 'broken',
+      title: `${label} still doesn't start`,
+      help: `The copy that runs is ${connect.brokenPath}. Remove it if it is old.`,
+      body: (
+        <div className="flex min-w-0 flex-wrap gap-tight">
+          <Button size="sm" onClick={onCheck}>
+            Check again
+          </Button>
+        </div>
+      ),
+    };
+  }
   if (isInstallRun && connect.phase === 'failed') {
     return {
       id: ID,

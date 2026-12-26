@@ -89,7 +89,16 @@ export const ProviderConnect = ({
   const signInAgent = () => void connectProvider({ providerId, step: 'login' });
   const installAgent = () => void connectProvider({ providerId, step: 'install' });
   const cancel = () => void cancelProviderConnect(providerId);
-  const check = () => void refreshProviders({ isFresh: true });
+  const check = () => {
+    if (connect.brokenPath !== null) {
+      dismissProviderConnect(providerId);
+    }
+    void refreshProviders({ isFresh: true });
+  };
+  const useAnyway = () => {
+    dismissProviderConnect(providerId);
+    onDone();
+  };
   const isInstalled =
     facts.install.kind === 'ready' &&
     (step !== 'install' || connect.phase === 'idle' || connect.phase === 'cancelled');
@@ -149,6 +158,7 @@ export const ProviderConnect = ({
         readyStepOf({
           facts,
           isReached: signIn.status === 'done',
+          onUseAnyway: useAnyway,
           onSignIn: signInAgent,
           onCheck: check,
         }),

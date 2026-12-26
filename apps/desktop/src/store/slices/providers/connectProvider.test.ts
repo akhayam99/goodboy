@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
+import type { ProviderStatus } from '../../../features/providers/providers';
 import { cancelProviderConnect } from './cancelProviderConnect';
 import { connectProvider } from './connectProvider';
 import {
@@ -78,10 +79,13 @@ type Harness = {
     readonly authState: string;
     readonly identity: string | null;
     readonly reason?: { readonly kind: string };
+    readonly status?: Partial<ProviderStatus>;
   }) => void;
   readonly identity: () => string | null;
   readonly errorTail: () => string | null;
   readonly authUrl: () => string | null;
+  readonly brokenPath: () => string | null;
+  readonly wasReady: () => boolean;
 };
 
 const harness = (): Harness => {
@@ -90,7 +94,7 @@ const harness = (): Harness => {
     providerLifecycle: { ...INITIAL_LIFECYCLE_MAP },
     providers: PROVIDER_IDS.map((id) => ({
       id,
-      connection: 'unknown',
+      connection: id === 'copilot' ? 'connected' : 'unknown',
     })),
     refreshProviders: vi.fn(async () => undefined),
     emitNotification: vi.fn(async () => undefined),
@@ -114,6 +118,8 @@ const harness = (): Harness => {
     identity: () => (entry().identity as string | null) ?? null,
     errorTail: () => (entry().errorTail as string | null) ?? null,
     authUrl: () => (entry().authUrl as string | null) ?? null,
+    brokenPath: () => (entry().brokenPath as string | null) ?? null,
+    wasReady: () => entry().wasReady === true,
     connect: (providerId, step = 'login') => {
       current = providerId;
       return connect({ providerId, step });
@@ -131,11 +137,18 @@ const harness = (): Harness => {
         data: btoa(String.fromCharCode(...bytes)),
       });
     },
-    emitExit: ({ exitCode, authState, identity, reason }) => {
+    emitExit: ({ exitCode, authState, identity, reason, status }) => {
       mocks.exitHandler?.({
         runId: mocks.invokeProviderLifecycleRun.mock.calls.at(-1)?.[0]?.runId,
         exitCode,
-        status: { id: 'anthropic', binary: 'claude', available: true, version: null, error: null },
+        status: {
+          id: 'anthropic',
+          binary: 'claude',
+          available: true,
+          version: null,
+          error: null,
+          ...status,
+        },
         auth: { state: authState, identity, ...(reason !== undefined && { reason }) },
       });
     },
@@ -277,6 +290,43 @@ describe('connectProvider', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(actions()).toEqual(['install', 'login']);
     expect(h.phase()).toBe('working');
+  });
+
+  it('names the copy that runs, and signs in nowhere, when it still does not start', async () => {
+    const h = harness();
+    const path = '/mock/npm/bin/codex';
+    void h.connect('codex', 'install');
+    await vi.advanceTimersByTimeAsync(0);
+    h.emitExit({
+      exitCode: 0,
+      authState: 'unknown',
+      identity: null,
+      status: { available: false, path, errorKind: 'exit', error: 'exited with 127' },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(actions()).toEqual(['install']);
+    expect(h.phase()).toBe('failed');
+    expect(h.brokenPath()).toBe(path);
+  });
+
+  it('remembers through a cancel, and a second one, that the agent was ready before', async () => {
+    const h = harness();
+    await h.connect('copilot');
+    await h.cancel('copilot');
+    expect([h.phase(), h.wasReady()]).toEqual(['cancelled', true]);
+  });
+
+  it('never calls an agent ready before when it was installed in the same go', async () => {
+    const h = harness();
+    void h.connect('copilot', 'install');
+    await vi.advanceTimersByTimeAsync(0);
+    h.emitExit({ exitCode: 0, authState: 'connected', identity: null });
+    await vi.advanceTimersByTimeAsync(0);
+    await h.cancel('copilot');
+    await h.connect('copilot');
+    await h.cancel('copilot');
+    expect([h.phase(), h.wasReady()]).toEqual(['cancelled', false]);
   });
 
   it('never installs from Sign in, though the last check gave no answer', async () => {

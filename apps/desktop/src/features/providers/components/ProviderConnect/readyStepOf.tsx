@@ -8,11 +8,18 @@ type Params = {
   readonly isReached: boolean;
   readonly onSignIn: () => void;
   readonly onCheck: () => void;
+  readonly onUseAnyway: () => void;
 };
 
 const ID = 'ready';
 
-export const readyStepOf = ({ facts, isReached, onSignIn, onCheck }: Params): ConnectStep => {
+export const readyStepOf = ({
+  facts,
+  isReached,
+  onSignIn,
+  onCheck,
+  onUseAnyway,
+}: Params): ConnectStep => {
   const { label, product, proof, connect } = facts;
   if (!isReached) {
     return { id: ID, status: 'later', title: 'Your plan, and how much is left' };
@@ -55,15 +62,21 @@ export const readyStepOf = ({ facts, isReached, onSignIn, onCheck }: Params): Co
       help: `${label} can't say who is signed in.`,
       body:
         connect.phase === 'success' ? null : (
-          <Button
-            size="sm"
-            variant="secondary"
-            className="self-start"
-            aria-label={`Sign in to ${label}`}
-            onClick={onSignIn}
-          >
-            Sign in
-          </Button>
+          <div className="flex min-w-0 flex-wrap gap-tight">
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={`Sign in to ${label}`}
+              onClick={onSignIn}
+            >
+              Sign in
+            </Button>
+            {connect.phase === 'cancelled' ? (
+              <Button size="sm" variant="quiet" onClick={onUseAnyway}>
+                {`Use ${label} anyway`}
+              </Button>
+            ) : null}
+          </div>
         ),
     };
   }

@@ -53,7 +53,10 @@ proof stays for a second and a half before the frame goes on.
   in again** goes through an inline confirm
 - The sign-in is checked by asking the CLI, never by the exit code, because some
   CLIs keep running while they wait for the browser. A CLI that can't say who is signed
-  in (`no_status`) is the exception: its login has to end, and end well
+  in (`no_status`) is the exception: its login has to end, and end well. A cancel or a
+  failure gives back what it was before (`wasReady`)
+- An install that ends well while the first copy on the PATH still doesn't start stops
+  there. The frame names that copy (`brokenPath`) instead of signing in with it
 
 Timers in `apps/desktop/src/store/slices/providers/connectProvider.ts`:
 

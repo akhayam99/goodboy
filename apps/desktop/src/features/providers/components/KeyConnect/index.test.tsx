@@ -73,15 +73,35 @@ const typeKey = async () => {
   fireEvent.change(screen.getByLabelText(/key/i, { selector: 'input' }), {
     target: { value: STAND_IN },
   });
-  await act(async () => vi.advanceTimersByTimeAsync(600));
+  await act(async () => vi.advanceTimersByTimeAsync(5_000));
+};
+
+const sendKey = async () => {
+  await typeKey();
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Check with OpenRouter' }));
+  });
 };
 
 describe('an agent that runs on a key', () => {
-  it('checks the key as soon as it lands, saves it and goes on, without ever drawing it', async () => {
+  it('sends nothing while the key is typed, then sends it on Enter', async () => {
     seed({ version: '1.19.6' });
     mount();
 
     await typeKey();
+    expect(createCredential).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.keyDown(screen.getByLabelText(/key/i, { selector: 'input' }), { key: 'Enter' });
+    });
+    expect(createCredential).toHaveBeenCalledExactlyOnceWith('openrouter', '', STAND_IN);
+  });
+
+  it('checks the key on a press, saves it and goes on, without ever drawing it', async () => {
+    seed({ version: '1.19.6' });
+    mount();
+
+    await sendKey();
 
     expect(createCredential).toHaveBeenCalledExactlyOnceWith('openrouter', '', STAND_IN);
     expect(onDone).toHaveBeenCalledOnce();
@@ -94,7 +114,7 @@ describe('an agent that runs on a key', () => {
     seed({ version: '1.19.6' });
     mount();
 
-    await typeKey();
+    await sendKey();
 
     screen.getByText(/didn't take this key/);
     screen.getByText(/^Nothing is saved/);

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ICON_SIZE } from '@goodboy/ui';
+import { useState } from 'react';
+import { Button, ICON_SIZE } from '@goodboy/ui';
 import type { ProviderId } from '@goodboy/types';
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { KEY_STORAGE_NOTE } from '../../../../shared/copy/storageNotes';
@@ -15,9 +15,6 @@ import { InlineTerminal } from '../InlineTerminal';
 import { installStepOf } from '../ProviderConnect/installStepOf';
 import { useAgentFacts } from '../ProviderConnect/useAgentFacts';
 
-const TYPING_REST_MS = 500;
-const SHORTEST_KEY = 16;
-
 type Phase = 'field' | 'checking' | 'refused' | 'saved';
 
 type Props = {
@@ -32,6 +29,7 @@ type SaveParams = {
 
 export const KeyConnect = ({ providerId, hasHead = true, onDone }: Props) => {
   const connectProvider = useAppStore((state) => state.connectProvider);
+  const dismissProviderConnect = useAppStore((state) => state.dismissProviderConnect);
   const cancelProviderConnect = useAppStore((state) => state.cancelProviderConnect);
   const updateProviderCli = useAppStore((state) => state.updateProviderCli);
   const refreshProviders = useAppStore((state) => state.refreshProviders);
@@ -61,16 +59,6 @@ export const KeyConnect = ({ providerId, hasHead = true, onDone }: Props) => {
     onDone();
   };
 
-  const saveRef = useRef(save);
-  saveRef.current = save;
-  useEffect(() => {
-    if (phase !== 'field' || value.trim().length < SHORTEST_KEY) {
-      return;
-    }
-    const timer = window.setTimeout(() => void saveRef.current({ key: value }), TYPING_REST_MS);
-    return () => window.clearTimeout(timer);
-  }, [phase, value]);
-
   const install = installStepOf({
     facts: { ...facts, label: 'OpenCode' },
     why: 'Your key runs through it.',
@@ -81,7 +69,12 @@ export const KeyConnect = ({ providerId, hasHead = true, onDone }: Props) => {
     onRun: () => void connectProvider({ providerId, step: 'install' }),
     onCancel: () => void cancelProviderConnect(providerId),
     onUpdate: () => void updateProviderCli(providerId),
-    onCheck: () => void refreshProviders({ isFresh: true }),
+    onCheck: () => {
+      if (facts.connect.brokenPath !== null) {
+        dismissProviderConnect(providerId);
+      }
+      void refreshProviders({ isFresh: true });
+    },
   });
   const isInstalled = install.status === 'done';
 
@@ -105,7 +98,7 @@ export const KeyConnect = ({ providerId, hasHead = true, onDone }: Props) => {
       help:
         phase === 'refused'
           ? 'Nothing is saved. Check the key and the network, then paste it again.'
-          : `Checked as soon as it lands. ${KEY_STORAGE_NOTE}`,
+          : KEY_STORAGE_NOTE,
       end:
         page === null ? null : (
           <OpenPageButton
@@ -115,19 +108,27 @@ export const KeyConnect = ({ providerId, hasHead = true, onDone }: Props) => {
           />
         ),
       body: (
-        <ConnectSecretField
-          label="key"
-          value={value}
-          isChecking={phase === 'checking'}
-          isInvalid={phase === 'refused'}
-          shouldFocus={phase === 'field'}
-          canPaste
-          onType={(next) => {
-            setValue(next);
-            setPhase('field');
-          }}
-          onPaste={(text) => void save({ key: text })}
-        />
+        <div className="flex min-w-0 flex-col gap-tight">
+          <ConnectSecretField
+            label="key"
+            value={value}
+            isChecking={phase === 'checking'}
+            isInvalid={phase === 'refused'}
+            shouldFocus={phase === 'field'}
+            canPaste
+            onType={(next) => {
+              setValue(next);
+              setPhase('field');
+            }}
+            onPaste={(text) => void save({ key: text })}
+            onEnter={() => void save({ key: value })}
+          />
+          {phase === 'field' && value.trim() !== '' ? (
+            <Button size="sm" className="self-start" onClick={() => void save({ key: value })}>
+              {`Check with ${label}`}
+            </Button>
+          ) : null}
+        </div>
       ),
     };
   };

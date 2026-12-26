@@ -26,6 +26,7 @@ import {
   ACTIVE_CONNECT_PHASES,
   IDLE_CONNECT,
   PROBED_CONNECT_PHASES,
+  UNFINISHED_CONNECT_PHASES,
   type GetFn,
   type ProviderConnectState,
   type ProviderConnectStep,
@@ -200,6 +201,13 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
         }
         if (payload.exitCode !== 0) {
           failRun({ set, get, providerId, run });
+          settle(false);
+          return;
+        }
+        const { path = null, available, errorKind } = payload.status;
+        if (!available && path !== null && errorKind !== 'timeout') {
+          failRun({ set, get, providerId, run });
+          patchConnect({ set, providerId, patch: { brokenPath: path } });
           settle(false);
           return;
         }
@@ -441,6 +449,19 @@ type ConnectParams = {
   readonly step: ProviderConnectStep;
 };
 
+type ReadyBeforeParams = ConnectParams & {
+  readonly get: GetFn;
+};
+
+const wasReadyBefore = ({ get, providerId, step }: ReadyBeforeParams): boolean => {
+  const { phase, wasReady } = get().providerConnect[providerId];
+  if (UNFINISHED_CONNECT_PHASES.has(phase)) {
+    return wasReady;
+  }
+  const info = get().providers.find((provider) => provider.id === providerId);
+  return step === 'login' && info?.connection === 'connected';
+};
+
 export const connectProvider = (set: SetFn, get: GetFn) => {
   return async ({ providerId, step }: ConnectParams): Promise<void> => {
     const capability = PROVIDER_CONNECT_CAPABILITIES[providerId];
@@ -450,11 +471,12 @@ export const connectProvider = (set: SetFn, get: GetFn) => {
     if (ACTIVE_CONNECT_PHASES.has(get().providerConnect[providerId].phase)) {
       return;
     }
+    const wasReady = wasReadyBefore({ get, providerId, step });
     const run = openConnectRun({ providerId });
     patchConnect({
       set,
       providerId,
-      patch: { ...IDLE_CONNECT, phase: 'working', startedAt: Date.now() },
+      patch: { ...IDLE_CONNECT, phase: 'working', startedAt: Date.now(), wasReady },
     });
     if (step === 'install') {
       const installed = await runInstall({ set, get, providerId, run });
