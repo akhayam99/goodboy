@@ -130,9 +130,10 @@ describe('the Rules tab', () => {
       }, WAIT);
       const entry = rulesSectionEntryOf({ section });
       screen.getByText(entry.question);
-      expect(screen.getByRole('button', { name: entry.label }).getAttribute('aria-current')).toBe(
-        'true',
-      );
+      const rail = screen.getByRole('navigation', { name: 'Rules sections' });
+      expect(
+        within(rail).getByRole('button', { name: entry.label }).getAttribute('aria-current'),
+      ).toBe('true');
     },
   );
 

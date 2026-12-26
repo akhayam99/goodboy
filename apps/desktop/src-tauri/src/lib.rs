@@ -801,6 +801,7 @@ pub fn run() {
             repo_clone::clone_free_destination,
             folder_git::folder_git_first_commit_plan,
             folder_git::folder_git_make_first_commit,
+            folder_git::folder_git_author_name,
             folder_git::folder_git_probe,
             folder_signals::read_folder_signals,
             repo::repo_identity,

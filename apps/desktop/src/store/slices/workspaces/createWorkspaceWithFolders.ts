@@ -34,6 +34,8 @@ import { prepareLinkedFolder } from '../file-versions/prepareLinkedFolder';
 import { refuseAdoptionWhileAgentsRun } from '../projects/refuseAdoptionWhileAgentsRun';
 import { nowIso } from '../project-mounts/nowIso';
 import { folderName, trimTrailingSeparators } from '../terminal/terminalOwner';
+import { carryAnswers } from './carryAnswers';
+import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
 import { workspaceSlug } from './slug';
 import type { GetFn, SetFn } from './types';
 
@@ -289,6 +291,7 @@ export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
     const storedWorkspace =
       get().workspaces.find((workspace) => workspace.id === workspaceId) ??
       (await getWorkspaceById({ db: tauriDatabase, id: workspaceId }));
+    const lastUsed = lastUsedWorkspaceOf({ workspaces: get().workspaces });
     const isNewWorkspace = storedWorkspace === null || storedWorkspace === undefined;
     const workspace: Workspace = storedWorkspace ?? {
       id: workspaceId,
@@ -359,6 +362,7 @@ export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
     }
 
     if (isNewWorkspace) {
+      await carryAnswers({ get, from: lastUsed, to: workspaceId });
       await seedWorkflowLibrary({ db: tauriDatabase }, workspaceId).catch((error: unknown) =>
         get().reportError({
           recovery: CHECK_STATE,

@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../store';
 import { ProfileForm } from '../../../../shared/components/ProfileForm';
 import { normalizeWorkspaceProfile } from '../../../../shared/utils/normalizeWorkspaceProfile';
 import { WorkspaceLearnings } from '../../../../shared/components/Learnings/WorkspaceLearnings';
+import { ProfileNameRow } from './ProfileNameRow';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 
 type Props = {
@@ -44,6 +45,7 @@ export const WorkspaceProfileSection = ({ workspaceId }: Props) => {
 
   return (
     <Band inset="content" ariaLabel="About you">
+      <ProfileNameRow />
       <ProfileForm
         value={draft}
         onChange={setDraft}

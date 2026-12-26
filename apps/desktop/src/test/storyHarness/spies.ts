@@ -150,6 +150,7 @@ const storyInvokeHandlers = {
   ...storyWarmHandlers,
   gh_status: GH_STATUS_ABSENT,
   query_bridge_serving: false,
+  folder_git_author_name: null,
   browser_tab_lends: [],
   bridge_phones: [],
   ...IDLE_MEETING_HANDLERS,

@@ -305,6 +305,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     band: null,
     formerNames: ['Disconnect this workspace'],
   }),
+  row({
+    key: 'profile-name',
+    label: 'Your name',
+    help: 'Shown in the left column.',
+    page: rulesPage({ section: 'about-you' }),
+    band: null,
+    formerNames: ['Set name', 'Profile'],
+  }),
   fieldRow({
     key: 'your-job',
     section: 'about-you',

@@ -197,15 +197,6 @@ describe('the Help door', () => {
     screen.getByRole('button', { name: 'Report a bug, draft saved' });
   });
 
-  it('leaves no help entry point in the profile menu', () => {
-    render(<ProfileRow />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Set name' }));
-
-    expect(screen.queryByRole('menuitem')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^About / })).toBeNull();
-  });
-
   it('puts no mark on the profile row', () => {
     useAppStore.setState({
       changelogSeenHydrated: true,
@@ -214,6 +205,6 @@ describe('the Help door', () => {
     });
     render(<ProfileRow />);
 
-    screen.getByRole('button', { name: 'Set name' });
+    screen.getByRole('button', { name: 'About you' });
   });
 });

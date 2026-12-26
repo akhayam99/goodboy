@@ -15,6 +15,9 @@ const { state } = vi.hoisted(() => ({
     loadWorkspaceLearnings: vi.fn(async () => undefined),
     setContextItemStatus: vi.fn(async () => undefined),
     navigate: vi.fn(),
+    settings: {},
+    projects: [],
+    currentWorkspaceId: null,
   },
 }));
 
