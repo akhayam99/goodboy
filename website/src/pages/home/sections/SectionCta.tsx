@@ -5,10 +5,10 @@ import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
 
-const LABEL = 'Download Goodboy';
+const LABEL = 'Download';
 
 type Props = {
-  readonly location: 'review' | 'models' | 'local';
+  readonly location: 'models' | 'local';
   readonly note: string;
 };
 

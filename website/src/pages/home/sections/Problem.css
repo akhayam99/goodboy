@@ -32,7 +32,7 @@
 @media (min-width: 760px) {
   .problemShell {
     gap: 48px;
-    padding-block: 104px 80px;
+    padding-block: 128px 112px;
   }
 
   .problem .sectionTitle {

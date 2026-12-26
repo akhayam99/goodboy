@@ -3,7 +3,6 @@ import { useStackedCards } from '../../../hooks/useStackedCards';
 import { SITE } from '../../../lib/site';
 import { Chapter } from './Chapter';
 import { Roles } from './Roles';
-import { SectionCta } from './SectionCta';
 import { SectionHead } from './SectionHead';
 
 const FEATURES = SITE.features;
@@ -60,9 +59,6 @@ export const Story = () => {
           time="dusk"
           shot="fix"
         />
-      </div>
-      <div className="shell storyCta">
-        <SectionCta location="review" note="Run your next task with it." />
       </div>
       <Roles />
     </section>

@@ -4,12 +4,9 @@
   gap: 12px;
 }
 
-.storyCta .sectionCtaBlock {
-  justify-items: center;
-}
-
 .sectionCta .btn {
   height: 48px;
+  min-width: 160px;
   padding-inline: 24px;
 }
 

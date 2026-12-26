@@ -19,8 +19,7 @@ const LABEL_OF = {
 } as const satisfies Record<keyof typeof CLASS_OF, string>;
 
 type Props = {
-  readonly location:
-    'hero' | 'review' | 'models' | 'local' | 'install' | 'features' | 'nav_sheet' | 'guide';
+  readonly location: 'hero' | 'models' | 'local' | 'install' | 'features' | 'nav_sheet' | 'guide';
   readonly variant: keyof typeof CLASS_OF;
 };
 
