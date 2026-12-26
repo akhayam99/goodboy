@@ -15,12 +15,12 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: placeMeaning({ id: 'home' }),
     points: [
       {
-        term: 'First cards',
-        desc: 'Home starts with Sessions to finish, Needs you and Tasks for you. A calendar adds Next up.',
+        term: 'What waits',
+        desc: 'The first thing that waits for you stands open, with its action in place. The next ones stand beside it.',
       },
       {
-        term: 'More cards',
-        desc: 'Running now, provider usage and Spend stay in the catalog, hidden until you add them.',
+        term: 'Your day',
+        desc: 'Under it stand the sessions at work, what comes today and what happened since yesterday.',
       },
     ],
     links: [],

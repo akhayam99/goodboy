@@ -1,24 +1,17 @@
-import type { ProjectBranchScan } from '../../../../../../features/worktree/branchCleanup';
+import type { InvokeArgs } from '@tauri-apps/api/core';
+import { payloadString } from '../../audit/ipcPayload';
+import type { HomeDay } from './homeDay';
+import { homeTraceRows } from './homeTraceRows';
 
 type Params = {
+  readonly day: HomeDay;
   readonly command: string;
+  readonly payload: InvokeArgs | undefined;
 };
 
-const SCAN: ProjectBranchScan = {
-  userEmail: 'maya@harborline.example',
-  branches: [
-    {
-      name: 'fix/payments-api-retry',
-      sha: '3f9c1a2',
-      authorEmail: 'maya@harborline.example',
-      lastCommitAt: 1_700_000_000,
-      location: 'gone-on-origin',
-      mergeState: { kind: 'merged-via-pr' },
-      isSafeToDelete: true,
-      behind: 0,
-    },
-  ],
-};
+const TRACE = 'WITH own AS MATERIALIZED';
 
-export const homeSceneAnswerOf = ({ command }: Params): ProjectBranchScan | undefined =>
-  command === 'project_branches' ? SCAN : undefined;
+export const homeSceneAnswerOf = ({ day, command, payload }: Params): unknown =>
+  command === 'db_select' && (payloadString({ payload, key: 'sql' }) ?? '').includes(TRACE)
+    ? homeTraceRows({ day, now: Date.now() })
+    : undefined;
