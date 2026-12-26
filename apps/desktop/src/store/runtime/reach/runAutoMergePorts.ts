@@ -6,6 +6,7 @@ import {
 import { brandId, type MountId } from '@goodboy/types';
 import { tauriGhRunner } from '../../../features/integrations/github/github';
 import type { AppStore } from '../../store';
+import { projectById } from '../../slices/projects/projectIndex';
 import { pullRequestPortFor } from '../../slices/review-source/pullRequestPortFor';
 import { requestHostOf } from '../../slices/review-source/requestHostOf';
 import type { AutoMergeTargetParams, AutoPorts } from '../auto/ports';
@@ -32,7 +33,7 @@ const portOf = ({
   if (port !== null) {
     return port;
   }
-  const project = getState().projects.find((candidate) => candidate.id === projectId);
+  const project = projectById(getState().projects, projectId);
   if (project === undefined || url === null) {
     throw new Error(NO_PORT);
   }

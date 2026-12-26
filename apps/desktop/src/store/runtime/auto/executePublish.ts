@@ -6,7 +6,7 @@ import { formatError } from '@goodboy/ui';
 import { placeOfDelegation } from './asks/mergeHold/placeOfDelegation';
 import { withMergeHeld } from './asks/mergeHold/withMergeHeld';
 import type { AutoPorts, PushBranchOutcome } from './ports';
-import { onlineShaOf } from './onlineShaOf';
+import { onlineShaOf } from './settledPush/onlineShaOf';
 import type { AgentVerbContext } from './verbContext';
 
 export type ExecutePublishParams = Readonly<{
