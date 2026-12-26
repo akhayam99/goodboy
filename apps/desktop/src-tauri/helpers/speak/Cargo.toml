@@ -10,7 +10,7 @@ publish = false
 [dependencies]
 candle-core = "=0.9.2"
 candle-nn = "=0.9.2"
-rand = "0.9"
+rand = "0.10"
 rand_distr = "0.5"
 rayon = "1"
 regex = "1"
