@@ -118,7 +118,10 @@ const harness = (): Harness => {
     identity: () => (entry().identity as string | null) ?? null,
     errorTail: () => (entry().errorTail as string | null) ?? null,
     authUrl: () => (entry().authUrl as string | null) ?? null,
-    brokenPath: () => (entry().brokenPath as string | null) ?? null,
+    brokenPath: () => {
+      const { brokenPath } = entry();
+      return typeof brokenPath === 'string' ? brokenPath : null;
+    },
     wasReady: () => entry().wasReady === true,
     connect: (providerId, step = 'login') => {
       current = providerId;

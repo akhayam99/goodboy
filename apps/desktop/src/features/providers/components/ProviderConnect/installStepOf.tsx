@@ -51,7 +51,7 @@ export const installStepOf = ({
       id: ID,
       status: 'broken',
       title: `${label} still doesn't start`,
-      help: `The copy that runs is ${connect.brokenPath}. Remove it if it is old.`,
+      help: `The copy that runs is ${connect.brokenPath}, so remove it if it is old.`,
       body: (
         <div className="flex min-w-0 flex-wrap gap-tight">
           <Button size="sm" onClick={onCheck}>

@@ -204,8 +204,8 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
           settle(false);
           return;
         }
-        const { path = null, available, errorKind } = payload.status;
-        if (!available && path !== null && errorKind !== 'timeout') {
+        const { path = null, errorKind } = payload.status;
+        if (!payload.status.available && path !== null && errorKind !== 'timeout') {
           failRun({ set, get, providerId, run });
           patchConnect({ set, providerId, patch: { brokenPath: path } });
           settle(false);

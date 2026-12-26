@@ -154,7 +154,7 @@ describe('an agent that is not on this Mac', () => {
     mount();
 
     screen.getByText("Claude still doesn't start");
-    screen.getByText(`The copy that runs is ${path}. Remove it if it is old.`);
+    screen.getByText(`The copy that runs is ${path}, so remove it if it is old.`);
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
     expect(refreshProviders).toHaveBeenCalledOnce();
     expect(store.getState().providerConnect.anthropic.phase).toBe('idle');

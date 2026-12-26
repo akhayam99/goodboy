@@ -123,8 +123,14 @@ export const KeyConnect = ({ providerId, hasHead = true, onDone }: Props) => {
             onPaste={(text) => void save({ key: text })}
             onEnter={() => void save({ key: value })}
           />
-          {phase === 'field' && value.trim() !== '' ? (
-            <Button size="sm" className="self-start" onClick={() => void save({ key: value })}>
+          {phase !== 'refused' && value.trim() !== '' ? (
+            <Button
+              size="sm"
+              className="self-start"
+              isBusy={phase === 'checking'}
+              busyLabel="Checking"
+              onClick={() => void save({ key: value })}
+            >
               {`Check with ${label}`}
             </Button>
           ) : null}
