@@ -1,5 +1,5 @@
-import { useState, type KeyboardEvent } from 'react';
-import { Checkbox, ICON_SIZE, Input, useEscapeLayer } from '@goodboy/ui';
+import { useState } from 'react';
+import { Checkbox, ICON_SIZE, cn } from '@goodboy/ui';
 import { NotebookText } from '@goodboy/ui/icons';
 import type { ReminderEntry } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
@@ -9,10 +9,14 @@ import { reminderWhenOf } from '../../../calendar/reminderWhenOf';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
 import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
 import { captureLineObjectKey } from '../../../actions/kinds/captureLineObjectKey';
+import { CaptureLineOpen } from '../CaptureLineOpen';
+import { CaptureLineText } from '../CaptureLineText';
 import { useRenameRequest } from '../../../../shared/hooks/useRenameRequest';
 
-type KeyParams = {
-  readonly event: KeyboardEvent<HTMLInputElement>;
+type Opened = Readonly<{ isEditing: boolean; turn: number }>;
+
+type OpenParams = {
+  readonly isEditing: boolean;
 };
 
 type Props = {
@@ -22,35 +26,23 @@ type Props = {
 };
 
 export const YourListRow = ({ entry, now, workspaceName }: Props) => {
-  const [draft, setDraft] = useState<string | null>(null);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [turn, setTurn] = useState(0);
   const isDone = entry.doneAt !== null;
   const isOverdue = isCaptureOverdue({ entry, now });
   const when = reminderWhenOf({ reminder: entry, now });
   const target = { workspaceId: entry.workspaceId, entryId: entry.id };
 
-  const commitEdit = async (): Promise<void> => {
-    if (draft === null) {
-      return;
-    }
-    const result = await useAppStore.getState().editCapture({ ...target, text: draft });
-    if (result.isOk) {
-      setDraft(null);
-    }
+  const open = ({ isEditing }: OpenParams): void => {
+    setOpened({ isEditing, turn: turn + 1 });
+    setTurn(turn + 1);
   };
 
-  useEscapeLayer(() => setDraft(null), draft !== null);
   useRenameRequest({
     objectKey: captureLineObjectKey({ entryId: entry.id }),
     anchorKeys: [entry.id],
-    onRename: () => setDraft(entry.text),
+    onRename: () => open({ isEditing: true }),
   });
-
-  const handleKey = ({ event }: KeyParams): void => {
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      void commitEdit();
-    }
-  };
 
   return (
     <ObjectMenuTrigger target={{ kind: 'captureLine', ...target }} anchorKey={entry.id}>
@@ -60,7 +52,10 @@ export const YourListRow = ({ entry, now, workspaceName }: Props) => {
           data-row={entry.id}
           onContextMenu={menu.onContextMenu}
           onKeyDown={menu.onKeyDown}
-          className="flex min-h-8 min-w-0 items-center gap-tight rounded-md px-2 py-1 hover:bg-hover"
+          className={cn(
+            'flex min-h-8 min-w-0 gap-tight rounded-md px-2 py-1',
+            opened === null ? 'items-center' : 'items-start bg-subtle',
+          )}
         >
           {entry.kind === 'note' ? (
             <span className="flex size-6 shrink-0 items-center justify-center text-faint-foreground">
@@ -74,31 +69,26 @@ export const YourListRow = ({ entry, now, workspaceName }: Props) => {
               onChange={() => void useAppStore.getState().markCaptureDone(target)}
             />
           )}
-          {draft === null ? (
-            <span
-              className={
-                isDone
-                  ? 'min-w-0 flex-1 truncate text-ui text-faint-foreground line-through'
-                  : 'min-w-0 flex-1 truncate text-ui text-foreground'
-              }
-            >
-              {entry.text}
-            </span>
+          {opened === null ? (
+            <CaptureLineText
+              text={entry.text}
+              isDone={isDone}
+              shouldFocus={turn > 0}
+              onOpen={() => open({ isEditing: false })}
+            />
           ) : (
-            <Input
-              autoFocus
-              value={draft}
-              aria-label={`Edit ${entry.text}`}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => handleKey({ event })}
-              onBlur={() => setDraft(null)}
-              className="min-w-0 flex-1"
+            <CaptureLineOpen
+              key={opened.turn}
+              entry={entry}
+              now={now}
+              isEditingAtStart={opened.isEditing}
+              onClose={() => setOpened(null)}
             />
           )}
           {workspaceName === null ? null : (
             <span className="shrink-0 text-meta text-faint-foreground">{workspaceName}</span>
           )}
-          {when === '' || isDone ? null : (
+          {when === '' || isDone || opened !== null ? null : (
             <span
               className={
                 isOverdue

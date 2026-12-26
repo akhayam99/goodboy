@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Calendar, Clock, Hash } from '@goodboy/ui/icons';
 import { Chip, ICON_SIZE } from '@goodboy/ui';
-import { formatClock } from '../../../../shared/utils/time/formatClock';
 import type { CaptureDraft } from '../../captureDraftOf';
 import type { ResolvedLinks } from '../../captureLinksOf';
 import { captureWhenOf } from '../../captureWhenOf';
+import { CaptureDueNotes } from '../CaptureDueNotes';
 
 type Props = {
   readonly text: string;
@@ -34,7 +34,6 @@ const canShowSaves = ({ text, draft }: SavesParams): boolean => {
 };
 
 export const CapturePreview = ({ text, draft, links, now, onUnlinkCall }: Props) => {
-  const { clockAmbiguity } = draft;
   const chips: ReadonlyArray<ChipSpec> = [
     ...(draft.dueAt === null
       ? []
@@ -110,14 +109,11 @@ export const CapturePreview = ({ text, draft, links, now, onUnlinkCall }: Props)
       {isReminder ? (
         <p className="text-meta text-faint-foreground">Fires only while the app is open.</p>
       ) : null}
-      {clockAmbiguity === null || draft.dueAt === null ? null : (
-        <p className="text-meta text-warning">
-          {`${formatClock({ at: clockAmbiguity.morningAt })} or ${formatClock({ at: clockAmbiguity.eveningAt })}? Saved as ${formatClock({ at: draft.dueAt })}.`}
-        </p>
-      )}
-      {draft.isDueMoved ? (
-        <p className="text-meta text-warning">That time has passed, so it moved to the next day.</p>
-      ) : null}
+      <CaptureDueNotes
+        dueAt={draft.dueAt}
+        clockAmbiguity={draft.clockAmbiguity}
+        isDueMoved={draft.isDueMoved}
+      />
     </div>
   );
 };
