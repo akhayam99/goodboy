@@ -1,7 +1,7 @@
 .faqShell {
   display: grid;
   gap: 24px;
-  padding-block: 40px 56px;
+  padding-block: 32px 48px;
 }
 
 .faqHead {
