@@ -13,8 +13,7 @@ Session stages, in `SessionStage`: `attention` (**needs you**), `running`,
 
 A fix run raises `attention` too:
 
-- a comment that **Needs you** gives the reason `fix-needs-you` (it opens the
-  Comments tab)
+- a comment that **Needs you** gives the reason `fix-needs-you` (it opens the Review tab)
 - a comment that **Couldn't fix** (not one you stopped, not a failed push) gives
   `fix-couldnt-fix`
 - a push that failed gives `push-failed`, in red, and sends its own
@@ -28,7 +27,7 @@ row waits.
 
 Attention reasons, in `SessionAttentionReason`, rank in this order when several
 hold: `needs-approval`, `agent-error`, `run-stopped`, `push-failed`,
-`plan-approval`, `open-question`, `run-waits-for-go`, `auto-needs-you`,
+`plan-approval`, `open-question`, `run-waits-for-go`, `auto-needs-you`, `browser-ask`,
 `slack-reply-waiting`, `fix-needs-you`, `run-paused-at-limit`, `ci-failed`,
 `changes-requested`, `fix-couldnt-fix`, `pr-queued`, `pr-approved`,
 `unread-reply`.
@@ -65,8 +64,9 @@ makes a word: a closed or merged pull request never reads Draft.
 
 - Project kinds: `repo`, `folder`
 - `ProviderId`: `anthropic`, `cursor`, `codex`, `gemini`, `copilot`, `opencode`,
-  `openrouter`, `moonshot`, shown as Claude, Cursor, Codex, Gemini, Copilot,
-  OpenCode, OpenRouter and Moonshot
+  `openrouter`, `moonshot`, `custom`, `acp`, shown as Claude, Cursor, Codex,
+  Gemini, Copilot, OpenCode, OpenRouter, Moonshot, OpenAI compatible and Agent
+  Client Protocol
 - `ArtifactKind` and `ArtifactStatus`, and the plan and artifact markers:
   [artifacts.md](artifacts.md#markers)
 - A review conversation is a `resolve_threads` row, a fix attempt a

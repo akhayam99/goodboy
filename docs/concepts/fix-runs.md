@@ -61,14 +61,12 @@ dialog; `openFixComments`). The page does not move, and the open comment stays
 selected.
 
 - It lists every open comment, host threads and notes together, grouped by file,
-  with the same filters as Comments. The comments that opened it start checked.
+  with the same filters as the Review tab. The comments that opened it start checked.
 - The model chip opens the shared picker for the resolver role.
 - `Analyze only` runs the resolver in `propose` mode: it edits nothing on the
   branch and keeps its changes as proposals (`recordResolveAttempt`). `Start fix
-for N` is the `apply` mode. The choice is `ResolveLaunchChoice.mode`, `apply`
-  when absent, so older batches and callers are unchanged.
-- The commit style has no control here: it comes from the settings or the last
-  batch.
+for N` is the `apply` mode. The choice is `ResolveLaunchChoice.mode`, `apply` when absent.
+- The commit style comes from the settings or the last batch.
 - The choice is saved on the batch and on every attempt (`launch_choice_json`),
   and each start carries the thread ids and the marker contract.
 
@@ -76,15 +74,13 @@ Activity shows each launch as one row, `Fix comments · N comments`. A later
 launch on a comment of an earlier batch is spawned with that resolver's
 `parentAgentId`, so it nests under it.
 
-A start from another page needs no window event. `requestReview` with a `fix`
-request writes a pending launch into the `review-launch` slice
-(`reviewLaunchRequests`), and the Comments tab consumes it when it mounts.
+To start a run from another page, `requestReview` with a `fix` request writes a pending launch into the `review-launch` slice
+(`reviewLaunchRequests`), and the Review tab consumes it when it mounts.
 
 ### One agent, one copy
 
 A fix run is one agent in its own copy of the branch, so it never fights the
-branch you are on. Up to four runs go at a time (the session limit), and the
-rest wait with `Waiting for a free slot`. Answering a question, retrying a
+branch you are on. One fix run works on a branch at a time, and the next one reads `Waiting`. Answering a question, retrying a
 comment and typing in the transcript all continue the same agent in the same
 copy; Start over is the one way to a new agent.
 
@@ -109,13 +105,13 @@ session pick or the role default). `…` holds **Try another model** (the
 hint**, Reply, Skip and Open transcript. Earlier attempts fold into one line
 that opens to their reasons.
 
-A failed delivery after the run has no button on the comment: the Branch header
-reads `Retry N`, and its push result offers `Sync and retry`. The comment keeps
+After a failed push, the comment and the Branch header offer `Retry push`, and
+the push result offers `Sync and retry` when origin moved. The comment keeps
 `Open` on the host when Goodboy could not confirm the reply landed.
 
 ## Bulk actions
 
-Each bulk action on the Comments tab is a single store action.
+Each bulk action on the Review tab is a single store action.
 
 - With no run (`fixRunOf` finds no launch with a live comment), the line under
   the tabs offers `Fix N` on the fixable set.
@@ -140,11 +136,11 @@ Push stays the only push.
 
 Nothing reaches GitHub until you push, with one exception: a reply-only answer is
 posted the moment you accept it when no accepted fix is waiting to push. With a
-fix waiting it goes out with the push, and `Post reply now` posts it at once.
+fix waiting it goes out with the push, and `Publish reply` posts it at once.
 
 ### Push
 
-`Push N fixes` in the Review header, or ⌘↵ with the list focused, pushes every
+`Push N commits` in the Branch header, or ⌘↵ with the list focused, pushes every
 accepted comment at once, whatever is selected. `Push only this one` sends one
 fix with the earlier commits it carries.
 
@@ -155,7 +151,7 @@ fix with the earlier commits it carries.
 - A partial push says how many landed, marks the comment that did not with its
   reason, and offers `Retry push for N`.
 
-When the push failed because origin moved, `Sync and try again` asks first, then
+When the push failed because origin moved, `Sync and retry` asks first, then
 fetches origin, rebases the branch's unpushed commits on it in a copy without
 pushing, and checks the push again. If they conflict with the new commits it
 stops and says so, and the branch stays as it was.
