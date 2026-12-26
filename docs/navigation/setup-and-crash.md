@@ -101,7 +101,8 @@ Change, one step is open, a later one is its name.
    ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There
    is no permissions question: every workspace starts on Full access. Change makes the
    new workspace first, takes over folders the old one held, then disconnects the old
-   one if the database holds no session of it (`hasWorkspaceSessions`).
+   one if the database holds no session of it (`hasWorkspaceSessions`). The task already
+   written goes along (`carryTask`), but not the explain task, which names the old folder.
 3. **The first task** (`FirstTask`, also the empty Board): assigned issues of the
    connected sources, the explain task, and the field. The draft of New session comes
    first: its text is in the field and its folders stay. The explain task sets own text

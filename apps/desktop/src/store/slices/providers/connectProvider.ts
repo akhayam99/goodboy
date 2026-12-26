@@ -177,6 +177,8 @@ const armStall = ({ set, get, providerId, run }: StepParams): void => {
 
 const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<boolean> => {
   const command = resolveLifecycleCommand(providerId, 'install');
+  const kindBefore = get().providers.find((provider) => provider.id === providerId)?.errorKind;
+  const wasBroken = kindBefore === 'timeout' || kindBefore === 'exit';
   patchConnect({ set, providerId, patch: { phase: 'working', step: 'install', command } });
   let settle: (ok: boolean) => void = () => undefined;
   const finished = new Promise<boolean>((resolve) => {
@@ -205,7 +207,8 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
           return;
         }
         const { path = null, errorKind } = payload.status;
-        if (!payload.status.available && path !== null && errorKind !== 'timeout') {
+        const isSlowNewcomer = errorKind === 'timeout' && !wasBroken;
+        if (!payload.status.available && path !== null && !isSlowNewcomer) {
           failRun({ set, get, providerId, run });
           patchConnect({ set, providerId, patch: { brokenPath: path } });
           settle(false);

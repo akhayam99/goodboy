@@ -15,7 +15,7 @@ vi.mock('@tauri-apps/api/path', () => ({ homeDir: vi.fn(async () => '/mock') }))
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
-import type { CodeFolderSearch, ProviderId } from '@goodboy/types';
+import { brandId, type CodeFolderSearch, type IsoDateTime, type ProviderId } from '@goodboy/types';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
 import { insertSession, insertWorkspaceWithProjects, listWorkspaces } from '@goodboy/db';
 import { ToastProvider } from '../../../shared/components/Toast';
@@ -151,6 +151,13 @@ type PressParams = {
 const press = async ({ name }: PressParams) =>
   fireEvent.click(await screen.findByRole('button', { name }));
 
+const changeToAcme = async () => {
+  await press({ name: 'Change the workspace' });
+  fireEvent.click(await screen.findByRole('radio', { name: /Acme web/ }));
+  await press({ name: /^Use Acme web/ });
+  await screen.findByText('Acme web is your workspace');
+};
+
 const namesOf = () =>
   store
     .getState()
@@ -282,6 +289,57 @@ describe('the first launch', () => {
     await screen.findByText('Acme web is your workspace');
     const names = (await listWorkspaces({ db: tauriDatabase })).map(({ name }) => name).sort();
     expect(names).toEqual(['Acme web', 'Harborline']);
+  });
+
+  it('keeps the first workspace when its session is in the archive', async () => {
+    world(CLAUDE_ONLY);
+    await mount();
+    await press({ name: /^Use Harborline/ });
+    await screen.findByText('Harborline is your workspace');
+    const first = store.getState().currentWorkspaceId;
+    await insertSession(
+      tauriDatabase,
+      aSession({
+        workspaceId: first ?? undefined,
+        archivedAt: brandId<IsoDateTime>({ value: new Date(NOW).toISOString() }),
+      }),
+    );
+    await changeToAcme();
+
+    const names = (await listWorkspaces({ db: tauriDatabase })).map(({ name }) => name).sort();
+    expect(names).toEqual(['Acme web', 'Harborline']);
+  });
+
+  it('takes the task the person wrote to the new workspace', async () => {
+    world(CLAUDE_ONLY);
+    await mount();
+    await press({ name: /^Use Harborline/ });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your task' }), {
+      target: { value: 'Fix the rounding in the export' },
+    });
+    await changeToAcme();
+
+    expect(await screen.findByRole('textbox', { name: 'Your task' })).toHaveProperty(
+      'value',
+      'Fix the rounding in the export',
+    );
+  });
+
+  it('leaves behind the explain task, which names the old folder, and keeps the text it set aside', async () => {
+    world(CLAUDE_ONLY);
+    await mount();
+    await press({ name: /^Use Harborline/ });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your task' }), {
+      target: { value: 'Fix the rounding in the export' },
+    });
+    fireEvent.click(screen.getByRole('radio', { name: /^Explain how/ }));
+    await changeToAcme();
+
+    expect(await screen.findByRole('textbox', { name: 'Your task' })).toHaveProperty(
+      'value',
+      'Fix the rounding in the export',
+    );
+    expect(screen.queryByRole('button', { name: 'Put your text back' })).toBeNull();
   });
 
   it('comes back to the workspace that has the folder, and works there', async () => {

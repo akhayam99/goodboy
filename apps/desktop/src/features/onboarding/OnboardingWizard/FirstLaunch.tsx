@@ -9,6 +9,7 @@ import { SETUP_TITLE } from '../setupTitle';
 import { enterWizardStep, finishWizard, pauseWizard } from '../onboardingSettings';
 import { AgentStep } from './AgentStep';
 import { BackupStep } from './BackupStep';
+import { carryTask } from './carryTask';
 import { CodeStep } from './CodeStep';
 import { fillWorkspaceAgent, saveDefaultAgent } from './defaultAgent';
 import { hasWorkspaceSessions } from './hasWorkspaceSessions';
@@ -118,6 +119,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
     setWorkspaceError(null);
     try {
       await openWorkspace({ workspaceId: created });
+      carryTask({ from: workspaceId, to: created });
       if (created !== workspaceId) {
         await dropReplaced();
         setMadeHere(created);

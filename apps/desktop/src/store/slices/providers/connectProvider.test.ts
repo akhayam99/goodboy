@@ -88,13 +88,14 @@ type Harness = {
   readonly wasReady: () => boolean;
 };
 
-const harness = (): Harness => {
+const harness = ({ broken }: { readonly broken?: ProviderId } = {}): Harness => {
   let state: Record<string, unknown> = {
     providerConnect: { ...INITIAL_CONNECT_MAP },
     providerLifecycle: { ...INITIAL_LIFECYCLE_MAP },
     providers: PROVIDER_IDS.map((id) => ({
       id,
       connection: id === 'copilot' ? 'connected' : 'unknown',
+      ...(id === broken && { errorKind: 'exit' }),
     })),
     refreshProviders: vi.fn(async () => undefined),
     emitNotification: vi.fn(async () => undefined),
@@ -311,6 +312,38 @@ describe('connectProvider', () => {
     expect(actions()).toEqual(['install']);
     expect(h.phase()).toBe('failed');
     expect(h.brokenPath()).toBe(path);
+  });
+
+  it('never goes on to the sign in when Install again changed nothing', async () => {
+    const h = harness({ broken: 'gemini' });
+    const path = '/mock/.local/bin/agy';
+    void h.connect('gemini', 'install');
+    await vi.advanceTimersByTimeAsync(0);
+    h.emitExit({
+      exitCode: 0,
+      authState: 'unknown',
+      identity: null,
+      status: { available: false, path, errorKind: 'timeout', error: 'detection timed out' },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(actions()).toEqual(['install']);
+    expect([h.phase(), h.brokenPath()]).toEqual(['failed', path]);
+  });
+
+  it('gives a first install that is slow to answer its sign in', async () => {
+    const h = harness();
+    void h.connect('gemini', 'install');
+    await vi.advanceTimersByTimeAsync(0);
+    h.emitExit({
+      exitCode: 0,
+      authState: 'unknown',
+      identity: null,
+      status: { available: false, path: '/mock/.local/bin/agy', errorKind: 'timeout' },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(actions()).toEqual(['install', 'login']);
   });
 
   it('remembers through a cancel, and a second one, that the agent was ready before', async () => {
