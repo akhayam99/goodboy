@@ -79,7 +79,6 @@
   "apps/desktop/src/store/slices/turn/acquireTurnWriteSet.ts": 1,
   "apps/desktop/src/store/slices/turn/applyHeuristicTitle/index.ts": 1,
   "apps/desktop/src/store/slices/turn/prepareTurn.ts": 1,
-  "apps/desktop/src/store/slices/turn/startTurnRun.ts": 1,
   "apps/desktop/src/store/slices/turn/turnHelpers.ts": 1,
   "apps/desktop/src/store/slices/undo/index.ts": 1,
   "apps/desktop/src/store/slices/updater/applyUpdate.ts": 1,
