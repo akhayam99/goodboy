@@ -2,9 +2,9 @@ import { useCallback, useMemo } from 'react';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { nextFileOf } from '../../lib/nextFileOf';
 import { stepPath } from '../../lib/fileOrder';
-import type { ReviewState } from '../useReviewState';
+import type { FileReview } from '../useFileReview';
 
-type DiffKeysReview = Pick<ReviewState, 'steps' | 'activePath' | 'jumpTo' | 'stepTo' | 'viewed'>;
+type DiffKeysReview = Pick<FileReview, 'steps' | 'activePath' | 'jumpTo' | 'stepTo' | 'viewed'>;
 
 type Params = {
   readonly enabled: boolean;

@@ -10,7 +10,6 @@ import { WriteReview } from '../../review/components/WriteReview';
 import { filesHeadFactOf } from '../branchTabFactsOf';
 import { BranchRailSlotContext } from '../branchRailSlotContext';
 import { SessionMediaScope } from '../../../shared/components/SessionMediaScope';
-import { BranchBodyColumn } from './BranchBodyColumn';
 import { BranchSetupOffer } from './BranchHeader/BranchSetupOffer';
 
 type Props = {
@@ -47,11 +46,9 @@ export const BranchFiles = ({
   }
   if (mode === 'write_review' && hasPullRequest) {
     return (
-      <BranchBodyColumn>
-        <SessionMediaScope sessionId={sessionId} mountId={identity.mount?.mountId ?? null}>
-          <WriteReview session={session} />
-        </SessionMediaScope>
-      </BranchBodyColumn>
+      <SessionMediaScope sessionId={sessionId} mountId={identity.mount?.mountId ?? null}>
+        <WriteReview session={session} railSlot={railSlot} />
+      </SessionMediaScope>
     );
   }
   return (

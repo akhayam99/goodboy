@@ -728,7 +728,6 @@
     "apps/desktop/src/features/session/components/SessionWorkspace/index.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/ChangeBody.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/ChangeDetail.tsx": 1,
-    "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/ChangeRow.tsx": 2,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/ChangesFooter.tsx": 4,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/QuietChange.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/TurnGroup.tsx": 1,

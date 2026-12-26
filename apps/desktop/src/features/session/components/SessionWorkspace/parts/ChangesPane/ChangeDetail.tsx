@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { Button, Checkbox, ICON_SIZE } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../../../shared/components/conceptIcons';
 import { usePendingAction } from '../../../../../../shared/hooks/usePendingAction';
 import { exploreOpen } from '../../../../../explore/explore';
 import type { ChangeFile, ChangeTurn } from '../../../../../file-versions/changeTurnsOf';
 import { ChangeBody } from './ChangeBody';
-import { CHANGE_KINDS } from './changeKinds';
+import { CHANGE_VERB } from './changeVerb';
 import { useChangeSides } from '../../../../../file-versions/useChangeSides';
 import type { RestoreTarget } from '../../../../../file-versions/useChangesRestore';
 
@@ -18,6 +18,8 @@ type Props = {
   readonly isCode: boolean;
   readonly isBusy: boolean;
   readonly band: ReactNode;
+  readonly isViewed: boolean;
+  readonly onToggleViewed: () => void;
   readonly onRestore: (target: RestoreTarget) => void;
 };
 
@@ -29,6 +31,8 @@ export const ChangeDetail = ({
   isCode,
   isBusy,
   band,
+  isViewed,
+  onToggleViewed,
   onRestore,
 }: Props) => {
   const view = useChangeSides({ sessionId, file });
@@ -82,9 +86,15 @@ export const ChangeDetail = ({
         <div className="flex min-w-0 flex-1 flex-col">
           <h2 className="truncate text-heading text-foreground">{file.label}</h2>
           <p className="truncate text-meta text-muted-foreground">
-            {CHANGE_KINDS[file.change].verb} turn {turn.number}, {age}
+            {CHANGE_VERB[file.change]} turn {turn.number}, {age}
           </p>
         </div>
+        <Checkbox
+          checked={isViewed}
+          onChange={onToggleViewed}
+          label="Viewed"
+          className="h-7 shrink-0 text-meta text-muted-foreground"
+        />
         {isOnDisk ? (
           <Button
             variant="ghost"

@@ -206,8 +206,10 @@ describe('ChangesPane', () => {
     await waitFor(() =>
       expect(row({ name: 'launch-memo.md, reply 2' }).textContent).toContain('+1'),
     );
-    expect(row({ name: 'launch-memo.md, reply 2' }).textContent).toContain('-1');
-    expect(row({ name: 'interviews/summary.md, reply 1' }).textContent).toContain('new');
+    expect(row({ name: 'launch-memo.md, reply 2' }).textContent).toContain('−1');
+    expect(
+      within(row({ name: 'interviews/summary.md, reply 1' })).getByLabelText('Added').textContent,
+    ).toBe('A');
     const memo = await screen.findByRole('region', { name: 'launch-memo.md' });
     await waitFor(() => expect(memo.textContent).toContain('Teams of 5 to 200 people'));
     const added = memo.querySelector('[data-line-kind="add"]');
@@ -215,6 +217,25 @@ describe('ChangesPane', () => {
       '5 to 200 people',
     );
     expect(screen.getByText('Saved versions use 18 MB of 1.0 GB')).toBeDefined();
+  });
+
+  it('ticks a file you viewed, keeps the tick, and lets go when a restore changed it', async () => {
+    const { unmount } = render(<ChangesPane sessionId={sessionId} />);
+    await screen.findByRole('region', { name: 'launch-memo.md' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Viewed' }));
+    within(row({ name: 'launch-memo.md, reply 2' })).getByLabelText('Viewed');
+    unmount();
+
+    render(<ChangesPane sessionId={sessionId} />);
+    await screen.findByRole('region', { name: 'launch-memo.md' });
+    within(row({ name: 'launch-memo.md, reply 2' })).getByLabelText('Viewed');
+    fireEvent.click(screen.getByRole('button', { name: 'Restore to before reply 2' }));
+
+    await waitFor(() =>
+      expect(
+        within(row({ name: 'launch-memo.md, reply 2' })).queryByLabelText('Viewed'),
+      ).toBeNull(),
+    );
   });
 
   it('leaves the page scroller to the reading side, never the turn list', async () => {

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react';
 import type { FileDiff } from '@goodboy/types';
 import type { FilesReading } from '../../hooks/useFilesReading';
-import type { ReviewState } from '../../hooks/useReviewState';
+import type { FileReview } from '../../hooks/useFileReview';
 import type { FileFind } from '../../hooks/useFileFind';
 import { ChangeTree } from '../ChangeTree';
 import { AllFilesTree } from '../ChangeTree/AllFilesTree';
@@ -9,9 +9,9 @@ import type { ShownParams } from '../ChangeTree/ModeControl';
 import type { DiffFileActions } from '../DiffView/types';
 
 type Props = {
-  readonly review: ReviewState;
-  readonly reading: FilesReading;
-  readonly worktreePath: string;
+  readonly review: FileReview;
+  readonly reading: FilesReading | null;
+  readonly worktreePath: string | null;
   readonly total: number;
   readonly left: number | null;
   readonly find: FileFind;
@@ -33,15 +33,17 @@ export const ChangesRail = ({
 }: Props) => {
   const filterRef = useRef<HTMLInputElement | null>(null);
   const { query, setQuery, isLeftOnly, setIsLeftOnly, clearFilters } = review;
-  const { isAll, selectMode } = reading;
+  const isAll = reading?.isAll === true;
+  const selectMode = reading?.selectMode ?? null;
   const { fileViewed: viewed, order } = review;
   const head = useMemo(
     () => ({
       shown: isAll ? ('all' as const) : isLeftOnly ? ('left' as const) : ('changed' as const),
       onShown: ({ shown }: ShownParams) => {
-        selectMode(shown === 'all' ? 'all' : 'changed');
+        selectMode?.(shown === 'all' ? 'all' : 'changed');
         setIsLeftOnly(shown === 'left');
       },
+      hasAllFiles: selectMode !== null,
       left: isReadOnly ? null : left,
       find,
       query,
@@ -65,7 +67,7 @@ export const ChangesRail = ({
       activePath={review.activePath}
       collapsed={review.collapsed}
       onToggleFolder={review.toggleFolder}
-      onPick={reading.pickFile}
+      onPick={reading?.pickFile ?? review.jumpTo}
       stateOf={viewed.stateOf}
       kindsOf={review.kindsOf}
       isReadOnly={isReadOnly}
@@ -73,7 +75,7 @@ export const ChangesRail = ({
       fileActions={fileActions}
       onLeave={onLeave}
       listSlot={
-        reading.isAll
+        reading !== null && reading.isAll && worktreePath !== null
           ? ({ hasDelta }) => (
               <AllFilesTree
                 key={worktreePath}

@@ -383,7 +383,7 @@ Switch the list from **Changed** to **All files** to see the whole worktree in t
 
 ### Write review
 
-Review someone else's pull request from its diff. Click a line number to leave a comment, then press **Review** to choose **Comment**, **Approve** or **Request changes** and add a summary.
+Review someone else's pull request from its diff. The file list, **Viewed** and **Next** work as on **Changes**, with marks of their own. Click a line number and press **Add to review**, then press **Review** to choose **Comment**, **Approve** or **Request changes** and add a summary.
 
 The review goes to the pull request of the branch on screen, or the one you picked when the branch has several. The line under the form names it: **GitHub shows it on payments-api #318 as one review.** A comment stays on the request you wrote it on, even if you switch projects before you submit. **Write review** and **Create pull request** wait until the app has read the request and who you are. Neither shows up and then goes away.
 

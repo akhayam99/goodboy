@@ -14,6 +14,7 @@ type Props = {
   readonly shown: FilesShown;
   readonly onShown: (params: ShownParams) => void;
   readonly left: number | null;
+  readonly hasAllFiles?: boolean;
   readonly find: FileFind;
   readonly query: string;
   readonly onQuery: (query: string) => void;
@@ -29,6 +30,7 @@ export const TreeHead = ({
   shown,
   onShown,
   left,
+  hasAllFiles = true,
   find,
   query,
   onQuery,
@@ -49,7 +51,7 @@ export const TreeHead = ({
   return (
     <div className="flex flex-col gap-tight px-2 pt-2 pb-4">
       <div className="flex min-w-0 items-center justify-between gap-tight">
-        <ModeControl shown={shown} onShown={onShown} left={left} />
+        <ModeControl shown={shown} onShown={onShown} left={left} hasAllFiles={hasAllFiles} />
         {find.isShown ? null : (
           <IconButton
             icon={Search}

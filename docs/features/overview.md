@@ -210,7 +210,7 @@ In a plain folder, agents edit in place. Every writing turn saves what it may ch
 #### Review and restore
 
 1. Press **⌘⌥F** to open the session's file versions. They show each turn, newest first, with the files it added, changed or removed and their line counts.
-2. Pick a file to see its text before and after, with the changed words marked.
+2. Pick a file to see its text before and after, with the changed words marked. **Viewed** ticks it in the list.
 3. Restore it:
    - **Restore to before reply 3** puts one file back.
    - **Undo changes from this reply** puts back the whole reply.

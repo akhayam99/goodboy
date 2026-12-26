@@ -1,14 +1,14 @@
 import { useCallback, useMemo, useRef } from 'react';
 import type { DiffThread } from '../../components/DiffView/types';
 import { nextStopOf } from '../../lib/nextStopOf';
-import type { ReviewState } from '../useReviewState';
+import type { FileReview } from '../useFileReview';
 
 type ThreadParams = {
   readonly thread: DiffThread;
 };
 
 type Params = {
-  readonly review: ReviewState;
+  readonly review: Pick<FileReview, 'activePath' | 'allFiles' | 'steps' | 'viewed' | 'fileViewed'>;
   readonly waiting: ReadonlyArray<DiffThread>;
   readonly isReadOnly: boolean;
   readonly pickFile: (path: string) => void;

@@ -72,7 +72,6 @@
     "apps/desktop/src/features/diff/components/SyntaxText.tsx": 1,
     "apps/desktop/src/features/diff/hooks/useDiffKeys/index.ts": 1,
     "apps/desktop/src/features/diff/hooks/useDiffTokens/index.ts": 1,
-    "apps/desktop/src/features/diff/hooks/useReviewState/index.ts": 1,
     "apps/desktop/src/features/diff/hooks/useSessionDiff/index.ts": 2,
     "apps/desktop/src/features/explore/explore.ts": 2,
     "apps/desktop/src/features/history/historyEngine.ts": 2,

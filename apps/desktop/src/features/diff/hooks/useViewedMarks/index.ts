@@ -22,6 +22,7 @@ type Params = {
   readonly mountId: MountId | null;
   readonly patch: string | null;
   readonly worktreePath: string | null;
+  readonly scope?: string | null;
 };
 
 type PathParams = {
@@ -52,8 +53,9 @@ export const useViewedMarks = ({
   mountId,
   patch,
   worktreePath,
+  scope = null,
 }: Params): DiffViewed => {
-  const key = reviewedKeyOf({ sessionId, view, mountId });
+  const key = reviewedKeyOf({ sessionId, view, mountId, scope });
   const [held, setMarks] = useState<Marks>(() => marksOf({ key }));
   const fresh = useMemo(() => marksOf({ key }), [key]);
   const marks = held.key === key ? held : fresh;

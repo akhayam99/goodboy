@@ -28,14 +28,20 @@ type TargetParams = {
   readonly sessionId: SessionId | null;
   readonly view: DiffView;
   readonly mountId: MountId | null;
+  readonly scope?: string | null;
 };
 
-export const reviewedKeyOf = ({ sessionId, view, mountId }: TargetParams): string | null => {
+export const reviewedKeyOf = ({
+  sessionId,
+  view,
+  mountId,
+  scope = null,
+}: TargetParams): string | null => {
   if (sessionId === null) {
     return null;
   }
   const owner = mountId === null ? sessionId : `${sessionId}:${mountId}`;
-  return `${STORAGE_PREFIXES.diffReviewed}${owner}:${viewKeyOf(view)}`;
+  return `${STORAGE_PREFIXES.diffReviewed}${owner}:${scope ?? viewKeyOf(view)}`;
 };
 
 const NOTHING_REVIEWED: ReviewedMap = {};

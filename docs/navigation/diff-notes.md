@@ -119,6 +119,9 @@ that are gone`), and one on a file that is gone at the end of the page. The fold
 review` action: it swaps the tab body for the review form with line drafts. The
 mode lives in the store per session and drops back when the page closes.
 
+- It is the page of Changes (`FilesDiff`): the file list, `Viewed`, `Next` and the same
+  keys. Its marks are kept per request, apart from the ones of Changes, because it reads
+  the diff of the host. There is no `All files`, and the box says `Add to review`.
 - The form sits under the last file: the line comments with Edit and Delete visible
   at rest (Delete offers Undo), the verdict, the summary, and one primary that says
   the verdict (`Approve`, `Request changes`, `Submit comments`), ⌘↵ from the

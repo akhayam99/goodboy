@@ -10,13 +10,14 @@ type Props = {
   readonly shown: FilesShown;
   readonly onShown: (params: ShownParams) => void;
   readonly left: number | null;
+  readonly hasAllFiles?: boolean;
 };
 
-export const ModeControl = ({ shown, onShown, left }: Props) => {
+export const ModeControl = ({ shown, onShown, left, hasAllFiles = true }: Props) => {
   const options: ReadonlyArray<SegmentedTabOption<FilesShown>> = [
     { value: 'changed', label: 'Changed' },
     ...(left === null ? [] : [{ value: 'left', label: `${left} left` } as const]),
-    { value: 'all', label: 'All files' },
+    ...(hasAllFiles ? [{ value: 'all', label: 'All files' } as const] : []),
   ];
   return (
     <SegmentedTabs
