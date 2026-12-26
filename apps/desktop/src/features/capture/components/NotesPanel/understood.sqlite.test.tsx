@@ -181,6 +181,20 @@ describe('what the box understood', () => {
     screen.getByRole('button', { name: 'Hour: 17:00' });
   });
 
+  it('says once, at the first date, that it rings only while the app is open', () => {
+    const line = 'Rings only while the app is open.';
+    expect(screen.queryByText(line)).toBeNull();
+    write({ text: 'tomorrow at 9 call Robin' });
+    screen.getByText(line);
+    write({ text: 'on Monday at 9 call Robin' });
+    screen.getByText(line);
+
+    cleanup();
+    render(<NotesPanel workspaceId={workspaceId} />);
+    write({ text: 'tomorrow at 9 call Mara' });
+    expect(screen.queryByText(line)).toBeNull();
+  });
+
   it('says what comes back, saves the rule, and remembers "once" when I take it off', async () => {
     write({ text: 'every Monday at 9:30 check the backups' });
     expect(lit()).toEqual(['every Monday', 'at 9:30']);

@@ -23,6 +23,7 @@ The words that make the date are lit in the text, and the day and the hour show 
 - An hour that has passed today becomes tomorrow, and a line says so.
 - Words that only look like a date stay words: "version 2.5", "the friday demo", "last friday". When two days are named, it picks none.
 - Only the first line is read.
+- The first date you write also says that a reminder rings only while the app is open. It says it once.
 
 ### It repeats
 
@@ -46,6 +47,7 @@ Type in the same box, and what you already wrote about it shows below, also from
 With the box empty you see your notes: **Late**, **Today**, **Later**, **Notes** and what is done.
 
 - **Late** shows three, then the rest. **All to tomorrow** moves all of them to 09:00, with one **Undo**.
+- **Late in other workspaces** shows what came due elsewhere, each with the name of its workspace.
 - **Later** also holds what waits for checks, an agent or the end of a call, in words.
 - Press the circle when a note is done. It moves to the foot of the list, and the circle there opens it again.
 - A right click shows the same steps as the open note.

@@ -24,6 +24,7 @@ export const STORAGE_KEYS = {
   windowReloadIntent: `${PREFIX}window-reload-intent`,
   rowActionsCue: `${PREFIX}row-actions-cue:v1`,
   voiceListenTold: `${PREFIX}voice-listen-told:v1`,
+  noteRingTold: `${PREFIX}note-ring-told:v1`,
   pushFixes: `${PREFIX}push-fixes:v1`,
   settledRebaseStops: `${PREFIX}settled-rebase-stops:v1`,
   browserToolsDock: `${PREFIX}browser-tools-dock:v1`,
