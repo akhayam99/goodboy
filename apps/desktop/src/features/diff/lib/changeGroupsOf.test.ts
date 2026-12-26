@@ -93,6 +93,17 @@ describe('changeGroupsOf', () => {
     ]);
   });
 
+  it('keeps a line break of Markdown apart from the same line without it', () => {
+    const files = Array.from({ length: 6 }, (_, index) =>
+      fileOf({
+        path: `src/step${index}.ts`,
+        changed: [index < 3 ? 'First line  ' : 'First line'],
+      }),
+    );
+
+    expect(shapeOf(files).some(([label]) => label === 'Same edit')).toBe(false);
+  });
+
   it('groups no repeat while the lines are not read yet', () => {
     const unread = steps({ count: 9 }).map((file) => ({ ...file, hunks: [] }));
 

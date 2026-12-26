@@ -87,6 +87,25 @@ describe('actions whose code loads at the first press', () => {
     await expect(press()).resolves.toBe('done');
   });
 
+  it('leaves nothing unhandled when nobody waits for a press whose code did not load', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    const later = onDemandActions({
+      get: store.getState,
+      title: TITLE,
+      load: async (): Promise<{ readonly run: () => Promise<void> }> => {
+        throw new TypeError('Importing a module script failed.');
+      },
+    });
+
+    void later((actions) => actions.run)();
+    await vi.waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    process.off('unhandledRejection', unhandled);
+
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
   it('leaves an error of the action itself to the action', async () => {
     const later = onDemandActions({
       get: store.getState,

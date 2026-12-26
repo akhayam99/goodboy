@@ -1,6 +1,7 @@
 import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
 import { dismissHistoryRun } from './dismissHistoryRun';
+import { readWhileThere } from './readWhileThere';
 import { settlePushFix } from './settlePushFix';
 import { settleBranchPushFix } from './settleBranchPushFix';
 import { claimPushFixOutcome } from './pushFix/claimPushFixOutcome';
@@ -11,6 +12,7 @@ import { settleHistoryRewriter } from './settleHistoryRewriter';
 import { setHistoryLiveSession } from './setHistoryLiveSession';
 import { clearLiveHistoryError } from './clearLiveHistoryError';
 import { adoptRebaseStop } from './adoptRebaseStop';
+import type { HistoryMountInput } from './types';
 
 export { historyInitialState } from './state';
 
@@ -20,6 +22,7 @@ export const createHistorySlice = ({ set, get }: SliceDeps) => {
     title: "Couldn't change this branch",
     load: async () => (await import('./historyActions')).createHistoryActions({ set, get }),
   });
+  const loadDraft = later((actions) => actions.loadHistoryDraft);
   return {
     changeLiveHistory: later((actions) => actions.changeLiveHistory),
     setHistoryLiveSession: setHistoryLiveSession({ set, get }),
@@ -42,7 +45,8 @@ export const createHistorySlice = ({ set, get }: SliceDeps) => {
     prefillBranchPushTerminal: later((actions) => actions.prefillBranchPushTerminal),
     checkBranchOrigin: later((actions) => actions.checkBranchOrigin),
     forcePushCheckedBranch: later((actions) => actions.forcePushCheckedBranch),
-    loadHistoryDraft: later((actions) => actions.loadHistoryDraft),
+    loadHistoryDraft: ({ ...input }: HistoryMountInput) =>
+      readWhileThere({ get, ...input, read: () => loadDraft(input) }),
     editHistoryDraft: later((actions) => actions.editHistoryDraft),
     undoHistoryDraft: later((actions) => actions.undoHistoryDraft),
     dismissHistoryRun: dismissHistoryRun({ set, get }),

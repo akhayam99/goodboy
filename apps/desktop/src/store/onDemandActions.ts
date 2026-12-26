@@ -39,8 +39,13 @@ export const onDemandActions = <TActions>({ get, title, load }: Params<TActions>
   return <TArgs extends ReadonlyArray<unknown>, TResult>(
       pick: (actions: TActions) => AsyncAction<TArgs, TResult>,
     ): AsyncAction<TArgs, TResult> =>
-    (...args) =>
-      memory.loaded === null
-        ? settled().then((actions) => pick(actions)(...args))
-        : pick(memory.loaded.actions)(...args);
+    (...args) => {
+      if (memory.loaded !== null) {
+        return pick(memory.loaded.actions)(...args);
+      }
+      const ready = settled();
+      const answer = ready.then((actions) => pick(actions)(...args));
+      void ready.catch(() => answer.catch(() => undefined));
+      return answer;
+    };
 };
