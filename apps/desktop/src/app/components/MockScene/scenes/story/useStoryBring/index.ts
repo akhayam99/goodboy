@@ -9,6 +9,7 @@ import { seedWizardScene } from '../../onboarding/wizardSceneSeed';
 import { landOnRun } from '../landOnRun';
 import { storyBringAnswer } from '../storyBringIpc';
 import { pasteExampleKey } from '../pasteExampleKey';
+import { seedStoryPerson } from '../seedStoryPerson';
 import { typeStoryTask } from '../typeStoryTask';
 
 const WIZARD = '[aria-label="Goodboy setup"]';
@@ -43,6 +44,7 @@ export const useStoryBring = (): SceneStatus => {
       void finishWizard();
       return session;
     }) satisfies AppStore['startSessionFromDraft'];
+    seedStoryPerson();
     useAppStore.setState({ startSessionFromDraft });
     setIsReady(true);
   }, []);

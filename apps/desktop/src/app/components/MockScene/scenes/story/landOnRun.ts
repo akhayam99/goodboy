@@ -2,6 +2,7 @@ import type { ProviderId, Session } from '@goodboy/types';
 import type { StartSessionFromDraftParams } from '../../../../../store/slices/sessionDraft/startSessionFromDraft';
 import { useAppStore } from '../../../../../store';
 import { installStoryFlow } from '../../demo/director/installStoryFlow';
+import { seedStoryPerson } from './seedStoryPerson';
 import { STORY_SESSION_ID } from './storySessionId';
 import { seedStoryWorld } from './storyWorld';
 
@@ -24,6 +25,7 @@ export const landOnRun = async ({ picked, start }: Params): Promise<Session> => 
   });
   seedStoryWorld({ stage: 'tasks' });
   useAppStore.setState({ providers: ready.providers });
+  seedStoryPerson();
   installStoryFlow({ store: useAppStore });
   const session = await useAppStore.getState().startSessionFromDraft(start);
   if (picked === null) {
