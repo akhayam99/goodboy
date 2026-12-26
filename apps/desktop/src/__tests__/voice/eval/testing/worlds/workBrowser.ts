@@ -11,6 +11,8 @@ const SEEDED: ReadonlySet<string> = new Set([
   'browser.prevTab',
   'browser.pin',
   'browser.reopenTab',
+  'browser.openLink',
+  'browser.clearSite',
   'browserTab.sendToAgent',
 ]);
 
@@ -62,6 +64,7 @@ export const workBrowser: WorldBuilder = ({ fx, commandId }) => {
       browserShownPin: {},
       browserProjectPins: {},
       browserLiveTabs: { [sessionId]: { [docs.id]: 'live-docs', [status.id]: 'live-status' } },
+      drawer: { kind: 'browser', sessionId, payload: null },
       browserClosedTabs: {
         [sessionId]: [{ url: 'https://harborline.dev/retries', title: 'Retry notes' }],
       },

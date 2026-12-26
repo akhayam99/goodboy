@@ -393,6 +393,10 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.prevTab': 'Switch to the previous tab in the browser panel.',
   'browser.closeTab': 'Close the browser tab on screen, pinned or not, without showing it first.',
   'browser.reopenTab': 'Reopen the browser tab closed last.',
+  'browser.openLink':
+    'Open a link, video or result on the browser page, by its position or its words.',
+  'browser.clearSite':
+    'Clear the cookies and data of one site in the browser, to sign out or log in again.',
   'browser.pin': 'Pin or unpin the current browser tab.',
   'browser.reload': 'Reload the page in the browser panel of the session.',
   'browser.back': 'Go back one page in the browser panel; not app navigation.',
