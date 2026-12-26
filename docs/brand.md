@@ -155,29 +155,33 @@ provider is added, the asset is out of date until someone regenerates it.
 The sizes below are what each platform really shows, not what its help page
 suggests. Every one of these is generated, never cropped by hand.
 
-| Surface                     | Size                     | Keep clear                                                                          |
-| --------------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
-| X avatar                    | 1024x1024                | The corners, because of the circle crop                                             |
-| X header                    | 1500x500, rendered at 2x | Bottom left, where the avatar overlaps, and the top and bottom edges, cut on mobile |
-| LinkedIn company cover      | 1128x191, rendered at 2x | Bottom left, under the company logo                                                 |
-| LinkedIn profile background | 1584x396, rendered at 2x | The left third, under the profile photo                                             |
-| og-image                    | 1200x630, rendered at 2x | The bottom 100 px, where X lays the page title over the card                        |
-| GitHub social preview       | 1280x640, rendered at 2x | The outer 40 px, which some apps cut                                                |
+| Surface                     | Size                      | Keep clear                                                                 |
+| --------------------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Avatar                      | 1024x1024                 | The corners, because of the circle crop                                    |
+| og-image                    | 1200x630, rendered at 2x  | The bottom left corner, where X writes the domain                          |
+| GitHub social preview       | 1280x640, rendered at 2x  | The outer 40 px, which some apps cut                                       |
+| X header                    | 1500x500, rendered at 2x  | Bottom left, under the avatar, and the top and bottom edges, cut on mobile |
+| X post                      | 1600x900, rendered at 2x  | Nothing, X shows all of it                                                 |
+| LinkedIn company cover      | 1128x191, rendered at 2x  | Bottom left, under the company logo                                        |
+| LinkedIn profile background | 1584x396, rendered at 2x  | The left third, under the profile photo                                    |
+| LinkedIn post               | 1080x1350, rendered at 2x | Nothing, it also fits an Instagram post                                    |
+| Story                       | 1080x1920, rendered at 2x | The top 250 px and the bottom 300 px, under the buttons of the app         |
+| Product Hunt gallery        | 1270x760, rendered at 2x  | Nothing                                                                    |
 
-Every one of them sits on the website's sunrise, the landscape drawn by
-`website/scripts/draw-landscape.mjs`, and says what Goodboy is in words
-(`website/scripts/brand-assets/social/HEADLINES.mjs`). The og-image and the GitHub social preview are one card in
-two sizes: the lockup, the headline with one line under it, and the whole app
-in perspective, on a sky with the sun behind the window (the `card` hour of
-`website/scripts/landscape/HOURS.mjs`). They carry no domain and no date. The pictures live in
-`website/scripts/brand-assets/source/`: `window.avif` is the Agents view shot
-with a transparent shell and no account name, to retake when that view changes;
-the two skies are drawn at the size of the card and of the covers, so nothing
-is enlarged. The X header and the
-LinkedIn company cover have no mascot, because the avatar next to them already
-shows it. The X avatar is the white dog on the black tile.
+Every picture but the avatar is one card with its own layout, never a crop of
+another: `website/scripts/brand-assets/social/LAYOUTS.mjs` places the words and
+the window for each surface. They share the same words, which say what Goodboy
+is, and the whole app, flat and never tilted, on the website's sunrise. The X
+header and the LinkedIn covers have no lockup, because the picture next to them
+already shows it.
 
-The card and the covers are JPEG at twice their size: at 1x the text looks soft
+The pictures live in `website/scripts/brand-assets/source/`: `window.avif` is
+the Agents view shot with a transparent shell and no account name, to retake
+when that view changes. `sky-card.avif` and `sky-tall.avif` come from
+`website/scripts/draw-landscape.mjs` with the `card` hour of
+`website/scripts/landscape/HOURS.mjs`, the sun behind the window.
+
+They are JPEG at twice their size: at 1x the text looks soft
 on the screens people have. Keep the og-image under 600 KB, some chat apps skip
 a heavier one, and the GitHub one under its 1 MB limit. The URL in the page heads (`website/src/prerender/pageHead.ts`)
 carries a `?v=` suffix. Bump it whenever the file changes, because scrapers
@@ -209,7 +213,7 @@ those, render at `--force-device-scale-factor=2` and let the platform scale it
 down. The LinkedIn cover needs this.
 
 `website/scripts/build-brand-assets.mjs` owns every generated surface (its modules sit in `website/scripts/brand-assets/`): the
-six social formats above, plus `favicon` and `app-icon`. To rebuild one
+social formats above, plus `favicon` and `app-icon`. To rebuild one
 surface and leave the rest alone, pass its slug:
 
 ```

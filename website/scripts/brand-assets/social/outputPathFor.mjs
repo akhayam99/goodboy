@@ -4,7 +4,7 @@ import { slugFor } from './slugFor.mjs';
 
 const FILES = {
   'og-image': 'og-image.jpg',
-  'X avatar': 'brand/x-avatar.png',
+  Avatar: 'brand/avatar.png',
 };
 
 export const outputPathFor = (surface) =>
