@@ -167,3 +167,22 @@
     height: 430px;
   }
 }
+
+@media (min-width: 760px) {
+  .tile[data-shot='browser'] {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0;
+  }
+
+  .tile[data-shot='browser'] .tileText {
+    align-content: start;
+    padding-right: 24px;
+  }
+
+  .tile[data-shot='browser'] .tileShot {
+    align-self: center;
+    height: auto;
+    padding: 28px 28px 28px 0;
+  }
+}
