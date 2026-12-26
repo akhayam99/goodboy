@@ -245,8 +245,8 @@ describe('names', () => {
       expect.arrayContaining(['Waiting for you', 'Waits on you', 'Waiting for your OK']),
     );
     expect(formerNamesOf(NAMES.gitRepository)).toEqual(['Dev project']);
-    expect(formerNamesOf(NAMES.unmount)).toEqual(
-      expect.arrayContaining(['Detach project', 'Detach']),
+    expect(formerNamesOf(NAMES.removeFromSession)).toEqual(
+      expect.arrayContaining(['Unmount', 'Detach project', 'Detach']),
     );
   });
 
