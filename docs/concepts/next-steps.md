@@ -164,7 +164,7 @@ share a folder (`mountLabelOf`); the open-pr title always names the branch.
 
 ## The kinds
 
-Twenty-two kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
+Twenty-four kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 
 ### You and the agents
 
@@ -180,6 +180,10 @@ Twenty-two kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 
 - run a ready plan. Accepting it raises the Follow toast every start uses
   (`planRunToast`, `docs/navigation/model.md` Follow toasts).
+- continue with a workflow once a standalone scout or generic agent finishes
+  clean with a goal and no workflow attached (a discarded run does not count).
+  "Set up" attaches the workspace's first library workflow with the session's
+  goal in one click; it is never a goal-aware pick.
 
 A failed workflow step has no suggestion: its Activity row carries **Retry
 step**.
