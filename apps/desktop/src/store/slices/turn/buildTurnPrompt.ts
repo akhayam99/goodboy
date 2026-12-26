@@ -244,14 +244,22 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     .join('\n\n');
 
   const { origin } = ctx.input;
+  const isSessionLost = ctx.input.retry?.isSessionLost === true;
   const resumeSessionId = resumeSessionIdOf({
     origin,
     agent: agentRowEarly,
     kind: earlyAgentKind,
     provider,
     isLeadResume,
+    isSessionLost,
   });
-  const priorTurns = isHistoryReplayed({ provider, origin, kind: earlyAgentKind, resumeSessionId })
+  const priorTurns = isHistoryReplayed({
+    provider,
+    origin,
+    kind: earlyAgentKind,
+    resumeSessionId,
+    isSessionLost,
+  })
     ? buildPriorTurnsBlock({
         transcripts: replayedEventsOf({
           provider,

@@ -106,7 +106,8 @@ because it runs in another directory.
 - Any other provider, only on a turn with no session to resume: a fallback or a
   change of model from another provider, also back to one used before, and a
   mount continuation. Their block stops before the request being sent
-  (`turnsBeforeRequest`), so a first message gets none.
+  (`turnsBeforeRequest`), so a first message gets none. It also leaves out the
+  `step_transition` of that request, which the prompt already carries.
 - Never the Lead or a turn Auto delivers (`origin: 'delegation'`) on those other
   providers: Auto writes what they need into the message
   ([auto/providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
@@ -199,7 +200,9 @@ retries and resumes) keeps the role's slots.
 
 - A workflow step's first turn carries its predecessors' handoff summaries and
   the step prompt. First means no reply in the whole transcript
-  (`fullTranscriptOf`), not only in the part in memory. It emits
+  (`fullTranscriptOf`), not only in the part in memory. A retry leaves out what
+  the stopped attempt wrote, so a step that moves to another provider in its
+  first turn carries the summaries again. It emits
   `step_transition`, flagged `degraded` when the inherited handoff was a
   fallback summary. A fallback rerun does not emit it
   again, and the transcript shows one row for a transition repeated with only

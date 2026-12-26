@@ -9,8 +9,10 @@ import {
 } from '@goodboy/db';
 import {
   brandId,
+  type IsoDateTime,
   type OpenQuestionId,
   type ProviderId,
+  type ProviderRunId,
   type StepId,
   type TurnEvent,
   type Workflow,
@@ -147,22 +149,30 @@ type RunOnParams = {
   readonly provider: keyof typeof MODELS;
 };
 
-const runOn = async ({ provider }: RunOnParams): Promise<void> => {
+type ConnectParams = {
+  readonly providers: ReadonlyArray<ProviderId>;
+};
+
+const connect = ({ providers }: ConnectParams): void =>
   useAppStore.setState({
-    providers: [
-      {
-        id: provider,
-        binary: provider,
-        capabilities: getCapabilities({ id: provider }),
-        connection: 'connected',
-        version: null,
-        identity: null,
-        label: provider,
-        error: null,
-        docsUrl: '',
-      },
-    ],
+    providers: providers.map((id) => ({
+      id,
+      binary: id,
+      capabilities: getCapabilities({ id }),
+      connection: 'connected' as const,
+      version: null,
+      identity: null,
+      label: id,
+      error: null,
+      docsUrl: '',
+    })),
+    authResults: Object.fromEntries(
+      providers.map((id) => [id, { state: 'connected' as const, identity: 'test' }]),
+    ),
   });
+
+const runOn = async ({ provider }: RunOnParams): Promise<void> => {
+  connect({ providers: [provider] });
   const routing = await import('../features/providers/routing');
   vi.mocked(routing.resolveProviderForTurn).mockResolvedValue({
     selectedProvider: provider,
@@ -554,6 +564,53 @@ describe('a turn that reads the chat before it was loaded', () => {
     expect(transcript().filter((event) => event.kind === 'step_transition')).toEqual([]);
     expect(sentPrompt()).not.toContain(PLAN_SUMMARY);
   });
+
+  it('hands a step its predecessors once on a provider with a session of its own', async () => {
+    await putAgentOnSecondStep();
+    await storySqlite().execute('DELETE FROM turn_events');
+    await runOn({ provider: 'anthropic' });
+
+    await send({ label: 'Add the settlement fee' });
+
+    expect(storySpies.runTurn.mock.calls[0]?.[0]).toMatchObject({ provider: 'anthropic' });
+    expect(occurrencesOf({ label: PLAN_SUMMARY })).toBe(1);
+  });
+
+  it.each(['copilot', 'codex'] as const)(
+    'hands a step its predecessors again when its first turn moves to %s after a few words',
+    async (next) => {
+      await putAgentOnSecondStep();
+      await storySqlite().execute('DELETE FROM turn_events');
+      connect({ providers: ['anthropic', next] });
+      const routing = await import('../features/providers/routing');
+      vi.mocked(routing.resolveProviderForTurn).mockImplementation(async ({ turnOverride }) => ({
+        selectedProvider: turnOverride?.providerId ?? 'anthropic',
+        selectedModel: turnOverride?.model ?? MODELS.anthropic,
+        reason: 'preferred',
+        fallbackUsed: false,
+      }));
+      storySpies.runTurn.mockImplementationOnce(async function* ({
+        runId,
+      }: {
+        readonly runId: ProviderRunId;
+      }) {
+        yield {
+          kind: 'assistant_text',
+          runId,
+          delta: 'I start with the fee.',
+          at: brandId<IsoDateTime>({ value: new Date().toISOString() }),
+        };
+        throw new Error("You've hit your usage limit. Try again at 3:10 PM.");
+      });
+
+      await send({ label: 'Add the settlement fee' });
+
+      const spawns = storySpies.runTurn.mock.calls.map((call) => call[0]);
+      expect(spawns.map((spawn) => spawn?.provider)).toEqual(['anthropic', next]);
+      expect(spawns[1]?.prompt).toContain(PLAN_SUMMARY);
+      expect(transcript().filter((event) => event.kind === 'step_transition')).toHaveLength(1);
+    },
+  );
 
   it('starts no step when the stored turns cannot be read', async () => {
     await putAgentOnSecondStep();

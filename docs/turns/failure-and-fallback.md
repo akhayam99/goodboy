@@ -95,6 +95,18 @@ cannot be read, the notice says what the window still holds.
 
 `store.fallback-tells-progress.test.ts` holds these paths.
 
+### A provider that lost its session
+
+When a provider no longer has the session a turn resumes, `recoverTurnFailure`
+sends the same request once more on the same model with no session to resume
+(`retry.isSessionLost`). The prompt then carries the stored turns, within the
+same limit as a move
+([routing-and-prompt.md](routing-and-prompt.md#history-for-a-turn-that-resumes-no-session)),
+also for a turn Auto delivers. The new session is stored when it opens, and a
+note in the chat says it. `isLostSessionError` knows the words of Claude and of
+the opencode family. Claude writes them in the `errors` list of its result.
+Copilot's words are not known, so there the error shows.
+
 ### Usage limit with no fallback
 
 A usage limit with no fallback notifies. When the provider names its reset

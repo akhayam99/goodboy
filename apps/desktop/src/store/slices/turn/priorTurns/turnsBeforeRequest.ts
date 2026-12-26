@@ -22,5 +22,8 @@ export const turnsBeforeRequest = ({ events }: Params): ReadonlyArray<TurnEvent>
     request = event.text;
     end = index;
   }
-  return events.slice(0, end);
+  const sentRunIds = new Set(events.slice(end).map((event) => event.runId));
+  return events
+    .slice(0, end)
+    .filter((event) => event.kind !== 'step_transition' || !sentRunIds.has(event.runId));
 };
