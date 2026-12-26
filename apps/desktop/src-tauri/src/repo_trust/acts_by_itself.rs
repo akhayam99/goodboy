@@ -1,6 +1,13 @@
 use super::config_files::CONFIG_FILES;
 use crate::proc::git::Git;
-use std::path::Path;
+use crate::util::disk_name::as_the_disk_reads;
+use crate::util::scoped_path::nearest_real;
+use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
+
+const MAX_LOOKED_AT: usize = 2_000;
+
+const COPIES: [&str; 2] = ["worktrees", "node_modules"];
 
 const FOLDERS: [&str; 14] = [
     ".claude",
@@ -33,7 +40,7 @@ const FILES: [&str; 10] = [
 ];
 
 fn is_in_the_list(relative: &str) -> bool {
-    let whole = format!("/{}", relative.replace('\\', "/").to_ascii_lowercase());
+    let whole = format!("/{}", as_the_disk_reads(&relative.replace('\\', "/")));
     let is_in_folder = FOLDERS.iter().any(|folder| {
         whole.contains(&format!("/{folder}/")) || whole.ends_with(&format!("/{folder}"))
     });
@@ -44,30 +51,100 @@ fn is_in_the_list(relative: &str) -> bool {
     is_in_folder || is_file
 }
 
-fn is_git_hook(root: &Path, relative: &Path) -> bool {
-    let Ok(output) = Git::new()
-        .cwd(root)
-        .args([
+fn git_text(root: &Path, args: &[&str]) -> Option<String> {
+    let output = Git::new().cwd(root).args(args).output().ok()?;
+    Some(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+fn hook_folders(root: &Path) -> Option<Vec<PathBuf>> {
+    let set = git_text(
+        root,
+        &[
             "config",
             "--show-scope",
             "--type=path",
             "--get-all",
             "core.hooksPath",
-        ])
-        .output()
-    else {
-        return true;
-    };
-    String::from_utf8_lossy(&output.stdout)
+        ],
+    )?;
+    let own = git_text(root, &["rev-parse", "--git-common-dir"])?;
+    let mut folders: Vec<PathBuf> = set
         .lines()
         .filter_map(|line| line.split_once('\t'))
         .filter(|(scope, _)| *scope != "command")
-        .filter_map(|(_, folder)| std::fs::canonicalize(root.join(folder)).ok())
-        .any(|hooks| root.join(relative).starts_with(hooks))
+        .map(|(_, folder)| root.join(folder))
+        .collect();
+    folders.push(root.join(own.trim_end_matches(['\r', '\n'])).join("hooks"));
+    Some(folders)
+}
+
+fn is_same_or_in(file: &Path, place: &Path) -> bool {
+    let file = as_the_disk_reads(&file.to_string_lossy());
+    let place = as_the_disk_reads(&place.to_string_lossy());
+    file.strip_prefix(&place)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with(std::path::MAIN_SEPARATOR))
+}
+
+fn is_reached_from(file: &Path, place: &Path) -> bool {
+    let Some(real) = nearest_real(place) else {
+        return false;
+    };
+    if is_same_or_in(file, &real) {
+        return true;
+    }
+    let mut left = MAX_LOOKED_AT;
+    let mut folders = VecDeque::from([real]);
+    while let Some(folder) = folders.pop_front() {
+        for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            if left == 0 {
+                return false;
+            }
+            left -= 1;
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            let path = entry.path();
+            if kind.is_symlink() {
+                if nearest_real(&path).is_some_and(|target| is_same_or_in(file, &target)) {
+                    return true;
+                }
+                continue;
+            }
+            let is_copy = COPIES
+                .iter()
+                .any(|name| entry.file_name().eq_ignore_ascii_case(name));
+            if kind.is_dir() && !is_copy {
+                folders.push_back(path);
+            }
+        }
+    }
+    false
 }
 
 pub(crate) fn acts_by_itself(root: &Path, relative: &Path) -> bool {
-    is_in_the_list(&relative.to_string_lossy()) || is_git_hook(root, relative)
+    if is_in_the_list(&relative.to_string_lossy()) {
+        return true;
+    }
+    let Some(hooks) = hook_folders(root) else {
+        return true;
+    };
+    let file = root.join(relative);
+    let above = file
+        .ancestors()
+        .skip(1)
+        .take_while(|folder| folder.starts_with(root));
+    let listed = above.flat_map(|folder| {
+        FOLDERS
+            .iter()
+            .chain(CONFIG_FILES.iter())
+            .chain(FILES.iter())
+            .map(|name| folder.join(name))
+            .collect::<Vec<_>>()
+    });
+    hooks
+        .into_iter()
+        .chain(listed)
+        .any(|place| is_reached_from(&file, &place))
 }
 
 #[cfg(test)]

@@ -70,6 +70,7 @@ impl From<&str> for MessageError {
 impl_error_serialize!(MessageError);
 
 mod atomic_write;
+pub(crate) mod disk_name;
 mod encoding;
 mod ids;
 pub(crate) mod limits;

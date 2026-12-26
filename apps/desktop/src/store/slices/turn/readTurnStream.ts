@@ -147,6 +147,10 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       resolveCandidateWriter.append({ delta: rawEvent.delta });
       return;
     }
+    if (rawEvent.kind === 'tool_call_start') {
+      progress.hasCalledTool = true;
+      return;
+    }
     if (rawEvent.kind === 'file_edit') {
       filesTouchedThisTurn.add(toRelPath(rawEvent.path, workingDir));
       editedPathsThisTurn.add(rawEvent.path);

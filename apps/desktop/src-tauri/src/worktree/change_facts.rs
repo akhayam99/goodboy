@@ -2,7 +2,8 @@ use super::error::WorktreeError;
 use super::git::git;
 use crate::folder_git::{is_ignored, is_secret_name};
 use crate::repo_trust::acts_by_itself;
-use crate::util::scoped_path::open_file_within;
+use crate::util::disk_name::as_the_disk_reads;
+use crate::util::scoped_path::{nearest_real, open_file_within};
 use serde::Serialize;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
@@ -21,6 +22,7 @@ pub enum PresentText {
 #[serde(rename_all = "camelCase")]
 pub struct ChangeFacts {
     pub is_kept: bool,
+    pub is_saved: bool,
     pub present: PresentText,
 }
 
@@ -35,20 +37,6 @@ pub async fn worktree_change_facts(
     })
     .await
     .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))
-}
-
-fn nearest_real(path: &Path) -> Option<PathBuf> {
-    let mut left = path.to_path_buf();
-    let mut below: Vec<std::ffi::OsString> = Vec::new();
-    loop {
-        if std::fs::symlink_metadata(&left).is_ok() {
-            let mut real = std::fs::canonicalize(&left).ok()?;
-            real.extend(below.iter().rev());
-            return Some(real);
-        }
-        below.push(left.file_name()?.to_os_string());
-        left = left.parent()?.to_path_buf();
-    }
 }
 
 fn relative_of(root: &Path, path: &Path) -> Option<PathBuf> {
@@ -115,6 +103,7 @@ fn present_text(root: &Path, relative: &Path) -> PresentText {
 fn change_facts(worktree: &Path, path: &Path, is_replaced: bool) -> ChangeFacts {
     let nothing = ChangeFacts {
         is_kept: false,
+        is_saved: false,
         present: PresentText::Unread,
     };
     let Ok(root) = std::fs::canonicalize(worktree) else {
@@ -129,14 +118,20 @@ fn change_facts(worktree: &Path, path: &Path, is_replaced: bool) -> ChangeFacts 
     };
     let is_git_own = relative
         .components()
-        .any(|part| part.as_os_str().eq_ignore_ascii_case(".git"));
+        .any(|part| as_the_disk_reads(&part.as_os_str().to_string_lossy()) == ".git");
     let name = relative.to_string_lossy();
+    let is_there = std::fs::symlink_metadata(root.join(&relative)).is_ok();
+    let is_saved = !is_there || has_git_this_text(&root, &name);
     let is_kept = !is_git_own
         && !acts_by_itself(&root, &relative)
         && is_of_this_repository(&root, &relative)
         && matches!(is_ignored(&root, &name), Ok(false))
-        && (!is_replaced || present == PresentText::None || has_git_this_text(&root, &name));
-    ChangeFacts { is_kept, present }
+        && (!is_replaced || is_saved);
+    ChangeFacts {
+        is_kept,
+        is_saved,
+        present,
+    }
 }
 
 #[cfg(test)]

@@ -252,16 +252,22 @@ all rules travel in one comma joined list. So **Allow and continue** never write
 rule syntax from an agent into a rule. `providers/once_allows.rs` reads the once
 allows apart from the saved rules (`onceAllows` in `turn_spawn`):
 
-- A plain act joins `--allowedTools`. One with rule syntax in it is dropped here
+- A plain read joins `--allowedTools`. One with rule syntax in it is dropped here
   too, whatever the caller sent, and so is any saved allow or deny rule that
   would read as two (`is_one_rule`)
 - The CLI splits a chained command (`&&`, `;`, a pipe) and wants every part
   allowed, so one rule for the whole chain may match nothing. A plain command
-  therefore also goes through the hook below, and the rule stays for Read only
+  therefore goes through the hook below, and becomes a rule in Read only alone,
+  where that rule lasts until the turn ends
 - An exact act becomes a hook that runs before a tool call, passed with `--settings` for that
   turn only. The hook runs the app's own binary (`allow-once-hook`) with one
   SHA-256 per act. It answers `allow` only when the tool and the whole command or
   path match, and stays silent otherwise, so the CLI decides as it always does
+- A yes is used up by the first call it matches: the hook makes a file for it in
+  the turn's own folder (`goodboy-once/<run>` in the temp folder), and only the
+  process that makes it allows. A second identical call asks again, and so does
+  one whose file can't be made. A read may be repeated. The folder goes with the
+  turn (`UsedFolder`)
 - An edit, and a call of a tool that is no command and no read, is compared by its
   whole input (`field` is `*`), whatever the order of its fields. In Read only the
   hook's allow is ignored, so such a call widens to its tool for that turn

@@ -1,15 +1,11 @@
-import {
-  actionNounOf,
-  oncePatternText,
-  onceWordsOf,
-  type OnceWords,
-} from '@goodboy/core/permissions';
+import { actionNounOf, onceWordsOf, type OnceWords } from '@goodboy/core/permissions';
 import type { AgentId, IsoDateTime, ProviderRunId, SessionId } from '@goodboy/types';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { heldDenialFiles } from './heldDenialFiles';
 import { heldOnceAllowsOf } from './heldOnceAllowsOf';
 import { NO_RESOLVED_ASKS } from './noResolvedAsks';
+import { onceGrantFor } from './onceGrantFor';
 import { onceLimitsOf } from './onceLimitsOf';
 import { onceRefusalOf } from './onceRefusalOf';
 import { recordPermissionDecision } from './recordPermissionDecision';
@@ -52,12 +48,12 @@ export const allowAndContinue = (get: GetFn) => {
     input,
     runId,
   }: Params): Promise<void> => {
-    const grant = oncePatternText({ toolName, input });
+    const limits = onceLimitsOf({ state: get(), sessionId, agentId, runId });
+    const grant = onceGrantFor({ state: get(), sessionId, agentId, runId, toolName, input });
     const refusal = onceRefusalOf({ state: get(), sessionId, agentId, toolName, input });
     if (grant === null || refusal !== null) {
       throw new Error(refusal ?? "This request can't be allowed.");
     }
-    const limits = onceLimitsOf({ state: get(), sessionId, agentId, runId });
     const words = onceWordsOf({ toolName, input, limits });
     let isAnswered = false;
     const answer = () => {
@@ -106,7 +102,10 @@ export const allowAndContinue = (get: GetFn) => {
           held,
           prompt: continuePromptOf({ toolName, words }),
         }),
-        permissionOnceAllows: [...heldOnceAllowsOf({ held }), limits.isNameOnly ? toolName : grant],
+        permissionOnceAllows: [
+          ...heldOnceAllowsOf({ state: get(), sessionId, agentId, held }),
+          grant,
+        ],
         resolvedAsks: NO_RESOLVED_ASKS,
         onStarted: answer,
         ...(files.length > 0 && { attachments: files }),

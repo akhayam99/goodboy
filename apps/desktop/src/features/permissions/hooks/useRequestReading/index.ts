@@ -17,7 +17,7 @@ export const useRequestReading = ({ item, sessionId, agentId }: Params): Command
   const { toolUseId, toolName, input } = item;
   const spot = useRunPlace({ sessionId, agentId });
   const folder = spot?.folder ?? null;
-  const { isKept, present } = useChangeFacts({
+  const { isKept, isSaved, present } = useChangeFacts({
     folder,
     path: editPathOf({ toolName, input }),
     isReplaced: toolName === 'Write',
@@ -32,5 +32,6 @@ export const useRequestReading = ({ item, sessionId, agentId }: Params): Command
     place: spot?.place ?? null,
     folder,
     isChangeKept: isKept,
+    isTextSaved: isSaved,
   });
 };
