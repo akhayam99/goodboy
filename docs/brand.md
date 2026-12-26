@@ -165,13 +165,15 @@ suggests. Every one of these is generated, never cropped by hand.
 | GitHub social preview       | 1280x640, rendered at 2x | The outer 40 px, which some apps cut                                                |
 
 Every one of them sits on the website's sunrise, the landscape drawn by
-`website/scripts/draw-landscape.mjs`, with the same headline (`HEADLINE.mjs`).
-The og-image and the GitHub social preview are one card in two sizes: the
-lockup, the headline and three real agents from the app, large enough to read
-in a feed. They carry no domain, date or logo row. The pictures live in
-`website/scripts/brand-assets/source/`: `agents.avif` is the run page shot at 4x,
-to retake when that page changes, without the account name; the two skies are
-drawn at the size of the card and of the covers, so nothing is enlarged. The X header and the
+`website/scripts/draw-landscape.mjs`, and says what Goodboy is in words
+(`HEADLINES.mjs`). The og-image and the GitHub social preview are one card in
+two sizes: the lockup, the headline with one line under it, and the whole app
+in perspective, on a sky with the sun behind the window (the `card` hour of
+`HOURS.mjs`). They carry no domain and no date. The pictures live in
+`website/scripts/brand-assets/source/`: `window.avif` is the Agents view shot
+with a transparent shell and no account name, to retake when that view changes;
+the two skies are drawn at the size of the card and of the covers, so nothing
+is enlarged. The X header and the
 LinkedIn company cover have no mascot, because the avatar next to them already
 shows it. The X avatar is the white dog on the black tile.
 

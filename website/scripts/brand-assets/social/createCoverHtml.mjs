@@ -1,6 +1,6 @@
 import { createBaseHtml } from '../html/createBaseHtml.mjs';
 import { createWordmark } from '../html/createWordmark.mjs';
-import { HEADLINE } from './HEADLINE.mjs';
+import { HEADLINES } from './HEADLINES.mjs';
 import { pictureUrl } from './pictureUrl.mjs';
 import { SKY_CSS } from './SKY_CSS.mjs';
 
@@ -23,7 +23,7 @@ export const createCoverHtml = ({ format, tileColor, mascotBase64 }) => {
       <div class="sky"></div>
       <div class="words">
         ${hasWordmark ? createWordmark({ size: 48, tileColor, mascotBase64 }) : ''}
-        <h1>${HEADLINE}</h1>
+        <h1>${HEADLINES.cover}</h1>
       </div>`,
     extraCss: `
       ${SKY_CSS}

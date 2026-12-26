@@ -6,9 +6,9 @@ import type { PageMeta } from './PageMeta';
 import { pageType } from './pageType';
 import { pageTypeScript } from './pageTypeScript';
 
-const OG_IMAGE = `${SITE.origin}/og-image.jpg?v=7`;
+const OG_IMAGE = `${SITE.origin}/og-image.jpg?v=8`;
 const OG_IMAGE_ALT =
-  'The Goodboy card says Run your coding agents as one team, above three agents at work on three models, in front of mountains at sunrise';
+  'The Goodboy card says Run your coding agents as one team, open source agentic development environment, beside the app with eight agents on one task';
 const X_HANDLE = '@GoodboyWorks';
 
 type Params = {
