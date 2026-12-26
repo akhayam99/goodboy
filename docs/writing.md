@@ -2,7 +2,7 @@
 
 > **Read this when** you write words a person reads outside the app: docs,
 > the README, `FEATURES.md`, guides and other website pages, the changelog
-> and release notes, commit messages and PR bodies, posts. **Not for** the
+> and release notes, commit messages and PR bodies. **Not for** the
 > words inside the product (labels, help text, errors, the Lead's messages),
 > which [tone-of-voice.md](tone-of-voice.md) owns.
 
@@ -113,79 +113,6 @@ period on a title, one form for a settings path and a key).
 - **The first sentence of a feature item** says what it does for the reader,
   in 25 words or fewer, because the site and `FEATURES.md` copy it
   ([recipes/feature-doc.md](recipes/feature-doc.md)).
-
-## Website
-
-The home page is the reference. Copy for a new section reads like the copy
-next to it.
-
-- **The reassurance sits next to the action.** "Free on macOS and Linux"
-  belongs beside the download button, where the cursor already is.
-- **One link per section, and no repeats.** The hero has no second call to
-  action when the header already has it. A home beat can add one plain text link
-  to the guide that goes deeper on its topic.
-- **Leave out what the picture already says.** No count of repos next to a
-  goal, no caption that names the example.
-- **Sentences on a marketing page stay at 20 words or fewer.** `pnpm
-check:page` fails on a longer one.
-- **An eyebrow copies a `FEATURES.md` group name** verbatim, or one of the few
-  page eyebrows the page check lists.
-- **Mock data is believable.** Mock names only, models the app ships, and each
-  role picks its own model and effort.
-
-## Changelog and release notes
-
-The contract Goodboy reads (headings, the one-way paragraph, the hidden meta,
-the length caps and the lint) is [release-command.md](release-command.md) →
-Format. This section is how the words read.
-
-Release notes speak as the team that makes Goodboy: "we" decide and explain,
-"you" get the result. The voice is confident and plain, with no greeting, no
-sign-off and no jokes. Most of an entry reads like a list you scan; the voice
-shows in the opening sentence and in the odd line on why.
-
-- **The opening sentence names the main change.** Start with "This release",
-  say the one or two things that matter most and stop. It is never an index of
-  every entry.
-- **An entry title is the feature's name.** A noun phrase a user would search
-  for, like "Translucent window" or "Agent permissions by role". Not a
-  sentence, not a metaphor, and never an object that acts ("Agents wear a calm
-  tone by role").
-- **An entry opens on what you can do now.** "You can now ...", or what is now
-  true for you: "Every agent now gets ...". Two sentences, three for the main
-  entry of the release.
-- **Say why only when it isn't obvious.** One "we" sentence on what we wanted
-  for you, usually only in the main entry: "We wanted Goodboy to sit on your
-  desktop instead of covering it." The why is the intent, never what broke
-  inside. A "we wanted" on every entry reads like a press release.
-- **A fix names what you saw go wrong, in the past tense.** Start with
-  "Fixed", then the symptom on screen: "Fixed toasts leaving the bottom corner
-  when there was room for them." Write "Fixed an issue where" only when the
-  sentence needs it. One fix per line. Never the cause, the mechanism, how
-  long it lasted or who it hit. The internals belong in the issue tracker.
-- **The words on the screen, never ours.** Name what the user sees. No
-  internal name for a role, a step or a part of the app ("the scribe", "a
-  helper", "plan code").
-- **A patch stays short.** Two or three entries at most, the rest are `Fixed`
-  lines. A small visible tweak (a dot, a color, how a count looks) is never an
-  entry.
-- **What stays out.** Anything a user cannot see: refactors, tests, CI,
-  tooling, docs, file or store layout, renames, performance nobody can feel,
-  and what the previous release already said. File paths, function, module,
-  setting-key and tool names. Filler that says a change happened without
-  saying which ("various fixes", "polish"). A one-line wording tweak as its own
-  entry.
-- **Several small changes on one screen** become one `Fixed` line that names
-  the screen.
-
-| Part    | Before                                                                                                                                                      | After                                                                                                                                                                         |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Opening | The Lead updates the pull request you already have, shows what it is doing in the chat, reports read cleanly, and any ongoing call can be transcribed.      | This release keeps the Lead on the pull request you already have, and shows you what it's doing while you wait.                                                               |
-| Title   | One set of rights per agent role                                                                                                                            | Agent permissions by role                                                                                                                                                     |
-| Entry   | Each agent role has one list of what it may do, and every step follows it. The scribe can update the pull request title and body and answer review threads. | Every agent now gets only the permissions its job needs. The one that writes the payments-api pull request description can answer reviewers, but it can't edit files or push. |
-| Why     | Click the drop in the top bar and the sidebar, the bars and the menus let your desktop show through.                                                        | We wanted Goodboy to sit on your desktop instead of covering it. Click the drop in the top bar and the sidebar, bars and menus let your wallpaper through.                    |
-| Fix     | A toast stays in the bottom corner unless the message field below it would be covered.                                                                      | Fixed toasts leaving the bottom corner when there was room for them.                                                                                                          |
-| Fix     | Pull requests in ledger-core show the queued check state.                                                                                                   | Fixed ledger-core pull requests not showing their queued checks.                                                                                                              |
 
 ## Commits and pull requests
 

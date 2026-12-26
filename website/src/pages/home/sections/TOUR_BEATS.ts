@@ -19,7 +19,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     id: 'team',
     title: 'The Lead splits each task',
     rest: 'and runs a team of agents on it',
-    lead: 'Each task gets a plan and parallel agents, each in its own git worktree: one builds, one tests, one reviews.',
+    lead: 'Each task gets a plan and a team of agents: one builds, one tests, one reviews. They work on a branch of their own, so your checkout stays untouched.',
     href: `${FEATURES}#agents`,
     about: 'the Lead and its agents',
     guide: { label: 'How to run coding agents in parallel', href: SITE.guides.parallel },

@@ -1,8 +1,8 @@
 # Versioning
 
 > **Read this when** you pick the number for the next release or wonder why a
-> pull request waits for a minor release. **Not for** the release steps
-> themselves ([release-command.md](release-command.md)).
+> pull request waits for a minor release. **Not for** how a release is
+> built ([release.md](release.md)).
 
 Goodboy is on `0.x`. The number tells you one thing: can you go back to the
 version you had before?
