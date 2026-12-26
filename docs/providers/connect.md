@@ -10,7 +10,9 @@ then pick the provider's tile. An agent connects in three steps, in the same fra
 tool, on its page, in setup and under a run that needs it:
 
 1. **Install it.** The official command is visible, and runs only when you press
-   **Install**. A step that is already true starts as done
+   **Install**. If it goes quiet, its terminal opens so you can answer. A step that is
+   already true starts as done. A program that is here but doesn't start can be installed
+   again
 2. **Sign in with your browser.** Goodboy waits, and offers the page again after four
    seconds and a terminal after two minutes
 3. **The proof**: your account, your plan and how much of the week is left
@@ -65,7 +67,8 @@ update first. A `GEMINI_API_KEY` alone has no effect on `agy`, so sign in.
   prints a device code instead
 - Copilot can't say whether you are signed in, so the card shows **Connected** as
   soon as the CLI is installed and names no account. Signed out, the first turn
-  fails with the CLI's message: use **Sign in again**
+  fails with the CLI's message: use **Sign in again**. While a sign-in is open,
+  setup waits for it to end
 - It bills premium requests, not dollars. A turn shows how many it used ("1
   premium request"), never a price
 - A `GH_TOKEN` or `GITHUB_TOKEN` in your shell beats the saved sign-in. Copilot

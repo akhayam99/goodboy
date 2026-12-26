@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 
 const CURL_CLAUDE: &str = "curl -fsSL https://claude.ai/install.sh | bash";
-const CURL_CODEX: &str = "curl -fsSL https://chatgpt.com/codex/install.sh | sh";
+const CURL_CODEX: &str =
+    "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh";
 const CURL_COPILOT: &str = "curl -fsSL https://gh.io/copilot-install | bash";
 const CURL_CURSOR: &str = "curl https://cursor.com/install -fsS | bash";
 const CURL_GEMINI: &str = "curl -fsSL https://antigravity.google/cli/install.sh | bash";
@@ -91,13 +92,7 @@ const ROWS: &[Row] = &[
         linux: CURL_GEMINI,
         win32: IRM_GEMINI,
     },
-    Row {
-        provider: "gemini",
-        action: UPDATE,
-        darwin: CURL_GEMINI,
-        linux: CURL_GEMINI,
-        win32: IRM_GEMINI,
-    },
+    same("gemini", UPDATE, "agy update"),
     same("gemini", "login", "agy login"),
     same("gemini", "logout", "agy logout"),
     Row {
@@ -200,7 +195,7 @@ pub fn lifecycle_command(
 const NPM_GLOBAL_INSTALL: &str = "npm install -g ";
 const PUBLIC_NPM_REGISTRY: &str = "https://registry.npmjs.org/";
 
-const PIPED_TO_A_SHELL: [&str; 2] = ["| bash", "| sh"];
+const PIPED_TO_A_SHELL: [&str; 3] = ["| bash", "| sh", "| CODEX_NON_INTERACTIVE=1 sh"];
 
 pub fn as_script(command: &str) -> String {
     if PIPED_TO_A_SHELL.iter().any(|pipe| command.contains(pipe)) {
@@ -292,6 +287,7 @@ mod tests {
             ("copilot", NPM_COPILOT, "copilot update"),
             ("openrouter", NPM_OPENCODE, CURL_OPENCODE),
             ("anthropic", "claude update", "claude update"),
+            ("gemini", "agy update", "agy update"),
         ] {
             assert_eq!(command_for(provider, UPDATE, true).unwrap(), with_npm);
             assert_eq!(command_for(provider, UPDATE, false).unwrap(), without);
@@ -326,6 +322,31 @@ mod tests {
         ));
         assert!(!npm.contains("npm config set"));
         assert!(!npm.contains("npmrc"));
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    #[test]
+    fn no_install_or_update_of_codex_asks_a_question() {
+        for action in ["install", UPDATE] {
+            let command = command_for("codex", action, false).unwrap();
+            assert!(
+                command.ends_with("| CODEX_NON_INTERACTIVE=1 sh"),
+                "{command}"
+            );
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    #[test]
+    fn every_downloaded_installer_fails_when_its_download_fails() {
+        for row in ROWS.iter().filter(|row| pick(row).starts_with("curl ")) {
+            assert!(
+                as_script(pick(row)).starts_with("set -o pipefail\n"),
+                "{} {}",
+                row.provider,
+                row.action
+            );
+        }
     }
 
     #[cfg(unix)]

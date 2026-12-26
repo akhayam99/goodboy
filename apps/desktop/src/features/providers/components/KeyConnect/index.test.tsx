@@ -108,6 +108,6 @@ describe('an agent that runs on a key', () => {
 
     expect(screen.queryByLabelText(/key/i, { selector: 'input' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Install/ }));
-    expect(connectProvider).toHaveBeenCalledWith('openrouter');
+    expect(connectProvider).toHaveBeenCalledWith({ providerId: 'openrouter', step: 'install' });
   });
 });

@@ -59,7 +59,7 @@ export const useProviderTarget = ({ info, isReady }: Params): ProviderTarget => 
           }
         },
         onReauth: async () => {
-          await connectProvider(id);
+          await connectProvider({ providerId: id, step: 'login' });
         },
         onShowHistory: isApi ? null : () => setIsHistoryOpen((isOpen) => !isOpen),
         onDisconnect: async () => {

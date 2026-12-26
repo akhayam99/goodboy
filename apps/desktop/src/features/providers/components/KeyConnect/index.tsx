@@ -11,6 +11,7 @@ import type { ConnectStep } from '../../../connect/connectStep';
 import { openLink } from '../../../open/openLink';
 import { KEY_PAGES } from '../../keyPages';
 import { PROVIDER_LABEL } from '../../providerLabel';
+import { InlineTerminal } from '../InlineTerminal';
 import { installStepOf } from '../ProviderConnect/installStepOf';
 import { useAgentFacts } from '../ProviderConnect/useAgentFacts';
 
@@ -73,7 +74,11 @@ export const KeyConnect = ({ providerId, hasHead = true, onDone }: Props) => {
   const install = installStepOf({
     facts: { ...facts, label: 'OpenCode' },
     why: 'Your key runs through it.',
-    onRun: () => void connectProvider(providerId),
+    terminal:
+      facts.connect.runId === null ? null : (
+        <InlineTerminal runId={facts.connect.runId} isActive heightClass="h-44" />
+      ),
+    onRun: () => void connectProvider({ providerId, step: 'install' }),
     onCancel: () => void cancelProviderConnect(providerId),
     onUpdate: () => void updateProviderCli(providerId),
     onCheck: () => void refreshProviders({ isFresh: true }),

@@ -28,6 +28,7 @@ import {
   PROBED_CONNECT_PHASES,
   type GetFn,
   type ProviderConnectState,
+  type ProviderConnectStep,
   type SetFn,
 } from './types';
 
@@ -159,6 +160,20 @@ const failRun = ({ set, get, providerId, run }: StepParams): void => {
   void get().refreshProviders({ isFresh: true });
 };
 
+const armStall = ({ set, get, providerId, run }: StepParams): void => {
+  clearStallTimer({ run });
+  run.stallTimer = window.setTimeout(() => {
+    run.stallTimer = null;
+    if (!isOwnedRun({ providerId, run })) {
+      return;
+    }
+    if (get().providerConnect[providerId].phase !== 'working') {
+      return;
+    }
+    patchConnect({ set, providerId, patch: { phase: 'stall' } });
+  }, STALL_MS);
+};
+
 const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<boolean> => {
   const command = resolveLifecycleCommand(providerId, 'install');
   patchConnect({ set, providerId, patch: { phase: 'working', step: 'install', command } });
@@ -174,6 +189,9 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
       run,
       onOutput: (chunk) => {
         run.outputTail = (run.outputTail + chunk).slice(-OUTPUT_TAIL_CAP);
+        if (isOwnedRun({ providerId, run })) {
+          armStall({ set, get, providerId, run });
+        }
       },
       onExit: (payload) => {
         if (!isOwnedRun({ providerId, run })) {
@@ -185,6 +203,8 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
           settle(false);
           return;
         }
+        clearStallTimer({ run });
+        run.outputTail = '';
         settle(true);
       },
     });
@@ -192,6 +212,7 @@ const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<bo
       return false;
     }
     patchConnect({ set, providerId, patch: { runId } });
+    armStall({ set, get, providerId, run });
   } catch (err) {
     disposeConnectRun({ providerId });
     patchConnect({ set, providerId, patch: failedPatch({ err }) });
@@ -266,7 +287,7 @@ const probeOnce = async ({
   if (!isOwnedRun({ providerId, run })) {
     return;
   }
-  if (auth?.state === 'connected') {
+  if (auth?.state === 'connected' && auth.reason?.kind !== 'no_status') {
     finishSuccess({ set, get, providerId, run, identity: auth.identity });
     return;
   }
@@ -325,20 +346,6 @@ const runLogin = async ({ set, get, providerId, run, capability }: LoginParams):
     patch: { phase: 'working', step: 'login', command, authUrl: null, errorTail: null },
   });
 
-  const armStall = () => {
-    clearStallTimer({ run });
-    run.stallTimer = window.setTimeout(() => {
-      run.stallTimer = null;
-      if (!isOwnedRun({ providerId, run })) {
-        return;
-      }
-      if (get().providerConnect[providerId].phase !== 'working') {
-        return;
-      }
-      patchConnect({ set, providerId, patch: { phase: 'stall' } });
-    }, STALL_MS);
-  };
-
   const onOutput = (chunk: string) => {
     if (!isOwnedRun({ providerId, run })) {
       return;
@@ -349,7 +356,7 @@ const runLogin = async ({ set, get, providerId, run, capability }: LoginParams):
       patchConnect({ set, providerId, patch: { phase: 'working' } });
     }
     if (phase === 'working' || phase === 'stall') {
-      armStall();
+      armStall({ set, get, providerId, run });
     }
     const match = detectAuthUrl({ text: stripAnsi({ text: run.outputTail }) });
     if (match === null) {
@@ -374,7 +381,8 @@ const runLogin = async ({ set, get, providerId, run, capability }: LoginParams):
     if (!isOwnedRun({ providerId, run })) {
       return;
     }
-    if (payload.auth.state === 'connected') {
+    const canVouch = payload.auth.reason?.kind !== 'no_status';
+    if (payload.auth.state === 'connected' && (canVouch || payload.exitCode === 0)) {
       finishSuccess({ set, get, providerId, run, identity: payload.auth.identity });
       return;
     }
@@ -425,24 +433,16 @@ const runLogin = async ({ set, get, providerId, run, capability }: LoginParams):
     patchConnect({ set, providerId, patch: failedPatch({ err }) });
     return;
   }
-  armStall();
+  armStall({ set, get, providerId, run });
 };
 
-type InstalledParams = {
-  readonly get: GetFn;
+type ConnectParams = {
   readonly providerId: ProviderId;
-};
-
-const isInstalled = ({ get, providerId }: InstalledParams): boolean => {
-  const info = get().providers.find((provider) => provider.id === providerId);
-  if (info === undefined) {
-    return false;
-  }
-  return info.connection !== 'missing' && info.connection !== 'unknown';
+  readonly step: ProviderConnectStep;
 };
 
 export const connectProvider = (set: SetFn, get: GetFn) => {
-  return async (providerId: ProviderId): Promise<void> => {
+  return async ({ providerId, step }: ConnectParams): Promise<void> => {
     const capability = PROVIDER_CONNECT_CAPABILITIES[providerId];
     if (capability.tier === 'manual') {
       return;
@@ -456,7 +456,7 @@ export const connectProvider = (set: SetFn, get: GetFn) => {
       providerId,
       patch: { ...IDLE_CONNECT, phase: 'working', startedAt: Date.now() },
     });
-    if (!isInstalled({ get, providerId })) {
+    if (step === 'install') {
       const installed = await runInstall({ set, get, providerId, run });
       if (!installed) {
         return;

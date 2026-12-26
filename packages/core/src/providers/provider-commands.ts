@@ -15,8 +15,8 @@ const OPENCODE_COMMANDS: ProviderLifecycleCommands = {
 };
 
 const CODEX_INSTALL = {
-  darwin: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh',
-  linux: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh',
+  darwin: 'curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh',
+  linux: 'curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh',
   win32: 'npm install -g @openai/codex@latest',
 } as const;
 
@@ -62,7 +62,7 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
   gemini: {
     installSourceUrl: 'https://antigravity.google/docs/cli-getting-started',
     install: GEMINI_INSTALL,
-    update: GEMINI_INSTALL,
+    update: { darwin: 'agy update', linux: 'agy update', win32: 'agy update' },
     login: 'agy login',
     logout: 'agy logout',
   },

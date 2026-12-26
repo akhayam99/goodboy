@@ -48,16 +48,17 @@ export const ProviderConnect = ({
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
+  const canStart = facts.install.kind === 'ready';
   useEffect(() => {
-    if (!autoStart || isManual || startedRef.current === providerId) {
+    if (!autoStart || !canStart || isManual || startedRef.current === providerId) {
       return;
     }
     if (connect.phase !== 'idle' && connect.phase !== 'cancelled') {
       return;
     }
     startedRef.current = providerId;
-    void connectProvider(providerId);
-  }, [autoStart, connect.phase, connectProvider, isManual, providerId]);
+    void connectProvider({ providerId, step: 'login' });
+  }, [autoStart, canStart, connect.phase, connectProvider, isManual, providerId]);
 
   const isProven = connect.phase === 'success' && proof.canWork;
   useEffect(() => {
@@ -85,18 +86,21 @@ export const ProviderConnect = ({
     return <p className="max-w-prose text-meta text-muted-foreground">{capability.manualReason}</p>;
   }
 
-  const start = () => void connectProvider(providerId);
+  const signInAgent = () => void connectProvider({ providerId, step: 'login' });
+  const installAgent = () => void connectProvider({ providerId, step: 'install' });
   const cancel = () => void cancelProviderConnect(providerId);
   const check = () => void refreshProviders({ isFresh: true });
   const isInstalled =
     facts.install.kind === 'ready' &&
     (step !== 'install' || connect.phase === 'idle' || connect.phase === 'cancelled');
   const isSignInStarted = step === 'login';
+  const terminal =
+    runId === null ? null : <InlineTerminal runId={runId} isActive heightClass="h-44" />;
   const signIn = signInStepOf({
     facts,
     isInstalled: isInstalled || isSignInStarted,
     isPageButtonShown,
-    terminal: runId === null ? null : <InlineTerminal runId={runId} isActive heightClass="h-44" />,
+    terminal,
     escape: (
       <div className="flex min-w-0 flex-col gap-tight">
         {command === null || step === null ? null : (
@@ -113,12 +117,10 @@ export const ProviderConnect = ({
             {isTerminalOpen ? 'Hide output' : 'Show output'}
           </Button>
         )}
-        {isTerminalOpen && runId !== null ? (
-          <InlineTerminal runId={runId} isActive heightClass="h-44" />
-        ) : null}
+        {isTerminalOpen ? terminal : null}
       </div>
     ),
-    onSignIn: start,
+    onSignIn: signInAgent,
     onCancel: cancel,
     onOpenPage: () => {
       if (authUrl !== null) {
@@ -137,7 +139,8 @@ export const ProviderConnect = ({
       steps={[
         installStepOf({
           facts: isSignInStarted ? { ...facts, install: { kind: 'ready' } } : facts,
-          onRun: start,
+          terminal,
+          onRun: installAgent,
           onCancel: cancel,
           onUpdate: () => void updateProviderCli(providerId),
           onCheck: check,
@@ -146,7 +149,7 @@ export const ProviderConnect = ({
         readyStepOf({
           facts,
           isReached: signIn.status === 'done',
-          onSignIn: start,
+          onSignIn: signInAgent,
           onCheck: check,
         }),
       ]}

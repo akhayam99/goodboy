@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Button } from '@goodboy/ui';
 import type { ConnectStep } from '../../../connect/connectStep';
 import { ACTIVE_CONNECT_PHASES } from '../../../../store/slices/providers/types';
@@ -7,6 +8,7 @@ import { InstallCommand } from './InstallCommand';
 type Params = {
   readonly facts: AgentFacts;
   readonly why?: string;
+  readonly terminal: ReactNode;
   readonly onRun: () => void;
   readonly onCancel: () => void;
   readonly onUpdate: () => void;
@@ -15,11 +17,13 @@ type Params = {
 
 const ID = 'install';
 const NO_REASON = 'It stopped without printing a reason.';
+const QUIET = 'It went quiet. If it asks you something, answer here.';
 const OFFICIAL = 'The official command, run when you press Install.';
 
 export const installStepOf = ({
   facts,
   why = OFFICIAL,
+  terminal,
   onRun,
   onCancel,
   onUpdate,
@@ -28,11 +32,13 @@ export const installStepOf = ({
   const { label, product, install, installCommand, connect } = facts;
   const isInstallRun = connect.step === 'install';
   if (isInstallRun && ACTIVE_CONNECT_PHASES.has(connect.phase)) {
+    const isQuiet = connect.phase === 'stall';
     return {
       id: ID,
       status: 'working',
       title: `Installing ${label}`,
-      help: 'This can take a minute.',
+      help: isQuiet ? QUIET : 'This can take a minute.',
+      body: isQuiet ? terminal : null,
       end: (
         <Button size="xs" variant="quiet" aria-label={`Cancel ${label}`} onClick={onCancel}>
           Cancel
@@ -67,8 +73,16 @@ export const installStepOf = ({
         title: `${product} is here, but it doesn't start`,
         help: install.detail ?? NO_REASON,
         body: (
-          <div className="flex min-w-0 flex-wrap gap-tight">
-            <Button size="sm" onClick={onCheck}>
+          <div className="flex min-w-0 flex-col gap-tight">
+            {installCommand === null ? null : (
+              <InstallCommand
+                command={installCommand}
+                label={label}
+                actionLabel="Install again"
+                onRun={onRun}
+              />
+            )}
+            <Button size="sm" variant="quiet" isFlush className="self-start" onClick={onCheck}>
               Check again
             </Button>
           </div>

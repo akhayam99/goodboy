@@ -373,7 +373,7 @@ const CLI_VERSION = '1.0.0';
 
 const connectSceneAgent =
   ({ detected }: SceneConnectParams): AppStore['connectProvider'] =>
-  async (providerId) => {
+  async ({ providerId, step }) => {
     const show = ({ next }: ShowParams): void =>
       useAppStore.setState((state) => ({
         providerConnect: {
@@ -383,7 +383,7 @@ const connectSceneAgent =
       }));
     const found = detected.statuses[providerId];
     show({
-      next: { phase: 'working', step: found?.available === true ? 'login' : 'install' },
+      next: { phase: 'working', step },
     });
     await new Promise<void>((resolve) => {
       window.setTimeout(resolve, CONNECT_BEAT_MS);

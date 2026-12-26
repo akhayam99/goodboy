@@ -53,6 +53,18 @@ export const readyStepOf = ({ facts, isReached, onSignIn, onCheck }: Params): Co
       status: 'done',
       title: `${label} is on this Mac`,
       help: `${label} can't say who is signed in.`,
+      body:
+        connect.phase === 'success' ? null : (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="self-start"
+            aria-label={`Sign in to ${label}`}
+            onClick={onSignIn}
+          >
+            Sign in
+          </Button>
+        ),
     };
   }
   const who = [proof.identity, proof.plan === null ? null : `${proof.plan} plan`].filter(

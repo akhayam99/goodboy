@@ -2,12 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import { cancelProviderConnect } from './cancelProviderConnect';
 import { connectProvider } from './connectProvider';
-import { INITIAL_CONNECT_MAP, INITIAL_LIFECYCLE_MAP, type ProviderConnectPhase } from './types';
+import {
+  INITIAL_CONNECT_MAP,
+  INITIAL_LIFECYCLE_MAP,
+  type ProviderConnectPhase,
+  type ProviderConnectStep,
+} from './types';
+
+type Answer = {
+  readonly state: string;
+  readonly identity: string | null;
+  readonly reason?: { readonly kind: string };
+};
 
 const mocks = vi.hoisted(() => ({
   outputHandler: null as ((payload: unknown) => void) | null,
   exitHandler: null as ((payload: unknown) => void) | null,
-  invokeProviderLifecycleRun: vi.fn(async (_params: { readonly runId: string }) => undefined),
+  invokeProviderLifecycleRun: vi.fn(
+    async (_params: { readonly runId: string; readonly action: string }) => undefined,
+  ),
   invokeProviderLifecycleCancel: vi.fn(async () => undefined),
   listenLifecycleOutput: vi.fn(async (handler: (payload: unknown) => void) => {
     mocks.outputHandler = handler;
@@ -18,7 +31,7 @@ const mocks = vi.hoisted(() => ({
     return vi.fn();
   }),
   requestOpenLink: vi.fn(),
-  checkProviderAuth: vi.fn(async (): Promise<{ state: string; identity: string | null }> => ({
+  checkProviderAuth: vi.fn(async (): Promise<Answer> => ({
     state: 'disconnected',
     identity: null,
   })),
@@ -50,11 +63,13 @@ vi.mock('../../../shared/lib/requestOpenLink', () => ({
 
 const AUTH_URL = 'https://claude.ai/oauth/authorize?code=1';
 
+const actions = () => mocks.invokeProviderLifecycleRun.mock.calls.map(([params]) => params.action);
+
 const outside = (url: string) => ({ url, sessionId: null, place: 'outside' });
 
 type Harness = {
   readonly phase: () => ProviderConnectPhase;
-  readonly connect: (providerId: ProviderId) => Promise<void>;
+  readonly connect: (providerId: ProviderId, step?: ProviderConnectStep) => Promise<void>;
   readonly cancel: (providerId: ProviderId) => Promise<void>;
   readonly emitOutput: (text: string) => void;
   readonly emitBytes: (bytes: ReadonlyArray<number>) => void;
@@ -62,40 +77,20 @@ type Harness = {
     readonly exitCode: number;
     readonly authState: string;
     readonly identity: string | null;
+    readonly reason?: { readonly kind: string };
   }) => void;
   readonly identity: () => string | null;
   readonly errorTail: () => string | null;
   readonly authUrl: () => string | null;
 };
 
-const providerConnection = ({
-  id,
-  missing,
-  undetected,
-}: {
-  readonly id: ProviderId;
-  readonly missing?: ProviderId;
-  readonly undetected?: ProviderId;
-}) => {
-  if (id === missing) {
-    return 'missing';
-  }
-  if (id === undetected) {
-    return 'unknown';
-  }
-  return 'installed_disconnected';
-};
-
-const harness = ({
-  missing,
-  undetected,
-}: { readonly missing?: ProviderId; readonly undetected?: ProviderId } = {}): Harness => {
+const harness = (): Harness => {
   let state: Record<string, unknown> = {
     providerConnect: { ...INITIAL_CONNECT_MAP },
     providerLifecycle: { ...INITIAL_LIFECYCLE_MAP },
     providers: PROVIDER_IDS.map((id) => ({
       id,
-      connection: providerConnection({ id, missing, undetected }),
+      connection: 'unknown',
     })),
     refreshProviders: vi.fn(async () => undefined),
     emitNotification: vi.fn(async () => undefined),
@@ -119,9 +114,9 @@ const harness = ({
     identity: () => (entry().identity as string | null) ?? null,
     errorTail: () => (entry().errorTail as string | null) ?? null,
     authUrl: () => (entry().authUrl as string | null) ?? null,
-    connect: (providerId: ProviderId) => {
+    connect: (providerId, step = 'login') => {
       current = providerId;
-      return connect(providerId);
+      return connect({ providerId, step });
     },
     cancel: cancelProviderConnect(set as never, get as never),
     emitOutput: (text: string) => {
@@ -136,12 +131,12 @@ const harness = ({
         data: btoa(String.fromCharCode(...bytes)),
       });
     },
-    emitExit: ({ exitCode, authState, identity }) => {
+    emitExit: ({ exitCode, authState, identity, reason }) => {
       mocks.exitHandler?.({
         runId: mocks.invokeProviderLifecycleRun.mock.calls.at(-1)?.[0]?.runId,
         exitCode,
         status: { id: 'anthropic', binary: 'claude', available: true, version: null, error: null },
-        auth: { state: authState, identity },
+        auth: { state: authState, identity, ...(reason !== undefined && { reason }) },
       });
     },
   };
@@ -265,23 +260,55 @@ describe('connectProvider', () => {
     expect(h.phase()).toBe('stall');
   });
 
-  it('does not arm the stall timer while the install step is running', async () => {
-    const h = harness({ missing: 'anthropic' });
-    void h.connect('anthropic');
-    await vi.advanceTimersByTimeAsync(60_000);
+  it('shows the terminal of an install that goes quiet, until the sign in starts', async () => {
+    const h = harness();
+    void h.connect('codex', 'install');
+    await vi.advanceTimersByTimeAsync(14_000);
+    h.emitOutput('Downloading');
+    await vi.advanceTimersByTimeAsync(14_000);
     expect(h.phase()).toBe('working');
-    expect(mocks.invokeProviderLifecycleRun).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'install' }),
-    );
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(h.phase()).toBe('stall');
+    h.emitOutput('y');
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(h.phase()).toBe('stall');
+
+    h.emitExit({ exitCode: 0, authState: 'disconnected', identity: null });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(actions()).toEqual(['install', 'login']);
+    expect(h.phase()).toBe('working');
   });
 
-  it('installs an undetected provider before login rather than assuming it is present', async () => {
-    const h = harness({ undetected: 'anthropic' });
-    void h.connect('anthropic');
-    await vi.advanceTimersByTimeAsync(60_000);
-    expect(mocks.invokeProviderLifecycleRun).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'install' }),
-    );
+  it('never installs from Sign in, though the last check gave no answer', async () => {
+    const h = harness();
+    await h.connect('cursor');
+    expect(actions()).toEqual(['login']);
+  });
+
+  it('keeps a sign in open while the tool cannot say who is signed in', async () => {
+    const h = harness();
+    const noStatus = { state: 'connected', identity: null, reason: { kind: 'no_status' } };
+    mocks.checkProviderAuth.mockResolvedValue(noStatus);
+    await h.connect('copilot');
+    h.emitOutput('open https://github.com/login/device?user_code=AAAA-BBBB\n');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(h.phase()).toBe('handoff');
+    expect(mocks.invokeProviderLifecycleCancel).not.toHaveBeenCalled();
+
+    h.emitExit({ exitCode: 1, authState: 'connected', identity: null, reason: noStatus.reason });
+    expect(h.phase()).toBe('failed');
+  });
+
+  it('takes the word of a tool that cannot say who is signed in when it ends well', async () => {
+    const h = harness();
+    await h.connect('copilot');
+    h.emitExit({
+      exitCode: 0,
+      authState: 'connected',
+      identity: null,
+      reason: { kind: 'no_status' },
+    });
+    expect(h.phase()).toBe('success');
   });
 
   it('escalates the handoff to waiting-long at 30s and fallback-offered at 120s', async () => {

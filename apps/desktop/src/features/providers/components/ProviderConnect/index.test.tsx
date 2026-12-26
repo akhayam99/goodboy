@@ -121,7 +121,7 @@ describe('an agent that is not on this Mac', () => {
     screen.getByText('curl -fsSL https://claude.ai/install.sh | bash');
     expect(connectProvider).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Install Claude' }));
-    expect(connectProvider).toHaveBeenCalledWith('anthropic');
+    expect(connectProvider).toHaveBeenCalledWith({ providerId: 'anthropic', step: 'install' });
     vi.restoreAllMocks();
   });
 
@@ -136,7 +136,10 @@ describe('an agent that is not on this Mac', () => {
     screen.getByText("Claude didn't install");
     screen.getByText('curl: could not resolve host');
     fireEvent.click(screen.getByRole('button', { name: 'Retry Claude' }));
-    expect(connectProvider).toHaveBeenCalledOnce();
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'anthropic',
+      step: 'install',
+    });
   });
 
   it('can be stopped while it installs', () => {
@@ -146,6 +149,16 @@ describe('an agent that is not on this Mac', () => {
     expect(stepStates()).toEqual(['working', 'later', 'later']);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel Claude' }));
     expect(cancelProviderConnect).toHaveBeenCalledWith('anthropic');
+  });
+
+  it('opens the terminal by itself when the install goes quiet, and can still be stopped', () => {
+    seed({ version: null, connect: { phase: 'stall', step: 'install', runId: 'run-1' } });
+    mount();
+
+    expect(stepStates()).toEqual(['working', 'later', 'later']);
+    screen.getByText('live terminal');
+    screen.getByText(/If it asks you something, answer here/);
+    screen.getByRole('button', { name: 'Cancel Claude' });
   });
 });
 
@@ -157,16 +170,42 @@ describe('an agent that is here', () => {
     expect(stepStates()).toEqual(['done', 'current', 'later']);
     screen.getByText('Claude Code 2.1.321 is on this Mac');
     fireEvent.click(screen.getByRole('button', { name: 'Sign in to Claude' }));
-    expect(connectProvider).toHaveBeenCalledOnce();
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'anthropic',
+      step: 'login',
+    });
   });
 
-  it("asks to look again when it doesn't start", () => {
+  it('signs in, and never installs, when the check of the sign in gave no answer', () => {
+    seed({
+      id: 'cursor',
+      version: '2026.10.09',
+      auth: { state: 'unknown', identity: null, reason: { kind: 'timed_out', secs: 10 } },
+    });
+    mount({ id: 'cursor' });
+
+    screen.getByText(/2026\.10\.09 is on this Mac/);
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Cursor' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'cursor',
+      step: 'login',
+    });
+  });
+
+  it("offers to install it again, or to look again, when it doesn't start", () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
     seed({ version: null, failed: { error: 'config line 12 is wrong', errorKind: 'exit' } });
     mount();
 
     expect(stepStates()).toEqual(['broken', 'later', 'later']);
     screen.getByText('config line 12 is wrong');
     screen.getByRole('button', { name: 'Check again' });
+    fireEvent.click(screen.getByRole('button', { name: 'Install again Claude' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'anthropic',
+      step: 'install',
+    });
+    vi.restoreAllMocks();
   });
 
   it('asks for an update when it is too old to sign in', () => {
@@ -303,5 +342,10 @@ describe('the proof', () => {
 
     screen.getByText(/can't say who is signed in/);
     expect(screen.queryByText('Ready to work')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Copilot' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'copilot',
+      step: 'login',
+    });
   });
 });

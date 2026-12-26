@@ -35,9 +35,9 @@ falls. A new provider follows [add-a-provider](../recipes/add-a-provider.md).
 
 ## How Connect works
 
-**Install** or **Sign in** installs the CLI if it is missing, then runs its login, both in
-a hidden terminal (a PTY). The store keeps one attempt per provider, and closing the
-frame does not stop it. A provider that needs only a key stops after the install.
+**Install** runs the installer and then the login. **Sign in** runs the login only, whatever
+the last check said (`connectProvider` takes the `step`). Both run in a hidden terminal (a
+PTY). The store keeps one attempt per provider, and closing the frame does not stop it. A provider that needs only a key stops after the install.
 `ProviderConnect` draws that state in the [connect frame](../navigation/connect-frame.md):
 `installStepOf`, `signInStepOf` and `readyStepOf` turn it into the three steps, and the
 proof stays for a second and a half before the frame goes on.
@@ -52,11 +52,13 @@ proof stays for a second and a half before the frame goes on.
 - `reauthSignsOut` marks a CLI whose login signs you out first (Codex), so **Sign
   in again** goes through an inline confirm
 - The sign-in is checked by asking the CLI, never by the exit code, because some
-  CLIs keep running while they wait for the browser
+  CLIs keep running while they wait for the browser. A CLI that can't say who is signed
+  in (`no_status`) is the exception: its login has to end, and end well
 
 Timers in `apps/desktop/src/store/slices/providers/connectProvider.ts`:
 
-- `STALL_MS` (15s): the login went quiet, so the hidden terminal appears
+- `STALL_MS` (15s): the install or the login went quiet, so the hidden terminal appears.
+  An install keeps it open until it ends
 - `HANDOFF_LONG_MS` (30s): the card says it is still waiting for the browser
 - `HANDOFF_FALLBACK_MS` (120s): the card offers **Open in Terminal.app**
 - `POST_EXIT_PROBE_MS` (60s): after the CLI exits, Goodboy keeps checking
@@ -97,7 +99,9 @@ is right.
 
 The same constant holds the install and `update` commands, each with the official page it
 was read on (`installSourceUrl`). On a Mac and on Linux every install is the vendor's own
-script, so none needs Node. OpenCode is pinned to a version 1.
+script, so none needs Node. OpenCode is pinned to a version 1. The Codex script ends with a
+question, so it runs with `CODEX_NON_INTERACTIVE=1`. Gemini updates with `agy update`,
+because its script stops when `agy` is already there.
 
 `lifecycle_command` in `provider_commands.rs` picks an update by the way the tool came:
 when the binary's link ends inside a `node_modules`, the npm row runs, else the vendor's.
