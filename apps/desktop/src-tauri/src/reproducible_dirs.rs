@@ -105,7 +105,19 @@ const TOOL_CACHE_DIRS: &[&str] = &[
     ".svelte-kit",
     ".nuxt",
     ".angular",
+    ".vite",
+    ".swc",
+    ".rollup.cache",
+    ".nyc_output",
+    ".docusaurus",
+    ".tox",
+    ".nox",
+    ".dart_tool",
 ];
+
+const TOOL_OUTPUT_DIRS: &[&str] = &[".next", ".turbo", ".gradle"];
+
+const REBUILT_INSIDE: &[(&str, &str)] = &[(".husky", "_")];
 
 const GENERATED_DIRS: &[&str] = &["generated", "__generated__"];
 
@@ -118,7 +130,11 @@ pub(crate) fn is_rebuilt_dir(name: &str) -> bool {
 }
 
 pub(crate) fn is_rebuilt_at_any_depth(name: &str) -> bool {
-    is_dependency(name) || TOOL_CACHE_DIRS.contains(&name)
+    is_dependency(name) || TOOL_CACHE_DIRS.contains(&name) || TOOL_OUTPUT_DIRS.contains(&name)
+}
+
+pub(crate) fn is_rebuilt_inside(parent: &str, name: &str) -> bool {
+    REBUILT_INSIDE.contains(&(parent, name))
 }
 
 pub(crate) fn is_rebuilt_file(name: &str) -> bool {
@@ -156,22 +172,25 @@ mod tests {
 
     #[test]
     fn build_output_counts_at_the_top_and_is_skipped_by_the_version_walk() {
-        for name in [
-            "dist",
-            "build",
-            "out",
-            "target",
-            "DerivedData",
-            ".next",
-            ".turbo",
-            ".gradle",
-        ] {
+        for name in ["dist", "build", "out", "target", "DerivedData"] {
             assert!(is_output_at_top(name), "{name}");
             assert!(is_rebuilt_dir(name), "{name}");
             assert!(!is_rebuilt_at_any_depth(name), "{name}");
             assert!(is_skipped_in_walk(name), "{name}");
             assert!(!is_dependency(name), "{name}");
         }
+    }
+
+    #[test]
+    fn the_output_of_a_tool_with_a_name_of_its_own_counts_file_by_file_too() {
+        for name in TOOL_OUTPUT_DIRS {
+            assert!(is_output_at_top(name), "{name}");
+            assert!(is_rebuilt_at_any_depth(name), "{name}");
+            assert!(is_skipped_in_walk(name), "{name}");
+            assert!(!is_dependency(name), "{name}");
+        }
+        assert!(is_rebuilt_inside(".husky", "_"));
+        assert!(!is_rebuilt_inside("scripts", "_"));
     }
 
     #[test]
