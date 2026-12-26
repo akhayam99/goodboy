@@ -46,13 +46,16 @@ type SettleParams = {
   readonly move: AnswerMove;
 };
 
-const settleClaim = async ({ get, sessionId, pairs, move }: SettleParams): Promise<void> => {
+const settleClaim = async ({ get, sessionId, pairs, move }: SettleParams): Promise<boolean> => {
   const moved = await Promise.all(
     pairs.map((pair) => moveAnswer({ db: tauriDatabase, id: pair.id, move })),
   );
-  if (moved.includes(true)) {
-    await get().loadSessionAnsweredQuestions(sessionId);
+  if (!moved.includes(true)) {
+    return false;
   }
+  await get().loadSessionOpenQuestions(sessionId);
+  await get().loadSessionAnsweredQuestions(sessionId);
+  return true;
 };
 
 export type PersistedAnswers = {
@@ -93,7 +96,10 @@ export const answerOpenQuestions = (set: SetFn, get: GetFn) => {
         freeClaims: [claim, ...(get().pendingOpenQuestionDeliveries[sessionId]?.deadClaims ?? [])],
         onDecided: isDecided,
       });
-      await settleClaim({ get, sessionId, pairs: taken, move: { to: 'waiting', claim } });
+      const move = { to: 'waiting', claim } as const;
+      if (await settleClaim({ get, sessionId, pairs: taken, move })) {
+        await sendAnswersToSettledAgents({ get, sessionId, askingAgentIds });
+      }
     } catch (cause) {
       const error = formatError(cause);
       await settleClaim({ get, sessionId, pairs: taken, move: { to: 'not-sent', claim, error } });

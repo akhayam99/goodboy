@@ -7,7 +7,12 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../storyHarness')).tauriEventModuleMock(),
 );
 const shared = vi.hoisted(() => {
-  const held: { db: Database | null; faults: RegExp[] } = { db: null, faults: [] };
+  const held: {
+    db: Database | null;
+    faults: RegExp[];
+    gate: RegExp | null;
+    wait: Promise<void> | null;
+  } = { db: null, faults: [], gate: null, wait: null };
   const dbOf = (): Database => {
     if (held.db === null) {
       throw new Error('no database yet');
@@ -25,6 +30,10 @@ const shared = vi.hoisted(() => {
     exec: async (sql) => dbOf().exec(sql),
     execute: async (sql, params) => {
       failOn(sql);
+      if (held.gate !== null && held.wait !== null && held.gate.test(sql)) {
+        held.gate = null;
+        await held.wait;
+      }
       return dbOf().execute(sql, params);
     },
     select: async <T>(sql: string, params?: ReadonlyArray<unknown>) => {
@@ -45,6 +54,8 @@ import {
   insertSession,
   insertWorkspace,
   listUndeliveredAnswersForSessions,
+  markOpenQuestionDismissed,
+  moveAnswer,
   type Database,
 } from '@goodboy/db';
 import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
@@ -233,6 +244,7 @@ beforeEach(async () => {
   started = [];
   told = [];
   shared.held.faults = [];
+  shared.held.gate = null;
   shared.held.db = await makeMigratedTestDatabase();
   for (const workspace of [HARBORLINE, NORTHWIND]) {
     await insertWorkspace({ db: shared.db, workspace });
@@ -760,6 +772,104 @@ describe('an answer that is saved and not delivered', () => {
     await pass(0);
 
     expect(sent).toBe(1);
+  });
+
+  const otherAgentStarts = async (): Promise<void> => {
+    await insertAgent(
+      shared.db,
+      buildStoryAgent({
+        id: OTHER,
+        sessionId: session.id,
+        name: 'Other',
+        status: 'running',
+      }),
+    );
+    await shared.db.execute('UPDATE agents SET started_at = ? WHERE id = ?', [
+      Date.now() + 30_000,
+      OTHER,
+    ]);
+  };
+
+  it('two agents answered right before leaving get one turn each', async () => {
+    await askFromAnother();
+    hold({ id: Q1, text: 'Only the total' });
+    hold({ id: Q2, text: 'January' });
+    void store.getState().settleHeldAnswers();
+    await pass(0);
+    await startAll();
+    expect(timesStartedWith('Only the total')).toBe(1);
+    expect(timesStartedWith('January')).toBe(1);
+  });
+
+  it('an answer that waited for its group is shown when the rest is dismissed', async () => {
+    await ask(Q2, 'And from which month?');
+    await store.getState().loadSessionOpenQuestions(session.id);
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    expect(turns).toHaveLength(0);
+    expect((await saved(Q1))?.answerClaim).toBeUndefined();
+    await markOpenQuestionDismissed(shared.db, Q2);
+    expect(await undeliveredIds()).toEqual([Q1]);
+  });
+
+  it('the same, while another agent of the session started in between', async () => {
+    await ask(Q2, 'And from which month?');
+    await store.getState().loadSessionOpenQuestions(session.id);
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    await otherAgentStarts();
+    await markOpenQuestionDismissed(shared.db, Q2);
+    expect(await undeliveredIds()).toEqual([Q1]);
+  });
+
+  it('two answers of a group saved close together both go out, or the one left is shown', async () => {
+    await ask(Q2, 'And from which month?');
+    await store.getState().loadSessionOpenQuestions(session.id);
+    let open = (): void => undefined;
+    shared.held.wait = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    shared.held.gate = /SET answer_waited_at = \?, answer_claimed_at = NULL/;
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    hold({ id: Q2, text: 'January' });
+    await pass(HOLD);
+    open();
+    await pass(0);
+    await shared.db.execute('UPDATE agents SET started_at = ? WHERE id = ?', [
+      Date.now() + 1,
+      ASKER,
+    ]);
+    await startAll();
+    const isOut = timesStartedWith('Only the total') === 1;
+    expect(isOut || (await undeliveredIds()).includes(Q1)).toBe(true);
+  });
+
+  it('a window lost during Send again leaves the answer on screen', async () => {
+    await save();
+    const answeredAt = Date.now();
+    const first = { atMs: answeredAt, by: 'main:launch-1:1' };
+    await moveAnswer({ db: shared.db, id: Q1, move: { to: 'claimed', claim: first, over: null } });
+    await shared.db.execute(
+      `UPDATE agents SET status = 'failed', started_at = ?, last_finished_at = ? WHERE id = ?`,
+      [answeredAt + 100, answeredAt + 200, ASKER],
+    );
+    vi.setSystemTime(answeredAt + 300);
+    await moveAnswer({
+      db: shared.db,
+      id: Q1,
+      move: { to: 'not-sent', claim: first, error: 'every account is full' },
+    });
+    expect(await undeliveredIds()).toEqual([Q1]);
+    const second = { atMs: answeredAt + 60_000, by: 'main:launch-1:2' };
+    await moveAnswer({ db: shared.db, id: Q1, move: { to: 'claimed', claim: second, over: null } });
+    expect(await undeliveredIds()).toEqual([Q1]);
+  });
+
+  it('a dismissal that comes late does not take an answer away', async () => {
+    await save();
+    await markOpenQuestionDismissed(shared.db, Q1);
+    expect((await saved(Q1))?.status).toBe('answered');
   });
 });
 

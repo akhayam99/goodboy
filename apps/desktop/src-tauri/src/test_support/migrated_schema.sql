@@ -429,7 +429,7 @@ CREATE TABLE "open_questions" (
   select_mode TEXT CHECK (select_mode IS NULL OR select_mode IN ('one', 'many')), is_blocking INTEGER NOT NULL DEFAULT 0
   CHECK (is_blocking IN (0, 1)), answer_source TEXT
   CHECK (answer_source IS NULL OR answer_source IN ('user', 'agent')), answered_by_agent_id TEXT
-  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER, answer_claimed_at INTEGER, answer_claimed_by TEXT, answer_failed_at INTEGER, answer_error TEXT,
+  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER, answer_waited_at INTEGER, answer_claimed_at INTEGER, answer_claimed_by TEXT, answer_failed_at INTEGER, answer_error TEXT,
   FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
   FOREIGN KEY (created_by_agent_id) REFERENCES agents(id) ON DELETE SET NULL,
   FOREIGN KEY (workflow_run_id) REFERENCES session_workflows(workflow_run_id) ON DELETE SET NULL
@@ -2239,6 +2239,7 @@ WHERE q.status = 'answered'
   )
   AND (
     q.answer_failed_at IS NOT NULL
+    OR q.answer_waited_at IS NOT NULL
     OR q.answer_claimed_at IS NOT NULL
     OR NOT EXISTS (
       SELECT 1 FROM live_agents n

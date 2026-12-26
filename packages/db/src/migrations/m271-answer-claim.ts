@@ -1,4 +1,5 @@
 export const m271AnswerClaim = `
+ALTER TABLE open_questions ADD COLUMN answer_waited_at INTEGER;
 ALTER TABLE open_questions ADD COLUMN answer_claimed_at INTEGER;
 ALTER TABLE open_questions ADD COLUMN answer_claimed_by TEXT;
 ALTER TABLE open_questions ADD COLUMN answer_failed_at INTEGER;
@@ -25,6 +26,7 @@ WHERE q.status = 'answered'
   )
   AND (
     q.answer_failed_at IS NOT NULL
+    OR q.answer_waited_at IS NOT NULL
     OR q.answer_claimed_at IS NOT NULL
     OR NOT EXISTS (
       SELECT 1 FROM live_agents n

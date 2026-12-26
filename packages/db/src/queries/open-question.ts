@@ -237,14 +237,15 @@ export const markOpenQuestionAnswered = async (
   const { rowsAffected } = await db.execute(
     `UPDATE open_questions
      SET status = 'answered', user_answer = ?, answered_at = ?, answer_source = ?,
-         answered_by_agent_id = ?, answer_claimed_at = ?, answer_claimed_by = ?,
-         answer_failed_at = NULL, answer_error = NULL
+         answered_by_agent_id = ?, answer_waited_at = ?, answer_claimed_at = ?,
+         answer_claimed_by = ?, answer_failed_at = NULL, answer_error = NULL
      WHERE id = ? AND status = 'open'`,
     [
       userAnswer,
       now,
       source,
       answeredByAgentId,
+      provenance?.claim === undefined ? now : null,
       provenance?.claim?.atMs ?? null,
       provenance?.claim?.by ?? null,
       id,
@@ -290,7 +291,7 @@ type MoveSql = Readonly<{
 type MoveParams = Pick<MoveAnswerParams, 'move'>;
 
 const NO_MARKS =
-  'answer_claimed_at = NULL, answer_claimed_by = NULL, answer_failed_at = NULL, answer_error = NULL';
+  'answer_waited_at = NULL, answer_claimed_at = NULL, answer_claimed_by = NULL, answer_failed_at = NULL, answer_error = NULL';
 
 const IS_CLAIM = 'answer_claimed_at = ? AND answer_claimed_by = ?';
 
@@ -298,15 +299,15 @@ const moveSqlOf = ({ move }: MoveParams): MoveSql => {
   switch (move.to) {
     case 'claimed':
       return {
-        set: 'answer_claimed_at = ?, answer_claimed_by = ?, answer_failed_at = NULL, answer_error = NULL',
+        set: 'answer_claimed_at = ?, answer_claimed_by = ?, answer_error = NULL',
         params: [move.claim.atMs, move.claim.by],
         from: move.over === null ? 'answer_claimed_at IS NULL' : IS_CLAIM,
         fromParams: move.over === null ? [] : [move.over.atMs, move.over.by],
       };
     case 'waiting':
       return {
-        set: NO_MARKS,
-        params: [],
+        set: 'answer_waited_at = ?, answer_claimed_at = NULL, answer_claimed_by = NULL, answer_error = NULL',
+        params: [Date.now()],
         from: IS_CLAIM,
         fromParams: [move.claim.atMs, move.claim.by],
       };
@@ -373,12 +374,12 @@ export const listUndeliveredAnswersForSessions = async ({
 export const markOpenQuestionDismissed = async (
   db: Database,
   id: OpenQuestionId,
-): Promise<void> => {
-  const now = Date.now();
-  await db.execute(
-    `UPDATE open_questions SET status = 'dismissed', dismissed_at = ? WHERE id = ?`,
-    [now, id],
+): Promise<boolean> => {
+  const { rowsAffected } = await db.execute(
+    `UPDATE open_questions SET status = 'dismissed', dismissed_at = ? WHERE id = ? AND status = 'open'`,
+    [Date.now(), id],
   );
+  return rowsAffected > 0;
 };
 
 type SupersedeEarlierBlockingQuestionsParams = {
@@ -424,9 +425,10 @@ export const supersedeEarlierBlockingQuestions = async ({
 };
 
 export const restoreOpenQuestion = async (db: Database, id: OpenQuestionId): Promise<void> => {
-  await db.execute(`UPDATE open_questions SET status = 'open', dismissed_at = NULL WHERE id = ?`, [
-    id,
-  ]);
+  await db.execute(
+    `UPDATE open_questions SET status = 'open', dismissed_at = NULL WHERE id = ? AND status = 'dismissed'`,
+    [id],
+  );
 };
 
 type ReopenUndeliveredAnswerParams = {
