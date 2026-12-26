@@ -7,6 +7,7 @@ import {
   getWizardState,
   getWizardStep,
 } from '../../onboardingSettings';
+import { setupWorkspaceOf } from '../setupWorkspaceOf';
 import { WIZARD_WINDOW_DECISION } from '../wizardWindowDecision';
 
 export type OnboardingWizardState = {
@@ -22,8 +23,8 @@ type Params = {
 export const useOnboardingWizard = ({ isMainWindow }: Params): OnboardingWizardState => {
   const workspaces = useWorkspaces();
   const currentWorkspaceId = useAppStore((s) => s.currentWorkspaceId);
-  const workspace =
-    workspaces.find((candidate) => candidate.id === currentWorkspaceId) ?? workspaces[0] ?? null;
+  const projects = useAppStore((s) => s.projects);
+  const workspace = setupWorkspaceOf({ workspaces, projects, currentId: currentWorkspaceId });
   const hasWorkspace = workspace !== null;
   const isHydrated = useAppStore((s) => s.hydrated);
   const [isOpen, setIsOpen] = useState(false);

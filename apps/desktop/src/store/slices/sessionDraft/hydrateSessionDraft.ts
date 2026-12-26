@@ -13,7 +13,10 @@ type DraftParams = Readonly<{
 
 const hasNoText = ({ draft }: DraftParams): boolean =>
   draft === undefined ||
-  (draft.workflowGoal === '' && draft.agentPrompt === '' && draft.autoGoal === '');
+  (draft.workflowGoal === '' &&
+    draft.heldGoal === '' &&
+    draft.agentPrompt === '' &&
+    draft.autoGoal === '');
 
 export const hydrateSessionDraft = ({ set, get }: SliceDeps) => {
   return ({ workspaceId }: Params): void => {

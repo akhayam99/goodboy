@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EmptyLine, Skeleton, appScrollIntoView } from '@goodboy/ui';
+import { Button, EmptyLine, Skeleton, appScrollIntoView } from '@goodboy/ui';
 import type { Project, ProviderId, WorkspaceId } from '@goodboy/types';
 import { PickRows } from '../../../shared/components/PickRows';
 import { useAppStore } from '../../../store';
@@ -44,6 +44,8 @@ export const FirstTask = ({
   const closeTool = useCallback(() => setOpenTool(null), []);
   const issues = useFirstIssues({ workspaceId });
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
+  const hydrateSessionDraft = useAppStore((state) => state.hydrateSessionDraft);
+  const held = useAppStore((state) => selectSessionDraft({ state, workspaceId }).heldGoal);
   const picked = useAppStore(
     (state) => selectSessionDraft({ state, workspaceId }).pickedIssues[0] ?? null,
   );
@@ -62,6 +64,7 @@ export const FirstTask = ({
         : null;
 
   useEffect(() => {
+    hydrateSessionDraft({ workspaceId });
     const state = useAppStore.getState();
     const { projectIds } = selectSessionDraft({ state, workspaceId });
     const hasPickedFolder = projectIds.some(
@@ -71,7 +74,18 @@ export const FirstTask = ({
       return;
     }
     patchSessionDraft({ workspaceId, patch: { projectIds: [folder.id] } });
-  }, [folder.id, patchSessionDraft, workspaceId]);
+  }, [folder.id, hydrateSessionDraft, patchSessionDraft, workspaceId]);
+
+  const own =
+    goal.trim() === explainText || (picked !== null && goal === issueGoalOf({ candidate: picked }))
+      ? ''
+      : goal.trim();
+
+  const putBack = (): void =>
+    patchSessionDraft({
+      workspaceId,
+      patch: { pickedIssues: [], workflowGoal: held, heldGoal: own },
+    });
 
   const pick = ({ id }: PickParams): void => {
     const issue = issues.rows.find((row) => `${row.provider}:${row.externalId}` === id) ?? null;
@@ -79,8 +93,15 @@ export const FirstTask = ({
       workspaceId,
       patch:
         issue === null
-          ? { pickedIssues: [], workflowGoal: explainText }
-          : { pickedIssues: [issue], workflowGoal: issueGoalOf({ candidate: issue }) },
+          ? {
+              pickedIssues: [],
+              workflowGoal: explainText,
+              heldGoal: [held, own].filter((text) => text !== '').join('\n\n'),
+            }
+          : {
+              pickedIssues: [issue],
+              ...(own === '' && { workflowGoal: issueGoalOf({ candidate: issue }) }),
+            },
     });
     window.requestAnimationFrame(() =>
       appScrollIntoView({ element: boxRef.current, block: 'nearest' }),
@@ -113,7 +134,7 @@ export const FirstTask = ({
       {issues.isLoaded && issues.failure !== null ? (
         <EmptyLine>{`Couldn't load your issues. ${issues.failure}`}</EmptyLine>
       ) : null}
-      <div ref={boxRef} className="min-w-0 scroll-my-section">
+      <div ref={boxRef} className="flex min-w-0 scroll-my-section flex-col gap-tight">
         <TaskBox
           workspaceId={workspaceId}
           explainText={explainText}
@@ -121,6 +142,18 @@ export const FirstTask = ({
           isInPlace={place.kind !== 'repo'}
           onStarted={onStarted}
         />
+        {held === '' ? null : (
+          <Button
+            size="xs"
+            variant="quiet"
+            isFlush
+            className="self-start"
+            disabled={isLocked}
+            onClick={putBack}
+          >
+            Put your text back
+          </Button>
+        )}
       </div>
       <TaskTools
         connected={connected}

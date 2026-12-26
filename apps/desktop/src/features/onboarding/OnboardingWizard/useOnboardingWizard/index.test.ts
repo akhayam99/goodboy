@@ -11,6 +11,7 @@ let wizardState: WizardState = 'open';
 let savedStep: string | null = null;
 let hydrated = true;
 const workspaces: Array<{ id: string }> = [];
+let projects: ReadonlyArray<{ workspaceId: string }> = [];
 let currentWorkspaceId: string | null = null;
 
 vi.mock('../../onboardingSettings', () => ({
@@ -22,11 +23,16 @@ vi.mock('../../onboardingSettings', () => ({
 
 vi.mock('../../../../store', () => ({
   useAppStore: (
-    selector: (s: { hydrated: boolean; currentWorkspaceId: string | null }) => unknown,
+    selector: (s: {
+      hydrated: boolean;
+      currentWorkspaceId: string | null;
+      projects: ReadonlyArray<{ workspaceId: string }>;
+    }) => unknown,
   ) =>
     selector({
       hydrated,
       currentWorkspaceId,
+      projects,
     }),
   useWorkspaces: () => workspaces,
 }));
@@ -37,6 +43,7 @@ const reset = () => {
   savedStep = null;
   hydrated = true;
   workspaces.length = 0;
+  projects = [];
   currentWorkspaceId = null;
 };
 
@@ -203,6 +210,14 @@ describe('useOnboardingWizard', () => {
       currentWorkspaceId = 'w2';
       const { result } = renderWizard();
       expect(result.current.workspaceId).toBe('w2');
+    });
+
+    it('comes back to the workspace that has a folder', () => {
+      workspaces.push({ id: 'empty' }, { id: 'full' });
+      projects = [{ workspaceId: 'full' }];
+      expect(renderWizard().result.current.workspaceId).toBe('full');
+      currentWorkspaceId = 'empty';
+      expect(renderWizard().result.current.workspaceId).toBe('full');
     });
   });
 });

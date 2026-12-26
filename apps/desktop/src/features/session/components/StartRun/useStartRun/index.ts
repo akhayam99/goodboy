@@ -49,6 +49,7 @@ export type UseStartRunParams = {
   readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
   readonly mode?: ClaudePermissionMode | null;
+  readonly shouldKeepOtherText?: boolean;
   readonly onStarted?: () => void;
   readonly onLaunched?: () => void;
 };
@@ -170,6 +171,7 @@ export const useStartRun = ({
   startRunAs = AUTO_RUN_AS,
   sources = null,
   mode = null,
+  shouldKeepOtherText = false,
   onStarted,
   onLaunched,
 }: UseStartRunParams): StartRunModel => {
@@ -386,6 +388,7 @@ export const useStartRun = ({
         ? startFromDraft({
             workspaceId,
             start: draftStartOf({ picked, mount, ask: result.ask, run }),
+            ...(shouldKeepOtherText && { shouldKeepOtherText }),
           })
         : startRoutedRun({
             sessionId,
@@ -444,6 +447,7 @@ export const useStartRun = ({
     setStagedFiles,
     sources,
     stagedFiles,
+    shouldKeepOtherText,
     startFromDraft,
     text,
     workspaceId,

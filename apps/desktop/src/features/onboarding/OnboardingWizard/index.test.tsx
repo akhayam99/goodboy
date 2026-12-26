@@ -17,10 +17,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import type { CodeFolderSearch, ProviderId } from '@goodboy/types';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
-import { insertWorkspaceWithProjects, listWorkspaces } from '@goodboy/db';
+import { insertSession, insertWorkspaceWithProjects, listWorkspaces } from '@goodboy/db';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { tauriDatabase } from '../../../shared/lib/db';
-import type { ProviderConnectPhase } from '../../../store/slices/providers/types';
+import { IDLE_CONNECT, type ProviderConnectPhase } from '../../../store/slices/providers/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -30,7 +30,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { hydrateOnboardingFromDb } from '../onboardingSettings';
+import { enterWizardStep, hydrateOnboardingFromDb } from '../onboardingSettings';
 import { agentHandlers } from './testing/agentHandlers';
 import { WIZARD_WINDOW_DECISION } from './wizardWindowDecision';
 import { OnboardingWizard } from './index';
@@ -239,12 +239,78 @@ describe('the first launch', () => {
     await setConnect({ phase: 'cancelled' });
     screen.getByText('Set up Copilot');
 
-    await setConnect({ phase: 'idle' });
+    await press({ name: 'Use Copilot anyway' });
     await screen.findByText('Copilot is ready');
     await press({ name: 'Change the agent' });
     await press({ name: 'Add another' });
     await press({ name: /^Copilot/ });
     await screen.findByRole('button', { name: 'Sign in to Copilot' });
+  });
+
+  it('keeps Copilot when a second sign in is cancelled', async () => {
+    world({ signedIn: [], copilotVersion: '1.0.105', more: { check_provider_auth: noStatus } });
+    await mount();
+    await screen.findByText('Copilot is ready');
+    const setPhase = ({ phase }: { readonly phase: ProviderConnectPhase }) =>
+      act(async () =>
+        store.setState((state) => ({
+          providerConnect: {
+            ...state.providerConnect,
+            copilot: { ...IDLE_CONNECT, phase, step: 'login', wasReady: true },
+          },
+        })),
+      );
+    await setPhase({ phase: 'handoff' });
+    expect(screen.queryByText('Copilot is ready')).toBeNull();
+
+    await setPhase({ phase: 'cancelled' });
+    screen.getByText('Copilot is ready');
+  });
+
+  it('keeps the first workspace when it has a session, though opening empties the list', async () => {
+    world(CLAUDE_ONLY);
+    await mount();
+    await press({ name: /^Use Harborline/ });
+    await screen.findByText('Harborline is your workspace');
+    const first = store.getState().currentWorkspaceId;
+    await insertSession(tauriDatabase, aSession({ workspaceId: first ?? undefined }));
+
+    await press({ name: 'Change the workspace' });
+    fireEvent.click(await screen.findByRole('radio', { name: /Acme web/ }));
+    await press({ name: /^Use Acme web/ });
+
+    await screen.findByText('Acme web is your workspace');
+    const names = (await listWorkspaces({ db: tauriDatabase })).map(({ name }) => name).sort();
+    expect(names).toEqual(['Acme web', 'Harborline']);
+  });
+
+  it('comes back to the workspace that has the folder, and works there', async () => {
+    world(CLAUDE_ONLY);
+    const empty = aWorkspace({ name: 'Cascadia', slug: 'cascadia' });
+    const full = aWorkspace({ name: 'Northwind', slug: 'northwind' });
+    const folder = aProject({ workspaceId: full.id, name: 'ledger-core', kind: 'repo' });
+    for (const [workspace, projects] of [
+      [empty, []],
+      [full, [folder]],
+    ] as const) {
+      await insertWorkspaceWithProjects({
+        db: tauriDatabase,
+        workspace,
+        projects,
+        settings: [],
+        projectValues: [],
+      });
+    }
+    store.setState({
+      workspaces: [empty, full],
+      projects: [folder],
+      currentWorkspaceId: empty.id,
+    });
+    await enterWizardStep({ step: 'agents' });
+    await mount();
+
+    await screen.findByText('Northwind is your workspace');
+    await waitFor(() => expect(store.getState().currentWorkspaceId).toBe(full.id));
   });
 
   it('asks for the account when nothing is installed, and shows the official command', async () => {
@@ -470,6 +536,8 @@ const worldWithBackup = ({ agents, own }: BackupParams) => {
     hasPath: false,
     resolvedPath,
     verdict: resolvedPath === null ? 'not_found' : 'same_repository',
+    isHere: false,
+    heldBy: null,
   });
   world({
     ...agents,
@@ -486,7 +554,13 @@ const worldWithBackup = ({ agents, own }: BackupParams) => {
         },
         sha256: 'sha-northwind',
         workspaceMatches: [
-          { bundleId: RESTORED.id, name: RESTORED.name, existingId: null, action: 'add' },
+          {
+            bundleId: RESTORED.id,
+            name: RESTORED.name,
+            existingId: null,
+            isDisconnected: false,
+            action: 'add',
+          },
         ],
         projectMatches: [
           matchOf('ledger-core', projectParent === null ? null : LEDGER),
@@ -525,6 +599,7 @@ const worldWithBackup = ({ agents, own }: BackupParams) => {
             toolBindings: 0,
             unresolvedProjects: 2 - paths.length,
           },
+          heldFolders: [],
         };
       },
     },

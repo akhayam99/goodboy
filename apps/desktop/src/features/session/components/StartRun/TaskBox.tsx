@@ -38,6 +38,7 @@ export const TaskBox = ({ workspaceId, explainText, agentName, isInPlace, onStar
     workspaceId,
     sessionId: null,
     mode: isReadOnly ? 'plan' : null,
+    shouldKeepOtherText: true,
     onStarted,
   });
   const hasText = run.text.trim() !== '';

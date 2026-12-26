@@ -7,7 +7,6 @@ import {
   type NewWorkspaceStage,
 } from '../../../shared/components/NewWorkspaceForm/useNewWorkspace';
 import { joinWords } from '../../../shared/utils/joinWords';
-import { pluralize } from '../../../shared/utils/pluralize';
 import { useAppStore } from '../../../store';
 import { LaunchStep } from './LaunchStep';
 
@@ -22,7 +21,7 @@ type Props = {
   readonly workspaceId: WorkspaceId | null;
   readonly emptyWorkspaceId: WorkspaceId | null;
   readonly replacedWorkspaceId: WorkspaceId | null;
-  readonly skippedFolders: number;
+  readonly foldersLine: string | null;
   readonly isLocked: boolean;
   readonly error: string | null;
   readonly onChange: () => void;
@@ -53,7 +52,7 @@ export const CodeStep = ({
   workspaceId,
   emptyWorkspaceId,
   replacedWorkspaceId,
-  skippedFolders,
+  foldersLine,
   isLocked,
   error,
   onChange,
@@ -73,10 +72,6 @@ export const CodeStep = ({
   const name = useAppStore(
     (state) => state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null,
   );
-  const skippedLine =
-    skippedFolders === 0
-      ? null
-      : `${pluralize(skippedFolders, 'folder')} of the backup ${skippedFolders === 1 ? "isn't" : "aren't"} on this Mac.`;
   const folders = useAppStore(
     useShallow((state) =>
       state.projects
@@ -87,7 +82,7 @@ export const CodeStep = ({
 
   const projectNames =
     folders.length > NAMES_SHOWN ? `${folders.length} projects` : joinWords({ words: folders });
-  const projectsLine = skippedLine === null ? projectNames : `${projectNames}.`;
+  const projectsLine = foldersLine === null ? projectNames : `${projectNames}.`;
 
   if (status === 'later') {
     return <LaunchStep ordinal={2} status="later" title="Your code" />;
@@ -99,7 +94,7 @@ export const CodeStep = ({
         ordinal={2}
         status="done"
         title={`${name ?? 'Your workspace'} is your workspace`}
-        help={[projectsLine, skippedLine].filter((part) => part !== null).join(' ')}
+        help={[projectsLine, foldersLine].filter((part) => part !== null).join(' ')}
         end={
           <Button
             size="sm"
@@ -121,7 +116,7 @@ export const CodeStep = ({
   const isAsking = stage === 'found' || stage === 'nothing-found';
   const head =
     emptyName !== null && isAsking
-      ? { title: `Where is the code of ${emptyName}?`, help: skippedLine ?? HEAD[stage].help }
+      ? { title: `Where is the code of ${emptyName}?`, help: foldersLine ?? HEAD[stage].help }
       : HEAD[stage];
   const hasQuestions = stage === 'folders' || stage === 'scratch';
   return (

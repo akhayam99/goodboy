@@ -91,6 +91,30 @@ describe('the empty board', () => {
     ]);
   });
 
+  it('shows the text written before, and an issue-free pick never erases any of it', async () => {
+    const own = 'Move the ledger export to CSV';
+    store.getState().patchSessionDraft({
+      workspaceId: HARBORLINE.id,
+      patch: { workflowGoal: own, agentPrompt: 'Read the export first' },
+    });
+    store.setState({ sessionDrafts: {} });
+    await mount();
+    const box = () => screen.getByRole('textbox', { name: 'Your task' });
+    expect(box()).toHaveProperty('value', own);
+
+    fireEvent.click(screen.getByRole('radio', { name: /Explain how payments-api works/ }));
+    store.setState({ sessionDrafts: {} });
+    act(() => store.getState().hydrateSessionDraft({ workspaceId: HARBORLINE.id }));
+    expect(store.getState().sessionDrafts[HARBORLINE.id]).toMatchObject({
+      heldGoal: own,
+      agentPrompt: 'Read the export first',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put your text back' }));
+    expect(box()).toHaveProperty('value', own);
+    expect(screen.queryByRole('button', { name: 'Put your text back' })).toBeNull();
+  });
+
   it('takes the first folder when the draft has none of this workspace', async () => {
     store.getState().patchSessionDraft({
       workspaceId: HARBORLINE.id,

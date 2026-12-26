@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, FormActions } from '@goodboy/ui';
+import type { ConfigBundleImportResult } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { ImportPreviewSection } from '../../../backup/ImportPreviewSection';
 import { LaunchStep } from '../LaunchStep';
@@ -7,7 +8,7 @@ import { BackupAccounts } from './BackupAccounts';
 import { lostAccountsOf } from './lostAccountsOf';
 
 type DoneParams = {
-  readonly skippedFolders: number;
+  readonly result: ConfigBundleImportResult | null;
 };
 
 type Props = {
@@ -35,10 +36,7 @@ export const BackupStep = ({ onDone }: Props) => {
   const isConsentMissing =
     preview !== null && preview.allowRules.some((rule) => rule.isWildcard) && !hasConsent;
 
-  const finish = (): void =>
-    onDone({
-      skippedFolders: useAppStore.getState().backupImportResult?.stats.unresolvedProjects ?? 0,
-    });
+  const finish = (): void => onDone({ result: useAppStore.getState().backupImportResult });
 
   const apply = async (): Promise<void> => {
     if (!(await applyImport())) {

@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, SHEET_CLASSES, ScrollFade, cn, formatError } from '@goodboy/ui';
-import type { WorkspaceId } from '@goodboy/types';
+import type { ConfigBundleImportResult, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import { firstFolderOf } from '../../../store/slices/projects/firstFolderOf';
+import { importedFoldersLineOf } from '../../backup/importedFoldersLineOf';
 import { SETUP_TITLE } from '../setupTitle';
 import { enterWizardStep, finishWizard, pauseWizard } from '../onboardingSettings';
 import { AgentStep } from './AgentStep';
 import { BackupStep } from './BackupStep';
 import { CodeStep } from './CodeStep';
 import { fillWorkspaceAgent, saveDefaultAgent } from './defaultAgent';
+import { hasWorkspaceSessions } from './hasWorkspaceSessions';
 import { LaunchStep } from './LaunchStep';
 import { pressPrimary } from './pressPrimary';
+import { setupWorkspaceOf } from './setupWorkspaceOf';
 import { TaskStep } from './TaskStep';
 import { useLaunchAgent } from './useLaunchAgent';
 import { currentStepOf, type WizardStepId } from './wizardSteps';
@@ -26,7 +29,7 @@ type CreatedParams = {
 };
 
 type BackupParams = {
-  readonly skippedFolders: number;
+  readonly result: ConfigBundleImportResult | null;
 };
 
 type LeaveParams = {
@@ -38,7 +41,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
   const [madeHere, setMadeHere] = useState<WorkspaceId | null>(null);
   const [changing, setChanging] = useState<WizardStepId | null>(null);
   const [hasBackup, setHasBackup] = useState(false);
-  const [skippedFolders, setSkippedFolders] = useState(0);
+  const [foldersLine, setFoldersLine] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
@@ -63,6 +66,15 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
     void enterWizardStep({ step });
   }, [step]);
 
+  useEffect(() => {
+    if (openedOn === null || useAppStore.getState().currentWorkspaceId === openedOn) {
+      return;
+    }
+    void setCurrentWorkspace({ id: openedOn }).catch((error: unknown) =>
+      setWorkspaceError(formatError(error)),
+    );
+  }, [openedOn, setCurrentWorkspace]);
+
   const leave = ({ settle }: LeaveParams): void => {
     if (isClosing) {
       return;
@@ -76,13 +88,12 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
     if (madeHere === null) {
       return;
     }
-    const hasSessions = useAppStore
-      .getState()
-      .sessions.some((session) => session.workspaceId === madeHere);
-    if (hasSessions) {
-      return;
-    }
-    await disconnectWorkspace(madeHere).catch((error: unknown) =>
+    const dropMade = async (): Promise<void> => {
+      if (!(await hasWorkspaceSessions({ workspaceId: madeHere }))) {
+        await disconnectWorkspace(madeHere);
+      }
+    };
+    await dropMade().catch((error: unknown) =>
       reportError({
         recovery: CHECK_STATE,
         title: 'The workspace you changed is still in the list',
@@ -110,7 +121,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
       if (created !== workspaceId) {
         await dropReplaced();
         setMadeHere(created);
-        setSkippedFolders(0);
+        setFoldersLine(null);
       }
       setWorkspaceId(created);
       setChanging(null);
@@ -126,17 +137,15 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
     setHasBackup(useAppStore.getState().backupImportPreview !== null);
   };
 
-  const closeBackup = ({ skippedFolders: skipped }: BackupParams): void => {
+  const closeBackup = ({ result }: BackupParams): void => {
     setHasBackup(false);
-    setSkippedFolders(skipped);
+    setFoldersLine(result === null ? null : importedFoldersLineOf({ result }));
     if (workspaceId !== null) {
       return;
     }
     const { workspaces, projects } = useAppStore.getState();
-    const back =
-      workspaces.find(({ id }) => projects.some((project) => project.workspaceId === id)) ??
-      workspaces[0];
-    if (back === undefined) {
+    const back = setupWorkspaceOf({ workspaces, projects, currentId: null });
+    if (back === null) {
       return;
     }
     void openWorkspace({ workspaceId: back.id }).then(
@@ -208,7 +217,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
                   workspaceId={hasWorkspace ? workspaceId : null}
                   emptyWorkspaceId={hasWorkspace ? null : workspaceId}
                   replacedWorkspaceId={madeHere}
-                  skippedFolders={skippedFolders}
+                  foldersLine={foldersLine}
                   isLocked={isLocked}
                   error={workspaceError}
                   onChange={() => setChanging('workspace')}

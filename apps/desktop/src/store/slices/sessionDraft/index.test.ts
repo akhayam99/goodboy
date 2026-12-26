@@ -158,6 +158,35 @@ describe('session draft slice', () => {
     });
   });
 
+  it('gives back the text the first task set aside, and what the page never showed', async () => {
+    h.slice.patchSessionDraft({
+      workspaceId: WORKSPACE_ID,
+      patch: {
+        workflowGoal: 'Explain how ledger-core works',
+        heldGoal: 'Move the ledger export to CSV',
+        agentPrompt: 'Read the export first',
+      },
+    });
+
+    await h.slice.startSessionFromDraft({
+      workspaceId: WORKSPACE_ID,
+      shouldKeepOtherText: true,
+      start: {
+        kind: 'scout',
+        agentKind: 'scout',
+        focus: 'Find one small bug',
+        prompt: 'Read this project',
+        routing: null,
+      },
+    });
+
+    expect(h.getState().sessionDrafts[WORKSPACE_ID]).toMatchObject({
+      workflowGoal: 'Move the ledger export to CSV',
+      heldGoal: '',
+      agentPrompt: 'Read the export first',
+    });
+  });
+
   it('creates the session in the project the draft carries', async () => {
     h.slice.patchSessionDraft({
       workspaceId: WORKSPACE_ID,

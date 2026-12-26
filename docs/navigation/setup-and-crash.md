@@ -101,18 +101,21 @@ Change, one step is open, a later one is its name.
    ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There
    is no permissions question: every workspace starts on Full access. Change makes the
    new workspace first, takes over folders the old one held, then disconnects the old
-   one if it has no session.
+   one if the database holds no session of it (`hasWorkspaceSessions`).
 3. **The first task** (`FirstTask`, also the empty Board): assigned issues of the
-   connected sources, the explain task, and the field. Folders already picked in the draft
-   stay, else it takes the first one. A pick links the issue to the
+   connected sources, the explain task, and the field. The draft of New session comes
+   first: its text is in the field and its folders stay. The explain task sets own text
+   aside (`heldGoal`), and **Put your text back** or the start gives it back. A pick links the issue to the
    draft and writes its goal. While the field holds the explain text the run starts Read
    only (`holdSessionMode`), and the line under it says so; an edit lifts it. Level,
    limit and model are the defaults. A failed start keeps the page and the text.
 
 **Open your backup** (`BackupStep`, only while there is no workspace) is the import of
 Settings with the same preview, then the tool accounts of the backup, each repaired in
-place with `ConnectTool`. The code step then counts the folders this Mac doesn't have. If
-none came back it asks for the code of the restored workspace, and the folders go in there.
+place with `ConnectTool`. The code step then says which folders are missing and which stay
+in another workspace ([backup.md](../architecture/backup.md)). If none came back it asks
+for the code of the restored workspace, and the folders go in there. Setup opens on the
+workspace that has a folder, right after a backup and on a relaunch (`setupWorkspaceOf`).
 
 ### A setup that stopped
 
