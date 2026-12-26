@@ -64,7 +64,7 @@ import {
 import { pullRequestDetailOf } from './pullRequestDetailOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { numberedPullRequestOf } from './numberedPullRequestOf';
-import { defaultMergeMethod, isMergeMethod, mergeOptions } from './mergeMethods';
+import { defaultMergeMethod, mergeMethodOf, mergeOptions } from './mergeMethods';
 import { ASK_AGAIN_ACTION } from './askAgainAction';
 import { requestReviewersOf } from './requestReviewersOf';
 import { writeAutoMerge } from './writeAutoMerge';
@@ -273,14 +273,10 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
         env,
         facts,
         task: ({ number, options }) =>
-          env
-            .getState()
-            .mergePr(
-              facts.sessionId,
-              number,
-              isMergeMethod(choice) ? choice : defaultMergeMethod({ facts }),
-              { ...options, expectedHeadSha: facts.pr?.headSha ?? null },
-            ),
+          env.getState().mergePr(facts.sessionId, number, mergeMethodOf({ choice, facts }), {
+            ...options,
+            expectedHeadSha: facts.pr?.headSha ?? null,
+          }),
       });
       if (env.isOutcomeShown === true) {
         return;
@@ -326,7 +322,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
         unsupported: "This pull request can't merge by itself",
         write: ({ port }) =>
           port.mergeWhenGreen?.({
-            method: isMergeMethod(choice) ? choice : defaultMergeMethod({ facts }),
+            method: mergeMethodOf({ choice, facts }),
             expectedHeadSha: facts.pr?.headSha ?? '',
           }) ?? null,
       }),

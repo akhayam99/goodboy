@@ -8,13 +8,15 @@ export const MERGE_METHOD_LABEL: Readonly<Record<PrMergeMethod, string>> = {
   rebase: 'Rebase and merge',
 };
 
-const mergeMethodDetail = ({
-  method,
-  facts,
-}: {
-  readonly method: PrMergeMethod;
+type FactsParams = {
   readonly facts: PullRequestFacts;
-}): string => {
+};
+
+type DetailParams = FactsParams & {
+  readonly method: PrMergeMethod;
+};
+
+const mergeMethodDetail = ({ method, facts }: DetailParams): string => {
   const base = facts.pr?.baseBranch ?? 'the base branch';
   const count = facts.commitCount;
   if (method === 'squash') {
@@ -28,11 +30,7 @@ const mergeMethodDetail = ({
   return count === null ? `Commits on top of ${base}` : `${count} commits on top of ${base}`;
 };
 
-export const mergeOptions = ({
-  facts,
-}: {
-  readonly facts: PullRequestFacts;
-}): ReadonlyArray<ActionConfirmOption> =>
+export const mergeOptions = ({ facts }: FactsParams): ReadonlyArray<ActionConfirmOption> =>
   ALL_MERGE_METHODS.map((method) => ({
     id: method,
     label: MERGE_METHOD_LABEL[method],
@@ -42,11 +40,12 @@ export const mergeOptions = ({
       : (facts.mergeMethodReasons[method] ?? 'Turned off for this repository'),
   }));
 
-export const defaultMergeMethod = ({
-  facts,
-}: {
-  readonly facts: PullRequestFacts;
-}): PrMergeMethod => facts.mergeMethods[0] ?? 'squash';
+export const defaultMergeMethod = ({ facts }: FactsParams): PrMergeMethod =>
+  facts.mergeMethods[0] ?? 'squash';
 
-export const isMergeMethod = (value: string | null): value is PrMergeMethod =>
-  value === 'squash' || value === 'merge' || value === 'rebase';
+type ChoiceParams = FactsParams & {
+  readonly choice: string | null;
+};
+
+export const mergeMethodOf = ({ choice, facts }: ChoiceParams): PrMergeMethod =>
+  ALL_MERGE_METHODS.find((method) => method === choice) ?? defaultMergeMethod({ facts });

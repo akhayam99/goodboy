@@ -143,7 +143,6 @@
     "apps/desktop/src/features/actions/kinds/artifact.ts": 9,
     "apps/desktop/src/features/actions/kinds/diff.ts": 1,
     "apps/desktop/src/features/actions/kinds/gitRuns.ts": 1,
-    "apps/desktop/src/features/actions/kinds/mergeMethods.ts": 4,
     "apps/desktop/src/features/actions/kinds/message.ts": 2,
     "apps/desktop/src/features/actions/kinds/mount.ts": 2,
     "apps/desktop/src/features/actions/kinds/pullRequest.ts": 4,

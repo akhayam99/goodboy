@@ -14,7 +14,7 @@ export const BranchHeadLine = ({ verdict, number, branch, target }: Props) => (
   <span
     data-branch-verdict={verdict.kind}
     data-tone={verdict.tone}
-    className="flex min-w-0 items-center gap-2"
+    className="flex min-w-0 items-center gap-tight"
   >
     {verdict.tone === 'neutral' ? null : <StatusDot tone={verdict.tone} />}
     <span className="min-w-0 shrink-0 truncate text-ui text-foreground @max-[420px]/title:shrink">
