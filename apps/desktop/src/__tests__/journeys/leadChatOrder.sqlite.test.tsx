@@ -69,6 +69,9 @@ import {
 } from '../../store/runtime/auto/testing/runtimeWorld';
 
 const GOAL = 'Fix the second credit on a retry';
+const LOOKS_FIRST = 'A Scout looks for the cause.';
+const ANSWER = 'Return the original credit';
+const ASKS = 'Found it. What should a repeated webhook return?';
 const PLANNER_FIRST = 'A Planner goes first.';
 const PRESENTS_PLAN = 'The plan is ready. Approve it and I start.';
 const STARTS_WORK = 'Plan approved. The Implementer starts now.';
@@ -79,6 +82,10 @@ const PLAN_TEXT = 'The plan is written.\n<<step-done id="agent-planner">>';
 
 type TextParams = {
   readonly text: string;
+};
+
+type SayParams = TextParams & {
+  readonly origin?: 'operator' | 'answers';
 };
 
 type WorldParams = {
@@ -112,15 +119,16 @@ const storePlan = async ({ world }: WorldParams): Promise<void> => {
   });
 };
 
+const later = ({ world }: WorldParams): void => world.state.world.clock.advance({ ms: 1_000 });
+
 const recorderOf = ({ world }: WorldParams) => {
   const events: TurnEvent[] = [];
   let read = 0;
   const now = (): IsoDateTime =>
     brandId<IsoDateTime>({ value: new Date(world.state.world.clock.now()).toISOString() });
-  const later = () => world.state.world.clock.advance({ ms: 1_000 });
   const deliveries = (): void => {
     for (const turn of world.state.ports.autoTurns.slice(read)) {
-      later();
+      later({ world });
       events.push({
         kind: 'user_text',
         runId: brandId<ProviderRunId>({ value: turn.runId }),
@@ -134,13 +142,13 @@ const recorderOf = ({ world }: WorldParams) => {
   };
   return {
     events,
-    say: async ({ text }: TextParams): Promise<void> => {
-      later();
+    say: async ({ text, origin = 'operator' }: SayParams): Promise<void> => {
+      later({ world });
       const outcome = await world.runtime.say({
         treeId: world.treeId,
         text,
-        origin: 'operator',
-        userText: text,
+        origin,
+        ...(origin === 'operator' && { userText: text }),
       });
       events.push({
         kind: 'operator_text',
@@ -153,7 +161,7 @@ const recorderOf = ({ world }: WorldParams) => {
       deliveries();
     },
     replies: async ({ text }: TextParams): Promise<void> => {
-      later();
+      later({ world });
       const runId = world.state.ports.autoTurns.at(-1)?.runId ?? '';
       events.push({
         kind: 'assistant_text',
@@ -161,12 +169,12 @@ const recorderOf = ({ world }: WorldParams) => {
         delta: text,
         at: now(),
       });
-      later();
+      later({ world });
       await autoTurnEnds({ world, text });
       deliveries();
     },
     childEnds: async ({ text }: TextParams): Promise<void> => {
-      later();
+      later({ world });
       await storePlan({ world });
       await childTurnEnds({ world, index: 0, text });
       deliveries();
@@ -183,7 +191,7 @@ type DelegateParams = WorldParams & {
 };
 
 const delegate = ({ world, requestId, role, artifacts }: DelegateParams) => {
-  world.state.world.clock.advance({ ms: 1_000 });
+  later({ world });
   return autoDelegates({
     world,
     requestId,
@@ -282,6 +290,22 @@ describe('journey: the chat of a run tells the plan in the order it happened', (
     await show({ ...run, until: PRESENTS_PLAN });
 
     const told = [GOAL, 'the work of the planner', PRESENTS_PLAN, 'Approve the plan?'];
+    expect(orderOf([...told].reverse())).toEqual(told);
+  });
+
+  it('shows the agents of your answer under it, not with those that ran before', async () => {
+    const world = await makeRuntimeWorld({ database: storySqlite() });
+    const chat = recorderOf({ world });
+    await chat.say({ text: GOAL });
+    await delegate({ world, requestId: 'request-look', role: 'scout' });
+    await chat.replies({ text: LOOKS_FIRST });
+    await chat.replies({ text: ASKS });
+    await chat.say({ text: ANSWER, origin: 'answers' });
+    await delegate({ world, requestId: 'request-plan', role: 'planner' });
+    await chat.replies({ text: PLANNER_FIRST });
+    await show({ world, chat, until: PLANNER_FIRST });
+
+    const told = [GOAL, 'the work of the scout', ANSWER, 'the work of the planner'];
     expect(orderOf([...told].reverse())).toEqual(told);
   });
 

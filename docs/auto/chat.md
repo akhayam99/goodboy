@@ -118,8 +118,9 @@ state first on the quiet line under the title (`AgentHeadState`, `LeadHeadState`
 
 ### The agents of a turn
 
-Every agent the Lead starts in one turn is one group of rows (`AutoTurnCard`, frame
-`AgentsGroup`), with no border: in the chat a card means that we need you. The trace
+Every agent the Lead starts between two messages of yours is one group of rows (`AutoTurnCard`, frame
+`AgentsGroup`), with no border: in the chat a card means that we need you. An answer to a question of the Lead counts as a
+message (`askTimesOf`), so what it started stands under the question. The trace
 below draws the same group and the same row (`AgentRow`, `AgentRowFrame`,
 `AgentRowHead`, `AgentRowNews`, `AgentRowNode`), so the two cannot drift.
 
