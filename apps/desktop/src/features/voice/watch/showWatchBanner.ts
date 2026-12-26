@@ -1,6 +1,7 @@
 import { sendNotification } from '@tauri-apps/plugin-notification';
 import { isTauriRuntime } from '../../../shared/lib/isTauriRuntime';
 import { isBannerAllowed } from '../../notifications/away/isBannerAllowed';
+import { ASSISTANT_NAME } from '../ASSISTANT_NAME';
 import type { BannerOutcome } from '../../notifications/away/showAwayBanner';
 
 type Params = {
@@ -14,6 +15,6 @@ export const showWatchBanner = async ({ line }: Params): Promise<BannerOutcome> 
   if (!(await isBannerAllowed())) {
     return 'denied';
   }
-  sendNotification({ title: 'Goodboy', body: line });
+  sendNotification({ title: ASSISTANT_NAME, body: line });
   return 'shown';
 };

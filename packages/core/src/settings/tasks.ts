@@ -1,4 +1,5 @@
 import type { AuxTaskId } from '@goodboy/types';
+import { ASSISTANT_NAME } from '../voice/ASSISTANT_NAME';
 
 export const TASKS: ReadonlyArray<{
   readonly id: AuxTaskId;
@@ -62,7 +63,7 @@ export const TASKS: ReadonlyArray<{
   },
   {
     id: 'voice_coordinator',
-    label: 'Voice commands',
-    description: 'Turns a spoken or typed sentence into app commands.',
+    label: ASSISTANT_NAME,
+    description: 'Answers what you say or type to it and runs it in the app.',
   },
 ];

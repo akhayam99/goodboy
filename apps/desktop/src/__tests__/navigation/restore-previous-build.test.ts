@@ -227,7 +227,7 @@ describe('layouts saved by the previous build', () => {
     },
   );
 
-  it('folds a saved Voice page to the Goodboy chat, wide', async () => {
+  it('folds a saved Voice page to the Fido chat, wide', async () => {
     const state = await restoredFrom({ entry: PREVIOUS_BUILD_BLOBS.voiceStudio });
 
     expect(state.appStudio).toBeNull();

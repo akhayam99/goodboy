@@ -10,7 +10,7 @@ describe('askProviderCli', () => {
           providerId,
           model: 'any',
           effort: null,
-          systemPrompt: 'You are Goodboy, the assistant',
+          systemPrompt: 'You are Fido, the assistant',
           userMessage: 'open the ledger-core session',
         }),
       ).rejects.toThrow(/needs the running app.*summarize_session/u);

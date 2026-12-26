@@ -92,7 +92,7 @@ describe('the chapter list', () => {
         'Chat',
         'Calendar',
         'Workspace',
-        'Voice',
+        'Fido',
         'Workflows',
         'Impact',
         'Accounts',

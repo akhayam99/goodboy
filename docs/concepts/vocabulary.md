@@ -80,6 +80,12 @@ folder` as labels.
 - **Limit** is the most a provider, a run or a session may spend, everywhere it
   shows. The `budget-cap` kind id stays, and stored notifications keep their
   text.
+- **Fido** (`NAMES.assistant`) is who you talk to: the assistant that listens and
+  runs the app, in the dock, by voice or typed. **Goodboy** is the app. A line
+  about the window, the permissions of the Mac, updates or the agents says
+  Goodboy; a line about what was heard, asked or answered says Fido. The chat of
+  the workspace and **Ask** are not Fido. **Voice** is the settings of the speech.
+  The name is never in capitals, and the sign in key of a site is a **passkey**.
 - **Your job** is the About you field; **Role** is what an agent plays.
 - A reply is a reply on screen; turn stays in usage detail only.
 

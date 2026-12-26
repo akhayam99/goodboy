@@ -10,13 +10,13 @@ describe('the box hint', () => {
     vi.doMock('../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
     const { boxHintOf } = await import('./boxHintOf');
 
-    expect(boxHintOf()).toBe('Tell or ask Goodboy. Hold fn to talk.');
+    expect(boxHintOf()).toBe('Tell or ask Fido. Hold fn to talk.');
   });
 
   it('names the tap keys elsewhere', async () => {
     vi.doMock('../../../shared/platform', () => ({ currentPlatform: () => 'linux' }));
     const { boxHintOf } = await import('./boxHintOf');
 
-    expect(boxHintOf()).toBe('Tell or ask Goodboy. Tap Ctrl Shift Alt Space to talk.');
+    expect(boxHintOf()).toBe('Tell or ask Fido. Tap Ctrl Shift Alt Space to talk.');
   });
 });

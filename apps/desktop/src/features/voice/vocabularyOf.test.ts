@@ -37,11 +37,11 @@ const stateOf = ({ projects, goals = [] }: StateParams): AppStore => ({
 });
 
 describe('vocabularyOf', () => {
-  it('lists the projects, then the words of the trade, then the session titles', () => {
+  it('lists the projects, its own name, then the words of the trade, then the session titles', () => {
     const words = vocabularyOf({
       state: stateOf({ projects: ['ledger-core', 'notify-relay'], goals: ['Fix the rounding'] }),
     });
-    expect(words.slice(0, 2)).toEqual(['ledger-core', 'notify-relay']);
+    expect(words.slice(0, 3)).toEqual(['ledger-core', 'notify-relay', 'Fido']);
     expect(words.indexOf('drawer')).toBeGreaterThan(words.indexOf('notify-relay'));
     expect(words.indexOf('Fix the rounding')).toBeGreaterThan(words.indexOf('drawer'));
     expect(words).toEqual(expect.arrayContaining(['overview', 'card', 'main', 'rebase', 'login']));

@@ -42,7 +42,7 @@ describe('every studio has a door you can see', () => {
     expect(withoutVisibleDoor).toEqual(PALETTE_ONLY);
   });
 
-  it('keeps Voice out of the studios: it opens the Goodboy chat', () => {
+  it('keeps Voice out of the studios: it opens the Fido chat', () => {
     expect(STUDIO_KINDS).not.toContain('voice');
     expect(ALL_ROWS.filter((row) => row.covers.includes('studio:voice'))).toEqual([]);
   });

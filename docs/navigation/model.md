@@ -61,7 +61,7 @@
 ### One list names every destination
 
 `DESTINATIONS` (`shared/navigation/destinations.ts`) owns, for Home, Board, Tasks,
-Workflows, Chat, Calendar, Workspace, Voice, Accounts, Impact, Ports, Notifications, Terminal, Browser,
+Workflows, Chat, Calendar, Workspace, Fido, Accounts, Impact, Ports, Notifications, Terminal, Browser,
 Settings, Guide and What's new, in one order: the name, the glyph, the shortcut, the
 menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 `rail`, `palette`, `topBar` or `foot`).
@@ -80,11 +80,11 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 - A place has three entrances: a door, a Go menu row and a shortcut. `RAIL_ORDER`
   numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) empty the main cell for Home, open the Board, Tasks,
   Chat, Calendar, Workflows, Impact, Accounts and Settings, through
-  `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Voice and Help
-  have no number: `CHORD_PLACE_ORDER` skips Goodboy, which has no column door and opens from ⌘K or the Go menu, and Workspace, which has a door and a Go menu row but no number so the digits of the other places stay put;
+  `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Fido and Help
+  have no number: `CHORD_PLACE_ORDER` skips Fido, which has no column door and opens from ⌘K or the Go menu, and Workspace, which has a door and a Go menu row but no number so the digits of the other places stay put;
   hold fn, or ⌃ Space (`voice.talk`), to talk anywhere in the app, except that a focused terminal keeps ⌃ Space. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
-  every place has all three, Goodboy and Workspace excepted for the chord.
+  every place has all three, Fido and Workspace excepted for the chord.
 - Board answers to Sessions in the palette, its page titled Board. Each session page
   has its own glyph: Runs `CONCEPT_ICONS.runs`, not the Workflows glyph, Artifacts
   `CONCEPT_ICONS.plans`. Accounts draws the plug and answers to Providers and
@@ -145,7 +145,7 @@ B gets no second copy.
   tab: its back button and Esc (`studioUpSlot`) go up to the list, and the `workflows`
   destination opens the tab (`WORKFLOWS_TAB_PLACE`), never a second home.
   An app page (Settings, Help, New workspace) shows Back to app; a workspace page
-  (Tasks, Workflows, Chat, Calendar, Workspace, Voice, Accounts, Impact, Terminal, Browser, Ports,
+  (Tasks, Workflows, Chat, Calendar, Workspace, Fido, Accounts, Impact, Terminal, Browser, Ports,
   Notifications) shows no exit control. Nothing has a Close button.
 
 ### One selected sign

@@ -146,7 +146,7 @@ const typeAndSend = ({ text }: { readonly text: string }): void => {
 const asked = (): HTMLElement | null =>
   document.querySelector<HTMLElement>('[data-voice-card="message"]');
 
-describe('the Goodboy pane in the dock', () => {
+describe('the Fido pane in the dock', () => {
   it('shows one sentence and four plain examples, with no counts and no line on the keys', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
@@ -366,7 +366,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(store.getState().voiceWatches['w-due']?.state).toBe('expired');
   });
 
-  it('shows the Goodboy pane for an old Ask cell that has no session', async () => {
+  it('shows the Fido pane for an old Ask cell that has no session', async () => {
     render(
       renderRegisteredDrawer({
         drawer: { kind: 'ask', sessionId: null, payload: null },
@@ -773,7 +773,7 @@ describe('the Goodboy pane in the dock', () => {
     screen.getByRole('heading', { name: ASSISTANT_NAME });
     screen.getByRole('textbox', { name: `Talk to ${ASSISTANT_NAME}` });
     screen.getByRole('button', { name: new RegExp(`^${NAMES.startListening}`) });
-    screen.getByRole('button', { name: /^Model for Goodboy:/ });
+    screen.getByRole('button', { name: /^Model for Fido:/ });
   });
 });
 
@@ -803,7 +803,7 @@ describe('the wide chat', () => {
     store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
     store.getState().maximizeDock({ kind: 'assistant' });
 
-    act(() => openFocusRef({ ref: { kind: 'place', id: 'voice', label: 'Goodboy' } }));
+    act(() => openFocusRef({ ref: { kind: 'place', id: 'voice', label: 'Fido' } }));
 
     expect(store.getState().maximizedDock).toBe('assistant');
   });
@@ -819,7 +819,7 @@ describe('the wide chat', () => {
   });
 });
 
-describe('Goodboy follows you', () => {
+describe('Fido follows you', () => {
   it('keeps the composer text when the pane closes and opens again', () => {
     const first = render(<AssistantPane onClose={() => undefined} />);
     fireEvent.change(field(), { target: { value: 'what needs me' } });
@@ -830,7 +830,7 @@ describe('Goodboy follows you', () => {
     expect(field().value).toBe('what needs me');
   });
 
-  it('names the pane Goodboy with the Experimental chip and no place line', () => {
+  it('names the pane Fido with the Experimental chip and no place line', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     screen.getByRole('heading', { name: ASSISTANT_NAME });

@@ -326,7 +326,7 @@ describe('the palette Go to rows', () => {
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
       ['Workspace', undefined],
-      ['Voice', undefined],
+      ['Fido', undefined],
     ]);
   });
 });
@@ -337,9 +337,9 @@ describe('the palette rows that name the voice', () => {
 
     const labels = result.current
       .map((entry) => entry.label)
-      .filter((label) => label.toLowerCase().includes('voice'));
+      .filter((label) => /voice|fido/i.test(label));
 
-    expect(labels).toEqual(expect.arrayContaining(['Voice']));
+    expect(labels).toEqual(expect.arrayContaining(['Fido']));
     expect(labels).not.toContain('Reply voice');
     expect(new Set(labels).size).toBe(labels.length);
     expect(result.current.map((entry) => entry.label)).toContain('Reply tone');

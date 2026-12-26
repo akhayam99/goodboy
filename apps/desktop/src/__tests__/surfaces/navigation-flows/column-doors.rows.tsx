@@ -283,11 +283,11 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'palette: Go to Voice opens the Goodboy chat, wide',
-    covers: ['palette:Voice'],
-    open: () => openPalette(/^Voice$/, 'voice'),
+    name: 'palette: Go to Fido opens the Fido chat, wide',
+    covers: ['palette:Fido'],
+    open: () => openPalette(/^Fido$/, 'voice'),
     lands: async () => {
-      await screen.findByRole('heading', { name: 'Goodboy' }, WAIT);
+      await screen.findByRole('heading', { name: 'Fido' }, WAIT);
       expect(useAppStore.getState().maximizedDock).toBe('assistant');
       expect(useAppStore.getState().appStudio).toBeNull();
     },

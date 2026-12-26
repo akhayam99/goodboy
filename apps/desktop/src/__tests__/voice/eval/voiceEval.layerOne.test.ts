@@ -19,6 +19,7 @@ import {
 } from '../../../store/storyHarness';
 import type { CommandRisk } from '../../../features/commands/commandRisk';
 import { controlOf } from '../../../features/commands/controlOf';
+import { withoutCallOf } from '../../../features/voice/withoutCallOf';
 import { matchFastLane } from '../../../features/commands/fastLane/matchFastLane';
 import { settleGroups } from '../../../features/commands/fastLane/settleGroups';
 import { objectKindOf } from '../../../features/commands/resolve/objectKindOf';
@@ -226,7 +227,7 @@ describe('the fast lane', () => {
         ...fx.state,
         currentSessionId: sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id,
       });
-      const verdict = matchFastLane({ text: evalCase.said, commands });
+      const verdict = matchFastLane({ text: withoutCallOf({ text: evalCase.said }), commands });
       if (verdict.kind !== 'match') {
         continue;
       }
@@ -272,7 +273,7 @@ describe('the fast lane', () => {
     const problems: Array<string> = [];
     for (const evalCase of EVAL.cases) {
       const isAsk = evalCase.plan.length === 1 && evalCase.plan[0]?.cmd.startsWith('ask.') === true;
-      const verdict = matchFastLane({ text: evalCase.said, commands });
+      const verdict = matchFastLane({ text: withoutCallOf({ text: evalCase.said }), commands });
       if (
         isAsk &&
         verdict.kind === 'match' &&

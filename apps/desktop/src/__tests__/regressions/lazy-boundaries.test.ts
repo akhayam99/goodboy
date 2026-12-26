@@ -138,7 +138,7 @@ describe('lazy boundaries', () => {
     expect(declared.flatMap(({ running }) => running)).toEqual(['./src/useLastFocused/index.ts']);
   });
 
-  it('starts the app without the board, the voice command map or the Goodboy pane', () => {
+  it('starts the app without the board, the voice command map or the Fido pane', () => {
     const targetsByFile = new Map<string, Array<string>>();
     for (const edge of edges) {
       const targets = targetsByFile.get(moduleOf({ path: edge.file })) ?? [];

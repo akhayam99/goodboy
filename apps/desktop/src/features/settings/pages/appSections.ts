@@ -25,7 +25,12 @@ export const APP_SECTIONS = [
     searchAliases: ['Search index'],
   },
   { id: 'backup', label: NAMES.backupAndReset, concept: 'backup', searchAliases: [] },
-  { id: 'voice', label: NAMES.voice, concept: 'voice', searchAliases: ['Speech', 'Microphone'] },
+  {
+    id: 'voice',
+    label: NAMES.voice,
+    concept: 'voice',
+    searchAliases: ['Speech', 'Microphone', NAMES.assistant],
+  },
   { id: 'iphone', label: NAMES.iphone, concept: 'iphone', searchAliases: [] },
 ] as const satisfies ReadonlyArray<{
   readonly id: AppSection;

@@ -110,7 +110,7 @@ describe('the rest of a reload', () => {
     },
   );
 
-  it('turns a saved Voice page into the Goodboy chat, wide, over the page it was left from', async () => {
+  it('turns a saved Voice page into the Fido chat, wide, over the page it was left from', async () => {
     const store = restoreTestStore();
     const saved = parseLocation({
       value: {

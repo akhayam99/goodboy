@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { ActionEnv } from '../../../actions/types';
 import { parseQuery } from '../../../quick-actions/grammar';
+import { withoutCallOf } from '../../../voice/withoutCallOf';
 import { isAnswerablePhrase } from '../../../voice/isAnswerablePhrase';
 import { phraseKindOf } from '../../../voice/phraseKindOf';
 import { useLoadedOnDemand } from '../../../../shared/hooks/useLoadedOnDemand';
@@ -50,22 +51,26 @@ export const useVoicePhraseOf = ({ query, env, isTopLevel }: Params): VoicePhras
       !isPhrase || engine === null || voicePorts === null
         ? null
         : ({ hasSearchResults, hasMatch }) => {
+            const phrase = withoutCallOf({ text: query });
             const read = phraseKindOf({
               starts: engine.commandStarts,
-              text: query,
+              text: phrase,
               hasSearchResults,
               hasMatch,
             });
             if (read === null) {
               return null;
             }
-            const isAnswerable = isAnswerablePhrase({ text: query, commands: voicePorts.commands });
+            const isAnswerable = isAnswerablePhrase({
+              text: phrase,
+              commands: voicePorts.commands,
+            });
             const kind = isAnswerable ? 'ask' : read.kind;
             return {
               strength: read.strength,
               kind,
               isAnswerable,
-              entry: voicePhraseEntry({ phrase: query, kind, ports: voicePorts }),
+              entry: voicePhraseEntry({ phrase, kind, ports: voicePorts }),
             };
           },
     [engine, isPhrase, query, voicePorts],

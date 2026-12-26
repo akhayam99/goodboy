@@ -87,7 +87,7 @@ afterEach(() => {
   stop();
 });
 
-describe('the Goodboy pane across a restart', () => {
+describe('the Fido pane across a restart', () => {
   it('comes back when it was open at quit, next to the other panels', async () => {
     store.getState().toggleDrawer({ kind: 'browser', sessionId: null, payload: null });
     toggleAssistant();

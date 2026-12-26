@@ -67,7 +67,7 @@ panels.
 
 ## Assistant
 
-The Goodboy chat pane is a dock tool (kind `assistant`, payload `null`, a row tool with a 260px
+The Fido chat pane is a dock tool (kind `assistant`, payload `null`, a row tool with a 260px
 row minimum). `UNSAVED_DRAWER_KINDS` keeps it out of the saved layout, so a rollback opens the
 session without it and a restart opens the layout without the pane.
 

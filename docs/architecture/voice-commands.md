@@ -428,7 +428,7 @@ order picks for `voice_coordinator`; speed never changes it. One function,
 `voiceModelOf` (`apps/desktop/src/store/slices/voice/voiceModelOf.ts`), resolves that model for
 the loop, the spare, the folds and the model picker, and `voiceWorkspaceIdOf`, in a file of its own,
 gives the look tools the same workspace: the open session's workspace, else
-the phrase's, else the current one. A phrase said on the Board, Home or the Goodboy
+the phrase's, else the current one. A phrase said on the Board, Home or the Fido
 chat follows the order of its workspace, never a default provider. Each provider
 carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
@@ -480,7 +480,7 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 - **A spare hides the start.** `createWarmPool` keeps at most one spare process,
   keyed by provider, model, effort and system prompt (`voiceSystemPromptOf`
   needs no do tool, so it is known before a phrase). A spare starts
-  only on intent: `useVoiceSpare` when the Goodboy pane opens,
+  only on intent: `useVoiceSpare` when the Fido pane opens,
   `useVoiceControl` on the hold, and a phrase that ends closes its process and
   asks for the next spare. App start spawns nothing. A model change replaces
   the spare on the next start. The spare closes after 10 idle minutes and when
