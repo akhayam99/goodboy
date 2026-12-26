@@ -1,6 +1,6 @@
 {
   "version": "0.67.0",
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "summary": "This release adds Mail: a page that shows the mail that needs you, apart from the rest, with the next step ready.",
   "new": [
     {
