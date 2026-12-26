@@ -149,6 +149,11 @@ queue, records its cost like the summarizer, and writes
 `session_context_items` of kind `learning` only for concrete explanations of a
 listed topic. `context.learnings` set to `false` stops new passes.
 
+An item that only says a topic was not explained is no learning:
+`isEmptyExplanation` drops it before it is stored, in English and Italian. Rows
+stored by an older version stay in the database, and `shownContextItems` leaves
+them out of Context, Activity and About you.
+
 ## Under the hood
 
 - `leadNotes.test.ts` (context and summarizer) and `digest.test.ts` prove the
