@@ -7,7 +7,7 @@ import type { FileDiff, IsoDateTime } from '@goodboy/types';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { installFakeIntersectionObserver } from '../../../../__tests__/helpers/fakeIntersectionObserver';
 import { DiffView } from '.';
-import type { DiffBodies, DiffBodyState, DiffComments, DiffThread } from './types';
+import type { DiffBodies, DiffBodyState, DiffComments, DiffThread, SinceMark } from './types';
 
 const { fileRenders } = vi.hoisted(() => ({ fileRenders: { current: 0 } }));
 
@@ -572,6 +572,70 @@ describe('DiffView comments', () => {
 
     rerender(viewed([thread({ waiting: 'question' })]));
     screen.getByText('Guard the residual when a weight is zero');
+  });
+
+  describe('a file that changed since it was viewed', () => {
+    const mark = (read: SinceMark['read'], isKept = true): SinceMark => ({
+      at: Date.now() - 12 * 60_000,
+      isKept,
+      read,
+    });
+    const stale = (since: SinceMark, threads: ReadonlyArray<DiffThread> = []) => (
+      <DiffView
+        files={[LEDGER]}
+        comments={commentsWith(threads)}
+        viewed={{ stateOf: () => 'stale', onToggle: vi.fn(), sinceOf: () => since }}
+      />
+    );
+    const NEW_LINE: FileDiff = {
+      ...LEDGER,
+      hunks: [
+        {
+          header: '@@ -80,0 +81,1 @@',
+          oldStart: 80,
+          oldLines: 0,
+          newStart: 81,
+          newLines: 1,
+          lines: [{ kind: 'add', oldLine: null, newLine: 81, text: 'const late = true;' }],
+        },
+      ],
+    };
+
+    it('opens on the new lines only, says so, and gives the whole change back in one press', async () => {
+      const observer = installFakeIntersectionObserver();
+      render(
+        stale(
+          mark(async () => NEW_LINE),
+          [thread()],
+        ),
+      );
+      observer.show({ attribute: 'data-file-path', keys: [LEDGER.path] });
+
+      await screen.findByText('New since you looked, 12m ago');
+      screen.getByText('1 comment in the whole change');
+      expect(screen.getAllByRole('row')).toHaveLength(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Show the whole change' }));
+
+      expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
+      screen.getByText('Guard the residual when a weight is zero');
+      expect(screen.queryByText(/^New since you looked/)).toBeNull();
+      observer.restore();
+    });
+
+    it.each([
+      ['git cleaned the saved version away', mark(async () => null)],
+      ['the read fails', mark(async () => Promise.reject(new Error('no such folder')))],
+      ['the mark is an old one', mark(async () => NEW_LINE, false)],
+    ])('shows the whole change and says it changed when %s', async (_name, since) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const observer = installFakeIntersectionObserver();
+      render(stale(since));
+      observer.show({ attribute: 'data-file-path', keys: [LEDGER.path] });
+
+      await screen.findByText('Changed since you looked, 12m ago');
+      expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
+      observer.restore();
+    });
   });
 
   it('folds a comment on a line that is gone at the end of its file, and says if it waits', () => {

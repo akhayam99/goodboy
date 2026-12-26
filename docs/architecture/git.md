@@ -149,6 +149,18 @@ rules this layer adds:
   guard sits in a record the slice owns, which an unchanged answer advances in
   place, so an older answer is still dropped.
 
+## The version of a file you viewed
+
+`worktree_save_viewed` and `worktree_diff_since_viewed`
+(`apps/desktop/src-tauri/src/worktree/viewed.rs`) let Changes show only what is new.
+
+- The save runs `git hash-object -w` on the files of the worktree. It writes loose
+  objects and nothing else: no index, no ref, no file.
+- A path outside the worktree is refused. A link, a folder, a deleted file and a file
+  over 2 MB are left out.
+- The diff goes from the saved object to the file on disk. An object git has cleaned
+  away gives no answer, never an error.
+
 ## Diff file sides
 
 `worktree_file_sides` reads local file contents for unchanged context

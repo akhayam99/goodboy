@@ -33,6 +33,7 @@ mod status;
 mod turn_files;
 mod types;
 mod update_base;
+mod viewed;
 
 pub(crate) use base::*;
 pub(crate) use base_divergence::*;
@@ -69,3 +70,4 @@ pub(crate) use status::*;
 pub(crate) use turn_files::*;
 pub(crate) use types::*;
 pub(crate) use update_base::*;
+pub(crate) use viewed::*;

@@ -70,6 +70,7 @@ describe('the comment result scenes on the diff', () => {
       'diff-comment-question',
       'diff-comment-at-work',
       'diff-comment-waits',
+      'diff-file-new-since',
       'diff-comment-gone',
     ]);
     for (const id of Object.keys(DIFF_THREADS_COMMENT_RESULTS_SCENES)) {
@@ -167,6 +168,18 @@ describe('the comment result scenes on the diff', () => {
 
     await screen.findByText('Goes next, after the fix that runs now', undefined, WAIT);
     screen.getByRole('button', { name: 'Take back' });
+  });
+
+  it('opens a file that changed since you viewed it on the new lines only', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    mount({ id: 'diff-file-new-since' });
+
+    await screen.findByText('New since you looked, 12m ago', undefined, WAIT);
+    const file = within(screen.getByRole('region', { name: 'src/webhooks/applyWebhook.ts' }));
+    expect(file.getAllByRole('row')).toHaveLength(8);
+    fireEvent.click(file.getByRole('button', { name: 'Show the whole change' }));
+    expect(file.getAllByRole('row').length).toBeGreaterThan(20);
+    vi.unstubAllGlobals();
   });
 
   it('keeps a comment on screen when its line or its file left the diff', async () => {

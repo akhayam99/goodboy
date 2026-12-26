@@ -90,6 +90,16 @@ changes`.
 - The list never waits for the content. Until the patch is read a marked file is
   `checking`: folded, its box off, no `N left` yet. A mark made meanwhile is
   saved when the patch is there.
+- Marking a file also keeps the version you saw: `worktree_save_viewed` writes it as
+  a git object and the mark holds its name. Nothing is staged and no ref moves, so
+  git may clean the object away after a while.
+- A file that changed since opens on what is new only, `New since you looked, 12m
+ago`, with `Show the whole change` and the count of the comments that stay in it
+  (`useSinceViewed`). A thread, a find result or a line that is asked for opens the
+  whole change. `Changed since you looked` with the whole change means the saved
+  version is gone, was never kept, or the file is over 2 MB, a link or deleted.
+- When the version on disk is no longer the one on screen at the moment of the mark
+  (`seenBlobOf`), no version is kept: what you did not see is never called seen.
 - A mark saved before 0.66.12 holds the counts only. It can't say what was read, so
   the file is not viewed.
 - A mark merges one file into what is saved at that moment, and a `storage` event or

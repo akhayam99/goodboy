@@ -553,6 +553,7 @@ export const useSessionDiff = ({
     view,
     mountId,
     patch: isPatchRead ? patch : null,
+    worktreePath,
   });
 
   return {

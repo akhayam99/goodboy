@@ -27,6 +27,7 @@ import { TabEnd } from '../../../../shared/components/TabEnd';
 import { LayoutButton } from '../LayoutButton';
 import { PeekHost, type IdentifierPeekConfig } from '../IdentifierPeek/PeekHost';
 import { readOnlyCommentsOf } from '../../lib/readOnlyComments';
+import { threadsByFileOf } from '../../lib/threadsByFileOf';
 import { LineDraftsContext, type LineDrafts } from '../../lineDraftsContext';
 import { DiffFile } from './DiffFile';
 import { GoneFileThreads } from './GoneFileThreads';
@@ -133,15 +134,10 @@ export const DiffView = ({
     [comments, isReadOnly],
   );
 
-  const threadsByFile = useMemo(() => {
-    const map = new Map<string, DiffThread[]>();
-    for (const thread of shownComments?.threads ?? []) {
-      const list = map.get(thread.filePath) ?? [];
-      list.push(thread);
-      map.set(thread.filePath, list);
-    }
-    return map;
-  }, [shownComments?.threads]);
+  const threadsByFile = useMemo(
+    () => threadsByFileOf({ threads: shownComments?.threads ?? EMPTY_THREADS }),
+    [shownComments?.threads],
+  );
 
   const snapToTop = useSnapToTop();
   const cancelSettle = useCallback(() => {
@@ -435,6 +431,7 @@ export const DiffView = ({
             comments={shownComments}
             viewedState={viewed?.stateOf(file) ?? null}
             onToggleViewed={viewed?.onToggle ?? null}
+            since={isReadOnly ? null : (viewed?.sinceOf?.(file) ?? null)}
             fileActions={fileActions}
             registerRef={registerRef(file.path)}
             isVisible={seen.has(file.path)}

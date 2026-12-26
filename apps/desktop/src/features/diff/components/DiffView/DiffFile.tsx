@@ -28,8 +28,20 @@ import type { ViewedState } from '../../lib/reviewedFiles';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
 import { OutdatedThreads } from './OutdatedThreads';
+import { SinceNote } from './SinceNote';
+import { isSpotReveal } from '../../lib/isSpotReveal';
+import { useSinceViewed } from '../../hooks/useSinceViewed';
+import { useExpandWhole } from '../../hooks/useExpandWhole';
+import { useTokenHunks } from '../../hooks/useTokenHunks';
 import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
-import type { DiffComments, DiffFileActions, DiffReveal, DiffThread, DiffViewed } from './types';
+import type {
+  DiffComments,
+  DiffFileActions,
+  DiffReveal,
+  DiffThread,
+  DiffViewed,
+  SinceMark,
+} from './types';
 
 type Props = {
   readonly file: FileDiff;
@@ -39,6 +51,7 @@ type Props = {
   readonly threads: ReadonlyArray<DiffThread>;
   readonly comments: DiffComments | null;
   readonly viewedState: ViewedState | null;
+  readonly since: SinceMark | null;
   readonly onToggleViewed: DiffViewed['onToggle'] | null;
   readonly fileActions: DiffFileActions | null;
   readonly registerRef: RefCallback<HTMLElement>;
@@ -53,13 +66,14 @@ type Props = {
 };
 
 const DiffFileView = ({
-  file,
+  file: whole,
   loadFileSides,
   registerExpandAll,
   layout,
   threads,
   comments,
   viewedState: savedViewedState,
+  since,
   onToggleViewed,
   fileActions,
   registerRef,
@@ -73,29 +87,8 @@ const DiffFileView = ({
   onRevealed,
 }: Props) => {
   const isBodyLoaded = bodyState === 'loaded';
-  const context = useFileSides({ file, load: isBodyLoaded ? loadFileSides : null });
-  const tokenHunks = useMemo(() => {
-    if (context.gaps.length === 0) {
-      return file.hunks;
-    }
-    return context.gaps.flatMap((gap) => {
-      const contextHunk = {
-        header: '',
-        oldStart: gap.oldStart,
-        newStart: gap.newStart,
-        oldLines: 0,
-        newLines: 0,
-        lines: [...gap.before, ...gap.after],
-      };
-      const hunk = file.hunks[gap.index];
-      if (hunk === undefined) {
-        return [contextHunk];
-      }
-      return [contextHunk, hunk];
-    });
-  }, [context.gaps, file.hunks]);
   const viewedState = isReadOnly ? null : savedViewedState;
-  const isHeavy = file.binary || isGeneratedPath(file.path);
+  const isHeavy = whole.binary || isGeneratedPath(whole.path);
   const isHeldOpen = threads.some((thread) => isWaitingThread({ thread }));
   const isMarked = !isHeldOpen && (viewedState === 'viewed' || viewedState === 'checking');
   const [collapsed, setCollapsed] = useState(isMarked || isHeavy);
@@ -106,6 +99,16 @@ const DiffFileView = ({
       setCollapsed(isMarked);
     }
   }, [isMarked]);
+  const sinceView = useSinceViewed({
+    file: whole,
+    mark: viewedState === 'stale' && isBodyLoaded ? since : null,
+    isShown: isVisible && !collapsed,
+    isWholeAsked: reveal !== null && isSpotReveal({ reveal }),
+  });
+  const isSince = sinceView.kind === 'since';
+  const file = sinceView.shown;
+  const context = useFileSides({ file, load: isBodyLoaded && !isSince ? loadFileSides : null });
+  const tokenHunks = useTokenHunks({ file, gaps: context.gaps });
   const [drag, setDrag] = useState<Drag | null>(null);
   const [keyRange, setKeyRange] = useState<Drag | null>(null);
   const [composer, setComposer] = useState<Composer | null>(null);
@@ -259,27 +262,7 @@ const DiffFileView = ({
     showAll();
     setCollapsed(false);
   }, [expandContextAll, showAll]);
-  const autoExpanded = useRef<{
-    readonly path: string;
-    readonly hunks: FileDiff['hunks'];
-    readonly load: FileSidesLoader | null;
-  } | null>(null);
-  useEffect(() => {
-    if (!isWhole) {
-      return;
-    }
-    const last = autoExpanded.current;
-    if (
-      last !== null &&
-      last.path === file.path &&
-      last.hunks === file.hunks &&
-      last.load === loadFileSides
-    ) {
-      return;
-    }
-    autoExpanded.current = { path: file.path, hunks: file.hunks, load: loadFileSides };
-    void expandAll();
-  }, [expandAll, file.hunks, file.path, isWhole, loadFileSides]);
+  useExpandWhole({ file, isWhole, load: loadFileSides, expandAll });
   useEffect(() => {
     registerExpandAll?.(file.path, expandAll);
     return () => registerExpandAll?.(file.path, null);
@@ -315,7 +298,7 @@ const DiffFileView = ({
           file.binary || loadFileSides === null
             ? null
             : fileActions?.onShowWhole
-              ? () => fileActions.onShowWhole?.(file)
+              ? () => fileActions.onShowWhole?.(whole)
               : () => void expandAll()
         }
         onCommentOnFile={
@@ -344,6 +327,7 @@ const DiffFileView = ({
           className="flex min-w-0 flex-col gap-2 pb-2 [content-visibility:auto]"
           style={{ containIntrinsicSize: `auto ${bodyPx}px` }}
         >
+          <SinceNote view={sinceView} hiddenComments={outdated.length} />
           {onFile.length > 0 || composer?.kind === 'file' ? (
             <div className="flex flex-col gap-2 py-1">
               {renderThreads(onFile)}
@@ -357,8 +341,12 @@ const DiffFileView = ({
               ) : null}
             </div>
           ) : null}
-          {bodyState !== 'loaded' ? (
-            <BodyNotice state={bodyState} path={file.path} onRetry={onRetryBody} />
+          {bodyState !== 'loaded' || sinceView.kind === 'reading' ? (
+            <BodyNotice
+              state={bodyState === 'loaded' ? 'pending' : bodyState}
+              path={file.path}
+              onRetry={onRetryBody}
+            />
           ) : file.binary || (file.hunks.length === 0 && !hasContext) ? (
             <EmptyState
               size="section"
@@ -388,7 +376,7 @@ const DiffFileView = ({
               />
             </div>
           )}
-          {outdated.length === 0 || comments === null ? null : (
+          {outdated.length === 0 || comments === null || isSince ? null : (
             <OutdatedThreads
               threads={outdated}
               comments={comments}

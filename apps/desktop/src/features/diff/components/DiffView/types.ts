@@ -102,9 +102,26 @@ export type DiffComments = {
   readonly hasDiffPlace?: (place: DiffPlace) => boolean;
 };
 
+type ReadSinceParams = {
+  readonly file: FileDiff;
+};
+
+export type SinceMark = {
+  readonly at: number | null;
+  readonly isKept: boolean;
+  readonly read: (params: ReadSinceParams) => Promise<FileDiff | null>;
+};
+
+export type ToggleAllParams = {
+  readonly files: ReadonlyArray<Pick<FileDiff, 'path'>>;
+  readonly isViewed: boolean;
+};
+
 export type DiffViewed = {
   readonly stateOf: (file: FileDiff) => ViewedState;
   readonly onToggle: (file: FileDiff, next: boolean) => void;
+  readonly onToggleAll?: (params: ToggleAllParams) => void;
+  readonly sinceOf?: (file: FileDiff) => SinceMark | null;
 };
 
 export type DiffFileActions = {

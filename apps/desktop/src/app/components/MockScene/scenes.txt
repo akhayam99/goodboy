@@ -432,6 +432,7 @@ diff-comment-fix-ready
 diff-comment-gone
 diff-comment-question
 diff-comment-waits
+diff-file-new-since
 diff-gaps
 diff-gaps-expanded
 diff-gaps-toolarge
