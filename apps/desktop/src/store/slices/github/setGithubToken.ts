@@ -18,6 +18,7 @@ export const setGithubToken = (set: SetFn, get: GetFn) => {
     }
     await refreshEveryGithubConnection({ get });
     void get().sweepRequests();
+    void get().meetToolNeeds({ workspaceId, tool: 'github' });
     return status;
   };
 };

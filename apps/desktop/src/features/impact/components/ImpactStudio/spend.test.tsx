@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
+import type { ImpactOverview } from '@goodboy/db';
 import type { ImpactMetrics } from '../../hooks/useImpactMetrics';
 
 const { state, mocks } = vi.hoisted(() => {
@@ -65,6 +66,27 @@ import type { ImpactScope } from '../../lib';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-1' });
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-1' });
+
+const FIRST_SPEND_AT = new Date(2026, 10, 16, 12).getTime();
+const HISTORY_LINE = /Anything older isn't in these totals/;
+
+type OverviewSinceParams = {
+  readonly firstSpendAtMs: number;
+};
+
+const overviewSince = ({ firstSpendAtMs }: OverviewSinceParams): ImpactOverview => ({
+  sessionCount: 1,
+  deletedSessionCount: 0,
+  orchestratedSessions: 0,
+  previousSessionCount: null,
+  previousOrchestratedSessions: null,
+  medianSessionHours: null,
+  previousMedianSessionHours: null,
+  sessions: [],
+  spendUsd: 1,
+  firstSpendAtMs,
+  spendSessions: [],
+});
 
 const EMPTY_RESULT = { data: null, error: null };
 
@@ -452,5 +474,31 @@ describe('Impact studio spend scopes', () => {
     expect(screen.queryByText('Legacy Budget Model')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
     expect(screen.getAllByText('Legacy Budget Model').length).toBeGreaterThan(0);
+  });
+
+  it.each<ImpactScope>([
+    { kind: 'spend' },
+    { kind: 'provider', provider: 'anthropic' },
+    { kind: 'session', sessionId: SESSION_ID },
+  ])('says since when All time counts spend on the $kind page', (initialScope) => {
+    mocks.useImpactMetrics.mockImplementation(() => ({
+      ...emptyMetrics(),
+      overview: { data: overviewSince({ firstSpendAtMs: FIRST_SPEND_AT }), error: null },
+    }));
+    renderStudio({ initialScope });
+    expect(screen.queryByText(HISTORY_LINE)).toBeNull();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
+
+    expect(screen.getByText(HISTORY_LINE).textContent).toBe(
+      "Counts spend kept since Nov 16, 2026. Anything older isn't in these totals.",
+    );
+  });
+
+  it('names no start date while the first spend is not read', () => {
+    renderStudio({ initialScope: { kind: 'spend' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
+
+    expect(screen.queryByText(HISTORY_LINE)).toBeNull();
   });
 });

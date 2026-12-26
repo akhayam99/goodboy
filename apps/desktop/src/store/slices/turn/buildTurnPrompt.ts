@@ -37,6 +37,7 @@ import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { clusterBoundaryMarker, composeClusterBoundary } from '../workflows/clusterImplementation';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
+import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { fanOutChildKind } from '../agents/fanOutChildKind';
 import type { GetFn, WithInput } from './types';
 import type { PreparedTurn } from './prepareTurn';
@@ -47,6 +48,9 @@ import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { activePlanOf } from './activePlanOf';
 import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
 import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
+import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
+import { isHistoryReplayed } from './priorTurns/isHistoryReplayed';
+import { replayedEventsOf } from './priorTurns/replayedEventsOf';
 
 type Params = Readonly<{
   get: GetFn;
@@ -239,9 +243,28 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     .filter((block) => block !== '')
     .join('\n\n');
 
-  const priorTurns = providerFlags({ id: provider }).shouldReplayHistoryAsText
+  const { origin } = ctx.input;
+  const isSessionLost = ctx.input.retry?.isSessionLost === true;
+  const resumeSessionId = resumeSessionIdOf({
+    origin,
+    agent: agentRowEarly,
+    kind: earlyAgentKind,
+    provider,
+    isLeadResume,
+    isSessionLost,
+  });
+  const priorTurns = isHistoryReplayed({
+    provider,
+    origin,
+    kind: earlyAgentKind,
+    resumeSessionId,
+    isSessionLost,
+  })
     ? buildPriorTurnsBlock({
-        transcripts: get().transcripts[activeAgentId] ?? [],
+        transcripts: replayedEventsOf({
+          provider,
+          events: await fullTranscriptOf({ get, agentId: activeAgentId }),
+        }),
         maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
       })
     : null;

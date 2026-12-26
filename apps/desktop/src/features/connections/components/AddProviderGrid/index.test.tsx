@@ -22,7 +22,9 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { AcpAgentRow } from '../AcpAgents/AcpAgentRow';
 import type { AcpProbeResult } from '../AcpAgents/probeAcpAgent';
+import { AddProviderGrid } from './index';
 
 let useAppStore: StoryStore;
 let answer: AcpProbeResult = { kind: 'ok', agentName: null };
@@ -56,19 +58,42 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const renderSection = async () => {
-  const { AddProviderGrid } = await import('./index');
-  const { AcpAgents } = await import('../AcpAgents');
-  render(
+const Section = () => {
+  const agents = useAppStore((state) => state.acpAgents);
+  return (
     <>
-      <AcpAgents />
+      <ul aria-label="Custom agents">
+        {agents.map((agent) => (
+          <AcpAgentRow key={agent.id} agent={agent} />
+        ))}
+      </ul>
       <AddProviderGrid setup={[]} />
-    </>,
+    </>
   );
 };
 
+type AddParams = {
+  readonly kind: 'Coding agents' | 'Models with a key' | 'Models on this Mac' | 'Something else';
+  readonly name: string;
+};
+
+const renderSection = () => render(<Section />);
+
+const openKind = async ({ kind }: Pick<AddParams, 'kind'>) => {
+  await userEvent.click(
+    within(screen.getByRole('group', { name: kind })).getByRole('button', {
+      name: new RegExp(`^${kind}`),
+    }),
+  );
+};
+
+const add = async ({ kind, name }: AddParams) => {
+  await openKind({ kind });
+  await userEvent.click(screen.getByRole('button', { name: `Add ${name}` }));
+};
+
 const fill = async () => {
-  await userEvent.click(screen.getByRole('button', { name: 'Add Custom agent' }));
+  await add({ kind: 'Something else', name: 'Custom agent' });
   await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Northwind agent');
   await userEvent.type(screen.getByRole('textbox', { name: 'Command' }), 'notify-relay');
   await userEvent.type(screen.getByRole('textbox', { name: 'Arguments' }), '--stdio');
@@ -76,7 +101,7 @@ const fill = async () => {
 
 describe('Add a provider, agents', () => {
   it('says what it takes, then tests the agent and adds it with its initial as the mark', async () => {
-    await renderSection();
+    renderSection();
     await fill();
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
@@ -85,13 +110,13 @@ describe('Add a provider, agents', () => {
     expect(probed).toEqual([{ command: 'notify-relay', args: ['--stdio'] }]);
     screen.getByText('Northwind agent');
     screen.getByText('notify-relay --stdio');
-    within(screen.getByRole('region', { name: 'Custom agents' })).getByText('N');
+    within(screen.getByRole('list', { name: 'Custom agents' })).getByText('N');
     expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
   });
 
   it('refuses an agent that never asks, saves nothing, and lets the user try again', async () => {
     answer = { kind: 'neverAsks' };
-    await renderSection();
+    renderSection();
     await fill();
 
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
@@ -105,7 +130,7 @@ describe('Add a provider, agents', () => {
   });
 
   it('names a command that was not found, a program that is not an agent and a sign in', async () => {
-    await renderSection();
+    renderSection();
     await fill();
 
     answer = { kind: 'notFound' };
@@ -122,7 +147,7 @@ describe('Add a provider, agents', () => {
   });
 
   it('keeps the form open and shows the error when the save fails, then removes the agent', async () => {
-    await renderSection();
+    renderSection();
     await fill();
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     const original = useAppStore.getState().addAcpAgent;
@@ -153,8 +178,8 @@ describe('Add a provider, agents', () => {
   });
 
   it('offers Grok Build prefilled, names the install and the sign in, then adds it once', async () => {
-    await renderSection();
-    await userEvent.click(screen.getByRole('button', { name: 'Add Grok Build' }));
+    renderSection();
+    await add({ kind: 'Coding agents', name: 'Grok Build' });
     expect(screen.getByRole('textbox', { name: 'Name' })).toBe(
       screen.getByDisplayValue('Grok Build'),
     );
@@ -180,13 +205,13 @@ describe('Add a provider, agents', () => {
     await screen.findByText('grok agent stdio');
     expect(probed.at(-1)).toEqual({ command: 'grok', args: ['agent', 'stdio'] });
     expect(screen.queryByRole('button', { name: 'Add Grok Build' })).toBeNull();
-    within(screen.getByRole('region', { name: 'Custom agents' })).getByText('G');
+    within(screen.getByRole('list', { name: 'Custom agents' })).getByText('G');
     expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
   });
 
   it('offers Droid in its protocol mode, names the install and the login step, then adds it once', async () => {
-    await renderSection();
-    await userEvent.click(screen.getByRole('button', { name: 'Add Droid' }));
+    renderSection();
+    await add({ kind: 'Coding agents', name: 'Droid' });
     expect(screen.getByRole('textbox', { name: 'Name' })).toBe(screen.getByDisplayValue('Droid'));
     expect(screen.getByRole('textbox', { name: 'Command' })).toBe(
       screen.getByDisplayValue('droid'),
@@ -222,8 +247,8 @@ describe('Add a provider, agents', () => {
   });
 
   it('offers Kimi Code in its protocol mode, names the install and the login, then adds it once', async () => {
-    await renderSection();
-    await userEvent.click(screen.getByRole('button', { name: 'Add Kimi Code' }));
+    renderSection();
+    await add({ kind: 'Coding agents', name: 'Kimi Code' });
     expect(screen.getByRole('textbox', { name: 'Name' })).toBe(
       screen.getByDisplayValue('Kimi Code'),
     );
@@ -251,52 +276,65 @@ describe('Add a provider, agents', () => {
     await screen.findByText('kimi acp');
     expect(probed.at(-1)).toEqual({ command: 'kimi', args: ['acp'] });
     expect(screen.queryByRole('button', { name: 'Add Kimi Code' })).toBeNull();
-    within(screen.getByRole('region', { name: 'Custom agents' })).getByText('K');
+    within(screen.getByRole('list', { name: 'Custom agents' })).getByText('K');
     expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
   });
 });
 
 describe('Add a provider, tiles', () => {
-  it('groups the tiles by domain and has no switcher or one-per-row list', async () => {
-    await renderSection();
-    const section = screen.getByRole('region', { name: 'Add a provider' });
-    const names = (label: string) =>
-      within(within(section).getByRole('group', { name: label }))
-        .getAllByRole('button')
-        .map((button) => button.getAttribute('aria-label'));
+  it('offers four kinds with their count, and the tiles of the one you open', async () => {
+    renderSection();
+    const section = screen.getByRole('region', { name: 'Add an agent' });
+    expect(
+      within(section)
+        .getAllByRole('group')
+        .map((group) => group.textContent),
+    ).toEqual([
+      'Coding agentsWith their own app7',
+      'Models with a keyBilled per token8',
+      'Models on this MacNo key2',
+      'Something elseYour own address or command2',
+    ]);
+    expect(within(section).queryByRole('button', { name: /^Add / })).toBeNull();
 
-    expect(names('Coding agents')).toEqual([
-      'Add Grok Build',
-      'Add Droid',
-      'Add Kimi Code',
-      'Add Qwen Code',
-      'Add Kiro',
-      'Add Mistral Vibe',
-      'Add Junie',
-      'Add Custom agent',
-    ]);
-    expect(names('Model APIs')).toEqual([
-      'Add Groq',
-      'Add DeepSeek',
-      'Add xAI',
-      'Add Together AI',
-      'Add Fireworks',
-      'Add Cerebras',
-      'Add Z.ai GLM',
-      'Add Mistral',
-      'Add Custom API',
-    ]);
-    expect(names('Local models')).toEqual(['Add Ollama', 'Add LM Studio']);
-    expect(within(section).queryByRole('group', { name: 'Cloud platforms' })).toBeNull();
-    expect(within(section).queryByText('Later')).toBeNull();
-    expect(screen.queryByRole('tab')).toBeNull();
-    expect(screen.queryByRole('radio')).toBeNull();
-    expect(screen.queryByText('This Mac')).toBeNull();
+    await openKind({ kind: 'Models on this Mac' });
+    expect(
+      within(section)
+        .getAllByRole('button', { name: /^Add / })
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Add Ollama', 'Add LM Studio']);
+  });
+
+  it('puts an agent that is installed and not signed in first, with its sign in', async () => {
+    useAppStore.setState({
+      providers: [
+        {
+          id: 'gemini',
+          binary: 'agy',
+          capabilities: { models: [] },
+          connection: 'installed_disconnected',
+          version: '1.9.0',
+          identity: null,
+          label: 'Gemini',
+          error: null,
+          docsUrl: 'https://docs.harborline.test',
+        },
+      ],
+    });
+    render(<AddProviderGrid setup={['gemini']} />);
+
+    const found = screen.getByRole('group', { name: 'Found on this Mac' });
+    within(found).getByText('Installed, not signed in');
+    await userEvent.click(within(found).getByRole('button', { name: 'Sign in to Gemini' }));
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'connections',
+      focus: { provider: 'gemini', action: 'login' },
+    });
   });
 
   it('turns a tile into the setup with Check connection, and sets Junie up as an ACP agent', async () => {
-    await renderSection();
-    await userEvent.click(screen.getByRole('button', { name: 'Add Junie' }));
+    renderSection();
+    await add({ kind: 'Coding agents', name: 'Junie' });
 
     expect(screen.queryByRole('button', { name: 'Add Junie' })).toBeNull();
     expect(screen.getByDisplayValue('junie')).toBe(
@@ -314,8 +352,8 @@ describe('Add a provider, tiles', () => {
   });
 
   it('checks a Model API from its tile with its published address, then lists it as a custom provider', async () => {
-    await renderSection();
-    await userEvent.click(screen.getByRole('button', { name: 'Add Groq' }));
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'Groq' });
     expect(screen.getByDisplayValue('https://api.groq.com/openai/v1')).toBe(
       screen.getByRole('textbox', { name: 'Base URL' }),
     );
@@ -331,8 +369,8 @@ describe('Add a provider, tiles', () => {
   });
 
   it('asks for no key on a local model and keeps the old state when the check fails', async () => {
-    await renderSection();
-    await userEvent.click(screen.getByRole('button', { name: 'Add Ollama' }));
+    renderSection();
+    await add({ kind: 'Models on this Mac', name: 'Ollama' });
     expect(screen.queryByLabelText('API key')).toBeNull();
     expect(screen.getByDisplayValue('http://localhost:11434/v1')).toBe(
       screen.getByRole('textbox', { name: 'Base URL' }),

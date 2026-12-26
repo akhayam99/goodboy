@@ -71,9 +71,7 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
         return;
       }
       if (name === 'u36-p19b-disconnected') {
-        await screen.findByText(
-          'Connection lost. Open the record in its provider, or reconnect in Accounts.',
-        );
+        await screen.findByText('Connect it, and the record loads here.');
         screen.getByRole('button', { name: 'More actions for HBL-142' });
         expect(
           document.querySelector('[data-slot="back"]')?.closest('[data-session-head]'),

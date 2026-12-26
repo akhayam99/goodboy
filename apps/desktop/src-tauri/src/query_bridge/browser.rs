@@ -245,7 +245,7 @@ mod tests {
         let browser = body
             .find("request.provider == \"browser\"")
             .expect("browser branch");
-        let connected = body.find("ensure_connected(").expect("connection check");
+        let connected = body.find("is_connected(").expect("connection check");
         assert!(
             caller < scope && scope < browser && browser < connected,
             "{body}"

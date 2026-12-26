@@ -93,6 +93,6 @@ describe('connectionsSubtitle', () => {
       connectedTools: ALL_TOOLS_OFF,
     });
 
-    expect(connectionsSubtitle({ groups })).toBe('Connect a provider to start a session');
+    expect(connectionsSubtitle({ groups })).toBe('Connect an agent to start a session');
   });
 });

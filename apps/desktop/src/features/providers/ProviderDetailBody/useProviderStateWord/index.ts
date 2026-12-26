@@ -22,7 +22,7 @@ export const useProviderStateWord = ({ info }: Params): ProviderStateWord => {
   const limits = useAppStore((state) => state.providerLimits[info.id]);
   const availability = useAppStore((state) => state.providerAvailability[info.id]);
   const nowMs = useNow(CLOCK_MS);
-  const { word, tone } = connectionStateOf({
+  const { word, tone, wordTone } = connectionStateOf({
     subject: {
       kind: 'provider',
       provider: info,
@@ -37,5 +37,5 @@ export const useProviderStateWord = ({ info }: Params): ProviderStateWord => {
       nowMs,
     },
   });
-  return { word, tone: tone ?? 'neutral' };
+  return { word, tone: tone ?? wordTone };
 };

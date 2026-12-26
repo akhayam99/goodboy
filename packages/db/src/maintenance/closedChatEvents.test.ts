@@ -4,7 +4,7 @@ import type { Database } from '../client';
 import { listMessagesForAgent } from '../queries/message';
 import { archiveSession, unarchiveSession } from '../queries/session';
 import { hasTrimmedTranscript } from '../queries/transcript-trim';
-import { listTurnEventsForAgent } from '../queries/turn-event';
+import { listTurnEventEntriesForAgent } from '../queries/turn-event';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { runDatabaseHygiene } from './runDatabaseHygiene';
 
@@ -104,12 +104,9 @@ describe('the chats boot hygiene deletes', () => {
 
     const result = await runDatabaseHygiene({ db, now: NOW });
 
-    expect((await listTurnEventsForAgent(db, agentId)).map((event) => event.kind)).toEqual([
-      'user_text',
-      'assistant_text',
-      'user_text',
-      'assistant_text',
-    ]);
+    expect(
+      (await listTurnEventEntriesForAgent({ db, agentId })).map(({ event }) => event.kind),
+    ).toEqual(['user_text', 'assistant_text', 'user_text', 'assistant_text']);
     expect(result.turnEventRowsDeleted).toBe(0);
   });
 
@@ -172,10 +169,10 @@ describe('the chats boot hygiene deletes', () => {
     ]);
 
     await runDatabaseHygiene({ db, now: NOW });
-    expect(await listTurnEventsForAgent(db, agentId)).toHaveLength(2);
+    expect(await listTurnEventEntriesForAgent({ db, agentId })).toHaveLength(2);
 
     await runDatabaseHygiene({ db, now: NOW + 2 * DAY_MS });
-    expect(await listTurnEventsForAgent(db, agentId)).toEqual([]);
+    expect(await listTurnEventEntriesForAgent({ db, agentId })).toEqual([]);
   });
 
   it('starts the period again when a session is restored and archived once more', async () => {
@@ -188,7 +185,7 @@ describe('the chats boot hygiene deletes', () => {
 
     await runDatabaseHygiene({ db, now: Date.now() });
 
-    expect(await listTurnEventsForAgent(db, agentId)).toHaveLength(2);
+    expect(await listTurnEventEntriesForAgent({ db, agentId })).toHaveLength(2);
   });
 
   it('deletes old chats of archived and deleted sessions and leaves their messages', async () => {
@@ -201,8 +198,8 @@ describe('the chats boot hygiene deletes', () => {
     const result = await runDatabaseHygiene({ db, now: NOW });
 
     expect(result.turnEventRowsDeleted).toBe(4);
-    expect(await listTurnEventsForAgent(db, archived)).toEqual([]);
-    expect(await listTurnEventsForAgent(db, deleted)).toEqual([]);
+    expect(await listTurnEventEntriesForAgent({ db, agentId: archived })).toEqual([]);
+    expect(await listTurnEventEntriesForAgent({ db, agentId: deleted })).toEqual([]);
     expect((await listMessagesForAgent(db, archived)).map((message) => message.content)).toEqual([
       'Round the totals',
       'Rounded',

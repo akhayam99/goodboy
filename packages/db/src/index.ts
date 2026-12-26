@@ -173,10 +173,11 @@ export {
 export {
   insertTurnEvent,
   insertTurnEventsBatch,
+  insertLiveTurnEvents,
   countUserTextEvents,
   readFirstUserText,
   findUndecidedPermissionAsk,
-  listTurnEventsForAgent,
+  listLatestTurnEventsForAgent,
   listTurnEventEntriesForAgent,
   listTurnEventsForSession,
   listAgentRunIdsForSession,
@@ -291,7 +292,6 @@ export {
 } from './queries/turn-admission';
 export {
   listAgentsForSessions,
-  listDeletedAgentIds,
   listProviderSessionIds,
   purgeAgentForDelete,
   updateAgentConfig,

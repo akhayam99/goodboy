@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { SessionId } from '@goodboy/types';
+import { missingPushRightOf } from '../../../connect/missingPushRightOf';
 import { pushFailureOf } from '../../../actions/kinds/pushFailureOf';
 import { PushFixStatusLine } from '../../../history/pushFix/PushFixStatusLine';
 import { PushFailureBlock } from '../../../../shared/components/PushFailureBlock';
@@ -7,6 +8,7 @@ import { StartHint } from '../../../../shared/components/StartHint';
 import { START_HINT_COPY } from '../../../../shared/components/startHintCopy';
 import { usePushFix } from '../../../../shared/hooks/usePushFix';
 import { START_HINT_SCOPES } from '../../../../store/slices/startHints/startHintScopes';
+import { PushRightNotice } from '../../components/PushRightNotice';
 import { PushFailureActions } from '../../components/BranchHeader/PushFailureActions';
 import type { BranchControls } from '../useBranchControls';
 
@@ -34,6 +36,15 @@ export const usePushFailureSlots = ({ sessionId, controls }: Params): PushFailur
   const fix = usePushFix({ sessionId, mountId: pushFailure?.mountId ?? null });
   if (pushFailure === null) {
     return NO_FAILURE;
+  }
+  const right = missingPushRightOf({ message: pushFailure.message });
+  if (right !== null) {
+    return {
+      failureHint: null,
+      failureDetail: <PushRightNotice sessionId={sessionId} right={right} />,
+      failureActions: null,
+      canRetry: true,
+    };
   }
   const isFixIdle = fix.kind === 'none' || fix.kind === 'pushed';
   return {

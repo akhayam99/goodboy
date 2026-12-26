@@ -81,6 +81,7 @@ export type SendTurnInput = Readonly<{
     provider: ProviderId;
     model: string;
     attachmentRefs: ReadonlyArray<MessageAttachment>;
+    isSessionLost?: boolean;
   }>;
 }>;
 

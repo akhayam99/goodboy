@@ -11,7 +11,7 @@ const LANE_TRAVEL_MAX_CARDS = 12;
 
 type HarnessProps = {
   readonly byStage: ReadonlyMap<string, ReadonlyArray<Session>>;
-  readonly resetKey?: string;
+  readonly resetKey?: string | null;
 };
 
 type LanesParams = {
@@ -70,6 +70,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
 });
 
 describe('useLaneTravel', () => {
@@ -83,6 +84,36 @@ describe('useLaneTravel', () => {
     expect(animate).toHaveBeenCalledTimes(1);
     expect(animate).toHaveBeenCalledWith(
       [{ transform: 'translate(-300px, -100px)' }, { transform: 'none' }],
+      { duration: 200, easing: 'ease-out' },
+    );
+  });
+
+  it('starts from where a card stands after the cards above it grew', () => {
+    const resized: Array<() => void> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(onResize: () => void) {
+          resized.push(onResize);
+        }
+        observe = () => undefined;
+        disconnect = () => undefined;
+      },
+    );
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', {
+      configurable: true,
+      value: () => [],
+    });
+    const { container, rerender } = render(
+      <Harness byStage={lanesOf({ lanes: { building: ['b', 'a'], attention: [] } })} />,
+    );
+    container.querySelector('[data-select-id="a"]')?.setAttribute('data-slot', '3');
+    resized.at(-1)?.();
+
+    rerender(<Harness byStage={lanesOf({ lanes: { building: ['b'], attention: ['a'] } })} />);
+
+    expect(animate).toHaveBeenCalledWith(
+      [{ transform: 'translate(-300px, 300px)' }, { transform: 'none' }],
       { duration: 200, easing: 'ease-out' },
     );
   });
@@ -119,6 +150,18 @@ describe('useLaneTravel', () => {
     rerender(
       <Harness byStage={lanesOf({ lanes: { building: [], attention: ['a'] } })} resetKey="two" />,
     );
+
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('does not travel while another page covers the board, nor when it comes back', () => {
+    const before = lanesOf({ lanes: { building: ['a'], attention: [] } });
+    const after = lanesOf({ lanes: { building: [], attention: ['a'] } });
+    const { rerender } = render(<Harness byStage={before} />);
+
+    rerender(<Harness byStage={before} resetKey={null} />);
+    rerender(<Harness byStage={after} resetKey={null} />);
+    rerender(<Harness byStage={after} />);
 
     expect(animate).not.toHaveBeenCalled();
   });

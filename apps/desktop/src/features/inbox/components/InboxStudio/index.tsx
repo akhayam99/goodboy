@@ -24,7 +24,6 @@ import { isForMeRecord } from '../../isForMeRecord';
 import { shownTaskRecords } from '../../shownTaskRecords';
 import { TasksCountChip } from './TasksCountChip';
 import { taskGroupTotalsOf } from '../../taskGroupTotalsOf';
-import { sourceFailureOf } from '../../sourceFailureOf';
 import { taskGroupsOf, type TaskGroup } from '../../taskGroups';
 import { readTaskListView, writeTaskListView, type TaskListView } from '../../taskListViewStorage';
 import { INBOX_PROVIDERS, type InboxKind, type InboxProvider, type InboxRecord } from '../../types';
@@ -44,7 +43,8 @@ import { TaskListMenu } from '../../../actions/TaskListMenu';
 import { InboxLookupGroup } from './InboxLookupGroup';
 import { InboxStarredGroup } from './InboxStarredGroup';
 import { TaskFullPage } from './TaskFullPage';
-import { TaskGroupRows, type TaskLine } from './TaskGroupRows';
+import { TaskGroupRows } from './TaskGroupRows';
+import { taskLineOf } from './taskLineOf';
 import { useInboxStars } from '../../useInboxStars';
 import { starredRowOf } from '../../starredRowOf';
 import { restoreUnstarredClosed } from '../../restoreUnstarredClosed';
@@ -450,12 +450,8 @@ export const InboxStudio = ({
     query.trim() !== '' || activeFilterCount({ filters }) > 0 || sessionFilter != null;
 
   const failingProviders = INBOX_PROVIDERS.filter((provider) => errors[provider] != null);
-  const failureLineOf = (provider: InboxProvider): TaskLine => {
-    const name = integrationLabel({ provider });
-    const failure = sourceFailureOf({ name, message: errors[provider] ?? '' });
-    const onAction = failure.isRefused ? () => openIntegration({ tool: provider }) : refetch;
-    return { key: `failure:${provider}`, failure, onAction };
-  };
+  const failureLineOf = (provider: InboxProvider) =>
+    taskLineOf({ provider, workspaceId, message: errors[provider] ?? '', onRetry: refetch });
   const isSourceGrouped = view.groupBy === 'source';
   const failedSourceGroups = isSourceGrouped
     ? failingProviders.filter(
@@ -526,6 +522,7 @@ export const InboxStudio = ({
       >
         <InboxLookupGroup
           lookup={lookup}
+          workspaceId={workspaceId}
           workspaceName={workspaceName}
           selectedKey={openKey}
           cursorKey={activeCursorKey}

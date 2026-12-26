@@ -9,7 +9,6 @@ type ConnectParams = {
 
 type SettleParams = {
   readonly result: TurnEventsSaveResult;
-  readonly hasSaved: boolean;
 };
 
 const untold = new Map<SessionId, unknown>();
@@ -19,7 +18,7 @@ export const turnEventLosses = {
   connect: ({ get }: ConnectParams): void => {
     getStore = get;
   },
-  settle: ({ result, hasSaved }: SettleParams): void => {
+  settle: ({ result }: SettleParams): void => {
     for (const row of result.lost) {
       untold.set(row.sessionId, result.error);
     }
@@ -33,10 +32,12 @@ export const turnEventLosses = {
         recovery: CHECK_STATE,
         stays: 'Copy what you need before you close Goodboy.',
         sessionId,
+        onStored: () => {
+          if (untold.get(sessionId) === error) {
+            untold.delete(sessionId);
+          }
+        },
       });
-    }
-    if (hasSaved) {
-      untold.clear();
     }
   },
 };

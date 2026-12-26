@@ -1,4 +1,5 @@
-import { PaneShell } from '@goodboy/ui';
+import { useState } from 'react';
+import { Button, Notice, PaneShell } from '@goodboy/ui';
 import type {
   SessionExternalTask,
   SessionExternalTaskProvider,
@@ -6,6 +7,7 @@ import type {
   ProjectId,
   WorkspaceId,
 } from '@goodboy/types';
+import { ToolDoor } from '../../../../../../connect/ToolDoor';
 import { openLink } from '../../../../../../open/openLink';
 import { ExternalTaskChip } from '../../../../../../integrations/components/ExternalTaskChip';
 import { integrationLabel } from '../../../../../../../shared/utils/integrationLabel';
@@ -35,6 +37,8 @@ export const FocusedTaskBody = ({
   isConnected,
 }: Props) => {
   const repo = useSessionRepo({ sessionId });
+  const [isConnecting, setIsConnecting] = useState(false);
+  const label = integrationLabel({ provider });
 
   if (isConnected && provider === 'linear') {
     return <LinearTaskDetail workspaceId={workspaceId} projectId={projectId} task={task} />;
@@ -66,7 +70,7 @@ export const FocusedTaskBody = ({
           provider={provider}
           identifier={task.identifier}
           title={task.title}
-          externalRef={{ url: task.url, label: `Open in ${integrationLabel({ provider })}` }}
+          externalRef={{ url: task.url, label: `Open in ${label}` }}
         />
       }
     >
@@ -77,9 +81,26 @@ export const FocusedTaskBody = ({
         ariaLabel={`Open ${task.identifier}`}
         onClick={(event) => openLink({ url: task.url, event })}
       />
-      <p className="text-meta text-muted-foreground">
-        Connection lost. Open the record in its provider, or reconnect in Accounts.
-      </p>
+      {isConnecting ? (
+        <ToolDoor
+          workspaceId={workspaceId}
+          tool={provider}
+          onDone={() => setIsConnecting(false)}
+          onClose={() => setIsConnecting(false)}
+        />
+      ) : (
+        <Notice
+          tone="warning"
+          placement="row"
+          title={`${label} isn't connected here`}
+          body="Connect it, and the record loads here."
+          actions={
+            <Button size="sm" onClick={() => setIsConnecting(true)}>
+              Connect {label}
+            </Button>
+          }
+        />
+      )}
     </PaneShell>
   );
 };

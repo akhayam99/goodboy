@@ -1,23 +1,17 @@
 import type { Agent, AgentId, IsoDateTime, SessionId } from '@goodboy/types';
-import {
-  listMessagesForAgent,
-  listTurnEventEntriesForAgent,
-  listTurnEventsForAgent,
-} from '@goodboy/db';
+import { listLatestTurnEventsForAgent, listMessagesForAgent } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { isWindowInFront } from '../../../shared/lib/isWindowInFront';
 import { invokeAgentMarkViewed } from '../../../features/workflows/workflows';
 import { workSurfaceFocus } from '../session-view/workSurfaceFocus';
-import { EMPTY_LOADING, purgedAgentIds } from '../sessions/sessionMutators';
-import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
+import { EMPTY_LOADING } from '../sessions/sessionMutators';
 import { flushTurnEvents } from '../transcripts/buffer';
-import { mergeTranscript } from '../transcripts/mergeTranscript';
 import { STREAM_BUDGETS } from '../transcripts/streamBudgets';
+import { readWholeTranscript } from '../transcripts/readWholeTranscript';
+import { transcriptReads } from '../transcripts/transcriptReads';
 import type { GetFn, SetFn } from './types';
 import { stampAgentSubtreeViewed } from './stampAgentSubtreeViewed';
 import { unseenBoundariesOf } from './unseenBoundariesOf';
-
-const TRANSCRIPT_READS = createLatestOnly();
 
 type SelectOptions = {
   readonly isSelecting?: boolean;
@@ -84,17 +78,21 @@ export const selectAgent = (set: SetFn, get: GetFn) => {
       }));
     }
 
-    const claim = TRANSCRIPT_READS.claim({ key: agentId });
     const cached = get().transcripts[agentId];
     if (cached) {
       if (import.meta.env.DEV) {
         console.log(`[perf] selectAgent:${agentId} cached`);
       }
       isSeen = canMarkViewed && isWindowInFront();
+      const gap = get().transcriptGaps[agentId];
+      const isReadDue = gap === 'unread' || gap === 'failed';
       set((state) => {
         const current = state.sessionLoading[sessionId] ?? EMPTY_LOADING;
         return {
           ...selection(state),
+          ...(isReadDue
+            ? { transcriptGaps: { ...state.transcriptGaps, [agentId]: 'reading' as const } }
+            : {}),
           sessionLoading: {
             ...state.sessionLoading,
             [sessionId]: { ...current, transcript: false },
@@ -105,10 +103,14 @@ export const selectAgent = (set: SetFn, get: GetFn) => {
           },
         };
       });
+      if (isReadDue) {
+        void readWholeTranscript({ set, get, sessionId, agentId, isSelecting });
+      }
       await markViewed();
       void get().refreshUnreadWorkspaces();
       return;
     }
+    const claim = transcriptReads.claim({ key: agentId });
     set((state) => {
       const current = state.sessionLoading[sessionId] ?? EMPTY_LOADING;
       return {
@@ -122,12 +124,10 @@ export const selectAgent = (set: SetFn, get: GetFn) => {
     const INITIAL_LIMIT = STREAM_BUDGETS.initialTranscriptRows;
     const tInitial = performance.now();
     flushTurnEvents();
-    const liveLengthAtInitialRead = get().transcripts[agentId]?.length ?? null;
-    let isLiveTailOnly = false;
     try {
-      const [messages, events] = await Promise.all([
+      const [messages, { events, isWhole: isPageWhole }] = await Promise.all([
         listMessagesForAgent(tauriDatabase, agentId, { limit: INITIAL_LIMIT }),
-        listTurnEventsForAgent(tauriDatabase, agentId, { limit: INITIAL_LIMIT }),
+        listLatestTurnEventsForAgent({ db: tauriDatabase, agentId, limit: INITIAL_LIMIT }),
       ]);
       if (!claim.isCurrent()) {
         return;
@@ -140,11 +140,15 @@ export const selectAgent = (set: SetFn, get: GetFn) => {
       isSeen = canMarkViewed && isWindowInFront();
       set((state) => {
         const current = state.sessionLoading[sessionId] ?? EMPTY_LOADING;
-        const hasLiveAppend =
-          (state.transcripts[agentId]?.length ?? null) !== liveLengthAtInitialRead;
-        isLiveTailOnly = hasLiveAppend;
+        const live = state.transcripts[agentId];
+        const isWhole =
+          live === undefined ? isPageWhole : state.transcriptGaps[agentId] === undefined;
         return {
-          ...(hasLiveAppend ? {} : { transcripts: { ...state.transcripts, [agentId]: events } }),
+          transcripts: { ...state.transcripts, [agentId]: live ?? events },
+          transcriptGaps: {
+            ...state.transcriptGaps,
+            [agentId]: isWhole ? undefined : 'reading',
+          },
           ...(isSelecting ? { messages: { ...state.messages, [sessionId]: messages } } : {}),
           sessionLoading: {
             ...state.sessionLoading,
@@ -158,33 +162,8 @@ export const selectAgent = (set: SetFn, get: GetFn) => {
       });
       await markViewed();
       void get().refreshUnreadWorkspaces();
-      if (events.length === INITIAL_LIMIT || isLiveTailOnly) {
-        const tFull = performance.now();
-        flushTurnEvents();
-        void Promise.all([
-          listMessagesForAgent(tauriDatabase, agentId),
-          listTurnEventEntriesForAgent({ db: tauriDatabase, agentId }),
-        ])
-          .then(([fullMessages, stored]) => {
-            if (!claim.isCurrent() || purgedAgentIds.has(agentId)) {
-              return;
-            }
-            if (import.meta.env.DEV) {
-              console.log(
-                `[perf] selectAgent:full ${(performance.now() - tFull).toFixed(0)}ms (${stored.length} events)`,
-              );
-            }
-            set((state) => ({
-              transcripts: {
-                ...state.transcripts,
-                [agentId]: mergeTranscript({ stored, live: state.transcripts[agentId] ?? [] }),
-              },
-              ...(isSelecting
-                ? { messages: { ...state.messages, [sessionId]: fullMessages } }
-                : {}),
-            }));
-          })
-          .catch(() => {});
+      if (claim.isCurrent() && get().transcriptGaps[agentId] === 'reading') {
+        void readWholeTranscript({ set, get, sessionId, agentId, isSelecting });
       }
     } catch (err) {
       if (!claim.isCurrent()) {

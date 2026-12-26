@@ -229,7 +229,7 @@ With Read only here, a run changes nothing at any level, and Start says so in on
 
 #### Spend
 
-**Limit for each run** pauses a new run at that amount, and you can raise it. An empty field means no limit. The monthly limit of an agent account is one value for every workspace, so it lives in **Impact › Spend**, and a line here opens **Accounts**.
+**Limit for each run** pauses a new run at that amount, and you can raise it. An empty field means no limit. The monthly limit of an agent account is one value for every workspace: it sits on the page of that account and in **Impact › Spend**, and a line here opens **Accounts**.
 
 ### Monitoring
 

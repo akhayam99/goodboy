@@ -10,6 +10,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { SlackChannel, SlackMessage, SlackUser } from '../../../integrations/slack/client';
+import { CommandError } from '../../../../shared/lib/invokeCommand';
 import { overridesWithAttribution } from '../../../../__tests__/helpers/attributionOverrides';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -130,6 +131,27 @@ describe('SlackDraftCard inside the transcript', () => {
     screen.getByRole('button', { name: 'Send' });
     screen.getByRole('button', { name: 'Edit' });
     screen.getByRole('button', { name: 'Discard' });
+  });
+
+  it('names the right that Slack misses, and keeps the reply for the person to send', async () => {
+    client.slackPostReply.mockRejectedValueOnce(
+      new CommandError({
+        kind: 'auth',
+        message: 'missing_scope: chat:write',
+        cause: null,
+        failure: null,
+      }),
+    );
+    renderTranscript([draft]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Send' }));
+
+    await screen.findByText('Slack asks for one more right: chat:write');
+    screen.getByText('This token can only read, so nothing was sent.');
+    fireEvent.click(screen.getByRole('button', { name: 'Let it reply' }));
+    screen.getByRole('region', { name: 'Connect Slack' });
+    screen.getByText('chat:write');
+    expect(drafts.decideSlackDraft).not.toHaveBeenCalled();
+    expect(client.slackPostReply).toHaveBeenCalledOnce();
   });
 
   it('sends the draft as-is and removes it from the session store', async () => {

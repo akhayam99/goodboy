@@ -9,6 +9,10 @@ use crate::integration_credentials;
 use crate::proc::git::GitError;
 use crate::secrets;
 
+pub(crate) mod account_proof;
+pub(crate) mod install;
+pub(crate) mod sign_in;
+
 const GITHUB_PROVIDER: &str = "github";
 
 const EMPTY_TOKEN_MESSAGE: &str = "Paste a personal API key first.";
@@ -139,6 +143,8 @@ pub enum GithubError {
     Validation(String),
     #[error("{0}")]
     TokenRejected(String),
+    #[error("GitHub gave no code to sign in with.")]
+    SignIn,
     #[error("{}", TIMEOUT_MESSAGE)]
     Timeout,
     #[error("{0}")]
@@ -166,6 +172,7 @@ impl GithubError {
             GithubError::Credential(_) => "credential",
             GithubError::Validation(_) => "validation",
             GithubError::TokenRejected(_) => "token_rejected",
+            GithubError::SignIn => "no_code",
             GithubError::Timeout => "timeout",
             GithubError::Git(_) => "git",
             GithubError::Cancelled => "cancelled",

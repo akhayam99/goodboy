@@ -25,7 +25,7 @@ type Props = {
   readonly nav: BoardNavigation;
   readonly selection: BoardSelection;
   readonly onRestore: (session: Session) => Promise<void>;
-  readonly motionResetKey: string;
+  readonly motionResetKey: string | null;
   readonly onCardEnter: (target: CardHover) => void;
   readonly onCardLeave: () => void;
 };

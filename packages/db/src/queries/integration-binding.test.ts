@@ -13,6 +13,7 @@ import {
   deleteIntegrationBinding,
   deleteIntegrationBindingsForProvider,
   getIntegrationBinding,
+  listIntegrationBindingsForCredential,
   listIntegrationBindingsForWorkspace,
   upsertIntegrationBinding,
 } from './integration-binding';
@@ -113,6 +114,35 @@ describe('integration bindings', () => {
       viewerUserId: 'u-abc',
       viewerName: 'Amin',
     });
+  });
+
+  it('lists only the bindings that use one credential, the workspace one first', async () => {
+    const db = await seed();
+    await upsertIntegrationBinding({
+      db,
+      binding: makeBinding({ id: 'binding-override', projectId, urlKey: 'override' }),
+    });
+    await upsertIntegrationBinding({ db, binding: makeBinding() });
+    const [used] = await listIntegrationBindingsForWorkspace({ db, workspaceId });
+    if (used === undefined) {
+      throw new Error('no binding was stored');
+    }
+
+    const rows = await listIntegrationBindingsForCredential({
+      db,
+      credentialId: used.credentialId,
+    });
+    expect(rows.map((row) => row.projectId)).toEqual([null, projectId]);
+
+    await upsertIntegrationBinding({
+      db,
+      binding: makeBinding({ credentialId: 'cred-linear-rotated' }),
+    });
+    const left = await listIntegrationBindingsForCredential({
+      db,
+      credentialId: used.credentialId,
+    });
+    expect(left.map((row) => row.projectId)).toEqual([projectId]);
   });
 
   it('keeps a project override beside the workspace binding', async () => {

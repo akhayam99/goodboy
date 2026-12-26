@@ -15,6 +15,7 @@ import { refreshSessionPrDetail } from './refreshSessionPrDetail';
 import { selectSessionPr } from './selectSessionPr';
 import { pushBranch } from './pushBranch';
 import { setGithubToken } from './setGithubToken';
+import { settleGithubSignIn } from './settleGithubSignIn';
 import { refreshDormantPullRequests } from './refreshDormantPullRequests';
 import type { SliceDeps } from '../../slice-types';
 
@@ -23,6 +24,7 @@ export const createGithubSlice = ({ set, get }: SliceDeps) => {
     refreshGithubStatus: refreshGithubStatus(set),
     refreshGithubConnection: refreshGithubConnection(set, get),
     setGithubToken: setGithubToken(set, get),
+    settleGithubSignIn: settleGithubSignIn({ get }),
     clearGithubToken: clearGithubToken(set, get),
     refreshSessionPr: refreshSessionPr(set, get),
     refreshSessionPrDetail: refreshSessionPrDetail(set, get),

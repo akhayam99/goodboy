@@ -23,9 +23,11 @@ import { persistAttachments } from './persistAttachments';
 import { readableAttachmentRefs } from './attachments/readableAttachmentRefs';
 import type { GetFn, SetFn, SendTurnInput, TurnPhaseValue } from './types';
 import { sessionById } from '../sessions/sessionIndex';
+import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { projectById } from '../projects/projectIndex';
 import { selectFirstLapProject } from '../bootstrap/firstLap';
 import { inPlaceFoldersOf } from '../project-mounts/inPlaceFoldersOf';
+import { turnsBeforeRequest } from './priorTurns/turnsBeforeRequest';
 import { turnDone, turnReady } from './turnPhase';
 import { NOT_BLOCKED } from './notBlocked';
 
@@ -33,6 +35,10 @@ type Params = Readonly<{
   set: SetFn;
   get: GetFn;
   input: SendTurnInput;
+}>;
+
+type TranscriptParams = Readonly<{
+  events: ReadonlyArray<TurnEvent>;
 }>;
 
 export const prepareTurn = async ({ set, get, input }: Params) => {
@@ -323,10 +329,15 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
           return completedAgent == null ? [] : [completedAgent];
         });
         const immediatePredecessor = completedPredecessors.at(-1) ?? null;
-        const hasAssistantTurn = (before.transcripts[activeAgentId] ?? []).some(
-          (event) => event.kind === 'assistant_text',
-        );
-        if (immediatePredecessor != null && !hasAssistantTurn) {
+        const hasReplied = ({ events }: TranscriptParams): boolean =>
+          (retry == null ? events : turnsBeforeRequest({ events })).some(
+            (event) => event.kind === 'assistant_text',
+          );
+        const isHandoffDue =
+          immediatePredecessor != null &&
+          !hasReplied({ events: before.transcripts[activeAgentId] ?? [] }) &&
+          !hasReplied({ events: await fullTranscriptOf({ get, agentId: activeAgentId }) });
+        if (isHandoffDue) {
           const carryForwardContext = buildChainCarryForward({
             steps: completedPredecessors.map((agent) => ({
               ordinal: agent.ordinal,

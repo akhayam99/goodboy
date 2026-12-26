@@ -1,39 +1,45 @@
-import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import type { GithubConnection } from '../useGithubConnection';
+import { Button } from '@goodboy/ui';
+import { useState } from 'react';
+import { GithubTokenConnect } from '../../../connect/tools/GithubTokenConnect';
 import { GithubFormBody } from '../GithubFormBody';
+import type { GithubConnection } from '../useGithubConnection';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
+  readonly workspaceName: string;
   readonly connection: GithubConnection;
-  readonly isGlobalConnected: boolean;
 };
 
-export const WorkspaceRow = ({ workspaceId, connection, isGlobalConnected }: Props) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+export const WorkspaceRow = ({ workspaceId, workspaceName, connection }: Props) => {
+  const [isOther, setIsOther] = useState(false);
 
-  if (connection.isScoped || isExpanded) {
+  if (isOther) {
     return (
-      <GithubFormBody
+      <GithubTokenConnect
         workspaceId={workspaceId}
-        shouldAutoFocus={isExpanded}
-        onConnected={() => setIsExpanded(false)}
+        repo={null}
+        need="read"
+        why={`Another account in ${workspaceName}`}
+        hasHead
+        isFlat={false}
+        shouldTakeFocus
+        onDone={() => setIsOther(false)}
+        onClose={() => setIsOther(false)}
       />
     );
   }
 
+  if (connection.isScoped) {
+    return <GithubFormBody workspaceId={workspaceId} />;
+  }
+
   return (
     <div className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground">
-      <span className="min-w-0 flex-1 truncate">
-        {isGlobalConnected ? 'Uses the all-workspaces connection' : 'No key for this workspace'}
-      </span>
-      <button
-        type="button"
-        onClick={() => setIsExpanded(true)}
-        className="shrink-0 rounded-full px-2 py-0.5 text-chip text-muted-foreground hover:bg-hover hover:text-foreground"
-      >
-        Use a different key
-      </button>
+      <span className="min-w-0 flex-1 truncate">Uses the same account</span>
+      <Button size="sm" variant="quiet" onClick={() => setIsOther(true)}>
+        Use another account in {workspaceName}
+      </Button>
     </div>
   );
 };

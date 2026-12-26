@@ -198,7 +198,13 @@ export const PullRequestPage = ({
           onSaved={onMutated}
         />
         {view === null && viewError !== null ? (
-          <ViewErrorNotice host={host} kind={viewErrorKind} error={viewError} onReload={onReload} />
+          <ViewErrorNotice
+            workspaceId={session.workspaceId}
+            host={host}
+            kind={viewErrorKind}
+            error={viewError}
+            onReload={onReload}
+          />
         ) : (
           <SkeletonSwap
             gateKey={`pr-activity:${sessionId}:${pr.number}`}

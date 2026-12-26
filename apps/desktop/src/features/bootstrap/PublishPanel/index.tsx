@@ -9,7 +9,6 @@ import type {
   PublishRemote,
 } from '../../../store/slices/bootstrap/publishFirstLap';
 import { GithubFormBody } from '../../integrations/github/GithubFormBody';
-import { GhInstallHelp } from './GhInstallHelp';
 
 type Where = 'github' | 'address';
 
@@ -51,7 +50,6 @@ export const PublishPanel = ({
   const nameId = useId();
   const addressId = useId();
   const [picked, setPicked] = useState<Where | null>(null);
-  const [isChecking, setIsChecking] = useState(false);
   const [repoName, setRepoName] = useState(project.name);
   const [visibility, setVisibility] = useState<GithubRepoVisibility | null>(null);
   const [address, setAddress] = useState('');
@@ -105,15 +103,6 @@ export const PublishPanel = ({
   const retryTarget: PublishRemote | null =
     retryAddress === null ? remote : { kind: 'address', url: retryAddress };
 
-  const checkAgain = async () => {
-    setIsChecking(true);
-    try {
-      await refreshGithubStatus();
-    } finally {
-      setIsChecking(false);
-    }
-  };
-
   return (
     <section
       aria-labelledby={headingId}
@@ -133,17 +122,7 @@ export const PublishPanel = ({
 
       {where === 'github' ? (
         <div className="flex flex-col gap-default">
-          {!isToolAvailable && githubStatus !== null ? (
-            <GhInstallHelp isChecking={isChecking} onCheckAgain={() => void checkAgain()} />
-          ) : null}
-          {isToolAvailable && !isSignedIn ? (
-            <div className="flex flex-col gap-2">
-              <p className="text-meta text-muted-foreground">
-                Connect GitHub to create a repository.
-              </p>
-              <GithubFormBody workspaceId={null} onConnected={() => void refreshGithubStatus()} />
-            </div>
-          ) : null}
+          {githubStatus !== null && !isSignedIn ? <GithubFormBody workspaceId={null} /> : null}
           {isSignedIn ? (
             <>
               <p className="text-meta text-muted-foreground">

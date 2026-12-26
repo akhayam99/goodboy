@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   insertAgent,
   insertMessage,
@@ -117,6 +117,23 @@ const openChat = (agent = AGENT) => {
   );
 };
 
+const failTrimReads = ({ times }: { readonly times: number }): { readonly reads: () => number } => {
+  const db = storySqlite();
+  const select = db.select.bind(db);
+  let reads = 0;
+  vi.spyOn(db, 'select').mockImplementation(async (sql, params) => {
+    if (!sql.includes('first_message_at')) {
+      return select(sql, params);
+    }
+    reads += 1;
+    if (reads <= times) {
+      throw new Error('database is locked');
+    }
+    return select(sql, params);
+  });
+  return { reads: () => reads };
+};
+
 beforeAll(async () => {
   installFakeResizeObserver();
   useAppStore = await importStore();
@@ -134,7 +151,10 @@ beforeEach(async () => {
   await insertAgent(db, AGENT);
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('a chat after the boot cleanup', () => {
   it('shows an old open session as it was, with no notice', async () => {
@@ -170,6 +190,33 @@ describe('a chat after the boot cleanup', () => {
     const notice = await screen.findByText(START);
     expect(notice.compareDocumentPosition(kept) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     expect(screen.queryByText(WHOLE)).toBeNull();
+  });
+
+  it('says a blank chat could not be read, and Retry finds out that it is gone', async () => {
+    await seedTurn({ text: 'Round the ledger totals', daysAgo: 200 });
+    await storySqlite().execute('DELETE FROM turn_events');
+    failTrimReads({ times: 1 });
+
+    openChat();
+
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    expect(screen.queryByText(/It shares the session brief/)).toBeNull();
+    fireEvent.click(retry);
+
+    await screen.findByText(WHOLE);
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  });
+
+  it('draws nothing above the turns when that read fails', async () => {
+    await seedTurn({ text: 'Round the ledger totals', daysAgo: 200 });
+    const trim = failTrimReads({ times: Number.POSITIVE_INFINITY });
+
+    openChat();
+
+    await screen.findByText('Round the ledger totals');
+    await waitFor(() => expect(trim.reads()).toBeGreaterThan(0));
+    expect(screen.queryByText(START)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
   it('keeps the plain empty state for an agent that never ran', async () => {

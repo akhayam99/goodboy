@@ -68,7 +68,7 @@ describe('providerRailStatus', () => {
         provider: provider({ connection: 'connected', version: '0.0.1' }),
         state,
       }),
-    ).toEqual({ subtitle: 'Update needed', tone: 'warning' });
+    ).toEqual({ subtitle: 'Update needed', tone: 'warning', repair: 'update' });
   });
 
   describe('when the provider reports limits', () => {
@@ -132,7 +132,7 @@ describe('providerRailStatus', () => {
           }),
           state,
         }),
-      ).toEqual({ subtitle: 'Signed out', tone: 'warning' });
+      ).toEqual({ subtitle: 'Signed out', tone: 'warning', repair: 'signIn' });
     });
 
     it("says Can't check, muted, for a provider that stopped answering", () => {

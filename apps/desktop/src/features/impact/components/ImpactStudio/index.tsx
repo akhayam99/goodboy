@@ -78,6 +78,10 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
 
   const rangeLabel = IMPACT_WINDOW_OPTIONS.find((option) => option.value === windowId)?.label ?? '';
 
+  const isAllTime = windowId === 'all';
+  const spendStartMs = isAllTime ? (metrics.overview.data?.firstSpendAtMs ?? null) : null;
+  const turnsStartMs = isAllTime ? (routing.insight.data?.firstTurnAtMs ?? null) : null;
+
   const windowPicker = (
     <SegmentedTabs
       ariaLabel="Impact window"
@@ -117,18 +121,20 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
             frame={frame}
             spend={spend}
             metrics={metrics}
+            historyStartMs={spendStartMs}
             onSelectProvider={(provider) => setScope({ kind: 'provider', provider })}
             onSelectSession={(sessionId) => setScope({ kind: 'session', sessionId })}
           />
         );
       case 'agents':
-        return <AgentsPanel frame={frame} routing={routing} />;
+        return <AgentsPanel frame={frame} routing={routing} historyStartMs={turnsStartMs} />;
       case 'provider':
         return (
           <div data-record-view="" className="flex min-h-0 min-w-0 flex-1 flex-col">
             <ProviderPanel
               onBack={backToSpend}
               windowPicker={windowPicker}
+              historyStartMs={spendStartMs}
               rangeLabel={rangeLabel}
               provider={scope.provider}
               entry={spend.providers.find((entry) => entry.provider === scope.provider) ?? null}
@@ -153,6 +159,7 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
             <SessionPanel
               onBack={backToSpend}
               windowPicker={windowPicker}
+              historyStartMs={spendStartMs}
               sessionId={selectedSession.sessionId}
               goal={inlineMarkdownText({ text: selectedSession.goal })}
               isCurrent={selectedSession.isCurrent}

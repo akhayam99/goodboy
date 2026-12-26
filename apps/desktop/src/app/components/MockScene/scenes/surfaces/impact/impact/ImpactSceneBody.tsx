@@ -74,6 +74,7 @@ export const ImpactSceneBody = ({ mode }: Props) => {
             <ProviderPanel
               onBack={noop}
               windowPicker={windowPicker}
+              historyStartMs={null}
               rangeLabel={RANGE_LABEL}
               provider={PROVIDER}
               entry={spend.providers.find((entry) => entry.provider === PROVIDER) ?? null}

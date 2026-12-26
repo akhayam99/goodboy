@@ -43,7 +43,7 @@ export const sessionStartRunOf = ({ ports }: Params): AnyVoiceCommand =>
       canRunWhenSaid: true,
       isSaid: ({ args, state, said }) =>
         areWordsSaid({ text: args.goal, said }) &&
-        isSessionMeant({ state, sessionId: args.session, said }),
+        isSessionMeant({ state, sessionId: args.session, goal: args.goal, said }),
       phrases: {
         it: [
           'fai partire un run qui per aggiungere i test della guardia',

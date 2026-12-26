@@ -332,6 +332,29 @@ describe('journey: the back button inside a run lands on the page it names, with
     await forwardTo({ agentId: CHILD });
   });
 
+  it('leaves no old card in a lane when the reason arrives behind another page', async () => {
+    const { sessionId } = await boot({ seed: 'pr' });
+    const cardSelector = `article[data-select-id="${sessionId}"]`;
+    expect(document.querySelector(cardSelector)).not.toBeNull();
+    act(() => {
+      useAppStore.getState().navigate({ to: sessionPlace({ sessionId }) });
+    });
+    await settle(LONG_SETTLE_ROUNDS);
+    seedRun({ sessionId });
+
+    expect(document.querySelector(cardSelector)).toBeNull();
+    expect(document.querySelector(`[data-needs-you-card="${sessionId}"]`)).not.toBeNull();
+    let hasLaneCard = false;
+    const watcher = new MutationObserver(() => {
+      hasLaneCard = hasLaneCard || document.querySelector(cardSelector) !== null;
+    });
+    watcher.observe(document.body, { childList: true, subtree: true });
+    await pressBoardKey();
+    await settle(LONG_SETTLE_ROUNDS);
+    watcher.disconnect();
+    expect(hasLaneCard).toBe(false);
+  });
+
   it('from the agent a Home Needs you row opened', async () => {
     const sessionId = await startOnOverview();
     act(() => {

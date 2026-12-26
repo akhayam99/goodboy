@@ -8,7 +8,7 @@ import { LIST_MOTION_MAX_BATCH, useListMotion, type ListMotionItem } from '../us
 
 type HookProps = {
   readonly items: ReadonlyArray<ListMotionItem<string>>;
-  readonly resetKey: string;
+  readonly resetKey: string | null;
 };
 
 const itemsOf = ({ keys }: { readonly keys: ReadonlyArray<string> }) =>
@@ -55,6 +55,18 @@ describe('useListMotion', () => {
     const { result } = mount({ items: itemsOf({ keys: ['a', 'b'] }), resetKey: 'all' });
 
     expect(phasesOf({ entries: result.current })).toEqual(['a:stable', 'b:stable']);
+  });
+
+  it('drops and adds a key at once while its key is null, and starts clean after', () => {
+    const { result, rerender } = mount({ items: itemsOf({ keys: ['a', 'b'] }), resetKey: 'all' });
+    rerender({ items: itemsOf({ keys: ['a', 'b'] }), resetKey: null });
+    rerender({ items: itemsOf({ keys: ['b', 'c'] }), resetKey: null });
+
+    expect(phasesOf({ entries: result.current })).toEqual(['b:stable', 'c:stable']);
+
+    rerender({ items: itemsOf({ keys: ['b', 'c'] }), resetKey: 'all' });
+    rerender({ items: itemsOf({ keys: ['c'] }), resetKey: 'all' });
+    expect(phasesOf({ entries: result.current })).toEqual(['b:leaving', 'c:stable']);
   });
 
   it('draws a silent key stable on arrival and drops it at once on exit', () => {

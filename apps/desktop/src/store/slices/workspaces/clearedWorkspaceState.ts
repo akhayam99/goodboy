@@ -14,6 +14,7 @@ export const clearedWorkspaceState = () => ({
   sessionSummary: null,
   workspaceSummary: null,
   transcripts: {},
+  transcriptGaps: {},
   messages: {},
   sessionTelemetry: {},
   sessionSlots: {},

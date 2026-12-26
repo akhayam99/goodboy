@@ -3,6 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   insertAgent,
+  insertOpenQuestion,
   insertSession,
   insertWorkspace,
   upsertSessionExternalTask,
@@ -11,6 +12,7 @@ import {
   brandId,
   type AgentId,
   type MountId,
+  type OpenQuestionId,
   type ProjectId,
   type SessionExternalTask,
   type SessionId,
@@ -30,6 +32,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import type { AppState } from '../../types';
+import { cachedStageInfoOf } from '../session-view/cachedStageInfoOf';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -165,7 +168,12 @@ const holdSessionsRead = ({ workspaceId }: HoldParams): HeldRead => {
   return { release, reached };
 };
 
-const holdDetailRead = ({ workspaceId }: HoldParams): HeldRead => {
+type HoldSqlParams = {
+  readonly sqlPart: string;
+  readonly param: string;
+};
+
+const holdSql = ({ sqlPart, param }: HoldSqlParams): HeldRead => {
   let release: () => void = () => undefined;
   let reach: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
@@ -175,7 +183,7 @@ const holdDetailRead = ({ workspaceId }: HoldParams): HeldRead => {
     reach = resolve;
   });
   vi.mocked(storySqlite().select).mockImplementation(async (sql, params) => {
-    if (sql.includes(TASKS_READ_SQL) && params?.[0] === workspaceId) {
+    if (sql.includes(sqlPart) && params?.[0] === param) {
       reach();
       await gate;
     }
@@ -183,6 +191,9 @@ const holdDetailRead = ({ workspaceId }: HoldParams): HeldRead => {
   });
   return { release, reached };
 };
+
+const holdDetailRead = ({ workspaceId }: HoldParams): HeldRead =>
+  holdSql({ sqlPart: TASKS_READ_SQL, param: workspaceId });
 
 const serializeConnection = (): Connection => {
   const db = storySqlite();
@@ -308,6 +319,37 @@ describe('opening a workspace from the launcher', () => {
       workspaceSwitchError: null,
       sessionIds: [LEDGER_ID],
     });
+  });
+
+  it('places no session until its open questions are read, however late they arrive', async () => {
+    await insertOpenQuestion(storySqlite(), {
+      id: brandId<OpenQuestionId>({ value: 'question-ledger' }),
+      sessionId: LEDGER_ID,
+      text: 'Round per line or per invoice?',
+      suggestedAnswers: ['Per line', 'Per invoice'],
+      isBlocking: true,
+    });
+    await useAppStore.getState().hydrate();
+    const held = holdSql({ sqlPart: 'FROM open_questions', param: LEDGER_ID });
+    const stages = new Set<string>();
+    const unsubscribe = useAppStore.subscribe((state) => {
+      if (state.boardReady) {
+        state.sessions.forEach((session) =>
+          stages.add(cachedStageInfoOf({ state, session }).stage),
+        );
+      }
+    });
+
+    const opening = openFromLauncher({ id: HARBORLINE_ID, title: 'Harborline' });
+    await held.reached;
+    await flush();
+    const shown = screenOf(useAppStore.getState());
+    held.release();
+    await opening;
+    unsubscribe();
+
+    expect(shown.boardReady).toBe(false);
+    expect([...stages]).toEqual(['attention']);
   });
 
   it('keeps the second workspace when you switch fast and drops the late rows of the first', async () => {

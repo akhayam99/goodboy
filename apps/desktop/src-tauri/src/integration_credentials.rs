@@ -376,19 +376,122 @@ pub(crate) fn read_global(
     read_for_credential(provider, &credential_id, cache).map(Some)
 }
 
+fn address_in(account: &str) -> Option<&str> {
+    let text = account.trim();
+    (!text.is_empty() && !text.contains('@')).then_some(text)
+}
+
+fn normalize_address(value: &str) -> String {
+    let text = normalize_bound(value);
+    match text.contains("://") {
+        true => text,
+        false => format!("https://{text}"),
+    }
+}
+
+fn own_addresses(
+    conn: &Connection,
+    provider: &str,
+    credential_id: &str,
+    field: &str,
+) -> Result<Vec<String>, IntegrationCredentialError> {
+    let mut statement = conn
+        .prepare(
+            "SELECT config FROM integration_bindings WHERE credential_id = ?1 AND provider = ?2",
+        )
+        .map_err(store_err)?;
+    let configs = statement
+        .query_map(rusqlite::params![credential_id, provider], |row| {
+            row.get::<_, String>(0)
+        })
+        .map_err(store_err)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(store_err)?;
+    Ok(configs
+        .iter()
+        .filter_map(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
+        .filter_map(|config| Some(normalize_address(config.get(field)?.as_str()?)))
+        .collect())
+}
+
+fn require_own_address(
+    conn: &Connection,
+    provider: &str,
+    credential_id: &str,
+    address: Option<&BoundValue>,
+) -> Result<(), IntegrationCredentialError> {
+    let unbound = |field: &str| IntegrationCredentialError::UnboundValue {
+        provider: provider.to_string(),
+        field: field.to_string(),
+    };
+    let account: Option<String> = conn
+        .query_row(
+            "SELECT account FROM integration_credentials WHERE id = ?1 AND provider = ?2",
+            rusqlite::params![credential_id, provider],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(store_err)?;
+    let account = account.ok_or_else(|| unbound("credential"))?;
+    let Some(address) = address else {
+        return Ok(());
+    };
+    let mut known = own_addresses(conn, provider, credential_id, address.key)?;
+    known.extend(address_in(&account).map(normalize_address));
+    if known.is_empty() || known.contains(&normalize_address(address.supplied)) {
+        return Ok(());
+    }
+    Err(unbound(address.key))
+}
+
+fn typed_secret(supplied: Option<String>) -> Option<String> {
+    supplied
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+}
+
 pub(crate) fn secret_to_verify(
     provider: &str,
     credential_id: &str,
     supplied: Option<String>,
     cache: &SecretCache,
 ) -> Result<String, IntegrationCredentialError> {
+    secret_for(provider, credential_id, supplied, None, cache, open_db)
+}
+
+pub(crate) fn secret_to_verify_at(
+    provider: &str,
+    credential_id: &str,
+    supplied: Option<String>,
+    address: &BoundValue,
+    cache: &SecretCache,
+) -> Result<String, IntegrationCredentialError> {
+    secret_for(
+        provider,
+        credential_id,
+        supplied,
+        Some(address),
+        cache,
+        open_db,
+    )
+}
+
+fn secret_for(
+    provider: &str,
+    credential_id: &str,
+    supplied: Option<String>,
+    address: Option<&BoundValue>,
+    cache: &SecretCache,
+    open: impl FnOnce() -> Result<Connection, IntegrationCredentialError>,
+) -> Result<String, IntegrationCredentialError> {
     if credential_id.is_empty() {
         return Err(IntegrationCredentialError::MissingCredential);
     }
-    match supplied.map(|value| value.trim().to_string()) {
-        Some(value) if !value.is_empty() => Ok(value),
-        _ => read_for_credential(provider, credential_id, cache),
+    if let Some(secret) = typed_secret(supplied) {
+        return Ok(secret);
     }
+    require_own_address(&open()?, provider, credential_id, address)?;
+    read_for_credential(provider, credential_id, cache)
 }
 
 pub(crate) fn store_secret(
@@ -1578,6 +1681,178 @@ mod tests {
         assert!(check_bound("bitbucket", Some("not json"), &value).is_err());
     }
 
+    fn linear_db() -> Result<Connection, IntegrationCredentialError> {
+        let conn = test_conn();
+        seed_credential(&conn, "cred-1", "linear");
+        Ok(conn)
+    }
+
+    #[test]
+    fn a_stored_key_is_not_even_read_for_an_address_it_does_not_know() {
+        let cache = cache();
+        remember(&cache, "cred-gl", "glpat-stored");
+        let open = || {
+            let conn = test_conn();
+            seed_account(&conn, "cred-gl", "gitlab", "https://gitlab.northwind.dev");
+            Ok(conn)
+        };
+        let wrong = BoundValue {
+            key: "host",
+            supplied: "https://gitlab.com",
+        };
+        let typed = Some("glpat-typed".to_string());
+
+        assert!(matches!(
+            secret_for("gitlab", "cred-gl", None, Some(&wrong), &cache, open),
+            Err(IntegrationCredentialError::UnboundValue { .. })
+        ));
+        assert_eq!(
+            secret_for("gitlab", "cred-gl", typed, Some(&wrong), &cache, open).ok(),
+            Some("glpat-typed".to_string())
+        );
+    }
+
+    fn seed_account(conn: &Connection, id: &str, provider: &str, account: &str) {
+        seed_credential(conn, id, provider);
+        conn.execute(
+            "UPDATE integration_credentials SET account = ?2 WHERE id = ?1",
+            rusqlite::params![id, account],
+        )
+        .expect("account");
+    }
+
+    fn seed_address(conn: &Connection, workspace: &str, provider: &str, id: &str, config: &str) {
+        let binding = format!("{workspace}-{id}");
+        seed_binding(conn, &binding, workspace, None, provider, id);
+        conn.execute(
+            "UPDATE integration_bindings SET config = ?2 WHERE id = ?1",
+            rusqlite::params![binding, config],
+        )
+        .expect("config");
+    }
+
+    fn asked(conn: &Connection, provider: &str, id: &str, field: &str, address: &str) -> bool {
+        let value = BoundValue {
+            key: field,
+            supplied: address,
+        };
+        match require_own_address(conn, provider, id, Some(&value)) {
+            Ok(()) => true,
+            Err(IntegrationCredentialError::UnboundValue { .. }) => false,
+            Err(error) => panic!("unexpected {error}"),
+        }
+    }
+
+    #[test]
+    fn a_stored_key_goes_only_to_an_address_one_of_its_workspaces_uses() {
+        let conn = test_conn();
+        seed_account(&conn, "cred-gl", "gitlab", "https://gitlab.northwind.dev");
+        seed_address(
+            &conn,
+            "ws-1",
+            "gitlab",
+            "cred-gl",
+            r#"{"host":"https://gitlab.harborline.dev/"}"#,
+        );
+        seed_account(&conn, "cred-jira", "jira", "dana@northwind.dev");
+        seed_address(
+            &conn,
+            "ws-2",
+            "jira",
+            "cred-jira",
+            r#"{"siteUrl":"https://jira.northwind.example"}"#,
+        );
+
+        assert!(asked(
+            &conn,
+            "gitlab",
+            "cred-gl",
+            "host",
+            "https://gitlab.harborline.dev"
+        ));
+        assert!(asked(
+            &conn,
+            "gitlab",
+            "cred-gl",
+            "host",
+            "https://gitlab.northwind.dev"
+        ));
+        assert!(!asked(
+            &conn,
+            "gitlab",
+            "cred-gl",
+            "host",
+            "https://gitlab.com"
+        ));
+        assert!(!asked(
+            &conn,
+            "gitlab",
+            "cred-gl",
+            "host",
+            "http://gitlab.harborline.dev"
+        ));
+        assert!(asked(
+            &conn,
+            "jira",
+            "cred-jira",
+            "siteUrl",
+            "https://jira.northwind.example"
+        ));
+        assert!(!asked(
+            &conn,
+            "jira",
+            "cred-jira",
+            "siteUrl",
+            "https://jira.harborline.example"
+        ));
+    }
+
+    #[test]
+    fn a_key_with_no_known_address_goes_where_the_person_typed() {
+        let conn = test_conn();
+        seed_account(&conn, "cred-jira", "jira", "dana@northwind.dev");
+        seed_account(&conn, "cred-old", "jira", "https://northwind.atlassian.net");
+
+        assert!(asked(
+            &conn,
+            "jira",
+            "cred-jira",
+            "siteUrl",
+            "https://jira.northwind.example"
+        ));
+        assert!(asked(
+            &conn,
+            "jira",
+            "cred-old",
+            "siteUrl",
+            "https://northwind.atlassian.net"
+        ));
+        assert!(!asked(
+            &conn,
+            "jira",
+            "cred-old",
+            "siteUrl",
+            "https://jira.harborline.example"
+        ));
+    }
+
+    #[test]
+    fn a_stored_key_never_goes_to_another_tool() {
+        let conn = test_conn();
+        seed_account(&conn, "cred-jira", "jira", "dana@northwind.dev");
+
+        assert!(!asked(
+            &conn,
+            "gitlab",
+            "cred-jira",
+            "host",
+            "https://gitlab.com"
+        ));
+        assert!(require_own_address(&conn, "linear", "cred-jira", None).is_err());
+        assert!(require_own_address(&conn, "jira", "cred-unknown", None).is_err());
+        assert!(require_own_address(&conn, "jira", "cred-jira", None).is_ok());
+    }
+
     #[test]
     fn a_typed_token_is_what_gets_verified() {
         let secret = secret_to_verify("linear", "cred-1", Some("  lin_api_new  ".into()), &cache())
@@ -1591,7 +1866,7 @@ mod tests {
         let cache = cache();
         remember(&cache, "cred-1", "lin_api_stored");
 
-        let secret = secret_to_verify("linear", "cred-1", None, &cache).expect("token");
+        let secret = secret_for("linear", "cred-1", None, None, &cache, linear_db).expect("token");
 
         assert_eq!(secret, "lin_api_stored");
     }
@@ -1601,8 +1876,15 @@ mod tests {
         let cache = cache();
         remember(&cache, "cred-1", "lin_api_stored");
 
-        let secret =
-            secret_to_verify("linear", "cred-1", Some("   ".into()), &cache).expect("token");
+        let secret = secret_for(
+            "linear",
+            "cred-1",
+            Some("   ".into()),
+            None,
+            &cache,
+            linear_db,
+        )
+        .expect("token");
 
         assert_eq!(secret, "lin_api_stored");
     }
