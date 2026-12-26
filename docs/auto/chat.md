@@ -241,7 +241,8 @@ plan's agents). The trace numbers nothing itself.
   line. A chain has only the steps
   its agents carry. An agent with no step joins a plan as an unnumbered node only
   while the plan is open: a step still runs or waits, and no message of yours
-  came after the plan rested. A chain ends at each message you write, so the
+  came after the plan rested. A chain ends at each message you write
+  and at each answer you give the Lead, so the
   message you write after a Stop starts a new chain; the Stop itself splits
   nothing, and a note the app wrote itself never ends a chain. A continue stays in the
   chain of the agent it continues, at any depth. A single agent ask is a turn group.

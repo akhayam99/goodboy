@@ -288,6 +288,7 @@ describe('journey: the chat of a run tells the plan in the order it happened', (
   it('asks for the plan under the reply that presents it, and nothing comes after', async () => {
     const run = await planWaits();
     await show({ ...run, until: PRESENTS_PLAN });
+    expect(document.querySelector('[data-page-header]')?.textContent).toContain('Needs approval');
 
     const told = [GOAL, 'the work of the planner', PRESENTS_PLAN, 'Approve the plan?'];
     expect(orderOf([...told].reverse())).toEqual(told);

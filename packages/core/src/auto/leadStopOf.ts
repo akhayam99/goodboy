@@ -59,7 +59,10 @@ export const leadStopOf = ({
     }
     return stopStateOf({ stop: 'waitsForYou', reason: isPausedAtLimit ? 'limit' : 'failed' });
   }
-  if (isRunAsking && !isPlanReady) {
+  if (isPlanReady) {
+    return stopStateOf({ stop: 'waitsForYou', reason: 'planReady' });
+  }
+  if (isRunAsking) {
     return stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
   }
   if (isHeld && (phase === 'done' || phase === 'answering' || phase === 'waiting')) {
@@ -67,16 +70,13 @@ export const leadStopOf = ({
       ? stopStateOf({ stop: 'working' })
       : stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
   }
-  if (hasOpenAsk && !isPlanReady) {
+  if (hasOpenAsk) {
     return stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
   }
   if (phase === 'done' || phase === 'answering') {
     return isRootTurnLive || isChildLive
       ? stopStateOf({ stop: 'working' })
       : stopStateOf({ stop: 'resting' });
-  }
-  if (isPlanReady) {
-    return stopStateOf({ stop: 'waitsForYou', reason: 'planReady' });
   }
   if (isAsking) {
     return stopStateOf({ stop: 'waitsForYou', reason: 'ask' });
