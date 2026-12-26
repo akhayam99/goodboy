@@ -282,7 +282,7 @@ describe('BackupPage', () => {
       isHere: false,
       heldBy: null,
     };
-    const mine = { workspaceName: 'Mine', isDisconnected: false };
+    const mine = { workspaceName: 'Mine', isDisconnected: false, isRemoved: false };
     state.backupImportPath = '/tmp/setup.json';
     state.backupImportPreview = importPreviewWith({
       workspaceMatches: [
@@ -319,6 +319,30 @@ describe('BackupPage', () => {
     screen.getByText('stays in Mine');
     screen.getByText('stays in Mine, which is disconnected');
     screen.getByText(/^A folder that another workspace has is never moved/);
+  });
+
+  it('says in one line what a merge replaces, and that a name alone is a guess', () => {
+    const match = {
+      bundleId: 'w-1',
+      name: 'Harborline',
+      existingId: 'here',
+      isDisconnected: false,
+      isNameOnly: true,
+      hasReplacedSettings: true,
+      hasReplacedRules: true,
+      action: 'add',
+    };
+    state.backupImportPath = '/tmp/setup.json';
+    state.backupImportPreview = importPreviewWith({ workspaceMatches: [match] });
+    state.backupImportWorkspaceTargets = { 'w-1': null };
+    const { unmount } = render(<BackupPage />);
+    screen.getByText('A workspace here has the same name.');
+    screen.getByRole('button', { name: 'Merge into Harborline' });
+    unmount();
+
+    state.backupImportWorkspaceTargets = { 'w-1': 'here' };
+    render(<BackupPage />);
+    screen.getByText('Replaces its settings and working rules.');
   });
 
   it('keeps Import now off while a new choice is being read', () => {

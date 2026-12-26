@@ -44,7 +44,11 @@ const chosenTargetsOf = ({ matches, choices }: ChosenTargetsParams): ImportWorks
   Object.fromEntries(
     matches.map((match) => [
       match.bundleId,
-      Object.hasOwn(choices, match.bundleId) ? (choices[match.bundleId] ?? null) : match.existingId,
+      Object.hasOwn(choices, match.bundleId)
+        ? (choices[match.bundleId] ?? null)
+        : match.isNameOnly
+          ? null
+          : match.existingId,
     ]),
   );
 

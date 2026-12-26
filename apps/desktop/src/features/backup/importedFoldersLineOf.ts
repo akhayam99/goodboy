@@ -19,7 +19,7 @@ export const importedFoldersLineOf = ({ result }: Params): string | null => {
       ? null
       : heldFolders.length === 1
         ? `${first.name} ${folderHolderLineOf({ holder: first.holder })}.`
-        : `${pluralize(heldFolders.length, 'folder')} stay in the workspaces that have them.`;
+        : `${pluralize(heldFolders.length, 'folder')} stay out: they belong to other workspaces.`;
   const lines = [missingLine, heldLine].filter((line) => line !== null);
   return lines.length === 0 ? null : lines.join(' ');
 };

@@ -1,20 +1,21 @@
 use crate::config_export::binding_host::{binding_plan, BindingPlan, BindingScope};
 use crate::config_export::bundle::{
-    editor_binary_to_import, is_supported_schema_version, json_value_to_text, ConfigBundle,
-    ProjectBundle, SCHEMA_VERSION,
+    is_supported_schema_version, preferences_to_import, ConfigBundle, ProjectBundle, SCHEMA_VERSION,
 };
 use crate::config_export::convert::{iso_to_ms, workspace_slug};
 use crate::config_export::error::ConfigExportError;
 use crate::config_export::file::read_bundle_file;
 use crate::config_export::folders::{
-    follow_folders, held_folders, missing_count, plan_folders, FolderPlan, HeldFolder,
-    PlannedFolder,
+    held_folders, missing_count, FolderPlan, HeldFolder, PlannedFolder,
 };
-use crate::config_export::retarget::{retarget_bundle, RetargetParams, WorkspaceTargets};
+use crate::config_export::retarget::{fit_bundle, FitRequest, WorkspaceTargets};
+use crate::config_export::rows::fresh_id;
 use crate::config_export::validate::{validate_bundle, ValidationError};
+use crate::config_export::workspace_values::override_values;
 use crate::settings_overrides::{
-    override_excluded_assignments, override_placeholders, override_select_list,
+    filled_or_kept, override_filled_assignments, override_placeholders, override_select_list,
 };
+use rusqlite::types::Value;
 use serde::Serialize;
 use std::collections::HashMap;
 
@@ -77,7 +78,23 @@ fn workspace_upsert_sql() -> String {
            updated_at = excluded.updated_at",
         columns = override_select_list(),
         placeholders = override_placeholders(6),
-        excluded = override_excluded_assignments(),
+        excluded = override_filled_assignments(),
+    )
+}
+
+fn profile_upsert_sql() -> String {
+    let kept = |column| filled_or_kept("workspace_profiles", column);
+    format!(
+        "INSERT INTO workspace_profiles
+           (workspace_id, roles_json, about_work, working_rules, explain_more_json, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT(workspace_id) DO UPDATE SET
+           {roles}, {about}, {rules}, {explain},
+           updated_at = excluded.updated_at",
+        roles = kept("roles_json"),
+        about = kept("about_work"),
+        rules = kept("working_rules"),
+        explain = kept("explain_more_json"),
     )
 }
 
@@ -175,15 +192,14 @@ pub(super) fn apply_bundle(
         });
     }
 
-    retarget_bundle(
+    let folders = fit_bundle(
         &mut bundle,
-        RetargetParams {
+        FitRequest {
             conn,
             targets: workspace_targets,
+            resolved_project_paths,
         },
     )?;
-    let folders = plan_folders(conn, &bundle, resolved_project_paths)?;
-    follow_folders(&mut bundle, &folders);
 
     let errors = validate_bundle(&bundle, accept_wildcard_allow);
     if !errors.is_empty() {
@@ -200,6 +216,7 @@ pub(super) fn apply_bundle(
     let result = (|| -> Result<ImportStats, rusqlite::Error> {
         let now_ms = crate::util::now_ms();
         let workspace_upsert_sql = workspace_upsert_sql();
+        let profile_upsert_sql = profile_upsert_sql();
 
         for w in &bundle.workspaces {
             let created_ms = iso_to_ms(&w.created_at).unwrap_or(now_ms);
@@ -207,47 +224,19 @@ pub(super) fn apply_bundle(
             for id in &folders_to_reconnect(conn, &w.id)? {
                 fill_folder(conn, id, None, None)?;
             }
-            conn.execute(
-                &workspace_upsert_sql,
-                rusqlite::params![
-                    w.id,
-                    w.name,
-                    workspace_slug(&w.name, &w.id),
-                    created_ms,
-                    updated_ms,
-                    w.overrides.default_provider_id,
-                    w.overrides.default_branch_prefix,
-                    w.overrides.default_verbosity,
-                    json_value_to_text(&w.overrides.provider_bindings),
-                    json_value_to_text(&w.overrides.task_models),
-                    json_value_to_text(&w.overrides.role_models),
-                    w.overrides.parallel_agents.map(i64::from),
-                    json_value_to_text(&w.overrides.provider_pool),
-                    w.overrides.attribution_footer.map(i64::from),
-                    w.overrides.reply_voice,
-                    w.overrides.reply_style_note,
-                    w.overrides.reply_template_fixed,
-                    w.overrides.reply_template_no_change,
-                    w.overrides.resolve_on_github.map(i64::from),
-                    w.overrides.resolve_commit_style,
-                    w.overrides.after_merge,
-                    w.overrides.default_branch_template,
-                    json_value_to_text(&w.overrides.workflow_rules),
-                    json_value_to_text(&w.overrides.model_weights),
-                ],
-            )?;
+            let mut values: Vec<Value> = vec![
+                w.id.clone().into(),
+                w.name.clone().into(),
+                workspace_slug(&w.name, &w.id).into(),
+                created_ms.into(),
+                updated_ms.into(),
+            ];
+            values.extend(override_values(w));
+            conn.execute(&workspace_upsert_sql, rusqlite::params_from_iter(values))?;
 
             if let Some(profile) = &w.profile {
                 conn.execute(
-                    "INSERT INTO workspace_profiles
-                       (workspace_id, roles_json, about_work, working_rules, explain_more_json, updated_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-                     ON CONFLICT(workspace_id) DO UPDATE SET
-                       roles_json = excluded.roles_json,
-                       about_work = excluded.about_work,
-                       working_rules = excluded.working_rules,
-                       explain_more_json = excluded.explain_more_json,
-                       updated_at = excluded.updated_at",
+                    &profile_upsert_sql,
                     rusqlite::params![
                         w.id,
                         profile.roles_json,
@@ -258,10 +247,10 @@ pub(super) fn apply_bundle(
                     ],
                 )?;
             }
+        }
 
-            for folder in folders.iter().filter(|folder| folder.workspace_id == w.id) {
-                write_folder(conn, folder, now_ms)?;
-            }
+        for folder in &folders {
+            write_folder(conn, folder, now_ms)?;
         }
 
         for s in &bundle.skills {
@@ -296,6 +285,7 @@ pub(super) fn apply_bundle(
                    name        = excluded.name,
                    description = excluded.description,
                    updated_at  = excluded.updated_at,
+                   deleted_at  = NULL,
                    is_preset   = excluded.is_preset,
                    origin      = excluded.origin,
                    goal        = excluded.goal,
@@ -355,7 +345,6 @@ pub(super) fn apply_bundle(
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
                  ON CONFLICT(id) DO UPDATE SET
                    scope                = excluded.scope,
-                   workspace_id         = excluded.workspace_id,
                    pattern_tool         = excluded.pattern_tool,
                    pattern_args_matcher = excluded.pattern_args_matcher,
                    decision             = excluded.decision,
@@ -401,7 +390,6 @@ pub(super) fn apply_bundle(
                 "INSERT INTO project_scripts (id, project_id, name, body, sort_order, created_at, updated_at, is_enabled)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0)
                  ON CONFLICT(id) DO UPDATE SET
-                   project_id = excluded.project_id,
                    name       = excluded.name,
                    is_enabled = CASE
                      WHEN project_scripts.body = excluded.body THEN project_scripts.is_enabled
@@ -422,7 +410,6 @@ pub(super) fn apply_bundle(
             )?;
         }
 
-        let mut credential_counter: u64 = 0;
         let mut written_bindings = 0usize;
         for t in &bundle.tool_bindings {
             let workspace_id = &t.workspace_id;
@@ -436,8 +423,7 @@ pub(super) fn apply_bundle(
                 BindingPlan::KeepHost(_) => continue,
                 BindingPlan::Update { credential_id } => credential_id,
                 BindingPlan::Create => {
-                    credential_counter += 1;
-                    let id = format!("integration-credential-import-{now_ms}-{credential_counter}");
+                    let id = format!("integration-credential-import-{}", fresh_id(conn)?);
                     conn.execute(
                         "INSERT INTO integration_credentials (id, provider, label, account, created_at, updated_at)
                          VALUES (?1, ?2, ?3, '', ?4, ?4)",
@@ -458,11 +444,7 @@ pub(super) fn apply_bundle(
                    config     = excluded.config,
                    updated_at = excluded.updated_at",
                 rusqlite::params![
-                    format!(
-                        "integration-binding:{workspace_id}:{}:{}",
-                        project_id.unwrap_or_default(),
-                        t.provider
-                    ),
+                    format!("integration-binding:{}", fresh_id(conn)?),
                     workspace_id,
                     project_id,
                     t.provider,
@@ -474,25 +456,13 @@ pub(super) fn apply_bundle(
             written_bindings += 1;
         }
 
-        let setting_pairs: &[(&str, Option<&str>)] = &[
-            (
-                "editor.binary",
-                editor_binary_to_import(&bundle.app_preferences),
-            ),
-            (
-                "providers.hiddenModels",
-                bundle.app_preferences.hidden_models_json.as_deref(),
-            ),
-        ];
-        for (key, val) in setting_pairs {
-            if let Some(v) = val {
-                conn.execute(
-                    "INSERT INTO settings (key, value, updated_at)
-                     VALUES (?1, ?2, ?3)
-                     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
-                    rusqlite::params![key, v, now_ms],
-                )?;
-            }
+        for (key, value) in preferences_to_import(&bundle.app_preferences) {
+            conn.execute(
+                "INSERT INTO settings (key, value, updated_at)
+                 VALUES (?1, ?2, ?3)
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+                rusqlite::params![key, value, now_ms],
+            )?;
         }
 
         Ok(ImportStats {

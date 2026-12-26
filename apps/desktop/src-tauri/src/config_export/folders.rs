@@ -1,5 +1,6 @@
 use crate::config_export::bundle::{ConfigBundle, ProjectBundle};
 use crate::config_export::convert::{normalized_root_path, workspace_projects};
+use crate::config_export::rows::fresh_id;
 use rusqlite::Connection;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -10,6 +11,7 @@ use std::path::Path;
 pub struct FolderHolder {
     pub workspace_name: String,
     pub is_disconnected: bool,
+    pub is_removed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,25 +69,24 @@ struct Wanted<'a> {
 fn saved_folders(conn: &Connection) -> Result<Vec<SavedFolder>, rusqlite::Error> {
     conn.prepare(
         "SELECT p.id, p.root_path, p.workspace_id, w.name,
-                p.disconnected_at IS NOT NULL OR w.disconnected_at IS NOT NULL OR w.deleted_at IS NOT NULL
+                w.disconnected_at IS NOT NULL OR w.deleted_at IS NOT NULL,
+                p.disconnected_at IS NOT NULL
          FROM projects p JOIN workspaces w ON w.id = p.workspace_id",
     )?
     .query_map([], |row| {
+        let is_disconnected = row.get(4)?;
         Ok(SavedFolder {
             id: row.get(0)?,
             root_path: row.get(1)?,
             workspace_id: row.get(2)?,
             holder: FolderHolder {
                 workspace_name: row.get(3)?,
-                is_disconnected: row.get(4)?,
+                is_disconnected,
+                is_removed: !is_disconnected && row.get(5)?,
             },
         })
     })?
     .collect()
-}
-
-fn fresh_id(conn: &Connection) -> Result<String, rusqlite::Error> {
-    conn.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))
 }
 
 fn plan_of(
@@ -149,6 +150,7 @@ fn claimed_plan(claim: &Claim, workspace_id: &str) -> FolderPlan {
     FolderPlan::Held(FolderHolder {
         workspace_name: claim.workspace_name.clone(),
         is_disconnected: false,
+        is_removed: false,
     })
 }
 
@@ -200,7 +202,10 @@ pub(super) fn plan_folders(
     Ok(planned)
 }
 
-pub(super) fn follow_folders(bundle: &mut ConfigBundle, planned: &[PlannedFolder]) {
+pub(super) fn follow_folders(
+    bundle: &mut ConfigBundle,
+    planned: &[PlannedFolder],
+) -> HashSet<String> {
     let left_out: HashSet<&str> = planned
         .iter()
         .filter(|folder| folder.plan.is_left_out())
@@ -230,6 +235,7 @@ pub(super) fn follow_folders(bundle: &mut ConfigBundle, planned: &[PlannedFolder
             binding.project_id = Some(id.to_string());
         }
     }
+    landed.values().map(|id| id.to_string()).collect()
 }
 
 #[derive(Debug, Serialize)]

@@ -253,6 +253,26 @@ describe('backup import', () => {
     );
   });
 
+  it('starts on a new workspace when only the name is the same', async () => {
+    const store = harness();
+    const preview = await h.configImportPreview();
+    h.configImportPreview.mockResolvedValue({
+      ...preview,
+      workspaceMatches: [
+        {
+          bundleId: 'w-1',
+          name: 'Harborline',
+          existingId: 'here',
+          isNameOnly: true,
+          action: 'add',
+        },
+      ],
+    });
+    await chooseBackupImportFile(store.set, store.get)();
+
+    expect(store.state.backupImportWorkspaceTargets).toEqual({ 'w-1': null });
+  });
+
   it('asks for a new workspace, and previews it, when the person picks Add', async () => {
     const store = harness();
     await offerMerge();

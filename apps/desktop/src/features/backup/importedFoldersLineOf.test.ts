@@ -28,7 +28,7 @@ const lineOf = ({ unresolved, held = [] }: LineParams) =>
 
 const heldIn = (workspaceName: string): HeldFolder => ({
   name: 'payments-api',
-  holder: { workspaceName, isDisconnected: false },
+  holder: { workspaceName, isDisconnected: false, isRemoved: false },
 });
 
 describe('what an import says about its folders', () => {
@@ -40,7 +40,14 @@ describe('what an import says about its folders', () => {
     expect(lineOf({ unresolved: 1 })).toBe("1 folder of the backup isn't on this Mac.");
     expect(lineOf({ unresolved: 1, held: [heldIn('Mine')] })).toBe('payments-api stays in Mine.');
     expect(lineOf({ unresolved: 4, held: [heldIn('Mine'), heldIn('Cascadia')] })).toBe(
-      "2 folders of the backup aren't on this Mac. 2 folders stay in the workspaces that have them.",
+      "2 folders of the backup aren't on this Mac. 2 folders stay out: they belong to other workspaces.",
+    );
+  });
+
+  it('tells a folder that was removed from one of a disconnected workspace', () => {
+    const holder = { workspaceName: 'Mine', isDisconnected: false, isRemoved: true };
+    expect(lineOf({ unresolved: 1, held: [{ name: 'payments-api', holder }] })).toBe(
+      'payments-api was removed from Mine and stays out.',
     );
   });
 });

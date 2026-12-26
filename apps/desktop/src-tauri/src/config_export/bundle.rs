@@ -1,3 +1,4 @@
+use crate::settings_overrides::EMPTY_VALUES;
 use serde::{Deserialize, Serialize};
 
 pub(super) const SCHEMA_VERSION: u32 = 3;
@@ -269,11 +270,27 @@ pub struct AppPreferencesBundle {
     pub hidden_models_json: Option<String>,
 }
 
-pub(super) fn editor_binary_to_import(prefs: &AppPreferencesBundle) -> Option<&str> {
+fn editor_binary_to_import(prefs: &AppPreferencesBundle) -> Option<&str> {
     prefs
         .editor_binary
         .as_deref()
         .or(prefs.editor_default.as_deref())
+}
+
+pub(super) fn preferences_to_import(
+    preferences: &AppPreferencesBundle,
+) -> Vec<(&'static str, &str)> {
+    [
+        ("editor.binary", editor_binary_to_import(preferences)),
+        (
+            "providers.hiddenModels",
+            preferences.hidden_models_json.as_deref(),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(key, value)| Some((key, value?)))
+    .filter(|(_, value)| !EMPTY_VALUES.contains(value))
+    .collect()
 }
 
 #[derive(Debug, Serialize, Deserialize)]

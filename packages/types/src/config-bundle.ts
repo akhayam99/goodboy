@@ -178,6 +178,7 @@ export type ConfigBundleImportStats = Readonly<{
 export type FolderHolder = Readonly<{
   workspaceName: string;
   isDisconnected: boolean;
+  isRemoved: boolean;
 }>;
 
 export type HeldFolder = Readonly<{
@@ -259,6 +260,9 @@ export type WorkspaceMatch = Readonly<{
   name: string;
   existingId: string | null;
   isDisconnected: boolean;
+  isNameOnly: boolean;
+  hasReplacedSettings: boolean;
+  hasReplacedRules: boolean;
   action: WorkspaceMatchAction;
 }>;
 

@@ -4,6 +4,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import type { ImportWorkspaceTargets } from '../../../settings/config-export';
 import type { WildcardConsentParams } from '../../wildcardConsent';
 import { importFolderLineOf } from './importFolderLineOf';
+import { importWorkspaceLineOf } from './importWorkspaceLineOf';
 import { ImportAllowRules } from './ImportAllowRules';
 import { ImportKeptHosts } from './ImportKeptHosts';
 import { ImportScripts } from './ImportScripts';
@@ -17,6 +18,7 @@ const GROUP_LABEL: Readonly<Record<string, string>> = {
   budgetRules: NAMES.spendCaps,
   scripts: 'Scripts',
   toolBindings: 'Linked integrations',
+  appPreferences: 'App preferences',
 };
 
 type Props = {
@@ -75,12 +77,18 @@ export const ImportPreviewSection = ({
       <ul className="flex flex-col gap-2">
         {preview.workspaceMatches.map((match) => {
           const chosenTarget = workspaceTargets[match.bundleId] ?? null;
+          const line = importWorkspaceLineOf({ match, targetId: chosenTarget });
           return (
             <li
               key={match.bundleId}
               className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-2"
             >
-              <span className="text-meta text-foreground">{match.name}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-meta text-foreground">{match.name}</span>
+                {line === null ? null : (
+                  <span className="text-meta text-muted-foreground">{line}</span>
+                )}
+              </span>
               <span className="flex items-center gap-2">
                 {match.existingId !== null && (
                   <Button

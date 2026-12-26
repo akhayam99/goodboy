@@ -163,6 +163,7 @@ fn holder(workspace_name: &str, is_disconnected: bool) -> FolderHolder {
     FolderHolder {
         workspace_name: workspace_name.to_string(),
         is_disconnected,
+        is_removed: false,
     }
 }
 
