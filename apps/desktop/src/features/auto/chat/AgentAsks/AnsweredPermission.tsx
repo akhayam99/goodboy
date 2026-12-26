@@ -1,3 +1,4 @@
+import { onceReachOf } from '@goodboy/core/permissions';
 import { useEffect, useState } from 'react';
 import type { AgentId, TurnEvent } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
@@ -19,6 +20,7 @@ type FindParams = {
 
 type WordParams = {
   readonly decision: Decision;
+  readonly isOneCall: boolean;
 };
 
 const RULES: ReadonlySet<string> = new Set(['session', 'workspace', 'project', 'global']);
@@ -36,13 +38,14 @@ const decisionIn = ({ events, toolUseId }: FindParams): Decision | null => {
   return null;
 };
 
-const answerWordOf = ({ decision }: WordParams): string => {
+const answerWordOf = ({ decision, isOneCall }: WordParams): string => {
   if (decision.decision === 'deny') {
     return 'You denied';
   }
-  return decision.scope !== undefined && RULES.has(decision.scope)
-    ? 'You always allow'
-    : 'You allowed once';
+  if (decision.scope !== undefined && RULES.has(decision.scope)) {
+    return 'You always allow';
+  }
+  return isOneCall ? 'You allowed once' : 'You allowed';
 };
 
 export const AnsweredPermission = ({ agentId, item }: Props) => {
@@ -56,12 +59,13 @@ export const AnsweredPermission = ({ agentId, item }: Props) => {
   if (decision === null || decision.decidedBy !== 'user') {
     return null;
   }
+  const isOneCall = onceReachOf({ toolName, input, isReadOnly: true }) === 'call';
   const subject = permissionSubjectOf({ toolName, input }) ?? toolName;
   return (
     <DecisionLine
       id={`permission:${toolUseId}`}
       kind={decision.decision === 'allow' ? 'done' : 'declined'}
-      text={answerWordOf({ decision })}
+      text={answerWordOf({ decision, isOneCall })}
       note={subject}
       look="row"
       body={<DecisionCommand command={subject} />}

@@ -81,7 +81,7 @@ const software = () => {
       latest === undefined ? undefined : `${SITE.origin}${SITE.release(latest.version)}`,
     downloadUrl: Object.values(BUILD_ASSET_URLS),
     installUrl: `${SITE.origin}/#install`,
-    image: `${SITE.origin}/og-image.png`,
+    image: `${SITE.origin}/og-image.jpg`,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     author: PERSON,
     publisher: { '@id': ORGANIZATION_ID },

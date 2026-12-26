@@ -10,6 +10,7 @@ export type DecisionQuiet = Readonly<{
   isNo?: boolean;
   isBusy?: boolean;
   isDisabled?: boolean;
+  isFilled?: boolean;
   onSelect: () => void;
 }>;
 
@@ -19,6 +20,7 @@ export type DecisionMain = Readonly<{
   busyLabel?: string;
   isBusy: boolean;
   isDisabled: boolean;
+  isGray?: boolean;
 }>;
 
 type Props = {
@@ -44,7 +46,10 @@ export const DecisionActs = ({
     main === null ? null : (
       <Button
         size="sm"
-        {...actionButtonLookOf({ verb: main.verb ?? main.label, variant: 'primary' })}
+        {...actionButtonLookOf({
+          verb: main.verb ?? main.label,
+          variant: main.isGray === true ? 'secondary' : 'primary',
+        })}
         isBusy={main.isBusy}
         {...(main.busyLabel !== undefined && { busyLabel: main.busyLabel })}
         disabled={main.isDisabled}
@@ -55,7 +60,10 @@ export const DecisionActs = ({
         <span className="min-w-0 truncate">{main.label}</span>
         {isKeyShown ? (
           <span data-decision-key="" className={cn('inline-flex', !isKeyLive && 'invisible')}>
-            <KeyHint keys={formatCombo({ combo: 'Enter' })} isOnTone={!main.isDisabled} />
+            <KeyHint
+              keys={formatCombo({ combo: 'Enter' })}
+              isOnTone={!main.isDisabled && main.isGray !== true}
+            />
           </span>
         ) : null}
       </Button>
@@ -64,7 +72,10 @@ export const DecisionActs = ({
     <Button
       key={act.label}
       size="sm"
-      {...actionButtonLookOf({ verb: act.verb ?? act.label, variant: 'quiet' })}
+      {...actionButtonLookOf({
+        verb: act.verb ?? act.label,
+        variant: act.isFilled === true ? 'primary' : 'quiet',
+      })}
       isFlush={isChoice && index === 0}
       isBusy={act.isBusy === true}
       disabled={act.isDisabled === true}

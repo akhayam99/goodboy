@@ -37,6 +37,13 @@ If you stop halfway, the Board says where you were, and **Go on** takes you back
 
 You see the official command first, and it runs only when you press **Install**. After you sign in, the page shows your account, your plan and how much of the week is left. You don't need Node any more.
 
+#### Allow a command
+<!-- gb area=agents -->
+
+You see the whole command, its folder and its branch before you can allow it. A long one shows its start and its end, and asks for **Show all** first. A change to a file shows the lines that change.
+
+**Allow and continue** covers that one command and asks again for the next. Where only the whole tool can be allowed, the button says it lasts until the turn ends.
+
 #### Import a backup
 <!-- gb area=settings -->
 

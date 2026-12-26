@@ -246,6 +246,10 @@ and diff refresh, and discards late results after its source changes.
 
 ## Identifier peek
 
+`worktree_keeps_change` (`apps/desktop/src-tauri/src/worktree/keeps_change.rs`)
+says if Git would show a change to a file: inside the folder with links followed,
+not ignored, not in `.git`. The permission cards read it.
+
 `worktree_grep_word` (`apps/desktop/src-tauri/src/worktree/grep.rs`) backs the
 double click on a name in a diff line.
 

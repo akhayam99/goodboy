@@ -50,6 +50,13 @@ type RenderParams = {
   readonly port: AskAnswerPort;
 };
 
+const allowReady = (): Promise<HTMLElement> =>
+  waitFor(() => {
+    const allow = screen.getByRole('button', { name: 'Allow nock@14.0.1' });
+    expect(allow.hasAttribute('disabled')).toBe(false);
+    return allow;
+  });
+
 const renderDock = ({ view, port }: RenderParams) => {
   registerAskAnswerPort({ port });
   useAppStore.setState({
@@ -71,6 +78,33 @@ describe('the asks of the Lead in the chat', () => {
     screen.getByRole('button', { name: 'Allow nock@14.0.1' });
     screen.getByRole('button', { name: 'Do it without' });
     expect(document.querySelectorAll('[data-decision] button')).toHaveLength(2);
+  });
+
+  it('draws the asked package with the one block that shows what will run', () => {
+    renderDock({
+      view: workLeadDependencyView(),
+      port: vi.fn<AskAnswerPort>(async () => 'allowed'),
+    });
+    expect(screen.getByRole('group', { name: 'What will run' }).textContent).toContain(
+      'nock@14.0.1',
+    );
+  });
+
+  it('holds a long subject back until Show all, and keeps the other answer', async () => {
+    const view = workLeadDependencyView();
+    const subject = Array.from({ length: 13 }, (_, index) => `package-${index}@1.0.0`).join('\n');
+    const port = vi.fn<AskAnswerPort>(async () => 'allowed');
+    renderDock({
+      view: { ...view, grantAsks: (view.grantAsks ?? []).map((ask) => ({ ...ask, subject })) },
+      port,
+    });
+    expect(screen.queryByRole('button', { name: /^Allow/ })).toBeNull();
+    screen.getByRole('button', { name: 'Do it without' });
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 13 lines' }));
+    const allow = screen.getByRole('button', { name: /^Allow/ });
+    await waitFor(() => expect(allow.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(allow);
+    await waitFor(() => expect(port).toHaveBeenCalledTimes(1));
   });
 
   it('leaves the push to its row in the chat and draws only the pull request ask', () => {
@@ -128,7 +162,7 @@ describe('the asks of the Lead in the chat', () => {
     const port = vi.fn<AskAnswerPort>(async () => 'allowed');
     renderDock({ view: workLeadDependencyView(), port });
 
-    const allow = screen.getByRole('button', { name: 'Allow nock@14.0.1' });
+    const allow = await allowReady();
     fireEvent.click(allow);
     fireEvent.click(allow);
     await waitFor(() => expect(port).toHaveBeenCalledTimes(1));
@@ -158,7 +192,7 @@ describe('the asks of the Lead in the chat', () => {
       }),
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Allow nock@14.0.1' }));
+    fireEvent.click(await allowReady());
 
     await screen.findByText('The database is locked.');
   });

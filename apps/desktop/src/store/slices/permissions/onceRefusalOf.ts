@@ -1,6 +1,7 @@
 import { exactGrantOf, oncePatternText, toolClassOf } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../store';
+import { isCutInput } from './isCutInput';
 import { shownToolModeOf } from './shownToolModeOf';
 
 type ReadOnlyParams = {
@@ -19,6 +20,9 @@ type Params = ReadOnlyParams & {
 
 const NO_TARGET =
   "This request doesn't say what it would act on, so you can't allow it. Deny it and tell the agent why.";
+
+const CUT =
+  "Goodboy kept only a part of this request, so you can't allow it. Deny it and ask the agent for a shorter one.";
 
 const READ_ONLY =
   "You can't allow this one while the session is Read only. Run it in the terminal, or switch the session to Ask first.";
@@ -41,11 +45,15 @@ export const onceRefusalOf = ({
   toolName,
   input,
 }: Params): string | null => {
+  if (isCutInput({ input })) {
+    return CUT;
+  }
   const grant = oncePatternText({ toolName, input });
   if (grant === null) {
     return NO_TARGET;
   }
-  if (exactGrantOf({ grant }) === null || toolClassOf({ toolName }) === 'read') {
+  const toolClass = toolClassOf({ toolName });
+  if (exactGrantOf({ grant }) === null || toolClass === 'read' || toolClass === 'other') {
     return null;
   }
   return isReadOnlyAgent({ state, sessionId, agentId }) ? READ_ONLY : null;
