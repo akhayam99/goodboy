@@ -106,6 +106,7 @@ export const CreateReviewForm = ({
   const { showToast } = useToast();
   const repo = useSessionRepo({ sessionId, mountId });
   const branch = repo?.branch ?? null;
+  const projectId = repo?.projectId ?? null;
   const scribeMountId = mountId ?? repo?.mountId ?? null;
   const job = useScribeJob({ mountId: scribeMountId });
   const requestScribe = useAppStore((state) => state.requestScribe);
@@ -161,10 +162,10 @@ export const CreateReviewForm = ({
   const linkedTasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
   const references = useMemo(
     () =>
-      closingIssueReferences({ tasks: linkedTasks, branch, body }).filter(
+      closingIssueReferences({ tasks: linkedTasks, projectId, branch, body }).filter(
         (reference) => !dismissed.includes(reference.number),
       ),
-    [body, branch, dismissed, linkedTasks],
+    [body, branch, dismissed, linkedTasks, projectId],
   );
 
   const statusTargets = useMemo(

@@ -49,6 +49,7 @@ export const ResolvesProperty = ({ sessionId, mountId, pr, view, canEdit }: Prop
   const externalTasks = useAppStore((s) => s.sessionExternalTasks[sessionId] ?? EMPTY_ARRAY);
   const repo = useSessionRepo({ sessionId, mountId });
   const branch = repo?.branch ?? null;
+  const projectId = repo?.projectId ?? null;
 
   const rows = useMemo<ReadonlyArray<Resolved>>(() => {
     if (linkedIssues.length > 0) {
@@ -67,10 +68,11 @@ export const ResolvesProperty = ({ sessionId, mountId, pr, view, canEdit }: Prop
     const linked = new Set(linkedIssues.map((issue) => issue.number));
     return closingIssueReferences({
       tasks: externalTasks.filter((task) => task.provider === 'github'),
+      projectId,
       branch,
       body: pr.body,
     }).filter((reference) => !linked.has(reference.number));
-  }, [branch, externalTasks, linkedIssues, pr.body]);
+  }, [branch, externalTasks, linkedIssues, pr.body, projectId]);
 
   const hasGithubTasks = externalTasks.some((task) => task.provider === 'github');
   const action =

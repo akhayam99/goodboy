@@ -14,6 +14,8 @@ import {
   brandId,
   type AgentId,
   type AutoTreeId,
+  type MountId,
+  type ProjectId,
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -88,6 +90,44 @@ const valueOf = async (params: Ask): Promise<unknown> => {
 
 const labelsOf = (result: ResolveResult): ReadonlyArray<string> =>
   result.kind === 'clarify' ? result.candidates.map((candidate) => candidate.label) : [];
+
+describe('which folder, when two projects have a branch with the same name', () => {
+  const BRANCH = 'nw/webhook-retry';
+
+  beforeEach(() => {
+    const [view] = store.getState().sessionMounts[fx.s2.id] ?? [];
+    const [project] = fx.state.projects ?? [];
+    if (view === undefined || project === undefined) {
+      throw new Error('the fixture has no folder');
+    }
+    const relay = {
+      ...project,
+      id: brandId<ProjectId>({ value: 'project-notify-relay' }),
+      name: 'notify-relay',
+    };
+    store.setState({
+      projects: [...(fx.state.projects ?? []), relay],
+      sessionMounts: {
+        [fx.s2.id]: [
+          { ...view, branch: BRANCH },
+          {
+            ...view,
+            id: brandId<MountId>({ value: 'mount-notify-relay' }),
+            projectId: relay.id,
+            mountName: 'notify-relay',
+            branch: BRANCH,
+          },
+        ],
+      },
+    });
+  });
+
+  it.each(['read', 'confirm'] as const)('asks which one, for a %s', async (risk) => {
+    const result = await ask({ kind: 'mount', raw: { spoken: 'webhook retry' }, risk });
+
+    expect(labelsOf(result)).toHaveLength(2);
+  });
+});
 
 describe('which session, when many share a word', () => {
   const sync = (day: number) =>
