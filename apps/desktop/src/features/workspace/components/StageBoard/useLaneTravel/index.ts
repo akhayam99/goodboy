@@ -158,5 +158,20 @@ export const useLaneTravel = ({ byStage, resetKey, containerRef }: Params): Read
     return () => container.removeEventListener('scroll', remeasure, { capture: true });
   }, [containerRef, isTracking]);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (container === null || !isTracking || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const cards = [...container.querySelectorAll<HTMLElement>('[data-select-id]')];
+    const observer = new ResizeObserver(() => {
+      if (cards.every((card) => card.getAnimations().length === 0)) {
+        boxes.current = measureCards({ container });
+      }
+    });
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [containerRef, isTracking, laneOf]);
+
   return travelers;
 };
