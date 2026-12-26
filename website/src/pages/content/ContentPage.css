@@ -566,13 +566,16 @@
 
   .cpSide {
     position: sticky;
-    top: var(--nav-height);
+    top: calc(var(--nav-height) + 20px);
     display: block;
     align-self: start;
-    max-height: calc(100vh - var(--nav-height));
-    padding: 80px 0 48px;
+    max-height: calc(100vh - var(--nav-height) - 20px);
+    margin-top: 80px;
+    padding-bottom: 48px;
     overflow-y: auto;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
   }
 
   .cpLayout[data-nav] .display {

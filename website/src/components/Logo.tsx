@@ -16,6 +16,6 @@ export const Logo = ({ href = '/' }: Props) => (
     >
       <DogMascot size={TILE_PX * MARK_SCALE} color="#fff" />
     </span>
-    Goodboy
+    <span className="logoWord">Goodboy</span>
   </a>
 );

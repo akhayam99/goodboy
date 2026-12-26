@@ -24,30 +24,32 @@ export const FeaturesPage = () => {
   return (
     <>
       <Nav current="features" />
-      <main id="main" className="featuresPage underSky">
-        <Landscape time="morn" kind="band" isPriority />
-        <div className="shell">
-          <div className="ftIntro">
-            <Statement
-              headingId="features-title"
-              eyebrow="All features"
-              eyebrowKind="page"
-              heading="Everything Goodboy does"
-              lead="From your first setup to cleaning up old folders, one step after the other."
-              level={1}
-            >
-              <div className="ctaRow ftHeadLinks">
-                <StarButton location="features" variant="touch" />
-                <a className="refLink" href={SITE.docs}>
-                  Full reference
-                </a>
-                {LATEST_VERSION === '' ? null : (
-                  <a className="refLink" href={SITE.release(LATEST_VERSION)}>
-                    New in {LATEST_VERSION}
+      <main id="main" className="featuresPage">
+        <div className="underSky">
+          <Landscape time="morn" kind="band" isPriority />
+          <div className="shell">
+            <div className="ftIntro">
+              <Statement
+                headingId="features-title"
+                eyebrow="All features"
+                eyebrowKind="page"
+                heading="Everything Goodboy does"
+                lead="From your first setup to cleaning up old folders, one step after the other."
+                level={1}
+              >
+                <div className="ctaRow ftHeadLinks">
+                  <StarButton location="features" variant="touch" />
+                  <a className="refLink" href={SITE.docs}>
+                    Full reference
                   </a>
-                )}
-              </div>
-            </Statement>
+                  {LATEST_VERSION === '' ? null : (
+                    <a className="refLink" href={SITE.release(LATEST_VERSION)}>
+                      New in {LATEST_VERSION}
+                    </a>
+                  )}
+                </div>
+              </Statement>
+            </div>
           </div>
         </div>
         <ClusterRail items={RAIL} />

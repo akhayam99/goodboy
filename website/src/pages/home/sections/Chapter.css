@@ -3,6 +3,17 @@
   top: min(var(--nav-height), 100svh - var(--card-height) - 8px);
 }
 
+@media (max-width: 1023px) {
+  .chapters[data-stacked] {
+    grid-auto-rows: 1fr;
+  }
+
+  .chapter {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
 .chapterHead {
   display: grid;
   gap: 12px;

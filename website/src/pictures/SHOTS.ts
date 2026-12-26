@@ -13,31 +13,31 @@ export const SHOTS = {
   hero: {
     width: 2560,
     height: 1760,
-    phone: { width: 800, height: 816 },
-    alt: 'A Goodboy session where agents from Cursor, Copilot, OpenCode and Moonshot work on one task',
+    phone: { width: 800, height: 1132 },
+    alt: 'A Goodboy session where agents from five providers work on one task, and a failed test already has its fix on the way',
   },
   start: {
     width: 2080,
     height: 1034,
-    phone: { width: 800, height: 1208 },
+    phone: { width: 800, height: 682 },
     alt: 'A Linear issue open in Goodboy, with the Start button',
   },
   plan: {
     width: 2080,
     height: 1116,
-    phone: { width: 800, height: 1168 },
+    phone: { width: 800, height: 756 },
     alt: 'The Lead asks you to approve a plan with three steps',
   },
   run: {
     width: 2080,
-    height: 1082,
-    phone: { width: 800, height: 1448 },
-    alt: 'Seven agents of one task, each on a different model, with what they are doing',
+    height: 1124,
+    phone: { width: 800, height: 738 },
+    alt: 'Eight agents of one task, each on its own model: five are done, two are working and one test failed',
   },
   fix: {
     width: 2080,
     height: 1260,
-    phone: { width: 800, height: 934 },
+    phone: { width: 800, height: 734 },
     alt: 'A comment on a line of the change, with the fix ready to apply under it',
   },
   board: {
@@ -48,20 +48,20 @@ export const SHOTS = {
   },
   models: {
     width: 2080,
-    height: 1576,
-    phone: { width: 800, height: 976 },
+    height: 1516,
+    phone: { width: 800, height: 956 },
     alt: 'Heavy, standard and light models from eight providers, each with a switch',
   },
   order: {
     width: 2080,
     height: 1650,
-    phone: { width: 800, height: 1072 },
+    phone: { width: 800, height: 1012 },
     alt: 'Eight providers in order, with the first one at its limit',
   },
   meeting: {
     width: 2080,
     height: 1368,
-    phone: { width: 800, height: 1540 },
+    phone: { width: 800, height: 1424 },
     alt: 'A week in the calendar beside the report of a call',
   },
   browser: {
@@ -73,6 +73,7 @@ export const SHOTS = {
   context: {
     width: 2080,
     height: 1462,
+    phone: { width: 800, height: 400 },
     alt: 'The goal and the decisions every agent of a session reads',
   },
   storage: {
@@ -82,8 +83,9 @@ export const SHOTS = {
   },
   graph: {
     width: 2080,
-    height: 1306,
-    alt: 'The agents of a run in order, with one open to show its model',
+    height: 1170,
+    phone: { width: 800, height: 864 },
+    alt: 'The agents of a run in order, with the one that failed open to show why',
   },
   spend: {
     width: 2080,

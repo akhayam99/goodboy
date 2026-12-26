@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 const SHIFT_PROPERTY = '--nav-shift';
+const DOCK_PROPERTY = '--rail-dock';
+const DOCKED_ATTRIBUTE = 'data-rail-docked';
 const NAV_HEIGHT_PX = 76;
-const STUCK_TOP_PX = 12;
+const DOCK_START_PX = 160;
 
 export const usePushedNav = () => {
   const markRef = useRef<HTMLDivElement>(null);
-  const [isStuck, setIsStuck] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -19,8 +20,10 @@ export const usePushedNav = () => {
       }
       const { top } = mark.getBoundingClientRect();
       const shift = Math.min(0, Math.max(-NAV_HEIGHT_PX, top - NAV_HEIGHT_PX));
+      const travelled = (DOCK_START_PX - top) / (DOCK_START_PX - NAV_HEIGHT_PX);
       root.style.setProperty(SHIFT_PROPERTY, `${shift}px`);
-      setIsStuck(top <= STUCK_TOP_PX);
+      root.style.setProperty(DOCK_PROPERTY, Math.min(1, Math.max(0, travelled)).toFixed(3));
+      root.toggleAttribute(DOCKED_ATTRIBUTE, travelled >= 0.5);
     };
     const schedule = () => {
       if (frame === 0) {
@@ -35,8 +38,10 @@ export const usePushedNav = () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       root.style.removeProperty(SHIFT_PROPERTY);
+      root.style.removeProperty(DOCK_PROPERTY);
+      root.removeAttribute(DOCKED_ATTRIBUTE);
     };
   }, []);
 
-  return { markRef, isStuck };
+  return markRef;
 };

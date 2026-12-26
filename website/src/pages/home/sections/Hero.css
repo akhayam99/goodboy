@@ -39,8 +39,9 @@
 }
 
 .heroCtas .btn {
+  min-width: 212px;
   height: 48px;
-  padding: 0 24px;
+  padding: 0 20px;
   font: 560 16px/20px var(--sans);
 }
 

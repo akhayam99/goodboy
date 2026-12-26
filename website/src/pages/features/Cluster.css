@@ -1,4 +1,5 @@
 .ftCluster {
+  position: relative;
   min-width: 0;
   scroll-margin-top: 40px;
 }
