@@ -16,3 +16,11 @@
 .navVeil[data-shown] {
   opacity: 1;
 }
+
+@media (max-width: 860px), (hover: none) and (pointer: coarse) {
+  .navVeil {
+    background: rgb(11 15 20 / 0.82);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
