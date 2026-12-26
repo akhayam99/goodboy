@@ -45,26 +45,26 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.session',
     description:
-      'One session, the one on screen when none is given: stage, whether its Lead is working or finished, agents with state, the branch of each project, the scripts that run or ended, cost, linked task, pull request with checks, next step.',
+      'One session, the one on screen when none is given: stage, Lead and agents with state, branches, scripts, cost, linked task, pull request with checks, next step.',
     args: [SESSION_ARG],
   }),
   look({
     name: 'look.pullRequest',
     description:
-      'One pull request: every check with state, review state, mergeable, age of the data.',
+      'One pull request: its description, every check with state, review state, mergeable, age.',
     args: [PR_ARG],
   }),
   look({
     name: 'look.board',
-    description: 'The board: columns and the cards in each.',
+    description: 'The board: cards in each column.',
   }),
   look({
     name: 'look.tasks',
-    description: 'Tracker tasks assigned to the developer, newest first.',
+    description: 'Tracker tasks assigned to them, newest first.',
   }),
   look({
     name: 'look.calendar',
-    description: 'Calendar events in a range.',
+    description: 'Calendar events of a range.',
     args: [
       toolArgOf({
         name: 'range',
@@ -76,17 +76,16 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   }),
   look({
     name: 'look.settings',
-    description: 'Current value and allowed values of the settings that have a list of choices.',
+    description: 'Current and allowed values of the settings with a list of choices.',
   }),
   look({
     name: 'look.watches',
-    description:
-      'What the developer is waiting for: each open watch, what happens then, when it ends.',
+    description: 'Each open watch: what it waits for, what happens then, when it ends.',
   }),
   look({
     name: 'look.terminals',
     description:
-      'Every open terminal tab with a handle: name, owner (workspace, session or folder), which one is in front, whether its shell is at the prompt, a program runs or a program waits for input.',
+      'Every open terminal tab with a handle: name, owner, which one is in front, whether its shell is free, busy or waits for input.',
   }),
   look({
     name: 'look.projects',
@@ -96,13 +95,25 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.guide',
     description:
-      'How Goodboy works: searches its guide by a few English words and gives up to three sections, each with the handle of its page. The only source for what the app can do, what a part is for and where something is.',
+      'How Goodboy works: searches its guide by a few English words and gives up to three sections, each with the handle of its page. The only source for what the app can do and where something is.',
     args: [toolArgOf({ name: 'query', shape: 'text' })],
   }),
   look({
     name: 'look.ports',
+    description: 'The ports in use on this computer: process, kind, project and session.',
+  }),
+  look({
+    name: 'look.workflows',
+    description: 'The saved workflows of the workspace: count, names.',
+  }),
+  look({
+    name: 'look.usage',
     description:
-      'The ports in use on this computer: process, kind (server, script, terminal, agent), project and session.',
+      'Plan usage of each provider (tokens, quota): how much is used and when it resets.',
+  }),
+  look({
+    name: 'look.storage',
+    description: 'Free disk space and what Goodboy uses.',
   }),
   look({
     name: 'look.checkLog',

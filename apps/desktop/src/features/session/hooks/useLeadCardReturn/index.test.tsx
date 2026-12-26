@@ -12,6 +12,7 @@ import { agentPlace } from '../../../../store/slices/navigation/place';
 import { RELEASE_FOLLOW_EVENT } from '../../../chat/releaseFollowEvent';
 import { aDelegation, aView } from '../../../auto/testing/autoViewFixtures';
 import { AutoDelegationLines } from '../../../auto/chat/AutoDelegationLines';
+import { AutoTurnCard } from '../../../auto/chat/AutoTurnCard';
 import { useAutoTreeActions } from '../../../auto/chat/useAutoTreeActions';
 import { useLeadCardReturn } from '.';
 
@@ -95,7 +96,7 @@ describe('coming back to the Lead chat', () => {
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('opens the finished rows when the card is one of them', () => {
+  it('opens the folded group that holds the agent you come back from', () => {
     const view = aView({
       phase: 'done',
       delegations: Array.from({ length: 12 }, (_, index) =>
@@ -109,17 +110,25 @@ describe('coming back to the Lead chat', () => {
     });
     const show = () =>
       render(
-        <AutoDelegationLines
+        <AutoTurnCard
           sessionId={SESSION}
           view={view}
           delegations={view.delegations}
           agents={[]}
-          onOpenChild={vi.fn()}
-          onOpenArtifact={vi.fn()}
-        />,
+          isLatest={false}
+        >
+          <AutoDelegationLines
+            sessionId={SESSION}
+            view={view}
+            delegations={view.delegations}
+            agents={[]}
+            onOpenChild={vi.fn()}
+            onOpenArtifact={vi.fn()}
+          />
+        </AutoTurnCard>,
       );
     show();
-    screen.getByRole('button', { name: /finished$/ });
+    screen.getByRole('button', { name: /^Built it 12 agents/ });
     expect(document.querySelector(`[data-agent-card="${CHILD}"]`)).toBeNull();
     cleanup();
 

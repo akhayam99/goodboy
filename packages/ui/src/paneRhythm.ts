@@ -8,7 +8,6 @@ export const SPACE_PX = {
 export const EDGE_PX = {
   text: SPACE_PX.inset,
   actionsEnd: SPACE_PX.inset,
-  cardBleed: SPACE_PX.default,
   rowBleed: 12,
 } as const;
 
@@ -16,11 +15,11 @@ export const BOARD_LANE_GAP_PX = SPACE_PX.default;
 
 export const PANE_GROUPS_GAP_PX = SPACE_PX.section;
 
-export const BOARD_LANE_MIN_REM = 12.25;
+export const BOARD_LANE_MIN_REM = 10.5;
 
-export const BOARD_LANE_MAX_REM = 20;
+export const BOARD_LANE_MAX_REM = 24;
 
-export const BOARD_LANE_SCROLL_MIN_REM = 11;
+export const BOARD_LANE_SCROLL_MAX_REM = 12.25;
 
 export const BOARD_LANE_FADE_PX = 32;
 
@@ -64,19 +63,17 @@ export const PANE_RHYTHM = {
   property: {
     group: 'flex flex-col gap-1',
     grid: 'grid grid-cols-[88px_minmax(0,1fr)] items-start gap-x-2 gap-y-1',
-    label: 'flex h-7 items-center pl-2',
+    label: 'flex h-7 items-center',
     value: 'flex min-h-7 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-2',
     groupGap: 'gap-section',
   },
   board: {
     pad: 'px-inset pb-inset',
     laneGap: 'gap-default',
-    maxWidth: 'max-w-[103rem]',
-    lanesFive: 'grid-cols-[repeat(5,minmax(12.25rem,20rem))]',
-    lanesFour: 'grid-cols-[repeat(4,minmax(12.25rem,20rem))]',
-    lanesScroll: 'w-max grid-cols-[repeat(4,12.25rem)]',
-    lane: 'gap-tight rounded-lg bg-subtle p-2',
-    halves: 'gap-default',
+    maxWidth: 'max-w-[calc(96rem+48px)]',
+    lanes: 'grid-cols-[repeat(4,minmax(10.5rem,24rem))]',
+    lanesScroll: 'w-max grid-cols-[repeat(4,10.5rem)]',
+    lane: 'gap-tight',
     cardGap: 'gap-tight',
   },
 } as const;

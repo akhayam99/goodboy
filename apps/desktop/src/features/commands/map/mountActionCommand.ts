@@ -12,6 +12,7 @@ import { mountLabelOf } from './mountLabelOf';
 import { mountStatusPrintOf } from './mountStatusPrintOf';
 import { mountTargetOf } from './mountTargetOf';
 import { seenTextOf } from './seenTextOf';
+import { warmMountHosts } from './warmMountHosts';
 import { warmMountStatuses } from './warmMountStatuses';
 
 type MountArg = {
@@ -64,7 +65,9 @@ export const mountActionCommand = ({
   const isGuarded = risk === 'confirm';
   return {
     ...base,
-    prepare: warmMountStatuses,
+    prepare: async ({ env }) => {
+      await Promise.all([warmMountStatuses({ env }), warmMountHosts({ env })]);
+    },
     ...(isGuarded
       ? {
           seen: ({ args, state }) => {

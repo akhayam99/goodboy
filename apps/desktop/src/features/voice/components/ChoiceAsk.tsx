@@ -1,10 +1,10 @@
-import { Kbd, SelectableRow, cn } from '@goodboy/ui';
+import { ChoiceRow } from '@goodboy/ui';
 import type { VoicePorts } from '../../commands/voicePorts';
 import { useAppStore } from '../../../store';
 import { isSpokenControlOn } from '../isSpokenControlOn';
+import { NONE_OF_THESE } from '../noneOfThese';
 import { ordinalWordOf } from '../ordinalWordOf';
 import { phraseLanguageOf } from '../phraseLanguageOf';
-import { FLUSH_ROW } from './flushRow';
 import { SpokenWord } from './SpokenWord';
 
 export type ChoiceOption = {
@@ -24,6 +24,7 @@ type Props = {
   readonly isFloating?: boolean;
   readonly ports: VoicePorts;
   readonly onPick: (params: PickParams) => void;
+  readonly onRefuse: () => void;
 };
 
 export const ChoiceAsk = ({
@@ -34,6 +35,7 @@ export const ChoiceAsk = ({
   isFloating = false,
   ports,
   onPick,
+  onRefuse,
 }: Props) => {
   const word = useAppStore((state) => {
     const plan = state.voicePlan?.id === turnId ? state.voicePlan : null;
@@ -58,22 +60,23 @@ export const ChoiceAsk = ({
         className="flex min-w-0 flex-col"
       >
         {options.map((option, index) => (
-          <SelectableRow
+          <ChoiceRow
             key={`${option.label}-${index}`}
-            selected={false}
-            {...(isFloating ? {} : { role: 'option' as const, ariaSelected: false })}
-            onClick={() => onPick({ index })}
-            className={cn(FLUSH_ROW, 'h-8 min-w-0 items-center gap-tight')}
-          >
-            <Kbd look="cap">{index + 1}</Kbd>
-            <span className="min-w-0 flex-1 truncate text-ui text-foreground">{option.label}</span>
-            {option.detail === null ? null : (
-              <span className="max-w-2/5 shrink-0 truncate text-meta text-muted-foreground">
-                {option.detail}
-              </span>
-            )}
-          </SelectableRow>
+            index={index}
+            label={option.label}
+            detail={option.detail}
+            isShort
+            kind={isFloating ? 'act' : 'pick'}
+            onSelect={() => onPick({ index })}
+          />
         ))}
+        <ChoiceRow
+          index={null}
+          label={NONE_OF_THESE}
+          isShort
+          kind={isFloating ? 'act' : 'pick'}
+          onSelect={onRefuse}
+        />
       </div>
       {more > 0 ? (
         <p className="text-meta text-faint-foreground">{`${more} more in Search or run`}</p>

@@ -381,7 +381,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     open: () => openPalette(/^Workspace settings: Projects/, 'workspace settings folders'),
     lands: both(
       () => workspacePage(),
-      () => visible('textbox', 'Workspace name'),
+      () => visible('button', 'Edit details'),
     ),
   },
   {

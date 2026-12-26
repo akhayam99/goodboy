@@ -9,11 +9,17 @@ const sourceOf = ({ path }: { readonly path: string }): string =>
   readFileSync(join(REPO_ROOT, path), 'utf8');
 
 const CARD = 'apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx';
-const SIGNAL = 'apps/desktop/src/features/workspace/components/StageBoard/SignalBody.tsx';
+const NOW_LINE = 'apps/desktop/src/shared/components/BoardCard/CardNowLine.tsx';
+const META_LINE = 'apps/desktop/src/shared/components/BoardCard/CardMetaLine.tsx';
+const SHELL = 'apps/desktop/src/shared/components/BoardCard/boardCardShell.ts';
 const OPTION_ROW = 'apps/desktop/src/shared/components/AnswerOptionRow/index.tsx';
 
 describe('a Board card says its state once', () => {
-  it('never tints its quick action, the tone line is the one signal', () => {
+  it('draws one dot, on the line that says what happens now, and no tone line', () => {
+    expect(sourceOf({ path: NOW_LINE }).match(/<StatusDot /g)).toHaveLength(1);
+    for (const path of [CARD, META_LINE, SHELL]) {
+      expect(sourceOf({ path })).not.toMatch(/StatusDot|ToneBar|StatusMark/);
+    }
     expect(sourceOf({ path: CARD })).not.toMatch(/highlighted=/);
   });
 
@@ -31,10 +37,11 @@ describe('a Board card says its state once', () => {
     expect(source).not.toMatch(/opacity-0/);
   });
 
-  it('draws a closed pull request token in the quiet foreground, never red beside the line', () => {
-    expect(sourceOf({ path: SIGNAL })).toMatch(
-      /request\.state === 'closed' && 'text-muted-foreground'/,
-    );
+  it('writes a pull request number in the quiet foreground, never in a state color', () => {
+    const source = sourceOf({ path: META_LINE });
+
+    expect(source).toMatch(/text-faint-foreground/);
+    expect(source).not.toMatch(/text-(success|danger|warning|info|merged|primary)/);
   });
 });
 

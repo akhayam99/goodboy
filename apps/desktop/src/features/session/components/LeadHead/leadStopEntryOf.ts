@@ -5,11 +5,10 @@ import { NAMES } from '../../../../shared/utils/names';
 
 type Params = {
   readonly stop: ConversationStop | null;
-  readonly isAgents: boolean;
 };
 
-export const leadStopEntryOf = ({ stop, isAgents }: Params): ReadonlyArray<MenuEntry> => {
-  if (stop === null || !isAgents) {
+export const leadStopEntryOf = ({ stop }: Params): ReadonlyArray<MenuEntry> => {
+  if (stop === null) {
     return [];
   }
   const isStopping = stop.phase === 'stopping';

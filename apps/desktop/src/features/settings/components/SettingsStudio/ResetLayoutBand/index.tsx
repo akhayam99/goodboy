@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Band, Button, FieldError } from '@goodboy/ui';
 import { NAMES } from '../../../../../shared/utils/names';
+import { SettingRow } from '../SettingRow';
 import { resetShellLayout } from '../../../resetShellLayout';
 
 const HELP = 'Shows the sidebar and puts the panels back.';
@@ -13,15 +14,12 @@ export const ResetLayoutBand = () => {
   };
   return (
     <Band inset="content" label="Layout" headingLevel={2}>
-      <div className="flex min-w-0 flex-col gap-tight">
-        <p className="text-meta text-muted-foreground">{HELP}</p>
-        {error === null ? null : <FieldError id="reset-layout-error" error={error} />}
-        <div>
-          <Button variant="secondary" size="sm" onClick={reset}>
-            {NAMES.resetPanelLayout}
-          </Button>
-        </div>
-      </div>
+      <SettingRow label="Panels" help={HELP}>
+        <Button variant="secondary" size="sm" onClick={reset}>
+          {NAMES.resetPanelLayout}
+        </Button>
+      </SettingRow>
+      {error === null ? null : <FieldError id="reset-layout-error" error={error} />}
     </Band>
   );
 };

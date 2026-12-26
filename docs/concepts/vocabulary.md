@@ -211,8 +211,8 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   link in Settings. Moving a task between the session and its branches never
   says unlink (**Move to session**, **Take off project / branch**), and its
   toast names the new place. **Link work** is the single linking entry.
-- **Stop** is the one name for ending a running turn, in the dock, the right
-  click menu and Search or run; the agent header has none. While the process
+- **Stop** is the one name for ending a running turn, in the message box, the menu of
+  the head, the right click menu and Search or run. While the process
   exits it reads **Stopping**, and after 5 seconds **Still stopping** with
   **Force stop**. A button that stops more or less than the open agent names
   its scope (**Stop run**, **Stop this reply**).

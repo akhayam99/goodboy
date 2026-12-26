@@ -36,7 +36,7 @@ type ShowParams = {
 const show = async ({ id }: ShowParams): Promise<HTMLElement> => {
   const Scene = AUTO_PUSH_SCENES[id];
   render(<Scene />);
-  return screen.findByRole('group', { name: 'Force push' });
+  return screen.findByRole('list', { name: 'Agents' });
 };
 
 describe('the Auto force push scenes', () => {
@@ -47,7 +47,7 @@ describe('the Auto force push scenes', () => {
   it('asks once for the whole batch', async () => {
     const row = await show({ id: 'auto-push-ask' });
 
-    within(row).getByRole('group', { name: 'Confirm the force push' });
+    within(row).getByRole('group', { name: 'Force push 2 branches?' });
     within(row).getByRole('button', { name: 'Force push' });
   });
 
@@ -58,8 +58,9 @@ describe('the Auto force push scenes', () => {
     expect(
       within(row)
         .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(["Don't push", "Force push, don't ask again", 'Force push']);
+        .map((button) => button.textContent)
+        .filter((text) => text !== ''),
+    ).toEqual(['Force push', "Don't push", "Force push, don't ask again"]);
   });
 
   it('shows every branch result in place with its own action', async () => {

@@ -23,7 +23,7 @@ type CardParams = {
   readonly card: Element | undefined;
 };
 
-const CARD = '[data-select-id]';
+const CARD = '[data-select-id],[data-board-card]';
 
 const deltaOf = ({ event }: KeyParams): number => {
   if (

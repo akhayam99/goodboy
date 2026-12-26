@@ -1,12 +1,11 @@
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import type { AppStore } from '../../../../../store/store';
-import { STORY_QUESTION } from '../../scenes/story/storyContent';
-import { STORY_PLANNER_ID } from '../../scenes/story/storyWorld';
-import type { DirectorStore } from './directorTypes';
-import { createSimulatedAnswer } from './createSimulatedAnswer';
-import { patchDelegationState } from './patchDelegationState';
-import { scheduleCues } from './scheduleCues';
+import { storyProvidersOf } from '../../scenes/story/storyProvidersOf';
+import { STORY_ROOT_ID } from '../../scenes/story/storyWorld';
 import { capCues } from './capCues';
+import { createSimulatedAnswer } from './createSimulatedAnswer';
+import type { DirectorStore } from './directorTypes';
+import { scheduleCues } from './scheduleCues';
 import { storyAnswerCues } from './storyAnswerCues';
 
 type Params = {
@@ -15,24 +14,13 @@ type Params = {
 
 export const createStoryAnswer = ({ store }: Params): AppStore['answerOpenQuestions'] => {
   const send = (async (input) => {
-    const agentId = input.agentId ?? STORY_PLANNER_ID;
-    const answer =
-      (store.getState().sessionAnsweredQuestions[input.sessionId] ?? []).at(-1)?.userAnswer ??
-      STORY_QUESTION.recommended;
-    patchDelegationState({
-      store,
-      sessionId: input.sessionId,
-      childAgentId: agentId,
-      state: 'running',
-    });
     input.onStarted?.();
+    const { first } = storyProvidersOf({ state: store.getState() });
     scheduleCues({
       store,
-      agentId,
+      agentId: STORY_ROOT_ID,
       now: () => nowIso({}),
-      cues: capCues({
-        cues: storyAnswerCues({ sessionId: input.sessionId, agentId, text: input.content, answer }),
-      }),
+      cues: capCues({ cues: storyAnswerCues({ provider: first }) }),
     });
     return { blockedOverBudget: false };
   }) satisfies AppStore['sendTurn'];

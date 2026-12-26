@@ -1,3 +1,5 @@
+import { textLanguageOf } from './textLanguageOf';
+
 type Params = {
   readonly said: string;
   readonly language: string | null;
@@ -9,6 +11,10 @@ const RECENT_PHRASES = 6;
 
 export const replyLanguageOf = ({ said, language, recent }: Params): string | null => {
   const wordCount = said.split(/\s+/).filter((word) => word !== '').length;
+  const written = wordCount >= LONG_PHRASE_WORDS ? textLanguageOf({ text: said }) : null;
+  if (written !== null) {
+    return written;
+  }
   if (language !== null && wordCount >= LONG_PHRASE_WORDS) {
     return language;
   }

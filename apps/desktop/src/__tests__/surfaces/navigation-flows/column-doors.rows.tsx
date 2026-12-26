@@ -2,6 +2,7 @@ import { expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ChatId } from '@goodboy/types';
 import { brandedId } from '../../../features/history/testing/brandedId';
+import { applyDocumentMaterial, getAppliedMaterial } from '../../../shared/lib/material';
 import { useThemeStore, type ThemePreference } from '../../../shared/lib/theme';
 import { pressShortcut } from '../../helpers/pressKey';
 import {
@@ -73,6 +74,23 @@ const doorIdsInColumn = (): ReadonlyArray<string> =>
     document.querySelectorAll<HTMLElement>('[data-shell-rail] [data-shell-rail-item]'),
   ).map((door) => door.getAttribute('data-shell-rail-item') ?? '');
 
+const glassRow: Row = {
+  name: 'palette: Turn on glass shows the desktop through the frame',
+  covers: ['palette:Turn on glass'],
+  open: async () => {
+    await clickButton(/^Search or run \(/);
+    const input = await screen.findByRole('combobox', { name: /search/i });
+    fireEvent.change(input, { target: { value: 'glass' } });
+    await settle();
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /^Turn on glass/ }));
+    await settle();
+  },
+  lands: async () => {
+    await waitFor(() => expect(getAppliedMaterial()).toBe('glass'), WAIT);
+    applyDocumentMaterial({ material: 'solid' });
+  },
+};
+
 const themeRow = ({ choice }: { readonly choice: ThemePreference }): Row => ({
   name: `palette: Theme, ${choice} sets the theme`,
   covers: ['palette:Theme'],
@@ -100,6 +118,7 @@ const themeRow = ({ choice }: { readonly choice: ThemePreference }): Row => ({
 });
 
 export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
+  glassRow,
   ...(['dark', 'light', 'system'] as const).map((choice) => themeRow({ choice })),
   {
     name: 'rail: the places stand in the ranked order',
@@ -387,10 +406,15 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'key: board from a session, whose Board place stays lit',
+    name: 'key: board from a session, whose own row was the lit one',
     covers: ['navigate'],
     open: async () => {
-      expect(doorIn('board').getAttribute('aria-current')).toBe('page');
+      expect(doorIn('board').getAttribute('aria-current')).toBeNull();
+      expect(
+        doorIn(`session-${useAppStore.getState().currentSessionId ?? ''}`).getAttribute(
+          'aria-current',
+        ),
+      ).toBe('page');
       pressShortcut({ id: 'place.2' });
       await settle();
     },

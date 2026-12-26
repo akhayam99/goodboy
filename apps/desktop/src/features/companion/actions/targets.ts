@@ -14,6 +14,7 @@ import type { AgentState, RunState } from '../contract/projections';
 import { cachedEndedRunIdsOf } from '../../../store/slices/session-view/settle/cachedEndedRunIdsOf';
 import { agentIdOf, sessionIdOf } from './ids';
 import { isRunReadOnly } from '../../workflows/isRunReadOnly';
+import { isRunAskingOf } from '../../auto/isRunAskingOf';
 import { autoTreeWordOf } from '../../auto/autoTreeWordOf';
 import { agentStateOf as workAgentStateOf } from '../../workTreeModel/agentStateOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -141,6 +142,7 @@ type AgentStateFromParams = {
   readonly agent: Agent | undefined;
   readonly view?: AutoTreeView | undefined;
   readonly isEnded: boolean;
+  readonly isRunAsking: boolean;
 };
 
 const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
@@ -150,6 +152,7 @@ type FaceParams = {
   readonly agent: Agent;
   readonly view: AutoTreeView | undefined;
   readonly isEnded: boolean;
+  readonly isRunAsking: boolean;
 };
 
 type Face = Readonly<{
@@ -157,9 +160,9 @@ type Face = Readonly<{
   isFailed: boolean;
 }>;
 
-const faceOf = ({ turn, agent, view, isEnded }: FaceParams): Face => {
+const faceOf = ({ turn, agent, view, isEnded, isRunAsking }: FaceParams): Face => {
   if (view !== undefined) {
-    const tree = autoTreeWordOf({ view, rootTurn: turn ?? null, isEnded });
+    const tree = autoTreeWordOf({ view, rootTurn: turn ?? null, isEnded, isRunAsking });
     return { run: tree.run, isFailed: tree.state === 'failed' };
   }
   const state = workAgentStateOf({ agent, turn, openQuestions: NO_QUESTIONS, isEnded });
@@ -171,6 +174,7 @@ export const agentStateFrom = ({
   agent,
   view,
   isEnded,
+  isRunAsking,
 }: AgentStateFromParams): AgentState => {
   if (agent === undefined) {
     if (turn?.kind === 'running') {
@@ -181,7 +185,7 @@ export const agentStateFrom = ({
     }
     return turn?.kind === 'error' ? 'failed' : 'done';
   }
-  const { run, isFailed } = faceOf({ turn, agent, view, isEnded });
+  const { run, isFailed } = faceOf({ turn, agent, view, isEnded, isRunAsking });
   switch (run) {
     case 'running':
       return 'running';
@@ -199,15 +203,24 @@ export const agentStateFrom = ({
   }
 };
 
-export const agentStateOf = ({ store, sessionId, agentId }: AgentParams): AgentState =>
-  agentStateFrom({
+export const agentStateOf = ({ store, sessionId, agentId }: AgentParams): AgentState => {
+  const view = (store.autoTreeViews?.[sessionId] ?? []).find(
+    (tree) => tree.tree.rootAgentId === agentId,
+  );
+  return agentStateFrom({
     turn: store.agentTurnState[agentIdOf({ value: agentId })],
     agent: (store.sessionPhaseRuns[sessionId] ?? []).find((candidate) => candidate.id === agentId),
-    view: (store.autoTreeViews?.[sessionId] ?? []).find(
-      (tree) => tree.tree.rootAgentId === agentId,
-    ),
+    view,
     isEnded: cachedEndedRunIdsOf({
       state: store,
       sessionId: sessionIdOf({ value: sessionId }),
     }).includes(agentIdOf({ value: agentId })),
+    isRunAsking:
+      view !== undefined &&
+      isRunAskingOf({
+        view,
+        turnOf: ({ agentId: id }) => store.agentTurnState[id],
+        questions: store.sessionOpenQuestions?.[sessionId] ?? [],
+      }),
   });
+};

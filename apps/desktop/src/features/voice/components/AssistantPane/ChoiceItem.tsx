@@ -27,6 +27,7 @@ export const ChoiceItem = ({ choice, turnId, isOpen, ports }: Props) => {
           onPick={({ index }) =>
             void useAppStore.getState().pickTurnChoice({ turnId, optionIndex: index, ports })
           }
+          onRefuse={() => void useAppStore.getState().refuseChoice()}
         />
       </div>
     );

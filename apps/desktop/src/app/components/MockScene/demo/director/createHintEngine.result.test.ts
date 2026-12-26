@@ -47,10 +47,8 @@ afterEach(() => {
 
 const FIRST: DemoHint = {
   id: 'first',
-  label: 'First',
-  copy: 'Open the first thing',
   instruction: 'Open the first thing to see its result.',
-  result: 'The first thing is open.',
+  limitMs: 8000,
   beat: 0,
   dwellMs: 4500,
   anchor: '#first',
@@ -63,10 +61,8 @@ const FIRST: DemoHint = {
 
 const SECOND: DemoHint = {
   id: 'second',
-  label: 'Second',
-  copy: 'Then the second thing',
   instruction: 'Then open the second thing to see its result.',
-  result: 'The second thing is open.',
+  limitMs: 8000,
   beat: 0,
   anchor: '#second',
   revealWhen: () => true,

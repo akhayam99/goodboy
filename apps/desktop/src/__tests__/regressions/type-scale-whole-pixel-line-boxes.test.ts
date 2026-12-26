@@ -101,8 +101,9 @@ describe('type scale line boxes', () => {
     expect(lineHeight).toBeGreaterThan(size);
   });
 
-  it('pins the ui, title, meta and chip roles to the five level sizes', () => {
+  it('pins the page, title, ui, meta and chip roles to their sizes', () => {
     expect(roleBox({ role: 'ui' })).toEqual({ size: 13, lineHeight: 20 });
+    expect(roleBox({ role: 'page' })).toEqual({ size: 22, lineHeight: 28 });
     expect(roleBox({ role: 'title' })).toEqual({ size: 18, lineHeight: 28 });
     expect(roleBox({ role: 'meta' })).toEqual({ size: 12, lineHeight: 16 });
     expect(roleBox({ role: 'chip' })).toEqual({ size: 11, lineHeight: 16 });
@@ -112,7 +113,7 @@ describe('type scale line boxes', () => {
     expect(roleBox({ role: 'chip' }).size).toBeLessThan(roleBox({ role: 'meta' }).size);
   });
 
-  it('weighs only display, title, heading and chip above regular', () => {
+  it('weighs only display, page, title, heading and chip above regular', () => {
     const weighted = [...css.matchAll(/--text-([a-z-]+)--font-weight:\s*(\d+);/g)].map((match) => [
       String(match[1]),
       Number(match[2]),
@@ -120,6 +121,7 @@ describe('type scale line boxes', () => {
 
     expect(Object.fromEntries(weighted)).toEqual({
       display: 600,
+      page: 600,
       title: 600,
       heading: 600,
       chip: 500,

@@ -22,14 +22,14 @@ export const CommandCenter = () => {
           className={cn(
             TOP_BAR_PILL,
             FOCUS_RING,
-            'motion-safe:transition-colors hover:border-border hover:text-muted-foreground',
+            'motion-safe:transition-colors hover:bg-hover hover:text-foreground',
           )}
         >
           <Search size={ICON_SIZE.row} aria-hidden className="shrink-0" />
           <span className="hidden min-w-0 flex-1 truncate text-left @min-chrome-labels/topbar:inline">
             {NAMES.searchOrRun}
           </span>
-          <Kbd look="inline" aria-hidden className="shrink-0">
+          <Kbd look="inline" aria-hidden className="shrink-0 text-muted-foreground">
             {glyph}
           </Kbd>
         </button>

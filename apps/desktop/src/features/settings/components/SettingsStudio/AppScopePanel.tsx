@@ -2,6 +2,7 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import type { ReactNode } from 'react';
 import { PaneShell } from '@goodboy/ui';
 import { PageGuideButton } from '../../../../features/help/PageGuideButton';
+import { appSectionPage } from '../../pages/appSectionPage';
 import { APP_SECTIONS, type AppSection } from '../../pages/appSections';
 import { BackupPage } from '../../../backup/components/BackupPage';
 import { iphoneSettingsPage } from '../../../companion/iphoneSettingsPage';
@@ -79,7 +80,7 @@ export const AppScopePanel = ({ section, isUpdatesFocused = false }: Props) => {
   const label = APP_SECTIONS.find((entry) => entry.id === section)?.label ?? section;
   return (
     <PaneShell
-      page="settings"
+      page={appSectionPage({ section })}
       key={section}
       animationClassName={SETTINGS_PANE_ENTRY}
       title={label}

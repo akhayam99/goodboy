@@ -116,6 +116,7 @@ const rebaseTargetId = ({ mountId }: RebaseTargetIdParams): string => `mount:${m
 type SignalsRead = {
   readonly signals: NextStepSignals;
   readonly retryMountRead: (params: RetryMountReadParams) => void;
+  readonly retryingMountIds: ReadonlySet<MountId>;
 };
 
 const useNextStepRead = ({
@@ -238,6 +239,7 @@ const useNextStepRead = ({
   const {
     unreadMountIds,
     failedMountIds,
+    retryingMountIds,
     retry: retryMountRead,
   } = useMountReads({
     sessionId,
@@ -540,7 +542,7 @@ const useNextStepRead = ({
     withRebase,
     worktreeStatuses,
   ]);
-  return { signals, retryMountRead };
+  return { signals, retryMountRead, retryingMountIds };
 };
 
 export const useNextStepSignalsFrom = ({ ...rest }: FromParams): NextStepSignals =>
@@ -551,18 +553,20 @@ export type SessionMoves = {
   readonly settled: ReadonlyArray<SettledRow>;
   readonly isReading: boolean;
   readonly failedMountIds: ReadonlySet<MountId>;
+  readonly retryingMountIds: ReadonlySet<MountId>;
   readonly retryMountRead: SignalsRead['retryMountRead'];
 };
 
 export const useSessionMoves = ({ ...rest }: FromParams): SessionMoves => {
-  const { signals, retryMountRead } = useNextStepRead(rest);
+  const { signals, retryMountRead, retryingMountIds } = useNextStepRead(rest);
   const moves = useMemo(() => deriveNextSteps({ signals }), [signals]);
   const settled = useSettledMoves({ moves, signals });
   return {
     moves,
     settled,
-    isReading: (signals.unreadMountIds?.size ?? 0) > 0,
+    isReading: (signals.unreadMountIds?.size ?? 0) > retryingMountIds.size,
     failedMountIds: signals.failedMountIds ?? NO_FAILED_MOUNTS,
+    retryingMountIds,
     retryMountRead,
   };
 };

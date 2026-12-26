@@ -98,8 +98,9 @@ describe('dockBranchesOf', () => {
         mountId: brandId<MountId>({ value: 'mount-ledger-core' }),
         worktreePath: '/work/ledger-core',
         branch: 'ak/ledger-core',
+        kind: 'conflicts',
+        count: 2,
         sentence: '2 conflicts',
-        hasConflicts: true,
       },
     ]);
   });

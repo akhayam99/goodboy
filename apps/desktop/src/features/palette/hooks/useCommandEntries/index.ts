@@ -18,6 +18,7 @@ import {
 import { useUnreadSessionIds } from '../../../../shared/hooks/useUnreadSessionIds';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES, formerNamesOf } from '../../../../shared/utils/names';
+import { switchMaterial, useAppliedMaterial } from '../../../../shared/lib/material';
 import { switchTheme, useThemeStore } from '../../../../shared/lib/theme';
 import { classifyAgent } from '../../../session/agent-kind';
 import { useLensDestinations } from '../../../session/hooks/useLensDestinations';
@@ -71,6 +72,7 @@ import { scriptPinId } from '../../../scripts/scriptPinId';
 import { paletteScriptRunner } from '../../paletteScriptRunner';
 import { repoEntries } from '../../sources/repoEntries';
 import { goToEntries } from '../../sources/goToEntries';
+import { glassEntry } from '../../sources/glassEntry';
 import { themeEntries } from '../../sources/themeEntries';
 import { leadEntries } from '../../sources/leadEntries';
 import { useOpenLeadRows } from '../useOpenLeadRows';
@@ -180,6 +182,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const leadRows = useOpenLeadRows({ workspaceId: currentWorkspace?.id ?? null });
   const canResumeSetup = isInMainWindow && getWizardState() !== 'done';
   const themePreference = useThemeStore((state) => state.preference);
+  const material = useAppliedMaterial();
   const hasReplyVoice = useAppStore((state) => hasReplyVoiceOf({ state }));
 
   return useMemo<ReadonlyArray<PaletteEntry>>(() => {
@@ -418,6 +421,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       ),
       ...connectionPaletteEntries({ providers, hasWorkspace }),
       ...themeEntries({ current: themePreference, choose: switchTheme }),
+      glassEntry({ current: material, choose: switchMaterial }),
       {
         key: 'action:check-updates',
         label: 'Check for updates',
@@ -500,6 +504,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     canResumeSetup,
     leadRows,
     themePreference,
+    material,
     hasReplyVoice,
   ]);
 };

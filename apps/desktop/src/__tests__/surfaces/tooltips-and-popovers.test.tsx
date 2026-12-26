@@ -20,7 +20,11 @@ import { anAgent, aSession } from '@goodboy/types/testing';
 import { ContextMenu, POPOVER_WIDTH_PX, SHELL_GUTTER_PX } from '@goodboy/ui';
 import { ToastProvider } from '../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenuProvider';
-import { aDelegation, FIXTURE_SESSION } from '../../features/auto/testing/autoViewFixtures';
+import {
+  aDelegation,
+  FIXTURE_ROOT,
+  FIXTURE_SESSION,
+} from '../../features/auto/testing/autoViewFixtures';
 import { AgentRow } from '../../features/auto/chat/AgentRow';
 import { delegationCardOf } from '../../features/auto/chat/delegationCardOf';
 import { FilterButton } from '../../shared/components/FilterButton';
@@ -235,11 +239,11 @@ describe('a cut title in a row is reachable by hover and by keyboard', () => {
         <ObjectMenuProvider>
           <AgentRow
             sessionId={FIXTURE_SESSION}
+            rootAgentId={FIXTURE_ROOT}
             delegation={delegation}
             card={card}
             name={LONG_TITLE}
             revision={null}
-            position="only"
             isNotOk={false}
             waitText="Waiting"
             estimateKey={null}

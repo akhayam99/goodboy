@@ -26,7 +26,17 @@ const bodyOf = ({ page, seeded }: BodyParams): ReactNode => {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {seeded.questions.map((question) => (
-        <NeedsYouQuestion key={question.id} sessionId={seeded.sessionId} question={question} />
+        <NeedsYouQuestion
+          key={question.id}
+          sessionId={seeded.sessionId}
+          question={question}
+          note="Implementer asks, 14m ago"
+          isOpen
+          isStaged={false}
+          isGone={false}
+          isActed={false}
+          onOpen={() => undefined}
+        />
       ))}
     </div>
   );

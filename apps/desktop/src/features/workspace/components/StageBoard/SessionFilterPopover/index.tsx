@@ -63,6 +63,7 @@ export const SessionFilterPopover = ({
     <FilterButton
       label={FILTER_LABEL}
       word="Filter"
+      isQuiet
       popoverLabel={FILTER_LABEL}
       activeCount={display.activeFilterCount}
       popoverHeight={440}

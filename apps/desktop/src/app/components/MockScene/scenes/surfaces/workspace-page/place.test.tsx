@@ -61,7 +61,7 @@ describe('the Workspace page scenes', () => {
     const Scene = WORKSPACE_PAGE_SCENES['workspace-page'];
     render(<Scene />);
 
-    expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
+    await screen.findByRole('button', { name: 'Edit details' }, WAIT);
     expect(screen.getByRole('tab', { name: 'Projects' }).getAttribute('aria-selected')).toBe(
       'true',
     );

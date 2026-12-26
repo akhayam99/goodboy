@@ -80,7 +80,7 @@ between them instead of mixing one surface through opacity.
 | 2    | panel    | `bg-subtle`     | grouped content on the sheet                          |
 | 2b   | nested   | `bg-nested`     | a row inside a panel or a card                        |
 | 3    | inset    | `bg-muted`      | opaque rails, highlighted code rows                   |
-| 4    | raised   | `bg-elevated`   | cards: board cards                                    |
+| 4    | raised   | `bg-elevated`   | a card on a band                                      |
 | 5    | floating | `bg-floating`   | popovers, menus, centred dialogs, toasts, the palette |
 | 6    | tooltip  | `bg-floating`   | the label tooltip, one line on the floating surface   |
 
@@ -92,10 +92,9 @@ elevation axis (what sits in front) chrome < content < raised = floating:
 nothing is brighter than white, so above raised the lift is `shadow-lg`, whose
 first layer is a 1px ring. On the nesting axis (what sits inside) content >
 panel > inset: the deeper, the darker. The sheet sits near white (`0.984`) and
-the chrome a step under it, so the left column reads as a frame and not as a
-grey slab; panel and inset step down from the sheet at 1.04:1 or more
-(`token-contrast-floor.test.ts`). Light `shadow-sm` is a soft contact shadow,
-enough to seat a raised card or a picked segment on the page.
+the chrome (`0.94`) clearly under it, so the left column reads as a frame and
+the white pill stands on it; panel and inset step down from the sheet at 1.04:1
+or more (`token-contrast-floor.test.ts`). Nothing on the page has a shadow.
 
 Each level has one cue and never two. A row inside a panel or a card paints
 `bg-nested`, a veil over whatever holds it: white at 4% in dark, so the row
@@ -103,7 +102,7 @@ lifts above the panel instead of sinking to the sheet, and ink at 3.5% in
 light. A text field inside a panel keeps `bg-background`: it is a well, not a
 row.
 
-Every shadow step (`shadow-xs` to `shadow-xl`) reads a per-theme
+Every shadow step (`shadow-md` to `shadow-xl`, for what floats or is dragged) reads a per-theme
 `--elevation-*` variable. Tailwind writes a theme shadow into its utility, so a
 light value declared under the same name would never reach the class; the
 indirection is what lets light draw its own shadows, cool ink at 6 to 18%
@@ -118,54 +117,45 @@ behind the window, unless the glass material is on. On macOS the window is
 clear over the native sidebar material (`transparent` and `windowEffects` in
 `tauri.conf.json`, which needs `macOSPrivateApi`); the boot marks the root
 `data-vibrancy`, and in glass the root goes clear and `bg-backdrop` paints
-`--material-canvas`, the chrome at 55% in dark and 62% in light, so the desktop
-shows through blurred. Without glass, or with reduced transparency, the canvas
+`--material-canvas`, a tint over that material, so the desktop shows through
+blurred. Without glass, or with reduced transparency, the canvas
 stays opaque chrome. A layer that only sets the canvas (a cover studio, a studio
 rail, the slot behind a studio sheet) uses `bg-canvas`, which is chrome and goes
 clear under vibrancy in glass, so no opaque square shows behind a rounded sheet;
 under vibrancy the page under an open studio is hidden for the same reason. Only
 the main window is marked `data-vibrancy`. A content sheet (the page, the detail
-panel, help, a studio body) uses `bg-sheet`: the page background, which under
-vibrancy in glass becomes `--material-sheet-fill`, the background at 93%, so the
-desktop tints it the way macOS tints a window. Everything inside reads the same
-background, so a nested surface keeps the tint, and reduced transparency keeps
-it opaque. Content stays on this sheet, never on glass. A pinned page head paints that background a second time, so in glass it stays clear while its page sits at the top (`data-reveal-top` on the reveal region) and covers the content only once it scrolls under; otherwise the head would show as a whiter band.
+panel, help, a studio body) is `bg-background`: solid in both materials, one
+`frame-edge` line, a 14px radius and no shadow.
 
-**Glass material.** The top bar switch next to the theme puts
-`data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and nine utilities inside the
-primitives, never at a call site, and it never changes a size, a padding or a
-border width: it only paints. Glass sits on the controls and the layers that
-float over content. Content itself stays opaque: the page, lanes, cards and
-the frame keep their solid fills, so nothing tints, bands or patches.
+**Glass material.** The Glass switch in Settings, and **Turn on glass** in Search
+or run, put `data-material="glass"` on the root (off by default, kept in local
+storage like the theme). Glass sits in two places only: the frame (left column,
+top bar, footer bar) and the layers that float (menus, popovers, tooltips,
+toasts, dialogs, the voice card). Everything on the page is flat and looks the
+same with glass on and off: buttons, tabs, selected rows, fields, cards and the
+sheet keep their shape and their fill, and have no gloss, rim or glow. On 14
+December 2026 glass sat on the controls as well. The owner turned that around on
+25 December 2026: the effect was on the wrong layer, and with every control
+shining nothing came first. So this is on purpose, and
+`glass-stays-on-the-frame.test.ts` fails when a control names a material, forks
+on glass or takes a resting shadow.
 
-Glass reads through depth, not through transparency alone. The window canvas
-(`chrome`) takes a cool tone in light (`oklch(0.915 0.012 255)`) and sinks in
-dark, so the white controls on it have something to stand off; it stays opaque
-and every text token keeps 4.5:1 on it. In light, glass redraws the surface
-ladder the way a grouped list does: the sheet (`background`, and the drawer)
-turns a cool near white, panels (`subtle`, the `Band` card and the
-`StudioWidget` frame) take a veil a breath under white (`oklch(0.985 0.003 264)`)
-with a half-pixel ring and a 1px contact shadow in `--material-pane-rim`, so a
-white card inside a panel (a board card in its lane) still stands off it, and
-a row inside a panel takes `bg-nested`.
-Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sheet floats on it with a
-soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
-inner highlight, so the edge never reads double) and its radius grows to 14px.
-A closed detail panel drops the shadow, so nothing bleeds from a zero width
-frame. Every button, every icon button, menu triggers, the search field,
-quiet select triggers, the find bar, the selection bar, reference chips, the segmented track and its
-segments, the page tabs and the top bar search are capsules (`rounded-full`) in
-both materials: glass changes the fill and the light, never the shape.
-A button that draws its own radius (a tile, a card) keeps it. A studio closes
-with the same icon-only X as a session page, never a worded Close.
-
-- `material-raised` makes a selected row, the page tab fill and the top bar
-  search a piece of raised glass that stays see-through in both themes: ink at
-  9% in light and white at 8% in dark (through `--color-overlay-selected`, so
-  `bg-selected` paints it), never an opaque white chip, with a soft drop shadow
-  and a hairline edge (`--material-raised`).
-
+- **The frame.** `--material-canvas` tints the native sidebar material: near black
+  at 34% in dark, near white at 74% in light. The desktop shows through and the
+  text still reads. `glass-material-contrast.test.ts` runs the recipe of the macOS
+  sidebar material (a fill at 80% in dark and 84% in light, then a floor or a
+  ceiling) over white, black and six full colours, and holds 4.5:1 for text, at
+  rest and under a hover, and 3:1 for a state mark and the focus ring. In dark a
+  white desktop is the hard case: at 22% a hovered gray count fell to 4.0:1, so
+  the tint is 34%.
+- **The ink of the frame.** `frame-ink` on the three frame slots of `AppShell`
+  gives the text there one step more: `frame-foreground`, `frame-muted` and
+  `frame-faint` stand in for the three grays. It is the same with glass off.
+- **The native material follows the theme of the app.** macOS picks the light or
+  the dark material from the appearance of the app, so `matchNativeAppearance`
+  sets it with every theme change (`null` for System). Dark text on a dark
+  material, or light on light, would read at 1:1. If the window refuses, the root
+  loses `data-vibrancy` and the frame turns opaque.
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
   toasts) and of the floating `Dialog`: floating at 80% over an 18px blur with
   1.4 saturation, so it frosts the content it covers without lighting up a
@@ -174,53 +164,16 @@ with the same icon-only X as a session page, never a worded Close.
   (`sticky-surface`, `sticky-surface-subtle`, `sticky-surface-panel`). A popover
   grows from `--popover-origin` (its top by default, since most open under
   their trigger) and closes on the same ease-out curve it opened with, faster.
-- `material-lens` makes a filled or outlined button, an outlined icon button
-  and the active segment from 28px up read as a lens (a 24px segment lies
-  flat on `segment-active` and its border): a light line on top, a faint caustic
-  at the bottom, a soft inner glow and a gloss that fades by the middle, with
-  the 1px border turned into light where `--material-light-angle` hits. A
-  press deepens the glow and blooms the control by 4%, never more than 6px
-  across, so a wide row stays inside its container (`sizeBloom` in `material.ts`
-  sets `--material-bloom` for the pressed control); on release it springs back
-  on `--ease-spring` in `--duration-spring`. One
-  delegated pointer listener (`followPointer` in `material.ts`) moves a small
-  highlight on the control under the pointer through `--material-x` and
-  `--material-y`. `material-lens-quiet` gives ghost and quiet buttons the same
-  lens and bloom only while hovered, while its popup is open
-  (`aria-haspopup` with `aria-expanded`) or pressed, and never on a flush button
-  (`data-flush`). An open disclosure toggle stays flat.
-- In glass the secondary button fill is white at 7% in dark, so it reads as
-  clear glass rather than grey paint. `material-tint` fills a caution or
-  destructive outline button with its own tone at 10% (from `currentColor`),
-  so it reads as tinted glass; hover and disabled keep their usual fills.
-- `material-rim` gives chips and stat cards a half-pixel inner
-  highlight, and `material-well` sinks the segmented track and the switch
-  track. A content container carries one edge, never an effect: in dark
-  `--material-pane-rim` is a half-pixel ring with half a pixel of light on top,
-  no inner glow and no drop shadow; in light it is the ring and a 1px contact
-  shadow. Glass lives on the frame, the sheet, menus and buttons, not on
-  content. `material-pane` gives a content container that edge with no change
-  to its fill: the `Band` card, the
-  `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
-  rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
-  A panel that already draws a border (or a 1px ring) keeps only the depth of
-  the rim (`--material-pane-depth`): its border is its one edge line, so a card
-  never shows a border and a rim side by side.
-- `material-veil` is the bar pinned over scrolling content: in glass it paints
-  the full page fill with no fade above it, since the scroller already fades
-  its own edge, and a lens button inside it lies flat (the `fill` and a
-  half-pixel ring), so the ask field reads as a field. The session overview ask
-  bar carries it; without glass the bar stays opaque.
+  In glass a floating layer also gets a brighter edge and a half-pixel highlight.
 
-Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
-shadows the same half-pixel highlight. A disabled control keeps its plain
-border. Every text token stays at 4.5:1 on the floating material over every
-surface it can cover, and the glass blocks never redefine a content token
-(`glass-material-contrast.test.ts`). With reduced transparency, reduced motion
-or forced colors everything falls back to the opaque fills with no blur, no
-bloom and no pointer light. The engine in the macOS window cannot bend or show
-what is behind the window, so a see-through top bar and left column need a
-transparent window with the native vibrancy effect behind it.
+Every button, every icon button, menu triggers, the search field, quiet select
+triggers, the find bar, the selection bar, reference chips, the segmented track
+and its segments, the page tabs and the top bar search are capsules
+(`rounded-full`). A button that draws its own radius (a tile, a card) keeps it.
+Every text token stays at 4.5:1 on the floating material over every surface it
+can cover. With reduced transparency, reduced motion or forced colors, and on a
+system with no native material, the frame is opaque chrome and a floating layer
+is an opaque fill with no blur.
 
 `drawer` sits beside the page surface, not on the ladder: a right drawer is its
 own container next to the sheet and is painted one step quieter than
@@ -234,10 +187,8 @@ with a border.
 Two tokens are relations, not steps. `fill` is one step inside whatever parent
 it sits on (white 6% in dark, ink 6% in light), so a neutral chip or a
 skeleton moves the right way on any surface. The secondary button paints
-`button-secondary`: `fill` in dark, white with `shadow-xs` (its
-`shadow-button-secondary`) in light, so it stands on the page instead of
-sinking into it. In glass it stays see-through in both themes (white 7% in dark,
-ink 6% in light) and its rim and shadow lift it. `idle` is
+`button-secondary`, a flat veil (white 7% in dark, ink 6% in light), and its
+border `button-edge` is clear until More contrast draws it. `idle` is
 the single grey for "not yet" and "off": pending and queued dots, an off switch
 track, inactive bars. States that share it differ by shape (filled, ring,
 dash), never by another opacity.
@@ -247,7 +198,7 @@ Four borders, each with one job:
 | token            | job                                                              | floor                           |
 | ---------------- | ---------------------------------------------------------------- | ------------------------------- |
 | `border-soft`    | decorative hairline: dividers, image frames, resting raised card | 1.2:1, 1.3:1 on raised/floating |
-| `border`         | the quiet box edge: card hover, secondary button, dark floating  | 1.4:1, above `border-soft`      |
+| `border`         | the quiet box edge: card hover, dark floating                    | 1.4:1, above `border-soft`      |
 | `border-control` | fields, checkboxes, search and listbox fields, listbox ticks     | 3:1 on every step               |
 | `border-strong`  | emphasis: control hover                                          | 4.5:1 on every step             |
 
@@ -258,7 +209,7 @@ light), never a solid value, so each keeps its floor on every step from
 the user acts on carries the 3:1 edge (`token-contrast-floor.test.ts`).
 
 Three translucent tokens paint over whatever sits below them: `frame-edge`
-(white 8% in dark, ink 10.5% in light) draws the content sheet and the right
+(white 10% in dark, ink 10.5% in light) draws the content sheet and the right
 drawer container at 1.2:1 or more on chrome and background, and
 `scrollbar-thumb` and `scrollbar-thumb-active` clear 1.8:1 and 3:1 on
 background, panel and floating.
@@ -301,21 +252,28 @@ while moving down a list; selected is 13% and 12.5%, so a selected row always
 reads above a hovered one.
 `row-hover-wash.test.ts` holds both floors. `scrim` is reserved for modal backdrops; a drawer over the page draws none.
 
-A selected row has one treatment everywhere: `bg-selected`, foreground text and
+A selected row on the page has one treatment: `bg-selected`, foreground text and
 medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
-segment raised on it (`bg-segment-active`, white in light and white 10% in dark;
-in glass light the same see-through ink at 9% as a selected row),
-outlined in the quiet `border` and with no shadow; the white step and the
-hairline carry it. A
+segment raised on it (`bg-segment-active`, white in light with a soft
+`segment-edge`, white 13% in dark with no edge). A
 selected nav entry also lights its icon in its own kind color, never the
-label: `selectedIconClass` (`SelectableRow selectedIconTone`, the places
-rail items and the pressed session tool) over one function,
-`navEntryToneOf`, which reads the icon's `CONCEPT_TONE` (Agents and Auto agents
-primary, Artifacts draft, questions warning, files and comments info, checks
-success) and falls back to
-`primary` for an entry with no kind color (Overview, Terminal, Settings).
+label: `selectedIconClass` (`SelectableRow selectedIconTone`, a pressed session
+tool) over one function, `navEntryToneOf`, which reads the icon's `CONCEPT_TONE`
+(Agents and Auto agents primary, Artifacts draft, questions warning, files and
+comments info, checks success) and falls back to `primary` for an entry with no
+kind color (Overview, Terminal, Settings).
+
+**You are here is one light pill.** The left column says where you are with
+`place-pill` (`SelectableRow selectedLook="place"`): a solid light fill (`pill`,
+near white in dark, white with a hairline in light) with dark ink (`on-pill`) and
+no weight change. It is the brightest thing in the window, so there is one, always
+one, and nothing else uses that look (`railRowOf` gives every page one row). The
+pill is light in both themes, so everything inside it reads the light palette:
+`place-pill` swaps the grays and the tones for its subtree
+(`place-pill.test.ts`). Keyboard focus draws the ring inside
+the pill, as on every row of the column, so the scroll edge of the list never cuts it.
 
 A selected row adds no hover wash on top of `bg-selected`
 (`data-[selected=true]:hover:bg-selected`), and faint text inside it reads as
@@ -344,7 +302,8 @@ hidden tablist owns the plain tabs through `aria-owns`, and the node owns its ta
 so no button or status dot ever sits inside a tablist.
 
 `PageTabs` is the page tab row. It draws its own 36px row (no `SegmentedTabs`, no underline, no
-hairline): 28px pill tabs, each a label with its count beside it as a quiet number, and one
+hairline): 28px pill tabs, each a label with its count beside it as a quiet number. The row reaches
+12px out to the left, so the first label starts on the edge of the title and the fill grows outward. One
 `bg-selected` fill under the selected tab that slides there in 200ms (it follows
 the tab's box through a resize observer, so a count or a live dot that changes a width moves it
 too, it never slides on first paint, and reduced motion swaps it at once). The row is a
@@ -356,19 +315,8 @@ shows the current tab as a quiet `bg-selected` pill after the title. Tabs change
 page is and sit under the page title; the boxed
 `SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
 
-`ChoiceChips` is the compact choice: one wrapping row of chips for two to nine
-short answers to one question, where `ChoiceCards` is a column of cards with a
-hint. It is a horizontal `listbox` of `option` buttons, not a tablist and not a menu, with
-roving focus: one tab stop on the picked chip, the arrows (and Home and End) move
-and pick, wrapping, and the keys 1 to 9 pick by the faint number each chip
-shows (`keyScope` widens the number keys to a whole card, and a field inside it
-keeps its own typing). A chip is 28px (`min-h-7`) and wraps a long label
-instead of cutting it. The selected chip follows the selected row rule with a
-stronger border and no ring; the others sit on a hairline. The advised answer
-carries quiet `Recommended` text, never a tone. Past nine chips the numbers and their keys go away. `AutoNextAction` is
-the first use: a neutral `bg-subtle` card of about 116px (12px padding, a title
-row, a chip row, an action row, 8px gaps) whose only colour is a 6px warning
-`StatusDot` before its label, one primary and a quiet `Not now`.
+`ChoiceRows` is the compact choice of a decision in a chat: numbered rows, one marked
+([controls.md](design/controls.md#decisions)).
 
 A row that holds its own links or buttons is `InteractiveRow`: one overlay
 button stretched over the row opens it, and the inner controls sit above it.
@@ -398,7 +346,8 @@ state is a `StateDot` or a glyph in a 16px column.
 - A row with `onSelect` is one button: the row is the action, it carries no
   buttons of its own and nothing appears on hover. `isSelected` sets
   `data-selected` and `aria-current`. Up and Down move focus between rows.
-- `rowHeight` is 32 by default and 28 in the sidebar.
+- `rowHeight` is 32 by default, 28 in the sidebar and 40 for the branches of the
+  session Overview.
 - `isShrinkable` on a fixed column makes its width a cap (`minmax(0,232px)`):
   in a column too narrow for every width, the `fill` column gives way first,
   then the shrinkable columns, so the grid never scrolls sideways. A track or a
@@ -430,8 +379,8 @@ state is a `StateDot` or a glyph in a 16px column.
   a row, so a title keeps the width of a column that row leaves blank. The Questions
   grid sets it on the question column: a waiting question has no answer line.
 - `ListGridGroup` takes an optional `mark` drawn right before its name, over
-  the rows' leading glyph column: the Sessions List puts one
-  6px `StatusDot` in the stage tone there (`stageTrackOf`), so rows keep only
+  the rows' leading glyph column: a list can put one
+  6px `StatusDot` in the tone of the group there, so rows keep only
   their state node and no row carries a track.
 - `ListGridGroup` names a group in sentence case with its count right after
   the name, like a Board lane and a sidebar group (a count alone in the last
@@ -444,9 +393,10 @@ state is a `StateDot` or a glyph in a 16px column.
   the heading row; a
   grouped grid (`isGrouped`) spaces its groups 32px apart, never with a divider.
   The label is level 2 (`text-heading`, 14/600, foreground) on a 20px row with
-  8px under it, and its count is `text-ui` faint. The heading starts on the
-  grid's first track, the left edge of the page title row; the rows' hover fill
-  starts there too and their first glyph sits one gap in. Every list heading on a
+  8px under it, and its count is `text-ui` faint. The heading and the first glyph
+  of a row both start on the left edge of the page title, and the last cell ends
+  on its right edge: the grid reaches 12px out on both sides, so a hover fill
+  grows outward (24px at the left of a selectable grid, for its checkbox). Every list heading on a
   session or branch page (the Artifacts groups, the Checks groups, the commit
   count) carries `data-list-heading` and keeps that one edge, which the row-start
   probe measures.
@@ -476,7 +426,7 @@ exception: it says how many sessions need you as a number in its tone (see
 Status marks). Tasks carries the quiet `unread` dot while an item assigned to
 you arrived since you last looked (`taskNewKeys`, its count in the tooltip).
 
-A session row in the left column carries one mark, a `StatusMark` from `sessionMarkOf`, or the empty 16px box when the session has nothing to say, so titles keep one right edge (see Status marks).
+A session row in the left column carries one mark at its right end, a `StatusMark` from `sessionMarkOf`, on the same x as the counts. With nothing to say it draws none, and the name takes the room (see Status marks).
 
 **Marks across pages.** One colour role per meaning on every page: success for done or added, warning for what needs you, danger for what failed or was deleted, info for what runs, neutral for the rest. A mark never takes a role for a second meaning. Counts come in two drawings only.
 
@@ -549,7 +499,7 @@ that counts something no row shows (spend, time) has no `onClick` and stays a
 plain tile. `unit` is the quiet word after the number ("of 4 merged"), and
 `valueTone` colors the number (`warning` for what waits, `danger` for what
 fails, `success` for done). A count its tab already shows gets no tile, and
-the session Overview draws none: its spend and time sit in one facts line.
+the session Overview draws none: its spend and time sit in the details line of the session head.
 
 ### Week grid
 
@@ -664,7 +614,8 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 | role           | measure              | used for                                                                                                                  |
 | -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                                    |
-| `text-title`   | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                                             |
+| `text-page`    | 22/28, 600, -0.018em | level 1: the title (h1) of a page, through `PAGE_TITLE_CLASS`                                                             |
+| `text-title`   | 18/28, 600, -0.012em | the same title in a pane under 560px, and the title of a drawer or a question                                             |
 | `text-heading` | 15/24, 600           | level 2: a group title (`SectionLabel`), the title of a list surface, a popover title, h1 to h3 inside a message          |
 | `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments                       |
 | `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                                |
@@ -680,9 +631,10 @@ A group is a `SectionLabel` title and its rows on the page background:
 `variant="card"` is the one filled surface, for a true list, with no border and
 no shadow. `SectionHeader` shows its `hint` as a tooltip on the title, never as
 a line. A `FieldRow` reads label `text-ui` in foreground over help `text-meta` in muted,
-and every control ends on the right edge of one fixed-width trailing cell.
+2px apart, with 16px to the next field. It is at most 600px wide (`--form`), so the
+control stays near its name on any window.
 
-Nine roles, no more. What an agent says is `text-prose`; what the machine
+Ten roles, no more. What an agent says is `text-prose`; what the machine
 reports about it is one `text-meta` line under it. The names `text-lead`,
 `text-comment`, `text-row`, `text-row-strong`, `text-control`, `text-eyebrow`,
 `text-rail` and `text-code-row` are retired: `retired-type-role` in
@@ -708,22 +660,21 @@ first, and by colour second.
 
 | level | role           | measure    | colour                              |
 | ----- | -------------- | ---------- | ----------------------------------- |
-| 1     | `text-title`   | 18/28, 600 | foreground                          |
+| 1     | `text-page`    | 22/28, 600 | foreground                          |
 | 2     | `text-heading` | 15/24, 600 | foreground                          |
 | 3     | `text-prose`   | 15/24, 400 | foreground                          |
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
+`PaneTitleRow` owns level 1 for every page. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
+
 `text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 
 `text-prose` is the only reading size, and `levels.test.ts` fails on a
 `text-read`. `text-chip` (11/16) stays for tags and moves to 12 later. The sidebar has three
-steps. A door, a session row and a rail entry are one 28px row in `text-ui`
-(13, 400) whatever the glyph, with `ICON_SIZE.row` icons in hint gray at rest
-(only the selected entry's icon takes its kind color), `bg-selected` plus
-foreground for the selected row, and a trailing slot drawn by `countSlotText`
-in faint tabular figures. The selected door keeps `text-ui`: the selected
-surface says it, never a heavier weight. A group
+steps. A door and a session row are one 32px row in `text-ui` (13, 400), with
+`ICON_SIZE.row` icons, and one mark at the right end: a state, or a dot with a
+quiet number. The place you are on is the light pill, never a heavier weight. A group
 label (Projects, Linked) is level 5, `text-meta` in faint, with 16px between
 groups; a project name is level 4, `text-ui` in foreground. A branch row stays
 mono in `text-code` in muted, never louder than the project name.
@@ -798,10 +749,12 @@ gaps and the first row.
 
 The sidebar is `ShellRail` in its `sidebar` form: one fixed 232px column of rows
 (`SidebarRow`, 32px, the icon, the name, one mark at the end), sectioned by
-`SidebarSection` (an `Eyebrow`, never a line). The places sit at one gap. An item's
-tooltip is its name and its one-sentence meaning. A pinned session is a `PinnedRow`:
-the `StatusMark` of its state and a readable title that truncates; the open one is
-selected. The same row lists the open sessions under the Sessions section
+`SidebarSection` (an `Eyebrow`, never a line, and no label for the places:
+`isLabelShown={false}` leaves a 12px gap). Icons, labels and session names start on
+one x. An item's tooltip is its name and its one-sentence meaning. A pinned session
+is a `PinnedRow`: a readable title that truncates, then the `StatusMark` of its state
+at the right end; a session with nothing to say gives that room to its name. The open one is
+the pill. The same row lists the open sessions under the Sessions section
 (`kind="open"`). `SidebarSection` takes `scroll="cap"` for a bounded list and
 `scroll="fill"` for the one region that takes the room left, on `ScrollFade`. The rows draw their hover,
 selection and motion once, from `SelectableRow`; a feature never adds a transition
@@ -926,14 +879,14 @@ Bare `rounded` comes out at 3.75px on the 15px root, so it is always written
 Five levels plus the tooltip. A level sets surface, shadow, border and radius
 together, and there is no arbitrary shadow.
 
-| level      | surface                         | shadow      | border                        | radius                     | holds                            |
-| ---------- | ------------------------------- | ----------- | ----------------------------- | -------------------------- | -------------------------------- |
-| 0 frame    | `chrome`                        | none        | none                          | n/a                        | top bar, left column, rail       |
-| 1 sheet    | `background`                    | none        | `frame-edge`                  | `frame` where chrome wraps | content, studio detail           |
-| 2 band     | `fill` (band), `subtle` (panel) | none        | none                          | `lg`                       | groups, panels on the sheet      |
-| 3 card     | `elevated`                      | `shadow-sm` | `border-soft`, hover `border` | `lg`                       | board cards                      |
-| 4 floating | `floating`                      | `shadow-lg` | `floating-edge`               | `lg`                       | popovers, menus, toasts, dialogs |
-| 5 tooltip  | `floating`                      | `shadow-lg` | `border-soft`                 | `md`                       | label tooltips                   |
+| level      | surface                     | shadow      | border                        | radius                     | holds                            |
+| ---------- | --------------------------- | ----------- | ----------------------------- | -------------------------- | -------------------------------- |
+| 0 frame    | `chrome`                    | none        | none                          | n/a                        | top bar, left column, rail       |
+| 1 sheet    | `background`                | none        | `frame-edge`                  | `frame` where chrome wraps | content, studio detail           |
+| 2 band     | `subtle` (band card, panel) | none        | none                          | `lg`                       | groups, panels, board cards      |
+| 3 card     | `elevated`                  | none        | `border-soft`, hover `border` | `lg`                       | a card on a band                 |
+| 4 floating | `floating`                  | `shadow-lg` | `floating-edge`               | `lg`                       | popovers, menus, toasts, dialogs |
+| 5 tooltip  | `floating`                  | `shadow-lg` | `border-soft`                 | `md`                       | label tooltips                   |
 
 The label tooltip is `FLOATING_SURFACE` with the `md` radius and a soft border: foreground text in `text-meta` medium, `px-2 py-1`, at most 280px wide, fading in over 120ms when motion is allowed. Its shortcut is a plain `Kbd` in the faint color. The shared `Tooltip` gives its node an `id` and sets `aria-describedby` on the trigger while it is open, unless its text equals the trigger's `aria-label`, so a screen reader never hears a name twice. `Tooltip` has no variant; a mark with two facts or more uses the fact card below. It opens on the side it is given and flips to the other side when it would cross the window edge by the gap, so it never sits under the edge or over its own target; along the edge it shifts instead. A trigger that opens a popover passes `isSuppressed` with the popover state, so its label never lies over the popover it opened.
 
@@ -1200,8 +1153,8 @@ default and any `size` for a bigger mark. It has three modes. A `fraction` from
 0 to 1 draws a determinate arc that eases with `--duration-base` and
 `--ease-enter`. `isIndeterminate` draws a quarter arc that turns once per
 `--loop-spin` and stays still under reduced motion. A null `fraction` draws the
-track alone. The `tone` is neutral, warning or danger. A feature never draws its
-own ring: the usage gauge, the agent nodes of the agents card and the trace use
+track alone. The `tone` is neutral, info, success, warning or danger. A feature never draws its
+own ring: the usage gauge and the agent rows of a Lead chat use
 this one.
 
 ### Usage gauge
@@ -1247,28 +1200,21 @@ from the edge of the pane.
 
 | Token                | px  | Who uses it                                                                                            |
 | -------------------- | --- | ------------------------------------------------------------------------------------------------------ |
-| `EDGE_PX.text`       | 24  | the x of the head title, a section heading, the text of a row, the content of a card (`px-inset`)      |
+| `EDGE_PX.text`       | 24  | the x of the head title, the first tab label, a section heading and the text of a row (`px-inset`)     |
 | `EDGE_PX.actionsEnd` | 24  | the right edge of the actions column of a head, a row or a card, from the right edge of the pane       |
-| `EDGE_PX.cardBleed`  | 16  | how far a card fill reaches past the text x: the card padding (`p-default`), so the fill starts at x 8 |
 | `EDGE_PX.rowBleed`   | 12  | how far a row hover fill reaches past the text x: the row padding (`px-3`), so the fill starts at x 12 |
 
-The rule is one sentence: text sits on the page inset, and a surface paints
-outward from the text by its own padding. A card whose content starts at 24 has
-its fill start at 8, which is on the 8px grid. A row hover is a state, not a
-block, so its edge at 12 is the one place the grid does not apply.
+The rule is one sentence: text starts on the page edge, and a hover fill or a tab
+fill grows outward from it. A filled block (a notice, the question tile, a card)
+starts on the same edge and holds its text inside its own padding.
 
-A surface bleeds with an inset layer, `before:absolute before:-inset-x-4` for a
-card and `before:-inset-x-3` for a row. It never bleeds with a margin, because
+`PageTabs` and `ListGrid` do this themselves, with `relative`, a negative `left`
+and the width to match. A row outside a grid bleeds with an inset layer,
+`before:absolute before:-inset-x-3`. Nothing bleeds with a margin, because
 `sibling-margin` counts a negative margin like any other. The row height stays
-28, 32 or 48, and every block still ends on the 8px grid.
-
-How the numbers were chosen. The session Overview column was read from its
-classes: the page body sits on the 24 inset, a `SectionHeader` starts at the
-column edge, and a card (`p-4`) fills from the column
-edge, so its text starts 16 in. The heading and the card text are on two x
-today, which this table removes. No browser was available to measure the demo
-scene, and jsdom has no layout, so no test measures pixels. Re-measure the
-column in the demo with `?scene=overview-full` when a page unit lands.
+28, 32 or 48, and every block still ends on the 8px grid. In the title row, icon
+buttons sit 8px out so the glyph ends on the edge; a filled button at the end
+stops on the edge itself.
 
 `column-edges.test.ts` reads source for each folder that holds a `<PaneShell`.
 It counts the side padding a page file sets that is not `px-inset`, and a `px-3`,
@@ -1290,6 +1236,7 @@ holds the mechanics.
 | `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
 | `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |
 | `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default`      | turns of a transcript, then the blocks inside one turn           |
+| `--form`                                | 600px                              | Settings pages (`PageColumn width="form"`) and every `FieldRow`  |
 | `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
 | `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
@@ -1729,14 +1676,12 @@ same gate for a button that is not known yet: it holds the height of the button
 `size` and one of two widths (one word, two words) from the first frame, so the row
 does not move when the button lands, and draws the bar after the 150 ms.
 
-**Three durations, two curves, two springs.** Every transition and animation takes one of
+**Three durations, two curves, one spring.** Every transition and animation takes one of
 `--duration-quick` (120ms: a popover, a fade, anything that leaves),
 `--duration-base` (200ms: a width, a drawer, a level, a swap) and
 `--duration-slow` (280ms: a studio opening), and one of `--ease-enter`
 (`cubic-bezier(0.2, 0, 0, 1)`: what arrives) and `--ease-exit`
-(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The glass press is the one
-spring: `--ease-spring`, a `linear()` curve that overshoots and settles, over
-`--duration-spring` (520ms), only on the release of a lens control. The switch
+(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The switch
 thumb, the page tab fill and the segmented track's active fill settle on
 `--ease-settle`, a softer `linear()` overshoot, over `--duration-settle`
 (360ms): the active segment slides to the one picked instead of swapping in
@@ -1860,8 +1805,8 @@ update only themselves.
   (a `WorkNode`'s ring, and every busy control through `BUSY` in
   `busyStyle.ts`: `Button`, `IconButton`, `GhostActionButton`, `CardAction`,
   `Switch`, `ListboxTrigger`, `MenuTriggerButton`; `spin-border-current` rings
-  a filled primary or danger button in its own text colour). A session card carries its tone in a
-  `ToneBar` instead, a bar inside the surface rather than a border around it,
+  a filled primary or danger button in its own text colour). A Board card carries its tone in the
+  `StatusDot` of its line about now, never in a border or a bar,
   breathing through `soft-pulse` while running. A session row in the column has
   no bar: its `WorkNode` is the sign. Needs you on the Overview, and every move
   that waits on you, takes the same strip: a neutral fill, a warning `ToneBar`
@@ -1871,7 +1816,7 @@ update only themselves.
   a state that holds and is alive: the centre dot of a running
   `WorkNode` that carries no step number, the head of a running `WorkNode`'s
   progress arc (which then replaces the centre dot), a running tool icon or
-  scout dot, a running session's `ToneBar`. On the
+  scout dot, the dot of a running Board card. On the
   rail it sits inside the `spin-border` ring, or on the arc, so the pair reads
   as one running state, not two claims. The bar for another lasting-state
   animation is high.

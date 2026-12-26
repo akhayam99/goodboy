@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Tone } from '@goodboy/ui';
+import type { FramePage, Tone } from '@goodboy/ui';
 import type { IconGlyph } from '@goodboy/ui/icons';
 
 export type StudioShellProps = {
@@ -7,6 +7,7 @@ export type StudioShellProps = {
   readonly tone?: Tone;
   readonly glyph?: ReactNode;
   readonly title: string;
+  readonly page?: FramePage;
   readonly subtitle?: string;
   readonly closeLabel?: string;
   readonly headerAccessory?: ReactNode;

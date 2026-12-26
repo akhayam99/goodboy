@@ -124,14 +124,17 @@ export const AppShell = ({
       className="flex h-screen max-h-full w-screen max-w-full flex-col overflow-clip bg-backdrop"
     >
       <DropLiveRegion />
-      {topBar != null ? <div className="shrink-0">{topBar}</div> : null}
+      {topBar != null ? <div className="shrink-0 frame-ink">{topBar}</div> : null}
       <div
         ref={sidebar.targetRef}
         className={cn('grid min-h-0 w-full flex-1 overflow-hidden text-foreground', className)}
         style={gridStyle}
       >
         {hasLeftRail ? (
-          <aside className="relative flex min-h-0 min-w-0 flex-col" style={{ gridArea: 'left' }}>
+          <aside
+            className="relative flex min-h-0 min-w-0 flex-col frame-ink"
+            style={{ gridArea: 'left' }}
+          >
             <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">{leftRail}</div>
             <div className="absolute inset-y-0 -right-1 z-10 flex">
               <SplitHandle {...sidebar.handleProps} ariaLabel="Resize sidebar" />
@@ -203,7 +206,7 @@ export const AppShell = ({
               aria-label="Help"
               data-container="help"
               className={cn(
-                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-sheet motion-safe:animate-sheet-in',
+                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-background motion-safe:animate-sheet-in',
                 SHEET_CLASSES.pushed,
               )}
             >
@@ -212,7 +215,7 @@ export const AppShell = ({
           ) : null}
         </main>
         {hasFooter ? (
-          <div className="shrink-0" style={{ gridArea: 'footer' }}>
+          <div className="shrink-0 frame-ink" style={{ gridArea: 'footer' }}>
             {footer}
           </div>
         ) : null}

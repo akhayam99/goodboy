@@ -36,6 +36,7 @@ import {
 } from '../../../store/storyHarness';
 import { AnnouncementRegion } from '../../components/AnnouncementRegion';
 import { NeedsYouAnnouncementBridge } from '../../components/NeedsYouAnnouncementBridge';
+import { sayDecision } from '../../../features/decisions/sayDecision';
 import { useAnnouncementStore } from '../../../shared/lib/announcer';
 
 const HARBORLINE = aWorkspace({ name: 'Harborline' });
@@ -107,6 +108,47 @@ describe('a Needs you transition in the shared polite region', () => {
     needing([LEDGER]);
     rerender(<Tree />);
     expect(useAnnouncementStore.getState().sequence).toBe(1);
+  });
+
+  it('leaves the open run to its chat, which reads the question itself', () => {
+    vi.useFakeTimers();
+    store.setState({ currentSessionId: RETRY.id });
+    const { rerender } = render(<Tree />);
+
+    needing([RETRY]);
+    rerender(<Tree />);
+    act(() =>
+      sayDecision({
+        scope: RETRY.id,
+        id: 'plan:1',
+        asker: 'The Lead asks',
+        question: 'Approve the plan?',
+        choiceCount: 0,
+        waitingCount: 2,
+      }),
+    );
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(sentence()).toBe('The Lead asks: Approve the plan? 2 decisions wait.');
+    expect(useAnnouncementStore.getState().sequence).toBe(1);
+    vi.useRealTimers();
+  });
+
+  it('still names the open run when its chat said nothing', () => {
+    vi.useFakeTimers();
+    store.setState({ currentSessionId: LEDGER.id });
+    const { rerender } = render(<Tree />);
+
+    needing([LEDGER]);
+    rerender(<Tree />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(sentence()).toBe('Round settlement totals in ledger-core needs you: Needs your answer');
+    vi.useRealTimers();
   });
 
   it('stays quiet when the person switches to a workspace with sessions waiting', () => {

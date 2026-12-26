@@ -9,7 +9,7 @@ const SKIPPED: ReadonlySet<string> = new Set(['node_modules', 'dist', 'target', 
 const BOUNDED_ROW = 'grid-rows-[minmax(0,1fr)]';
 const QUOTED = /(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g;
 const LANE_COLUMNS_SOURCE = 'packages/ui/src/paneRhythm.ts';
-const LANE_COLUMNS_REFERENCE = /PANE_RHYTHM\.board\.lanes(Five|Four|Scroll)|laneColumnsOf/;
+const LANE_COLUMNS_REFERENCE = /PANE_RHYTHM\.board\.lanes(Scroll)?|laneColumnsOf/;
 const BOUNDED_LANE_TRACKS =
   /^(w-max )?grid-cols-\[repeat\(\d+,(minmax\(\d+(\.\d+)?rem,\d+(\.\d+)?rem\)|\d+(\.\d+)?rem)\)\]$/;
 
@@ -28,14 +28,12 @@ type Use = { readonly path: string; readonly classes: string; readonly source: s
 
 const laneColumns = (): ReadonlyArray<string> => {
   const source = readFileSync(join(REPO_ROOT, LANE_COLUMNS_SOURCE), 'utf8');
-  return [...source.matchAll(/lanes(?:Five|Four|Scroll): '([^']+)'/g)].map((match) =>
-    String(match[1]),
-  );
+  return [...source.matchAll(/lanes(?:Scroll)?: '([^']+)'/g)].map((match) => String(match[1]));
 };
 
 const columnsAreBounded = ({ use }: { readonly use: Use }): boolean =>
   LANE_COLUMNS_REFERENCE.test(use.source) &&
-  laneColumns().length === 3 &&
+  laneColumns().length === 2 &&
   laneColumns().every((classes) => BOUNDED_LANE_TRACKS.test(classes));
 
 const usesOf = (): ReadonlyArray<Use> =>
@@ -79,7 +77,7 @@ describe('a grid that bounds one row also sizes its column', () => {
   });
 
   it('takes the board lane tracks from fixed or minmax(rem, rem) lengths, never from content', () => {
-    expect(laneColumns()).toHaveLength(3);
+    expect(laneColumns()).toHaveLength(2);
     for (const classes of laneColumns()) {
       expect(classes).toMatch(BOUNDED_LANE_TRACKS);
     }

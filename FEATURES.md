@@ -54,7 +54,7 @@ Begin from an issue, a workflow or a question. Everything starts as one draft, a
 Open a session to see what it is for, what needs you and what happened so far.
 
 - **Session overview**: Read a session as one page, with its goal, what needs you, what runs and where each branch stands.
-- **Cards**: See where each branch of each project stands, and what finished, under Projects.
+- **Cards**: See where each branch of the session stands, and what finished, under Branches.
 - **Activity**: Follow what happened in a session in one list.
 - **Next**: Know the moves that unblock the task, such as answering a question, fixing a failing check or opening a pull request.
 
@@ -70,7 +70,7 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 - **Needs you**: See what waits on you at the top of the Running lane.
 - **Merge train**: Merge several pull requests, across sessions and repositories, with one gesture.
 - **Stage board**: See where each task stands without moving cards around.
-- **Session card**: Read a task at a glance: repository and branch, a two-line title, then its state, last move and one signal.
+- **Session card**: Read a task at a glance: its title in full, its repository and pull request, and one line about what happens now.
 
 [More on the board](docs/features/board.md)
 
@@ -127,7 +127,7 @@ A workflow runs several agents in one session, each step with its own role, weig
 
 [More on workflows](docs/features/workflows.md)
 
-<a id="workspace-chat"></a><a id="ask-in-a-session"></a><a id="images-in-chat"></a><a id="roles"></a><a id="agent-header"></a><a id="one-page-per-agent"></a><a id="agent-and-pull-request-on-the-desk"></a><a id="pull-request-panel"></a><a id="what-the-agent-received"></a><a id="transcript"></a><a id="agent-transcript"></a><a id="one-dock"></a><a id="agent-suggests"></a><a id="queue-or-send-now"></a><a id="message-and-document-fields"></a><a id="stop-and-continue"></a><a id="quiet-agents"></a><a id="turn-footer"></a><a id="tool-call-states"></a><a id="composer-plus-menu"></a><a id="attach-files"></a><a id="drift-warning"></a><a id="subagents-from-plan-parts"></a><a id="auto-agent"></a><a id="lead"></a><a id="work-section"></a><a id="history-rewriter-and-scribe"></a><a id="one-language-per-session"></a><a id="agents-column"></a><a id="the-lead-page"></a>
+<a id="workspace-chat"></a><a id="ask-in-a-session"></a><a id="images-in-chat"></a><a id="roles"></a><a id="agent-header"></a><a id="one-page-per-agent"></a><a id="agent-and-pull-request-on-the-desk"></a><a id="pull-request-panel"></a><a id="what-the-agent-received"></a><a id="transcript"></a><a id="agent-transcript"></a><a id="one-dock"></a><a id="questions-in-the-chat"></a><a id="agent-suggests"></a><a id="queue-or-send-now"></a><a id="message-and-document-fields"></a><a id="stop-and-continue"></a><a id="quiet-agents"></a><a id="turn-footer"></a><a id="tool-call-states"></a><a id="composer-plus-menu"></a><a id="attach-files"></a><a id="drift-warning"></a><a id="subagents-from-plan-parts"></a><a id="auto-agent"></a><a id="lead"></a><a id="work-section"></a><a id="history-rewriter-and-scribe"></a><a id="one-language-per-session"></a><a id="agents-column"></a><a id="the-lead-page"></a>
 
 ## Agents
 
@@ -204,7 +204,7 @@ A workspace keeps your folders together, and one session can work across several
 
 Free disk space and clean up branches, with what is safe to remove spelled out. Goodboy tells you why each folder or branch exists and what removing it costs, so you can clear space without guessing.
 
-- **Cleanup**: Clean every leftover from one list.
+- **Cleanup**: Clean every other leftover from one list.
 - **Worktrees of a project**: Manage the worktrees of a project from its block on the session overview.
 - **Worktree folders**: Free disk space from the checkout folders of archived, deleted or gone sessions.
 - **Branches**: Delete old branches with confidence.

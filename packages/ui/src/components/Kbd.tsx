@@ -6,6 +6,7 @@ export type KbdLook = 'inline' | 'cap';
 export type KbdProps = ComponentProps<'kbd'> & {
   readonly look?: KbdLook;
   readonly isOnTone?: boolean;
+  readonly isMarked?: boolean;
 };
 
 const LOOK_CLASSES = {
@@ -18,16 +19,29 @@ const ON_TONE_CLASSES = {
   cap: 'border-on-tone/30 bg-on-tone/15 text-on-tone',
 } as const satisfies Record<KbdLook, string>;
 
+const MARKED_CLASS = 'border-transparent bg-foreground text-background';
+
 const CHORD_GLYPHS = /[⌘⌃⌥⇧+]/;
 
 export const isChordHint = (glyphs: string): boolean => CHORD_GLYPHS.test(glyphs);
 
-export const Kbd = ({ look = 'inline', isOnTone = false, className, ...rest }: KbdProps) => {
+export const Kbd = ({
+  look = 'inline',
+  isOnTone = false,
+  isMarked = false,
+  className,
+  ...rest
+}: KbdProps) => {
   return (
     <kbd
       data-look={look}
       data-on-tone={isOnTone ? 'true' : undefined}
-      className={cn(LOOK_CLASSES[look], isOnTone && ON_TONE_CLASSES[look], className)}
+      className={cn(
+        LOOK_CLASSES[look],
+        isOnTone && ON_TONE_CLASSES[look],
+        isMarked && MARKED_CLASS,
+        className,
+      )}
       {...rest}
     />
   );

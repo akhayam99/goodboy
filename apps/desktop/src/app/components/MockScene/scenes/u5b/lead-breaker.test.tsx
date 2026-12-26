@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -45,7 +45,7 @@ afterEach(() => {
 const NAMES = ['u5b-lead-breaker', 'u5b-lead-breaker-light'] as const;
 
 describe('the u5b loop breaker scenes', () => {
-  it.each(NAMES)('%s draws the card under the Lead reply', async (name) => {
+  it.each(NAMES)('%s asks in the chat to try again', async (name) => {
     const Scene = MOCK_SCENES[name];
     if (Scene === undefined) {
       throw new Error(`no scene ${name}`);
@@ -58,12 +58,7 @@ describe('the u5b loop breaker scenes', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(SETTLE_MS);
     });
-    const card = document.querySelector<HTMLElement>('[data-breaker-card]');
-    expect(card).not.toBeNull();
-    if (card === null) {
-      return;
-    }
-    within(card).getByText('Nothing started');
+    const card = screen.getByRole('group', { name: 'No agent could start. Try again?' });
     within(card).getByText('It named a role that does not exist.');
     within(card).getByRole('button', { name: 'Retry the request' });
   });

@@ -10,6 +10,10 @@ import { WorkspaceSettingsFlow } from '../../../features/settings/components/Set
 import { SettingRowFocusContext } from '../../../features/settings/settingRowFocusContext';
 import type { SettingsFlow } from '../../../features/settings/settingsFocus';
 import { workspaceTabOf, type WorkspaceTab } from '../../../features/workspace/workspaceTab';
+import {
+  DETAILS_SECTION_ID,
+  isDetailsSection,
+} from '../../../features/workspace/workspaceAddressOf';
 import { EditDetailsButton } from './EditDetailsButton';
 import { WORKSPACE_TAB_BODIES } from './tabBodies';
 import { WorkspaceActions } from './WorkspaceActions';
@@ -26,7 +30,17 @@ type Props = {
   readonly onClose: () => void;
 };
 
-export const WorkspacePage = ({ workspace, tab, section, row, flow, onClose }: Props) => {
+const NAME_ROW = 'workspace-name';
+
+export const WorkspacePage = ({
+  workspace,
+  tab,
+  section: openSection,
+  row,
+  flow,
+  onClose,
+}: Props) => {
+  const section = row === NAME_ROW ? DETAILS_SECTION_ID : openSection;
   const amendStudio = useAppStore((state) => state.amendStudio);
   const current = workspaceTabOf({ tab });
   const selectTab = useCallback(
@@ -46,7 +60,15 @@ export const WorkspacePage = ({ workspace, tab, section, row, flow, onClose }: P
     }),
     [row, amendStudio, current, section],
   );
-  const openDetails = useCallback(() => selectTab('projects'), [selectTab]);
+  const openDetails = useCallback(
+    () =>
+      amendStudio({
+        studio: { kind: 'workspace', tab: 'projects', section: DETAILS_SECTION_ID },
+      }),
+    [amendStudio],
+  );
+  const canEditDetails =
+    current === 'overview' || (current === 'projects' && !isDetailsSection({ section }));
   const detailsLine = workspaceDetailsLineOf({ workspace });
   const Body = WORKSPACE_TAB_BODIES[current];
   return (
@@ -65,7 +87,7 @@ export const WorkspacePage = ({ workspace, tab, section, row, flow, onClose }: P
             scroll="body"
             title={<WorkspaceHeading workspace={workspace} />}
             {...(detailsLine !== '' && { description: detailsLine })}
-            {...(current === 'overview' && {
+            {...(canEditDetails && {
               actions: <EditDetailsButton onClick={openDetails} />,
             })}
             {...(current === 'rules' && {

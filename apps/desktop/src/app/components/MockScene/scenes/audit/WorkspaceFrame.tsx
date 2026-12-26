@@ -9,6 +9,8 @@ import { useShellRight } from '../../../../hooks/useShellRight';
 import { DrawerHost } from '../../../DrawerHost';
 import { shellArrangement } from '../../../../shellArrangement';
 import { useSceneShell } from '../useSceneShell';
+import { useAppStore } from '../../../../../store';
+import { selectIsSessionDraftShown } from '../../../../../store/slices/sessionDraft/selectIsSessionDraftShown';
 
 const noop = () => undefined;
 
@@ -23,6 +25,7 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
   const shellRight = useShellRight({});
   const arrangement = shellArrangement({ hasWorkspace: true });
   const shell = useSceneShell({});
+  const isDraftShown = useAppStore((state) => selectIsSessionDraftShown({ state }));
   return (
     <>
       <toolbar.SlotProvider value={toolbar.slot}>
@@ -43,7 +46,7 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
             <ShellLeft
               arrangement={arrangement}
               workspaceId={session.workspaceId}
-              {...(!hasRail && { placeOverride: 'board' })}
+              {...(!hasRail && { placeOverride: isDraftShown ? 'new' : 'board' })}
               actions={shell.actions}
             />
           }

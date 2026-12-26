@@ -5,6 +5,8 @@ import { useActionEnv } from '../../useActionEnv';
 import { useObjectActions } from '../../useObjectActions';
 import { toMenuEntries } from '../../toMenuEntries';
 import { useObjectRun } from '../../hooks/useObjectRun';
+import { useRelatedEntry } from '../../hooks/useRelatedEntry';
+import { withRelatedEntry } from '../../withRelatedEntry';
 import type { ObjectMenuRequest } from './objectMenuContext';
 
 type Props = {
@@ -37,9 +39,10 @@ export const ObjectContextMenu = ({ request, onClose }: Props) => {
     },
     [rowFocus, runAction],
   );
+  const related = useRelatedEntry({ related: request.related ?? null, env });
   const entries = useMemo(
-    () => toMenuEntries({ actions, env, run, busy }),
-    [actions, busy, env, run],
+    () => withRelatedEntry({ entries: toMenuEntries({ actions, env, run, busy }), related }),
+    [actions, busy, env, related, run],
   );
   const isGone = noun === null || entries.length === 0;
 

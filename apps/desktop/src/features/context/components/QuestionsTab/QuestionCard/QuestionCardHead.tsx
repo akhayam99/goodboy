@@ -1,6 +1,5 @@
-import { cn, tintClasses, type MenuEntry } from '@goodboy/ui';
-import { AGENT_KIND_META, type AgentKind } from '../../../../session/agent-kind';
-import type { QuestionParts } from '../questionParts';
+import type { MenuEntry } from '@goodboy/ui';
+import type { QuestionParts } from '../../../questionParts';
 import { QuestionBlockingMark } from './QuestionBlockingMark';
 import { QuestionCardControls } from './QuestionCardControls';
 import { QuestionCardText } from './QuestionCardText';
@@ -10,9 +9,7 @@ import type { QuestionPagerModel } from './QuestionPager';
 type Props = {
   readonly parts: QuestionParts;
   readonly isCompact: boolean;
-  readonly isDocked: boolean;
   readonly isBlocking: boolean;
-  readonly askerKind: AgentKind | null;
   readonly age: string;
   readonly pager: QuestionPagerModel | null;
   readonly menu: ReadonlyArray<MenuEntry> | null;
@@ -22,16 +19,14 @@ type Props = {
 export const QuestionCardHead = ({
   parts,
   isCompact,
-  isDocked,
   isBlocking,
-  askerKind,
   age,
   pager,
   menu,
   onDismiss,
 }: Props) => {
   const hasControls = pager !== null || onDismiss !== null || menu !== null;
-  const hasMarkRow = isCompact && (isDocked || isBlocking);
+  const hasMarkRow = isCompact && isBlocking;
   const hasInlineControls = isCompact && !hasMarkRow && hasControls;
   return (
     <>
@@ -49,12 +44,7 @@ export const QuestionCardHead = ({
           data-question-top=""
           className="flex min-h-6 min-w-0 items-center justify-between gap-2"
         >
-          {isDocked ? (
-            <span className={cn('min-w-0 flex-1 truncate text-ui', tintClasses('warning').text)}>
-              {askerKind === null ? 'The agent' : AGENT_KIND_META[askerKind].noun} asks
-            </span>
-          ) : null}
-          {isBlocking ? <QuestionBlockingMark /> : null}
+          <QuestionBlockingMark />
           {hasControls ? (
             <QuestionCardControls pager={pager} menu={menu} onDismiss={onDismiss} />
           ) : null}

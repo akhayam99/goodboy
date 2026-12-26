@@ -33,6 +33,8 @@ import { lookOnce } from './looks/lookOnce';
 import { planInputOf } from './planSteps/planInputOf';
 import { LOOP_KEY } from './loopKey';
 import { failedRouteOf } from './call/failedRouteOf';
+import { lateQuestionOf } from './call/lateQuestionOf';
+import { loopRouteOf, type StepsResult } from './call/loopRouteOf';
 import type { LoopRuns } from './loopRuns';
 import { patchHeard } from './patchHeard';
 import { patchLoop } from './patchLoop';
@@ -72,15 +74,6 @@ type EndParams = {
   readonly refs?: ReadonlyArray<VoiceFocusRef>;
   readonly asked?: AskedParams;
 };
-
-type StepsResult = 'next' | 'wait' | 'over' | UtteranceRoute;
-
-type RouteParams = {
-  readonly value: StepsResult;
-};
-
-const loopRouteOf = ({ value }: RouteParams): UtteranceRoute | null =>
-  typeof value === 'object' ? value : null;
 
 type ItemsParams = {
   readonly items: ReadonlyArray<VoiceTurnItem>;
@@ -124,6 +117,7 @@ export const runVoiceLoop =
     focus,
     workspaceId,
     isMemoryTainted,
+    isOpenMic,
   }: LoopParams): Promise<UtteranceRoute> => {
     const claim = latest.claim({ key: LOOP_KEY });
     const screen = ports.readScreen();
@@ -393,7 +387,7 @@ export const runVoiceLoop =
       patchLoop({ set, loopId: heardId, patch: { status: 'acting' } });
       if (planId === null) {
         if (open !== null && (open.status === 'running' || open.status === 'needs')) {
-          await get().cancelPlan({ planId: open.id });
+          await get().cancelPlan({ planId: open.id, reason: REPLACED_BY_NEWER });
           if (!claim.isCurrent()) {
             return 'over';
           }
@@ -407,6 +401,7 @@ export const runVoiceLoop =
           isTainted: () => isTainted,
           isMemoryTainted: () => isMemoryTainted,
           said,
+          isOpenMic,
           focus,
           workspaceId: phraseWorkspaceId,
           threadId: topicId,
@@ -461,7 +456,8 @@ export const runVoiceLoop =
       calls += total;
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { calls } });
-      await warmLooks({ looks: answer.looks, state: get(), workspaceId: phraseWorkspaceId });
+      const { looks } = answer;
+      await warmLooks({ looks, state: get(), workspaceId: phraseWorkspaceId, handles });
       if (!claim.isCurrent()) {
         return 'over';
       }
@@ -474,7 +470,9 @@ export const runVoiceLoop =
       return startSteps({ steps: answer.dos.map((call) => planInputOf({ call })) });
     };
 
-    const answerStep = async ({ answer }: AnswerParams): Promise<StepsResult> => {
+    const answerStep = async ({ answer: given }: AnswerParams): Promise<StepsResult> => {
+      const isFirst = round === 1 && planId === null && calls === 0;
+      const answer = lateQuestionOf({ answer: given, isFirst });
       if (answer.kind === 'calls') {
         return callsStep({ answer });
       }
@@ -486,7 +484,6 @@ export const runVoiceLoop =
         isFinal = true;
         return startSteps({ steps: [site] });
       }
-      const isFirst = round === 1 && planId === null && calls === 0;
       if (
         answer.kind === 'clarify' ||
         answer.kind === 'notUnderstood' ||
@@ -566,6 +563,7 @@ export const runVoiceLoop =
               results,
               isTainted,
               isSpoken: source === 'voice',
+              isOpenMic,
               ...(sentResults === undefined ? {} : { sentResults }),
             }),
             complete,

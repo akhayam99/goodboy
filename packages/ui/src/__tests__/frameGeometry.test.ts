@@ -108,17 +108,7 @@ describe('PAGE_FRAME', () => {
 
   it('keeps the split frame to the pages with a rail', () => {
     expect([...pagesOf({ type: 'split' })].sort()).toEqual(
-      [
-        'branch',
-        'branchChanges',
-        'chat',
-        'guide',
-        'inbox',
-        'mail',
-        'notifications',
-        'settings',
-        'whatsNew',
-      ].sort(),
+      ['branch', 'branchChanges', 'chat', 'guide', 'inbox', 'mail', 'settings', 'whatsNew'].sort(),
     );
   });
 

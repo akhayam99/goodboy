@@ -11,7 +11,7 @@ import {
 } from '../../../auto/testing/autoViewFixtures';
 import { liveGroupsOf } from './liveGroupsOf';
 import { nowModelOf, NOW_SESSION, NOW_STARTED_AT } from './testing/nowModelOf';
-import { NOW_LIMIT, nowRowsOf } from './nowRowsOf';
+import { nowRowsOf } from './nowRowsOf';
 
 type WorkParams = {
   readonly agentId: string;
@@ -38,16 +38,14 @@ const NOUNS = new Map([
 ]);
 
 describe('nowRowsOf', () => {
-  it('shows at most three agents with a live turn and counts the rest', () => {
+  it('lists every agent with a live turn', () => {
     const work = ['a1', 'a2', 'a3', 'a4'].map((agentId) =>
       workOf({ agentId, phrase: `Editing ${agentId}.ts` }),
     );
     const model = nowRowsOf({ groups: [], work, writerWaits: [], nounById: NOUNS });
-    expect(model.shown).toHaveLength(NOW_LIMIT);
-    expect(model.moreCount).toBe(1);
-    expect(model.shown[0]).toEqual({
+    expect(model.rows).toHaveLength(4);
+    expect(model.rows[0]).toEqual({
       agentId: 'a1',
-      depth: 0,
       who: 'Implementer',
       place: 'payments-api',
       phrase: 'Editing a1.ts',
@@ -57,12 +55,10 @@ describe('nowRowsOf', () => {
 
   it('is empty when nothing runs', () => {
     const model = nowRowsOf({ groups: [], work: [], writerWaits: [], nounById: NOUNS });
-    expect(model.shown).toEqual([]);
-    expect(model.moreCount).toBe(0);
-    expect(model.waits).toEqual([]);
+    expect(model).toEqual({ rows: [], waits: [] });
   });
 
-  it('turns an agent that waits for a file into a hot wait line, never a live row', () => {
+  it('turns an agent that waits for a file into a wait line, never a live row', () => {
     const work = [
       workOf({ agentId: 'a1', phrase: 'Editing state.ts' }),
       workOf({ agentId: 'a2', phrase: 'No tool call yet' }),
@@ -73,12 +69,12 @@ describe('nowRowsOf', () => {
       writerWaits: [{ agentId: 'a2', path: 'src/retry/state.ts', blockedBy: 'a1', since: 500 }],
       nounById: NOUNS,
     });
-    expect(model.shown.map((row) => row.agentId)).toEqual(['a1']);
+    expect(model.rows.map((row) => row.agentId)).toEqual(['a1']);
     expect(model.waits).toEqual([
       {
-        id: 'writer:a2',
-        text: 'Tester waits on src/retry/state.ts, held by the Implementer',
-        isHot: true,
+        agentId: 'a2',
+        who: 'Tester',
+        text: 'waits on src/retry/state.ts, held by the Implementer',
         since: 500,
       },
     ]);
@@ -128,12 +124,10 @@ describe('nowRowsOf', () => {
     ];
     const nounById = new Map([['agent-fixer', 'Implementer'], ...NOUNS]);
 
-    it('lists the agent once and counts the rest from there', () => {
+    it('lists the agent once', () => {
       const model = nowRowsOf({ groups, work, writerWaits: [], nounById });
       expect(model.rows.filter((row) => row.agentId === 'agent-fixer')).toHaveLength(1);
       expect(model.rows).toHaveLength(4);
-      expect(model.shown).toHaveLength(NOW_LIMIT);
-      expect(model.moreCount).toBe(1);
     });
 
     it('lists the agent once even when a group still holds it three times', () => {
@@ -144,18 +138,12 @@ describe('nowRowsOf', () => {
       const repeated = { ...group, children: [...group.children, ...group.children] };
       const model = nowRowsOf({ groups: [repeated], work, writerWaits: [], nounById });
       expect(model.rows.filter((row) => row.agentId === 'agent-fixer')).toHaveLength(1);
-      expect(model.moreCount).toBe(1);
     });
 
-    it('names the Lead wait on the agent once', () => {
-      const model = nowRowsOf({
-        groups,
-        work: work.slice(0, 1),
-        writerWaits: [],
-        nounById,
-      });
-      expect(model.waits.filter((wait) => wait.id.startsWith('lead:'))).toHaveLength(1);
-      expect(model.rows).toHaveLength(1);
+    it('does not say again that the Lead waits for the agent that works', () => {
+      const model = nowRowsOf({ groups, work: work.slice(0, 1), writerWaits: [], nounById });
+      expect(model.rows.map((row) => row.who)).toEqual(['Implementer']);
+      expect(model.waits).toEqual([]);
     });
   });
 });

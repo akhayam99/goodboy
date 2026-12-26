@@ -6,10 +6,8 @@ import { DemoCoachMark, type CoachMark } from './DemoCoachMark';
 
 const coach: CoachMark = {
   hintId: 'open',
-  copy: 'Open the plan',
   rect: { x: 100, y: 50, width: 40, height: 24 },
   pulse: 0,
-  isWarning: false,
 };
 
 afterEach(() => {
@@ -29,7 +27,7 @@ describe('the demo coach mark', () => {
 
   it('carries no sentence, no button and no note', () => {
     render(<DemoCoachMark coach={coach} scale={1} />);
-    expect(screen.queryByText('Open the plan')).toBeNull();
+    expect(screen.getByTestId('demo-coach-mark').textContent).toBe('');
     expect(screen.queryByRole('note')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByTestId('demo-spotlight')).toBeNull();

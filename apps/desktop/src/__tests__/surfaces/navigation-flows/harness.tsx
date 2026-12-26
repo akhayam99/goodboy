@@ -715,7 +715,7 @@ export const branchTab = (tab: BranchTabName) => async (ctx: Ctx) => {
 
 export const changesTab = async (ctx: Ctx): Promise<void> => {
   await branchTab('files')(ctx);
-  expect(await screen.findByRole('button', { name: /^Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
 };
 
 export const both =
@@ -817,6 +817,8 @@ export const installNavigationHooks = (): void => {
       import('../../../features/notifications/components/NotificationsStudio'),
       import('../../../features/workspace-chat/components/ChatStudio'),
       import('../../../store/runtime/auto/startAutoRuntime'),
+      import('../../../features/companion/commandExecutor'),
+      import('../../../features/companion/projections/startCompanionProjections'),
     ]);
   }, STORE_IMPORT_TIMEOUT_MS);
   beforeEach(async () => {

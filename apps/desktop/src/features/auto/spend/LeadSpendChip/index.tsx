@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { AnchoredPopover, Button, cn, tintClasses, useDropdown } from '@goodboy/ui';
+import { AnchoredPopover, Button, cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
@@ -59,7 +59,10 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
               tone === null ? 'text-foreground' : tintClasses(tone).text,
             )}
           >
-            {chipText}
+            {formatUsd(facts.spentUsd)}
+            {facts.capUsd === null ? null : (
+              <span className="@max-lg:hidden">{` of ${formatUsd(facts.capUsd)}`}</span>
+            )}
           </span>
         </Button>
       }

@@ -14,7 +14,7 @@ type Props = {
   readonly children: ReactNode;
 };
 
-const FRAME = 'material-pane rounded-lg bg-fill p-default in-data-[material=glass]:bg-subtle';
+const FRAME = 'rounded-lg bg-subtle p-default';
 const TABLE_FRAME = 'px-2';
 
 export const StudioWidget = ({
