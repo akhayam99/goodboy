@@ -1,3 +1,6 @@
+import { getAutoTree } from '@goodboy/db';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { turnProfileOf } from './profile/turnProfileOf';
 import { renderHandoff } from '@goodboy/core/handoff';
 import { formatError } from '@goodboy/ui';
 import type { AgentTurnSpan } from '@goodboy/types';
@@ -280,9 +283,17 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     isBridgeServing,
     canWork: currentPlatform() === 'darwin',
   });
-  const profile = get().workspaces.find(
-    (candidate) => candidate.id === session.workspaceId,
-  )?.profile;
+  const tree =
+    ctx.childTurn === null
+      ? null
+      : await getAutoTree({ db: tauriDatabase, treeId: ctx.childTurn.treeId });
+  const profile = await turnProfileOf({
+    db: tauriDatabase,
+    state: get(),
+    workspaceId: session.workspaceId,
+    guidedAgentId: tree?.rootAgentId ?? agentRowEarly?.id ?? null,
+    isInRun: isAutoChild || turnRole === 'auto',
+  });
   const profileAudience =
     agentRowEarly !== null && isQuestionDelegate({ agent: agentRowEarly })
       ? 'questionDelegate'

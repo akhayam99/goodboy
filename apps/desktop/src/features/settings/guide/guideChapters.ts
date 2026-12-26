@@ -257,7 +257,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Explanations',
-        desc: 'List topics under Explain more when it touches, in About you, and Explanations collects what agents explained about them, with Dismiss and Undo.',
+        desc: 'List topics under Explain more about, in About you, and Explanations collects what agents explained about them, with Dismiss and Undo.',
       },
       {
         term: 'What the agent received',

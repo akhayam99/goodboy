@@ -1,6 +1,6 @@
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { LEAD_AND_WORKFLOWS } from '../settings/workflowsPage';
-import { RULES_GROUPS } from './rulesSection';
+import { RULES_SECTIONS, type RulesSection } from './rulesSection';
 
 export type WorkspaceSearchPlace = {
   readonly section: string;
@@ -8,7 +8,9 @@ export type WorkspaceSearchPlace = {
   readonly aliases: ReadonlyArray<string>;
 };
 
-const OLD_WORDS_OF_RULES_SECTION: Readonly<Record<string, ReadonlyArray<string>>> = {
+const OLD_WORDS_OF_RULES_SECTION: Readonly<Record<RulesSection, ReadonlyArray<string>>> = {
+  'about-you': ['Profile'],
+  instructions: [NAMES.guidance, ...formerNamesOf(NAMES.guidance)],
   initiative: [
     NAMES.everyRun,
     NAMES.runs,
@@ -16,19 +18,19 @@ const OLD_WORDS_OF_RULES_SECTION: Readonly<Record<string, ReadonlyArray<string>>
     NAMES.rules,
     'Run defaults',
     'Start as',
+    NAMES.spend,
   ],
-  trust: ['Security findings', 'security-findings'],
+  permissions: ['Trust', 'Security findings', 'security-findings'],
   branches: ['After merge'],
+  'review-replies': [NAMES.repliesAndCommits, ...formerNamesOf(NAMES.repliesAndCommits)],
 };
 
 const rulesPlaces = (): ReadonlyArray<WorkspaceSearchPlace> =>
-  RULES_GROUPS.flatMap((group) =>
-    group.sections.map((entry): WorkspaceSearchPlace => ({
-      section: entry.id,
-      label: entry.label,
-      aliases: [...formerNamesOf(entry.label), ...(OLD_WORDS_OF_RULES_SECTION[entry.id] ?? [])],
-    })),
-  );
+  RULES_SECTIONS.map((entry): WorkspaceSearchPlace => ({
+    section: entry.id,
+    label: entry.label,
+    aliases: [...formerNamesOf(entry.label), ...OLD_WORDS_OF_RULES_SECTION[entry.id]],
+  }));
 
 export const WORKSPACE_SEARCH_PLACES: ReadonlyArray<WorkspaceSearchPlace> = [
   { section: 'projects', label: NAMES.projects, aliases: formerNamesOf(NAMES.projects) },

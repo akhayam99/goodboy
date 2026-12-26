@@ -3,7 +3,6 @@ import { Input, formatError } from '@goodboy/ui';
 import type { WorkflowRules, WorkspaceId } from '@goodboy/types';
 import { SettingRow } from '../../../settings/settingRow';
 import { useLimitAmountDraft } from '../../../../shared/hooks/useLimitAmountDraft';
-import { NAMES } from '../../../../shared/utils/names';
 
 type PatchRules = (next: Partial<WorkflowRules>) => Promise<void>;
 
@@ -17,8 +16,8 @@ type ApplyParams = {
   readonly usd: number | null;
 };
 
-const LABEL = NAMES.spendCap;
-const HELP = 'A new run pauses at this amount.';
+const LABEL = 'Limit for each run';
+const HELP = 'The run pauses there, and you can raise it.';
 
 export const DefaultLimitSetting = ({ workspaceId, rules, patch }: Props) => {
   const [isEditing, setIsEditing] = useState(false);

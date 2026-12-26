@@ -105,7 +105,6 @@
   "apps/desktop/src/features/session/resolve/worktreeWriterBridge.test.ts": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/index.test.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/SecurityFindingsSection.test.tsx": 1,
-  "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceAfterMergeSection.test.tsx": 2,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProfileSection.test.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProjectsSection.test.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceReviewRepliesSection.test.tsx": 1,

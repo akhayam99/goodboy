@@ -31,8 +31,8 @@ import { buildProviderList, type ProviderStatus } from '../../../../features/pro
 import { LEVEL_COPY, LEVEL_TITLE } from '../../../../features/auto/level/levelCopy';
 import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { NAMES } from '../../../../shared/utils/names';
-import { GuidanceBand } from '../../../../features/workflows/components/WorkflowRulesPanel/GuidanceBand';
-import { LevelBand } from '../../../../features/workflows/components/WorkflowRulesPanel/LevelBand';
+import { InstructionsBand } from '../../../../features/workflows/components/WorkflowRulesPanel/InstructionsBand';
+import { AskingBand } from '../../../../features/workflows/components/WorkflowRulesPanel/AskingBand';
 import { ReplyLengthBand } from '../../../../features/workflows/components/WorkflowRulesPanel/ReplyLengthBand';
 import { SpendBand } from '../../../../features/workflows/components/WorkflowRulesPanel/SpendBand';
 import { EveryRunModels } from '../../../../features/workflows/components/EveryRun/EveryRunModels';
@@ -49,11 +49,11 @@ const noopShown = (): void => undefined;
 
 const EveryRun = ({ workspaceId, row = null, onShown = noopShown }: EveryRunProps) => (
   <SettingRowFocusContext value={{ row, onShown }}>
-    <LevelBand workspaceId={workspaceId} />
+    <AskingBand workspaceId={workspaceId} />
     <SpendBand workspaceId={workspaceId} />
     <ReplyLengthBand workspaceId={workspaceId} />
     <EveryRunModels workspaceId={workspaceId} />
-    <GuidanceBand workspaceId={workspaceId} />
+    <InstructionsBand workspaceId={workspaceId} />
   </SettingRowFocusContext>
 );
 
@@ -198,7 +198,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('Every run', () => {
-  it('holds the run rules, reply length and Guidance, with no role or task models', () => {
+  it('holds the run rules, reply length and instructions, with no role or task models', () => {
     useAppStore.setState({
       workspaceOverrides: {
         [HARBORLINE.id]: {
@@ -212,10 +212,10 @@ describe('Every run', () => {
     render(<EveryRun workspaceId={HARBORLINE.id} />);
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
-      'New runs',
-      NAMES.spendEachRun,
+      'How much agents ask',
+      NAMES.spend,
       NAMES.howAgentsAnswer,
-      'Guidance',
+      'Instructions',
     ]);
     expect(screen.queryByText('Advanced')).toBeNull();
     expect(screen.queryByText('Parallel agents')).toBeNull();

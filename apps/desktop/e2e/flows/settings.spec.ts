@@ -21,3 +21,37 @@ test('move a model to another weight, turn it off and on again', async ({ page }
   await page.getByRole('button', { name: 'Turn on Opus 5.6' }).first().click();
   await expect(moved).toBeVisible();
 });
+
+test('change the rules of a workspace, one section at a time', async ({ page }) => {
+  await openScene({ page, scene: 'workspace-page' });
+  await page.getByRole('tab', { name: /^Rules/ }).click();
+  const rail = page.getByRole('navigation', { name: 'Rules sections' });
+
+  await rail.getByRole('button', { name: 'Initiative' }).click();
+  await page.getByRole('combobox', { name: 'Merge' }).click();
+  await page.getByRole('option', { name: 'When checks pass' }).click();
+  await expect(page.getByRole('tablist', { name: 'Merge method' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await rail.getByRole('button', { name: 'Initiative' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.getByRole('combobox', { name: 'Name of a new branch' }).click();
+  await page.getByRole('option', { name: 'Without the task id' }).click();
+  await expect(page.getByLabel('Example of a branch name')).not.toContainText('412');
+});
+
+test('write the instructions once, for every agent', async ({ page }) => {
+  await openScene({ page, scene: 'workspace-page' });
+  await page.getByRole('tab', { name: /^Rules/ }).click();
+  const rail = page.getByRole('navigation', { name: 'Rules sections' });
+  await rail.getByRole('button', { name: 'Instructions' }).click();
+
+  const text = page.getByRole('textbox', { name: 'Instructions' });
+  await text.fill('Ask before touching a migration.');
+  await page.keyboard.press('ControlOrMeta+Enter');
+  await rail.getByRole('button', { name: 'About you' }).click();
+  await rail.getByRole('button', { name: 'Instructions' }).click();
+  await expect(text).toHaveValue('Ask before touching a migration.');
+});

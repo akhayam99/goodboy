@@ -128,7 +128,7 @@ describe('PushBanner', () => {
     expect(store.getState().appStudio).toEqual({
       kind: 'workspace',
       tab: 'rules',
-      section: 'replies-and-commits',
+      section: 'review-replies',
     });
   });
 

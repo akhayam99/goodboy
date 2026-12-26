@@ -19,6 +19,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { pickFromListbox } from '../../../../../test/pickFromListbox';
 import { BranchTemplateField } from './index';
 
 let useAppStore: StoryStore;
@@ -65,6 +66,12 @@ const seed = (overrides: Partial<OverrideSettings> = {}) => {
 
 const field = () => render(<BranchTemplateField workspaceId={HARBORLINE.id} />);
 
+const LIST = 'Name of a new branch';
+
+const list = () => screen.getByRole('combobox', { name: LIST });
+
+const example = () => screen.getByLabelText('Example of a branch name').textContent;
+
 const preview = () => within(screen.getByLabelText('Branch name preview'));
 
 beforeAll(async () => {
@@ -79,42 +86,35 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('BranchTemplateField', () => {
-  it('labels each preset with the name it gives the last session, task id first by default', () => {
+  it('shows the name it would give the last session, with the task id by default', () => {
     field();
 
-    const options = screen.getAllByRole('radio');
-    expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual([
-      'false',
-      'true',
-      'false',
-    ]);
-    expect(options[0]?.textContent).toContain('hl/feat-retry-failed-payments');
-    expect(options[1]?.textContent).toContain('hl/feat-har-212-retry-failed-payments');
-    expect(preview().getByText('hl/feat-har-212-retry-failed-payments').tagName).toBe('DD');
-    expect(preview().getByText('hl/feat-retry-failed-payments').tagName).toBe('DD');
-    expect(
-      screen.getByText(/Preview from your last session, “Retry failed payments”/).tagName,
-    ).toBe('P');
+    expect(list().textContent).toContain('With the task id');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Branch prefix' }).value).toBe(
+      'hl',
+    );
+    expect(example()).toBe('feat-har-212-retry-failed-payments');
   });
 
-  it('saves the preset without a task id, and writes nothing for the default', async () => {
+  it('saves the name without the task id, and writes nothing for the default', async () => {
     field();
 
-    fireEvent.click(screen.getByRole('radio', { name: /Without a task id/ }));
+    await pickFromListbox({ list: LIST, option: 'Without the task id' });
 
     await waitFor(() => expect(savedTemplates()).toEqual(['{prefix}/{slug}']));
     expect(useAppStore.getState().workspaceOverrides[HARBORLINE.id]?.defaultBranchTemplate).toBe(
       '{prefix}/{slug}',
     );
+    expect(example()).toBe('feat-retry-failed-payments');
 
-    fireEvent.click(screen.getByRole('radio', { name: /Task id first/ }));
+    await pickFromListbox({ list: LIST, option: 'With the task id' });
     await waitFor(() => expect(savedTemplates()).toEqual(['{prefix}/{slug}', null]));
   });
 
-  it('refuses a custom template git would refuse and says why, without saving', () => {
+  it('refuses a pattern git would refuse and says why, without saving', async () => {
     field();
-    fireEvent.click(screen.getByRole('radio', { name: /Custom/ }));
-    const input = screen.getByRole('textbox', { name: 'Custom branch template' });
+    await pickFromListbox({ list: LIST, option: 'Your own pattern' });
+    const input = screen.getByRole('textbox', { name: 'Your own branch pattern' });
 
     fireEvent.change(input, { target: { value: '{prefix}/{ticket}-{slug}' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -122,7 +122,7 @@ describe('BranchTemplateField', () => {
     expect(screen.getByRole('alert').textContent).toBe(
       "{ticket} isn't a placeholder. Use {prefix}, {task-id}, {slug} or {user}.",
     );
-    expect(preview().getAllByText('Not valid yet')).toHaveLength(2);
+    expect(screen.queryByLabelText('Branch name preview')).toBeNull();
 
     fireEvent.change(input, { target: { value: '{prefix}/{task-id}' } });
     expect(screen.getByRole('alert').textContent).toBe(
@@ -131,14 +131,14 @@ describe('BranchTemplateField', () => {
     expect(savedTemplates()).toEqual([]);
   });
 
-  it('builds a custom template from the placeholder chips and saves it', async () => {
+  it('builds a pattern from the placeholder chips and saves it', async () => {
     useAppStore.setState({
       githubStatus: { mode: 'gh-cli', available: true, scoped: false, user: 'mara-quint' },
     });
     field();
-    fireEvent.click(screen.getByRole('radio', { name: /Custom/ }));
+    await pickFromListbox({ list: LIST, option: 'Your own pattern' });
     const input = screen.getByRole<HTMLInputElement>('textbox', {
-      name: 'Custom branch template',
+      name: 'Your own branch pattern',
     });
     fireEvent.change(input, { target: { value: '' } });
 
@@ -154,25 +154,22 @@ describe('BranchTemplateField', () => {
 
     expect(input.value).toBe('{prefix}/{user}/{task-id}-{slug}');
     expect(preview().getByText('hl/mara-quint/har-212-feat-retry-failed-payments').tagName).toBe(
-      'DD',
+      'SPAN',
     );
-    expect(preview().getByText('hl/mara-quint/feat-retry-failed-payments').tagName).toBe('DD');
+    expect(preview().getByText('hl/mara-quint/feat-retry-failed-payments').tagName).toBe('SPAN');
 
     fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() => expect(savedTemplates()).toEqual(['{prefix}/{user}/{task-id}-{slug}']));
   });
 
-  it('opens on Custom when the workspace keeps its own template, with a nested prefix', () => {
+  it('opens on your pattern when the workspace keeps its own template, with a nested prefix', () => {
     seed({ defaultBranchPrefix: 'team/hl', defaultBranchTemplate: '{task-id}/{slug}' });
     field();
 
-    expect(screen.getByRole('radio', { name: /Custom/ }).getAttribute('aria-checked')).toBe('true');
+    expect(list().textContent).toContain('Your own pattern');
     expect(
-      screen.getByRole<HTMLInputElement>('textbox', { name: 'Custom branch template' }).value,
+      screen.getByRole<HTMLInputElement>('textbox', { name: 'Your own branch pattern' }).value,
     ).toBe('{task-id}/{slug}');
-    expect(screen.getByRole('radio', { name: /Without a task id/ }).textContent).toContain(
-      'team/hl/feat-retry-failed-payments',
-    );
-    expect(preview().getByText('har-212/feat-retry-failed-payments').tagName).toBe('DD');
+    expect(preview().getByText('har-212/feat-retry-failed-payments').tagName).toBe('SPAN');
   });
 });

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import { Band, SegmentedTabs } from '@goodboy/ui';
+import { Listbox } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import {
   DEFAULT_PERMISSION_MODE,
@@ -22,7 +22,7 @@ type ValueParams = {
   readonly value: PickerMode;
 };
 
-export const WorkspaceDefaultModeBand = ({ workspaceId }: Props) => {
+export const WorkspaceDefaultModeRow = ({ workspaceId }: Props) => {
   const saved = useAppStore((state): PickerMode => {
     const mode = state.workspaces.find(
       (workspace) => workspace.id === workspaceId,
@@ -41,29 +41,22 @@ export const WorkspaceDefaultModeBand = ({ workspaceId }: Props) => {
     saved,
     write,
     display: ({ value }) => MODE_COPY[value].label,
-    failureTitle: "Couldn't save the default for new sessions",
+    failureTitle: "Couldn't save the most an agent may do",
     workspaceId,
   });
   return (
-    <Band
-      inset="content"
-      label={DEFAULT_MODE_COPY.band}
-      ariaLabel={DEFAULT_MODE_COPY.band}
-      headingLevel={2}
+    <WorkspaceFieldRow
+      workspaceId={workspaceId}
+      field="permissionMode"
+      help={`${MODE_COPY[save.value].promise} ${DEFAULT_MODE_COPY.rule}`}
     >
-      <WorkspaceFieldRow
-        workspaceId={workspaceId}
-        field="permissionMode"
-        help={`${MODE_COPY[save.value].promise} ${DEFAULT_MODE_COPY.rule}`}
-      >
-        <SegmentedTabs
-          ariaLabel={DEFAULT_MODE_COPY.label}
-          size="sm"
-          value={save.value}
-          options={PICKER_MODES.map((mode) => ({ value: mode, label: MODE_COPY[mode].label }))}
-          onChange={(mode) => void save.save({ value: mode })}
-        />
-      </WorkspaceFieldRow>
-    </Band>
+      <Listbox
+        size="sm"
+        ariaLabel={DEFAULT_MODE_COPY.label}
+        value={save.value}
+        options={PICKER_MODES.map((mode) => ({ value: mode, label: MODE_COPY[mode].label }))}
+        onChange={(mode) => void save.save({ value: mode })}
+      />
+    </WorkspaceFieldRow>
   );
 };

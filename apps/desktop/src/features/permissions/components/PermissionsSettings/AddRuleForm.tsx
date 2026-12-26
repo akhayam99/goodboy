@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Plus } from '@goodboy/ui/icons';
-import { Button, FormActions, ICON_SIZE, Input, SegmentedTabs } from '@goodboy/ui';
+import { Button, FormActions, Input, SegmentedTabs } from '@goodboy/ui';
 
 import type { NewRule } from '../../hooks/usePermissionRules';
 
 type Props = {
   readonly onAdd: (rule: NewRule) => Promise<boolean>;
+  readonly onClose: () => void;
 };
 
 type Decision = NewRule['decision'];
@@ -32,20 +32,12 @@ const WHERE = [
   { value: 'global', label: 'All workspaces' },
 ] as const satisfies ReadonlyArray<{ readonly value: Where; readonly label: string }>;
 
-export const AddRuleForm = ({ onAdd }: Props) => {
-  const [isOpen, setIsOpen] = useState(false);
+export const AddRuleForm = ({ onAdd, onClose }: Props) => {
   const [decision, setDecision] = useState<Decision>('allow');
   const [command, setCommand] = useState('');
   const [where, setWhere] = useState<Where>('workspace');
   const [isSaving, setIsSaving] = useState(false);
   const trimmed = command.trim();
-
-  const reset = () => {
-    setIsOpen(false);
-    setDecision('allow');
-    setCommand('');
-    setWhere('workspace');
-  };
 
   const submit = async () => {
     if (trimmed === '') {
@@ -55,23 +47,12 @@ export const AddRuleForm = ({ onAdd }: Props) => {
     try {
       const isAdded = await onAdd({ decision, command: trimmed, where });
       if (isAdded) {
-        reset();
+        onClose();
       }
     } finally {
       setIsSaving(false);
     }
   };
-
-  if (!isOpen) {
-    return (
-      <div>
-        <Button size="sm" variant="secondary" onClick={() => setIsOpen(true)}>
-          <Plus size={ICON_SIZE.row} aria-hidden />
-          Add rule
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <form
@@ -126,7 +107,7 @@ export const AddRuleForm = ({ onAdd }: Props) => {
           </>
         }
       >
-        <Button size="sm" variant="ghost" onClick={reset} className="text-muted-foreground">
+        <Button size="sm" variant="ghost" onClick={onClose} className="text-muted-foreground">
           Cancel
         </Button>
         <Button size="sm" type="submit" disabled={trimmed === ''} isBusy={isSaving}>

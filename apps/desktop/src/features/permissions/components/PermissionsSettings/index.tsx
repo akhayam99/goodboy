@@ -2,34 +2,27 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { useState, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
-import {
-  Band,
-  cn,
-  Collapsible,
-  EmptyState,
-  ErrorStrip,
-  ICON_SIZE,
-  SkeletonRows,
-  STRIPED_LIST,
-} from '@goodboy/ui';
+import { Band, Button, EmptyLine, ErrorStrip, SkeletonRows } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { useToast } from '../../../../shared/components/Toast';
 import { undoable } from '../../../../shared/utils/undoable';
 import { usePermissionRules } from '../../hooks/usePermissionRules';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { SettingsFold } from '../../../../shared/components/SettingsFold';
 import { hasIgnoredDeny } from '../../utils/providerSupport';
+import { SettingAnchor } from '../../../settings/settingRowAnchor';
 import { IgnoredDenyNotice } from './IgnoredDenyNotice';
 import { ProviderSupportTable } from './ProviderSupportTable';
 import { RuleRow } from './RuleRow';
 import { AddRuleForm } from './AddRuleForm';
-import { RecentDecisions } from './RecentDecisions';
+import { RecentDecisionsFold } from './RecentDecisionsFold';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
-  readonly afterRules?: ReactNode;
+  readonly trust: ReactNode;
+  readonly secrets: ReactNode;
 };
 
-export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) => {
+export const PermissionsSettings = ({ workspaceId, trust, secrets }: Props) => {
   const workspaceName = useAppStore(
     (s) => s.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null,
   );
@@ -46,7 +39,7 @@ export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) =
   );
   const reportError = useAppStore((s) => s.reportError);
   const { showToast } = useToast();
-  const [isSupportOpen, setIsSupportOpen] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
   const rules = usePermissionRules({ workspaceId });
 
   const addRule = async (rule: Parameters<typeof rules.add>[0]): Promise<boolean> => {
@@ -84,66 +77,58 @@ export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) =
 
   return (
     <>
-      <Band
-        variant="card"
-        inset="content"
-        label="Rules"
-        ariaLabel="Rules"
-        hint="Allow, ask or deny a tool, whatever the default says."
-        icon={<CONCEPT_ICONS.checks size={ICON_SIZE.row} aria-hidden />}
-        headingLevel={2}
-      >
-        <AddRuleForm onAdd={addRule} />
-        <ErrorStrip labels={['permission rules']} error={rules.error} onRetry={rules.retry} />
-        {rules.isLoading && rules.rules.length === 0 ? (
-          <SkeletonRows label="Loading rules" />
-        ) : null}
-        {!rules.isLoading && rules.error === null && rules.rules.length === 0 ? (
-          <EmptyState
-            size="section"
-            icon={CONCEPT_ICONS.checks}
-            title="No rules yet"
-            description="Save a rule when deciding how an agent can use a tool."
-          />
-        ) : null}
-        {rules.rules.length > 0 ? (
-          <div className={cn('flex flex-col rounded-lg bg-subtle p-1', STRIPED_LIST)}>
-            {rules.rules.map((rule) => (
-              <RuleRow
-                key={rule.id}
-                rule={rule}
-                activeProviders={activeProviders}
-                onRemove={removeRule}
-              />
-            ))}
-          </div>
-        ) : null}
-        {workspaceName !== null && hasIgnoredDeny({ rules: rules.rules, activeProviders }) ? (
-          <IgnoredDenyNotice activeProviders={activeProviders} />
-        ) : null}
-      </Band>
-
-      <Collapsible
-        open={isSupportOpen}
-        onOpenChange={setIsSupportOpen}
-        trigger={
-          <span className="text-meta text-muted-foreground">What each provider supports</span>
-        }
-      >
-        <ProviderSupportTable />
-      </Collapsible>
-
-      {afterRules}
-
-      <Band
-        inset="content"
-        label="Recent decisions"
-        ariaLabel="Recent decisions"
-        icon={<CONCEPT_ICONS.decisions size={ICON_SIZE.row} aria-hidden />}
-        headingLevel={2}
-      >
-        <RecentDecisions workspaceId={workspaceId} />
-      </Band>
+      <SettingAnchor rowKey="permission-rules">
+        <Band
+          inset="content"
+          label="Rules"
+          ariaLabel="Rules"
+          headingLevel={2}
+          action={
+            isAdding ? undefined : (
+              <Button size="sm" variant="ghost" onClick={() => setIsAdding(true)}>
+                Add rule
+              </Button>
+            )
+          }
+        >
+          <p className="text-ui text-muted-foreground">
+            They count at every level and in every mode.
+          </p>
+          {isAdding ? <AddRuleForm onAdd={addRule} onClose={() => setIsAdding(false)} /> : null}
+          <ErrorStrip labels={['permission rules']} error={rules.error} onRetry={rules.retry} />
+          {rules.isLoading && rules.rules.length === 0 ? (
+            <SkeletonRows label="Loading rules" />
+          ) : null}
+          {!rules.isLoading && rules.error === null && rules.rules.length === 0 ? (
+            <EmptyLine>
+              No rules yet. When an agent asks, you can keep your answer as a rule.
+            </EmptyLine>
+          ) : null}
+          {rules.rules.length > 0 ? (
+            <ul aria-label="Permission rules" className="flex flex-col">
+              {rules.rules.map((rule) => (
+                <RuleRow
+                  key={rule.id}
+                  rule={rule}
+                  activeProviders={activeProviders}
+                  onRemove={removeRule}
+                />
+              ))}
+            </ul>
+          ) : null}
+          {workspaceName !== null && hasIgnoredDeny({ rules: rules.rules, activeProviders }) ? (
+            <IgnoredDenyNotice activeProviders={activeProviders} />
+          ) : null}
+        </Band>
+      </SettingAnchor>
+      {trust}
+      <div className="flex flex-col gap-tight">
+        <RecentDecisionsFold workspaceId={workspaceId} />
+        <SettingsFold label="What each agent account can hold to">
+          <ProviderSupportTable />
+        </SettingsFold>
+        {secrets}
+      </div>
     </>
   );
 };

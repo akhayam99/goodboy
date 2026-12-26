@@ -1,5 +1,5 @@
 export const DEFAULT_MODE_COPY = {
-  band: 'New sessions',
-  label: 'Default for new sessions',
-  rule: 'The stricter of this and the level wins.',
+  band: 'How much agents ask',
+  label: 'The most an agent may do',
+  rule: 'A Lead keeps to it too.',
 } as const;

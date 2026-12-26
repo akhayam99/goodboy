@@ -100,11 +100,11 @@ Put a light weight on a scout and a heavy one on the planner. A step follows its
 
 Set what every new run starts with on the **Rules** tab of **Workspace**. Settings has no Runs page. A search for Runs or Run defaults, and any older link to them, opens **Rules › Initiative**.
 
-- **New runs** holds the **Level**, one level for workflows and the Lead.
-- **Each new run** holds the **Limit**. A new run pauses there.
-- **How agents answer you** holds **Reply length** and **Preferred language**. It used to be called Replies.
+- **Runs with a Lead** is the level, one for workflows and the Lead.
+- **Limit for each run** is where a new run pauses.
+- **How agents answer you**, in **About you**, holds the length and the language.
 - **Models in older plan runs** shows only while the workspace has a plan run that isn't discarded. Models are chosen on the **Models** page, by weight.
-- **Guidance** is one field for the Lead and every agent it starts, with **Polish**.
+- **Instructions** is one text for the Lead, every agent it starts and new chats, with **Polish**.
 
 Providers and their priority stay on the **Models** tab. A change reaches new runs only.
 

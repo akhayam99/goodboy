@@ -342,7 +342,7 @@ describe('the palette rows that name the voice', () => {
     expect(labels).toEqual(expect.arrayContaining(['Voice']));
     expect(labels).not.toContain('Reply voice');
     expect(new Set(labels).size).toBe(labels.length);
-    expect(result.current.map((entry) => entry.label)).toContain('Reply tone');
+    expect(result.current.map((entry) => entry.label)).toContain('Tone');
   });
 });
 

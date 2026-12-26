@@ -1,11 +1,10 @@
+import { DEFAULT_AUTO_LEVEL, pullRequestLineOf } from '@goodboy/core/auto';
 import type { WorkspaceId } from '@goodboy/types';
 import { Listbox } from '@goodboy/ui';
+import { useAppStore } from '../../../../../store';
+import { parseAutoLevelSetting } from '../../../../../store/runtime/auto/level/parseAutoLevelSetting';
 import { usePullRequestFrom } from '../../../hooks/usePullRequestFrom';
-import {
-  PULL_REQUEST_FROM_HELP,
-  PULL_REQUEST_FROM_LABEL,
-  PULL_REQUEST_FROM_OPTIONS,
-} from '../../../pullRequestFromCopy';
+import { PULL_REQUEST_FROM_LABEL, PULL_REQUEST_FROM_OPTIONS } from '../../../pullRequestFromCopy';
 import { SettingRow } from '../SettingRow';
 
 type Props = {
@@ -14,11 +13,16 @@ type Props = {
 
 export const PullRequestFromRow = ({ workspaceId }: Props) => {
   const save = usePullRequestFrom({ workspaceId });
+  const level = useAppStore(
+    (state) =>
+      parseAutoLevelSetting({ raw: state.workspaceValues[workspaceId]?.['auto.level'] ?? null })
+        .defaultLevel ?? DEFAULT_AUTO_LEVEL,
+  );
   return (
     <SettingRow
       label={PULL_REQUEST_FROM_LABEL}
       rowKey="pull-request-from"
-      help={PULL_REQUEST_FROM_HELP}
+      help={pullRequestLineOf({ level, from: save.value })}
       save={save}
     >
       <Listbox

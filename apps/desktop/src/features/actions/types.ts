@@ -32,6 +32,7 @@ import type { MailFacts } from './kinds/mail';
 import type { VoiceChatFacts } from './kinds/voiceChat';
 import type { EventFacts } from './kinds/event';
 import type { ModelFacts } from './kinds/model';
+import type { WorkspacePageFacts } from './kinds/workspacePage';
 import type { WorkflowFacts } from './kinds/workflow';
 import type { WorkflowListFacts } from './kinds/workflowList';
 import type { NotificationsFacts } from './kinds/notifications';
@@ -580,6 +581,11 @@ export type WorkflowActionTarget = {
   readonly facts: WorkflowFacts;
 };
 
+export type WorkspacePageActionTarget = {
+  readonly kind: 'workspacePage';
+  readonly facts: WorkspacePageFacts;
+};
+
 export type ModelActionTarget = {
   readonly kind: 'model';
   readonly facts: ModelFacts;
@@ -676,6 +682,7 @@ export type ObjectTarget =
   | EventActionTarget
   | WorkflowActionTarget
   | ModelActionTarget
+  | WorkspacePageActionTarget
   | SavedCommandActionTarget
   | TranscriptLineActionTarget
   | ReportActionTarget;

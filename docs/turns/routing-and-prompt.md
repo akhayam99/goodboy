@@ -130,7 +130,7 @@ words, under 2 hits, under 15% hits or a winner less than 1.5 times the
 runner-up gives no name, and the rule then names no language. The Auto prompt and the orchestrator brief name it the
 same way.
 
-The workspace value `session.language` (**Preferred language**, an ISO code, no row for Auto) wins over detection.
+The workspace value `session.language` (**Language** in About you, an ISO code, no row for Auto) wins over detection.
 `resolveSessionLanguage` in `@goodboy/core/language` is the one place that decides: a set language, else the detected
 one, else none. `sessionLanguageTurnRule` and `sessionLanguageRule` render its answer, so the guard, the Auto prompt, the
 title prompts (`titleReplyRulesOf`, checked by `parseGeneratedTitle` against the set language), the Ask system prompt and

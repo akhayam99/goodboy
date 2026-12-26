@@ -9,14 +9,21 @@ export const AFTER_MERGE_LABEL: Readonly<Record<AfterMergeRule, string>> = {
 export const AFTER_MERGE_SHORT_LABEL: Readonly<Record<AfterMergeRule, string>> = {
   ask: 'Ask first',
   local: 'Delete on this Mac',
-  'local-and-origin': 'Also on origin',
+  'local-and-origin': 'Delete here and on origin',
 };
 
 export const AFTER_MERGE_NEVER =
   'Skips branches no session made here, or with new commits or uncommitted changes.';
 
-export const githubAutoDeleteNote = ({ projectName }: { readonly projectName: string }): string =>
-  `GitHub already deletes merged branches in ${projectName} (repository setting).`;
+export const AFTER_MERGE_HELP: Readonly<Record<AfterMergeRule, string>> = {
+  ask: 'You get an offer to remove the folder and the branch.',
+  local: 'Never one with new commits, or changes you have not committed.',
+  'local-and-origin': 'Never one with new commits, or changes you have not committed.',
+};
 
-export const githubAutoDeleteSummary = ({ count }: { readonly count: number }): string =>
-  `GitHub already deletes merged branches in ${count} repositories.`;
+type NoteParams = {
+  readonly projectNames: ReadonlyArray<string>;
+};
+
+export const githubAutoDeleteNote = ({ projectNames }: NoteParams): string =>
+  `GitHub already deletes merged branches in ${new Intl.ListFormat('en').format(projectNames)}.`;

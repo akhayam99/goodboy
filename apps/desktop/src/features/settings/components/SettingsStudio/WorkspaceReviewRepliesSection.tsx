@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { REPLY_VOICES, RESOLVE_COMMIT_STYLES, type WorkspaceId } from '@goodboy/types';
+import { REPLY_VOICES, type WorkspaceId } from '@goodboy/types';
 import { Band, SegmentedTabs, Switch } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
@@ -20,12 +20,7 @@ import {
   REPLY_TEMPLATE_NO_CHANGE_DEFAULT,
   replySettingsOf,
 } from '../../../resolve/replySettings';
-import {
-  COMMIT_STYLE_LABEL,
-  REPLY_TONE_LABEL,
-  VOICE_LABEL,
-  VOICE_SAMPLE,
-} from '../../../resolve/replySettingsCopy';
+import { VOICE_LABEL, VOICE_SAMPLE } from '../../../resolve/replySettingsCopy';
 import { ReplyPreview } from './ReplyPreview';
 import { ReplyStyleNoteField } from './ReplyStyleNoteField';
 import { ReplyTemplatesBand } from './ReplyTemplatesBand';
@@ -88,12 +83,6 @@ export const WorkspaceReviewRepliesSection = ({ workspaceId }: Props) => {
     saved: settings.resolveOnGithub,
     patchOf: ({ value: isOn }) => ({ resolveOnGithub: isOn }),
   });
-  const commitSave = useWorkspaceOverrideSave({
-    workspaceId,
-    field: 'resolveCommitStyle',
-    saved: settings.commitStyle,
-    patchOf: ({ value }) => ({ resolveCommitStyle: value }),
-  });
   const attributionSave = useWorkspaceOverrideSave({
     workspaceId,
     field: 'attribution',
@@ -133,62 +122,56 @@ export const WorkspaceReviewRepliesSection = ({ workspaceId }: Props) => {
   });
 
   return (
-    <div className="flex min-w-0 flex-col gap-default">
-      <Band inset="content" label="How replies read" ariaLabel="How replies read" headingLevel={2}>
-        <WorkspaceFieldRow workspaceId={workspaceId} field="replyVoice">
-          <SegmentedTabs
-            ariaLabel={REPLY_TONE_LABEL}
-            size="sm"
-            value={voiceSave.value}
-            options={REPLY_VOICES.map((voice) => ({
-              value: voice,
-              label: VOICE_LABEL[voice],
-            }))}
-            onChange={(voice) => void voiceSave.save({ value: voice })}
-          />
-        </WorkspaceFieldRow>
-        {voiceSave.value === 'mine' && (
-          <ReplyStyleNoteField
-            workspaceId={workspaceId}
-            value={noteSave.value === '' ? null : noteSave.value}
-            isDisabled={noteSave.isSaving}
-            save={noteSave}
-            onSave={(note) => void noteSave.save({ value: note ?? '' })}
-          />
-        )}
-        <ReplyPreview label="Preview, a fixed comment" text={preview} />
-        <WorkspaceFieldRow
-          workspaceId={workspaceId}
-          field="attribution"
-          help='Adds "Written by Goodboy" to every comment and reply.'
-        >
-          <Switch
-            ariaLabel={NAMES.signReplies}
-            checked={attributionSave.value}
-            onChange={(isOn) => void attributionSave.save({ value: isOn })}
-          />
-        </WorkspaceFieldRow>
-        <ReplyTemplatesBand
-          saves={{ replyTemplateFixed: fixedSave, replyTemplateNoChange: noChangeSave }}
-          noChangePreview={noChangePreview}
+    <Band inset="content" ariaLabel="Review replies">
+      <WorkspaceFieldRow workspaceId={workspaceId} field="replyVoice">
+        <SegmentedTabs
+          ariaLabel="Tone"
+          size="sm"
+          value={voiceSave.value}
+          options={REPLY_VOICES.map((voice) => ({ value: voice, label: VOICE_LABEL[voice] }))}
+          onChange={(voice) => void voiceSave.save({ value: voice })}
         />
-      </Band>
-      <Band inset="content" label="After a reply" ariaLabel="After a reply" headingLevel={2}>
-        <WorkspaceFieldRow
+      </WorkspaceFieldRow>
+      {voiceSave.value === 'mine' && (
+        <ReplyStyleNoteField
           workspaceId={workspaceId}
-          field="resolveOnGithub"
-          help="Off leaves it to the reviewer. Bitbucket threads stay open."
-        >
-          <Switch
-            ariaLabel={NAMES.resolveTheThread}
-            checked={resolveSave.value}
-            onChange={(isNext) => void resolveSave.save({ value: isNext })}
-          />
-        </WorkspaceFieldRow>
+          value={noteSave.value === '' ? null : noteSave.value}
+          isDisabled={noteSave.isSaving}
+          save={noteSave}
+          onSave={(note) => void noteSave.save({ value: note ?? '' })}
+        />
+      )}
+      <ReplyPreview label="How a reply reads" text={preview} />
+      <WorkspaceFieldRow
+        workspaceId={workspaceId}
+        field="attribution"
+        help='Adds "Written by Goodboy" to every comment and reply.'
+      >
+        <Switch
+          ariaLabel={NAMES.signReplies}
+          checked={attributionSave.value}
+          onChange={(isOn) => void attributionSave.save({ value: isOn })}
+        />
+      </WorkspaceFieldRow>
+      <WorkspaceFieldRow
+        workspaceId={workspaceId}
+        field="resolveOnGithub"
+        help="On Bitbucket the thread stays open."
+      >
+        <Switch
+          ariaLabel={NAMES.resolveTheThread}
+          checked={resolveSave.value}
+          onChange={(isNext) => void resolveSave.save({ value: isNext })}
+        />
+      </WorkspaceFieldRow>
+      <ReplyTemplatesBand
+        saves={{ replyTemplateFixed: fixedSave, replyTemplateNoChange: noChangeSave }}
+        noChangePreview={noChangePreview}
+      >
         <WorkspaceFieldRow
           workspaceId={workspaceId}
           field="editPostedReply"
-          help="Also after a fixup. Adds an Update line, and GitHub may notify."
+          help="So it names the commit that exists. GitHub may notify."
         >
           <Switch
             ariaLabel={NAMES.updateReplyAfterSquash}
@@ -196,25 +179,7 @@ export const WorkspaceReviewRepliesSection = ({ workspaceId }: Props) => {
             onChange={(isNext) => void editSave.save({ value: isNext })}
           />
         </WorkspaceFieldRow>
-      </Band>
-      <Band inset="content" label="Commits" ariaLabel="Commits" headingLevel={2}>
-        <WorkspaceFieldRow
-          workspaceId={workspaceId}
-          field="resolveCommitStyle"
-          help="A fixup targets the commit that added the line."
-        >
-          <SegmentedTabs
-            ariaLabel="A fix for a comment lands as"
-            size="sm"
-            value={commitSave.value}
-            options={RESOLVE_COMMIT_STYLES.map((style) => ({
-              value: style,
-              label: COMMIT_STYLE_LABEL[style],
-            }))}
-            onChange={(style) => void commitSave.save({ value: style })}
-          />
-        </WorkspaceFieldRow>
-      </Band>
-    </div>
+      </ReplyTemplatesBand>
+    </Band>
   );
 };

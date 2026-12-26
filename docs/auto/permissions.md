@@ -142,7 +142,7 @@ pull request by itself (`pullRequestLineOf`, `shared/hooks/usePullRequestFromSet
   start, `restoreStartLevel` puts back the session's own level, or none, so
   the workspace default applies again (`startRoutedRun.level.sqlite.test.ts`).
   A failed restore is logged and never replaces the start error the person sees.
-- The workspace default is the **New runs** row of Workflows › **Every run**,
+- The workspace default is the **Runs with a Lead** row of Rules › **Initiative**,
   shared with workflows (`changeStopsLevel`, [workflows.md](../workflows.md)).
 - `useAutoLevel` (`shared/hooks/`) reads `auto.level` and writes through
   `changeAutoLevel`. It keeps only the latest pick; a failed write keeps the old

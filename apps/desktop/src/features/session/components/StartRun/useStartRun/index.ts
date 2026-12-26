@@ -22,7 +22,7 @@ import { toAttachmentInputs } from '../../../../attachments/pendingAttachment';
 import { guidanceToSendOf } from '../../../startRun/guidanceToSendOf';
 import { startRoutedRun } from '../../../startRun/startRoutedRun';
 import { suggestedWorkflowOf } from '../../../startRun/suggestedWorkflowOf';
-import { workspaceGuidanceOf } from '../../../startRun/workspaceGuidanceOf';
+import { workspaceInstructionsOf } from '../../../../../shared/utils/workspaceInstructionsOf';
 import type { StartLimit } from '../../../../auto/startLimitOf';
 import { agentRoutingOfPin, type RunModelPin } from '../../../startRun/runModelPin';
 import { AUTO_AGENT_SLOT } from '../../../startRun/runModelSlotOf';
@@ -364,7 +364,7 @@ export const useStartRun = ({
       const guidanceNow = guidanceToSendOf({
         picked:
           sessionId === null ? selectSessionDraft({ state, workspaceId }).guidance : pickedGuidance,
-        workspace: workspaceGuidanceOf({ state, workspaceId }),
+        workspace: workspaceInstructionsOf({ state, workspaceId }),
       });
       const run = async (created: Session): Promise<void> => {
         await startRoutedRun({

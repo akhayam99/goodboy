@@ -102,11 +102,11 @@ by Goodboy. The workspace's merging choice (`reach.merging`, set on its
 permissions page, `MergeReachSection`) decides when: `isRunMergeOn`
 (`packages/core/src/auto/mergeReach.ts`).
 
-| Choice                                | Auto merge turned on                       |
-| ------------------------------------- | ------------------------------------------ |
-| When the goal or the workflow says so | only when the Lead set `"merge":true`      |
-| Never merge                           | never; a `"merge"` ask gets a refusal note |
-| Merge when green                      | on every pull request the run opens        |
+| Choice                | Auto merge turned on                       |
+| --------------------- | ------------------------------------------ |
+| When the goal says so | only when the Lead set `"merge":true`      |
+| Never                 | never; a `"merge"` ask gets a refusal note |
+| When checks pass      | on every pull request the run opens        |
 
 - The scribe row of the Lead's capability table (`JOBS`) says when to
   add `"merge":true`, and only a scribe may carry it (`resolveDelegateChild`).

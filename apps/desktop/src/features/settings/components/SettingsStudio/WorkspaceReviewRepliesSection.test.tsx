@@ -93,21 +93,23 @@ afterEach(() => {
 
 describe('WorkspaceReviewRepliesSection', () => {
   const openWording = () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Reply wording' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Wording and later changes' }));
   };
 
   it('opens on the defaults with the preview under Voice and the wording closed', () => {
     renderWith();
 
     expect(screen.getByRole('tab', { name: 'Terse' }).getAttribute('aria-selected')).toBe('true');
-    const preview = screen.getByRole('region', { name: 'Preview, a fixed comment' });
+    const preview = screen.getByRole('region', { name: 'How a reply reads' });
     expect(preview.textContent).toContain('Retry-After');
     expect(preview.textContent).toContain('4f21c8b');
     expect(preview.textContent).toContain('Written by Goodboy');
-    const voice = screen.getByRole('tablist', { name: 'Reply tone' });
+    const voice = screen.getByRole('tablist', { name: 'Tone' });
     expect(voice.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: 'Reply wording' }).getAttribute('aria-expanded'),
+      screen
+        .getByRole('button', { name: 'Wording and later changes' })
+        .getAttribute('aria-expanded'),
     ).toBe('false');
     screen.getByText('Default');
     expect(screen.queryByLabelText('When fixed')).toBeNull();
@@ -121,12 +123,7 @@ describe('WorkspaceReviewRepliesSection', () => {
     const regions = screen
       .getAllByRole('region')
       .map((region) => region.getAttribute('aria-label'));
-    expect(regions).toEqual([
-      'How replies read',
-      'Preview, a fixed comment',
-      'After a reply',
-      'Commits',
-    ]);
+    expect(regions).toEqual(['Review replies', 'How a reply reads']);
   });
 
   it('moves the preview with the voice and the signature before the save lands', () => {
@@ -138,7 +135,7 @@ describe('WorkspaceReviewRepliesSection', () => {
     state.patchWorkspaceOverrides.mockImplementationOnce(pending).mockImplementationOnce(pending);
     onTestFinished(() => answers.forEach((answer) => answer()));
     renderWith();
-    const preview = () => screen.getByRole('region', { name: 'Preview, a fixed comment' });
+    const preview = () => screen.getByRole('region', { name: 'How a reply reads' });
 
     fireEvent.click(screen.getByRole('tab', { name: 'Friendly' }));
     expect(preview().textContent).toContain('Good catch, thanks.');
@@ -283,13 +280,6 @@ describe('WorkspaceReviewRepliesSection', () => {
     expect(state.patchWorkspaceOverrides).not.toHaveBeenCalled();
   });
 
-  it('names the voice band apart from its row', () => {
-    renderWith();
-
-    screen.getByRole('region', { name: 'How replies read' });
-    expect(screen.queryByRole('region', { name: 'Voice' })).toBeNull();
-  });
-
   it('inserts a placeholder at the caret of the field that had focus', async () => {
     renderWith();
     openWording();
@@ -384,7 +374,9 @@ describe('WorkspaceReviewRepliesSection', () => {
     );
 
     expect(
-      screen.getByRole('button', { name: 'Reply wording' }).getAttribute('aria-expanded'),
+      screen
+        .getByRole('button', { name: 'Wording and later changes' })
+        .getAttribute('aria-expanded'),
     ).toBe('true');
     screen.getByLabelText('When not changing');
   });
@@ -401,11 +393,13 @@ describe('WorkspaceReviewRepliesSection', () => {
     openWording();
 
     expect(
-      screen.getByRole('button', { name: 'Reply wording' }).getAttribute('aria-expanded'),
+      screen
+        .getByRole('button', { name: 'Wording and later changes' })
+        .getAttribute('aria-expanded'),
     ).toBe('true');
   });
 
-  it('turns off resolving on GitHub and picks the fixup commit style', async () => {
+  it('turns off resolving on GitHub', async () => {
     renderWith();
 
     fireEvent.click(screen.getByRole('switch', { name: 'Resolve the thread' }));
@@ -416,19 +410,11 @@ describe('WorkspaceReviewRepliesSection', () => {
         patch: { resolveOnGithub: false },
       }),
     );
-    cleanup();
-    renderWith();
-    fireEvent.click(screen.getByRole('tab', { name: "Fixup of the line's commit" }));
-    await waitFor(() =>
-      expect(state.patchWorkspaceOverrides).toHaveBeenCalledWith({
-        workspaceId: WORKSPACE,
-        patch: { resolveCommitStyle: 'fixup' },
-      }),
-    );
   });
 
   it('edits the posted reply by default and saves the switch per workspace', async () => {
     renderWith();
+    openWording();
 
     const editSwitch = screen.getByRole('switch', { name: 'Update the reply after a squash' });
     expect(editSwitch.getAttribute('aria-checked')).toBe('true');
@@ -439,12 +425,12 @@ describe('WorkspaceReviewRepliesSection', () => {
     );
   });
 
-  it('holds Sign replies in the How replies read band, under Voice', async () => {
+  it('holds Sign replies under the tone', async () => {
     renderWith({ attributionFooter: false });
 
-    const band = screen.getByRole('region', { name: 'How replies read' });
+    const band = screen.getByRole('region', { name: 'Review replies' });
     const attribution = within(band).getByRole('switch', { name: 'Sign replies' });
-    within(band).getByRole('tablist', { name: 'Reply tone' });
+    within(band).getByRole('tablist', { name: 'Tone' });
     expect(attribution.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(attribution);
 

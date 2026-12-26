@@ -29,7 +29,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/resolve/components/CommentResult/ReplyDraftField.tsx': ['document'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/GoalField.tsx': ['document'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/GuideTextField.tsx': ['document'],
-  'features/workflows/components/WorkflowRulesPanel/RulesGuidanceBand.tsx': ['document'],
+  'features/workflows/components/WorkflowRulesPanel/InstructionsBand.tsx': ['document'],
   'features/workflows/components/StepTree/StepEditorFields.tsx': ['document', 'document'],
   'features/artifacts/components/ArtifactCreationPane/ArtifactBriefField.tsx': ['document'],
   'shared/components/ReportHintPopover/index.tsx': ['document'],

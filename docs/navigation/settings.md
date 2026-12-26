@@ -175,8 +175,9 @@ to default`), after the `N folders use their own` chip of a workspace row
 Restore defaults and Copy from share one inline flow:
 
 1. The page menu (⋯) of This Mac pages that own settings offers `Restore defaults`
-   and `Copy from…`; the Rules tab header of the Workspace page (`WorkspaceActions`) has `Restore all
-pages` and `Copy all pages…`, which open the flow under the page title.
+   and `Copy from…`; the menu of the Workspace page (`WorkspaceActions`) has `Copy
+settings from a workspace` and `Put every rule back to default`, which open the flow
+   under the page title.
 2. The flow opens under the title as a band, never a popover: pick the workspace,
    then a preview grouped by page with a checkbox per page and the from and to
    values, then `Copy N settings`, `Back`, `Cancel`.
@@ -275,9 +276,10 @@ deletes the unused ones. Artifacts never nudge on their own.
 
 ## Security findings
 
-The `Secrets in saved scripts` band of the workspace's Permissions page, after
-Rules (`SecurityFindingsSection` as `afterRules` of `PermissionsSettings`; the old
-`security-findings` address lands on Permissions, which carries its dot).
+`Secrets in saved scripts` is a fold at the end of the workspace's Permissions section
+(`SecurityFindingsSection`, handed to `PermissionsSettings` as `secrets`). It says
+`None`, or opens by itself when something was found. The old `security-findings`
+address lands on Permissions.
 
 - It scans the text Goodboy keeps for a workspace for known token shapes
   (`scanTextForSecrets`, packages/core). Saved scripts are scanned today; workflow

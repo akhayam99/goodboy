@@ -1759,7 +1759,7 @@
           "shown": true
         },
         {
-          "title": "Repository agent config",
+          "title": "Trusted repositories",
           "text": "A repository's agent settings, hooks and tool servers load only after you trust them, and ask again when they change. A fork's branch never loads them.",
           "group": "Security, backup and updates",
           "also": "repository trust"

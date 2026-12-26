@@ -1,17 +1,18 @@
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { useShallow } from 'zustand/react/shallow';
 import { commandPrefix } from '@goodboy/core/permissions';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
-import { EmptyState, ErrorStrip, STRIPED_LIST, cn, tintClasses } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import { sessionTitle } from '../../../../shared/utils/sessionTitle';
+import type { SessionId } from '@goodboy/types';
+import { EmptyLine, ErrorStrip, cn, tintClasses } from '@goodboy/ui';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
-import { useRecentDecisions } from '../../../../shared/hooks/useRecentDecisions';
+import type { RecentDecisions as RecentDecisionReads } from '../../../../shared/hooks/useRecentDecisions';
 import type { RecentDecision } from '../../../../shared/lib/permissionAuditList';
 import { useNow } from '../../../../shared/hooks/useNow';
 
+type TitleParams = {
+  readonly id: SessionId;
+};
+
 type Props = {
-  readonly workspaceId: WorkspaceId;
+  readonly reads: RecentDecisionReads;
+  readonly titleOf: (params: TitleParams) => string;
 };
 
 type WhatParams = {
@@ -34,45 +35,20 @@ const whatOf = ({ decision }: WhatParams): string => {
   return prefix === '' ? 'a command' : prefix;
 };
 
-export const RecentDecisions = ({ workspaceId }: Props) => {
+export const RecentDecisions = ({ reads, titleOf }: Props) => {
   const now = useNow(30_000);
-  const sessionIds = useAppStore(
-    useShallow((s): ReadonlyArray<SessionId> =>
-      s.sessions
-        .filter((session) => session.workspaceId === workspaceId)
-        .map((session) => session.id),
-    ),
-  );
-  const titles = useAppStore(
-    useShallow((s): ReadonlyArray<string> =>
-      s.sessions
-        .filter((session) => session.workspaceId === workspaceId)
-        .map((session) => sessionTitle({ session })),
-    ),
-  );
-  const { decisions, isLoading, error, retry } = useRecentDecisions({ sessionIds });
-  const titleOf = (id: SessionId): string => titles[sessionIds.indexOf(id)] ?? 'a closed session';
+  const { decisions, isLoading, error, retry } = reads;
 
   if (error !== null) {
     return <ErrorStrip labels={['recent decisions']} error={new Error(error)} onRetry={retry} />;
   }
   if (!isLoading && decisions.length === 0) {
-    return (
-      <EmptyState
-        size="section"
-        icon={CONCEPT_ICONS.decisions}
-        title="No decisions yet"
-        description="Decisions appear when an agent asks to use a tool."
-      />
-    );
+    return <EmptyLine>No decisions yet. They appear when an agent asks to use a tool.</EmptyLine>;
   }
   return (
-    <ul
-      aria-label="Recent decisions"
-      className={cn('flex flex-col rounded-lg bg-subtle p-1', STRIPED_LIST)}
-    >
+    <ul aria-label="Recent decisions" className="flex flex-col">
       {decisions.map((decision) => (
-        <li key={decision.id} className="flex min-w-0 items-center gap-2 px-3 py-2 text-meta">
+        <li key={decision.id} className="flex min-w-0 items-center gap-2 py-1 text-meta">
           <span
             className={cn(
               'shrink-0',
@@ -83,7 +59,7 @@ export const RecentDecisions = ({ workspaceId }: Props) => {
           </span>
           <span className="min-w-0 truncate font-mono text-foreground">{whatOf({ decision })}</span>
           <span className="min-w-0 truncate text-muted-foreground">
-            {`· session "${titleOf(decision.sessionId)}" · ${formatAge({ from: decision.decidedAt, now })}`}
+            {`· session "${titleOf({ id: decision.sessionId })}" · ${formatAge({ from: decision.decidedAt, now })}`}
           </span>
         </li>
       ))}

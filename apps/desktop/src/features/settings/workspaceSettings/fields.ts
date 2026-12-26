@@ -120,7 +120,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'branchTemplate',
-    label: 'Branch name',
+    label: 'Name of a new branch',
     fallback: DEFAULT_BRANCH_TEMPLATE,
     parse: asText,
     stored: ({ overrides }) => textOrNull(overrides?.defaultBranchTemplate),
@@ -149,7 +149,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'afterMerge',
-    label: 'Folder and branch',
+    label: 'After the pull request merges',
     fallback: DEFAULT_AFTER_MERGE_RULE,
     options: AFTER_MERGE_RULES,
     parse: oneOf(AFTER_MERGE_RULES),
@@ -244,7 +244,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'aboutWork',
-    label: 'About your work',
+    label: 'What you work on',
     fallback: '',
     parse: asText,
     stored: ({ profile }) => textOrNull(profile.aboutWork),
@@ -262,7 +262,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'explainMore',
-    label: 'Explain more when it touches',
+    label: 'Explain more about',
     fallback: [],
     parse: asList,
     stored: ({ profile }) => listOrNull(profile.explainMore),

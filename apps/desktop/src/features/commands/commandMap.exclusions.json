@@ -98,6 +98,8 @@
   "action:transcriptLine.removeRun": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:model.reset": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:model.turnOff": "acts on a selection inside an open view; say the command that opens it and use the keys there",
+  "action:workspacePage.copySettings": "acts on a selection inside an open view; say the command that opens it and use the keys there",
+  "action:workspacePage.restoreRules": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:workflow.delete": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:workflow.duplicate": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:workflow.start": "covered by session.startRun",

@@ -93,16 +93,16 @@ describe('settingsPaletteEntries', () => {
     expect(openWorkspace).toHaveBeenCalledWith({ section: 'models' });
   });
 
-  it('opens Replies and commits and still answers to Review replies', () => {
+  it('opens Review replies and still answers to Replies and commits', () => {
     const openWorkspace = vi.fn();
     const entry = entriesOf({ openWorkspace }).find(
-      (candidate) => candidate.key === 'setting:workspace:replies-and-commits',
+      (candidate) => candidate.key === 'setting:workspace:review-replies',
     );
 
-    expect(entry?.label).toBe('Workspace settings: Replies and commits');
-    expect(entry?.secondary).toContain('Review replies');
+    expect(entry?.label).toBe('Workspace settings: Review replies');
+    expect(entry?.secondary).toContain('Replies and commits');
     entry?.run();
-    expect(openWorkspace).toHaveBeenCalledWith({ section: 'replies-and-commits' });
+    expect(openWorkspace).toHaveBeenCalledWith({ section: 'review-replies' });
   });
 
   it('opens Projects and still answers to Folders and Workspace projects', () => {
@@ -129,8 +129,16 @@ describe('settingsPaletteEntries', () => {
   });
 
   it.each([
-    { former: 'Security findings', label: 'Workspace settings: Trust', section: 'trust' },
-    { former: 'security-findings', label: 'Workspace settings: Trust', section: 'trust' },
+    {
+      former: 'Security findings',
+      label: 'Workspace settings: Permissions',
+      section: 'permissions',
+    },
+    {
+      former: 'security-findings',
+      label: 'Workspace settings: Permissions',
+      section: 'permissions',
+    },
     { former: 'After merge', label: 'Workspace settings: Branches', section: 'branches' },
     { former: 'Saved steps', label: 'Workspace settings: Workflows', section: 'workflows' },
     { former: 'Lead and workflows', label: 'Workspace settings: Workflows', section: 'workflows' },
@@ -209,7 +217,7 @@ describe('settingsPaletteEntries', () => {
     ]);
   });
 
-  it('opens the Level row on Rules, Initiative, and the spend limit on Spending', () => {
+  it('opens the Level row on Rules, Initiative, and the spend limit beside it', () => {
     const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
     const entries = entriesOf({ openWorkspace });
     for (const key of ['stops-for-ok', 'spend-limit']) {
@@ -218,7 +226,7 @@ describe('settingsPaletteEntries', () => {
 
     expect(openWorkspace.mock.calls.map(([params]) => params)).toEqual([
       { section: 'initiative', row: 'stops-for-ok' },
-      { section: 'spending', row: 'spend-limit' },
+      { section: 'initiative', row: 'spend-limit' },
     ]);
   });
 
@@ -240,6 +248,6 @@ describe('settingsPaletteEntries', () => {
     expect(placeOf('Command status')).toBe('Editor, terminal, git · Built-in terminal');
     expect(placeOf('Rebuild the index')).toBe('Storage and search · Search');
     expect(placeOf('Order')).toBe('Models · Order');
-    expect(placeOf('Branch prefix')).toBe('Branches · Naming');
+    expect(placeOf('Name of a new branch')).toBe('Branches');
   });
 });

@@ -138,7 +138,6 @@
   "apps/desktop/src/features/settings/components/SettingsStudio/SettingsRail.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/ShortcutsSection.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/UpdatesSection.tsx": 1,
-  "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceAfterMergeSection.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProfileSection.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProjectsSection.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceReviewRepliesSection.tsx": 1,

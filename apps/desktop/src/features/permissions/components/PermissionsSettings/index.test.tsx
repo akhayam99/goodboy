@@ -47,7 +47,7 @@ import { PermissionsSettings } from './index';
 const renderSettings = () =>
   render(
     <ToastProvider>
-      <PermissionsSettings workspaceId={WORKSPACE_ID} />
+      <PermissionsSettings workspaceId={WORKSPACE_ID} trust={null} secrets={null} />
     </ToastProvider>,
   );
 
@@ -98,7 +98,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('PermissionsSettings', () => {
-  it('keeps the rules and leaves the default for new sessions to Every run', async () => {
+  it('keeps the rules and leaves the mode to Initiative', async () => {
     renderSettings();
 
     await screen.findByRole('region', { name: 'Rules' });
@@ -112,7 +112,7 @@ describe('PermissionsSettings', () => {
     expect(screen.queryByRole('row', { name: /ask first/i })).toBeNull();
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'What each provider supports',
+        name: 'What each agent account can hold to',
       }),
     );
     const askFirst = screen.getByRole('row', { name: /ask first/i });
@@ -127,7 +127,7 @@ describe('PermissionsSettings', () => {
     expect(await screen.findByText('Commands starting with "pnpm test"')).toBeDefined();
     expect(screen.getByText('Codex ignore it')).toBeDefined();
     expect(screen.getByText('Codex can still run it')).toBeDefined();
-    expect(screen.getByText('All workspaces')).toBeDefined();
+    expect(screen.getByText('in every workspace')).toBeDefined();
   });
 
   it('warns that a deny rule only stops Claude when another provider runs here', async () => {
@@ -227,6 +227,7 @@ describe('PermissionsSettings', () => {
     ]);
     renderSettings();
 
+    fireEvent.click(await screen.findByRole('button', { name: /^Recent decisions\s*1/ }));
     const list = await screen.findByRole('list', { name: 'Recent decisions' });
     expect(within(list).getByText('Allowed')).toBeDefined();
     expect(within(list).getByText('pnpm test')).toBeDefined();

@@ -1,9 +1,8 @@
 import { expect, vi } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { SessionId, SessionMountView } from '@goodboy/types';
 import { STORY_NOW } from '../../../store/storyHarness';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
-import { NAMES } from '../../../shared/utils/names';
 import {
   type Row,
   WAIT,
@@ -93,9 +92,17 @@ const giveLedgerMount = ({ isOnlyMount }: LedgerMountParams): void => {
 
 export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'Edit commits from Search or run opens the Commits tab',
+    name: 'Edit commits opens the Commits tab of its branch',
     covers: ['openRewriteHistory'],
-    open: () => openPalette(new RegExp(`^${NAMES.editCommits}`), NAMES.editCommits),
+    open: async () => {
+      const state = useAppStore.getState();
+      const sessionId = state.currentSessionId;
+      const mount = sessionId === null ? undefined : state.sessionProjectMounts[sessionId]?.[0];
+      if (sessionId === null || mount === undefined) {
+        throw new Error('the scene has no branch');
+      }
+      act(() => state.openRewriteHistory(sessionId, mount.worktreePath));
+    },
     lands: branchTab('commits'),
   },
   {

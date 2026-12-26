@@ -13,23 +13,25 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
 
-### Repository agent config
+### Trusted repositories
 
-Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them. **Workspace › Rules › Trust › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them.
+
+**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
 
 A copied folder whose own git settings run a program asks the same question. Goodboy runs none of those programs before your yes.
 
 ### Pull requests and merging
 
-Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Workspace › Rules › Initiative › Pull requests and merging** saves each choice at once. It used to be called What a goal may reach.
+Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Workspace › Rules › Initiative › Pull requests** saves each choice at once.
 
 **Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. A goal that asks for a pull request in words opens it at any level. The level menu says, level by level, whether the Lead opens a pull request by itself.
 
 Merging is set separately:
 
-- **When the goal or the workflow says so** is the default. A pull request merges only when your goal or the workflow asks for it in words.
-- **Never merge** keeps every merge yours, even when a goal asks.
-- **Merge when green** merges each pull request a run opens once reviews and checks pass. You pick the merge method and can cancel it on the pull request.
+- **When the goal says so** is the default. A pull request merges only when your goal or the workflow asks for it in words.
+- **Never** keeps every merge yours, even when a goal asks.
+- **When checks pass** merges each pull request a run opens on GitHub, once reviews and checks pass. Other hosts wait for you. You pick the merge method and can cancel it on the pull request.
 
 Every merge goes through the host's own auto merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why. Goodboy never force pushes to the default branch of a repository or to the base branch of a mount, from a button, a run or an agent's request. If it cannot tell which branch is the default, it refuses force pushes and still allows plain ones.
 

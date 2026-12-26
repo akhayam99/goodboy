@@ -173,9 +173,8 @@ describe('the Settings tree scenes', () => {
     const Scene = U26S_SETTINGS_TREE_SCENES['u26s-settings-branches'];
     render(<Scene />);
 
-    await screen.findByRole('region', { name: 'After merge' }, WAIT);
+    await screen.findByText('After the pull request merges', undefined, WAIT);
     expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Branches' })).toBeNull();
   });
 
   it('u26s-settings-nows draws only This Mac, with no line about a workspace', async () => {

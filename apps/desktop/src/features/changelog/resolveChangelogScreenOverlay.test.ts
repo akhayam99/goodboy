@@ -16,7 +16,7 @@ describe('resolveChangelogScreenOverlay', () => {
     expect(resolveChangelogScreenOverlay({ screen: 'settings/workspace/review-replies' })).toEqual({
       kind: 'workspace',
       tab: 'rules',
-      section: 'replies-and-commits',
+      section: 'review-replies',
     });
   });
 

@@ -1,12 +1,12 @@
 import type { ReplyVoice, ResolveCommitStyle } from '@goodboy/types';
 
-export const REPLY_TONE_LABEL = 'Reply tone';
+export const REPLY_TONE_LABEL = 'Tone';
 
 export const VOICE_LABEL: Record<ReplyVoice, string> = {
   terse: 'Terse',
   friendly: 'Friendly',
   formal: 'Formal',
-  mine: 'Like your replies',
+  mine: 'Like mine',
 };
 
 export const VOICE_SAMPLE: Record<ReplyVoice, string> = {

@@ -32,8 +32,8 @@ import { NAMES } from '../../../../shared/utils/names';
 import { LEVEL_SETTING_COPY } from '../../levelSettingCopy';
 import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import type { WorkspaceId } from '@goodboy/types';
-import { GuidanceBand } from './GuidanceBand';
-import { LevelBand } from './LevelBand';
+import { InstructionsBand } from './InstructionsBand';
+import { AskingBand } from './AskingBand';
 import { SpendBand } from './SpendBand';
 
 type PanelProps = {
@@ -42,9 +42,9 @@ type PanelProps = {
 
 const WorkflowRulesPanel = ({ workspaceId }: PanelProps) => (
   <>
-    <LevelBand workspaceId={workspaceId} />
+    <AskingBand workspaceId={workspaceId} />
     <SpendBand workspaceId={workspaceId} />
-    <GuidanceBand workspaceId={workspaceId} />
+    <InstructionsBand workspaceId={workspaceId} />
   </>
 );
 
@@ -87,9 +87,9 @@ const connectedProviders = () => ({
 
 const panel = () => render(<WorkflowRulesPanel workspaceId={HARBORLINE.id} />);
 
-const levelBand = () => within(screen.getByRole('region', { name: 'New runs' }));
+const levelBand = () => within(screen.getByRole('region', { name: LEVEL_SETTING_COPY.band }));
 
-const spendingBand = () => within(screen.getByRole('region', { name: NAMES.spendEachRun }));
+const spendingBand = () => within(screen.getByRole('region', { name: NAMES.spend }));
 
 const levelChip = () =>
   levelBand().getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) });
@@ -185,11 +185,11 @@ describe('the rules bands', () => {
   it('starts on the defaults with one row per setting and the guidance field', () => {
     panel();
 
-    expect(screen.getByRole('heading', { level: 2, name: 'New runs' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 2, name: LEVEL_SETTING_COPY.band })).toBeDefined();
     expect(shownLevel()).toBe(labelOf({ level: 3 }));
     expect(spendingBand().getByLabelText<HTMLInputElement>('Limit in dollars').value).toBe('5');
     expect(screen.queryAllByRole('button', { name: /^(Asks you|Limit|Models):/ })).toEqual([]);
-    expect(screen.getByRole('textbox', { name: 'Guidance' })).toBeDefined();
+    expect(screen.getByRole('textbox', { name: 'Instructions' })).toBeDefined();
   });
 
   it('lists the five levels with the help of the picked one, with no Save', () => {
@@ -209,7 +209,7 @@ describe('the rules bands', () => {
     panel();
 
     expect(shownLevel()).toBe(labelOf({ level: 4 }));
-    levelBand().getByText(LEVEL_SETTING_COPY.help);
+    levelBand().getByText(LEVEL_COPY[4].help);
   });
 
   it('writes one level, for this workspace, from one pick, and no workflow copy', async () => {
@@ -329,7 +329,7 @@ describe('the rules bands', () => {
       },
     });
     panel();
-    const field = screen.getByRole('textbox', { name: 'Guidance' });
+    const field = screen.getByRole('textbox', { name: 'Instructions' });
 
     fireEvent.change(field, { target: { value: 'cluster commits at the end. open PR as draft' } });
     fireEvent.blur(field);
@@ -338,11 +338,10 @@ describe('the rules bands', () => {
         'cluster commits at the end. open PR as draft',
       ),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Polish guidance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Polish the instructions' }));
 
     await waitFor(() => expect(savedRules().at(-1)?.standingGuidance).toBe(polished));
-    screen.getByText('The Lead and every agent it starts read this.');
-    fireEvent.click(screen.getByRole('button', { name: 'Undo guidance change' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo the rewrite' }));
     await waitFor(() =>
       expect(savedRules().at(-1)?.standingGuidance).toBe(
         'cluster commits at the end. open PR as draft',
@@ -350,9 +349,59 @@ describe('the rules bands', () => {
     );
   });
 
-  it('says who reads the guidance only once there is some', () => {
+  it('shows one text from the two old ones, and the first save joins them for good', async () => {
+    withRules({ standingGuidance: 'Use pnpm.' });
+    const updateWorkspaceProfile = vi.fn(async () => HARBORLINE);
+    useAppStore.setState({
+      updateWorkspaceProfile,
+      workspaces: [
+        {
+          ...HARBORLINE,
+          profile: { roles: [], aboutWork: null, workingRules: 'Ask first.', explainMore: [] },
+        },
+      ],
+    });
     panel();
 
-    expect(screen.queryByText(/every agent it starts/)).toBeNull();
+    const field = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Instructions' });
+    expect(field.value).toBe('Use pnpm.\n\nAsk first.');
+    fireEvent.change(field, { target: { value: 'Use pnpm.\nAsk first.\nKeep it small.' } });
+    fireEvent.blur(field);
+
+    await waitFor(() =>
+      expect(updateWorkspaceProfile).toHaveBeenCalledWith({
+        workspaceId: HARBORLINE.id,
+        profile: { roles: [], aboutWork: null, workingRules: null, explainMore: [] },
+      }),
+    );
+    expect(savedRules().at(-1)?.standingGuidance).toBe('Use pnpm.\nAsk first.\nKeep it small.');
+  });
+
+  it('keeps both old texts when the second write fails', async () => {
+    withRules({ standingGuidance: 'Use pnpm.' });
+    const reportError = reportsTo();
+    useAppStore.setState({
+      updateWorkspaceProfile: vi.fn(async () => {
+        throw new Error('disk full');
+      }),
+      workspaces: [
+        {
+          ...HARBORLINE,
+          profile: { roles: [], aboutWork: null, workingRules: 'Ask first.', explainMore: [] },
+        },
+      ],
+    });
+    panel();
+
+    const field = screen.getByRole('textbox', { name: 'Instructions' });
+    fireEvent.change(field, { target: { value: 'Something else.' } });
+    fireEvent.blur(field);
+
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Couldn't save the instructions" }),
+      ),
+    );
+    expect(savedRules().at(-1)?.standingGuidance).toBe('Use pnpm.');
   });
 });

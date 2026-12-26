@@ -1,6 +1,6 @@
 import { TASKS } from '@goodboy/core/settings';
 import type { PlanPage } from '../settings/workspaceSettings/planPages';
-import type { RulesSection } from './rulesSection';
+import { FORMER_RULES_SECTIONS, RULES_SECTIONS, type RulesSection } from './rulesSection';
 import type { WorkspaceTab } from './workspaceTab';
 
 export type WorkspaceAddress = {
@@ -36,23 +36,18 @@ const PLAN_PAGE_ADDRESS = {
   general: rulesAt({ section: 'initiative' }),
   permissions: rulesAt({ section: 'permissions' }),
   branches: rulesAt({ section: 'branches' }),
-  'review-replies': rulesAt({ section: 'replies-and-commits' }),
+  'review-replies': rulesAt({ section: 'review-replies' }),
 } as const satisfies Record<PlanPage, WorkspaceAddress>;
 
-const RULES_SECTION_IDS = [
-  'about-you',
-  'guidance',
-  'initiative',
-  'permissions',
-  'spending',
-  'trust',
-  'branches',
-  'replies-and-commits',
-] as const satisfies ReadonlyArray<RulesSection>;
-
-const RULES_SECTION_ADDRESSES = RULES_SECTION_IDS.map(
-  (section): readonly [string, WorkspaceAddress] => [section, rulesAt({ section })],
-);
+const RULES_SECTION_ADDRESSES = [
+  ...RULES_SECTIONS.map(({ id }): readonly [string, WorkspaceAddress] => [
+    id,
+    rulesAt({ section: id }),
+  ]),
+  ...Object.entries(FORMER_RULES_SECTIONS).map(
+    ([former, section]): readonly [string, WorkspaceAddress] => [former, rulesAt({ section })],
+  ),
+];
 
 export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress> = new Map<
   string,
@@ -65,7 +60,6 @@ export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress>
   ...TASKS.map((task): readonly [string, WorkspaceAddress] => [task.id, MODELS]),
   ['workflows', WORKFLOWS],
   ['after-merge', rulesAt({ section: 'branches' })],
-  ['security-findings', rulesAt({ section: 'trust' })],
   [TRACK_WITH_GIT_SECTION_ID, { tab: 'projects', section: TRACK_WITH_GIT_SECTION_ID }],
   [LEGACY_DEV_PROJECT_SECTION_ID, { tab: 'projects', section: LEGACY_DEV_PROJECT_SECTION_ID }],
   [FOLDER_OPTIONS_SECTION_ID, { tab: 'projects', section: FOLDER_OPTIONS_SECTION_ID }],

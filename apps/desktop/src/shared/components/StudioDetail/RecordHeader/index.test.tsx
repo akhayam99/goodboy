@@ -142,7 +142,7 @@ describe('RecordHeader', () => {
     expect(heading.querySelector('[data-truncated-text]')).toBeNull();
   });
 
-  it('orders the overflow from the registry: tool verbs, session, the link, then destructive', () => {
+  it('orders the overflow from the registry: what changes it, the copies, then what closes it', () => {
     render(
       <RecordHeader
         provider="gitlab"
@@ -158,7 +158,14 @@ describe('RecordHeader', () => {
 
     expect(
       screen.getAllByRole('menuitem').map((item) => item.getAttribute('data-menu-label')),
-    ).toEqual(['Open on GitLab', 'Convert to draft', 'Unlink', 'Copy link', 'Close merge request']);
+    ).toEqual([
+      'Convert to draft',
+      'Unlink',
+      'Open on GitLab',
+      'Copy link',
+      'Copy !87',
+      'Close merge request',
+    ]);
   });
 
   it('asks before a destructive verb from the menu and runs it only on confirm', async () => {
