@@ -3,6 +3,25 @@
   gap: 24px;
 }
 
+.prose > .guideScene {
+  max-width: none;
+  padding-block: 16px;
+  container: cell / inline-size;
+}
+
+.prose .scene :is(ul, ol) {
+  gap: 0;
+  padding-left: 0;
+}
+
+.prose .scene .planList {
+  gap: 8px;
+}
+
+.prose .scene :is(code, b) {
+  font-size: inherit;
+}
+
 .guideItem {
   display: grid;
   gap: 8px;
@@ -98,5 +117,32 @@
   .guideList a::after {
     opacity: 1;
     transform: none;
+  }
+}
+
+.guideCta {
+  --t1: #0b0c0d;
+  --t2: #44494f;
+  --btn-bg: #0b0c0d;
+  --btn-ink: #f1f2f3;
+  --btn-hover: #2a2e32;
+  --hover: rgb(0 0 0 / 0.06);
+  --line-strong: rgb(0 0 0 / 0.2);
+  gap: 24px;
+  padding: 32px 24px;
+  border-radius: 20px;
+  background: #f1f2f3;
+  color: var(--t1);
+}
+
+@media (min-width: 760px) {
+  .guideCta {
+    padding: 48px;
+  }
+
+  .guideCta .prose h2 {
+    font-size: 38px;
+    line-height: 44px;
+    letter-spacing: -0.04em;
   }
 }

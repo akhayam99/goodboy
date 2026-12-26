@@ -25,7 +25,7 @@ export const Levels = () => {
   const pickStyle: PickStyle = { '--pick': index };
 
   return (
-    <section className="levels" id="levels" aria-labelledby="levels-title">
+    <section className="sec levels" id="levels" aria-labelledby="levels-title">
       <div className="shell levelsShell">
         <SectionHead
           headingId="levels-title"

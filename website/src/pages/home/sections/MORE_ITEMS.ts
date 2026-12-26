@@ -4,7 +4,7 @@ import type { MoreItem } from './MoreItem';
 const FEATURES = SITE.features;
 
 export const MORE_ITEMS: readonly MoreItem[] = [
-  { title: 'Workspaces', text: 'Work across several repos', href: `${FEATURES}#context` },
+  { title: 'Shared notes', text: 'Every agent reads the decisions', href: `${FEATURES}#context` },
   { title: 'Reports', text: 'See what changed and why', href: `${FEATURES}#tools` },
   { title: 'Workflows', text: 'Save the steps you repeat', href: `${FEATURES}#workflows` },
   { title: 'Usage limits', text: 'See what each plan has left', href: `${FEATURES}#providers` },

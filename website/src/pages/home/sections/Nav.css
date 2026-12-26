@@ -38,7 +38,7 @@
 .navLinks a,
 .iconButton {
   padding: 6px 12px;
-  border-radius: var(--r-btn);
+  border-radius: 999px;
   font: var(--t-nav);
   color: var(--t3);
   transition:

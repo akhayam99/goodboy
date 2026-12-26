@@ -15,7 +15,7 @@ Find a file by what you want to change.
 | I want to change                               | Look in                                                                                                          |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | the hero or any landing section                | `src/pages/home/sections/` (one file per section), assembled by `src/pages/home/HomePage.tsx`                    |
-| a product mock shown on the page               | `src/mocks/` (`kit/` is the shared app look)                                                                     |
+| a picture of the app, on any page              | `src/scenes/` (`scenes.css` holds the shared look)                                                               |
 | the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                              |
 | the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
 | one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
@@ -30,13 +30,13 @@ Find a file by what you want to change.
 
 Where code runs:
 
-- Browser: `src/pages/*/main.tsx` entries, `src/components/`, `src/mocks/`,
+- Browser: `src/pages/*/main.tsx` entries, `src/components/`, `src/scenes/`,
   `src/hooks/`, `src/lib/`.
 - Build time only: `website/scripts/prerender.mjs` and `website/src/prerender/`, which render
   the pages and write `dist/`. `website/vite/` holds the clean-URL plugin that
   `vite.config.ts` loads.
-- Generated, never edited by hand: `src/mocks/generated/` (from
-  `website/scripts/sync-icons.mjs` and `website/scripts/sync-app-tokens.mjs`), `dist/`.
+- Generated, never edited by hand: `src/mocks/generated/icons.tsx` (from
+  `website/scripts/sync-icons.mjs`), `dist/`.
 - Hand-written data: `src/pages/features/features.data.json`,
   `src/components/brandIcons.source.json`. Written by the release flow:
   `src/data/releases/`.
@@ -73,8 +73,7 @@ no element, as the unbuilt templates do.
 Server and client must render the same first
 frame: a component reads the browser (`window`, `matchMedia`, storage) only in
 an effect or a handler, never while it renders. The nav takes the current
-section as a prop for the same reason. `?fidelity=<Mock>` skips hydration and
-renders the mock alone.
+section as a prop for the same reason.
 
 The templates hold no title or social tags. `pageHead` in `website/src/prerender/`
 writes them at each template's `<!--app-head-->` mark from the page's meta (the
@@ -175,18 +174,18 @@ is too long.
 ## Pages
 
 - `/`, the landing page, from `website/index.html` and `website/src/pages/home/HomePage.tsx`.
-  Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
-  Rings, HowItWorks, Team, Levels, Models, AppStage, Local, More, AdeIntro, Faq, Install, Footer. The hero
+  Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero, Problem, Rings,
+  Story, Models, Levels, Day, Local, AdeIntro, Faq, Install, Footer. The page follows one task. The hero
   holds `run/LiveRun.tsx`, a run drawn in HTML that the visitor can play: a Scout finds the cause, the plan waits for a click
   (or six seconds), three agents work, and the branch ends in a pull request. `useLiveRun` moves it from one phase to the next
   (`RunPhase.ts`, `RUN_HOLDS.ts`), only while it is on screen, and it stops at the finished branch. With reduced motion it starts there.
-  Rings orbit the coding agents on the outer
+  Problem says why the app exists, in words that light up as you scroll. Rings orbit the coding agents on the outer
   ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
-  off screen and `prefers-reduced-motion` stops them. HowItWorks is `id="tour"`,
-  which `SITE.howItWorks` points at: six steps (`RUN_STEPS.ts`) beside a drawing of the run, which a phone leaves out.
-  Agents of one task share its branch, so no line may say that each agent has its own worktree. Team lists the ten agents
-  by what they may change, and Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
-  `docs/features/start.md` and the root README. Models keeps the second download button. AppStage shows eight pages up close: a list beside one frame from 1024 px, two columns on a tablet and a swipe row on a phone (`APP_SCENES.ts`). Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
+  off screen and `prefers-reduced-motion` stops them. Story is `id="tour"`, which `SITE.howItWorks` points at: four `Chapter`s, from the
+  issue to the merge, and the ten agents with what each may change (`TEAM_ROLES.ts`). Agents of one task share its branch, so no line may say that each agent
+  has its own worktree. Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
+  `docs/features/start.md` and the root README. Models keeps the second download button, Day shows five more parts of the app
+  (a swipe row on a phone) and Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
   The header shows Download on a computer, on the home page only once the hero buttons are out of sight.
   AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
   Install is the close band, `id="install"`, right after Faq, so its button is also the one that follows the questions. Faq holds the questions about Goodboy
@@ -289,48 +288,18 @@ table row) it has in the area file. Check the page fails when they drift.
 
 ## Product views
 
-The home page and the guides show real app captures, kept in `website/public/home/`, never
-a mock. Every product view on `/features` is a React mock, built from the same
-tokens as the page, so it is sharp at any zoom and ships no raster file.
+Every picture of the app is a scene drawn in HTML, in `website/src/scenes/`, never a screenshot: it is sharp at any
+zoom, its text reflows on a phone and it is made for the space it sits in, so nothing is cut.
 
-- `website/src/mocks/` holds the kit: `MockStage` puts a mock on a
-  stage, `MockWindow` is the app window chrome, and `mocks.css` holds the shared
-  look. Each scene (`SessionMock`, `BoardMock`, `InboxMock` and the rest) has its
-  own `.tsx` and `.css`.
-- A mock takes its colours from the `--g-*` copy that
-  `website/scripts/sync-app-tokens.mjs` writes from `apps/desktop/src/styles.css`:
-  neutrals, every tone with its steps (`-wash` to `-solid-hover` and `on-T`,
-  resolved to values), identities, agents, providers and syntax. A filled mark
-  with a label is `T-solid` under `on-T`, as in the app. The page's own
-  `--accent` never comes from that copy.
-- A mock that plays runs once, when it scrolls into view, through
-  `usePlayOnce`. It rests on its final state under `prefers-reduced-motion`.
-- The home page shows the app through `Capture`: a crop of a capture of the app,
-  never a React mock. The frames of AppStage (`APP_SCENES.ts`) and Models are close-ups that
-  run out of their frame on purpose, and guides use `GUIDE_CAPTURES.ts`. The close-ups show the calmer look of the app, the same as the root README,
-  and are shot again when that look ships. An entry with a `phone` picture sends a phone a file cut to its frame, so text stays near the size it has in the app. Each entry is a
-  `CaptureImage`: the file name, its pixel size, the alt text and the crop (`x`,
-  `y`, `w`, `h` and the width `bw` the crop is measured against, the width of the shot in CSS pixels). On a phone the
-  frame shows that crop; from 760 px the whole capture shows. The files are
-  `website/public/home/cap-<name>-<width>.avif`, at the widths
-  `website/src/lib/captureWidths.json` lists: the widest size the page shows, twice
-  that for a retina screen, and a third one when a phone's crop needs more. The first
-  width also has a `.webp`, for a browser with no AVIF. `captureSources` writes the
-  `src`, `srcset` and `sizes`. No file weighs more than 100 KB (100,000 bytes), and
-  `website/scripts/capture-files.test.mjs` fails on one that does.
-  `pnpm site:shots` shoots all of them from the mock dev server and `pnpm
-site:hero` only the hero, see [docs/mock-screenshots.md](../docs/mock-screenshots.md).
-  A new window size changes the `width`, `height` and `bw` of its entry, and its widths. The hero holds no picture, so the title is the first thing painted. At least 240 px of the run (`data-hero-capture`) must show in the
-  first 900 px at 1440. Every capture loads lazily, and AppStage asks for the next one before it shows.
-- A guide shows one capture, in the section about Goodboy, through the same
-  `Capture`: a section's `figure` names one of
-  `website/src/lib/GUIDE_CAPTURES.ts`. A guide capture is the content panels of
-  one scene with no sidebar, shot by `pnpm site:shots` like the home captures
-  but with no README copy (a shot without `readme`). Its alt text says what
-  the picture shows, and a guide never shows a capture that contradicts its
-  text.
-- On `/` and `/features` the only other images are brand assets, see
-  [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
+- A scene shows one idea with four to six rows, in the look of the app: its state colors (amber asks you, cyan runs,
+  green is done), its role icons (`RoleGlyph.tsx`) and the brand marks. Names are mock names only.
+- `Scene.tsx` is the root: one panel with one hairline, a label that says what the picture shows (`role="img"`), and
+  `data-nosnippet`, so a search result never quotes a picture. The panel's text is hidden from screen readers.
+- A scene adapts to its box, not to the window: it sits in a `cell` container and `scenes.css` uses container queries.
+- An element with `data-step` and `stepStyle` comes in after the ones before it, once, when the scene shows.
+- `SCENES.ts` names the scenes a feature cluster (`scene` in `features.data.json`) or a guide section (`figure`) may show. A
+  guide never shows a scene that contradicts its text.
+- The only other images are brand assets, see [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
   screenshots.
 
 ## Theme
@@ -338,18 +307,17 @@ site:hero` only the hero, see [docs/mock-screenshots.md](../docs/mock-screenshot
 The site has one theme, dark, whatever the system asks: there is no toggle and
 nothing is kept in the browser for it. Colours come from the tokens at the top
 of `website/src/styles/base.css`:
-one page background, a `--band` a step above it, the `--g-stage-gradient` token
-behind every stage and mock (a flat 160 degree linear gradient, dark teal to
-near black, with no sheen or glow, defined once in `website/src/styles/base.css`),
+one page background, a `--band` a step above it, `--raise` and `--raise-high` for panels and what sits on them,
 one raised surface for controls, hairlines instead of shadows, four text
 tiers (`--t1` to `--t4`) and a teal `--accent` that marks text links and focus
 rings only. The logo is always the dark tile with the white dog.
+Two vertical hairlines frame every page from 1280 px (`railed`) and one horizontal line parts two sections (`sec`), so a cell needs no
+frame of its own. The closing call to action, on the home page, `/features` and every guide, is the one light surface.
 
 ## Motion
 
 Motion uses transform and opacity only, never blur, glow or a library. An entrance lasts 0.6 to 1.5 seconds on `--ease-settle`
-and plays once: a title rises with its second half a beat later, a frame settles while its picture lifts, the lines of a list draw
-from the left. The run in the hero, the steps of HowItWorks and the list of AppStage move by themselves once, wait under the pointer and stop at a click.
+and plays once: a title rises with its second half a beat later, the rows of a scene come in one after the other. The run in the hero moves by itself once and waits under the pointer.
 Nothing loops but the small ring of an agent at work and the slow orbits. `prefers-reduced-motion` shows every end state at once.
 
 ## Type
@@ -444,10 +412,7 @@ All in `website/src/components/`, each with its own CSS file.
 
 - `Statement`, an eyebrow, a heading and a lead of 20 words or fewer. No h1, h2
   or h3 ends with a period.
-- `CardRow`, a row of cards, each a mock or a short caption. Its cards line up
-  with the heading's left edge.
-- `Capture`, the stage frame and the crop of an app capture the home page shows,
-  and `ReadMore`, the link at the end of a section, marked `data-see-more`.
+- `ReadMore`, the link at the end of a section, marked `data-see-more`.
 - `NavMenu`, the sheet that holds the nav links on a phone.
 - `StarButton`, every GitHub star link to `SITE.repo`, with a star and no
   count. The `ghost` variant says Star on GitHub and sits next to the download in
@@ -524,27 +489,22 @@ Rules that run on every page:
 - A section never runs into the next one, and its content never spills below
   it. The consent card never covers the h1. On `/`, the first button of the hero and the card fit together in
   660 px, what a phone shows with its browser bars open.
-- Marketing pages: no raster image in `main`, no `img` and no `picture`,
-  except inside a `.capture`.
-- No shadow on a mock window or a stage, outside `data-shadow-exception`. The
-  features page with no `.mockStage` fails, so the rule cannot pass by finding
+- Marketing pages: no raster image in `main`, no `img` and no `picture`.
+- No shadow on a scene. The features page with no `.scene` fails, so the rule cannot pass by finding
   nothing.
+- The home page is at most 11,800 px tall at 1440 and on a phone, and one section, chapter or tile at most 1,400 px.
 - Every image that renders has loaded; an image hidden by the theme is skipped.
 - An eyebrow is a `FEATURES.md` group name verbatim, or one of the
   page eyebrows listed in the script (the hero's "Your subscription, our harness" and "All features").
 - On `/`, the first heading of each section sits on the shell's left edge,
-  within 1 px, unless it is centred. A tour beat with its picture first
-  (`data-layout="imageStart"`) puts its text in the second column, and the
-  heading sits on that column's left edge instead. On both pages, a card's title and caption
-  share the card's left edge.
+  within 1 px, unless it is centred.
 - Gradients: no gradient paints anything but `--g-stage-gradient` and `--g-ring-shade`, the
   black shade behind the home page rings. A source scan
   of `website/src` fails on any `linear-`, `radial-` or `conic-gradient(` outside
-  the token definitions, except in a mask property or in a rule that also sets a
-  mask, which is how the running-state ring in `kit/kit.css` is drawn. A
+  the token definitions, except in a mask property or in a rule that also sets a mask. A
   computed-style scan of the page (pseudo-elements included) fails on any other
   painted gradient. Add no new gradient; use a flat colour.
-- Board mock: the cards of a row, across the stage columns, differ in height by
+- Board scene: the cards of a row, across the stage columns, differ in height by
   at most 1 px.
 - Copy, on marketing pages: a sentence has at most 20 words, and no word repeats across an eyebrow,
   heading and lead, apart from `goodboy`, `task`, `tasks` and the function
@@ -567,9 +527,7 @@ Budgets, in the `PAGE_BUDGETS` constant:
 
 Phone run, which emulates touch:
 
-- Visible text is 13 px or more, mock text included. A mock raises its small
-  type to 13 px under `(hover: none) and (pointer: coarse)` in its own css or in
-  `kit/kit.css`, and keeps its desktop size otherwise.
+- Visible text is 13 px or more, the text of a scene included.
 - Every button, `.btn`, nav link and menu link is 44 px tall or more.
 - There is a visible menu button, and on marketing pages a visible
   `[data-star]` element.
@@ -588,15 +546,15 @@ itself lives in [docs/writing.md](../docs/writing.md).
 ## One invented world
 
 Every name, number and time on the page belongs to one invented world, and
-every mock agrees with every other. The canon lives in
+every scene agrees with every other. The canon lives in
 `apps/desktop/src/app/components/MockScene/scenes/brand/canon.ts`: workspace
 Harborline with `payments-api`, `notify-relay` and `ledger-core`; the task
 HBL-412 "Stop retried webhooks posting a second credit" on branch
 `hl/fix-duplicate-credit`, with pull requests `payments-api` #318 and
 `notify-relay` #57, while `ledger-core` is only read; $3.47 spent so far; the
 people Dana R., Kenji W., Marta L. and Omar T. A repo the story only reads has
-no branch or pull request in any mock, and any number in the copy matches the
-mock next to it. Nothing on the page names a real person, customer or
+no pull request in any scene, and any number in the copy matches the
+scene next to it. Nothing on the page names a real person, customer or
 repository. When the canon changes, it changes everywhere in one pass.
 
 ## Image frames

@@ -1,12 +1,7 @@
-.faq {
-  padding-top: 48px;
-  background: var(--band);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-
 .faqShell {
   display: grid;
   gap: 24px;
+  padding-block: 64px;
 }
 
 .faqHead {
@@ -92,10 +87,6 @@
 }
 
 @media (min-width: 760px) {
-  .faq {
-    padding-block: 96px;
-  }
-
   .faqItem summary {
     min-height: 64px;
   }
@@ -105,9 +96,10 @@
   }
 
   .faqShell {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 64px;
+    padding-block: 128px;
   }
 }
 

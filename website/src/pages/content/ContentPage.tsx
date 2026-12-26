@@ -35,7 +35,7 @@ export const ContentPage = ({
   const hasToc = toc.length >= MIN_TOC_ITEMS;
 
   return (
-    <main id="main" className="contentPage">
+    <main id="main" className="contentPage railed">
       <div
         className="shell cpLayout"
         data-nav={sideNav === undefined ? undefined : ''}

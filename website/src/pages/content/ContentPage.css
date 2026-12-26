@@ -58,17 +58,17 @@
 .ixGroups,
 .clList {
   display: grid;
-  gap: 56px;
+  margin-inline: calc(-1 * var(--shell-pad));
   list-style: none;
 }
 
 .ixGroup {
   display: grid;
-  align-items: start;
-  gap: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .ixTitle {
+  padding: 32px var(--shell-pad) 16px;
   font: 500 24px/30px var(--display);
   letter-spacing: -0.018em;
   text-wrap: balance;
@@ -76,12 +76,27 @@
 
 .ixList {
   display: grid;
+  gap: 1px;
+  background: var(--line);
   list-style: none;
+}
+
+.ixList .cpItem {
+  padding: 20px var(--shell-pad);
+  background: var(--bg);
+  box-shadow: none;
+  transition: background 0.2s ease-out;
+}
+
+.ixList .cpItem:hover {
+  background: var(--band);
 }
 
 .clGroup {
   display: grid;
   gap: 8px;
+  padding: 32px var(--shell-pad);
+  border-top: 1px solid var(--line);
 }
 
 .clDate {
@@ -476,28 +491,31 @@
     letter-spacing: -0.024em;
   }
 
-  .ixGroups,
-  .clList {
-    gap: 88px;
-  }
-
   .ixGroup {
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: 32px;
   }
 
   .ixTitle {
-    padding-top: 20px;
+    padding-block: 36px;
   }
 
   .ixList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
+    padding-left: 1px;
+  }
+
+  .ixList .cpItem {
+    padding: 32px 32px 36px;
+  }
+
+  .ixList .cpItem:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .clGroup {
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
     gap: 32px;
+    padding-block: 48px;
   }
 
   .clDate {

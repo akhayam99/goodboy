@@ -2,7 +2,7 @@ import './LiveRun.css';
 import { useLiveRun } from '../../../../hooks/useLiveRun';
 import { useSettle } from '../../../../hooks/useSettle';
 import { LiveAgent, type LiveState } from './LiveAgent';
-import { LiveIcon } from './LiveIcon';
+import { RoleGlyph } from '../../../../scenes/RoleGlyph';
 import { LivePlan } from './LivePlan';
 import { LiveResult } from './LiveResult';
 import { LiveSidebar } from './LiveSidebar';
@@ -119,7 +119,7 @@ export const LiveRun = () => {
               brand="anthropic"
               weight="Light"
               state={isFound ? 'done' : 'running'}
-              icon={<LiveIcon name="scout" />}
+              icon={<RoleGlyph name="scout" />}
             />
             {phase === 'plan' ? <LivePlan isPaused={isWaiting} onApprove={advance} /> : null}
             {hasReached({ phase: 'building' }) ? (
@@ -132,7 +132,7 @@ export const LiveRun = () => {
                   brand="codex"
                   weight="Standard"
                   state={isBuilt ? 'done' : 'running'}
-                  icon={<LiveIcon name="implementer" />}
+                  icon={<RoleGlyph name="implementer" />}
                 />
                 <LiveAgent
                   name="Tester"
@@ -141,7 +141,7 @@ export const LiveRun = () => {
                   brand="anthropic"
                   weight="Standard"
                   state={stateOf({ isDone: isTested, isNext: isBuilt })}
-                  icon={<LiveIcon name="tester" />}
+                  icon={<RoleGlyph name="tester" />}
                 />
                 <LiveAgent
                   name="Reviewer"
@@ -150,7 +150,7 @@ export const LiveRun = () => {
                   brand="codex"
                   weight="Heavy"
                   state={stateOf({ isDone: isReviewed, isNext: isTested })}
-                  icon={<LiveIcon name="reviewer" />}
+                  icon={<RoleGlyph name="reviewer" />}
                 />
               </>
             ) : null}

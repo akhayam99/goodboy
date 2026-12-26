@@ -19,10 +19,6 @@ caught earlier runs.
   run must hold 95 percent of the mapped cases, at most 1 percent wrong
   actions, 98 percent of the core set and no invented id
   ([testing.md](testing.md)).
-- Before release screenshots, run `node scripts/fidelity-shots.mjs` with the
-  website and app scene servers available. It writes paired mock and
-  real-scene PNGs plus measured values for both themes and desktop and phone
-  sizes.
 - Before a release that touches the activity timeline or Workflows, run
   `pnpm validate:scenes --app <scene server>` against the mock scene server
   (`VITE_GOODBOY_MOCK=1`). It opens the scenes in Chrome and fails on a

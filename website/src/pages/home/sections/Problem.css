@@ -1,0 +1,57 @@
+.problemShell {
+  display: grid;
+  gap: 24px;
+  padding-block: 72px;
+  view-timeline: --problem block;
+}
+
+.problemTitle {
+  font: 500 17px/26px var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--t3);
+}
+
+.problemText {
+  font: 500 25px/33px var(--display);
+  letter-spacing: -0.03em;
+  color: var(--t1);
+  text-wrap: pretty;
+}
+
+@media (min-width: 760px) {
+  .problemShell {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 40px;
+    padding-block: 160px;
+  }
+
+  .problemTitle {
+    font-size: 19px;
+    line-height: 30px;
+  }
+
+  .problemText {
+    font-size: 46px;
+    line-height: 56px;
+    letter-spacing: -0.038em;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .problemText span {
+      animation: word-lit linear both;
+      animation-timeline: --problem;
+      animation-range: cover calc(22% + var(--w) * 34%) cover calc(28% + var(--w) * 34%);
+    }
+  }
+}
+
+@keyframes word-lit {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}

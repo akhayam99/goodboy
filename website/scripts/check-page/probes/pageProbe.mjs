@@ -21,7 +21,7 @@ export const PAGE_PROBE = `(async () => {
       return parseFloat(x) !== 0 || parseFloat(y) !== 0 || parseFloat(blur) !== 0;
     });
   };
-  const shadowed = [...document.querySelectorAll('.mockStage, .mockStage *')]
+  const shadowed = [...document.querySelectorAll('.scene, .scene *')]
     .filter((node) => !node.hasAttribute('data-shadow-exception'))
     .filter((node) => isShadow(getComputedStyle(node).boxShadow) || getComputedStyle(node).filter.includes('drop-shadow'))
     .map((node) => String(node.className || node.tagName));
@@ -83,24 +83,23 @@ export const PAGE_PROBE = `(async () => {
   const paintedGradients = [...document.querySelectorAll('body *')].flatMap((node) =>
     [null, '::before', '::after'].flatMap((pseudo) => {
       const style = getComputedStyle(node, pseudo);
-      const isRunningRing = node.matches('.gkNodeSpin') && pseudo === '::before';
-      return /gradient\\(/.test(style.backgroundImage) && !gradientTokens.includes(style.backgroundImage) && !isRunningRing
+      return /gradient\\(/.test(style.backgroundImage) && !gradientTokens.includes(style.backgroundImage)
         ? [String(node.className || node.tagName) + (pseudo ?? '')]
         : [];
     }),
   );
-  const boardRows = [...document.querySelectorAll('.brdBoard')].flatMap((board) => {
-    const columns = [...board.querySelectorAll('.brdCol')].filter((column) => column.getBoundingClientRect().height > 0);
+  const boardRows = [...document.querySelectorAll('.boardLanes')].flatMap((board) => {
+    const columns = [...board.querySelectorAll('.boardLane')].filter((column) => column.getBoundingClientRect().height > 0);
     const bands = new Map();
     columns.forEach((column) => {
       const band = Math.round(column.getBoundingClientRect().top);
       bands.set(band, [...(bands.get(band) ?? []), column]);
     });
     return [...bands.values()].flatMap((band) => {
-      const rows = Math.max(...band.map((column) => column.querySelectorAll('.brdCard').length));
+      const rows = Math.max(...band.map((column) => column.querySelectorAll('.boardCard').length));
       return Array.from({ length: rows }, (_, row) => {
         const heights = band
-          .map((column) => column.querySelectorAll('.brdCard')[row])
+          .map((column) => column.querySelectorAll('.boardCard')[row])
           .filter((card) => card !== undefined)
           .map((card) => card.getBoundingClientRect().height);
         return { row, spread: Math.max(...heights) - Math.min(...heights), heights: heights.map((height) => Math.round(height * 10) / 10) };
@@ -127,14 +126,14 @@ export const PAGE_PROBE = `(async () => {
     shadowed,
     paintedGradients,
     boardRows,
-    hasBoard: [...document.querySelectorAll('.brdBoard')].some((board) => board.getBoundingClientRect().height > 0),
+    hasBoard: [...document.querySelectorAll('.boardLanes')].some((board) => board.getBoundingClientRect().height > 0),
     tablists: [...document.querySelectorAll('[role=tablist]')].map((tablist) => ({
       selected: [...tablist.querySelectorAll('[role=tab][aria-selected=true]')].length,
       invalidControls: [...tablist.querySelectorAll('[role=tab]')]
         .filter((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? '') === null)
         .length,
     })),
-    hasMockStage: document.querySelector('.mockStage') !== null,
+    hasScene: document.querySelector('.scene') !== null,
     brokenImages,
     periods,
     collisions,

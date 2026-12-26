@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { AGENT_NAMES } from '../../../lib/agentNames';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
@@ -143,7 +142,7 @@ export const ORCHESTRATOR_GUIDE = {
       paragraphs: [
         'In Goodboy the orchestrator is the Lead, an agent that runs each goal. It writes a plan only for work with parts, hands each part to the narrowest role that fits, such as a Tester or a CI fixer, and reads what comes back.',
       ],
-      figure: GUIDE_CAPTURES.agents,
+      figure: 'team',
       items: [
         {
           id: 'lead-models',

@@ -1,5 +1,5 @@
-.levels {
-  padding-top: 64px;
+.levelsShell {
+  padding-block: 64px;
 }
 
 .levelsShell,
@@ -127,36 +127,40 @@
 }
 
 @media (min-width: 760px) {
-  .levels {
-    padding-top: 160px;
-  }
-
   .levelsShell {
-    gap: 48px;
+    gap: 56px;
+    padding-block: 128px 0;
   }
 
   .levelsBoard {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    gap: 48px;
-    padding: 24px 40px 24px 24px;
-    border-radius: 20px;
-    background: var(--raise);
-    box-shadow: 0 0 0 1px var(--line);
+    align-items: stretch;
+    gap: 0;
+    margin-inline: calc(-1 * var(--shell-pad));
+    border-top: 1px solid var(--line);
+  }
+
+  .levelsPanel {
+    align-content: center;
+    padding: 40px var(--shell-pad) 40px 56px;
+    background: var(--band);
+    box-shadow: inset 1px 0 0 var(--line);
   }
 
   .levelsPick {
+    align-content: start;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
-    padding: 0;
+    padding: 40px 24px 40px calc(var(--shell-pad) - 16px);
     border-radius: 0;
     background: none;
   }
 
   .levelsPick::before {
-    inset: 0 0 auto;
-    width: 100%;
+    inset: 40px 24px auto calc(var(--shell-pad) - 16px);
+    width: auto;
     height: 56px;
+    border-radius: 14px;
     transform: translateY(calc(var(--pick) * 58px));
   }
 

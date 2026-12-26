@@ -1,19 +1,28 @@
 .install {
-  padding-block: 64px;
-  background: var(--band);
-  text-align: center;
+  --t1: #0b0c0d;
+  --t2: #44494f;
+  --t3: #5c636a;
+  --t4: #7c838b;
+  --bg: #f1f2f3;
+  --btn-bg: #0b0c0d;
+  --btn-ink: #f1f2f3;
+  --btn-hover: #2a2e32;
+  --hover: rgb(0 0 0 / 0.06);
+  --line-strong: rgb(0 0 0 / 0.2);
+  background: var(--bg);
+  color: var(--t1);
 }
 
 .installShell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  justify-items: start;
   gap: 24px;
+  padding-block: 72px;
 }
 
 .installHead {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 16px;
 }
 
@@ -23,19 +32,17 @@
 }
 
 .installCtas {
-  justify-content: center;
   gap: 8px;
 }
 
 .installCtas .btn {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 10px;
+  height: 48px;
+  padding: 0 24px;
 }
 
 .installActions {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 12px;
   width: 100%;
 }
@@ -43,7 +50,7 @@
 .installMore {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
+  justify-items: start;
   gap: 8px;
   width: 100%;
 }
@@ -55,10 +62,9 @@
   width: 100%;
   max-width: 480px;
   height: 48px;
-  padding: 0 6px 0 16px;
-  border-radius: 10px;
-  background: #0a0c0e;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  padding: 0 6px 0 20px;
+  border-radius: 999px;
+  background: #e3e5e7;
   font: 400 14px/20px var(--mono);
   text-align: left;
 }
@@ -83,7 +89,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 50%;
   color: var(--t3);
   transition:
     background 0.16s ease-out,
@@ -97,7 +103,7 @@
 }
 
 .installCopy.done {
-  color: oklch(0.78 0.14 150);
+  color: oklch(0.5 0.13 150);
 }
 
 .installOther {
@@ -113,7 +119,15 @@
 }
 
 @media (min-width: 760px) {
-  .install {
-    padding-block: 96px 128px;
+  .installShell {
+    gap: 32px;
+    padding-block: 144px;
+  }
+
+  .install .sectionTitle {
+    max-width: 900px;
+    font-size: 84px;
+    line-height: 84px;
+    letter-spacing: -0.055em;
   }
 }

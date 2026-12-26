@@ -1,10 +1,12 @@
 import '../content/SubPage.css';
+import '../home/sections/Chapter.css';
 import './FeaturesPage.css';
 import { Analytics } from '@vercel/analytics/react';
 import { StarButton } from '../../components/StarButton';
 import { Statement } from '../../components/Statement';
 import { LATEST_VERSION } from '../../data/latestVersion';
 import { Footer } from '../home/sections/Footer';
+import { Install } from '../home/sections/Install';
 import { Nav } from '../home/sections/Nav';
 import { useReveal } from '../../hooks/useReveal';
 import { SITE } from '../../lib/site';
@@ -21,9 +23,9 @@ export const FeaturesPage = () => {
   return (
     <>
       <Nav current="features" />
-      <main id="main" className="featuresPage">
+      <main id="main" className="featuresPage railed">
         <div className="shell">
-          <div className="ftPage">
+          <div className="ftIntro">
             <Statement
               headingId="features-title"
               eyebrow="All features"
@@ -44,16 +46,13 @@ export const FeaturesPage = () => {
                 )}
               </div>
             </Statement>
-            <div className="ftBody">
-              <ClusterRail items={RAIL} />
-              <div className="ftClusters">
-                {CLUSTERS.map((cluster) => (
-                  <Cluster key={cluster.id} cluster={cluster} />
-                ))}
-              </div>
-            </div>
           </div>
         </div>
+        <ClusterRail items={RAIL} />
+        {CLUSTERS.map((cluster) => (
+          <Cluster key={cluster.id} cluster={cluster} />
+        ))}
+        <Install />
       </main>
       <Footer />
       <Analytics />

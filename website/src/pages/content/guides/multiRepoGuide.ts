@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -57,7 +56,7 @@ export const MULTI_REPO_GUIDE = {
       paragraphs: [
         'In Goodboy one session works across the repositories of a workspace, with one goal and one set of decisions for all of them.',
       ],
-      figure: GUIDE_CAPTURES.workspace,
+      figure: 'repos',
       items: [
         {
           id: 'which-folders',

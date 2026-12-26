@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const GuideCta = ({ cta }: Props) => (
-  <section className="guideSection" aria-labelledby="guide-cta">
+  <section className="guideSection guideCta" aria-labelledby="guide-cta">
     <div className="prose">
       <h2 id="guide-cta">{cta.heading}</h2>
       <p>{cta.lead}</p>

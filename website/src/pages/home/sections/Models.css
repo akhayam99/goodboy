@@ -1,55 +1,44 @@
-.models {
-  padding-top: 64px;
-}
-
 .modelsShell {
   display: grid;
+}
+
+.modelsHead {
+  display: grid;
+  align-content: center;
+  justify-items: start;
   gap: 24px;
-  min-width: 0;
+  padding-block: 64px 32px;
 }
 
-.modelsShell .capture {
-  width: 100%;
-  max-width: none;
-  padding: 20px 0 0 20px;
-  border-radius: 16px;
-}
-
-.modelsShell .captureShot {
-  border-radius: 12px 0 0;
+.modelsShell .cell {
+  margin-inline: calc(-1 * var(--shell-pad));
 }
 
 .modelsCta .btn {
   height: auto;
   min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 10px;
+  padding: 10px 20px;
   text-align: center;
   white-space: normal;
 }
 
-@media (min-width: 760px) {
-  .models {
-    padding-top: 160px;
-  }
-
+@media (min-width: 1024px) {
   .modelsShell {
-    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .modelsShell .capture {
-    padding: 40px 40px 0;
-    border-radius: 20px;
+  .modelsHead {
+    gap: 32px;
+    padding-block: 120px;
+    padding-right: 40px;
   }
 
-  .modelsShell .captureShot {
-    border-radius: 12px 12px 0 0;
-    box-shadow: 0 0 0 1px var(--win-edge);
+  .modelsHead .sectionTitle {
+    font-size: 46px;
+    line-height: 50px;
   }
-}
 
-@media (max-width: 759px) {
-  .modelsShell .captureShot {
-    aspect-ratio: 312 / 340;
+  .modelsShell .cell {
+    margin-left: 0;
   }
 }

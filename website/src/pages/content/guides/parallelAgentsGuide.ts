@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { AGENT_NAMES } from '../../../lib/agentNames';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
@@ -111,7 +110,7 @@ export const PARALLEL_AGENTS_GUIDE = {
       paragraphs: [
         'Goodboy runs the coding agents already on your computer and does the steps above for each goal.',
       ],
-      figure: GUIDE_CAPTURES.agents,
+      figure: 'team',
       items: [
         {
           id: 'session-per-goal',

@@ -1,80 +1,72 @@
 .ftCluster {
-  display: grid;
-  gap: 32px;
   min-width: 0;
-  scroll-margin-top: 48px;
+  scroll-margin-top: 40px;
 }
 
-.ftClusterTop {
+.ftTop {
   display: grid;
-  gap: 32px;
   min-width: 0;
+  margin-inline: calc(-1 * var(--shell-pad));
 }
 
-.ftClusterHead {
+.ftHead {
   display: grid;
-  align-content: start;
-  gap: 16px;
-  max-width: 560px;
+  align-content: center;
+  gap: 12px;
+  padding: 48px var(--shell-pad) 24px;
 }
 
-.ftClusterHead .chapterTitle {
-  font: 500 30px/36px var(--display);
-  letter-spacing: -0.022em;
-}
-
-.ftClusterHead .lead {
-  max-width: 560px;
-  font: 400 18px/28px var(--sans);
-  letter-spacing: 0;
+.ftHead .lead {
+  max-width: 460px;
+  font: 400 17px/27px var(--sans);
+  letter-spacing: -0.008em;
 }
 
 .ftMore {
-  font: 400 16px/26px var(--sans);
+  max-width: 460px;
+  font: 400 16px/25px var(--sans);
   color: var(--t3);
   text-wrap: pretty;
 }
 
-.ftMocks {
+.ftItems {
   display: grid;
-  gap: 24px;
-  min-width: 0;
+  gap: 1px;
+  margin-inline: calc(-1 * var(--shell-pad));
+  padding-block: 1px;
+  background: var(--line);
+  list-style: none;
 }
 
-.ftMock {
-  min-width: 0;
+.ftItems li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 20px var(--shell-pad);
+  background: var(--bg);
 }
 
-.ftCluster .cardRow {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px 24px;
-}
-
-.ftCluster .cardRowItem {
-  grid-row: auto;
-  grid-template-rows: auto 1fr;
-  padding-top: 16px;
-  box-shadow: inset 0 1px 0 var(--line);
-}
-
-.ftCluster .cardRowMedia {
-  display: none;
-}
-
-.ftCluster .cardRowTitle {
-  font: 500 17px/24px var(--display);
-  letter-spacing: -0.01em;
+.ftItems h3 {
+  font: 500 17px/24px var(--sans);
+  letter-spacing: -0.015em;
   color: var(--t1);
+  text-wrap: balance;
 }
 
-.ftCluster .cardRowCaption {
-  max-width: 44ch;
+.ftItems p {
   font: 400 15px/22px var(--sans);
-  color: var(--t3);
+  color: var(--t2);
+  text-wrap: pretty;
+}
+
+.ftFoot {
+  display: grid;
+  gap: 12px;
+  padding-block: 24px;
 }
 
 .ftAlso {
-  max-width: 76ch;
+  max-width: 84ch;
   font: 400 15px/24px var(--sans);
   color: var(--t3);
 }
@@ -84,75 +76,63 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 24px;
-  font: 400 15px/22px var(--sans);
+  font: 400 15px/24px var(--sans);
   color: var(--t3);
 }
 
-@media (max-width: 720px) {
-  .ftCluster .cardRow {
-    display: flex;
-    gap: 24px;
-    margin-inline: calc(-1 * var(--shell-pad));
-    padding-inline: var(--shell-pad);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--shell-pad);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .ftCluster .cardRow::-webkit-scrollbar {
+@media (max-width: 759px) {
+  .ftAlso {
     display: none;
   }
-
-  .ftCluster .cardRowDots {
-    display: flex;
-    justify-content: center;
-    margin-top: 0;
-  }
-
-  .ftCluster .cardRowDot {
-    width: 44px;
-    height: 44px;
-    padding: 18px;
-    border-radius: 50%;
-    background: var(--line-strong);
-    background-clip: content-box;
-  }
-
-  .ftCluster .cardRowDot[aria-current='true'] {
-    background: var(--accent);
-    background-clip: content-box;
-  }
-
-  .ftCluster .cardRowItem {
-    display: grid;
-    flex: 0 0 100%;
-    scroll-snap-align: start;
-  }
 }
-
 
 @media (min-width: 760px) {
-  .ftClusterHead .chapterTitle {
-    font: 500 44px/50px var(--display);
-    letter-spacing: -0.03em;
+  .ftHead {
+    gap: 16px;
+    padding-block: 72px 32px;
   }
 
-  .ftClusterHead .lead {
-    font: 400 20px/30px var(--sans);
+  .ftItems {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ftItems li {
+    padding-block: 28px;
+  }
+
+  .ftFoot {
+    padding-block: 28px 32px;
   }
 }
 
-@media (min-width: 1200px) {
-  .ftClusterTop {
+@media (min-width: 1024px) {
+  .ftTop {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 40px;
-    align-items: start;
   }
 
-  .ftCluster .cardRow {
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: 32px 28px;
+  .ftHead {
+    padding-block: 96px;
+  }
+
+  .ftItems {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .ftItems li {
+    grid-column: span 4;
+    padding-inline: 28px;
+  }
+
+  .ftItems[data-count='4'] li {
+    grid-column: span 3;
+  }
+
+  .ftItems[data-count='5'] li:nth-child(n + 4) {
+    grid-column: span 6;
+  }
+
+  .ftItems li:first-child,
+  .ftItems[data-count='5'] li:nth-child(4) {
+    padding-left: var(--shell-pad);
   }
 }

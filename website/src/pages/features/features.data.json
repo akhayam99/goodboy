@@ -5,7 +5,7 @@
       "title": "Set up and start a task",
       "lead": "Check your agents, make a workspace from your folders and begin from an issue, a workflow or a question.",
       "groups": ["Set up", "Start a task"],
-      "mocks": ["session"],
+      "scene": "tasks",
       "guides": [
         {
           "area": "setup",
@@ -190,7 +190,7 @@
         "Transcription",
         "Voice control"
       ],
-      "mocks": ["board"],
+      "scene": "board",
       "guides": [
         {
           "area": "overview",
@@ -658,7 +658,7 @@
       "title": "Shared context and folders",
       "lead": "Agents hand the goal, decisions and summary to each other, across every repo your work touches.",
       "groups": ["Shared context", "Workspaces and folders"],
-      "mocks": ["handoff"],
+      "scene": "context",
       "guides": [
         {
           "area": "context",
@@ -851,7 +851,7 @@
       "title": "Split work into steps",
       "lead": "Chain several agents in one run, each with its own role and weight, and steer them as they go.",
       "groups": ["Workflows"],
-      "mocks": ["workflow"],
+      "scene": "steps",
       "guides": [
         {
           "area": "workflows",
@@ -962,7 +962,7 @@
       "title": "Review and branches",
       "lead": "The Branch page shows the pull request with its changes, commits, checks, runs and comments. From there you clean up the history, turn comments into commits and push once.",
       "groups": ["Commits and history", "Review and resolve on the Branch page"],
-      "mocks": ["diff"],
+      "scene": "review",
       "guides": [
         {
           "area": "review",
@@ -1201,7 +1201,7 @@
       "title": "Tasks, plans and wireframes",
       "lead": "Connect your trackers once, let agents read them, and keep every document next to the task.",
       "groups": ["Tasks and your tools", "Plans, reports and wireframes"],
-      "mocks": ["inbox"],
+      "scene": "plan",
       "guides": [
         {
           "area": "inbox",
@@ -1403,7 +1403,7 @@
       "title": "Providers, limits and cost",
       "lead": "Know how much of each plan is left, keep work moving when one runs out, and see the total bill.",
       "groups": ["Providers, limits and cost"],
-      "mocks": ["bars"],
+      "scene": "spend",
       "guides": [
         {
           "area": "providers",
@@ -1476,7 +1476,7 @@
       "title": "Work with agents directly",
       "lead": "Ask questions, give each helper a job, and steer it from the keyboard or a real terminal.",
       "groups": ["Agents", "Keyboard and terminal"],
-      "mocks": ["askcode"],
+      "scene": "terminal",
       "guides": [
         {
           "area": "agents",
@@ -1686,7 +1686,7 @@
       "title": "Storage, backup and updates",
       "lead": "Free disk space safely, move your setup between Macs, and keep tokens out of what you save.",
       "groups": ["Storage", "Security, backup and updates", "Support Goodboy"],
-      "mocks": ["storage"],
+      "scene": "storage",
       "guides": [
         {
           "area": "storage",

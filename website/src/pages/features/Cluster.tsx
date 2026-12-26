@@ -1,20 +1,7 @@
 import './Cluster.css';
-import type { ReactNode } from 'react';
-import { CardRow } from '../../components/CardRow';
-import { AskCodeMock } from '../../mocks/AskCodeMock';
-import { BoardMock } from '../../mocks/BoardMock';
-import { DiffReviewMock } from '../../mocks/DiffReviewMock';
-import { HandoffMock } from '../../mocks/HandoffMock';
-import { InboxMock } from '../../mocks/InboxMock';
-import { SessionMock } from '../../mocks/SessionMock';
-import { StorageMock } from '../../mocks/StorageMock';
-import { TwoWaysBars } from '../../mocks/TwoWaysBars';
-import { WorkflowRunMock } from '../../mocks/WorkflowRunMock';
 import { SITE } from '../../lib/site';
+import { SCENES, type SceneId } from '../../scenes/SCENES';
 import { splitLead } from '../content/splitLead';
-
-export type MockKey =
-  'session' | 'board' | 'handoff' | 'workflow' | 'diff' | 'inbox' | 'bars' | 'askcode' | 'storage';
 
 export type FeatureItem = {
   readonly title: string;
@@ -35,7 +22,7 @@ export type FeatureCluster = {
   readonly title: string;
   readonly lead: string;
   readonly groups: readonly string[];
-  readonly mocks: readonly MockKey[];
+  readonly scene: SceneId;
   readonly guides: readonly FeatureGuide[];
   readonly items: readonly FeatureItem[];
 };
@@ -44,68 +31,56 @@ type Props = {
   readonly cluster: FeatureCluster;
 };
 
-const MOCKS: Readonly<Record<MockKey, () => ReactNode>> = {
-  session: () => <SessionMock />,
-  board: () => <BoardMock />,
-  handoff: () => <HandoffMock />,
-  workflow: () => <WorkflowRunMock />,
-  diff: () => <DiffReviewMock />,
-  inbox: () => <InboxMock />,
-  bars: () => <TwoWaysBars />,
-  askcode: () => <AskCodeMock />,
-  storage: () => <StorageMock />,
-};
-
 export const Cluster = ({ cluster }: Props) => {
   const headingId = `${cluster.id}-title`;
   const lead = splitLead({ text: cluster.lead });
-  const cards = cluster.items
-    .filter((item) => item.main === true)
-    .map((item) => ({ key: item.title, title: item.title, caption: item.text }));
+  const mains = cluster.items.filter((item) => item.main === true);
   const also = cluster.items.flatMap((item) =>
     item.also === undefined || item.shown !== true ? [] : [item.also],
   );
+  const Picture = SCENES[cluster.scene];
 
   return (
-    <section id={cluster.id} className="ftCluster" aria-labelledby={headingId}>
-      <div className="ftClusterTop">
-        <header className="ftClusterHead">
-          <h2 id={headingId} className="chapterTitle" data-reveal="">
-            {cluster.title}
-          </h2>
-          <p className="lead" data-reveal="">
-            {lead.lead}
-          </p>
-          {lead.more === '' ? null : (
-            <p className="ftMore" data-reveal="">
-              {lead.more}
+    <section id={cluster.id} className="sec ftCluster" aria-labelledby={headingId}>
+      <div className="shell">
+        <div className="ftTop">
+          <header className="ftHead">
+            <h2 id={headingId} className="chapterName" data-reveal="">
+              {cluster.title}
+            </h2>
+            <p className="lead" data-reveal="">
+              {lead.lead}
             </p>
-          )}
-        </header>
-        {cluster.mocks.length === 0 ? null : (
-          <div className="ftMocks">
-            {cluster.mocks.map((key) => (
-              <div className="ftMock" key={key} data-reveal="">
-                {MOCKS[key]?.() ?? null}
-              </div>
-            ))}
+            {lead.more === '' ? null : (
+              <p className="ftMore" data-reveal="">
+                {lead.more}
+              </p>
+            )}
+          </header>
+          <div className="cell">
+            <Picture />
           </div>
-        )}
+        </div>
+        <ul className="ftItems" data-count={mains.length}>
+          {mains.map((item) => (
+            <li key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="ftFoot">
+          {also.length === 0 ? null : <p className="ftAlso">Also: {also.join(', ')}</p>}
+          <p className="ftGuide">
+            <span>In the guide:</span>
+            {cluster.guides.map((guide) => (
+              <a key={guide.area} className="refLink" href={SITE.doc(guide.area)}>
+                {guide.label}
+              </a>
+            ))}
+          </p>
+        </div>
       </div>
-      <CardRow label={cluster.title} columns={cards.length === 4 ? 4 : 3} items={cards} hasDots />
-      {also.length === 0 ? null : (
-        <p className="ftAlso" data-reveal="">
-          Also: {also.join(', ')}
-        </p>
-      )}
-      <p className="ftGuide" data-reveal="">
-        <span>In the guide:</span>
-        {cluster.guides.map((guide) => (
-          <a key={guide.area} className="refLink" href={SITE.doc(guide.area)}>
-            {guide.label}
-          </a>
-        ))}
-      </p>
     </section>
   );
 };

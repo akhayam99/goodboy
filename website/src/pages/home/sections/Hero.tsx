@@ -18,17 +18,17 @@ export const Hero = () => {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="shell heroShell">
-        <div className="heroTop">
-          <div className="heroText">
-            <Eyebrow text="Your subscription, our harness" kind="page" isReveal />
-            <h1 id="hero-title" className="heroTitle" data-reveal="">
-              The agentic development environment for your coding agents
-            </h1>
-            <p className="homeLead" data-reveal="">
-              Free ADE for developers on macOS and Linux. Hand over a task and get back a branch you
-              can merge.
-            </p>
-          </div>
+        <div className="heroHead">
+          <Eyebrow text="Your subscription, our harness" kind="page" isReveal />
+          <h1 id="hero-title" className="heroTitle" data-reveal="">
+            The agentic development environment for your coding agents
+          </h1>
+        </div>
+        <div className="heroRow">
+          <p className="homeLead" data-reveal="">
+            Free ADE for developers on macOS and Linux. Hand over a task and get back a branch you
+            can merge.
+          </p>
           <div className="heroActions" data-reveal="">
             <div className="ctaRow onlyFine heroCtas">
               <DownloadLink
@@ -46,7 +46,6 @@ export const Hero = () => {
               <StarButton location="hero" variant="touch" />
             </div>
             <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
-            <CtaNote text={PRIVACY_NOTE} />
             <p className="heroAlts onlyFine">
               <a
                 href={SITE.demo}
@@ -67,8 +66,11 @@ export const Hero = () => {
             </p>
           </div>
         </div>
-        <div className="heroStage">
+        <div className="heroRun">
           <LiveRun />
+        </div>
+        <div className="heroNote">
+          <CtaNote text={PRIVACY_NOTE} />
         </div>
       </div>
     </section>

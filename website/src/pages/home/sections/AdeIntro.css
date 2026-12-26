@@ -1,10 +1,7 @@
-.adeIntro {
-  padding-bottom: 48px;
-}
-
 .adeIntroShell {
   display: grid;
   gap: 24px;
+  padding-block: 64px;
 }
 
 .adeIntroText {
@@ -14,13 +11,10 @@
 }
 
 @media (min-width: 760px) {
-  .adeIntro {
-    padding-bottom: 160px;
-  }
-
   .adeIntroShell {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 64px;
+    padding-block: 128px;
   }
 }

@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -150,7 +149,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
         'On the Branch page, the Checks tab shows the failing and skipped groups, and a fix run that skipped its checks says so with the reason.',
         'Once you leave comments, check them and press Fix. One agent works through them in its own copy of the branch and ends each with a fix, a reply or a question. You accept, edit or skip each result, and nothing leaves your machine until you push.',
       ],
-      figure: GUIDE_CAPTURES.files,
+      figure: 'review',
       links: [
         { label: 'Decisions', href: `${SITE.doc('context')}#decisions` },
         { label: 'Checks', href: `${SITE.doc('review')}#checks-tab` },

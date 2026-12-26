@@ -45,8 +45,6 @@
     "features:reshoot": "node scripts/features-reshoot.mjs",
     "fidelity:shots": "node scripts/fidelity-shots.mjs",
     "validate:scenes": "node scripts/validate-scenes.mjs",
-    "site:hero": "node scripts/glass-shots.mjs hero",
-    "site:shots": "node scripts/glass-shots.mjs",
     "demo:walk": "node scripts/demo-walk.mjs",
     "features:check": "node scripts/split-features.mjs --check",
     "features:snapshot": "node scripts/snapshot-features.mjs",

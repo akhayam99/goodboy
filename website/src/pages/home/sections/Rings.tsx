@@ -12,7 +12,7 @@ export const Rings = () => {
   return (
     <section
       ref={ref}
-      className={isOnScreen ? 'rings' : 'rings paused'}
+      className={isOnScreen ? 'sec rings' : 'sec rings paused'}
       aria-labelledby="rings-title"
     >
       <div className="shell ringsGrid">

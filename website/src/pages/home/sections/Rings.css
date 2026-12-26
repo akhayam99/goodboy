@@ -1,11 +1,11 @@
 .rings {
-  padding-top: 64px;
   overflow-x: clip;
 }
 
 .ringsGrid {
   display: grid;
-  gap: 32px;
+  gap: 24px;
+  padding-block: 64px;
 }
 
 .ringStage {
@@ -206,8 +206,8 @@
 }
 
 @media (min-width: 760px) {
-  .rings {
-    padding-top: 160px;
+  .ringsGrid {
+    padding-block: 96px;
   }
 
   .ringStage {

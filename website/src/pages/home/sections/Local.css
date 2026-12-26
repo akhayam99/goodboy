@@ -1,86 +1,51 @@
-.local {
-  padding-top: 64px;
-}
-
-.localShell {
+.localFacts {
   display: grid;
-  gap: 24px;
+  gap: 1px;
+  margin-inline: calc(-1 * var(--shell-pad));
+  padding-top: 1px;
+  background: var(--line);
 }
 
-.localMap {
-  display: grid;
-  gap: 32px;
-}
-
-.localHome {
+.localFacts > div {
   display: grid;
   align-content: start;
-  gap: 16px;
-  padding: 16px 16px 0;
-  border-radius: 16px;
-  background: var(--raise);
-  box-shadow: 0 0 0 1px var(--line);
+  gap: 4px;
+  padding: 20px var(--shell-pad);
+  background: var(--bg);
 }
 
-.localAway {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 16px;
-}
-
-.localLabel {
-  font: 400 15px/22px var(--sans);
-  color: var(--t3);
-}
-
-.localRows {
-  display: grid;
-  width: 100%;
-}
-
-.localRows > div {
-  display: grid;
-  gap: 2px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-
-.localRows dt {
+.localFacts dt {
   font: 500 18px/26px var(--sans);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--t1);
 }
 
-.localRows dd {
+.localFacts dd {
   font: 400 16px/24px var(--sans);
   color: var(--t2);
+  text-wrap: pretty;
 }
 
 @media (min-width: 760px) {
-  .local {
-    padding-top: 160px;
+  .localFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .localShell {
-    gap: 48px;
+  .localFacts > div {
+    padding-block: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .localFacts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .localMap {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 64px;
+  .localFacts > div {
+    padding-inline: 28px;
   }
 
-  .localRows > div {
-    padding: 16px 0;
-  }
-
-  .localHome {
-    padding: 32px 32px 16px;
-    border-radius: 20px;
-  }
-
-  .localAway {
-    padding-block: 32px 16px;
+  .localFacts > div:first-child {
+    padding-left: var(--shell-pad);
   }
 }

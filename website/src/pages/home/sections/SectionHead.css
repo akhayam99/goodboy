@@ -5,9 +5,9 @@
 }
 
 .sectionTitle {
-  max-width: 720px;
-  font: 500 28px/34px var(--display);
-  letter-spacing: -0.022em;
+  max-width: 800px;
+  font: 500 32px/36px var(--display);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -17,8 +17,9 @@
 }
 
 .homeLead {
-  max-width: 560px;
-  font: 400 18px/28px var(--sans);
+  max-width: 540px;
+  font: 400 17px/27px var(--sans);
+  letter-spacing: -0.008em;
   color: var(--t2);
   text-wrap: pretty;
 }
@@ -37,13 +38,15 @@
   color: var(--t2);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
-  text-underline-offset: 4px;
-  transition: color 0.16s ease-out;
+  text-underline-offset: 5px;
+  transition:
+    color 0.16s ease-out,
+    text-decoration-color 0.16s ease-out;
 }
 
 .sectionGuide:hover {
   color: var(--t1);
-  transition: none;
+  text-decoration-color: var(--t1);
 }
 
 @media (max-width: 759px) {
@@ -63,14 +66,18 @@
 }
 
 @media (min-width: 760px) {
+  .sectionHead {
+    gap: 20px;
+  }
+
   .sectionTitle {
-    font-size: 44px;
-    line-height: 50px;
-    letter-spacing: -0.03em;
+    font-size: 52px;
+    line-height: 56px;
+    letter-spacing: -0.042em;
   }
 
   .homeLead {
-    font-size: 20px;
+    font-size: 19px;
     line-height: 30px;
   }
 }

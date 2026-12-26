@@ -1,14 +1,13 @@
 import { Analytics } from '@vercel/analytics/react';
 import { Nav } from './sections/Nav';
 import { Hero } from './sections/Hero';
-import { Rings } from './sections/Rings';
-import { HowItWorks } from './sections/HowItWorks';
-import { Team } from './sections/Team';
-import { Levels } from './sections/Levels';
+import { Problem } from './sections/Problem';
+import { Story } from './sections/Story';
 import { Models } from './sections/Models';
-import { AppStage } from './sections/AppStage';
+import { Levels } from './sections/Levels';
+import { Rings } from './sections/Rings';
+import { Day } from './sections/Day';
 import { Local } from './sections/Local';
-import { More } from './sections/More';
 import { AdeIntro } from './sections/AdeIntro';
 import { Faq } from './sections/Faq';
 import { Install } from './sections/Install';
@@ -20,16 +19,15 @@ export const HomePage = () => {
   return (
     <>
       <Nav current="home" />
-      <main id="main">
+      <main id="main" className="railed">
         <Hero />
+        <Problem />
         <Rings />
-        <HowItWorks />
-        <Team />
-        <Levels />
+        <Story />
         <Models />
-        <AppStage />
+        <Levels />
+        <Day />
         <Local />
-        <More />
         <AdeIntro />
         <Faq />
         <Install />

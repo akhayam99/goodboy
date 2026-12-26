@@ -3,12 +3,12 @@
   top: 64px;
   z-index: 5;
   min-width: 0;
-  padding: 8px 0;
+  padding: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   background: var(--bg);
-  box-shadow: inset 0 -1px 0 var(--line-soft);
+  box-shadow: inset 0 1px 0 var(--line);
 }
 
 .ftRail::-webkit-scrollbar {
@@ -17,8 +17,10 @@
 
 .ftRailList {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   width: max-content;
+  margin-inline: auto;
+  padding: 10px 16px;
   list-style: none;
 }
 
@@ -28,8 +30,7 @@
   min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--line-soft);
-  font: 500 13px/18px var(--sans);
+  font: 500 14px/20px var(--sans);
   color: var(--t3);
   white-space: nowrap;
   transition:
