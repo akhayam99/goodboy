@@ -25,6 +25,7 @@ const FILES = {
   'deep.ts': "import { Row } from '../session/components/Row';\n",
   'busy.tsx': '<Button onClick={() => void save()}>Save</Button>\n',
   'count.tsx': 'export const Count = () => <span>{countSlotText({ count })}</span>;\n',
+  'float.tsx': 'export const Float = () => <div className="fixed z-popover" />;\n',
   'copy.tsx':
     '<Field description="one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen" />\n',
 };
@@ -43,6 +44,7 @@ const BREACHES = {
   'busy-controls.test.ts': 'features/planted/busy.tsx',
   'numbers-are-tabular.test.ts': 'puts tabular-nums on every file that draws a count slot',
   'copy-budget.test.ts': 'features/planted/copy.tsx',
+  'floating-surfaces-cover-the-page.test.ts': 'marks every surface that floats',
 };
 
 let folder = '';
