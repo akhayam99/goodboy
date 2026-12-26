@@ -25,6 +25,7 @@ import type {
 } from '../../../features/auto/publishPort';
 import { releaseHeldPullRequests } from './asks/releaseHeldPullRequests';
 import { delegationRoleOf } from './attemptEnvelope';
+import { releaseOlderMerges } from './asks/releaseOlderMerges';
 import { executePublish } from './executePublish';
 import { readChangeRules } from './launchGuard/readChangeRules';
 import { readIsForceRemembered } from './level/readIsForceRemembered';
@@ -257,6 +258,8 @@ const pushRow = async ({
     mountId,
     worktreePath,
     record: pending,
+    releaseOlderMerges: () =>
+      releaseOlderMerges({ ctx, sessionId, mountId, sha: pending.sha ?? '' }),
   });
   return settleRow({ ctx, delegationId: delegation.id, executed, pending });
 };

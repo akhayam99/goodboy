@@ -5,7 +5,8 @@ import { leadAskIdOf } from '../../../store/runtime/auto/asks/leadAskIdOf';
 import { leadAsksOf, type LeadAsk } from '../../../store/runtime/auto/asks/leadAsksOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 
-export type AskBarKind = 'pull_request' | 'dependency' | 'protected_file' | 'branch_delete';
+export type AskBarKind =
+  'pull_request' | 'merge' | 'dependency' | 'protected_file' | 'branch_delete';
 
 export type AskBar = Readonly<{
   askId: string;
@@ -68,6 +69,27 @@ const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => 
   };
 };
 
+const mergeBarOf = ({ ask, delegation }: AskParams): AskBar => {
+  const record = delegation === null ? null : pullRequestOfResult({ result: delegation.result });
+  const commit = record?.merge?.sha.slice(0, 7) ?? 'you see now';
+  return {
+    askId: ask.id,
+    kind: 'merge',
+    asker: 'The Lead asks',
+    title: `Your goal asks to merge ${ask.subject} when its checks pass`,
+    short: 'A merge waits',
+    code: null,
+    detail: `Only commit ${commit}. GitHub merges it once reviews and checks pass.`,
+    allowLabel: `Yes, merge ${ask.subject}`,
+    declineLabel: "No, don't merge",
+    verb: 'merge when checks pass',
+    isKeyAllowed: false,
+    askedAtMs: delegation?.settledAt ?? null,
+    ownerId: ask.delegationId,
+    changesMountId: record === null ? null : brandId<MountId>({ value: record.mountId }),
+  };
+};
+
 const grantBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => {
   const isDependency = ask.kind === 'dependency';
   return {
@@ -113,6 +135,8 @@ const barOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar | null => {
     case 'push':
     case 'branch_ended':
       return null;
+    case 'merge':
+      return mergeBarOf({ ask, delegation, askedAtMs });
     case 'pull_request':
       return pullRequestBarOf({ ask, delegation, askedAtMs });
     case 'branch_delete':

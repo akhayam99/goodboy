@@ -22,7 +22,7 @@ export const parseLeadAskId = ({ askId }: Params): LeadAskRef | null => {
   if (kind === 'grant') {
     return { kind, grantId: brandId<AutoGrantId>({ value: rest }) };
   }
-  if (kind !== 'push') {
+  if (kind !== 'push' && kind !== 'merge') {
     return null;
   }
   const shaAt = rest.lastIndexOf(':');

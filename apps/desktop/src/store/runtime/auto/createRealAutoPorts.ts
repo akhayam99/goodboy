@@ -60,6 +60,8 @@ import { liveHostOf } from './livePullRequest/liveHostOf';
 import { publishScribePullRequest } from './publishScribePullRequest';
 import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
 import { readPullRequestEnded } from './branchFacts/readPullRequestEnded';
+import { runAutoMergeRefusalOf } from '../reach/runAutoMergeRefusalOf';
+import { turnOffRunAutoMerge } from '../reach/turnOffRunAutoMerge';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
@@ -441,7 +443,9 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         getState: deps.getState,
         params: { sessionId, mountId, action, key, isConfirmed },
       }),
+    autoMergeRefusalOf: runAutoMergeRefusalOf({ getState: deps.getState }),
     turnOnAutoMerge: turnOnRunAutoMerge({ getState: deps.getState }),
+    turnOffAutoMerge: turnOffRunAutoMerge({ getState: deps.getState }),
     pushBranch: (params) => pushAutoBranch({ getState: deps.getState, params }),
     createBackup: (params) => createHistoryBackup(params),
     restoreBackup: (params) => restoreAutoBackup(params),

@@ -1,13 +1,12 @@
-import type { SessionId } from '@goodboy/types';
+import type { PrMergeMethod, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { AgentVerbContext } from '../verbContext';
-import type { RunMerge } from './runMergeOf';
 
 export const AUTO_MERGE_ON = 'It merges once reviews and checks pass.';
 
 type Params = {
   readonly ctx: AgentVerbContext;
-  readonly merge: RunMerge;
+  readonly method: PrMergeMethod;
   readonly sessionId: SessionId;
   readonly mountId: string;
   readonly number: number;
@@ -22,21 +21,18 @@ const offNote = ({ reason }: OffParams): string => `It does not merge by itself:
 
 export const runAutoMergeNoteOf = async ({
   ctx,
-  merge,
+  method,
   sessionId,
   mountId,
   number,
   sha,
-}: Params): Promise<string | null> => {
-  if (merge.kind === 'off') {
-    return merge.note;
-  }
+}: Params): Promise<string> => {
   try {
     const outcome = await ctx.ports.turnOnAutoMerge({
       sessionId,
       mountId,
       number,
-      method: merge.method,
+      method,
       sha,
     });
     return outcome.kind === 'on' ? AUTO_MERGE_ON : offNote({ reason: outcome.message });
