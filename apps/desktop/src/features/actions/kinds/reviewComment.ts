@@ -15,6 +15,7 @@ import {
 } from '@goodboy/ui/icons';
 import type { AgentId, ResolveVerdict, SessionId } from '@goodboy/types';
 import { isRechecking } from './isRechecking';
+import { startCommentFix } from './startCommentFix';
 import { reviewCommentLaneFactsOf } from './reviewCommentLaneFacts';
 import { reviewCommentRunFactsOf, type ReviewCommentRunFacts } from './reviewCommentRunFacts';
 import { REVIEW_COMMENT_RUN_ACTIONS } from './reviewCommentRunActions';
@@ -319,12 +320,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
       when: ({ facts }) =>
         isMissing({ facts }) && !facts.isChecking && facts.verdict?.kind !== 'fixed_elsewhere',
       slot: ({ facts }) => (facts.verdict?.kind === 'refix' ? 'primary' : 'secondary'),
-      run: ({ facts, env }) =>
-        requestReview({
-          getState: env.getState,
-          sessionId: facts.sessionId,
-          request: { kind: 'fix', threadIds: [facts.threadId] },
-        }),
+      run: startCommentFix,
     },
     {
       id: 'reviewComment.addHint',

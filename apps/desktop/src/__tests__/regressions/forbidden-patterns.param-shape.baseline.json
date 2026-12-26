@@ -534,7 +534,6 @@
     "apps/desktop/src/features/resolve/components/FixCommentsDrawer/BatchActions.tsx": 1,
     "apps/desktop/src/features/resolve/components/FixCommentsDrawer/index.tsx": 1,
     "apps/desktop/src/features/resolve/components/FixCommentsDrawer/useFixChain/index.ts": 1,
-    "apps/desktop/src/features/resolve/components/FixCommentsDrawer/useFixLaunch/index.ts": 2,
     "apps/desktop/src/features/resolve/components/FixRunSummary/FixRunThreads.tsx": 2,
     "apps/desktop/src/features/resolve/components/FixRunSummary/index.tsx": 2,
     "apps/desktop/src/features/resolve/components/ReviewFlow/AnswersPanel/AnswerCard.tsx": 1,

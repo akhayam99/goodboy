@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import type { MountId, ResolveCommitStyle, ResolveLaunchMode, SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { captureStartHint } from '../../../../../store/slices/startHints/captureStartHint';
-import { sessionResolveStyle } from '../../../../../store/sessionReplySettings';
 import { isReportedError } from '../../../../../store/slices/notifications/reportedError';
 import type { AgentKindRouting } from '../../../../session/agent-kind';
 import { checkWorkLockOf } from '../../../../branch/checks/checkWorkLockOf';
-import { launchChoiceOf } from '../../../launchChoice';
-import { parentResolverOf } from '../../../parentResolverOf';
-import { startBatch } from '../../../startBatch';
+import { startFixes } from '../../../startFixes';
 import { useFixStartedToast } from '../../../hooks/useFixStartedToast';
-import { fixCommentsAgentName } from '../fixCommentsCopy';
+import { fixCommentsAgentName } from '../../../fixCommentsAgentName';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -26,19 +23,8 @@ type Params = {
 export type FixLaunch = {
   readonly isStarting: boolean;
   readonly blockedReason: string | null;
-  readonly startedMode: ResolveLaunchMode | null;
   readonly error: string | null;
-  readonly start: (mode: ResolveLaunchMode) => Promise<void>;
-};
-
-const storedCommitStyle = ({
-  sessionId,
-}: {
-  readonly sessionId: SessionId;
-}): ResolveCommitStyle => {
-  const state = useAppStore.getState();
-  const last = state.sessionResolveBatches[sessionId]?.at(-1)?.launchChoice.commitStyle ?? null;
-  return last ?? sessionResolveStyle({ state, sessionId }).commitStyle;
+  readonly start: () => Promise<void>;
 };
 
 export const useFixLaunch = ({
@@ -51,44 +37,29 @@ export const useFixLaunch = ({
   onStarted,
 }: Params): FixLaunch => {
   const announceStart = useFixStartedToast();
-  const [startedMode, setStartedMode] = useState<ResolveLaunchMode | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const count = threadIds.length;
   const blockedReason = useAppStore((state) => checkWorkLockOf({ state, sessionId, mountId }));
 
-  const start = async (mode: ResolveLaunchMode): Promise<void> => {
-    if (startedMode !== null || count === 0) {
+  const start = async (): Promise<void> => {
+    if (isStarting || count === 0) {
       return;
     }
     const state = useAppStore.getState();
-    const lock = checkWorkLockOf({ state, sessionId, mountId });
-    if (lock !== null) {
-      setError(lock);
-      return;
-    }
     const capture =
       hintScope === undefined ? null : captureStartHint({ state, sessionId, scope: hintScope });
-    setStartedMode(mode);
+    setIsStarting(true);
     setError(null);
     try {
-      const parentAgentId = parentResolverOf({
-        attempts: state.sessionResolveAttempts[sessionId] ?? [],
-        agents: state.sessionPhaseRuns[sessionId] ?? [],
-        threadIds,
-      });
-      const started = await startBatch({
+      const started = await startFixes({
         getState: useAppStore.getState,
         sessionId,
+        mountId,
         threadIds,
-        ...(mountId !== null && { mountId }),
+        routing,
+        hint: capture === null ? hint : capture.text,
         name: fixCommentsAgentName({ count }),
-        ...(parentAgentId !== undefined && { parentAgentId }),
-        launchChoice: launchChoiceOf({
-          routing,
-          commitStyle: storedCommitStyle({ sessionId }),
-          hint: capture === null ? hint : capture.text,
-          mode,
-        }),
       });
       if (capture !== null) {
         state.settleStartHint({ capture });
@@ -100,9 +71,9 @@ export const useFixLaunch = ({
         setError(formatError(caught));
       }
     } finally {
-      setStartedMode(null);
+      setIsStarting(false);
     }
   };
 
-  return { isStarting: startedMode !== null, blockedReason, startedMode, error, start };
+  return { isStarting, blockedReason, error, start };
 };

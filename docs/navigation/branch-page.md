@@ -140,7 +140,7 @@ match wins:
 3. no fill while an agent works on the branch;
 4. `Apply N fixes`;
 5. `Retry push`;
-6. `Fix N comments`, opening the Fix comments drawer;
+6. `Fix N comments`, which starts one fix run at once;
 7. `Push fix` for a check fix not yet on origin;
 8. `Push N commits`;
 9. `Publish N replies`;
@@ -299,7 +299,9 @@ door resolver drops a section the state lacks.
   `Conversation`.
 - A comment, a thread, a fix run, a note, ⌥⌘R and a draft comments chip name
   `Review` (with no pull request and no comment, `Changes`); `Changes` and
-  `Commits` doors name theirs; a CI failure names `Checks` (with no pull request,
+  `Commits` doors name theirs. `Not pushed`, `Push`, a run's `Open in Changes` and
+  `Read the changes` on the Lead's pull request card open `Changes` on their own
+  branch (`tabForFactOf`, `mountChangesPlaceOf`); a CI failure names `Checks` (with no pull request,
   `Conversation`).
 - The chosen section is stored per session and read through `branchTabOf`
   (`useBranchTab`), never `branchTab[sessionId]` directly, so a section is only

@@ -21,7 +21,6 @@ export const OutcomeFailed = ({ sessionId, entry, sentence, routing, onStarted }
     hint: entry.row.attempt?.launchChoice?.hint ?? '',
     onStarted,
   });
-  const mode = entry.row.attempt?.launchChoice?.mode ?? 'apply';
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <p className="text-meta text-muted-foreground">{sentence}</p>
@@ -30,7 +29,7 @@ export const OutcomeFailed = ({ sessionId, entry, sentence, routing, onStarted }
           size="sm"
           variant="ghost"
           isBusy={launch.isStarting}
-          onClick={() => void launch.start(mode)}
+          onClick={() => void launch.start()}
         >
           {OUTCOME_ACTION.retry}
         </Button>

@@ -1,4 +1,4 @@
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
+import { CHECK_STATE, NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   MountId,
@@ -49,10 +49,11 @@ import {
 } from '../../branchStepOf';
 import { hasRemovedMergedMountOf } from '../../hasRemovedMergedMountOf';
 import type { PullRequestPresentationState } from '../../../../shared/utils/pullRequestPresentation';
-import { openFixComments } from '../../../../store/slices/resolve/openFixComments';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
+import { fixCommentsAgentName } from '../../../resolve/fixCommentsAgentName';
 import { openReviewComment } from '../../../resolve/openReviewComment';
 import { REVIEW_BULK_LABEL, bulkAcceptFailureLine } from '../../../resolve/reviewBulkCopy';
+import { startFixes } from '../../../resolve/startFixes';
 import { useBranchCheckStep, type BranchCheckWork } from '../useBranchCheckStep';
 
 type Params = {
@@ -68,6 +69,8 @@ type Params = {
   readonly hasOpenRebaseStop?: boolean;
   readonly mergeLabel?: string;
 };
+
+const FIX_NOT_STARTED = "Couldn't start the fix";
 
 const NO_FACTS: Pick<PullRequestFacts, 'checks' | 'hasConflicts'> = {
   checks: 'none',
@@ -232,7 +235,6 @@ export const useBranchControls = ({
     isFailing: facts.checks === 'failing',
   });
   const navigate = useAppStore((s) => s.navigate);
-  const openDrawer = useAppStore((s) => s.openDrawer);
   const openCommentRunStart = useAppStore((s) => s.openCommentRunStart);
   const acceptReviewComments = useAppStore((s) => s.acceptReviewComments);
   const clearReviewSelection = useAppStore((s) => s.clearReviewSelection);
@@ -330,6 +332,30 @@ export const useBranchControls = ({
     [acceptReviewComments, clearReviewSelection, reportError, sessionId],
   );
 
+  const fixComments = useCallback(
+    async ({ threadIds }: ApplyParams): Promise<void> => {
+      try {
+        await startFixes({
+          getState: useAppStore.getState,
+          sessionId,
+          mountId,
+          threadIds,
+          name: fixCommentsAgentName({ count: threadIds.length }),
+        });
+      } catch (error: unknown) {
+        if (!isReportedError(error)) {
+          void reportError({
+            recovery: NOTHING_CHANGED,
+            title: FIX_NOT_STARTED,
+            error,
+            sessionId,
+          });
+        }
+      }
+    },
+    [mountId, reportError, sessionId],
+  );
+
   const runStep = useCallback(
     async ({ actionId }: RunStepParams): Promise<void> => {
       if (actionId === BRANCH_STEP_ID.answer) {
@@ -340,12 +366,7 @@ export const useBranchControls = ({
         return;
       }
       if (actionId === BRANCH_STEP_ID.fixComments) {
-        openFixComments({
-          openDrawer,
-          sessionId,
-          mountId,
-          threadIds: comments.fixableThreadIds,
-        });
+        await fixComments({ threadIds: comments.fixableThreadIds });
         return;
       }
       if (actionId === BRANCH_STEP_ID.suggestRun) {
@@ -369,10 +390,9 @@ export const useBranchControls = ({
       comments.fixableThreadIds,
       comments.readyThreadIds,
       comments.runSuggestedThreadIds,
-      mountId,
+      fixComments,
       navigate,
       openCommentRunStart,
-      openDrawer,
       sessionId,
       worktreePath,
     ],

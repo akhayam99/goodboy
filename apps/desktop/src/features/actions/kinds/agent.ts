@@ -13,7 +13,7 @@ import { parseHiddenModels, visibleCatalog } from '@goodboy/core/providers';
 import { isAdoptableKind } from '@goodboy/core/auto';
 import type { Agent, AgentStatus, ProviderId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
-import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
+import { mountChangesPlaceOf } from '../../branch/mountChangesPlaceOf';
 import { agentPlace } from '../../../store/slices/navigation/place';
 import { SETTING_HIDDEN_MODELS } from '../../settings/settings';
 import { MOVE_TO_AUTO_EVENT, moveToAutoDetail } from '../../auto/adopt/moveToAutoEvent';
@@ -174,7 +174,11 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       blockedReason: ({ facts }) => (facts.hasMount ? null : NO_MOUNT_REASON),
       run: ({ facts, env }) =>
         env.getState().navigate({
-          to: lensPlace({ state: env.getState(), sessionId: facts.sessionId, lens: 'files' }),
+          to: mountChangesPlaceOf({
+            state: env.getState(),
+            sessionId: facts.sessionId,
+            mountId: facts.agent.mountId ?? null,
+          }),
         }),
     },
     {

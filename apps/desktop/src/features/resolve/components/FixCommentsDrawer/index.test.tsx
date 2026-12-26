@@ -128,17 +128,6 @@ describe('the Fix comments drawer', () => {
     });
   });
 
-  it('analyzes only in propose mode and edits nothing on the branch', async () => {
-    const { spawnAgent, createResolveBatch } = stubLaunch();
-    await mount({ threadIds: BULK_LAUNCH_THREAD_IDS.slice(0, 2) });
-
-    fireEvent.click(within(drawer()).getByRole('button', { name: 'Analyze only' }));
-
-    await waitFor(() => expect(createResolveBatch).toHaveBeenCalledOnce());
-    expect(createResolveBatch.mock.calls[0]?.[0].launchChoice.mode).toBe('propose');
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledOnce());
-  });
-
   it('chains a second launch on a commented thread under the first resolver', async () => {
     const { spawnAgent } = stubLaunch();
     await mount({ threadIds: BULK_LAUNCH_THREAD_IDS.slice(0, 1), phase: 'running' });

@@ -283,9 +283,10 @@ describe('the branch menu keeps the push the header does not show', () => {
 });
 
 describe('the branch header comment steps do the work on any tab', () => {
-  it('opens the Fix form at Fix N comments and never switches tab', () => {
+  it('opens no panel at Fix N comments, never switches tab and says when nothing started', async () => {
     const navigate = vi.fn<StoreState['navigate']>();
-    useAppStore.setState({ navigate });
+    const reportError = vi.fn<StoreState['reportError']>();
+    useAppStore.setState({ navigate, reportError });
     const fixableThreadIds = ['thread-a', 'thread-b', 'thread-c', 'thread-d'];
     renderHeader({
       comments: {
@@ -299,11 +300,12 @@ describe('the branch header comment steps do the work on any tab', () => {
     expect(primaries()).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Fix 4 comments' }));
 
-    const drawer = useAppStore.getState().drawer;
-    expect(drawer?.kind).toBe('fix-comments');
-    expect(drawer?.kind === 'fix-comments' ? drawer.payload.threadIds : null).toEqual(
-      fixableThreadIds,
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Couldn't start the fix", sessionId: SESSION_ID }),
+      ),
     );
+    expect(useAppStore.getState().drawer).toBeNull();
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -423,9 +425,7 @@ describe('the branch header counts a comment that suggests a run apart from Fix 
   const secondaries = (): ReadonlyArray<string | null> =>
     [...document.querySelectorAll('[data-branch-secondary]')].map((node) => node.textContent);
 
-  it('fixes only the small comments and offers Start a run beside them', () => {
-    const navigate = vi.fn<StoreState['navigate']>();
-    useAppStore.setState({ navigate });
+  it('counts only the small comments and offers Start a run beside them', () => {
     renderHeader({
       comments: {
         facts: { ...NO_COMMENT_FACTS, fixable: 2, runSuggested: 1 },
@@ -437,13 +437,6 @@ describe('the branch header counts a comment that suggests a run apart from Fix 
 
     expect(primaries().map((button) => button.textContent)).toEqual(['Fix 2 comments']);
     expect(secondaries()).toEqual(['Start a run']);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Fix 2 comments' }));
-    const drawer = useAppStore.getState().drawer;
-    expect(drawer?.kind === 'fix-comments' ? drawer.payload.threadIds : null).toEqual([
-      'thread-typo',
-      'thread-import',
-    ]);
   });
 
   it('opens the first broad comment with its start form at Start a run', () => {

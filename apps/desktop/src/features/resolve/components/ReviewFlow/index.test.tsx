@@ -318,7 +318,7 @@ describe('Review as one flow', () => {
     const currentRow = (): string | null =>
       list().querySelector('[aria-current="true"]')?.getAttribute('data-thread-id') ?? null;
 
-    it('opens the drawer on the selected comment and starts nothing by itself', async () => {
+    it('starts the fix of the selected comment and opens no panel', async () => {
       const spawnAgent = vi.fn<StoreState['spawnAgent']>(async () => 'agent-1' as AgentId);
       const createResolveBatch = vi.fn<StoreState['createResolveBatch']>(async () => BATCH);
       stub({ spawnAgent, createResolveBatch });
@@ -327,20 +327,23 @@ describe('Review as one flow', () => {
       expect(openedDrawer()).toBeNull();
       fireEvent.click(within(bar()).getByRole('button', { name: /^Fix/ }));
 
-      expect(openedDrawer()?.payload.threadIds).toEqual([NOT_STARTED_THREAD_ID]);
-      expect(screen.queryByRole('region', { name: 'Fix launch' })).toBeNull();
-      expect(spawnAgent).not.toHaveBeenCalled();
-      expect(createResolveBatch).not.toHaveBeenCalled();
+      await waitFor(() => expect(spawnAgent).toHaveBeenCalledOnce());
+      expect(createResolveBatch.mock.calls[0]?.[0].threadIds).toEqual([NOT_STARTED_THREAD_ID]);
+      expect(openedDrawer()).toBeNull();
     });
 
-    it('keeps the list and its selected comment where they are when it opens', async () => {
+    it('keeps the list and its selected comment where they are when it starts', async () => {
+      const createResolveBatch = vi.fn<StoreState['createResolveBatch']>(
+        () => new Promise(() => undefined),
+      );
+      stub({ createResolveBatch });
       await mount({ threadId: NOT_STARTED_THREAD_ID });
 
       const before = currentRow();
       expect(before).toBe(NOT_STARTED_THREAD_ID);
       fireEvent.click(within(bar()).getByRole('button', { name: /^Fix/ }));
 
-      expect(openedDrawer()?.payload.threadIds).toEqual([NOT_STARTED_THREAD_ID]);
+      await waitFor(() => expect(createResolveBatch).toHaveBeenCalledOnce());
       expect(currentRow()).toBe(before);
     });
 
