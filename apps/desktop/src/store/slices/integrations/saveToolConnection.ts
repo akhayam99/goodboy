@@ -19,9 +19,18 @@ export type ToolKey =
       readonly secret: string;
       readonly label: string;
       readonly account: string;
+      readonly replacesId: IntegrationCredentialId | null;
     }
-  | { readonly kind: 'renew'; readonly secret: string }
-  | { readonly kind: 'saved'; readonly credentialId: IntegrationCredentialId };
+  | {
+      readonly kind: 'renew';
+      readonly secret: string;
+      readonly credentialId: IntegrationCredentialId;
+    }
+  | {
+      readonly kind: 'saved';
+      readonly credentialId: IntegrationCredentialId;
+      readonly replacesId: IntegrationCredentialId | null;
+    };
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -34,16 +43,15 @@ export const saveToolConnection = ({ set, get }: SliceDeps) => {
   const save = async ({ workspaceId, provider, config, key }: Params): Promise<void> => {
     const base = { set, workspaceId, provider };
     if (key.kind === 'renew') {
-      const existing = toolBindingOf({ state: get(), workspaceId, provider });
-      if (existing === null) {
-        throw new Error('The account was disconnected in the meantime.');
-      }
-      const { credentialId } = existing;
+      const { credentialId } = key;
+      const known = toolBindingOf({ state: get(), workspaceId, provider });
+      const before = known?.credentialId === credentialId ? known.config : {};
       INTEGRATION_KEY_READS.cancel({ key: credentialId });
       await commitIntegrationConnection({
         ...base,
         credentialId,
-        config: { ...existing.config, ...config },
+        expectedId: credentialId,
+        config: { ...before, ...config },
         newCredential: null,
         storeSecret: () =>
           integrationBindingReplaceSecret({
@@ -63,6 +71,7 @@ export const saveToolConnection = ({ set, get }: SliceDeps) => {
       await commitIntegrationConnection({
         ...base,
         credentialId,
+        expectedId: key.replacesId,
         config,
         newCredential: null,
         storeSecret: async () => undefined,
@@ -74,6 +83,7 @@ export const saveToolConnection = ({ set, get }: SliceDeps) => {
     await commitIntegrationConnection({
       ...base,
       credentialId,
+      expectedId: key.replacesId,
       config,
       newCredential: { label: key.label, account: key.account },
       storeSecret: () => storeToolSecret({ provider, credentialId, secret: key.secret }),

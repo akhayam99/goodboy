@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IntegrationCredentialId } from '@goodboy/types';
 import { connectFailureOf } from '../../connectFailureOf';
+import { AccountChangedError } from '../../../../store/slices/integrations/accountChangedError';
 import type { ConnectKey } from '../../connectKey';
 import type { ConnectPhase } from '../../connectPhase';
 import type { ConnectProof } from '../../connectProof';
@@ -29,6 +30,7 @@ type Params<P extends ConnectProof> = {
   readonly fieldsKey: string;
   readonly hasFields: boolean;
   readonly previousAccount: string | null;
+  readonly isEmpty: (params: ProofParams<P>) => boolean;
   readonly shouldChoose: (params: ProofParams<P>) => boolean;
   readonly check: (params: CheckParams) => Promise<P>;
   readonly save: (params: SaveParams<P>) => Promise<void>;
@@ -74,6 +76,7 @@ export const useTokenConnect = <P extends ConnectProof>({
   fieldsKey,
   hasFields,
   previousAccount,
+  isEmpty,
   shouldChoose,
   check,
   save,
@@ -84,8 +87,8 @@ export const useTokenConnect = <P extends ConnectProof>({
   const attempt = useRef(0);
   const usedKey = useRef<ConnectKey | null>(null);
   const seenFields = useRef(fieldsKey);
-  const live = useRef({ check, save, onDone, previousAccount, shouldChoose, owner });
-  live.current = { check, save, onDone, previousAccount, shouldChoose, owner };
+  const live = useRef({ check, save, onDone, previousAccount, isEmpty, shouldChoose, owner });
+  live.current = { check, save, onDone, previousAccount, isEmpty, shouldChoose, owner };
 
   useEffect(
     () => () => {
@@ -103,15 +106,16 @@ export const useTokenConnect = <P extends ConnectProof>({
     attempt.current += 1;
     const mine = attempt.current;
     setPhase({ kind: 'saving', proof });
-    const isSaved = await live.current.save({ key, proof }).then(
-      () => true,
-      () => false,
+    const outcome = await live.current.save({ key, proof }).then(
+      () => 'saved' as const,
+      (error: unknown) =>
+        error instanceof AccountChangedError ? ('changed' as const) : ('notSaved' as const),
     );
     if (attempt.current !== mine) {
       return;
     }
-    if (!isSaved) {
-      setPhase({ kind: 'notSaved', proof });
+    if (outcome !== 'saved') {
+      setPhase({ kind: outcome, proof });
       return;
     }
     usedKey.current = null;
@@ -121,9 +125,13 @@ export const useTokenConnect = <P extends ConnectProof>({
 
   const settle = useCallback(
     async ({ proof, isKept, isOtherFine }: SettleParams<P>): Promise<void> => {
-      const { previousAccount: before, shouldChoose } = live.current;
+      const { previousAccount: before, isEmpty, shouldChoose } = live.current;
       if (!proof.isEnough && !isKept) {
         setPhase({ kind: 'weak', proof });
+        return;
+      }
+      if (isEmpty({ proof })) {
+        setPhase({ kind: 'empty', proof });
         return;
       }
       if (before !== null && before !== proof.accountKey && !isOtherFine) {

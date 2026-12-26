@@ -99,6 +99,7 @@ export const refreshViewerIdentity = ({ set, get }: DepsParams) => {
       projectId: binding.projectId ?? undefined,
       provider: binding.provider,
       credentialId: binding.credentialId,
+      expectedId: binding.credentialId,
       config,
       newCredential: null,
       storeSecret: async () => undefined,

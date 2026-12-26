@@ -71,6 +71,11 @@ const ask = ({
     }),
   );
 
+const settledIds = ({ ids }: { readonly ids: ReadonlyArray<string> }) => ids;
+
+const settle = (ids: ReadonlyArray<string>): void =>
+  act(() => bus.handlers.get('query-bridge://tool-need-settled')?.({ payload: { ids } }));
+
 const answers = () =>
   storySpies.tauriInvoke.mock.calls
     .filter(([command]) => command === 'tool_need_answer')
@@ -87,7 +92,7 @@ beforeEach(async () => {
     db: storySqlite(),
     workspace: aWorkspace({ id: HARBORLINE, name: 'Harborline' }),
   });
-  stubStoryInvoke({ linear_key_proof: PROOF, linear_connect: null, tool_need_answer: null });
+  stubStoryInvoke({ linear_key_proof: PROOF, linear_connect: null, tool_need_answer: settledIds });
   vi.stubGlobal('__TAURI_INTERNALS__', {});
   await listenToolNeeds();
 });
@@ -135,9 +140,7 @@ describe('the card for a tool that an agent misses', () => {
     ask({ id: 'need-4' });
     screen.getByText("Linear isn't connected here");
     act(() =>
-      bus.handlers.get('query-bridge://tool-need-declined')?.({
-        payload: { sessionId: SESSION, tool: 'linear' },
-      }),
+      bus.handlers.get('query-bridge://tool-need-settled')?.({ payload: { ids: ['need-4'] } }),
     );
     expect(screen.queryByText("Linear isn't connected here")).toBeNull();
   });
@@ -156,6 +159,80 @@ describe('the card for a tool that an agent misses', () => {
     screen.getByRole('button', { name: 'Connect Linear' });
   });
 
+  it('keeps the answer that did not reach the agent, and Retry sends it without the key', async () => {
+    let isClosed = true;
+    stubStoryInvoke({
+      linear_key_proof: PROOF,
+      linear_connect: null,
+      tool_need_answer: (args: { readonly ids: ReadonlyArray<string> }) => {
+        if (isClosed) {
+          throw new Error('the bridge is closed');
+        }
+        return args.ids;
+      },
+    });
+    render(<ToolNeedCard sessionId={SESSION} />);
+    ask({ id: 'need-1' });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Linear' }));
+    fireEvent.paste(screen.getByRole('region', { name: 'Connect Linear' }), {
+      clipboardData: { getData: () => 'stand-in-key' },
+    });
+    await screen.findByText('Checked and saved');
+    fireEvent.click(screen.getByRole('button', { name: 'Close Linear' }));
+
+    await screen.findByText("Linear is connected, but the agent didn't hear it");
+    screen.getByText('the bridge is closed');
+    isClosed = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(useAppStore.getState().toolNeeds[SESSION]).toBeUndefined());
+    expect(answers()).toHaveLength(2);
+    expect(
+      storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'linear_connect'),
+    ).toHaveLength(1);
+  });
+
+  it('drops only the reads that went on or ran out, by their id', () => {
+    render(<ToolNeedCard sessionId={SESSION} />);
+    ask({ id: 'need-1' });
+    ask({ id: 'need-2' });
+    settle(['need-1', 'need-unknown']);
+    expect(useAppStore.getState().toolNeeds[SESSION]?.[0]?.ids).toEqual(['need-2']);
+    screen.getByText("Linear isn't connected here");
+
+    settle(['need-2']);
+    expect(screen.queryByText("Linear isn't connected here")).toBeNull();
+  });
+
+  it('never takes away the steps that the person is filling in', () => {
+    render(<ToolNeedCard sessionId={SESSION} />);
+    ask({ id: 'need-1' });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Linear' }));
+    settle(['need-1']);
+
+    screen.getByRole('region', { name: 'Connect Linear' });
+    fireEvent.click(screen.getByRole('button', { name: 'Close Linear' }));
+    expect(screen.queryByText("Linear isn't connected here")).toBeNull();
+  });
+
+  it('keeps a read that asked while the person was saying no to another', async () => {
+    let decline: (ids: ReadonlyArray<string>) => void = () => undefined;
+    stubStoryInvoke({
+      tool_need_answer: () =>
+        new Promise((resolve) => {
+          decline = resolve;
+        }),
+    });
+    render(<ToolNeedCard sessionId={SESSION} />);
+    ask({ id: 'need-1' });
+    fireEvent.click(screen.getByRole('button', { name: 'Go on without it' }));
+    ask({ id: 'need-2' });
+    await act(async () => decline(['need-1']));
+
+    expect(useAppStore.getState().toolNeeds[SESSION]?.[0]?.ids).toEqual(['need-2']);
+    screen.getByText("Linear isn't connected here");
+  });
+
   it('never promises to send by itself what an agent wanted to write', () => {
     render(<ToolNeedCard sessionId={SESSION} />);
     ask({ id: 'need-1', isReading: false });
@@ -167,7 +244,13 @@ describe('the card for a tool that an agent misses', () => {
       workspaceId: HARBORLINE,
       provider: 'linear',
       config: { workspaceUrlKey: 'harborline', viewerUserId: 'u1', viewerName: 'Robin Hale' },
-      key: { kind: 'new', secret: 'stand-in-key', label: 'Robin Hale', account: 'harborline' },
+      key: {
+        kind: 'new',
+        secret: 'stand-in-key',
+        label: 'Robin Hale',
+        account: 'harborline',
+        replacesId: null,
+      },
     });
     render(<ToolNeedCard sessionId={SESSION} />);
     ask({ id: 'need-1' });

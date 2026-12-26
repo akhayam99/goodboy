@@ -6,6 +6,8 @@ export type ToolNeed = {
   readonly workspaceId: WorkspaceId;
   readonly isReading: boolean;
   readonly ids: ReadonlyArray<string>;
+  readonly isOpen: boolean;
+  readonly failure: string | null;
 };
 
 export type ToolNeedsState = {

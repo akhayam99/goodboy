@@ -11,9 +11,16 @@ vi.mock('../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { brandId, type WorkspaceId, type WorkspaceIntegrationProvider } from '@goodboy/types';
-import { insertWorkspace } from '@goodboy/db';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  brandId,
+  type IntegrationCredential,
+  type IntegrationCredentialId,
+  type IsoDateTime,
+  type WorkspaceId,
+  type WorkspaceIntegrationProvider,
+} from '@goodboy/types';
+import { insertWorkspace, upsertIntegrationCredential } from '@goodboy/db';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -31,6 +38,7 @@ import { ConnectTool } from './ConnectTool';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'harborline' });
 const KEY = 'stand-in-key';
+const AT = brandId<IsoDateTime>({ value: '2026-11-01T09:00:00.000Z' });
 
 const VIEWER = {
   id: 'u1',
@@ -126,7 +134,10 @@ beforeEach(async () => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  vi.useRealTimers();
+  cleanup();
+});
 
 describe('the tools on the connect frame', () => {
   it('Linear shows your issues, and says that it can not see the right to write', async () => {
@@ -158,10 +169,16 @@ describe('the tools on the connect frame', () => {
     paste({ tool: 'jira' });
     await screen.findByLabelText('Site');
     expect(callsOf('jira_validate_connection')).toHaveLength(0);
-    fireEvent.change(screen.getByLabelText('Site'), { target: { value: 'harborline.example' } });
     fireEvent.change(screen.getByLabelText('Email'), {
       target: { value: 'robin@harborline.dev' },
     });
+    vi.useFakeTimers();
+    fireEvent.change(screen.getByLabelText('Site'), { target: { value: 'harborline.exam' } });
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    vi.useRealTimers();
+    expect(callsOf('jira_validate_connection')).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText('Site'), { target: { value: 'harborline.example' } });
+    fireEvent.blur(screen.getByLabelText('Site'));
 
     await screen.findByText('Which project?', undefined, { timeout: 2500 });
     expect(callsOf('jira_connect')).toHaveLength(0);
@@ -174,6 +191,26 @@ describe('the tools on the connect frame', () => {
       email: 'robin@harborline.dev',
       projectKey: 'PAY',
     });
+  });
+
+  it('Jira says that the account sees no project, before any list', async () => {
+    stubStoryInvoke({ jira_validate_connection: JIRA_USER, jira_list_projects: [] });
+    show({ tool: 'jira' });
+    paste({ tool: 'jira' });
+    fireEvent.change(await screen.findByLabelText('Site'), {
+      target: { value: 'harborline.example' },
+    });
+    fireEvent.blur(screen.getByLabelText('Site'));
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'robin@harborline.dev' } });
+
+    await screen.findByText('Robin Hale sees no project in Jira', undefined, { timeout: 2500 });
+    expect(screen.queryByRole('combobox')).toBeNull();
+    stubStoryInvoke({
+      jira_validate_connection: JIRA_USER,
+      jira_list_projects: JIRA_PROJECTS,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    await screen.findByText('Which project?');
   });
 
   it('Bitbucket needs the workspace and no email, and finds it in the repository', async () => {
@@ -191,6 +228,33 @@ describe('the tools on the connect frame', () => {
       workspaceSlug: 'harborline',
       email: '',
     });
+  });
+
+  it('Bitbucket keeps the email of a saved account, in the check and in the save', async () => {
+    const saved: IntegrationCredential = {
+      id: brandId<IntegrationCredentialId>({ value: 'cred-bitbucket' }),
+      provider: 'bitbucket',
+      label: 'Robin Hale',
+      account: 'robin@harborline.dev',
+      createdAt: AT,
+      updatedAt: AT,
+    };
+    await upsertIntegrationCredential(storySqlite(), saved);
+    useAppStore.setState({ integrationCredentials: [saved] });
+    stubStoryInvoke({ bitbucket_token_proof: BITBUCKET });
+    show({ tool: 'bitbucket' });
+    fireEvent.click(screen.getByRole('button', { name: 'Use Robin Hale' }));
+    fireEvent.change(await screen.findByLabelText('Workspace'), {
+      target: { value: 'harborline' },
+    });
+
+    await screen.findByText('Checked and saved', undefined, { timeout: 2500 });
+    expect(callsOf('bitbucket_token_proof')[0]?.[1]).toMatchObject({
+      credentialId: saved.id,
+      email: 'robin@harborline.dev',
+      apiToken: null,
+    });
+    expect(configOf()).toMatchObject({ email: 'robin@harborline.dev' });
   });
 
   it('Bitbucket names the right that is missing and saves nothing', async () => {
@@ -221,6 +285,19 @@ describe('the tools on the connect frame', () => {
     await screen.findByText('Checked and saved');
     screen.getByText('Never changes Sentry');
     expect(configOf()).toMatchObject({ org: 'harborline', project: 'payments-api' });
+  });
+
+  it('Sentry says that the token sees no project, before any list', async () => {
+    stubStoryInvoke({
+      sentry_list_organizations: [{ slug: 'harborline', name: 'Harborline' }],
+      sentry_list_projects: [],
+    });
+    show({ tool: 'sentry' });
+    paste({ tool: 'sentry' });
+
+    await screen.findByText('Harborline sees no project in Sentry');
+    expect(screen.queryByRole('combobox')).toBeNull();
+    screen.getByRole('button', { name: 'Check again' });
   });
 
   it('Sentry says that a token of an organization can not do this, and keeps it here', async () => {

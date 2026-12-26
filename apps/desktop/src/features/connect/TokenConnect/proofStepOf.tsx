@@ -20,6 +20,7 @@ type Params<P extends ConnectProof> = {
   readonly onKeep: (params: ProofParams<P>) => void;
   readonly onTakeOther: (params: ProofParams<P>) => void;
   readonly onSaveAgain: (params: ProofParams<P>) => void;
+  readonly onCheckAgain: () => void;
   readonly onRestart: () => void;
 };
 
@@ -35,6 +36,7 @@ export const proofStepOf = <P extends ConnectProof>({
   onKeep,
   onTakeOther,
   onSaveAgain,
+  onCheckAgain,
   onRestart,
 }: Params<P>): ConnectStep => {
   switch (phase.kind) {
@@ -82,6 +84,37 @@ export const proofStepOf = <P extends ConnectProof>({
             </Button>
             <Button size="sm" variant="quiet" onClick={onRestart}>
               Cancel
+            </Button>
+          </div>
+        ),
+      };
+    case 'empty':
+      return {
+        id: ID,
+        status: 'broken',
+        title: `${phase.proof.who} sees no project in ${words.label}`,
+        help: words.emptyHelp ?? null,
+        body: (
+          <div className="flex min-w-0 flex-wrap gap-tight">
+            <Button size="sm" onClick={onCheckAgain}>
+              Check again
+            </Button>
+            <Button size="sm" variant="quiet" onClick={onRestart}>
+              Use another {words.noun}
+            </Button>
+          </div>
+        ),
+      };
+    case 'changed':
+      return {
+        id: ID,
+        status: 'broken',
+        title: 'This account changed in the meantime',
+        help: 'Nothing was written over it.',
+        body: (
+          <div className="flex min-w-0 flex-wrap gap-tight">
+            <Button size="sm" onClick={onCheckAgain}>
+              Check again
             </Button>
           </div>
         ),

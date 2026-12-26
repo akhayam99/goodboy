@@ -1,4 +1,5 @@
 export const TOOL_FRAME_ANSWERS: Readonly<Record<string, unknown>> = {
+  tool_need_answer: ['scene-need'],
   linear_key_proof: {
     viewer: {
       id: 'scene-robin',

@@ -1,12 +1,14 @@
 import type { SliceDeps } from '../../slice-types';
 import { addToolNeed } from './addToolNeed';
-import { closeToolNeed } from './closeToolNeed';
 import { declineToolNeed } from './declineToolNeed';
+import { dropToolNeedIds } from './dropToolNeedIds';
 import { meetToolNeeds } from './meetToolNeeds';
+import { openToolNeed } from './openToolNeed';
 
 export const createToolNeedsSlice = ({ set, get }: SliceDeps) => ({
   addToolNeed: addToolNeed({ set }),
-  closeToolNeed: closeToolNeed({ set }),
+  openToolNeed: openToolNeed({ set }),
+  dropToolNeedIds: dropToolNeedIds({ set }),
   declineToolNeed: declineToolNeed({ set, get }),
-  meetToolNeeds: meetToolNeeds({ get }),
+  meetToolNeeds: meetToolNeeds({ set, get }),
 });
