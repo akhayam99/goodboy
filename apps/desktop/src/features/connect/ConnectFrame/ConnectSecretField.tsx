@@ -12,6 +12,7 @@ type Props = {
   readonly canPaste: boolean;
   readonly onType: (value: string) => void;
   readonly onPaste: (value: string) => void;
+  readonly onEnter: () => void;
 };
 
 export const ConnectSecretField = ({
@@ -24,6 +25,7 @@ export const ConnectSecretField = ({
   canPaste,
   onType,
   onPaste,
+  onEnter,
 }: Props) => {
   const ownId = useId();
   const id = fieldId ?? ownId;
@@ -72,6 +74,12 @@ export const ConnectSecretField = ({
         autoCorrect="off"
         spellCheck={false}
         onChange={(event) => onType(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onEnter();
+          }
+        }}
       />
       {canPaste ? (
         <Button

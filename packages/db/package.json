@@ -53,6 +53,10 @@
       "types": "./src/queries/acp-agent.ts",
       "default": "./src/queries/acp-agent.ts"
     },
+    "./integration-binding": {
+      "types": "./src/queries/integration-binding.ts",
+      "default": "./src/queries/integration-binding.ts"
+    },
     "./transcripts": {
       "types": "./src/transcripts.ts",
       "default": "./src/transcripts.ts"

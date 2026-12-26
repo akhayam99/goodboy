@@ -37,8 +37,15 @@ const fill = ({ label, value }: FillParams): boolean => {
   }
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, value);
   field.dispatchEvent(new Event('input', { bubbles: true }));
-  window.setTimeout(() => field.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
   return true;
+};
+
+const press = (): boolean => {
+  const button = [...document.querySelectorAll('button')].find(
+    (node) => node.textContent?.startsWith('Check with harborline') === true && !node.disabled,
+  );
+  button?.click();
+  return button !== undefined;
 };
 
 export const ToolFrameScene = ({ tool, need = 'read', hasPaste = false }: Props) => {
@@ -58,9 +65,11 @@ export const ToolFrameScene = ({ tool, need = 'read', hasPaste = false }: Props)
       return;
     }
     const timer = window.setInterval(() => {
-      if (JIRA_FIELDS.every(fill)) {
+      if (press()) {
         window.clearInterval(timer);
+        return;
       }
+      JIRA_FIELDS.forEach(fill);
     }, FILL_MS);
     return () => window.clearInterval(timer);
   }, [isReady, tool]);

@@ -910,8 +910,16 @@ pub async fn jira_validate_connection(
     api_token: Option<String>,
     cache: State<'_, JiraTokenCache>,
 ) -> Result<JiraUser, JiraError> {
-    let api_token =
-        integration_credentials::secret_to_verify(PROVIDER, &credential_id, api_token, cache.0)?;
+    let api_token = integration_credentials::secret_to_verify_at(
+        PROVIDER,
+        &credential_id,
+        api_token,
+        &BoundValue {
+            key: "siteUrl",
+            supplied: &site_url,
+        },
+        cache.0,
+    )?;
     let root = site_root(&site_url)?;
     let base = api_base(&site_url)?;
     let credentials = Credentials {
@@ -967,8 +975,16 @@ pub async fn jira_list_projects(
     api_token: Option<String>,
     cache: State<'_, JiraTokenCache>,
 ) -> Result<Vec<JiraProject>, JiraError> {
-    let api_token =
-        integration_credentials::secret_to_verify(PROVIDER, &credential_id, api_token, cache.0)?;
+    let api_token = integration_credentials::secret_to_verify_at(
+        PROVIDER,
+        &credential_id,
+        api_token,
+        &BoundValue {
+            key: "siteUrl",
+            supplied: &site_url,
+        },
+        cache.0,
+    )?;
     let root = site_root(&site_url)?;
     let base = api_base(&site_url)?;
     let credentials = Credentials {

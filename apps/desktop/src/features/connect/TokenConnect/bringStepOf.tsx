@@ -78,6 +78,14 @@ export const bringStepOf = <P extends ConnectProof>({
           `It starts with ${phase.shape.start}, so it is from ${phase.shape.from}.`,
         body: withField({ action: null }),
       };
+    case 'notAKey':
+      return {
+        id: ID,
+        status: 'broken',
+        title: `This isn't a ${label} ${noun}`,
+        help: 'It has spaces or line breaks, so nothing was sent.',
+        body: withField({ action: null }),
+      };
     case 'refused':
       return {
         id: ID,

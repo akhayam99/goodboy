@@ -9,7 +9,7 @@ type Params = {
   readonly isOpen: boolean;
 };
 
-export const openToolNeed =
+export const markToolNeedOpen =
   ({ set }: Pick<SliceDeps, 'set'>) =>
   ({ sessionId, tool, isOpen }: Params): void =>
     changeToolNeeds({

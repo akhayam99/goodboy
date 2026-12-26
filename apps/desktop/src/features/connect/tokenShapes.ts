@@ -1,4 +1,5 @@
-export type TokenOwner = 'github' | 'gitlab' | 'linear' | 'sentry' | 'slack' | 'openrouter';
+export type TokenOwner =
+  'github' | 'gitlab' | 'linear' | 'sentry' | 'slack' | 'atlassian' | 'other';
 
 type TokenRefusal = {
   readonly title: string;
@@ -7,10 +8,11 @@ type TokenRefusal = {
 
 export type TokenShape = {
   readonly prefix: string;
+  readonly pattern?: RegExp;
   readonly start: string;
   readonly owner: TokenOwner;
   readonly from: string;
-  readonly sourceUrl: string;
+  readonly sourceUrl?: string;
   readonly refusal?: TokenRefusal;
 };
 
@@ -24,6 +26,12 @@ const github = { owner: 'github', from: 'GitHub', sourceUrl: GITHUB_FORMATS } as
 const sentry = { owner: 'sentry', from: 'Sentry', sourceUrl: SENTRY_FORMATS } as const;
 const slack = { owner: 'slack', from: 'Slack', sourceUrl: SLACK_FORMATS } as const;
 const linear = { owner: 'linear', from: 'Linear', sourceUrl: LINEAR_FORMATS } as const;
+
+const atlassian = { owner: 'atlassian', from: 'Atlassian' } as const;
+const OLD_SLACK: TokenRefusal = {
+  title: 'Slack no longer gives this kind of token',
+  help: 'Copy the User OAuth Token, it starts with xoxp.',
+};
 
 export const TOKEN_SHAPES: ReadonlyArray<TokenShape> = [
   { ...github, prefix: 'github_pat_', start: 'github_pat' },
@@ -73,8 +81,29 @@ export const TOKEN_SHAPES: ReadonlyArray<TokenShape> = [
   {
     prefix: 'sk-or-v1-',
     start: 'sk-or-v1',
-    owner: 'openrouter',
+    owner: 'other',
     from: 'OpenRouter',
     sourceUrl: 'https://openrouter.ai/docs/api/reference/authentication',
+  },
+  { ...slack, prefix: 'xoxa-', start: 'xoxa', refusal: OLD_SLACK },
+  { ...slack, prefix: 'xoxr-', start: 'xoxr', refusal: OLD_SLACK },
+  { ...slack, prefix: 'xoxs-', start: 'xoxs', refusal: OLD_SLACK },
+  { ...atlassian, prefix: 'ATATT', start: 'ATATT' },
+  { ...atlassian, prefix: 'ATBB', start: 'ATBB' },
+  { owner: 'other', prefix: 'sk-ant-', start: 'sk-ant', from: 'Anthropic' },
+  { owner: 'other', prefix: 'sk-', start: 'sk', from: 'an AI provider' },
+  { owner: 'other', prefix: 'AKIA', start: 'AKIA', from: 'AWS' },
+  { owner: 'other', prefix: 'ASIA', start: 'ASIA', from: 'AWS' },
+  { owner: 'other', prefix: 'AIza', start: 'AIza', from: 'Google' },
+  { owner: 'other', prefix: 'ya29.', start: 'ya29', from: 'Google' },
+  { owner: 'other', prefix: 'npm_', start: 'npm', from: 'npm' },
+  { owner: 'other', prefix: 'sk_live_', start: 'sk_live', from: 'a payment service' },
+  { owner: 'other', prefix: 'rk_live_', start: 'rk_live', from: 'a payment service' },
+  {
+    owner: 'other',
+    prefix: 'ey',
+    pattern: /^ey[\w-]+\.[\w-]+\.[\w-]+$/,
+    start: 'ey',
+    from: 'a web sign in',
   },
 ];

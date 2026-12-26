@@ -14,6 +14,7 @@ import { ConnectTextField } from '../ConnectFrame/ConnectTextField';
 import type { ConnectFact, ConnectProof } from '../connectProof';
 import { CONNECT_SOURCES } from '../connectSources';
 import { useToolConnect } from '../hooks/useToolConnect';
+import { savedBindingOf } from '../savedBindingOf';
 import { TokenConnect } from '../TokenConnect';
 import type { ToolConnectProps } from '../toolConnectProps';
 import { workspaceRepoPathOf } from '../workspaceRepoPathOf';
@@ -75,7 +76,7 @@ export const BitbucketConnect = ({
   return (
     <TokenConnect<BitbucketProof>
       tool="bitbucket"
-      owner={null}
+      owner="atlassian"
       words={{
         label: LABEL,
         noun: 'token',
@@ -111,9 +112,18 @@ export const BitbucketConnect = ({
       shouldTakeFocus={shouldTakeFocus}
       isElsewhere={connect.isElsewhere}
       fieldsKey={slug}
-      onPickSaved={(credential) => setSavedEmail(bitbucketEmailOf({ account: credential.account }))}
+      onPickSaved={async (credential) => {
+        const binding = await savedBindingOf({
+          provider: 'bitbucket',
+          credentialId: credential.id,
+        });
+        setSavedEmail(binding?.config.email ?? bitbucketEmailOf({ account: credential.account }));
+        if (slug === '' && binding !== null) {
+          setSlugText(binding.config.workspaceSlug);
+        }
+      }}
       hasFields={slug !== ''}
-      fieldsOf={({ isLocked }) => (
+      fieldsOf={({ isLocked, onEnter }) => (
         <ConnectTextField
           label="Workspace"
           placeholder="The name after bitbucket.org"
@@ -121,6 +131,7 @@ export const BitbucketConnect = ({
           isLocked={isLocked}
           shouldFocus={slug === ''}
           onType={setSlugText}
+          onEnter={onEnter}
         />
       )}
       more={
