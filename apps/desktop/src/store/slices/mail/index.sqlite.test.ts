@@ -453,6 +453,24 @@ describe('connecting the mail of this Mac', () => {
     ]);
   });
 
+  it('shows an account of another workspace here too, with the id Mail gives it now', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK] } });
+    await useAppStore.getState().connectMacMail({ workspaceId: northwind });
+    stubMail({ handlers: { mail_mac_accounts: [{ ...MAC_WORK, macId: 'mail-account-9' }] } });
+
+    expect(await connectMac()).toEqual({ kind: 'connected', count: 1 });
+
+    expect(useAppStore.getState().mailAccounts).toMatchObject([
+      { address: MAC_WORK.address, macId: 'mail-account-9' },
+    ]);
+    expect(
+      useAppStore
+        .getState()
+        .mailWorkspaceAccounts.map((row) => row.workspaceId)
+        .toSorted(),
+    ).toEqual([harborline, northwind].toSorted());
+  });
+
   it('saves nothing when Mail has no account that is on', async () => {
     stubMail({ handlers: { mail_mac_accounts: [] } });
 

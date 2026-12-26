@@ -25,7 +25,7 @@ export const MailMacConnect = ({
   const isButtonShown = isWaiting || phase.kind === 'idle' || phase.kind === 'all-connected';
   const line = {
     idle: hasHint ? [MAIL_MAC_COPY.asks, MAIL_MAC_COPY.does] : [],
-    waiting: [MAIL_MAC_COPY.waiting],
+    waiting: access === 'ready' ? [] : [MAIL_MAC_COPY.waiting],
     'all-connected': [MAIL_MAC_COPY.allConnected],
     none: [],
     denied: [],

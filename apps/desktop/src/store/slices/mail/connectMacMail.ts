@@ -1,4 +1,9 @@
-import { addMailAccounts, listMailAccounts } from '@goodboy/db';
+import {
+  addMailAccounts,
+  listMailAccounts,
+  listMailWorkspaceAccounts,
+  type KnownMacMail,
+} from '@goodboy/db';
 import { brandId, type MailAccount, type MailAccountId, type MailMacAccount } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { mailCommands } from '../../../features/mail/mailCommands';
@@ -40,6 +45,18 @@ const newAccountsOf = ({ found, known, now }: NewAccountsParams): ReadonlyArray<
   return accounts;
 };
 
+type KnownParams = Omit<NewAccountsParams, 'now'>;
+
+const knownAccountsOf = ({ found, known }: KnownParams): ReadonlyArray<KnownMacMail> =>
+  known.flatMap((account) => {
+    const match = found.find(
+      ({ address }) => address.toLowerCase() === account.address.toLowerCase(),
+    );
+    return match === undefined
+      ? []
+      : [{ accountId: account.id, macId: match.macId, host: match.host }];
+  });
+
 export const connectMacMail = ({ set, get }: SliceDeps) => {
   let listing: Promise<ReadonlyArray<MailMacAccount>> | null = null;
 
@@ -71,28 +88,33 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
       key: mailWrites.accountsKey,
       task: async (): Promise<MacMailOutcome> => {
         let accounts: ReadonlyArray<MailAccount>;
+        let known: ReadonlyArray<KnownMacMail>;
+        let count: number;
         try {
-          const known = await listMailAccounts({ db: tauriDatabase });
-          accounts = newAccountsOf({ found, known, now: Date.now() });
+          const saved = await listMailAccounts({ db: tauriDatabase });
+          const shown = await listMailWorkspaceAccounts({ db: tauriDatabase });
+          accounts = newAccountsOf({ found, known: saved, now: Date.now() });
+          known = knownAccountsOf({ found, known: saved });
+          const shownIds = new Set(
+            shown.filter((row) => row.workspaceId === workspaceId).map((row) => row.accountId),
+          );
+          count =
+            accounts.length + known.filter(({ accountId }) => !shownIds.has(accountId)).length;
         } catch (error) {
           return { kind: 'failed', reason: 'not_saved', message: formatError(error) };
-        }
-        if (accounts.length === 0) {
-          await readMailAccounts({ set, get });
-          return { kind: 'connected', count: 0 };
         }
         const saved = await commitAfterConfirm({
           get,
           failureTitle: "Couldn't save the mail of this Mac",
           target: { workspaceId },
-          step: () => addMailAccounts({ db: tauriDatabase, accounts, workspaceId }),
+          step: () => addMailAccounts({ db: tauriDatabase, accounts, known, workspaceId }),
           commit: () => undefined,
         });
         if (!saved.isOk) {
           return { kind: 'failed', reason: 'not_saved', message: NOT_SAVED };
         }
         await readMailAccounts({ set, get });
-        return { kind: 'connected', count: accounts.length };
+        return { kind: 'connected', count };
       },
     });
   };
