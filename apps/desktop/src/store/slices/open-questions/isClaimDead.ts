@@ -1,28 +1,23 @@
-import type { OpenQuestion } from '@goodboy/types';
+import type { AnswerClaim } from '@goodboy/types';
 import { currentWindowLabel } from '../../../features/workspace/window';
 import { windowHolder } from '../../runtime/windowHolder';
 import type { AppState } from '../../types';
-import { CLAIM_STALE_MS } from './claimStaleMs';
 
 type Params = {
-  readonly question: Pick<OpenQuestion, 'answerClaim'>;
-  readonly state: Partial<Pick<AppState, 'windowPresence'>>;
+  readonly claim: AnswerClaim;
+  readonly state: Partial<Pick<AppState, 'windowPresence' | 'isPresenceKnown'>>;
   readonly now: number;
 };
 
-const PRESENCE_GRACE_MS = 3_000;
+const CLAIM_STALE_MS = 5 * 60_000;
 
-export const isClaimDead = ({ question, state, now }: Params): boolean => {
-  const claim = question.answerClaim;
-  if (claim === undefined) {
-    return true;
-  }
+export const isClaimDead = ({ claim, state, now }: Params): boolean => {
   const [label = ''] = claim.by.split(':');
-  const age = now - claim.atMs;
   if (label === currentWindowLabel()) {
-    return claim.by !== windowHolder();
+    return !claim.by.startsWith(`${windowHolder()}:`);
   }
-  return (
-    age > CLAIM_STALE_MS || (age > PRESENCE_GRACE_MS && !(label in (state.windowPresence ?? {})))
-  );
+  if (state.isPresenceKnown !== true) {
+    return false;
+  }
+  return !(label in (state.windowPresence ?? {})) || now - claim.atMs > CLAIM_STALE_MS;
 };

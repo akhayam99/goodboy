@@ -270,8 +270,6 @@
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoard.perf.test.tsx": 1,
   "apps/desktop/src/features/workspace/components/TrackWithGitFlow/index.test.tsx": 9,
   "apps/desktop/src/features/workspace/components/WorkspaceLauncher/index.test.tsx": 8,
-  "apps/desktop/src/features/workspace/components/WorkspaceLinkStudio/index.test.tsx": 1,
-  "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.test.tsx": 7,
   "apps/desktop/src/features/worktree/BaseBranchSelect.test.tsx": 1,
   "apps/desktop/src/shared/components/AgentKindChip/index.test.tsx": 2,
   "apps/desktop/src/shared/components/DescriptionSection/index.test.tsx": 2,

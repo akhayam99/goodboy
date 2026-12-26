@@ -7,7 +7,10 @@ const { listOpenQuestionsForSession } = vi.hoisted(() => ({
 }));
 
 vi.mock('@goodboy/db', async () =>
-  (await import('../../../test/dbMock')).createDbMock({ listOpenQuestionsForSession }),
+  (await import('../../../test/dbMock')).createDbMock({
+    listOpenQuestionsForSession,
+    listUndeliveredAnswersForSessions: vi.fn(async () => []),
+  }),
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 
@@ -24,6 +27,7 @@ const makeSet = () => {
     sessionAnsweredQuestions: {},
     sessionQuestionsLoadError: {},
     heldAnswers: [],
+    pendingOpenQuestionDeliveries: {},
   } as unknown as AppStore;
   const set: SetFn = (patch) => {
     const next = typeof patch === 'function' ? patch(state) : patch;

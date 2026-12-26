@@ -1,5 +1,5 @@
 import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 
@@ -16,13 +16,9 @@ export const useSessionWorkLoads = ({ sessionId }: Params): void => {
   const loadSessionOpenQuestions = useAppStore((s) => s.loadSessionOpenQuestions);
   const loadSessionAnsweredQuestions = useAppStore((s) => s.loadSessionAnsweredQuestions);
   const loadSessionDismissedQuestions = useAppStore((s) => s.loadSessionDismissedQuestions);
-  const flagUndeliveredAnswers = useAppStore((s) => s.flagUndeliveredAnswers);
   const reportError = useAppStore((s) => s.reportError);
-  const hasAgents = useAppStore((s) => s.sessionPhaseRuns[sessionId] !== undefined);
-  const [questionsReadFor, setQuestionsReadFor] = useState<SessionId | null>(null);
 
   useEffect(() => {
-    let isCurrent = true;
     const count = mountsBySession.get(sessionId) ?? 0;
     mountsBySession.set(sessionId, count + 1);
     if (count === 0) {
@@ -36,19 +32,13 @@ export const useSessionWorkLoads = ({ sessionId }: Params): void => {
           sessionId,
         });
       });
-      const isOpenLoaded = useAppStore.getState().sessionOpenQuestions[sessionId] !== undefined;
-      void Promise.all([
-        isOpenLoaded ? undefined : loadSessionOpenQuestions(sessionId),
-        loadSessionAnsweredQuestions(sessionId),
-      ]).then(() => {
-        if (isCurrent) {
-          setQuestionsReadFor(sessionId);
-        }
-      });
+      if (useAppStore.getState().sessionOpenQuestions[sessionId] === undefined) {
+        void loadSessionOpenQuestions(sessionId);
+      }
+      void loadSessionAnsweredQuestions(sessionId);
       void loadSessionDismissedQuestions(sessionId);
     }
     return () => {
-      isCurrent = false;
       const remaining = (mountsBySession.get(sessionId) ?? 1) - 1;
       if (remaining <= 0) {
         mountsBySession.delete(sessionId);
@@ -66,10 +56,4 @@ export const useSessionWorkLoads = ({ sessionId }: Params): void => {
     reportError,
     sessionId,
   ]);
-
-  useEffect(() => {
-    if (hasAgents && questionsReadFor === sessionId) {
-      flagUndeliveredAnswers({ sessionId });
-    }
-  }, [flagUndeliveredAnswers, hasAgents, questionsReadFor, sessionId]);
 };

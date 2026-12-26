@@ -7,7 +7,6 @@ import { CHECK_STATE } from '../../notifications/errorRecovery';
 import { OpenQuestionDeliveryError } from '../openQuestionDeliveryError';
 import { QuestionNotAskedError } from '../questionNotAskedError';
 import { sendAnswersToSettledAgents } from '../sendAnswersToSettledAgents';
-import { CLAIM_STALE_MS } from '../claimStaleMs';
 import { answerNotAsked } from './answerNotAsked';
 import { underwayAnswers } from './sendHeldAnswer';
 import { writtenAnswers, type WrittenAnswer } from './writtenAnswers';
@@ -23,6 +22,8 @@ type KeptParams = AnswerParams & {
 const PRESENCE_GRACE_MS = 3_000;
 
 const LOOK_AGAIN_MS = 15_000;
+
+const HUNG_WINDOW_MS = 5 * 60_000;
 
 export const sendWrittenAnswers = ({ set, get }: SliceDeps) => {
   const seenAt = new Map<OpenQuestionId, number>();
@@ -44,10 +45,13 @@ export const sendWrittenAnswers = ({ set, get }: SliceDeps) => {
         get,
         sessionId,
         askingAgentIds: new Set([askerId]),
-        canTakeOver: true,
+        freeClaims: get().pendingOpenQuestionDeliveries[sessionId]?.deadClaims,
       });
     }
-    writtenAnswers.drop({ questionId });
+    const after = await getOpenQuestionById({ db: tauriDatabase, id: questionId });
+    if (after?.answerClaim === undefined || after.answerDeliveredAt !== undefined) {
+      writtenAnswers.drop({ questionId });
+    }
   };
 
   const deliver = async ({ written }: AnswerParams): Promise<void> => {
@@ -73,7 +77,8 @@ export const sendWrittenAnswers = ({ set, get }: SliceDeps) => {
     try {
       await deliver({ written });
     } catch (cause) {
-      if (cause instanceof OpenQuestionDeliveryError) {
+      const kept = await getOpenQuestionById({ db: tauriDatabase, id: questionId });
+      if (cause instanceof OpenQuestionDeliveryError || kept?.answerError !== undefined) {
         writtenAnswers.drop({ questionId });
         return;
       }
@@ -95,7 +100,7 @@ export const sendWrittenAnswers = ({ set, get }: SliceDeps) => {
       return true;
     }
     if (windowLabel in get().windowPresence) {
-      return now - heldAtMs > CLAIM_STALE_MS;
+      return now - heldAtMs > HUNG_WINDOW_MS;
     }
     const firstSeen = seenAt.get(questionId) ?? now;
     seenAt.set(questionId, firstSeen);

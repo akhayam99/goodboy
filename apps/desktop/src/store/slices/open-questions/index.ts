@@ -4,7 +4,6 @@ import { clearOpenQuestionScroll } from './clearOpenQuestionScroll';
 import { clearQuestionFocus } from './clearQuestionFocus';
 import { delegateDoubts } from './delegateDoubts';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
-import { flagUndeliveredAnswers } from './flagUndeliveredAnswers';
 import { answerNotAsked } from './held/answerNotAsked';
 import { holdAnswer } from './held/holdAnswer';
 import { sendHeldAnswer } from './held/sendHeldAnswer';
@@ -14,6 +13,7 @@ import { undoHeldAnswer } from './held/undoHeldAnswer';
 import { loadSessionAnsweredQuestions } from './loadSessionAnsweredQuestions';
 import { loadSessionDismissedQuestions } from './loadSessionDismissedQuestions';
 import { loadSessionOpenQuestions } from './loadSessionOpenQuestions';
+import { loadUnsentAnswers } from './loadUnsentAnswers';
 import { requestOpenQuestionScroll } from './requestOpenQuestionScroll';
 import { requestQuestionFocus } from './requestQuestionFocus';
 import { resolveQuestionDelegate } from './resolveQuestionDelegate';
@@ -39,8 +39,8 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     requestQuestionFocus: requestQuestionFocus({ set }),
     clearQuestionFocus: clearQuestionFocus({ set }),
     answerOpenQuestions: answerOpenQuestions(set, get),
-    retryOpenQuestionDelivery: retryOpenQuestionDelivery({ set, get }),
-    flagUndeliveredAnswers: flagUndeliveredAnswers({ set, get }),
+    retryOpenQuestionDelivery: retryOpenQuestionDelivery({ get }),
+    loadUnsentAnswers: loadUnsentAnswers({ set, get }),
     dismissOpenQuestion: dismissOpenQuestion(set, get),
     sendQuestionAsMessage: sendQuestionAsMessage(set, get),
     restoreDismissedOpenQuestion: restoreDismissedOpenQuestion(set, get),

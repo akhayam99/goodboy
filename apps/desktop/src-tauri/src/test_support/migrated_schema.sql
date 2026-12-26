@@ -429,7 +429,7 @@ CREATE TABLE "open_questions" (
   select_mode TEXT CHECK (select_mode IS NULL OR select_mode IN ('one', 'many')), is_blocking INTEGER NOT NULL DEFAULT 0
   CHECK (is_blocking IN (0, 1)), answer_source TEXT
   CHECK (answer_source IS NULL OR answer_source IN ('user', 'agent')), answered_by_agent_id TEXT
-  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER, answer_claimed_at INTEGER, answer_claimed_by TEXT,
+  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER, answer_claimed_at INTEGER, answer_claimed_by TEXT, answer_failed_at INTEGER, answer_error TEXT,
   FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
   FOREIGN KEY (created_by_agent_id) REFERENCES agents(id) ON DELETE SET NULL,
   FOREIGN KEY (workflow_run_id) REFERENCES session_workflows(workflow_run_id) ON DELETE SET NULL
@@ -2217,6 +2217,42 @@ CREATE UNIQUE INDEX idx_mail_accounts_address ON mail_accounts (lower(address));
 CREATE INDEX idx_mail_workspace_accounts_account ON mail_workspace_accounts (account_id);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
+
+CREATE VIEW unsent_answers AS
+SELECT q.id, q.session_id, q.answer_claimed_at
+FROM open_questions q
+LEFT JOIN live_agents a ON a.id = q.created_by_agent_id
+WHERE q.status = 'answered'
+  AND q.user_answer IS NOT NULL
+  AND q.answer_delivered_at IS NULL
+  AND (
+    q.created_by_agent_id IS NULL
+    OR (
+      a.id IS NOT NULL
+      AND a.done_at IS NULL
+      AND COALESCE(a.last_finished_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+      AND (
+        q.answer_claimed_at IS NOT NULL
+        OR COALESCE(a.started_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+      )
+    )
+  )
+  AND (
+    q.answer_failed_at IS NOT NULL
+    OR q.answer_claimed_at IS NOT NULL
+    OR NOT EXISTS (
+      SELECT 1 FROM live_agents n
+      WHERE n.session_id = q.session_id
+        AND n.id IS NOT q.created_by_agent_id
+        AND n.started_at > q.answered_at
+    )
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM open_questions o
+    WHERE o.session_id = q.session_id
+      AND o.created_by_agent_id IS q.created_by_agent_id
+      AND o.status = 'open'
+  );
 
 CREATE TRIGGER search_docs_delete AFTER DELETE ON search_docs BEGIN
   DELETE FROM search_index WHERE rowid = OLD.fts_rowid;

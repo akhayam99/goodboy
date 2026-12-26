@@ -254,6 +254,7 @@ export const NON_SESSION_STATE_KEYS = [
   'failedAnswers',
   'undoneAnswer',
   'windowPresence',
+  'isPresenceKnown',
   'companionStatus',
   'companionPhones',
   'companionHint',

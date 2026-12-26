@@ -20,7 +20,6 @@ import {
   type StoryStore,
 } from './storyHarness';
 import { createTranscriptOwnedTurnError } from '../features/chat/turn-errors';
-import { answersInFlight } from './slices/open-questions/answersInFlight';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
 vi.mock('@tauri-apps/api/event', async () =>
@@ -239,16 +238,9 @@ describe('answers commit per agent, after the agent got them', () => {
     await expect(
       useAppStore.getState().answerOpenQuestions(sessionId, pairs, null),
     ).rejects.toThrow('over its limit');
-    useAppStore.setState((state) => ({
-      pendingOpenQuestionDeliveries: {
-        ...state.pendingOpenQuestionDeliveries,
-        [sessionId]: undefined,
-      },
-      sessionAnsweredQuestions: {},
-    }));
+    useAppStore.setState({ pendingOpenQuestionDeliveries: {}, sessionAnsweredQuestions: {} });
 
     await useAppStore.getState().loadSessionAnsweredQuestions(sessionId);
-    useAppStore.getState().flagUndeliveredAnswers({ sessionId });
 
     expect(
       pending()
@@ -269,8 +261,6 @@ describe('answers commit per agent, after the agent got them', () => {
     useAppStore.setState({ sendTurn: vi.fn(startedTurn) });
     await useAppStore.getState().answerOpenQuestions(sessionId, pairs, null);
 
-    useAppStore.getState().flagUndeliveredAnswers({ sessionId });
-
     expect(pending()).toBeUndefined();
   });
 
@@ -287,15 +277,19 @@ describe('answers commit per agent, after the agent got them', () => {
     useAppStore.setState({ sendTurn });
     const answering = useAppStore.getState().answerOpenQuestions(sessionId, pairs, null);
     await vi.waitFor(async () => expect(await deliveredRows()).toBe(1));
-    answersInFlight.end({ sessionId });
+    const holdClaim = (from: string, to: string) =>
+      storySqlite().execute(
+        'UPDATE open_questions SET answer_claimed_by = replace(answer_claimed_by, ?, ?)',
+        [from, to],
+      );
+    await holdClaim('main:', 'main:before-');
     useAppStore.setState({ sessionAnsweredQuestions: {} });
 
     await useAppStore.getState().loadSessionAnsweredQuestions(sessionId);
-    useAppStore.getState().flagUndeliveredAnswers({ sessionId });
 
     expect(deliveredIds()).toEqual([FIRST_ID]);
     expect(pending()?.pairs.map((pair) => pair.id)).toEqual([SECOND_ID]);
-    answersInFlight.begin({ sessionId });
+    await holdClaim('main:before-', 'main:');
     turnEnd.finish();
     await vi.waitFor(() => expect(sendTurn).toHaveBeenCalledTimes(2));
     turnEnd.finish();
@@ -427,6 +421,6 @@ describe('answering open questions when the delivery fails after the answers are
     expect(newerAttemptId).not.toBe(olderAttemptId);
     expect(sendTurn).not.toHaveBeenCalled();
     expect(pending()?.attemptId).toBe(newerAttemptId);
-    expect(pending()?.pairs.map((pair) => pair.id)).toEqual([THIRD_ID]);
+    expect(pending()?.pairs.map((pair) => pair.id)).toEqual([FIRST_ID, SECOND_ID, THIRD_ID]);
   });
 });

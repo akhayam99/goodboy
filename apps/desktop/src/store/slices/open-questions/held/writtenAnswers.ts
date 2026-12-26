@@ -33,7 +33,7 @@ type SaveParams = {
 
 const KEY = STORAGE_KEYS.heldAnswers;
 
-const writtenOf = ({ value }: ValueParams): ReadonlyArray<WrittenAnswer> => {
+const writtenAnswerOf = ({ value }: ValueParams): ReadonlyArray<WrittenAnswer> => {
   if (
     !isRecord(value) ||
     typeof value['windowLabel'] !== 'string' ||
@@ -66,7 +66,7 @@ const readAll = (): ReadonlyArray<WrittenAnswer> => {
   }
   try {
     const value: unknown = JSON.parse(text);
-    return Array.isArray(value) ? value.flatMap((entry) => writtenOf({ value: entry })) : [];
+    return Array.isArray(value) ? value.flatMap((entry) => writtenAnswerOf({ value: entry })) : [];
   } catch (error) {
     console.warn('[answers] the kept answers could not be read', error);
     return [];

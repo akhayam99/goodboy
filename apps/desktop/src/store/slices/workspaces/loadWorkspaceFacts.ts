@@ -15,6 +15,7 @@ import type { AutoTreeView } from '../auto-view/state';
 
 export type WorkspaceFacts = Readonly<{
   sessionOpenQuestions: Readonly<Record<SessionId, ReadonlyArray<OpenQuestion>>> | null;
+  sessionIds: ReadonlyArray<SessionId>;
   undeliveredAnswers: ReadonlyArray<OpenQuestion> | null;
   sessionDismissedNextSteps: Readonly<Record<SessionId, ReadonlySet<string>>> | null;
   autoTreeViews: Readonly<Record<SessionId, ReadonlyArray<AutoTreeView>>> | null;
@@ -93,6 +94,7 @@ export const loadWorkspaceFacts = async ({
     undelivered.status === 'rejected' ? undelivered.reason : null,
   ].filter((failure) => failure != null);
   return {
+    sessionIds,
     sessionOpenQuestions:
       questions.status === 'rejected'
         ? null

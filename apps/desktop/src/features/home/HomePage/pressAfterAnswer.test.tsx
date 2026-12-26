@@ -345,6 +345,7 @@ describe('a press right after an answer', () => {
     });
     store.setState({
       retryOpenQuestionDelivery,
+      loadSessionAnsweredQuestions: vi.fn(async () => undefined),
       sessionOpenQuestions: {},
       pendingOpenQuestionDeliveries: {
         [older.id]: {

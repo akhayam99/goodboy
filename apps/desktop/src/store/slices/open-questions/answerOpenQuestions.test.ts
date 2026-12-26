@@ -57,10 +57,15 @@ vi.mock('@goodboy/db', async () =>
     markOpenQuestionAnswered,
     markOpenQuestionAnswersDelivered,
     markOpenQuestionDismissed,
-    claimAnswersForDelivery: vi.fn(async ({ ids }: { ids: ReadonlyArray<string> }) =>
-      ids.filter((id) => rows.some((row) => row.id === id && row.answerDeliveredAt === undefined)),
-    ),
-    releaseClaimedAnswers: vi.fn(async () => undefined),
+    listUndeliveredAnswersForSessions: vi.fn(async () => []),
+    moveAnswer: vi.fn(async ({ id, move }: { id: string; move: { to: string } }) => {
+      const row = rows.find((candidate) => candidate.id === id);
+      return (
+        row?.status === 'answered' &&
+        !(row.answerDeliveredAt !== undefined) &&
+        move.to === 'claimed'
+      );
+    }),
   }),
 );
 vi.mock('@goodboy/core/context', () => ({
@@ -171,7 +176,12 @@ describe('answerOpenQuestions', () => {
       'agent-1' as AgentId,
     );
 
-    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(expect.anything(), 'oq-1', 'A1');
+    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(
+      expect.anything(),
+      'oq-1',
+      'A1',
+      expect.anything(),
+    );
     expect(deps.sendTurn).toHaveBeenCalledTimes(1);
     expect(lastTurn().agentId).toBe('agent-1');
     expect(lastTurn().content).toContain('Q: Q1?');
@@ -217,7 +227,12 @@ describe('answerOpenQuestions', () => {
       'agent-1' as AgentId,
     );
 
-    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(expect.anything(), 'oq-1', 'A1');
+    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(
+      expect.anything(),
+      'oq-1',
+      'A1',
+      expect.anything(),
+    );
     expect(deps.sendTurn).not.toHaveBeenCalled();
     expect(markOpenQuestionAnswersDelivered).not.toHaveBeenCalled();
   });
@@ -363,7 +378,12 @@ describe('answerOpenQuestions', () => {
     );
 
     expect(markOpenQuestionAnswered).toHaveBeenCalledTimes(1);
-    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(expect.anything(), 'oq-2', 'A2');
+    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(
+      expect.anything(),
+      'oq-2',
+      'A2',
+      expect.anything(),
+    );
     expect(removeQuestionsFromSlot).toHaveBeenCalledWith(expect.anything(), sessionId, ['Q2?']);
     expect(deps.sendTurn).not.toHaveBeenCalled();
   });
@@ -472,7 +492,12 @@ describe('answerOpenQuestions', () => {
       expect.objectContaining({ status: 'skipped' }),
     );
     expect(markOpenQuestionDismissed).toHaveBeenCalledWith(expect.anything(), 'oq-child');
-    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(expect.anything(), 'oq-1', 'A1');
+    expect(markOpenQuestionAnswered).toHaveBeenCalledWith(
+      expect.anything(),
+      'oq-1',
+      'A1',
+      expect.anything(),
+    );
   });
 
   it('leaves a settled delegate alone when the user answers by hand', async () => {

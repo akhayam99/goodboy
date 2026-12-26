@@ -90,19 +90,6 @@ const FAILED_AT_SQL: &str = "
        FROM live_agents a
        WHERE a.session_id = s.id AND a.status = 'failed')";
 
-const UNSENT_ANSWER_SQL: &str = "(
-        q.status = 'answered' AND q.user_answer IS NOT NULL
-        AND q.answer_delivered_at IS NULL
-        AND (q.answer_claimed_at IS NULL
-          OR q.answer_claimed_at < CAST(unixepoch('subsec') * 1000 AS INTEGER) - 300000)
-        AND EXISTS (
-          SELECT 1 FROM live_agents a
-          WHERE a.id = q.created_by_agent_id
-            AND COALESCE(a.last_finished_at, 0) < q.answered_at)
-        AND NOT EXISTS (
-          SELECT 1 FROM open_questions o
-          WHERE o.created_by_agent_id = q.created_by_agent_id AND o.status = 'open'))";
-
 fn session_facts_sql() -> String {
     let is_settled = is_settled_sql();
     let is_failure_settled = format!(
@@ -125,7 +112,11 @@ fn session_facts_sql() -> String {
         WHERE a.session_id = s.id AND a.status = 'running'
       ),
       (SELECT COUNT(*) FROM open_questions q
-        WHERE q.session_id = s.id AND (q.status = 'open' OR {UNSENT_ANSWER_SQL})),
+        WHERE q.session_id = s.id AND q.status = 'open')
+      + (SELECT COUNT(*) FROM unsent_answers u
+        WHERE u.session_id = s.id
+          AND (u.answer_claimed_at IS NULL
+            OR u.answer_claimed_at < CAST(unixepoch('subsec') * 1000 AS INTEGER) - 300000)),
       (SELECT COUNT(*) FROM resolve_threads t
         WHERE t.session_id = s.id AND t.state = 'needs_answer' AND {LIVE_THREAD_SQL}),
       (SELECT COUNT(*) FROM resolve_threads t

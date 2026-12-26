@@ -44,6 +44,7 @@ import {
   insertOpenQuestion,
   insertSession,
   insertWorkspace,
+  listUndeliveredAnswersForSessions,
   type Database,
 } from '@goodboy/db';
 import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
@@ -84,6 +85,7 @@ const NORTHWIND = buildStoryWorkspace({
 });
 const session = aSession({ workspaceId: HARBORLINE.id, goal: 'Round the export' });
 const ASKER = brandId<AgentId>({ value: 'agent-asker' });
+const OTHER = brandId<AgentId>({ value: 'agent-other' });
 const Q1 = brandId<OpenQuestionId>({ value: 'question-one' });
 const Q2 = brandId<OpenQuestionId>({ value: 'question-two' });
 const RUN = brandId<ProviderRunId>({ value: 'run-asker' });
@@ -532,6 +534,235 @@ describe('leaving in the five seconds', () => {
   });
 });
 
+describe('an answer that is saved and not delivered', () => {
+  const save = async (): Promise<void> => {
+    await shared.db.execute(
+      `UPDATE open_questions SET status = 'answered', user_answer = 'Only the total',
+         answered_at = ? WHERE id = ?`,
+      [Date.now(), Q1],
+    );
+  };
+
+  const flag = async (target: StoryStore): Promise<void> => {
+    await target.getState().loadSessionOpenQuestions(session.id);
+    await target.getState().loadSessionAnsweredQuestions(session.id);
+  };
+
+  const sendAgain = (target: StoryStore): void => {
+    const pending = target.getState().pendingOpenQuestionDeliveries[session.id];
+    if (pending === undefined) {
+      throw new Error('nothing waits to be sent again');
+    }
+    void target
+      .getState()
+      .retryOpenQuestionDelivery({ sessionId: session.id, attemptId: pending.attemptId });
+  };
+
+  const undeliveredIds = async (): Promise<ReadonlyArray<string>> =>
+    (await listUndeliveredAnswersForSessions({ db: shared.db, sessionIds: [session.id] })).map(
+      ({ id }) => id,
+    );
+
+  it('Send again pressed twice in one window starts one turn', async () => {
+    await save();
+    await flag(store);
+    sendAgain(store);
+    await pass(300);
+    sendAgain(store);
+    await pass(300);
+    await startAll();
+    expect(started).toHaveLength(1);
+  });
+
+  it('Send again pressed in two windows starts one turn', async () => {
+    vi.useRealTimers();
+    await save();
+    const other = await secondWindow();
+    await flag(store);
+    await flag(other.store);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    sendAgain(store);
+    await pass(300);
+    sendAgain(other.store);
+    await pass(300);
+    await startAll();
+    expect(started).toHaveLength(1);
+  });
+
+  it('two windows that find the answer of a window that is gone start one turn', async () => {
+    vi.useRealTimers();
+    const other = await secondWindow();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    hold({ id: Q1, text: 'Only the total' });
+    const [entry] = store.getState().heldAnswers;
+    if (entry === undefined) {
+      throw new Error('nothing is held');
+    }
+    store.setState({ heldAnswers: [] });
+    await vi.runOnlyPendingTimersAsync();
+    writtenAnswers.write({ entry, windowLabel: 'win-gone' });
+    void store.getState().sendWrittenAnswers();
+    await pass(200);
+    void other.store.getState().sendWrittenAnswers();
+    await pass(2_900);
+    await pass(400);
+    await startAll();
+    expect(started).toHaveLength(1);
+  });
+
+  it('a second window stops asking once the first one sent it', async () => {
+    vi.useRealTimers();
+    await save();
+    const other = await secondWindow();
+    await flag(store);
+    await flag(other.store);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    sendAgain(store);
+    await pass(300);
+    await startAll();
+    expect((await saved(Q1))?.answerDeliveredAt).toBeDefined();
+    await flag(other.store);
+    expect(attention(other.store)).toBeNull();
+  });
+
+  it('opening the session does not bring back an answer its agent went past', async () => {
+    await save();
+    await shared.db.execute('UPDATE agents SET last_finished_at = ? WHERE id = ?', [
+      Date.now() + 60_000,
+      ASKER,
+    ]);
+    expect(await undeliveredIds()).toEqual([]);
+    await flag(store);
+    expect(attention(store)).toBeNull();
+  });
+
+  it('does not wait on an agent the person marked done', async () => {
+    await save();
+    await shared.db.execute('UPDATE agents SET done_at = ? WHERE id = ?', [
+      Date.now() + 60_000,
+      ASKER,
+    ]);
+    expect(await undeliveredIds()).toEqual([]);
+  });
+
+  it('does not wait when the agent went on after it and was stopped', async () => {
+    await save();
+    await shared.db.execute(
+      `UPDATE agents SET status = 'stopped', started_at = ?, stopped_at = ? WHERE id = ?`,
+      [Date.now() + 60_000, Date.now() + 90_000, ASKER],
+    );
+    expect(await undeliveredIds()).toEqual([]);
+  });
+
+  it('does not wait when another agent of the session went on', async () => {
+    await save();
+    await insertAgent(
+      shared.db,
+      buildStoryAgent({
+        id: brandId<AgentId>({ value: 'agent-next' }),
+        sessionId: session.id,
+        name: 'Next',
+        status: 'completed',
+      }),
+    );
+    await shared.db.execute(
+      `UPDATE agents SET started_at = ?, last_finished_at = ? WHERE id = 'agent-next'`,
+      [Date.now() + 60_000, Date.now() + 90_000],
+    );
+    expect(await undeliveredIds()).toEqual([]);
+  });
+
+  it('Undo of an answer that did not go out leaves one request, the question', async () => {
+    const real = store.getState().sendTurn;
+    store.setState({ sendTurn: async () => Promise.reject(new Error('no account')) });
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    store.setState({ sendTurn: real });
+    expect(attention(store)).toBe('open-question');
+    expect(await store.getState().undoLastOperation({})).toBe(true);
+    expect(stageInfoOf(store.getState(), session).openQuestionCount).toBe(1);
+  });
+
+  const askFromAnother = async (): Promise<void> => {
+    const other = buildStoryAgent({
+      id: OTHER,
+      sessionId: session.id,
+      name: 'Other',
+      status: 'completed',
+    });
+    await insertAgent(shared.db, other);
+    await insertOpenQuestion(shared.db, {
+      id: Q2,
+      sessionId: session.id,
+      createdByAgentId: OTHER,
+      text: 'And from which month?',
+      suggestedAnswers: [],
+    });
+    store.setState((state) => ({
+      sessionPhaseRuns: {
+        ...state.sessionPhaseRuns,
+        [session.id]: [...(state.sessionPhaseRuns[session.id] ?? []), other],
+      },
+    }));
+    await store.getState().loadSessionOpenQuestions(session.id);
+  };
+
+  const refuseTurns = (): void =>
+    store.setState({ sendTurn: async () => Promise.reject(new Error('every account is full')) });
+
+  it('two agents of a session that got nothing both wait, one after the other', async () => {
+    await askFromAnother();
+    const real = store.getState().sendTurn;
+    refuseTurns();
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    hold({ id: Q2, text: 'January' });
+    await pass(HOLD);
+    expect(await undeliveredIds()).toEqual([Q1, Q2]);
+    store.setState({ sendTurn: real });
+
+    for (let press = 0; press < 2 && attention(store) !== null; press += 1) {
+      sendAgain(store);
+      await pass(0);
+      await startAll();
+    }
+
+    expect(await undeliveredIds()).toEqual([]);
+  });
+
+  it('Send again works while another agent of the session is at work on its answer', async () => {
+    await askFromAnother();
+    const real = store.getState().sendTurn;
+    let end = (): void => undefined;
+    const turnEnds = new Promise<void>((resolve) => {
+      end = resolve;
+    });
+    store.setState({
+      sendTurn: async (input: SendTurnInput) => {
+        input.onStarted?.();
+        await turnEnds;
+        return { blockedOverBudget: false };
+      },
+    });
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    refuseTurns();
+    hold({ id: Q2, text: 'January' });
+    await pass(HOLD);
+    store.setState({ sendTurn: real });
+    expect(attention(store)).toBe('open-question');
+
+    sendAgain(store);
+    await pass(0);
+    await startAll();
+    const sent = timesStartedWith('January');
+    end();
+    await pass(0);
+
+    expect(sent).toBe(1);
+  });
+});
+
 describe('an answer saved before', () => {
   const save = async (claim: Readonly<{ atMs: number; by: string }> | null): Promise<void> => {
     await shared.db.execute(
@@ -541,7 +772,6 @@ describe('an answer saved before', () => {
     );
     await store.getState().loadSessionOpenQuestions(session.id);
     await store.getState().loadSessionAnsweredQuestions(session.id);
-    store.getState().flagUndeliveredAnswers({ sessionId: session.id });
   };
 
   const sendAgain = async (): Promise<void> => {
@@ -568,6 +798,7 @@ describe('an answer saved before', () => {
   });
 
   it('and claimed by a window that is gone waits too, and is sent one time', async () => {
+    store.setState({ isPresenceKnown: true });
     await save({ atMs: Date.now() - 10_000, by: 'win-gone:launch-1' });
 
     expect(attention(store)).toBe('open-question');
@@ -577,9 +808,32 @@ describe('an answer saved before', () => {
   });
 
   it('and claimed by a window that is open is left to it', async () => {
-    store.setState({ windowPresence: { 'win-open': HARBORLINE.id } });
+    store.setState({ isPresenceKnown: true, windowPresence: { 'win-open': HARBORLINE.id } });
     await save({ atMs: Date.now() - 10_000, by: 'win-open:launch-1' });
 
     expect(attention(store)).toBeNull();
+  });
+
+  it('and claimed by a window not known yet is not called lost at the start', async () => {
+    store.setState({ isPresenceKnown: false });
+    await save({ atMs: Date.now() - 10_000, by: 'win-later:launch-1' });
+
+    expect(attention(store)).toBeNull();
+    store.setState({ isPresenceKnown: true });
+    await store.getState().loadUnsentAnswers();
+    expect(attention(store)).toBe('open-question');
+  });
+
+  it('keeps its reason, for every window and after a restart', async () => {
+    store.setState({ sendTurn: async () => Promise.reject(new Error('every account is full')) });
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    vi.useRealTimers();
+
+    const other = await secondWindow();
+
+    expect(other.store.getState().pendingOpenQuestionDeliveries[session.id]?.error).toBe(
+      'every account is full',
+    );
   });
 });

@@ -49,7 +49,12 @@ export type {
 } from './pr-series';
 export type { FileVersion, FileVersionChangeKind, FileVersionSnapshotSource } from './file-version';
 export type { IntegrationCredential, IntegrationCredentialUsage } from './integration-credential';
-export type { OpenQuestion, OpenQuestionSelectMode, OpenQuestionStatus } from './open-question';
+export type {
+  AnswerClaim,
+  OpenQuestion,
+  OpenQuestionSelectMode,
+  OpenQuestionStatus,
+} from './open-question';
 export type {
   IntegrationDraft,
   IntegrationDraftStatus,

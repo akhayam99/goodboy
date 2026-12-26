@@ -381,7 +381,7 @@ fn unsent_answers_of(
 #[test]
 fn an_answer_that_never_reached_its_agent_still_waits() {
     assert_eq!(unsent_answers_of(None, None, None), 1);
-    assert_eq!(unsent_answers_of(Some(1), None, Some(5)), 1);
+    assert_eq!(unsent_answers_of(Some(11), None, Some(5)), 1);
 }
 
 #[test]

@@ -54,8 +54,7 @@ vi.mock('@goodboy/db', async () =>
     getOpenQuestionById: h.getOpenQuestionById,
     markOpenQuestionAnswered: h.markOpenQuestionAnswered,
     markOpenQuestionAnswersDelivered: h.markOpenQuestionAnswersDelivered,
-    claimAnswersForDelivery: vi.fn(async ({ ids }: { ids: ReadonlyArray<string> }) => ids),
-    releaseClaimedAnswers: vi.fn(async () => undefined),
+    moveAnswer: vi.fn(async () => true),
   }),
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));

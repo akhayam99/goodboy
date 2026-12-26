@@ -1,4 +1,6 @@
+import { moveAnswer, type AnswerMove } from '@goodboy/db';
 import type { AgentId, OpenQuestionId, SessionId } from '@goodboy/types';
+import { tauriDatabase } from '../../../shared/lib/db';
 import { cancelQuestionDelegates } from './cancelQuestionDelegates';
 import {
   persistOpenQuestionAnswers,
@@ -7,10 +9,7 @@ import {
 import { formatError } from '@goodboy/ui';
 import { answerNotAsked } from './held/answerNotAsked';
 import { OpenQuestionDeliveryError } from './openQuestionDeliveryError';
-import {
-  clearPendingOpenQuestionDelivery,
-  recordPendingOpenQuestionDelivery,
-} from './pendingOpenQuestionDelivery';
+import { newAnswerClaim } from './newAnswerClaim';
 import { sendAnswersToSettledAgents, type AskingAgentId } from './sendAnswersToSettledAgents';
 import { startingAnswers } from './startingAnswers';
 import type { GetFn, SetFn } from './types';
@@ -40,6 +39,22 @@ const resolveAskingAgents = ({
   return agents;
 };
 
+type SettleParams = {
+  readonly get: GetFn;
+  readonly sessionId: SessionId;
+  readonly pairs: ReadonlyArray<OpenQuestionAnswerPair>;
+  readonly move: AnswerMove;
+};
+
+const settleClaim = async ({ get, sessionId, pairs, move }: SettleParams): Promise<void> => {
+  const moved = await Promise.all(
+    pairs.map((pair) => moveAnswer({ db: tauriDatabase, id: pair.id, move })),
+  );
+  if (moved.includes(true)) {
+    await get().loadSessionAnsweredQuestions(sessionId);
+  }
+};
+
 export type PersistedAnswers = {
   readonly questionIds: ReadonlyArray<OpenQuestionId>;
 };
@@ -63,23 +78,25 @@ export const answerOpenQuestions = (set: SetFn, get: GetFn) => {
       sessionId,
       questionIds: valid.map((pair) => pair.id),
     });
-    const taken = await persistOpenQuestionAnswers({ get, sessionId, pairs: valid });
+    const claim = newAnswerClaim();
+    const taken = await persistOpenQuestionAnswers({ get, sessionId, pairs: valid, claim });
     const isDecided = startingAnswers.decide();
     onPersisted?.({ questionIds: taken.map((pair) => pair.id) });
     for (const lost of valid.filter((pair) => !taken.includes(pair))) {
       answerNotAsked({ set, get, ownText: lost.answer });
     }
-    const attemptId = crypto.randomUUID();
     try {
-      await sendAnswersToSettledAgents({ get, sessionId, askingAgentIds, onDecided: isDecided });
-      clearPendingOpenQuestionDelivery({ set, sessionId, attemptId });
+      await sendAnswersToSettledAgents({
+        get,
+        sessionId,
+        askingAgentIds,
+        freeClaims: [claim, ...(get().pendingOpenQuestionDeliveries[sessionId]?.deadClaims ?? [])],
+        onDecided: isDecided,
+      });
+      await settleClaim({ get, sessionId, pairs: taken, move: { to: 'waiting', claim } });
     } catch (cause) {
       const error = formatError(cause);
-      recordPendingOpenQuestionDelivery({
-        set,
-        sessionId,
-        pending: { attemptId, pairs: taken, askingAgentIds: [...askingAgentIds], error },
-      });
+      await settleClaim({ get, sessionId, pairs: taken, move: { to: 'not-sent', claim, error } });
       throw new OpenQuestionDeliveryError(error);
     } finally {
       isDecided();

@@ -1,4 +1,4 @@
-import type { OpenQuestionId, SessionId } from '@goodboy/types';
+import type { AnswerClaim, OpenQuestionId, SessionId } from '@goodboy/types';
 import { markOpenQuestionAnswered } from '@goodboy/db';
 import { removeQuestionsFromSlot } from '@goodboy/core/context';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -17,6 +17,10 @@ type PersistOpenQuestionAnswersParams = {
   readonly get: GetFn;
   readonly sessionId: SessionId;
   readonly pairs: ReadonlyArray<OpenQuestionAnswerPair>;
+};
+
+type PersistParams = PersistOpenQuestionAnswersParams & {
+  readonly claim: AnswerClaim;
 };
 
 type IndexParams = {
@@ -51,9 +55,12 @@ export const persistOpenQuestionAnswers = async ({
   get,
   sessionId,
   pairs,
-}: PersistOpenQuestionAnswersParams): Promise<ReadonlyArray<OpenQuestionAnswerPair>> => {
+  claim,
+}: PersistParams): Promise<ReadonlyArray<OpenQuestionAnswerPair>> => {
   const outcomes = await Promise.allSettled(
-    pairs.map((pair) => markOpenQuestionAnswered(tauriDatabase, pair.id, pair.answer)),
+    pairs.map((pair) =>
+      markOpenQuestionAnswered(tauriDatabase, pair.id, pair.answer, { source: 'user', claim }),
+    ),
   );
   const wasAsked = ({ index }: IndexParams): boolean => {
     const outcome = outcomes[index];
@@ -69,8 +76,16 @@ export const persistOpenQuestionAnswers = async ({
   const failure = outcomes.find(
     (outcome): outcome is PromiseRejectedResult => outcome.status === 'rejected',
   );
-  if (failure !== undefined) {
+  if (failure !== undefined && answered.length === 0) {
     throw failure.reason;
+  }
+  if (failure !== undefined) {
+    void get().reportError({
+      recovery: CHECK_STATE,
+      title: "Couldn't save one of your answers",
+      error: failure.reason,
+      sessionId,
+    });
   }
   if (answered.length === 0) {
     await get().loadSessionOpenQuestions(sessionId);

@@ -1,19 +1,15 @@
 import { CHECK_STATE } from '../notifications/errorRecovery';
-import type { AgentId, OpenQuestion, SessionId } from '@goodboy/types';
-import {
-  markOpenQuestionAnswersDelivered,
-  releaseClaimedAnswers,
-  claimAnswersForDelivery,
-} from '@goodboy/db';
+import type { AgentId, AnswerClaim, OpenQuestion, SessionId } from '@goodboy/types';
+import { markOpenQuestionAnswersDelivered, moveAnswer } from '@goodboy/db';
 import { wrapOpenQuestionAnswers } from '@goodboy/core/context';
+import { formatError } from '@goodboy/ui';
+import { announceSessionFact } from '../../../shared/lib/dataChanged/announceSessionFact';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { windowHolder } from '../../runtime/windowHolder';
 import { isReportedError } from '../notifications/reportedError';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { answerFiles } from './answerFiles';
-import { answersInFlight } from './answersInFlight';
+import { newAnswerClaim } from './newAnswerClaim';
 import { startingAnswers } from './startingAnswers';
-import { CLAIM_STALE_MS } from './claimStaleMs';
 import type { GetFn } from './types';
 
 export type AskingAgentId = AgentId | null;
@@ -22,7 +18,7 @@ type SendAnswersToSettledAgentsParams = {
   readonly get: GetFn;
   readonly sessionId: SessionId;
   readonly askingAgentIds: ReadonlySet<AskingAgentId>;
-  readonly canTakeOver?: boolean;
+  readonly freeClaims?: ReadonlyArray<AnswerClaim>;
   readonly onDecided?: () => void;
 };
 
@@ -31,11 +27,19 @@ type DeliverParams = {
   readonly sessionId: SessionId;
   readonly agentId: AskingAgentId;
   readonly questions: ReadonlyArray<OpenQuestion>;
-  readonly canTakeOver: boolean;
+  readonly freeClaims: ReadonlyArray<AnswerClaim>;
   readonly onDecided: (() => void) | undefined;
 };
 
+type ClaimParams = {
+  readonly questions: ReadonlyArray<OpenQuestion>;
+  readonly freeClaims: ReadonlyArray<AnswerClaim>;
+  readonly claim: AnswerClaim;
+};
+
 const askingAgentOf = (question: OpenQuestion): AskingAgentId => question.createdByAgentId ?? null;
+
+const NO_CLAIMS: ReadonlyArray<AnswerClaim> = [];
 
 const NOT_STARTED = 'The agent did not start. What you answered is kept.';
 
@@ -58,24 +62,33 @@ const buildBatchPrompt = (questions: ReadonlyArray<OpenQuestion>): string => {
   return lines.join('\n');
 };
 
+const claimedOf = async ({
+  questions,
+  freeClaims,
+  claim,
+}: ClaimParams): Promise<ReadonlyArray<OpenQuestion>> => {
+  const claimed: OpenQuestion[] = [];
+  for (const question of questions) {
+    const over = question.answerClaim ?? null;
+    const isFree = over === null || freeClaims.some((free) => free.by === over.by);
+    const move = { to: 'claimed', claim, over } as const;
+    if (isFree && (await moveAnswer({ db: tauriDatabase, id: question.id, move }))) {
+      claimed.push(question);
+    }
+  }
+  return claimed;
+};
+
 const deliverToAgent = async ({
   get,
   sessionId,
   agentId,
   questions: candidates,
-  canTakeOver,
+  freeClaims,
   onDecided,
 }: DeliverParams): Promise<void> => {
-  const claimedAt = Date.now();
-  const by = windowHolder();
-  const claimed = await claimAnswersForDelivery({
-    db: tauriDatabase,
-    ids: candidates.map((question) => question.id),
-    by,
-    now: claimedAt,
-    staleBefore: canTakeOver ? claimedAt : claimedAt - CLAIM_STALE_MS,
-  });
-  const questions = candidates.filter((candidate) => claimed.includes(candidate.id));
+  const claim = newAnswerClaim();
+  const questions = await claimedOf({ questions: candidates, freeClaims, claim });
   if (questions.length === 0) {
     return;
   }
@@ -83,14 +96,23 @@ const deliverToAgent = async ({
   const attachments = answerFiles.of({ questionIds });
   const isStarted = startingAnswers.begin({ sessionId });
   onDecided?.();
-  let marking: Promise<unknown> | null = null;
+  const tell = async (): Promise<void> => {
+    announceSessionFact({ kind: 'open-question', sessionId });
+    await get().loadSessionAnsweredQuestions(sessionId);
+  };
   const noteDelivered = (): Promise<unknown> =>
     markOpenQuestionAnswersDelivered({ db: tauriDatabase, ids: questionIds }).then(
       () => null,
       (error: unknown) => error,
     );
+  const record = async (): Promise<unknown> => {
+    const failure = (await noteDelivered()) === null ? null : await noteDelivered();
+    await tell();
+    return failure;
+  };
+  let marking: Promise<unknown> | null = null;
   const mark = (): Promise<unknown> => {
-    marking ??= noteDelivered().then((failure) => (failure === null ? null : noteDelivered()));
+    marking ??= record();
     return marking;
   };
   try {
@@ -109,17 +131,21 @@ const deliverToAgent = async ({
       throwIfRefused({ result });
       throw new Error(NOT_STARTED);
     }
-  } catch (error) {
+  } catch (cause) {
     isStarted();
     if (marking === null) {
-      await releaseClaimedAnswers({ db: tauriDatabase, ids: questionIds, by, claimedAt });
-      throw error;
+      const move = { to: 'not-sent', claim, error: formatError(cause) } as const;
+      for (const id of questionIds) {
+        await moveAnswer({ db: tauriDatabase, id, move });
+      }
+      await tell();
+      throw cause;
     }
-    if (!isReportedError(error)) {
+    if (!isReportedError(cause)) {
       void get().reportError({
         recovery: CHECK_STATE,
         title: AFTER_START_FAILURE,
-        error,
+        error: cause,
         sessionId,
       });
     }
@@ -141,7 +167,7 @@ export const sendAnswersToSettledAgents = async ({
   get,
   sessionId,
   askingAgentIds,
-  canTakeOver = false,
+  freeClaims = NO_CLAIMS,
   onDecided,
 }: SendAnswersToSettledAgentsParams): Promise<void> => {
   const readError = get().sessionQuestionsLoadError[sessionId];
@@ -150,43 +176,29 @@ export const sendAnswersToSettledAgents = async ({
   }
   const answered = get().sessionAnsweredQuestions[sessionId] ?? [];
   const failures: unknown[] = [];
-  let hasDelivered = false;
-  answersInFlight.begin({ sessionId });
-  try {
-    for (const agentId of askingAgentIds) {
-      const stillOpen = get().sessionOpenQuestions[sessionId] ?? [];
-      const hasOpenLeft = stillOpen.some((question) => askingAgentOf(question) === agentId);
-      if (hasOpenLeft) {
-        continue;
-      }
-      const undelivered = answered.filter(
-        (question) =>
-          askingAgentOf(question) === agentId &&
-          question.answerDeliveredAt === undefined &&
-          question.userAnswer !== null,
-      );
-      if (undelivered.length === 0) {
-        continue;
-      }
-      try {
-        await deliverToAgent({
-          get,
-          sessionId,
-          agentId,
-          questions: undelivered,
-          canTakeOver,
-          onDecided,
-        });
-        hasDelivered = true;
-      } catch (error) {
-        failures.push(error);
-      }
+  for (const agentId of askingAgentIds) {
+    const stillOpen = get().sessionOpenQuestions[sessionId] ?? [];
+    if (stillOpen.some((question) => askingAgentOf(question) === agentId)) {
+      continue;
     }
-    if (hasDelivered) {
-      await get().loadSessionAnsweredQuestions(sessionId);
+    const undelivered = answered.filter(
+      (question) =>
+        askingAgentOf(question) === agentId &&
+        question.answerDeliveredAt === undefined &&
+        question.userAnswer !== null,
+    );
+    try {
+      await deliverToAgent({
+        get,
+        sessionId,
+        agentId,
+        questions: undelivered,
+        freeClaims,
+        onDecided,
+      });
+    } catch (error) {
+      failures.push(error);
     }
-  } finally {
-    answersInFlight.end({ sessionId });
   }
   const [failure] = failures;
   if (failure !== undefined) {

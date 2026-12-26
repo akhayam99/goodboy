@@ -158,6 +158,7 @@ export const SessionNeed = ({
         {item !== null ? (
           <div inert={state === 'gone'} className="min-w-0">
             <NeedNode
+              key={item.id}
               sessionId={sessionId}
               item={item}
               isGone={state === 'gone'}
