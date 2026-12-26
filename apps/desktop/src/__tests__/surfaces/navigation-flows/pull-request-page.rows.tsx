@@ -83,7 +83,7 @@ const openPrPage = async (ctx: Ctx): Promise<void> => {
 };
 
 const activity = (): Promise<HTMLElement> =>
-  screen.findByRole('region', { name: 'Activity' }, WAIT);
+  screen.findByRole('region', { name: 'Conversation' }, WAIT);
 
 export const PULL_REQUEST_PAGE_ROWS: ReadonlyArray<Row> = [
   {

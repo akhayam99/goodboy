@@ -49,12 +49,13 @@ const showTab = async (tab: 'files' | 'comments'): Promise<void> => {
 };
 
 describe('the unread threads scenes', () => {
-  it('reads four comments that wait for you and two unread on the pull request page', async () => {
+  it('reads the question, seven open comments and two unread on the pull request page', async () => {
     renderScene('pr');
 
     const line = await screen.findByTestId('merge-row-comments');
 
-    expect(line.textContent).toContain('4 comments wait for you');
+    expect(line.textContent).toContain('An agent asks you something');
+    expect(line.textContent).toContain('7 open comments');
     expect(line.textContent).toContain('2 unread');
     expect(screen.getByRole('tab', { name: /^Comments/ }).textContent).toBe('Comments7');
   });

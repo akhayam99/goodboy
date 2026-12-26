@@ -1,12 +1,15 @@
 import type { BitbucketPullRequestTransport } from '@goodboy/core/review-source';
 import { bitbucketFailureOf } from './classifyBitbucketFailure';
 import {
+  bitbucketCreatePullRequestComment,
   bitbucketDeclinePullRequest,
   bitbucketGetPullRequest,
+  bitbucketListPullRequestComments,
   bitbucketListPullRequestCommits,
   bitbucketListPullRequestStatuses,
   bitbucketMergePullRequest,
   bitbucketPullRequestDiff,
+  bitbucketReplyToPullRequestComment,
   bitbucketSearchWorkspaceMembers,
   bitbucketUpdatePullRequest,
   type BitbucketRepo,
@@ -47,6 +50,23 @@ export const bitbucketPullRequestTransport = ({
     merge: ({ strategy, expectedHeadSha }) =>
       guarded(async () => {
         await bitbucketMergePullRequest({ ...target, strategy, expectedHeadSha });
+      }),
+    readComments: () =>
+      guarded(async () => {
+        const comments = await bitbucketListPullRequestComments(target);
+        return comments.map((comment) => ({ ...comment, isDeleted: comment.deleted }));
+      }),
+    createComment: ({ body, replyTo }) =>
+      guarded(async () => {
+        const { id } =
+          replyTo === null
+            ? await bitbucketCreatePullRequestComment({ ...target, body })
+            : await bitbucketReplyToPullRequestComment({
+                ...target,
+                parentCommentId: Number(replyTo),
+                body,
+              });
+        return id;
       }),
     decline: () =>
       guarded(async () => {

@@ -1,10 +1,10 @@
 # The Pull request tab
 
-> **Read this when** you change the first tab of the Branch page: the list of what to do, the side column, the description, the Activity, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
+> **Read this when** you change the first tab of the Branch page: the list of what to do, the side column, the description, the conversation, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
 
 The pull request itself, on the 960px column
 (`features/branch/components/PullRequestTab`): the list of what to do, then the reading
-column (description and Activity, at most `max-w-prose`) beside a 224px side column,
+column (description and conversation, at most `max-w-prose`) beside a 224px side column,
 which moves above as one wrapping row below an 880px page container.
 
 ## The list
@@ -56,7 +56,7 @@ is clean, or the host says it can merge and nothing waits to be pushed.
 yet` before.
 - **Closes**: the issues it closes; `Linked issues` when it also mentions one
   (`Link issue` opens the popover).
-- A bot is no reviewer: it speaks in the Activity, with one word from `botWordOf`. A
+- A bot is no reviewer: it speaks in the conversation, with one word from `botWordOf`. A
   bot is known by the host's author type (`isBotLogin`, [hosts.md](../hosts.md)); the
   `[bot]`, `-bot` or `_bot` suffix applies only when the host gives no type, so a user
   named `northwind-bot` stays a reviewer.
@@ -74,36 +74,44 @@ yet` before.
   and `Cancel` at its end; a failure keeps the draft with Retry. An empty description
   reads `No description yet` with `Add description`.
 
-## The Activity
+## The conversation
 
-Oldest first: who opened it; the pushes (one author's pushes in a row fold into one
-row with the commit count, `foldPushes`); the reviews; one comments line, `4 open
-threads on files, 2 need you` (or `All threads on files resolved`), opening Comments;
-one checks line opening Checks; your edits of this session and the merge. While the
-view loads, three `PullRequestActivitySkeleton` rows behind `SkeletonSwap` (nothing
-for 120 ms, then at least 160 ms).
+`Conversation` is one timeline, oldest first, by the time of the host
+(`conversationItemsOf`). It loads behind `PullRequestActivitySkeleton`, and a failed read
+of the pull request shows `ViewErrorNotice` in its place.
 
-- **One count of threads.** The comments line's and the merge box's open and need-you
-  counts are one number each, read once in `PullRequestPage` from
-  `pullRequestThreadCountsOf`, and each review app's `issue` count reads the same
-  entries ([branch-comments.md](branch-comments.md#one-function-per-number)). A
-  thread left open on the host counts as open; a host thread outside the queue never
-  adds one, nor does a local note.
-- The merge box row reads `6 open threads · 1 needs you · 2 unread` under a review
-  that asked for changes, each part after the first hidden at 0
-  (`openThreadsLineOf`). The unread part comes from `unreadThreadsOf` over the
-  selected source's threads not yet seen in Comments, hidden until the reads and your
-  host name load.
-- **Review apps** get one row with their `botWordOf` verdict (`1 issue`, `3
-resolved`) and summaries folded behind `Show summary` (`groupBotActivity`); a
-  bot's approval stays its own review row.
-- It has no filter. On GitLab and Bitbucket with no detail loaded the comments line is
-  built from the loaded host threads (`hostCommentsOf`); GitHub shows none until its
-  detail loads.
-- Faces and quiet nodes (`ActivityLeadMark`, `WorkNode look="quiet"`: failing checks
-  on the solid danger node, threads that need you on the solid amber one, passing
-  checks a bare check, the rest neutral) sit on a 1px `border-soft` spine; ages sit in
-  the `ActivityMeta` column; rows that open something carry `ROW_INTERACTIVE`.
+- **Plain comments** stand with their full text, formatted, on all three hosts. They are
+  the ones on no line: GitLab discussions that can't be resolved, Bitbucket comments with
+  no `inline`. A comment on a line stays on the Comments tab, so nothing shows twice.
+- **Reviews** stand with their text. The comments on files get one line that opens
+  Comments.
+- **Pushes and checks** between two comments fold into one line.
+- **A bot** keeps one row, with its texts behind `Show summary`.
+- The last 30 rows show, then `Show 40 older`.
+- `Reply` on GitHub puts the name in the box, because plain comments have no threads
+  there. On GitLab and Bitbucket it answers in the thread (`commentReply` in
+  `HOST_CAPABILITIES`).
+- `Start a run` opens the start form with the comment and its author as the text. Nothing
+  is written on the host.
+
+**Writing.** The box says where the words go: `Goes to GitHub as nadia-p`. ⌘Enter sends,
+Escape leaves the box and keeps the text. A closed pull request, or a host that does not
+answer, has no box. The attribution line follows the workspace setting.
+
+The state lives in `pull-request-view/conversation`, per branch and number, so a draft
+stays while the window lives. `sendConversationComment` never sends twice:
+
+1. A press while one is on its way does nothing.
+2. A refusal keeps the text and the reason, and the button reads `Retry`.
+3. When the answer got lost, a retry reads the conversation first. If the text is there,
+   it counts as sent. If the read fails, nothing is sent again.
+4. A sent comment reads `Sent` until the host lists it, then the host's copy takes over.
+
+**New comments.** A dot marks what others wrote since your last visit, and the tab counts
+them. One row of `thread_reads` per pull request keeps the time (`conversationReadKeyOf`),
+so there is no migration. A first visit marks nothing. They never enter Needs you.
+
+A request with no branch in the session keeps the read only `PullRequestActivity`.
 
 ## Without a pull request
 

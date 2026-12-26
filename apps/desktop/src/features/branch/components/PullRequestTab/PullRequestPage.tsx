@@ -28,6 +28,7 @@ import { pullRequestActivityOf } from './activityOf';
 import { MergeBox } from './MergeBox';
 import { mergeBoxOf } from './MergeBox/mergeBoxOf';
 import { PullRequestActivity } from '../../../../shared/components/PullRequestActivity/PullRequestActivity';
+import { Conversation } from './Conversation';
 import { PullRequestActivitySkeleton } from './PullRequestActivitySkeleton';
 import { PullRequestDescription } from './PullRequestDescription';
 import { PullRequestProperties } from './PullRequestProperties';
@@ -59,7 +60,7 @@ export type PullRequestPageProps = {
   readonly onSelectTab: (tab: BranchTab) => void;
 };
 
-const ACTIVITY_LOADING = 'Reading the activity';
+const ACTIVITY_LOADING = 'Reading the conversation';
 
 export const PullRequestPage = ({
   session,
@@ -127,7 +128,6 @@ export const PullRequestPage = ({
           }),
     [detail, edits, entries, hostCounts, runs, view],
   );
-  const nouns = port?.nouns ?? PULL_REQUEST_NOUNS[host];
 
   return (
     <div
@@ -183,11 +183,23 @@ export const PullRequestPage = ({
             isLoaded={view !== null}
             skeleton={<PullRequestActivitySkeleton label={ACTIVITY_LOADING} />}
           >
-            {view === null ? null : (
+            {view !== null && mountId === null ? (
               <PullRequestActivity
                 items={items}
-                nouns={nouns}
+                nouns={PULL_REQUEST_NOUNS[host]}
                 baseBranch={pr.baseBranch}
+                onOpenComments={() => onSelectTab('comments')}
+                onOpenChecks={() => onSelectTab('checks')}
+              />
+            ) : null}
+            {view === null || mountId === null ? null : (
+              <Conversation
+                session={session}
+                mountId={mountId}
+                host={host}
+                pr={pr}
+                activity={items}
+                isOffline={verdictFacts?.isReachable === false}
                 onOpenComments={() => onSelectTab('comments')}
                 onOpenChecks={() => onSelectTab('checks')}
               />

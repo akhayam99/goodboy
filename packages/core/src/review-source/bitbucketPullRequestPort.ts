@@ -14,6 +14,7 @@ import {
 } from './bitbucketPullRequestFacts';
 import type {
   BitbucketMergeStrategy,
+  BitbucketPortComment,
   BitbucketPortCommit,
   BitbucketPortPullRequest,
   BitbucketPortStatus,
@@ -25,7 +26,9 @@ import {
   PullRequestPortUnsupported,
   isPullRequestPortError,
   requirePullRequestCapability,
+  type PullRequestComment,
   type PullRequestPort,
+  type WriteCommentParams,
 } from './pullRequestPort';
 import { HOST_CAPABILITIES } from './hostCapabilities';
 import { REVIEW_SOURCE_CAPABILITIES, type ReviewSourceCapabilities } from './types';
@@ -46,6 +49,8 @@ export type BitbucketPullRequestTransport = Readonly<{
   }) => Promise<void>;
   decline: () => Promise<void>;
   searchMembers: (params: { readonly query: string }) => Promise<ReadonlyArray<BitbucketPortUser>>;
+  readComments: () => Promise<ReadonlyArray<BitbucketPortComment>>;
+  createComment: (params: WriteCommentParams) => Promise<number>;
 }>;
 
 type Params = Readonly<{
@@ -115,6 +120,43 @@ const commitsOf = async ({
     }
     return [];
   }
+};
+
+type PlainCommentsParams = Readonly<{
+  comments: ReadonlyArray<BitbucketPortComment>;
+}>;
+
+type PlainCommentParams = Readonly<{
+  comment: BitbucketPortComment;
+}>;
+
+const SOMEBODY: PullRequestPerson = { login: 'Someone', name: null, avatarUrl: null };
+
+const plainCommentsOf = ({ comments }: PlainCommentsParams): ReadonlyArray<PullRequestComment> => {
+  const byId = new Map(comments.map((comment) => [comment.id, comment]));
+  const headOf = ({ comment }: PlainCommentParams): BitbucketPortComment => {
+    const seen = new Set<number>();
+    let head = comment;
+    while (head.parentId !== null && !seen.has(head.id)) {
+      seen.add(head.id);
+      const parent = byId.get(head.parentId);
+      if (parent === undefined) {
+        return head;
+      }
+      head = parent;
+    }
+    return head;
+  };
+  return comments
+    .filter((comment) => !comment.isDeleted && headOf({ comment }).inline === null)
+    .map((comment) => ({
+      id: String(comment.id),
+      replyTo: String(headOf({ comment }).id),
+      author: comment.user === null ? SOMEBODY : personOf({ user: comment.user }),
+      body: comment.body,
+      createdAt: comment.createdOn,
+      url: comment.webUrl,
+    }));
 };
 
 export const bitbucketPullRequestPort = ({
@@ -206,6 +248,14 @@ export const bitbucketPullRequestPort = ({
       ]),
     ];
     await transport.updatePullRequest({ reviewerUuids });
+  },
+  listComments: async () => {
+    requirePullRequestCapability({ capabilities, capability: 'canComment' });
+    return plainCommentsOf({ comments: await transport.readComments() });
+  },
+  comment: async ({ body, replyTo }) => {
+    requirePullRequestCapability({ capabilities, capability: 'canComment' });
+    return { id: String(await transport.createComment({ body, replyTo })) };
   },
   listTargets: async () => {
     throw new PullRequestPortUnsupported({ capability: 'canChangeTarget' });

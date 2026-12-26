@@ -23,12 +23,12 @@ const lineOf = ({ open, needYou }: LineParams): string => {
 
 describe('the comments line of the activity', () => {
   it('counts open threads with the merge box number, not every comment', () => {
-    expect(lineOf({ open: 9, needYou: 6 })).toBe('9 open threads on files, 6 need you');
+    expect(lineOf({ open: 9, needYou: 6 })).toBe('9 open comments on files, 6 wait for you');
   });
 
   it('drops the need-you part at zero and says all resolved with nothing open', () => {
-    expect(lineOf({ open: 1, needYou: 0 })).toBe('1 open thread on files');
-    expect(lineOf({ open: 0, needYou: 0 })).toBe('All threads on files resolved');
+    expect(lineOf({ open: 1, needYou: 0 })).toBe('1 open comment on files');
+    expect(lineOf({ open: 0, needYou: 0 })).toBe('Every comment on a file is resolved');
   });
 });
 

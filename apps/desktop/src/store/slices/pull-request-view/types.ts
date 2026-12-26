@@ -1,4 +1,5 @@
 import type { MountId, SessionId } from '@goodboy/types';
+import type { RequestConversationActions } from './conversation/types';
 import type { PullRequestEdit, PullRequestViewState } from './state';
 
 export type { GetFn, SetFn } from '../../slice-types';
@@ -16,7 +17,8 @@ export type NotePullRequestEditParams = Readonly<{
   what: PullRequestEdit['what'];
 }>;
 
-export type PullRequestViewSlice = PullRequestViewState & {
-  loadPullRequestView(params: LoadPullRequestViewParams): Promise<void>;
-  notePullRequestEdit(params: NotePullRequestEditParams): void;
-};
+export type PullRequestViewSlice = PullRequestViewState &
+  RequestConversationActions & {
+    loadPullRequestView(params: LoadPullRequestViewParams): Promise<void>;
+    notePullRequestEdit(params: NotePullRequestEditParams): void;
+  };

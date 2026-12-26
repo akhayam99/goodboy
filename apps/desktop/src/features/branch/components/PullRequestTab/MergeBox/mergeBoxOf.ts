@@ -67,7 +67,7 @@ const commentsRowOf = ({
       id: 'comments',
       glyph: 'question',
       title: 'An agent asks you something',
-      detail: unresolved > 0 ? open : null,
+      detail: unresolved > 0 ? [open, seen].filter((part) => part !== null).join(' · ') : null,
       tone: 'warning',
       opens: 'comments',
       steps: own.filter((step) => step === 'answer'),

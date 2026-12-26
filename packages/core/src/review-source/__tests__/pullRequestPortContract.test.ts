@@ -20,6 +20,7 @@ type Built = Readonly<{
   port: PullRequestPort;
   mergeMethodOf: () => PrMergeMethod | null;
   mergeHeadOf: () => string | null;
+  sentCommentOf: () => Readonly<{ body: string; replyTo: string | null }> | null;
 }>;
 
 type BuildParams = Readonly<{
@@ -106,6 +107,7 @@ const bitbucket: Adapter = {
         return strategy === undefined ? null : (BITBUCKET_STRATEGY_METHOD[strategy] ?? null);
       },
       mergeHeadOf: () => calls.mergeHeads[0] ?? null,
+      sentCommentOf: () => calls.comments[0] ?? null,
     };
   },
 };
@@ -134,7 +136,8 @@ const github: Adapter = {
         if (headNow !== undefined && args.includes('--match-head-commit') && pinned !== headNow) {
           return failure({ stderr: GITHUB_STALE_HEAD });
         }
-        return failWith !== undefined && args[0] === 'pr' && args[1] !== 'view'
+        return failWith !== undefined &&
+          ((args[0] === 'pr' && args[1] !== 'view') || args.includes('POST'))
           ? failure({ stderr: failWith.text })
           : null;
       },
@@ -156,6 +159,11 @@ const github: Adapter = {
         const merge = calls.find((args) => args[0] === 'pr' && args[1] === 'merge');
         const at = merge?.indexOf('--match-head-commit') ?? -1;
         return at === -1 ? null : (merge?.[at + 1] ?? null);
+      },
+      sentCommentOf: () => {
+        const sent = calls.find((args) => args[0] === 'api' && args.includes('POST'));
+        const body = sent?.find((arg) => arg.startsWith('body='));
+        return body === undefined ? null : { body: body.slice('body='.length), replyTo: null };
       },
     };
   },
@@ -193,6 +201,7 @@ const gitlab: Adapter = {
       }),
       mergeMethodOf: () => fake.merges[0] ?? null,
       mergeHeadOf: () => fake.mergeHeads[0] ?? null,
+      sentCommentOf: () => fake.notes[0] ?? null,
     };
   },
 };
@@ -217,6 +226,7 @@ const GUARDED_WRITES: ReadonlyArray<Write> = [
   { name: 'updateBody', call: (port) => port.updateBody({ body: 'New body' }) },
   { name: 'requestReviewers', call: (port) => port.requestReviewers({ logins: ['kenji-w'] }) },
   { name: 'setDraft', call: (port) => port.setDraft({ isDraft: true }) },
+  { name: 'comment', call: (port) => port.comment({ body: 'Thanks', replyTo: null }) },
   { name: 'close', call: (port) => port.close() },
   { name: 'reopen', call: (port) => port.reopen() },
 ];
@@ -252,6 +262,28 @@ describe.each(ADAPTERS)('pull request port contract on $name', (adapter) => {
       await expect(write.call(port)).rejects.toBeInstanceOf(PullRequestPortUnsupported);
     },
   );
+
+  it('reads the plain comments, and leaves the ones on a line to the review', async () => {
+    const comments = await adapter.build({}).port.listComments();
+
+    expect(comments[0]).toMatchObject({
+      id: '11',
+      author: { login: 'omar-t' },
+      body: 'Does this also cover refunds?',
+      createdAt: '2026-10-05T10:00:00Z',
+    });
+    expect(comments.map((comment) => comment.id)).toEqual(
+      adapter.name === 'bitbucket' ? ['11', '12'] : ['11'],
+    );
+  });
+
+  it('sends the words as they are, and answers with the id of the comment', async () => {
+    const built = adapter.build({});
+    const body = '@omar-t yes, "refunds" too\n\n- see `postCredit`';
+
+    await expect(built.port.comment({ body, replyTo: null })).resolves.toEqual({ id: '9001' });
+    expect(built.sentCommentOf()).toEqual({ body, replyTo: null });
+  });
 
   it('answers unsupported checks instead of an empty list', async () => {
     const view = await adapter.build({ capabilities: NO_CAPABILITIES }).port.read();

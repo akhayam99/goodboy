@@ -5,6 +5,7 @@ import type {
   GitlabApprovalsPayload,
   GitlabChecksPayload,
   GitlabCommitPayload,
+  GitlabDiscussionPayload,
   GitlabMergeRequestPayload,
   GitlabMergeSettingsPayload,
   GitlabPersonPayload,
@@ -27,6 +28,23 @@ export const NADIA = person({ id: 3, username: 'nadia-p', name: 'Nadia Petrova' 
 export const OMAR = person({ id: 4, username: 'omar-t', name: 'Omar Tan' });
 export const KENJI = person({ id: 7, username: 'kenji-w', name: 'Kenji Watanabe' });
 export const PRIYA = person({ id: 8, username: 'priya-n', name: 'Priya Nair' });
+
+const noteOf = (
+  note: Partial<GitlabDiscussionPayload['notes'][number]> & { readonly id: number },
+): GitlabDiscussionPayload['notes'][number] => ({
+  body: 'Does this also cover refunds?',
+  isSystem: false,
+  isResolvable: false,
+  author: OMAR,
+  createdAt: '2026-10-05T10:00:00Z',
+  ...note,
+});
+
+export const DISCUSSIONS_JSON: ReadonlyArray<GitlabDiscussionPayload> = [
+  { id: 'plain', notes: [noteOf({ id: 11 })] },
+  { id: 'system', notes: [noteOf({ id: 12, isSystem: true, body: 'added 2 commits' })] },
+  { id: 'on-a-line', notes: [noteOf({ id: 13, isResolvable: true, body: 'Cap this retry' })] },
+];
 
 export const MR_JSON: GitlabMergeRequestPayload = {
   iid: 42,
@@ -129,6 +147,7 @@ export type FakeTransport = Readonly<{
   merges: Array<PrMergeMethod>;
   mergeHeads: Array<string | null>;
   searches: Array<string>;
+  notes: Array<Parameters<GitlabPullRequestTransport['createNote']>[0]>;
 }>;
 
 export const fakeGitlabTransport = (overrides: TransportOverrides = {}): FakeTransport => {
@@ -137,6 +156,7 @@ export const fakeGitlabTransport = (overrides: TransportOverrides = {}): FakeTra
   const merges: FakeTransport['merges'] = [];
   const mergeHeads: FakeTransport['mergeHeads'] = [];
   const searches: FakeTransport['searches'] = [];
+  const notes: FakeTransport['notes'] = [];
   const fail = (error: Error | undefined): void => {
     if (error !== undefined) {
       throw error;
@@ -184,10 +204,16 @@ export const fakeGitlabTransport = (overrides: TransportOverrides = {}): FakeTra
     }),
     projectMergeSettings: vi.fn(async () => overrides.settings ?? SETTINGS_JSON),
     listBranches: vi.fn(async () => ({ names: ['main', 'release/2.4'], isCut: false })),
+    readDiscussions: vi.fn(async () => DISCUSSIONS_JSON),
+    createNote: vi.fn(async (params) => {
+      fail(overrides.writeError);
+      notes.push(params);
+      return 9001;
+    }),
     searchUsers: vi.fn(async ({ query }) => {
       searches.push(query);
       return overrides.users ?? [KENJI, PRIYA, OMAR];
     }),
   };
-  return { transport, updates, states, merges, mergeHeads, searches };
+  return { transport, updates, states, merges, mergeHeads, searches, notes };
 };

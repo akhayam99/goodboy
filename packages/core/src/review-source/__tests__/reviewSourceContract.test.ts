@@ -53,6 +53,15 @@ const githubFake = (): Fake => {
   const calls: Array<ReadonlyArray<string>> = [];
   const runner: GhRunner = {
     run: vi.fn(async (args: ReadonlyArray<string>) => {
+      if (args.includes('POST') && (args[1] ?? '').endsWith('/comments')) {
+        return jsonOk({
+          id: 1,
+          user: { login: 'nadia-p', avatar_url: null },
+          body: 'Thanks',
+          created_at: '2026-10-05T10:00:00Z',
+          html_url: 'https://github.com/harborline/payments-api/pull/318#issuecomment-1',
+        });
+      }
       calls.push(args);
       const joined = args.join(' ');
       if (joined.includes('issues/318/comments')) {
@@ -371,6 +380,7 @@ describe.each(SOURCES)('review source contract on %s', (name, build) => {
         canMergeWhenGreen: () =>
           port.mergeWhenGreen?.({ method: 'squash', expectedHeadSha: 'abcdef1234' }) ??
           Promise.reject(new Error('No merge when green port')),
+        canComment: () => port.comment({ body: 'Thanks', replyTo: null }),
       };
       await expect(calls[flag]()).resolves.not.toThrow();
       expect(typeof port[PULL_REQUEST_CAPABILITY_METHODS[flag]]).toBe('function');

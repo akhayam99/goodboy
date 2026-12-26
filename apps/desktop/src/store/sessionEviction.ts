@@ -92,6 +92,7 @@ export const SESSION_EVICTION = [
   { key: 'sessionDecisions', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionDecisionsBaseline', keyedBy: 'session', evictOn: 'archive' },
   { key: 'mountRequests', keyedBy: 'mount', evictOn: 'archive' },
+  { key: 'requestConversations', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'sessionRequests', keyedBy: 'session', evictOn: 'archive' },
   { key: 'reviewDrafts', keyedBy: 'session', evictOn: 'archive' },
   { key: 'reviewSubmission', keyedBy: 'session', evictOn: 'archive' },

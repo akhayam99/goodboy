@@ -1,4 +1,8 @@
 import type { PullRequestFailureKind } from '@goodboy/core/review-source';
+import {
+  requestConversationInitialState,
+  type RequestConversationState,
+} from './conversation/state';
 import type { IsoDateTime, MountId, PullRequestView, SessionId } from '@goodboy/types';
 
 export type PullRequestEdit = Readonly<{
@@ -17,7 +21,7 @@ export type PullRequestViewEntry = Readonly<{
   edits: ReadonlyArray<PullRequestEdit>;
 }>;
 
-export type PullRequestViewState = {
+export type PullRequestViewState = RequestConversationState & {
   readonly pullRequestViews: Readonly<
     Record<SessionId, Readonly<Record<string, PullRequestViewEntry>>>
   >;
@@ -25,4 +29,5 @@ export type PullRequestViewState = {
 
 export const pullRequestViewInitialState: PullRequestViewState = {
   pullRequestViews: {},
+  ...requestConversationInitialState,
 };

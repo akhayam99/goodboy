@@ -89,13 +89,13 @@ type CommentsWordParams = {
 
 const commentsLine = ({ item }: CommentsWordParams): string => {
   if (item.open === 0) {
-    return 'All threads on files resolved';
+    return 'Every comment on a file is resolved';
   }
-  const open = `${countNoun({ count: item.open, one: 'open thread', many: 'open threads' })} on files`;
+  const open = `${countNoun({ count: item.open, one: 'open comment' })} on files`;
   if (item.needYou === 0) {
     return open;
   }
-  return `${open}, ${countNoun({ count: item.needYou, one: 'needs', many: 'need' })} you`;
+  return `${open}, ${countNoun({ count: item.needYou, one: 'waits', many: 'wait' })} for you`;
 };
 
 type PersonParams = {
