@@ -1,6 +1,9 @@
 use crate::config_export::bundle::ConfigBundle;
 use rusqlite::{Connection, OptionalExtension};
+use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
+
+const DERIVED_ID_CHARS: usize = 32;
 
 const SKILL_OWNER: &str = "SELECT workspace_id FROM skills WHERE id = ?1";
 const WORKFLOW_OWNER: &str = "SELECT workspace_id FROM workflows WHERE id = ?1";
@@ -21,9 +24,18 @@ pub(super) fn fresh_id(conn: &Connection) -> Result<String, rusqlite::Error> {
     conn.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))
 }
 
+pub(super) fn derived_id(id: &str, owner: &str) -> String {
+    let digest = format!("{:x}", Sha256::digest(format!("{owner}\n{id}")));
+    digest.chars().take(DERIVED_ID_CHARS).collect()
+}
+
 fn id_for(conn: &Connection, sql: &str, id: &str, owner: &str) -> Result<String, rusqlite::Error> {
+    let derived = derived_id(id, owner);
+    if owner_of(conn, sql, &derived)?.is_some_and(|held| held == owner) {
+        return Ok(derived);
+    }
     match owner_of(conn, sql, id)? {
-        Some(held) if held != owner => fresh_id(conn),
+        Some(held) if held != owner => Ok(derived),
         _ => Ok(id.to_string()),
     }
 }

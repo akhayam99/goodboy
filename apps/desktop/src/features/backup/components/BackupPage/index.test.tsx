@@ -64,7 +64,9 @@ const importPreviewWith = (overrides: Record<string, unknown>) => ({
     projectCount: 0,
     workflowCount: 0,
   },
-  workspaceMatches: [{ bundleId: 'w-1', name: 'Harborline', existingId: null, action: 'add' }],
+  workspaceMatches: [
+    { bundleId: 'w-1', name: 'Harborline', existingId: null, replacedNames: [], action: 'add' },
+  ],
   projectMatches: [],
   groupStats: [{ group: 'workspaces', adds: 1, updates: 0 }],
   allowRules: [],
@@ -255,7 +257,13 @@ describe('BackupPage', () => {
     state.backupImportPath = '/tmp/setup.json';
     state.backupImportPreview = importPreviewWith({
       workspaceMatches: [
-        { bundleId: 'w-1', name: 'Harborline', existingId: 'here', action: 'merge' },
+        {
+          bundleId: 'w-1',
+          name: 'Harborline',
+          existingId: 'here',
+          replacedNames: [],
+          action: 'merge',
+        },
       ],
     });
     const classOf = (name: string) => screen.getByRole('button', { name }).className;
@@ -291,6 +299,7 @@ describe('BackupPage', () => {
           name: 'Harborline',
           existingId: 'here',
           isDisconnected: true,
+          replacedNames: [],
           action: 'merge',
         },
       ],
@@ -330,6 +339,7 @@ describe('BackupPage', () => {
       isNameOnly: true,
       hasReplacedSettings: true,
       hasReplacedRules: true,
+      replacedNames: ['release', 'Ship', 'Bash(git push)', 'deploy', 'lint'],
       action: 'add',
     };
     state.backupImportPath = '/tmp/setup.json';
@@ -343,6 +353,7 @@ describe('BackupPage', () => {
     state.backupImportWorkspaceTargets = { 'w-1': 'here' };
     render(<BackupPage />);
     screen.getByText('Replaces its settings and working rules.');
+    screen.getByText('Different here, and replaced: release, Ship, Bash(git push) and 2 more.');
   });
 
   it('keeps Import now off while a new choice is being read', () => {

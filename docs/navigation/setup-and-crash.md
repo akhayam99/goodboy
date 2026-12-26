@@ -103,6 +103,8 @@ Change, one step is open, a later one is its name.
    new workspace first, takes over folders the old one held, then disconnects the old
    one if the database holds no session of it (`hasWorkspaceSessions`). The task already
    written goes along (`carryTask`), but not the explain task, which names the old folder.
+   A workspace with a task of its own keeps it, and the one that arrives waits under **Put
+   your text back**.
 3. **The first task** (`FirstTask`, also the empty Board): assigned issues of the
    connected sources, the explain task, and the field. The draft of New session comes
    first: its text is in the field and its folders stay. The explain task sets own text

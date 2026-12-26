@@ -319,6 +319,7 @@ pub(super) fn apply_bundle(
                         role, effort, expected_output, orchestrator_reason)
                      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
                      ON CONFLICT(id) DO UPDATE SET
+                       deleted_at       = NULL,
                        ordinal          = excluded.ordinal,
                        name             = excluded.name,
                        prompt_prefix    = excluded.prompt_prefix,

@@ -30,6 +30,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { storedSessionDraftText } from '../../../store/slices/sessionDraft/storedSessionDraftText';
 import { enterWizardStep, hydrateOnboardingFromDb } from '../onboardingSettings';
 import { agentHandlers } from './testing/agentHandlers';
 import { WIZARD_WINDOW_DECISION } from './wizardWindowDecision';
@@ -325,6 +326,45 @@ describe('the first launch', () => {
     );
   });
 
+  it('keeps the task already written in a workspace that is connected again', async () => {
+    world(CLAUDE_ONLY);
+    const old = aWorkspace({
+      name: 'Cascadia',
+      slug: 'cascadia',
+      disconnectedAt: brandId<IsoDateTime>({ value: new Date(NOW).toISOString() }),
+    });
+    await insertWorkspaceWithProjects({
+      db: tauriDatabase,
+      workspace: old,
+      projects: [aProject({ workspaceId: old.id, name: 'acme-web', kind: 'repo', rootPath: ACME })],
+      settings: [],
+      projectValues: [],
+    });
+    storedSessionDraftText.write({
+      workspaceId: old.id,
+      text: { workflowGoal: 'Move the ledger', heldGoal: '', agentPrompt: 'Read it', autoGoal: '' },
+    });
+    await mount();
+    await press({ name: /^Use Harborline/ });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your task' }), {
+      target: { value: 'Fix the rounding in the export' },
+    });
+    await press({ name: 'Change the workspace' });
+    fireEvent.click(await screen.findByRole('radio', { name: /Acme web/ }));
+    await press({ name: /^Use Acme web/ });
+    await press({ name: 'Reconnect Cascadia' });
+    await screen.findByText('Cascadia is your workspace');
+
+    const box = await screen.findByRole('textbox', { name: 'Your task' });
+    expect(box).toHaveProperty('value', 'Move the ledger');
+    expect(storedSessionDraftText.read({ workspaceId: old.id })).toMatchObject({
+      heldGoal: 'Fix the rounding in the export',
+      agentPrompt: 'Read it',
+    });
+    await press({ name: 'Put your text back' });
+    expect(box).toHaveProperty('value', 'Fix the rounding in the export');
+  });
+
   it('leaves behind the explain task, which names the old folder, and keeps the text it set aside', async () => {
     world(CLAUDE_ONLY);
     await mount();
@@ -617,6 +657,7 @@ const worldWithBackup = ({ agents, own }: BackupParams) => {
             name: RESTORED.name,
             existingId: null,
             isDisconnected: false,
+            replacedNames: [],
             action: 'add',
           },
         ],

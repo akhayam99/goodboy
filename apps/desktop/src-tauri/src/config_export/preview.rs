@@ -3,6 +3,7 @@ use crate::config_export::bundle::{preferences_to_import, AppPreferencesBundle, 
 use crate::config_export::convert::workspace_projects;
 use crate::config_export::error::ConfigExportError;
 use crate::config_export::folders::{FolderHolder, FolderPlan, PlannedFolder};
+use crate::config_export::replaced_rows::replaced_names;
 use crate::config_export::retarget::{fit_bundle, FitRequest, WorkspaceTargets};
 use crate::config_export::validate::is_wildcard_allow;
 use crate::config_export::workspace_values::replaced_in;
@@ -33,6 +34,7 @@ pub struct WorkspaceMatch {
     pub is_name_only: bool,
     pub has_replaced_settings: bool,
     pub has_replaced_rules: bool,
+    pub replaced_names: Vec<String>,
     pub action: String,
 }
 
@@ -325,6 +327,7 @@ fn match_workspaces(
                 is_name_only,
                 has_replaced_settings: false,
                 has_replaced_rules: false,
+                replaced_names: vec![],
                 action: match is_merged {
                     true => "merge".to_string(),
                     false => "add".to_string(),
@@ -436,6 +439,12 @@ pub(super) fn build_import_preview(
         let replaced = replaced_in(conn, workspace)?;
         found.has_replaced_settings = replaced.has_settings;
         found.has_replaced_rules = replaced.has_rules;
+        let folder_ids = folders
+            .iter()
+            .filter(|folder| folder.workspace_id == workspace.id)
+            .filter_map(|folder| folder.plan.landed_id())
+            .collect();
+        found.replaced_names = replaced_names(conn, &bundle, &workspace.id, &folder_ids)?;
     }
     for project in &mut project_matches {
         let planned = folders

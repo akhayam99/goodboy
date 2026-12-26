@@ -10,7 +10,10 @@ mod file;
 mod fixtures;
 mod folders;
 mod groups;
+#[cfg(test)]
+mod import_again_tests;
 mod preview;
+mod replaced_rows;
 mod retarget;
 mod rows;
 #[cfg(test)]

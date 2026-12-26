@@ -9,26 +9,36 @@ type Params = {
   readonly to: WorkspaceId;
 };
 
+type BothParams = {
+  readonly texts: ReadonlyArray<string>;
+};
+
+const bothOf = ({ texts }: BothParams): string =>
+  [...new Set(texts.filter((text) => text.trim() !== ''))].join('\n\n');
+
 export const carryTask = ({ from, to }: Params): void => {
   if (from === null || from === to) {
     return;
   }
+  const { projects, hydrateSessionDraft, patchSessionDraft } = useAppStore.getState();
+  hydrateSessionDraft({ workspaceId: to });
   const state = useAppStore.getState();
-  const { workflowGoal, heldGoal, agentPrompt, autoGoal } = selectSessionDraft({
-    state,
-    workspaceId: from,
-  });
-  const isExplain = state.projects.some(
-    (project) => workflowGoal.trim() === explainTaskOf({ folderName: project.name }),
+  const left = selectSessionDraft({ state, workspaceId: from });
+  const here = selectSessionDraft({ state, workspaceId: to });
+  const isExplain = projects.some(
+    (project) => left.workflowGoal.trim() === explainTaskOf({ folderName: project.name }),
   );
+  const own = isExplain ? left.heldGoal : left.workflowGoal;
+  const heldLeft = isExplain ? '' : left.heldGoal;
+  const hasOwnTask = here.workflowGoal.trim() !== '';
   const text: Partial<SessionDraft> = {
-    workflowGoal: isExplain ? heldGoal : workflowGoal,
-    heldGoal: isExplain ? '' : heldGoal,
-    agentPrompt,
-    autoGoal,
+    workflowGoal: hasOwnTask ? here.workflowGoal : own,
+    heldGoal: bothOf({ texts: [here.heldGoal, hasOwnTask ? own : '', heldLeft] }),
+    agentPrompt: bothOf({ texts: [here.agentPrompt, left.agentPrompt] }),
+    autoGoal: bothOf({ texts: [here.autoGoal, left.autoGoal] }),
   };
   if (Object.values(text).every((value) => value === '')) {
     return;
   }
-  state.patchSessionDraft({ workspaceId: to, patch: text });
+  patchSessionDraft({ workspaceId: to, patch: text });
 };

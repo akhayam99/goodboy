@@ -5,7 +5,7 @@ use crate::config_export::fixtures::export_conn;
 use crate::config_export::groups::ExportGroups;
 use rusqlite::types::Value;
 use rusqlite::Connection;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::PathBuf;
 
 const HERE: &str = "northwind";
@@ -226,6 +226,38 @@ impl Mac {
             ))
             .unwrap();
     }
+}
+
+fn tables_the_import_writes() -> BTreeSet<String> {
+    let source = include_str!("apply.rs");
+    ["INSERT INTO ", "UPDATE "]
+        .iter()
+        .flat_map(|verb| source.split(verb).skip(1))
+        .filter_map(|rest| {
+            rest.split(|ch: char| !ch.is_ascii_lowercase() && ch != '_')
+                .next()
+        })
+        .filter(|table| !table.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+#[test]
+fn every_table_the_import_writes_has_a_row_the_guard_compares() {
+    const OF_THE_APP: [&str; 2] = ["budget_rules", "settings"];
+    let mac = mac("tables");
+    let compared = mac.owned_rows(OTHER);
+    let unseen: Vec<String> = tables_the_import_writes()
+        .into_iter()
+        .filter(|table| !OF_THE_APP.contains(&table.as_str()))
+        .filter(|table| !compared.contains_key(table))
+        .collect();
+    assert!(tables_the_import_writes().len() >= 12);
+    assert_eq!(
+        unseen,
+        Vec::<String>::new(),
+        "give these tables a row in has_rich_workspace"
+    );
 }
 
 #[test]

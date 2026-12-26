@@ -234,7 +234,8 @@ fn workspace_overrides_json_round_trips_as_a_typed_value_not_a_string() {
     let target = export_conn();
     target
         .execute_batch(
-            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);",
+            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);
+             INSERT INTO provider_credentials (id, provider_id, label, created_at) VALUES ('acct-1', 'anthropic', 'Work', 1);",
         )
         .unwrap();
     apply_bundle(&target, bundle, &HashMap::new(), &HashMap::new(), false).expect("import failed");
@@ -632,7 +633,8 @@ fn every_override_column_survives_export_and_import() {
     let target = export_conn();
     target
         .execute_batch(
-            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);",
+            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);
+             INSERT INTO provider_credentials (id, provider_id, label, created_at) VALUES ('codex', 'anthropic', 'Work', 1);",
         )
         .unwrap();
     apply_bundle(&target, bundle, &HashMap::new(), &HashMap::new(), false).expect("import failed");

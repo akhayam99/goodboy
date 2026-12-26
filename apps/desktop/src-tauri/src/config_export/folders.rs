@@ -1,6 +1,6 @@
 use crate::config_export::bundle::{ConfigBundle, ProjectBundle};
 use crate::config_export::convert::{normalized_root_path, workspace_projects};
-use crate::config_export::rows::fresh_id;
+use crate::config_export::rows::{derived_id, fresh_id};
 use rusqlite::Connection;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -24,7 +24,7 @@ pub(super) enum FolderPlan {
 }
 
 impl FolderPlan {
-    fn landed_id(&self) -> Option<&str> {
+    pub(super) fn landed_id(&self) -> Option<&str> {
         match self {
             FolderPlan::Add { id, .. }
             | FolderPlan::Keep { id }
@@ -130,10 +130,17 @@ fn plan_of(
             id: folder.id.clone(),
             root_path: root_path.to_string(),
         },
-        Some(_) => FolderPlan::Add {
-            id: fresh_id(conn)?,
-            root_path: root_path.to_string(),
-        },
+        Some(_) => {
+            let derived = derived_id(wanted.project_id, wanted.workspace_id);
+            let is_taken = saved.iter().any(|folder| folder.id == derived);
+            FolderPlan::Add {
+                id: match is_taken {
+                    true => fresh_id(conn)?,
+                    false => derived,
+                },
+                root_path: root_path.to_string(),
+            }
+        }
         None => FolderPlan::Add {
             id: wanted.project_id.to_string(),
             root_path: root_path.to_string(),

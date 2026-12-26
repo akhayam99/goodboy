@@ -97,24 +97,34 @@ or `config_export/preview/tests.rs`.
 
 A row keeps its id only when the one here has the same owner. When it belongs to
 another workspace, workflow or folder, the row of the backup gets a new id and what
-points to it follows. So an import never writes in a workspace nobody chose
-(`config_export/untouched_tests.rs`). Every write with a conflict, in the order of
+points to it follows. The new id is a hash of the old one and its new owner
+(`derived_id`), so the same import finds its own row again and never adds it twice. So an import never writes in a workspace nobody chose
+(`config_export/untouched_tests.rs`, which fails when `apply.rs` writes a table it has no
+row for). Every write with a conflict, in the order of
 `apply.rs`:
 
-| Table                     | Same id here means                                                | Owner that decides  |
-| ------------------------- | ----------------------------------------------------------------- | ------------------- |
-| `workspaces`              | The workspace you chose is updated                                | You, in the preview |
-| `workspace_profiles`      | One per workspace, updated                                        | The workspace       |
-| `projects`                | Never overwritten, see the table above                            | The workspace       |
-| `skills`                  | Updated                                                           | The workspace       |
-| `workflows`               | Updated, and a deleted one comes back. `then_suggest_id` follows  | The workspace       |
-| `steps`                   | Updated                                                           | The workflow        |
-| `permission_rules`        | Updated. A rule for every workspace replaces only one of its kind | The workspace       |
-| `budget_rules`            | Updated, they belong to the app                                   | None                |
-| `project_scripts`         | Updated, switched off when the text changed                       | The folder          |
-| `integration_credentials` | Never: a new id each time                                         | None                |
-| `integration_bindings`    | Never: a new id each time. One per workspace, folder and tool     | The workspace       |
-| `settings`                | Updated when the backup has a value                               | None                |
+| Table                     | Same id here means                                                     | Owner that decides  |
+| ------------------------- | ---------------------------------------------------------------------- | ------------------- |
+| `workspaces`              | The workspace you chose is updated                                     | You, in the preview |
+| `workspace_profiles`      | One per workspace, updated                                             | The workspace       |
+| `projects`                | Never overwritten, see the table above                                 | The workspace       |
+| `skills`                  | Updated                                                                | The workspace       |
+| `workflows`               | Updated, and a deleted one comes back whole. `then_suggest_id` follows | The workspace       |
+| `steps`                   | Updated, and a deleted one comes back                                  | The workflow        |
+| `permission_rules`        | Updated. A rule for every workspace replaces only one of its kind      | The workspace       |
+| `budget_rules`            | Updated, they belong to the app                                        | None                |
+| `project_scripts`         | Updated, switched off when the text changed                            | The folder          |
+| `integration_credentials` | Never: a new id each time                                              | None                |
+| `integration_bindings`    | Never: a new id each time. One per workspace, folder and tool          | The workspace       |
+| `settings`                | Updated when the backup has a value                                    | None                |
+
+A row you edited here is replaced by the one in the backup, but never in silence: the
+preview names each skill, workflow, rule and script that is different here
+(`replaced_names`), before you press Import. A row that is the same, or that the backup
+doesn't hold, isn't touched.
+
+The key a workspace uses for a provider is an id that only means something on one Mac.
+The import takes it when that key is here, and keeps yours when it isn't.
 
 A row whose workspace or folder isn't in the backup is left out. A backup that holds no
 workspaces at all writes only in those with the same id.

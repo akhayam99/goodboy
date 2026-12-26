@@ -40,7 +40,7 @@ You see the official command first, and it runs only when you press **Install**.
 #### Import a backup
 <!-- gb area=settings -->
 
-The preview says what an import adds and what it replaces. A folder that another workspace has stays there, and a workspace you didn't choose is never touched. A workspace you disconnected comes back with its folders.
+The preview says what an import adds, and names what you changed here that it replaces. A folder that another workspace has stays there, and a workspace you didn't choose is never touched. A workspace you disconnected comes back with its folders.
 
 ### Fixed
 - Fixed a backup that didn't bring your folders back. <!-- gb area=settings -->

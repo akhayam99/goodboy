@@ -5,6 +5,7 @@ import type { ImportWorkspaceTargets } from '../../../settings/config-export';
 import type { WildcardConsentParams } from '../../wildcardConsent';
 import { importFolderLineOf } from './importFolderLineOf';
 import { importWorkspaceLineOf } from './importWorkspaceLineOf';
+import { replacedNamesLineOf } from './replacedNamesLineOf';
 import { ImportAllowRules } from './ImportAllowRules';
 import { ImportKeptHosts } from './ImportKeptHosts';
 import { ImportScripts } from './ImportScripts';
@@ -78,6 +79,7 @@ export const ImportPreviewSection = ({
         {preview.workspaceMatches.map((match) => {
           const chosenTarget = workspaceTargets[match.bundleId] ?? null;
           const line = importWorkspaceLineOf({ match, targetId: chosenTarget });
+          const replacedLine = replacedNamesLineOf({ names: match.replacedNames });
           return (
             <li
               key={match.bundleId}
@@ -87,6 +89,9 @@ export const ImportPreviewSection = ({
                 <span className="text-meta text-foreground">{match.name}</span>
                 {line === null ? null : (
                   <span className="text-meta text-muted-foreground">{line}</span>
+                )}
+                {replacedLine === null ? null : (
+                  <span className="text-meta text-muted-foreground">{replacedLine}</span>
                 )}
               </span>
               <span className="flex items-center gap-2">

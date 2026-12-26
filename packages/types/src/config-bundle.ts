@@ -263,6 +263,7 @@ export type WorkspaceMatch = Readonly<{
   isNameOnly: boolean;
   hasReplacedSettings: boolean;
   hasReplacedRules: boolean;
+  replacedNames: ReadonlyArray<string>;
   action: WorkspaceMatchAction;
 }>;
 
