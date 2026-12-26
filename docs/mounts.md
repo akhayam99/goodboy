@@ -804,8 +804,8 @@ task's own project, `isCopy` keeps the source): it computes the next rows of tha
 task and writes them once, so one Undo restores the exact rows, including
 removing a generated session row. `assignSessionExternalTask` and
 `takeOffSessionExternalTask` are thin callers of it. A task of another project is
-refused. **Link a task to this branch** (the `mount.putTaskOnBranch` label in a
-mount menu) opens the put on a branch picker anchored at the branch row. `forkMount` takes `taskIdentifier` and `taskTitle` so a
+refused. **Link a task to this branch** (`mount.putTaskOnBranch`, in
+Search or run) opens the put on a branch picker anchored at the branch row. `forkMount` takes `taskIdentifier` and `taskTitle` so a
 worktree made for a task is named `{prefix}/{task-id}-{slug}`. The Linked rows,
 the Board card and the sidebar dedupe by provider and external id
 (`distinctTasks`); a task only placed on a branch is a Linked row too, named

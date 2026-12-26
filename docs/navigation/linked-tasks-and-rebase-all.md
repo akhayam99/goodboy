@@ -49,8 +49,8 @@ the row, because the row leaves with the list.
 A live branch row is the target (`data-task-drop` on `BranchRow`): it lights when the
 task may land there and turns pale when it belongs to another project
 (`useTaskDropState`). `SessionDropPill` takes the task back to the session. Without a
-mouse, **Link a task to this branch** in the menu of the branch does the same
-(`PutOnBranchPopover`, one per live row).
+mouse, `Move to` in the menu of the task does the same, and **Link a task to this
+branch** in Search or run opens the picker (`PutOnBranchPopover`, one per live row).
 
 ## Rebase all
 

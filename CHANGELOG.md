@@ -72,7 +72,6 @@ Press the name of the workspace to change it. Each row says what waits there, su
 - Fixed older decisions that didn't reach your agents, or the Lead, in a long session. <!-- gb area=agents pr=2980 -->
 - Fixed late reminders of your other workspaces, which the pen didn't show. <!-- gb area=app pr=2980 -->
 - Fixed an answer that was saved while its agent didn't start, and nothing said so. The session waits for you again, with **Send again**. <!-- gb area=agents pr=2980 -->
-- Fixed **Link a task** in the menu of a branch, which did nothing on the Overview. <!-- gb area=sessions pr=2980 -->
 - Fixed the hour of a reminder changed by voice, which stayed as it was. <!-- gb area=app pr=2980 -->
 - Fixed holding the talk key in the start box, which wrote nothing. <!-- gb area=app pr=2980 -->
 

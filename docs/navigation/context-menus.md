@@ -115,7 +115,7 @@ A linked task is one row of the list behind `+N` and `+` on the Overview
 (`LinkedTaskRow`): a click opens it, a drag moves it, and Unlink shows on hover and on
 focus. Open in Linear (its tracker), Unlink, Move to and Remove from this branch sit in
 its right click menu (⇧F10), with no kebab. `Link a task to this branch`
-(`mount.putTaskOnBranch`) sits in the menu of a branch row; Link a task is the single
+(`mount.putTaskOnBranch`) is in Search or run, past the six rows of the branch menu; Link a task is the single
 entry for linking. Moving is one verb, `Move to`, in the row's menu, the focused issue's
 `Linked to` row and the palette.
 
