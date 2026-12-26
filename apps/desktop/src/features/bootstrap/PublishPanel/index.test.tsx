@@ -189,14 +189,13 @@ describe('PublishPanel on GitHub', () => {
     expect(screen.getByRole('region', { name: 'Publish this folder' })).toBeDefined();
   });
 
-  it('says when GitHub is not signed in and offers the connect form', () => {
-    useAppStore.setState({
-      githubStatus: { available: true, mode: 'absent', scopes: [], scoped: false },
-    });
+  it('offers the sign in of GitHub in place when nobody is signed in', async () => {
+    const absent = { available: true, mode: 'absent', scopes: [], scoped: false } as const;
+    stubStoryInvoke({ gh_status: absent });
+    useAppStore.setState({ githubStatus: absent });
     renderPanel();
 
-    screen.getByText('Connect GitHub to create a repository.');
-    screen.getByLabelText('Personal access token');
+    await screen.findByRole('button', { name: 'Sign in to GitHub' });
     expect(screen.queryByLabelText('Repository name')).toBeNull();
   });
 
@@ -231,70 +230,20 @@ describe('PublishPanel without the GitHub command line tool', () => {
 
   const pickGithub = () => fireEvent.click(screen.getByRole('tab', { name: 'Create on GitHub' }));
 
-  it('shows the install command with Copy on macOS and puts it on the clipboard', async () => {
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Mac OS X)');
-    const writeText = vi.fn(async () => undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  it('offers to install it in place, and the form follows once GitHub is signed in', async () => {
+    let status: unknown = { available: false, mode: 'absent', scopes: [], scoped: false };
+    stubStoryInvoke({ gh_status: () => status, gh_install_way: 'homebrew' });
     missing();
     renderPanel();
     pickGithub();
 
-    const notice = screen.getByText("GitHub's command line tool isn't installed");
-    expect(notice).toBeDefined();
-    screen.getByText('brew install gh');
-    fireEvent.click(screen.getByRole('button', { name: 'Copy text' }));
-
-    await waitFor(() => expect(writeText).toHaveBeenCalledExactlyOnceWith('brew install gh'));
+    await screen.findByText('brew install gh');
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
-    screen.getByRole('button', { name: 'Cancel' });
-  });
-
-  it('links the install page on the other platforms', () => {
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (X11; Linux x86_64)');
-    missing();
-    renderPanel();
-    pickGithub();
-
-    expect(screen.queryByText('brew install gh')).toBeNull();
-    expect(screen.getByRole('link', { name: /Install gh/ }).getAttribute('href')).toBe(
-      'https://cli.github.com',
-    );
-  });
-
-  it('checks again once and shows the signed-in form when the tool is there', async () => {
-    const statusReads: number[] = [];
-    stubStoryInvoke({
-      gh_status: () => {
-        statusReads.push(1);
-        return connected;
-      },
-    });
-    missing();
-    renderPanel();
-    pickGithub();
-
+    status = connected;
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
 
     await screen.findByText('Connected as dana-reyes');
-    expect(statusReads).toHaveLength(1);
     screen.getByLabelText('Repository name');
-    expect(screen.queryByText("GitHub's command line tool isn't installed")).toBeNull();
-  });
-
-  it('stays on the help when the tool is still missing after checking again', async () => {
-    stubStoryInvoke({
-      gh_status: { available: false, mode: 'absent', scopes: [], scoped: false },
-    });
-    missing();
-    renderPanel();
-    pickGithub();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
-
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Check again' })).toHaveProperty('disabled', false),
-    );
-    screen.getByText("GitHub's command line tool isn't installed");
   });
 });
 

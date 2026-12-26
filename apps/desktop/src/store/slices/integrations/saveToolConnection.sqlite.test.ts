@@ -1,0 +1,210 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type WorkspaceId } from '@goodboy/types';
+import { insertWorkspace } from '@goodboy/db';
+import { aWorkspace } from '@goodboy/types/testing';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  rowsOf,
+  storySpies,
+  storySqlite,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../storyHarness';
+
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'harborline' });
+const CONFIG = {
+  userName: 'Platform Lead',
+  userId: '7',
+  username: 'platform-lead',
+  host: 'https://gitlab.com',
+  scopes: ['read_api'],
+  endsAt: '2027-12-12',
+};
+const NEW_KEY = {
+  kind: 'new',
+  secret: 'stand-in-one',
+  label: 'Platform Lead',
+  account: 'https://gitlab.com',
+} as const;
+
+let useAppStore: StoryStore;
+
+const bindingOf = () => useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]?.[0];
+
+const save = (
+  params: Partial<Parameters<ReturnType<StoryStore['getState']>['saveToolConnection']>[0]> = {},
+) =>
+  useAppStore.getState().saveToolConnection({
+    workspaceId: WORKSPACE_ID,
+    provider: 'gitlab',
+    config: CONFIG,
+    key: NEW_KEY,
+    ...params,
+  });
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await openStorySqlite();
+  await insertWorkspace({
+    db: storySqlite(),
+    workspace: aWorkspace({ id: WORKSPACE_ID, name: 'Harborline' }),
+  });
+  stubStoryInvoke({ gitlab_connect: null, integration_binding_replace_secret: null });
+});
+
+describe('saveToolConnection', () => {
+  it('writes the account, its rights and its end, and never the key', async () => {
+    await save();
+
+    const rows = await rowsOf({ sql: 'SELECT * FROM integration_bindings' });
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows)).toContain('2027-12-12');
+    expect(JSON.stringify(rows)).not.toContain(NEW_KEY.secret);
+    expect(useAppStore.getState().integrationCredentials[0]?.account).toBe('https://gitlab.com');
+    const credentialId = bindingOf()?.credentialId ?? '';
+    expect(
+      Object.entries(useAppStore.getState().integrationKeyChecks).map(([id, { status }]) => [
+        id,
+        status,
+      ]),
+    ).toEqual([[credentialId, 'works']]);
+  });
+
+  it('leaves no row behind when the keychain refuses, and a retry saves', async () => {
+    stubStoryInvoke({
+      gitlab_connect: () => {
+        throw new Error('keychain locked');
+      },
+    });
+    await expect(save()).rejects.toThrow('keychain locked');
+    expect(await rowsOf({ sql: 'SELECT * FROM integration_bindings' })).toEqual([]);
+    expect(await rowsOf({ sql: 'SELECT * FROM integration_credentials' })).toEqual([]);
+    expect(bindingOf()).toBeUndefined();
+
+    stubStoryInvoke({ gitlab_connect: null });
+    await save();
+    expect(bindingOf()?.provider).toBe('gitlab');
+  });
+
+  it('renews in the same place, and forgets an end the new token does not have', async () => {
+    await save();
+    const before = bindingOf();
+
+    await save({
+      config: { ...CONFIG, scopes: ['api'], endsAt: undefined },
+      key: { kind: 'renew', secret: 'stand-in-two' },
+    });
+
+    const after = bindingOf();
+    expect(after?.id).toBe(before?.id);
+    expect(after?.credentialId).toBe(before?.credentialId);
+    expect(after?.config).toMatchObject({ scopes: ['api'], endsAt: undefined });
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith(
+      'integration_binding_replace_secret',
+      expect.objectContaining({ workspaceId: WORKSPACE_ID, secret: 'stand-in-two' }),
+    );
+  });
+
+  it('keeps the old rights when the keychain refuses a renewed token', async () => {
+    await save();
+    stubStoryInvoke({
+      integration_binding_replace_secret: () => {
+        throw new Error('keychain locked');
+      },
+    });
+
+    await expect(
+      save({
+        config: { ...CONFIG, scopes: ['api'] },
+        key: { kind: 'renew', secret: 'stand-in-two' },
+      }),
+    ).rejects.toThrow('keychain locked');
+
+    expect(bindingOf()?.config).toMatchObject({ scopes: ['read_api'] });
+    const rows = await rowsOf({ sql: 'SELECT * FROM integration_bindings' });
+    expect(JSON.stringify(rows)).toContain('read_api');
+  });
+
+  it('keeps the row of the database when this window did not know it', async () => {
+    await save();
+    useAppStore.setState({ workspaceIntegrations: {} });
+    stubStoryInvoke({
+      gitlab_connect: () => {
+        throw new Error('keychain locked');
+      },
+    });
+
+    await expect(save({ config: { ...CONFIG, scopes: ['api'] } })).rejects.toThrow(
+      'keychain locked',
+    );
+
+    const rows = await rowsOf({ sql: 'SELECT * FROM integration_bindings' });
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows)).toContain('read_api');
+  });
+
+  it('leaves the other tools of the workspace alone', async () => {
+    await save();
+    stubStoryInvoke({ linear_connect: null });
+    await save({
+      provider: 'linear',
+      config: { workspaceUrlKey: 'harborline', viewerUserId: 'u1', viewerName: 'Robin Hale' },
+    });
+
+    expect(
+      (useAppStore.getState().workspaceIntegrations[WORKSPACE_ID] ?? [])
+        .map(({ provider }) => provider)
+        .sort(),
+    ).toEqual(['gitlab', 'linear']);
+  });
+
+  it('refuses to renew an account that was disconnected in the meantime', async () => {
+    await expect(save({ key: { kind: 'renew', secret: 'stand-in-two' } })).rejects.toThrow(
+      'disconnected in the meantime',
+    );
+    expect(storySpies.tauriInvoke).not.toHaveBeenCalledWith(
+      'integration_binding_replace_secret',
+      expect.anything(),
+    );
+  });
+
+  it('links an account of this Mac to another workspace without touching its key', async () => {
+    await save();
+    const credentialId = bindingOf()?.credentialId;
+    const other = brandId<WorkspaceId>({ value: 'northwind' });
+    await insertWorkspace({
+      db: storySqlite(),
+      workspace: aWorkspace({ id: other, name: 'Northwind', slug: 'northwind' }),
+    });
+    storySpies.tauriInvoke.mockClear();
+    if (credentialId === undefined) {
+      throw new Error('the first save left no binding');
+    }
+
+    await save({ workspaceId: other, key: { kind: 'saved', credentialId } });
+
+    expect(useAppStore.getState().workspaceIntegrations[other]?.[0]?.credentialId).toBe(
+      credentialId,
+    );
+    expect(storySpies.tauriInvoke).not.toHaveBeenCalledWith('gitlab_connect', expect.anything());
+  });
+});

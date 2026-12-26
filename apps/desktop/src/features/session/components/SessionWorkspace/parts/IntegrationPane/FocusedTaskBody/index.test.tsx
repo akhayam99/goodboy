@@ -62,11 +62,8 @@ describe('Disconnected linked record', () => {
         />,
       );
       screen.getByRole('heading', { name: task.title });
-      expect(
-        screen.getAllByText(
-          'Connection lost. Open the record in its provider, or reconnect in Accounts.',
-        ),
-      ).toHaveLength(1);
+      screen.getByText('Connect it, and the record loads here.');
+      expect(screen.getAllByRole('button', { name: /^Connect / })).toHaveLength(1);
       screen.getByRole('button', { name: 'Open HAR-42' });
     },
   );

@@ -68,7 +68,7 @@ A repository that isn't on this Mac clones from the same step. **Clone it** take
 - The destination starts as `~/Developer/<name>` and stays editable.
 - The clone shows its progress with **Cancel**, and a cancel removes the partial folder.
 - A folder that already holds files is never overwritten. Setup offers the next free name, such as `name-2`.
-- A private repository clones with the login `gh`, `glab` or git already holds. With none, the line names the command to run in a terminal. A key saved in Accounts doesn't sign in a clone. A public repository needs no login.
+- A private repository clones with the login `gh`, `glab` or git already holds. With none, **Sign in to GitHub** opens under the line and the clone goes on by itself. For GitLab and Bitbucket the line names the command to run.
 - A network failure offers **Retry**.
 - On success the folder is added exactly like a ticked one.
 
@@ -94,7 +94,7 @@ Each workspace has one page in Places, with an Overview, then tabs for its proje
 
 ### One page per provider
 
-Each provider has its own page in **Accounts** with its usage first, then the models shown in the picker, your account and what works with it. Providers billed per token say so instead of showing usage windows.
+Each provider has its own page in **Accounts** with its usage first, then a monthly limit, the models shown in the picker, your account and what works with it. Providers billed per token say so instead of showing usage windows.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-dark.webp">
@@ -127,11 +127,13 @@ See which permission modes a provider can honor before you pick one, from **Read
 
 ### Integrations
 
-Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Accounts**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Each tile says when it was last checked and turns red only when the tool needs you, for example a key that left this Mac's keychain. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
+Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Accounts**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Every account is a row with one word for its state. When something is wrong the row has one button that fixes it there: **Update**, **Sign in** or **Renew**. A GitLab token turns amber a week before it ends. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
 
-Goodboy asks each tool whether your key still works. A key that ended or was removed reads **Key refused** in red, and its page takes a new one. With no network the last answer stays. **Replace key** says what went wrong: the key, a missing right or no answer.
+Goodboy asks each tool whether your key still works. A key that ended or was removed reads **Key refused** in red, and its page takes a new one. With no network the last answer stays. **Renew** takes a new key and says what went wrong: the key, a missing right or no answer.
 
-Each form names what the token needs. GitLab needs **api**. Bitbucket needs an API token with scopes. GitHub needs `gh` on this Mac, and says so before it asks for a token.
+Every tool connects in three steps: the page where the key is made, a paste, and the proof with your name and what the key can do. An account this Mac already has comes first, in one button. The page asks to read. Another button asks to write too. GitHub needs no token: you give a short code to github.com and come back signed in. A Mac without the GitHub CLI installs it in the same place.
+
+Where a tool is missing, the same steps open there: in a chat whose agent needs it, on a pasted issue, on a record, on checks. What only reads goes on by itself after. A push or a reply waits for you.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">

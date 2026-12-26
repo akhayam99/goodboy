@@ -2796,11 +2796,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/integrations/bitbucket/BitbucketFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
-    }
-  },
   "apps/desktop/src/features/integrations/bitbucket/BitbucketStudio/PrDetailPanel/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
@@ -2851,19 +2846,9 @@
       "count": 5
     }
   },
-  "apps/desktop/src/features/integrations/components/ConnectForm/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/features/integrations/components/ExternalTaskChip/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/components/IntegrationCredentialPicker/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
     }
   },
   "apps/desktop/src/features/integrations/components/LaunchSessionPanel/LaunchMountRow.tsx": {
@@ -2892,16 +2877,6 @@
   "apps/desktop/src/features/integrations/fetchIssueCandidates.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/github/GithubFormBody.rejection.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/github/GithubFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
     }
   },
   "apps/desktop/src/features/integrations/github/GithubIssueDetail/index.test.tsx": {
@@ -3009,16 +2984,6 @@
   },
   "apps/desktop/src/features/integrations/github/useGithubIssueComments/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/gitlab/GitlabFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    }
-  },
-  "apps/desktop/src/features/integrations/gitlab/GitlabFormBody.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
     }
   },
@@ -3146,11 +3111,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/integrations/hooks/useDebouncedCheck/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/integrations/hooks/useIssueLookup/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -3215,19 +3175,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/integrations/jira/JiraConnectSteps.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/jira/JiraFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    }
-  },
   "apps/desktop/src/features/integrations/jira/JiraIssueDetail/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -3261,16 +3208,6 @@
   "apps/desktop/src/features/integrations/jira/jiraGoalFromIssue.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/linear/LinearConnectSteps.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/linear/LinearFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
     }
   },
   "apps/desktop/src/features/integrations/linear/LinearIssueDetail/index.test.tsx": {
@@ -3327,24 +3264,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/integrations/sentry/SentryConnectSteps.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/sentry/SentryFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
-  "apps/desktop/src/features/integrations/sentry/SentryFormBody.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/integrations/sentry/SentryIssueDetail/index.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -3391,24 +3310,6 @@
   "apps/desktop/src/features/integrations/shared/goalBodyCap.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/integrations/slack/SlackConnectGuide.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/slack/SlackConnectGuide.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/integrations/slack/SlackFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
     }
   },
   "apps/desktop/src/features/integrations/slack/SlackStudio/useSlackThreads.test.ts": {
@@ -7341,36 +7242,6 @@
   "apps/desktop/src/store/slices/integrations/commitIntegrationConnection.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/store/slices/integrations/connectBitbucket.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/integrations/connectGitlab.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/integrations/connectJira.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/integrations/connectLinear.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/integrations/connectSentry.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/integrations/connectSlack.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/store/slices/integrations/index.test.ts": {

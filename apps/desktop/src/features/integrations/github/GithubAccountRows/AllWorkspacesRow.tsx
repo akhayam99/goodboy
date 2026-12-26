@@ -1,21 +1,11 @@
 import type { GhTokenStatus } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
 import { ICON_SIZE } from '@goodboy/ui';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
+import { useAppStore } from '../../../../store';
 import { IntegrationConnectedRow } from '../../components/IntegrationConnectedRow';
-import { GithubFormBody } from '../GithubFormBody';
 
 type Props = {
   readonly status: GhTokenStatus;
-};
-
-type PatLabelParams = {
-  readonly status: GhTokenStatus;
-};
-
-const patLabel = ({ status }: PatLabelParams): string => {
-  const scope = (status.scopes ?? []).includes('repo') ? ' (repo scope)' : '';
-  return `Connected as ${status.user ?? 'an unknown user'} with a personal API key${scope}`;
 };
 
 export const AllWorkspacesRow = ({ status }: Props) => {
@@ -25,7 +15,8 @@ export const AllWorkspacesRow = ({ status }: Props) => {
     return (
       <IntegrationConnectedRow
         provider="github"
-        primary={patLabel({ status })}
+        primary={status.user ?? 'an unknown user'}
+        secondary="With a token"
         disconnectDescription="Deletes the all-workspaces GitHub key. Workspace keys and the gh CLI login stay."
         onDisconnect={async () => {
           await clearGithubToken({ workspaceId: null });
@@ -34,29 +25,17 @@ export const AllWorkspacesRow = ({ status }: Props) => {
     );
   }
 
-  if (status.mode === 'gh-cli') {
-    return (
-      <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-default py-2">
-        <IntegrationGlyph provider="github" size={ICON_SIZE.control} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-meta text-foreground">
-            {`Connected as ${status.user ?? 'an unknown user'} through the gh CLI`}
-          </span>
-          <span className="truncate text-meta text-muted-foreground">
-            Run gh auth logout to sign out
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-tight">
-      <p className="text-meta text-muted-foreground">
-        Paste a personal API key, or run <code>gh auth login</code> in a terminal and check the
-        connection again.
-      </p>
-      <GithubFormBody workspaceId={null} />
+    <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-default py-2">
+      <IntegrationGlyph provider="github" size={ICON_SIZE.control} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-meta text-foreground">
+          {status.user ?? 'an unknown user'}
+        </span>
+        <span className="truncate text-meta text-muted-foreground">
+          Signed in with the GitHub CLI. Run gh auth logout to sign out
+        </span>
+      </div>
     </div>
   );
 };

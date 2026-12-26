@@ -177,8 +177,8 @@ lacks is left out.
 !42`, `Open on GitLab`). `gitlabPullRequestPort` goes through Tauri commands that
   hold the stored token. `Mark ready` and `Convert to draft` change the title's
   `Draft:` prefix, Merge lists the project's allowed ways, and a token without the
-  `api` scope reads `This merge request needs more GitLab access` with `Open GitLab in
-Connections`. A branch with no merge request gets the same form with `Create merge
+  `api` scope reads `This merge request needs more GitLab access` with `Give it access`, which
+  opens [the connect frame](connect-frame.md) in place. A branch with no merge request gets the same form with `Create merge
 request`, the same Scribe job and no reviewers.
 - **Bitbucket** uses its own adapter (`bitbucketPullRequestPort`, built by
   `bitbucketPortOf` from the mount's request): merge offers three strategies, `Close`

@@ -69,7 +69,6 @@ const aProvider = ({ id, label, connection }: ProviderParams) => ({
 type KeyParams = {
   readonly hasKey: boolean;
   readonly keyAnswer?: () => unknown;
-  readonly isCalendarRead?: boolean;
 };
 
 const GITHUB: GhTokenStatus = { mode: 'gh-cli', available: true, user: 'harborline-bot' };
@@ -86,9 +85,10 @@ const cliStatus = ({ id }: CliParams) => ({
   error: null,
 });
 
-const seed = ({ hasKey, keyAnswer = () => hasKey, isCalendarRead = false }: KeyParams) => {
+const seed = ({ hasKey, keyAnswer = () => hasKey }: KeyParams) => {
   stubStoryInvoke({
-    ...(isCalendarRead && { db_select: [] }),
+    db_select: [],
+    db_execute: null,
     integration_credential_has_secret: keyAnswer,
     linear_validate_connection: { id: 'u-1', name: 'Mara Quint' },
     gh_status: GITHUB,
@@ -137,14 +137,6 @@ type RenderParams = {
 const renderAccounts = ({ workspace }: RenderParams) =>
   render(<ConnectionsFocusView currentWorkspace={workspace} focus={null} />);
 
-type TabParams = {
-  readonly name: string;
-};
-
-const openTab = ({ name }: TabParams) => {
-  fireEvent.click(screen.getByRole('tab', { name }));
-};
-
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
@@ -158,76 +150,167 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('ConnectionsIndex', () => {
-  it('shows a tile per set up provider, the rest as Add tiles by domain, and Not set up for tools', async () => {
+  it('shows every account on one page, in fixed groups, with no tabs', async () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
 
     await screen.findByRole('heading', { name: 'Accounts' });
-    expect(screen.queryByText(/providers ready/)).toBeNull();
-    const providers = screen.getByRole('region', { name: 'Providers' });
-    expect(within(providers).queryByText('This Mac, every workspace')).toBeNull();
-    within(providers).getByRole('button', { name: 'Claude, Signed in' });
-    expect(within(providers).queryByRole('group', { name: 'Not set up' })).toBeNull();
-    const add = screen.getByRole('region', { name: 'Add a provider' });
-    within(within(add).getByRole('group', { name: 'Coding agents' })).getByRole('button', {
-      name: 'Add Gemini',
-    });
-    expect(screen.queryByRole('region', { name: 'Integrations' })).toBeNull();
-    openTab({ name: 'Integrations' });
-    const tools = screen.getByRole('region', { name: 'Integrations' });
-    within(tools).getByText('For Harborline');
-    within(tools).getByText('harborline-bot');
-    expect(within(tools).queryAllByText(/^Checked /)).toHaveLength(0);
-    within(tools).getByRole('button', { name: 'GitHub, Connected' });
-    within(tools).getByRole('button', { name: 'Linear, Connected' });
+    screen.getByRole('button', { name: 'Help' });
+    expect(screen.queryByRole('tab')).toBeNull();
     expect(
-      within(within(tools).getByRole('group', { name: 'Not set up' })).getAllByRole('button'),
+      [...document.querySelectorAll('[data-connections-group]')].map((group) =>
+        group.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Agents', 'Code and tasks', 'Calendars']);
+    const agents = screen.getByRole('region', { name: 'Agents' });
+    within(agents).getByRole('button', { name: 'Claude, Works' });
+    within(agents).getByText('mara.quint@harborline.dev');
+    within(agents).getByText('No usage yet');
+    const tools = screen.getByRole('region', { name: 'Code and tasks' });
+    within(tools).getByText('for Harborline');
+    within(tools).getByText('harborline-bot');
+    within(tools).getByRole('button', { name: 'GitHub, Works' });
+    await within(tools).findByRole('button', { name: 'Linear, Works' });
+    expect(
+      within(within(tools).getByRole('group', { name: 'Also connects to' })).getAllByRole('button'),
     ).toHaveLength(5);
   });
 
-  it('keeps every detail of a connected provider card and its click', async () => {
+  it('opens Add an agent in the page and closes it again', async () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
+    expect(screen.queryByRole('region', { name: 'Add an agent' })).toBeNull();
 
-    await screen.findByRole('button', { name: 'Claude, Signed in' });
-    const tile = document.querySelector<HTMLElement>(
-      '[data-connection-tile="anthropic"]',
-    )?.parentElement;
-    if (tile === null || tile === undefined) {
-      throw new Error('no Claude tile');
-    }
-    within(tile).getByText('Claude');
-    within(tile).getByText('Signed in');
-    within(tile).getByText('mara.quint@harborline.dev');
-    within(tile).getByText(/^\d+ of \d+ models in the picker$/);
-    within(tile).getByText('No usage reported yet');
+    fireEvent.click(await screen.findByRole('button', { name: 'Add an agent' }));
+    const panel = screen.getByRole('region', { name: 'Add an agent' });
+    fireEvent.click(within(panel).getByRole('button', { name: /^Coding agents/ }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Add Gemini' }));
+
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'connections',
+      focus: { kind: 'provider', provider: 'gemini', action: 'install' },
+    });
   });
 
-  it('turns the word and the door reason red when the key is missing, without moving the tile', async () => {
+  it('repairs a missing key under its own row, and the row keeps its place', async () => {
     seed({ hasKey: false });
     renderAccounts({ workspace: WORKSPACE });
-    openTab({ name: 'Integrations' });
 
-    const tools = await screen.findByRole('region', { name: 'Integrations' });
+    const tools = await screen.findByRole('region', { name: 'Code and tasks' });
     await within(tools).findByRole('button', { name: 'Linear, Key missing' });
-    expect(
-      within(tools)
-        .getAllByRole('button')
-        .map((button) => button.getAttribute('data-connection-tile')),
-    ).toEqual(['github', 'linear', null, null, null, null, null]);
+    const placesOf = () =>
+      [...tools.querySelectorAll('[data-connection-row]')].map((row) =>
+        row.getAttribute('data-connection-row'),
+      );
+    expect(placesOf()).toEqual(['github', 'linear']);
     expect(connectionsAttentionOf({ state: useAppStore.getState(), nowMs: Date.now() })).toBe(
       'Linear: Key missing',
     );
+
+    fireEvent.click(within(tools).getByRole('button', { name: 'Renew' }));
+    const frame = within(tools).getByRole('region', { name: 'Connect Linear' });
+    within(frame).getByRole('button', { name: 'Open Linear' });
+    expect(placesOf()).toEqual(['github', 'linear']);
+    expect(useAppStore.getState().appStudio).toBeNull();
+
+    fireEvent.click(within(tools).getByRole('button', { name: 'Close' }));
+    expect(within(tools).queryByRole('region', { name: 'Connect Linear' })).toBeNull();
+  });
+
+  it('opens the frame of a new tool in the page', async () => {
+    seed({ hasKey: true });
+    renderAccounts({ workspace: WORKSPACE });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect Jira' }));
+
+    screen.getByRole('region', { name: 'Connect Jira' });
+    expect(screen.queryByRole('button', { name: 'Connect Jira' })).toBeNull();
+    expect(useAppStore.getState().appStudio).toBeNull();
   });
 
   it('says how to connect tools when no workspace is open', async () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: null });
-    openTab({ name: 'Integrations' });
 
-    const tools = await screen.findByRole('region', { name: 'Integrations' });
+    const tools = await screen.findByRole('region', { name: 'Code and tasks' });
     within(tools).getByText('Open a workspace to connect tools.');
     expect(within(tools).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('asks a signed out agent to sign in from its row', async () => {
+    seed({ hasKey: true });
+    useAppStore.setState({
+      providers: [
+        {
+          ...aProvider({ id: 'anthropic', label: 'Claude', connection: 'installed_disconnected' }),
+          standing: 'signed_out',
+        },
+      ],
+    });
+    renderAccounts({ workspace: WORKSPACE });
+
+    const agents = await screen.findByRole('region', { name: 'Agents' });
+    within(agents).getByRole('button', { name: 'Claude, Signed out' });
+    fireEvent.click(within(agents).getByRole('button', { name: 'Sign in' }));
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      focus: { provider: 'anthropic', action: 'login' },
+    });
+  });
+
+  it('updates an old agent from its row, and a failed update keeps the button and the reason', async () => {
+    seed({ hasKey: true });
+    const updateProviderCli = vi.fn(async () => undefined);
+    useAppStore.setState({
+      updateProviderCli,
+      providers: [
+        {
+          ...aProvider({ id: 'anthropic', label: 'Claude', connection: 'connected' }),
+          version: '0.0.1',
+        },
+      ],
+    });
+    renderAccounts({ workspace: WORKSPACE });
+
+    const agents = await screen.findByRole('region', { name: 'Agents' });
+    within(agents).getByRole('button', { name: 'Claude, Update needed' });
+    fireEvent.click(within(agents).getByRole('button', { name: 'Update' }));
+    expect(updateProviderCli).toHaveBeenCalledWith('anthropic');
+
+    act(() =>
+      useAppStore.setState((state) => ({
+        providerLifecycle: {
+          ...state.providerLifecycle,
+          anthropic: { ...state.providerLifecycle.anthropic, action: 'update', phase: 'error' },
+        },
+      })),
+    );
+    within(agents).getByText("The update didn't finish.");
+    within(agents).getByRole('button', { name: 'Update' });
+  });
+
+  it('keeps a mailbox in the list only while one is connected', async () => {
+    seed({ hasKey: true });
+    useAppStore.setState({ loadMailAccounts: async () => undefined });
+    renderAccounts({ workspace: WORKSPACE });
+    await screen.findByRole('region', { name: 'Calendars' });
+    expect(screen.queryByRole('region', { name: 'Mail' })).toBeNull();
+  });
+
+  it('leaves a tool bound only to a project under Also connects to, as its page does', async () => {
+    seed({ hasKey: true });
+    useAppStore.setState((state) => ({
+      workspaceIntegrations: {
+        [WORKSPACE.id]: (state.workspaceIntegrations[WORKSPACE.id] ?? []).map((binding) => ({
+          ...binding,
+          projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+        })),
+      },
+    }));
+    renderAccounts({ workspace: WORKSPACE });
+
+    const setup = await screen.findByRole('group', { name: 'Also connects to' });
+    expect(within(setup).getAllByRole('button')).toHaveLength(6);
+    expect(connectionsAttentionOf({ state: useAppStore.getState(), nowMs: Date.now() })).toBeNull();
   });
 
   it('asks for a first provider when nothing is set up', async () => {
@@ -237,15 +320,14 @@ describe('ConnectionsIndex', () => {
     });
     renderAccounts({ workspace: WORKSPACE });
 
-    await screen.findByText('Connect a provider to start a session');
+    await screen.findByText('Connect an agent to start a session');
   });
 
   it('checks every tool again from the refresh button', async () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
-    openTab({ name: 'Integrations' });
-    const tools = await screen.findByRole('region', { name: 'Integrations' });
-    await within(tools).findByRole('button', { name: 'Linear, Connected' });
+    const tools = await screen.findByRole('region', { name: 'Code and tasks' });
+    await within(tools).findByRole('button', { name: 'Linear, Works' });
     await waitFor(() =>
       expect(
         storySpies.tauriInvoke.mock.calls.filter(
@@ -266,26 +348,6 @@ describe('ConnectionsIndex', () => {
         ).length,
       ).toBe(before + 1),
     );
-  });
-
-  it('leaves a tool bound only to a project under Not set up, as its page does', async () => {
-    seed({ hasKey: true });
-    useAppStore.setState((state) => ({
-      workspaceIntegrations: {
-        [WORKSPACE.id]: (state.workspaceIntegrations[WORKSPACE.id] ?? []).map((binding) => ({
-          ...binding,
-          projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
-        })),
-      },
-    }));
-    renderAccounts({ workspace: WORKSPACE });
-    openTab({ name: 'Integrations' });
-
-    const tools = await screen.findByRole('region', { name: 'Integrations' });
-    const setup = within(tools).getByRole('group', { name: 'Not set up' });
-    expect(within(setup).getAllByRole('button')).toHaveLength(6);
-    expect(within(tools).queryByRole('button', { name: /^Linear, Connected|Checking/ })).toBeNull();
-    expect(connectionsAttentionOf({ state: useAppStore.getState(), nowMs: Date.now() })).toBeNull();
   });
 
   it('clears a failed automatic check once Refresh checks the tools again', async () => {
@@ -331,7 +393,7 @@ describe('ConnectionsIndex', () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Claude, Signed in' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Claude, Works' }));
 
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
@@ -340,22 +402,9 @@ describe('ConnectionsIndex', () => {
     expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
   });
 
-  it('opens the setup of a provider that is not set up on its page inside Accounts', async () => {
-    seed({ hasKey: true });
-    renderAccounts({ workspace: WORKSPACE });
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Add Gemini' }));
-
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'connections',
-      focus: { kind: 'provider', provider: 'gemini', action: 'install' },
-    });
-  });
-
   it('opens an integration page inside Accounts from its tile', async () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
-    openTab({ name: 'Integrations' });
 
     fireEvent.click(await screen.findByRole('button', { name: /^Linear, / }));
 
@@ -363,56 +412,5 @@ describe('ConnectionsIndex', () => {
       kind: 'connections',
       focus: { kind: 'tool', tool: 'linear' },
     });
-  });
-
-  it('opens the page of an integration that is not set up inside Accounts', async () => {
-    seed({ hasKey: true });
-    renderAccounts({ workspace: WORKSPACE });
-    openTab({ name: 'Integrations' });
-
-    const tools = await screen.findByRole('region', { name: 'Integrations' });
-    const setup = within(tools).getByRole('group', { name: 'Not set up' });
-    fireEvent.click(within(setup).getByRole('button', { name: /^Jira, / }));
-
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'connections',
-      focus: { kind: 'tool', tool: 'jira' },
-    });
-  });
-
-  it('splits Accounts in three tabs and says what the page is for', async () => {
-    seed({ hasKey: true, isCalendarRead: true });
-    renderAccounts({ workspace: WORKSPACE });
-
-    await screen.findByRole('heading', { name: 'Accounts' });
-    screen.getByRole('button', { name: 'Help' });
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-      'Providers',
-      'Calendar',
-      'Integrations',
-    ]);
-    openTab({ name: 'Calendar' });
-
-    await within(screen.getByRole('region', { name: 'Calendar' })).findByText(
-      'See your meetings next to your agents. Your calendar is read, never changed.',
-    );
-    expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
-  });
-
-  it('comes back from an integration page to the Integrations tab', async () => {
-    seed({ hasKey: true });
-    const { rerender } = render(
-      <ConnectionsFocusView
-        currentWorkspace={WORKSPACE}
-        focus={{ kind: 'tool', tool: 'linear' }}
-      />,
-    );
-
-    rerender(<ConnectionsFocusView currentWorkspace={WORKSPACE} focus={null} />);
-
-    await screen.findByRole('region', { name: 'Integrations' });
-    expect(screen.getByRole('tab', { name: 'Integrations' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
   });
 });

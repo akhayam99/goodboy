@@ -85,7 +85,7 @@ describe('Linked work record', () => {
   it('keeps the record with one connection line and an external link when disconnected', () => {
     mount();
     screen.getByRole('heading', { name: TASK.title });
-    screen.getByText('Connection lost. Open the record in its provider, or reconnect in Accounts.');
+    screen.getByText('Connect it, and the record loads here.');
     screen.getByRole('button', { name: `Open ${TASK.identifier}` });
     expect(screen.queryByRole('button', { name: `View ${TASK.identifier}` })).toBeNull();
   });

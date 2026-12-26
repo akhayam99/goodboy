@@ -19,6 +19,8 @@ integration_credentials::token_cache!(BitbucketTokenCache);
 
 const API_BASE: &str = "https://api.bitbucket.org/2.0";
 use crate::util::limits::MAX_PAGES;
+
+pub(crate) mod token_proof;
 const PAGE_LEN: u32 = 50;
 
 const AUTH_HINT: &str = "bitbucket rejected the credentials. every call is signed with http basic auth, your atlassian account email in the username slot and an atlassian api token with scopes in the password slot. check that you pasted that kind of token, not one without scopes, and that it grants the account, workspace, repository and pull request scopes";
@@ -151,6 +153,15 @@ struct Credentials<'a> {
     token: &'a str,
 }
 
+impl Credentials<'_> {
+    fn sign(&self, request: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+        if self.email.trim().is_empty() {
+            return request.bearer_auth(self.token);
+        }
+        request.basic_auth(self.email, Some(self.token))
+    }
+}
+
 fn repo_path(base: &str, workspace: &str, repo: &str) -> String {
     format!(
         "{}/repositories/{}/{}",
@@ -245,9 +256,8 @@ async fn get_json<T: serde::de::DeserializeOwned>(
     url: &str,
 ) -> Result<T, BitbucketError> {
     let res = send_retrying(|| {
-        http::client()
-            .get(url)
-            .basic_auth(credentials.email, Some(credentials.token))
+        credentials
+            .sign(http::client().get(url))
             .header("Accept", "application/json")
     })
     .await?;
@@ -269,9 +279,8 @@ async fn get_json_optional<T: serde::de::DeserializeOwned>(
     url: &str,
 ) -> Result<Option<T>, BitbucketError> {
     let res = send_retrying(|| {
-        http::client()
-            .get(url)
-            .basic_auth(credentials.email, Some(credentials.token))
+        credentials
+            .sign(http::client().get(url))
             .header("Accept", "application/json")
     })
     .await?;
@@ -290,9 +299,8 @@ async fn get_json_optional<T: serde::de::DeserializeOwned>(
 }
 
 async fn get_text(credentials: &Credentials<'_>, url: &str) -> Result<String, BitbucketError> {
-    let res = http::client()
-        .get(url)
-        .basic_auth(credentials.email, Some(credentials.token))
+    let res = credentials
+        .sign(http::client().get(url))
         .header("Accept", "text/plain")
         .send()
         .await?;
@@ -311,9 +319,8 @@ async fn send_json<T: serde::de::DeserializeOwned>(
     url: &str,
     body: Option<&Value>,
 ) -> Result<T, BitbucketError> {
-    let mut request = http::client()
-        .request(method, url)
-        .basic_auth(credentials.email, Some(credentials.token))
+    let mut request = credentials
+        .sign(http::client().request(method, url))
         .header("Accept", "application/json");
     if let Some(payload) = body {
         request = request.json(payload);
@@ -334,9 +341,8 @@ async fn send_no_content(
     url: &str,
     body: Option<&Value>,
 ) -> Result<(), BitbucketError> {
-    let mut request = http::client()
-        .request(method, url)
-        .basic_auth(credentials.email, Some(credentials.token))
+    let mut request = credentials
+        .sign(http::client().request(method, url))
         .header("Accept", "application/json");
     if let Some(payload) = body {
         request = request.json(payload);

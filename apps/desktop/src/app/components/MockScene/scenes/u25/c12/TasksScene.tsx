@@ -4,6 +4,7 @@ import { linearIssueCandidate } from '../../../../../../features/integrations/is
 import type { WorkspaceIssueLookup } from '../../../../../../features/integrations/hooks/useWorkspaceIssueLookup';
 import type { LinearIssueComment } from '../../../../../../features/integrations/linear/client';
 import type { InboxRecord } from '../../../../../../features/inbox/types';
+import { WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { IssueScenePane } from './IssueScenePane';
 import { TasksStage } from './TasksStage';
@@ -198,6 +199,7 @@ export const TasksScene = ({ state }: Props) => {
           lookup={
             <InboxLookupGroup
               lookup={LOOKUP}
+              workspaceId={WORKSPACE_ID}
               workspaceName="Harborline"
               selectedKey={null}
               cursorKey={LOOKUP_RECORD.key}

@@ -84,15 +84,15 @@ const providerState = ({ limits, ...params }: StateParams) =>
   });
 
 describe('connectionStateOf, a provider', () => {
-  it('says Signed in, quiet, for a connected CLI', () => {
+  it('says Works, quiet, for a connected CLI', () => {
     expect(providerState({ connection: 'connected' })).toMatchObject({
-      word: 'Signed in',
+      word: 'Works',
       tone: null,
       setupVerb: null,
     });
   });
 
-  it('does not say Signed in for a connected CLI that a run marked down', () => {
+  it('does not say Works for a connected CLI that a run marked down', () => {
     const state = connectionStateOf({
       subject: {
         kind: 'provider',
@@ -107,7 +107,7 @@ describe('connectionStateOf, a provider', () => {
       },
     });
 
-    expect(state.word).not.toBe('Signed in');
+    expect(state.word).not.toBe('Works');
     expect(state.tone).not.toBeNull();
   });
 
@@ -170,7 +170,7 @@ describe('connectionStateOf, a provider', () => {
   it("says Can't check, quiet, for a provider that stopped answering", () => {
     expect(
       providerState({ connection: 'connected', extra: { standing: 'cannot_check' } }),
-    ).toMatchObject({ word: "Can't check", tone: null });
+    ).toMatchObject({ word: "Can't check", tone: null, wordTone: 'neutral' });
   });
 
   it('says Error in red with the reason for a failed probe', () => {
@@ -217,7 +217,9 @@ describe('connectionStateOf, a provider', () => {
 
 describe('connectionStateOf, a tool', () => {
   const toolState = ({ isConnected, hasKey = true, keyCheck }: ToolParams) =>
-    connectionStateOf({ subject: { kind: 'tool', isConnected, hasKey, keyCheck } });
+    connectionStateOf({
+      subject: { kind: 'tool', isConnected, hasKey, keyCheck, endsAt: null, nowMs: NOW },
+    });
 
   it('asks to connect a tool that is not connected', () => {
     expect(toolState({ isConnected: false, keyCheck: null })).toMatchObject({
@@ -233,12 +235,12 @@ describe('connectionStateOf, a tool', () => {
     });
   });
 
-  it('says Connected, quiet, after a good check and for a tool without a key', () => {
+  it('says Works, quiet, after a good check and for a tool without a key', () => {
     expect(
       toolState({ isConnected: true, keyCheck: { status: 'works', checkedAt: NOW } }),
-    ).toMatchObject({ word: 'Connected', tone: null });
+    ).toMatchObject({ word: 'Works', tone: null, wordTone: 'success' });
     expect(toolState({ isConnected: true, hasKey: false, keyCheck: null })).toMatchObject({
-      word: 'Connected',
+      word: 'Works',
       tone: null,
     });
   });

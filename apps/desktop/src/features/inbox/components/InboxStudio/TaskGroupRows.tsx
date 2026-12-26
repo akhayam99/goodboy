@@ -1,23 +1,18 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Button, ListGridGroup, Notice } from '@goodboy/ui';
+import { ListGridGroup } from '@goodboy/ui';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import { useVirtualRows } from '../../../../shared/hooks/useVirtualRows';
 import { TASK_GROUP_CAP, TASK_VIRTUAL_MIN, shownTaskRecords } from '../../shownTaskRecords';
-import type { SourceFailure } from '../../sourceFailureOf';
 import type { InboxProvider, InboxRecord } from '../../types';
 import { InboxRow, inboxOptionId } from './InboxRow';
+import { TaskFailureLine } from './TaskFailureLine';
 import { TaskGroupFoot } from './TaskGroupFoot';
 import { TASK_ROW_HEIGHT } from './taskColumns';
+import type { TaskLine } from './taskLine';
 
 const NO_NEW_KEYS: ReadonlySet<string> = new Set();
 
 const NO_ACTION = (): void => undefined;
-
-export type TaskLine = {
-  readonly key: string;
-  readonly failure: SourceFailure;
-  readonly onAction: () => void;
-};
 
 type Props = {
   readonly label: string;
@@ -110,28 +105,7 @@ export const TaskGroupRows = ({
       lead={
         lines.length === 0
           ? null
-          : lines.map((line) => (
-              <li
-                key={line.key}
-                data-task-failure={line.key}
-                className="col-span-full grid grid-cols-subgrid"
-              >
-                <div className="col-start-2 col-end-[-2] min-w-0">
-                  <Notice
-                    tone="warning"
-                    placement="inline"
-                    role="status"
-                    title={line.failure.title}
-                    detail={line.failure.detail}
-                    actions={
-                      <Button variant="secondary" size="xs" onClick={line.onAction}>
-                        {line.failure.isRefused ? 'Reconnect' : 'Retry'}
-                      </Button>
-                    }
-                  />
-                </div>
-              </li>
-            ))
+          : lines.map((line) => <TaskFailureLine key={line.key} line={line} />)
       }
       foot={foot}
     >
