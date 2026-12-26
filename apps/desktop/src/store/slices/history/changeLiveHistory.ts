@@ -1,6 +1,6 @@
 import { formatError } from '@goodboy/ui';
 import { readLiveHistoryOutcome } from './readLiveHistoryOutcome';
-import { historyDraftReads } from './historyDraftReads';
+import { historyDraftReads } from './draftRead/historyDraftReads';
 import { recordHistoryEvent } from './recordHistoryEvent';
 import { historyThreadSnapshots } from './historyThreadSnapshots';
 import { refreshWorktreeStatuses } from '../../runtime/worktreeStatuses/cache';

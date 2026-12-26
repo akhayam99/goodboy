@@ -373,7 +373,7 @@ describe('live work across every mount of a session', () => {
 
     expect(view.stage()).toMatchObject({
       attention: 'ci-failed',
-      reason: 'PR #31: checks failing',
+      reason: 'PR #31: checks failed',
       otherReasons: ['pr-approved'],
     });
   });
@@ -443,7 +443,7 @@ describe('live work across every mount of a session', () => {
 
     expect(view.stage()).toMatchObject({
       attention: 'ci-failed',
-      reason: 'PR #8: checks failing',
+      reason: 'PR #8: checks failed',
     });
     expect(view.columnOf()).toBe('attention');
     expect(view.needsYou()).toBe(1);

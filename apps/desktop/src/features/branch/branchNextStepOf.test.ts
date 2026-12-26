@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GitDistance, WorktreeStatus } from '@goodboy/types';
-import { branchNextStepOf } from './branchNextStepOf';
+import { branchNextStepOf, branchStartHeaderOf } from './branchNextStepOf';
 
 type StatusParams = {
   readonly ahead: number;
@@ -23,22 +23,22 @@ describe('branchNextStepOf', () => {
     {
       name: 'not pushed',
       status: statusOf({ ahead: 3, behind: 0, upstream: NOT_PUSHED }),
-      expected: { state: 'unpushed', header: 'push', submit: 'primary', unpushed: 3 },
+      expected: { state: 'unpushed', unpushed: 3 },
     },
     {
       name: 'pushed, no pull request',
       status: statusOf({ ahead: 3, behind: 0, upstream: IN_SYNC }),
-      expected: { state: 'pushed', header: null, submit: 'primary', unpushed: 0 },
+      expected: { state: 'pushed', unpushed: 0 },
     },
     {
-      name: 'behind main',
+      name: 'behind main, which is nothing to do',
       status: statusOf({ ahead: 3, behind: 7, upstream: IN_SYNC }),
-      expected: { state: 'behind', header: 'rebase', submit: 'secondary', unpushed: 0 },
+      expected: { state: 'pushed', unpushed: 0 },
     },
     {
       name: 'conflict during a rebase',
       status: statusOf({ ahead: 3, behind: 7, upstream: IN_SYNC, inProgress: 'rebase' }),
-      expected: { state: 'conflict', header: null, submit: null, unpushed: 0 },
+      expected: { state: 'conflict', unpushed: 0 },
     },
   ])('$name', ({ status, expected }) => {
     expect(branchNextStepOf({ status, hasConflictStop: false })).toMatchObject(expected);
@@ -53,13 +53,13 @@ describe('branchNextStepOf', () => {
     expect(step).toMatchObject({ state: 'unpushed', unpushed: 2, isPushed: false });
   });
 
-  it('rebases first when the branch is behind and also has unpushed commits', () => {
+  it('never puts a rebase before the pull request when main moved', () => {
     expect(
       branchNextStepOf({
         status: statusOf({ ahead: 3, behind: 2, upstream: NOT_PUSHED }),
         hasConflictStop: false,
       }),
-    ).toMatchObject({ state: 'behind', header: 'rebase', isPushed: false });
+    ).toMatchObject({ state: 'unpushed', behind: 2, isPushed: false });
   });
 
   it('hides the form while a rebase job stopped on conflicts', () => {
@@ -68,7 +68,7 @@ describe('branchNextStepOf', () => {
         status: statusOf({ ahead: 3, behind: 7, upstream: IN_SYNC }),
         hasConflictStop: true,
       }),
-    ).toMatchObject({ state: 'conflict', submit: null });
+    ).toMatchObject({ state: 'conflict' });
   });
 
   it('offers nothing for a branch with no commit of its own', () => {
@@ -77,18 +77,16 @@ describe('branchNextStepOf', () => {
         status: statusOf({ ahead: 0, behind: 0, upstream: IN_SYNC }),
         hasConflictStop: false,
       }),
-    ).toMatchObject({ state: 'empty', header: null, submit: null });
+    ).toMatchObject({ state: 'empty' });
   });
 
   it('keeps the form while the status is unknown', () => {
     expect(branchNextStepOf({ status: null, hasConflictStop: false })).toMatchObject({
       state: 'unknown',
-      header: null,
-      submit: 'primary',
     });
   });
 
-  it('names a rebased branch that origin also moved as diverged, with the commits to force push', () => {
+  it('names a rebased branch that origin also moved as diverged, with the commits to push', () => {
     const step = branchNextStepOf({
       status: statusOf({ ahead: 5, behind: 0, upstream: { kind: 'known', ahead: 2, behind: 1 } }),
       hasConflictStop: false,
@@ -96,7 +94,6 @@ describe('branchNextStepOf', () => {
 
     expect(step).toMatchObject({
       state: 'unpushed',
-      header: 'push',
       unpushed: 2,
       diverged: { yours: 2, online: 1 },
     });
@@ -109,5 +106,15 @@ describe('branchNextStepOf', () => {
         hasConflictStop: false,
       }).diverged,
     ).toBeNull();
+  });
+
+  it.each([
+    ['unpushed', 'openRequest'],
+    ['pushed', 'openRequest'],
+    ['empty', null],
+    ['conflict', null],
+    ['unknown', null],
+  ] as const)('a branch that is %s leads with %s', (state, header) => {
+    expect(branchStartHeaderOf({ state })).toBe(header);
   });
 });

@@ -44,8 +44,7 @@ reads `Edit commits`.
 - Undo and Redo icon buttons sit in the Commits header. The same actions use ⌘Z and
   ⌘⇧Z while the page is open; text fields keep their own undo. Leaving the page
   clears the edit stack but keeps its backup refs.
-- The existing Force push action updates the online branch separately. While the
-  branch is behind its base, Force push moves to `Branch actions`.
+- `Push` in the Branch header updates the online branch separately.
 
 ## A live edit
 
@@ -107,8 +106,8 @@ drop`, `Before a reword or edit`, worked out by `history_backup_facts`), the
 `Rebase on main` replays the branch on origin with the history engine and runs no
 agent.
 
-1. The engine first predicts the replay in memory. When it conflicts, the button
-   reads `Rebase on main · N conflicts`.
+1. The engine first predicts the replay in memory. When it conflicts, the header says
+   `Resolve N conflicts`, and a press asks at once with the branch untouched.
 2. A clean rebase moves the branch only after the engine checks the result, with a
    backup ref and a push with lease.
 3. A conflict stops the rebase with the branch as it was and asks in the panel

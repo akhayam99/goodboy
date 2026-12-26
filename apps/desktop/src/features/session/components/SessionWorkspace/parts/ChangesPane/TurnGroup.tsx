@@ -1,17 +1,22 @@
 import type { SessionId } from '@goodboy/types';
-import type { ChangeTurn } from '../../../../../file-versions/changeTurnsOf';
+import type { ChangeFile, ChangeTurn } from '../../../../../file-versions/changeTurnsOf';
 import { ChangeRow } from './ChangeRow';
 import { turnNameOf } from '../../../../../file-versions/turnNameOf';
+
+type FileParams = {
+  readonly file: ChangeFile;
+};
 
 type Props = {
   readonly sessionId: SessionId;
   readonly turn: ChangeTurn;
   readonly age: string;
   readonly selectedKey: string | null;
+  readonly isViewed: (params: FileParams) => boolean;
   readonly onSelect: (key: string) => void;
 };
 
-export const TurnGroup = ({ sessionId, turn, age, selectedKey, onSelect }: Props) => (
+export const TurnGroup = ({ sessionId, turn, age, selectedKey, isViewed, onSelect }: Props) => (
   <section aria-label={turnNameOf({ turn })} className="flex flex-col gap-1">
     <h3 className="flex min-w-0 items-baseline gap-2 px-2 text-meta text-foreground">
       <span className="min-w-0 flex-1 truncate">{turnNameOf({ turn })}</span>
@@ -25,6 +30,7 @@ export const TurnGroup = ({ sessionId, turn, age, selectedKey, onSelect }: Props
           file={file}
           turnNumber={turn.number}
           isSelected={file.key === selectedKey}
+          isViewed={isViewed({ file })}
           onSelect={() => onSelect(file.key)}
         />
       ))}

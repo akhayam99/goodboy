@@ -14490,6 +14490,77 @@
       "why": "Here is the session on screen: the answer is about it, never about the whole board."
     },
     {
+      "id": "lead-shown-other-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open the other lead of this session",
+      "plan": [
+        {
+          "cmd": "agent.open",
+          "args": {
+            "agent": {
+              "spoken": "the other lead"
+            }
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A session can hold two Leads: the other one is the one that is not open."
+    },
+    {
+      "id": "lead-shown-model-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "switch this lead to Sonnet 5.6",
+      "plan": [
+        {
+          "cmd": "agent.model",
+          "args": {
+            "agent": {
+              "spoken": "this lead"
+            },
+            "model": {
+              "spoken": "Sonnet 5.6"
+            }
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "This Lead is the one open on screen, whatever its title says."
+    },
+    {
+      "id": "reminder-date-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "remind me on 4th february to send the invoices",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": {
+            "text": "on 4th february to send the invoices"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A day and a month are a date, never the default of tomorrow."
+    },
+    {
+      "id": "reminder-date-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "ricordami il 4 febbraio di mandare le fatture",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": {
+            "text": "il 4 febbraio di mandare le fatture"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "Un giorno e un mese sono una data, mai domani per difetto."
+    },
+    {
       "id": "page-link-en",
       "lang": "en",
       "on": "session:S2",

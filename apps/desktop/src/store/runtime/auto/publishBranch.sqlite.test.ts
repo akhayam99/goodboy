@@ -31,7 +31,7 @@ import {
 } from './testing/runtimeWorld';
 const TYPECHECK: AutoCheckScript = { id: 'typecheck-id', name: 'typecheck' };
 
-const STALE = 'Origin changed. Check again before force pushing.';
+const STALE = 'Origin changed. Check it again, then push.';
 
 const digestOf = (world: RuntimeWorld): string => world.state.ports.autoTurns[1]?.text ?? '';
 

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
   type AgentId,
@@ -10,7 +10,22 @@ import {
 import { anAgent } from '@goodboy/types/testing';
 import type { CancelOutcome } from '../../store/slices/turn/cancelTurnConfirmed';
 import { stopAllMessageOf } from './stopAllMessageOf';
+import { openStorySqlite } from '../../store/storyHarness';
 import { stopAllRunningAgents } from './stopAllRunningAgents';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+beforeEach(async () => {
+  await openStorySqlite();
+});
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-1' });
 const OTHER_SESSION_ID = brandId<SessionId>({ value: 'session-2' });

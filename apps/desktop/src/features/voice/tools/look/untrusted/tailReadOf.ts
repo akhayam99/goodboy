@@ -1,4 +1,5 @@
 import { cleanLinesOf } from './cleanLinesOf';
+import { endThatFitsOf } from './endThatFitsOf';
 import { UNTRUSTED_CAPS } from './untrustedCaps';
 
 type Params = {
@@ -16,8 +17,8 @@ export const tailReadOf = ({ text, lineCount }: Params): Tail => {
   const lines = cleanLinesOf({ text });
   const kept = lines.slice(-lineCount);
   const joined = kept.join('\n');
-  const isCut = joined.length > UNTRUSTED_CAPS.linesChars;
-  const final = isCut ? joined.slice(-UNTRUSTED_CAPS.linesChars) : joined;
+  const final = endThatFitsOf({ text: joined, limit: UNTRUSTED_CAPS.linesChars });
+  const isCut = final.length < joined.length;
   return {
     text: final,
     lineCount: final === '' ? 0 : final.split('\n').length,

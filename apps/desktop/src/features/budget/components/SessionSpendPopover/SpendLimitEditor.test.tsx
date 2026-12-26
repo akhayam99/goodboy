@@ -142,6 +142,19 @@ describe('SpendLimitEditor', () => {
     expect(store.getState().sessionBudgets[AUTO_SEED_SESSION]?.softCapUsd).toBe(2.5);
   });
 
+  it('saves no guess for an amount that reads two ways, and says so in the field', async () => {
+    const user = userEvent.setup();
+    const onDone = renderEditor();
+
+    await user.clear(screen.getByLabelText('Limit in dollars'));
+    await user.type(screen.getByLabelText('Limit in dollars'), '1,000');
+
+    screen.getByText('1,000 can mean 1000 or 1. Write one of the two.');
+    expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(true);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(budgetSets).toHaveLength(0);
+  });
+
   it('removes the limit from the store', async () => {
     const onDone = renderEditor();
 

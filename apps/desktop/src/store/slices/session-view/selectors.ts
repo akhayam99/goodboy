@@ -236,9 +236,10 @@ export const useWorkspaceAttention = ({
     sessions,
     isFilterIgnored: true,
   });
+  const unplaced = useAppStore((state) => state.unplacedSessions);
   return useMemo(() => {
     const items = filteredSessions.flatMap((session) => {
-      const info = infos[session.id];
+      const info = unplaced.has(session.id) ? undefined : infos[session.id];
       return info === undefined ? [] : [{ id: session.id, info }];
     });
     const attention = attentionCountOf({ items });
@@ -256,7 +257,7 @@ export const useWorkspaceAttention = ({
       quietReasons: reasonWordsOf({ items, isCounted: false, counted }),
       countedSessions: waiting?.sessions ?? [],
     };
-  }, [filteredSessions, stages, infos]);
+  }, [filteredSessions, stages, infos, unplaced]);
 };
 
 export const useSessionOrder = ({ workspaceId, sessions }: AttentionParams): SessionOrder => {

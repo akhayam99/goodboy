@@ -111,6 +111,7 @@ const becomeGitlabSession = async (ctx: Ctx): Promise<void> => {
         },
       ],
     },
+    sessionResolveThreads: { ...state.sessionResolveThreads, [ctx.sessionId]: [] },
     mountRequests: { ...state.mountRequests, [mount.mountId]: entry },
     sessionRequests: {
       ...state.sessionRequests,
@@ -134,14 +135,14 @@ const openMergeRequestPage = async (ctx: Ctx): Promise<void> => {
 };
 
 const activity = (): Promise<HTMLElement> =>
-  screen.findByRole('region', { name: 'Activity' }, WAIT);
+  screen.findByRole('region', { name: 'Conversation' }, WAIT);
 
 const selectedBranchTab = (ctx: Ctx): string | undefined =>
   useAppStore.getState().branchTab[ctx.sessionId];
 
 export const GITLAB_PAGE_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'gitlab page: a GitLab branch lands on the Conversation, first of the six sections, with its number',
+    name: 'gitlab page: a GitLab branch lands on the merge request, first of the six sections, with its number',
     covers: ['navigate', 'tab:pr', 'gitlab-page:identity'],
     seed: 'issue',
     open: openMergeRequestPage,
@@ -149,7 +150,7 @@ export const GITLAB_PAGE_ROWS: ReadonlyArray<Row> = [
       await heading(/Stop retried webhooks/);
       await waitFor(() => {
         expect(selectedBranchTab(ctx)).toBe('pr');
-        expect(sectionLabels()[0]).toBe('Conversation');
+        expect(sectionLabels()[0]).toBe('Merge request');
         expect(sectionLabels()).toHaveLength(6);
       }, WAIT);
       expect((await screen.findAllByText(/MR !42/, undefined, WAIT)).length).toBeGreaterThan(0);

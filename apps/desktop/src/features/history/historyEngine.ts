@@ -1,5 +1,6 @@
 import { Channel } from '@tauri-apps/api/core';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
+import { signingErrorOf } from './signingErrorOf';
 import { invokeHistory } from './invokeHistory';
 import type {
   HistoryBackup,
@@ -279,6 +280,8 @@ export const collectHistoryRewrite = async ({
 }: CollectRewriteParams): Promise<HistoryRewriterCheck> =>
   invokeCommand<HistoryRewriterCheck>('history_rewriter_collect', {
     args: { plan: toArgs(plan), copyPath, skipped, keepsCopy, conflictFiles, reviewedHead },
+  }).catch((error: unknown) => {
+    throw signingErrorOf({ error }) ?? error;
   });
 
 export type HistoryCopyGitDirs = {

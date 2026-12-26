@@ -387,7 +387,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
         ...state.summarizerStatus,
         [sessionId]: {
           status: 'error',
-          lastUpdate: now(),
+          lastUpdate: state.summarizerStatus[sessionId]?.lastUpdate ?? null,
           error: pausedLine,
           lastAttempt: { turnInput, turnOutput, workingDir },
         },
@@ -685,7 +685,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
           ...state.summarizerStatus,
           [sessionId]: {
             status: 'error',
-            lastUpdate: now(),
+            lastUpdate: prev?.lastUpdate ?? null,
             error: message,
             lastAttempt: prev?.lastAttempt ?? { turnInput, turnOutput, workingDir },
           },

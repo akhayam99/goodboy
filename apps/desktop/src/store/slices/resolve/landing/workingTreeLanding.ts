@@ -14,7 +14,7 @@ type MarkParams = LandingParams & {
   readonly expectedHead: string;
 };
 
-const settingKeyOf = ({ candidateId }: CandidateParams): string =>
+export const workingTreeLandingKeyOf = ({ candidateId }: CandidateParams): string =>
   `resolve.working_tree_landing.${candidateId}`;
 
 export const markWorkingTreeLanding = async ({
@@ -23,14 +23,18 @@ export const markWorkingTreeLanding = async ({
   expectedHead,
 }: MarkParams): Promise<void> => {
   const status = await readWorktreeStatusNow({ worktreePath, baseBranch: null });
-  await setSetting(tauriDatabase, settingKeyOf({ candidateId }), status?.head ?? expectedHead);
+  await setSetting(
+    tauriDatabase,
+    workingTreeLandingKeyOf({ candidateId }),
+    status?.head ?? expectedHead,
+  );
 };
 
 export const isWorkingTreeLanding = async ({
   candidateId,
   worktreePath,
 }: LandingParams): Promise<boolean> => {
-  const key = settingKeyOf({ candidateId });
+  const key = workingTreeLandingKeyOf({ candidateId });
   const landedOn = await getSetting(tauriDatabase, key);
   if (landedOn === null) {
     return false;

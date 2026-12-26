@@ -58,6 +58,7 @@ export const SESSION_EVICTION = [
   { key: 'mountGithub', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountPrLinks', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountSetupFacts', keyedBy: 'mount', evictOn: 'archive' },
+  { key: 'mountRestoredFiles', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountSelectedPr', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountDetailFailures', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'historyRuns', keyedBy: 'mount', evictOn: 'archive' },
@@ -85,6 +86,7 @@ export const SESSION_EVICTION = [
   { key: 'slotHistory', keyedBy: 'session', evictOn: 'archive' },
   { key: 'slotHistoryCounts', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionSlotsLoad', keyedBy: 'session', evictOn: 'archive' },
+  { key: 'contextUpdatedAt', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerStatus', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerRounds', keyedBy: 'session', evictOn: 'archive' },
   { key: 'summarizerPending', keyedBy: 'session', evictOn: 'archive' },
@@ -93,6 +95,7 @@ export const SESSION_EVICTION = [
   { key: 'sessionDecisions', keyedBy: 'session', evictOn: 'archive' },
   { key: 'sessionDecisionsBaseline', keyedBy: 'session', evictOn: 'archive' },
   { key: 'mountRequests', keyedBy: 'mount', evictOn: 'archive' },
+  { key: 'requestConversations', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'sessionRequests', keyedBy: 'session', evictOn: 'archive' },
   { key: 'reviewDrafts', keyedBy: 'session', evictOn: 'archive' },
   { key: 'reviewSubmission', keyedBy: 'session', evictOn: 'archive' },
@@ -246,6 +249,7 @@ export const NON_SESSION_STATE_KEYS = [
   'workspaceSwitchError',
   'workspaceFactsError',
   'workspaceDetailError',
+  'unplacedSessions',
   'windowPresence',
   'companionStatus',
   'companionPhones',
@@ -511,6 +515,8 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceReplyVoices',
   'voiceReplySpeaking',
   'inboxRecordIndex',
+  'commitPanelMountId',
+  'commitDraft',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 
 type RegisteredKey =

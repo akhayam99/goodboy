@@ -30,6 +30,20 @@ pub(crate) fn is_backup_of(branch: &str, ref_name: &str) -> bool {
 
 pub(super) use crate::util::now_nanos;
 
+pub(super) fn holds_in_backup(cwd: &Path, branch: &str, sha: &str) -> bool {
+    git(
+        cwd,
+        &[
+            "for-each-ref",
+            "--format=%(refname)",
+            "--contains",
+            sha,
+            &backup_namespace(branch),
+        ],
+    )
+    .is_ok_and(|raw| raw.lines().any(|line| is_backup_of(branch, line.trim())))
+}
+
 fn created_at_of(ref_name: &str) -> u64 {
     ref_name
         .rsplit('/')

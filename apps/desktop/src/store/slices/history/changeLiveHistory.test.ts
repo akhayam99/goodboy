@@ -229,7 +229,7 @@ describe('live history through the real store and SQLite', () => {
         }),
     });
     const pending = edit();
-    expect(live()?.isBusy).toBe(true);
+    await vi.waitFor(() => expect(live()?.isBusy).toBe(true));
     await edit();
     release({ kind: 'blocked', reason: 'Acme agent is writing here' });
     await pending;

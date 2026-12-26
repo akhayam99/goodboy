@@ -117,7 +117,7 @@ describe('refreshWorkspaceAttention', () => {
 
     expect(useAppStore.getState().attentionFromDatabase).toEqual({
       [NORTHWIND]: { count: 2, tone: 'warning', reasonWords: ['1 question for you'] },
-      [CASCADIA]: { count: 1, tone: 'danger', reasonWords: ['Checks failing'] },
+      [CASCADIA]: { count: 1, tone: 'danger', reasonWords: ['Checks failed'] },
     });
   });
 

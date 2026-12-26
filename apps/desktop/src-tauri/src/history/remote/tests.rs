@@ -1,4 +1,4 @@
-use super::{commits_only_online, origin_ahead, remote_lease, RemoteLease};
+use super::{commits_lost_by_a_replace, origin_ahead, remote_lease, RemoteLease};
 use crate::history::apply::move_branch_blocking;
 use crate::history::fixtures::{
     branch, commit, fold, git_ok, ledger, picks, plan, run_ok, slug, step, subjects, with_remote,
@@ -605,7 +605,7 @@ fn a_merge_commit_that_exists_only_online_is_listed() {
     git_ok(&b.root, &["fetch", "-q", "origin"]);
     let remote_sha = crate::worktree::resolve_commit(&b.root, "origin/feature").unwrap();
 
-    let listed = commits_only_online(&b.root, &remote_sha).unwrap();
+    let listed = commits_lost_by_a_replace(&b.root, "feature", &remote_sha).unwrap();
 
     assert_eq!(
         listed
@@ -684,4 +684,138 @@ fn a_remote_only_merge_is_listed_by_origin_ahead_and_refused_only_when_bringing_
     assert!(refused
         .to_string()
         .contains("is a merge commit: bring it in by hand"));
+}
+
+fn squash_b_into_a(b: &crate::history::fixtures::Branch, name: &str) -> String {
+    let head = git_ok(&b.root, &["rev-parse", "HEAD"]);
+    let args = plan(
+        &b.root,
+        &b.base,
+        &head,
+        vec![
+            step(&b.a, HistoryVerb::Pick),
+            step(&b.b, HistoryVerb::Squash),
+            step(&b.c, HistoryVerb::Pick),
+        ],
+    );
+    let target = trial(&args, &slug(name), false).unwrap().head.unwrap();
+    move_branch_blocking(&b.root, "feature", &head, &target).unwrap();
+    target
+}
+
+fn lost_subjects(b: &crate::history::fixtures::Branch) -> Vec<String> {
+    origin_ahead(&b.root, "feature", None, None, false)
+        .unwrap()
+        .only_online
+        .into_iter()
+        .map(|commit| commit.subject)
+        .collect()
+}
+
+#[test]
+fn a_squash_of_your_own_commits_loses_nothing_because_a_backup_holds_them() {
+    let (b, _remote) = pushed_branch("only-online-own-squash");
+
+    squash_b_into_a(&b, "only-online-own-squash");
+
+    assert!(lost_subjects(&b).is_empty());
+}
+
+#[test]
+fn a_commit_of_a_teammate_still_counts_after_your_own_squash() {
+    let (b, remote) = pushed_branch("only-online-squash-teammate");
+    let other = b.root.join("other");
+    git_ok(
+        &b.root,
+        &[
+            "clone",
+            "-q",
+            "-b",
+            "feature",
+            remote.to_str().unwrap(),
+            other.to_str().unwrap(),
+        ],
+    );
+    git_ok(&other, &["config", "user.email", "omar@harborline.test"]);
+    git_ok(&other, &["config", "user.name", "omar-t"]);
+    commit(&other, "teammate.txt", "hello\n", "Teammate adds a note");
+    git_ok(&other, &["push", "-q", "origin", "feature"]);
+
+    squash_b_into_a(&b, "only-online-squash-teammate");
+
+    let ahead = origin_ahead(&b.root, "feature", None, None, false).unwrap();
+    assert_eq!(ahead.only_online.len(), 1);
+    assert_eq!(ahead.only_online[0].author, "omar-t");
+}
+
+#[test]
+fn a_teammate_commit_you_squashed_away_counts_even_with_a_backup() {
+    let b = branch("only-online-squashed-teammate");
+    git_ok(
+        &b.root,
+        &[
+            "commit",
+            "--amend",
+            "--no-verify",
+            "--no-edit",
+            "--author=omar-t <omar@harborline.test>",
+        ],
+    );
+    let theirs = git_ok(&b.root, &["rev-parse", "HEAD"]);
+    with_remote(&b);
+    git_ok(&b.root, &["fetch", "-q", "origin"]);
+    let args = plan(
+        &b.root,
+        &b.base,
+        &theirs,
+        vec![
+            step(&b.a, HistoryVerb::Pick),
+            step(&b.b, HistoryVerb::Squash),
+            step(&theirs, HistoryVerb::Squash),
+        ],
+    );
+    let target = trial(&args, &slug("squashed-teammate"), false)
+        .unwrap()
+        .head
+        .unwrap();
+    move_branch_blocking(&b.root, "feature", &theirs, &target).unwrap();
+
+    assert_eq!(lost_subjects(&b), vec!["C adds notes"]);
+}
+
+#[test]
+fn your_own_commit_with_no_backup_counts() {
+    let (b, _remote) = pushed_branch("only-online-no-backup");
+    std::fs::write(b.root.join("notes.txt"), "other notes\n").unwrap();
+    git_ok(
+        &b.root,
+        &["commit", "-a", "--amend", "--no-verify", "--no-edit"],
+    );
+
+    assert_eq!(lost_subjects(&b), vec!["C adds notes"]);
+}
+
+#[test]
+fn a_backup_of_another_branch_does_not_count() {
+    let (b, _remote) = pushed_branch("only-online-other-backup");
+    git_ok(
+        &b.root,
+        &["update-ref", "refs/goodboy/backup/b-6f74686572/1000", &b.c],
+    );
+    std::fs::write(b.root.join("notes.txt"), "other notes\n").unwrap();
+    git_ok(
+        &b.root,
+        &["commit", "-a", "--amend", "--no-verify", "--no-edit"],
+    );
+
+    assert_eq!(lost_subjects(&b), vec!["C adds notes"]);
+}
+
+#[test]
+fn with_no_identity_in_git_every_commit_counts() {
+    let (b, _remote) = pushed_branch("only-online-no-identity");
+    squash_b_into_a(&b, "only-online-no-identity");
+    git_ok(&b.root, &["config", "user.email", ""]);
+
+    assert!(!lost_subjects(&b).is_empty());
 }

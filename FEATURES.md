@@ -98,7 +98,7 @@ The Branch page holds one branch: its pull request, review comments, changed fil
 - **Review sources**: The Review section lists pull request comments and your own notes together.
 - **Run from a comment**: A comment that asks for a rework starts a run instead of a quick fix.
 - **Push fixes and replies**: Finish a review with Push N commits in the Branch header.
-- **Read the code**: Read the branch against its base in Changes, unified or split.
+- **Read the code**: Read the branch against its base in Changes, in one column or two.
 
 [More on review and resolve on the branch page](docs/features/review.md)
 

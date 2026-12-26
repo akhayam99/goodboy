@@ -120,15 +120,24 @@ export const useStoryBring = (): SceneStatus => {
     if (!isReady) {
       return;
     }
-    const timer = window.setInterval(() => {
-      const choose = document.querySelector<HTMLElement>(CHOOSE_FOLDER);
-      if (choose === null) {
+    let isDisposed = false;
+    const choose = async (): Promise<void> => {
+      const isShown = await waitUntil({
+        isDone: () => document.querySelector(CHOOSE_FOLDER) !== null,
+        isCancelled: () => isDisposed,
+      });
+      if (!isShown) {
         return;
       }
-      window.clearInterval(timer);
-      choose.click();
-    }, POLL_MS);
-    return () => window.clearInterval(timer);
+      await waitFrames();
+      if (!isDisposed) {
+        document.querySelector<HTMLElement>(CHOOSE_FOLDER)?.click();
+      }
+    };
+    void choose();
+    return () => {
+      isDisposed = true;
+    };
   }, [isReady]);
 
   useEffect(() => {

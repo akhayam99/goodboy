@@ -1,15 +1,5 @@
 import type { PullRequestPort, PullRequestReviewerGroups } from '@goodboy/core/review-source';
-import type {
-  MountId,
-  PrComment,
-  PrReview,
-  PullRequestState,
-  PullRequestView,
-  SessionId,
-} from '@goodboy/types';
-import type { ChecksSummary } from '../../../integrations/github/checksRollup';
-import { ChecksProperty } from '../../../../shared/components/OverviewRail/ChecksProperty';
-import { PeopleProperty } from './PeopleProperty';
+import type { MountId, PullRequestState, PullRequestView, SessionId } from '@goodboy/types';
 import { ResolvesProperty } from './ResolvesProperty';
 import { ReviewersProperty, type ReviewerRequest } from './ReviewersProperty';
 
@@ -21,9 +11,6 @@ type Props = {
   readonly port: PullRequestPort | null;
   readonly request: ReviewerRequest;
   readonly reviewers: PullRequestReviewerGroups;
-  readonly checks: ChecksSummary | null;
-  readonly comments: ReadonlyArray<PrComment> | null;
-  readonly reviews: ReadonlyArray<Pick<PrReview, 'author' | 'state' | 'body'>>;
   readonly isLoaded: boolean;
   readonly canEdit: boolean;
   readonly onMutated: () => void;
@@ -37,9 +24,6 @@ export const PullRequestProperties = ({
   port,
   request,
   reviewers,
-  checks,
-  comments,
-  reviews,
   isLoaded,
   canEdit,
   onMutated,
@@ -60,13 +44,6 @@ export const PullRequestProperties = ({
       port={port}
       request={request}
       onMutated={onMutated}
-    />
-    <ChecksProperty summary={checks} />
-    <PeopleProperty
-      author={pr.author}
-      bots={reviewers.bots}
-      comments={comments}
-      reviews={reviews}
     />
     <ResolvesProperty
       sessionId={sessionId}

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { DiffComments, DiffThread } from '../../components/DiffView/types';
-import { diffResultsOf } from '../../lib/diffResults';
 import { goneThreadsOf } from '../../lib/goneThreads';
+import { waitingThreadsOf } from '../../lib/waitingThreadsOf';
 import type { ReviewState } from '../useReviewState';
 import type { SessionDiff } from '../useSessionDiff';
 
@@ -22,8 +22,8 @@ type ThreadParams = {
 
 export type ResultJump = {
   readonly comments: DiffComments;
-  readonly label: string;
-  readonly next: () => void;
+  readonly waiting: ReadonlyArray<DiffThread>;
+  readonly goToThread: (params: ThreadParams) => void;
   readonly hasGoneThreads: boolean;
   readonly focusPath: string | null;
   readonly focusThreadId: string | null;
@@ -43,14 +43,13 @@ export const useResultJump = ({ review, diff }: Params): ResultJump => {
     () => goneThreadsOf({ threads, allPaths }).length > 0,
     [allPaths, threads],
   );
-  const results = useMemo(
-    () => diffResultsOf({ threads, paths, isWholeDiff }),
+  const waiting = useMemo(
+    () => waitingThreadsOf({ threads, paths, isWholeDiff }),
     [isWholeDiff, paths, threads],
   );
   const [jump, setJump] = useState<DiffJump | null>(null);
   const jumpRef = useRef(jump);
   jumpRef.current = jump;
-  const cursor = useRef(-1);
 
   const goToThread = useCallback(
     ({ thread }: ThreadParams) => {
@@ -64,17 +63,6 @@ export const useResultJump = ({ review, diff }: Params): ResultJump => {
     },
     [clearFilters, paths, shownFiles],
   );
-
-  const next = useCallback(() => {
-    if (results.threads.length === 0) {
-      return;
-    }
-    cursor.current = (cursor.current + 1) % results.threads.length;
-    const thread = results.threads[cursor.current];
-    if (thread !== undefined) {
-      goToThread({ thread });
-    }
-  }, [goToThread, results.threads]);
 
   const clearDiffFocus = diff.clearFocus;
   const clearFocus = useCallback(() => {
@@ -108,8 +96,8 @@ export const useResultJump = ({ review, diff }: Params): ResultJump => {
 
   return {
     comments,
-    label: results.label,
-    next,
+    waiting,
+    goToThread,
     hasGoneThreads,
     focusPath: jump === null ? diff.focusPath : jump.path,
     focusThreadId: jump === null ? diff.focusThreadId : jump.threadId,

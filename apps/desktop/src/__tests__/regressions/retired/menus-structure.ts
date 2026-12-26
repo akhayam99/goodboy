@@ -12,7 +12,7 @@ export const RETIRED: ReadonlyArray<RetiredName> = [
   {
     id: 'clean-up-menu-label',
     pattern: /^Clean up$/,
-    use: NAMES.deleteLocalBranch,
+    use: NAMES.deleteFolderAndBranch,
     allowedPaths: /sessionCleanupActions/,
   },
 ];

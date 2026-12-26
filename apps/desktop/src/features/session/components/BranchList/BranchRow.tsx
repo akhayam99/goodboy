@@ -77,6 +77,7 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
     fact.projectName,
     fact.request === null ? null : `${fact.request.noun}${fact.request.number}`,
     read === 'reading' ? 'Reading the branch' : stateText,
+    read === 'read' && closedWord === null ? words.behind : null,
     hasDiff ? `${stat.additions} added, ${stat.deletions} removed` : null,
     runsText,
     newRowIds.has(item.id) ? NEW_SINCE : null,

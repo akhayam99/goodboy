@@ -101,7 +101,8 @@ pub(crate) fn branch_merge_state(
     if is_protected_branch(branch, &base) {
         return BranchMergeState::Protected;
     }
-    let Ok(tip_raw) = git(cwd, &["rev-parse", branch]) else {
+    let branch_ref = format!("refs/heads/{branch}");
+    let Ok(tip_raw) = git(cwd, &["rev-parse", "--verify", "--quiet", &branch_ref]) else {
         return BranchMergeState::Unknown;
     };
     let tip = tip_raw.trim().to_string();
@@ -117,12 +118,12 @@ pub(crate) fn branch_merge_state(
             false => BranchMergeState::MergedViaMerge,
         };
     }
-    if is_rebase_merged(cwd, &base_ref, branch) {
+    if is_rebase_merged(cwd, &base_ref, &branch_ref) {
         return BranchMergeState::MergedViaRebase;
     }
     let Ok(raw) = git(
         cwd,
-        &["rev-list", "--count", &format!("{base_ref}..{branch}")],
+        &["rev-list", "--count", &format!("{base_ref}..{branch_ref}")],
     ) else {
         return BranchMergeState::Unknown;
     };

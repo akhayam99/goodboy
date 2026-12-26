@@ -48,6 +48,14 @@ export const reattachableTurn = ({ agent }: { readonly agent: Agent }): Reattach
   return { runId, cursor: { ...cursor, owner: cursor.owner } };
 };
 
+type OwnedParams = Readonly<{
+  agent: Agent;
+}>;
+
+export const isRunOwnedHere = ({ agent }: OwnedParams): boolean =>
+  agent.runId != null &&
+  (isTurnStreamActive({ runId: agent.runId }) || reattachableTurn({ agent }) !== null);
+
 export const reconcileLoadedSessions = async ({
   sessions,
   liveRunIds,
@@ -100,10 +108,7 @@ export const reconcileLoadedAgent = async ({
   if (agent.status !== 'running') {
     return { agent, waiting: null };
   }
-  const isOwnedHere =
-    agent.runId != null &&
-    (isTurnStreamActive({ runId: agent.runId }) || reattachableTurn({ agent }) !== null);
-  if (isOwnedHere) {
+  if (isRunOwnedHere({ agent })) {
     return { agent, waiting: null };
   }
   const launchId = await readLaunchId();

@@ -2,7 +2,7 @@ import type { PullRequestPresentationState } from '../../shared/utils/pullReques
 import type { CheckChainState } from '../../store/slices/agents/selectCheckChain';
 import type { PullRequestNextStep } from './pullRequestNextStepOf';
 
-export type BranchLifecycleStep = 'push' | Exclude<PullRequestNextStep, null> | null;
+export type BranchLifecycleStep = 'openRequest' | Exclude<PullRequestNextStep, null> | null;
 
 export type BranchStepKind =
   | 'answer'
@@ -11,6 +11,8 @@ export type BranchStepKind =
   | 'fixComments'
   | 'suggestRun'
   | 'pushCheckFix'
+  | 'bringIn'
+  | 'commit'
   | 'push'
   | 'publish'
   | 'startCheckFix'
@@ -45,9 +47,11 @@ export type BranchCheckFacts = {
 };
 
 export type BranchPushFacts = {
+  readonly uncommitted?: number;
   readonly isInFlight: boolean;
   readonly failed: number;
   readonly canPush: boolean;
+  readonly canBringIn?: boolean;
   readonly replies: number;
 };
 
@@ -90,13 +94,19 @@ const OPEN_STEP_ORDER = [
   'fixComments',
   'suggestRun',
   'pushCheckFix',
+  'bringIn',
+  'commit',
   'push',
   'publish',
-  'rebase',
+  'resolve',
   'fixChecks',
 ] as const;
 
 type OpenStepKey = (typeof OPEN_STEP_ORDER)[number];
+
+type PushParams = Pick<OpenParams, 'push'>;
+
+const hasUncommitted = ({ push }: PushParams): boolean => (push.uncommitted ?? 0) > 0;
 
 const OPEN_STEP_DUE: Readonly<Record<OpenStepKey, (params: OpenParams) => boolean>> = {
   pushing: ({ push }) => push.isInFlight,
@@ -107,9 +117,11 @@ const OPEN_STEP_DUE: Readonly<Record<OpenStepKey, (params: OpenParams) => boolea
   fixComments: ({ comments }) => comments.fixable > 0,
   suggestRun: ({ comments }) => comments.runSuggested > 0,
   pushCheckFix: ({ checks }) => checks.isFailing && checks.chain === 'fixed-local',
-  push: ({ push }) => push.canPush,
+  bringIn: ({ push }) => push.canBringIn === true,
+  commit: ({ push }) => hasUncommitted({ push }),
+  push: ({ push }) => push.canPush && push.canBringIn !== true,
   publish: ({ push }) => push.replies > 0,
-  rebase: ({ hasConflicts, lifecycle }) => hasConflicts && lifecycle === 'rebase',
+  resolve: ({ hasConflicts, lifecycle }) => hasConflicts && lifecycle === 'resolve',
   fixChecks: ({ checks }) => checks.isFailing && !checks.isAwaitingRun,
 };
 
@@ -122,9 +134,11 @@ const OPEN_STEP_OF: Readonly<Record<OpenStepKey, (params: OpenParams) => BranchS
   fixComments: () => 'fixComments',
   suggestRun: () => 'suggestRun',
   pushCheckFix: () => 'pushCheckFix',
+  bringIn: () => 'bringIn',
+  commit: () => 'commit',
   push: () => 'push',
   publish: () => 'publish',
-  rebase: () => 'rebase',
+  resolve: () => 'resolve',
   fixChecks: ({ checks }) => (checks.chain === 'proposal' ? 'startCheckFix' : 'fixChecks'),
 };
 
@@ -149,7 +163,12 @@ const openStepsOf = ({
   return dueStepsOf({ steps: [...due.map((key) => OPEN_STEP_OF[key](facts)), lifecycle] });
 };
 
-const startStepsOf = ({ lifecycle, comments, checks }: OpenParams): ReadonlyArray<BranchDueStep> =>
+const startStepsOf = ({
+  lifecycle,
+  comments,
+  checks,
+  push,
+}: OpenParams): ReadonlyArray<BranchDueStep> =>
   dueStepsOf({
     steps: [
       comments.questionThreadId !== null ? 'answer' : null,
@@ -157,6 +176,7 @@ const startStepsOf = ({ lifecycle, comments, checks }: OpenParams): ReadonlyArra
       comments.waitingFixes > 0 ? 'apply' : null,
       comments.fixable > 0 ? 'fixComments' : null,
       comments.runSuggested > 0 ? 'suggestRun' : null,
+      hasUncommitted({ push }) ? 'commit' : null,
       lifecycle,
     ],
   });

@@ -327,7 +327,9 @@ keeps them stable.
 - **`isUntrusted`** marks a read of text that came from outside: a check log,
   a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
   `look.transcript`, `look.page`, `look.diff`). After one of them, the loop asks
-  for a yes before every write.
+  for a yes before every write. The one exception is `canRunAfterOutsideText`,
+  set on the theme, the glass look and the zoom commands only.
+  `commandMap.confirmGate.test.ts` lists them.
 - **`hasOutsideTitle`** marks a read that found a title somebody else may have
   written: `look.pullRequest`, `look.session`, `look.tasks` and `look.calendar`
   when they return a pull request, a task or an event. Those titles and the
@@ -369,7 +371,9 @@ codes and control characters, cut to its cap and goes to the model only inside
 `concluded` is one line the app writes itself, with counts and file names and
 never a quoted line, and it is what the thread shows. A source that is missing
 reads as `text` holding the reason and `concluded` starting with `Not available`,
-never as a throw. The caps are in `UNTRUSTED_CAPS`.
+never as a throw. The caps are in `UNTRUSTED_CAPS`. The prompt keeps the first
+`VOICE_LOOP_LIMITS.resultChars` of a read, so `tailReadOf` cuts a log or a chat
+from its start until the end fits.
 
 - `look.checkLog` takes a pull request handle and a check name. It reads the
   lines the PR page already keeps in `checkLogs`, at most 60. When the log was
@@ -379,8 +383,9 @@ never as a throw. The caps are in `UNTRUSTED_CAPS`.
   It reads the scrollback the terminal registers in `terminalText`, or the Rust
   scrollback when the tab is not drawn, last 60 lines. It adds `shell`, the
   state from `terminalWaitOf`, and `question`.
-- `look.transcript` takes an agent handle and reads the last 40 lines of its
-  messages.
+- `look.transcript` takes the handle of an agent or a Lead and reads the last 40
+  lines of its chat from `state.transcripts`, through `transcriptTurnsOf`. A chat
+  that is not in memory is loaded first and stays unread.
 - `look.page` reads the text of the page in the browser panel of the session in
   front, at most 4,000 characters, through `browserHost.pageText`, the call that
   also sends a page to an agent.

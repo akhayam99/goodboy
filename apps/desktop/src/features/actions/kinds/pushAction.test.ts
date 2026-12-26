@@ -69,12 +69,37 @@ describe('the one push action behind mount.push and diff.push', () => {
     expect(diffPush({ overrides })?.label).toBe('Push 2 commits');
   });
 
-  it('says Force push for a diverged branch in both, with the same confirm', () => {
+  it('says Push and asks nothing when only your own old commits are replaced', () => {
     const overrides = { ahead: 2, unpushed: 2, isDiverged: true, onlyOnline: [] };
 
-    expect(mountPush({ overrides })?.label).toBe('Force push 2 commits');
-    expect(diffPush({ overrides })?.label).toBe('Force push 2 commits');
-    expect(mountPush({ overrides })?.confirm?.title).toBe(diffPush({ overrides })?.confirm?.title);
+    expect(mountPush({ overrides })?.label).toBe('Push 2 commits');
+    expect(diffPush({ overrides })?.label).toBe('Push 2 commits');
+    expect(mountPush({ overrides })?.confirm).toBeNull();
+    expect(diffPush({ overrides })?.confirm).toBeNull();
+  });
+
+  it('asks in both, naming the commit, when somebody else would lose one', () => {
+    const overrides = {
+      ahead: 2,
+      unpushed: 2,
+      isDiverged: true,
+      onlyOnline: [{ sha: 'e4', subject: 'Round the fee once', author: 'omar-t' }],
+    };
+
+    for (const push of [mountPush({ overrides }), diffPush({ overrides })]) {
+      expect(push?.confirm).toMatchObject({
+        title: 'Replace the branch on origin and drop 1 commit?',
+        notes: ['Round the fee once'],
+        role: 'danger',
+      });
+    }
+  });
+
+  it('asks in both when origin could not be checked', () => {
+    const overrides = { ahead: 2, unpushed: 2, isDiverged: true, onlyOnline: null };
+
+    expect(mountPush({ overrides })?.confirm?.description).toContain("hasn't checked origin yet");
+    expect(diffPush({ overrides })?.confirm?.description).toContain("hasn't checked origin yet");
   });
 
   it('is offered for a branch with no pull request in both', () => {

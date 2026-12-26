@@ -13,6 +13,7 @@ import type {
 } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { SliceDeps } from '../../slice-types';
+import { shownContextItems } from './shownContextItems';
 import type { ContextItemsState } from './state';
 
 type LoadSessionParams = {
@@ -82,7 +83,10 @@ export const createContextItemsSlice = ({ set, get }: SliceDeps) => ({
     }
     const items = await listSessionContextItems({ db: tauriDatabase, sessionId });
     set((state) => ({
-      sessionContextItems: { ...state.sessionContextItems, [sessionId]: items },
+      sessionContextItems: {
+        ...state.sessionContextItems,
+        [sessionId]: shownContextItems({ items }),
+      },
     }));
   },
 
@@ -92,7 +96,10 @@ export const createContextItemsSlice = ({ set, get }: SliceDeps) => ({
     }
     const items = await listWorkspaceLearnings({ db: tauriDatabase, workspaceId });
     set((state) => ({
-      workspaceLearnings: { ...state.workspaceLearnings, [workspaceId]: items },
+      workspaceLearnings: {
+        ...state.workspaceLearnings,
+        [workspaceId]: shownContextItems({ items }),
+      },
     }));
   },
 
@@ -103,9 +110,15 @@ export const createContextItemsSlice = ({ set, get }: SliceDeps) => ({
       hasWorkspace ? listWorkspaceLearnings({ db: tauriDatabase, workspaceId }) : null,
     ]);
     set((state) => ({
-      sessionContextItems: { ...state.sessionContextItems, [sessionId]: sessionItems },
+      sessionContextItems: {
+        ...state.sessionContextItems,
+        [sessionId]: shownContextItems({ items: sessionItems }),
+      },
       ...(workspaceItems !== null && {
-        workspaceLearnings: { ...state.workspaceLearnings, [workspaceId]: workspaceItems },
+        workspaceLearnings: {
+          ...state.workspaceLearnings,
+          [workspaceId]: shownContextItems({ items: workspaceItems }),
+        },
       }),
     }));
   },

@@ -13,12 +13,12 @@ import {
   GUTTER_FILL,
   LINE_FILL,
   SELECTED_FILL,
-  SELECTED_RAIL,
   SIGN_TEXT,
 } from '../../lib/lineTone';
 import { CodeText } from './CodeText';
 import { DiffBlockRow } from './DiffBlockRow';
 import { HunkHeader } from './HunkHeader';
+import { LineGrid, type LineRange } from './LineGrid';
 import { LineGutter } from './LineGutter';
 
 export type LineSpot = {
@@ -37,7 +37,6 @@ type Props = {
   readonly context: ReturnType<typeof useFileSides>;
   readonly onOpenInEditor: (() => void) | null;
   readonly layout: DiffLayoutMode;
-  readonly wrap: boolean;
   readonly tokens: DiffTokenMap | null;
   readonly visibleLines: number;
   readonly canComment: boolean;
@@ -46,7 +45,9 @@ type Props = {
   readonly blocksAfter: (spot: LineSpot) => ReactNode;
   readonly onPress: (side: DiffCommentSide, line: number, extend: boolean) => void;
   readonly onHover: (side: DiffCommentSide, line: number) => void;
-  readonly onActivate: (side: DiffCommentSide, line: number) => void;
+  readonly onRange: (range: LineRange | null) => void;
+  readonly onComment: (range: LineRange) => void;
+  readonly onLeave: () => void;
 };
 
 type TextParams = {
@@ -58,11 +59,8 @@ type TextParams = {
 const UNIFIED_COLUMNS = 'grid-cols-[48px_48px_16px_minmax(0,1fr)]';
 const SPLIT_COLUMNS = 'grid-cols-[44px_minmax(0,1fr)_44px_minmax(0,1fr)]';
 
-const codeClass = (wrap: boolean): string =>
-  cn(
-    'min-w-0 pr-3 font-mono text-meta leading-5 text-foreground [tab-size:4]',
-    wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'whitespace-pre',
-  );
+const CODE_CLASS =
+  'min-w-0 pr-3 font-mono text-meta leading-5 text-foreground [tab-size:4] whitespace-pre-wrap [overflow-wrap:anywhere]';
 
 const SIGN_CELL = 'select-none text-center font-mono text-meta leading-5';
 
@@ -77,7 +75,6 @@ export const DiffRows = ({
   context,
   onOpenInEditor,
   layout,
-  wrap,
   tokens,
   visibleLines,
   canComment,
@@ -86,10 +83,11 @@ export const DiffRows = ({
   blocksAfter,
   onPress,
   onHover,
-  onActivate,
+  onRange,
+  onComment,
+  onLeave,
 }: Props) => {
   const isSplit = layout === 'split';
-  const effectiveWrap = isSplit || wrap;
   const rows = useMemo(
     () => windowRows({ hunks: file.hunks, gaps: context.gaps, isSplit, visibleLines }),
     [file.hunks, context.gaps, isSplit, visibleLines],
@@ -118,7 +116,6 @@ export const DiffRows = ({
       isSelected={isSelected(side, line)}
       onPress={onPress}
       onHover={onHover}
-      onActivate={onActivate}
     />
   );
 
@@ -149,17 +146,19 @@ export const DiffRows = ({
         side={side}
         rowIndex={nextIndex()}
         isSplit={isSplit}
-        isPinned={!effectiveWrap}
         columns={isSplit ? SPLIT_COLUMNS : UNIFIED_COLUMNS}
       />
     );
   };
 
   return (
-    <div
-      role="grid"
-      aria-label={`Changes in ${file.path}`}
-      className={cn('flex flex-col', !effectiveWrap && 'w-max min-w-full')}
+    <LineGrid
+      label={`Changes in ${file.path}`}
+      canComment={canComment}
+      isSplit={isSplit}
+      onRange={onRange}
+      onComment={onComment}
+      onLeave={onLeave}
     >
       {rows.map((row) => {
         if (row.type === 'gap') {
@@ -196,8 +195,7 @@ export const DiffRows = ({
             (newLine !== null && isRangeCommented('new', newLine));
           const oldBlocks = oldLine === null ? null : blocksAfter({ side: 'old', line: oldLine });
           const newBlocks = newLine === null ? null : blocksAfter({ side: 'new', line: newLine });
-          const gutterFill = selected ? '' : GUTTER_FILL[line.kind];
-          const oldGutterFill = cn(gutterFill, commented && SELECTED_RAIL);
+          const gutterFill = selected ? '' : cn(GUTTER_FILL[line.kind], commented && SELECTED_FILL);
           return (
             <Fragment key={`l${row.hunkIndex}-${row.rowIndex}`}>
               <div
@@ -209,15 +207,14 @@ export const DiffRows = ({
                   UNIFIED_COLUMNS,
                   LINE_FILL[line.kind],
                   selected && SELECTED_FILL,
-                  (selected || commented) && SELECTED_RAIL,
                 )}
               >
-                {gutter('old', oldLine, line.kind === 'del', oldGutterFill)}
+                {gutter('old', oldLine, line.kind === 'del', gutterFill)}
                 {gutter('new', newLine, true, gutterFill)}
                 <div role="gridcell" aria-hidden className={cn(SIGN_CELL, SIGN_TEXT[line.kind])}>
                   {LINE_PREFIX[line.kind]}
                 </div>
-                <div role="gridcell" className={codeClass(effectiveWrap)}>
+                <div role="gridcell" className={CODE_CLASS}>
                   {text({ line, hunkIndex: row.hunkIndex })}
                 </div>
               </div>
@@ -242,15 +239,10 @@ export const DiffRows = ({
           const commented = spot !== null && isRangeCommented(side, spot);
           return (
             <>
-              {gutter(
-                side,
-                spot,
-                true,
-                cn(gutterFill, selected && SELECTED_FILL, (selected || commented) && SELECTED_RAIL),
-              )}
+              {gutter(side, spot, true, cn(gutterFill, (selected || commented) && SELECTED_FILL))}
               <div
                 role="gridcell"
-                className={cn(codeClass(true), 'flex', fill, selected && SELECTED_FILL)}
+                className={cn(CODE_CLASS, 'flex', fill, selected && SELECTED_FILL)}
               >
                 {line === null ? null : (
                   <>
@@ -288,6 +280,6 @@ export const DiffRows = ({
           </Fragment>
         );
       })}
-    </div>
+    </LineGrid>
   );
 };

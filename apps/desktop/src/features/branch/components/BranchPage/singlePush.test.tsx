@@ -102,7 +102,7 @@ const mountReady = async (): Promise<void> => {
   await settle();
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
 
 const bar = (): HTMLElement => screen.getByRole('toolbar', { name: 'Comment actions' });
 

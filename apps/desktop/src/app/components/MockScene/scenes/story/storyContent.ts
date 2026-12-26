@@ -1,3 +1,4 @@
+import { APPLY_WEBHOOK_PATH } from '../brand/contextDiffPatch';
 export const STORY_ISSUE = {
   identifier: 'HBL-412',
   title: 'Retried webhooks post a second credit',
@@ -67,33 +68,15 @@ export const STORY_LEAD = {
 
 export const STORY_REVIEW = {
   prTitle: 'Return the original credit for a repeated webhook',
-  comment:
-    'Please add a regression test that restarts the worker between two deliveries of the same event id.',
-  path: 'test/webhooks/redelivery.test.ts',
-  line: 21,
+  comment: 'Say which event failed before this rethrows.',
+  path: APPLY_WEBHOOK_PATH,
+  line: 29,
   reviewer: 'nadia-p',
   summary:
-    'redelivery.test.ts now restarts the worker between two deliveries of the same event id and expects one credit. The suite passes, and a reply is drafted for nadia-p.',
-  narration: 'Adding a test that restarts the worker between two deliveries of the same event id.',
-  testCommand: 'pnpm vitest run redelivery',
-  testOutput: '7 passed',
+    'applyWebhook.ts now writes the event id and the account to the log before it rethrows. The suite passes.',
+  narration: 'Adding the event id to the log, right before the rethrow.',
+  testCommand: 'pnpm vitest run webhooks',
+  testOutput: '9 passed',
   reply:
-    'Added a regression test that restarts the worker between two deliveries of the same event id. It expects one credit.',
-  diff: [
-    'diff --git a/test/webhooks/redelivery.test.ts b/test/webhooks/redelivery.test.ts',
-    '--- a/test/webhooks/redelivery.test.ts',
-    '+++ b/test/webhooks/redelivery.test.ts',
-    "@@ -18,3 +18,14 @@ describe('redelivery', () => {",
-    "   it('credits once for three deliveries', async () => {",
-    '     expect(await creditsFor(account)).toBe(1);',
-    '   });',
-    '+',
-    "+  it('credits once when the worker restarts between deliveries', async () => {",
-    '+    await deliver(event);',
-    '+    await restartWorker();',
-    '+    await deliver(event);',
-    '+    expect(await creditsFor(account)).toBe(1);',
-    '+  });',
-    ' });',
-  ].join('\n'),
+    'Added one **warn** line with the event id and the account, right before the rethrow. It carries no payload.',
 } as const;

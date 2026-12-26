@@ -239,7 +239,7 @@ describe('main flows on the real store', () => {
     expectNoRenderLoop();
   });
 
-  it('accepts a review comment in Review without talking to GitHub', async () => {
+  it('accepts a review comment in Comments without talking to GitHub', async () => {
     seedResolveScene({ expandedThreadId: EXPANDED_THREAD_ID });
     const acceptResolveQueueItem = vi.fn(async () => undefined);
     const publishConversations = vi.fn(async () => undefined);

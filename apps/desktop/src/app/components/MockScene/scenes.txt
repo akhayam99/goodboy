@@ -163,6 +163,7 @@ branch-files-deep
 branch-files-docked
 branch-lane-chain
 branch-lane-working
+branch-merged
 branch-narrow
 branch-open
 branch-pr-github
@@ -379,7 +380,11 @@ changes-3-files
 changes-3-files-dark
 changes-300-files
 changes-300-files-dark
+changes-300-files-mixed
+changes-commit-refused
 changes-files-all
+changes-folder-writes
+changes-not-committed
 chat-empty-stage
 chat-first-run
 chat-image-bubble
@@ -451,10 +456,13 @@ design-scale
 design-scale-ladders
 diff-comment-answered
 diff-comment-applied
+diff-comment-at-work
 diff-comment-failed
 diff-comment-fix-ready
 diff-comment-gone
 diff-comment-question
+diff-comment-waits
+diff-file-new-since
 diff-gaps
 diff-gaps-expanded
 diff-gaps-toolarge
@@ -513,7 +521,6 @@ field-error
 figma-read-failed
 figma-read-sign-in
 file-actions-header
-file-whole-drawer-split
 file-whole-drawer-unified
 filter-files-focused
 first-lap

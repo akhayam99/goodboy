@@ -227,7 +227,12 @@ pub(crate) fn hash_paths(
         let full = dir.join(rel);
         let metadata = match std::fs::symlink_metadata(&full) {
             Ok(metadata) => metadata,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+                ) =>
+            {
                 found.insert(rel.clone(), None);
                 continue;
             }

@@ -4,9 +4,9 @@ import { useAppStore } from '../../../../store';
 import { CHECK_STATE, NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { NAMES } from '../../../../shared/utils/names';
-import { useAskAgent } from '../useAskAgent';
+import { useFixNow } from '../useFixNow';
 import { useNoteFixes } from '../useNoteFixes';
-import { NOTE_LOCK_REASON, type NoteFix } from '../../lib/noteFixes';
+import type { NoteFix } from '../../lib/noteFixes';
 import type { DiffComments, DiffThread } from '../../components/DiffView/types';
 
 type Params = {
@@ -15,10 +15,13 @@ type Params = {
 
 type ThreadParams = {
   readonly fix: NoteFix;
+  readonly error: string | null;
   readonly sessionId: SessionId;
 };
 
-const threadOf = ({ fix, sessionId }: ThreadParams): DiffThread => {
+const NOT_COMMITTED = 'Applied, not committed';
+
+const threadOf = ({ fix, error, sessionId }: ThreadParams): DiffThread => {
   const { note } = fix;
   const isDone = fix.isClosed || fix.group === 'done';
   return {
@@ -32,16 +35,19 @@ const threadOf = ({ fix, sessionId }: ThreadParams): DiffThread => {
     source: 'note',
     host: null,
     createdAt: note.createdAt,
-    statusLabel: fix.word ?? '',
+    statusLabel:
+      fix.work !== null ? '' : fix.landing === 'files' ? NOT_COMMITTED : (fix.word ?? ''),
     isResolved: isDone,
     fixTarget: { sessionId, threadId: fix.threadId },
     hasResult: fix.hasResult,
     waiting: fix.waiting,
-    canEdit: !isDone && !fix.isLocked && !fix.hasResult,
+    work: fix.work,
+    error,
+    canEdit: !isDone && fix.work === null && !fix.hasResult,
+    canDelete: fix.work === null,
     canRestore: true,
     canReopen: fix.canReopen,
-    actions: [],
-    lockReason: fix.isLocked ? NOTE_LOCK_REASON : null,
+    canUndo: fix.landing !== null,
   };
 };
 
@@ -52,19 +58,27 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
   const editDiffComment = useAppStore((s) => s.editDiffComment);
   const deleteDiffComment = useAppStore((s) => s.deleteDiffComment);
   const restoreDiffComment = useAppStore((s) => s.restoreDiffComment);
+  const undoAppliedFix = useAppStore((s) => s.undoAppliedFix);
   const reportError = useAppStore((s) => s.reportError);
-  const askAgent = useAskAgent({ sessionId });
+  const { fixNow, startErrors } = useFixNow({ sessionId });
   const showToast = useShowToast();
 
   return useMemo<DiffComments>(() => {
     return {
-      threads: fixes.map((fix) => threadOf({ fix, sessionId })),
+      threads: fixes.map((fix) =>
+        threadOf({
+          fix,
+          sessionId,
+          error:
+            fix.state === null || fix.state === 'new' ? (startErrors[fix.note.id] ?? null) : null,
+        }),
+      ),
       submitLabel: NAMES.addComment,
       composerLabel: 'Comment',
       allowFileLevel: true,
       onSubmit: (filePath, anchor, body) =>
         addDiffComment(sessionId, filePath, body, anchor ?? undefined),
-      onAskAgent: askAgent,
+      onFixNow: fixNow,
       onReopen: (id) =>
         void reopenDiffComment(sessionId, id).catch((error: unknown) =>
           reportError({
@@ -74,6 +88,7 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
             sessionId,
           }),
         ),
+      onUndoFix: undoAppliedFix,
       onEdit: (id, body) => editDiffComment(sessionId, id, body),
       onDelete: (id) => {
         const note = fixes.find((fix) => fix.note.id === id)?.note;
@@ -103,7 +118,8 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
     };
   }, [
     addDiffComment,
-    askAgent,
+    fixNow,
+    startErrors,
     deleteDiffComment,
     editDiffComment,
     fixes,
@@ -112,5 +128,6 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
     restoreDiffComment,
     sessionId,
     showToast,
+    undoAppliedFix,
   ]);
 };

@@ -1,257 +1,137 @@
-import { useContext, useEffect, useRef, useState } from 'react';
-import { Trash2 } from '@goodboy/ui/icons';
-import {
-  Button,
-  Chip,
-  ConfirmPopover,
-  FOCUS_RING,
-  cn,
-  ICON_SIZE,
-  OptionalTooltip,
-  ToneBar,
-} from '@goodboy/ui';
-import { formatAge } from '../../../../shared/utils/time/formatAge';
-
-import type { DiffComments, DiffThread } from './types';
-import { THREAD_ACTION_CLASS as ACTION_CLASS } from './threadActionClass';
-import { ThreadActionButton } from './ThreadActionButton';
-import { CommentComposer } from './CommentComposer';
+import { useRef, useState } from 'react';
+import { cn, FOCUS_RING } from '@goodboy/ui';
 import { CommentBody } from '../../../../shared/components/CommentBody';
 import { ThreadReplies } from '../../../../shared/components/ThreadReplies';
-import { repliesLabel } from '../../../../shared/utils/repliesLabel';
-import { ThreadEditComposer } from './ThreadEditComposer';
-import { ThreadFixVerb } from './ThreadFixVerb';
-import { ThreadKindChip } from './ThreadKindChip';
-import { ThreadMetaLine } from './ThreadMetaLine';
-import { ThreadOutdatedChip } from './ThreadOutdatedChip';
-import { ThreadWho } from './ThreadWho';
-import { ThreadVisitHold } from './threadVisitHold';
+import { ThreadWorkLine } from '../../../resolve/ThreadWorkLine';
 import { ThreadCommentResult } from '../../../resolve/ThreadCommentResult';
-import { kindLabelOf } from './threadKind';
 import { useHostThreadVerbs } from '../../hooks/useHostThreadVerbs';
-import { useNow } from '../../../../shared/hooks/useNow';
+import { threadKindLabelOf } from '../../lib/threadKindLabelOf';
+import { useThreadKeys } from '../../hooks/useThreadKeys';
+import { CommentComposer } from './CommentComposer';
+import { ThreadEditComposer } from './ThreadEditComposer';
+import { ThreadFold } from './ThreadFold';
+import { ThreadHead } from './ThreadHead';
+import { ThreadMenu } from './ThreadMenu';
+import { ThreadVerbs } from './ThreadVerbs';
+import { UndoFixButton } from './UndoFixButton';
+import type { DiffComments, DiffThread } from './types';
 
 type Props = {
   readonly thread: DiffThread;
   readonly comments: DiffComments;
 };
 
-type DeleteButtonParams = {
-  readonly onClick: () => void;
-};
-
-const excerpt = (body: string): string => {
-  const line = body.split('\n')[0] ?? '';
-  return line.length > 60 ? `${line.slice(0, 57)}...` : line;
-};
-
 export const CommentThread = ({ thread, comments }: Props) => {
-  const now = useNow(30_000);
-  const [editing, setEditing] = useState(false);
-  const lockReason = thread.lockReason ?? null;
-  const isLocked = lockReason !== null;
-  const replyCount = thread.replies?.length ?? 0;
+  const rootRef = useRef<HTMLElement | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isOpened, setIsOpened] = useState(false);
   const verbs = useHostThreadVerbs({ thread, comments });
-  const ownHold = useRef(new Set<string>());
-  const held = useContext(ThreadVisitHold) ?? ownHold.current;
-  const [, setOpened] = useState(0);
-  const isResolved = thread.isResolved;
-  useEffect(() => {
-    if (!isResolved) {
-      held.add(thread.id);
-    }
-  }, [held, isResolved, thread.id]);
-  const hasResult = thread.hasResult === true && thread.fixTarget !== undefined;
-  const isShownOpen = !isResolved || held.has(thread.id) || editing || verbs.isReplying;
-  const openResult = (): void => {
-    held.add(thread.id);
-    setOpened((count) => count + 1);
-  };
-  const summary = (
-    <>
-      <span className="shrink-0 font-medium">{thread.statusLabel}</span>
-      <span aria-hidden>·</span>
-      <span className="min-w-0 truncate">&ldquo;{excerpt(thread.body)}&rdquo;</span>
-    </>
-  );
+  const keys = useThreadKeys({ rootRef });
+  const { fixTarget, isResolved, replies = [] } = thread;
+  const isReadOnly = comments.isReadOnly === true;
+  const hasResult = thread.hasResult === true && fixTarget !== undefined;
+  const work = thread.work ?? null;
+  const problem = (verbs.isReplying ? null : verbs.error) ?? thread.error ?? null;
+  const label = `${threadKindLabelOf({ thread })} from ${thread.author}`;
 
-  if (!isShownOpen) {
+  if (isResolved && !isOpened && !verbs.isReplying && !isEditing) {
     return (
-      <article
-        aria-label={`${kindLabelOf({ thread })} from ${thread.author}, ${thread.statusLabel.toLowerCase()}`}
-        data-slot="diff-thread"
-        data-thread-id={thread.id}
-        tabIndex={-1}
-        data-thread-state="resolved"
-        data-thread-source={thread.source}
-        className="flex min-w-0 items-center gap-1 rounded-md bg-subtle px-3 py-1 text-chip text-muted-foreground"
-      >
-        <ThreadKindChip thread={thread} />
-        {hasResult ? (
-          <button
-            type="button"
-            aria-expanded={false}
-            className={cn('flex min-w-0 items-center gap-1 rounded-sm text-left', FOCUS_RING)}
-            onClick={openResult}
-          >
-            {summary}
-          </button>
-        ) : (
-          summary
-        )}
-        {(thread.actions ?? []).map((action) => (
-          <span key={action.id} className="flex shrink-0 items-center gap-2">
-            <span aria-hidden>·</span>
-            <ThreadActionButton action={action} />
-          </span>
-        ))}
-        {thread.canReopen && comments.onReopen ? (
-          <>
-            <span aria-hidden>·</span>
-            <button
-              type="button"
-              className={ACTION_CLASS}
-              onClick={() => comments.onReopen?.(thread.id)}
-            >
-              Reopen
-            </button>
-          </>
-        ) : null}
-      </article>
+      <ThreadFold
+        thread={thread}
+        comments={comments}
+        label={`${label}, ${thread.statusLabel.toLowerCase()}`}
+        onOpen={hasResult ? () => setIsOpened(true) : null}
+        onReopen={
+          thread.canReopen && comments.onReopen !== undefined
+            ? () => comments.onReopen?.(thread.id)
+            : null
+        }
+      />
     );
   }
 
-  if (editing && comments.onEdit) {
+  if (isEditing && comments.onEdit !== undefined) {
     return (
       <ThreadEditComposer
         thread={thread}
+        hasPreview={comments.hasPreview === true}
         onEdit={comments.onEdit}
-        onDone={() => setEditing(false)}
+        onDone={() => setIsEditing(false)}
       />
     );
   }
 
-  const deleteButton = ({ onClick }: DeleteButtonParams) => (
-    <OptionalTooltip content={lockReason}>
-      <button type="button" className={ACTION_CLASS} disabled={isLocked} onClick={onClick}>
-        Delete
-      </button>
-    </OptionalTooltip>
-  );
-  const deleteControl =
-    thread.canRestore === true ? (
-      deleteButton({ onClick: () => comments.onDelete?.(thread.id) })
-    ) : (
-      <ConfirmPopover
-        role="danger"
-        icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
-        title="Delete this comment?"
-        description="It's removed from the review."
-        confirmLabel="Delete comment"
-        onConfirm={() => comments.onDelete?.(thread.id)}
-        trigger={({ arm }) => deleteButton({ onClick: arm })}
-      />
-    );
-
   return (
     <article
-      aria-label={`${kindLabelOf({ thread })} from ${thread.author}`}
+      ref={rootRef}
+      aria-label={label}
       data-slot="diff-thread"
       data-thread-id={thread.id}
       tabIndex={-1}
       data-thread-state={isResolved ? 'resolved' : 'open'}
       data-thread-source={thread.source}
-      className="relative flex min-w-0 flex-col gap-2 rounded-md bg-elevated py-2 pl-4 pr-3"
+      onFocus={keys.onFocus}
+      onBlur={keys.onBlur}
+      className={cn('flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default', FOCUS_RING)}
     >
-      <ToneBar tone={thread.tone} density="card" />
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
-        <ThreadWho thread={thread} />
-        <ThreadKindChip thread={thread} />
-        {thread.statusLabel === '' ? null : (
-          <Chip tone={thread.tone} kind="state" bordered={false} label={thread.statusLabel} />
-        )}
-        <ThreadOutdatedChip thread={thread} />
-        <span>{formatAge({ from: thread.createdAt, now })}</span>
-        {replyCount > 0 ? <span>{repliesLabel({ count: replyCount })}</span> : null}
-        <span className="ml-auto flex shrink-0 items-center gap-1">
-          {(thread.actions ?? []).map((action) => (
-            <ThreadActionButton key={action.id} action={action} />
-          ))}
-          {comments.isReadOnly === true ? null : <ThreadFixVerb thread={thread} />}
-          {verbs.canReply ? (
-            <button
-              type="button"
-              className={ACTION_CLASS}
-              aria-expanded={verbs.isReplying}
-              onClick={verbs.openReply}
-            >
-              Reply
-            </button>
-          ) : null}
-          {verbs.canResolve ? (
-            <Button
-              variant="quiet"
-              size="xs"
-              isBusy={verbs.isBusy}
-              busyLabel="Resolving"
-              onClick={verbs.resolve}
-            >
-              Resolve
-            </Button>
-          ) : null}
-          {verbs.canOpenInComments ? (
-            <button type="button" className={ACTION_CLASS} onClick={verbs.openInComments}>
-              Open in Review
-            </button>
-          ) : null}
-          {thread.canEdit && comments.onEdit ? (
-            <button type="button" className={ACTION_CLASS} onClick={() => setEditing(true)}>
-              Edit
-            </button>
-          ) : null}
-          {thread.canReopen && comments.onReopen ? (
-            <button
-              type="button"
-              className={ACTION_CLASS}
-              onClick={() => comments.onReopen?.(thread.id)}
-            >
-              Reopen
-            </button>
-          ) : null}
-          {thread.canDelete !== false && comments.onDelete ? deleteControl : null}
-        </span>
-      </div>
-      <div className="min-w-0">
-        <CommentBody body={thread.body} />
-      </div>
-      {replyCount > 0 ? <ThreadReplies replies={thread.replies ?? []} mode="collapsed" /> : null}
+      <ThreadHead
+        thread={thread}
+        menu={
+          isReadOnly && !verbs.canOpenInComments ? null : (
+            <ThreadMenu
+              thread={thread}
+              onOpenInComments={verbs.canOpenInComments ? verbs.openInComments : null}
+            />
+          )
+        }
+      />
+      <CommentBody body={thread.body} />
+      {replies.length > 0 ? <ThreadReplies replies={replies} mode="collapsed" /> : null}
+      {problem === null ? null : (
+        <p role="alert" className="text-meta text-danger">
+          {problem}
+        </p>
+      )}
+      {work !== null && fixTarget !== undefined ? (
+        <ThreadWorkLine
+          sessionId={fixTarget.sessionId}
+          agentId={work.agentId}
+          isQueued={work.isQueued}
+          onGoToComment={comments.onGoToComment}
+        />
+      ) : null}
+      {hasResult ? (
+        <ThreadCommentResult
+          sessionId={fixTarget.sessionId}
+          threadId={fixTarget.threadId}
+          isActionless={isReadOnly}
+          onGoToComment={comments.onGoToComment}
+          isOnDiff
+        />
+      ) : null}
+      {isResolved ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-tight empty:hidden">
+          <UndoFixButton thread={thread} comments={comments} />
+        </div>
+      ) : null}
       {verbs.isReplying ? (
         <CommentComposer
           label={`Reply to ${thread.author}`}
           submitLabel="Reply"
+          hasPreview
           isBusy={verbs.isBusy}
           error={verbs.error}
           onSubmit={({ body }) => verbs.sendReply(body)}
           onCancel={verbs.cancelReply}
         />
-      ) : null}
-      {!verbs.isReplying && verbs.error !== null ? (
-        <p role="alert" className="text-meta text-danger">
-          {verbs.error}
-        </p>
-      ) : null}
-      <ThreadMetaLine thread={thread} />
-      {hasResult && thread.fixTarget !== undefined ? (
-        <ThreadCommentResult
-          sessionId={thread.fixTarget.sessionId}
-          threadId={thread.fixTarget.threadId}
-          isActionless={comments.isReadOnly === true}
-          onGoToComment={comments.onGoToComment}
-          onShowInDiff={comments.onShowInDiff}
-          canShowInDiff={comments.hasDiffPlace}
+      ) : hasResult || work !== null ? null : (
+        <ThreadVerbs
+          thread={thread}
+          comments={comments}
+          verbs={verbs}
+          onEdit={() => setIsEditing(true)}
         />
-      ) : null}
-      {thread.footer ?? null}
+      )}
     </article>
   );
 };

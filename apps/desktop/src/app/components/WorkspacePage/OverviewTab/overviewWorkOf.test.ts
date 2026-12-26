@@ -73,7 +73,7 @@ describe('overviewWorkOf', () => {
     expect(work.pullRequests[0]).toMatchObject({
       title: 'Speed up the payout export',
       repo: 'payments-api',
-      word: 'Checks running',
+      word: 'Checks run',
     });
     expect(work.byProject[PAYMENTS]).toEqual({ sessions: 1, pullRequests: 1 });
   });

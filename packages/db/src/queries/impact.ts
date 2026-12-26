@@ -5,7 +5,7 @@ import {
   summarizePullRequests,
   type PullRequestOutcomes,
 } from './impact-pull-requests';
-import { readSessionSpend } from './impact-session-spend';
+import { readFirstSpendAt } from './impact-first-spend';
 
 const WINDOW_MS = 30 * 86_400_000;
 
@@ -36,9 +36,7 @@ export type ImpactOverview = {
   readonly medianSessionHours: number | null;
   readonly previousMedianSessionHours: number | null;
   readonly sessions: ReadonlyArray<ImpactSession>;
-  readonly spendUsd: number | null;
   readonly firstSpendAtMs: number | null;
-  readonly spendSessions: ReadonlyArray<ImpactSession>;
 };
 
 export type ResolutionOutcome = {
@@ -323,7 +321,7 @@ export const getImpactOverview = async ({
   windowMs,
 }: ImpactQueryParams): Promise<ImpactOverview> => {
   const bounds = windowBounds({ sinceMs, windowMs });
-  const [current, previous, durations, previousDurations, spend] = await Promise.all([
+  const [current, previous, durations, previousDurations, firstSpendAtMs] = await Promise.all([
     selectOverview({ db, workspaceId, sinceMs, startMs: bounds.currentStart, endMs: null }),
     sinceMs === null
       ? Promise.resolve(null)
@@ -352,7 +350,7 @@ export const getImpactOverview = async ({
           endMs: bounds.previousEnd,
           limit: null,
         }),
-    readSessionSpend({ db, workspaceId, startMs: bounds.currentStart }),
+    readFirstSpendAt({ db, workspaceId, startMs: bounds.currentStart }),
   ]);
   return {
     sessionCount: readCount({ value: current.session_count }),
@@ -372,12 +370,7 @@ export const getImpactOverview = async ({
     sessions: durations
       .slice(0, 5)
       .map((row) => toImpactSession({ row, value: row.duration_hours })),
-    spendUsd: spend.totalUsd,
-    firstSpendAtMs: spend.firstAtMs,
-    spendSessions: spend.rows
-      .filter((row) => row.spend_usd > 0)
-      .slice(0, 5)
-      .map((row) => toImpactSession({ row, value: row.spend_usd })),
+    firstSpendAtMs,
   };
 };
 

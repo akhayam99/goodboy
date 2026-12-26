@@ -138,12 +138,11 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
   const { isolatedCopyPath } = resolvedRoots;
   const isIsolatedTurn = isResolverTurn || rewriterCopy !== null || copyPath !== null;
   const confinedRole = ctx.childTurn?.role ?? ctx.input.confinedRole;
-  const isInPlaceWriter =
-    !isIsolatedTurn &&
-    inPlaceFolders.length > 0 &&
-    (confinedRole === undefined
+  const canWriteFiles =
+    confinedRole === undefined
       ? kindWritesFiles({ kind: turnAgentKind })
-      : isConfinedWriterRole({ role: confinedRole }));
+      : isConfinedWriterRole({ role: confinedRole });
+  const isInPlaceWriter = !isIsolatedTurn && inPlaceFolders.length > 0 && canWriteFiles;
   const writableRoots = isInPlaceWriter
     ? Array.from(
         new Set([
@@ -208,6 +207,7 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
       writableRoots: isReadOnlyAnswer ? [] : writableRoots,
       isolatedCopyPath,
       isReadOnlyAnswer,
+      isFolderWriter: canWriteFiles && !isReadOnlyAnswer,
       hasFolderLease,
       reservedRunId,
       inPlaceCapture,

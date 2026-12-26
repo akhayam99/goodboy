@@ -257,16 +257,16 @@ describe('what the hover card says', () => {
 
   it('says what waits on you in the words of the reason table', () => {
     const view = openCard('Retry policy for 429s');
-    view.getByText('Approved, ready to merge');
+    view.getByText('Ready to merge');
   });
 
   it('agrees with what the board card tells a screen reader', () => {
     mount();
     const described = buttonOf('Retry policy for 429s').getAttribute('aria-describedby') ?? '';
-    expect(document.getElementById(described)?.textContent ?? '').toBe('Approved, ready to merge');
+    expect(document.getElementById(described)?.textContent ?? '').toBe('Ready to merge');
     fireEvent.mouseEnter(rowOf('Retry policy for 429s'));
     rest(500);
-    within(screen.getByTestId('session-hover-card')).getByText('Approved, ready to merge');
+    within(screen.getByTestId('session-hover-card')).getByText('Ready to merge');
   });
 
   it('shows the pull request, its checks, the linked task and the project', () => {
@@ -313,8 +313,8 @@ describe('what the hover card says', () => {
     const view = within(screen.getByTestId('session-hover-card'));
 
     view.getByText('Running');
-    expect(view.getByText('Checks failing').getAttribute('data-attention-line')).toBe('ci-failed');
-    expect(view.getByText('Approved, ready to merge').getAttribute('data-attention-line')).toBe(
+    expect(view.getByText('Checks failed').getAttribute('data-attention-line')).toBe('ci-failed');
+    expect(view.getByText('Ready to merge').getAttribute('data-attention-line')).toBe(
       'pr-approved',
     );
   });
@@ -355,7 +355,7 @@ describe('what the hover card says', () => {
     rest(500);
     const view = within(screen.getByTestId('session-hover-card'));
 
-    view.getByText('Approved, ready to merge');
+    view.getByText('Ready to merge');
     view.getByText('Running pnpm test retry in payments-api');
     expect(view.queryByText('An agent is working')).toBeNull();
   });
@@ -382,8 +382,8 @@ describe('what the hover card says', () => {
     const view = within(screen.getByTestId('session-hover-card'));
 
     view.getByText('Running');
-    view.getByText('Checks failing');
-    view.getByText('Approved, ready to merge');
+    view.getByText('Checks failed');
+    view.getByText('Ready to merge');
     expect(view.queryByText('An agent is working')).toBeNull();
   });
 

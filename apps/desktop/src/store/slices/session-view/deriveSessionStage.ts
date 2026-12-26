@@ -65,12 +65,12 @@ const REASON_TEXT: Record<SessionAttentionReason, (params: ReasonTextParams) => 
     openQuestionCount === 1 ? '1 open question' : `${openQuestionCount} open questions`,
   'fix-needs-you': ({ fixNeedsYouCount, noteNeedsYouCount }) =>
     needsYouWords({ comments: fixNeedsYouCount, notes: noteNeedsYouCount }),
-  'ci-failed': ({ label }) => `${label}: checks failing`,
+  'ci-failed': ({ label }) => `${label}: checks failed`,
   'changes-requested': ({ label }) => `${label}: changes requested`,
   'fix-couldnt-fix': ({ fixCouldntFixCount, noteCouldntFixCount }) =>
     couldntFixWords({ comments: fixCouldntFixCount, notes: noteCouldntFixCount }),
   'pr-queued': ({ label }) => `${label} in the merge queue`,
-  'pr-approved': ({ label }) => `${label} approved, ready to merge`,
+  'pr-approved': ({ label }) => `${label} is ready to merge`,
   'unread-reply': () => 'Unread reply',
   'run-stopped': ({ stoppedRunWord }) =>
     stoppedRunWord ?? ATTENTION_REASON_META['run-stopped'].words,
@@ -280,7 +280,7 @@ const deriveStage = (params: Params): StageWithoutRequest => {
   if (pr.checks === 'pending') {
     return {
       stage: 'review',
-      reason: `${label}: checks running`,
+      reason: `${label}: checks run`,
       shortReason: '',
       attention: null,
     };

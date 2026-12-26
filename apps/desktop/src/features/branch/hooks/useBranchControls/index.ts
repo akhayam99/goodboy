@@ -7,12 +7,15 @@ import type {
   PullRequestState,
   SessionId,
 } from '@goodboy/types';
+import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { branchPushFactsOf } from '../../../../shared/lib/branchPushState';
 import { mainBehindOf } from '../../../../shared/lib/gitStatus';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
 import { selectMountForPath } from '../../../../store/slices/project-mounts/selectors';
 import { isMountRequestMerged } from '../../../../store/slices/project-mounts/mountRowModel';
+import type { OnlineCommit } from '../../../../store/runtime/worktreeStatuses/onlyOnline';
+import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import {
   DIFF_CHANGE_BASE_EVENT,
@@ -40,6 +43,7 @@ import {
   type BranchPrimary,
   type BranchNextStep,
   type BranchReviewCounts,
+  type BranchStepVerbs,
 } from '../../branchPrimary';
 import {
   NO_COMMENT_FACTS,
@@ -47,12 +51,18 @@ import {
   type BranchStep,
   type BranchStepComments,
 } from '../../branchStepOf';
+import { branchPlace } from '../../../../store/slices/navigation/place';
+import { folderWriterOf } from '../../folderWriterOf';
+import { uncommittedCountOf } from '../../uncommittedCountOf';
 import { hasRemovedMergedMountOf } from '../../hasRemovedMergedMountOf';
 import type { PullRequestPresentationState } from '../../../../shared/utils/pullRequestPresentation';
 import { openFixComments } from '../../../../store/slices/resolve/openFixComments';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
+import { fixCommentsAgentName } from '../../../resolve/fixCommentsAgentName';
 import { openReviewComment } from '../../../resolve/openReviewComment';
 import { REVIEW_BULK_LABEL, bulkAcceptFailureLine } from '../../../resolve/reviewBulkCopy';
+import { startFixes } from '../../../resolve/startFixes';
+import { useOnlyOnline } from '../useOnlyOnline';
 import { useBranchCheckStep, type BranchCheckWork } from '../useBranchCheckStep';
 
 type Params = {
@@ -73,6 +83,15 @@ const NO_FACTS: Pick<PullRequestFacts, 'checks' | 'hasConflicts'> = {
   checks: 'none',
   hasConflicts: false,
 };
+
+const SAID_ON_PAGE: ReadonlySet<string> = new Set([
+  'pullRequest.mergeWhenGreen',
+  'diff.removeWorktree',
+]);
+
+const NO_PATHS: ReadonlyArray<string> = [];
+
+const NO_ONLINE: ReadonlyArray<OnlineCommit> = [];
 
 const NO_COMMENTS: BranchStepComments = {
   facts: NO_COMMENT_FACTS,
@@ -96,10 +115,20 @@ export type BranchControls = {
   readonly steps: ReadonlyArray<BranchDueStep>;
   readonly step: BranchStep;
   readonly checkWork: BranchCheckWork;
+  readonly isAwaitingRun: boolean;
+  readonly conflictFiles: number;
+  readonly conflictPaths: ReadonlyArray<string>;
+  readonly isFitting: boolean;
+  readonly byStep: BranchStepVerbs;
+  readonly onlineCommits: ReadonlyArray<OnlineCommit>;
+  readonly uncommitted: number;
+  readonly isCommitting: boolean;
   readonly primary: BranchPrimary | null;
   readonly secondary: BranchPrimary | null;
   readonly press: (action: BranchPrimary) => void;
   readonly pushFromMenu: () => void;
+  readonly chooseComments: (() => void) | null;
+  readonly fixError: string | null;
   readonly controlsOf: (action: BranchPrimary) => ActionControls | null;
   readonly hasOpenRebaseStop: boolean;
   readonly rebaseWork: MountGitWork | null;
@@ -164,6 +193,13 @@ export const useBranchControls = ({
     isEnabled: worktreePath !== null && canRebase && !rebase.isRunning,
   });
   const conflictCount = prediction?.conflictFiles.length ?? 0;
+  const workspaceId = useAppStore(
+    (state) => sessionById(state.sessions, sessionId)?.workspaceId ?? null,
+  );
+  const onlyOnline = useOnlyOnline({
+    ...{ mountId, worktreePath, workspaceId, projectId },
+    status: diff.status,
+  });
 
   const diffTarget = useMemo<DiffActionTarget | null>(
     () =>
@@ -177,8 +213,19 @@ export const useBranchControls = ({
             remoteKind,
             patch: diff.patch,
             rebaseConflicts: conflictCount,
+            hasHostConflict: facts.hasConflicts,
+            onlyOnline,
           },
-    [conflictCount, diff.patch, diff.status, remoteKind, sessionId, worktreePath],
+    [
+      conflictCount,
+      facts.hasConflicts,
+      onlyOnline,
+      diff.patch,
+      diff.status,
+      remoteKind,
+      sessionId,
+      worktreePath,
+    ],
   );
   const pullRequestTarget = useMemo<PullRequestActionTarget>(
     () => ({
@@ -238,6 +285,19 @@ export const useBranchControls = ({
   const clearReviewSelection = useAppStore((s) => s.clearReviewSelection);
   const reportError = useAppStore((s) => s.reportError);
   const [busyStepId, setBusyStepId] = useState<string | null>(null);
+  const [fixError, setFixError] = useState<string | null>(null);
+  const chooseComments = useCallback(
+    () => openFixComments({ openDrawer, sessionId, mountId, threadIds: comments.fixableThreadIds }),
+    [comments.fixableThreadIds, mountId, openDrawer, sessionId],
+  );
+
+  const openCommitPanel = useAppStore((s) => s.openCommitPanel);
+  const isCommitting = useAppStore((s) => mountId !== null && s.commitPanelMountId === mountId);
+  const setPullRequestMode = useAppStore((s) => s.setPullRequestMode);
+  const isFolderBusy = useAppStore(
+    (s) => mountId !== null && folderWriterOf({ state: s, sessionId, mountId }) !== null,
+  );
+  const uncommitted = uncommittedCountOf({ status: diff.status, isFolderBusy });
 
   const actions = useMemo(
     () =>
@@ -251,15 +311,17 @@ export const useBranchControls = ({
         checkNote: checkStep.note,
         hasPullRequest: pr !== null && !isRequestMerged,
         state,
-        nextStep,
+        nextStep: nextStep === 'openRequest' && conflictCount > 0 ? 'resolve' : nextStep,
         hasConflicts: facts.hasConflicts,
         hasOpenRebaseStop,
         mergeLabel,
+        uncommitted,
       }),
     [
       checkStep.facts,
       checkStep.note,
       comments.facts,
+      conflictCount,
       diffControls.actions,
       facts.hasConflicts,
       hasOpenRebaseStop,
@@ -271,6 +333,7 @@ export const useBranchControls = ({
       review,
       sessionControls.actions,
       state,
+      uncommitted,
     ],
   );
   const primary =
@@ -340,12 +403,27 @@ export const useBranchControls = ({
         return;
       }
       if (actionId === BRANCH_STEP_ID.fixComments) {
-        openFixComments({
-          openDrawer,
-          sessionId,
-          mountId,
-          threadIds: comments.fixableThreadIds,
-        });
+        setFixError(null);
+        try {
+          await startFixes({
+            ...{ getState: useAppStore.getState, sessionId, mountId },
+            threadIds: comments.fixableThreadIds,
+            name: fixCommentsAgentName({ count: comments.fixableThreadIds.length }),
+          });
+        } catch (error: unknown) {
+          setFixError(formatError(error));
+        }
+        return;
+      }
+      if (actionId === BRANCH_STEP_ID.commit) {
+        if (mountId !== null) {
+          setPullRequestMode({ sessionId, mode: 'overview' });
+          openCommitPanel({ mountId });
+          navigate({
+            to: branchPlace({ sessionId, mountPath: worktreePath, tab: 'files' }),
+            mode: 'replace',
+          });
+        }
         return;
       }
       if (actionId === BRANCH_STEP_ID.suggestRun) {
@@ -372,8 +450,9 @@ export const useBranchControls = ({
       mountId,
       navigate,
       openCommentRunStart,
-      openDrawer,
+      openCommitPanel,
       sessionId,
+      setPullRequestMode,
       worktreePath,
     ],
   );
@@ -399,7 +478,10 @@ export const useBranchControls = ({
         });
         return;
       }
-      controlsOf(action)?.trigger({ actionId: action.actionId });
+      controlsOf(action)?.trigger({
+        actionId: action.actionId,
+        isSaidOnPage: SAID_ON_PAGE.has(action.actionId),
+      });
     },
     [busyStepId, controlsOf, runStep, sessionId],
   );
@@ -424,10 +506,20 @@ export const useBranchControls = ({
     steps,
     step,
     checkWork: checkStep.work,
+    isAwaitingRun: checkStep.facts.isAwaitingRun,
+    conflictFiles: conflictCount,
+    conflictPaths: prediction?.conflictFiles ?? NO_PATHS,
+    isFitting: behind === 0 || prediction?.isClean === true,
+    byStep: actions.byStep,
+    onlineCommits: onlyOnline ?? NO_ONLINE,
     primary,
     secondary,
     press,
     pushFromMenu,
+    chooseComments: comments.fixableThreadIds.length === 0 ? null : chooseComments,
+    fixError,
+    uncommitted,
+    isCommitting,
     controlsOf,
     hasOpenRebaseStop,
     rebaseWork,

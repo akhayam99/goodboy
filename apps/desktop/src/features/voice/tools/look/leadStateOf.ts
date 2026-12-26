@@ -1,16 +1,18 @@
-import type { IndexEntry } from '../../../commands/resolve/indexEntry';
+import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
+import { leadWordOf, type LeadWord } from './leadWordOf';
 
 type Params = {
-  readonly leads: ReadonlyArray<IndexEntry>;
-  readonly sessionId: string;
+  readonly views: ReadonlyArray<AutoTreeView>;
 };
 
-export type LeadState = 'working' | 'finished';
+const RESTING: ReadonlySet<LeadWord> = new Set<LeadWord>([
+  'idle, its last turn is done',
+  'finished',
+]);
 
-export const leadStateOf = ({ leads, sessionId }: Params): LeadState | null => {
-  const here = leads.filter((entry) => entry.sessionId === sessionId);
-  if (here.length === 0) {
-    return null;
-  }
-  return here.some((entry) => entry.isLive === true) ? 'working' : 'finished';
+export const leadStateOf = ({ views }: Params): LeadWord | null => {
+  const words = [...views]
+    .sort((left, right) => right.tree.updatedAt - left.tree.updatedAt)
+    .map((view) => leadWordOf({ view }));
+  return words.find((word) => !RESTING.has(word)) ?? words[0] ?? null;
 };

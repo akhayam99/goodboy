@@ -29,9 +29,11 @@ follows a moved branch only while the working copy is on the same branch and
 that branch still holds the head the fix was made on. A comment is marked fixed
 with a commit only after that commit is reachable from the local branch head;
 it is on the remote after you push, so push first and post the reply after. A
-run that carries a note lands in your working tree instead, uncommitted: every
-thread of that run reads **Applied to your working tree, not committed yet**,
-names no commit and posts no reply until you commit. Before the apply, a ready
+run that carries a note starts from your files as they are. With nothing open in the
+folder it lands as commits, each with the subject and the author of the fix. With
+something open it lands in your files, uncommitted: every thread of that run reads
+**Applied to your working tree, not committed yet**, names no commit and posts no
+reply until you commit. Before the apply, a ready
 fix still reads Fixed in with the sha of the fix you are reviewing, which opens
 in Changes. If the fix no longer applies, the pick is aborted and the branch
 stays as it was. The thread stays open, the fix stays ready, and the row says in
@@ -47,26 +49,26 @@ the thread fails so that Fix it again starts a run on the current head.
 
 ## Starting a fix run
 
-Every start goes through `startBatch`: `Fix` on a comment nobody started, `F` on
-the focused row, the `Fix N` line, the Overview card or the board card. Every
-door shares one set, the fixable comments: open plus failed (`isFixableThread`,
+Every start goes through `startBatch`. Every door shares one set, the fixable comments: open plus failed (`isFixableThread`,
 `features/resolve/fixableComments.ts`). A comment that needs you is answered,
 never relaunched, and a failed push is retried from the push. Opening Review
 never starts an agent.
 
+`Fix` on one comment and `Fix N comments` in the Branch header start at once,
+where you are (`startFixes`). No page changes and no panel opens. Asked from the
+palette, a menu or by voice, a toast says that it started. The Overview card, the
+board card and the selection bar of Review open the drawer first.
+
 ### The Fix comments drawer
 
-`Fix` opens the **Fix comments** drawer (kind `fix-comments`, side tier, never a
-dialog; `openFixComments`). The page does not move, and the open comment stays
-selected.
+The **Fix comments** drawer (kind `fix-comments`, side tier, never a dialog;
+`openFixComments`) is where you choose the comments, the model and a hint.
 
-- It lists every open comment, host threads and notes together, grouped by file,
-  with the same filters as Comments. The comments that opened it start checked.
+- It lists every open comment, host threads and notes together, grouped by file.
+  The comments that opened it start checked.
 - The model chip opens the shared picker for the resolver role.
-- `Analyze only` runs the resolver in `propose` mode: it edits nothing on the
-  branch and keeps its changes as proposals (`recordResolveAttempt`). `Start fix
-for N` is the `apply` mode. The choice is `ResolveLaunchChoice.mode`, `apply`
-  when absent, so older batches and callers are unchanged.
+- Every start changes nothing on your branch until you press Apply. Old batches
+  saved with `mode: 'propose'` are still read.
 - The commit style has no control here: it comes from the settings or the last
   batch.
 - The choice is saved on the batch and on every attempt (`launch_choice_json`),
@@ -78,14 +80,14 @@ launch on a comment of an earlier batch is spawned with that resolver's
 
 A start from another page needs no window event. `requestReview` with a `fix`
 request writes a pending launch into the `review-launch` slice
-(`reviewLaunchRequests`), and the Comments tab consumes it when it mounts.
+(`reviewLaunchRequests`), and the Review tab consumes it when it mounts.
 
 ### One agent, one copy
 
 A fix run is one agent in its own copy of the branch, so it never fights the
-branch you are on. Up to four runs go at a time (the session limit), and the
-rest wait with `Waiting for a free slot`. Answering a question, retrying a
-comment and typing in the transcript all continue the same agent in the same
+branch you are on. One run works at a time on a branch (`laneHolderOf`), and the
+next one waits, then starts by itself. Runs on two branches go side by side.
+Answering a question, retrying a comment and typing in the transcript all continue the same agent in the same
 copy; Start over is the one way to a new agent.
 
 ## Model and retries
@@ -109,16 +111,16 @@ session pick or the role default). `…` holds **Try another model** (the
 hint**, Reply, Skip and Open transcript. Earlier attempts fold into one line
 that opens to their reasons.
 
-A failed delivery after the run has no button on the comment: the Branch header
-reads `Retry N`, and its push result offers `Sync and retry`. The comment keeps
+When a push fails, the Branch header and the open comment read `Retry push`. When
+origin moved, the push result offers `Sync and retry`. The comment keeps
 `Open` on the host when Goodboy could not confirm the reply landed.
 
 ## Bulk actions
 
-Each bulk action on the Comments tab is a single store action.
+Each bulk action on the Review tab is a single store action.
 
-- With no run (`fixRunOf` finds no launch with a live comment), the line under
-  the tabs offers `Fix N` on the fixable set.
+- With no run (`fixRunOf` finds no launch with a live comment), the Branch
+  header offers `Fix N comments` on the fixable set.
 - With a run, `RunStatusBulkActions` sits at the end of the comments bar, and
   `bulkRunOf` hands it that run's entries.
 - `Use the recommended answers (N)`, for two or more open questions with a
@@ -133,6 +135,12 @@ answers` calls `answerQuestions` once for the launch, on the same agent.
   accept. It registers one undo operation, so `N accepted · Undo` and Cmd+Z
   (`app.undo`) revert the whole batch while the comments are approved and not
   pushed.
+- **Undo of one applied fix** (`undoAppliedFix`) takes the lines back in git first, then
+  makes the fix ready again and its comment open in one transaction
+  (`undoResolveFix`). Fixes that landed together go back together
+  (`landingRecord`). It refuses, with the reason, once you changed those lines, committed
+  them or pushed them. A comment fix picked onto the branch has no such undo: its Undo
+  reopens the comment and leaves the commit.
 
 Push stays the only push.
 
@@ -140,7 +148,7 @@ Push stays the only push.
 
 Nothing reaches GitHub until you push, with one exception: a reply-only answer is
 posted the moment you accept it when no accepted fix is waiting to push. With a
-fix waiting it goes out with the push, and `Post reply now` posts it at once.
+fix waiting it goes out with the push, and `Publish reply` posts it at once.
 
 ### Push
 
@@ -155,7 +163,7 @@ fix with the earlier commits it carries.
 - A partial push says how many landed, marks the comment that did not with its
   reason, and offers `Retry push for N`.
 
-When the push failed because origin moved, `Sync and try again` asks first, then
+When the push failed because origin moved, `Sync and retry` asks first, then
 fetches origin, rebases the branch's unpushed commits on it in a copy without
 pushing, and checks the push again. If they conflict with the new commits it
 stops and says so, and the branch stays as it was.

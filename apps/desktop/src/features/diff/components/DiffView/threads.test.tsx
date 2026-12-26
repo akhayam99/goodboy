@@ -119,33 +119,32 @@ const hostCard = (): HTMLElement =>
   screen.getByRole('article', { name: /^On GitHub from Cascadia Ops/ });
 
 describe('a note and a host thread on one file', () => {
-  it('draw different chips and are both reachable by role', () => {
+  it('say where a host thread lives, and are both reachable by role', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([NOTE, HOST])} />);
 
-    expect(within(noteCard()).queryByText('Draft')).toBeNull();
-    expect(within(hostCard()).getByText('On GitHub')).toBeDefined();
-    expect(within(noteCard()).queryByText('On GitHub')).toBeNull();
-    expect(within(hostCard()).queryByText('Draft')).toBeNull();
-    expect(within(hostCard()).getByText('Open')).toBeDefined();
+    within(hostCard()).getByText(/ on GitHub$/);
+    expect(within(noteCard()).queryByText(/GitHub/)).toBeNull();
+    expect(noteCard().querySelectorAll('[data-slot="chip"]')).toHaveLength(0);
+    expect(hostCard().querySelectorAll('[data-slot="chip"]')).toHaveLength(0);
   });
 
-  it('give a note Edit and Delete and no Close, Reply, Resolve or Open in Review', () => {
+  it('give a note Edit and Delete and no Close, Reply, Resolve or Open in Comments', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([NOTE])} />);
 
     const card = noteCard();
     for (const name of ['Edit', 'Delete']) {
       expect(within(card).getByRole('button', { name })).toBeDefined();
     }
-    for (const name of ['Close comment', 'Reply', 'Resolve', 'Open in Review']) {
+    for (const name of ['Close comment', 'Reply', 'Resolve', 'Open in Comments']) {
       expect(within(card).queryByRole('button', { name })).toBeNull();
     }
   });
 
-  it('give a host thread Reply, Resolve and Open in Review and no Edit, Close or Delete', () => {
+  it('give a host thread Reply, Resolve and Open in Comments and no Edit, Close or Delete', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([HOST])} />);
 
     const card = hostCard();
-    for (const name of ['Reply', 'Resolve', 'Open in Review']) {
+    for (const name of ['Reply', 'Resolve', 'Open in Comments']) {
       expect(within(card).getByRole('button', { name })).toBeDefined();
     }
     for (const name of ['Edit', 'Close comment', 'Delete']) {
@@ -153,11 +152,10 @@ describe('a note and a host thread on one file', () => {
     }
   });
 
-  it('say how many replies a host thread has and show them', () => {
+  it('show the replies of a host thread', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([HOST])} />);
 
     const card = hostCard();
-    expect(within(card).getByText('2 replies')).toBeDefined();
     const replies = within(card).getByRole('list', { name: 'Replies' });
     expect(within(replies).getAllByRole('listitem')).toHaveLength(2);
     expect(within(replies).getByText(/the credit note needs the extra line/)).toBeDefined();
@@ -173,24 +171,27 @@ describe('a host thread whose line left the diff', () => {
     statusLabel: 'Open',
   };
 
-  it('shows as outdated above the first line of its file', () => {
+  it('folds at the end of its file, and one press shows it', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([GONE])} />);
 
+    expect(screen.queryByRole('article')).toBeNull();
+    showGone();
     const card = hostCard();
-    within(card).getByText('Outdated');
     const body = card.closest('[data-slot="diff-file-body"]');
-    expect(body?.firstElementChild?.contains(card)).toBe(true);
+    expect(body?.lastElementChild?.contains(card)).toBe(true);
   });
 
   it('stays on its line while the line is still in the diff', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([HOST])} />);
 
-    expect(within(hostCard()).queryByText('Outdated')).toBeNull();
+    expect(hostCard()).toBeDefined();
+    expect(screen.queryByText(/lines that are gone/)).toBeNull();
   });
 
   it('keeps Reply and Resolve on an outdated thread', () => {
     renderWithMenu(<DiffView files={[FILE]} comments={commentsWith([GONE])} />);
 
+    showGone();
     const card = hostCard();
     within(card).getByRole('button', { name: 'Reply' });
     within(card).getByRole('button', { name: 'Resolve' });
@@ -237,11 +238,11 @@ describe('a host thread in Files', () => {
     await waitFor(() => expect(comments.onResolve).toHaveBeenCalledWith('review:PRRT_1'));
   });
 
-  it('opens its thread in Review', () => {
+  it('opens its thread in Comments', () => {
     const comments = commentsWith([HOST]);
     renderWithMenu(<DiffView files={[FILE]} comments={comments} />);
 
-    fireEvent.click(within(hostCard()).getByRole('button', { name: 'Open in Review' }));
+    fireEvent.click(within(hostCard()).getByRole('button', { name: 'Open in Comments' }));
 
     expect(comments.onOpenInComments).toHaveBeenCalledWith('review:PRRT_1');
   });
@@ -256,7 +257,7 @@ describe('a host thread in Files', () => {
 
     expect(within(hostCard()).queryByRole('button', { name: 'Reply' })).toBeNull();
     expect(within(hostCard()).queryByRole('button', { name: 'Resolve' })).toBeNull();
-    expect(within(hostCard()).getByRole('button', { name: 'Open in Review' })).toBeDefined();
+    expect(within(hostCard()).getByRole('button', { name: 'Open in Comments' })).toBeDefined();
   });
 
   it('names a resolved thread by its host and keeps it to one line', () => {
@@ -279,7 +280,7 @@ describe('a host thread in Files', () => {
     expect(screen.queryByRole('button', { name: 'Resolve' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
-    expect(within(hostCard()).getByRole('button', { name: 'Open in Review' })).toBeDefined();
+    expect(within(hostCard()).getByRole('button', { name: 'Open in Comments' })).toBeDefined();
   });
 });
 
@@ -355,7 +356,7 @@ describe('a note in Files', () => {
     expect(box instanceof HTMLTextAreaElement && box.value).toBe('Half a reply');
   });
 
-  it('keeps a comment that closes during this visit open with its body', () => {
+  it('folds a comment to one line as soon as it is applied, with its first line', () => {
     const { rerender } = render(<CommentThread thread={NOTE} comments={commentsWith([NOTE])} />);
 
     const closed = { ...NOTE, isResolved: true, statusLabel: 'Applied', canEdit: false };
@@ -403,6 +404,10 @@ describe('a note in Files', () => {
   });
 });
 
+const showGone = (): void => {
+  fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+};
+
 const renderWithMenu = (ui: ReactElement) => render(<ObjectMenuProvider>{ui}</ObjectMenuProvider>);
 
 const openFileMenu = (): void => {
@@ -422,7 +427,7 @@ describe('the file header', () => {
     return header;
   };
 
-  it('is 44 high and shows Viewed and the four file actions as icons at rest, each a 28 control', () => {
+  it('is 36 high, shows Viewed and one menu with every action of the file', () => {
     renderWithMenu(
       <DiffView
         files={[FILE]}
@@ -434,39 +439,15 @@ describe('the file header', () => {
     );
 
     const header = headerOf();
-    expect(header.style.height).toBe('44px');
+    expect(header.querySelector<HTMLElement>('[style]')?.style.height).toBe('36px');
     expect(within(header).getByRole('checkbox', { name: 'Viewed' })).toBeDefined();
-    expect(within(header).getByRole('button', { name: 'Comment' }).getAttribute('data-size')).toBe(
-      'sm',
-    );
-    for (const name of ['Open in editor', 'Show whole file', 'Copy path']) {
+    for (const name of ['Comment on this file', 'Open in editor', 'Show whole file', 'Copy path']) {
       expect(within(header).queryByRole('button', { name })).toBeNull();
     }
     openFileMenu();
-    for (const name of ['Open in editor', 'Show whole file', 'Copy path']) {
+    for (const name of ['Comment on this file', 'Open in editor', 'Show whole file', 'Copy path']) {
       expect(screen.getByRole('menuitem', { name })).toBeDefined();
     }
-  });
-
-  it('counts the open threads of both kinds in the Comment tooltip and not the resolved ones', async () => {
-    vi.useFakeTimers();
-    renderWithMenu(
-      <DiffView
-        files={[FILE]}
-        comments={commentsWith([
-          NOTE,
-          HOST,
-          { ...HOST, id: 'review:PRRT_2', isResolved: true, statusLabel: 'Resolved' },
-        ])}
-      />,
-    );
-
-    fireEvent.mouseEnter(within(headerOf()).getByRole('button', { name: 'Comment' }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(600);
-    });
-
-    expect(screen.getByRole('tooltip').textContent).toBe('Comment, 2 open');
   });
 
   it('leaves the path to a fact card and carries no native title', async () => {
@@ -561,7 +542,7 @@ describe('the file header', () => {
     openFileMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Open in editor' }));
 
-    expect(onOpenInEditor).toHaveBeenCalledWith(FILE.path);
+    expect(onOpenInEditor).toHaveBeenCalledWith(expect.objectContaining({ path: FILE.path }));
     expect(screen.queryByRole('button', { name: 'Open in a drawer' })).toBeNull();
   });
 

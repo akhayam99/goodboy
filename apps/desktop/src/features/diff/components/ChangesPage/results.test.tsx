@@ -29,14 +29,15 @@ vi.mock('../../hooks/useDiffTokens', () => ({
   tokensForLine: () => null,
 }));
 
-vi.mock('../../hooks/useChangesPlace', () => ({
-  useChangesPlace: () => ({ project: '', branches: [] }),
+vi.mock('../../hooks/useChangesBranches', () => ({
+  useChangesBranches: () => [],
 }));
 
 vi.mock('../DiffViewSelector', () => ({
   DiffViewSelector: () => <button type="button">Comparing</button>,
 }));
 
+import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId, type FileDiff, type SessionId } from '@goodboy/types';
@@ -166,7 +167,7 @@ afterEach(() => {
 });
 
 describe('the results of comments on Changes', () => {
-  it('counts the waiting results in the toolbar and jumps to the next one', async () => {
+  it('goes to each comment that waits first, one after another', async () => {
     noteComments = commentsOf([
       threadOf({ id: 'fix-1', filePath: LEDGER, waiting: 'fix' }),
       threadOf({ id: 'answer-1', filePath: LEDGER, waiting: 'answer' }),
@@ -174,42 +175,36 @@ describe('the results of comments on Changes', () => {
     ]);
     mount({ files: [FILE] });
 
-    const button = screen.getByRole('button', { name: '1 fix ready, 1 answer' });
-    fireEvent.click(button);
+    pressShortcut({ id: 'diff.nextUnviewed' });
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('fix-1'),
     );
-    fireEvent.click(button);
+    pressShortcut({ id: 'diff.nextUnviewed' });
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('answer-1'),
     );
   });
 
-  it('draws no results button when nothing waits', () => {
-    noteComments = commentsOf([threadOf({ id: 'open-1', filePath: LEDGER, waiting: null })]);
-    mount({ files: [FILE] });
-
-    expect(document.querySelector('[data-diff-results]')).toBeNull();
-  });
-
-  it('lists a comment whose file left the diff first, with its path', async () => {
+  it('folds a comment whose file left the diff at the end, and the key N opens it with its path', async () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: 'fix' })]);
     mount({ files: [FILE] });
 
-    const block = screen.getByRole('region', { name: 'No longer in this diff' });
-    within(block).getByText(GONE);
-    within(block).getByText('Comment gone-1');
-    fireEvent.click(screen.getByRole('button', { name: '1 fix ready' }));
+    const block = screen.getByRole('region', { name: 'Comments on files that are gone' });
+    within(block).getByText('1 comment on files that are gone, 1 waiting for you');
+    expect(within(block).queryByText('Comment gone-1')).toBeNull();
+    pressShortcut({ id: 'diff.nextUnviewed' });
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-thread-id')).toBe('gone-1'),
     );
+    within(block).getByText(GONE);
   });
 
   it('still shows the comments when the diff has no file left', () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: null })]);
     mount({ files: [] });
 
-    const block = screen.getByRole('region', { name: 'No longer in this diff' });
+    const block = screen.getByRole('region', { name: 'Comments on files that are gone' });
+    fireEvent.click(within(block).getByRole('button', { name: 'Show' }));
     within(block).getByText('Comment gone-1');
   });
 
@@ -217,7 +212,6 @@ describe('the results of comments on Changes', () => {
     noteComments = commentsOf([threadOf({ id: 'gone-1', filePath: GONE, waiting: 'fix' })]);
     mount({ files: [FILE], view: { kind: 'commit', sha: 'e37b92c05a1f' } });
 
-    expect(screen.queryByRole('region', { name: 'No longer in this diff' })).toBeNull();
-    expect(document.querySelector('[data-diff-results]')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Comments on files that are gone' })).toBeNull();
   });
 });

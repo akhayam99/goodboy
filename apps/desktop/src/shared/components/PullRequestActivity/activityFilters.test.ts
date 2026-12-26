@@ -38,7 +38,7 @@ const ITEMS: ReadonlyArray<ActivityItem> = [
     kind: 'checks',
     key: 'checks',
     at: AT,
-    text: 'Checks 2 passed',
+    text: '2 checks passed',
     isRunning: false,
     isFailing: false,
     isSkipped: false,

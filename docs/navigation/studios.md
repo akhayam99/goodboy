@@ -268,7 +268,7 @@ line, with Open in the tool, the `⋯` and, in Tasks, close at its end.
 - Start has one verb and the result follows the record (`startFromRecord`): an
   issue or an error opens the New session draft with the issue picked and its
   brief being written; a pull request waiting on you starts a PR reviewer on the
-  Conversation tab; a Slack thread, a merge request, a Bitbucket pull request or a
+  Pull request tab; a Slack thread, a merge request, a Bitbucket pull request or a
   pull request of yours opens a popover with the goal and the brief. Enter from the
   Tasks list does the same, or opens the linked session.
 

@@ -7,6 +7,7 @@ import type { PendingMessageAction } from '../../../auto/chat/pendingMessageOf';
 import type { QueuedRows } from '../queuedRows';
 import { QUEUED_ACTION_LABEL } from '../queuedActionLabels';
 import { queuedPreviewOf } from '../queuedPreviewOf';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 type Props = {
   readonly queued: QueuedRows;
@@ -99,6 +100,7 @@ export const QueuedBubbles = ({ queued, canEdit, retryLabel }: Props) => {
                     Edit
                   </Button>
                   <Button
+                    intent={actionIntentOf({ verb: 'remove' })}
                     variant="quiet"
                     size="xs"
                     disabled={isSending}

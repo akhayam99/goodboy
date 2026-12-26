@@ -31,8 +31,6 @@ export const SIGN_TEXT: Record<DiffHunkLine['kind'], string> = {
 
 export const SELECTED_FILL = 'bg-primary-subtle';
 
-export const SELECTED_RAIL = 'shadow-[inset_2px_0_0_var(--color-primary-solid)]';
-
 export const EMPTY_SIDE_FILL = 'bg-subtle';
 
 export const HANGING_INDENT: CSSProperties = { paddingInlineStart: '2ch', textIndent: '-2ch' };

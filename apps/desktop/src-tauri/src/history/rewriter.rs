@@ -1,11 +1,11 @@
 use super::check::{check_trial, expected_tree, CheckInput};
 use super::commits::{changed_files, is_ancestor, rev_parse_all, single_parent, tree_of, Author};
 use super::copies::{keep_review, kept_review, now_secs};
-use super::merge_tree::commit_tree;
 use super::plan::{combined_message, message_of, order_steps, resolved_steps, short, start_of};
 use super::reservation::discard_copy;
 use super::trial::trial;
 use super::types::{HistoryPlanArgs, HistoryStep, HistoryVerb, ShaMove, TrialResult};
+use crate::worktree::signed_commit::{commit_as_person, Committed, TreeCommit};
 use crate::worktree::{
     git, in_progress_operation, read_working_tree, resolve_commit, GitWorkingTree, WorktreeError,
 };
@@ -191,7 +191,20 @@ pub(crate) fn collect_rewrite(args: &RewriterCollectArgs) -> Result<RewriterChec
             continue;
         }
         let tree = tree_of(copy, commit)?;
-        tip = commit_tree(cwd, &tree, &tip, &group.message, &group.author)?;
+        tip = match commit_as_person(
+            cwd,
+            &TreeCommit {
+                tree: &tree,
+                parent: &tip,
+                message: &group.message,
+                author_name: &group.author.name,
+                author_email: &group.author.email,
+                author_date: &group.author.date,
+            },
+        )? {
+            Committed::Made(sha) => sha,
+            Committed::NotSigned { reason } => return Err(WorktreeError::NotSigned { reason }),
+        };
         for member in &group.members {
             map.push(ShaMove {
                 from: member.clone(),

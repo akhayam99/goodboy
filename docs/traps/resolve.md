@@ -47,7 +47,7 @@ The candidate base is the branch head, never the marker: the copy returns it as 
 
 ### Notes take one fix at a time
 
-`readyFixBlocking` (`resolveLane.ts`) holds a note fix while any fix waits for review on its branch, and any fix while a note fix waits. The pane shows **Apply or skip the ready fix first**, and either button drains the queue again. `owner_tree_on` refuses a start that is not the branch head, a candidate with more than one marker, or one whose first commit is not the marker. A run with a note is never split into fixes.
+`readyFixBlocking` (`resolveLane.ts`) holds a note fix while any fix waits for review on its branch, and any fix while a note fix waits. The waiting attempt stays `queued`, a reply too (`queueTurnInLane`), and both Apply and Discard drain the queue again (`settleAfter`). An attempt with no batch never waits, because nothing would wake it. `owner_tree_on` refuses a start that is not the branch head, a candidate with more than one marker, or one whose first commit is not the marker. A run with a note is never split into fixes.
 
 ### A landing on the owner's tree is journaled
 

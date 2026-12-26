@@ -14,17 +14,16 @@ describe('the u34 pr page loading scene', () => {
     render(<Scene />);
 
     screen.getByRole('status', { name: 'Reading the activity' });
-    screen.getByRole('region', { name: 'Merge status' });
+    screen.getByRole('region', { name: 'What to do' });
   });
 
-  it('draws shapes, not claims, until the data is known: a pending merge box and four rows', () => {
+  it('draws shapes, not claims, until the data is known: a pending list and four rows', () => {
     const Scene = U34_T37_SCENES['u34-t37-pr-page-loading'];
-    const { container } = render(<Scene />);
+    render(<Scene />);
 
-    const box = container.querySelector('[data-merge-box]');
-    expect(box?.getAttribute('aria-busy')).toBe('true');
-    expect(box?.hasAttribute('data-pending')).toBe(true);
-    expect(box?.textContent).toBe('Reading merge status');
+    const box = screen.getByRole('region', { name: 'What to do' });
+    expect(box.getAttribute('aria-busy')).toBe('true');
+    expect(box.textContent).toBe('Reading what is left to do');
     const rows = screen.getByRole('status', { name: 'Reading the activity' }).children;
     expect(rows).toHaveLength(4);
   });

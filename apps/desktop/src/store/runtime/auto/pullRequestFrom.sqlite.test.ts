@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AutoLevel, PullRequestFrom } from '@goodboy/core/auto';
-import { setWorkspaceValue } from '@goodboy/db';
+import { listLiveAutoAttempts, setWorkspaceValue } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import { readAutoTreeViews } from '../../slices/auto-view/readAutoTreeViews';
@@ -94,7 +94,7 @@ const allowAll = async ({ world, kind }: KindParams): Promise<void> => {
   }
 };
 
-const runScribe = async ({ world }: WorldOnlyParams) => {
+const startScribe = async ({ world }: WorldOnlyParams) => {
   const outcome = await autoDelegates({
     world,
     spec: { children: [scribeOf()] },
@@ -109,6 +109,11 @@ const runScribe = async ({ world }: WorldOnlyParams) => {
   if (turn === undefined) {
     throw new Error('a child was expected');
   }
+  return turn;
+};
+
+const runScribe = async ({ world }: WorldOnlyParams) => {
+  const turn = await startScribe({ world });
   await childTurnEnds({ world, index: 0, text: scribeText(turn.childAgentId) });
   await allowAll({ world, kind: 'push' });
 };
@@ -127,6 +132,22 @@ describe('from which level the Lead opens a pull request by itself', () => {
     await runScribe({ world: opening });
     expect(opening.state.ports.publications).toHaveLength(1);
     expect(await askCountOf({ world: opening })).toBe(0);
+  });
+
+  it('opens nothing for a scribe whose Lead another window runs by now', async () => {
+    const world = await worldOf({ level: 3, from: null });
+    const turn = await startScribe({ world });
+    const { db } = world.state.world;
+    await db.execute(
+      "UPDATE auto_trees SET scheduler_owner = 'window-second', owner_lease_expires_at = ? WHERE id = ?",
+      [Number.MAX_SAFE_INTEGER, world.treeId],
+    );
+
+    await childTurnEnds({ world, index: 0, text: scribeText(turn.childAgentId) });
+
+    expect(world.state.ports.publications).toEqual([]);
+    const live = await listLiveAutoAttempts({ db, treeId: world.treeId });
+    expect(live.map(({ state }) => state)).toEqual(['running']);
   });
 
   it('asks even at level 5 when the setting is Never, ask me', async () => {

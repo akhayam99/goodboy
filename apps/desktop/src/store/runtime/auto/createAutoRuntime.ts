@@ -25,6 +25,7 @@ import {
   type ContinueChildOutcome,
   type ContinueChildParams,
 } from './talk/continueChild';
+import { isStoppedAndQuiet } from './close/isStoppedAndQuiet';
 import { stopTree, type StopTreeOutcome } from './stopTree';
 import {
   submitUserMessage,
@@ -101,6 +102,9 @@ export const createAutoRuntime = ({
     inflight.add(tracked);
   };
   const driveOnce = async (treeId: AutoTree['id']): Promise<boolean> => {
+    if (await isStoppedAndQuiet({ ctx, treeId })) {
+      return false;
+    }
     if (await closeIfSessionGone({ ctx, treeId })) {
       return false;
     }
@@ -175,6 +179,9 @@ export const createAutoRuntime = ({
     stop: async (treeId) => {
       const outcome = await stopTree({ ctx, treeId });
       await drive(treeId);
+      if (outcome.kind === 'stopped' && (await isStoppedAndQuiet({ ctx, treeId }))) {
+        await ctx.scheduler.release({ treeId });
+      }
       return outcome;
     },
     retry: async (treeId) => {

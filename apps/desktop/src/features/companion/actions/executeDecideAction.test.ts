@@ -215,6 +215,26 @@ const tagging = vi.hoisted(() => ({
 vi.mock('../bridge', () => ({ bridgeNotePhoneRule: tagging.note }));
 vi.mock('../../permissions/permissions', () => ({ invokePermissionRuleDelete: tagging.drop }));
 
+describe('stopAgent on a Lead', () => {
+  it('stops the whole run, never only the turn of the Lead', async () => {
+    const kit = buildTestStore({ state: RUNNING_TREE });
+
+    const outcome = await run({
+      kit,
+      kase: {
+        kind: 'stopAgent',
+        fields: { agentId: LEAD, seenState: 'running' },
+        stale: { seenState: 'waiting' },
+        called: () => treeStop,
+      },
+    });
+
+    expect(outcome.result).toBe('done');
+    expect(treeStop).toHaveBeenCalledOnce();
+    expect(kit.actions.cancelTurnConfirmed).not.toHaveBeenCalled();
+  });
+});
+
 describe('answerPermission with allowAlways', () => {
   beforeEach(() => {
     tagging.note.mockReset().mockResolvedValue(true);

@@ -154,6 +154,25 @@ describe('reminder.create', () => {
     expect(db.insertReminderEntry).toHaveBeenCalledTimes(2);
   });
 
+  it('says the day it will ring on, so a wrong one is heard at once', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 15, 10, 0), toFake: ['Date'] });
+    try {
+      const step = await runStep({
+        step: {
+          commandId: 'reminder.create',
+          args: { text: 'send the invoices on 4th February', workspace: HARBORLINE },
+        },
+      });
+
+      expect(step?.describe).toBe(
+        'Set a reminder "send the invoices on 4th February" for Thursday, February 4, 2027',
+      );
+      expect(store.getState().captureEntries[0]?.dueAt).toBe(new Date(2027, 1, 4, 9, 0).getTime());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('undoes by deleting exactly the reminder it created', async () => {
     const step = await runStep({
       step: {

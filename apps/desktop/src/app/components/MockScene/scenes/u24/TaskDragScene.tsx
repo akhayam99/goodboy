@@ -109,7 +109,7 @@ export const TaskDragScene = ({ target, isAlt = false }: Props) => {
       }
       if (phase === 'down') {
         const chip = document.querySelector<HTMLElement>(
-          `[aria-label="Linked work"] [aria-label^="Open ${TASK_IDENTIFIER}"]`,
+          `:is([aria-label="Linked work"], [aria-label="Linked history"]) [aria-label^="Open ${TASK_IDENTIFIER}"]`,
         );
         if (chip === null) {
           const history = [...document.querySelectorAll<HTMLButtonElement>('button')].find(

@@ -264,6 +264,7 @@ describe('githubPullRequestPort read', () => {
       state: 'open',
       isDraft: false,
       mergeable: true,
+      canMergeAtOnce: false,
       reviewDecision: 'review_required',
       author: { login: 'nadia-p', name: 'Nadia Petrova' },
       baseBranch: 'main',

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ResolveStage } from '@goodboy/types';
 import { reviewCounts } from './reviewCounts';
-import { openThreadsLineOf } from '../branch/components/PullRequestTab/openThreadsLineOf';
 
 const thread = (stage: ResolveStage) => ({ stage, state: 'open' as const, stateReason: null });
 
@@ -29,14 +28,8 @@ describe('reviewCounts', () => {
     expect(counts.unread).toBe(1);
   });
 
-  it('gives the same open, need-you and unread numbers to the line on the PR page', () => {
+  it('gives the same open, need-you and unread numbers to every page', () => {
     const counts = reviewCounts({ threads: THREADS, comments: null, unread: [{ threadId: 'a' }] });
-    expect(
-      openThreadsLineOf({
-        unresolved: counts.unresolved,
-        unreadCount: counts.unread,
-        needYou: counts.needYou,
-      }),
-    ).toBe('4 open threads · 2 need you · 1 unread');
+    expect(counts).toMatchObject({ unresolved: 4, needYou: 2, unread: 1 });
   });
 });

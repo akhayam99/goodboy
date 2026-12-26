@@ -43,7 +43,7 @@
     "resolve -> actions": 1,
     "resolve -> branch": 2,
     "review -> actions": 1,
-    "review -> diff": 2,
+    "review -> diff": 1,
     "review -> integrations": 2,
     "search -> inbox": 1,
     "search -> integrations": 1,

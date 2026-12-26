@@ -246,26 +246,26 @@ describe('mount, labels by state', () => {
     expect(create?.blockedReason).toBe('Scribe is still writing the text.');
   });
 
-  it('counts own commits and says force push once the branch diverged from origin', () => {
+  it('counts own commits with the same word once the branch differs from origin', () => {
     const push = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
       resolveActions({ definitions: MOUNT_KIND.actions, facts: facts(overrides) }).find(
         (action) => action.id === 'mount.push',
       );
 
     expect(push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true } })?.label).toBe(
-      'Force push 5 commits',
+      'Push 5 commits',
     );
     expect(push({ overrides: { ahead: 1, unpushed: 9, isDiverged: true } })?.label).toBe(
-      'Force push 1 commit',
+      'Push 1 commit',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.label).toBe('Push 2 commits');
     expect(push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true } })?.description).toBe(
-      'Your branch and origin differ. Force push replaces the branch on origin (with lease).',
+      'Replaces the copy on origin. A backup is kept.',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.description).toBeNull();
   });
 
-  it('enables the force push with a confirm only when the branch has own commits', () => {
+  it('asks only when a commit of others could go, or origin is not read', () => {
     const push = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
       resolveActions({ definitions: MOUNT_KIND.actions, facts: facts(overrides) }).find(
         (action) => action.id === 'mount.push',
@@ -276,17 +276,12 @@ describe('mount, labels by state', () => {
     expect(forced?.confirm).toEqual({
       title: 'Replace the branch on origin?',
       description: "This machine hasn't checked origin yet. Anything pushed there since is lost.",
-      confirmLabel: 'Force push',
+      confirmLabel: 'Replace it',
       role: 'danger',
     });
     expect(
       push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true, onlyOnline: [] } })?.confirm,
-    ).toEqual({
-      title: 'Replace the branch on origin?',
-      description: 'Origin has no commits you lack. Nothing there is lost.',
-      confirmLabel: 'Force push',
-      role: 'danger',
-    });
+    ).toBeNull();
     expect(
       push({
         overrides: {
@@ -300,9 +295,9 @@ describe('mount, labels by state', () => {
       })?.confirm,
     ).toEqual({
       title: 'Replace the branch on origin and drop 5 commits?',
-      description: 'These exist only online and are lost if you force push.',
+      description: 'These exist only online and are lost if you replace it.',
       notes: ['Fix rounding', 'Add retry', 'Drop flag', 'and 2 more'],
-      confirmLabel: 'Force push anyway',
+      confirmLabel: 'Replace it anyway',
       role: 'danger',
     });
     expect(
@@ -316,7 +311,7 @@ describe('mount, labels by state', () => {
       })?.confirm?.title,
     ).toBe('Replace the branch on origin and drop 1 commit?');
     expect(push({ overrides: { ahead: 0, unpushed: 2, isDiverged: true } })?.blockedReason).toBe(
-      'Origin has a commit this branch lacks. Rebase on it first.',
+      'Origin has a commit this branch lacks. Add it under yours first.',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.confirm).toBeNull();
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.blockedReason).toBeNull();

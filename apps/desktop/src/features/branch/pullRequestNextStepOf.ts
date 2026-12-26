@@ -3,7 +3,7 @@ import type { MergeReadinessFacts, PrMergeReadiness } from '../review/prMergeRea
 import { mergeIsClear } from '../review/prMergeReadiness';
 
 export type PullRequestNextStep =
-  'markReady' | 'requestReview' | 'review' | 'rebase' | 'merge' | 'reopen' | null;
+  'markReady' | 'requestReview' | 'review' | 'resolve' | 'merge' | 'reopen' | null;
 
 type Params = {
   readonly state: PullRequestPresentationState;
@@ -13,7 +13,6 @@ type Params = {
   > & { readonly isOwn?: boolean; readonly askAgain: ReadonlyArray<string> };
   readonly readiness: PrMergeReadiness;
   readonly hasReviewer: boolean;
-  readonly behind: number;
   readonly isStopOpen: boolean;
 };
 
@@ -23,7 +22,6 @@ const openStepOf = ({
   facts,
   readiness,
   hasReviewer,
-  behind,
   isStopOpen,
 }: OpenParams): PullRequestNextStep => {
   if (facts.isOwn === false) {
@@ -33,7 +31,7 @@ const openStepOf = ({
     return null;
   }
   if (facts.hasConflicts) {
-    return behind > 0 ? 'rebase' : null;
+    return 'resolve';
   }
   if (facts.checks === 'failing' || facts.commentsNeedYou > 0) {
     return null;
@@ -47,10 +45,7 @@ const openStepOf = ({
   if (!hasReviewer && facts.review !== 'approved') {
     return 'requestReview';
   }
-  if (facts.checks === 'pending' || facts.review === 'review_required') {
-    return null;
-  }
-  return behind > 0 ? 'rebase' : null;
+  return null;
 };
 
 export const pullRequestNextStepOf = ({
@@ -58,7 +53,6 @@ export const pullRequestNextStepOf = ({
   facts,
   readiness,
   hasReviewer,
-  behind,
   isStopOpen,
 }: Params): PullRequestNextStep => {
   switch (state) {
@@ -72,7 +66,7 @@ export const pullRequestNextStepOf = ({
       return 'reopen';
     case 'open':
     case 'approved':
-      return openStepOf({ facts, readiness, hasReviewer, behind, isStopOpen });
+      return openStepOf({ facts, readiness, hasReviewer, isStopOpen });
     default: {
       const unexpected: never = state;
       return unexpected;

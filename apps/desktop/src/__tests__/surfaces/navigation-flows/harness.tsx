@@ -94,6 +94,17 @@ export const setBranchPushed = ({ isPushed }: UpstreamParams): void => {
   resetWorktreeStatusCache();
 };
 
+let changedNow = 0;
+
+type ChangedParams = {
+  readonly count: number;
+};
+
+export const setChangedFiles = ({ count }: ChangedParams): void => {
+  changedNow = count;
+  resetWorktreeStatusCache();
+};
+
 const BRIDGE: Readonly<Record<string, unknown>> = {
   gh_install_way: 'homebrew',
   gh_install: true,
@@ -135,6 +146,7 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
 };
 
 const SELECTS: ReadonlyArray<readonly [RegExp, unknown]> = [
+  [/FROM auto_trees\b/, []],
   [/FROM history_plans /, []],
   [/^SELECT value FROM workspace_values WHERE workspace_id = \? AND key = \?$/, []],
   [/FROM voice_(threads|history) /, []],
@@ -248,6 +260,7 @@ export const bridge = (command: string, args?: BridgeArgs): Promise<unknown> => 
     return Promise.resolve({
       ...STATUS,
       upstreamDistance: upstreamDistanceNow,
+      workingTree: { ...STATUS.workingTree, unstaged: changedNow, changed: changedNow },
       branch: branchAt(args?.worktreePath),
     });
   }
@@ -685,8 +698,8 @@ export const lens = (lensName: string | null) => async (ctx: Ctx) => {
 type BranchTabName = 'pr' | 'comments' | 'files' | 'commits' | 'checks';
 
 const BRANCH_TAB_LABEL: Readonly<Record<BranchTabName, RegExp>> = {
-  pr: /^Conversation/,
-  comments: /^Review/,
+  pr: /^(?:Pull|Merge) request/,
+  comments: /^Comments/,
   files: /^Changes/,
   commits: /^Commits/,
   checks: /^Checks/,
@@ -717,7 +730,7 @@ export const branchTab = (tab: BranchTabName) => async (ctx: Ctx) => {
 
 export const changesTab = async (ctx: Ctx): Promise<void> => {
   await branchTab('files')(ctx);
-  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /^Against / })).toBeDefined();
 };
 
 export const both =
@@ -731,7 +744,7 @@ export const both =
 const FOREIGN_CONTROLS: ReadonlyArray<RegExp> = [
   /^Edit commits/,
   /^PR #\d+/,
-  /^Open in Review/,
+  /^Open in Comments/,
   /^Fix \d+ notes?$/,
   /^Rewrite and push/,
 ];
@@ -775,7 +788,7 @@ export const LENS_ROWS: ReadonlyArray<LensRow> = [
   { label: 'Overview', lens: null, lands: overviewLands },
   { label: 'Runs', lens: 'workflows', lands: tabSelected('Runs') },
   { label: 'Artifacts', lens: 'plans', lands: tabSelected('Artifacts') },
-  { label: 'Review', lens: 'branch', lands: branchTab('comments') },
+  { label: 'Comments', lens: 'branch', lands: branchTab('comments') },
   { label: 'Changes', lens: 'branch', lands: changesTab },
   {
     label: 'Pull request',
@@ -861,6 +874,7 @@ export const runNavigationRows = ({ rows }: RunParams): void => {
           await row.lands(ctx);
         } finally {
           setBranchPushed({ isPushed: false });
+          setChangedFiles({ count: 0 });
         }
         expectOwnControlsOnly(ctx);
 

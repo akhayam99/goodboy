@@ -60,6 +60,7 @@ const EXEMPT: Readonly<Record<string, string>> = {
   openShortcutHelp: 'same page as the shortcuts settings row',
   openArtifactConversation: 'an effect of the artifact studio, no control calls it',
   openDiffLens: 'only resolver thread cards and the resolve publish strip call it',
+  openBranchRequest: 'pushes and opens the pull request on its host, not a page',
   openScribePullRequest: 'the engine pushing and opening the pull request, not a page',
   openSessionAgents: 'loads the full agent rows of a session on open, a read, not a page',
   openCommentRunStart:

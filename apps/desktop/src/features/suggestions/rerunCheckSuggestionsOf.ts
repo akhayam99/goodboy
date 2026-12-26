@@ -41,7 +41,7 @@ export const rerunCheckSuggestionsOf = ({
           kind: 'rerun-check',
           priority: 13,
           band: 1,
-          title: `Rerun ${check.name}`,
+          title: `Run ${check.name} again`,
           detail: `${check.name} timed out on #${pr.number}, as the job log says`,
           sessionId,
           targetKey: `pr:${mount.mountId}`,

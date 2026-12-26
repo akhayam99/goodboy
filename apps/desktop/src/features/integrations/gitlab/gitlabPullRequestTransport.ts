@@ -6,6 +6,9 @@ import { gitlabFailureOf } from './classifyGitlabFailure';
 import {
   gitlabGetMr,
   gitlabCancelAutoMerge,
+  gitlabCreateMrNote,
+  gitlabListMrDiscussions,
+  gitlabReplyToMrDiscussion,
   gitlabMergeMr,
   gitlabMrApprovalState,
   gitlabMrCommits,
@@ -96,6 +99,23 @@ export const gitlabPullRequestTransport = ({
       }),
     cancelAutoMerge: () => guarded(() => gitlabCancelAutoMerge(target)),
     projectMergeSettings: () => guarded(() => gitlabProjectMergeMethods(project)),
+    readDiscussions: () =>
+      guarded(async () => {
+        const discussions = await gitlabListMrDiscussions(target);
+        return discussions.map(({ id, notes }) => ({
+          id,
+          notes: notes.map(({ system: isSystem, ...note }) => ({
+            ...note,
+            isSystem,
+          })),
+        }));
+      }),
+    createNote: ({ body, replyTo }) =>
+      guarded(() =>
+        replyTo === null
+          ? gitlabCreateMrNote(workspaceId, host, projectPath, mrIid, body, projectId)
+          : gitlabReplyToMrDiscussion({ ...target, discussionId: replyTo, body }),
+      ),
     listBranches: () => guarded(() => gitlabProjectBranches(project)),
     searchUsers: ({ query }) => guarded(() => gitlabSearchProjectUsers({ ...project, query })),
   };

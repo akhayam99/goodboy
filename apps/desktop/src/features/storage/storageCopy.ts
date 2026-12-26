@@ -1,5 +1,6 @@
 import type { ArtifactKind, WorktreeRemovalReason } from '@goodboy/types';
 import { countNoun } from '../../shared/utils/countNoun';
+import { COMMITS_ON_NO_BRANCH_REASON } from '../worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../worktree/ignoredFilesReason';
 import type {
   StorageFolder,
@@ -102,6 +103,7 @@ const REASON_COPY: ReadonlyArray<readonly [WorktreeRemovalReason, string]> = [
   ['unstaged-changes', 'it has changes not committed'],
   ['untracked-files', 'it has changes not committed'],
   ['ignored-files', IGNORED_FILES_REASON],
+  ['commits-on-no-branch', COMMITS_ON_NO_BRANCH_REASON],
   ['not-registered', "git doesn't track it"],
   ['locked', 'git locked it'],
   ['status-unavailable', "its git status couldn't be read"],

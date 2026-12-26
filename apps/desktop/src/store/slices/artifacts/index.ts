@@ -8,8 +8,6 @@ import { restoreArtifactRevision } from './restoreArtifactRevision';
 import { importWireframe, replaceWireframeSpec } from './importWireframe';
 import { requestWireframeChange, settleWireframeDraft } from './requestWireframeChange';
 import { setArtifactStatus } from './setArtifactStatus';
-import { spawnReportAgent } from './spawnReportAgent';
-import { spawnWireframeAgent } from './spawnWireframeAgent';
 import { updateArtifactSource } from './updateArtifactSource';
 import {
   expireArtifactScouts,
@@ -19,11 +17,18 @@ import {
   startWireframeScouts,
   stopArtifactGeneration,
 } from './artifactScoutRun';
+import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
 
 export { artifactsInitialState } from './state';
 
 export const createArtifactsSlice = ({ set, get }: SliceDeps) => {
+  const later = onDemandActions({
+    get,
+    title: "Couldn't start the agent",
+    load: async () =>
+      (await import('./artifactAgentActions')).createArtifactAgentActions({ set, get }),
+  });
   return {
     loadSessionArtifacts: loadSessionArtifacts(set, get),
     updateArtifactSource: updateArtifactSource(set),
@@ -39,8 +44,8 @@ export const createArtifactsSlice = ({ set, get }: SliceDeps) => {
     settleWireframeDraft: settleWireframeDraft(set),
     regenerateSessionReport: regenerateSessionReport({ set, get }),
     stopSessionReport: stopSessionReport({ set, get }),
-    spawnReportAgent: spawnReportAgent(get),
-    spawnWireframeAgent: spawnWireframeAgent(get),
+    spawnReportAgent: later((actions) => actions.spawnReportAgent),
+    spawnWireframeAgent: later((actions) => actions.spawnWireframeAgent),
     startWireframeScouts: startWireframeScouts(set, get),
     startReportScouts: startReportScouts(set, get),
     joinArtifactScouts: joinArtifactScouts(set, get),

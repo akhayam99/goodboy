@@ -17,6 +17,7 @@ import {
   type ChatSummary,
   type IsoDateTime,
 } from '@goodboy/types';
+import { anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -143,6 +144,87 @@ describe('the Lead of the session on screen', () => {
     expect(result).toEqual({
       kind: 'resolved',
       args: { session: fx.s2.id, lead: live.tree.rootAgentId },
+    });
+  });
+});
+
+describe('a Lead named where an agent is asked for', () => {
+  const FIRST = brandId<AgentId>({ value: 'agent-lead-first' });
+  const SECOND = brandId<AgentId>({ value: 'agent-lead-second' });
+  const CHILD = brandId<AgentId>({ value: 'agent-child' });
+
+  type ShownParams = {
+    readonly shown: AgentId | null;
+  };
+
+  const showLeads = ({ shown }: ShownParams) => {
+    const viewOf = (root: AgentId, phase: 'done' | 'finished') => {
+      const view = aView({ phase });
+      return { ...view, tree: { ...view.tree, rootAgentId: root, sessionId: fx.s2.id } };
+    };
+    store.setState({
+      ...fx.state,
+      sessionPhaseRuns: {
+        ...fx.state.sessionPhaseRuns,
+        [fx.s2.id]: [
+          anAgent({ id: FIRST, sessionId: fx.s2.id, kind: 'auto', name: 'Check the retry guard' }),
+          anAgent({ id: SECOND, sessionId: fx.s2.id, kind: 'auto', name: 'Review the exports' }),
+          anAgent({ id: CHILD, sessionId: fx.s2.id, kind: 'reviewer', parentAgentId: SECOND }),
+        ],
+      },
+      autoTreeViews: { [fx.s2.id]: [viewOf(FIRST, 'done'), viewOf(SECOND, 'finished')] },
+      selectedAgentId: { [fx.s2.id]: shown },
+    });
+  };
+
+  const agentOf = (raw: RawArg) =>
+    resolveSpokenArgs({
+      schema: { target: { kind: 'agent' } },
+      raw: { target: raw },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: fx.s2.id },
+      risk: 'act',
+      state: store.getState(),
+      handles: {
+        handleOf: () => 'l1',
+        entryOf: ({ handle }) => (handle === 'l1' ? { kind: 'lead', value: FIRST } : null),
+      },
+    });
+
+  it.each(['this lead', 'questo Lead', 'the current lead'])(
+    'reads "%s" as the Lead that is open, or the one of the agent that is open',
+    async (spoken) => {
+      showLeads({ shown: SECOND });
+      expect(await agentOf({ spoken })).toEqual({ kind: 'resolved', args: { target: SECOND } });
+
+      showLeads({ shown: CHILD });
+      expect(await agentOf({ spoken })).toEqual({ kind: 'resolved', args: { target: SECOND } });
+    },
+  );
+
+  it.each(['the other lead', "l'altro Lead"])(
+    'reads "%s" as the one that is not open',
+    async (spoken) => {
+      showLeads({ shown: FIRST });
+
+      expect(await agentOf({ spoken })).toEqual({ kind: 'resolved', args: { target: SECOND } });
+    },
+  );
+
+  it('asks which one when two could be the other and none is open', async () => {
+    showLeads({ shown: null });
+
+    expect((await agentOf({ spoken: 'the other lead' })).kind).toBe('clarify');
+  });
+
+  it('takes the handle of a Lead, and "this agent" is the agent that is open', async () => {
+    showLeads({ shown: CHILD });
+
+    expect(await agentOf({ handle: 'l1' })).toEqual({ kind: 'resolved', args: { target: FIRST } });
+    expect(await agentOf({ spoken: 'this agent' })).toEqual({
+      kind: 'resolved',
+      args: { target: CHILD },
     });
   });
 });

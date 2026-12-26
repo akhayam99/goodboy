@@ -167,7 +167,6 @@ describe('the target in the line of the branch', () => {
     const changePrTarget = vi.fn<StoreState['changePrTarget']>(async () => undefined);
     useAppStore.setState({ changePrTarget });
     show();
-    expect(document.body.textContent).toContain('#318 · Open');
 
     await pick('release/2.4');
 
@@ -235,12 +234,12 @@ describe('the target in the line of the branch', () => {
   it('is plain text on Bitbucket and on a request somebody else wrote', () => {
     show({ host: 'bitbucket' });
     expect(picker()).toBeNull();
-    expect(document.body.textContent).toBe('PR #318 · Open · into main');
+    expect(document.body.textContent).toBe('into main');
     cleanup();
 
     show({ ownPlace: null });
     expect(picker()).toBeNull();
-    expect(document.body.textContent).toBe('#318 · Open · into main');
+    expect(document.body.textContent).toBe('into main');
   });
 
   it('opens the base row of a branch with no request yet', () => {

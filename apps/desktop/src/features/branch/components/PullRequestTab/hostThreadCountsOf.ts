@@ -5,7 +5,7 @@ import {
   type CommentStateCounts,
   type ThreadEntry,
 } from '../../../resolve/commentGroupsView';
-import { reviewHeadsOf } from './reviewHeadsOf';
+import { openReviewThreadIds } from '../../../../store/slices/resolve/openReviewThreadIds';
 
 type Params = {
   readonly comments: ReadonlyArray<PrComment> | null;
@@ -17,8 +17,6 @@ export const hostThreadCountsOf = ({ comments, entries }: Params): CommentStateC
   if (hostEntries.length > 0) {
     return commentStateCountsOf({ entries: hostEntries });
   }
-  const waiting = reviewHeadsOf({ comments, botKey: null }).filter(
-    (head) => head.resolved !== true,
-  ).length;
+  const waiting = openReviewThreadIds({ comments: comments ?? [] }).length;
   return { open: waiting, resolved: 0, needYou: waiting };
 };

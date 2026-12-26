@@ -376,7 +376,7 @@ describe('story: a queued fix stays on the worktree it named', () => {
     await useAppStore.getState().drainResolveQueue({ sessionId: SESSION_ID });
 
     expect(storySpies.acquireWorktreeWriter.mock.calls.map(([args]) => args)).toEqual([
-      { path: pathOf({ mountId: MOUNT_A2 }), holder: RESOLVER_ID },
+      { path: pathOf({ mountId: MOUNT_A2 }), holder: RESOLVER_ID, isInLine: true },
     ]);
     expect(
       mountCleanupBlockers({

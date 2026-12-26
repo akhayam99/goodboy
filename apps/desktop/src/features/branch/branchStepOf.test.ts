@@ -165,26 +165,32 @@ describe('branchStepOf walks the order table, one row per step', () => {
 describe('branchStepOf keeps the order that cannot stick', () => {
   const redChecks: Partial<BranchCheckFacts> = { isFailing: true, chain: 'none' };
 
-  it('rebases a conflict before it fixes red checks', () => {
-    expect(stepOf({ lifecycle: 'rebase', hasConflicts: true, checks: redChecks })).toBe('rebase');
+  it('resolves a conflict before it fixes red checks', () => {
+    expect(stepOf({ lifecycle: 'resolve', hasConflicts: true, checks: redChecks })).toBe('resolve');
   });
 
-  it('still pushes and publishes before it rebases a conflict', () => {
+  it('puts the commits of somebody else before a push that would replace them', () => {
+    expect(stepOf({ push: { canPush: true, canBringIn: true } })).toBe('bringIn');
+    expect(stepOf({ push: { canPush: false, canBringIn: true } })).toBe('bringIn');
+    expect(stepOf({ comments: { fixable: 1 }, push: { canBringIn: true } })).toBe('fixComments');
+  });
+
+  it('still pushes and publishes before it resolves a conflict', () => {
     expect(
       stepOf({
-        lifecycle: 'rebase',
+        lifecycle: 'resolve',
         hasConflicts: true,
         checks: redChecks,
         push: { canPush: true },
       }),
     ).toBe('push');
     expect(
-      stepOf({ lifecycle: 'rebase', hasConflicts: true, checks: redChecks, push: { replies: 1 } }),
+      stepOf({ lifecycle: 'resolve', hasConflicts: true, checks: redChecks, push: { replies: 1 } }),
     ).toBe('publish');
   });
 
-  it('fixes red checks when there is no conflict to rebase', () => {
-    expect(stepOf({ lifecycle: 'rebase', checks: redChecks })).toBe('fixChecks');
+  it('fixes red checks when there is no conflict to resolve', () => {
+    expect(stepOf({ lifecycle: 'resolve', checks: redChecks })).toBe('fixChecks');
     expect(stepOf({ lifecycle: null, hasConflicts: true, checks: redChecks })).toBe('fixChecks');
   });
 
@@ -222,18 +228,18 @@ describe('branchStepOf while an agent works', () => {
 
 describe('branchStepOf at both ends of a branch', () => {
   it('fixes the notes before a pull request, then follows the start step', () => {
-    expect(stepOf({ state: 'none', lifecycle: 'push', comments: { fixable: 4 } })).toBe(
+    expect(stepOf({ state: 'none', lifecycle: 'openRequest', comments: { fixable: 4 } })).toBe(
       'fixComments',
     );
-    expect(stepOf({ state: 'none', lifecycle: 'push' })).toBe('push');
-    expect(stepOf({ state: 'none', lifecycle: 'rebase', comments: { fixable: 2 } })).toBe(
+    expect(stepOf({ state: 'none', lifecycle: 'openRequest' })).toBe('openRequest');
+    expect(stepOf({ state: 'none', lifecycle: 'resolve', comments: { fixable: 2 } })).toBe(
       'fixComments',
     );
     expect(stepOf({ state: 'none', lifecycle: null })).toBeNull();
   });
 
   it('answers, waits and applies before a pull request too', () => {
-    const notes = { state: 'none' as const, lifecycle: 'push' as const };
+    const notes = { state: 'none' as const, lifecycle: 'openRequest' as const };
     expect(stepOf({ ...notes, comments: { questionThreadId: 'note-ledger' } })).toBe('answer');
     expect(stepOf({ ...notes, comments: { isFixRunLive: true, fixable: 1 } })).toBe('working');
     expect(stepOf({ ...notes, comments: { waitingFixes: 2 } })).toBe('apply');
@@ -255,7 +261,26 @@ describe('branchStepOf at both ends of a branch', () => {
   });
 
   it('leaves a green, pushed branch to the pull request lifecycle', () => {
-    expect(stepOf({ lifecycle: 'rebase', checks: { chain: 'no-fix' } })).toBe('rebase');
+    expect(stepOf({ lifecycle: 'resolve', checks: { chain: 'no-fix' } })).toBe('resolve');
     expect(stepOf({ lifecycle: null })).toBeNull();
+  });
+});
+
+describe('the commit step', () => {
+  it('comes after the comments and before the push', () => {
+    const push = { uncommitted: 1, canPush: true };
+    expect(stepOf({ push, comments: { fixable: 1 } })).toBe('fixComments');
+    expect(stepOf({ push })).toBe('commit');
+    expect(stepOf({ push: { canPush: true } })).toBe('push');
+  });
+
+  it('comes before the pull request on a branch that has none', () => {
+    const lifecycle = 'openRequest';
+    expect(stepOf({ state: 'none', lifecycle, push: { uncommitted: 2 } })).toBe('commit');
+    expect(stepOf({ state: 'none', lifecycle })).toBe('openRequest');
+  });
+
+  it.each(['merged', 'closed', 'queued'] as const)('is not there once it is %s', (state) => {
+    expect(stepOf({ state, push: { uncommitted: 2 } })).not.toBe('commit');
   });
 });

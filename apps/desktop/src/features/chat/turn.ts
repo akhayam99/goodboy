@@ -137,6 +137,7 @@ type SpawnArgs = {
   readonly launchGuard?: LaunchGuardRules;
   readonly roleTools?: RoleToolFlags;
   readonly hasAdmission?: boolean;
+  readonly isFolderWriter?: boolean;
   readonly writerLease?: {
     readonly path: string;
     readonly holder: string;

@@ -54,14 +54,15 @@ the branch name in mono), state word, number, host key, finished flag, order ran
 (queued, approved, open, draft, none, merged, closed), check counts and the one
 signal.
 
-- The chip is the signal, worst first: `n failing`, `Conflict`, `n behind`
+- The chip is the signal, worst first: `n checks failed`, `Conflict`, `Not pushed`. A base that moved is
+  no signal
   (`BranchRowChip`, `branchRowChipOf`). Approved, queued, open, draft and running
   checks draw no chip: the glyph colour carries them. Check counts come from the
   request's runs on any host, skipped kept apart from passed.
 - The number, the state word and the branch are not on the line but in the fact card
   (`branchRowCardOf`: the branch as title, `#318` beside it, the state, the chip as
-  **Status**, its cause as footnote) and the accessible name ("title, #318, Open,
-  branch hl/fix, 1 failing"). The host is a logo, never text.
+  **Status**, its cause as footnote) and the accessible name ("title, #318, No review yet,
+  branch hl/fix, 1 check failed"). The host is a logo, never text.
 - **Counts load first, then show.** The card's git status reads land in the cache as
   one set, each held at most 1.5 s so a slow read never freezes the rest. Until every
   branch is read the rows, the `n branches behind` line and the Next rebase row show
@@ -84,7 +85,7 @@ Branch lens only marks one row current (`isOpened`: the mount the Branch page sh
   the tab, thread or diff focus of the branch it leaves. A click on the current row
   folds or opens its pages.
 - Only the current branch shows pages, so the card stays small. Under it sits the one
-  state pill, Rebase stopped before failing checks, behind and not pushed
+  state pill, Rebase stopped before failing checks and not pushed
   (`branchRowChipOf`, `branchRowFactsOf`); its failing count is the Checks tab's
   (`checksCountsOf`).
 - A branch has no rows under it: its pages (Pull request, or Merge request on

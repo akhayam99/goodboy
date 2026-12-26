@@ -107,7 +107,8 @@ export type WorktreeRemovalReason =
   | 'writer-lease-held'
   | 'not-registered'
   | 'outside-worktree-folder'
-  | 'unpushed-commits';
+  | 'unpushed-commits'
+  | 'commits-on-no-branch';
 
 export type WorktreeRemovalResult =
   | { readonly kind: 'removed'; readonly path: string }

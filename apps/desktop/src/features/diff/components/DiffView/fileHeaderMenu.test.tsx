@@ -31,7 +31,6 @@ const renderHeader = ({ onOpenInEditor, onShowWhole }: HeaderParams) =>
         file={FILE}
         isCollapsed={false}
         onToggleCollapsed={() => undefined}
-        commentCount={0}
         viewed={null}
         onToggleViewed={null}
         onOpenInEditor={onOpenInEditor}
@@ -68,5 +67,16 @@ describe('the file header actions', () => {
     screen.getByRole('menuitem', { name: 'Copy path' });
     fireEvent.click(screen.getByRole('menuitem', { name: 'Open in editor' }));
     expect(onOpenInEditor).toHaveBeenCalledTimes(1);
+  });
+
+  it('has the same verbs behind a visible button', () => {
+    renderHeader({ onOpenInEditor: vi.fn(), onShowWhole: vi.fn() });
+
+    fireEvent.click(screen.getByRole('button', { name: 'More for ledger-core.ts' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Open in editor',
+      'Show whole file',
+      'Copy path',
+    ]);
   });
 });

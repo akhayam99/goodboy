@@ -1,3 +1,4 @@
+import { NAMES } from '../../shared/utils/names';
 import type { MergeReach } from '@goodboy/core/auto';
 
 type ReachCopy = Readonly<{
@@ -15,7 +16,7 @@ export const MERGE_REACH_COPY = {
     hint: "Even a goal that asks can't merge a pull request.",
   },
   green: {
-    label: 'Merge when green',
+    label: NAMES.mergeWhenGreen,
     hint: 'GitHub auto merge, for each pull request a run opens.',
   },
 } as const satisfies Readonly<Record<MergeReach, ReachCopy>>;

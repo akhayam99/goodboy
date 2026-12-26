@@ -65,6 +65,14 @@ const ROWS: ReadonlyArray<Row> = [
     isClear: true,
   },
   {
+    name: 'a request GitLab holds for an open comment',
+    facts: factsOf({ pr: { isHeldByThreads: true } }),
+    status: 'blocked',
+    reason: 'GitLab wants every comment resolved.',
+    word: 'GitLab wants every comment resolved',
+    isClear: false,
+  },
+  {
     name: 'a head that conflicts with the base',
     facts: factsOf({ pr: { mergeable: false } }),
     status: 'blocked',

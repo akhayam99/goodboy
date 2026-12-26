@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import type { FileDiff } from '@goodboy/types';
 import { STORAGE_KEYS } from '../../../../shared/lib/storage-keys';
 import {
@@ -81,22 +81,12 @@ describe('FileWholeDrawer', () => {
     );
   });
 
-  it('starts from the Display layout of the page', async () => {
+  it('is always one column, whatever the page shows', async () => {
     localStorage.setItem(STORAGE_KEYS.diffLayoutMode, 'split');
     mount();
 
-    expect((await screen.findByRole('tab', { name: 'Split' })).getAttribute('aria-selected')).toBe(
-      'true',
-    );
-  });
-
-  it('switches layout in the drawer without touching the page Display setting', async () => {
-    localStorage.setItem(STORAGE_KEYS.diffLayoutMode, 'unified');
-    mount();
-
-    fireEvent.click(await screen.findByRole('tab', { name: 'Split' }));
-
-    expect(screen.getByRole('tab', { name: 'Split' }).getAttribute('aria-selected')).toBe('true');
-    expect(localStorage.getItem(STORAGE_KEYS.diffLayoutMode)).toBe('unified');
+    await screen.findByText('ledger100');
+    expect(screen.queryByRole('tab', { name: 'Split' })).toBeNull();
+    expect(screen.getByRole('grid').innerHTML).toContain('grid-cols-[48px_48px_16px');
   });
 });

@@ -6,8 +6,10 @@ import {
   type PrSeriesId,
   type PrSeriesMemberId,
   type PrSeriesView,
+  type ProjectId,
   type PullRequestState,
   type SessionId,
+  type SessionMountView,
 } from '@goodboy/types';
 import { aProject, aSession, aWorkspace, TEST_NOW } from '@goodboy/types/testing';
 import {
@@ -28,6 +30,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 const WORKSPACE = aWorkspace({ name: 'Harborline', slug: 'harborline' });
 const PROJECT = aProject({ workspaceId: WORKSPACE.id, name: 'ledger-core' });
+const OTHER_PROJECT = aProject({ workspaceId: WORKSPACE.id, name: 'notify-relay' });
 const SESSION = aSession({ workspaceId: WORKSPACE.id, goal: 'Round ledger amounts' });
 const SESSION_ID: SessionId = SESSION.id;
 const SERIES_ID = brandId<PrSeriesId>({ value: 'series-ledger-rounding' });
@@ -51,6 +54,31 @@ const requestAt = ({ number, state }: RequestParams): PullRequestState => ({
   isDraft: false,
   reviewDecision: null,
   body: '',
+  updatedAt: TEST_NOW,
+});
+
+type MountParams = {
+  readonly id: string;
+  readonly projectId: ProjectId;
+  readonly branch: string;
+};
+
+const mountAt = ({ id, projectId, branch }: MountParams): SessionMountView => ({
+  id: brandId<MountId>({ value: id }),
+  sessionId: SESSION_ID,
+  projectId,
+  worktreePath: `/work/${id}`,
+  lastWorktreePath: null,
+  branch,
+  baseBranch: 'main',
+  parallelIndex: 0,
+  mountName: id,
+  repoSlug: null,
+  repoRoot: `/repo/${id}`,
+  isAttached: true,
+  diskState: 'present',
+  revision: 1,
+  createdAt: TEST_NOW,
   updatedAt: TEST_NOW,
 });
 
@@ -135,6 +163,28 @@ describe('seriesStripsOf', () => {
     const [strip] = seriesStripsOf({ state: store.getState(), sessionId: SESSION_ID });
 
     expect(strip?.current).toBe(1);
+  });
+
+  it('finds a part by its branch in the project of the series, not in another with the same name', () => {
+    seed({ first: 'open' });
+    const branch = 'ledger-rounding-3';
+    store.setState({
+      prSeries: {
+        [SESSION_ID]: [
+          { ...SERIES, members: [{ ...partAt({ ordinal: 3, mountId: null }), branch }] },
+        ],
+      },
+      sessionMounts: {
+        [SESSION_ID]: [
+          mountAt({ id: 'mount-notify', projectId: OTHER_PROJECT.id, branch }),
+          mountAt({ id: 'mount-ledger', projectId: PROJECT.id, branch }),
+        ],
+      },
+    });
+
+    const [strip] = seriesStripsOf({ state: store.getState(), sessionId: SESSION_ID });
+
+    expect(strip?.parts.find((part) => part.ordinal === 3)?.mountId).toBe('mount-ledger');
   });
 
   it('reads a series nobody declared as no strip', () => {

@@ -10,7 +10,6 @@ import { WriteReview } from '../../review/components/WriteReview';
 import { filesHeadFactOf } from '../branchTabFactsOf';
 import { BranchRailSlotContext } from '../branchRailSlotContext';
 import { SessionMediaScope } from '../../../shared/components/SessionMediaScope';
-import { BranchBodyColumn } from './BranchBodyColumn';
 import { BranchSetupOffer } from './BranchHeader/BranchSetupOffer';
 
 type Props = {
@@ -20,7 +19,6 @@ type Props = {
   readonly diff: SessionDiff;
   readonly hasPullRequest: boolean;
   readonly isReadOnly: boolean;
-  readonly commitTotal: number | null;
 };
 
 export const BranchFiles = ({
@@ -30,7 +28,6 @@ export const BranchFiles = ({
   diff,
   hasPullRequest,
   isReadOnly,
-  commitTotal,
 }: Props) => {
   const sessionId = session.id as SessionId;
   const railSlot = useContext(BranchRailSlotContext);
@@ -49,11 +46,9 @@ export const BranchFiles = ({
   }
   if (mode === 'write_review' && hasPullRequest) {
     return (
-      <BranchBodyColumn>
-        <SessionMediaScope sessionId={sessionId} mountId={identity.mount?.mountId ?? null}>
-          <WriteReview session={session} />
-        </SessionMediaScope>
-      </BranchBodyColumn>
+      <SessionMediaScope sessionId={sessionId} mountId={identity.mount?.mountId ?? null}>
+        <WriteReview session={session} railSlot={railSlot} />
+      </SessionMediaScope>
     );
   }
   return (
@@ -66,7 +61,6 @@ export const BranchFiles = ({
         isReadOnly={isReadOnly}
         railSlot={railSlot}
         filesFact={filesHeadFactOf({ files: diff.files })}
-        commitTotal={commitTotal}
         notice={
           activeMountId === null ? null : (
             <BranchSetupOffer sessionId={sessionId} mountId={activeMountId} layout="row" />

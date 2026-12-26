@@ -9,14 +9,19 @@ type Props = {
   readonly diff: SessionDiff;
   readonly baseBranch: string | null;
   readonly isAll: boolean;
+  readonly isEveryFileViewed: boolean;
   readonly onShowAllFiles: () => void;
   readonly onClearFilters: () => void;
 };
+
+const ALL_LOOKED_AT = 'You looked at every file.';
+const SHOW_ALL_CHANGES = 'Show all changes';
 
 export const ChangesPlainBody = ({
   diff,
   baseBranch,
   isAll,
+  isEveryFileViewed,
   onShowAllFiles,
   onClearFilters,
 }: Props) => {
@@ -36,11 +41,11 @@ export const ChangesPlainBody = ({
         <EmptyLine
           action={
             <Button size="xs" variant="ghost" onClick={onClearFilters}>
-              {NAMES.clearFilter}
+              {isEveryFileViewed ? SHOW_ALL_CHANGES : NAMES.clearFilter}
             </Button>
           }
         >
-          No files match.
+          {isEveryFileViewed ? ALL_LOOKED_AT : 'No files match.'}
         </EmptyLine>
       </div>
     );

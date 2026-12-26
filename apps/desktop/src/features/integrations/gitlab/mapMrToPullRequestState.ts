@@ -5,6 +5,7 @@ import {
 } from '@goodboy/core/review-source';
 import type { PullRequestChecks, PullRequestState } from '@goodboy/types';
 import type { GitlabMergeRequest, GitlabMrApprovalState } from './client';
+import { isMrHeldByThreads } from './isMrHeldByThreads';
 import { gitlabMrStateKind } from './gitlabMrStateKind';
 
 type Params = {
@@ -37,6 +38,7 @@ export const mapMrToPullRequestState = ({
     url: mr.webUrl,
     state: gitlabMrStateKind({ mr }),
     mergeable: gitlabMergeableOf({ hasConflicts: mr.hasConflicts, mergeStatus: mr.mergeStatus }),
+    isHeldByThreads: isMrHeldByThreads({ mr }),
     checks: pipeline === null ? null : (PIPELINE_CHECKS[pipeline.status] ?? null),
     baseBranch: mr.targetBranch,
     headBranch: mr.sourceBranch,
