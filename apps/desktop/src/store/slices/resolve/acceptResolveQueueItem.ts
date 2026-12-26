@@ -18,6 +18,7 @@ import { advanceResolveStage } from './advanceResolveStage';
 import { closeResolvedNote } from './closeResolvedNote';
 import { clearFixNotApplied, markFixNotApplied, readFixNotApplied } from './landing/fixNotApplied';
 import { integrateFollowingTheBranch } from './landing/integrateFollowingTheBranch';
+import { saveLandingRecord } from './landing/landingRecord';
 import { pinThreadShasToBranch } from './landing/pinThreadShasToBranch';
 import { markWorkingTreeLanding } from './landing/workingTreeLanding';
 import { hashResolveReply } from './hashResolveReply';
@@ -374,6 +375,19 @@ const acceptDecidedItem = async ({
   });
   if (!claim.isCurrent()) {
     throw new Error(SUPERSEDED_APPLY);
+  }
+  for (const { candidate: step, covered } of steps) {
+    await saveLandingRecord({
+      candidateId: step.id,
+      record: {
+        landedWith: candidate.id,
+        commitShas: Object.fromEntries(
+          covered.flatMap(({ entry }) =>
+            entry === undefined ? [] : [[entry.thread.threadId, entry.thread.commitShas ?? []]],
+          ),
+        ),
+      },
+    });
   }
   if (attempt.value.landing === 'commits') {
     await pinThreadShasToBranch({

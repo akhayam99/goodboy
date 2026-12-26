@@ -54,6 +54,7 @@ const FIX: NoteFix = {
   isClosed: false,
   canReopen: false,
   work: null,
+  landing: null,
 };
 
 let useAppStore: StoryStore;

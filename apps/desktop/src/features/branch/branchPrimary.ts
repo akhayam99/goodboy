@@ -5,6 +5,7 @@ import {
   Archive,
   ArrowUp,
   Check,
+  GitCommit,
   GitMerge,
   MessageSquare,
   Pencil,
@@ -31,7 +32,8 @@ import {
 
 type BranchPrimarySource = 'diff' | 'pullRequest' | 'review' | 'session' | 'step';
 
-export type BranchStepAction = 'answer' | 'apply' | 'fixComments' | 'suggestRun' | 'checks';
+export type BranchStepAction =
+  'answer' | 'apply' | 'fixComments' | 'suggestRun' | 'commit' | 'checks';
 
 export type BranchPrimary = {
   readonly source: BranchPrimarySource;
@@ -71,6 +73,7 @@ type Params = {
   readonly hasConflicts: boolean;
   readonly hasOpenRebaseStop: boolean;
   readonly mergeLabel: string;
+  readonly uncommitted?: number;
 };
 
 export type BranchStepVerbs = ReadonlyMap<BranchDueStep, BranchPrimary>;
@@ -93,6 +96,7 @@ export const BRANCH_STEP_ID: Readonly<Record<BranchStepAction, string>> = {
   apply: 'step.apply',
   fixComments: 'step.fixComments',
   suggestRun: 'step.suggestRun',
+  commit: 'step.commit',
   checks: 'step.checks',
 };
 
@@ -272,6 +276,7 @@ const stepPrimaryOf = ({
   hasOpenRebaseStop,
   hasPullRequest,
   state,
+  uncommitted = 0,
 }: StepParams): BranchPrimary | null => {
   const push = (): BranchPrimary | null =>
     pushOf({ diff, review, hasOpenRebaseStop, hasPullRequest, state });
@@ -314,6 +319,12 @@ const stepPrimaryOf = ({
       return reviewAction({
         label: `Publish ${countNoun({ count: review.replies, one: 'reply', many: 'replies' })}`,
         icon: ArrowUp,
+      });
+    case 'commit':
+      return stepAction({
+        action: 'commit',
+        label: `Commit ${countNoun({ count: uncommitted, one: 'file' })}`,
+        icon: GitCommit,
       });
     case 'push':
       return push() ?? diffAction({ id: 'diff.push' });
@@ -410,6 +421,7 @@ const stepsFor = ({
   nextStep,
   hasConflicts,
   hasOpenRebaseStop,
+  uncommitted = 0,
 }: Params): ReadonlyArray<BranchDueStep> => {
   const isPullRequestPush = hasPullRequestPush({ hasPullRequest, state });
   return branchStepsOf({
@@ -420,6 +432,7 @@ const stepsFor = ({
     checks,
     closing: closingOf({ diff, session }),
     push: {
+      uncommitted,
       isInFlight: isPullRequestPush && isReviewPushInFlight({ review }),
       failed: isPullRequestPush ? review.failed : 0,
       canPush:

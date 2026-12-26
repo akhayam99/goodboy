@@ -432,7 +432,7 @@ fn mark_exited_in(map: &mut LeaseMap, path: &str, holder: &str, token: &str) -> 
     true
 }
 
-fn emit_lease_event(app: &AppHandle, path: &str, holder: &str, reason: &'static str) {
+pub(crate) fn emit_lease_event(app: &AppHandle, path: &str, holder: &str, reason: &'static str) {
     let _ = app.emit(
         EVENT_NAME,
         WriterLeaseEvent {

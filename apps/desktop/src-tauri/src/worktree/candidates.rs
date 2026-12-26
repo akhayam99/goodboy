@@ -90,7 +90,8 @@ fn worktree_integrate_candidate_blocking(
     let target = BranchTarget::capture(path)?;
     let actual = target.head.clone();
     if owner_tree::carries_owner_tree(path, &expected, &candidate)? {
-        let sha = owner_tree::integrate_onto_owner_tree(owner_tree::OwnerTreeIntegration {
+        undo_landing::drop_old_landings(path, &journal);
+        return owner_tree::integrate_onto_owner_tree(owner_tree::OwnerTreeIntegration {
             path,
             id: &args.candidate_id,
             journal: &journal,
@@ -98,10 +99,6 @@ fn worktree_integrate_candidate_blocking(
             candidate: &candidate,
             target: &target,
             should_rebase: args.should_rebase,
-        })?;
-        return Ok(IntegratedCandidate {
-            sha,
-            landing: IntegrationLanding::WorkingTree,
         });
     }
     if journal.exists() {
@@ -418,11 +415,14 @@ fn split_one(
 }
 
 mod branch_move;
+mod fix_commits;
 mod owner_tree;
 mod rebase_guard;
 mod scrub;
+mod undo_landing;
 
-pub(crate) use owner_tree::{owner_tree_base, owner_tree_on};
+pub(crate) use owner_tree::{owner_tree_base, owner_tree_on, TempIndex};
+pub(crate) use undo_landing::*;
 
 #[cfg(test)]
 mod tests;

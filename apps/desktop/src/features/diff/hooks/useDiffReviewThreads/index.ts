@@ -14,6 +14,7 @@ import type { DiffThread, DiffThreadHost } from '../../components/DiffView/types
 import { replyOnHostThread, resolveHostThread } from '../../lib/hostThreadVerbs';
 import { buildResolveQueueRows } from '../../../resolve/buildResolveQueueRows';
 import { hostThreadStatusOf } from '../../lib/hostThreadStatusOf';
+import { useFixLandings } from '../useFixLandings';
 import { useHostSource } from '../useHostSource';
 import { hostDiffThreadId, hostThreadIdOf } from '../../lib/threadIds';
 
@@ -46,6 +47,7 @@ export const useDiffReviewThreads = ({ sessionId, mountId }: Params): DiffReview
   const refreshSessionPrDetail = useAppStore((s) => s.refreshSessionPrDetail);
   const refreshReviewSource = useAppStore((s) => s.refreshReviewSource);
   const queueItems = useAppStore((s) => s.sessionResolveQueueItems[sessionId] ?? NO_ITEMS);
+  const landings = useFixLandings({ sessionId });
   const attempts = useAppStore((s) => s.sessionResolveAttempts[sessionId] ?? NO_ATTEMPTS);
 
   const otherHost =
@@ -141,11 +143,12 @@ export const useDiffReviewThreads = ({ sessionId, mountId }: Params): DiffReview
           canResolve: head.canResolve ?? capabilities.canResolve,
           canEdit: false,
           canReopen: false,
+          canUndo: row !== null && landings.has(row.item.id),
           canDelete: false,
         },
       ];
     });
-  }, [comments, host, hostRows, prNumber, sessionId]);
+  }, [comments, host, hostRows, landings, prNumber, sessionId]);
 
   const onReply = useCallback(
     (id: string, body: string) =>

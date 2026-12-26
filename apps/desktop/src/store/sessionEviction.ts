@@ -57,6 +57,7 @@ export const SESSION_EVICTION = [
   { key: 'mountGithub', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountPrLinks', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountSetupFacts', keyedBy: 'mount', evictOn: 'archive' },
+  { key: 'mountRestoredFiles', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountSelectedPr', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'mountDetailFailures', keyedBy: 'mount', evictOn: 'archive' },
   { key: 'historyRuns', keyedBy: 'mount', evictOn: 'archive' },
@@ -509,6 +510,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceReplyVoices',
   'voiceReplySpeaking',
   'inboxRecordIndex',
+  'commitPanelMountId',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 
 type RegisteredKey =

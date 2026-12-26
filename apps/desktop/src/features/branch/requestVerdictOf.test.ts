@@ -64,6 +64,22 @@ const ROWS: ReadonlyArray<Row> = [
     tone: 'info',
   },
   {
+    name: 'a file is not committed',
+    facts: { step: 'commit', uncommitted: 1, unpushed: 3 },
+    kind: 'toCommit',
+    long: '1 file not committed · 3 commits wait to go online',
+    short: '1 file not committed',
+    tone: 'warning',
+  },
+  {
+    name: 'files are not committed and nothing waits',
+    facts: { step: 'commit', uncommitted: 2 },
+    kind: 'toCommit',
+    long: '2 files not committed',
+    short: '2 files not committed',
+    tone: 'warning',
+  },
+  {
     name: 'a question',
     facts: { step: 'answer' },
     kind: 'question',

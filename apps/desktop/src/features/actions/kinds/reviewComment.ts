@@ -38,6 +38,7 @@ import { openWebAction } from '../openWebAction';
 import { fixRunTranscript } from '../../../store/slices/navigation/place';
 import { activeReviewSourceOf } from '../../../store/slices/review-source/activeReviewSource';
 import { commentDiffPlaceOf } from '../../review/commentDiffPlaceOf';
+import { takeBackAcceptedFix } from '../../resolve/takeBackAcceptedFix';
 import { acceptReviewItem } from '../../resolve/acceptReviewItem';
 import { acceptUpToLabel } from '../../resolve/laneCopy';
 import { FAILED_RUN_COPY } from '../../resolve/failedRunCopy';
@@ -138,8 +139,10 @@ const accept = async ({ facts, env }: RunParams): Promise<void> => {
 const undo = async ({ facts, env }: RunParams): Promise<void> => {
   const state = env.getState();
   if (facts.approval === 'accepted') {
-    await state.reopenResolveQueueItem({
+    await takeBackAcceptedFix({
+      state,
       sessionId: facts.sessionId,
+      threadId: facts.threadId,
       itemId: facts.itemId,
       revision: facts.revision,
     });

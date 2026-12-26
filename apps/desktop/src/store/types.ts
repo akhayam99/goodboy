@@ -5,6 +5,7 @@ import type { ResolveState } from './slices/resolve/state';
 import type { ReviewNavigationState } from './slices/review-navigation/state';
 import type { BootstrapState } from './slices/bootstrap/state';
 import type { FolderPurposeState } from './slices/folder-purpose/state';
+import type { FolderWritesState } from './slices/folder-writes/state';
 import type { ReviewBulkState } from './slices/review-bulk/state';
 import type { ReviewLaunchState } from './slices/review-launch/state';
 import type { CommentRunStartState } from './slices/comment-run-start/state';
@@ -166,6 +167,7 @@ type AppSliceState = ArtifactsState &
   MonitoringSliceState &
   ResolveState &
   ReviewNavigationState &
+  FolderWritesState &
   ReviewBulkState &
   ReviewLaunchState &
   CommentRunStartState &

@@ -240,10 +240,10 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     !hasRequestText &&
     !bitbucketRemote.isBitbucket &&
     (sources.entries.length > 0 || repo !== null);
-  const isStepHidden = isFormLeading;
   const isPrimaryYielding =
     isFormLeading ||
     pushPhaseYieldsOf({ kind: branchReview.push.phase.kind }) ||
+    (tab === 'files' && controls.isCommitting) ||
     (tab === 'comments' && branchReview.isSelecting);
 
   const hasEditAction = controls.pullRequestControls.actions.some(
@@ -301,7 +301,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               mountPath={identity.mountPath}
               branch={identity.mount?.branch ?? null}
               start={start}
-              hasHeadStep={controls.primary !== null && !isStepHidden}
+              hasHeadStep={controls.primary !== null && !isFormLeading}
               mountId={historyMountId}
               readiness={prReadiness}
               controls={controls}
@@ -400,7 +400,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
       verdict={verdict}
       titleEdit={titleEdit}
       start={start}
-      header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden, lostHost }}
+      header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden: isFormLeading, lostHost }}
       strip={{ tabs, facts: entryFacts, live: tabLive, value: tab, onSelect: selectTab }}
       onSlot={setTabActionsSlot}
       onEndSlot={setTabEndSlot}
@@ -430,7 +430,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               session={session}
               worktreePath={identity.mountPath}
               controls={controls}
-              isStepHidden={isStepHidden}
+              isStepHidden={isFormLeading}
               isSetupOfferShown={!isChanges}
               baseRow={baseRow}
             />

@@ -125,7 +125,7 @@ describe('ChangeTree on a big change', () => {
 });
 
 describe('ChangeTree', () => {
-  it('shows no count or +/- on an expanded folder, and the +/- on a file only at 280 or more', () => {
+  it('shows the +/- of every folder and file, only at 280 or more, and no file count', () => {
     const observers = installFakeResizeObserver();
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(0, 0, 360, 600),
@@ -135,13 +135,8 @@ describe('ChangeTree', () => {
 
     const folder = itemOf(/\bexport\b/);
     expect(within(folder).queryByText('2')).toBeNull();
-    expect(within(folder).queryByText('+6')).toBeNull();
-    expect(
-      within(itemOf(/page\.tsx/))
-        .getByText('+3')
-        .closest('[data-tone]')
-        ?.getAttribute('data-tone'),
-    ).toBe('diff');
+    within(folder).getByText('+6');
+    expect(within(itemOf(/page\.tsx/)).getByText('+3').className).toContain('text-success');
 
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(0, 0, 260, 600),
@@ -149,9 +144,10 @@ describe('ChangeTree', () => {
     act(() => observers.resizeAll());
 
     expect(within(itemOf(/page\.tsx/)).queryByText('+3')).toBeNull();
+    expect(within(itemOf(/\bexport\b/)).queryByText('+6')).toBeNull();
   });
 
-  it('shows a collapsed folder +/- in one muted tone, its file count only in the tooltip', () => {
+  it('keeps green and red on a collapsed folder, its file count only in the tooltip', () => {
     const observers = installFakeResizeObserver();
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(0, 0, 360, 600),
@@ -161,10 +157,8 @@ describe('ChangeTree', () => {
 
     const folder = itemOf(/\bexport\b/);
     expect(within(folder).queryByText('2')).toBeNull();
-    const tones = ['+6', '−2'].map((text) =>
-      within(folder).getByText(text).closest('[data-tone]')?.getAttribute('data-tone'),
-    );
-    expect(tones).toEqual(['muted', 'muted']);
+    expect(within(folder).getByText('+6').className).toContain('text-success');
+    expect(within(folder).getByText('−2').className).toContain('text-danger');
   });
 
   it('puts +N and -M as two cells next to the right edge of files and closed folders', () => {

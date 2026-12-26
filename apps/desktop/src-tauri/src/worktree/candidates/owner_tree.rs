@@ -1,8 +1,13 @@
-use super::branch_move::{after_files_moved, ensure_nothing_untracked_in_the_way, BranchTarget};
+use super::branch_move::{
+    after_files_moved, ensure_nothing_untracked_in_the_way, move_branch, BranchMove, BranchTarget,
+};
+use super::fix_commits::commits_of;
 use crate::proc::git::Git;
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::{git, is_ancestor, resolve_commit};
 use crate::worktree::slug::sanitize_slug;
+use crate::worktree::status::in_progress_operation;
+use crate::worktree::types::{IntegratedCandidate, IntegrationLanding};
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -12,7 +17,9 @@ pub(crate) const OWNER_TREE_SUBJECT: &str = "goodboy: your working tree before t
 const SNAPSHOT_NAME: &str = "Goodboy";
 const SNAPSHOT_EMAIL: &str = "goodboy@localhost";
 const APPLYING: &str = "applying-to-working-tree";
-const APPLIED: &str = "applied-to-working-tree";
+const COMMITTING: &str = "applying-as-commits";
+pub(super) const COMMITTED: &str = "applied-as-commits";
+pub(super) const APPLIED: &str = "applied-to-working-tree";
 const GITLINK_MODE: &str = "160000";
 const NO_LONGER_APPLIES: &str = "the fix no longer applies on the branch";
 const READY_FIX_FIRST: &str =
@@ -40,12 +47,12 @@ fn git_failure(error: impl ToString) -> WorktreeError {
     }
 }
 
-pub(super) struct TempIndex {
+pub(crate) struct TempIndex {
     path: PathBuf,
 }
 
 impl TempIndex {
-    pub(super) fn new(cwd: &Path, label: &str) -> Result<Self, WorktreeError> {
+    pub(crate) fn new(cwd: &Path, label: &str) -> Result<Self, WorktreeError> {
         let git_dir = git(cwd, &["rev-parse", "--absolute-git-dir"])?;
         let nanos = crate::util::now_nanos();
         let path = Path::new(git_dir.trim()).join(format!(
@@ -56,7 +63,7 @@ impl TempIndex {
         Ok(Self { path })
     }
 
-    pub(super) fn run(&self, cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
+    pub(crate) fn run(&self, cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
         Git::new()
             .cwd(cwd)
             .index_file(&self.path)
@@ -87,7 +94,7 @@ impl TempIndex {
         .map(|_| ())
     }
 
-    fn apply(&self, cwd: &Path, patch: &str) -> Result<(), WorktreeError> {
+    pub(super) fn apply(&self, cwd: &Path, patch: &str) -> Result<(), WorktreeError> {
         self.feed(
             cwd,
             &["apply", "--cached", "--whitespace=nowarn", "-"],
@@ -153,14 +160,18 @@ pub(super) fn changes_between(
     Ok(changes)
 }
 
-fn paths_between(cwd: &Path, from: &str, to: &str) -> Result<Vec<String>, WorktreeError> {
+pub(super) fn paths_between(
+    cwd: &Path,
+    from: &str,
+    to: &str,
+) -> Result<Vec<String>, WorktreeError> {
     Ok(changes_between(cwd, from, to)?
         .into_iter()
         .map(|change| change.path)
         .collect())
 }
 
-fn diff_of(cwd: &Path, from: &str, to: &str) -> Result<String, WorktreeError> {
+pub(super) fn diff_of(cwd: &Path, from: &str, to: &str) -> Result<String, WorktreeError> {
     git(
         cwd,
         &["diff-tree", "-p", "--binary", "--no-renames", from, to],
@@ -272,7 +283,7 @@ pub(crate) fn owner_tree_on(cwd: &Path, start: &str) -> Result<String, WorktreeE
     snapshot_owner_tree(cwd, &head)
 }
 
-fn recovery_ref(id: &str, side: &str) -> String {
+pub(super) fn recovery_ref(id: &str, side: &str) -> String {
     format!("refs/goodboy/recovery/{}/{side}", sanitize_slug(id))
 }
 
@@ -282,7 +293,7 @@ fn keep_recovery_trees(cwd: &Path, id: &str, entry: &Journal) -> Result<(), Work
     Ok(())
 }
 
-fn drop_recovery_trees(cwd: &Path, id: &str) {
+pub(super) fn drop_recovery_trees(cwd: &Path, id: &str) {
     for side in ["pre", "post"] {
         crate::logging::note_failure(
             "recovery ref delete",
@@ -291,12 +302,13 @@ fn drop_recovery_trees(cwd: &Path, id: &str) {
     }
 }
 
-struct Journal {
-    state: String,
-    pre: String,
-    post: String,
-    head: String,
-    branch: String,
+pub(super) struct Journal {
+    pub(super) state: String,
+    pub(super) pre: String,
+    pub(super) post: String,
+    pub(super) head: String,
+    pub(super) branch: String,
+    pub(super) tip: Option<String>,
 }
 
 fn read_journal(journal: &Path, candidate: &str) -> Result<Option<Journal>, WorktreeError> {
@@ -304,22 +316,30 @@ fn read_journal(journal: &Path, candidate: &str) -> Result<Option<Journal>, Work
         return Ok(None);
     }
     let recorded = std::fs::read_to_string(journal)?;
-    let lines: Vec<&str> = recorded.lines().map(str::trim).collect();
-    if lines.first().copied() != Some(candidate) {
+    if recorded.lines().next().map(str::trim) != Some(candidate) {
         return Err(git_failure(
             "the integration journal holds a different commit for this candidate",
         ));
     }
+    parse_journal(&recorded).map(Some)
+}
+
+pub(super) fn parse_journal(recorded: &str) -> Result<Journal, WorktreeError> {
+    let lines: Vec<&str> = recorded.lines().map(str::trim).collect();
     if lines.len() < 6 {
         return Err(git_failure("the integration journal is incomplete"));
     }
-    Ok(Some(Journal {
+    Ok(Journal {
         state: lines[1].to_string(),
         pre: lines[2].to_string(),
         post: lines[3].to_string(),
         head: lines[4].to_string(),
         branch: lines[5].to_string(),
-    }))
+        tip: lines
+            .get(6)
+            .filter(|tip| !tip.is_empty())
+            .map(|tip| tip.to_string()),
+    })
 }
 
 fn write_journal(journal: &Path, candidate: &str, entry: &Journal) -> Result<(), WorktreeError> {
@@ -331,21 +351,26 @@ fn write_journal(journal: &Path, candidate: &str, entry: &Journal) -> Result<(),
     std::fs::write(
         &pending,
         format!(
-            "{candidate}\n{}\n{}\n{}\n{}\n{}\n",
-            entry.state, entry.pre, entry.post, entry.head, entry.branch
+            "{candidate}\n{}\n{}\n{}\n{}\n{}\n{}\n",
+            entry.state,
+            entry.pre,
+            entry.post,
+            entry.head,
+            entry.branch,
+            entry.tip.as_deref().unwrap_or_default()
         ),
     )?;
     std::fs::rename(&pending, journal)?;
     Ok(())
 }
 
-fn branch_of(cwd: &Path) -> String {
+pub(super) fn branch_of(cwd: &Path) -> String {
     git(cwd, &["symbolic-ref", "-q", "HEAD"])
         .map(|name| name.trim().to_string())
         .unwrap_or_default()
 }
 
-fn owner_tree_now(
+pub(super) fn owner_tree_now(
     cwd: &Path,
     head: &str,
     paths: &[String],
@@ -453,11 +478,27 @@ fn land(
     Ok(())
 }
 
-fn finish(plan: &OwnerTreeIntegration<'_>, mut entry: Journal) -> Result<String, WorktreeError> {
+fn finish(
+    plan: &OwnerTreeIntegration<'_>,
+    mut entry: Journal,
+) -> Result<IntegratedCandidate, WorktreeError> {
+    if entry.pre != entry.post {
+        keep_recovery_trees(plan.path, plan.id, &entry)?;
+    }
+    if let Some(tip) = entry.tip.clone() {
+        entry.state = COMMITTED.to_string();
+        write_journal(plan.journal, plan.candidate, &entry)?;
+        return Ok(IntegratedCandidate {
+            sha: tip,
+            landing: IntegrationLanding::Commits,
+        });
+    }
     entry.state = APPLIED.to_string();
     write_journal(plan.journal, plan.candidate, &entry)?;
-    drop_recovery_trees(plan.path, plan.id);
-    Ok(plan.candidate.to_string())
+    Ok(IntegratedCandidate {
+        sha: plan.candidate.to_string(),
+        landing: IntegrationLanding::WorkingTree,
+    })
 }
 
 fn touched_by(cwd: &Path, fixes: &[String]) -> Result<Vec<String>, WorktreeError> {
@@ -473,7 +514,19 @@ fn touched_by(cwd: &Path, fixes: &[String]) -> Result<Vec<String>, WorktreeError
     Ok(touched.into_iter().collect())
 }
 
-fn resume(plan: &OwnerTreeIntegration<'_>, entry: Journal) -> Result<String, WorktreeError> {
+fn resume(
+    plan: &OwnerTreeIntegration<'_>,
+    entry: Journal,
+) -> Result<IntegratedCandidate, WorktreeError> {
+    if let Some(tip) = entry.tip.as_deref() {
+        if !is_ancestor(plan.path, tip, &plan.target.head) {
+            if entry.head != plan.target.head || entry.branch != branch_of(plan.path) {
+                return Err(git_failure(MOVED_WHILE_LANDING));
+            }
+            land_commits(plan, tip)?;
+        }
+        return finish(plan, entry);
+    }
     let is_applied = entry.state == APPLIED;
     let refused = |error: WorktreeError| match is_applied {
         true => git_failure(LANDED_THEN_CHANGED),
@@ -497,7 +550,7 @@ fn resume(plan: &OwnerTreeIntegration<'_>, entry: Journal) -> Result<String, Wor
 
 pub(super) fn integrate_onto_owner_tree(
     plan: OwnerTreeIntegration<'_>,
-) -> Result<String, WorktreeError> {
+) -> Result<IntegratedCandidate, WorktreeError> {
     if let Some(entry) = read_journal(plan.journal, plan.candidate)? {
         return resume(&plan, entry);
     }
@@ -539,9 +592,21 @@ pub(super) fn integrate_onto_owner_tree(
         pre,
         head: actual.to_string(),
         branch: plan.target.refname.clone().unwrap_or_default(),
+        tip: None,
     };
     if entry.pre == entry.post {
         return finish(&plan, entry);
+    }
+    if is_nothing_open(&plan)? {
+        if let Some(tip) = commits_of(plan.path, actual, &fixes) {
+            return land_as_commits(
+                &plan,
+                Journal {
+                    tip: Some(tip),
+                    ..entry
+                },
+            );
+        }
     }
     guard(&plan, &owner, &entry)?;
     if !plan.target.is_current(plan.path) {
@@ -556,6 +621,42 @@ pub(super) fn integrate_onto_owner_tree(
     finish(&plan, entry)
 }
 
+fn is_nothing_open(plan: &OwnerTreeIntegration<'_>) -> Result<bool, WorktreeError> {
+    if plan.target.refname.is_none() || in_progress_operation(plan.path).is_some() {
+        return Ok(false);
+    }
+    let open = git(
+        plan.path,
+        &["status", "--porcelain=v1", "--untracked-files=all"],
+    )?;
+    Ok(open.trim().is_empty())
+}
+
+fn land_commits(plan: &OwnerTreeIntegration<'_>, tip: &str) -> Result<(), WorktreeError> {
+    move_branch(BranchMove {
+        path: plan.path,
+        target: plan.target,
+        to: tip,
+        in_the_way: NO_LONGER_APPLIES,
+    })
+}
+
+fn land_as_commits(
+    plan: &OwnerTreeIntegration<'_>,
+    mut entry: Journal,
+) -> Result<IntegratedCandidate, WorktreeError> {
+    let tip = entry.tip.clone().unwrap_or_default();
+    entry.state = COMMITTING.to_string();
+    keep_recovery_trees(plan.path, plan.id, &entry)?;
+    write_journal(plan.journal, plan.candidate, &entry)?;
+    if let Err(error) = land_commits(plan, &tip) {
+        std::fs::remove_file(plan.journal)?;
+        drop_recovery_trees(plan.path, plan.id);
+        return Err(error);
+    }
+    finish(plan, entry)
+}
+
 fn ensure_landed(plan: &OwnerTreeIntegration<'_>, entry: &Journal) -> Result<(), WorktreeError> {
     let paths = paths_between(plan.path, &entry.pre, &entry.post)?;
     let (_, current) = owner_tree_now(plan.path, &plan.target.head, &paths)?;
@@ -568,7 +669,7 @@ fn ensure_landed(plan: &OwnerTreeIntegration<'_>, entry: &Journal) -> Result<(),
 fn settle_failed_landing(
     plan: &OwnerTreeIntegration<'_>,
     entry: &Journal,
-) -> Result<String, WorktreeError> {
+) -> Result<IntegratedCandidate, WorktreeError> {
     let paths = paths_between(plan.path, &entry.pre, &entry.post)?;
     let (_, current) = owner_tree_now(plan.path, &plan.target.head, &paths)?;
     if landing_of(plan.path, &current, entry, &paths)? != Landing::Untouched {

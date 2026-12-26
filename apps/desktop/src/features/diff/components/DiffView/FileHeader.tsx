@@ -4,10 +4,12 @@ import type { FileDiff } from '@goodboy/types';
 import { splitPath } from '../../lib/fileStatus';
 import { PATH_SPOT } from '../../lib/findSpotOf';
 import { FileStatusMark } from '../FileStatusMark';
+import { fileRestoreOf } from '../../lib/fileRestoreOf';
 import { fileCardOf } from '../../lib/fileCardOf';
 import type { ViewedState } from '../../lib/reviewedFiles';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
+import type { DiffFileActions } from './types';
 import type { DiffFileActionTarget } from '../../../actions/types';
 
 type Props = {
@@ -19,6 +21,7 @@ type Props = {
   readonly onOpenInEditor: (() => void) | null;
   readonly onShowWhole: (() => void) | null;
   readonly onCommentOnFile: (() => void) | null;
+  readonly fileActions?: DiffFileActions | null;
   readonly isCompact?: boolean;
 };
 
@@ -41,6 +44,7 @@ export const FileHeader = ({
   onOpenInEditor,
   onShowWhole,
   onCommentOnFile,
+  fileActions = null,
   isCompact = false,
 }: Props) => {
   const { dir, name } = splitPath(file.path);
@@ -49,7 +53,13 @@ export const FileHeader = ({
   const viewedTip = viewed === null ? undefined : VIEWED_TIP[viewed];
   const target: DiffFileActionTarget = {
     kind: 'diffFile',
-    facts: { path: file.path, onOpenInEditor, onShowWhole, onComment: onCommentOnFile },
+    facts: {
+      path: file.path,
+      onOpenInEditor,
+      onShowWhole,
+      onComment: onCommentOnFile,
+      restore: fileRestoreOf({ file, fileActions }),
+    },
   };
   const menu = useObjectMenuTrigger({ target, anchorKey: `diff-file:${file.path}` });
 

@@ -4,6 +4,7 @@ import {
   ICON_SIZE,
   ICON_WEIGHT,
   ROW_INTERACTIVE,
+  tintClasses,
   Tooltip,
   StatusDot,
   treeIndentPx,
@@ -142,7 +143,11 @@ export const FileRow = ({
             <span
               role="img"
               aria-label={kindsLabelOf({ kinds })}
-              className="flex items-center gap-0.5 text-meta tabular-nums text-faint-foreground"
+              data-comment-state={kinds.tone ?? 'open'}
+              className={cn(
+                'flex items-center gap-0.5 text-meta tabular-nums',
+                kinds.tone === null ? 'text-muted-foreground' : tintClasses(kinds.tone).text,
+              )}
             >
               <MessageSquare size={ICON_SIZE.mark} aria-hidden />
               {count}

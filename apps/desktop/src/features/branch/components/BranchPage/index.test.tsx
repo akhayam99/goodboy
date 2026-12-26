@@ -1042,7 +1042,7 @@ describe('Branch page tab and head facts', () => {
     screen.getByRole('tab', { name: '2 left' });
     screen.getByRole('button', { name: /^Against/ });
     expect(stripCount(/^Changes/)).toBe('2+2 -0');
-    expect(rail?.querySelector('[data-diff-stat]')?.textContent).toBe('+2-0');
+    expect(document.querySelector('[data-change-size]')?.textContent).toBe('2 files+2−0');
   });
 
   it('keeps the rail on the loaded diff when the polled summary disagrees', async () => {

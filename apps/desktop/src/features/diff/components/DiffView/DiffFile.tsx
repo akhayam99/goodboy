@@ -23,7 +23,7 @@ import { BodyNotice } from './BodyNotice';
 import { NewCommentComposer } from './NewCommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
 import { CommentThread } from './CommentThread';
-import { lineInViewOf } from '../../lib/lineInViewOf';
+import { openInEditorHereOf } from '../../lib/openInEditorHereOf';
 import type { ViewedState } from '../../lib/reviewedFiles';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
@@ -272,12 +272,7 @@ const DiffFileView = ({
     onToggleViewed === null || isReadOnly
       ? null
       : () => onToggleViewed(file, viewedState !== 'viewed');
-  const openInEditor = fileActions?.onOpenInEditor;
-  const openHere =
-    openInEditor === undefined
-      ? null
-      : () =>
-          openInEditor({ path: file.path, line: lineInViewOf({ section: sectionRef.current }) });
+  const openHere = openInEditorHereOf({ fileActions, path: file.path, sectionRef });
 
   return (
     <section
@@ -294,6 +289,7 @@ const DiffFileView = ({
         viewed={viewedState}
         onToggleViewed={toggleViewed}
         onOpenInEditor={openHere}
+        fileActions={fileActions}
         onShowWhole={
           file.binary || loadFileSides === null
             ? null

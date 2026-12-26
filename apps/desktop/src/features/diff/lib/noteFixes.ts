@@ -3,6 +3,7 @@ import type { DiffComment, ResolveAttempt, ResolveQueueItemWithThread } from '@g
 import { buildResolveQueueRows, type ResolveQueueRow } from '../../resolve/buildResolveQueueRows';
 import { RESOLVE_WORD_LABEL } from '../../resolve/commentProjection';
 import { noteIdOfThread, noteThreadId } from '../../resolve/notes/noteThread';
+import type { CandidateLanding } from '../../worktree/candidateLandings';
 import type { ThreadWork, WaitingResult } from '../components/DiffView/types';
 import { threadWorkOf } from './threadWorkOf';
 import { waitingOf } from './waitingOf';
@@ -35,12 +36,14 @@ export type NoteFix = {
   readonly isClosed: boolean;
   readonly canReopen: boolean;
   readonly work: ThreadWork | null;
+  readonly landing: CandidateLanding | null;
 };
 
 type Params = {
   readonly notes: ReadonlyArray<DiffComment>;
   readonly entries: ReadonlyArray<ResolveQueueItemWithThread>;
   readonly attempts: ReadonlyArray<ResolveAttempt>;
+  readonly landings?: ReadonlyMap<string, CandidateLanding>;
 };
 
 export const FIX_GROUP_OF_STATE: Record<ReviewCommentState, NoteFixGroup> = {
@@ -77,7 +80,14 @@ const wordOf = ({
   return isClosed && !RESULT_WORDS.has(word) ? CLOSED_NOTE_WORD : word;
 };
 
-export const noteFixesOf = ({ notes, entries, attempts }: Params): ReadonlyArray<NoteFix> => {
+const NO_LANDINGS: ReadonlyMap<string, CandidateLanding> = new Map();
+
+export const noteFixesOf = ({
+  notes,
+  entries,
+  attempts,
+  landings = NO_LANDINGS,
+}: Params): ReadonlyArray<NoteFix> => {
   const rows = buildResolveQueueRows({
     entries: entries.filter((entry) => entry.thread.originKind === 'diff_comment'),
     attempts,
@@ -118,6 +128,7 @@ export const noteFixesOf = ({ notes, entries, attempts }: Params): ReadonlyArray
         (word !== null && RESULT_WORDS.has(word)),
       isClosed,
       canReopen: isClosed && (state === null || state === 'new' || state === 'resolved'),
+      landing: row === undefined || group !== 'done' ? null : (landings.get(row.item.id) ?? null),
       work: isClosed || row === undefined ? null : threadWorkOf({ row, state }),
     };
   });

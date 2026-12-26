@@ -200,7 +200,7 @@ const candidateOf = ({ state, itemIds }: CandidateParams): ResolveCandidateWithI
       updatedAt: msAgo({ minutes: 10 }),
     },
     items: itemIds.map((queueItemId) => ({ candidateId: id, queueItemId, itemRevision: 1 })),
-    ...(state === 'integrated' && { isInWorkingTree: true }),
+    ...(state === 'integrated' && { isInWorkingTree: true, undo: 'files' as const }),
   };
 };
 

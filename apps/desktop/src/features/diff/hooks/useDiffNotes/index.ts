@@ -19,6 +19,8 @@ type ThreadParams = {
   readonly sessionId: SessionId;
 };
 
+const NOT_COMMITTED = 'Applied, not committed';
+
 const threadOf = ({ fix, error, sessionId }: ThreadParams): DiffThread => {
   const { note } = fix;
   const isDone = fix.isClosed || fix.group === 'done';
@@ -33,7 +35,8 @@ const threadOf = ({ fix, error, sessionId }: ThreadParams): DiffThread => {
     source: 'note',
     host: null,
     createdAt: note.createdAt,
-    statusLabel: fix.work === null ? (fix.word ?? '') : '',
+    statusLabel:
+      fix.work !== null ? '' : fix.landing === 'files' ? NOT_COMMITTED : (fix.word ?? ''),
     isResolved: isDone,
     fixTarget: { sessionId, threadId: fix.threadId },
     hasResult: fix.hasResult,
@@ -44,6 +47,7 @@ const threadOf = ({ fix, error, sessionId }: ThreadParams): DiffThread => {
     canDelete: fix.work === null,
     canRestore: true,
     canReopen: fix.canReopen,
+    canUndo: fix.landing !== null,
   };
 };
 
@@ -54,6 +58,7 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
   const editDiffComment = useAppStore((s) => s.editDiffComment);
   const deleteDiffComment = useAppStore((s) => s.deleteDiffComment);
   const restoreDiffComment = useAppStore((s) => s.restoreDiffComment);
+  const undoAppliedFix = useAppStore((s) => s.undoAppliedFix);
   const reportError = useAppStore((s) => s.reportError);
   const { fixNow, startErrors } = useFixNow({ sessionId });
   const showToast = useShowToast();
@@ -83,6 +88,7 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
             sessionId,
           }),
         ),
+      onUndoFix: undoAppliedFix,
       onEdit: (id, body) => editDiffComment(sessionId, id, body),
       onDelete: (id) => {
         const note = fixes.find((fix) => fix.note.id === id)?.note;
@@ -122,5 +128,6 @@ export const useDiffNotes = ({ sessionId }: Params): DiffComments => {
     restoreDiffComment,
     sessionId,
     showToast,
+    undoAppliedFix,
   ]);
 };

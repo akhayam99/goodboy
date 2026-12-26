@@ -51,6 +51,9 @@ import {
   type BranchStep,
   type BranchStepComments,
 } from '../../branchStepOf';
+import { branchPlace } from '../../../../store/slices/navigation/place';
+import { folderWriterOf } from '../../folderWriterOf';
+import { uncommittedCountOf } from '../../uncommittedCountOf';
 import { hasRemovedMergedMountOf } from '../../hasRemovedMergedMountOf';
 import type { PullRequestPresentationState } from '../../../../shared/utils/pullRequestPresentation';
 import { openFixComments } from '../../../../store/slices/resolve/openFixComments';
@@ -113,6 +116,8 @@ export type BranchControls = {
   readonly isFitting: boolean;
   readonly byStep: BranchStepVerbs;
   readonly onlineCommits: ReadonlyArray<OnlineCommit>;
+  readonly uncommitted: number;
+  readonly isCommitting: boolean;
   readonly primary: BranchPrimary | null;
   readonly secondary: BranchPrimary | null;
   readonly press: (action: BranchPrimary) => void;
@@ -281,6 +286,14 @@ export const useBranchControls = ({
     [comments.fixableThreadIds, mountId, openDrawer, sessionId],
   );
 
+  const openCommitPanel = useAppStore((s) => s.openCommitPanel);
+  const isCommitting = useAppStore((s) => mountId !== null && s.commitPanelMountId === mountId);
+  const setPullRequestMode = useAppStore((s) => s.setPullRequestMode);
+  const isFolderBusy = useAppStore(
+    (s) => mountId !== null && folderWriterOf({ state: s, sessionId, mountId }) !== null,
+  );
+  const uncommitted = uncommittedCountOf({ status: diff.status, isFolderBusy });
+
   const actions = useMemo(
     () =>
       branchActionsOf({
@@ -297,6 +310,7 @@ export const useBranchControls = ({
         hasConflicts: facts.hasConflicts,
         hasOpenRebaseStop,
         mergeLabel,
+        uncommitted,
       }),
     [
       checkStep.facts,
@@ -314,6 +328,7 @@ export const useBranchControls = ({
       review,
       sessionControls.actions,
       state,
+      uncommitted,
     ],
   );
   const primary =
@@ -395,6 +410,17 @@ export const useBranchControls = ({
         }
         return;
       }
+      if (actionId === BRANCH_STEP_ID.commit) {
+        if (mountId !== null) {
+          setPullRequestMode({ sessionId, mode: 'overview' });
+          openCommitPanel({ mountId });
+          navigate({
+            to: branchPlace({ sessionId, mountPath: worktreePath, tab: 'files' }),
+            mode: 'replace',
+          });
+        }
+        return;
+      }
       if (actionId === BRANCH_STEP_ID.suggestRun) {
         const [threadId] = comments.runSuggestedThreadIds;
         if (threadId !== undefined) {
@@ -419,7 +445,9 @@ export const useBranchControls = ({
       mountId,
       navigate,
       openCommentRunStart,
+      openCommitPanel,
       sessionId,
+      setPullRequestMode,
       worktreePath,
     ],
   );
@@ -482,6 +510,8 @@ export const useBranchControls = ({
     pushFromMenu,
     chooseComments: comments.fixableThreadIds.length === 0 ? null : chooseComments,
     fixError,
+    uncommitted,
+    isCommitting,
     controlsOf,
     hasOpenRebaseStop,
     rebaseWork,

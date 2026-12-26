@@ -61,6 +61,7 @@ const waitsForOf = ({ people, decision = 'changes_requested' }: WaitsParams) => 
     readiness: evaluatePrMergeReadiness({ facts }),
     reviewers: { people, bots: [] },
     runs: null,
+    uncommitted: 0,
     review: {
       accepted: 0,
       replies: 0,

@@ -265,3 +265,22 @@ describe('branchStepOf at both ends of a branch', () => {
     expect(stepOf({ lifecycle: null })).toBeNull();
   });
 });
+
+describe('the commit step', () => {
+  it('comes after the comments and before the push', () => {
+    const push = { uncommitted: 1, canPush: true };
+    expect(stepOf({ push, comments: { fixable: 1 } })).toBe('fixComments');
+    expect(stepOf({ push })).toBe('commit');
+    expect(stepOf({ push: { canPush: true } })).toBe('push');
+  });
+
+  it('comes before the pull request on a branch that has none', () => {
+    const lifecycle = 'openRequest';
+    expect(stepOf({ state: 'none', lifecycle, push: { uncommitted: 2 } })).toBe('commit');
+    expect(stepOf({ state: 'none', lifecycle })).toBe('openRequest');
+  });
+
+  it.each(['merged', 'closed', 'queued'] as const)('is not there once it is %s', (state) => {
+    expect(stepOf({ state, push: { uncommitted: 2 } })).not.toBe('commit');
+  });
+});

@@ -582,6 +582,7 @@ export {
 } from './queries/resolve-draft-current';
 export { hasResolveImport, commitResolveImport } from './queries/resolve-import';
 export { discardResolveFix, restoreResolveFix } from './queries/resolve-discard';
+export { undoResolveLanding } from './queries/resolve-undo-landing';
 export {
   insertResolveCandidate,
   insertResolveCandidateItem,

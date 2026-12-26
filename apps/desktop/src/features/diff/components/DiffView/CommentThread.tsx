@@ -13,6 +13,7 @@ import { ThreadFold } from './ThreadFold';
 import { ThreadHead } from './ThreadHead';
 import { ThreadMenu } from './ThreadMenu';
 import { ThreadVerbs } from './ThreadVerbs';
+import { UndoFixButton } from './UndoFixButton';
 import type { DiffComments, DiffThread } from './types';
 
 type Props = {
@@ -37,6 +38,7 @@ export const CommentThread = ({ thread, comments }: Props) => {
     return (
       <ThreadFold
         thread={thread}
+        comments={comments}
         label={`${label}, ${thread.statusLabel.toLowerCase()}`}
         onOpen={hasResult ? () => setIsOpened(true) : null}
         onReopen={
@@ -106,6 +108,11 @@ export const CommentThread = ({ thread, comments }: Props) => {
           onGoToComment={comments.onGoToComment}
           isOnDiff
         />
+      ) : null}
+      {isResolved ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-tight empty:hidden">
+          <UndoFixButton thread={thread} comments={comments} />
+        </div>
       ) : null}
       {verbs.isReplying ? (
         <CommentComposer

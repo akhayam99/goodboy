@@ -27,6 +27,7 @@ import { captureResolveCandidate } from './captureResolveCandidate';
 import { runResolveCheck } from './runResolveCheck';
 import { recoverUncapturedResolveWork } from './recoverUncapturedResolveWork';
 import { deferResolveQueueItem } from './deferResolveQueueItem';
+import { undoAppliedFix } from './landing/undoAppliedFix';
 import { reopenResolveQueueItem } from './reopenResolveQueueItem';
 import { takeUpResolveQueueItem } from './takeUpResolveQueueItem';
 import { ensureReviewThread } from './ensureReviewThread';
@@ -218,6 +219,11 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
       });
       await rebuildTakenUpFix({ set, get, ...params }).catch(() => undefined);
     },
+    undoAppliedFix: ({ sessionId, threadId }: ThreadParams) =>
+      serialize({
+        sessionId,
+        run: () => undoAppliedFix({ set, get, sessionId, threadId }),
+      }),
     reopenResolveQueueItem: (params: Omit<ItemRevisionParams, 'reply'>) =>
       serialize({
         sessionId: params.sessionId,

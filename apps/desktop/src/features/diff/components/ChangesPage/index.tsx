@@ -31,7 +31,6 @@ import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
 import { ChangesRailLayout } from './ChangesRailLayout';
 import { NextStopButton } from './NextStopButton';
-import { RailHead } from './RailHead';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -124,6 +123,7 @@ export const ChangesPage = ({
     worktreePath,
     view: diff.view,
     baseBranch,
+    isReadOnly,
   });
 
   const fact = filesFact ?? { text: null, count: null, diff: null };
@@ -149,7 +149,12 @@ export const ChangesPage = ({
   const next = hasTree ? <NextStopButton stop={stop} isReadOnly={isReadOnly} /> : null;
   const hasRail = hasTree || (isAll && !diff.loading && diff.error === null);
   const isRailless = !hasRail && !diff.loading;
-  const head = <ChangesHead diff={diff} scope={isRailless ? scope : null} notice={notice} />;
+  const head = (
+    <ChangesHead
+      {...{ sessionId, worktreePath, isReadOnly, diff, notice, fact }}
+      scope={isRailless ? scope : null}
+    />
+  );
   const plainHead = (
     <>
       <TabEnd>{next}</TabEnd>
@@ -240,7 +245,7 @@ export const ChangesPage = ({
       isFramed={isFramed}
       isCollapsed={isCollapsed}
       onCollapsedChange={setFolded}
-      header={hasRail ? <RailHead scope={scope} fact={fact} /> : null}
+      header={hasRail ? scope : null}
       rail={railContent}
       onRailBody={setRailBody}
       detail={shown}

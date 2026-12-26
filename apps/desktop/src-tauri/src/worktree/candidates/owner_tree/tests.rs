@@ -12,6 +12,8 @@ use crate::worktree::types::{
 };
 use std::path::{Path, PathBuf};
 
+mod undo;
+
 fn temp_root(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
         "goodboy-{name}-{}-{}",
@@ -249,7 +251,7 @@ fn two_temporary_indexes_never_share_a_file_and_each_removes_only_its_own() {
 }
 
 #[test]
-fn a_note_on_a_clean_tree_still_lands_uncommitted_and_never_overwrites_a_new_owner_file() {
+fn a_note_on_a_clean_tree_lands_as_a_commit_and_never_overwrites_a_new_owner_file() {
     let owner = clean_owner("owner-tree-clean-note");
     let (copy, made) = note_copy(&owner, None);
     assert_eq!(made.base, owner.base);
@@ -270,19 +272,24 @@ fn a_note_on_a_clean_tree_still_lands_uncommitted_and_never_overwrites_a_new_own
     );
     std::fs::remove_file(owner.root.join("cascadia.ts")).unwrap();
 
-    let landed = integrate(&owner.root, "clean-note", &candidate, &owner.base).unwrap();
+    let landed = integrate_with(&owner.root, "clean-note", &candidate, &owner.base, false).unwrap();
 
-    assert_eq!(landed, candidate);
+    assert_eq!(landed.landing, IntegrationLanding::Commits);
+    assert_eq!(git_ok(&owner.root, &["rev-parse", "HEAD"]), landed.sha);
     assert_eq!(
-        git_ok(&owner.root, &["rev-parse", "HEAD"]),
+        git_ok(&owner.root, &["rev-parse", "HEAD^"]),
         owner.base,
-        "the note fix was committed"
+        "the marker commit reached the branch"
+    );
+    assert_eq!(
+        git_ok(&owner.root, &["log", "-1", "--format=%s|%ae"]),
+        "agent fix|agent@example.com"
     );
     assert_eq!(
         read(&owner.root, "cascadia.ts"),
         "export const fix = 'agent';\n"
     );
-    assert_eq!(status(&owner.root), "?? cascadia.ts");
+    assert_eq!(status(&owner.root), "");
 }
 
 #[test]
@@ -849,8 +856,11 @@ fn a_landing_cut_short_is_finished_after_git_gc() {
     );
     assert_eq!(read(&owner.root, "ledger.ts"), ledger);
     assert_eq!(
-        git_ok(&owner.root, &["for-each-ref", "refs/goodboy/recovery"]),
-        ""
+        git_ok(&owner.root, &["for-each-ref", "refs/goodboy/recovery"])
+            .lines()
+            .count(),
+        2,
+        "the trees Undo needs are not kept"
     );
 }
 

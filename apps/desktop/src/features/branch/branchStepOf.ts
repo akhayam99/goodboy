@@ -12,6 +12,7 @@ export type BranchStepKind =
   | 'suggestRun'
   | 'pushCheckFix'
   | 'bringIn'
+  | 'commit'
   | 'push'
   | 'publish'
   | 'startCheckFix'
@@ -46,6 +47,7 @@ export type BranchCheckFacts = {
 };
 
 export type BranchPushFacts = {
+  readonly uncommitted?: number;
   readonly isInFlight: boolean;
   readonly failed: number;
   readonly canPush: boolean;
@@ -93,6 +95,7 @@ const OPEN_STEP_ORDER = [
   'suggestRun',
   'pushCheckFix',
   'bringIn',
+  'commit',
   'push',
   'publish',
   'resolve',
@@ -100,6 +103,10 @@ const OPEN_STEP_ORDER = [
 ] as const;
 
 type OpenStepKey = (typeof OPEN_STEP_ORDER)[number];
+
+type PushParams = Pick<OpenParams, 'push'>;
+
+const hasUncommitted = ({ push }: PushParams): boolean => (push.uncommitted ?? 0) > 0;
 
 const OPEN_STEP_DUE: Readonly<Record<OpenStepKey, (params: OpenParams) => boolean>> = {
   pushing: ({ push }) => push.isInFlight,
@@ -111,6 +118,7 @@ const OPEN_STEP_DUE: Readonly<Record<OpenStepKey, (params: OpenParams) => boolea
   suggestRun: ({ comments }) => comments.runSuggested > 0,
   pushCheckFix: ({ checks }) => checks.isFailing && checks.chain === 'fixed-local',
   bringIn: ({ push }) => push.canBringIn === true,
+  commit: ({ push }) => hasUncommitted({ push }),
   push: ({ push }) => push.canPush && push.canBringIn !== true,
   publish: ({ push }) => push.replies > 0,
   resolve: ({ hasConflicts, lifecycle }) => hasConflicts && lifecycle === 'resolve',
@@ -127,6 +135,7 @@ const OPEN_STEP_OF: Readonly<Record<OpenStepKey, (params: OpenParams) => BranchS
   suggestRun: () => 'suggestRun',
   pushCheckFix: () => 'pushCheckFix',
   bringIn: () => 'bringIn',
+  commit: () => 'commit',
   push: () => 'push',
   publish: () => 'publish',
   resolve: () => 'resolve',
@@ -154,7 +163,12 @@ const openStepsOf = ({
   return dueStepsOf({ steps: [...due.map((key) => OPEN_STEP_OF[key](facts)), lifecycle] });
 };
 
-const startStepsOf = ({ lifecycle, comments, checks }: OpenParams): ReadonlyArray<BranchDueStep> =>
+const startStepsOf = ({
+  lifecycle,
+  comments,
+  checks,
+  push,
+}: OpenParams): ReadonlyArray<BranchDueStep> =>
   dueStepsOf({
     steps: [
       comments.questionThreadId !== null ? 'answer' : null,
@@ -162,6 +176,7 @@ const startStepsOf = ({ lifecycle, comments, checks }: OpenParams): ReadonlyArra
       comments.waitingFixes > 0 ? 'apply' : null,
       comments.fixable > 0 ? 'fixComments' : null,
       comments.runSuggested > 0 ? 'suggestRun' : null,
+      hasUncommitted({ push }) ? 'commit' : null,
       lifecycle,
     ],
   });

@@ -1,15 +1,21 @@
 import { Button, cn, FOCUS_RING, ICON_SIZE, ICON_WEIGHT } from '@goodboy/ui';
 import { Check } from '@goodboy/ui/icons';
-import type { DiffThread } from './types';
+import { useRef } from 'react';
+import { useThreadKeys } from '../../hooks/useThreadKeys';
+import { UndoFixButton } from './UndoFixButton';
+import type { DiffComments, DiffThread } from './types';
 
 type Props = {
   readonly thread: DiffThread;
+  readonly comments: DiffComments;
   readonly label: string;
   readonly onOpen: (() => void) | null;
   readonly onReopen: (() => void) | null;
 };
 
-export const ThreadFold = ({ thread, label, onOpen, onReopen }: Props) => {
+export const ThreadFold = ({ thread, comments, label, onOpen, onReopen }: Props) => {
+  const rootRef = useRef<HTMLElement | null>(null);
+  const keys = useThreadKeys({ rootRef });
   const summary = (
     <>
       <Check
@@ -24,6 +30,9 @@ export const ThreadFold = ({ thread, label, onOpen, onReopen }: Props) => {
   );
   return (
     <article
+      ref={rootRef}
+      onFocus={keys.onFocus}
+      onBlur={keys.onBlur}
       aria-label={label}
       data-slot="diff-thread"
       data-thread-id={thread.id}
@@ -31,7 +40,7 @@ export const ThreadFold = ({ thread, label, onOpen, onReopen }: Props) => {
       data-thread-state="resolved"
       data-thread-source={thread.source}
       className={cn(
-        'flex min-h-7 min-w-0 items-center gap-tight rounded-sm text-meta text-faint-foreground',
+        'flex min-h-7 min-w-0 flex-wrap items-center gap-tight rounded-sm text-meta text-faint-foreground',
         FOCUS_RING,
       )}
     >
@@ -48,6 +57,7 @@ export const ThreadFold = ({ thread, label, onOpen, onReopen }: Props) => {
           {summary}
         </Button>
       )}
+      <UndoFixButton thread={thread} comments={comments} />
       {onReopen === null ? null : (
         <Button size="xs" variant="ghost" onClick={onReopen}>
           Reopen

@@ -157,6 +157,7 @@ const requestBranchStateOf = ({ request, kind }: VerdictStateParams): BranchStat
         return 'checks-failing';
       }
       return kind === 'draft' ? 'draft' : 'changes-requested';
+    case 'toCommit':
     case 'toPush':
     case 'onlineAhead':
     case 'pushing':

@@ -3,6 +3,7 @@ import { REVIEW_SOURCE_LABEL } from '@goodboy/core/review-source';
 import type { FileDiff, MountId, SessionId } from '@goodboy/types';
 import type { DiffGroups, DiffThread, DiffViewed } from '../../components/DiffView/types';
 import { ancestorIds, buildChangeTree, filterFiles, type ChangeTree } from '../../lib/changeTree';
+import { commentToneOf } from '../../lib/commentToneOf';
 import { NO_KINDS, type CommentKinds } from '../../lib/commentKinds';
 import { groupedTreeOf } from '../../lib/groupedTreeOf';
 import { useDiffSteps } from '../useDiffSteps';
@@ -89,7 +90,8 @@ export const useFileReview = ({
       if (thread.isResolved) {
         continue;
       }
-      const current = counts.get(thread.filePath) ?? NO_KINDS;
+      const held = counts.get(thread.filePath) ?? NO_KINDS;
+      const current = { ...held, tone: commentToneOf({ thread, current: held.tone }) };
       counts.set(
         thread.filePath,
         thread.source === 'host'

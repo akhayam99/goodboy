@@ -24,7 +24,13 @@ type Params = {
   readonly host: PullRequestHost;
   readonly controls: Pick<
     BranchControls,
-    'step' | 'primary' | 'checkWork' | 'isAwaitingRun' | 'conflictFiles' | 'onlineCommits'
+    | 'step'
+    | 'primary'
+    | 'uncommitted'
+    | 'checkWork'
+    | 'isAwaitingRun'
+    | 'conflictFiles'
+    | 'onlineCommits'
   >;
   readonly readiness: PullRequestReadiness;
   readonly read: Pick<PullRequestViewRead, 'view' | 'errorKind'>;
@@ -55,7 +61,8 @@ export const useRequestVerdict = ({
   github,
 }: Params): RequestVerdictRead => {
   const now = useNow(MINUTE_MS);
-  const { step, primary, checkWork, isAwaitingRun, conflictFiles, onlineCommits } = controls;
+  const { step, primary, checkWork, isAwaitingRun, conflictFiles, onlineCommits, uncommitted } =
+    controls;
   const { view } = read;
   const detail = github?.detail ?? null;
   const isViewUnreachable = read.errorKind === 'network';
@@ -80,6 +87,7 @@ export const useRequestVerdict = ({
       onlineCommits,
       unreachableSince: unreachableSinceOf({ host, github, isViewUnreachable }),
       work: branchWorkSentenceOf({ run, checkWork }),
+      uncommitted,
       now,
     });
     return { verdict: requestVerdictOf({ facts }), facts };
@@ -101,6 +109,7 @@ export const useRequestVerdict = ({
     readiness.reviewers,
     review,
     run,
+    uncommitted,
     view,
   ]);
 };

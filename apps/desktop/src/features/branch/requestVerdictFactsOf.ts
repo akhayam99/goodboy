@@ -27,6 +27,7 @@ type Params = {
   readonly onlineCommits: ReadonlyArray<OnlineCommit>;
   readonly unreachableSince: string | null;
   readonly work: string | null;
+  readonly uncommitted: number;
   readonly now: number;
 };
 
@@ -87,6 +88,7 @@ export const requestVerdictFactsOf = ({
   onlineCommits,
   unreachableSince,
   work,
+  uncommitted,
   now,
 }: Params): RequestVerdictFacts => {
   const counts = runs === null ? null : checksCountsOf({ checks: runs });
@@ -118,6 +120,7 @@ export const requestVerdictFactsOf = ({
     isPushing: review.isPushing || review.push.state !== 'idle',
     onlineCommits,
     unpushed: facts.unpushed,
+    uncommitted,
     replies: review.replies,
     hasConflicts: facts.hasConflicts,
     conflictFiles,

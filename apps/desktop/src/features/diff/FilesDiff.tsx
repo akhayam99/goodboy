@@ -13,7 +13,7 @@ import { ChangesFrame } from './components/ChangesPage/ChangesFrame';
 import { ChangesRail } from './components/ChangesPage/ChangesRail';
 import { ChangesRailLayout } from './components/ChangesPage/ChangesRailLayout';
 import { NextStopButton } from './components/ChangesPage/NextStopButton';
-import { RailHead } from './components/ChangesPage/RailHead';
+import { ChangeSize } from './components/ChangesPage/ChangeSize';
 import { DiffView } from './components/DiffView';
 import type { DiffComments, DiffThread } from './components/DiffView/types';
 
@@ -122,12 +122,7 @@ export const FilesDiff = ({
       isFramed={isFramed}
       isCollapsed={isCollapsed}
       onCollapsedChange={setFolded}
-      header={
-        <RailHead
-          scope={<span className="min-w-0 truncate px-2 text-ui text-foreground">{title}</span>}
-          fact={fact}
-        />
-      }
+      header={<span className="min-w-0 truncate px-2 text-ui text-foreground">{title}</span>}
       rail={
         <ChangesRail
           review={review}
@@ -154,6 +149,7 @@ export const FilesDiff = ({
       registerScroller={review.registerScroller}
       registerFileFocus={review.registerFileFocus}
       onActivePathChange={review.setActivePath}
+      head={<ChangeSize fact={fact} />}
       controls={
         <>
           <NextStopButton stop={stop} isReadOnly={false} />

@@ -58,6 +58,7 @@ export type DiffThread = {
   readonly error?: string | null;
   readonly canEdit: boolean;
   readonly canReopen: boolean;
+  readonly canUndo?: boolean;
   readonly canDelete?: boolean;
   readonly canRestore?: boolean;
 };
@@ -94,6 +95,7 @@ export type DiffComments = {
   readonly onFixNow?: DiffComments['onSubmit'];
   readonly onEdit?: (id: string, body: string) => Promise<void>;
   readonly onReopen?: (id: string) => void;
+  readonly onUndoFix?: (target: DiffThreadFixTarget) => Promise<void>;
   readonly onDelete?: (id: string) => void;
   readonly onReply?: (id: string, body: string) => Promise<void>;
   readonly onResolve?: (id: string) => Promise<void>;
@@ -137,9 +139,15 @@ export type DiffGroups = {
   readonly onToggleOpen: (params: GroupIdParams) => void;
 };
 
+export type DiffFileRestore = {
+  readonly base: string;
+  readonly run: (file: FileDiff) => void;
+};
+
 export type DiffFileActions = {
   readonly onOpenInEditor?: (place: DiffPlace) => void;
   readonly onShowWhole?: (file: FileDiff) => void;
+  readonly restore?: DiffFileRestore | null;
 };
 
 export type DiffBodyState = 'loaded' | 'pending' | 'failed';

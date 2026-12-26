@@ -106,9 +106,9 @@ export const FolderRow = ({
         ) : (
           <span className="shrink-0 text-meta text-faint-foreground">{row.hint}</span>
         )}
-        {isOpen || !hasDelta || row.isGroup === true ? null : (
+        {!hasDelta ? null : (
           <>
-            <Delta additions={row.additions} deletions={row.deletions} isMuted />
+            <Delta additions={row.additions} deletions={row.deletions} />
             <span aria-hidden className="w-3 shrink-0" />
           </>
         )}

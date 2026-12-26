@@ -1,0 +1,203 @@
+use super::base::{normalized_base, resolve_base};
+use super::candidates::TempIndex;
+use super::error::WorktreeError;
+use super::file_sides::confined_path;
+use super::git::git;
+use super::person_write::{write_in_background, PersonWrite};
+use crate::bootstrap::hash_paths;
+use crate::proc::git::Git;
+use crate::worktree_writer::WriterLeases;
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use tauri::{AppHandle, State};
+
+const GITLINK_MODE: &str = "160000";
+const LINK_MODE: &str = "120000";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FileVersion {
+    pub oid: String,
+    pub mode: String,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum FileRestoreOutcome {
+    Restored {
+        before: Option<FileVersion>,
+        after: Option<FileVersion>,
+    },
+    SameAlready,
+    ChangedSince,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RestoreFileArgs {
+    pub worktree_path: String,
+    pub base_branch: Option<String>,
+    pub path: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PutBackFileArgs {
+    pub worktree_path: String,
+    pub path: String,
+    pub before: Option<FileVersion>,
+    pub after: Option<FileVersion>,
+}
+
+#[tauri::command]
+pub async fn worktree_restore_file(
+    app: AppHandle,
+    leases: State<'_, WriterLeases>,
+    args: RestoreFileArgs,
+) -> Result<PersonWrite<FileRestoreOutcome>, WorktreeError> {
+    let path = args.worktree_path.clone();
+    let registry = leases.0.clone();
+    write_in_background(app, registry, path, "person-restore", move || {
+        restore_file(&args)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn worktree_put_back_file(
+    app: AppHandle,
+    leases: State<'_, WriterLeases>,
+    args: PutBackFileArgs,
+) -> Result<PersonWrite<FileRestoreOutcome>, WorktreeError> {
+    let path = args.worktree_path.clone();
+    let registry = leases.0.clone();
+    write_in_background(app, registry, path, "person-undo", move || {
+        put_back_file(&args)
+    })
+    .await
+}
+
+fn refused(message: &str) -> WorktreeError {
+    WorktreeError::Git {
+        message: message.to_string(),
+    }
+}
+
+fn root_of(path: &str) -> Result<PathBuf, WorktreeError> {
+    Path::new(path)
+        .canonicalize()
+        .map_err(|_| WorktreeError::RepoNotFound(path.to_string()))
+}
+
+fn version_on_disk(root: &Path, rel: &str) -> Result<Option<FileVersion>, WorktreeError> {
+    let found =
+        hash_paths(root, &[rel.to_string()]).map_err(|error| refused(&error.to_string()))?;
+    let Some(held) = found.get(rel).cloned().flatten() else {
+        if std::fs::symlink_metadata(root.join(rel)).is_ok() {
+            return Err(refused("only a file can be restored"));
+        }
+        return Ok(None);
+    };
+    Ok(Some(FileVersion {
+        oid: held.oid,
+        mode: held.mode,
+    }))
+}
+
+fn is_object_kept(root: &Path, rel: &str, version: &FileVersion) -> Result<bool, WorktreeError> {
+    let input = match version.mode == LINK_MODE {
+        true => std::fs::read_link(root.join(rel))?
+            .to_string_lossy()
+            .into_owned()
+            .into_bytes(),
+        false => Vec::new(),
+    };
+    let args: &[&str] = match version.mode == LINK_MODE {
+        true => &["hash-object", "-w", "--stdin"],
+        false => &["hash-object", "-w", "--", rel],
+    };
+    let kept = Git::new().cwd(root).args(args).input(input).stdout()?;
+    Ok(kept.trim() == version.oid)
+}
+
+fn version_at(root: &Path, tree: &str, rel: &str) -> Result<Option<FileVersion>, WorktreeError> {
+    let listed = git(
+        root,
+        &["--literal-pathspecs", "ls-tree", "-z", tree, "--", rel],
+    )?;
+    let Some(entry) = listed.split('\0').find(|entry| !entry.is_empty()) else {
+        return Ok(None);
+    };
+    let fields: Vec<&str> = entry.split_whitespace().take(3).collect();
+    if fields.len() < 3 || fields[1] != "blob" || fields[0] == GITLINK_MODE {
+        return Err(refused("only a file can be restored"));
+    }
+    Ok(Some(FileVersion {
+        oid: fields[2].to_string(),
+        mode: fields[0].to_string(),
+    }))
+}
+
+fn write_version(
+    root: &Path,
+    rel: &str,
+    version: Option<&FileVersion>,
+) -> Result<(), WorktreeError> {
+    let Some(version) = version else {
+        std::fs::remove_file(root.join(rel))?;
+        return Ok(());
+    };
+    let index = TempIndex::new(root, "restore-file")?;
+    let entry = format!("{},{},{rel}", version.mode, version.oid);
+    index.run(root, &["update-index", "--add", "--cacheinfo", &entry])?;
+    index.run(root, &["checkout-index", "--force", "--quiet", "--", rel])?;
+    Ok(())
+}
+
+fn replace(
+    root: &Path,
+    rel: &str,
+    before: Option<FileVersion>,
+    after: Option<FileVersion>,
+) -> Result<FileRestoreOutcome, WorktreeError> {
+    if before == after {
+        return Ok(FileRestoreOutcome::SameAlready);
+    }
+    if let Some(version) = before.as_ref() {
+        if !is_object_kept(root, rel, version)? {
+            return Ok(FileRestoreOutcome::ChangedSince);
+        }
+    }
+    if version_on_disk(root, rel)? != before {
+        return Ok(FileRestoreOutcome::ChangedSince);
+    }
+    write_version(root, rel, after.as_ref())?;
+    Ok(FileRestoreOutcome::Restored { before, after })
+}
+
+pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
+    let root = root_of(&args.worktree_path)?;
+    let rel = confined_path(&root, &args.path)?;
+    let (_, base) = resolve_base(&root, normalized_base(args.base_branch.as_deref()))
+        .ok_or_else(|| refused("cannot resolve base branch merge-base"))?;
+    let after = version_at(&root, &base, &rel)?;
+    replace(&root, &rel, version_on_disk(&root, &rel)?, after)
+}
+
+pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
+    let root = root_of(&args.worktree_path)?;
+    let rel = confined_path(&root, &args.path)?;
+    if version_on_disk(&root, &rel)? != args.after {
+        return Ok(FileRestoreOutcome::ChangedSince);
+    }
+    if let Some(version) = args.before.as_ref() {
+        let is_kept =
+            git(&root, &["cat-file", "-t", &version.oid]).is_ok_and(|kind| kind.trim() == "blob");
+        if !is_kept {
+            return Err(refused("the text from before is no longer kept"));
+        }
+    }
+    replace(&root, &rel, args.after.clone(), args.before.clone())
+}
+
+#[cfg(test)]
+mod tests;

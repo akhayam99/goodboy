@@ -21,6 +21,7 @@ export type RequestVerdictKind =
   | 'fixes'
   | 'draft'
   | 'toFix'
+  | 'toCommit'
   | 'toPush'
   | 'onlineAhead'
   | 'stopped'
@@ -66,6 +67,7 @@ export type RequestVerdictFacts = {
   readonly isPushing: boolean;
   readonly onlineCommits: ReadonlyArray<{ readonly author?: string }>;
   readonly unpushed: number;
+  readonly uncommitted: number;
   readonly replies: number;
   readonly hasConflicts: boolean;
   readonly conflictFiles: number;
@@ -101,6 +103,7 @@ export const NO_VERDICT_FACTS: RequestVerdictFacts = {
   isPushing: false,
   onlineCommits: [],
   unpushed: 0,
+  uncommitted: 0,
   replies: 0,
   hasConflicts: false,
   conflictFiles: 0,
@@ -136,6 +139,8 @@ const stepKindOf = ({ step, facts }: StepKindParams): RequestVerdictKind => {
     case 'suggestRun':
     case 'fixChecks':
       return facts.state === 'draft' ? 'draft' : 'toFix';
+    case 'commit':
+      return 'toCommit';
     case 'push':
       return facts.isPushing ? 'pushing' : 'toPush';
     case 'retryPush':
@@ -308,6 +313,14 @@ const toPushLongOf = ({ facts }: FactsParams): string => {
   return facts.state === 'draft' ? `Draft. ${waits}` : waits;
 };
 
+const notCommittedOf = ({ facts }: FactsParams): string =>
+  `${countNoun({ count: Math.max(facts.uncommitted, 1), one: 'file' })} not committed`;
+
+const toCommitLongOf = ({ facts }: FactsParams): string =>
+  facts.unpushed > 0
+    ? `${notCommittedOf({ facts })} · ${commitsWordOf({ facts })} ${facts.unpushed > 1 ? 'wait' : 'waits'} to go online`
+    : notCommittedOf({ facts });
+
 const fixesLongOf = ({ facts }: FactsParams): string => {
   if (facts.step === 'startCheckFix') {
     return 'A fix for the failed check waits for you';
@@ -398,6 +411,11 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
     tone: 'warning',
     long: `Can't merge yet: ${namedListOf({ items: thingsToFixOf({ facts }) })}`,
     short: toFixShortOf({ facts }),
+  }),
+  toCommit: ({ facts }) => ({
+    tone: 'warning',
+    long: toCommitLongOf({ facts }),
+    short: notCommittedOf({ facts }),
   }),
   toPush: ({ facts }) => ({
     tone: 'warning',
