@@ -9,11 +9,11 @@ Agents in one session do **not** see each other's chats. They share the
 **session record** on the **Overview**: the goal, the decisions and the summary,
 in that order, in the **Context** tab, and what the session produces
 (workflows, agents, review, questions, diff and plans) as sections of the same
-page. The overview keeps one `Goal` line under the title when the goal says more
-than the title.
+page. The Overview opens with one line on where the session stands, with the goal
+under it.
 
-- The summary has Learned, State and Next. State becomes its status line, and
-  Next and Learned follow as blocks (`summaryStatusOf`, `summaryDisplayBlocks`).
+- The summary has Learned, State and Next. The Context tab shows them as
+  Where it stands: the State first, then Next and Learned (`summaryDisplayBlocks`).
 - Goodboy writes the goal when the session starts and updates the decisions and
   the summary when the summarizer runs after a turn. You can edit all three.
 - Each decision keeps its number for the life of the session. Agents and the

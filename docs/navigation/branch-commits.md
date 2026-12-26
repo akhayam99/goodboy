@@ -1,6 +1,6 @@
 # The Commits tab
 
-> **Read this when** you change the Commits tab of the Branch page: the graph, a live edit, Undo and Redo, backups and previous versions, Rebase on main or the history rewriter's copy. **Not for** the rebase banner and stop panel on every tab ([branch-push.md](branch-push.md#the-banners)) or Rebase all on the Projects card ([projects-card.md](projects-card.md#rebase-all)).
+> **Read this when** you change the Commits tab of the Branch page: the graph, a live edit, Undo and Redo, backups and previous versions, Rebase on main or the history rewriter's copy. **Not for** the rebase banner and stop panel on every tab ([branch-push.md](branch-push.md#the-banners)) or Rebase all ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md#rebase-all)).
 
 The Commits tab is where the branch is rewritten. There is no Rewrite history page:
 the old history address, the palette verb and Activity history rows land on

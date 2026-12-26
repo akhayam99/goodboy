@@ -27,6 +27,10 @@ const SETTLE_MS = 2_000;
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
+  await import('../../features/session/components/SessionOverviewPane/LinkWorkPanel');
+});
+
+beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
@@ -356,11 +360,12 @@ describe('Overview capabilities from the session Overview', () => {
     expect(screen.queryByRole('region', { name: 'Next steps' })).toBeNull();
   });
 
-  it('keeps the move of a task onto a branch by drag, now onto a worktree row of the sidebar', async () => {
+  it('keeps the move of a task onto a branch by drag, from the linked tasks onto a row of Branches', async () => {
     await mountScene({ name: 'taskdrag-overbranch' });
+    await advance();
 
     const aimed = document.querySelector('[data-scene-aim]');
     expect(aimed?.getAttribute('data-task-drop')).toBe('branch');
-    expect(aimed?.closest('[data-level-layer="session"]')).not.toBeNull();
+    expect(aimed?.closest('[data-overview-section="branches"]')).not.toBeNull();
   });
 });

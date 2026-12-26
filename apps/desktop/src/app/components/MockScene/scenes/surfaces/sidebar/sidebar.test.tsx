@@ -62,7 +62,7 @@ describe('the sidebar scene', () => {
   it('frames the capture on one element whose padding sits on an inner element', async () => {
     const { container } = mount();
 
-    await screen.findByRole('heading', { level: 2, name: 'Projects' }, WAIT);
+    await screen.findByRole('navigation', { name: 'Places' }, WAIT);
     const frames = container.querySelectorAll<HTMLElement>('[data-shot]');
     expect(frames).toHaveLength(1);
     expect(frames[0]?.style.width).toBe('680px');
@@ -70,44 +70,10 @@ describe('the sidebar scene', () => {
     expect(frames[0]?.children).toHaveLength(1);
   });
 
-  it('names both groups as headings, found by role', async () => {
-    mount();
-
-    await screen.findByRole('heading', { level: 2, name: 'Projects' }, WAIT);
-    await screen.findByRole('heading', { level: 2, name: 'Linked' }, WAIT);
-  });
-
-  it('lists both projects with their branch rows named by the branch', async () => {
-    const { container } = mount();
-
-    await screen.findByRole('heading', { level: 2, name: 'Projects' }, WAIT);
-    expect(
-      [...container.querySelectorAll('[data-card-project]')].map((card) =>
-        card.getAttribute('data-card-project'),
-      ),
-    ).toEqual(['payments-api', 'notify-relay']);
-    const branches = [
-      ...container.querySelectorAll('[data-worktree-branch][data-title-kind="branch"]'),
-    ].map((branch) => branch.textContent);
-    expect(branches).toEqual([
-      'hl/fix-webhook-idempotency',
-      'hl/fix-duplicate-credit',
-      'hl/surface-retry-state',
-    ]);
-  });
-
-  it('shows two linked items under Linked', async () => {
-    mount();
-
-    const linked = await screen.findByRole('group', { name: 'Linked' }, WAIT);
-    within(linked).getByRole('button', { name: 'Open issue #57' });
-    expect(within(linked).getAllByRole('listitem').length).toBeGreaterThan(1);
-  });
-
   it('marks at most one door as the current page', async () => {
     const { container } = mount();
 
-    await screen.findByRole('heading', { level: 2, name: 'Projects' }, WAIT);
+    await screen.findByRole('navigation', { name: 'Places' }, WAIT);
     expect(
       container.querySelectorAll('[data-column-door][aria-current="page"]').length,
     ).toBeLessThan(2);

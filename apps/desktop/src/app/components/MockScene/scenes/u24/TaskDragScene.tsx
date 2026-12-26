@@ -109,15 +109,20 @@ export const TaskDragScene = ({ target, isAlt = false }: Props) => {
       }
       if (phase === 'down') {
         const chip = document.querySelector<HTMLElement>(
-          `:is([aria-label="Linked work"], [aria-label="Linked history"]) [aria-label^="Open ${TASK_IDENTIFIER}"]`,
+          `[data-linked-list] [aria-label^="Open ${TASK_IDENTIFIER}"]`,
         );
         if (chip === null) {
-          const history = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-            (button) =>
-              button.textContent?.startsWith('History') === true &&
-              button.getAttribute('aria-expanded') === 'false',
+          const isListOpen = document.querySelector('[data-linked-list]') !== null;
+          const isOpening =
+            document.querySelector('[data-linked-work] [aria-expanded="true"]') !== null;
+          const folded = document.querySelector<HTMLButtonElement>(
+            isListOpen
+              ? '[data-linked-list] [data-context-expander][aria-expanded="false"]'
+              : '[data-linked-work] button[aria-haspopup="dialog"][aria-expanded="false"]',
           );
-          history?.click();
+          if (isListOpen || !isOpening) {
+            folded?.click();
+          }
           return;
         }
         const { x, y } = centerOf({ element: chip });

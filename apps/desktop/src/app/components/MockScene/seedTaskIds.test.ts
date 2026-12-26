@@ -36,7 +36,7 @@ describe('mock seeds name each Harborline task with one id', () => {
     expect(stale).toEqual([]);
   });
 
-  it('gives Payments revamp the same id on the board and in Link work', () => {
+  it('gives Payments revamp the same id on the board and in Link a task', () => {
     const ids = new Set(
       seedFiles().flatMap((path) => identifiersNear(readFileSync(path, 'utf8'), 'Payments revamp')),
     );

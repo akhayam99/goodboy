@@ -216,7 +216,7 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   and **Re-link** on the Activity event. **Remove link** stays for a project's
   link in Settings. Moving a task between the session and its branches never
   says unlink (**Move to session**, **Take off project / branch**), and its
-  toast names the new place. **Link work** is the single linking entry.
+  toast names the new place. **Link a task** is the single linking entry.
 - **Stop** is the one name for ending a running turn, in the message box, the menu of
   the head, the right click menu and Search or run. While the process
   exits it reads **Stopping**, and after 5 seconds **Still stopping** with

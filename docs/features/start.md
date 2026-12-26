@@ -204,13 +204,15 @@ A task is never a kind: **Pick from Tasks** works the same on every kind. Press 
 
 #### Linked work
 
-The Linked card in the Context tab holds the linked work list, with older work under **Show history**.
+The tasks of a session sit in the line under its title. The key opens the task, and **+** links another one. **+2** says there is more. Both open the same list, with older work under **Earlier**.
 
-- A row opens its record, and the back button above it returns to Context.
-- Unlink returns there after saving. A failure keeps the record open.
+- A row opens its record, and the back button above it returns to the Overview.
+- A row shows the state of the task when **Tasks** knows it.
+- **Unlink** shows when you point at a row or reach it with the keyboard. **Undo** takes its place until you close the list.
+- Drag a row onto a branch to say where the work happens.
 - Sentry rows open in **Tasks**, which their tooltip says, and name their issue, as in **Open PAYMENTS-42 in Tasks**.
-- Only work of a branch the session no longer holds, or already merged, goes under history.
-- Search or run and provider shortcuts open **Link work** on that provider.
+- Only work of a branch the session no longer holds, or already merged, goes under **Earlier**.
+- Search or run and provider shortcuts open **Link a task** on that provider.
 
 ### Review a pull request
 
@@ -277,9 +279,9 @@ Open an empty session and add the goal, projects and work yourself. **Start blan
 
 Get a short title without writing one. A new session is named for you and marked **Named by Goodboy** until you rename it.
 
-### Star an issue from Link work
+### Star an issue from Link a task
 
-**Link work** links a task to the session only. To keep a tracker issue for the whole workspace, press **Star it** under the issue and find it later in Tasks, under Starred.
+**Link a task** links a task to the session only. To keep a tracker issue for the whole workspace, press **Star it** under the issue and find it later in Tasks, under Starred.
 
 ### Undo an unlink
 
@@ -338,6 +340,6 @@ This part is for contributors and agents who change the feature.
 
 - Question rows: `QuestionsGridRow` ignores title clicks from nested buttons and links. `QuestionsPane.byBranch.test.tsx` covers Also on without opening the drawer.
 
-- Linked work: `LevelLinked` owns the list and history fold. `IntegrationPane` returns to Overview after unlink succeeds. `openLens` routes provider shortcuts to Link work with the provider as the event source, and `buildWorkItems` compares a link with every mount branch.
+- Linked work: `LinkedWork` owns the line and its list, and `useLinkedWork` the tasks and their count (`LinkedWork/index.test.tsx`). `IntegrationPane` returns to Overview after unlink succeeds. `openLens` routes provider shortcuts to Link a task with the provider as the event source, and `buildWorkItems` compares a link with every mount branch.
 
 - Task picker: `TaskPicker` feeds `useInboxRecords` into `TaskPickerPopover` (`SessionKickoff/TaskPickerPopover/`). `taskPickerView` owns the open tasks, the grouping, the search and every count; done tasks and sources without candidates (Slack, Bitbucket) are left out. `useTaskPickerCursor` follows the task key, so a source that answers late keeps the cursor on the same task. `taskPickerSourcePref` keeps the source per workspace. `TaskPickerPopover/index.test.tsx` and the `u44-task-picker-*` scenes cover it.

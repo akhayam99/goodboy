@@ -320,14 +320,14 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   },
   {
     id: 'session.linkIssue',
-    label: 'Link work',
+    label: 'Link a task',
     icon: Link2,
     group: 'act',
     placement: 'palette',
     shortcut: 'session.linkWork',
     when: isUnarchived,
     run: ({ facts, env }) => {
-      openLens({ env, sessionId: facts.sessionId, lens: 'context' });
+      openLens({ env, sessionId: facts.sessionId, lens: null });
       dispatchAfterNavigation({ name: linkIssueEventName({ sessionId: facts.sessionId }) });
     },
   },

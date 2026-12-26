@@ -124,7 +124,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
       useAppStore.getState().openContextDrawer({ sessionId: ctx.sessionId });
     },
     lands: async () => {
-      await visible('region', 'Decision records');
+      await visible('region', 'Goal');
       expect(screen.queryByRole('region', { name: 'Ask' })).toBeNull();
     },
   },
@@ -528,10 +528,10 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     lands: both(lens('workflows'), () => heading('Runs')),
   },
   {
-    name: 'palette verb: Link work',
-    covers: ['palette:Link work'],
-    open: () => openPalette(/^Link work$/),
-    lands: () => visible('dialog', 'Link work'),
+    name: 'palette verb: Link a task',
+    covers: ['palette:Link a task'],
+    open: () => openPalette(/^Link a task$/),
+    lands: () => visible('dialog', 'Linked tasks'),
   },
   {
     name: 'palette: no Desk row, since a tool from the right rail opens in the dock',

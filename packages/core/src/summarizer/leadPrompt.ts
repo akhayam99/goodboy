@@ -11,5 +11,5 @@ The Lead keeps no chat memory: every turn it reads these slots and nothing else 
   - ${LEAD_SUMMARY_HEADINGS.constraints} (max ${LEAD_NOTES_BUDGETS.constraints} characters): what the user stated that binds the work, such as scope limits, forbidden approaches, deadlines, preferences, named files or repos. One bullet each, in the user's words. Sticky: drop one only when the user lifts it.
   - ${LEAD_SUMMARY_HEADINGS.failed} (max ${LEAD_NOTES_BUDGETS.failed} characters): what was tried and did not work, with the reason, as "what: why". One bullet each. Drop one when a later turn shows it was wrong.
 - When the input holds several turns, each is labeled (user) or (agent). Only a (user) turn is the user's words: constraints come from those turns alone, never from an (agent) turn.
-- decisions and open_questions follow the rules above.
+- decisions, open_questions and standing follow the rules above.
 - A slot whose line is marked "(yours, do not emit)" was written by the user. Never put it in upserts.`;

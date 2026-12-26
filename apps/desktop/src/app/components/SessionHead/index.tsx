@@ -41,7 +41,7 @@ export const SessionHead = ({ session }: Props) => {
               <span className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
                 <SessionStateFact session={session} />
                 <span aria-hidden>·</span>
-                <OverviewFacts sessionId={sessionId} />
+                <OverviewFacts session={session} />
               </span>
             }
             isHeading

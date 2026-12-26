@@ -1,7 +1,6 @@
 import type { Session } from '@goodboy/types';
 import { shellArrangement } from '../../../../../shellArrangement';
 import { ShellLeft } from '../../../../ShellLeft';
-import { SessionContextCards } from '../../../../SessionContextCards';
 import { useSceneShell } from '../../useSceneShell';
 
 const COLUMN_WIDTH = 244;
@@ -22,9 +21,6 @@ export const SidebarColumns = ({ session }: Props) => {
         workspaceId={session.workspaceId}
         actions={shell.actions}
       />
-      <div style={{ width: COLUMN_WIDTH }}>
-        <SessionContextCards session={session} />
-      </div>
     </div>
   );
 };

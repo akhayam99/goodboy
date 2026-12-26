@@ -436,6 +436,10 @@ connect-sentry-open
 connect-slack-weak
 context-drawer
 context-mark-read
+context-page-finished
+context-page-fresh
+context-page-full
+context-page-no-room
 conversation
 copy-setup-files-done
 copy-setup-files-menu
@@ -705,6 +709,11 @@ overview-projects-head-dark
 overview-projects-head-light
 overview-projects-many
 overview-refreshing
+overview-standing-finished
+overview-standing-fresh
+overview-standing-full
+overview-standing-no-goal
+overview-standing-state-line
 overview-unassigned-notes
 p20-usage-card-dark
 p20-usage-card-light
@@ -912,7 +921,8 @@ target-look-lead
 target-look-level
 target-look-start
 task-links
-task-links-hover
+task-links-none
+task-links-open
 task-links-undo
 taskdrag-overbranch
 taskmove-issuepage
@@ -1083,7 +1093,6 @@ u34-question-card-states
 u34-t26-lane-window
 u34-t26-pr-slot
 u34-t33-overview-loading
-u34-t34-column-loading
 u34-t37-pr-page-loading
 u34-u27-empty-board
 u34-u27-foot-board

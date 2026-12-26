@@ -18,7 +18,7 @@ export type DetachPlan =
   | { readonly kind: 'checking' }
   | {
       readonly kind: 'keep';
-      readonly reason: 'folder' | 'blocked' | 'unavailable' | 'unverified';
+      readonly reason: 'folder' | 'blocked' | 'unavailable' | 'unverified' | 'work';
       readonly lines: ReadonlyArray<string>;
       readonly details: DetachDetails;
     }
@@ -42,6 +42,7 @@ export type BuildDetachPlanParams = {
   readonly isRepoProject: boolean;
   readonly blockers: ReadonlyArray<MountCleanupBlocker>;
   readonly assessments: ReadonlyArray<MountAssessment> | null;
+  readonly isWorkKept?: boolean;
 };
 
 export const CHECKING_STATUS = 'Checking files and commits';
@@ -113,6 +114,11 @@ type Measured = {
   readonly ignoredFiles: number;
   readonly ignoredFileSamples: ReadonlyArray<string>;
   readonly integration: BranchIntegration;
+};
+
+type KeptWorkParams = {
+  readonly measured: ReadonlyArray<Measured>;
+  readonly projectName: string;
 };
 
 type MountRiskParams = {
@@ -394,12 +400,20 @@ const unavailableLine = ({
   return `Couldn't check that ${unread.length} of ${total} worktrees in ${projectName} are safe to remove. Removing them keeps every directory.`;
 };
 
+const keptWorkLine = ({ measured, projectName }: KeptWorkParams): string => {
+  const only = measured[0];
+  return measured.length === 1 && only !== undefined
+    ? `${only.branch} has work that is only on this Mac. Its folder stays at ${only.path}.`
+    : `${projectName} has work that is only on this Mac. Its folders stay on disk.`;
+};
+
 export const buildDetachPlan = ({
   projectName,
   worktreePath,
   isRepoProject,
   blockers,
   assessments,
+  isWorkKept = false,
 }: BuildDetachPlanParams): DetachPlan => {
   if (blockers.length > 0) {
     return {
@@ -471,6 +485,20 @@ export const buildDetachPlan = ({
   const ignoredLine = ignoredFilesLine({ measured });
   const integration = integrationLine({ measured });
   const unmerged = unmergedOf({ measured: presentOf({ measured }) });
+  if (isWorkKept) {
+    return {
+      kind: 'keep',
+      reason: 'work',
+      lines: [keptWorkLine({ measured, projectName }), retentionLine({ measured })],
+      details: {
+        totals: [],
+        worktrees:
+          measured.length === 1
+            ? []
+            : measured.map((entry) => perWorktreeDetail({ measured: entry })),
+      },
+    };
+  }
   return {
     kind: 'risky',
     lines: [

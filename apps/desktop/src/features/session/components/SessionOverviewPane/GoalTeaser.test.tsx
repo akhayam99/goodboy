@@ -64,7 +64,7 @@ const Page = ({ current }: Required<MountParams>) => {
   const offer = useGoalOffer({ sessionId: current.id });
   return (
     <>
-      <GoalTeaser session={current} />
+      <GoalTeaser session={current} isUnderStanding={false} />
       {offer === null ? null : <GoalOfferRow offer={offer} />}
     </>
   );
@@ -392,7 +392,7 @@ describe('GoalTeaser on the real store', () => {
         historyCount={0}
         isLoading={false}
         isLocked={false}
-        visibility={null}
+        notFor={null}
         onOpenVersions={vi.fn()}
       />,
     );

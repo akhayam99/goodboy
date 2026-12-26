@@ -10,12 +10,14 @@ import { parseDecisionOps, type SummarizerDecisionOp } from './decision-ops';
 import { extractJson } from './extract-json';
 import { SUMMARIZER_LEAD_SYSTEM_PROMPT } from './leadPrompt';
 import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
+import { standingTextOf } from './standingTextOf';
 
 export type ContextSlotDeltaUpsert = Readonly<{ key: SlotKey; value: string }>;
 
 export type ContextSlotDelta = Readonly<{
   upserts: ReadonlyArray<ContextSlotDeltaUpsert>;
   decisionOps: ReadonlyArray<SummarizerDecisionOp>;
+  standing: string | null;
 }>;
 
 export type SummarizeMode = 'turn' | 'consolidate';
@@ -234,5 +236,6 @@ const parseDelta = ({ raw, mode }: ParseParams): ContextSlotDelta => {
   }
   const decisionOps =
     mode === 'consolidate' ? ops.ops.filter((op) => CONSOLIDATION_OP_KINDS.has(op.kind)) : ops.ops;
-  return { upserts, decisionOps };
+  const standing = standingTextOf({ value: 'standing' in parsed ? parsed.standing : null });
+  return { upserts, decisionOps, standing };
 };

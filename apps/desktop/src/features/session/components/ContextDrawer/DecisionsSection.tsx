@@ -1,48 +1,33 @@
 import { replacedDecisionNumbersOf } from './replacedDecisionNumbersOf';
 import { isRemovedByYou } from './isRemovedByYou';
-import { matchesClosedSearch } from './matchesClosedSearch';
 import { revealDecisionRow } from './revealDecisionRow';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Undo2 } from '@goodboy/ui/icons';
-import {
-  EmptyLine,
-  ICON_SIZE,
-  SearchField,
-  SegmentedTabs,
-  SkeletonText,
-  type SegmentedTabOption,
-  FOCUS_RING,
-  cn,
-} from '@goodboy/ui';
+import { ICON_SIZE, SkeletonText, FOCUS_RING, cn } from '@goodboy/ui';
 import type { DecisionOp } from '@goodboy/core/context';
 import type { AgentId, SessionDecision, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { selectContextBaseline } from '../../../../store/slices/contextDrawer/selectContextBaseline';
-
+import { classifyAgent, KIND_TO_ROLE, ROLE_LABEL } from '../../agent-kind';
 import { type DecisionChangesSince } from '../../../../store/slices/contextDrawer/decisionChangesSince';
-import { decisionChangeLabelOf } from './decisionChangeLabelOf';
+import { ContextCutLine } from './ContextCutLine';
+import { decisionMarkOf } from './decisionMarkOf';
+import { leftOutDecisionsOf } from './leftOutDecisionsOf';
 import { decisionRowsOf } from './decisionRowsOf';
 import { AddDecisionRow } from './AddDecisionRow';
+import { ClosedDecisions, type ClosedFilter } from './ClosedDecisions';
 import { ContextExpander } from './ContextExpander';
-import { ClosedDecisionRow } from './ClosedDecisionRow';
 import { DecisionRowItem } from './DecisionRowItem';
 import { landingLiveKey } from '../../../chat/reveal/landingLiveKey';
 import { EnteringRow } from './EnteringRow';
 import { RawDocumentEditor } from './RawDocumentEditor';
-import {
-  activeDecisionByline,
-  closedDecisionByline,
-  decisionAge,
-  isAfterBaseline,
-} from './decisionByline';
+import { activeDecisionByline, shortDecisionByline } from './decisionByline';
 
+const SHOWN = 8;
 const HIGHLIGHT_MS = 1200;
 const OPENED_HIGHLIGHT_MS = 2400;
 const EMPTY_LEDGER: ReadonlyArray<SessionDecision> = [];
 const NO_NUMBERS: ReadonlySet<number> = new Set();
-
-type ClosedFilter = 'removed' | 'replaced';
 
 type WriteParams = { readonly op: DecisionOp };
 type NumberParams = { readonly number: number };
@@ -50,6 +35,7 @@ type NumberParams = { readonly number: number };
 type Props = {
   readonly sessionId: SessionId;
   readonly changes: DecisionChangesSince;
+  readonly leftOut: ReadonlyArray<string>;
   readonly highlight: ReadonlyArray<number>;
   readonly isLocked: boolean;
   readonly isRawEditing: boolean;
@@ -60,11 +46,13 @@ type Props = {
   readonly onMarkRemoved: (number: number) => void;
   readonly onUnmarkRemoved: (number: number) => void;
   readonly onClearRemovals: () => void;
+  readonly onOpenVersions: (() => void) | null;
 };
 
 export const DecisionsSection = ({
   sessionId,
   changes,
+  leftOut,
   highlight,
   isLocked,
   isRawEditing,
@@ -75,13 +63,14 @@ export const DecisionsSection = ({
   onMarkRemoved,
   onUnmarkRemoved,
   onClearRemovals,
+  onOpenVersions,
 }: Props) => {
   const ledger = useAppStore((state) => state.sessionDecisions[sessionId]);
-  const baseline = useAppStore((state) => selectContextBaseline({ state, sessionId }));
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId]);
   const loadSessionDecisions = useAppStore((state) => state.loadSessionDecisions);
   const applySessionDecisionOps = useAppStore((state) => state.applySessionDecisionOps);
   const reportError = useAppStore((state) => state.reportError);
+  const [isAllShown, setIsAllShown] = useState(false);
   const [isClosedOpen, setIsClosedOpen] = useState(false);
   const [closedFilter, setClosedFilter] = useState<ClosedFilter>('removed');
   const [closedQuery, setClosedQuery] = useState('');
@@ -89,6 +78,7 @@ export const DecisionsSection = ({
   const [highlighted, setHighlighted] = useState<ReadonlySet<number>>(NO_NUMBERS);
   const [highlightMs, setHighlightMs] = useState(HIGHLIGHT_MS);
   const rows = useRef(new Map<number, HTMLDivElement>());
+  const revealed = useRef<ReadonlyArray<number> | null>(null);
   const firstNumbers = useRef<ReadonlySet<number> | null>(null);
 
   useEffect(() => {
@@ -106,12 +96,12 @@ export const DecisionsSection = ({
   const hasLedger = ledger !== undefined;
   const decisions = ledger ?? EMPTY_LEDGER;
   const { activeRows, closed } = useMemo(
-    () => decisionRowsOf({ decisions, changes, pendingRemovals }),
-    [decisions, changes, pendingRemovals],
+    () => decisionRowsOf({ decisions, pendingRemovals }),
+    [decisions, pendingRemovals],
   );
 
   useEffect(() => {
-    if (highlight.length === 0 || !hasLedger) {
+    if (highlight.length === 0 || !hasLedger || revealed.current === highlight) {
       return;
     }
     const wanted = new Set(highlight);
@@ -128,25 +118,38 @@ export const DecisionsSection = ({
         setClosedFilter('replaced');
       }
     }
+    const [only = null] = highlight.length === 1 && closedWanted.length === 0 ? highlight : [];
+    if (only !== null) {
+      setOpenNumber(only);
+    }
+    if (activeRows.slice(SHOWN).some((row) => wanted.has(row.number))) {
+      setIsAllShown(true);
+    }
     setHighlightMs(OPENED_HIGHLIGHT_MS);
     setHighlighted(wanted);
     const frame = window.requestAnimationFrame(() => {
+      revealed.current = highlight;
       revealDecisionRow({ rows: rows.current, numbers: wanted });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [highlight, hasLedger, closed]);
+  }, [activeRows, highlight, hasLedger, closed]);
 
   const agentNames = useMemo(
     () => new Map<AgentId, string>((agents ?? []).map((agent) => [agent.id, agent.name])),
     [agents],
   );
-  const removedByYou = useMemo(() => closed.filter((row) => isRemovedByYou({ row })), [closed]);
-  const replaced = useMemo(() => closed.filter((row) => !isRemovedByYou({ row })), [closed]);
-  const closedRows = closedFilter === 'removed' ? removedByYou : replaced;
-  const filteredClosedRows = useMemo(
-    () => closedRows.filter((row) => matchesClosedSearch({ row, query: closedQuery })),
-    [closedRows, closedQuery],
+  const agentRoles = useMemo(
+    () =>
+      new Map<AgentId, string>(
+        (agents ?? []).map((agent) => [
+          agent.id,
+          ROLE_LABEL[KIND_TO_ROLE[classifyAgent({ agent, override: null })]],
+        ]),
+      ),
+    [agents],
   );
+  const unread = useMemo(() => leftOutDecisionsOf({ leftOut }), [leftOut]);
+  const firstUnread = activeRows.find((row) => unread.has(row.number))?.number ?? null;
   const replacedBy = useMemo(() => replacedDecisionNumbersOf({ decisions }), [decisions]);
 
   if (isRawEditing) {
@@ -167,6 +170,8 @@ export const DecisionsSection = ({
   if (firstNumbers.current === null) {
     firstNumbers.current = new Set(ledger.map((row) => row.number));
   }
+  const shownRows = isAllShown ? activeRows : activeRows.slice(0, SHOWN);
+  const isCutHidden = firstUnread !== null && !shownRows.some((row) => row.number === firstUnread);
   const seenAtFirst = firstNumbers.current;
   const nowMs = Date.now();
   const actor = { author: 'user' as const, agentId: null, turnOrdinal: null };
@@ -195,6 +200,9 @@ export const DecisionsSection = ({
       if (row !== undefined) {
         setClosedFilter(isRemovedByYou({ row }) ? 'removed' : 'replaced');
       }
+    }
+    if (activeRows.slice(SHOWN).some((row) => row.number === number)) {
+      setIsAllShown(true);
     }
     window.requestAnimationFrame(() => {
       revealDecisionRow({ rows: rows.current, numbers: [number] });
@@ -247,22 +255,13 @@ export const DecisionsSection = ({
     }
   };
 
-  const closedFilterOptions: ReadonlyArray<SegmentedTabOption<ClosedFilter>> = [
-    { value: 'removed', label: 'Removed by you', badge: String(removedByYou.length) },
-    { value: 'replaced', label: 'Replaced', badge: String(replaced.length) },
-  ];
-
   return (
     <div className="flex flex-col gap-2">
-      {activeRows.length === 0 ? (
-        <div className="px-2">
-          <EmptyLine>Agents record a decision each time they settle a choice.</EmptyLine>
-        </div>
-      ) : (
+      {activeRows.length === 0 ? null : (
         <div className="flex flex-col gap-2">
-          {pendingRemovals.size === 0 ? null : (
-            <div className="flex items-center gap-1 px-2 text-meta text-muted-foreground">
-              <span>{`${pendingRemovals.size} change${pendingRemovals.size > 1 ? 's' : ''} on this visit`}</span>
+          {pendingRemovals.size < 2 ? null : (
+            <div className="flex items-center gap-1 text-meta text-muted-foreground">
+              <span>{`${pendingRemovals.size} decisions withdrawn`}</span>
               <span aria-hidden>·</span>
               <button
                 type="button"
@@ -278,7 +277,7 @@ export const DecisionsSection = ({
             </div>
           )}
           <div className="flex flex-col gap-0.5">
-            {activeRows.map((row) => (
+            {shownRows.map((row) => (
               <EnteringRow key={row.id} isEntering={!seenAtFirst.has(row.number)}>
                 <DecisionRowItem
                   number={row.number}
@@ -289,24 +288,21 @@ export const DecisionsSection = ({
                       : landingLiveKey({ scope: 'decisions', id: sessionId })
                   }
                   why={row.why}
-                  byline={activeDecisionByline({
+                  byline={shortDecisionByline({ decision: row, agentNames: agentRoles, nowMs })}
+                  detail={`Decision ${row.number} · ${activeDecisionByline({
                     decision: row,
                     agentNames,
                     replaces: replacedBy.get(row.number) ?? null,
                     nowMs,
-                  })}
-                  changeLabel={decisionChangeLabelOf({ row, changes })}
-                  isClosed={row.status !== 'active'}
-                  reworded={
-                    row.previousText !== null &&
-                    row.rewordedAt !== null &&
-                    (baseline === null || isAfterBaseline({ iso: row.rewordedAt, baseline }))
-                      ? {
-                          age: decisionAge({ iso: row.rewordedAt, nowMs }),
-                          previousText: row.previousText,
-                        }
-                      : null
+                  })}`}
+                  mark={decisionMarkOf({ row, changes })}
+                  cutLine={
+                    row.number === firstUnread ? (
+                      <ContextCutLine count={unread.size} noun="decision" end="oldest" />
+                    ) : null
                   }
+                  isLeftOut={unread.has(row.number)}
+                  previousText={row.rewordedAt === null ? null : row.previousText}
                   isLocked={isLocked}
                   isHighlighted={highlighted.has(row.number)}
                   isOpen={openNumber === row.number}
@@ -318,71 +314,40 @@ export const DecisionsSection = ({
                   onReword={(text) =>
                     void write({ op: { kind: 'reword', number: row.number, text } })
                   }
+                  onOpenVersions={onOpenVersions}
                   onRemove={() => void removeDecision({ number: row.number })}
                   onUndoRemove={() => void undoRemove({ number: row.number })}
                 />
               </EnteringRow>
             ))}
           </div>
+          {activeRows.length > SHOWN ? (
+            <ContextExpander
+              label={isAllShown ? 'Show fewer' : `${activeRows.length - SHOWN} more`}
+              isOpen={isAllShown}
+              onToggle={() => setIsAllShown(!isAllShown)}
+            />
+          ) : null}
+          {isCutHidden ? <ContextCutLine count={unread.size} noun="decision" end="oldest" /> : null}
         </div>
       )}
       {closed.length === 0 ? null : (
-        <div className="flex flex-col gap-1">
-          <div className="flex px-2">
-            <ContextExpander
-              label="Replaced and removed"
-              count={closed.length}
-              isOpen={isClosedOpen}
-              onToggle={() => setIsClosedOpen(!isClosedOpen)}
-            />
-          </div>
-          {isClosedOpen ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2 px-2">
-                <SearchField
-                  ariaLabel="Search decisions"
-                  placeholder="Search decisions"
-                  value={closedQuery}
-                  onChange={setClosedQuery}
-                  className="min-w-40 flex-1"
-                />
-                <SegmentedTabs
-                  size="xs"
-                  ariaLabel="Show"
-                  options={closedFilterOptions}
-                  value={closedFilter}
-                  onChange={setClosedFilter}
-                />
-              </div>
-              <div className="flex flex-col gap-0.5">
-                {filteredClosedRows.length === 0 ? (
-                  <p className="px-2 text-meta text-faint-foreground">
-                    {`Nothing matches "${closedQuery}"`}
-                  </p>
-                ) : (
-                  filteredClosedRows.map((row) => (
-                    <ClosedDecisionRow
-                      key={row.id}
-                      number={row.number}
-                      isHighlighted={highlighted.has(row.number)}
-                      rowRef={refFor({ number: row.number })}
-                      text={row.text}
-                      reason={row.reason}
-                      byline={closedDecisionByline({ decision: row, agentNames })}
-                      isLocked={isLocked}
-                      onJump={(number) => jumpTo({ number })}
-                      onRestore={
-                        isRemovedByYou({ row })
-                          ? () => void write({ op: { kind: 'restore', number: row.number } })
-                          : null
-                      }
-                    />
-                  ))
-                )}
-              </div>
-            </div>
-          ) : null}
-        </div>
+        <ClosedDecisions
+          rows={closed}
+          changes={changes}
+          agentNames={agentNames}
+          highlighted={highlighted}
+          isLocked={isLocked}
+          isOpen={isClosedOpen}
+          filter={closedFilter}
+          query={closedQuery}
+          rowRefOf={refFor}
+          onToggle={() => setIsClosedOpen(!isClosedOpen)}
+          onFilter={setClosedFilter}
+          onSearch={setClosedQuery}
+          onJump={jumpTo}
+          onRestore={({ number }) => void write({ op: { kind: 'restore', number } })}
+        />
       )}
       <AddDecisionRow
         isLocked={isLocked}

@@ -12,6 +12,7 @@ export const PROJECT_DETACH_EVENT = 'goodboy:project-detach';
 
 export type ProjectDetachRequest = {
   readonly projectKey: string;
+  readonly isWorkKept?: boolean;
 };
 
 type ProjectKeyParams = {
@@ -30,6 +31,7 @@ export type ProjectFacts = {
   readonly projectName: string;
   readonly newBranchEvent: string;
   readonly hasMounts: boolean;
+  readonly attachedCount: number;
   readonly isRepo: boolean;
   readonly isArchived: boolean;
   readonly sessionId: SessionId;
@@ -59,6 +61,7 @@ export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFact
         projectId: target.projectId,
       }),
       hasMounts,
+      attachedCount: mounts.filter((mount) => mount.projectId === target.projectId).length,
       isRepo: projectKindOf({ project }) === 'repo',
       isArchived: isArchivedListed || (live !== null && live.archivedAt != null),
       sessionId: target.sessionId,
@@ -86,6 +89,24 @@ export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFact
       when: ({ facts }) => facts.hasMounts && facts.isRepo,
       run: ({ facts }) =>
         openProjectWorktrees({ sessionId: facts.sessionId, projectId: facts.projectId }),
+    },
+    {
+      id: 'project.closeAndDetach',
+      label: ({ facts }) =>
+        facts.attachedCount === 1
+          ? 'Close branch and unmount'
+          : `Close ${facts.attachedCount} branches and unmount`,
+      icon: Unlink,
+      group: 'danger',
+      hasCustomConfirm: true,
+      when: ({ facts }) => facts.isRepo && facts.attachedCount > 0,
+      run: ({ facts }) => {
+        window.dispatchEvent(
+          new CustomEvent<ProjectDetachRequest>(PROJECT_DETACH_EVENT, {
+            detail: { projectKey: facts.projectKey, isWorkKept: true },
+          }),
+        );
+      },
     },
     {
       id: 'project.detach',

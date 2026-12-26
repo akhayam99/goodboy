@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { PROJECT_DETACH_EVENT } from '../../../../../actions/kinds/project';
 
+type RequestParams = {
+  readonly isWorkKept: boolean;
+};
+
 type Params = {
   readonly projectKey: string;
   readonly canTake: boolean;
-  readonly onRequest: () => void;
+  readonly onRequest: (params: RequestParams) => void;
 };
 
 export const useProjectDetachRequest = ({ projectKey, canTake, onRequest }: Params): void => {
@@ -28,7 +32,9 @@ export const useProjectDetachRequest = ({ projectKey, canTake, onRequest }: Para
           return;
         }
         event.stopImmediatePropagation();
-        onRequestRef.current();
+        onRequestRef.current({
+          isWorkKept: 'isWorkKept' in detail && detail.isWorkKept === true,
+        });
       },
       { signal: controller.signal },
     );

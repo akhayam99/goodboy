@@ -66,11 +66,7 @@ export const FolderCard = ({ sessionId, hold }: Props) => {
       <div className="flex h-7 min-w-0 items-center justify-between gap-tight">
         <SectionLabel label={HEADING} headingLevel={2} />
         {workspaceId === null ? null : (
-          <MountProjectAction
-            sessionId={sessionId}
-            workspaceId={workspaceId}
-            presentation="button"
-          />
+          <MountProjectAction sessionId={sessionId} workspaceId={workspaceId} />
         )}
       </div>
       {folders.map((folder, index) => {

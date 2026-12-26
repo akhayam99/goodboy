@@ -128,13 +128,13 @@
         },
         {
           "title": "Undo an unlink",
-          "text": "Link work adds a task. Unlink acts at once with a 10-second Undo toast, and ⌘Z works too. The log keeps a Re-link.",
+          "text": "Link a task adds one. Unlink acts at once with a 10-second Undo toast, and ⌘Z works too. The log keeps a Re-link.",
           "group": "Start a task",
           "also": "undo unlink"
         },
         {
-          "title": "Star an issue from Link work",
-          "text": "Press Star it under an issue in Link work to keep it for the whole workspace, in Tasks, Starred, with Undo.",
+          "title": "Star an issue from Link a task",
+          "text": "Press Star it under an issue in Link a task to keep it for the whole workspace, in Tasks, Starred, with Undo.",
           "group": "Start a task",
           "also": "star from link work"
         },
@@ -678,26 +678,26 @@
         },
         {
           "title": "See why each decision was made",
-          "text": "The reason behind a decision stays visible in the Context tab, as a muted line under the decision itself.",
+          "text": "Open a decision in the Context tab to read the reason behind it.",
           "group": "Shared context",
           "also": "decision reasons",
           "shown": true
         },
         {
           "title": "Running summary",
-          "text": "After a reply, the Context tab opens on the State, so you see where things stand.",
+          "text": "After a reply, the summary says where the work stands, for you and for the next agent.",
           "group": "Shared context",
           "main": true
         },
         {
           "title": "Context tab",
-          "text": "Open goal, decisions, summary and explanations in the Context tab of a session, with Projects and Linked beside them, and copy them all with Copy context. A changed decision carries a mark until Mark as read.",
+          "text": "The Context tab is one page, the one agents read with every message: the goal, where it stands, the decisions, the files and the open questions. Copy context copies it.",
           "group": "Shared context",
           "also": "Context tab"
         },
         {
           "title": "Who receives what",
-          "text": "Change visibility, in each card menu, lists the roles that receive that part, so you see what goes into each agent's prompt.",
+          "text": "Pick a role above the page to read it as that agent does. What it doesn't get turns pale.",
           "group": "Shared context",
           "also": "who receives what"
         },
@@ -1254,7 +1254,7 @@
         },
         {
           "title": "Link an item to a session",
-          "text": "Attach a Tasks item to work that already exists, on a session, its branch or the whole workspace. Link work searches every connected tracker at once, and linked work lives in the session pages, where a record opens with a way back.",
+          "text": "Attach a Tasks item to work that already exists, on a session, its branch or the whole workspace. Link a task searches every connected tracker at once, and linked work lives in the session pages, where a record opens with a way back.",
           "group": "Tasks and your tools",
           "also": "link to a session"
         },

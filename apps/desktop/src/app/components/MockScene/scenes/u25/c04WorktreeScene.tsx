@@ -8,7 +8,7 @@ import { BranchPage } from '../../../../../features/branch/components/BranchPage
 import { ShellLeft } from '../../../ShellLeft';
 import { shellArrangement } from '../../../../shellArrangement';
 import { SessionFrame } from '../../../SessionRail/SessionFrame';
-import { SessionContextCards } from '../../../SessionContextCards';
+import { SessionOverviewPane } from '../../../../../features/session/components/SessionOverviewPane';
 import { useSceneFileRailFold } from '../useSceneFileRailFold';
 import type { ColumnActions } from '../../../ShellLeft/columnDoors';
 import { CTX_COMMITS, CTX_STATUS } from '../brand/contextBranch';
@@ -290,7 +290,7 @@ export const WorktreeScene = ({ config, children = null }: Props) => {
           ) : (
             <div className="flex flex-col gap-4 p-6">
               <h1 className="text-title text-foreground">{SESSION.goal}</h1>
-              <SessionContextCards session={session ?? SESSION} />
+              <SessionOverviewPane session={session ?? SESSION} />
               {children}
             </div>
           )}

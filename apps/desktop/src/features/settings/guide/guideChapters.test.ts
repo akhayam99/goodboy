@@ -291,7 +291,7 @@ describe('the shell chapter', () => {
   it('lists every page of the session pages by its registry label', () => {
     const rail = pointOf('shell', 'Session pages');
     columnPagesOf().forEach((page) => expect(rail).toContain(page.label));
-    [NAMES.projects, 'Linked'].forEach((word) => expect(rail).toContain(word));
+    expect(rail).toContain('links another');
   });
 
   it('names Mount a project and Unmount and puts Archive and Delete in the session menu', () => {

@@ -13,11 +13,13 @@ import {
 const plan = ({
   assessments,
   isRepoProject = true,
+  isWorkKept = false,
   blockers = [],
 }: {
   readonly assessments: ReadonlyArray<MountAssessment> | null;
   readonly isRepoProject?: boolean;
   readonly blockers?: ReadonlyArray<'agent-running' | 'terminal-open'>;
+  readonly isWorkKept?: boolean;
 }) =>
   buildDetachPlan({
     projectName: 'api',
@@ -25,6 +27,7 @@ const plan = ({
     isRepoProject,
     blockers,
     assessments,
+    isWorkKept,
   });
 
 const MERGED = { kind: 'merged', base: 'origin/main' } satisfies BranchIntegration;
@@ -113,6 +116,23 @@ describe('buildDetachPlan', () => {
     expect(
       detachActionFor({ plan: plan({ assessments: null, blockers: ['terminal-open'] }) }),
     ).toBeNull();
+  });
+
+  it('keeps every folder with work when the act may not delete it', () => {
+    const result = plan({
+      assessments: [mount({ affectedFiles: 1, localOnlyCommits: 1, hasUpstream: true })],
+      isWorkKept: true,
+    });
+
+    expect(result).toMatchObject({
+      kind: 'keep',
+      reason: 'work',
+      lines: [
+        'ak/feat has work that is only on this Mac. Its folder stays at /worktrees/api.',
+        'The branch and its commits stay in the repository.',
+      ],
+    });
+    expect(detachActionFor({ plan: result })?.disposition).toBe('keep-files');
   });
 
   it('states the loss once, without repeating the path', () => {

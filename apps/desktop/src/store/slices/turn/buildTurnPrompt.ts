@@ -32,7 +32,7 @@ import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathO
 import { buildGoalAttachmentsBlock } from './turnHelpers';
 import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
-import { briefSlotsOf } from './briefSlotsOf';
+import { briefSlotsOf } from './sharedContext/briefSlotsOf';
 import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { clusterBoundaryMarker, composeClusterBoundary } from '../workflows/clusterImplementation';

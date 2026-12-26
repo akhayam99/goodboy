@@ -5,6 +5,7 @@ import type { Session } from '@goodboy/types';
 export type BranchListContextValue = Readonly<{
   session: Session;
   newRowIds: ReadonlySet<string>;
+  isBatchSettled: boolean;
   diffStatByPath: ReadonlyMap<string, MountDiffStat>;
 }>;
 

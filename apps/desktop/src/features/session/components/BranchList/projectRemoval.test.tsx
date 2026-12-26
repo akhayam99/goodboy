@@ -9,7 +9,6 @@ import { brandedId } from '../../../history/testing/brandedId';
 import { resetWorktreeStatusCache } from '../../../../store/runtime/worktreeStatuses/cache';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { WorkTimeProvider } from '../../../workTreeModel/WorkTimeProvider';
-import { SessionContextCards } from '../../../../app/components/SessionContextCards';
 import { CentralColumn } from '../SessionOverviewPane/CentralColumn';
 import { PROJECT_DETACH_EVENT, projectKeyOf } from '../../../actions/kinds/project';
 import { ProjectPopovers } from './ProjectPopovers';
@@ -169,7 +168,6 @@ const show = async () => {
     <ToastProvider>
       <ObjectMenuProvider>
         <WorkTimeProvider sessionId={session.id} workspaceId={session.workspaceId}>
-          <SessionContextCards session={session} />
           <CentralColumn session={session} />
         </WorkTimeProvider>
       </ObjectMenuProvider>
@@ -178,15 +176,14 @@ const show = async () => {
   await screen.findByRole('region', { name: 'Branches' });
 };
 
-const chooseFromProjectMenu = async () => {
-  const row = document.querySelector<HTMLElement>(
-    '[data-card-project="ledger-core"] [data-project-row]',
-  );
-  if (row === null) {
-    throw new Error('the Context card must list the project');
-  }
-  fireEvent.contextMenu(row);
-  fireEvent.click(await screen.findByRole('menuitem', { name: /^Unmount\b/ }));
+const requestDetach = ({ projectId }: { readonly projectId: ProjectId }) => {
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent(PROJECT_DETACH_EVENT, {
+        detail: { projectKey: projectKeyOf({ sessionId, projectId }) },
+      }),
+    );
+  });
 };
 
 const confirmRemoval = async () => {
@@ -199,11 +196,11 @@ const confirmRemoval = async () => {
 };
 
 describe('the project block on the Overview', () => {
-  it('opens the removal question when the verb is chosen from the project menu, and the project leaves', async () => {
+  it('opens the removal question when Unmount runs from a command, and the project leaves', async () => {
     expect(projectMounts()).toHaveLength(1);
     await show();
 
-    await chooseFromProjectMenu();
+    requestDetach({ projectId: PROJECT_ID });
     expect(screen.getAllByRole('dialog', { name: QUESTION })).toHaveLength(1);
     await confirmRemoval();
 
@@ -219,7 +216,7 @@ describe('the project block on the Overview', () => {
     storySpies.removeWorktreeChecked.mockRejectedValueOnce(new Error('git worktree remove failed'));
     await show();
 
-    await chooseFromProjectMenu();
+    requestDetach({ projectId: PROJECT_ID });
     await confirmRemoval();
 
     await vi.waitFor(() =>
@@ -250,16 +247,6 @@ const showRemovals = () => {
       <ProjectPopovers sessionId={sessionId} />
     </ToastProvider>,
   );
-};
-
-const requestDetach = ({ projectId }: { readonly projectId: ProjectId }) => {
-  act(() => {
-    window.dispatchEvent(
-      new CustomEvent(PROJECT_DETACH_EVENT, {
-        detail: { projectKey: projectKeyOf({ sessionId, projectId }) },
-      }),
-    );
-  });
 };
 
 describe('the board removal owner', () => {

@@ -120,6 +120,6 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
       expect(stackDepth()).toBe(depth);
       await clickBackArrow();
     },
-    lands: lens('context'),
+    lands: lens(null),
   },
 ];

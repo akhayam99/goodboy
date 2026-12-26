@@ -296,7 +296,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'assistant',
-    region: 'Goodboy',
+    region: 'Fido',
     seed: seedSession,
     drawer: { kind: 'assistant', sessionId: null, payload: null },
   },

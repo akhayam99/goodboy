@@ -201,7 +201,7 @@ The recipe column links the steps for the change you are about to make: [recipes
     [the bug sheet, setup and boot](navigation/setup-and-crash.md) and
     [Connections](navigation/connections.md);
   - session: [the page tabs, head and back button](navigation/session-rail.md),
-    [the Projects and Linked cards](navigation/projects-card.md),
+    [linked tasks and Rebase all](navigation/linked-tasks-and-rebase-all.md),
     [lens surfaces](navigation/lens-surfaces.md),
     [the session tools](navigation/session-tools.md) and
     [the terminal](navigation/terminal.md);

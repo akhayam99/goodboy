@@ -6,7 +6,7 @@ vi.mock('@tauri-apps/api/core', () => ({
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -43,13 +43,10 @@ describe('the branch tools scenes', () => {
     );
 
     const branchesOf = () =>
-      Array.from(
-        document.querySelectorAll('[data-level-layer="session"] [data-worktree-branch]'),
-      ).map((row) => row.closest('button')?.getAttribute('aria-label') ?? '');
-    await waitFor(() => expect(branchesOf().length).toBeGreaterThanOrEqual(1));
-    screen
-      .queryAllByRole('button', { name: /\d+ finished/ })
-      .forEach((fold) => fireEvent.click(fold));
+      [...document.querySelectorAll('[data-branch-row] [data-list-grid-row]')].map(
+        (row) => row.getAttribute('aria-label') ?? '',
+      );
+    await waitFor(() => expect(branchesOf().length).toBeGreaterThanOrEqual(2));
 
     const text = branchesOf();
     expect(text.some((row) => row.includes('fix/ledger-reconciliation-rounding-drift'))).toBe(true);

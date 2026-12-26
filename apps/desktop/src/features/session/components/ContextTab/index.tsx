@@ -1,9 +1,6 @@
-import { useContext } from 'react';
 import type { Session } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
-import { ContextCardsContext } from '../../contextCardsContext';
-import { openLens } from '../../openLens';
 import { ContextDrawer } from '../ContextDrawer';
 import { useContextFocus } from './useContextFocus';
 
@@ -13,7 +10,6 @@ type Props = {
 
 export const ContextTab = ({ session }: Props) => {
   const sessionId = session.id;
-  const Cards = useContext(ContextCardsContext);
   const focus = useContextFocus();
   return (
     <PaneShell>
@@ -28,9 +24,6 @@ export const ContextTab = ({ session }: Props) => {
           section={focus.section}
           view={focus.view}
           highlight={focus.highlight}
-          isPage
-          cards={Cards === null ? null : <Cards session={session} />}
-          onClose={() => openLens({ sessionId, lens: null })}
         />
       </section>
     </PaneShell>

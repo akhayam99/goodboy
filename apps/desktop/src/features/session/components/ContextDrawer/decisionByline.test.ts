@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { AgentId, IsoDateTime, SessionDecision, SessionId } from '@goodboy/types';
-import { activeDecisionByline, closedDecisionByline, isAfterBaseline } from './decisionByline';
+import { activeDecisionByline, closedDecisionByline, shortDecisionByline } from './decisionByline';
 
 const AT = '2026-09-26T10:00:00.000Z' as IsoDateTime;
 const NOW_MS = Date.parse('2026-09-26T11:00:00.000Z');
@@ -84,9 +84,9 @@ describe('decision bylines', () => {
     ).toMatchObject({ verb: 'withdrawn', target: null });
   });
 
-  it('marks only what came after a known last look', () => {
-    expect(isAfterBaseline({ iso: AT, baseline: '2026-09-26T09:00:00.000Z' })).toBe(true);
-    expect(isAfterBaseline({ iso: AT, baseline: '2026-09-26T10:30:00.000Z' })).toBe(false);
-    expect(isAfterBaseline({ iso: AT, baseline: null })).toBe(false);
+  it('keeps who and when in the row', () => {
+    expect(shortDecisionByline({ decision: decision({}), agentNames: NAMES, nowMs: NOW_MS })).toBe(
+      'Implementer, 1h ago',
+    );
   });
 });

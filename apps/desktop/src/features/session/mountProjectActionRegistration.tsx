@@ -8,6 +8,6 @@ type RenderParams = {
 
 export const mountProjectActionRegistration = {
   render: ({ sessionId, workspaceId }: RenderParams) => (
-    <MountProjectAction sessionId={sessionId} workspaceId={workspaceId} presentation="button" />
+    <MountProjectAction sessionId={sessionId} workspaceId={workspaceId} />
   ),
 };

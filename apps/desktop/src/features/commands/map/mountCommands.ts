@@ -247,7 +247,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.putTaskOnBranch',
-    verb: 'Link work to',
+    verb: 'Link a task to',
     effect: 'navigate',
     shouldOpenSession: true,
     phrases: {

@@ -101,5 +101,3 @@ The tab body comes from one registration module of the session feature,
   (`sessionProjectMounts`), so a row with no worktree path never opens the fallback
   branch. A group, chip or series row whose mount the page does not know draws no
   `Open branch` (`useCanOpenBranchWork`, `branchPageMountOf`).
-- The Projects tree draws no Work mark yet (`worktreeEntryFactsOf` gives Work no
-  fact): the tree reads no runs or questions per row.

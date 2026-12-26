@@ -1,3 +1,4 @@
+import { STANDING_SLOT } from '@goodboy/core/context';
 import type { DurationHistory, DurationSample } from '@goodboy/core/estimates';
 import type {
   Agent,
@@ -245,6 +246,31 @@ const CONTEXT_SLOTS: ReadonlyArray<ContextSlot> = [
       '- Flip the backfill out of read only after a week of live traffic',
       '- Decide whether support can replay a delivery by hand',
     ].join('\n'),
+    enabled: true,
+  },
+  {
+    key: 'files_touched',
+    value: [
+      '- payments-api/migrations/0042-event-id.sql',
+      '- payments-api/src/ledger/postCredit.ts',
+      '- payments-api/src/webhooks/applyWebhook.ts',
+      '- payments-api/test/webhooks/redelivery.test.ts',
+      '- payments-api/scripts/backfillEventIds.ts',
+      '- notify-relay/src/deliveries/RetryLabel.tsx',
+    ].join('\n'),
+    enabled: true,
+  },
+  {
+    key: 'open_questions',
+    value: '- Which failures should count toward a stuck delivery?',
+    enabled: true,
+  },
+  {
+    key: STANDING_SLOT,
+    value: JSON.stringify({
+      text: "The double credit is fixed. Support can't see yet why a delivery waits.",
+      at: NOW,
+    }),
     enabled: true,
   },
 ];

@@ -11,7 +11,7 @@ const ALLOWED: Readonly<Record<string, number>> = {
   'runtime/auto': 87,
   'slices/project-mounts': 69,
   'slices/resolve': 109,
-  'slices/turn': 100,
+  'slices/turn': 99,
 };
 
 const isFlatSource = (name: string): boolean => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name);

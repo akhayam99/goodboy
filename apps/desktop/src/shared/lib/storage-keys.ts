@@ -15,8 +15,6 @@ export const STORAGE_KEYS = {
   diffWrap: `${PREFIX}diff-wrap`,
   exploreWrap: `${PREFIX}explore-wrap:v1`,
   sessionRailCollapsed: `${PREFIX}session-rail-collapsed:v1`,
-  sessionRailFoldedCards: `${PREFIX}session-rail-folded-cards:v1`,
-  sessionRailTreeOpen: `${PREFIX}session-rail-tree-open:v1`,
   changelogCache: `${PREFIX}changelog-cache:v1`,
   paletteFrecency: `${PREFIX}palette-frecency:v1`,
   chatUnread: `${PREFIX}chat-unread:v1`,

@@ -4,7 +4,7 @@ import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../store';
 import type { RebaseAllBranch, RebaseAllRun } from '../../../../../store/slices/rebaseAll/types';
 import { ObjectMenuProvider } from '../../../../../features/actions/components/ObjectMenuProvider';
-import { SessionLevel } from '../../../SessionRail/SessionLevel';
+import { SessionOverviewPane } from '../../../../../features/session/components/SessionOverviewPane';
 import { CTX_STATUS } from '../brand/contextBranch';
 import { mockSceneIpc } from '../mockSceneIpc';
 import { SESSION, SESSION_ID, seedResolveScene } from '../resolveSeed';
@@ -155,9 +155,9 @@ export const RebaseAllScene = ({ theme, stage }: Props) => {
   }
   return (
     <div data-shot className="flex h-screen min-h-0 bg-background p-4">
-      <div className="flex w-72 shrink-0 flex-col bg-background">
+      <div className="flex min-w-0 flex-1 flex-col bg-background">
         <ObjectMenuProvider>
-          <SessionLevel session={SESSION} isActive />
+          <SessionOverviewPane session={SESSION} />
         </ObjectMenuProvider>
       </div>
     </div>

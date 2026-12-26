@@ -69,7 +69,7 @@ Press **Start** on an issue or an error, or **Start from HBL-412** from the row'
 
 ### Link an item to a session
 
-Attach a task to work that already exists with **Link to a session**, under the properties of the item, or use **Link work** (or **L**) in a session's Overview header. A link closes the task when its pull request merges, and **Don’t close** turns that into "Part of" in the pull request body. **Unlink** has an Undo for about 10 seconds.
+Attach a task to work that already exists with **Link to a session**, under the properties of the item. In a session, use **Link a task** or **L**. A link closes the task when its pull request merges, and **Don’t close** turns that into "Part of" in the pull request body. **Unlink** has an Undo for about 10 seconds.
 
 ### Trackers
 

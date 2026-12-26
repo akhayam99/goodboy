@@ -18,7 +18,10 @@ import { currentStack } from '../../../../store/slices/navigation/currentStack';
 import { ContextDrawer } from '.';
 import { summarizerQueues } from '../../../../store/slices/turn/turnHelpers';
 import { contextUpdateHint } from './contextUpdateCopy';
-import { NAMES } from '../../../../shared/utils/names';
+import { renderDecisionsSlot } from '@goodboy/core/context';
+import { contextReadersOf } from './contextReadersOf';
+import { SHOWN_ROLES } from '../../roleVisibility';
+import { ROLE_SLOTS } from '../../../context/slotRouting';
 
 type SaveParams = Parameters<(typeof import('@goodboy/db'))['saveSessionDecisions']>[0];
 
@@ -84,22 +87,15 @@ type MountParams = {
   readonly section?: ContextDrawerSection;
   readonly view?: ContextDrawerView;
   readonly highlight?: ReadonlyArray<number>;
-  readonly onClose?: () => void;
 };
 
-const mount = ({
-  section = 'goal',
-  view = 'current',
-  highlight,
-  onClose = () => undefined,
-}: MountParams = {}) =>
+const mount = ({ section = 'goal', view = 'current', highlight }: MountParams = {}) =>
   render(
     <ContextDrawer
       sessionId={SESSION_ID}
       section={section}
       view={view}
       {...(highlight !== undefined && { highlight })}
-      onClose={onClose}
     />,
   );
 
@@ -160,133 +156,172 @@ const setSummarizer = ({ status }: StatusParams) =>
     },
   });
 
-const contextUpdatesRow = (): HTMLElement =>
-  screen.getByRole('button', { name: (name) => name.startsWith('Context updates') });
+const updatesButton = (): HTMLElement => screen.getByRole('button', { name: 'Context updates' });
 
-describe('Context drawer', () => {
-  it('draws each changed decision once, before unchanged decisions, with one mark on its row', () => {
-    const { container } = mount();
-    expect(screen.queryByText('Changed since you last looked')).toBeNull();
-    expect(screen.queryByText('New')).toBeNull();
-    for (const change of ['Added', 'Replaced by 7', 'Withdrawn', 'Reworded']) {
-      screen.getByText(change, { exact: true });
-    }
-    const numbers = [...container.querySelectorAll('[data-decision]')].map((row) =>
-      row.getAttribute('data-decision'),
-    );
-    expect(numbers.length).toBe(new Set(numbers).size);
-    expect(numbers.slice(0, 4)).toEqual(['7', '5', '8', '1']);
-    expect(container.querySelector('[data-decision="5"] .line-through')).not.toBeNull();
-    screen.getByRole('region', { name: 'State' });
-    screen.getByRole('region', { name: 'Next' });
-    screen.getByRole('region', { name: 'Learned' });
-  });
+type PartParams = {
+  readonly part: string;
+};
 
-  it('keeps the marks while saving, then clears them without closing the drawer', async () => {
-    let finish: () => void = () => undefined;
-    h.persistRead.mockImplementationOnce(
-      () =>
-        new Promise<undefined>((resolve) => {
-          finish = () => resolve(undefined);
-        }),
-    );
+const partOf = ({ part }: PartParams): HTMLElement => {
+  const element = document.querySelector<HTMLElement>(`[data-context-section="${part}"]`);
+  if (element === null) {
+    throw new Error(`Missing part ${part}`);
+  }
+  return element;
+};
+
+const paleParts = (): ReadonlyArray<string | null> =>
+  [...document.querySelectorAll('[data-context-sent="false"]')].map((part) =>
+    part.getAttribute('data-context-section'),
+  );
+
+type NumberParams = {
+  readonly number: number;
+};
+
+const rowOf = ({ number }: NumberParams): HTMLElement => {
+  const row = document.querySelector<HTMLElement>(`[data-decision="${number}"]`);
+  if (row === null) {
+    throw new Error(`Missing decision ${number}`);
+  }
+  return row;
+};
+
+const openDecision = ({ number }: NumberParams): void => {
+  fireEvent.click(screen.getByRole('button', { name: `Open decision ${number}` }));
+};
+
+const statusOf = ({ number }: NumberParams) =>
+  store.getState().sessionDecisions[SESSION_ID]?.find((row) => row.number === number)?.status;
+
+const longLedger = ({ count }: { readonly count: number }): ReadonlyArray<SessionDecision> =>
+  Array.from({ length: count }, (_, index) =>
+    aDecision({
+      sessionId: SESSION_ID,
+      number: index + 1,
+      text: `Northwind rule ${index + 1} `.padEnd(200, 'x'),
+    }),
+  );
+
+const SLOT_PART = {
+  goal: 'goal',
+  last_output_summary: 'summary',
+  decisions: 'decisions',
+  files_touched: 'files',
+  open_questions: 'questions',
+} as const;
+
+describe('the Context page', () => {
+  it('is one page in reading order, with what is only for you under it', () => {
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
-    screen.getByText('Added');
-    screen.getByText('Withdrawn');
-    await act(async () => {
-      finish();
-    });
-    expect(screen.queryByText('Added')).toBeNull();
-    expect(screen.queryByText('Withdrawn')).toBeNull();
-    screen.getByRole('region', { name: 'Context' });
-    expect(document.querySelector('[data-decision="5"]')).toBeNull();
+    expect(
+      [...document.querySelectorAll('[data-context-section]')].map((part) =>
+        part.getAttribute('data-context-section'),
+      ),
+    ).toEqual(['goal', 'summary', 'decisions', 'files', 'questions', 'explanations']);
+    screen.getByText(/^Agents read this page with every message\. Updated /);
+    within(partOf({ part: 'explanations' })).getByText("agents don't read this");
+    screen.getByRole('button', { name: /Copy context/i });
   });
 
-  it('keeps marks on failure and retries the same read', async () => {
-    h.persistRead.mockRejectedValueOnce(new Error('disk full'));
+  it.each(contextReadersOf({ roles: SHOWN_ROLES, roleSlots: ROLE_SLOTS }).map((reader) => reader))(
+    'turns pale what $label does not get, and only that',
+    (reader) => {
+      mount();
+      fireEvent.click(screen.getByRole('tab', { name: reader.label }));
+
+      expect(paleParts()).toEqual(
+        (['goal', 'last_output_summary', 'decisions', 'files_touched', 'open_questions'] as const)
+          .filter((slot) => !reader.slots.includes(slot))
+          .map((slot) => SLOT_PART[slot]),
+      );
+    },
+  );
+
+  it('says who else gets the same, and about how much it is', () => {
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Mark as read' }).getAttribute('aria-busy'),
-      ).toBeNull(),
+    fireEvent.click(screen.getByRole('tab', { name: 'Scout' }));
+    screen.getByText(
+      /^The Scout gets this with every message, about [\d,]+ tokens\. Same for Docs\.$/,
     );
-    screen.getByText('Added');
-    expect(store.getState().sessionDecisionsBaseline[SESSION_ID]).toBe(
-      store.getState().sessionContextSeenAt[SESSION_ID],
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
-    await waitFor(() => expect(screen.queryByText('Added')).toBeNull());
+    expect(partOf({ part: 'decisions' }).textContent).toContain('Not for the Scout');
+    fireEvent.click(screen.getByRole('tab', { name: 'Started by the Lead' }));
+    screen.getByText(/The Lead writes the rest for each of them\.$/);
   });
 
-  it('shows a new mark when a later decision arrives after reading', async () => {
+  it('draws only the goal of a new session, and still takes a decision', async () => {
+    setSlots({ goal: 'Stop crediting an invoice twice.', decisions: '', summary: '' });
+    setLedger({ ledger: [] });
+    store.setState({ sessionContextItems: { [SESSION_ID]: [] } });
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as read' }));
-    await waitFor(() => expect(screen.queryByText('Added')).toBeNull());
-    const template = h.ledger[0];
-    if (template === undefined) {
-      throw new Error('Missing decision seed');
-    }
-    const later = brandId<IsoDateTime>({ value: '2099-01-01T00:00:00.000Z' });
-    act(() => {
-      store.setState({
-        sessionDecisions: {
-          [SESSION_ID]: [
-            ...h.ledger,
-            {
-              ...template,
-              id: 'decision-northwind',
-              number: 99,
-              author: 'agent',
-              status: 'active',
-              createdAt: later,
-              updatedAt: later,
-            },
-          ],
-        },
-      });
-    });
-    await screen.findByText('Added');
+
+    expect(document.querySelectorAll('[data-context-section]')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Add a decision' }));
+    const field = screen.getByRole('textbox', { name: 'Add a decision' });
+    fireEvent.change(field, { target: { value: 'Keep the first backfill read only' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(h.saveDecisions).toHaveBeenCalledOnce());
   });
 
-  it.each(['Goal', 'Decisions', 'Summary'])(
-    'puts Edit, Versions and Change visibility in one %s menu, reachable with arrows',
+  it('offers to write an empty goal', () => {
+    setSlots({ goal: '', decisions: '', summary: '' });
+    mount();
+    screen.getByText('Every agent starts from the goal.');
+  });
+
+  it('says where a full part ends for the agents, also while the list is folded', () => {
+    const ledger = longLedger({ count: 40 });
+    setSlots({ goal: 'Credit once.', decisions: renderDecisionsSlot({ ledger }), summary: '' });
+    setLedger({ ledger });
+    mount();
+
+    const decisions = within(partOf({ part: 'decisions' }));
+    const note = decisions.getByText(
+      /^The oldest \d+ decisions don't reach the agents, this part is full$/,
+    );
+    const count = Number(/\d+/.exec(note.textContent ?? '')?.[0]);
+    expect(count).toBeGreaterThan(0);
+    expect(document.querySelectorAll('[data-decision]')).toHaveLength(8);
+
+    fireEvent.click(decisions.getByRole('button', { name: '32 more' }));
+    const cut = document.querySelector('[data-context-cut]');
+    expect(
+      cut?.parentElement?.querySelector('[data-decision]')?.getAttribute('data-decision'),
+    ).toBe(String(count));
+  });
+
+  it('says nothing is left out while there is room', () => {
+    mount();
+    expect(document.querySelector('[data-context-cut]')).toBeNull();
+  });
+
+  it.each(['Goal', 'Decisions', 'Where it stands'])(
+    'puts Edit and Versions in one %s menu, reachable with arrows',
     (label) => {
       mount();
       fireEvent.click(screen.getByRole('button', { name: `${label} actions` }));
       const menu = screen.getByRole('menu', { name: `${label} actions` });
       const items = within(menu).getAllByRole('menuitem');
-      expect(items.map((item) => item.textContent)).toEqual([
-        'Edit',
-        'Versions',
-        'Change visibility',
-      ]);
+      expect(items.map((item) => item.textContent)).toEqual(['Edit', 'Versions']);
       fireEvent.keyDown(items[0] ?? menu, { key: 'Home' });
-      expect(document.activeElement).toBe(items[0]);
       fireEvent.keyDown(menu, { key: 'ArrowDown' });
       expect(document.activeElement).toBe(items[1]);
-      fireEvent.keyDown(menu, { key: 'ArrowDown' });
-      expect(document.activeElement).toBe(items[2]);
-      fireEvent.click(items[2] ?? menu);
-      screen.getByText('Reviewer');
     },
   );
 
-  it('opens editing and versions from the card menu', () => {
-    mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Summary actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
-    screen.getByRole('textbox', { name: 'Session summary source' });
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Session summary source' }), {
-      key: 'Escape',
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Summary actions' }));
+  it('opens the versions of a part, and goes back to the page', () => {
+    const page = mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Where it stands actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Versions' }));
     expect(contextRows()).toMatchObject({
       'context.section': 'summary',
       'context.view': 'versions',
     });
+    page.unmount();
+
+    mount({ section: 'summary', view: 'versions' });
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Context' }));
+    expect(contextRows()).toMatchObject({ 'context.view': 'current' });
   });
 
   it('keeps a goal draft after failure and saves it on retry', async () => {
@@ -308,7 +343,7 @@ describe('Context drawer', () => {
   it('keeps a summary source draft after failure and saves it on retry', async () => {
     h.saveSlot.mockRejectedValueOnce(new Error('disk full'));
     mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Summary actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Where it stands actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
     const field = screen.getByRole('textbox', { name: 'Session summary source' });
     fireEvent.change(field, { target: { value: '## Next\nKeep Harborline retries idempotent.' } });
@@ -322,7 +357,7 @@ describe('Context drawer', () => {
     screen.getByText('Keep Harborline retries idempotent.');
   });
 
-  it('retries a failed context update through the session queue', () => {
+  it('says a failed update in the line at the top, and retries it there', () => {
     const status = store.getState().summarizerStatus[SESSION_ID];
     if (status === undefined) {
       throw new Error('Missing update status');
@@ -339,46 +374,104 @@ describe('Context drawer', () => {
     });
     summarizerQueues.set(SESSION_ID, { inFlight: true, scheduled: null, queued: [] });
     mount();
-    fireEvent.click(screen.getByRole('button', { name: /Context updates:/ }));
+    screen.getByText(/The last update didn't work, agents keep the page from /);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(store.getState().summarizerPending[SESSION_ID]?.isUpdateQueued).toBe(true);
     expect(summarizerQueues.get(SESSION_ID)?.queued).toMatchObject([
       { mode: 'consolidate', isRequested: true },
     ]);
-    expect(contextUpdateHint({ phase: 'running', pendingTurns: 0, hasContext: true })).toBe('');
-    expect(contextUpdateHint({ phase: 'failed', pendingTurns: 0, hasContext: true })).toBe('');
-    expect(contextUpdateHint({ phase: 'idle', pendingTurns: 2, hasContext: true })).toBe(
-      '2 new replies since the last update.',
-    );
+  });
+});
+
+describe('the decisions of the page', () => {
+  it('lists the newest first, marks what is new, and keeps replaced ones under their button', () => {
+    mount();
+    expect(
+      [...document.querySelectorAll('[data-decision]')].map((row) =>
+        row.getAttribute('data-decision'),
+      ),
+    ).toEqual(['7', '6', '4', '2', '1']);
+    within(rowOf({ number: 7 })).getByText('New');
+    within(rowOf({ number: 1 })).getByText('Changed');
+    expect(screen.getAllByText('New')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Replaced and withdrawn, some new/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Replaced/ }));
+    within(rowOf({ number: 5 })).getByText('New');
   });
 
-  it.each(['Undo remove of decision 7', 'Undo all'])(
-    'keeps %s after a failed restore and retries it',
-    async (label) => {
-      mount();
-      const row = document.querySelector<HTMLElement>('[data-decision="7"]');
-      if (row === null) {
-        throw new Error('Missing decision');
-      }
-      fireEvent.click(within(row).getAllByRole('button')[0] ?? row);
-      fireEvent.click(screen.getByRole('button', { name: 'Remove decision 7' }));
-      const undo = await screen.findByRole('button', { name: label });
-      h.saveDecisions.mockRejectedValueOnce(new Error('disk full'));
-      fireEvent.click(undo);
-      await waitFor(() => expect(h.saveDecisions).toHaveBeenCalledTimes(2));
-      screen.getByRole('button', { name: label });
-      fireEvent.click(screen.getByRole('button', { name: label }));
-      await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo all' })).toBeNull());
-    },
-  );
+  it('opens one whole, with Edit, Versions and Withdraw', () => {
+    mount();
+    expect(screen.queryByRole('button', { name: 'Edit decision 2' })).toBeNull();
+    openDecision({ number: 2 });
 
-  it('restores a decision removed on a previous visit', async () => {
+    const row = within(rowOf({ number: 2 }));
+    row.getByRole('button', { name: 'Edit decision 2' });
+    row.getByRole('button', { name: 'Withdraw decision 2' });
+    row.getByText('A check outside the transaction lets two workers credit the same invoice');
+    row.getByText(/^Decision 2 · /);
+    fireEvent.click(row.getByRole('button', { name: 'Versions' }));
+    expect(contextRows()).toMatchObject({
+      'context.section': 'decisions',
+      'context.view': 'versions',
+    });
+  });
+
+  it('opens the one a search asked for, also past the fold', () => {
+    setLedger({ ledger: longLedger({ count: 12 }) });
+    mount({ section: 'decisions', highlight: [2] });
+
+    screen.getByRole('button', { name: 'Close decision 2' });
+    expect(rowOf({ number: 2 }).className).toContain('bg-selected');
+  });
+
+  it('opens the asked one once: closed by you, it stays closed when the decisions change', async () => {
+    const ledger = longLedger({ count: 4 });
+    setLedger({ ledger });
+    mount({ section: 'decisions', highlight: [2] });
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    fireEvent.click(screen.getByRole('button', { name: 'Close decision 2' }));
+    act(() => setLedger({ ledger: longLedger({ count: 5 }) }));
+
+    await screen.findByRole('button', { name: 'Open decision 5' });
+    screen.getByRole('button', { name: 'Open decision 2' });
+  });
+
+  it('withdraws after the write, keeps Undo after a failed restore and retries it', async () => {
+    mount();
+    openDecision({ number: 7 });
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw decision 7' }));
+    const label = 'Undo withdraw of decision 7';
+    const undo = await screen.findByRole('button', { name: label });
+    h.saveDecisions.mockRejectedValueOnce(new Error('disk full'));
+    fireEvent.click(undo);
+    await waitFor(() => expect(h.saveDecisions).toHaveBeenCalledTimes(2));
+    expect(statusOf({ number: 7 })).toBe('withdrawn');
+
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: label })).toBeNull());
+    expect(statusOf({ number: 7 })).toBe('active');
+  });
+
+  it('restores all with one Undo when more than one was withdrawn', async () => {
+    mount();
+    for (const number of [7, 6]) {
+      openDecision({ number });
+      fireEvent.click(screen.getByRole('button', { name: `Withdraw decision ${number}` }));
+      await screen.findByRole('button', { name: `Undo withdraw of decision ${number}` });
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Undo all' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo all' })).toBeNull());
+    expect([statusOf({ number: 7 }), statusOf({ number: 6 })]).toEqual(['active', 'active']);
+  });
+
+  it('restores a decision withdrawn on a previous visit', async () => {
     h.ledger = h.ledger.map((row) =>
       row.number === 7 ? { ...row, status: 'withdrawn', closedBy: 'user' } : row,
     );
     store.setState({ sessionDecisions: { [SESSION_ID]: h.ledger } });
     mount();
-    fireEvent.click(screen.getByRole('button', { name: /Replaced and removed/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Replaced and withdrawn/ }));
     const removed = document.querySelector<HTMLElement>('[data-decision="7"]');
     if (removed === null) {
       throw new Error('Missing decision 7');
@@ -391,81 +484,6 @@ describe('Context drawer', () => {
     );
   });
 
-  it('removes after persistence and restores through each Undo path', async () => {
-    mount();
-    const row = document.querySelector<HTMLElement>('[data-decision="7"]');
-    if (row === null) {
-      throw new Error('Missing decision 7');
-    }
-    fireEvent.click(within(row).getAllByRole('button')[0] ?? row);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove decision 7' }));
-    await screen.findByRole('button', { name: 'Undo remove of decision 7' });
-    fireEvent.click(screen.getByRole('button', { name: 'Undo remove of decision 7' }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo all' })).toBeNull());
-    expect(
-      store.getState().sessionDecisions[SESSION_ID]?.find((decision) => decision.number === 7)
-        ?.status,
-    ).toBe('active');
-    const restoredRow = document.querySelector<HTMLElement>('[data-decision="7"]');
-    if (restoredRow === null) {
-      throw new Error('Missing restored decision');
-    }
-    fireEvent.click(within(restoredRow).getAllByRole('button')[0] ?? restoredRow);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove decision 7' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Undo all' }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo all' })).toBeNull());
-    expect(
-      store.getState().sessionDecisions[SESSION_ID]?.find((decision) => decision.number === 7)
-        ?.status,
-    ).toBe('active');
-  });
-});
-
-describe('Context drawer sections', () => {
-  it('reads as one scroll of cards with no tabs: Goal, Decisions, Summary, What Goodboy sends and Explanations', () => {
-    mount();
-    expect(screen.queryByRole('tablist')).toBeNull();
-    expect(
-      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(['Context', 'Goal', 'Decisions', 'Summary', NAMES.whatGoodboySends, 'Explanations']);
-    expect(
-      Array.from(document.querySelectorAll('[data-context-card]')).map((card) =>
-        card.getAttribute('data-context-section'),
-      ),
-    ).toEqual(['goal', 'decisions', 'summary', 'sends', 'explanations']);
-  });
-
-  it('copies the brief from the header', () => {
-    mount();
-    screen.getByRole('button', { name: /Copy context/i });
-  });
-
-  it('counts the active decisions on the card header from two, never one', () => {
-    const countOf = () =>
-      screen.getByRole('region', { name: 'Decision records' }).querySelector('[data-context-count]')
-        ?.textContent ?? null;
-    setLedger({ ledger: [aDecision({ sessionId: SESSION_ID, number: 1 })] });
-    const { unmount } = mount();
-    expect(countOf()).toBeNull();
-    unmount();
-
-    setLedger({
-      ledger: [
-        aDecision({ sessionId: SESSION_ID, number: 1 }),
-        aDecision({ sessionId: SESSION_ID, number: 2 }),
-      ],
-    });
-    mount();
-    expect(countOf()).toBe('2');
-  });
-
-  it('shows the marks and Mark as read on a drawer restored without its own baseline', () => {
-    store.setState({ sessionDecisionsBaseline: {} });
-    mount({ section: 'decisions' });
-    screen.getByText('Added');
-    screen.getByRole('button', { name: 'Mark as read' });
-  });
-
   it('shows no marks for a session whose first look is now', () => {
     const now = brandId<IsoDateTime>({ value: new Date().toISOString() });
     store.setState({
@@ -473,8 +491,7 @@ describe('Context drawer sections', () => {
       sessionContextSeenAt: { [SESSION_ID]: now },
     });
     mount({ section: 'decisions' });
-    expect(screen.queryByText('Added')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Mark as read' })).toBeNull();
+    expect(screen.queryByText('New')).toBeNull();
   });
 
   it('highlights the rows Activity opened it on, opening the closed group when needed', () => {
@@ -491,45 +508,12 @@ describe('Context drawer sections', () => {
     expect(screen.queryByText('Detect duplicates by hashing the payload')).toBeNull();
   });
 
-  it('opens Versions inside the drawer, and Escape leaves the view before the drawer', () => {
-    const onClose = vi.fn();
-    mount({ section: 'summary', view: 'versions', onClose });
-    screen.getByRole('button', { name: 'Close' });
-    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
-    expect(onClose).not.toHaveBeenCalled();
-    expect(contextRows()).toMatchObject({
-      'context.section': 'summary',
-      'context.view': 'current',
-    });
-  });
-
-  it('steps back from Versions with the arrow under the title, and Close still closes', () => {
-    const onClose = vi.fn();
-    mount({ section: 'summary', view: 'versions', onClose });
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Summary' }));
-    expect(onClose).not.toHaveBeenCalled();
-    expect(contextRows()).toMatchObject({ 'context.view': 'current' });
-  });
-
-  it('closes from Versions with the X without stepping back first', () => {
-    const onClose = vi.fn();
-    mount({ section: 'summary', view: 'versions', onClose });
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(onClose).toHaveBeenCalledOnce();
-    expect(contextRows()?.['context.view']).not.toBe('current');
-  });
-
   it('keeps the decisions readable but not editable while the context updates', () => {
     setSummarizer({ status: 'running' });
-    const { container } = mount({ section: 'decisions' });
-    const row = container.querySelector<HTMLElement>('[data-decision="7"]');
-    if (row === null) {
-      throw new Error('Missing decision 7');
-    }
-    fireEvent.click(within(row).getByRole('button', { name: /^(Show|Hide) .+/ }));
-    screen.getByText('Show the stuck-delivery banner after the third failed retry, not the first');
+    mount({ section: 'decisions' });
+    openDecision({ number: 7 });
     expect(screen.queryByRole('button', { name: 'Edit decision 7' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Remove decision 7' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Withdraw decision 7' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Goal actions' }));
     expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('aria-disabled')).toBe(
       'true',
@@ -551,7 +535,7 @@ describe('Context drawer sections', () => {
     if (row === null) {
       throw new Error('Missing decision 1');
     }
-    const toggle = within(row).getByRole('button', { name: 'Show decision 1 actions' });
+    const toggle = within(row).getByRole('button', { name: 'Open decision 1' });
     expect(toggle.closest('a')).toBeNull();
     expect(row.querySelector('button a')).toBeNull();
     const link = within(row).getByRole('link', { name: 'localhost:5173' });
@@ -565,104 +549,17 @@ describe('Context drawer sections', () => {
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
-
-  it('says why an empty card is empty', () => {
-    setSlots({ goal: '', decisions: '', summary: '' });
-    setLedger({ ledger: [] });
-    store.setState({ sessionContextItems: { [SESSION_ID]: [] } });
-    mount();
-    const goalEmpty = screen.getByText('Every agent starts from the goal.').closest('[data-slot]');
-    if (!(goalEmpty instanceof HTMLElement)) {
-      throw new Error('the empty goal is one EmptyLine');
-    }
-    expect(within(goalEmpty).getAllByRole('button')).toHaveLength(1);
-    screen.getByText('The summary starts after the first agent reply.');
-    screen.getByText('Agents record a decision each time they settle a choice.');
-    screen.getByText('Agents explain the topics you follow, in plain words.');
-    for (const line of document.querySelectorAll(
-      '[data-context-section] p:not([data-sends-limit])',
-    )) {
-      expect(line.closest('[data-slot="empty-line"]')).not.toBeNull();
-    }
-    expect(screen.queryByRole('region', { name: 'State' })).toBeNull();
-  });
-
-  it('puts the State status above the cards, with the blocker as its own row', () => {
-    setSlots({
-      goal: 'Stop crediting an invoice twice.',
-      decisions: '',
-      summary: [
-        '#### State',
-        '- Dedupe check is live in payments-api',
-        '- Blocked: notify-relay waits on the `delivery_state_v2` flag',
-        '',
-        '#### Next',
-        '- Ask Northwind to turn the flag on',
-      ].join('\n'),
-    });
-    mount();
-
-    const status = screen.getByRole('region', { name: 'State' });
-    expect(status.getAttribute('data-context-status')).toBe('blocked');
-    within(status).getByText('1 blocker');
-    within(status).getByText('Dedupe check is live in payments-api');
-    const blockers = within(status).getByRole('list', { name: 'Blockers' });
-    expect(blockers.textContent).toBe('Blocker: notify-relay waits on the delivery_state_v2 flag');
-    const goal = document.querySelector('[data-context-section="goal"]');
-    expect(
-      goal !== null &&
-        (status.compareDocumentPosition(goal) & Node.DOCUMENT_POSITION_FOLLOWING) > 0,
-    ).toBe(true);
-  });
-
-  it('keeps the Goal menu on an empty Goal and on a Goal being edited', () => {
-    setSlots({ goal: '', decisions: '', summary: 'x' });
-    const empty = mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Goal actions' }));
-    const menu = screen.getByRole('menu', { name: 'Goal actions' });
-    expect(
-      within(menu)
-        .getAllByRole('menuitem')
-        .map((item) => item.textContent),
-    ).toEqual(['Edit', 'Versions', 'Change visibility']);
-    expect(screen.queryByText(/^All roles/)).toBeNull();
-    empty.unmount();
-
-    setSlots({ goal: 'Stop crediting an invoice twice.', decisions: '', summary: 'x' });
-    mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Goal actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
-    screen.getByRole('textbox', { name: 'Goal' });
-    fireEvent.click(screen.getByRole('button', { name: 'Goal actions' }));
-    expect(screen.getByRole('menuitem', { name: 'Edit' }).getAttribute('aria-disabled')).toBe(
-      'true',
-    );
-    expect(screen.getByRole('menuitem', { name: 'Versions' }).getAttribute('aria-disabled')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Change visibility' }));
-    screen.getByText('Agents only.');
-  });
-
-  it('says Explanations are for you only', () => {
-    mount();
-    const section = document.querySelector<HTMLElement>('[data-context-section="explanations"]');
-    if (section === null) {
-      throw new Error('Missing Explanations');
-    }
-    within(section).getByText('You only');
-  });
 });
 
-describe('Context updates in the drawer', () => {
-  it('opens on the last round: model, usage and what changed', () => {
+describe('the updates of the page', () => {
+  it('tells the last round: model, usage and what changed', () => {
     setSummarizer({ status: 'idle' });
     store.setState({
       summarizerRounds: { [SESSION_ID]: ROUND },
       summarizerPending: { [SESSION_ID]: { turns: 2, isUpdateQueued: false } },
     });
     mount();
-    fireEvent.click(contextUpdatesRow());
+    fireEvent.click(updatesButton());
     expect(screen.getByRole('definition', { name: 'Last update' }).textContent).toContain(
       'after 3 replies',
     );
@@ -673,7 +570,7 @@ describe('Context updates in the drawer', () => {
       '3,184 in · 412 out · about <$0.01',
     );
     expect(screen.getByRole('definition', { name: 'Changed' }).textContent).toBe(
-      'Goal, 2 decisions, Summary',
+      'Goal, 2 decisions, Where it stands',
     );
     fireEvent.click(screen.getByRole('button', { name: '2 decisions' }));
     expect(contextRows()).toMatchObject({ 'context.section': 'decisions' });
@@ -684,23 +581,30 @@ describe('Context updates in the drawer', () => {
     store.setState({ summarizerRounds: { [SESSION_ID]: ROUND } });
     summarizerQueues.set(SESSION_ID, { inFlight: true, scheduled: null, queued: [] });
     mount();
-    fireEvent.click(contextUpdatesRow());
+    fireEvent.click(updatesButton());
     fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
     expect(store.getState().summarizerPending[SESSION_ID]?.isUpdateQueued).toBe(true);
     expect(screen.getByRole('button', { name: 'Queued' }).hasAttribute('disabled')).toBe(true);
-    expect(contextUpdatesRow().textContent).toContain('Queued');
   });
 
   it('says it is updating while the summarizer writes', () => {
     setSummarizer({ status: 'running' });
     mount();
-    expect(contextUpdatesRow().textContent).toContain('Updating…');
+    screen.getByText('Agents read this page with every message. Updating…');
+  });
+
+  it('says how many replies wait for the next update', () => {
+    expect(contextUpdateHint({ phase: 'running', pendingTurns: 0, hasContext: true })).toBe('');
+    expect(contextUpdateHint({ phase: 'failed', pendingTurns: 0, hasContext: true })).toBe('');
+    expect(contextUpdateHint({ phase: 'idle', pendingTurns: 2, hasContext: true })).toBe(
+      '2 new replies since the last update.',
+    );
   });
 
   it('sends Change model to the step summaries row in Models', () => {
     setSummarizer({ status: 'idle' });
     mount();
-    fireEvent.click(contextUpdatesRow());
+    fireEvent.click(updatesButton());
     fireEvent.click(screen.getByRole('button', { name: 'Change model' }));
     expect(store.getState().appStudio).toEqual({
       kind: 'workspace',

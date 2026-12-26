@@ -1,6 +1,7 @@
 import { createElement, type ComponentType, type ReactElement } from 'react';
 import { TaskLinksScene } from '../scenes/TaskLinksScene';
-import { TaskLinksHoverScene } from '../scenes/TaskLinksHoverScene';
+import { TaskLinksNoneScene } from '../scenes/TaskLinksNoneScene';
+import { TaskLinksOpenScene } from '../scenes/TaskLinksOpenScene';
 import { TaskLinksUndoScene } from '../scenes/TaskLinksUndoScene';
 import { WorkspaceScene } from '../scenes/WorkspaceScene';
 import { DemoPlayground } from '../demo/DemoPlayground';
@@ -349,7 +350,8 @@ export const BASE_SCENES = {
   'overview-unassigned-notes': OverviewUnassignedNotesScene,
   'link-scope': LinkScopeScene,
   'task-links': TaskLinksScene,
-  'task-links-hover': TaskLinksHoverScene,
+  'task-links-none': TaskLinksNoneScene,
+  'task-links-open': TaskLinksOpenScene,
   'task-links-undo': TaskLinksUndoScene,
   'overview-refreshing': OverviewRefreshingScene,
   'mount-mismatch': MountMismatchScene,

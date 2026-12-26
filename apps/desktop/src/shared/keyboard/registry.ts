@@ -355,7 +355,7 @@ export const SHORTCUTS = {
   },
   'session.linkWork': {
     combo: 'KeyL',
-    label: 'Link work',
+    label: 'Link a task',
     plane: 'app',
     group: 'session',
     scope: 'overview',

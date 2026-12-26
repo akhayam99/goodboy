@@ -11,8 +11,8 @@ import { NOW_LIMIT } from '../../../central/now/nowRowsOf';
 import { nowTextOf } from '../../../central/now/nowTextOf';
 import { STAGE_TONE } from '../../../session-stage';
 import { AgentRing } from '../AgentRing';
-import { AgentWho } from '../AgentWho';
 import type { NowItem } from '../nowItemsOf';
+import { NowAgentCard } from './NowAgentCard';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -77,10 +77,10 @@ export const NowSection = ({ sessionId, slots, hold }: Props) => {
             <TruncatedText className="min-w-0 flex-1 text-ui text-muted-foreground">
               {isGone ? ENDED : item.kind === 'row' ? nowTextOf({ row: item.row }) : item.wait.text}
             </TruncatedText>
-            <AgentWho
+            <NowAgentCard
               sessionId={sessionId}
               agentId={brandId<AgentId>({ value: agentId })}
-              name={null}
+              name={item.kind === 'row' ? item.row.who : item.wait.who}
             />
             {isGone ? null : (
               <StatusDot

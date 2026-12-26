@@ -764,11 +764,6 @@ content is a bug, not a style choice. A toolbar group or a dialog block that
 sits inside content does not get its own `<Divider>` either: it gets a `gap`
 or a card.
 
-Folder groups in the Projects card are the one content-level exception, owner
-approved: `ProjectTree` draws the `Divider` primitive between one folder
-group and the next (never above the first, never inside a group), so each
-folder reads as its own block next to its branch rows.
-
 Never use a `border-t/-r/-b/-l` on a container as a divider. Borders that draw
 a control's own shape are fine.
 
@@ -908,14 +903,6 @@ right click and Shift+F10. Write the reveal as `row-actions`, never as
 counts the second form. A status the user must see (Stopping, Force stop) is
 not a verb and sits outside the reveal. `MonitoringStudio/MonitorItemActions.tsx` is
 the reference.
-
-In the Projects card of the rail, every trailing element (the card plus, the
-folder plus, the Rebase all or Abort header action, the row chip and the row
-dots) ends on one right edge. Icon slots are `TRAIL_SLOT` boxes flush with the
-card inset; a chip, `Rebase all` and `Abort` take `TRAIL_PILL_INSET`
-(`shared/components/trailingSlot.ts`) so their ink lands where the plus glyph
-does. The row dots sit over the chip's place, and the chip hides while they
-show (hover, focus inside, current row).
 
 ## An expanded row is one group, not two
 

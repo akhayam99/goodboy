@@ -57,14 +57,14 @@ read the same list, so a verb never lives on one surface only.
 
 ## What each object offers
 
-| Object           | Verbs                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A session        | Rename (in the row, or in the session head when the row has no title field), Pin session or Unpin session, Stop all running agents (only while one runs), Archive (confirm, Undo), Delete (confirm); Open beside while another session is open; Restore and Delete once archived. Everything else is in ⌘K: Open, Comments, Changes, Open in Terminal, Open in editor, Start…, Link work, Set limit…, Mark as read, Refresh session, Copy |
-| Several sessions | Archive N, Restore N, Delete N                                                                                                                                                                                                                                                                                                                                                                                                            |
-| An agent         | Open agent, Message this agent (neither on its own page), Interrupt while a turn runs, Change model, Rename, Delete agent. Show its changes, Close or Reopen, Send to Lead, Take over from the Lead, Mark finished and Copy name are in ⌘K                                                                                                                                                                                                |
-| A workflow run   | Open run, Open in Changes; Answer, Start, Continue, Restart step, Start the next step, Restore; Copy run summary; Stop run, Archive run, Delete run, each confirmed                                                                                                                                                                                                                                                                       |
-| The Fido chat    | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen, which the pane draws itself                                                                                                                                                                                                                                                                          |
-| An artifact      | the viewer's verbs by kind and status, from the list row too; Delete on a live artifact (Undo, no confirm); Delete permanently on a deleted one (confirmed)                                                                                                                                                                                                                                                                               |
+| Object           | Verbs                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A session        | Rename (in the row, or in the session head when the row has no title field), Pin session or Unpin session, Stop all running agents (only while one runs), Archive (confirm, Undo), Delete (confirm); Open beside while another session is open; Restore and Delete once archived. Everything else is in ⌘K: Open, Comments, Changes, Open in Terminal, Open in editor, Start…, Link a task, Set limit…, Mark as read, Refresh session, Copy |
+| Several sessions | Archive N, Restore N, Delete N                                                                                                                                                                                                                                                                                                                                                                                                              |
+| An agent         | Open agent, Message this agent (neither on its own page), Interrupt while a turn runs, Change model, Rename, Delete agent. Show its changes, Close or Reopen, Send to Lead, Take over from the Lead, Mark finished and Copy name are in ⌘K                                                                                                                                                                                                  |
+| A workflow run   | Open run, Open in Changes; Answer, Start, Continue, Restart step, Start the next step, Restore; Copy run summary; Stop run, Archive run, Delete run, each confirmed                                                                                                                                                                                                                                                                         |
+| The Fido chat    | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen, which the pane draws itself                                                                                                                                                                                                                                                                            |
+| An artifact      | the viewer's verbs by kind and status, from the list row too; Delete on a live artifact (Undo, no confirm); Delete permanently on a deleted one (confirmed)                                                                                                                                                                                                                                                                                 |
 
 - The session's asks setting is the default of a run started without its own and of
   agents outside a workflow; the Runs header has no switch.
@@ -94,12 +94,12 @@ The handlers live in the kind (`startRebaseTarget`,
 
 ### Linked tasks
 
-A linked task is one row of the session's Linked group (`LinkedTaskRow`): a click
-opens it, a drag moves it, and Open in Linear (its tracker), Unlink, Move to and
-Remove from this branch sit in its right click menu (⇧F10), with no kebab or hover
-control. `Link work to this branch` (`mount.putTaskOnBranch`) sits on the Overview
-branch row and in the Projects tree row menu; Link work is the single entry for
-linking work. Moving is one verb, `Move to`, in the row's menu, the focused issue's
+A linked task is one row of the list behind `+N` and `+` on the Overview
+(`LinkedTaskRow`): a click opens it, a drag moves it, and Unlink shows on hover and on
+focus. Open in Linear (its tracker), Unlink, Move to and Remove from this branch sit in
+its right click menu (⇧F10), with no kebab. `Link a task to this branch`
+(`mount.putTaskOnBranch`) sits in the menu of a branch row; Link a task is the single
+entry for linking. Moving is one verb, `Move to`, in the row's menu, the focused issue's
 `Linked to` row and the palette.
 
 ### The session menu
@@ -114,7 +114,7 @@ the same list from the session kind, four rows in the common case and six at mos
 
 An archived session shows Restore and Delete.
 
-There is no Open or Copy submenu and no Start…, Link work or Set limit… row. They
+There is no Open or Copy submenu and no Start…, Link a task or Set limit… row. They
 carry `placement: 'palette'` with Mark as read and Mark as unread, Refresh session,
 Ask about this session, Write title and goal, Select, Move up or down and the stage
 moves, so ⌘K still runs each of them. The run setting also sits in the Set limit

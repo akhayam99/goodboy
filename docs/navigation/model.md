@@ -191,7 +191,7 @@ workspace, owned by the navigation slice ([addresses.md](addresses.md)).
   the last operation outside a text field or terminal. Dismissing the toast keeps
   the operation, and a failed Undo stays retryable.
 - Session unlink snapshots every placement of one task, every branch included. A
-  move (`Move to`, Remove from this branch, Link work to this branch) is one
+  move (`Move to`, Remove from this branch, Link a task to this branch) is one
   operation replacing the task's rows in one write, so branch to branch is one Undo,
   and it snapshots the session placement it may create.
 - Undo compares the current placements with the expected result and restores the

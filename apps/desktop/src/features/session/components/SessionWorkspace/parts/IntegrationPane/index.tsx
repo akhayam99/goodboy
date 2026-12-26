@@ -96,7 +96,7 @@ export const IntegrationPane = ({ sessionId, workspaceId, provider }: Props) => 
           blockedReason: null,
           confirm: {
             title: `Unlink ${focusedTask.identifier}?`,
-            description: `The issue stays in ${meta.label}. Link it again from Link work.`,
+            description: `The issue stays in ${meta.label}. Link it again from Link a task.`,
             confirmLabel: NAMES.unlink,
           },
           onRun: () => handleUnlink({ task: focusedTask }),

@@ -5,6 +5,7 @@ import { useAtFirstPaint } from '../../../../shared/hooks/useAtFirstPaint';
 import { useHeldSlots } from '../../../../shared/hooks/useHeldSlots';
 import { useHeldValue } from '../../../../shared/hooks/useHeldValue';
 import { usePointerHold } from '../../../../shared/hooks/usePointerHold';
+import { isRebaseOffered } from '../../central/next/isRebaseOffered';
 import { useGoalOffer } from '../../hooks/useGoalOffer';
 import { useMoveKeys } from '../../hooks/useMoveKeys';
 import { useVoiceMoves } from '../../hooks/useVoiceMoves';
@@ -136,6 +137,8 @@ export const CentralColumn = ({ session }: Props) => {
             session={session}
             view={board}
             mountRows={liveNoticesView.rows}
+            statusOf={liveNoticesView.statusOf}
+            isRebaseInNext={isRebaseOffered({ cards: steps })}
             failedMountIds={failedMountIds}
             retryingMountIds={retryingMountIds}
             onRetryRead={retryMountRead}

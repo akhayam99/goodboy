@@ -19,7 +19,7 @@ import {
   openCrumb,
   openPalette,
   pressBoardKey,
-  sessionLevel,
+  sessionBranches,
   settle,
   useAppStore,
 } from './harness';
@@ -171,13 +171,11 @@ export const SIDEBAR_NAV_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'context: two worktrees, the second one opens its Branch page on the landing tab',
-    covers: ['navigate', 'sidebar:worktree-rows'],
+    name: 'overview: two branches, the second one opens its Branch page on the landing tab',
+    covers: ['navigate', 'overview:branch-rows'],
     open: async (ctx) => {
       addSecondBranch(ctx);
-      const projects = within(
-        within(await sessionLevel()).getByRole('group', { name: 'Projects' }),
-      );
+      const projects = within(await sessionBranches());
       await click(
         projects.getByRole('button', {
           name: (name) => name.startsWith(`${SECOND_BRANCH},`) || name === SECOND_BRANCH,

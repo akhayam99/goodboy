@@ -1,6 +1,5 @@
 {
   "apps/desktop/src/features/artifacts/useArtifactScoutRoster/index.ts": 1,
-  "apps/desktop/src/features/backup/components/BackupPage/index.tsx": 1,
   "apps/desktop/src/features/changelog/components/ChangelogStudio/WhatsNewTab.tsx": 1,
   "apps/desktop/src/features/integrations/gitlab/MergeRequest/useGitlabIssues.ts": 1,
   "apps/desktop/src/features/integrations/jira/JiraStudio/useJiraIssues.ts": 1,

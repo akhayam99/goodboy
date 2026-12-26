@@ -6,6 +6,7 @@ type Params = {
 };
 
 export const revealContextSection = ({ scroller, section }: Params): void => {
-  const target = scroller?.querySelector(`[data-context-section="${section}"]`);
+  const target =
+    section === 'goal' ? scroller : scroller?.querySelector(`[data-context-section="${section}"]`);
   appScrollIntoView({ element: target, block: 'start' });
 };
