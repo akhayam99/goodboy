@@ -2,7 +2,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
-import { STORAGE_TRANSCRIPT_PERIOD_KEY } from '../../../../store/slices/storage/storageSettings';
 import type { ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
 import type { StorageArtifact, StorageFolder } from '../../../../store/slices/storage/types';
@@ -499,19 +498,6 @@ describe('StoragePage', () => {
       ids: [unusedReport.id],
       isSkippingKept: true,
     });
-  });
-
-  it.each([
-    { value: '180', isShown: true },
-    { value: 'never', isShown: false },
-  ])('says the oldest events go past the limit: $isShown on "$value"', ({ value, isShown }) => {
-    Object.assign(state, { settings: { [STORAGE_TRANSCRIPT_PERIOD_KEY]: value } });
-    render(<StoragePage />);
-    const history = screen.getByRole('region', { name: 'Transcripts and app data' });
-
-    expect(history.textContent?.includes('Past 200,000 events, the oldest go after 30 days.')).toBe(
-      isShown,
-    );
   });
 
   it('asks in a popover before it prunes archived transcripts', async () => {

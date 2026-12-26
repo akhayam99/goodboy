@@ -2,7 +2,7 @@
 
 Free disk space and clean up branches, with what is safe to remove spelled out. Goodboy tells you why each folder or branch exists and what removing it costs, so you can clear space without guessing. **Transcripts and app data** at the foot of the page covers the rest, including one **Saved versions** row for the files agents changed in your folders. Those versions delete themselves 30 days after each session ends.
 
-The transcript of an archived session deletes itself 90 days after you archive it. When archived sessions hold more than 200,000 events together, those archived for over 30 days go sooner, oldest first. **Delete archived transcripts after** changes the 90 days, and **Never** turns off both limits. An open session keeps its transcript, however old. A chat that lost its transcript, or the start of it, says so and links here.
+The transcript of an archived session deletes itself 90 days after you archive it. When archived sessions hold more than 200,000 events together, those archived for over 30 days go sooner, oldest first. An open session keeps its transcript, however old. A chat that lost its transcript, or the start of it, says so.
 
 Open the page at **Settings › This Mac › Storage and search**, or from **Clean up in Storage** on a project's worktrees.
 

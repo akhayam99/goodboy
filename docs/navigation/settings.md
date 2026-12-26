@@ -237,15 +237,6 @@ workspaces` with the machine total.
   last nudge are settings (`storage.suggestAfterDays`, `storage.lastNudgeAt`,
   `storage.lastNudgeBytes`).
 
-### Transcripts and app data
-
-- `Delete archived transcripts after` (`StorageTranscriptPeriodRow`) writes
-  `storage.deleteTranscriptsAfterDays`: 90, 180, 365 or `never`. The boot cleanup
-  reads the same key through `transcriptRetentionDaysOf`. No value means 90 days,
-  and a value it can't read means Never.
-- The limit of 200,000 events shows on the row above it, and leaves with Never.
-  It never touches a session closed less than 30 days ago.
-
 ### Branches
 
 `BranchesSection` (`BranchesPage` in `StoragePage`) lists local branches under

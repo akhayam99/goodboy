@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import {
   insertAgent,
   insertMessage,
@@ -157,12 +157,6 @@ describe('a chat after the boot cleanup', () => {
 
     await screen.findByText(WHOLE);
     expect(screen.queryByText(/It shares the session brief/)).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open Storage' }));
-    expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'settings',
-      focus: { scope: 'app', section: 'storage', row: 'transcript-period' },
-    });
   });
 
   it('says so above the turns that are left when only the start is gone', async () => {

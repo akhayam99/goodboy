@@ -1,12 +1,11 @@
 import type { Database } from '../client';
-import { getSetting } from '../queries/settings';
 import { pruneInBatches } from './pruneInBatches';
 import { DAY_MS } from './retention';
-import { TRANSCRIPT_RETENTION_KEY, transcriptRetentionDaysOf } from './transcriptRetention';
 
 type Params = {
   readonly db: Database;
   readonly now: number;
+  readonly maxAgeDays: number;
   readonly maxRows: number;
   readonly keepClosedDays: number;
   readonly batchRows: number;
@@ -21,16 +20,11 @@ const CLOSED_AT = 'COALESCE(sessions.deleted_at, sessions.archived_at)';
 export const pruneClosedChatEvents = async ({
   db,
   now,
+  maxAgeDays,
   maxRows,
   keepClosedDays,
   batchRows,
 }: Params): Promise<number> => {
-  const maxAgeDays = transcriptRetentionDaysOf({
-    value: await getSetting(db, TRANSCRIPT_RETENTION_KEY),
-  });
-  if (maxAgeDays === null) {
-    return 0;
-  }
   const cutoff = now - maxAgeDays * DAY_MS;
   const oldRows = await pruneInBatches({
     db,

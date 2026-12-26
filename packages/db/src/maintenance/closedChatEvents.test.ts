@@ -3,12 +3,10 @@ import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import type { Database } from '../client';
 import { listMessagesForAgent } from '../queries/message';
 import { archiveSession, unarchiveSession } from '../queries/session';
-import { setSetting } from '../queries/settings';
 import { hasTrimmedTranscript } from '../queries/transcript-trim';
 import { listTurnEventsForAgent } from '../queries/turn-event';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { runDatabaseHygiene } from './runDatabaseHygiene';
-import { TRANSCRIPT_RETENTION_KEY } from './transcriptRetention';
 
 const NOW = Date.UTC(2026, 11, 5, 12, 0, 0);
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -209,74 +207,6 @@ describe('the chats boot hygiene deletes', () => {
       'Round the totals',
       'Rounded',
     ]);
-  });
-});
-
-describe('the period the user picked', () => {
-  it.each([
-    { value: '180', daysClosed: 179, left: 2 },
-    { value: '180', daysClosed: 181, left: 0 },
-    { value: '365', daysClosed: 199, left: 2 },
-    { value: '90', daysClosed: 91, left: 0 },
-  ])(
-    'with $value days, a chat closed $daysClosed days ago keeps $left rows',
-    async ({ value, daysClosed, left }) => {
-      const db = await makeMigratedTestDatabase();
-      await seedSession({ db, id: 'archived', archivedAt: NOW - daysClosed * DAY_MS });
-      await seedTurn({ db, id: 'archived', at: LONG_AGO });
-      await setSetting(db, TRANSCRIPT_RETENTION_KEY, value);
-
-      await runDatabaseHygiene({ db, now: NOW });
-
-      expect(await countEvents({ db, id: 'archived' })).toBe(left);
-    },
-  );
-
-  it.each(['never', '', '0', '-1', '30', '90 days', 'NaN', '{}'])(
-    'deletes nothing by age or by count when the value is "%s"',
-    async (value) => {
-      const db = await makeMigratedTestDatabase();
-      await seedSession({ db, id: 'archived', archivedAt: LONG_AGO });
-      await seedTurn({ db, id: 'archived', at: LONG_AGO });
-      await setSetting(db, TRANSCRIPT_RETENTION_KEY, value);
-
-      const result = await runDatabaseHygiene({ db, now: NOW });
-
-      expect(result.turnEventRowsDeleted).toBe(0);
-      expect(await countEvents({ db, id: 'archived' })).toBe(2);
-    },
-  );
-
-  it('keeps every row past the limit when the user picked never', async () => {
-    const db = await makeMigratedTestDatabase();
-    await seedSession({ db, id: 'archived', archivedAt: NOW - DAY_MS });
-    await fillEvents({ db, id: 'archived', rows: 200_010, at: NOW - 2 * DAY_MS });
-    await setSetting(db, TRANSCRIPT_RETENTION_KEY, 'never');
-
-    await runDatabaseHygiene({ db, now: NOW });
-
-    expect(await countEvents({ db, id: 'archived' })).toBe(200_010);
-  });
-
-  it('deletes no chat and fails out loud when the setting cannot be read', async () => {
-    const db = await makeMigratedTestDatabase();
-    await seedSession({ db, id: 'archived', archivedAt: LONG_AGO });
-    await seedTurn({ db, id: 'archived', at: LONG_AGO });
-    const unreadable: Database = {
-      exec: (sql) => db.exec(sql),
-      execute: (sql, params) => db.execute(sql, params),
-      select: (sql, params) =>
-        sql.includes('FROM settings')
-          ? Promise.reject(new Error('database is locked'))
-          : db.select(sql, params),
-      transaction: (params) => db.transaction(params),
-    };
-
-    await expect(runDatabaseHygiene({ db: unreadable, now: NOW })).rejects.toThrow(
-      'database is locked',
-    );
-
-    expect(await countEvents({ db, id: 'archived' })).toBe(2);
   });
 });
 

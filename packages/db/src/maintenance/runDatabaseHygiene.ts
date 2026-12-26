@@ -78,6 +78,7 @@ export const runDatabaseHygiene = async ({
     db,
     now,
     batchRows,
+    maxAgeDays: turnEvents.maxAgeDays,
     maxRows: turnEvents.maxRows,
     keepClosedDays: turnEvents.keepClosedDays,
   });

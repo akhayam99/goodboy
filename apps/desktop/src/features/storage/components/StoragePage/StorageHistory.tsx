@@ -4,12 +4,6 @@ import { FolderOpen, Trash2 } from '@goodboy/ui/icons';
 import { Band, BandRow, Button, ConfirmPopover, ICON_SIZE, SectionHeader } from '@goodboy/ui';
 import { useToast } from '../../../../shared/components/Toast';
 import { useAppStore } from '../../../../store';
-import {
-  ARCHIVED_EVENT_LIMIT,
-  ARCHIVED_EVENT_LIMIT_AFTER_DAYS,
-  TRANSCRIPT_PERIOD_NEVER,
-  transcriptPeriodOf,
-} from '../../../../store/slices/storage/storageSettings';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { formatInteger } from '../../../../shared/utils/formatInteger';
@@ -18,12 +12,9 @@ import { revealLabelOf } from '../../../../shared/utils/revealLabelOf';
 import { revealInFileManager } from '../../../../shared/lib/reveal';
 import { appDataBytesOf } from '../../appDataBytesOf';
 import { useStorageRun } from '../../hooks/useStorageRun';
-import { StorageTranscriptPeriodRow } from './StorageTranscriptPeriodRow';
 
 const PRUNE_CONFIRM =
   "Deletes the streamed transcript of every archived session: tool calls, streaming output, subagent activity. Final messages stay. This can't be undone.";
-
-const ROW_LIMIT_NOTE = `Past ${formatInteger(ARCHIVED_EVENT_LIMIT)} events, the oldest go after ${ARCHIVED_EVENT_LIMIT_AFTER_DAYS} days.`;
 
 const HistoryIcon = CONCEPT_ICONS.storage;
 
@@ -34,9 +25,6 @@ export const StorageHistory = () => {
   const { showToast } = useToast();
   const [isConfirming, setIsConfirming] = useState(false);
   const { isBusy, start } = useStorageRun({ key: 'storage:history' });
-  const canDeleteAlone = useAppStore(
-    (state) => transcriptPeriodOf({ settings: state.settings }) !== TRANSCRIPT_PERIOD_NEVER,
-  );
   if (stats === null) {
     return null;
   }
@@ -94,7 +82,6 @@ export const StorageHistory = () => {
             <span className="text-ui text-foreground">Archived transcripts</span>
             <span className="text-meta text-faint-foreground">
               Streamed events of {pluralize(stats.archivedSessionCount, 'archived session')}.
-              {canDeleteAlone ? ` ${ROW_LIMIT_NOTE}` : ''}
             </span>
           </span>
           <span className="text-meta tabular-nums text-muted-foreground">
@@ -123,7 +110,6 @@ export const StorageHistory = () => {
             )}
           />
         </BandRow>
-        <StorageTranscriptPeriodRow />
         <BandRow>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-ui text-foreground">Saved versions</span>
