@@ -526,6 +526,8 @@ const viewOf = ({
     id: TREE_ID,
     rootAgentId: AUTO_ROOT_ID,
     sessionId: AUTO_SESSION.id,
+    createdAt: ms({ time: '12:04:00' }),
+    updatedAt: ms({ time: '12:04:00' }),
   },
   delegations,
   artifacts,
