@@ -37,11 +37,11 @@ export const LAYOUTS = {
   },
   'X header': {
     ...COVER,
-    sky: { file: 'sky-card', y: 88, shade: 90 },
-    words: { left: 92, top: 84 },
-    text: 62,
-    logos: { left: 770, top: 44, width: 638 },
-    window: { left: 770, top: 92, width: 776 },
+    sky: { file: 'sky-card', y: 78, shade: 90 },
+    words: { left: 92, top: 122 },
+    text: 66,
+    logos: { left: 740, top: 66, width: 668 },
+    window: { left: 740, top: 120, width: 900 },
   },
   'X post': {
     ...CARD,
