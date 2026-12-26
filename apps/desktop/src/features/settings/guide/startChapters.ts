@@ -1,6 +1,5 @@
 import type { GuideChapter } from './guideChapters';
 import { NAMES } from '../../../shared/utils/names';
-import { shortcutGlyphs } from '../../../shared/keyboard/registry';
 
 export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
@@ -15,7 +14,7 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Setup',
-        desc: `The first launch walks through Agents, where you connect your tools, then Workspace and First session. Home lists your workspaces under New workspace, ${shortcutGlyphs('home.newWorkspace')}, and offers Resume setup until you have one.`,
+        desc: 'The first launch is one page: the agent that works first, your code and a first task. It fills itself in. Set up later closes it, and Go on opens it where you stopped.',
       },
     ],
     links: [],
