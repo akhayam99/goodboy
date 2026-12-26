@@ -63,7 +63,7 @@ While an agent works in a folder, Goodboy doesn't apply, commit, restore or undo
 - Fixed cards that changed lane while the Board opened. <!-- gb area=sessions -->
 - Fixed agent time, which kept counting after an agent stopped. <!-- gb area=sessions -->
 - Fixed a spending limit typed as 1,000 that was saved as one dollar. <!-- gb area=providers -->
-- Fixed reading the chat of an agent by voice, which always came back empty. <!-- gb area=app -->
+- Fixed reading the chat of an agent by voice, which always came back empty. In a long chat it now reads the latest part. <!-- gb area=app -->
 - Fixed voice asking for a yes before it changed the theme, the glass or the zoom. <!-- gb area=app -->
 - Fixed a reminder said with a date, such as 4 February, that was set for tomorrow. <!-- gb area=app -->
 
