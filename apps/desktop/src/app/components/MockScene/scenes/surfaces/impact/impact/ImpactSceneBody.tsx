@@ -27,7 +27,7 @@ const noopAsync = async (): Promise<void> => undefined;
 
 const overviewOf = ({ mode }: Props) =>
   mode === 'empty'
-    ? { ...OVERVIEW, sessionCount: 0, sessions: [], spendUsd: 0 }
+    ? { ...OVERVIEW, sessionCount: 0, sessions: [] }
     : { ...OVERVIEW, sessionCount: SESSIONS_DONE };
 
 export const ImpactSceneBody = ({ mode }: Props) => {
@@ -74,6 +74,7 @@ export const ImpactSceneBody = ({ mode }: Props) => {
             <ProviderPanel
               onBack={noop}
               windowPicker={windowPicker}
+              historyStartMs={null}
               rangeLabel={RANGE_LABEL}
               provider={PROVIDER}
               entry={spend.providers.find((entry) => entry.provider === PROVIDER) ?? null}

@@ -252,25 +252,56 @@ export const insertTurnEventsBatch = async (
   );
 };
 
-export const listTurnEventsForAgent = async (
-  db: Database,
-  agentId: AgentId,
-  opts?: { readonly limit?: number },
-): Promise<ReadonlyArray<TurnEvent>> => {
-  if (opts?.limit !== undefined) {
-    const rows = await db.select<TurnEventRow>(
-      'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
-      [agentId, opts.limit],
-    );
-    const events = rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
-    events.reverse();
-    return events;
+type InsertLiveParams = {
+  readonly db: Database;
+  readonly inserts: ReadonlyArray<PendingTurnEventInsert>;
+};
+
+export const insertLiveTurnEvents = async ({ db, inserts }: InsertLiveParams): Promise<void> => {
+  const rows = inserts.flatMap(({ id, sessionId, agentId, event }) => {
+    const payload = serializeTurnEvent({ event });
+    return payload === null ? [] : [[id, sessionId, agentId, payload, eventTimestamp(event)]];
+  });
+  if (rows.length === 0) {
+    return;
   }
-  const rows = await db.select<TurnEventRow>(
-    'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at ASC, rowid ASC',
-    [agentId],
+  await db.execute(
+    `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at)
+     SELECT incoming.column1, incoming.column2, incoming.column3, incoming.column4, incoming.column5
+       FROM (VALUES ${rows.map(() => '(?, ?, ?, ?, ?)').join(', ')}) AS incoming
+      WHERE EXISTS (
+        SELECT 1 FROM live_agents
+          JOIN sessions ON sessions.id = live_agents.session_id
+         WHERE live_agents.id = incoming.column3 AND sessions.deleted_at IS NULL
+      )
+     ON CONFLICT(id) DO NOTHING`,
+    rows.flat(),
   );
-  return rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+};
+
+type ListLatestParams = {
+  readonly db: Database;
+  readonly agentId: AgentId;
+  readonly limit: number;
+};
+
+type LatestTurnEvents = {
+  readonly events: ReadonlyArray<TurnEvent>;
+  readonly isWhole: boolean;
+};
+
+export const listLatestTurnEventsForAgent = async ({
+  db,
+  agentId,
+  limit,
+}: ListLatestParams): Promise<LatestTurnEvents> => {
+  const rows = await db.select<TurnEventRow>(
+    'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
+    [agentId, limit],
+  );
+  const events = rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+  events.reverse();
+  return { events, isWhole: rows.length < limit };
 };
 
 export type StoredTurnEvent = {

@@ -120,6 +120,7 @@ const baseState = {
       },
     ],
   },
+  transcriptGaps: {},
   transcripts: {
     [IMPLEMENTER_ID]: [{ kind: 'assistant_text', runId: 'r1', delta: 'work is done', at: NOW }],
   },

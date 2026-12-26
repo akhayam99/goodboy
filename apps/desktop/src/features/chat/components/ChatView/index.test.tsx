@@ -16,6 +16,7 @@ const transcriptRowsMock = vi.hoisted(() => vi.fn());
 const workflowAdvance = vi.hoisted(() => ({ visible: false }));
 
 const noQuestions = vi.hoisted((): Record<string, ReadonlyArray<unknown>> => ({}));
+const noTranscriptGaps = vi.hoisted((): Record<string, unknown> => ({}));
 
 const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(() => ({
   openQuestions: { current: [] as ReadonlyArray<unknown> },
@@ -25,6 +26,7 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
     sessions: [] as ReadonlyArray<Session>,
     selectedAgentId: {} as Record<string, string | null>,
     transcripts: {} as Record<string, unknown>,
+    transcriptGaps: noTranscriptGaps,
     loadAgentTranscript: vi.fn(async () => undefined),
     navigate: vi.fn(),
     requestQuestionFocus: vi.fn(),

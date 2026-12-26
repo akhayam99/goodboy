@@ -236,6 +236,10 @@ const planBindingMerge = ({
         params: [targetId, source.id],
       },
       {
+        sql: 'UPDATE agent_turn_spans SET workspace_id = ? WHERE workspace_id = ?',
+        params: [targetId, source.id],
+      },
+      {
         sql: 'UPDATE session_context_items SET workspace_id = ? WHERE workspace_id = ?',
         params: [targetId, source.id],
       },

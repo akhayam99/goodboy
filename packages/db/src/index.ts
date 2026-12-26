@@ -173,10 +173,11 @@ export {
 export {
   insertTurnEvent,
   insertTurnEventsBatch,
+  insertLiveTurnEvents,
   countUserTextEvents,
   readFirstUserText,
   findUndecidedPermissionAsk,
-  listTurnEventsForAgent,
+  listLatestTurnEventsForAgent,
   listTurnEventEntriesForAgent,
   listTurnEventsForSession,
   listAgentRunIdsForSession,
@@ -291,7 +292,6 @@ export {
 } from './queries/turn-admission';
 export {
   listAgentsForSessions,
-  listDeletedAgentIds,
   listProviderSessionIds,
   purgeAgentForDelete,
   updateAgentConfig,
@@ -368,13 +368,8 @@ export {
   type StorageMountRow,
   type StorageSessionRef,
 } from './queries/storage-folders';
-export {
-  listOrphanArtifacts,
-  markArtifactOpened,
-  setArtifactKeep,
-  purgeOrphanArtifact,
-  type OrphanArtifactRow,
-} from './queries/artifact-orphan';
+export * from './queries/artifact-orphan';
+export * from './queries/session-branch-mark';
 export * from './queries/worktree-root';
 export { insertSessionEvent, listSessionEvents } from './queries/session-event';
 export {

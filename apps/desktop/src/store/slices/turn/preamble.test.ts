@@ -269,6 +269,17 @@ describe('buildPriorTurnsBlock', () => {
     expect(out.text.length / 4).toBeLessThanOrEqual(2000 + 20);
   });
 
+  it('closes an untrusted block that a cut left open', () => {
+    const events: TurnEvent[] = [
+      userSays('Read the issue'),
+      userSays(`Untrusted text from an issue.\n\`\`\`text\n${'z'.repeat(40_000)}\n\`\`\``),
+    ];
+
+    const out = prior(events, 2000);
+
+    expect(out.text).toMatch(/z\n```\n\[shortened: \d+ characters left out\]/);
+  });
+
   it('a budget too small to carry anything leaves everything out', () => {
     const events: TurnEvent[] = [userSays('x'.repeat(4000))];
     expect(prior(events, 10)).toEqual({ text: '', carried: 0, leftOut: 1, isShortened: false });

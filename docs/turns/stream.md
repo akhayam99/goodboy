@@ -90,14 +90,16 @@ CLI, a failed probe and every other provider keep whole text blocks.
   once the database does.
   - `insertTurnEventsBatch` skips an id already stored, so a write that landed
     before its error adds no second row.
-  - Each retry, and each batch that waited behind another, leaves out agents and
-    sessions deleted since (`listDeletedAgentIds`), because the delete already
-    dropped their rows.
+  - Each retry, and each batch that waited behind another, writes only rows whose
+    agent and session are still live. The insert itself checks it
+    (`insertLiveTurnEvents`), so a delete from another window never brings
+    dropped rows back.
   - Stop and quit waits for `turnEventsSaved` before it answers the shell, which
-    leaves after five seconds anyway. A restart for an update does not wait.
-  - Lost events are reported on their session (`turnEventLosses`). When the
-    database refused everything, the notice could not be saved either, so it is
-    sent again after the next write that works.
+    leaves after five seconds anyway. It first releases the partial text held
+    for up to 250 ms. A restart for an update does not wait.
+  - Lost events are reported on their session (`turnEventLosses`). A loss is
+    forgotten only once its own notice is stored (`onStored`), else it is sent
+    again after the next write.
   - Test: `store/store.sqlite-turn-event-retry.test.ts`.
 - **Opening an agent reads twice and merges by id.** `selectAgent` shows the
   last 50 stored events (`STREAM_BUDGETS.initialTranscriptRows`), then the whole
@@ -108,6 +110,14 @@ CLI, a failed probe and every other provider keep whole text blocks.
   adds the live events whose id is not stored yet. A live event is never
   dropped or shown twice. `createLatestOnly` drops an older open's answer once
   a newer one started.
+- **A transcript in memory can be partial.** `transcriptGaps[agentId]` says so,
+  and no entry means whole. `unread`: only live events, written by a run whose
+  chat was not loaded (`buffer.ts`). `reading`: the last 50 events are shown
+  and the whole history is being read. A stored row that cannot be parsed still
+  counts as one of the 50 (`listLatestTurnEventsForAgent`). `failed`: that read failed; an error
+  with Retry shows, and picking the agent again also retries. The gap closes
+  only in the `set()` that writes the whole history. Code that needs every
+  turn reads `fullTranscriptOf`, never `transcripts` alone.
 
 ## Turn events
 

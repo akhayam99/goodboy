@@ -220,6 +220,57 @@ describe('saving turn events when a write fails', () => {
     expect(await lossRows()).toHaveLength(1);
   });
 
+  it('keeps the loss until its own notice is stored, however many events are saved before', async () => {
+    const execute = storySqlite().execute.bind(storySqlite());
+    let isRefusingEvents = true;
+    vi.spyOn(storySqlite(), 'execute').mockImplementation(async (sql, params) => {
+      const isRefused =
+        sql.includes('INSERT INTO notifications') ||
+        (isRefusingEvents && sql.includes('INSERT INTO turn_events'));
+      if (isRefused) {
+        throw new Error('database is locked');
+      }
+      return execute(sql, params);
+    });
+    append({ labels: ['one'] });
+    await vi.advanceTimersByTimeAsync(ALL_RETRIES_MS);
+    isRefusingEvents = false;
+    append({ labels: ['two'] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await storedLabels()).toEqual(['two']);
+    expect(await lossRows()).toEqual([]);
+
+    vi.restoreAllMocks();
+    append({ labels: ['three'] });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(await lossRows()).toHaveLength(1);
+  });
+
+  it('tells a loss once when its notice is stored', async () => {
+    await refuseRows();
+    append({ labels: ['poison'] });
+    await vi.advanceTimersByTimeAsync(ALL_RETRIES_MS);
+    expect(await lossRows()).toHaveLength(1);
+    await storySqlite().execute('DELETE FROM notifications');
+
+    append({ labels: ['two'] });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(await storedLabels()).toEqual(['two']);
+    expect(await lossRows()).toEqual([]);
+  });
+
+  it('saves the partial text still held when asked whether the events are saved', async () => {
+    const partial = { ...textEvent({ label: 'last words' }), isPartial: true } as const;
+    useAppStore.getState().appendTurnEvent(seeded.agentId, seeded.sessionId, partial);
+
+    await turnEventsSaved();
+
+    expect(await storedLabels()).toEqual(['last words']);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('waits for the retry when asked whether the events are saved', async () => {
     failWrites({ times: 1 });
     append({ labels: ['one'] });
@@ -319,6 +370,38 @@ describe('saving turn events when a write fails', () => {
       { agent_id: seeded.agentId },
     ]);
   });
+
+  it.each(['agent', 'session'] as const)(
+    'writes nothing back when another window deletes the %s right before the late write',
+    async (deleted) => {
+      const db = storySqlite();
+      const execute = db.execute.bind(db);
+      let attempts = 0;
+      vi.spyOn(db, 'execute').mockImplementation(async (sql, params) => {
+        if (!sql.includes('INSERT INTO turn_events')) {
+          return execute(sql, params);
+        }
+        attempts += 1;
+        if (attempts === 1) {
+          throw new Error('database is locked');
+        }
+        if (deleted === 'agent') {
+          await purgeAgentForDelete({ db, id: seeded.agentId });
+        }
+        if (deleted === 'session') {
+          await purgeSessionForDelete({ db, id: seeded.sessionId });
+        }
+        return execute(sql, params);
+      });
+
+      append({ labels: ['one', 'two'] });
+      await vi.advanceTimersByTimeAsync(ALL_RETRIES_MS);
+
+      expect(attempts).toBe(2);
+      expect(await storedLabels()).toEqual([]);
+      expect(await lossRows()).toEqual([]);
+    },
+  );
 
   it('writes nothing back to a session deleted during the wait', async () => {
     failWrites({ times: 1 });

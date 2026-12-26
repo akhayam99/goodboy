@@ -9,6 +9,7 @@ import {
   StudioWidget,
   formatUsd,
 } from '@goodboy/ui';
+import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import type { PaneFrame } from '../../../../shared/types/paneFrame';
 import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
@@ -48,13 +49,15 @@ const HEAD_RIGHT = 'px-2 py-2 text-right';
 type Props = {
   readonly frame: PaneFrame;
   readonly routing: ImpactRouting;
+  readonly historyStartMs: number | null;
 };
 
-export const AgentsPanel = ({ frame, routing }: Props) => {
+export const AgentsPanel = ({ frame, routing, historyStartMs }: Props) => {
   const [openRole, setOpenRole] = useState<string | null>(null);
   const insight = routing.insight.data;
   return (
     <PaneShell scroll="body" page="impact" {...frame}>
+      <HistoryStartNote startMs={historyStartMs} kept="turns" />
       <ErrorStrip
         labels={routing.insight.error === null ? [] : ['agent turns']}
         error={routing.insight.error}

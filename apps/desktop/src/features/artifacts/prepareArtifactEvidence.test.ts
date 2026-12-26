@@ -66,6 +66,7 @@ const state = {
   ensureSessionSlots,
   sessions: [session],
   sessionPhaseRuns: { [SESSION_ID]: [agent] },
+  transcriptGaps: {},
   transcripts: {
     [AGENT_ID]: [
       {

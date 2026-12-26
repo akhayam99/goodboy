@@ -84,6 +84,7 @@ const buildStore = ({ agents, disconnected = false }: StoreParams) => {
     ],
     sessionPhaseRuns: { [SESSION]: agents },
     transcripts,
+    transcriptGaps: {},
     authResults: { anthropic: { state: disconnected ? 'disconnected' : 'connected' } },
     loadAgentTranscript: vi.fn(async () => undefined),
     appendTurnEvent: (agentId: string, _sessionId: string, event: TurnEvent) => {

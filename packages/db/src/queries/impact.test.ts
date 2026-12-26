@@ -152,8 +152,7 @@ describe('impact overview', () => {
     expect(result.previousSessionCount).toBe(1);
     expect(result.medianSessionHours).toBe(2);
     expect(result.sessions[0]?.sessionId).toBe('recent');
-    expect(result.spendUsd).toBeCloseTo(4, 4);
-    expect(result.spendSessions[0]).toMatchObject({ sessionId: 'recent', value: 2.5 });
+    expect(result.firstSpendAtMs).toBe(RECENT);
   });
 
   it('compares a short window with the stretch of the same length before it', async () => {
@@ -172,35 +171,13 @@ describe('impact overview', () => {
     expect(result.previousSessionCount).toBe(1);
   });
 
-  it('reports spend as absent rather than zero when no telemetry was recorded', async () => {
+  it('has no first spend when no telemetry was recorded', async () => {
     const db = await seedDb();
     await addSession({ db, seed: { id: 'untelemetered', createdAt: RECENT } });
 
     const result = await getImpactOverview(params({ db, sinceMs: SINCE }));
 
-    expect(result.spendUsd).toBeNull();
-    expect(result.spendSessions).toEqual([]);
-  });
-
-  it('reports spend as absent when every telemetry row priced the work at zero', async () => {
-    const db = await seedDb();
-    await addSession({ db, seed: { id: 'unpriced', createdAt: RECENT } });
-    await addTelemetry({
-      db,
-      seed: {
-        id: 't-unpriced',
-        runId: 'r-unpriced',
-        sessionId: 'unpriced',
-        at: RECENT,
-        provider: 'opencode',
-        cost: 0,
-      },
-    });
-
-    const result = await getImpactOverview(params({ db, sinceMs: SINCE }));
-
-    expect(result.spendUsd).toBeNull();
-    expect(result.spendSessions).toEqual([]);
+    expect(result.firstSpendAtMs).toBeNull();
   });
 });
 

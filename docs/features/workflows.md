@@ -112,7 +112,7 @@ The limit here applies to a run started from a chat prefix or a suggestion, and 
 
 ### Limit
 
-Cap what a run or a session can spend. A run pauses at its limit. For a session you choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50`, and Enter applies them. A paused run offers **Raise limit**.
+Cap what a run or a session can spend. A run pauses at its limit. For a session you choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50` or `2,50`, and Enter applies them. An amount that reads two ways, such as `1,000`, is not saved: the field asks for `1000` or `1`. A paused run offers **Raise limit**.
 
 A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. Clear the amount to choose No limit.
 

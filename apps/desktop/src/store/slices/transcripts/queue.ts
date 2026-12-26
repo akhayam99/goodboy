@@ -26,7 +26,7 @@ const savePendingInserts = async ({ hasWaited }: SavePendingParams): Promise<voi
   const result = await saveTurnEvents({ rows, hasWaited }).finally(() => {
     isSaving = false;
   });
-  turnEventLosses.settle({ result, hasSaved: result.lost.length < rows.length });
+  turnEventLosses.settle({ result });
 };
 
 function scheduleTurnEventFlush(): void {
@@ -55,7 +55,10 @@ const releaseHeldText = ({ agentId }: ReleaseParams): void => {
 };
 
 const releaseAllHeldText = (): void => {
-  heldTextTimer = null;
+  if (heldTextTimer !== null) {
+    clearTimeout(heldTextTimer);
+    heldTextTimer = null;
+  }
   for (const agentId of [...heldText.keys()]) {
     releaseHeldText({ agentId });
   }
@@ -85,6 +88,7 @@ const holdText = ({ insert, runId, delta, at }: HoldParams): string => {
 };
 
 export const turnEventsSaved = async (): Promise<void> => {
+  releaseAllHeldText();
   await Promise.resolve();
   await lastTurnEventBatch;
 };

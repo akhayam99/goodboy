@@ -330,6 +330,21 @@ describe('a result the cli marks as an error', () => {
     ]);
   });
 
+  it('takes the text from the list of errors, as for a session the cli no longer has', () => {
+    const { feed } = makeFeed();
+    const message = 'No conversation found with session ID: 11111111-2222-4333-8444-555555555555';
+    const events = feed({
+      type: 'result',
+      subtype: 'error_during_execution',
+      is_error: true,
+      num_turns: 0,
+      session_id: '11111111-2222-4333-8444-555555555555',
+      errors: [message],
+    });
+
+    expect(events).toEqual([{ kind: 'error', runId: RUN_ID, message, at }]);
+  });
+
   it('ends the turn with an error when the error flag has no text', () => {
     const { feed } = makeFeed();
     const events = feed({ type: 'result', subtype: 'success', is_error: true, result: '' });

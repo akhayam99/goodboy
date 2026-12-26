@@ -256,7 +256,7 @@ describe('signing out', () => {
     advance(11_000);
     await refresh();
     expect(cursorInfo()?.connection).toBe('installed_disconnected');
-    expect(cursorRail()).toEqual({ subtitle: 'Signed out', tone: 'warning' });
+    expect(cursorRail()).toEqual({ subtitle: 'Signed out', tone: 'warning', repair: 'signIn' });
   });
 
   it('asks again by itself a few seconds after a first not logged in answer', async () => {

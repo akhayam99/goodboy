@@ -44,6 +44,7 @@ import type { RoutedTurn } from './routeTurn';
 import type { LeasedTurn } from './leaseTurnWriter';
 import type { StartedTurn } from './startTurnRun';
 import type { BuiltPrompt } from './buildTurnPrompt';
+import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
 import { titleTextOf } from './applyHeuristicTitle/titleTextOf';
 
 type Params = Readonly<{
@@ -156,12 +157,14 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       });
     },
   });
-  const resumeSessionId =
-    (earlyAgentKind !== 'auto' || ctx.isLeadResume) &&
-    origin !== 'mount-continuation' &&
-    agentRowEarly?.providerSessionProviderId === provider
-      ? agentRowEarly.providerSessionId
-      : undefined;
+  const resumeSessionId = resumeSessionIdOf({
+    origin,
+    agent: agentRowEarly,
+    kind: earlyAgentKind,
+    provider,
+    isLeadResume: ctx.isLeadResume,
+    isSessionLost: ctx.input.retry?.isSessionLost === true,
+  });
 
   const preferredLanguage = await loadPreferredLanguage({ get, workspaceId: session.workspaceId });
   const anchorText = get().sessionLanguageAnchor[sessionId] ?? '';
