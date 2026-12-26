@@ -10,7 +10,7 @@ import {
 import type { MergeReadinessFacts, PrMergeReadiness } from '../../../../review/prMergeReadiness';
 import { mergeIsClear } from '../../../../review/prMergeReadiness';
 import type { BranchDueStep } from '../../../branchStepOf';
-import { BRANCH_STATE_TONE } from '../../../../session/central/branches/branchStateTone';
+import { WORK_STATE_TONE } from '../../../../../shared/utils/workStateTone';
 import { openThreadsLineOf } from '../openThreadsLineOf';
 import type { MergeBox, MergeBoxRow, MergeBoxVerdict } from './mergeBox';
 import { verdictStepTextOf, type VerdictStepFacts } from './verdictStepTextOf';
@@ -80,7 +80,7 @@ const failingPart = ({ count, names }: FailingParams): Part =>
       glyph: 'failing',
       title: countNoun({ count, one: 'check failing', many: 'checks failing' }),
       detail: names.length === 0 ? null : names.join(', '),
-      tone: BRANCH_STATE_TONE['checks-failing'],
+      tone: WORK_STATE_TONE['checks-failing'],
       opens: 'checks',
     },
   });
@@ -115,7 +115,7 @@ const checksFromFactsPart = ({ checks, isChecksUnread }: Omit<ChecksParams, 'run
         glyph: 'running',
         title: 'Checks running',
         detail: null,
-        tone: BRANCH_STATE_TONE['checks-running'],
+        tone: WORK_STATE_TONE['checks-running'],
         opens: 'checks',
       },
     });
@@ -145,7 +145,7 @@ const checksPart = ({ runs, isChecksUnread, checks }: ChecksParams): Part => {
         glyph: 'running',
         title: 'Checks running',
         detail: `${counts.passed + counts.skipped} of ${runs.length} done`,
-        tone: BRANCH_STATE_TONE['checks-running'],
+        tone: WORK_STATE_TONE['checks-running'],
         opens: 'checks',
       },
     });
@@ -205,7 +205,7 @@ const reviewPart = ({
           glyph: 'waiting',
           title: `Waiting on ${askedAgain}`,
           detail: 'Asked to review again',
-          tone: BRANCH_STATE_TONE['in-review'],
+          tone: 'info',
           opens: 'comments',
         },
       });
@@ -220,7 +220,7 @@ const reviewPart = ({
           unreadCount: threads.unread,
           needYou: threads.needYou,
         }),
-        tone: BRANCH_STATE_TONE['changes-requested'],
+        tone: WORK_STATE_TONE['changes-requested'],
         opens: 'comments',
       },
     });
@@ -234,7 +234,7 @@ const reviewPart = ({
         glyph: 'waiting',
         title: `Waiting on ${waiting}`,
         detail: isRequired ? null : 'Not required to merge',
-        tone: isRequired ? BRANCH_STATE_TONE['in-review'] : 'neutral',
+        tone: isRequired ? 'info' : 'neutral',
         opens: 'comments',
       },
     });
@@ -319,7 +319,7 @@ const conflictsPart = ({ pr, hasConflicts, branch }: ConflictsParams): Part => {
       title: `Conflicts with ${base}`,
       detail:
         behind > 0 ? `${base} moved ${countNoun({ count: behind, one: 'commit' })} ahead` : null,
-      tone: BRANCH_STATE_TONE.conflicts,
+      tone: WORK_STATE_TONE.conflicts,
       opens: 'files',
     },
   });
@@ -506,7 +506,7 @@ const openVerdictOf = ({
       kind: 'ready',
       word: 'Ready to merge',
       line: `${mergeWord} into ${pr.baseBranch}. Nothing is waiting.`,
-      tone: BRANCH_STATE_TONE.ready,
+      tone: WORK_STATE_TONE.ready,
     };
   }
   return { kind: 'ready', word: 'Ready to merge', line: readiness.word, tone: 'warning' };
@@ -527,20 +527,25 @@ const settledVerdictOf = ({
     case 'merged':
       return { kind: 'merged', word: `Merged into ${pr.baseBranch}`, line: null, tone: 'merged' };
     case 'closed':
-      return { kind: 'closed', word: 'Closed without merging', line: null, tone: 'neutral' };
+      return {
+        kind: 'closed',
+        word: 'Closed without merging',
+        line: null,
+        tone: WORK_STATE_TONE.closed,
+      };
     case 'queued':
       return {
         kind: 'queued',
         word: 'Queued to merge',
         line: queueLine ?? readiness.word,
-        tone: BRANCH_STATE_TONE.queued,
+        tone: WORK_STATE_TONE.queued,
       };
     case 'draft':
       return {
         kind: 'draft',
         word: 'Draft',
         line: draftLine ?? "Reviewers aren't notified until you mark it ready.",
-        tone: 'neutral',
+        tone: WORK_STATE_TONE.draft,
       };
     case 'none':
     case 'open':
