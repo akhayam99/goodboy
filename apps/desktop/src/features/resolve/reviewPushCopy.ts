@@ -102,8 +102,8 @@ export const pushStyleNote = ({
     commitStyle === 'fixup'
       ? 'Commits are fixups of the commits they fix, set in'
       : 'Every fix is its own new commit, set in',
-  linkLabel: NAMES.repliesAndCommits,
-  onOpen: () => openWorkspacePage({ section: 'review-replies' }),
+  linkLabel: NAMES.branches,
+  onOpen: () => openWorkspacePage({ section: 'branches' }),
 });
 
 type PushResultTone = 'done' | 'partial' | 'failed';

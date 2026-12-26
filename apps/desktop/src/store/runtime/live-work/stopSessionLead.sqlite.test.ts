@@ -16,6 +16,7 @@ import type { ActionEnv, ObjectTarget } from '../../../features/actions/types';
 import { registerTreeStopPort } from '../../../features/auto/treeStopPort';
 import { stopAllWithResume } from '../../../features/session/stopAllWithResume';
 import { stopEverything } from '../../../features/session/stopEverything';
+import { stopWorkLabelOf } from '../../../features/session/stopWorkLabelOf';
 import type { AppStore } from '../../store';
 import {
   importStore,
@@ -393,7 +394,6 @@ describe('Stop 4 agents, for a Lead with its agents, a plain agent and one that 
     expect(await treeNow()).toEqual({ phase: 'stopped', turns: 1 });
     expect((await childrenOf()).map(({ outcome }) => outcome)).toEqual(['stopped', 'stopped']);
     expect(sent).toEqual([]);
-    await useAppStore.getState().loadAutoTrees({ sessionId: AUTO_SEED_SESSION });
     expect(liveIds()).toEqual([]);
   });
 
@@ -413,10 +413,27 @@ describe('Stop 4 agents, for a Lead with its agents, a plain agent and one that 
     );
   });
 
-  it('includes a Lead that is about to take its next turn while no agent works', async () => {
+  it('offers Stop the Lead when no agent works but the Lead could go on by itself', async () => {
     await seed({ isLeadAtWork: false });
     useAppStore.setState({ agentTurnState: {}, sessionPhaseRuns: { [AUTO_SEED_SESSION]: [] } });
+    const said: Array<string> = [];
+    const labelNow = () => {
+      const state = useAppStore.getState();
+      return stopWorkLabelOf({ state, workspaceId: state.sessions[0]?.workspaceId });
+    };
 
     expect(liveIds()).toEqual([AUTO_SEED_SESSION]);
+    expect(labelNow()).toBe('Stop the Lead');
+    await stopEverything({
+      getState: useAppStore.getState,
+      sessionIds: liveIds(),
+      showToast: ({ message }) => {
+        said.push(message);
+      },
+    });
+
+    expect(said).toEqual(['Stopped the Lead']);
+    expect(await treeNow()).toEqual({ phase: 'stopped', turns: 1 });
+    expect(labelNow()).toBeNull();
   });
 });

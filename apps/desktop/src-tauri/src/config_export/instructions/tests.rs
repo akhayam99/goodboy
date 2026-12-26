@@ -141,15 +141,26 @@ fn only_a_different_text_is_named_as_one() {
 }
 
 #[test]
-fn a_rule_is_a_duplicate_only_as_the_same_line() {
+fn joining_never_loses_a_rule() {
     let fridays = "Ask before touching migrations only on Fridays.";
     let ask = "Ask before touching migrations";
     assert_eq!(joined(fridays, ask), format!("{fridays}\n\n{ask}"));
+    let ledger = "For ledger-core:\nRun tests";
+    let relay = "For notify-relay:\nRun tests";
+    assert_eq!(joined(ledger, relay), format!("{ledger}\n\n{relay}"));
     assert_eq!(
-        joined("Use pnpm.\nAsk first.", " Ask first. \nKeep it small."),
-        "Use pnpm.\nAsk first.\n\nKeep it small."
+        joined(ledger, "Run tests"),
+        format!("{ledger}\n\nRun tests")
     );
+}
+
+#[test]
+fn joining_keeps_the_longer_text_when_it_holds_the_other_whole() {
+    let long = "Use pnpm.\n\nAsk first.\nKeep it small.";
+    assert_eq!(joined(long, "Use pnpm. "), long);
+    assert_eq!(joined("Use pnpm.", long), long);
     assert_eq!(joined("Use pnpm.", "Use pnpm."), "Use pnpm.");
+    assert_eq!(joined("", "Use pnpm."), "Use pnpm.");
 }
 
 #[test]

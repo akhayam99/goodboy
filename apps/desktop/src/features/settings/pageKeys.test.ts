@@ -47,14 +47,14 @@ describe('pageKeys', () => {
   it('keeps the replies page id and names the page after what it holds', () => {
     expect(planPageLabel({ page: 'review-replies' })).toBe('Review replies');
     expect(pageKeys({ page: 'review-replies' })).toEqual(
-      expect.arrayContaining(['replyVoice', 'resolveCommitStyle', 'resolveOnGithub']),
+      expect.arrayContaining(['replyVoice', 'resolveOnGithub']),
     );
     expect(PLAN_PAGES.map((page) => planPageLabel({ page }))).not.toContain('Replies and commits');
   });
 
   it('puts each field on the page that holds its row', () => {
     expect(FIELD_PAGE).toEqual({
-      verbosity: 'general',
+      verbosity: 'profile',
       workflowRules: 'general',
       instructions: 'instructions',
       branchPrefix: 'branches',
@@ -67,7 +67,7 @@ describe('pageKeys', () => {
       replyTemplateNoChange: 'review-replies',
       resolveOnGithub: 'review-replies',
       editPostedReply: 'review-replies',
-      resolveCommitStyle: 'review-replies',
+      resolveCommitStyle: 'branches',
       permissionMode: 'general',
       roles: 'profile',
       aboutWork: 'profile',
@@ -77,6 +77,7 @@ describe('pageKeys', () => {
       'branchPrefix',
       'branchTemplate',
       'afterMerge',
+      'resolveCommitStyle',
     ]);
     expect(pageKeys({ page: 'general' })).not.toEqual(
       expect.arrayContaining(['branchPrefix', 'branchTemplate', 'attribution']),
@@ -106,7 +107,7 @@ describe('pageKeys', () => {
 describe('workspace settings plans', () => {
   it('restores by writing null for every changed value', () => {
     const plan = restorePlan({
-      scope: 'general',
+      scope: 'profile',
       current: snapshot({ defaultVerbosity: 'brief', parallelAgents: false }),
     });
 
@@ -146,12 +147,12 @@ describe('workspace settings plans', () => {
         page.items.map((item) => item.field),
       );
 
-    expect(fieldsOf({ scope: 'general' })).toEqual(['verbosity']);
+    expect(fieldsOf({ scope: 'profile' })).toEqual(['verbosity']);
     expect(fieldsOf({ scope: 'branches' })).toEqual(['branchPrefix']);
     expect(fieldsOf({ scope: 'review-replies' })).toEqual(['attribution']);
     expect(
       copyPlan({ scope: 'all', current: snapshot({}), source }).map((page) => page.page),
-    ).toEqual(['general', 'branches', 'review-replies']);
+    ).toEqual(['profile', 'branches', 'review-replies']);
   });
 
   it('never copies provider defaults or a value the source leaves at its default', () => {
@@ -166,7 +167,7 @@ describe('workspace settings plans', () => {
       }),
     });
 
-    expect(plan.map((page) => page.page)).toEqual(['general']);
+    expect(plan.map((page) => page.page)).toEqual(['profile']);
     expect(plan[0]?.items.map((item) => item.field)).toEqual(['verbosity']);
   });
 

@@ -66,7 +66,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'A branch only when needed',
-        desc: 'A folder gets a worktree and branch only when an agent edits it, so your checkout stays as it is. New sessions, in workspace settings, names the branches.',
+        desc: 'A folder gets a worktree and branch only when an agent edits it, so your checkout stays as it is. Rules, Branches in Workspace says how branches are named.',
       },
       {
         term: 'Repositories',
@@ -212,7 +212,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Talking to an agent',
-        desc: `Enter queues your message for the next turn, and ${shortcutGlyphs('composer.submit')} sends it now. Over an open permission ask it denies the ask. Stop names what it stops and offers Continue. A message that can't start reads Not delivered, with Retry.`,
+        desc: `Enter queues your message for the next turn, and ${shortcutGlyphs('composer.submit')} sends it now. Stop names what it stops and offers Continue. A message that can't start reads Not delivered, with Retry.`,
       },
       {
         term: 'Runs page',
@@ -274,7 +274,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Branch page',
-        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Pull request, Changes, Comments, Checks, Commits and Runs.',
+        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Pull request, Changes, Comments, Checks, Commits and Runs. Its header opens a terminal, the browser or a new run there.',
       },
       {
         term: 'Pull request',

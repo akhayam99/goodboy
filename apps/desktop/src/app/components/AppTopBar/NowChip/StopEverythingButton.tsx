@@ -3,10 +3,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { liveAgentCountIn } from '../../../../store/runtime/live-work/liveAgentCountIn';
 import { liveSessionIdsOf } from '../../../../store/runtime/live-work/liveSessionIdsOf';
 import { actionIntentOf } from '../../../../features/actions/actionIntentOf';
-import { stopAgentsLabelOf } from '../../../../features/session/stopAgentsLabelOf';
+import { stopWorkLabelOf } from '../../../../features/session/stopWorkLabelOf';
 import { stopEverything } from '../../../../features/session/stopEverything';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 
@@ -16,10 +15,10 @@ type Props = {
 
 export const StopEverythingButton = ({ workspaceId }: Props) => {
   const sessionIds = useAppStore(useShallow((state) => liveSessionIdsOf({ state, workspaceId })));
-  const count = useAppStore((state) => liveAgentCountIn({ state, sessionIds }));
+  const label = useAppStore((state) => stopWorkLabelOf({ state, workspaceId }));
   const showToast = useShowToast();
   const [isStopping, setIsStopping] = useState(false);
-  if (count === 0 && !isStopping) {
+  if (label === null && !isStopping) {
     return null;
   }
   const stop = async (): Promise<void> => {
@@ -39,7 +38,7 @@ export const StopEverythingButton = ({ workspaceId }: Props) => {
       busyLabel="Stopping…"
       onClick={() => void stop()}
     >
-      {stopAgentsLabelOf({ count })}
+      {label}
     </Button>
   );
 };

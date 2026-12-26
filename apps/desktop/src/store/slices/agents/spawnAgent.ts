@@ -91,7 +91,7 @@ type SpawnArgs = {
 
 const NO_ALLOWED_MODEL_TITLE = 'No model is allowed for this agent';
 const NO_ALLOWED_MODEL_MESSAGE =
-  'Every model this agent could use is hidden. Show a model in Settings, or pick one for this agent by hand.';
+  'Every model this agent could use is off. Turn one on in Models, or pick one for this agent by hand.';
 
 type Params = {
   readonly set: SetFn;

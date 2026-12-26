@@ -32,6 +32,6 @@ describe('BitbucketNoPullRequest', () => {
       />,
     );
 
-    expect(screen.getByText(/Connect Bitbucket in Settings/)).toBeDefined();
+    expect(screen.getByText(/Connect Bitbucket in Accounts/)).toBeDefined();
   });
 });

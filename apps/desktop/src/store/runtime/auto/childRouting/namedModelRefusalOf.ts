@@ -10,11 +10,11 @@ type Params = {
 const NOT_AVAILABLE = 'it is not available';
 
 const CAUSE_WORDS: Readonly<Partial<Record<CandidateCause, string>>> = {
-  off: 'its provider is turned off in Settings',
+  off: 'its provider is turned off in Models',
   'not-connected': 'its provider is not signed in',
   'at-limit': 'its provider is at its limit until it resets',
   cooldown: 'its provider is cooling down after a limit',
-  hidden: 'it is hidden in Settings',
+  hidden: 'it is hidden in Models',
   'no-access': 'it is not on the account',
   'cli-too-old': 'its CLI is too old for this model',
   'unknown-model': 'it is not a model this build knows',

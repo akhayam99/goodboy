@@ -1,4 +1,4 @@
-import { linesNotIn } from './linesNotIn';
+import { holdsWholeText } from './holdsWholeText';
 
 type Params = {
   readonly guidance: string;
@@ -7,9 +7,12 @@ type Params = {
 
 export const joinInstructions = ({ guidance, workingRules }: Params): string => {
   const first = guidance.trim();
-  const second = linesNotIn({ text: workingRules ?? '', held: first });
-  if (first === '' || second === '') {
-    return `${first}${second}`;
+  const second = workingRules?.trim() ?? '';
+  if (holdsWholeText({ text: first, part: second })) {
+    return first;
+  }
+  if (holdsWholeText({ text: second, part: first })) {
+    return second;
   }
   return `${first}\n\n${second}`;
 };

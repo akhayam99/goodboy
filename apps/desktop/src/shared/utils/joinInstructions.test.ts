@@ -2,13 +2,32 @@ import { describe, expect, it } from 'vitest';
 import { joinInstructions } from './joinInstructions';
 
 describe('joining the old rules to the instructions', () => {
-  it('drops a rule only when the same line is there', () => {
+  it('keeps a rule that stands under another heading', () => {
+    const ledger = 'For ledger-core:\nRun tests';
+    const relay = 'For notify-relay:\nRun tests';
+
+    expect(joinInstructions({ guidance: ledger, workingRules: relay })).toBe(
+      `${ledger}\n\n${relay}`,
+    );
+    expect(joinInstructions({ guidance: ledger, workingRules: 'Run tests' })).toBe(
+      `${ledger}\n\nRun tests`,
+    );
+  });
+
+  it('keeps the longer text when it holds the other one whole', () => {
+    const long = 'Use pnpm.\n\nAsk first.\nKeep it small.';
+
+    expect(joinInstructions({ guidance: long, workingRules: 'Use pnpm. ' })).toBe(long);
+    expect(joinInstructions({ guidance: 'Use pnpm.', workingRules: long })).toBe(long);
+  });
+
+  it('repeats a line rather than lose one', () => {
     expect(
       joinInstructions({
         guidance: 'Use pnpm.\nAsk first.',
-        workingRules: ' Ask first. \nKeep it small.',
+        workingRules: 'Ask first.\nKeep it small.',
       }),
-    ).toBe('Use pnpm.\nAsk first.\n\nKeep it small.');
+    ).toBe('Use pnpm.\nAsk first.\n\nAsk first.\nKeep it small.');
   });
 
   it('keeps a rule that is part of a longer sentence', () => {

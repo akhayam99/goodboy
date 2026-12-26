@@ -79,9 +79,6 @@
   "retired-orchestrate-verb": {},
   "retired-start-a-run": {},
   "retired-turn-into-work": {},
-  "retired-notes-for-your-list": {
-    "features/meetings/components/MeetingPanel.tsx": 1
-  },
   "description-long": {
     "app/components/PanelBoundary/PanelFallback.tsx": 1,
     "features/actions/kinds/chat.ts": 1,

@@ -71,7 +71,7 @@ type MissingParams = {
 const missingModelsReasonOf = ({ provider, hidden, refused }: MissingParams): string => {
   const shown = selectableModels({ provider, hidden });
   if (shown.length === 0) {
-    return 'every model is hidden in Settings';
+    return 'every model is hidden in Models';
   }
   const gone = refused[provider] ?? [];
   if (shown.every((model) => gone.includes(model.key))) {

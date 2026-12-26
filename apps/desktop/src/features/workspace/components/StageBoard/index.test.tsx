@@ -386,7 +386,7 @@ describe('StageBoard git gate', () => {
       }),
     ).toBeDefined();
     expect(screen.queryByRole('heading', { name: 'What should get done first?' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open workspace settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Projects' }));
 
     expect(state.navigate).toHaveBeenCalledWith({
       studio: { kind: 'workspace', tab: 'projects', section: null },
@@ -404,7 +404,7 @@ describe('StageBoard git gate', () => {
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(['Make the first commit']);
-    expect(screen.queryByRole('button', { name: 'Open workspace settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open Projects' })).toBeNull();
     screen.getByText('Sessions branch from the latest commit, and this repository has none yet.');
   });
 
@@ -427,7 +427,7 @@ describe('StageBoard git gate', () => {
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
 
     expect(screen.getByRole('heading', { name: 'The folder is unreachable' })).toBeDefined();
-    expect(screen.getByText(/Relink this folder in workspace settings/)).toBeDefined();
+    expect(screen.getByText(/Relink this folder in Projects/)).toBeDefined();
   });
 });
 

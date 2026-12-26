@@ -9,14 +9,21 @@ type Params = {
 export const isEmptySessionOf = ({ state, sessionId }: Params): boolean => {
   const agents = state.sessionPhaseRuns[sessionId];
   const artifacts = state.sessionArtifacts[sessionId];
-  if (agents === undefined || artifacts === undefined) {
+  const plans = state.sessionPlans[sessionId];
+  const mounts = state.sessionProjectMounts[sessionId];
+  if (
+    agents === undefined ||
+    artifacts === undefined ||
+    plans === undefined ||
+    mounts === undefined
+  ) {
     return false;
   }
   return (
     agents.every((agent) => agent.deletedAt != null) &&
     artifacts.length === 0 &&
-    (state.sessionPlans[sessionId] ?? []).length === 0 &&
-    (state.sessionProjectMounts[sessionId] ?? []).length === 0 &&
+    plans.length === 0 &&
+    mounts.length === 0 &&
     (state.sessionBranches[sessionId] ?? '').trim() === ''
   );
 };
