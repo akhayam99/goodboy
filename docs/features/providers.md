@@ -12,10 +12,10 @@ Click the logos to open **Providers**, which lists each provider with its window
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="490" alt="The top bar with a ring per provider and the Providers card open: Claude Max weekly 85% used with its reset, Codex Max out until its reset at 100%, and Cursor, Copilot and OpenCode, which don't share usage">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="494" alt="The top bar with a ring per provider and the Providers card open: Claude Max weekly 85% used with its reset, Codex Max out until its reset at 100%, and Cursor, Copilot and OpenCode, which don't share usage">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Use reset
 
@@ -26,7 +26,7 @@ Spend a free Codex reset at the right moment. When Codex offers one, its page sh
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-codex-reset-light.webp" alt="The Codex provider page, Usage group: 5-hour window 41% used, Weekly 58% used, a row reading 1 free reset that expires Oct 3 with the Use reset button, and Open in Impact">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Fallback when a limit is hit
 
@@ -98,10 +98,10 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open over the Models settings page: Auto with what it resolves to now, Claude · Sonnet 5.5 · Medium, then the provider icons, the models Haiku, Sonnet, Opus and Fable, and Effort from Low to Max with Medium picked">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open over the Models tab of the workspace: Auto with what it resolves to now, Claude · Haiku 5.5 · Medium, then the provider icons, the models Haiku, Sonnet, Opus and Fable, and Effort from Low to Max with Medium picked">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Impact
 
@@ -114,7 +114,7 @@ See what Goodboy got done and what it cost over **7 days**, **30 days** or **All
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-impact-overview-light.webp" alt="Impact, Overview, over 30 days: the tiles Sessions 24, Merged pull requests 17 and Median session 1.4h, then Shipped with Open pull requests 3 and Median resolve 36m">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Monthly cap and budget alert
 
@@ -125,4 +125,4 @@ Set a monthly cap per provider and hear about it before you reach it. In **Spend
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-monthly-cap-light.webp" alt="Impact, Spend, Claude: $151.72 spent in 30 days, then Claude this month at 89% of the limit with Spent this month $151.72, Limit $170.00 and Left $18.28, the Monthly limit form with a $170 limit, Warn at 80 percent, Remove limit and Save limit, and the By model table with Sonnet 5, Opus 5 and Haiku 4.5">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>

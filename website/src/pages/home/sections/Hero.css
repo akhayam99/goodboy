@@ -1,70 +1,122 @@
 .hero {
-  padding-top: 40px;
+  position: relative;
+  isolation: isolate;
+  margin-top: calc(-1 * var(--nav-height));
+  padding-top: var(--nav-height);
 }
 
 .heroShell {
   display: grid;
-  gap: 48px;
+  gap: 40px;
+  padding-top: 40px;
 }
 
-.heroTop {
+.heroHead {
   display: grid;
-  justify-items: start;
-  gap: 32px;
-}
-
-.heroText {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
 }
 
 .heroTitle {
-  max-width: 820px;
-  font: 500 40px/44px var(--display);
-  letter-spacing: -0.03em;
+  max-width: 1080px;
+  font: 560 44px/47px var(--display);
+  letter-spacing: -0.042em;
   text-wrap: balance;
 }
 
-.heroActions {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
+.heroLead {
+  max-width: 600px;
+  font: 450 18px/27px var(--sans);
+  letter-spacing: -0.012em;
+  color: rgb(255 255 255 / 0.92);
+  text-wrap: balance;
 }
 
 .heroCtas {
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
 }
 
 .heroCtas .btn {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 10px;
+  min-width: 212px;
+  height: 48px;
+  padding: 0 20px;
+  font: 560 16px/20px var(--sans);
 }
 
-.heroAlt {
-  font: var(--t-caption);
-  color: var(--t3);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.heroNotes {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.hero .ctaNote {
+  text-wrap: balance;
+  color: rgb(255 255 255 / 0.86);
+}
+
+.heroShot .shot {
+  --r-shot: 14px;
 }
 
 @media (min-width: 760px) {
-  .hero {
-    padding-top: 112px;
-  }
-
   .heroShell {
-    gap: 48px;
+    gap: 40px;
+    padding-top: 80px;
   }
 
-  .heroTop {
+  .heroHead {
     gap: 24px;
   }
 
   .heroTitle {
-    font-size: 64px;
-    line-height: 66px;
-    letter-spacing: -0.035em;
+    font-size: clamp(56px, 5.6vw, 84px);
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+  }
+
+  .heroLead {
+    font-size: 21px;
+    line-height: 32px;
+  }
+
+  .heroCtas {
+    margin-top: 8px;
+  }
+
+  .hero .heroShell {
+    max-width: 1328px;
+    padding-inline: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroHead > * {
+    animation: hero-rise 1s var(--ease-settle) backwards;
+  }
+
+  .heroHead > :nth-child(2) {
+    animation-delay: 0.07s;
+  }
+
+  .heroHead > :nth-child(n + 3) {
+    animation-delay: 0.14s;
+  }
+
+  .heroShot {
+    animation: hero-settle 1.5s var(--ease-settle) backwards;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: translateY(150px);
   }
 }

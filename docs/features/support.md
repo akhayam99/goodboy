@@ -8,10 +8,10 @@ Tell us what broke in one line. Open **Help** with the **?** in a page head and 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/support-report-bug-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/support-report-bug-light.webp" alt="The Help panel open beside the Board and the Report a bug sheet over the page, with the type Bug, an empty line reading What went wrong, in one line, the chips with the version, the system, Board and the CLI, the What gets sent row, the note that it opens GitHub in your browser, Add detail and Open on GitHub">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/support-report-bug-light.webp" alt="The Help panel open beside the Board and the Report a bug sheet over the page, with the type Bug, an empty line reading What went wrong, in one line, the chips with the version, the system, Board and the CLI, the What gets sent row, the note that it opens GitHub where you submit it, Add detail and Open on GitHub">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ## Under the hood
 

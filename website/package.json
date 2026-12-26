@@ -10,8 +10,7 @@
     "check:images": "node scripts/sync-image-sizes.mjs",
     "test": "node --test scripts/*.test.mjs",
     "build:brand": "node scripts/build-brand-assets.mjs",
-    "sync:tokens": "node scripts/sync-app-tokens.mjs",
-    "check:page": "node scripts/sync-app-tokens.mjs --check && node scripts/sync-icons.mjs --check && node scripts/check-page.mjs",
+    "check:page": "node scripts/sync-icons.mjs --check && node scripts/check-page.mjs",
     "preview": "vite preview --port 1499"
   },
   "dependencies": {

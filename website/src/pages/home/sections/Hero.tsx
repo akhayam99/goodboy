@@ -1,11 +1,10 @@
 import './Hero.css';
-import { Capture } from '../../../components/Capture';
 import { CtaNote } from '../../../components/CtaNote';
 import { DownloadLink } from '../../../components/DownloadLink';
-import { Eyebrow } from '../../../components/Eyebrow';
+import { Landscape } from '../../../components/Landscape';
+import { Shot } from '../../../components/Shot';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
-import { HOME_HERO } from '../../../lib/HOME_HERO';
 import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
 
 const PRIVACY_NOTE =
@@ -16,50 +15,50 @@ export const Hero = () => {
 
   return (
     <section className="hero" aria-labelledby="hero-title">
+      <Landscape time="dawn" kind="hero" isPriority />
       <div className="shell heroShell">
-        <div className="heroTop">
-          <div className="heroText">
-            <Eyebrow text="Your subscription, our harness" kind="page" isReveal />
-            <h1 id="hero-title" className="heroTitle" data-reveal="">
-              The agentic development environment for your coding agents
-            </h1>
-            <p className="homeLead" data-reveal="">
-              Free ADE for developers on macOS and Linux. Run them side by side and let Goodboy pick
-              the right model and effort for every step.
-            </p>
-          </div>
-          <div className="heroActions" data-reveal="">
-            <div className="ctaRow onlyFine heroCtas">
+        <div className="heroHead">
+          <h1 id="hero-title" className="heroTitle">
+            The agentic development environment for your coding agents
+          </h1>
+          <p className="heroLead">
+            Free ADE for developers on macOS and Linux. Hand over a task and get back a branch you
+            can merge.
+          </p>
+          <div className="ctaRow onlyFine heroCtas">
+            <DownloadLink
+              packageName={primary.packageName}
+              location="hero"
+              urls={urls}
+              versions={versions}
+              className="btn"
+            >
+              {primary.label}
+            </DownloadLink>
+            {platform === 'other' ? (
               <DownloadLink
-                packageName={primary.packageName}
+                packageName="appimage"
                 location="hero"
                 urls={urls}
                 versions={versions}
-                className="btn"
+                className="btn glass"
               >
-                {primary.label}
+                Download for Linux
               </DownloadLink>
-              <StarButton location="hero" variant="ghost" />
-              {platform === 'other' ? (
-                <DownloadLink
-                  packageName="appimage"
-                  location="hero"
-                  urls={urls}
-                  versions={versions}
-                  className="heroAlt"
-                >
-                  Download for Linux
-                </DownloadLink>
-              ) : null}
-            </div>
-            <div className="ctaRow onlyCoarse heroCtas">
-              <StarButton location="hero" variant="touch" />
-            </div>
+            ) : null}
+            <StarButton location="hero" variant="glass" />
+          </div>
+          <div className="ctaRow onlyCoarse heroCtas">
+            <StarButton location="hero" variant="touch" />
+          </div>
+          <div className="heroNotes">
             <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
             <CtaNote text={PRIVACY_NOTE} />
           </div>
         </div>
-        <Capture capture={HOME_HERO} isHero />
+        <div className="heroShot" data-hero-capture="">
+          <Shot id="hero" sizes="(min-width: 1360px) 1280px, 94vw" isPriority />
+        </div>
       </div>
     </section>
   );

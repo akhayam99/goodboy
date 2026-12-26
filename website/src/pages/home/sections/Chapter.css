@@ -1,0 +1,123 @@
+.chapters[data-stacked] .chapter {
+  position: sticky;
+  top: min(var(--nav-height), 100svh - var(--card-height) - 8px);
+}
+
+@media (max-width: 1023px) {
+  .chapters[data-stacked] {
+    grid-auto-rows: 1fr;
+  }
+
+  .chapter {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+.chapterHead {
+  display: grid;
+  gap: 12px;
+  padding: 32px 20px 0;
+}
+
+.chapterName {
+  font: 560 32px/36px var(--display);
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+
+.chapterText {
+  display: grid;
+  gap: 12px;
+}
+
+.chapterText p {
+  font: 450 17px/26px var(--sans);
+  letter-spacing: -0.01em;
+  color: rgb(255 255 255 / 0.92);
+  text-wrap: pretty;
+}
+
+.scape .sectionGuide,
+.scape .readMore {
+  color: #ffffff;
+}
+
+.chapterStage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 28px 16px 24px;
+}
+
+.chapterStage .shot {
+  width: 100%;
+}
+
+@media (min-width: 760px) {
+  .chapterHead {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: end;
+    gap: 48px;
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 48px 40px 0;
+  }
+
+  .chapterName {
+    max-width: 640px;
+    font-size: clamp(38px, 3.6vw, 54px);
+    line-height: 1.06;
+    letter-spacing: -0.042em;
+  }
+
+  .chapterText p {
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .chapterStage {
+    padding: 40px 40px 48px;
+  }
+
+  .chapterStage .shot {
+    max-width: 1000px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  .chapter {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100svh - var(--nav-height) - 12px);
+    max-height: 960px;
+  }
+
+  .chapterStage {
+    container-type: size;
+    margin: 36px 40px 44px;
+    padding: 0;
+  }
+
+  .chapterStage .shot {
+    width: min(100cqw, 100cqh * var(--ratio), 1120px);
+    max-width: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .chapterStage .shot {
+      animation: chapter-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes chapter-rise {
+  from {
+    transform: translateY(120px) scale(0.94);
+  }
+}

@@ -1,3 +1,4 @@
+import '../../styles/consent.css';
 import { run } from 'vanilla-cookieconsent';
 import { CONSENT_CONFIG } from './CONSENT_CONFIG';
 import { reportPreference } from './reportPreference';
