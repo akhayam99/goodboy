@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import { nextSessionId, nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
 import {
   buildStorySession,
   buildStoryWorkspace,
@@ -17,7 +17,6 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import type { BrowserTabFacts } from '../../types';
-import type { IsoDateTime } from '@goodboy/types';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -119,7 +118,7 @@ beforeEach(async () => {
       buildStorySession({
         id: SESSION_ID,
         workspaceId: WORKSPACE_ID,
-        archivedAt: '2026-10-06T09:00:00.000Z' as IsoDateTime,
+        archivedAt: TEST_NOW,
       }),
     ],
     currentSessionId: SESSION_ID,
