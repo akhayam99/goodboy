@@ -25,6 +25,7 @@ import type { AppStore } from '../../../store/store';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { pressShortcut } from '../../../__tests__/helpers/pressKey';
 import { seedColumn, sessionOf } from '../../workspace/testing/sessionColumn';
+import { requestArchive } from '../archiveRequest';
 import { SessionArchiveBridge } from './SessionArchiveBridge';
 
 let useAppStore: StoryStore;
@@ -131,6 +132,46 @@ describe('the archive shortcut', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
     });
     expect(bulkUnarchiveTask).toHaveBeenCalledWith([live.id]);
+  });
+
+  it('archives the session a request names, not the one on screen', async () => {
+    const other = sessionOf({ goal: 'Check webhook signatures' });
+    seedColumn({ store: useAppStore, sessions: [live, other], currentSessionId: live.id });
+    const { bulkArchiveTask } = installArchiveMocks();
+    mountBridge();
+
+    act(() => requestArchive({ sessionId: other.id, isOffer: false }));
+    await settle();
+
+    expect(bulkArchiveTask).toHaveBeenCalledWith([other.id]);
+  });
+
+  it('offers Archive in a toast, and archives nothing until it is pressed', async () => {
+    seedColumn({ store: useAppStore, sessions: [live], currentSessionId: live.id });
+    const { bulkArchiveTask } = installArchiveMocks();
+    mountBridge();
+
+    act(() => requestArchive({ sessionId: live.id, isOffer: true }));
+    await screen.findByText('Archive it first');
+    expect(bulkArchiveTask).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    await settle();
+    expect(bulkArchiveTask).toHaveBeenCalledWith([live.id]);
+  });
+
+  it('asks first when the session of a request still has an agent at work', async () => {
+    seedColumn({ store: useAppStore, sessions: [live], currentSessionId: live.id });
+    useAppStore.setState({
+      sessionPhaseRuns: { [live.id]: [anAgent({ sessionId: live.id, status: 'running' })] },
+    });
+    const { bulkArchiveTask } = installArchiveMocks();
+    mountBridge();
+
+    act(() => requestArchive({ sessionId: live.id, isOffer: false }));
+
+    await screen.findByRole('dialog', { name: 'Stop 1 agent and archive?' });
+    expect(bulkArchiveTask).not.toHaveBeenCalled();
   });
 
   it('restores an archived session at once, with no confirm', async () => {

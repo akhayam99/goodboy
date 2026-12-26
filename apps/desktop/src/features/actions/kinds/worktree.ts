@@ -57,6 +57,7 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
       id: 'worktree.terminalApp',
       ...VERBS.openInExternalTerminal,
       group: 'open',
+      placement: 'palette',
       when: () => true,
       run: ({ facts, env }) =>
         openInConfiguredTerminal({ path: facts.path, state: env.getState() }),
@@ -66,6 +67,7 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
       label: `Keep for ${KEEP_DAYS} days`,
       icon: Clock,
       group: 'act',
+      placement: 'palette',
       when: canKeep,
       run: ({ facts }) => facts.onKeep({ days: KEEP_DAYS }),
     },
@@ -116,6 +118,7 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
       label: 'What is a worktree?',
       icon: CircleHelp,
       group: 'open',
+      placement: 'palette',
       when: () => true,
       run: ({ facts }) => facts.onLearn(),
     },

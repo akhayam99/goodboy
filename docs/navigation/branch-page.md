@@ -268,8 +268,8 @@ for another. An own open pull request always holds seven:
   description is a click on the text, Request review is `+` at Reviewers, Change base
   is the target in the line, and Copy patch is in the palette.
 
-This is the one `⋯` past the five rows of
-[lens-surfaces.md](lens-surfaces.md#five-rows-in-a-menu): the owner approved the
+This is the one `⋯` past the six rows of
+[lens-surfaces.md](lens-surfaces.md#six-rows-in-a-menu): the owner approved the
 fixed seven.
 
 ## Sections and landing

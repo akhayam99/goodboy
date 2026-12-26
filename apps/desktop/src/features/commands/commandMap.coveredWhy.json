@@ -1,5 +1,6 @@
 {
   "action:browserTab.pin": "one spoken command pins or unpins the tab the menu row acts on",
+  "action:chat.restore": "a chat comes back from Undo right after the archive, or by sending a message to it",
   "action:exploreFile.ask": "asking about a file is a message to the agent that names the file",
   "action:project.worktrees": "the worktrees of every project are in the Storage section of settings",
   "action:pullRequest.askAgain": "it opens the reviewers, where Ask again is beside each person",

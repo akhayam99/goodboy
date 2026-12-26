@@ -30,8 +30,7 @@ const LIVE: SessionFacts = {
   isArchived: false,
   isPinned: false,
   isRefreshing: false,
-  canMovePinUp: false,
-  canMovePinDown: false,
+  isEmpty: false,
   isBranchless: false,
   hasLinkedIssues: false,
   hasMount: true,
@@ -172,7 +171,6 @@ describe('palette verbs follow the session state', () => {
       'Start…',
       'Link work',
       'Set limit…',
-      'Copy title',
       'Copy branch name',
       'Copy pull request link',
       'Copy worktree path',
@@ -199,7 +197,6 @@ describe('palette verbs follow the session state', () => {
       'Start…',
       'Link work',
       'Set limit…',
-      'Copy title',
     ]);
     expect(sessionView({ facts, query: 'changes' })).toEqual([
       'Open changes (Add a folder to this session first)',
@@ -222,9 +219,8 @@ describe('palette verbs follow the session state', () => {
     const facts = { ...LIVE, isArchived: true };
 
     expect(sessionView({ facts, query: '' })).toEqual([
-      'Open activity',
       'Restore',
-      'Copy title',
+      'Open activity',
       'Copy branch name',
       'Copy pull request link',
       'Copy worktree path',
@@ -507,7 +503,6 @@ describe('the empty palette ranks the session verbs by state', () => {
 
     expect(labelsOf(screen, 'For this session')).toEqual([
       'Restore',
-      'Copy title',
       'Copy worktree path',
       'Copy branch name',
       'Copy pull request link',

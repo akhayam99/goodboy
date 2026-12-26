@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { GitMerge, CircleX } from '@goodboy/ui/icons';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -181,9 +181,9 @@ describe('every ⋯ menu and its right click list the same actions in the same o
 
     expect(fromContext).toEqual(fromOverflow);
     expect(fromContext.length).toBeLessThanOrEqual(6);
-    expect(fromContext).toEqual(['Rename', 'Pin session', 'Archive', 'Delete']);
+    expect(fromContext).toEqual(['Rename', 'Pin session', 'Archive']);
     expect(registry.map((action) => action.id)).toEqual(
-      expect.arrayContaining(['session.open', 'session.copyTitle', 'session.startRun']),
+      expect.arrayContaining(['session.open', 'session.startRun']),
     );
   });
 
@@ -254,7 +254,9 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     const viewing = { kind: 'artifact', id: 'artifact-payout' } as const;
     const resolved =
       bindTarget({ state: useAppStore.getState(), target })?.resolve({ viewing }) ?? [];
-    const registry = resolved.map((action) => action.label);
+    const registry = resolved
+      .filter((action) => action.placement !== 'palette')
+      .map((action) => action.label);
     const buttoned = resolved
       .filter((action) => action.slot === 'primary' || action.slot === 'secondary')
       .map((action) => action.label);
@@ -271,7 +273,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     );
     expect(buttoned.length).toBeGreaterThan(0);
     expect(fromOverflow).not.toContain('Open');
-    expect(fromOverflow.length).toBeLessThanOrEqual(5);
+    expect(fromContext.length).toBeLessThanOrEqual(6);
     expect(fromOverflow).toEqual(registry.filter((label) => !cut.has(label)));
     expect(fromContext).toEqual(registry);
   });
@@ -368,10 +370,16 @@ describe('every ⋯ menu and its right click list the same actions in the same o
       context: screen.getByRole('heading', { level: 1 }),
     });
     expect(fromContext).toEqual(fromOverflow);
-    expect(fromOverflow[0]).toBe('Open on GitLab');
+    expect(fromOverflow).toEqual([
+      'Merge',
+      'Open on GitLab',
+      'Copy link',
+      'Copy !87',
+      'Close merge request',
+    ]);
   });
 
-  it('commit row: the right click and Cmd+K list every action in the same order, the ⋯ a subset of five in that order', async () => {
+  it('commit row: the right click and the ⋯ list the same rows, and Cmd+K keeps the rest', async () => {
     seedActionState({ useAppStore, seed: {} });
     const target: CommitActionTarget = {
       kind: 'commit',
@@ -445,9 +453,18 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     const fromPalette = screen
       .getAllByRole('option')
       .map((option) => option.getAttribute('aria-label') ?? '')
-      .slice(0, fromContext.length);
+      .slice(0, 7);
 
     expect(fromContext).toEqual([
+      'Reword',
+      'Combine, drop message',
+      'Combine, keep message',
+      'Copy SHA',
+      'Drop commit',
+    ]);
+    expect(fromOverflow).toEqual(fromContext);
+    expect(screen.getByText('For this commit')).toBeDefined();
+    expect(fromPalette).toEqual([
       'Reword',
       'Combine, drop message',
       'Combine, keep message',
@@ -455,20 +472,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
       'Move down',
       'Copy SHA',
       'Copy subject',
-      'Drop commit',
     ]);
-    expect(fromOverflow).toEqual([
-      'Reword',
-      'Combine, drop message',
-      'Combine, keep message',
-      'Copy SHA',
-      'Drop commit',
-    ]);
-    expect(fromContext.filter((label) => fromOverflow.includes(label))).toEqual(fromOverflow);
-    expect(screen.getByText('For this commit')).toBeDefined();
-    expect(fromPalette.slice(0, fromContext.length - 1)).toEqual(
-      fromContext.filter((label) => label !== 'Drop commit'),
-    );
     expect(fromPalette).not.toContain('Drop commit');
   });
 });
@@ -557,7 +561,7 @@ const REGISTRY_TARGETS: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyAr
         holder: { pid: 6200, name: 'node', spawnId: null, owner: 'Terminal · payments-api' },
       },
     },
-    ['Open in browser', 'Pin', 'Stop', 'Hide', 'Copy URL'],
+    ['Open in browser', 'Pin', 'Hide', 'Copy URL', 'Stop'],
   ],
   [
     'notification',
@@ -572,7 +576,7 @@ const REGISTRY_TARGETS: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyAr
         open: { label: 'Open session', run: vi.fn() },
       },
     },
-    ['Open', 'Mark as read', 'Report this error', 'Copy text', 'Delete'],
+    ['Mark as read', 'Report this error', 'Copy text', 'Delete'],
   ],
   [
     'provider',

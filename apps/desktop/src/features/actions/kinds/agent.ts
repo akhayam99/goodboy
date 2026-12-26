@@ -1,14 +1,6 @@
 import { ALL_READ } from '../../../shared/lib/allRead';
 import { CHECK_STATE, NOTHING_CHANGED } from '../../../store/slices/notifications/errorRecovery';
-import {
-  CircleCheck,
-  CircleDot,
-  MessageSquare,
-  OctagonX,
-  Cpu,
-  Pencil,
-  Tag,
-} from '@goodboy/ui/icons';
+import { CircleCheck, CircleDot, MessageSquare, OctagonX, Cpu, Pencil } from '@goodboy/ui/icons';
 import { parseHiddenModels, visibleCatalog } from '@goodboy/core/providers';
 import { isAdoptableKind } from '@goodboy/core/auto';
 import type { Agent, AgentStatus, ProviderId, SessionId } from '@goodboy/types';
@@ -162,6 +154,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       label: 'Open agent',
       icon: CONCEPT_ICONS.agents,
       group: 'open',
+      placement: 'palette',
       when: ({ facts, viewing }) => !(viewing?.kind === 'agent' && viewing.id === facts.agent.id),
       run: ({ facts, env }) => openAgent({ env, facts }),
     },
@@ -182,6 +175,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       label: 'Message this agent',
       icon: MessageSquare,
       group: 'act',
+      placement: 'palette',
       when: ({ facts, viewing }) =>
         !facts.isClosedByUser &&
         !facts.isAdopted &&
@@ -191,6 +185,33 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
         dispatchAfterNavigation({
           name: 'goodboy:reveal-chat',
           detail: { intent: OPEN_AGENT_INTENT },
+        });
+      },
+    },
+    {
+      id: 'agent.model',
+      label: 'Change model',
+      icon: Cpu,
+      group: 'act',
+      when: ({ facts }) => !facts.isWorkflowStep && !facts.isClosedByUser,
+      choices: ({ facts }) =>
+        visibleCatalog({
+          provider: facts.provider,
+          hidden: parseHiddenModels(facts.hiddenModels),
+          currentKey: facts.modelKey,
+        })
+          .filter((model) => model.tier === 'turn')
+          .map((model) => ({
+            id: model.key,
+            label: model.label,
+            isCurrent: model.key === facts.modelKey,
+          })),
+      run: async ({ facts, env, choice }) => {
+        if (choice === null) {
+          return;
+        }
+        await env.getState().setAgentConfig(facts.sessionId, facts.agent.id, {
+          modelOverride: choice,
         });
       },
     },
@@ -216,7 +237,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       id: 'agent.stop',
       label: NAMES.stop,
       icon: OctagonX,
-      group: 'act',
+      group: 'stop',
       when: ({ facts }) => facts.isTurnRunning,
       run: ({ facts, env }) =>
         env.getState().cancelCurrentTurn(facts.sessionId, facts.agent.id, 'user'),
@@ -348,42 +369,6 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
         });
         return 'done';
       },
-    },
-    {
-      id: 'agent.model',
-      label: 'Change model',
-      icon: Cpu,
-      group: 'act',
-      when: ({ facts }) => !facts.isWorkflowStep && !facts.isClosedByUser,
-      choices: ({ facts }) =>
-        visibleCatalog({
-          provider: facts.provider,
-          hidden: parseHiddenModels(facts.hiddenModels),
-          currentKey: facts.modelKey,
-        })
-          .filter((model) => model.tier === 'turn')
-          .map((model) => ({
-            id: model.key,
-            label: model.label,
-            isCurrent: model.key === facts.modelKey,
-          })),
-      run: async ({ facts, env, choice }) => {
-        if (choice === null) {
-          return;
-        }
-        await env.getState().setAgentConfig(facts.sessionId, facts.agent.id, {
-          modelOverride: choice,
-        });
-      },
-    },
-    {
-      id: 'agent.copyName',
-      label: 'Copy name',
-      icon: Tag,
-      group: 'copy',
-      placement: 'palette',
-      when: () => true,
-      run: ({ facts, env }) => env.copyText({ text: facts.name }),
     },
     {
       id: 'agent.delete',

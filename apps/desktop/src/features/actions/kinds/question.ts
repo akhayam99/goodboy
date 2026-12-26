@@ -30,6 +30,7 @@ export const QUESTION_KIND: ObjectKindDefinition<QuestionActionTarget, QuestionF
       label: 'Open question',
       icon: PanelRight,
       group: 'open',
+      placement: 'palette',
       when: () => true,
       run: ({ facts, env }) =>
         openQuestion({

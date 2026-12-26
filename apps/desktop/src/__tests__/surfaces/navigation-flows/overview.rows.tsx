@@ -1,22 +1,17 @@
 import { expect } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
-import { brandId, type IsoDateTime, type SessionId } from '@goodboy/types';
+import { screen, within } from '@testing-library/react';
+import { type SessionId } from '@goodboy/types';
 import { openQuestionFor } from '../../../features/workspace/testing/sessionColumn';
-import { type Row, WAIT, click, lens, openPalette, settle, useAppStore } from './harness';
-
-const STARTED_AT = brandId<IsoDateTime>({ value: '2026-10-20T09:00:00.000Z' });
-
-type SeedParams = {
-  readonly sessionId: SessionId;
-};
-
-const archiveSession = ({ sessionId }: SeedParams): void => {
-  useAppStore.setState((state) => ({
-    sessions: state.sessions.map((candidate) =>
-      candidate.id === sessionId ? { ...candidate, archivedAt: STARTED_AT } : candidate,
-    ),
-  }));
-};
+import {
+  type Row,
+  WAIT,
+  click,
+  lens,
+  openPalette,
+  settle,
+  useAppStore,
+  archiveSession,
+} from './harness';
 
 export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
   {

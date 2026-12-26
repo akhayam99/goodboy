@@ -10,9 +10,8 @@ import {
   studio,
   branchTab,
   both,
-  click,
   clickButton,
-  openWorktreeMenu,
+  openWorktreeEntry,
   heading,
   lens,
   openPalette,
@@ -30,8 +29,7 @@ let opened = vi.fn(async () => undefined);
 let asked = vi.fn(async () => 'scribe-key');
 let spawned = vi.fn(async () => undefined);
 const openDiffHistory = async (): Promise<void> => {
-  await openWorktreeMenu();
-  await click(await screen.findByRole('menuitem', { name: /^Edit commits/ }));
+  await openWorktreeEntry(/^Commits/);
 };
 
 type LedgerMountParams = {
@@ -94,14 +92,14 @@ const giveLedgerMount = ({ isOnlyMount }: LedgerMountParams): void => {
 
 export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'rewrite history opens the Commits tab',
-    covers: ['openRewriteHistory'],
+    name: 'the Commits tab opens from the branch page',
+    covers: [],
     open: openDiffHistory,
     lands: branchTab('commits'),
   },
   {
     name: 'the Commits tab draws the branch and the header help, with no plan at rest',
-    covers: ['openRewriteHistory'],
+    covers: [],
     open: openDiffHistory,
     lands: both(
       () => visible('list', 'Commits'),
@@ -110,7 +108,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'previous versions drawer from the Commits tab',
-    covers: ['openRewriteHistory'],
+    covers: [],
     open: async () => {
       await openDiffHistory();
       await clickButton(/^Previous versions/);

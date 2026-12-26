@@ -126,15 +126,15 @@ const OWNED: PortFacts = {
 };
 
 describe('the port kind, live verbs', () => {
-  it('lists Open in browser, Show command line, Pin, Stop, Force stop, Hide, then Copy URL for a held port', () => {
+  it('lists Open in browser, Show command line, Pin, Hide, Copy URL, then Stop and Force stop for a held port', () => {
     expect(idsOf({ facts: FOREIGN })).toEqual([
       'port.openInBrowser',
       'port.showCommand',
       'port.pin',
-      'port.stop',
-      'port.forceStop',
       'port.hide',
       'port.copyAddress',
+      'port.stop',
+      'port.forceStop',
     ]);
   });
 
@@ -144,9 +144,9 @@ describe('the port kind, live verbs', () => {
       'port.showCommand',
       'port.editDescription',
       'port.unpin',
+      'port.copyAddress',
       'port.stop',
       'port.forceStop',
-      'port.copyAddress',
     ]);
   });
 

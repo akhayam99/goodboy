@@ -27,6 +27,7 @@ export const PLAN_PART_KIND: ObjectKindDefinition<PlanPartActionTarget, PlanPart
       label: 'Open part',
       icon: PanelRight,
       group: 'open',
+      placement: 'palette',
       when: () => true,
       run: ({ facts, env }) =>
         env.getState().openDrawer({

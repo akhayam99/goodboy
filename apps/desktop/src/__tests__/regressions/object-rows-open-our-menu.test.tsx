@@ -50,12 +50,6 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
   },
   { row: 'check run', scene: 'branch-checks', selector: '[data-check-row] button' },
   {
-    row: 'other workspace',
-    scene: 'r4-workspace-switcher',
-    selector: '[data-workspace-row]',
-    isFirstOnly: true,
-  },
-  {
     row: 'branch or pull request',
     scene: 'c04-session-worktrees',
     selector:
@@ -197,6 +191,22 @@ describe('every object row answers right click with our menu', () => {
       prose.dispatchEvent(event);
     });
     expect(event.defaultPrevented).toBe(false);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+});
+
+const ROWS_WITH_ONLY_THEIR_CLICK = [
+  { row: 'other workspace', scene: 'r4-workspace-switcher', selector: '[data-workspace-row]' },
+] as const;
+
+describe('a row whose only verb is its click has no menu', () => {
+  it.each(ROWS_WITH_ONLY_THEIR_CLICK)('$row in $scene', async ({ scene, selector }) => {
+    await mount({ scene });
+    const row = document.querySelector(selector);
+    if (row === null) {
+      throw new Error(`no ${selector} in ${scene}`);
+    }
+    rightClick({ target: labelOf({ row }) });
     expect(screen.queryByRole('menu')).toBeNull();
   });
 });

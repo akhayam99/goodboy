@@ -333,58 +333,6 @@ describe('pinning a session', () => {
   });
 });
 
-describe('ordering pinned sessions', () => {
-  const moveSpy = vi.fn(async () => undefined);
-
-  beforeEach(() => {
-    moveSpy.mockClear();
-    seed({ mounts: [mountFixture()], branch: 'hl/payout-export' });
-    useAppStore.setState({ moveSessionPin: moveSpy });
-  });
-
-  const moveVerbs = (): ReadonlyArray<string> =>
-    matrixOf(SESSION_TARGET).filter((entry) => /^session\.pinned(Up|Down)\b/.test(entry));
-
-  const pinsOf = (...ids: ReadonlyArray<string>) => ({
-    [WORKSPACE]: ids.map((id, index) => ({ id: id as typeof SESSION, at: index + 1 })),
-  });
-
-  it('offers neither move on a session that is not pinned', () => {
-    expect(moveVerbs()).toEqual([]);
-  });
-
-  it('offers neither move on the only pinned session', () => {
-    useAppStore.setState({ sessionPins: pinsOf(SESSION) });
-    expect(moveVerbs()).toEqual([]);
-  });
-
-  it('offers only Move down at the top and only Move up at the bottom', () => {
-    useAppStore.setState({ sessionPins: pinsOf(SESSION, 'session-other') });
-    expect(moveVerbs()).toEqual(['session.pinnedDown']);
-    useAppStore.setState({ sessionPins: pinsOf('session-other', SESSION) });
-    expect(moveVerbs()).toEqual(['session.pinnedUp']);
-  });
-
-  it('offers both in the middle', () => {
-    useAppStore.setState({ sessionPins: pinsOf('session-a', SESSION, 'session-b') });
-    expect(moveVerbs()).toEqual(['session.pinnedUp', 'session.pinnedDown']);
-  });
-
-  it('offers neither on an archived pinned session', () => {
-    seed({ session: sessionFixture({ archivedAt: FIXTURE_NOW }), isArchived: true });
-    useAppStore.setState({ sessionPins: pinsOf('session-a', SESSION, 'session-b') });
-    expect(moveVerbs()).toEqual([]);
-  });
-
-  it('moves the pin it was opened on', async () => {
-    useAppStore.setState({ sessionPins: pinsOf('session-a', SESSION, 'session-b') });
-    await run(SESSION_TARGET, 'session.pinnedUp');
-    await run(SESSION_TARGET, 'session.pinnedDown');
-    expect(moveSpy).toHaveBeenNthCalledWith(1, { sessionId: SESSION, direction: 'up' });
-    expect(moveSpy).toHaveBeenNthCalledWith(2, { sessionId: SESSION, direction: 'down' });
-  });
-});
-
 describe('several sessions', () => {
   const PAIR = ['session-a', 'session-b'] as const;
 
@@ -412,22 +360,17 @@ describe('several sessions', () => {
 
   it('offers the bulk bar verbs on an active selection', () => {
     seedPair({ archived: [] });
-    expect(labels()).toEqual(['Copy titles', 'Archive 2 sessions', 'Delete 2 sessions']);
+    expect(labels()).toEqual(['Archive 2 sessions', 'Delete 2 sessions']);
   });
 
   it('offers restore on an archived selection', () => {
     seedPair({ archived: [...PAIR] });
-    expect(labels()).toEqual(['Restore 2 sessions', 'Copy titles', 'Delete 2 sessions']);
+    expect(labels()).toEqual(['Restore 2 sessions', 'Delete 2 sessions']);
   });
 
   it('splits a mixed selection by what each verb can touch', () => {
     seedPair({ archived: ['session-b'] });
-    expect(labels()).toEqual([
-      'Restore 1 session',
-      'Copy titles',
-      'Archive 1 session',
-      'Delete 2 sessions',
-    ]);
+    expect(labels()).toEqual(['Restore 1 session', 'Archive 1 session', 'Delete 2 sessions']);
   });
 });
 
@@ -859,11 +802,11 @@ const mountRowTarget = (status: WorktreeStatus | null): ObjectTarget => ({
 });
 
 const WT_TOOLS = [
-  'mount.scripts menu',
-  'mount.browseFiles menu',
   'mount.openInEditor menu',
   'mount.openTerminal menu',
   'mount.openInTerminalApp menu',
+  'mount.scripts menu',
+  'mount.browseFiles menu',
 ];
 const WT_COPIES = ['mount.copyBranch menu', 'mount.copyPath menu'];
 const WT_HISTORY = ['mount.rewriteHistory menu', 'mount.putTaskOnBranch chip'];
@@ -949,11 +892,11 @@ const MOUNT_STATES: ReadonlyArray<
     gitStatus({ changed: 3, rebase: true }),
     [
       ...WT_PR,
-      'mount.scripts menu',
-      'mount.browseFiles menu',
       'mount.openInEditor menu',
       'mount.openTerminal notice',
       'mount.openInTerminalApp menu',
+      'mount.scripts menu',
+      'mount.browseFiles menu',
       'mount.abortRebase notice',
       'mount.rewriteHistory menu (Finish or abort the rebase first.)',
       'mount.putTaskOnBranch chip',
@@ -1229,10 +1172,10 @@ describe('inbox record menu in every state', () => {
       'new, not starred',
       record({}),
       [
-        'record.open',
-        'record.openInProvider',
         'record.launch',
+        'record.open',
         'record.star',
+        'record.openInProvider',
         'record.copyLink',
         'record.copyKey',
       ],
@@ -1241,10 +1184,10 @@ describe('inbox record menu in every state', () => {
       'linked to a session, starred',
       record({ sessionId: SESSION, isStarred: true }),
       [
-        'record.open',
         'record.openSession',
-        'record.openInProvider',
+        'record.open',
         'record.star',
+        'record.openInProvider',
         'record.copyLink',
         'record.copyKey',
       ],
@@ -1252,7 +1195,7 @@ describe('inbox record menu in every state', () => {
     [
       'with no link in its tool',
       record({ url: '' }),
-      ['record.open', 'record.launch', 'record.star', 'record.copyKey'],
+      ['record.launch', 'record.open', 'record.star', 'record.copyKey'],
     ],
   ] as const)('%s', (_state, target, expected) => {
     expect(matrixOf(target)).toEqual(expected);
@@ -1728,10 +1671,31 @@ describe('actions run against the real store', () => {
     ).not.toContain(SESSION);
   });
 
-  it('deletes a session', async () => {
-    seed({});
+  it('deletes an archived session', async () => {
+    seed({ session: sessionFixture({ archivedAt: FIXTURE_NOW }), isArchived: true });
     await run(SESSION_TARGET, 'session.delete');
-    expect(useAppStore.getState().sessions).toEqual([]);
+    expect(useAppStore.getState().archivedSessions[WORKSPACE] ?? []).toEqual([]);
+  });
+
+  it('never deletes a session that holds work, whatever calls it', async () => {
+    seed({ agents: [agentFixture({ status: 'completed' })], mounts: [mountFixture()] });
+    await run(SESSION_TARGET, 'session.delete');
+    expect(useAppStore.getState().sessions.map((session) => session.id)).toEqual([SESSION]);
+  });
+
+  it('offers Delete on a session with no agent, no branch and no artifact, once all is read', () => {
+    const placementOf = () =>
+      bindTarget({ state: useAppStore.getState(), target: SESSION_TARGET })
+        ?.resolve()
+        .find((action) => action.id === 'session.delete')?.placement;
+    seed({ agents: [], branch: '' });
+    useAppStore.setState({ sessionArtifacts: {} });
+    expect(placementOf()).toBe('palette');
+    useAppStore.setState({
+      sessionPhaseRuns: { [SESSION]: [] },
+      sessionArtifacts: { [SESSION]: [] },
+    });
+    expect(placementOf()).toBe('everywhere');
   });
 
   it('opens Review and Diff through the one door, Review landing on Files while nothing is commented', async () => {

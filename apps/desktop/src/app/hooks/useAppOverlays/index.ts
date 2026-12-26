@@ -11,6 +11,8 @@ import {
   type InboxStudioFocus,
   type StudioPlace,
 } from '../../../store';
+import { canDeleteSession } from '../../../features/session/canDeleteSession';
+import { requestArchive } from '../../../features/session/archiveRequest';
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { AppOverlayRouter } from '../../components/AppOverlayRouter';
 import { AppStudio } from '../../components/AppOverlayRouter/AppStudio';
@@ -135,7 +137,12 @@ export const useAppOverlays = ({
     if (currentSession === null) {
       return;
     }
-    setDeleteSessionId(currentSession.id);
+    const sessionId = currentSession.id;
+    if (!canDeleteSession({ state: useAppStore.getState(), sessionId })) {
+      requestArchive({ sessionId, isOffer: true });
+      return;
+    }
+    setDeleteSessionId(sessionId);
     setDeleteOpen(true);
   }, [currentSession]);
 

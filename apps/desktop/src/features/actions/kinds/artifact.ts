@@ -30,7 +30,6 @@ import { planRunToast } from '../../plans/planRunToast';
 import { openArtifactAnywhere } from '../../plans/openArtifactAnywhere';
 import { NOT_REVISING } from '../../plans/planRevising';
 import { artifactPlanFactsOf } from './artifactPlanFactsOf';
-import { planConsumerLabel, resolvePlanConsumer } from '../../../shared/utils/planConsumer';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { NAMES } from '../../../shared/utils/names';
 import { revealLabelOf } from '../../../shared/utils/revealLabelOf';
@@ -59,6 +58,9 @@ import type {
   ObjectKindDefinition,
 } from '../types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { artifactBrowserPlacementOf } from './artifactBrowserPlacementOf';
+import { artifactCopyPlacementOf } from './artifactCopyPlacementOf';
+import { planRunHistoryOf } from './planRunHistoryOf';
 import type { ArtifactPlanFacts } from './artifactPlanFactsOf';
 
 export const ARTIFACT_EDIT_EVENT = 'goodboy:artifact-edit';
@@ -113,15 +115,6 @@ const isDeleted = ({ facts }: FactsOnly): boolean => facts.status === 'discarded
 
 const isLiveStored = ({ facts }: FactsOnly): boolean =>
   isStored({ facts }) && !isDeleted({ facts });
-
-const runHistoryOf = ({ facts }: FactsOnly): string | null => {
-  const consumer = facts.plan?.lastConsumer ?? null;
-  if (facts.plan === null || consumer === null || facts.plan.consumptionCount === 0) {
-    return null;
-  }
-  const { name } = resolvePlanConsumer({ agentId: consumer.agentId, agentName: consumer.name });
-  return planConsumerLabel({ name, count: facts.plan.consumptionCount });
-};
 
 const agentOf = ({ facts }: FactsOnly): AgentId | null =>
   facts.generation?.agentId ?? artifactOf({ facts })?.agentId ?? null;
@@ -241,6 +234,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     label: 'Open',
     icon: CONCEPT_ICONS.artifacts,
     group: 'open',
+    placement: 'palette',
     when: ({ facts, viewing }) =>
       isStored({ facts }) && !(viewing?.kind === 'artifact' && viewing.id === idOf({ facts })),
     run: ({ facts }) => {
@@ -255,6 +249,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     label: 'Open agent',
     icon: CONCEPT_ICONS.agents,
     group: 'open',
+    placement: 'palette',
     when: ({ facts }) =>
       (facts.kind === 'plan' || facts.generation !== null) && agentOf({ facts }) !== null,
     run: ({ facts, env }) => {
@@ -268,7 +263,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.runPlan',
     label: ({ facts }) => primaryOf({ facts }).label ?? 'Approve',
     icon: Play,
-    group: 'act',
+    group: 'next',
     slot: () => 'primary',
     when: ({ facts }) =>
       planIn({ facts, statuses: ['active'] }) && primaryOf({ facts }).kind !== 'none',
@@ -310,7 +305,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.runAgain',
     label: 'Run again',
     icon: RefreshCw,
-    group: 'act',
+    group: 'next',
     slot: () => 'secondary',
     when: ({ facts }) => planIn({ facts, statuses: ['consumed', 'superseded'] }),
     blockedReason: ({ facts }) => portBlocked({ facts, id: 'runAgain' }),
@@ -327,7 +322,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.restore',
     label: 'Restore',
     icon: ArchiveRestore,
-    group: 'act',
+    group: 'next',
     slot: () => 'secondary',
     when: ({ facts }) => isStored({ facts }) && isDeleted({ facts }),
     run: ported({
@@ -344,7 +339,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.regenerate',
     label: 'Regenerate',
     icon: RotateCcw,
-    group: 'act',
+    group: 'next',
     when: ({ facts }) => facts.kind === 'report' && isLiveStored({ facts }),
     description: () => 'Write this report again, with a hint if you want',
     blockedReason: ({ facts }) => portBlocked({ facts, id: 'regenerate' }),
@@ -364,7 +359,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.newVariant',
     label: 'New variant',
     icon: RotateCcw,
-    group: 'act',
+    group: 'next',
     when: ({ facts }) => facts.kind === 'wireframe' && isLiveStored({ facts }),
     description: ({ facts }) => wireframeDescription({ artifact: wireframeOf({ facts }) }),
     blockedReason: ({ facts }) => portBlocked({ facts, id: 'newVariant' }),
@@ -387,7 +382,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.stop',
     label: 'Stop',
     icon: Square,
-    group: 'act',
+    group: 'stop',
     slot: () => 'secondary',
     when: ({ facts }) => facts.generation?.canStop === true,
     run: async ({ facts, env }) => {
@@ -403,7 +398,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.retry',
     label: NAMES.retry,
     icon: RotateCcw,
-    group: 'act',
+    group: 'next',
     slot: () => 'secondary',
     when: ({ facts }) => facts.generation?.state === 'unproduced',
     run: async ({ facts, env }) => {
@@ -431,6 +426,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
       }),
     icon: Copy,
     group: 'copy',
+    placement: artifactCopyPlacementOf,
     when: isStored,
     blockedReason: ({ facts }) => portBlocked({ facts, id: 'copySource' }),
     run: ported({
@@ -456,6 +452,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
       }),
     icon: FileDown,
     group: 'copy',
+    placement: artifactCopyPlacementOf,
     when: isStored,
     blockedReason: ({ facts }) => portBlocked({ facts, id: 'saveSource' }),
     run: ported({
@@ -476,8 +473,9 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     id: 'artifact.openInBrowser',
     label: 'Open in browser',
     icon: SquareArrowOutUpRight,
-    group: 'copy',
+    group: 'act',
     slot: ({ facts }) => (facts.kind === 'wireframe' ? 'secondary' : 'menu'),
+    placement: artifactBrowserPlacementOf,
     when: isStored,
     description: ({ facts }) =>
       portOf({ facts, id: 'openInBrowser' })?.description ??
@@ -502,6 +500,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     label: () => revealLabelOf(),
     icon: CONCEPT_ICONS.folderOpen,
     group: 'copy',
+    placement: 'palette',
     when: isStored,
     description: () => 'The copy kept on disk for this artifact',
     blockedReason: ({ facts }) =>
@@ -556,7 +555,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     slot: () => 'inline',
     when: ({ facts }) => isStored({ facts }) && isDeleted({ facts }),
     confirm: ({ facts }) => {
-      const history = runHistoryOf({ facts });
+      const history = planRunHistoryOf({ plan: facts.plan });
       return {
         title: `Delete "${facts.title}" for good?`,
         description:

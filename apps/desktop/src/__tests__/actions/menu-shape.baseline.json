@@ -1,22 +1,4 @@
 {
-  "agent": {
-    "waiting on you": 1,
-    "waiting on you, auto root": 1,
-    "failed": 1,
-    "failed, auto root": 1
-  },
-  "artifact": {
-    "plan ready to run": 1,
-    "plan running": 1,
-    "plan that ran": 1,
-    "plan replaced by a newer one": 1,
-    "plan deleted": 1,
-    "report": 1,
-    "report replaced": 1,
-    "report deleted": 1,
-    "wireframe": 1,
-    "wireframe deleted": 1
-  },
   "hand-built": {
     "features/branch/components/BranchHeader/BranchOverflow.tsx": 1,
     "features/workflows/components/WorkflowStudio/WorkflowEditor/EditorMenu.tsx": 1,

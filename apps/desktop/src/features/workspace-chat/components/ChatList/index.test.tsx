@@ -184,7 +184,7 @@ describe('ChatList', () => {
     expect(ageTokenOf({ time: 'just now' })).toBe('just\u00a0now');
   });
 
-  it('draws no actions on a row; right click opens its menu, with Delete inside it', async () => {
+  it('draws no actions on a row; right click opens its menu, and Delete waits in the archive', async () => {
     await renderList();
     const row = rowOf('lunch');
 
@@ -197,7 +197,8 @@ describe('ChatList', () => {
 
     fireEvent.contextMenu(within(row).getByRole('button', { name: 'Lunch ideas near the office' }));
 
-    expect(await screen.findByRole('menuitem', { name: /Delete/ })).toBeDefined();
+    await screen.findByRole('menuitem', { name: /Archive/ });
+    expect(screen.queryByRole('menuitem', { name: /Delete/ })).toBeNull();
   });
 
   it('archives the idle chats with an undo', async () => {
@@ -287,13 +288,13 @@ describe('ChatList', () => {
     const openMenu = (title: string) =>
       fireEvent.contextMenu(screen.getByRole('button', { name: title }));
 
-    it('opens on right click with the five actions', async () => {
+    it('opens on right click with the four actions of a live chat', async () => {
       await renderList();
 
       openMenu('Where is the consent step?');
 
       const items = screen.getAllByRole('menuitem').map((item) => item.textContent);
-      expect(items).toEqual(['Rename', 'Mark as unread', 'Pin', 'Archive', 'Delete']);
+      expect(items).toEqual(['Rename', 'Pin', 'Mark as unread', 'Archive']);
     });
 
     it('renames in place: Enter saves, Escape cancels', async () => {
@@ -367,39 +368,6 @@ describe('ChatList', () => {
       within(rowOf('lunch')).getByRole('img', { name: 'New reply, unseen' });
     });
 
-    it('asks before deleting and leaves the sessions alone', async () => {
-      const { onDeleted } = await renderList();
-
-      openMenu('Lunch ideas near the office');
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-      screen.getByText('Delete chat?');
-      expect(rowOf('lunch')).not.toBeNull();
-
-      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-      await waitFor(() =>
-        expect(onDeleted).toHaveBeenCalledWith(
-          expect.objectContaining({ removedIds: [chatIdOf({ key: 'lunch' })] }),
-        ),
-      );
-      expect(rowOf('lunch')).toBeNull();
-    });
-
-    it('offers Archive instead in the delete confirm', async () => {
-      const { onArchived } = await renderList();
-
-      openMenu('Lunch ideas near the office');
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Archive instead' }));
-
-      await waitFor(() =>
-        expect(onArchived).toHaveBeenCalledWith(
-          expect.objectContaining({ removedIds: [chatIdOf({ key: 'lunch' })] }),
-        ),
-      );
-      expect(rowOf('lunch')).toBeNull();
-      screen.getByRole('button', { name: /Archived 1/ });
-    });
-
     it('keeps the row, shows no Undo and reports when the archive fails', async () => {
       const reportError = vi.spyOn(useAppStore.getState(), 'reportError');
       const { onArchived } = await renderList();
@@ -410,8 +378,7 @@ describe('ChatList', () => {
       vi.spyOn(holder.backend, 'setArchived').mockRejectedValueOnce(failure);
 
       openMenu('Lunch ideas near the office');
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Archive instead' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Archive' }));
 
       await waitFor(() =>
         expect(reportError).toHaveBeenCalledWith(
@@ -421,28 +388,6 @@ describe('ChatList', () => {
       expect(onArchived).not.toHaveBeenCalled();
       expect(rowOf('lunch')).not.toBeNull();
       expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
-    });
-
-    it('keeps the row and reports when the delete fails', async () => {
-      const reportError = vi.spyOn(useAppStore.getState(), 'reportError');
-      const { onDeleted } = await renderList();
-      const failure = new Error('database is locked');
-      if (holder.backend === null) {
-        throw new Error('no chat backend');
-      }
-      vi.spyOn(holder.backend, 'deleteChats').mockRejectedValueOnce(failure);
-
-      openMenu('Lunch ideas near the office');
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-
-      await waitFor(() =>
-        expect(reportError).toHaveBeenCalledWith(
-          expect.objectContaining({ title: "Couldn't delete the chat", error: failure }),
-        ),
-      );
-      expect(onDeleted).not.toHaveBeenCalled();
-      expect(rowOf('lunch')).not.toBeNull();
     });
   });
 
@@ -507,6 +452,52 @@ describe('ChatList', () => {
         ),
       );
       expect(screen.queryByRole('button', { name: 'Acme webhook signing' })).toBeNull();
+    });
+
+    it('offers Restore and Delete on right click, and asks before it deletes', async () => {
+      const { onDeleted } = await renderList(ARCHIVED);
+
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
+      fireEvent.contextMenu(screen.getByRole('button', { name: 'Acme webhook signing' }));
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+        'Restore',
+        'Delete',
+      ]);
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+      const panel = screen.getByText('Delete chat?').closest('[data-menu-panel]');
+      expect(onDeleted).not.toHaveBeenCalled();
+
+      if (!(panel instanceof HTMLElement)) {
+        throw new Error('the question is not in the menu');
+      }
+      fireEvent.click(within(panel).getByRole('button', { name: 'Delete' }));
+      await waitFor(() =>
+        expect(onDeleted).toHaveBeenCalledWith(
+          expect.objectContaining({ removedIds: [chatIdOf({ key: 'sign' })] }),
+        ),
+      );
+    });
+
+    it('keeps the row and reports when the delete fails', async () => {
+      const reportError = vi.spyOn(useAppStore.getState(), 'reportError');
+      const { onDeleted } = await renderList(ARCHIVED);
+      const failure = new Error('database is locked');
+      if (holder.backend === null) {
+        throw new Error('no chat backend');
+      }
+      vi.spyOn(holder.backend, 'deleteChats').mockRejectedValueOnce(failure);
+
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Acme webhook signing' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete chat' }));
+
+      await waitFor(() =>
+        expect(reportError).toHaveBeenCalledWith(
+          expect.objectContaining({ title: "Couldn't delete the chat", error: failure }),
+        ),
+      );
+      expect(onDeleted).not.toHaveBeenCalled();
+      screen.getByRole('button', { name: 'Acme webhook signing' });
     });
 
     it('deletes every archived chat after one popover confirm', async () => {

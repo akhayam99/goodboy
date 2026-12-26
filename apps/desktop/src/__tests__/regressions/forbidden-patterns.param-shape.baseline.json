@@ -161,7 +161,6 @@
     "apps/desktop/src/features/actions/useActionControls/index.ts": 4,
     "apps/desktop/src/features/actions/useObjectActions/index.ts": 1,
     "apps/desktop/src/features/actions/useObjectMenuTrigger/index.ts": 1,
-    "apps/desktop/src/features/actions/useSelectRequest/index.ts": 2,
     "apps/desktop/src/features/artifacts/artifactActionRuns.ts": 1,
     "apps/desktop/src/features/artifacts/artifactBrief.ts": 1,
     "apps/desktop/src/features/artifacts/artifactConversationAttachment.ts": 1,

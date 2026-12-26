@@ -280,7 +280,7 @@
   "apps/desktop/src/features/workflows/components/WorkflowsPanel/index.test.tsx": 16,
   "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowList/index.test.tsx": 2,
   "apps/desktop/src/features/workspace-chat/components/ChatList/redraw.test.tsx": 1,
-  "apps/desktop/src/features/workspace-chat/components/ChatList/selection.test.tsx": 9,
+  "apps/desktop/src/features/workspace-chat/components/ChatList/selection.test.tsx": 7,
   "apps/desktop/src/features/workspace-chat/components/ChatList/stateNode.test.tsx": 5,
   "apps/desktop/src/features/workspace-chat/components/ChatStudio.test.tsx": 7,
   "apps/desktop/src/features/workspace/components/RepoEntry/index.test.tsx": 10,

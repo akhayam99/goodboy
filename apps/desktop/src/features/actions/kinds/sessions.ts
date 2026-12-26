@@ -1,11 +1,10 @@
-import { Copy, Mail, MailOpen } from '@goodboy/ui/icons';
+import { MailOpen } from '@goodboy/ui/icons';
 import type { Session } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { sessionTitle } from '../../../shared/utils/sessionTitle';
 import { archiveSessions, restoreSessions } from '../../session/sessionArchive';
 import { archiveConfirmOf } from '../../session/archiveConfirmOf';
 import { liveAgentsOf } from '../../../store/runtime/live-work/liveAgentsOf';
-import { unreadTargetOf } from '../../../store/slices/agents/unreadTargetOf';
 import { sessionHasUnread } from '../../../store/slices/session-view/sessionHasUnread';
 import type { ObjectKindDefinition, SessionsActionTarget } from '../types';
 import { lifecyclePortsOf } from './lifecyclePortsOf';
@@ -17,7 +16,6 @@ export type SessionsFacts = {
   readonly archived: ReadonlyArray<Session>;
   readonly runningAgentCount: number;
   readonly unread: ReadonlyArray<Session>;
-  readonly markable: ReadonlyArray<Session>;
 };
 
 const countLabel = ({ verb, count }: { readonly verb: string; readonly count: number }): string =>
@@ -36,14 +34,6 @@ const notArchivedMessage = ({ failed, archivedCount }: NotArchivedParams): strin
   const rest = archivedCount === 1 ? 'The other one is' : `The other ${archivedCount} are`;
   return `Couldn't archive ${names}. ${rest} archived.`;
 };
-
-type MarkLabelParams = {
-  readonly count: number;
-  readonly verb: string;
-};
-
-const markLabel = ({ count, verb }: MarkLabelParams): string =>
-  count === 1 ? `Mark as ${verb}` : `Mark ${count} as ${verb}`;
 
 export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsFacts> = {
   noun: 'sessions',
@@ -66,29 +56,13 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
         0,
       ),
       unread: active.filter((session) => sessionHasUnread({ state, sessionId: session.id })),
-      markable: active.filter(
-        (session) =>
-          !sessionHasUnread({ state, sessionId: session.id }) &&
-          unreadTargetOf({ state, sessionId: session.id }) !== null,
-      ),
     };
   },
   actions: [
     {
-      id: 'sessions.copyTitles',
-      label: 'Copy titles',
-      icon: Copy,
-      group: 'copy',
-      placement: 'palette',
-      when: () => true,
-      run: ({ facts, env }) =>
-        env.copyText({
-          text: facts.sessions.map((session) => sessionTitle({ session })).join('\n'),
-        }),
-    },
-    {
       id: 'sessions.markRead',
-      label: ({ facts }) => markLabel({ count: facts.unread.length, verb: 'read' }),
+      label: ({ facts }) =>
+        facts.unread.length === 1 ? 'Mark as read' : `Mark ${facts.unread.length} as read`,
       shortLabel: () => 'Mark as read',
       icon: MailOpen,
       group: 'act',
@@ -96,20 +70,6 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
       when: ({ facts }) => facts.unread.length > 0,
       run: ({ facts, env }) =>
         env.getState().markSessionsRead({ sessionIds: facts.unread.map((session) => session.id) }),
-    },
-    {
-      id: 'sessions.markUnread',
-      label: ({ facts }) => markLabel({ count: facts.markable.length, verb: 'unread' }),
-      shortLabel: () => 'Mark as unread',
-      icon: Mail,
-      group: 'act',
-      placement: 'palette',
-      when: ({ facts }) => facts.markable.length > 0,
-      run: async ({ facts, env }) => {
-        for (const session of facts.markable) {
-          await env.getState().markSessionUnread({ sessionId: session.id });
-        }
-      },
     },
     {
       id: 'sessions.archive',

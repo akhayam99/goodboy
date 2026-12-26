@@ -42,7 +42,6 @@ import type { ProjectAskFacts } from './kinds/projectAsk';
 import type { CheckRunFacts } from './kinds/checkRun';
 import type { FixRunFacts } from './kinds/fixRun';
 import type { DecisionFacts } from './kinds/decision';
-import type { WorkspaceFacts } from './kinds/workspace';
 import type { ItemFacts } from './kinds/item';
 import type { AppStore } from '../../store/store';
 import type { ShowToast } from '../../shared/components/Toast';
@@ -51,11 +50,9 @@ import type { RemoteHostKind } from '../../shared/utils/remoteHost';
 import type { AgentKind } from '../session/agent-kind';
 import type { SessionSuggestion } from '../suggestions/types';
 
-export const ACTION_GROUPS = ['open', 'act', 'copy', 'danger'] as const;
+export const ACTION_GROUPS = ['next', 'open', 'act', 'copy', 'stop', 'danger'] as const;
 
 export type ActionGroup = (typeof ACTION_GROUPS)[number];
-
-export type ActionSubmenu = 'open' | 'copy';
 
 const ACTION_SLOTS = [
   'primary',
@@ -145,7 +142,7 @@ export type ActionPlacement = 'everywhere' | 'palette';
 export type ReadNeed = 'git' | 'host' | 'hostSettled' | 'record';
 
 export type ActionViewing = {
-  readonly kind: 'artifact' | 'agent' | 'selection';
+  readonly kind: 'artifact' | 'agent';
   readonly id: string;
 };
 
@@ -177,7 +174,6 @@ export type ActionRunOutcome = 'done' | 'unchanged';
 export type ActionDefinition<F> = {
   readonly id: string;
   readonly label: string | ((params: FactsParams<F>) => string);
-  readonly menuLabel?: string | ((params: FactsParams<F>) => string);
   readonly isInputFirst?: boolean;
   readonly placement?: ActionPlacement | ((params: FactsParams<F>) => ActionPlacement);
   readonly shortLabel?: (params: FactsParams<F>) => string;
@@ -186,7 +182,6 @@ export type ActionDefinition<F> = {
   readonly iconOf?: (params: FactsParams<F>) => IconGlyph;
   readonly iconClassName?: string;
   readonly group: ActionGroup;
-  readonly submenu?: ActionSubmenu;
   readonly shortcut?: ShortcutId;
   readonly preview?: (params: FactsParams<F>) => ActionPreview | null;
   readonly description?: (params: FactsParams<F>) => string | null;
@@ -224,6 +219,7 @@ export type ObjectKindDefinition<T, F> = {
 
 export type ReadingAction = {
   readonly id: string;
+  readonly placement: ActionPlacement;
   readonly group: ActionGroup;
   readonly slot: ActionSlot;
 };
@@ -231,14 +227,12 @@ export type ReadingAction = {
 export type ResolvedAction = {
   readonly id: string;
   readonly label: string;
-  readonly menuLabel?: string;
   readonly placement?: ActionPlacement;
   readonly shortLabel: string;
   readonly ariaLabel: string | null;
   readonly icon: IconGlyph;
   readonly iconClassName: string | null;
   readonly group: ActionGroup;
-  readonly submenu?: ActionSubmenu;
   readonly slot: ActionSlot;
   readonly isSecondary?: boolean;
   readonly pendingLabel: string | null;
@@ -253,12 +247,6 @@ export type ResolvedAction = {
   readonly choices: ReadonlyArray<ActionChoice> | null;
   readonly isBusy: boolean;
 };
-
-type ActionListParams = {
-  readonly actions: ReadonlyArray<ResolvedAction>;
-};
-
-export type ActionListOf = (params: ActionListParams) => ReadonlyArray<string>;
 
 export type SessionActionTarget = {
   readonly kind: 'session';
@@ -511,11 +499,6 @@ export type DecisionActionTarget = {
   readonly facts: DecisionFacts;
 };
 
-export type WorkspaceActionTarget = {
-  readonly kind: 'workspace';
-  readonly facts: WorkspaceFacts;
-};
-
 export type ItemActionTarget = {
   readonly kind: 'item';
   readonly facts: ItemFacts;
@@ -662,7 +645,6 @@ export type ObjectTarget =
   | CheckRunActionTarget
   | FixRunActionTarget
   | DecisionActionTarget
-  | WorkspaceActionTarget
   | ItemActionTarget
   | ReviewActionTarget
   | ReviewCommentActionTarget

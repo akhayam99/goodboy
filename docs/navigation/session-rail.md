@@ -117,7 +117,8 @@ how many agents still run, from `runningAgentCountOf`, and that they keep
 running). The `⋯`, the board card's right click menu, the palette and ⌘⇧A ask the
 same way: `SessionArchiveBridge` anchors the ⌘⇧A confirm at the window corner, the
 `⋯` anchors it to itself (`ArmedActionPopover`), and Undo on the toast restores.
-Delete asks with the registry's delete confirm ("Delete session?").
+Delete asks with the registry's delete confirm ("Delete session?"), and works only on an
+archived or an empty session. ⌘⇧⌫ on any other says "Archive it first", with Archive.
 
 ### Rename in place
 
@@ -306,9 +307,6 @@ board card's menu, `⌘K`, every session menu).
   of `{ id, at }`), written by compare and swap with one retry so two windows never
   drop each other's pin, read on workspace open and window focus, and pruned of
   deleted sessions on read (`store/slices/session-pins`).
-- **Move up** and **Move down** (`session.pinnedUp`, `session.pinnedDown`) reorder
-  a pin from the card menu and `⌘K` while it can move; `movePin` swaps two
-  neighbours' `at` through the same compare and swap.
 - **Pin by drag.** A sidebar row (`PinnedSessionRow`, pinned or open) drags onto **Pinned** to pin
   at that place, inside it to reorder, and onto the **Sessions** section to unpin. The drop line is
   the `insert` mark of `@goodboy/ui/drop-marks`, unpinning draws the `landing` stroke over the

@@ -631,8 +631,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'session.delete',
-    lands: async () =>
-      expect(await screen.findByRole('dialog', { name: /^Delete .+\?$/ })).toBeDefined(),
+    lands: async () => expect(await screen.findByText('Archive it first')).toBeDefined(),
   }),
   keyRow({
     id: 'lens.overview',

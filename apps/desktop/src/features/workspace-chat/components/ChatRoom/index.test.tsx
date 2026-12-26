@@ -54,6 +54,7 @@ const { store, summarize } = vi.hoisted(() => ({
     retryQueuedChatMessage: vi.fn(async () => undefined),
     drainChatQueue: vi.fn(async () => undefined),
     stopChatReply: vi.fn(async () => undefined),
+    unreadChatIds: new Array<string>(),
     setChatModel: vi.fn(async () => undefined),
     createSession: vi.fn(async (_input: Record<string, unknown>) => ({
       session: { id: 'session-new' },

@@ -15,6 +15,7 @@ export const readingActionsOf = <F>({
     .filter((definition) => readStateOf({ needs: definition.readNeeds, reads }) === 'waiting')
     .map((definition) => ({
       id: definition.id,
+      placement: typeof definition.placement === 'string' ? definition.placement : 'everywhere',
       group: definition.group,
       slot: definition.readingSlot ?? 'menu',
     }));

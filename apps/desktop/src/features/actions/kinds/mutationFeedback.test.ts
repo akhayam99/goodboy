@@ -97,7 +97,6 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
       'session.moveBelow',
       'session.moveLeft',
       'session.moveRight',
-      'sessions.markUnread',
       'task.moveTo',
       'task.takeOff',
       'task.unlink',

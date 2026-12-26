@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AgentId } from '@goodboy/types';
 import { agentPlace } from '../../../store';
-import { type Row, WAIT, click, settle, shownAll, useAppStore } from './harness';
+import { type Row, WAIT, click, settle, shownAll, useAppStore, archiveSession } from './harness';
 import {
   PREVIEW,
   SEEDS,
@@ -50,10 +50,11 @@ const headerPush = (): HTMLElement => {
 
 export const HEADERS_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'headers: Delete session lives in the session menu and confirms in a popover',
+    name: 'headers: Delete lives in the menu of an archived session and confirms in a popover',
     covers: [],
-    open: async () => {
+    open: async (ctx) => {
       await settle();
+      archiveSession({ sessionId: ctx.sessionId });
       const more = await screen.findByRole('button', { name: 'More session actions' }, WAIT);
       expect(document.querySelector('[data-session-foot]')).toBeNull();
       await click(more);

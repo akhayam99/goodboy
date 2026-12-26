@@ -43,10 +43,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.diff':
     'Open the diff of a session: show me the changes. For the diff of this branch use mount.openDiff.',
   'session.refresh': 'Reload a session from disk and git to resync its state.',
-  'session.pinnedUp':
-    'Move the pinned session on screen one place up: move the pinned one up is {"spoken":"this"}.',
-  'session.pinnedDown':
-    'Move the pinned session on screen one place down: move the pinned one down is "this".',
   'session.maximize':
     'Full screen for a session: it fills the stage; offered when it is on stage and not maximized.',
   'session.closePane': 'Close this pane of the split stage, without archiving its session.',

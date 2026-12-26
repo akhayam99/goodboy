@@ -1,6 +1,6 @@
 import type { ResolvedAction } from './types';
 
-export const MAX_OVERFLOW_ROWS = 5;
+export const MAX_OVERFLOW_ROWS = 6;
 
 type Params = {
   readonly actions: ReadonlyArray<ResolvedAction>;

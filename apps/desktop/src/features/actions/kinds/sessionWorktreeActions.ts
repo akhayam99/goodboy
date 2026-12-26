@@ -1,5 +1,4 @@
 import type { MountId, SessionProjectMount } from '@goodboy/types';
-import { NAMES } from '../../../shared/utils/names';
 import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
 import { ALL_CHOICES_ID, type ActionChoice, type ActionDefinition } from '../types';
@@ -130,7 +129,6 @@ export const SESSION_WORKTREE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFac
   {
     id: 'session.openWorktreeTerminal',
     ...VERBS.openInTerminal,
-    menuLabel: NAMES.terminal,
     group: 'open',
     placement: 'palette',
     when: ({ facts }) => !facts.isArchived && worktreesOf({ facts }).length > 0,

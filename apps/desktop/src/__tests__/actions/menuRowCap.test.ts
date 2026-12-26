@@ -79,7 +79,7 @@ describe('one menu list per object kind holds six rows at most, in every state',
     expect(isFlat({ entries })).toBe(true);
   });
 
-  it('a running session beside another one keeps Open beside, six rows in all', () => {
+  it('a running session beside another one keeps Open beside, within six rows', () => {
     const running = SESSION_STATES.find(([state]) => state === 'running')?.[1] ?? null;
     if (running === null) {
       throw new Error('the running state is gone');
@@ -94,7 +94,7 @@ describe('one menu list per object kind holds six rows at most, in every state',
       entry.kind === 'item' ? [entry.label] : [],
     );
 
-    expect(labels).toHaveLength(MAX_MENU_ROWS);
+    expect(labels).toHaveLength(5);
     expect(labels).toContain('Open beside');
     expect(labels).toContain('Stop all running agents (1)');
   });

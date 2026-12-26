@@ -5,6 +5,7 @@ import type { ChatSummary, SessionId } from '@goodboy/types';
 import type { ChatSessions } from '../../hooks/useChatSessions';
 import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { ChatHeaderMenu } from './ChatHeaderMenu';
+import { ChatHeaderTitle } from './ChatHeaderTitle';
 import { ChatSessionsChip } from './ChatSessionsChip';
 
 type Props = {
@@ -32,7 +33,13 @@ export const ChatHeader = ({
         <PageHeader
           page="chat"
           animationClassName=""
-          title={<TruncatedText>{title}</TruncatedText>}
+          title={
+            chat === null ? (
+              <TruncatedText>{title}</TruncatedText>
+            ) : (
+              <ChatHeaderTitle key={chat.id} chat={chat} title={title} />
+            )
+          }
           actions={
             <>
               {linked.stage === null || linked.entries.length < 2 ? null : (

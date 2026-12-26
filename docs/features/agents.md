@@ -80,7 +80,7 @@ An agent that you stopped, or a restart stopped, stays under **Idle** as **Stopp
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Rename** and **Delete agent**. Right click lists the same rows. It adds **Open agent**, **Message this agent**, **Stop** and **Change model** when they apply. The other verbs are in the command palette: **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead**, **Mark finished** and **Copy name**. The model control stays on the page.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Change model**, **Rename**, **Stop** while it works and **Delete agent**. Right click on the agent lists the same rows. On the page the model has its own control, so the menu leaves it out. The other verbs are in Search or run: **Open agent**, **Message this agent**, **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead** and **Mark finished**.
 
 Delete asks first and says what goes. The chat can't be brought back, and commits stay. On a Lead it reads "Delete this run?" and counts the agents that stop with it.
 

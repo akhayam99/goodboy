@@ -30,7 +30,7 @@ A session opens on its Overview, with its title, **New** and **⋯** above the p
 
 - The **Context** tab holds a **Projects** card that folds each folder and branch, and a **Linked** card with the work linked to it.
 - Click a branch's pull request icon to open its Branch page, with the tabs **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**.
-- The **⋯** menu has **Ask about this session**, **Pin session**, **Refresh session**, **Archive** and **Delete**.
+- The **⋯** menu has **Rename**, **Pin session**, **Archive** and, while an agent works, a stop.
 
 A branch, an artifact or a run has one back button in place of the tabs. It names the page it opens, and **Esc** does the same.
 

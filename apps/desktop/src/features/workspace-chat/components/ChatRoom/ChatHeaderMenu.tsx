@@ -5,6 +5,7 @@ import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRec
 import { offerArchiveUndo } from '../../offerArchiveUndo';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
 import type { ObjectTarget } from '../../../actions/types';
+import { chatHeadAnchorOf } from './chatHeadAnchorOf';
 
 type FailureParams = {
   readonly title: string;
@@ -19,6 +20,11 @@ type Props = {
 export const ChatHeaderMenu = ({ chat, onRemoved }: Props) => {
   const deleteChats = useAppStore((state) => state.deleteChats);
   const archiveChats = useAppStore((state) => state.archiveChats);
+  const restoreChats = useAppStore((state) => state.restoreChats);
+  const pinChat = useAppStore((state) => state.pinChat);
+  const markChatRead = useAppStore((state) => state.markChatRead);
+  const markChatUnread = useAppStore((state) => state.markChatUnread);
+  const isUnread = useAppStore((state) => state.unreadChatIds.includes(chat.id));
   const showToast = useShowToast();
   const { id: chatId, workspaceId, title } = chat;
 
@@ -56,16 +62,38 @@ export const ChatHeaderMenu = ({ chat, onRemoved }: Props) => {
     onRemoved();
   };
 
+  const restore = async (): Promise<void> => {
+    try {
+      await restoreChats({ workspaceId, chatIds: [chatId] });
+    } catch (error) {
+      reportFailure({ title: "Couldn't restore the chat", error });
+    }
+  };
+
+  const togglePin = async (): Promise<void> => {
+    const isPinned = chat.pinnedAt === null;
+    try {
+      await pinChat({ chatId, isPinned });
+    } catch (error) {
+      reportFailure({
+        title: isPinned ? "Couldn't pin the chat" : "Couldn't unpin the chat",
+        error,
+      });
+    }
+  };
+
   const target: ObjectTarget = {
     kind: 'chat',
     facts: {
       chatId,
       title,
       isPinned: chat.pinnedAt !== null,
-      isUnread: false,
-      onToggleUnread: () => undefined,
-      onTogglePin: () => undefined,
+      isUnread,
+      isArchived: chat.archivedAt !== null,
+      onToggleUnread: () => (isUnread ? markChatRead({ chatId }) : markChatUnread({ chatId })),
+      onTogglePin: () => void togglePin(),
       onArchive: () => void archive(),
+      onRestore: () => void restore(),
       onDelete: remove,
     },
   };
@@ -74,7 +102,7 @@ export const ChatHeaderMenu = ({ chat, onRemoved }: Props) => {
     <ObjectOverflowMenu
       target={target}
       label="Chat actions"
-      only={chat.archivedAt === null ? ['chat.archive', 'chat.delete'] : ['chat.delete']}
+      anchorKey={chatHeadAnchorOf({ chatId })}
     />
   );
 };

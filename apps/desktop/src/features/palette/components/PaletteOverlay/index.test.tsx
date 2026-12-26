@@ -229,7 +229,13 @@ describe('PaletteOverlay, the commands mode', () => {
 
   it('morphs Delete into an inline confirm and deletes only after the confirm', () => {
     const deleteTask = vi.fn(async () => undefined);
-    useAppStore.setState({ deleteTask } as never);
+    useAppStore.setState({
+      deleteTask,
+      sessionPhaseRuns: { [PAYOUT]: [] },
+      sessionArtifacts: { [PAYOUT]: [] },
+      sessionProjectMounts: { [PAYOUT]: [] },
+      sessionBranches: {},
+    } as never);
     const { input, onClose } = openIn(PAYOUT);
     type(input, 'delete');
 

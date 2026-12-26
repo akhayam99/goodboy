@@ -40,6 +40,7 @@ export const NOTIFICATION_KIND: ObjectKindDefinition<NotificationActionTarget, N
         shortLabel: ({ facts }) => facts.open?.label ?? 'Open',
         icon: SquareArrowOutUpRight,
         group: 'open',
+        placement: 'palette',
         when: ({ facts }) => facts.open !== null,
         run: ({ facts }) => facts.open?.run(),
       },
@@ -82,7 +83,7 @@ export const NOTIFICATION_KIND: ObjectKindDefinition<NotificationActionTarget, N
         label: 'Copy text',
         icon: Copy,
         group: 'copy',
-        when: () => true,
+        when: canReport,
         run: ({ facts, env }) => env.copyText({ text: textOf({ facts }) }),
       },
       {

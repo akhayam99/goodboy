@@ -33,7 +33,7 @@ export const MEETING_KIND: ObjectKindDefinition<MeetingActionTarget, MeetingFact
       id: 'meeting.copy',
       label: 'Copy meeting',
       icon: Copy,
-      group: 'copy',
+      group: 'next',
       when: ({ facts }) => facts.canCopy,
       run: ({ facts, env }) => env.copyText({ text: facts.markdownOf() }),
     },

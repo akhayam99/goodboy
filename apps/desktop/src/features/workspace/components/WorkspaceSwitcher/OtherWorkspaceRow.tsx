@@ -11,7 +11,6 @@ import { WorkspaceAttentionMark } from '../WorkspaceAttentionMark';
 import { shortcutGlyphs, type ShortcutId } from '../../../../shared/keyboard/registry';
 import { useWorkspaceWindowState } from './useWorkspaceWindowState';
 import { WorkspaceTile } from './WorkspaceTile';
-import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 
 type Props = {
   readonly workspace: Workspace;
@@ -47,16 +46,9 @@ export const OtherWorkspaceRow = ({
       ? `Switch to ${workspace.name}`
       : `Switch to ${workspace.name}, ${needYouWords({ count: attention.count })}`;
 
-  const menu = useObjectMenuTrigger({
-    target: { kind: 'workspace', facts: { name: workspace.name, onOpen, onOpenNewWindow } },
-    anchorKey: `workspace-row:${workspace.id}`,
-  });
-
   return (
     <div
       data-workspace-row={workspace.name}
-      onContextMenu={menu.onContextMenu}
-      onKeyDown={menu.onKeyDown}
       className={cn(
         'flex min-w-0 items-center gap-1 rounded-md pr-1',
         highlighted ? 'bg-hover' : 'hover:bg-hover',

@@ -47,6 +47,7 @@ export const MESSAGE_KIND: ObjectKindDefinition<MessageActionTarget, MessageFact
       label: NAMES.openAgent,
       icon: CONCEPT_ICONS.agents,
       group: 'open',
+      placement: 'palette',
       when: ({ facts, viewing }) =>
         facts.hasComposer && !(viewing?.kind === 'agent' && viewing.id === facts.agentId),
       run: ({ facts, env }) => {
