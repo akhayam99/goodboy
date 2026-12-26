@@ -482,6 +482,9 @@ describe('what the Projects card did, on Branches', () => {
       ).toEqual(expect.arrayContaining([mount.mountId, ledgerMount.mountId])),
     );
     expect(useAppStore.getState().rebaseAllRuns[sessionId]?.branches).toHaveLength(2);
+    await waitFor(() =>
+      expect(useAppStore.getState().rebaseAllRuns[sessionId]?.phase).not.toBe('running'),
+    );
   });
 
   it('leaves the offer to Next when Next holds it, and still tells the progress', async () => {
