@@ -96,7 +96,7 @@ workspace or a failure says why and offers Open workspace projects.
 
 **New branch** stands beside it (`NewBranchButton`): one press with one project, a
 menu of the projects with more. It is also in the menu of a branch, under its project,
-with **Worktrees** and **Close branch and unmount** (`project.closeAndDetach`). That
+with **Worktrees** and **Close branch and remove from session** (`project.closeAndDetach`). That
 act asks first, removes a clean folder and keeps every folder with work in it. Once the
 branches are closed the menu says **Unmount**. `ProjectPopovers` hosts the forms, one
 set per project of the session, so the registry verb (`project.newBranch`) opens the

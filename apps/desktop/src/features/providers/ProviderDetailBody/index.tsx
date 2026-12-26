@@ -18,7 +18,7 @@ import { ProviderConnect } from '../components/ProviderConnect';
 import { AccountGroup } from '../components/ProviderStudio/ProviderPage/AccountGroup';
 import { CliGroup } from '../components/ProviderStudio/ProviderPage/AccountGroup/CliGroup';
 import { McpGroup } from '../components/ProviderStudio/ProviderPage/McpGroup';
-import { ModelsGroup } from '../components/ProviderStudio/ProviderPage/ModelsGroup';
+import { ModelsLine } from '../components/ProviderStudio/ProviderPage/ModelsLine';
 import { ProviderAttentionNotice } from '../components/ProviderStudio/ProviderPage/ProviderAttentionNotice';
 import { ProviderHealthNotice } from '../components/ProviderStudio/ProviderPage/ProviderHealthNotice';
 import { UsageGroup } from '../components/ProviderStudio/ProviderPage/UsageGroup';
@@ -33,7 +33,6 @@ type Props = {
   readonly info: ProviderDisplayInfo;
   readonly shouldAutoConnect: boolean;
   readonly shouldAutoUpdate: boolean;
-  readonly isModelsFocused: boolean;
   readonly isUsageFocused?: boolean;
   readonly workspaceId: WorkspaceId | null;
   readonly page?: FramePage;
@@ -45,7 +44,6 @@ export const ProviderDetailBody = ({
   info,
   shouldAutoConnect,
   shouldAutoUpdate,
-  isModelsFocused,
   isUsageFocused = false,
   page,
   animationClassName,
@@ -123,7 +121,7 @@ export const ProviderDetailBody = ({
       {hasDetectedCli && !isReady ? <CliGroup info={info} autoUpdate={shouldAutoUpdate} /> : null}
       {isReady ? <UsageGroup providerId={id} billing={isApi ? 'token' : 'plan'} /> : null}
       {isReady ? <MonthlyLimit providerId={id} /> : null}
-      {isReady ? <ModelsGroup providerId={id} isFocused={isModelsFocused} /> : null}
+      {isReady ? <ModelsLine providerId={id} /> : null}
       {isReady || isApi ? (
         <AccountGroup
           info={info}

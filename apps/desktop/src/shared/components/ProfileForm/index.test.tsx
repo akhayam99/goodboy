@@ -70,7 +70,7 @@ describe('ProfileForm', () => {
   it('adds a free topic on Enter without a suggestion list', () => {
     const onCommit = vi.fn();
     render(<Harness onCommit={onCommit} />);
-    const input = screen.getByRole('combobox', { name: 'Explain more when it touches' });
+    const input = screen.getByRole('combobox', { name: 'Explain more about' });
 
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: 'Kubernetes' } });
@@ -85,14 +85,14 @@ describe('ProfileForm', () => {
   it('commits the text fields when they lose focus', () => {
     const onCommit = vi.fn();
     render(<Harness onCommit={onCommit} />);
-    const rules = screen.getByLabelText('How agents should work with you');
+    const work = screen.getByLabelText('What you work on');
 
-    fireEvent.change(rules, { target: { value: 'Ask before touching migrations.' } });
+    fireEvent.change(work, { target: { value: 'Settlement and the ledger schema.' } });
     expect(onCommit).not.toHaveBeenCalled();
-    fireEvent.blur(rules);
+    fireEvent.blur(work);
 
     expect(onCommit).toHaveBeenLastCalledWith(
-      expect.objectContaining({ workingRules: 'Ask before touching migrations.' }),
+      expect.objectContaining({ aboutWork: 'Settlement and the ledger schema.' }),
     );
   });
 

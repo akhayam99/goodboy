@@ -14,8 +14,8 @@ vi.mock('./UsageGroup', () => ({
     <section aria-label={`Usage for ${providerId}`} />
   ),
 }));
-vi.mock('./ModelsGroup', () => ({
-  ModelsGroup: () => <section aria-label="Models" />,
+vi.mock('./ModelsLine', () => ({
+  ModelsLine: () => <section aria-label="Models" />,
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -107,7 +107,6 @@ describe('a provider that cannot be checked', () => {
       <ProviderDetailBody
         info={info({ connection: 'connected' })}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -124,7 +123,6 @@ describe('a provider that cannot be checked', () => {
       <ProviderDetailBody
         info={info({ connection: 'cannot_check' })}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -140,7 +138,6 @@ describe('a provider that cannot be checked', () => {
       <ProviderDetailBody
         info={info({ connection: 'connected' })}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -167,7 +164,6 @@ describe('a provider that refuses runs while its probe says connected', () => {
       <ProviderDetailBody
         info={info({ connection: 'connected' })}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -190,7 +186,6 @@ describe('a provider that refuses runs while its probe says connected', () => {
       <ProviderDetailBody
         info={info({ connection: 'connected' })}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -211,7 +206,6 @@ describe('the page meta', () => {
       <ProviderDetailBody
         info={info({ connection: 'connected' })}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -228,7 +222,6 @@ describe('the page meta', () => {
       <ProviderDetailBody
         info={info({ connection: 'connected' })}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,

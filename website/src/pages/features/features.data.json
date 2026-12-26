@@ -617,7 +617,7 @@
         },
         {
           "title": "Answers read aloud",
-          "text": "Turn on Reply voice in Settings and Fido reads aloud the answers to what you say, with a voice that runs on your Mac.",
+          "text": "Turn on Read answers aloud in Settings and Fido reads aloud the answers to what you say, with a voice that runs on your Mac.",
           "group": "Voice control",
           "also": "answers read aloud"
         },
@@ -1391,7 +1391,7 @@
           "also": "revisions"
         },
         {
-          "title": "Save a copy and New variant",
+          "title": "Save as and Draw again",
           "text": "Export a wireframe as a folder of pages, or redraw it at the other fidelity.",
           "group": "Plans, reports and wireframes",
           "also": "variants"
@@ -1759,7 +1759,7 @@
           "shown": true
         },
         {
-          "title": "Repository agent config",
+          "title": "Trusted repositories",
           "text": "A repository's agent settings, hooks and tool servers load only after you trust them, and ask again when they change. A fork's branch never loads them.",
           "group": "Security, backup and updates",
           "also": "repository trust"

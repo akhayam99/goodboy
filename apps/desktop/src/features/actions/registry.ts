@@ -20,7 +20,6 @@ import { LINK_KIND } from './kinds/link';
 import { CHECK_RUN_KIND } from './kinds/checkRun';
 import { FIX_RUN_KIND } from './kinds/fixRun';
 import { DECISION_KIND } from './kinds/decision';
-import { WORKSPACE_KIND } from './kinds/workspace';
 import { ITEM_KIND } from './kinds/item';
 import { PLAN_PART_KIND } from './kinds/planPart';
 import { QUESTION_KIND } from './kinds/question';
@@ -31,6 +30,10 @@ import { NEW_FORM_KIND } from './kinds/newForm';
 import { TASK_LIST_KIND } from './kinds/taskList';
 import { MAIL_KIND } from './kinds/mail';
 import { VOICE_CHAT_KIND } from './kinds/voiceChat';
+import { EVENT_KIND } from './kinds/event';
+import { WORKSPACE_PAGE_KIND } from './kinds/workspacePage';
+import { MODEL_KIND } from './kinds/model';
+import { WORKFLOW_KIND } from './kinds/workflow';
 import { WORKFLOW_LIST_KIND } from './kinds/workflowList';
 import { NOTIFICATIONS_KIND } from './kinds/notifications';
 import { NOTIFICATION_KIND } from './kinds/notification';
@@ -244,6 +247,14 @@ const bindKind = ({ state, target }: TargetParams): BoundObject | null => {
       return bind({ definition: MAIL_KIND, state, target });
     case 'voice':
       return bind({ definition: VOICE_CHAT_KIND, state, target });
+    case 'event':
+      return bind({ definition: EVENT_KIND, state, target });
+    case 'workspacePage':
+      return bind({ definition: WORKSPACE_PAGE_KIND, state, target });
+    case 'model':
+      return bind({ definition: MODEL_KIND, state, target });
+    case 'workflow':
+      return bind({ definition: WORKFLOW_KIND, state, target });
     case 'workflowList':
       return bind({ definition: WORKFLOW_LIST_KIND, state, target });
     case 'notifications':
@@ -270,8 +281,6 @@ const bindKind = ({ state, target }: TargetParams): BoundObject | null => {
       return bind({ definition: FIX_RUN_KIND, state, target });
     case 'decision':
       return bind({ definition: DECISION_KIND, state, target });
-    case 'workspace':
-      return bind({ definition: WORKSPACE_KIND, state, target });
     case 'item':
       return bind({ definition: ITEM_KIND, state, target });
     case 'review':

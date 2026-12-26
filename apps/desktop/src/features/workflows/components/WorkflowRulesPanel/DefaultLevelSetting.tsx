@@ -1,6 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { SettingRow } from '../../../settings/settingRow';
+import { LEVEL_COPY } from '../../../auto/level/levelCopy';
 import { LevelChip } from '../../../auto/level/LevelChip';
 import { LevelUpgradeNotice } from '../../../auto/level/LevelUpgradeNotice';
 import { useStopsLevel } from '../../hooks/useStopsLevel';
@@ -17,7 +18,7 @@ export const DefaultLevelSetting = ({ workspaceId }: Props) => {
     <SettingRow
       label={LEVEL_SETTING_COPY.label}
       rowKey="stops-for-ok"
-      help={LEVEL_SETTING_COPY.help}
+      help={LEVEL_COPY[level].help}
     >
       <LevelChip
         value={level}
@@ -25,6 +26,7 @@ export const DefaultLevelSetting = ({ workspaceId }: Props) => {
         pullRequestFrom={pullRequestFrom}
         isDisabled={isBusy}
         hasShortcut={false}
+        isNameShown
         notice={<LevelUpgradeNotice workspaceId={workspaceId} />}
         onPick={({ next }) => void pick({ next })}
       />

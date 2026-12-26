@@ -56,9 +56,9 @@ describe('shortcutRows', () => {
     expect(ids).toEqual(expect.arrayContaining(['review.next', 'diff.fileDown']));
   });
 
-  it('keeps quiet when the same keys act in another place, like a new chat in the chat', () => {
+  it('keeps quiet when the same keys act in another place, like a new workspace on the first page', () => {
     const row = shortcutDomainRows({ domain: 'sessions' }).find(
-      (entry) => entry.first === 'session.new' || entry.first === 'overview.newHere',
+      (entry) => entry.first === 'session.new',
     );
 
     expect(row?.also).toEqual([]);

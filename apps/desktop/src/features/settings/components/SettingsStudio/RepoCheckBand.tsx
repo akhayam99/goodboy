@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Band, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
+import { Band, Switch } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { SETTING_REPO_CHECK_MINUTES } from '../../settings';
 import {
@@ -8,33 +8,31 @@ import {
 } from '../../../workspace/repoCheckMinutesOf';
 import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useAppSettingSave } from '../../hooks/useAppSettingSave';
+import { SWITCH_SETTING, type SwitchValue } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 
-const HELP = 'How often the check runs. Your files stay as they are.';
-
-const INTERVAL_OPTIONS: ReadonlyArray<SegmentedTabOption<string>> = [
-  { value: '0', label: 'Off' },
-  { value: '5', label: '5 min' },
-  { value: '15', label: '15 min' },
-  { value: '30', label: '30 min' },
-];
-
-type ValueParams = {
-  readonly value: string;
+type MinutesParams = {
+  readonly minutes: number;
 };
 
-const intervalLabelOf = ({ value }: ValueParams): string =>
-  INTERVAL_OPTIONS.find((option) => option.value === value)?.label ?? `${value} min`;
+const helpOf = ({ minutes }: MinutesParams): string =>
+  minutes === 0
+    ? 'Only when you ask for it.'
+    : `Every ${minutes} minutes. Your files stay as they are.`;
+
+const encode = ({ value: isOn }: SwitchValue): string =>
+  String(isOn ? DEFAULT_REPO_CHECK_MINUTES : 0);
 
 export const RepoCheckBand = () => {
   const raw = useAppStore((state) => state.settings[SETTING_REPO_CHECK_MINUTES]);
   const loadSetting = useAppStore((state) => state.loadSetting);
   const reportError = useAppStore((state) => state.reportError);
+  const minutes = repoCheckMinutesOf({ value: raw });
   const save = useAppSettingSave({
     settingKey: SETTING_REPO_CHECK_MINUTES,
-    saved: String(repoCheckMinutesOf({ value: raw })),
-    encode: ({ value }) => value,
-    display: intervalLabelOf,
+    saved: minutes > 0,
+    encode,
+    display: SWITCH_SETTING.display,
     failureTitle: "Couldn't save how often to check the repositories",
   });
 
@@ -57,17 +55,15 @@ export const RepoCheckBand = () => {
         <SettingRow
           label="Look for new commits"
           rowKey="check-origin"
-          help={HELP}
-          isChanged={save.value !== String(DEFAULT_REPO_CHECK_MINUTES)}
-          onReset={() => void save.save({ value: String(DEFAULT_REPO_CHECK_MINUTES) })}
+          help={helpOf({ minutes })}
+          isChanged={!save.value}
+          onReset={() => void save.save({ value: true })}
           save={save}
         >
-          <SegmentedTabs
-            size="sm"
-            ariaLabel="Look for new commits every"
-            value={save.value}
-            options={INTERVAL_OPTIONS}
-            onChange={(next) => void save.save({ value: next })}
+          <Switch
+            ariaLabel="Look for new commits"
+            checked={save.value}
+            onChange={(isOn) => void save.save({ value: isOn })}
           />
         </SettingRow>
       </div>

@@ -48,6 +48,7 @@ import { RebaseAllCard } from '../../../history/RebaseAllCard';
 import { useRebaseStatuses } from '../../../history/useRebaseStatuses';
 import { SessionOverviewPane } from '../SessionOverviewPane';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
+import { MOUNT_PUT_TASK_EVENT, mountEventName } from '../../../../features/actions/kinds/mount';
 import { runObjectAction } from '../../../../features/actions/registry';
 
 let useAppStore: StoryStore;
@@ -666,14 +667,20 @@ describe('what the Projects card did, on Branches', () => {
     expect(document.querySelector('[data-task-branch="hl/merged-one"]')).toBeNull();
   });
 
-  it('opens the task picker of a branch from its menu', async () => {
+  it('opens the task picker of a branch from Search or run, and keeps it out of the menu', async () => {
     seedTwoProjects({ status: worktreeStatusOf({}) });
     await showOverview();
-
     fireEvent.contextMenu(
       screen.getByRole('button', { name: new RegExp(`^${mount.branch}, payments-api`) }),
     );
-    fireEvent.click(await screen.findByRole('menuitem', { name: /Link a task to this branch/ }));
+    await screen.findByRole('menuitem', { name: /Close branch/ });
+    expect(screen.queryByRole('menuitem', { name: /Link a task to this branch/ })).toBeNull();
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(mountEventName({ name: MOUNT_PUT_TASK_EVENT, mountId: mount.mountId })),
+      );
+    });
 
     expect(await screen.findByRole('dialog', { name: 'Link a task to this branch' })).toBeDefined();
   });

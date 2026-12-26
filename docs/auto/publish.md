@@ -102,22 +102,22 @@ by Goodboy. The workspace's merging choice (`reach.merging`, set on its
 permissions page, `MergeReachSection`) decides when: `runMergeChoiceOf`
 (`packages/core/src/auto/mergeReach.ts`).
 
-| Choice                                | Auto-merge turned on                             |
-| ------------------------------------- | ------------------------------------------------ |
-| Ask in the chat (nobody chose yet)    | after your yes, when the Lead set `"merge":true` |
-| When the goal or the workflow says so | only when the Lead set `"merge":true`            |
-| Never merge                           | never; a `"merge"` ask gets a refusal note       |
-| Merge when checks pass                | on every pull request the run opens              |
+| Choice                             | Auto-merge turned on                             |
+| ---------------------------------- | ------------------------------------------------ |
+| Ask in the chat (nobody chose yet) | after your yes, when the Lead set `"merge":true` |
+| When the goal says so              | only when the Lead set `"merge":true`            |
+| Never                              | never; a `"merge"` ask gets a refusal note       |
+| When checks pass                   | on every pull request the run opens              |
 
 - The scribe row of the Lead's capability table (`JOBS`) says when to
   add `"merge":true`, and only a scribe may carry it (`resolveDelegateChild`).
 - `runMergeOf` decides before the publication: `readMergeReach` reads the row and
-  falls back to Never merge when the read fails. A pull request that will merge
+  falls back to Never when the read fails. A pull request that will merge
   opens ready for review, since a draft cannot auto-merge; any other opens as a
   draft.
 - At Ask in the chat a merge ask opens the pull request ready for review and raises one
   ask in the chat ([below](#the-merge-ask)). A missing or unreadable value counts as
-  Ask in the chat, a failed read as Never merge.
+  Ask in the chat, a failed read as Never.
 - After `opened`, `turnOnRunAutoMerge` calls the `turnOnAutoMerge` port with the
   chosen method and the opened commit. The port first reads the merge state: when
   the branch requires no check or review, `gh pr merge --auto` would merge at

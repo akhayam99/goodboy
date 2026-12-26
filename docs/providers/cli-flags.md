@@ -94,7 +94,7 @@ What they contain does not matter: a file that names no hook today counts too.
   program the local git config names, so a pinned ssh key of a trusted
   repository keeps working ([git.md](../architecture/git.md#launching-git)). A
   CLI started there gets the same through `GIT_CONFIG_COUNT`
-- **The user sees it** in Workspace, Rules, Repository agent config, and as
+- **The user sees it** in Workspace, Rules, Permissions, Trusted repositories, and as
   a note at the start of a turn whose config was held back
 
 ### A git config that runs programs

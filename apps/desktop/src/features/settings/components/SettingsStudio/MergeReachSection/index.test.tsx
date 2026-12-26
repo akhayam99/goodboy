@@ -22,6 +22,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { pickFromListbox } from '../../../../../test/pickFromListbox';
 import { MergeReachSection } from '.';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });
@@ -68,7 +69,9 @@ const answer = async ({ index, isOk }: AnswerParams) => {
   });
 };
 
-const choice = (name: RegExp) => screen.getByRole('tab', { name });
+const chosen = () => screen.getByRole('combobox', { name: 'Merge' }).textContent;
+
+const pick = (option: string) => pickFromListbox({ list: 'Merge', option });
 
 const stored = () =>
   getWorkspaceValue({ db: storySqlite(), workspaceId: WORKSPACE.id, key: 'reach.merging' });
@@ -94,7 +97,7 @@ describe('what a goal may reach', () => {
   it('starts on asking once', () => {
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    expect(choice(/^Ask in the chat/).getAttribute('aria-selected')).toBe('true');
+    expect(chosen()).toContain('Ask in the chat');
     expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull();
   });
 
@@ -107,17 +110,13 @@ describe('what a goal may reach', () => {
     });
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    await waitFor(() =>
-      expect(choice(/^When the goal or the workflow says so/).getAttribute('aria-selected')).toBe(
-        'true',
-      ),
-    );
+    await waitFor(() => expect(chosen()).toContain('When the goal says so'));
   });
 
-  it('saves each choice at once, with the merge method of Merge when checks pass', async () => {
+  it('saves each choice at once, with the merge method of When checks pass', async () => {
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(choice(/^Merge when checks pass/));
+    await pick('When checks pass');
     await waitFor(async () =>
       expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'green', method: 'squash' }),
     );
@@ -127,7 +126,7 @@ describe('what a goal may reach', () => {
       expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'green', method: 'rebase' }),
     );
 
-    fireEvent.click(choice(/^Never merge/));
+    await pick('Never');
     await waitFor(async () =>
       expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'never', method: 'rebase' }),
     );
@@ -138,11 +137,11 @@ describe('what a goal may reach', () => {
     holdSaves();
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(choice(/^Never merge/));
-    expect(choice(/^Never merge/).getAttribute('aria-selected')).toBe('true');
+    await pick('Never');
+    expect(chosen()).toContain('Never');
     await answer({ index: 0, isOk: false });
 
-    expect(choice(/^Ask in the chat/).getAttribute('aria-selected')).toBe('true');
+    expect(chosen()).toContain('Ask in the chat');
     expect(screen.getByRole('alert').textContent).toContain(
       "Couldn't save. Still Ask in the chat.",
     );
@@ -151,7 +150,7 @@ describe('what a goal may reach', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await answer({ index: 1, isOk: true });
 
-    expect(choice(/^Never merge/).getAttribute('aria-selected')).toBe('true');
+    expect(chosen()).toContain('Never');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'never', method: 'squash' });
   });
@@ -160,12 +159,12 @@ describe('what a goal may reach', () => {
     holdSaves();
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(choice(/^Never merge/));
-    fireEvent.click(choice(/^Merge when checks pass/));
+    await pick('Never');
+    await pick('When checks pass');
     await answer({ index: 0, isOk: true });
     await answer({ index: 1, isOk: true });
 
-    expect(choice(/^Merge when checks pass/).getAttribute('aria-selected')).toBe('true');
+    expect(chosen()).toContain('When checks pass');
     expect(JSON.parse((await stored()) ?? '{}')).toMatchObject({ merging: 'green' });
   });
 });

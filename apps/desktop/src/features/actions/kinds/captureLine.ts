@@ -89,7 +89,7 @@ export const CAPTURE_LINE_KIND: ObjectKindDefinition<CaptureLineActionTarget, Ca
       id: 'captureLine.startSession',
       label: 'Start a session',
       icon: Play,
-      group: 'act',
+      group: 'next',
       when: ({ facts }) => facts.isCurrentWorkspace && facts.entry.kind !== 'note',
       run: ({ facts }) => startSessionFromCapture({ entry: facts.entry }),
     },

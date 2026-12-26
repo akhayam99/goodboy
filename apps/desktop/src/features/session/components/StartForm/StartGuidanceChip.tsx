@@ -5,7 +5,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { ComposerSetting } from '../../../../shared/components/ComposerSurface/ComposerSetting';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
-import { saveWorkspaceGuidance } from '../../startRun/saveWorkspaceGuidance';
+import { saveWorkspaceInstructions } from '../../startRun/saveWorkspaceInstructions';
 import { hintStateOf } from './hintStateOf';
 
 type PickParams = {
@@ -48,7 +48,15 @@ export const StartGuidanceChip = ({
     setIsSaving(true);
     setError(null);
     try {
-      await saveWorkspaceGuidance({ workspaceId, text: value.trim() });
+      const outcome = await saveWorkspaceInstructions({
+        workspaceId,
+        text: value,
+        base: workspaceText,
+      });
+      if (outcome === 'changed') {
+        setError(COPY.changedElsewhere);
+        return;
+      }
       onPick({ next: null });
     } catch {
       setError(COPY.saveFailed);

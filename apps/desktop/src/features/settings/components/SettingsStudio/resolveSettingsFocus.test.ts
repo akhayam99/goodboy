@@ -58,15 +58,18 @@ describe('resolveSettingsFocus', () => {
     });
   });
 
-  it('reopens a saved Updates page on General, and a saved iPhone page on iPhone', () => {
-    expect(resolve({ last: { scope: 'app', section: 'updates' } })).toEqual(GENERAL);
+  it('reopens a saved Updates page on Updates and backup, and a saved iPhone page on iPhone', () => {
+    expect(resolve({ last: { scope: 'app', section: 'updates' } })).toEqual({
+      scope: 'app',
+      section: 'backup',
+    });
     expect(resolve({ last: { scope: 'app', section: 'iphone' } })).toEqual({
       scope: 'app',
       section: 'iphone',
     });
   });
 
-  it('keeps an explicit Updates link so General can scroll to its band', () => {
+  it('keeps an explicit Updates link so the page can scroll to its band', () => {
     const focus: SettingsFocus = { scope: 'app', section: 'updates' };
 
     expect(resolveSettingsFocus({ focus, last: null, groups: GROUPS })).toEqual(focus);

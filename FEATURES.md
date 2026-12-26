@@ -142,7 +142,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 
 [More on agents](docs/features/agents.md)
 
-<a id="artifacts"></a><a id="plan-parts-and-run-plan"></a><a id="plan-beside-the-planner"></a><a id="comment-on-a-plan"></a><a id="report-as-a-document"></a><a id="files-on-disk"></a><a id="create-a-wireframe"></a><a id="wireframes-scouted-first"></a><a id="wireframe-versions"></a><a id="compare"></a><a id="ask-for-a-change"></a><a id="import-wireframe-json"></a><a id="revisions-and-restore"></a><a id="save-a-copy-and-new-variant"></a>
+<a id="artifacts"></a><a id="plan-parts-and-run-plan"></a><a id="plan-beside-the-planner"></a><a id="comment-on-a-plan"></a><a id="report-as-a-document"></a><a id="files-on-disk"></a><a id="create-a-wireframe"></a><a id="wireframes-scouted-first"></a><a id="wireframe-versions"></a><a id="compare"></a><a id="ask-for-a-change"></a><a id="import-wireframe-json"></a><a id="revisions-and-restore"></a><a id="save-a-copy-and-new-variant"></a><a id="save-as-and-draw-again"></a>
 
 ## Plans, reports and wireframes
 
@@ -213,14 +213,14 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 [More on storage](docs/features/storage.md)
 
-<a id="security-findings"></a><a id="repository-agent-config"></a><a id="what-a-goal-may-reach"></a><a id="pull-requests-and-merging"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
+<a id="security-findings"></a><a id="repository-agent-config"></a><a id="trusted-repositories"></a><a id="what-a-goal-may-reach"></a><a id="pull-requests-and-merging"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
 
 ## Security, backup and updates
 
 Keep tokens out of what you save, move your setup between machines, and update without losing data. Goodboy checks locally, backs up before it changes your data, and tells you what each release does.
 
 - **Security findings**: Catch a token pasted into a saved script before it travels.
-- **Repository agent config**: Load a repository's agent settings, hooks and tool servers only once you trust them.
+- **Trusted repositories**: Load a repository's agent settings, hooks and tool servers only once you trust them.
 - **Export and import your setup**: Move your setup to another Mac, or keep a copy.
 - **Updates**: Get updates in the background, then see what is new.
 

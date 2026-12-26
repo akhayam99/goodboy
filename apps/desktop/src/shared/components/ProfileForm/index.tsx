@@ -35,7 +35,6 @@ const topicCustomLabel = ({ query }: { readonly query: string }) => `Add "${quer
 
 export const ProfileForm = ({ value, disabled = false, onChange, onCommit, learned }: Props) => {
   const aboutWorkId = useId();
-  const workingRulesId = useId();
 
   const changeList = useCallback(
     ({
@@ -68,8 +67,7 @@ export const ProfileForm = ({ value, disabled = false, onChange, onCommit, learn
       </div>
       <div className="flex flex-col gap-2">
         <label htmlFor={aboutWorkId} className="text-meta text-muted-foreground">
-          About your work{' '}
-          <span className="font-normal text-faint-foreground">what you do and for whom</span>
+          What you work on
         </label>
         <Textarea
           id={aboutWorkId}
@@ -83,24 +81,9 @@ export const ProfileForm = ({ value, disabled = false, onChange, onCommit, learn
         />
       </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor={workingRulesId} className="text-meta text-muted-foreground">
-          How agents should work with you
-        </label>
-        <Textarea
-          id={workingRulesId}
-          value={value.workingRules ?? ''}
-          placeholder="Ask before touching migrations. Keep pull requests small. Tell me the tradeoff in one line."
-          rows={3}
-          disabled={disabled}
-          onChange={(event) => onChange({ ...value, workingRules: event.target.value })}
-          onBlur={() => onCommit(value)}
-          className="w-full"
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-meta text-muted-foreground">Explain more when it touches</span>
+        <span className="text-meta text-muted-foreground">Explain more about</span>
         <ChipsInput
-          label="Explain more when it touches"
+          label="Explain more about"
           values={value.explainMore}
           placeholder="Add a topic, like Rust"
           disabled={disabled}

@@ -362,8 +362,9 @@ before projecting it as writable. Disk states:
   removal only retries that step, and a folder another session uses by then
   stays in the workspace.
 - **Forget** deletes the row of a mount that is already off disk or kept on
-  purpose; it never touches the directory. Unmount on a closed or deleted
-  branch (`mount.forget`, `mount.removeGone`) offers Undo: `restoreMountRow`
+  purpose; it never touches the directory. **Remove from session** on a closed or
+  deleted branch (`mount.forget`, `mount.removeGone`) runs at once with Undo, and asks
+  only when a kept folder goes too: `restoreMountRow`
   puts the deleted row back as it was. A deleted branch whose kept folder was
   removed comes back without it, and the toast says so.
 - **Unmount** on an idle folder (the next step) offers Undo, which attaches the
@@ -764,13 +765,10 @@ action the user can see, or allows one on a mount the user sees as gone.
 The Overview shows one block per project ([features/overview.md](features/overview.md)).
 A branch is one row of its Branches section, whose pages (Pull request, Comments,
 Changes, Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, a right click, Shift+F10) holds the
-`mount` kind of the action registry (`features/actions/kinds/mount.ts`). The `⋯`
-is an explicit list per state (`features/session/mountRowMenuOf.ts`): an open
-branch has Open pull request, Open (Editor, Terminal, External terminal),
-Copy (Branch name, Path) and Close branch; a merged one has
-Open pull request, Open, Copy and Delete folder and branch…, whose confirm offers
-Close branch instead (`altActionId`), and Close branch is hidden on a merged
-branch (`placement`); a closed one has Reopen, Copy and Unmount. Close branch
+`mount` kind of the action registry (`features/actions/kinds/mount.ts`). The
+rows per state are in [context-menus.md](navigation/context-menus.md#what-each-object-offers).
+The delete of a merged branch offers Close branch instead in its confirm
+(`altActionId`), and Close branch is hidden on a merged or a gone branch (`placement`). Close branch
 is a danger row. Its Keep the folder outcome is `mount.closeKeepFolder`, kept
 out of menus (`placement: 'palette'`) and reached as the confirm's alternative.
 The navigation rules live in [navigation/session-rail.md](navigation/session-rail.md#session-page-tabs).
@@ -782,9 +780,9 @@ the Overview (`OverviewNotices`, one `MountNotices` per open mount, the first la
 
 - **A closed worktree** keeps its row under Branches. `useClosedBranch` words its state:
   `Closed, folder kept`, `Folder removed` or, when its branch was deleted locally and
-  on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen`
-  or `Reopen branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
-  the row menu holds `Remove` for a deleted branch (`removeGoneMount`, after the
+  on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen` or `Reopen branch`,
+  which restores a deleted branch first when Goodboy kept a saved copy
+  (`restoreGoneBranch`), and the row menu holds `Remove from session` (`removeGoneMount`, after the
   dirty-files guard).
 - **A failed action** of that mount raises `MountActionFailureNotice`
   (`danger`, `Couldn't <verb> <project>`, `Details`, `Retry`); a failure whose

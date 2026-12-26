@@ -257,7 +257,6 @@ const PLACE_IDS = [
   'place.6',
   'place.7',
   'place.8',
-  'place.9',
 ] as const satisfies ReadonlyArray<ShortcutId>;
 
 export const KEY_ROWS: ReadonlyArray<Row> = [
@@ -304,14 +303,14 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await focusAnchor();
     },
     lands: async () => {
-      const wanted = ['inbox', 'chat', 'calendar', 'workspace', 'impact', 'connections'] as const;
+      const wanted = ['inbox', 'chat', 'calendar', 'workspace', 'connections'] as const;
       for (const [index, kind] of wanted.entries()) {
         await pressed(requireValue({ value: PLACE_IDS[index + 2] }), document.body);
         await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe(kind));
       }
       await pressed('place.1', document.body);
       await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
-      await pressed('place.9', document.body);
+      await pressed('place.8', document.body);
       await visible('navigation', 'Settings scopes');
     },
   }),
@@ -630,8 +629,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'session.delete',
-    lands: async () =>
-      expect(await screen.findByRole('dialog', { name: /^Delete .+\?$/ })).toBeDefined(),
+    lands: async () => expect(await screen.findByText('Archive it first')).toBeDefined(),
   }),
   keyRow({
     id: 'lens.overview',
@@ -1037,36 +1035,6 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     lands: () => heading('New session'),
   }),
   keyRow({
-    id: 'chat.newHere',
-    note: 'on the Chat page the new chord means a new chat, not a session',
-    open: async () => {
-      const state = useAppStore.getState();
-      const workspaceId = state.currentWorkspaceId;
-      if (workspaceId === null) {
-        throw new Error('The journey needs its workspace');
-      }
-      state.navigate({
-        studio: { kind: 'chat', chatId: brandedId<ChatId>({ value: 'keys-here-chat' }) },
-      });
-      await settle();
-      await pressed('chat.newHere', document.body);
-    },
-    lands: async () => {
-      await waitFor(() => {
-        expect(useAppStore.getState().appStudio).toEqual({ kind: 'chat', chatId: null });
-      });
-    },
-  }),
-  keyRow({
-    id: 'terminal.newHere',
-    note: 'in the Terminal panel the new chord opens a terminal, not a session',
-    open: async () => {
-      await openTerminalPage();
-      await pressed('terminal.newHere', document.body);
-    },
-    lands: async () => waitFor(() => expect(terminalRows().length).toBeGreaterThan(0)),
-  }),
-  keyRow({
     id: 'home.newWorkspace',
     note: 'on Home, with no workspace open, the new chord opens New workspace in place',
     open: async () => {
@@ -1137,25 +1105,6 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     },
     lands: async () => {
       await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
-    },
-  }),
-  keyRow({
-    id: 'ask.reset',
-    note: 'inside the Ask panel, the new chord resets the chat, not a session',
-    open: async (ctx) => {
-      await press('ask.open')();
-      const composer = await screen.findByRole('textbox', { name: 'Ask about this session' });
-      useAppStore.setState((state) => ({
-        askThreadId: {
-          ...state.askThreadId,
-          [ctx.sessionId]: brandedId<ChatId>({ value: 'keys-ask-thread' }),
-        },
-      }));
-      composer.focus();
-      await pressed('ask.reset', composer);
-    },
-    lands: async (ctx) => {
-      await waitFor(() => expect(useAppStore.getState().askThreadId[ctx.sessionId]).toBeNull());
     },
   }),
   keyRow({
@@ -1232,15 +1181,6 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
       await waitFor(() => expect(useAppStore.getState().sessionSyncing[ctx.sessionId]).toBe(true));
       expect(reloads).toHaveLength(0);
     },
-  }),
-  keyRow({
-    id: 'overview.newHere',
-    note: 'on a session overview the new chord opens the New menu, not a new session',
-    open: async () => {
-      await settle();
-      await pressed('overview.newHere', document.body);
-    },
-    lands: () => visible('menu', 'New'),
   }),
   keyRow({
     id: 'session.linkWork',

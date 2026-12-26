@@ -220,6 +220,7 @@
     "file_versions_restore",
     "find_code_folders",
     "find_moved_projects",
+    "folder_git_author_name",
     "folder_git_first_commit_plan",
     "folder_git_make_first_commit",
     "folder_git_probe",

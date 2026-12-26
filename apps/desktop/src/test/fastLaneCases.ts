@@ -220,7 +220,7 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
     commandId: 'agent.changes',
     slots: ['agent'],
   },
-  { id: 'agt-07', said: "chiudi l'implementer", commandId: 'agent.close', slots: ['agent'] },
+  { id: 'agt-07', said: "chiudi l'implementer", commandId: 'agent.done', slots: ['agent'] },
   { id: 'agt-08', said: 'reopen the implementer', commandId: 'agent.reopen', slots: ['agent'] },
   { id: 'agt-09', said: 'elimina il reviewer', commandId: 'agent.delete', slots: ['agent'] },
   {

@@ -7,8 +7,8 @@ import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
 import { openConnection } from '../../../../connections/openConnection';
-import { SettingRow } from '../../../../settings/settingRow';
 import { ProviderPolicyList } from '../../ProviderPolicyList';
+import { WeightsAnchor } from '../WeightsBand/WeightsAnchor';
 import { groupsOfProviders } from './groupsOfProviders';
 import { ProviderFold } from './ProviderFold';
 
@@ -16,7 +16,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
-const HINT = 'The Lead takes the first provider here that has room.';
+const HINT = 'The first one with room gets the work.';
 
 export const ProvidersBand = ({ workspaceId }: Props) => {
   const connected = useAppStore(
@@ -31,7 +31,7 @@ export const ProvidersBand = ({ workspaceId }: Props) => {
   const isKnown = hasProbed || connected.length > 0;
 
   return (
-    <Band variant="card" label="Providers" ariaLabel="Providers" headingLevel={2} inset="content">
+    <Band label="Order" ariaLabel="Order" headingLevel={2} inset="content">
       {!isKnown ? (
         <PlaceSkeleton shape="rows" label="Reading providers" />
       ) : connected.length === 0 ? (
@@ -42,21 +42,21 @@ export const ProvidersBand = ({ workspaceId }: Props) => {
           title="No providers connected"
         />
       ) : (
-        <div className="flex flex-col gap-default">
+        <div className="flex flex-col gap-tight">
           {groups.lead.length === 0 ? null : (
-            <SettingRow label="Provider order" rowKey="provider-order" layout="stacked" help={HINT}>
+            <WeightsAnchor rowKey="provider-order">
+              <p className="text-ui text-muted-foreground">{HINT}</p>
               <ProviderPolicyList workspaceId={workspaceId} providers={groups.lead} hasReset />
-            </SettingRow>
+            </WeightsAnchor>
           )}
           {groups.notConnected.length === 0 ? null : (
             <ProviderFold
               title="Not connected"
-              note={`Connect them in ${NAMES.accounts}`}
               providers={groups.notConnected}
-              countLabel={`${groups.notConnected.length}`}
               footer={
                 <Button
                   size="sm"
+                  className="self-start"
                   {...actionButtonLookOf({ verb: 'connections.open', variant: 'ghost' })}
                   onClick={() => openConnection({ focus: null })}
                 >

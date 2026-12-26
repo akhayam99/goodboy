@@ -54,13 +54,12 @@ const bound = ({ facts }: { readonly facts: TerminalTabFacts }) => {
 
 const BASE: TerminalTabFacts = {
   path: '/w/ledger',
-  isWorkspace: false,
   sessionId: SESSION_ID,
   onOpenSession: vi.fn(),
 };
 
 describe('the terminal tab kind, Send last output', () => {
-  it('lists Send last output between Open session and Copy worktree path', () => {
+  it('lists Send last output between Open session and Copy path', () => {
     const facts: TerminalTabFacts = {
       ...BASE,
       sendOutput: { label: 'Send last output to the agent', blockedReason: null, onSend: vi.fn() },
@@ -79,6 +78,28 @@ describe('the terminal tab kind, Send last output', () => {
         .resolve()
         .map((action) => action.id),
     ).toEqual(['terminalTab.openSession', 'terminalTab.copyPath']);
+  });
+
+  it('takes Restart in place of Send last output once the shell ended, six rows at most', () => {
+    const facts: TerminalTabFacts = {
+      ...BASE,
+      sendOutput: { label: 'Send last output to the agent', blockedReason: null, onSend: vi.fn() },
+      split: { onSplitRight: vi.fn(), onSplitDown: vi.fn() },
+      verbs: { onRestart: vi.fn(), onRename: vi.fn(), onClose: vi.fn() },
+    };
+    const rows = bound({ facts })
+      .resolve()
+      .filter((action) => action.placement !== 'palette')
+      .map((action) => action.label);
+
+    expect(rows).toEqual([
+      'Restart',
+      'Rename',
+      'Split right',
+      'Split down',
+      'Copy path',
+      'Close tab',
+    ]);
   });
 
   it('sends the last output when run', async () => {

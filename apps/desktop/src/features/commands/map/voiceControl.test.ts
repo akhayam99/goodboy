@@ -38,7 +38,12 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  store.setState({ sessions: [first, second], currentSessionId: first.id });
+  store.setState({
+    sessions: [first, second],
+    currentSessionId: first.id,
+    sessionPhaseRuns: { [second.id]: [] },
+    sessionArtifacts: { [second.id]: [] },
+  });
 });
 
 type PortsParams = {

@@ -13,7 +13,8 @@ export const MOUNT_CLOSE_ACTION: ActionDefinition<MountFacts> = {
   group: 'danger',
   when: ({ facts }) => !facts.isClosed && facts.worktreePath !== null && !facts.isRebasing,
   slot: () => 'menu',
-  placement: ({ facts }) => (facts.pr === 'merged' ? 'palette' : 'everywhere'),
+  placement: ({ facts }) =>
+    facts.pr === 'merged' || facts.isBranchGone ? 'palette' : 'everywhere',
   pendingLabel: () => NAMES.closing,
   confirm: mountCloseConfirm,
   run: async ({ facts, env }) => {

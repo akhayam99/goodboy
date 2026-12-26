@@ -19,6 +19,7 @@ import {
   brandId,
   type Agent,
   type BranchCommit,
+  type IsoDateTime,
   type Session,
   type SessionId,
   type WorktreeStatus,
@@ -606,6 +607,20 @@ export const openWorktreeMenu = async (): Promise<void> => {
   }
   fireEvent.contextMenu(row);
   await settle();
+};
+
+const ARCHIVED_AT = brandId<IsoDateTime>({ value: '2026-10-20T09:00:00.000Z' });
+
+type ArchiveParams = {
+  readonly sessionId: string;
+};
+
+export const archiveSession = ({ sessionId }: ArchiveParams): void => {
+  useAppStore.setState((state) => ({
+    sessions: state.sessions.map((candidate) =>
+      candidate.id === sessionId ? { ...candidate, archivedAt: ARCHIVED_AT } : candidate,
+    ),
+  }));
 };
 
 export const openPalette = async (label: RegExp, query?: string): Promise<void> => {

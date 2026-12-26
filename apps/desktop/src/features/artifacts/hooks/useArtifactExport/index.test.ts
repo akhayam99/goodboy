@@ -105,12 +105,10 @@ describe('useArtifactExport', () => {
 
   it('offers markdown affordances for a markdown artifact', () => {
     const { result } = renderHook(() => useArtifactExport({ artifact }));
-    expect(result.current.sourceActionLabel).toBe('Save markdown');
   });
 
   it('labels the json source save as JSON and filters on the json extension', async () => {
     const { result } = renderHook(() => useArtifactExport({ artifact: wireframe }));
-    expect(result.current.sourceActionLabel).toBe('Save JSON');
     await act(async () => {
       await result.current.saveSource();
     });

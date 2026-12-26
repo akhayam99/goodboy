@@ -1,8 +1,8 @@
 import type { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
-import { NAMES } from '../../../shared/utils/names';
+import { formerNamesOf, NAMES } from '../../../shared/utils/names';
 
 export type AppSection =
-  'general' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'voice' | 'iphone';
+  'general' | 'voice' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'iphone';
 
 export const APP_SECTIONS = [
   {
@@ -10,6 +10,12 @@ export const APP_SECTIONS = [
     label: NAMES.lookAndAlerts,
     concept: 'appearance',
     searchAliases: ['General'],
+  },
+  {
+    id: 'voice',
+    label: 'Voice and meetings',
+    concept: 'voice',
+    searchAliases: ['Voice', 'Speech', 'Microphone', 'Meetings', 'Transcripts', NAMES.assistant],
   },
   {
     id: 'devtools',
@@ -22,14 +28,13 @@ export const APP_SECTIONS = [
     id: 'storage',
     label: NAMES.storageAndSearch,
     concept: 'storage',
-    searchAliases: ['Search index'],
+    searchAliases: ['Search index', ...formerNamesOf(NAMES.storageAndSearch)],
   },
-  { id: 'backup', label: NAMES.backupAndReset, concept: 'backup', searchAliases: [] },
   {
-    id: 'voice',
-    label: NAMES.voice,
-    concept: 'voice',
-    searchAliases: ['Speech', 'Microphone', NAMES.assistant],
+    id: 'backup',
+    label: NAMES.backupAndReset,
+    concept: 'backup',
+    searchAliases: ['Updates', ...formerNamesOf(NAMES.backupAndReset)],
   },
   { id: 'iphone', label: NAMES.iphone, concept: 'iphone', searchAliases: [] },
 ] as const satisfies ReadonlyArray<{
@@ -46,7 +51,7 @@ export const UPDATES_SECTION_ID = 'updates';
 export const IPHONE_SECTION_ID: AppSection = 'iphone';
 
 const APP_SECTION_ALIASES: ReadonlyMap<string, AppSection> = new Map<string, AppSection>([
-  [UPDATES_SECTION_ID, 'general'],
+  [UPDATES_SECTION_ID, 'backup'],
   ['advanced', 'devtools'],
 ]);
 

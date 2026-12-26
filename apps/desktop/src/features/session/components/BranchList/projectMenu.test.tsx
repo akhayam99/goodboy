@@ -190,7 +190,7 @@ describe('the project in the menu of its branch', () => {
     await openProjectMenu();
 
     screen.getByRole('menuitem', { name: 'Worktrees' });
-    screen.getByRole('menuitem', { name: 'Close branch and unmount' });
+    screen.getByRole('menuitem', { name: 'Close branch and remove from session' });
     expect(screen.queryByRole('menuitem', { name: /^Unmount/ })).toBeNull();
   });
 
@@ -223,7 +223,7 @@ describe('the project in the menu of its branch', () => {
   it('asks before it closes the branch and unmounts, and never offers to delete work', async () => {
     await show();
     await openProjectMenu();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Close branch and unmount' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close branch and remove from session' }));
 
     const question = await screen.findByRole('dialog', { name: 'Unmount ledger-core?' });
     await within(question).findByRole('button', { name: 'Unmount and keep files' });

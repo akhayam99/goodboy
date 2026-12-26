@@ -1,7 +1,6 @@
 import { MERGE_REACH_METHODS, MERGE_REACH_VALUES } from '@goodboy/core/auto';
 import type { PrMergeMethod, WorkspaceId } from '@goodboy/types';
-import { Band, ChoiceCards, SegmentedTabs } from '@goodboy/ui';
-import { NAMES } from '../../../../../shared/utils/names';
+import { Band, Listbox, SegmentedTabs } from '@goodboy/ui';
 import { useMergeReach } from '../../../hooks/useMergeReach';
 import { MERGE_REACH_COPY } from '../../../mergeReachCopy';
 import { PullRequestFromRow } from '../PullRequestFromRow';
@@ -11,7 +10,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
-const LABEL = NAMES.pullRequestsAndMerging;
+const LABEL = 'Pull requests';
 
 const METHOD_LABEL = {
   squash: 'Squash',
@@ -22,7 +21,6 @@ const METHOD_LABEL = {
 const MERGING_OPTIONS = MERGE_REACH_VALUES.map((value) => ({
   value,
   label: MERGE_REACH_COPY[value].label,
-  hint: MERGE_REACH_COPY[value].hint,
 }));
 
 const METHOD_OPTIONS = MERGE_REACH_METHODS.map((value) => ({
@@ -37,18 +35,17 @@ export const MergeReachSection = ({ workspaceId }: Props) => {
   return (
     <Band inset="content" label={LABEL} headingLevel={2} ariaLabel={LABEL}>
       <PullRequestFromRow workspaceId={workspaceId} />
-      <SettingRow label="Merging" layout="stacked" save={save}>
-        <ChoiceCards
-          ariaLabel="Merging"
-          className="sm:grid-cols-1"
-          isHintWrapped
+      <SettingRow label="Merge" rowKey="merging" help={MERGE_REACH_COPY[merging].hint} save={save}>
+        <Listbox
+          size="sm"
+          ariaLabel="Merge"
           options={MERGING_OPTIONS}
           value={merging}
           onChange={(next) => void save.save({ value: { merging: next, method } })}
         />
       </SettingRow>
       {merging === 'green' && (
-        <SettingRow label="Merge method" layout="stacked">
+        <SettingRow label="How" rowKey="merge-method">
           <SegmentedTabs
             ariaLabel="Merge method"
             size="sm"

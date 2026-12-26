@@ -146,7 +146,7 @@ describe('Branch page capabilities from the branch tree', () => {
 
     await mount(SESSION_ROWS_SCENE);
     const worktree = await worktreeMenu();
-    expect(worktree.some((label) => /^Copy$/.test(label))).toBe(true);
+    expect(worktree).toContain('Copy branch name');
   });
 
   it('a stopped rebase keeps Abort on the stop panel under the page header, its one home', async () => {
@@ -204,12 +204,12 @@ describe('Branch page capabilities from the branch tree', () => {
 });
 
 describe('branch actions from the branch row', () => {
-  it('the worktree menu holds Link a task to this branch, Copy and Open and no branch switch', async () => {
+  it('the worktree menu opens and copies the branch, and has no branch switch', async () => {
     await mount(SESSION_ROWS_SCENE);
 
     const labels = await worktreeMenu();
 
-    for (const word of [/Link a task to this branch/, /^Copy$/, /^Open$/]) {
+    for (const word of [/^Open in Terminal$/, /^Copy branch name$/, /^Copy path$/]) {
       expect(
         labels.some((label) => word.test(label)),
         String(word),

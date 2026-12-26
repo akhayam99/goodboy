@@ -31,7 +31,7 @@ guarded write (`settleAutoTurn`, `readIsLeadClosing`). At You, the default, the
 tree rests, and a tree resting after its agents settled (phase `done`) reads
 **Done**.
 
-**Mark finished** (`agent.markAutoFinished`, undoable) moves a resting tree to
+**Mark done** (`agent.done`, `markLeadDone`, undoable) moves a resting tree to
 `finished` (m231) through `moveRestingAutoTree`: one write that needs a resting
 phase, no stop, no running turn and no open delegation, else "The Lead is working
 again. Mark it finished once it rests." A finished tree is left out of recovery;

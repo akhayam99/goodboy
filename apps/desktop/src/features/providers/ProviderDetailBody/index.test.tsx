@@ -74,7 +74,6 @@ const renderBody = ({ info }: { readonly info: ProviderDisplayInfo }) =>
       info={info}
       shouldAutoConnect={false}
       shouldAutoUpdate={false}
-      isModelsFocused={false}
       workspaceId={null}
     />,
   );
@@ -103,7 +102,6 @@ describe('the provider detail body', () => {
         info={CLAUDE}
         shouldAutoConnect={false}
         shouldAutoUpdate={false}
-        isModelsFocused={false}
         isUsageFocused
         workspaceId={null}
       />,

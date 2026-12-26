@@ -80,7 +80,7 @@ An agent that you stopped, or a restart stopped, stays under **Idle** as **Stopp
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Rename** and **Delete agent**. Right click lists the same rows. It adds **Open agent**, **Message this agent**, **Stop** and **Change model** when they apply. The other verbs are in the command palette: **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead**, **Mark finished** and **Copy name**. The model control stays on the page.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu starts with **Continue** when the agent stopped or failed. Then come **Change model**, **Rename** and **Mark done**, and under a line **Stop** and **Delete agent**. When its account is signed out, the first row reads **Connect Claude**, with the name of that agent's account. Right click on the agent lists the same rows. The other verbs are in Search or run: **Open agent**, **Message this agent**, **Open in Changes**, **Give to the Lead** and **Take back from the Lead**.
 
 Delete asks first and says what goes. The chat can't be brought back, and commits stay. On a Lead it reads "Delete this run?" and counts the agents that stop with it.
 
@@ -287,7 +287,9 @@ Stop an agent without losing its work.
 
 #### Stop all
 
-**Stop all running agents (N)** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included. A Lead at work stops first, with its agents, so it starts nothing by itself. A Lead that only waits for your answer stays as it is.
+**Stop 2 agents** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included. A Lead at work stops first, with its agents, so it starts nothing by itself. A Lead that only waits for your answer stays as it is.
+
+To stop them all at once, open the list of what runs in the top bar and press **Stop 3 agents**. It stops the agents of every session in this workspace, the ones that wait for your permission too, and a Lead with its whole run. Nothing starts again by itself. Your scripts and a transcript go on. The message that follows has **Continue** for all of them, and **Retry** when one didn't stop.
 
 A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again. For a Lead it sends one message that names the agents the stop cut off. If you wrote to the Lead in the meantime, **Continue** in the toast leaves it alone and says so. You can still press **Continue** on each agent.
 
@@ -436,7 +438,7 @@ The plan waits in the chat, after the Planner, with its steps, **Approve and bui
 - Next to the Lead's amount, a percent such as **18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
 - The **Limit** popover shows **Spent so far**, the amount the limit is checked against. It can differ from **This run**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
-- A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
+- A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, and a pick changes this Lead only, from what it starts next. **Make level 2 the default** saves the pick for the workspace, with **Undo**. An agent already waiting for your go keeps waiting.
 
 #### Messages to a Lead
 
@@ -477,15 +479,15 @@ An agent of a Lead has no time limit. One that shows no output for 30 minutes, w
 
 Two helpers of one agent run at once. A third waits under **Queued** and starts when one is done, and it leaves if the agent stops waiting for it.
 
-When the work rests, the Lead reads **Done**. **Mark finished** in its header menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
+When the work rests, the Lead reads **Done**. **Mark done** in its menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
 
 #### Hand an agent to a Lead
 
-Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
+Use **Give to the Lead** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
 A finished agent offers no **Continue with** card for a next role. Say what should happen next to the Lead, or leave the field empty and the Lead decides from the chat.
 
-The agent keeps its chat and its files, but you can only read them from then on. **Take over from the Lead** takes the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
+The agent keeps its chat and its files, but you can only read them from then on. **Take back from the Lead** gives you the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 
 #### Checks and push
 
@@ -523,13 +525,13 @@ Let three helpers work on your history, your branches and your pull request text
 
 ### One language per session
 
-Get agents and summaries in the language of your goal. To fix the language instead, pick a **Preferred language** under **Agents** on the **Every run** tab, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries and Ask. It never translates your own words, your code or your commit messages.
+Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Workspace › Rules › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries and Ask. It never translates your own words, your code or your commit messages.
 
 ## Under the hood
 
 This part is for contributors and agents who change the feature.
 
-- Entry reads: the **Close** verb waits for the open questions (`AgentFacts.read`, `agent.close` needs `record`). `LeadHeadTail` draws `ActionSlotSkeleton` until `autoTreeViews[sessionId]` exists, and `loadAutoTrees` stores an empty list for a session with no run, so no run and not read differ. The composer draws one `ActionSlotSkeleton` in the Send and Stop slot until `isTurnReadOf` says the agent's turn is known. A light agent row is not the turn. Tests: `agent.read.test.ts`, `LeadHeadTail/index.test.tsx`, `isTurnReadOf.test.ts`, `SendControl.test.tsx`.
+- Entry reads: **Mark done** waits for the open questions (`AgentFacts.read`, `agent.done` needs `record`). `LeadHeadTail` draws `ActionSlotSkeleton` until `autoTreeViews[sessionId]` exists, and `loadAutoTrees` stores an empty list for a session with no run, so no run and not read differ. The composer draws one `ActionSlotSkeleton` in the Send and Stop slot until `isTurnReadOf` says the agent's turn is known. A light agent row is not the turn. Tests: `agent.read.test.ts`, `LeadHeadTail/index.test.tsx`, `isTurnReadOf.test.ts`, `SendControl.test.tsx`.
 - Provider of an agent with no choice of its own: the session's default, then the first provider you turned on in Provider order, then the workspace default (`agentProviderOf`). Test: `agent.read.test.ts`.
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity page draws each agent run as a spine head (`ActivityRunHead`). Details in `docs/auto.md`.
 - Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentRow`, in the card and in `AutoTrace`, and Open in Changes lives in the agent menu.

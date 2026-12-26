@@ -33,7 +33,7 @@ export const AGENT_LEAD_PATTERNS: ReadonlyArray<FastEntry> = [
     },
   },
   {
-    commandId: 'agent.close',
+    commandId: 'agent.done',
     phrases: {
       it: ['chiudi {agent}'],
       en: ['close the {agent}'],

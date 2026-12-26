@@ -12,6 +12,7 @@ mod folders;
 mod groups;
 #[cfg(test)]
 mod import_again_tests;
+mod instructions;
 mod preview;
 mod replaced_rows;
 mod retarget;

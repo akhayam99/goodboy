@@ -87,7 +87,7 @@ entry, `selectIsAskOpen` reads it ([session-tools.md](session-tools.md#opening-t
 - Start work on a finished answer adds a brief drafted from the thread to this
   session and opens Start a run there (`startWorkFromAsk`). The questions stay in the
   session's `ask` threads, never in the Chat door.
-- The header is **Ask** and a **New question** icon button (⌘N inside the panel,
+- The header is **Ask** and a **New question** icon button (no key,
   also in ⌘K), with no session title or scope chip.
 - The thread follows a reply only while you sit at the bottom (`useAskFollow`).
 - Reset starts a clean thread (`newAskThread`, `askThreadId` back to `null`) and the

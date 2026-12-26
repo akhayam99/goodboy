@@ -22,9 +22,9 @@ import {
 } from '../../../../store/storyHarness';
 import type { WorkspaceOverridesPatch } from '../../../../store/slices/overrides/patchWorkspaceOverrides';
 import { DEFAULT_BRANCH_PREFIX } from '../../settings';
-import { WorkspaceBranchNamingBand } from './WorkspaceBranchNamingBand';
-import { GuidanceBand } from '../../../workflows/components/WorkflowRulesPanel/GuidanceBand';
-import { LevelBand } from '../../../workflows/components/WorkflowRulesPanel/LevelBand';
+import { WorkspaceBranchesBand } from './WorkspaceBranchesBand';
+import { InstructionsBand } from '../../../workflows/components/WorkflowRulesPanel/InstructionsBand';
+import { AskingBand } from '../../../workflows/components/WorkflowRulesPanel/AskingBand';
 import { ReplyLengthBand } from '../../../workflows/components/WorkflowRulesPanel/ReplyLengthBand';
 import { SpendBand } from '../../../workflows/components/WorkflowRulesPanel/SpendBand';
 import { EveryRunModels } from '../../../workflows/components/EveryRun/EveryRunModels';
@@ -37,11 +37,11 @@ type EveryRunProps = {
 
 const EveryRun = ({ workspaceId }: EveryRunProps) => (
   <>
-    <LevelBand workspaceId={workspaceId} />
+    <AskingBand workspaceId={workspaceId} />
     <SpendBand workspaceId={workspaceId} />
     <ReplyLengthBand workspaceId={workspaceId} />
     <EveryRunModels workspaceId={workspaceId} />
-    <GuidanceBand workspaceId={workspaceId} />
+    <InstructionsBand workspaceId={workspaceId} />
   </>
 );
 import { WorkspaceReviewRepliesSection } from './WorkspaceReviewRepliesSection';
@@ -51,7 +51,7 @@ const WORKSPACE = aWorkspace({ name: 'Harborline' });
 const Pages = () => (
   <>
     <EveryRun workspaceId={WORKSPACE.id} />
-    <WorkspaceBranchNamingBand workspaceId={WORKSPACE.id} />
+    <WorkspaceBranchesBand workspaceId={WORKSPACE.id} />
     <WorkspaceReviewRepliesSection workspaceId={WORKSPACE.id} />
   </>
 );

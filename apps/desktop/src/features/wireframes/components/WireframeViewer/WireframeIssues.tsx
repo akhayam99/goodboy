@@ -30,7 +30,7 @@ export const WireframeIssues = ({ issues, sourceText, isRepairing, onRepair }: P
         data-testid="wireframe-repair"
         title="Run the wireframe again on the same evidence pack"
       >
-        {isRepairing ? 'Starting' : 'Regenerate'}
+        {isRepairing ? 'Starting' : 'Draw again'}
       </Button>
     </div>
     <ul className="flex flex-col gap-1">

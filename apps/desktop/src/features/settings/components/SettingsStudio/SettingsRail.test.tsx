@@ -80,11 +80,11 @@ describe('SettingsRail', () => {
         .map((button) => button.textContent),
     ).toEqual([
       'Look and alerts',
+      'Voice and meetings',
       'Editor, terminal, git',
       'Keyboard shortcuts',
-      'Storage and search',
-      'Backup and reset',
-      'Voice',
+      'Storage',
+      'Updates and backup',
     ]);
   });
 
@@ -130,14 +130,13 @@ describe('SettingsRail', () => {
     expect(nav.querySelector('[data-settings-moved]')).toBeNull();
   });
 
-  it('puts the update dot on Look and alerts, where Updates is a band', () => {
+  it('puts the update dot on Updates and backup', () => {
     mount({ pageKey: 'app:storage' });
 
     expect(
-      within(screen.getByRole('button', { name: /^Look and alerts/ })).getByRole('img', {
+      within(screen.getByRole('button', { name: /^Updates and backup/ })).getByRole('img', {
         name: 'Update available',
       }),
     ).toBeDefined();
-    expect(screen.queryByRole('button', { name: /^Updates/ })).toBeNull();
   });
 });

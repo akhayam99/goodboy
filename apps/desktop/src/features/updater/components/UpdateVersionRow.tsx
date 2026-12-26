@@ -1,4 +1,6 @@
 import { Button, FieldRow } from '@goodboy/ui';
+import { NAMES } from '../../../shared/utils/names';
+import { openChangelogStudio } from '../../changelog/openChangelogStudio';
 import { useNow } from '../../../shared/hooks/useNow';
 import { useAppStore } from '../../../store';
 import { checkedLine } from '../checkedLine';
@@ -25,11 +27,16 @@ export const UpdateVersionRow = ({ installedVersion }: Props) => {
       <FieldRow
         label={name}
         help={
-          <span
-            role={isCheckFailed ? 'status' : undefined}
-            className={isCheckFailed ? 'text-danger' : ''}
-          >
-            {checkedLine({ status, failure, checkedAt, now })}
+          <span className="flex flex-wrap items-center gap-1">
+            <span
+              role={isCheckFailed ? 'status' : undefined}
+              className={isCheckFailed ? 'text-danger' : ''}
+            >
+              {checkedLine({ status, failure, checkedAt, now })}
+            </span>
+            <Button size="xs" variant="ghost" onClick={openChangelogStudio}>
+              {NAMES.whatsNew}
+            </Button>
           </span>
         }
       >
@@ -40,7 +47,7 @@ export const UpdateVersionRow = ({ installedVersion }: Props) => {
           busyLabel="Checking"
           onClick={() => void checkForUpdates()}
         >
-          Check for updates
+          Check now
         </Button>
       </FieldRow>
     );
@@ -63,6 +70,9 @@ export const UpdateVersionRow = ({ installedVersion }: Props) => {
           {copy.detail === null ? null : (
             <span className="text-faint-foreground">{copy.detail}</span>
           )}
+          <Button size="xs" variant="ghost" className="self-start" onClick={openChangelogStudio}>
+            {NAMES.whatsNew}
+          </Button>
         </span>
       }
     >

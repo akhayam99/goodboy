@@ -77,7 +77,6 @@ describe('provider page CLI row', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate
       />,
@@ -105,7 +104,6 @@ describe('provider page CLI row', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -127,7 +125,6 @@ describe('provider page CLI row', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -143,7 +140,6 @@ describe('provider page CLI row', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate
       />,

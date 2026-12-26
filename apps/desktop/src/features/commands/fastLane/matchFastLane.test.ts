@@ -195,7 +195,10 @@ describe('phrases the fast lane never owns', () => {
   });
 
   it('never reads a bulk word as the name of an object', () => {
-    expect(firstStepOf({ said: 'ferma tutto' })).toBeNull();
+    expect(firstStepOf({ said: 'ferma tutto' })).toEqual({
+      commandId: 'session.stopEverything',
+      args: {},
+    });
     expect(firstStepOf({ said: 'delete the all session' })).toBeNull();
   });
 

@@ -207,7 +207,7 @@ What goes in a menu:
 - **Shape.** At most five rows under a `⋯`, from an explicit list per state,
   never what a cut left over; a session, an agent and a port may hold six, the branch menu holds seven. An
   object kind has one list: the right click and the `⋯` draw the same rows,
-  with no submenu. Dividers appear from five rows up. An
+  with no submenu. Dividers sit between groups, in a short menu too. An
   icon sits on every row or on none.
 - **Guard.** `menuShape.test.ts` draws every kind in every state the menu
   state helpers know (session, agent, run, artifact, branch, commit, worktree

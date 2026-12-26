@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Disclosure } from '@goodboy/ui';
 import { insertReplyPlaceholder } from '../../../resolve/insertReplyPlaceholder';
 import {
@@ -42,6 +42,7 @@ const ROW_KEY: Readonly<Record<ReplyTemplateKey, string>> = {
 type Props = {
   readonly saves: Readonly<Record<ReplyTemplateKey, SettingSave<string>>>;
   readonly noChangePreview: string | null;
+  readonly children: ReactNode;
 };
 
 type DraftParams = {
@@ -54,7 +55,7 @@ type InsertParams = {
   readonly name: ReplyTemplateVariable;
 };
 
-export const ReplyTemplatesBand = ({ saves, noChangePreview }: Props) => {
+export const ReplyTemplatesBand = ({ saves, noChangePreview, children }: Props) => {
   const fixed = saves.replyTemplateFixed.value;
   const noChange = saves.replyTemplateNoChange.value;
   const [fixedDraft, setFixedDraft] = useState(fixed);
@@ -65,7 +66,9 @@ export const ReplyTemplatesBand = ({ saves, noChangePreview }: Props) => {
     replyTemplateNoChange: null,
   });
   const { row } = useContext(SettingRowFocusContext);
-  const isSearchTarget = TEMPLATE_KEYS.some((key) => ROW_KEY[key] === row);
+  const isSearchTarget =
+    row === settingRowKeyOfField({ field: 'editPostedReply' }) ||
+    TEMPLATE_KEYS.some((key) => ROW_KEY[key] === row);
 
   useEffect(() => {
     setFixedDraft(fixed);
@@ -113,7 +116,7 @@ export const ReplyTemplatesBand = ({ saves, noChangePreview }: Props) => {
 
   return (
     <Disclosure
-      label={<span className="text-ui text-foreground">Reply wording</span>}
+      label={<span className="text-ui text-foreground">Wording and later changes</span>}
       isOpen={isShown}
       onToggle={() => setIsOpen(!isShown)}
       actions={
@@ -149,6 +152,7 @@ export const ReplyTemplatesBand = ({ saves, noChangePreview }: Props) => {
             ) : null}
           </ReplyTemplateField>
         ))}
+        {children}
       </div>
     </Disclosure>
   );

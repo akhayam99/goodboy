@@ -108,7 +108,7 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
         </div>
       ) : null}
       {isInWorkspace ? <ShellTourCard /> : null}
-      <ProfileRow />
+      {isInWorkspace ? <ProfileRow /> : null}
     </ShellRail>
   );
 };

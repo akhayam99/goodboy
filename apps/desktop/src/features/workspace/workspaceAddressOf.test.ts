@@ -3,13 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { TASKS } from '@goodboy/core/settings';
 import { SETTING_ROWS } from '../settings/settingRows';
 import { PLAN_PAGES } from '../settings/workspaceSettings/planPages';
-import { RULES_GROUPS } from './rulesSection';
+import { RULES_SECTIONS } from './rulesSection';
 import { WORKSPACE_ADDRESS_OF_SECTION, workspaceAddressOf } from './workspaceAddressOf';
 import { WORKSPACE_TABS } from './workspaceTab';
 
-const RULES_SECTION_IDS: ReadonlyArray<string> = RULES_GROUPS.flatMap((group) =>
-  group.sections.map((entry) => entry.id),
-);
+const RULES_SECTION_IDS: ReadonlyArray<string> = RULES_SECTIONS.map(({ id }) => id);
 
 const TAB_IDS: ReadonlyArray<string> = WORKSPACE_TABS.map((tab) => tab.value);
 
@@ -95,8 +93,9 @@ describe('workspaceAddressOf', () => {
   });
 
   it.each([
-    { key: 'default-permission-mode', section: 'permissions' },
-    { key: 'provider-limits', section: 'spending' },
+    { key: 'default-permission-mode', section: 'initiative' },
+    { key: 'spend-limit', section: 'initiative' },
+    { key: 'commit-style', section: 'branches' },
   ])('sends the $key row to the $section section of the Rules tab', ({ key, section }) => {
     const row = SETTING_ROWS.find((entry) => entry.key === key);
 
@@ -119,10 +118,14 @@ describe('workspaceAddressOf', () => {
     { section: 'profile', tab: 'rules', place: 'about-you' },
     { section: 'general', tab: 'rules', place: 'initiative' },
     { section: 'permissions', tab: 'rules', place: 'permissions' },
-    { section: 'security-findings', tab: 'rules', place: 'trust' },
+    { section: 'security-findings', tab: 'rules', place: 'permissions' },
+    { section: 'trust', tab: 'rules', place: 'permissions' },
+    { section: 'spending', tab: 'rules', place: 'initiative' },
+    { section: 'guidance', tab: 'rules', place: 'instructions' },
+    { section: 'replies-and-commits', tab: 'rules', place: 'review-replies' },
     { section: 'branches', tab: 'rules', place: 'branches' },
     { section: 'after-merge', tab: 'rules', place: 'branches' },
-    { section: 'review-replies', tab: 'rules', place: 'replies-and-commits' },
+    { section: 'review-replies', tab: 'rules', place: 'review-replies' },
   ])('sends $section to the $tab tab at $place', ({ section, tab, place }) => {
     expect(workspaceAddressOf({ section })).toEqual({ tab, section: place });
   });

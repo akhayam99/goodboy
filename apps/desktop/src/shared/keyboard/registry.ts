@@ -374,13 +374,6 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
   },
-  'ask.reset': {
-    combo: 'cmd+KeyN',
-    label: NAMES.newQuestion,
-    plane: 'app',
-    group: 'session',
-    scope: 'ask',
-  },
   'lens.overview': {
     combo: 'cmd+alt+KeyO',
     offMacCombo: 'ctrl+shift+alt+KeyO',
@@ -590,27 +583,6 @@ export const SHORTCUTS = {
     scope: 'diff',
   },
 
-  'chat.newHere': {
-    combo: 'cmd+KeyN',
-    label: 'New chat',
-    plane: 'app',
-    group: 'general',
-    scope: 'chatPage',
-  },
-  'overview.newHere': {
-    combo: 'cmd+KeyN',
-    label: 'New run, agent or write-up',
-    plane: 'app',
-    group: 'session',
-    scope: 'overview',
-  },
-  'terminal.newHere': {
-    combo: 'cmd+KeyN',
-    label: 'New terminal',
-    plane: 'app',
-    group: 'general',
-    scope: 'terminalPanel',
-  },
   'home.newWorkspace': {
     combo: 'cmd+KeyN',
     label: NAMES.newWorkspace,

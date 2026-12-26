@@ -224,7 +224,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.sendToLeadReadOnly,
-        desc: "Hands the Lead an agent you started; Take over from the Lead takes it back. A Lead that can't decide reads Blocked with Retry.",
+        desc: "Hands the Lead an agent you started; Take back from the Lead returns it to you. A Lead that can't decide reads Blocked with Retry.",
       },
       {
         term: 'Overview',
@@ -257,7 +257,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Explanations',
-        desc: 'List topics under Explain more when it touches, in About you, and Explanations collects what agents explained about them, with Dismiss and Undo.',
+        desc: 'List topics under Explain more about, in About you, and Explanations collects what agents explained about them, with Dismiss and Undo.',
       },
       {
         term: 'What the agent received',
@@ -303,7 +303,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
     links: [
       {
-        label: `Open ${NAMES.repliesAndCommits}`,
+        label: `Go to ${NAMES.repliesAndCommits}`,
         target: {
           kind: 'studio',
           studio: workspaceStudioOf({ section: 'review-replies' }),
@@ -377,7 +377,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
       },
       {
         term: 'Terminal',

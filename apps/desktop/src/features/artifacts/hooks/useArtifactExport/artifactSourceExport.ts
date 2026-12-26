@@ -1,21 +1,18 @@
 import type { ArtifactSourceFormat } from '@goodboy/types';
 
 export type ArtifactSourceExport = Readonly<{
-  actionLabel: string;
   fileExtension: string;
   filterName: string;
   filterExtensions: ReadonlyArray<string>;
 }>;
 
 const MARKDOWN_EXPORT: ArtifactSourceExport = {
-  actionLabel: 'Save markdown',
   fileExtension: 'md',
   filterName: 'Markdown',
   filterExtensions: ['md', 'markdown'],
 };
 
 const JSON_EXPORT: ArtifactSourceExport = {
-  actionLabel: 'Save JSON',
   fileExtension: 'json',
   filterName: 'JSON',
   filterExtensions: ['json'],

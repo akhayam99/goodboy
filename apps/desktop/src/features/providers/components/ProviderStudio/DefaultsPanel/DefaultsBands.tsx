@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../../store';
@@ -8,9 +9,10 @@ import { SavedModelsNotice } from './SavedModelsNotice';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
+  readonly voiceRow: ReactNode;
 };
 
-export const DefaultsBands = ({ workspaceId }: Props) => {
+export const DefaultsBands = ({ workspaceId, voiceRow }: Props) => {
   const connectedProviderIds = useAppStore(
     useShallow((state) =>
       state.providers
@@ -21,10 +23,16 @@ export const DefaultsBands = ({ workspaceId }: Props) => {
 
   return (
     <>
-      <SavedModelsNotice workspaceId={workspaceId} />
-      <ProvidersBand workspaceId={workspaceId} />
+      <div className="flex max-w-[var(--form)] flex-col gap-section">
+        <LeadBand
+          workspaceId={workspaceId}
+          connectedProviderIds={connectedProviderIds}
+          voiceRow={voiceRow}
+        />
+        <ProvidersBand workspaceId={workspaceId} />
+      </div>
       <WeightsBand workspaceId={workspaceId} />
-      <LeadBand workspaceId={workspaceId} connectedProviderIds={connectedProviderIds} />
+      <SavedModelsNotice workspaceId={workspaceId} />
     </>
   );
 };

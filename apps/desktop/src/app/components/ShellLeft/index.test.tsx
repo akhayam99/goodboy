@@ -20,6 +20,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import {
@@ -155,7 +156,7 @@ describe('the sidebar', () => {
       'Workspace',
       'Accounts',
       'Settings',
-      'Set name',
+      'About you',
     ]);
     expect(within(rail()).queryByRole('button', { name: /Monitoring/ })).toBeNull();
   });
@@ -325,7 +326,7 @@ describe('the sidebar', () => {
       />,
     );
 
-    expect(itemIds()).toEqual(['settings', 'profile']);
+    expect(itemIds()).toEqual(['settings']);
   });
 });
 
@@ -522,14 +523,28 @@ describe('the finished sessions', () => {
 });
 
 describe('the profile row', () => {
-  it('asks to set a name and draws a neutral person glyph while there is no name', () => {
+  it('reads About you beside a neutral person glyph while there is no name anywhere', () => {
     mount({});
 
-    const row = within(rail()).getByRole('button', { name: 'Set name' });
+    const row = within(rail()).getByRole('button', { name: 'About you' });
     const avatar = row.querySelector('[data-avatar="tone"]');
     expect(avatar?.querySelector('svg')).not.toBeNull();
     expect(avatar?.textContent).toBe('');
-    expect(row.textContent).toBe('Set name');
+    expect(row.textContent).toBe('About you');
+  });
+
+  it('shows the name git has, and never saves it', async () => {
+    stubStoryInvoke({ folder_git_author_name: 'Sam Rivera' });
+    mount({});
+    act(() =>
+      useAppStore.setState({
+        currentWorkspaceId: harborline.id,
+        projects: [aProject({ workspaceId: harborline.id, name: 'ledger-core', kind: 'repo' })],
+      }),
+    );
+
+    await within(rail()).findByRole('button', { name: 'Sam Rivera' });
+    expect(useAppStore.getState().settings[SETTING_PROFILE_NAME]).toBeUndefined();
   });
 
   it('shows the name the user saved with one initial for a one word name', () => {
@@ -553,27 +568,16 @@ describe('the profile row', () => {
     );
   });
 
-  it('saves the name typed in its menu', async () => {
+  it('opens About you', () => {
+    const navigate = vi.fn();
     mount({});
+    act(() => useAppStore.setState({ navigate }));
 
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), {
-      target: { value: 'Mara' },
+    fireEvent.click(within(rail()).getByRole('button', { name: 'About you' }));
+
+    expect(navigate).toHaveBeenCalledWith({
+      studio: expect.objectContaining({ kind: 'workspace', tab: 'rules', section: 'about-you' }),
     });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    });
-
-    expect(useAppStore.getState().settings[SETTING_PROFILE_NAME]).toBe('Mara');
-  });
-
-  it('holds the name field and no help links in its menu', () => {
-    mount({});
-
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-
-    screen.getByRole('textbox', { name: 'Your name' });
-    expect(screen.queryByRole('menuitem')).toBeNull();
   });
 });
 

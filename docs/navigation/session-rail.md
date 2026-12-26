@@ -89,7 +89,7 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   session actions and Close. Under it one details line (`OverviewFacts`): the key of
   the ticket, the spend, the agent time. It holds its height with nothing to say, so
   the tabs never move. New and Close are icons with a tooltip on every tab.
-- **New** (`OverviewActions`, ⌘N, named "New in this session") is a menu from the
+- **New** (`OverviewActions`, named "New in this session") is a menu from the
   `newForm` kind whose pick opens its form in the New drawer.
 - **More session actions** (`⋯` over the `session` kind,
   `SessionActions/SessionLevelActions`) lists the one session menu (see
@@ -100,7 +100,7 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   with Retry. An archived session shows Restore, which never asks, and **Delete**.
 - **Archive** lives only in More session actions, with the same guards. The head
   draws no Archive button.
-- A page below a tab draws no New (⌘N works on the tabs) and no More session
+- A page below a tab draws no New and no More session
   actions, so it shows one `⋯`, the menu of what it shows; no page header carries a second
   session `⋯` (`scene-primaries.test.tsx`). `PaneActionsContext` stays for a page
   that lends its action to a nested header (the issue detail's back word).
@@ -116,7 +116,8 @@ how many agents still run, from `runningAgentCountOf`, and that they keep
 running). The `⋯`, the board card's right click menu, the palette and ⌘⇧A ask the
 same way: `SessionArchiveBridge` anchors the ⌘⇧A confirm at the window corner, the
 `⋯` anchors it to itself (`ArmedActionPopover`), and Undo on the toast restores.
-Delete asks with the registry's delete confirm ("Delete session?").
+Delete asks with the registry's delete confirm ("Delete session?"), and works only on an
+archived or an empty session. ⌘⇧⌫ on any other says "Archive it first", with Archive.
 
 ### Rename in place
 
@@ -304,9 +305,6 @@ board card's menu, `⌘K`, every session menu).
   of `{ id, at }`), written by compare and swap with one retry so two windows never
   drop each other's pin, read on workspace open and window focus, and pruned of
   deleted sessions on read (`store/slices/session-pins`).
-- **Move up** and **Move down** (`session.pinnedUp`, `session.pinnedDown`) reorder
-  a pin from the card menu and `⌘K` while it can move; `movePin` swaps two
-  neighbours' `at` through the same compare and swap.
 - **Pin by drag.** A sidebar row (`PinnedSessionRow`, pinned or open) drags onto **Pinned** to pin
   at that place, inside it to reorder, and onto the **Sessions** section to unpin. The drop line is
   the `insert` mark of `@goodboy/ui/drop-marks`, unpinning draws the `landing` stroke over the
@@ -508,7 +506,7 @@ the Board's title row with the count of filters on (`displayStateOf`). Its popov
 is a labelled dialog: **Sort** (`DisplayValueRow`: Needs you first, the default,
 Alphabetical, Last activity, Created), **Projects** as `Checkbox` rows
 (`FilterCheckRow`, "ledger-core, 2", shown only when two or more projects have
-sessions), **Mark all as read**, and **Reset** while anything is off its default.
+sessions), and **Reset** while anything is off its default.
 
 - The lanes are the status and the Archived lane is the archive, so there is no
   Status, Group or Show archived choice.

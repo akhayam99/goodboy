@@ -94,8 +94,8 @@ export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFact
       id: 'project.closeAndDetach',
       label: ({ facts }) =>
         facts.attachedCount === 1
-          ? 'Close branch and unmount'
-          : `Close ${facts.attachedCount} branches and unmount`,
+          ? 'Close branch and remove from session'
+          : `Close ${facts.attachedCount} branches and remove from session`,
       icon: Unlink,
       group: 'danger',
       hasCustomConfirm: true,

@@ -204,10 +204,8 @@ describe('the unread verbs of several sessions', () => {
 
     const actions = idsOf([unreadSession, readSession, noRunSession]);
     const read = actions.find((action) => action.id === 'sessions.markRead');
-    const unread = actions.find((action) => action.id === 'sessions.markUnread');
 
     expect(read?.label).toBe('Mark as read');
-    expect(unread?.label).toBe('Mark as unread');
   });
 
   it('says the number from two sessions on', () => {
@@ -232,10 +230,9 @@ describe('the unread verbs of several sessions', () => {
     seed();
 
     expect(idsOf([noRunSession]).map((action) => action.id)).not.toContain('sessions.markRead');
-    expect(idsOf([noRunSession]).map((action) => action.id)).not.toContain('sessions.markUnread');
   });
 
-  it('marks the unread ones read and the read ones unread', async () => {
+  it('marks the unread ones read', async () => {
     seed();
     const actions = [unreadSession, readSession, noRunSession];
     const facts = SESSIONS_KIND.facts({
@@ -250,10 +247,5 @@ describe('the unread verbs of several sessions', () => {
       .find((action) => action.id === 'sessions.markRead')
       ?.run({ facts, env: env(), choice: null });
     expect(lastViewedOf(unreadSession)).toBeDefined();
-
-    await SESSIONS_KIND.actions
-      .find((action) => action.id === 'sessions.markUnread')
-      ?.run({ facts, env: env(), choice: null });
-    expect(lastViewedOf(readSession)).toBeUndefined();
   });
 });

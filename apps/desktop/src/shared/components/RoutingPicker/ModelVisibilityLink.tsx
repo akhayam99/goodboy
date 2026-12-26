@@ -2,8 +2,7 @@ import { Settings2 } from '@goodboy/ui/icons';
 import type { ProviderId } from '@goodboy/types';
 import { ICON_SIZE, IconButton } from '@goodboy/ui';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
-import { MODELS_SECTION } from '../../../features/providers/components/ProviderStudio/ProviderPage/ModelsGroup/constants';
-import { openConnection } from '../../../features/connections/openConnection';
+import { openWorkspacePage } from '../../../features/workspace/openWorkspacePage';
 
 type Props = {
   readonly provider: ProviderId;
@@ -20,7 +19,7 @@ export const ModelVisibilityLink = ({ provider, onNavigate }: Props) => {
       iconSize={ICON_SIZE.control}
       onClick={() => {
         onNavigate();
-        openConnection({ focus: { kind: 'provider', provider, section: MODELS_SECTION } });
+        openWorkspacePage({ section: 'models', row: 'models-by-weight' });
       }}
       className="size-5"
     />

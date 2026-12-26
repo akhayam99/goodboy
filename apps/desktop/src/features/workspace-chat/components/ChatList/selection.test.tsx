@@ -364,18 +364,8 @@ describe('ChatList selection', () => {
   });
 });
 
-const pickDelete = async (): Promise<HTMLElement> => {
-  fireEvent.contextMenu(within(rowOf('lunch')).getByRole('button', { name: TITLES.lunch ?? '' }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: /Delete/ }));
-  const panel = (await screen.findByText('Delete chat?')).closest('[data-menu-panel]');
-  if (!(panel instanceof HTMLElement)) {
-    throw new Error('the delete confirmation is not in the row menu');
-  }
-  return panel;
-};
-
-describe('ChatList delete on the row', () => {
-  it('keeps Delete off every row at rest and puts it in the row menu', async () => {
+describe('ChatList and Delete', () => {
+  it('keeps Delete off every live row and out of its menu', async () => {
     await renderList();
 
     for (const seed of SEEDS) {
@@ -384,48 +374,7 @@ describe('ChatList delete on the row', () => {
       ).toBeNull();
     }
     fireEvent.contextMenu(within(rowOf('lunch')).getByRole('button', { name: TITLES.lunch ?? '' }));
-    expect(await screen.findByRole('menuitem', { name: /Delete/ })).toBeDefined();
-  });
-
-  it('asks from the row menu, then deletes with the second click', async () => {
-    const { onDeleted } = await renderList();
-
-    const dialog = await pickDelete();
-    expect(rowOf('lunch').contains(dialog)).toBe(false);
-    expect(within(rowOf('lunch')).getByRole('button', { name: TITLES.lunch ?? '' })).toBeDefined();
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
-    await waitFor(() =>
-      expect(onDeleted).toHaveBeenCalledWith(
-        expect.objectContaining({ removedIds: [chatIdOf({ key: 'lunch' })] }),
-      ),
-    );
-    expect(rowOf('lunch')).toBeNull();
-  });
-
-  it('gives the row back on Cancel without deleting anything', async () => {
-    const { onDeleted } = await renderList();
-    const dialog = await pickDelete();
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-
-    expect(within(rowOf('lunch')).getByRole('button', { name: TITLES.lunch ?? '' })).toBeDefined();
-    expect(onDeleted).not.toHaveBeenCalled();
-  });
-
-  it('archives from the row menu confirmation and keeps the chat', async () => {
-    const { onArchived } = await renderList();
-    const dialog = await pickDelete();
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Archive instead' }));
-
-    await waitFor(() =>
-      expect(onArchived).toHaveBeenCalledWith(
-        expect.objectContaining({ removedIds: [chatIdOf({ key: 'lunch' })] }),
-      ),
-    );
-    expect(
-      await holder.backend?.listChats({ workspaceId: CHAT_WORKSPACE_ID, includeArchived: true }),
-    ).toHaveLength(5);
+    await screen.findByRole('menuitem', { name: /Archive/ });
+    expect(screen.queryByRole('menuitem', { name: /Delete/ })).toBeNull();
   });
 });

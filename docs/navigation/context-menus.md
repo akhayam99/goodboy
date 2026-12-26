@@ -19,15 +19,20 @@ read the same list, so a verb never lives on one surface only.
 - **Visible actions.** The primary is a visible, labelled button; frequent
   alternatives stay beside it or on their row; `⋯` holds copy and rare actions.
 - **One list per kind.** Right click, Shift+F10, the menu key and the `⋯` of an
-  object render the same resolved list, with no `only` filter. At most six rows,
-  no submenu when six fit, only verbs valid now. A verb that does not make the
-  list takes `placement: 'palette'` and stays in Search or run (⌘K).
+  object render the same resolved list. There is no `only` filter: `omit` takes out
+  only what the page draws as a button. At most six rows, a submenu only to pick a
+  value (a model, a branch, a meeting), only verbs valid now. A verb that does not
+  make the list takes `placement: 'palette'` and stays in Search or run (⌘K).
+- **No Open for the click of the row.** The click opens it, so Open is not in the
+  menu. A row with nothing else has no menu (a workspace in the switcher).
 - **A row that stands for two things** adds one submenu named after the second. A branch
   row of the Overview has the submenu of its project (`RelatedMenu`, `useRelatedEntry`),
   outside the six rows.
-- **One order**: Open, Act, Copy, then stop, archive and destructive verbs after one
-  rule. `MenuList` draws rules only from five rows up, and an icon on every row or
-  none (`menuShapeOf` in `packages/ui`).
+- **One order**, the groups of `ACTION_GROUPS`: the next step (one verb at most: Open
+  PR, Reopen, Run plan, Start), what opens somewhere else, what changes it, what copies
+  it. Then one line, and under it stop, put away and delete. The line is there as soon
+  as a row stands above it. An icon on every row or none (`menuShapeOf` in
+  `packages/ui`).
 - **No verb that does nothing.** A surface says what it shows through `env.viewing`
   (`useActionEnv`, `ObjectOverflowMenu` and `useObjectMenuTrigger` take
   `viewing`): the artifact viewer its artifact, the agent header and messages
@@ -36,7 +41,7 @@ read the same list, so a verb never lives on one surface only.
 - **Unknown is not no.** A verb that depends on a read fact names it in `readNeeds`:
   `git` (the git status landed), `host` (the code host answered), `hostSettled` (the
   host answered or failed) or `record` (what the agent or the pull request itself
-  needs, folded by its kind: Close an agent, Create and Write review). The mount kind keeps one read per fact (`readOf`, from
+  needs, folded by its kind: Mark an agent done, Create and Write review). The mount kind keeps one read per fact (`readOf`, from
   `mountFactsReadOf`). Push, Rebase, Open changes and Edit commits need `git` and
   `hostSettled`. Create PR and Delete branch need `git` and `host`, because a request
   may exist or be merged. While a needed read is pending, an inline verb leaves its
@@ -57,14 +62,26 @@ read the same list, so a verb never lives on one surface only.
 
 ## What each object offers
 
-| Object           | Verbs                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A session        | Rename (in the row, or in the session head when the row has no title field), Pin session or Unpin session, Stop all running agents (only while one runs), Archive (confirm, Undo), Delete (confirm); Open beside while another session is open; Restore and Delete once archived. Everything else is in ⌘K: Open, Comments, Changes, Open in Terminal, Open in editor, Start…, Link a task, Set limit…, Mark as read, Refresh session, Copy |
-| Several sessions | Archive N, Restore N, Delete N                                                                                                                                                                                                                                                                                                                                                                                                              |
-| An agent         | Open agent, Message this agent (neither on its own page), Interrupt while a turn runs, Change model, Rename, Delete agent. Show its changes, Close or Reopen, Send to Lead, Take over from the Lead, Mark finished and Copy name are in ⌘K                                                                                                                                                                                                  |
-| A workflow run   | Open run, Open in Changes; Answer, Start, Continue, Restart step, Start the next step, Restore; Copy run summary; Stop run, Archive run, Delete run, each confirmed                                                                                                                                                                                                                                                                         |
-| The Fido chat    | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen, which the pane draws itself                                                                                                                                                                                                                                                                            |
-| An artifact      | the viewer's verbs by kind and status, from the list row too; Delete on a live artifact (Undo, no confirm); Delete permanently on a deleted one (confirmed)                                                                                                                                                                                                                                                                                 |
+| Object           | Rows, in order. After the bar: under the line                                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A session        | Open beside (while another session is open), Rename, Pin or Unpin; bar; Stop its agents (while one runs), Archive                                               |
+| An empty session | The same, with Delete at the end. Empty: no agent, no branch, no artifact                                                                                       |
+| An archived one  | Restore; bar; Delete                                                                                                                                            |
+| Several sessions | Archive N, Restore N, Delete N                                                                                                                                  |
+| An agent         | Continue (stopped or failed; Connect Claude when signed out), Reopen, Change model, Rename, Mark done; bar; Stop, Delete agent. On a Lead: Stop run, Delete run |
+| A branch         | Open PR, Open in editor, Open in Terminal, Copy branch name, Copy path; bar; Close branch, or the delete of folder and branch once merged                       |
+| A closed branch  | Reopen (it restores a deleted branch first), Copy branch name, Copy path; bar; Remove from session                                                              |
+| An artifact      | Run plan, Run again, Write again or Draw again, Edit, Open in browser (a wireframe, or its own page), Copy, Save as…; bar; Delete                               |
+| A deleted one    | Restore; bar; Delete permanently                                                                                                                                |
+| A task in Tasks  | Start from it, or Open session, Star, Open in Linear (on a code host: Open on GitHub), Copy link, Copy its key                                                  |
+| A chat           | Rename, Pin or Unpin, Mark as read or unread; bar; Archive. Archived: Restore; bar; Delete                                                                      |
+| A port           | Open in browser, Open session, Pin, or Edit description and Unpin, Hide, Copy URL; bar; Stop                                                                    |
+| An event         | Join call, Start transcribing, Copy link; bar; Stop transcript. Over: the menu of its meeting. Nothing to do: no menu                                           |
+| A meeting        | Copy meeting, Merge into another meeting; bar; Delete transcript                                                                                                |
+| A workflow       | Start a run, Duplicate, Undo changes (its page); bar; Delete (yours)                                                                                            |
+| A terminal tab   | Restart (once ended) or Send last output, Rename, Split right, Split down, Copy path; bar; Close tab                                                            |
+| A commit         | Reword, Combine (two), Copy SHA; bar; Drop commit. Move up, Move down and Copy subject are in ⌘K                                                                |
+| The Fido chat    | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen                             |
 
 - The session's asks setting is the default of a run started without its own and of
   agents outside a workflow; the Runs header has no switch.
@@ -105,21 +122,19 @@ entry for linking. Moving is one verb, `Move to`, in the row's menu, the focused
 ### The session menu
 
 The Board card, the sidebar row (Pinned and Sessions) and the session head `⋯` open
-the same list from the session kind, four rows in the common case and six at most:
+the same list from the session kind, three rows in the common case and six at most.
 
-1. **Open beside**, only while another session is open.
-2. Rename, Pin session or Unpin session.
-3. Stop all running agents (only while one runs; its toast offers **Continue**).
-4. Archive (at once, **Undo**) and Delete, whose confirm still asks.
+Delete can't be undone, so it lives in the archive: an archived session has Restore and
+Delete. A session with nothing in it (`isEmptySessionOf`) shows Delete too. On any other
+session Delete stays in ⌘K, dimmed, with the reason "Archive it first", and ⌘⇧⌫ says the
+same in a toast that has Archive.
 
-An archived session shows Restore and Delete.
-
-There is no Open or Copy submenu and no Start…, Link a task or Set limit… row. They
-carry `placement: 'palette'` with Mark as read and Mark as unread, Refresh session,
-Ask about this session, Write title and goal, Select, Move up or down and the stage
-moves, so ⌘K still runs each of them. The run setting also sits in the Set limit
-form: the box follows the live setting until you tick it, a save whose limit landed
-but whose run setting failed says so, and Save again sends only the run setting.
+Everything else carries `placement: 'palette'`: Open, Comments, Changes, Open in
+Terminal, Open in editor, Start…, Link work, Set limit…, Mark as read and unread, Refresh
+session, Ask about this session, Write title and goal, the copies and the stage moves.
+The run setting also sits in the Set limit form: the box follows the live setting until
+you tick it, a save whose limit landed but whose run setting failed says so, and Save
+again sends only the run setting.
 The card is `select-none`, like every row with `ROW_HOVER` or `ROW_INTERACTIVE`
 (`SelectableRow`, `InteractiveRow`, `ListGridRow`).
 
@@ -254,10 +269,7 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
 - **Board cards draw no checkbox.** A card is its optional ticket key, its title and
   its state node (never hidden). The selection is a modifier click (Shift for a
   range, Option, Command or Control for one), Shift+Enter, Alt+Enter and Alt+Space on
-  the focused card, Shift+Arrow, X on the hovered or focused card, Command A, and
-  **Select** in the row menu (`session.select`, only from a row or card, through
-  `viewing: { kind: 'selection' }`, delivered by `requestSelect` and
-  `useSelectRequest` like Rename). A card keeps `aria-pressed` on its title button,
+  the focused card, Shift+Arrow, X on the hovered or focused card, and Command A. A card keeps `aria-pressed` on its title button,
   its state word as the description. Chat rows, Review, Branches and Storage keep
   their checkbox (on chat rows in the state node's place, `StateNode`
   `isCheckboxSlot`). The lasso stays.
@@ -282,11 +294,12 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
   (`inline-confirm-placement.baseline.json` is empty).
 - **A verb that loses work confirms on its button**: Delete, Delete permanently,
   Discard, Close run, Merge ("Merge #318 into main?"), Close pull request ("Close
-  #318 without merging?"), Delete script, Close branch, Unmount, Abort rebase,
-  Restore a backup, and a pull request review draft. Remove from session and a
-  storage worktree's Remove keep their detailed confirm in their own menu.
+  #318 without merging?"), Close branch, Unmount, Abort rebase,
+  Restore a backup, and a pull request review draft. A storage worktree's Remove
+  keeps its detailed confirm in its own menu. Remove from session asks only when a kept
+  folder goes too, because Undo does not bring that folder back.
 - **A reversible verb runs at once with Undo**: Archive, Delete on an artifact,
-  Close agent, Unlink, Stop tracking, Remove from this branch, deleting a diff note
+  Mark done, Unlink, Stop tracking, deleting a saved command, Remove from this branch, deleting a diff note
   (Undo posts it again), removing a commit on Commits. Reversible removals never ask
   ([model.md](model.md#undo-operations)).
 
@@ -309,9 +322,8 @@ Every object row answers right click with its object menu, never the webview's.
 - A row with no verbs reuses the nearest object's kind (a GitHub issue row `link`, a
   worktree page row its branch's `mount`); a row with no object (a Done row, a
   folder in the changed tree, an Activity decision or history batch row) takes the
-  generic `item`: Open with its own label, and Copy name. That covers a calendar event, a
-  meeting row, a workflow row, a connection tile, a board row with no branch and a
-  graph row with no agent. A link in rendered text
+  generic `item`, whose only verb is the click, so no menu opens. An event, a meeting, a
+  workflow and a terminal tab have a kind of their own. A link in rendered text
   gets Open link and Copy link.
 
 The native menu stays in three places (`useNativeMenuPolicy`, `keepsNativeMenu`):

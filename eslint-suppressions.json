@@ -3692,16 +3692,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/ModelsGroup/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/ModelsGroup/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/ProviderAttentionNotice.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -4805,16 +4795,6 @@
   },
   "apps/desktop/src/features/settings/components/SettingsStudio/SecurityFindingsSection.tsx": {
     "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceAfterMergeSection.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
-  "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceAfterMergeSection.tsx": {
-    "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },

@@ -10,7 +10,12 @@ type RankParams = {
   readonly action: ResolvedAction;
 };
 
-const rankOf = ({ action }: RankParams): number => (action.group === 'act' ? 0 : 1);
+const FIRST_GROUPS: ReadonlyArray<ResolvedAction['group']> = ['next', 'act'];
+
+const rankOf = ({ action }: RankParams): number => {
+  const place = FIRST_GROUPS.indexOf(action.group);
+  return place === -1 ? FIRST_GROUPS.length : place;
+};
 
 export const relatedHitActions = ({ actions }: Params): ReadonlyArray<ResolvedAction> =>
   actions
@@ -22,4 +27,4 @@ export const relatedHitActions = ({ actions }: Params): ReadonlyArray<ResolvedAc
         left.index - right.index,
     )
     .slice(0, RELATED_LIMIT)
-    .map(({ action }) => ({ ...action, submenu: undefined, placement: undefined }));
+    .map(({ action }) => ({ ...action, placement: undefined }));

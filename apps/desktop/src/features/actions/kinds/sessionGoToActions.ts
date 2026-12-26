@@ -4,8 +4,19 @@ import { openFolderAction } from '../openFolderAction';
 import { openInConfiguredTerminal } from '../../../shared/lib/terminalApp';
 import type { ActionDefinition } from '../types';
 import type { SessionFacts } from './session';
+import { sessionWorktreeChoicesOf } from './sessionWorktreeChoicesOf';
+import { sessionWorktreesOf } from './sessionWorktreesOf';
 
 const NO_WORKTREE_REASON = 'This session has no worktree yet';
+
+type PathParams = {
+  readonly facts: SessionFacts;
+  readonly choice: string | null;
+};
+
+const chosenPathOf = ({ facts, choice }: PathParams): string | null =>
+  sessionWorktreesOf({ facts }).find((worktree) => worktree.id === choice)?.path ??
+  facts.worktreePath;
 
 export const SESSION_EXTERNAL_OPEN_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   {
@@ -16,7 +27,9 @@ export const SESSION_EXTERNAL_OPEN_ACTIONS: ReadonlyArray<ActionDefinition<Sessi
     placement: 'palette',
     when: ({ facts }) => !facts.isArchived,
     blockedReason: ({ facts }) => (facts.worktreePath === null ? NO_WORKTREE_REASON : null),
-    run: ({ facts }) => openFolderAction({ path: facts.worktreePath, sessionId: facts.sessionId }),
+    choices: sessionWorktreeChoicesOf,
+    run: ({ facts, choice }) =>
+      openFolderAction({ path: chosenPathOf({ facts, choice }), sessionId: facts.sessionId }),
   },
   {
     id: 'session.terminalApp',
@@ -26,11 +39,13 @@ export const SESSION_EXTERNAL_OPEN_ACTIONS: ReadonlyArray<ActionDefinition<Sessi
     placement: 'palette',
     when: ({ facts }) => !facts.isArchived,
     blockedReason: ({ facts }) => (facts.worktreePath === null ? NO_WORKTREE_REASON : null),
-    run: async ({ facts, env }) => {
-      if (facts.worktreePath === null) {
+    choices: sessionWorktreeChoicesOf,
+    run: async ({ facts, env, choice }) => {
+      const path = chosenPathOf({ facts, choice });
+      if (path === null) {
         return;
       }
-      await openInConfiguredTerminal({ path: facts.worktreePath, state: env.getState() });
+      await openInConfiguredTerminal({ path, state: env.getState() });
     },
   },
 ];

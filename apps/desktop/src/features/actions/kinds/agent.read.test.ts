@@ -76,8 +76,8 @@ describe('the agent state button before the questions are read', () => {
     const result = idsAt();
 
     expect(result.read).toBe('reading');
-    expect(result.ids).not.toContain('agent.close');
-    expect(result.reading.map((action) => action.id)).toContain('agent.close');
+    expect(result.ids).not.toContain('agent.done');
+    expect(result.reading.map((action) => action.id)).toContain('agent.done');
   });
 
   it('is not drawn while the agent rows are still the light ones', () => {
@@ -86,7 +86,7 @@ describe('the agent state button before the questions are read', () => {
       lightAgentSessions: { [SESSION]: true },
     });
 
-    expect(idsAt().ids).not.toContain('agent.close');
+    expect(idsAt().ids).not.toContain('agent.done');
   });
 
   it('is drawn once the questions are read and none is open', () => {
@@ -95,7 +95,7 @@ describe('the agent state button before the questions are read', () => {
     const result = idsAt();
 
     expect(result.read).toBe('read');
-    expect(result.ids).toContain('agent.close');
+    expect(result.ids).toContain('agent.done');
     expect(result.reading).toEqual([]);
   });
 
@@ -107,7 +107,7 @@ describe('the agent state button before the questions are read', () => {
       },
     });
 
-    expect(idsAt().ids).toContain('agent.close');
+    expect(idsAt().ids).toContain('agent.done');
   });
 
   it('is absent, not guessed, for the same agent before the questions are read', () => {
@@ -115,7 +115,7 @@ describe('the agent state button before the questions are read', () => {
       sessionPhaseRuns: { [SESSION]: [agentRow({ status: 'completed' })] },
     });
 
-    expect(idsAt().ids).not.toContain('agent.close');
+    expect(idsAt().ids).not.toContain('agent.done');
   });
 });
 

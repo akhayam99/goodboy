@@ -10,6 +10,7 @@ import { SESSION_START_RUN } from './sessionStartRun';
 import { SESSION_OPEN } from './sessionOpen';
 import { SESSION_RENAME } from './sessionRename';
 import { SESSION_SET_LIMIT } from './sessionSetLimit';
+import { SESSION_STOP_EVERYTHING } from './sessionStopEverything';
 import { sessionActionCommand } from './sessionActionCommand';
 
 export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
@@ -24,6 +25,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   SESSION_ASK_ABOUT,
   SESSION_EFFORT,
   SESSIONS_MARK_READ,
+  SESSION_STOP_EVERYTHING,
   sessionActionCommand({
     actionId: 'session.writeFromWork',
     verb: 'Draft the title and goal from the linked work of',
@@ -115,8 +117,8 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     risk: 'act',
     undo: 'toast',
     phrases: {
-      it: ['ferma tutto nella sessione', 'stoppa tutti gli agenti'],
-      en: ['stop everything in the session', 'stop all agents'],
+      it: ['ferma tutto nella sessione', 'stoppa gli agenti della sessione'],
+      en: ['stop everything in the session', 'stop the agents of this session'],
     },
   }),
   sessionActionCommand({
@@ -147,30 +149,6 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     phrases: {
       it: ['aggiorna la sessione', 'ricarica la sessione'],
       en: ['refresh the session', 'reload the session'],
-    },
-  }),
-  sessionActionCommand({
-    actionId: 'session.pinnedUp',
-    restoredText: 'Pin order restored',
-    verb: 'Move the pin up for',
-    effect: 'write',
-    undo: { inverse: 'session.pinnedDown' },
-    hasInverse: true,
-    phrases: {
-      it: ['sposta la sessione più in alto tra i fissati', 'sali di una posizione'],
-      en: ['move the pinned session up', 'move the pin up'],
-    },
-  }),
-  sessionActionCommand({
-    actionId: 'session.pinnedDown',
-    restoredText: 'Pin order restored',
-    verb: 'Move the pin down for',
-    effect: 'write',
-    undo: { inverse: 'session.pinnedUp' },
-    hasInverse: true,
-    phrases: {
-      it: ['sposta la sessione più in basso tra i fissati', 'scendi di una posizione'],
-      en: ['move the pinned session down', 'move the pin down'],
     },
   }),
   sessionActionCommand({

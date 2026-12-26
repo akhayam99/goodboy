@@ -94,7 +94,6 @@ export const WireframeShellActions = ({
                 setNote(null);
                 void folderExport.exportFolder();
               },
-              label: 'Save a copy to…',
               isBusy,
             },
             newVariant: {

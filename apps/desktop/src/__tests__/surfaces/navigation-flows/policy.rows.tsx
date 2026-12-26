@@ -43,11 +43,11 @@ const openModelsPolicy = async (): Promise<void> => {
   });
   await openPalette(/^Workspace settings: Models/, 'Models');
   await workspacePage();
-  await screen.findByRole('region', { name: 'Providers' });
+  await screen.findByRole('region', { name: 'Order' });
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
-  await screen.findByRole('region', { name: 'New runs' });
+  await screen.findByRole('region', { name: 'How much agents ask' });
   expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
   expect(useAppStore.getState().appStudio?.kind).toBe('workspace');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();

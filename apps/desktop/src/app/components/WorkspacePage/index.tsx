@@ -87,16 +87,16 @@ export const WorkspacePage = ({
             scroll="body"
             title={<WorkspaceHeading workspace={workspace} />}
             {...(detailsLine !== '' && { description: detailsLine })}
-            {...(canEditDetails && {
-              actions: <EditDetailsButton onClick={openDetails} />,
-            })}
-            {...(current === 'rules' && {
-              actions: <WorkspaceActions workspaceId={workspace.id} onOpenFlow={changeFlow} />,
-            })}
+            actions={
+              <>
+                {canEditDetails ? <EditDetailsButton onClick={openDetails} /> : null}
+                <WorkspaceActions workspaceId={workspace.id} onOpenFlow={changeFlow} />
+              </>
+            }
             guide={<PageGuideButton />}
             tabs={<WorkspaceTabs workspaceId={workspace.id} value={current} onChange={selectTab} />}
             subheader={
-              flow === null || current !== 'rules' ? undefined : (
+              flow === null ? undefined : (
                 <WorkspaceSettingsFlow
                   key={flow}
                   workspaceId={workspace.id}

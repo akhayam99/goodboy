@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import type { AutoLevel, PullRequestFrom } from '@goodboy/core/auto';
+import { ChevronDown } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
+  ICON_SIZE,
   POPOVER_WIDTH_CLASS,
   POPOVER_WIDTH_PX,
   Tooltip,
@@ -28,7 +30,9 @@ type Props = {
   readonly isDisabled: boolean;
   readonly hasShortcut: boolean;
   readonly isChanged?: boolean;
+  readonly isNameShown?: boolean;
   readonly notice?: ReactNode;
+  readonly footer?: ReactNode;
   readonly onPick: (params: PickParams) => void;
 };
 
@@ -42,7 +46,9 @@ export const LevelChip = ({
   isDisabled,
   hasShortcut,
   isChanged = false,
+  isNameShown = false,
   notice,
+  footer,
   onPick,
 }: Props) => {
   const dropdown = useDropdown({
@@ -65,6 +71,7 @@ export const LevelChip = ({
       isDisabled={isDisabled}
       hasShortcut={hasShortcut}
       notice={notice}
+      footer={footer}
       onPick={({ next }) => {
         dropdown.close();
         if (next !== value) {
@@ -81,7 +88,16 @@ export const LevelChip = ({
         name={label}
         title={`${LEVEL_TITLE} level`}
         icon={<LevelThermometer level={value} />}
-        value={<span className="tabular-nums @max-lg:hidden">{value}</span>}
+        value={
+          isNameShown ? (
+            <span className="flex items-center gap-tight">
+              {`${value} · ${copy.name}`}
+              <ChevronDown size={ICON_SIZE.row} aria-hidden className="text-faint-foreground" />
+            </span>
+          ) : (
+            <span className="tabular-nums @max-lg:hidden">{value}</span>
+          )
+        }
         isChanged={isChanged}
         tooltip={tooltip}
         {...(hasShortcut && { shortcut: 'session.permissions' as const })}

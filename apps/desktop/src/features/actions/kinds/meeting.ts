@@ -12,7 +12,7 @@ export type MeetingFacts = {
   readonly canDelete: boolean;
   readonly isTranscribing: boolean;
   readonly mergeChoices: ReadonlyArray<MeetingMergeChoice>;
-  readonly markdownOf: () => string;
+  readonly markdownOf: () => string | Promise<string>;
   readonly onDelete: () => void;
   readonly onMerge: (params: MeetingMergeParams) => void;
 };
@@ -33,9 +33,9 @@ export const MEETING_KIND: ObjectKindDefinition<MeetingActionTarget, MeetingFact
       id: 'meeting.copy',
       label: 'Copy meeting',
       icon: Copy,
-      group: 'copy',
+      group: 'next',
       when: ({ facts }) => facts.canCopy,
-      run: ({ facts, env }) => env.copyText({ text: facts.markdownOf() }),
+      run: async ({ facts, env }) => env.copyText({ text: await facts.markdownOf() }),
     },
     {
       id: 'meeting.merge',

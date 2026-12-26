@@ -23,12 +23,7 @@ type FxParams = Pick<WorldParams, 'fx'>;
 const FINISHED = brandId<IsoDateTime>({ value: '2026-12-15T10:40:00.000Z' });
 const VIEWED = brandId<IsoDateTime>({ value: '2026-12-15T10:50:00.000Z' });
 
-const PINNED_ORDER: ReadonlySet<string> = new Set([
-  'session.unpin',
-  'session.pinnedUp',
-  'session.pinnedDown',
-  'session.prev',
-]);
+const PINNED_ORDER: ReadonlySet<string> = new Set(['session.unpin', 'session.prev']);
 
 const pinsOf = ({ fx }: FxParams): Partial<AppStore> => ({
   sessionPins: {
@@ -186,6 +181,7 @@ export const boardWorld: WorldBuilder = ({ fx, evalCase, commandId }) => {
     case 'session.moveAbove':
     case 'session.moveBelow':
       return worldOf({ state: stageOf({ fx, axis: 'column' }) });
+    case 'session.delete':
     case 'session.restore':
       return worldOf({
         state: {

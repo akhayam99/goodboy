@@ -17,9 +17,9 @@ export type WorkspaceSettingField =
   | 'permissionMode'
   | 'roles'
   | 'aboutWork'
-  | 'workingRules'
   | 'explainMore'
-  | 'workflowRules';
+  | 'workflowRules'
+  | 'instructions';
 
 export const FIELD_PAGE: Readonly<Record<WorkspaceSettingField, PlanPage>> = {
   verbosity: 'general',
@@ -37,9 +37,9 @@ export const FIELD_PAGE: Readonly<Record<WorkspaceSettingField, PlanPage>> = {
   permissionMode: 'general',
   roles: 'profile',
   aboutWork: 'profile',
-  workingRules: 'profile',
   explainMore: 'profile',
   workflowRules: 'general',
+  instructions: 'instructions',
 };
 
 type OverrideOwner =

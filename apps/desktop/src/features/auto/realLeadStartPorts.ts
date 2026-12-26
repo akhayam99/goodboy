@@ -68,7 +68,7 @@ export const realLeadStartPorts: LeadStartPorts = {
       },
       level: carry.level,
       limit: carry.limitUsd === null ? null : { usd: carry.limitUsd, source: 'run' },
-      guidance: carry.guidance,
+      ...(carry.guidance !== null && { guidance: carry.guidance }),
     });
   },
   discardTask: async ({ sessionId }) => {

@@ -77,14 +77,13 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   Rust menu against it; the Go menu starts with Home, holds no Ports row, and keeps a
   separator after Notifications. The shortcut sheet keeps registry order, and
   `destinations.test.ts` checks its Navigate group follows the list.
-- A place has three entrances: a door, a Go menu row and a shortcut. `RAIL_ORDER`
-  numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) empty the main cell for Home, open the Board, Tasks,
-  Chat, Calendar, Workflows, Impact, Accounts and Settings, through
-  `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Fido and Help
-  have no number: `CHORD_PLACE_ORDER` skips Fido, which has no column door and opens from ⌘K or the Go menu, and Workspace, which has a door and a Go menu row but no number so the digits of the other places stay put;
+- A place has three entrances: a door, a Go menu row and a shortcut. `CHORD_PLACE_ORDER`
+  numbers the shortcuts as the column lists the places: `place.1` to `place.8` (⌃1 to ⌃8) empty the main cell for Home, open the Board, Tasks,
+  Chat, Calendar, Workspace, Accounts and Settings, through
+  `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Workflows, Impact and Fido have no number: they open from Workspace, the Go menu or ⌘K;
   hold fn, or ⌃ Space (`voice.talk`), to talk anywhere in the app, except that a focused terminal keeps ⌃ Space. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
-  every place has all three, Fido and Workspace excepted for the chord.
+  every place of the column has all three.
 - Board answers to Sessions in the palette, its page titled Board. Each session page
   has its own glyph: Runs `CONCEPT_ICONS.runs`, not the Workflows glyph, Artifacts
   `CONCEPT_ICONS.plans`. Accounts draws the plug and answers to Providers and

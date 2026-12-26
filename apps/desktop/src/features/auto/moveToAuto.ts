@@ -20,6 +20,7 @@ import {
 } from '@goodboy/types';
 import { tauriDatabase } from '../../shared/lib/db';
 import { pausingSessionCapOf } from '../budget/pausingSessionCapOf';
+import { workspaceInstructionsOf } from '../../shared/utils/workspaceInstructionsOf';
 import { useAppStore } from '../../store';
 import { writeRunGuidance } from '../../store/runtime/runGuidance/writeRunGuidance';
 import { adoptAgent, type AdoptOutcome } from '../../store/runtime/auto/adoptAgent';
@@ -90,7 +91,7 @@ export const moveToAuto = async ({
   agentId,
   instruction,
   attachments = [],
-  guidance = null,
+  guidance,
   routing: pickedRouting,
 }: MoveToAutoParams): Promise<MoveToAutoResult> => {
   const state = useAppStore.getState();
@@ -152,12 +153,15 @@ export const moveToAuto = async ({
     newId: () => crypto.randomUUID(),
   });
   if (outcome.kind === 'adopted' || outcome.kind === 'exists') {
-    if (guidance !== null && guidance.trim() !== '') {
+    const text =
+      guidance ??
+      (outcome.kind === 'adopted' ? workspaceInstructionsOf({ state, workspaceId }) : '');
+    if (text.trim() !== '') {
       await writeRunGuidance({
         db,
-        workspaceId: brandId<WorkspaceId>({ value: session.workspaceId }),
+        workspaceId,
         agentId: outcome.autoAgentId,
-        text: guidance,
+        text,
       });
     }
     const agents = await invokeAgentList(sessionId);

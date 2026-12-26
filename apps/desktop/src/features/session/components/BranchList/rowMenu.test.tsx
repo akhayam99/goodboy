@@ -167,7 +167,7 @@ describe('the branch menu on an Overview tile', () => {
     const fromDots = await menuLabels();
 
     expect(fromKeys).toEqual(fromClick);
-    expect(fromDots.length).toBeLessThanOrEqual(6);
+    expect(fromDots.filter((label) => label !== 'payments-api').length).toBeLessThanOrEqual(6);
     expect(fromClick.filter((label) => fromDots.includes(label))).toEqual(fromDots);
   });
 

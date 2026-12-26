@@ -13,24 +13,26 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
 
-### Repository agent config
+### Trusted repositories
 
-Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them. **Workspace › Rules › Trust › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them.
+
+**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
 
 A copied folder whose own git settings run a program asks the same question. Goodboy runs none of those programs before your yes.
 
 ### Pull requests and merging
 
-Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Workspace › Rules › Initiative › Pull requests and merging** saves each choice at once. It used to be called What a goal may reach.
+Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Workspace › Rules › Initiative › Pull requests** saves each choice at once.
 
 **Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. A goal that asks for a pull request in words opens it at any level. The level menu says, level by level, whether the Lead opens a pull request by itself.
 
 Merging is set separately:
 
 - **Ask in the chat** is the default. When your goal or the workflow asks for a merge, the run opens the pull request and asks you once in the chat, for the commit you see. A yes counts for that commit only: before a newer one is pushed, Goodboy takes the yes back, and then asks again. **Stop** takes it back too. A no leaves the pull request to you.
-- **When the goal or the workflow says so** merges without asking, only when your goal or the workflow asks for it in words.
-- **Never merge** keeps every merge yours, even when a goal asks.
-- **Merge when checks pass** merges each pull request a run opens once reviews and checks pass. You pick the merge method and can cancel it on the pull request.
+- **When the goal says so** merges without asking, only when your goal or the workflow asks for it in words.
+- **Never** keeps every merge yours, even when a goal asks.
+- **When checks pass** merges each pull request a run opens on GitHub, once reviews and checks pass. Other hosts wait for you. You pick the merge method and can cancel it on the pull request.
 
 Every merge goes through the host's own auto-merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why. Goodboy never force pushes to the default branch of a repository or to the base branch of a mount, from a button, a run or an agent's request. If it cannot tell which branch is the default, it refuses force pushes and still allows plain ones.
 
@@ -44,7 +46,7 @@ Move your setup to another Mac, or keep a copy.
 
 #### Export
 
-Export from **Settings › This Mac › Backup and reset** in groups such as workspaces, workflows and saved scripts. **Never included** lists what always stays behind, keys and sign-ins first.
+Press **Save a file** in **Settings › This Mac › Updates and backup**. **Choose what's inside** lists the parts, such as workspaces, workflows and saved scripts. **Never included** lists what always stays behind, keys and sign-ins first.
 
 A finished export says **Saved** with the file name and a button to show the file.
 
@@ -65,7 +67,7 @@ A failed export or import goes to the log with **Retry**. A file that moved says
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-light.webp" alt="Settings › Backup and reset, Export: checkboxes for Workspaces, Projects, Folder paths (off), About you, Workflows you made, Workflows the orchestrator wrote (off), Saved scripts, Permission rules, Limits, Linked integrations and App preferences, a collapsed Never included row, the Export button, and below it Import a backup with Choose file">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-light.webp" alt="Settings › Updates and backup, Export: checkboxes for Workspaces, Projects, Folder paths (off), About you, Workflows you made, Workflows the orchestrator wrote (off), Saved scripts, Permission rules, Limits, Linked integrations and App preferences, a collapsed Never included row, the Export button, and below it Import a backup with Choose file">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
@@ -98,7 +100,7 @@ When the database can't be opened at all, the start screen offers **Retry** firs
 
 ### Updates
 
-Get updates in the background, then see what is new. When one is ready, the Update mark at the foot of the rail opens a card with **Restart now** and **Later**, and a **What's new** link in its sentence. With agents running, **Restart when they finish** waits for them. The Updates band at the end of **Settings › This Mac › Look and alerts** shows the installed version and **Check for updates**.
+Get updates in the background, then see what is new. When one is ready, the Update mark at the foot of the rail opens a card with **Restart now** and **Later**, and a **What's new** link in its sentence. With agents running, **Restart when they finish** waits for them. The Updates band of **Settings › This Mac › Updates and backup** shows the installed version and **Check now**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-updates-dark.webp">

@@ -16,6 +16,10 @@ const readWorkspaceChange = async ({ workspaceId, key }: ReadParams): Promise<vo
     await state.loadWorkspaceOverrides(workspaceId);
     return;
   }
+  if (key === 'profile') {
+    await state.loadWorkspaceProfile({ workspaceId });
+    return;
+  }
   if (key === 'permissionDefault') {
     await state.loadWorkspacePermissionDefault({ workspaceId });
     return;

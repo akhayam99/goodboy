@@ -145,7 +145,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       id: 'port.openInBrowser',
       label: 'Open in browser',
       icon: SquareArrowOutUpRight,
-      group: 'open',
+      group: 'next',
       when: isListening,
       run: ({ facts, env }) => {
         if (facts.port === null) {
@@ -158,7 +158,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       id: 'port.stopAll',
       label: ({ facts }) => stopProcessesLabelOf({ count: facts.group?.members.length ?? 0 }),
       icon: Square,
-      group: 'act',
+      group: 'stop',
       when: ({ facts }) => (facts.group?.members.length ?? 0) > 0,
       run: async ({ facts, env }): Promise<ActionRunOutcome> => {
         for (const member of facts.group?.members ?? []) {
@@ -244,7 +244,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       id: 'port.stop',
       label: 'Stop',
       icon: Square,
-      group: 'act',
+      group: 'stop',
       slot: () => 'hover',
       when: ({ facts }) => canStop({ facts }) && facts.stopProgress !== 'still-running',
       blockedReason: stopBlockedReason,
@@ -254,7 +254,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       id: 'port.forceStop',
       label: 'Force stop',
       icon: Zap,
-      group: 'act',
+      group: 'stop',
       placement: 'palette',
       description: ({ facts }) =>
         facts.stopProgress === 'still-running' ? "It didn't stop on its own" : null,

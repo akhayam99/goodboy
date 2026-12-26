@@ -17,6 +17,7 @@ import {
   type ChatModelArgs,
 } from '../../../features/conversation/resolveChatModel';
 import type { ChatTurnRequest } from '../../../features/workspace-chat/runChatTurn';
+import { workspaceInstructionsOf } from '../../../shared/utils/workspaceInstructionsOf';
 import type { GetFn } from './types';
 
 const NO_PROJECT_MESSAGE = 'Add a folder to this workspace to ask about its code.';
@@ -110,6 +111,7 @@ export const planChatTurn = ({
           rootPath: project.rootPath,
           description: project.description ?? null,
         })),
+        instructions: workspaceInstructionsOf({ state, workspaceId: chat.workspaceId }),
       }),
     },
     effort,

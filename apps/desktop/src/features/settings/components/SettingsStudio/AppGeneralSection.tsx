@@ -1,32 +1,22 @@
 import { Band } from '@goodboy/ui';
+import { AwayAlertsBand } from './AwayAlertsBand';
 import { ContrastPreferenceField } from './ContrastPreferenceField';
 import { GlassPreferenceField } from './GlassPreferenceField';
+import { ReopenLastRow } from './ReopenLastRow';
 import { ThemePreferenceField } from './ThemePreferenceField';
-import { AwayAlertsBand } from './AwayAlertsBand';
-import { MeetingsBand } from './MeetingsBand';
-import { ResetLayoutBand } from './ResetLayoutBand';
-import { UpdatesSection } from './UpdatesSection';
 
-type Props = {
-  readonly isUpdatesFocused?: boolean;
-};
-
-export const AppGeneralSection = ({ isUpdatesFocused = false }: Props) => (
+export const AppGeneralSection = () => (
   <div className="flex flex-col gap-section">
-    <Band inset="content" label="Appearance" headingLevel={2}>
+    <Band inset="content" label="Look" headingLevel={2}>
       <div className="flex flex-col">
         <ThemePreferenceField />
         <GlassPreferenceField />
         <ContrastPreferenceField />
       </div>
     </Band>
-
-    <ResetLayoutBand />
-
     <AwayAlertsBand />
-
-    <MeetingsBand />
-
-    <UpdatesSection isFocused={isUpdatesFocused} />
+    <Band inset="content" label="When the app opens" headingLevel={2}>
+      <ReopenLastRow />
+    </Band>
   </div>
 );

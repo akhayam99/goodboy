@@ -93,7 +93,7 @@ const RUNNING_STATES: ReadonlyArray<readonly [string, ActionSeed, ReadonlyArray<
   ],
 ];
 
-describe('Stop all running agents keeps a stop for every running state of a run', () => {
+describe('Stop agents keeps a stop for every running state of a run', () => {
   it.each(RUNNING_STATES)('stops %s from the session menu', async (_name, value, stopped) => {
     seedActionState({
       useAppStore,

@@ -8,7 +8,7 @@ import { useObjectRun } from '../../hooks/useObjectRun';
 import { useRelatedEntry } from '../../hooks/useRelatedEntry';
 import { withRelatedEntry } from '../../withRelatedEntry';
 import type { RelatedMenu } from '../../relatedMenu';
-import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
+import type { ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
 import { readingEntriesOf } from './readingEntriesOf';
 import { visibleActionsOf } from './visibleActionsOf';
@@ -25,9 +25,7 @@ type Props = ActionMenuBehavior & {
   readonly label: string;
   readonly anchorKey: string | null;
   readonly omit: ReadonlyArray<string>;
-  readonly only?: ReadonlyArray<string> | null;
   readonly relabel?: ReadonlyMap<string, string> | null;
-  readonly onlyOf?: ActionListOf;
   readonly onClose: () => void;
   readonly viewing?: ActionViewing | null;
   readonly onArm?: OnArm | undefined;
@@ -41,9 +39,7 @@ export const ObjectOverflowList = ({
   label,
   anchorKey,
   omit,
-  only = null,
   relabel = null,
-  onlyOf,
   onClose,
   viewing = null,
   onArm,
@@ -85,13 +81,13 @@ export const ObjectOverflowList = ({
     [onPreview],
   );
   const entries = useMemo((): ReadonlyArray<MenuEntry> => {
-    const visible = visibleActionsOf({ actions, omit, only, relabel, onlyOf });
+    const visible = visibleActionsOf({ actions, omit, relabel });
     const drawn = [
       ...withRelatedEntry({
         entries: toMenuEntries({ actions: visible, env, run, onPreview, pool: actions, busy }),
         related: relatedEntries,
       }),
-      ...readingEntriesOf({ reading, omit, only }),
+      ...readingEntriesOf({ reading, omit }),
     ];
     const held =
       isHeld === undefined
@@ -141,8 +137,6 @@ export const ObjectOverflowList = ({
     omit,
     onArm,
     onPreview,
-    only,
-    onlyOf,
     reading,
     relabel,
     relatedEntries,

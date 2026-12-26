@@ -14,11 +14,10 @@ const capAmount = ({ usd }: AmountParams): string =>
 const spendRuleText = ({ rules }: RulesParams): string =>
   rules.spendLimitUsd === null ? 'No limit' : `${capAmount({ usd: rules.spendLimitUsd })} limit`;
 
-const guidanceRuleText = ({ rules }: RulesParams): string =>
-  rules.standingGuidance.trim() === '' ? 'No guidance' : 'Guidance set';
-
 export const workflowRulesSummary = ({ rules }: RulesParams): string =>
-  [spendRuleText({ rules }), guidanceRuleText({ rules })].join(' · ');
+  rules.canOrchestratorPickModel === true
+    ? `${spendRuleText({ rules })} · The Lead picks models`
+    : spendRuleText({ rules });
 
 export const canonicalWorkflowRules = ({ rules }: RulesParams): string =>
   JSON.stringify({

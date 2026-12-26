@@ -172,18 +172,26 @@ describe('Overview capabilities from the session Overview', () => {
     expect(decide.closest('[data-needs-you-rows]')).toBeNull();
   });
 
-  it('offers Reopen branch on the row of a deleted branch and Unmount in its menu', async () => {
+  it('offers Reopen on the row of a deleted branch, and Remove from session in its menu', async () => {
     await mountScene({ name: 'c05-overview-notices' });
 
-    const restore = branches().getByRole('button', { name: /^Reopen branch / });
+    const reopen = present({
+      value: branches()
+        .getAllByRole('button', { name: /^Reopen / })
+        .find(
+          (button) =>
+            button.closest('[data-branch-row]')?.textContent?.includes('Branch deleted') === true,
+        ),
+      what: 'Reopen on the deleted branch',
+    });
     const row = present({
-      value: restore.closest<HTMLElement>('[data-branch-row]'),
+      value: reopen.closest<HTMLElement>('[data-branch-row]'),
       what: 'the row',
     });
     expect(row.textContent).toContain('Branch deleted');
     fireEvent.click(within(row).getByRole('button', { name: /actions$/ }));
     await advance();
-    screen.getByRole('menuitem', { name: /^Unmount/ });
+    screen.getByRole('menuitem', { name: /^Remove from session/ });
   });
 
   it('keeps Reopen on a closed branch, and a failed Reopen says why in Next with Retry', async () => {

@@ -7,7 +7,7 @@ import { guidanceToSendOf } from '../../session/startRun/guidanceToSendOf';
 import { holdSessionMode } from '../../session/startRun/holdSessionMode';
 import { pickedRouteOf } from '../../session/startRun/pickedRouteOf';
 import { startRoutedRun } from '../../session/startRun/startRoutedRun';
-import { workspaceGuidanceOf } from '../../session/startRun/workspaceGuidanceOf';
+import { workspaceInstructionsOf } from '../../../shared/utils/workspaceInstructionsOf';
 import type { StartShape } from '../../../store/slices/sessionDraft/state';
 import type { StartKind } from '../contract/vocabulary';
 import type { StartPorts } from './handlerTypes';
@@ -45,7 +45,7 @@ export const startPortsOf = ({ resolveTask }: Params): StartPorts => ({
       limit,
       guidance: guidanceToSendOf({
         picked: null,
-        workspace: workspaceGuidanceOf({ state, workspaceId: session.workspaceId }),
+        workspace: workspaceInstructionsOf({ state, workspaceId: session.workspaceId }),
       }),
     });
   },

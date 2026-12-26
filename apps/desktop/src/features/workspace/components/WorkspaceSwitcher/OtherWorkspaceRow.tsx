@@ -3,7 +3,6 @@ import { ICON_SIZE, IconButton, Kbd, SelectableRow, TruncatedText, cn } from '@g
 import type { Workspace } from '@goodboy/types';
 import { useWorkspaceAttentionEntry, useWorkspaceHasUnread } from '../../../../store';
 import { shortcutGlyphs, type ShortcutId } from '../../../../shared/keyboard/registry';
-import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import { NEW_WINDOW_TOOLTIP } from '../../newWindowTooltip';
 import { SWITCHER_ROW } from './switcherRowClass';
 import { useWorkspaceWindowState } from './useWorkspaceWindowState';
@@ -34,10 +33,6 @@ export const OtherWorkspaceRow = ({
     hasUnread: useWorkspaceHasUnread(workspace.id),
     isInOtherWindow: windowState === 'other-window',
   });
-  const menu = useObjectMenuTrigger({
-    target: { kind: 'workspace', facts: { name: workspace.name, onOpen, onOpenNewWindow } },
-    anchorKey: `workspace-row:${workspace.id}`,
-  });
 
   return (
     <div
@@ -57,7 +52,6 @@ export const OtherWorkspaceRow = ({
         tabIndex={isActive ? 0 : -1}
         onFocus={onFocus}
         onClick={onOpen}
-        menu={menu}
         dataAttributes={{ 'data-switcher-target': workspace.id }}
         className={cn(SWITCHER_ROW, 'flex-1 hover:bg-transparent')}
       >

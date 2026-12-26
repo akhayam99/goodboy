@@ -17,7 +17,7 @@ import {
   aStoredPlan,
 } from '../../../test/planFixtures';
 import { resolveActions } from '../resolveActions';
-import type { ArtifactPorts } from '../types';
+import type { ArtifactPorts } from '../artifactPorts';
 import { ARTIFACT_KIND } from './artifact';
 
 const AT = '2026-10-05T10:00:00.000Z' as IsoDateTime;

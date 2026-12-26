@@ -31,7 +31,6 @@ vi.mock('../../../../store', () => ({
   useAppStore: (selector: (state: unknown) => unknown) => selector(storeStateRef.value),
 }));
 
-import { tooltipTextOf } from '../../../../__tests__/helpers/tooltip';
 import { SecurityFindingsSection } from './SecurityFindingsSection';
 
 afterEach(() => {
@@ -50,24 +49,18 @@ describe('SecurityFindingsSection', () => {
   it('loads findings on mount and shows the empty state once ready', async () => {
     render(<SecurityFindingsSection workspaceId={WORKSPACE_ID} />);
 
-    expect(screen.getByRole('status', { name: 'Checking saved scripts' })).toBeDefined();
-    await waitFor(() =>
-      expect(screen.getByText('No findings in your saved scripts.')).toBeDefined(),
-    );
+    expect(screen.queryByText('None')).toBeNull();
+    await screen.findByText('None');
     expect(h.loadSecurityFindings).toHaveBeenCalledWith({ workspaceId: WORKSPACE_ID });
   });
 
-  it('reads as the secrets band, its help line naming saved scripts only', () => {
+  it('stays one closed line when nothing was found', async () => {
     render(<SecurityFindingsSection workspaceId={WORKSPACE_ID} />);
 
-    const section = screen.getByRole('region', { name: 'Secrets in saved scripts' });
-    const heading = within(section).getByRole('heading', {
-      level: 2,
-      name: 'Secrets in saved scripts',
-    });
-    const help = 'Keys or tokens in your saved scripts. This text never leaves your Mac.';
-    expect(tooltipTextOf({ element: heading })).toBe(help);
-    expect(help.split(' ').length).toBeLessThanOrEqual(13);
+    const fold = await screen.findByRole('button', { name: /^Secrets in saved scripts\s*None/ });
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(fold);
+    screen.getByText('Keys or tokens in your saved scripts. This text never leaves your Mac.');
   });
 
   it('names the script and project when it can resolve them', async () => {
@@ -193,6 +186,7 @@ describe('SecurityFindingsSection', () => {
     };
 
     render(<SecurityFindingsSection workspaceId={WORKSPACE_ID} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Secrets in saved scripts/ }));
     fireEvent.click(screen.getByText('Dismissed 1'));
     fireEvent.click(screen.getByText('Flag again'));
 

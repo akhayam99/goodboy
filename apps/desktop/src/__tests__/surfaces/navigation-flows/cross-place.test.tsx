@@ -626,7 +626,7 @@ describe('moving across every place keeps one frame', () => {
       useAppStore.getState().navigation[useAppStore.getState().currentWorkspaceId ?? '']?.entries
         .length;
 
-    await openPalette(/^Settings: Storage and search/, 'storage');
+    await openPalette(/^Settings: Storage/, 'storage');
 
     const focus = useAppStore.getState().appStudio;
     expect(focus?.kind).toBe('settings');

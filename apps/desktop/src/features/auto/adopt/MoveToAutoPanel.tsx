@@ -24,7 +24,7 @@ type Props = {
 
 const PLACEHOLDER = 'Optional. Leave it empty and the Lead decides from the transcript.';
 const UNDO_CONFLICT =
-  'The Lead is working with it now. Use Take over from the Lead when its turn ends.';
+  'The Lead is working with it now. Use Take back from the Lead when its turn ends.';
 
 export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
   const [instruction, setInstruction] = useState('');

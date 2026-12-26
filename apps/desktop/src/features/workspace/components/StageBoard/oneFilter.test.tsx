@@ -93,13 +93,4 @@ describe('the Board holds the one session filter', () => {
 
     expect(useAppStore.getState().sessionViewPrefs[harborline.id]?.sort).toBe('goal');
   });
-
-  it('keeps Mark all as read at the foot of the menu, off while nothing is unread', () => {
-    mountHeader();
-
-    const dialog = openAt({ index: 0 });
-    const mark = within(dialog).getByRole('button', { name: 'Mark all as read' });
-
-    expect(mark.hasAttribute('disabled')).toBe(true);
-  });
 });

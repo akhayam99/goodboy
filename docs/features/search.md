@@ -13,12 +13,12 @@ Move between your places from the rail on the left, in one even column, with set
 - The run rules, once called **Lead and workflows**, are **Rules › Initiative** on the Workspace page. **Impact** opens from **This month** on the same page, or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
-- **Reset panel layout**, in Settings under **Look and alerts** and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
+- **Reset panel layout**, in the menu bar and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
 - If your saved layout cannot be read, the default one starts and the note says so.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
 - **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.
 
-The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Hover a place to see its number, **⌃1** to **⌃9** in rail order.
+The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Hover a place to see its number, **⌃1** to **⌃8** in the order of the sidebar.
 
 #### Find a session
 
@@ -30,7 +30,7 @@ A session opens on its Overview, with its title, **New** and **⋯** above the p
 
 - The **Context** tab holds a **Projects** card that folds each folder and branch, and a **Linked** card with the work linked to it.
 - Click a branch's pull request icon to open its Branch page, with the tabs **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**.
-- The **⋯** menu has **Ask about this session**, **Pin session**, **Refresh session**, **Archive** and **Delete**.
+- The **⋯** menu has **Rename**, **Pin session**, **Archive** and, while an agent works, a stop.
 
 A branch, an artifact or a run has one back button in place of the tabs. It names the page it opens, and **Esc** does the same.
 

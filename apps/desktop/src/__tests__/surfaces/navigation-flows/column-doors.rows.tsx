@@ -20,6 +20,7 @@ import {
   workspaceTab,
   terminalDocked,
   workspacePage,
+  archiveSession,
 } from './harness';
 
 let clipboardWrites: Array<string> = [];
@@ -82,7 +83,8 @@ const themeRow = ({ choice }: { readonly choice: ThemePreference }): Row => ({
     await settle();
     const rows = await screen.findAllByRole('option', { name: /^Theme/ });
     const row = rows.find(
-      (candidate) => candidate.getAttribute('aria-description')?.includes('Appearance') !== true,
+      (candidate) =>
+        candidate.getAttribute('aria-description')?.includes('Look and alerts') !== true,
     );
     if (row === undefined) {
       throw new Error('the palette draws no Theme row');
@@ -131,7 +133,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       expect(clipboardWrites[0]?.trim()).not.toBe('');
     },
   },
-  ...(['Copy title', 'Copy branch name', 'Copy pull request link'] as const).map((label): Row => ({
+  ...(['Copy branch name', 'Copy pull request link'] as const).map((label): Row => ({
     name: `palette verb: ${label}`,
     covers: [`palette:${label}`],
     open: async () => {
@@ -140,6 +142,8 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
         clipboardWrites.push(text);
       });
       await openPalette(new RegExp(`^${label}$`), label);
+      fireEvent.mouseDown((await screen.findAllByRole('option', { name: / · / }))[0]!);
+      await settle();
     },
     lands: async () => {
       await waitFor(() => expect(clipboardWrites).toHaveLength(1), WAIT);
@@ -161,7 +165,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
   {
     name: 'palette verb: Delete asks first',
     covers: ['palette:Delete…'],
-    open: () => openPalette(/^Delete…/, 'delete'),
+    open: async (ctx) => {
+      archiveSession({ sessionId: ctx.sessionId });
+      await openPalette(/^Delete…/, 'delete');
+    },
     lands: async () => expect(await screen.findByText('Delete session?', {}, WAIT)).toBeDefined(),
   },
   {

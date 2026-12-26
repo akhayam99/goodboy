@@ -10,12 +10,12 @@ import { useAppStore } from '../../../../store';
 import { AppResetSection } from './AppResetSection';
 import { AppDevToolsSection } from './AppDevToolsSection';
 import { AppGeneralSection } from './AppGeneralSection';
-import { ExperimentalChip } from '../../../../shared/components/ExperimentalChip';
 import { AppVoiceSection } from './AppVoiceSection';
 import { SearchIndexBand } from './SearchIndexBand';
 import { ShortcutsSection } from './ShortcutsSection';
 import { STORAGE_APP_PAGES } from '../../../storage/storageAppPages';
 import { useStorageMeta } from '../../../storage/useStorageMeta';
+import { UpdatesSection } from './UpdatesSection';
 import { SETTINGS_PANE_ENTRY } from './settingsPaneEntry';
 
 type Props = {
@@ -37,7 +37,7 @@ const SECTION_ACTIONS: Readonly<Partial<Record<PaneSection, ReactNode>>> = {
 const SectionBody = ({ section, isUpdatesFocused }: BodyProps) => {
   switch (section) {
     case 'general':
-      return <AppGeneralSection isUpdatesFocused={isUpdatesFocused} />;
+      return <AppGeneralSection />;
     case 'shortcuts':
       return <ShortcutsSection />;
     case 'devtools':
@@ -53,10 +53,11 @@ const SectionBody = ({ section, isUpdatesFocused }: BodyProps) => {
       return <AppVoiceSection />;
     case 'backup':
       return (
-        <>
+        <div className="flex flex-col gap-section">
+          <UpdatesSection isFocused={isUpdatesFocused} />
           <BackupPage />
           <AppResetSection />
-        </>
+        </div>
       );
     default: {
       const exhaustive: never = section;
@@ -84,7 +85,6 @@ export const AppScopePanel = ({ section, isUpdatesFocused = false }: Props) => {
       key={section}
       animationClassName={SETTINGS_PANE_ENTRY}
       title={label}
-      badge={section === 'voice' ? <ExperimentalChip /> : undefined}
       meta={meta[section]}
       actions={SECTION_ACTIONS[section]}
       guide={<PageGuideButton />}

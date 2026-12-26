@@ -50,11 +50,11 @@ const renderTerminal = async (): Promise<void> => {
 };
 
 describe('The Terminal panel keeps its controls reachable', () => {
-  it('keeps Copy worktree path in the More menu and no Open session', async () => {
+  it('keeps Copy path in the More menu and no Open session', async () => {
     await renderTerminal();
 
     fireEvent.click(screen.getByRole('button', { name: 'More on payments-api' }));
-    expect(screen.getByRole('menuitem', { name: 'Copy worktree path' })).toBeDefined();
+    expect(screen.getByRole('menuitem', { name: 'Copy path' })).toBeDefined();
     expect(screen.queryByRole('menuitem', { name: 'Open session' })).toBeNull();
   });
 

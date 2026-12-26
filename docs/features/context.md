@@ -64,7 +64,7 @@ Rest on the model mark of a running agent, under **Now** on the Overview, to see
 
 ### Explanations
 
-**Explained to you** sits under the page and shows what agents explained about the topics you follow. Agents don't read it. List topics under **Explain more when it touches** in About you, and a short explanation appears when an agent explains one. **Dismiss** hides it, with **Undo**. **Learned** is different: it holds what the work found out, written for the next agent.
+**Explained to you** sits under the page and shows what agents explained about the topics you follow. Agents don't read it. List topics under **Explain more about** in About you, and a short explanation appears when an agent explains one. **Dismiss** hides it, with **Undo**. **Learned** is different: it holds what the work found out, written for the next agent.
 
 ### Context budgets
 

@@ -187,10 +187,10 @@ describe('SettingsStudio', () => {
     { section: 'general', tab: 'rules', placed: 'initiative' },
     { section: 'workflows', tab: 'workflows', placed: null },
     { section: 'permissions', tab: 'rules', placed: 'permissions' },
-    { section: 'security-findings', tab: 'rules', placed: 'trust' },
+    { section: 'security-findings', tab: 'rules', placed: 'permissions' },
     { section: 'branches', tab: 'rules', placed: 'branches' },
     { section: 'after-merge', tab: 'rules', placed: 'branches' },
-    { section: 'review-replies', tab: 'rules', placed: 'replies-and-commits' },
+    { section: 'review-replies', tab: 'rules', placed: 'review-replies' },
   ])(
     'hands the old workspace link $section to the Workspace page, $tab tab, and remembers nothing',
     ({ section, tab, placed }) => {
@@ -272,11 +272,11 @@ describe('SettingsStudio', () => {
     );
     expect(APP_SECTIONS.map((section) => section.id)).toEqual([
       'general',
+      'voice',
       'devtools',
       'shortcuts',
       'storage',
       'backup',
-      'voice',
       'iphone',
     ]);
     expect(
@@ -285,7 +285,7 @@ describe('SettingsStudio', () => {
     expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(expect.arrayContaining(['Appearance', 'Notifications', 'Updates']));
+    ).toEqual(expect.arrayContaining(['Look', 'When an agent needs you', 'When the app opens']));
     expect(screen.queryByText('Open with')).toBeNull();
     expect(screen.queryByRole('heading', { level: 2, name: 'Search' })).toBeNull();
   });
@@ -297,7 +297,7 @@ describe('SettingsStudio', () => {
     const headings = screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent);
-    expect(headings).toEqual(expect.arrayContaining(['Open with', 'Built-in terminal', 'Git']));
+    expect(headings).toEqual(expect.arrayContaining(['Open with', 'Terminal in Goodboy', 'Git']));
     expect(headings).not.toContain('Search');
     expect(headings).not.toContain('Experiments');
     expect(screen.queryByRole('switch', { name: 'Work' })).toBeNull();
@@ -311,14 +311,13 @@ describe('SettingsStudio', () => {
     expect(screen.getAllByText('VS Code').length).toBeGreaterThan(0);
   });
 
-  it('opens an old Updates link on General, scrolled to its Updates band', () => {
+  it('opens an old Updates link on Updates and backup, scrolled to its Updates band', () => {
     const onScopeChange = vi.fn();
     renderApp({ section: 'updates', onScopeChange });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' }).textContent).toBe(
-      'Look and alerts',
+    expect(screen.getByRole('heading', { level: 1, name: 'Updates and backup' }).textContent).toBe(
+      'Updates and backup',
     );
-    expect(screen.getByRole('button', { name: 'Open' }).textContent).toBe('Open');
     expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
     expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: 'start' });
     expect(onScopeChange).not.toHaveBeenCalled();
@@ -334,7 +333,7 @@ describe('SettingsStudio', () => {
   });
 
   it.each([
-    { section: 'security-findings', tab: 'rules', placed: 'trust' },
+    { section: 'security-findings', tab: 'rules', placed: 'permissions' },
     { section: 'branches', tab: 'rules', placed: 'branches' },
   ])('moves the old $section link to the Workspace page', ({ section, tab, placed }) => {
     renderApp({ section });
@@ -358,9 +357,9 @@ describe('SettingsStudio', () => {
     );
 
     expect(screen.getByRole('navigation', { name: /settings scopes/i })).toBe(rail);
-    expect(
-      within(rail).getByRole('button', { name: 'Storage and search' }).getAttribute('aria-current'),
-    ).toBe('true');
+    expect(within(rail).getByRole('button', { name: 'Storage' }).getAttribute('aria-current')).toBe(
+      'true',
+    );
   });
 
   it('shows tone on the rail only when something needs doing', () => {
@@ -383,7 +382,7 @@ describe('SettingsStudio', () => {
     const onScopeChange = vi.fn();
     renderApp({ onScopeChange });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Storage and search' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Storage' }));
 
     expect(onScopeChange.mock.calls).toEqual([[{ scope: 'app', section: 'storage' }]]);
     expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
@@ -419,10 +418,10 @@ describe('SettingsStudio', () => {
     expect(screen.queryByText('Workspace 2')).toBeNull();
   });
 
-  it('marks only Voice as experimental next to its title', () => {
+  it('marks only talking to Goodboy as experimental', () => {
     renderApp({ section: 'voice' });
 
-    screen.getByRole('heading', { name: 'Voice' });
+    screen.getByRole('heading', { name: 'Voice and meetings' });
     screen.getByText('Experimental');
     cleanup();
 
@@ -499,7 +498,7 @@ describe('SettingsStudio', () => {
       const onScopeChange = vi.fn();
       renderHome(onScopeChange);
 
-      expect(screen.getByRole('heading', { name: 'Backup and reset' })).toBeDefined();
+      expect(screen.getByRole('heading', { name: 'Updates and backup' })).toBeDefined();
       expect(onScopeChange).toHaveBeenCalledWith({ scope: 'app', section: 'backup' });
     } finally {
       state.lastSettingsFocus = null;
@@ -530,16 +529,16 @@ describe('SettingsStudio', () => {
     }
   });
 
-  it('reopens a saved Updates page as General, without the scroll', () => {
+  it('reopens a saved Updates page on Updates and backup, without the scroll', () => {
     state.lastSettingsFocus = { scope: 'app', section: 'updates' };
     try {
       const onScopeChange = vi.fn();
       renderHome(onScopeChange);
 
-      expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' }).textContent).toBe(
-        'Look and alerts',
-      );
-      expect(onScopeChange).toHaveBeenCalledWith({ scope: 'app', section: 'general' });
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Updates and backup' }).textContent,
+      ).toBe('Updates and backup');
+      expect(onScopeChange).toHaveBeenCalledWith({ scope: 'app', section: 'backup' });
       expect(scrollIntoViewMock).not.toHaveBeenCalledWith({ block: 'start' });
     } finally {
       state.lastSettingsFocus = null;
@@ -565,9 +564,9 @@ describe('SettingsStudio', () => {
   it('offers export and import under Backup', () => {
     renderApp({ section: 'backup' });
 
-    expect(screen.getByRole('heading', { name: 'Backup and reset' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Export' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Choose file' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Updates and backup' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Save a file' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Choose a file' })).toBeDefined();
   });
 });
 

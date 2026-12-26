@@ -26,6 +26,7 @@ export const loadFlowSources = async ({
     others.map((workspace) =>
       Promise.all([
         store.loadWorkspaceOverrides(workspace.id),
+        store.loadWorkspaceProfile({ workspaceId: workspace.id }),
         store.loadSetting(editPostedReplyKey({ workspaceId: workspace.id })),
       ]),
     ),

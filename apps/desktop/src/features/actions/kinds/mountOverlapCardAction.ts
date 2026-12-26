@@ -10,6 +10,7 @@ export const MOUNT_OVERLAP_CARD_ACTION: ActionDefinition<MountFacts> = {
   shortLabel: () => NAMES.mergeOrder,
   icon: CONCEPT_ICONS.pr,
   group: 'open',
+  placement: 'palette',
   when: ({ facts }) => (facts.overlapCount ?? 0) > 0 && !facts.isClosed && facts.pr !== 'merged',
   run: ({ facts }) => requestOverlapCard({ mountId: facts.mountId }),
 };

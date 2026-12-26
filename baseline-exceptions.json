@@ -656,5 +656,12 @@
     "count": 3,
     "reason": "0.67.3 brings the names of the pull request plan the owner approved on 25 December: the tabs Pull request and Comments, Merge when checks pass, Delete folder and branch, Delete folders and branches, and Run again",
     "release": "0.67.3"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "0.67.6 takes the words of the settings and actions plan pages of 25 December: Tone, Read answers aloud, You speak, Review replies, Storage, Updates and backup, Give to the Lead, Remove from session. It drops Command status and Stop all running agents, which nothing reads",
+    "release": "0.67.6"
   }
 ]

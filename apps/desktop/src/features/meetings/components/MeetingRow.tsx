@@ -2,6 +2,7 @@ import { SelectableRow } from '@goodboy/ui';
 import { ObjectMenuTrigger } from '../../actions/ObjectMenuTrigger';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
 import type { MeetingState } from '../meetingStateOf';
+import { storedMeetingTargetOf } from '../storedMeetingTargetOf';
 import { MeetingMarks } from './MeetingMarks';
 
 type Props = {
@@ -11,10 +12,7 @@ type Props = {
 
 export const MeetingRow = ({ state, onOpen }: Props) => (
   <ObjectMenuTrigger
-    target={{
-      kind: 'item',
-      facts: { name: state.meeting.titleSnapshot, openLabel: 'Open meeting', onOpen },
-    }}
+    target={storedMeetingTargetOf({ state })}
     anchorKey={`meeting:${state.meeting.id}`}
   >
     {(menu) => (
@@ -22,7 +20,7 @@ export const MeetingRow = ({ state, onOpen }: Props) => (
         selected={false}
         onClick={onOpen}
         menu={menu}
-        dataAttributes={{ 'data-row': state.meeting.id }}
+        dataAttributes={{ 'data-row': state.meeting.id, 'data-meeting-row': '' }}
         ariaLabel={`${state.meeting.titleSnapshot}, ${formatDateTime({ at: state.meeting.startAt })}`}
         className="min-w-0 items-center gap-default px-3 py-2"
       >

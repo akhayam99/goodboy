@@ -20,8 +20,8 @@ base row at the fork.
   `Not pushed` chip only on a commit that is not on origin, and the grip, a faint
   mark of a row that drags.
 - Each row's `...` menu lives in a fixed cell that shows on hover and focus
-  (`row-actions`, `HistoryRowActions`). Move up, Move down and Copy subject stay on
-  the right click, since the drag handle moves a commit.
+  (`row-actions`, `HistoryRowActions`). Move up, Move down and Copy subject are in
+  ⌘K, since the drag handle moves a commit.
 - Next to the commit count sits one `?` button (`HistoryKeysHint`, an anchored popover) with
   `How to edit commits` (the Guide chapter Commits) and the keys of the focused row
   (`useHistoryKeys/historyKeys.ts`); no teaching line sits under the list.

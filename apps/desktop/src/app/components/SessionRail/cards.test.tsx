@@ -255,7 +255,7 @@ describe('the session rail top row and its menu', () => {
     expect(openSessionMenu()).toBeDefined();
   });
 
-  it('holds Archive and Delete in the session menu, Delete as the danger entry', () => {
+  it('holds Archive in the session menu, and no Delete while the session has work', () => {
     seed();
     mountColumn();
 
@@ -264,40 +264,24 @@ describe('the session rail top row and its menu', () => {
       .getAllByRole('menuitem')
       .map((item) => item.textContent ?? '');
     expect(labels.some((label) => label.startsWith('Archive'))).toBe(true);
-    expect(labels.some((label) => label.startsWith('Delete'))).toBe(true);
+    expect(labels.some((label) => label.startsWith('Delete'))).toBe(false);
   });
 
-  it('holds the one session list: Rename, Pin, Archive and Delete, five rows at most', () => {
+  it('holds the one session list: Rename, Pin, Stop and Archive, six rows at most', () => {
     seed();
     mountColumn();
 
     const labels = within(openSessionMenu())
       .getAllByRole('menuitem')
       .map((item) => item.textContent ?? '');
-    expect(labels.length).toBeLessThanOrEqual(5);
+    expect(labels.length).toBeLessThanOrEqual(6);
     expect(labels.length).toBeGreaterThan(0);
     for (const label of labels) {
-      expect(label).toMatch(/^(Rename|Pin session|Unpin session|Stop|Open beside|Archive|Delete)/);
+      expect(label).toMatch(/^(Rename|Pin|Unpin|Stop|Open beside|Archive)/);
     }
     expect(
       labels.some((label) => /^(Link a task|Copy|Set limit|Ask about|Refresh)/.test(label)),
     ).toBe(false);
-  });
-
-  it('keeps Delete behind its confirm', async () => {
-    seed();
-    const deleteTask = vi.fn(async () => undefined);
-    useAppStore.setState({ deleteTask });
-    mountColumn();
-
-    fireEvent.click(menuItem({ name: /^Delete/ }));
-    const dialog = within(await screen.findByRole('dialog', { name: /^Delete .+\?$/ }));
-    expect(deleteTask).not.toHaveBeenCalled();
-    await act(async () => {
-      fireEvent.click(dialog.getByRole('button', { name: /^Delete/ }));
-    });
-    expect(deleteTask).toHaveBeenCalledTimes(1);
-    expect(deleteTask).toHaveBeenCalledWith(openId);
   });
 
   it('with a live agent asks before Archive, and Cancel leaves the session live', async () => {

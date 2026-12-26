@@ -72,9 +72,9 @@ describe('the reply voice scenes', () => {
       render(<Scene />);
 
       await screen.findByText(text, { exact: false }, WAIT);
-      expect(screen.getByRole('switch', { name: 'Reply voice' }).getAttribute('aria-checked')).toBe(
-        String(isOn),
-      );
+      expect(
+        screen.getByRole('switch', { name: 'Read answers aloud' }).getAttribute('aria-checked'),
+      ).toBe(String(isOn));
     },
   );
 

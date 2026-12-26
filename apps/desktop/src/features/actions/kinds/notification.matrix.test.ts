@@ -111,17 +111,17 @@ const STATES: ReadonlyArray<{
   {
     name: 'read info, no action',
     facts: facts({ severity: 'info', unreadIds: [], open: null }),
-    expected: [MARK_UNREAD, COPY, DELETE],
+    expected: [MARK_UNREAD, DELETE],
   },
   {
     name: 'read success with an action',
     facts: facts({ severity: 'success', unreadIds: [] }),
-    expected: [OPEN, MARK_UNREAD, COPY, DELETE],
+    expected: [OPEN, MARK_UNREAD, DELETE],
   },
   {
     name: 'group with one unread entry',
     facts: facts({ ids: ['n-3', 'n-2', 'n-1'], unreadIds: ['n-3'], severity: 'info' }),
-    expected: [OPEN, MARK_READ, COPY, DELETE],
+    expected: [OPEN, MARK_READ, DELETE],
   },
 ];
 

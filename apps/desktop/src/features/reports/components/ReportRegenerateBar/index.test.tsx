@@ -126,12 +126,12 @@ const Bar = () => {
 };
 
 const submit = async ({ chip }: { readonly chip: string | null }) => {
-  fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Write again' }));
   const dialog = await screen.findByRole('dialog');
   if (chip !== null) {
     fireEvent.click(within(dialog).getByRole('button', { name: chip }));
   }
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Regenerate' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Write again' }));
 };
 
 describe('the regenerate bar of a report', () => {
@@ -139,7 +139,7 @@ describe('the regenerate bar of a report', () => {
     replyWith({ isLanding: false });
     const { container } = render(<Bar />);
 
-    const button = await screen.findByRole('button', { name: 'Regenerate' });
+    const button = await screen.findByRole('button', { name: 'Write again' });
     expect(screen.getByTestId('head-slot').contains(button)).toBe(true);
     expect(container.querySelectorAll('[data-testid="report-regenerate"]')).toHaveLength(1);
   });
@@ -147,7 +147,7 @@ describe('the regenerate bar of a report', () => {
   it('draws nothing until the head offers a slot', () => {
     render(<ReportRegenerateBar sessionId={SESSION_ID} artifact={REPORT} headSlot={null} />);
 
-    expect(screen.queryByRole('button', { name: 'Regenerate' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Write again' })).toBeNull();
   });
 
   beforeEach(() => {

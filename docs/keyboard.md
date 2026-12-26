@@ -44,17 +44,14 @@ grid's panels and back to the page (`stepPanelFocus`). On macOS the
 File menu item Close the panel owns the chord, so the press reaches the app
 even when a terminal or a web page has the keyboard.
 
-## New in place
+## One new
 
-A key means the new thing of the place you are in. ⌘N is a new session
-(`session.new`), except on the Chat page (`chat.newHere`, a new chat), on the
-Terminal panel (`terminal.newHere`, the New
-terminal in picker: type to filter, arrows, Enter opens a tab, Esc closes; ⌘T
-adds a tab in place with no picker), on the session Overview
-(`overview.newHere`, the New menu of runs, agents and write-ups), inside the
-Ask pane (`ask.reset`, New question) and on Workspaces (`home.newWorkspace`, New workspace). Each contextual entry carries a `scope`, so the
+⌘N is a new session (`session.new`) wherever you are, and a new workspace
+(`home.newWorkspace`) on the first page, where none is open. A new chat has ⇧⌘N,
+a terminal tab ⌘T. New in this session and New question are buttons with no key.
+Each contextual entry carries a `scope`, so the
 registry binds a chord once per place, and a contextual handler that declines
-(focus outside the Ask pane) hands the chord back to the global one. A
+hands the chord back to the global one. A
 waiting voice card (`voiceCard` scope) asks before every other scoped entry,
 so Enter confirms the voice step and never runs the row under it. ⌘K is
 the way to go anywhere: every global new and go-to is an entry in Search or run, and the

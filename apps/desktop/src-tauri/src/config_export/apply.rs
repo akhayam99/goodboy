@@ -8,6 +8,7 @@ use crate::config_export::file::read_bundle_file;
 use crate::config_export::folders::{
     held_folders, missing_count, FolderPlan, HeldFolder, PlannedFolder,
 };
+use crate::config_export::instructions::{instructions_here, land_instructions};
 use crate::config_export::retarget::{fit_bundle, FitRequest, WorkspaceTargets};
 use crate::config_export::rows::fresh_id;
 use crate::config_export::validate::{validate_bundle, ValidationError};
@@ -224,6 +225,7 @@ pub(super) fn apply_bundle(
             for id in &folders_to_reconnect(conn, &w.id)? {
                 fill_folder(conn, id, None, None)?;
             }
+            let instructions = instructions_here(conn, &w.id)?;
             let mut values: Vec<Value> = vec![
                 w.id.clone().into(),
                 w.name.clone().into(),
@@ -247,6 +249,7 @@ pub(super) fn apply_bundle(
                     ],
                 )?;
             }
+            land_instructions(conn, w, &instructions)?;
         }
 
         for folder in &folders {

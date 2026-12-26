@@ -51,11 +51,11 @@ describe('settings rail rows', () => {
   it('lists the This Mac pages by what you came to change, with nothing about the workspace', () => {
     expect(pagesOf(QUIET_STATUS).map((page) => page.label)).toEqual([
       'Look and alerts',
+      'Voice and meetings',
       'Editor, terminal, git',
       'Keyboard shortcuts',
-      'Storage and search',
-      'Backup and reset',
-      'Voice',
+      'Storage',
+      'Updates and backup',
       'iPhone',
     ]);
     expect(pagesOf(QUIET_STATUS).filter((page) => page.key.startsWith('workspace:'))).toEqual([]);
@@ -67,7 +67,7 @@ describe('settings rail rows', () => {
 
     expect(aliasesOf('app:general')).toEqual(['General']);
     expect(aliasesOf('app:devtools')).toEqual(['Advanced', 'Git']);
-    expect(aliasesOf('app:storage')).toEqual(['Search index']);
+    expect(aliasesOf('app:storage')).toEqual(['Search index', 'Storage and search']);
   });
 
   it('hides iPhone from the rail until a phone is paired, and keeps it for search', () => {
@@ -88,7 +88,7 @@ describe('settings rail rows', () => {
   it.each([
     { section: undefined, page: 'general' },
     { section: 'general', page: 'general' },
-    { section: 'updates', page: 'general' },
+    { section: 'updates', page: 'backup' },
     { section: 'shortcuts', page: 'shortcuts' },
     { section: 'devtools', page: 'devtools' },
     { section: 'advanced', page: 'devtools' },
@@ -100,16 +100,16 @@ describe('settings rail rows', () => {
     expect(appSectionOf({ section })).toBe(page);
   });
 
-  it('keys an old updates link on Look and alerts', () => {
-    expect(settingsPageKey({ section: 'updates' })).toBe('app:general');
+  it('keys an old updates link on Updates and backup', () => {
+    expect(settingsPageKey({ section: 'updates' })).toBe('app:backup');
     expect(settingsPageKey({ section: 'iphone' })).toBe('app:iphone');
   });
 
-  it('puts the update dot on Look and alerts and storage on Storage and search', () => {
+  it('puts the update dot on Updates and backup and storage on Storage', () => {
     const pages = pagesOf(LOUD_STATUS);
     const attentionOf = (key: string) => pages.find((page) => page.key === key)?.attention;
 
-    expect(attentionOf('app:general')).toEqual({ text: 'Update available', tone: 'info' });
+    expect(attentionOf('app:backup')).toEqual({ text: 'Update available', tone: 'info' });
     expect(attentionOf('app:devtools')).toBeNull();
     expect(attentionOf('app:storage')).toEqual({ text: '12 GB can go', tone: 'warning' });
   });

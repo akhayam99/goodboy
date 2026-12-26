@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react';
-import { Disclosure, Switch } from '@goodboy/ui';
+import { useCallback } from 'react';
+import { Switch } from '@goodboy/ui';
+import { SettingsFold } from '../../../../../../shared/components/SettingsFold';
 import { useAwayAlertsStore } from '../../../../../notifications/away/awayAlertsStore';
 import { CALL_CHIP_DETAILS, CALL_CHIP_HELP, CALL_CHIP_LABEL } from '../../../../callChipHelp';
 import { useSettingSave } from '../../../../hooks/useSettingSave';
@@ -14,7 +15,6 @@ type WriteParams<Value> = {
 export const CallPromptRow = () => {
   const isCallChipOn = useAwayAlertsStore((state) => state.isCallChipOn);
   const setCallChip = useAwayAlertsStore((state) => state.setCallChip);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   const write = useCallback(
     async ({ value: isOn }: WriteParams<boolean>) => {
@@ -48,13 +48,9 @@ export const CallPromptRow = () => {
           onChange={(isNext) => void callChip.save({ value: isNext })}
         />
       </SettingRow>
-      <Disclosure
-        label="Details"
-        isOpen={isDetailsOpen}
-        onToggle={() => setIsDetailsOpen((isOpen) => !isOpen)}
-      >
-        <p className="px-2 text-meta text-muted-foreground">{CALL_CHIP_DETAILS}</p>
-      </Disclosure>
+      <SettingsFold label="What it looks at">
+        <p className="text-meta text-muted-foreground">{CALL_CHIP_DETAILS}</p>
+      </SettingsFold>
     </div>
   );
 };

@@ -32,7 +32,8 @@ import { heldDraftStore } from '../../plans/planComments/heldDraftStore';
 import { trackDraftSave } from '../../plans/planComments/trackDraftSave';
 import { PLANNER_QUESTION_REASON } from '../../plans/plannerQuestions';
 import { resolveActions } from '../resolveActions';
-import type { ActionEnv, ArtifactPorts } from '../types';
+import type { ArtifactPorts } from '../artifactPorts';
+import type { ActionEnv } from '../types';
 import { ARTIFACT_KIND } from './artifact';
 
 const showToast = vi.fn();

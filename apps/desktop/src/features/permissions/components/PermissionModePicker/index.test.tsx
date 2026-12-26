@@ -5,10 +5,15 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 
-const { setModeMock, state } = vi.hoisted(() => ({
+const { setModeMock, setDefaultMock, state } = vi.hoisted(() => ({
   setModeMock: vi.fn(async () => undefined),
+  setDefaultMock: vi.fn(async (): Promise<unknown> => undefined),
   state: {
-    workspaces: [] as ReadonlyArray<{ id: string; defaultPermissionMode?: string }>,
+    workspaces: [] as ReadonlyArray<{
+      id: string;
+      name?: string;
+      defaultPermissionMode?: string;
+    }>,
   },
 }));
 
@@ -16,9 +21,15 @@ vi.mock('../../../../store', () => ({
   useAppStore: <T,>(
     selector: (s: {
       setSessionPermissionMode: typeof setModeMock;
+      setWorkspacePermissionDefault: typeof setDefaultMock;
       workspaces: typeof state.workspaces;
     }) => T,
-  ) => selector({ setSessionPermissionMode: setModeMock, workspaces: state.workspaces }),
+  ) =>
+    selector({
+      setSessionPermissionMode: setModeMock,
+      setWorkspacePermissionDefault: setDefaultMock,
+      workspaces: state.workspaces,
+    }),
 }));
 
 import { PermissionModePicker } from './index';
@@ -34,6 +45,7 @@ const openPicker = () => fireEvent.click(screen.getByRole('button', { name: /ask
 
 beforeEach(() => {
   setModeMock.mockReset();
+  setDefaultMock.mockReset();
   state.workspaces = [];
 });
 afterEach(cleanup);
@@ -65,7 +77,27 @@ describe('PermissionModePicker', () => {
     render(<PermissionModePicker session={makeSession()} activeProvider="anthropic" />);
     openPicker();
     expect(screen.getByText('Read only').parentElement?.textContent).toContain('Default');
-    expect(screen.getByText('Workspace default: Read only')).toBeDefined();
+  });
+
+  it('makes the mode of the session the default of its workspace', async () => {
+    state.workspaces = [{ id: 'ws-1', name: 'Harborline', defaultPermissionMode: 'plan' }];
+    render(<PermissionModePicker session={makeSession()} activeProvider="anthropic" />);
+    openPicker();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Make .* the default in Harborline$/ }));
+    });
+
+    expect(setDefaultMock).toHaveBeenCalledWith({ workspaceId: 'ws-1', mode: 'default' });
+    expect(setModeMock).not.toHaveBeenCalled();
+  });
+
+  it('offers nothing while the session already runs in the default', () => {
+    state.workspaces = [{ id: 'ws-1', name: 'Harborline', defaultPermissionMode: 'default' }];
+    render(<PermissionModePicker session={makeSession()} activeProvider="anthropic" />);
+    openPicker();
+
+    expect(screen.queryByRole('button', { name: /the default in/ })).toBeNull();
   });
 
   it('reads a do not ask session as ask first', () => {

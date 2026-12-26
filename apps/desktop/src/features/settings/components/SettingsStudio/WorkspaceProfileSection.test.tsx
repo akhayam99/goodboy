@@ -9,17 +9,23 @@ const WORKSPACE_ID = 'ws-harborline' as WorkspaceId;
 const { state } = vi.hoisted(() => ({
   state: {
     workspaces: [] as ReadonlyArray<{ id: string; profile?: WorkspaceProfile }>,
+    loadWorkspaceProfile: vi.fn(async () => undefined),
     updateWorkspaceProfile: vi.fn(async () => undefined),
     reportError: vi.fn(async () => undefined),
     workspaceLearnings: {},
     loadWorkspaceLearnings: vi.fn(async () => undefined),
     setContextItemStatus: vi.fn(async () => undefined),
     navigate: vi.fn(),
+    settings: {},
+    projects: [],
+    currentWorkspaceId: null,
   },
 }));
 
 vi.mock('../../../../store', () => ({
-  useAppStore: <T,>(selector: (s: typeof state) => T) => selector(state),
+  useAppStore: Object.assign(<T,>(selector: (s: typeof state) => T) => selector(state), {
+    getState: () => state,
+  }),
 }));
 
 import { WorkspaceProfileSection } from './WorkspaceProfileSection';
@@ -46,25 +52,25 @@ describe('WorkspaceProfileSection', () => {
 
     screen.getByRole('region', { name: 'About you' });
     expect(screen.getByRole('button', { name: 'Remove Tech Lead' })).toBeDefined();
-    expect((screen.getByLabelText(/About your work/) as HTMLTextAreaElement).value).toBe(
+    expect((screen.getByLabelText('What you work on') as HTMLTextAreaElement).value).toBe(
       'Leads the payments platform team.',
     );
   });
 
   it('saves the trimmed profile when a text field loses focus', async () => {
     render(<WorkspaceProfileSection workspaceId={WORKSPACE_ID} />);
-    const rules = screen.getByLabelText('How agents should work with you');
+    const work = screen.getByLabelText('What you work on');
 
-    fireEvent.change(rules, { target: { value: '  Keep pull requests small.  ' } });
-    fireEvent.blur(rules);
+    fireEvent.change(work, { target: { value: '  Owns the ledger schema.  ' } });
+    fireEvent.blur(work);
 
     await waitFor(() =>
       expect(state.updateWorkspaceProfile).toHaveBeenCalledWith({
         workspaceId: WORKSPACE_ID,
         profile: {
           roles: ['Tech Lead'],
-          aboutWork: 'Leads the payments platform team.',
-          workingRules: 'Keep pull requests small.',
+          aboutWork: 'Owns the ledger schema.',
+          workingRules: null,
           explainMore: [],
         },
       }),
@@ -74,7 +80,7 @@ describe('WorkspaceProfileSection', () => {
   it('spends no write when nothing changed', () => {
     render(<WorkspaceProfileSection workspaceId={WORKSPACE_ID} />);
 
-    fireEvent.blur(screen.getByLabelText(/About your work/));
+    fireEvent.blur(screen.getByLabelText('What you work on'));
 
     expect(state.updateWorkspaceProfile).not.toHaveBeenCalled();
   });

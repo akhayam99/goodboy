@@ -234,7 +234,7 @@ describe('the finish block and who closes the work', () => {
     expect(await refusalsOf(world)).toHaveLength(0);
   });
 
-  it('rests at level 3, and Mark finished stays the user button', async () => {
+  it('rests at level 3, and Mark done stays the user button', async () => {
     const world = await started();
     await closeWorkIs({ world, closer: 'you' });
     await settledScout({ world });

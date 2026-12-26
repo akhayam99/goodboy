@@ -116,7 +116,7 @@ const changeLeadRun = async ({
     sessionId,
     result: chosenResultOf({ choice, ask, presets }),
     findings,
-    guidance,
+    ...(guidance !== null && { guidance }),
   });
   return 'second-run';
 };

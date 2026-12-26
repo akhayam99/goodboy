@@ -6,7 +6,6 @@ import type { ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
 import type { StorageArtifact, StorageFolder } from '../../../../store/slices/storage/types';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { peekGuideChapter } from '../../../../shared/navigation/guideChapterRequest';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
@@ -473,24 +472,7 @@ describe('StoragePage', () => {
     });
   });
 
-  it('explains what a worktree is from the right click, in the Guide Words chapter', () => {
-    const navigate = vi.fn();
-    state.navigate = navigate;
-    render(
-      <ObjectMenuProvider>
-        <StoragePage />
-      </ObjectMenuProvider>,
-    );
-    const row = screen.getAllByTestId('storage-folder-row')[0];
-
-    fireEvent.contextMenu(row!);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'What is a worktree?' }));
-
-    expect(navigate).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
-    expect(peekGuideChapter()).toBe('words');
-  });
-
-  it('keeps a folder for thirty days from the right click', () => {
+  it('has one Keep on the right click, and no lesson in the menu', () => {
     render(
       <ObjectMenuProvider>
         <StoragePage />
@@ -501,9 +483,13 @@ describe('StoragePage', () => {
       .find((candidate) => candidate.getAttribute('data-status') === 'not-tracked');
 
     fireEvent.contextMenu(row!);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Keep for 30 days' }));
+    expect(
+      screen.getAllByRole('menuitem').filter((item) => item.textContent?.startsWith('Keep')),
+    ).toHaveLength(1);
+    expect(screen.queryByRole('menuitem', { name: 'What is a worktree?' })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Keep worktree' }));
 
-    expect(state.keepStorageFolder).toHaveBeenCalledWith({ path: untracked.path, days: 30 });
+    expect(state.keepStorageFolder).toHaveBeenCalledWith({ path: untracked.path, days: null });
   });
 
   it('lists artifacts of deleted sessions and says why a row is not suggested', () => {

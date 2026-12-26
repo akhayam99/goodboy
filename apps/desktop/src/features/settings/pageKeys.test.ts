@@ -45,17 +45,18 @@ describe('pageKeys', () => {
   });
 
   it('keeps the replies page id and names the page after what it holds', () => {
-    expect(planPageLabel({ page: 'review-replies' })).toBe('Replies and commits');
+    expect(planPageLabel({ page: 'review-replies' })).toBe('Review replies');
     expect(pageKeys({ page: 'review-replies' })).toEqual(
       expect.arrayContaining(['replyVoice', 'resolveCommitStyle', 'resolveOnGithub']),
     );
-    expect(PLAN_PAGES.map((page) => planPageLabel({ page }))).not.toContain('Review replies');
+    expect(PLAN_PAGES.map((page) => planPageLabel({ page }))).not.toContain('Replies and commits');
   });
 
   it('puts each field on the page that holds its row', () => {
     expect(FIELD_PAGE).toEqual({
       verbosity: 'general',
       workflowRules: 'general',
+      instructions: 'instructions',
       branchPrefix: 'branches',
       branchTemplate: 'branches',
       afterMerge: 'branches',
@@ -70,7 +71,6 @@ describe('pageKeys', () => {
       permissionMode: 'general',
       roles: 'profile',
       aboutWork: 'profile',
-      workingRules: 'profile',
       explainMore: 'profile',
     });
     expect(pageKeys({ page: 'branches' })).toEqual([
@@ -183,16 +183,12 @@ describe('workspace settings plans', () => {
     });
     const untouched = restorePlan({
       scope: 'all',
-      current: snapshot({ workflowRules: DEFAULT_WORKFLOW_RULES }),
+      current: snapshot({ workflowRules: { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 5 } }),
     });
 
     expect(copy.map((page) => page.page)).toEqual(['general']);
     expect(copy[0]?.items.map((item) => [item.from, item.to, item.write])).toEqual([
-      [
-        'No limit · No guidance',
-        '$25 limit · No guidance',
-        { overrides: { workflowRules: rules } },
-      ],
+      ['$5 limit', '$25 limit', { overrides: { workflowRules: rules } }],
     ]);
     expect(restore[0]?.items.map((item) => item.write)).toEqual([
       { overrides: { workflowRules: null } },

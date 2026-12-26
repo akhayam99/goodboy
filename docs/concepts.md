@@ -147,9 +147,9 @@ has the kinds, per-branch gating and dismissal.
 
 ## Agents
 
-An **agent** is a separate chat inside a session. **Close** is only for an agent
-outside a workflow that is stuck on a failed turn or on its own question; a
-workflow step never has Close. [concepts/agents.md](concepts/agents.md) has the
+An **agent** is a separate chat inside a session. **Mark done** is only for an agent
+outside a workflow that stopped, failed or waits on its own question; a
+workflow step never has it. [concepts/agents.md](concepts/agents.md) has the
 queue, the Lead, the kinds and open questions.
 
 ## Workflows

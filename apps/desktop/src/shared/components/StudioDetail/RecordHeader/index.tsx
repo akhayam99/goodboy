@@ -19,7 +19,6 @@ import { IntegrationGlyph, type IntegrationGlyphProvider } from '../../Integrati
 import { integrationLabel } from '../../../utils/integrationLabel';
 
 import { RecordActions } from '../RecordActions';
-import { recordHeaderOnlyOf } from './recordHeaderOnlyOf';
 import { NO_RECORD_VERBS, type RecordFrame, type RecordVerbs } from '../RecordActions/types';
 import { ObjectOverflowMenu } from '../../../../features/actions/components/ObjectOverflowMenu';
 import { useOpenRecordMenu } from '../../../../features/actions/hooks/useOpenRecordMenu';
@@ -109,7 +108,6 @@ export const RecordHeader = ({
       label={`More actions for ${identifier}`}
       anchorKey={`record-header:${identifier}`}
       size="control"
-      onlyOf={recordHeaderOnlyOf}
     />
   );
   return (

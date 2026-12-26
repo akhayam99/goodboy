@@ -18,7 +18,6 @@ export type ArtifactExportStatus =
 
 export type ArtifactExport = Readonly<{
   status: ArtifactExportStatus;
-  sourceActionLabel: string;
   copySource: () => Promise<void>;
   saveSource: () => Promise<void>;
 }>;
@@ -84,7 +83,6 @@ export const useArtifactExport = ({ artifact }: Params): ArtifactExport => {
 
   return {
     status,
-    sourceActionLabel: descriptor.actionLabel,
     copySource,
     saveSource,
   };

@@ -1,9 +1,11 @@
 import type { WorkflowRunHistoryRow } from '@goodboy/db';
 import type { Workflow } from '@goodboy/types';
-import { Copy } from '@goodboy/ui/icons';
-import { IconButton, ROW_INTERACTIVE, TEXT_ROLE, cn } from '@goodboy/ui';
+import { ROW_INTERACTIVE, TEXT_ROLE, cn } from '@goodboy/ui';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { ObjectMenuTrigger } from '../../../../actions/ObjectMenuTrigger';
+import { ObjectOverflowMenu } from '../../../../actions/ObjectOverflowMenu';
+import { ROW_MENU_TOOLTIP } from '../../../../actions/rowMenuTooltip';
+import type { ObjectTarget } from '../../../../actions/types';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import type { BuiltinWorkflowState } from '../../../builtinWorkflowState';
 
@@ -14,7 +16,9 @@ type Props = {
   readonly isHistoryFailed: boolean;
   readonly onOpen: () => void;
   readonly onShowRuns: () => void;
+  readonly onStart: () => void;
   readonly onDuplicate: () => void;
+  readonly onDelete: (() => Promise<void>) | null;
 };
 
 type CountParams = {
@@ -55,7 +59,9 @@ export const WorkflowListRow = ({
   isHistoryFailed,
   onOpen,
   onShowRuns,
+  onStart,
   onDuplicate,
+  onDelete,
 }: Props) => {
   const now = useNow(30_000);
   const steps = workflow.steps.filter((step) => step.deletedAt == null).length;
@@ -71,14 +77,12 @@ export const WorkflowListRow = ({
         : lastRun === ''
           ? countOf({ count: runs.length, noun: 'run' })
           : `${countOf({ count: runs.length, noun: 'run' })}, last ${lastRun}`;
+  const target: ObjectTarget = {
+    kind: 'workflow',
+    facts: { onStart, onDuplicate, onUndoChanges: null, onDelete },
+  };
   return (
-    <ObjectMenuTrigger
-      target={{
-        kind: 'item',
-        facts: { name: workflow.name, openLabel: 'Open workflow', onOpen },
-      }}
-      anchorKey={`workflow:${workflow.id}`}
-    >
+    <ObjectMenuTrigger target={target} anchorKey={`workflow:${workflow.id}`}>
       {(menu) => (
         <li
           data-row={workflow.id}
@@ -123,13 +127,10 @@ export const WorkflowListRow = ({
             )}
           </span>
           <span className="col-start-[-3] col-end-[-1] flex h-8 min-w-0 items-center justify-end">
-            <IconButton
-              icon={Copy}
-              label={`Duplicate ${workflow.name}`}
-              tooltip="Duplicate workflow"
-              size="xs"
-              variant="ghost"
-              onClick={onDuplicate}
+            <ObjectOverflowMenu
+              target={target}
+              label={`More actions for ${workflow.name}`}
+              tooltip={ROW_MENU_TOOLTIP}
             />
           </span>
         </li>

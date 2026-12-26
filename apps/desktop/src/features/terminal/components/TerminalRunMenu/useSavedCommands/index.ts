@@ -32,7 +32,21 @@ export const useSavedCommands = ({ workspaceId }: Params): SavedCommands => {
     if (savedId === null) {
       return;
     }
-    deleteScript(savedId, workspaceId).catch((failure: unknown) =>
+    const kept = (useAppStore.getState().projectScripts[workspaceId] ?? []).find(
+      (script) => script.id === savedId,
+    );
+    const forget = async (): Promise<void> => {
+      await deleteScript(savedId, workspaceId);
+      if (kept === undefined) {
+        return;
+      }
+      useAppStore.getState().undoable({
+        showToast,
+        message: `Deleted ${name}.`,
+        undo: () => useAppStore.getState().restoreScript({ workspaceId, script: kept }),
+      });
+    };
+    forget().catch((failure: unknown) =>
       showToast({
         kind: 'warning',
         title: `Couldn't delete ${name}`,

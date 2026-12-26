@@ -79,8 +79,7 @@ describe('the right click list of a session', () => {
 
   it('keeps every other verb in the palette, still resolved for Search or run', () => {
     seedState({ state: 'needs you, with a pull request' });
-    const viewing: ActionViewing = { kind: 'selection', id: SESSION };
-    const labels = labelsOf({ entries: drawn({ viewing }) });
+    const labels = labelsOf({ entries: drawn({}) });
 
     for (const hidden of [
       'Open',
@@ -91,18 +90,15 @@ describe('the right click list of a session', () => {
       'Set limit…',
       'Ask about this session',
       'Refresh session',
-      'Select',
     ]) {
       expect(labels).not.toContain(hidden);
     }
-    expect(resolved({ viewing }).map((action) => action.id)).toEqual(
+    expect(resolved({}).map((action) => action.id)).toEqual(
       expect.arrayContaining([
         'session.open',
         'session.spend',
         'session.ask',
         'session.refresh',
-        'session.select',
-        'session.copyTitle',
         'session.startRun',
       ]),
     );
