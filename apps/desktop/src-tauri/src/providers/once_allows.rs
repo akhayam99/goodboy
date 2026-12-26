@@ -120,6 +120,13 @@ fn exact_of(allow: &str) -> Option<ExactGrant> {
         .then_some(grant)
 }
 
+pub(crate) fn is_grant_of(allow: &str, tool: &str) -> bool {
+    let is_rule_of_it = allow
+        .strip_prefix(tool)
+        .is_some_and(|rest| rest.starts_with('(') && rest.ends_with(')'));
+    allow == tool || is_rule_of_it || exact_of(allow).is_some_and(|grant| grant.tool == tool)
+}
+
 fn plain_command_of(rule: &str) -> Option<ExactGrant> {
     let command = rule.strip_prefix("Bash(")?.strip_suffix(')')?;
     Some(ExactGrant {

@@ -80,7 +80,7 @@ type RowsParams = {
 const shownRowsOf = ({ lines }: RowsParams): number => {
   let changed = 0;
   const end = lines.findIndex((line) => {
-    changed += line.change === 'same' ? 0 : 1;
+    changed += line.change === 'add' || line.change === 'del' ? 1 : 0;
     return changed > CHANGES_UP_TO;
   });
   return end === -1 ? lines.length : end;
@@ -95,7 +95,7 @@ const pathInsideOf = ({ path, folder }: PathParams): string =>
   folder !== null && path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : path;
 
 const hasUnseenLine = ({ lines }: ChangesParams): boolean =>
-  lines.some((line) => hasUnseenCharacters({ text: line.text }));
+  lines.some((line) => line.kind !== 'note' && hasUnseenCharacters({ text: line.text }));
 
 export const useCommandReading = ({
   id,

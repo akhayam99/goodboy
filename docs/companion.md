@@ -345,7 +345,9 @@ it on the Mac.
 - An edit is sent as "Edit" and its path, on purpose without its content, and a
   read as "Read" and its path. A path outside the folder refuses, and so does a
   change that Changes doesn't keep. Any other tool sends its whole input.
-- Over 400 characters, a character nobody sees, a command outside the sandbox and
+- When a yes lasts until the turn ends, the text says so in the words of the Mac.
+  It is part of the hash too, so a yes for one call never becomes a longer one.
+- Over 400 characters with those lines, a character nobody sees, a command outside the sandbox and
   a field the text leaves out refuse too.
 - The folder is part of the hash the phone sends back, so a run that moved is
   refused with `version-changed`.

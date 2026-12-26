@@ -101,6 +101,7 @@ export const buildTestStore = ({ state = {} }: BuildParams = {}): TestStore => {
       {
         id: SESSION,
         workspaceId: WORKSPACE,
+        providerPreference: { defaultProvider: 'anthropic' },
         workflowRuns: [{ id: RUN, workflowId: 'wf-1', orchestrationOutcome: 'blocked' }],
       },
     ],
@@ -158,6 +159,7 @@ export const buildTestStore = ({ state = {} }: BuildParams = {}): TestStore => {
     projects: [],
     bootstrapPhase: {},
     workspaces: [],
+    runRouting: {},
     workspaceValues: {},
     ...state,
   });

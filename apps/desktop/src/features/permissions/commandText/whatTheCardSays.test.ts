@@ -92,4 +92,45 @@ describe('an edit', () => {
     expect(editChangesOf({ toolName, input })).toBeNull();
     expect(requestToReadOf({ toolName, input }).text).toBe(JSON.stringify(input, null, 2));
   });
+
+  it('that writes over a file shows the lines that go away, and folds the ones that stay', () => {
+    const old = Array.from({ length: 30 }, (_, index) => `line ${index}`);
+    const changes = editChangesOf({
+      toolName: 'Write',
+      input: { file_path: 'a.txt', content: old.slice(0, 28).join('\n') },
+      present: { kind: 'text', text: old.join('\n') },
+    });
+    expect(changes?.lines).toEqual([
+      { kind: 'note', text: '25 lines stay the same' },
+      { kind: 'same', text: 'line 25' },
+      { kind: 'same', text: 'line 26' },
+      { kind: 'same', text: 'line 27' },
+      { kind: 'del', text: 'line 28' },
+      { kind: 'del', text: 'line 29' },
+    ]);
+  });
+
+  it('that writes over a text nobody read says so', () => {
+    const input = { file_path: 'a.txt', content: 'x' };
+    expect(editChangesOf({ toolName: 'Write', input })?.note).toContain("aren't shown");
+    const present = { kind: 'none' } as const;
+    expect(editChangesOf({ toolName: 'Write', input, present })?.note).toBe('Writes a new file.');
+  });
+
+  it('in several parts says which one replaces every match', () => {
+    const changes = editChangesOf({
+      toolName: 'MultiEdit',
+      input: {
+        file_path: 'src/refund.ts',
+        edits: [
+          { old_string: 'a', new_string: 'b' },
+          { old_string: 'cent', new_string: 'euro', replace_all: true },
+        ],
+      },
+    });
+    expect(changes?.lines.filter((line) => line.kind === 'note').map((line) => line.text)).toEqual([
+      'Change 1 of 2',
+      'Change 2 of 2, every match in the file',
+    ]);
+  });
 });

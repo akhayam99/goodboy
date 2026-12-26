@@ -213,7 +213,28 @@ describe('a change to a file', () => {
 });
 
 describe('a request in view', () => {
-  type Watch = (entries: ReadonlyArray<{ readonly isIntersecting: boolean }>) => void;
+  type Entry = Readonly<{
+    isIntersecting: boolean;
+    target?: Element;
+    intersectionRect: { readonly height: number };
+    boundingClientRect: { readonly height: number };
+    rootBounds: { readonly height: number };
+  }>;
+
+  type Watch = (entries: ReadonlyArray<Entry>) => void;
+
+  type SeenParams = {
+    readonly shown: number;
+    readonly height: number;
+  };
+
+  const seen = ({ shown, height }: SeenParams): Entry => ({
+    isIntersecting: shown > 0,
+    intersectionRect: { height: shown },
+    boundingClientRect: { height },
+    rootBounds: { height: 800 },
+  });
+
   let watch: Watch = () => undefined;
 
   class FakeObserver {
@@ -244,14 +265,14 @@ describe('a request in view', () => {
     vi.useFakeTimers();
     vi.stubGlobal('IntersectionObserver', FakeObserver);
     render(<Settling />);
-    act(() => watch([{ isIntersecting: false }]));
+    act(() => watch([seen({ shown: 0, height: 60 })]));
     act(() => {
       vi.advanceTimersByTime(450);
     });
     screen.getByText('wait');
     expect(wholeOnPage.has({ id: 'tool-1', text: 'pnpm test' })).toBe(false);
 
-    act(() => watch([{ isIntersecting: true }]));
+    act(() => watch([seen({ shown: 60, height: 60 })]));
     screen.getByText('wait');
     expect(wholeOnPage.has({ id: 'tool-1', text: 'pnpm test' })).toBe(true);
     act(() => {
@@ -263,9 +284,29 @@ describe('a request in view', () => {
     });
     screen.getByText('ready');
 
-    act(() => watch([{ isIntersecting: false }]));
+    act(() => watch([seen({ shown: 0, height: 60 })]));
     screen.getByText('wait');
     expect(wholeOnPage.has({ id: 'tool-1', text: 'pnpm test' })).toBe(false);
+  });
+
+  it('is most of a short one, and the end of one taller than the window', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    render(<Settling />);
+    const has = () => wholeOnPage.has({ id: 'tool-1', text: 'pnpm test' });
+    act(() => watch([seen({ shown: 1, height: 60 })]));
+    expect(has()).toBe(false);
+    act(() => watch([seen({ shown: 40, height: 60 })]));
+    expect(has()).toBe(true);
+    const end = block().lastElementChild ?? undefined;
+    const endSeen = (isIntersecting: boolean): Entry => ({
+      ...seen({ shown: 0, height: 1 }),
+      isIntersecting,
+      ...(end !== undefined && { target: end }),
+    });
+    act(() => watch([seen({ shown: 800, height: 4000 }), endSeen(false)]));
+    expect(has()).toBe(false);
+    act(() => watch([endSeen(true)]));
+    expect(has()).toBe(true);
   });
 });
 
@@ -287,5 +328,35 @@ describe('a command outside the sandbox', () => {
     expect(block().querySelector('[data-command-sandbox]')?.textContent).toBe(
       'Runs outside the sandbox',
     );
+  });
+});
+
+describe('the card without a mouse or without eyes', () => {
+  it('lets the keys scroll a very long request, and allows it at its end', () => {
+    render(<Probe text={linesOf({ count: 220 })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 220 lines' }));
+    const viewport = block().querySelector<HTMLElement>('[data-scroll-viewport]');
+    expect(viewport?.tabIndex).toBe(0);
+    expect(document.activeElement).toBe(viewport);
+  });
+
+  it('says in words which lines come and which go', () => {
+    const Change = () => {
+      const request = useMemo(
+        () =>
+          requestToReadOf({
+            toolName: 'Edit',
+            input: { file_path: 'src/a.ts', old_string: 'round up', new_string: 'round down' },
+          }),
+        [],
+      );
+      return <CommandToAllow reading={useCommandReading({ id: 'tool-1', request, place: null })} />;
+    };
+    render(<Change />);
+    const said = [...change().querySelectorAll('[data-change]')].map((row) => {
+      const hidden = [...row.querySelectorAll('[aria-hidden]')].map((node) => node.textContent);
+      return (row.textContent ?? '').replace(hidden.join(''), '');
+    });
+    expect(said).toEqual(['Removed: round up', 'Added: round down']);
   });
 });
