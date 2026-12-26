@@ -15,7 +15,7 @@ import { useQuestionDelegateControls } from '../../hooks/useQuestionDelegateCont
 import { QuestionCard, type QuestionCardState } from './QuestionCard';
 import type { QuestionPagerModel } from './QuestionCard/QuestionPager';
 import { useOpenQuestions } from './useOpenQuestions';
-import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
+import { useQuestionMenu } from '../../hooks/useQuestionMenu';
 import { useNow } from '../../../../shared/hooks/useNow';
 
 type Props = {
@@ -24,13 +24,10 @@ type Props = {
   readonly variant: 'full' | 'compact';
   readonly isDocked?: boolean;
   readonly look?: 'page' | 'row';
-  readonly isFramed?: boolean;
-  readonly note?: string | null;
   readonly pager?: QuestionPagerModel | null;
   readonly autoFocus?: boolean;
   readonly onAnswered?: (question: OpenQuestion) => void;
   readonly onSkip?: (() => void) | null;
-  readonly onDismiss?: (() => void) | null;
 };
 
 const NO_AGENTS: ReadonlyArray<Agent> = [];
@@ -41,13 +38,10 @@ export const LiveQuestionCard = ({
   variant,
   isDocked = false,
   look = 'page',
-  isFramed = true,
-  note = null,
   pager = null,
   autoFocus = false,
   onAnswered,
   onSkip = null,
-  onDismiss = null,
 }: Props) => {
   const now = useNow(30_000);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -63,15 +57,7 @@ export const LiveQuestionCard = ({
   const offerAnswerUndo = useOfferAnswerUndo({ sessionId });
   const { answer, undo } = useAnswerQuestion({ sessionId, onPersisted: offerAnswerUndo });
   const sendAsMessage = useSendQuestionAsMessage({ sessionId });
-  const menu = useObjectMenuTrigger({
-    target: {
-      kind: 'question',
-      sessionId,
-      questionId: question.id,
-      askerId: question.createdByAgentId ?? null,
-    },
-    anchorKey: `question-card:${question.id}`,
-  });
+  const menu = useQuestionMenu({ sessionId, question });
 
   const askerLine = useAskerLine({ sessionId, agentId: question.createdByAgentId ?? null });
   const list = useContext(DecisionListContext);
@@ -140,9 +126,8 @@ export const LiveQuestionCard = ({
         variant={variant}
         isDocked={isDocked}
         look={look}
-        askerLine={note ?? askerLine}
+        askerLine={askerLine}
         onClear={() => clearDraft(question.id)}
-        isFramed={isFramed}
         state={state}
         askerName={asker?.name ?? null}
         age={age}
@@ -158,7 +143,7 @@ export const LiveQuestionCard = ({
         onSkip={onSkip}
         onSendAsMessage={canSendQuestionAsMessage(question) ? handleSendAsMessage : null}
         onUndo={state === 'staged' ? () => undo(question.id) : null}
-        onDismiss={onDismiss}
+        onDismiss={null}
       />
     </div>
   );

@@ -32,6 +32,7 @@ import {
   type StoryStore,
 } from '../../../storyHarness';
 import { answerDraft } from '../../../../features/context/answerDraft';
+import { useOpenQuestions } from '../../../../features/context/components/QuestionsTab/useOpenQuestions';
 import { openQuestionFor } from '../../../../features/workspace/testing/sessionColumn';
 import { stageInfoOf } from '../../session-view/stageInfoOf';
 import { OpenQuestionDeliveryError } from '../openQuestionDeliveryError';
@@ -145,6 +146,35 @@ describe('a held answer', () => {
     expect(await undo()).toBe(true);
     await passHold();
     expect(sentTexts()).toEqual(['Only the total']);
+  });
+
+  it('takes along what the chat still holds for the same agent', async () => {
+    store.setState({ sessionOpenQuestions: { [session.id]: [first, second] } });
+    answerDraft.write({ questionId: second.id, text: 'January' });
+    useOpenQuestions.getState().stageAnswer(second.id);
+
+    answer({ question: first, text: 'Only the total' });
+    await passHold();
+
+    expect(sentTexts()).toEqual(['January', 'Only the total']);
+    expect(useOpenQuestions.getState().staged).toEqual([]);
+  });
+
+  it('opens again a question the chat meant for an agent, so it is not forgotten', async () => {
+    store.setState({ sessionOpenQuestions: { [session.id]: [first, second] } });
+    useOpenQuestions.getState().setAnswerIntent(second.id, {
+      kind: 'agent',
+      hints: 'look at the ledger',
+      routing: { provider: '', model: '', effort: 'medium' },
+    });
+    useOpenQuestions.getState().stageAnswer(second.id);
+
+    answer({ question: first, text: 'Only the total' });
+    await passHold();
+
+    expect(sentTexts()).toEqual(['Only the total']);
+    expect(useOpenQuestions.getState().staged).toEqual([]);
+    expect(useOpenQuestions.getState().drafts[second.id]?.answerIntent.kind).toBe('agent');
   });
 
   it('is sent at once when Home, the workspace or the window goes', async () => {

@@ -109,11 +109,11 @@ const ROWS: ReadonlyArray<Row> = [
   {
     name: 'an unread reply alone',
     params: { ...base, pr: livePr(), hasUnread: true },
-    before: { stage: 'attention', attention: 'unread-reply', reason: 'Unread reply' },
+    before: { stage: 'attention', attention: 'unread-reply', reason: 'New reply' },
     after: {
       stage: 'attention',
       attention: 'unread-reply',
-      reason: 'Unread reply',
+      reason: 'New reply',
       isRunning: false,
     },
   },
@@ -498,7 +498,7 @@ const ROWS: ReadonlyArray<Row> = [
     after: {
       stage: 'attention',
       attention: 'unread-reply',
-      reason: 'Unread reply',
+      reason: 'New reply',
       isRunning: false,
     },
   },

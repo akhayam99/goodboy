@@ -42,10 +42,10 @@ export const ChatHeader = ({
           }
           actions={
             <>
-              {linked.stage === null || linked.entries.length < 2 ? null : (
+              {linked.lead === null || linked.entries.length < 2 ? null : (
                 <ChatSessionsChip
                   entries={linked.entries}
-                  stage={linked.stage}
+                  lead={linked.lead}
                   onOpen={onOpenSession}
                 />
               )}

@@ -6,6 +6,7 @@ import { delegateDoubts } from './delegateDoubts';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
 import { answerNotAsked } from './held/answerNotAsked';
 import { holdAnswer } from './held/holdAnswer';
+import { holdStagedAnswers } from './held/holdStagedAnswers';
 import { sendHeldAnswer } from './held/sendHeldAnswer';
 import { sendWrittenAnswers } from './held/sendWrittenAnswers';
 import { settleHeldAnswers } from './held/settleHeldAnswers';
@@ -53,6 +54,7 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     noteAnswerLost: ({ ownText }: NoteAnswerLostParams): void =>
       answerNotAsked({ set, get, ownText }),
     holdAnswer: holdAnswer({ set, get }),
+    holdStagedAnswers: holdStagedAnswers({ get }),
     undoHeldAnswer: undoHeldAnswer({ set, get }),
     sendHeldAnswer: sendHeldAnswer({ set, get }),
     settleHeldAnswers: settleHeldAnswers({ get }),

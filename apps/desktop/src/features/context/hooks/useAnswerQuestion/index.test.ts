@@ -8,10 +8,20 @@ const answerOpenQuestions = vi.fn().mockResolvedValue(undefined);
 const spawnQuestionDelegates = vi.fn().mockResolvedValue([]);
 let openQuestions: ReadonlyArray<OpenQuestion> = [];
 
+let heldAnswers: ReadonlyArray<{ readonly questionId: string; readonly sessionId: string }> = [];
+
+const stateNow = () => ({
+  sessionPhaseRuns: {},
+  sessionOpenQuestions: { 'session-1': openQuestions },
+  heldAnswers,
+  answerOpenQuestions,
+  spawnQuestionDelegates,
+});
+
 vi.mock('../../../../store', () => ({
-  useAppStore: (selector: (state: unknown) => unknown) =>
-    selector({ sessionPhaseRuns: {}, answerOpenQuestions, spawnQuestionDelegates }),
-  useSessionOpenQuestions: () => openQuestions,
+  useAppStore: Object.assign((selector: (state: unknown) => unknown) => selector(stateNow()), {
+    getState: () => stateNow(),
+  }),
 }));
 
 import { answerFiles } from '../../../../store/slices/open-questions/answerFiles';
@@ -42,6 +52,7 @@ beforeEach(() => {
   answerOpenQuestions.mockClear();
   spawnQuestionDelegates.mockClear();
   openQuestions = [Q1, Q2, Q3];
+  heldAnswers = [];
   useOpenQuestions.setState({ drafts: {}, staged: [] });
 });
 
@@ -52,6 +63,19 @@ describe('useAnswerQuestion', () => {
     await act(() => result.current.answer(Q1));
     expect(useOpenQuestions.getState().staged).toEqual([Q1.id]);
     expect(answerOpenQuestions).not.toHaveBeenCalled();
+  });
+
+  it('does not wait for one that is already on its way from Home or the Overview', async () => {
+    heldAnswers = [{ questionId: Q1.id, sessionId: SESSION }];
+    useOpenQuestions.getState().toggleSuggestion(Q2.id, 'b');
+    const { result } = renderHook(() => useAnswerQuestion({ sessionId: SESSION }));
+    await act(() => result.current.answer(Q2));
+    expect(answerOpenQuestions).toHaveBeenCalledWith(
+      SESSION,
+      [{ id: Q2.id, text: Q2.text, answer: 'b' }],
+      'planner',
+      undefined,
+    );
   });
 
   it('sends every answer of the agent together after the last one', async () => {

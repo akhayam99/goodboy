@@ -20,7 +20,7 @@ export {
   useOpenSessions,
   useSessionOrder,
   useSessionStageInfo,
-  useSessionStages,
+  useSessionStageInfos,
   useSessionViewPrefs,
   useStageGroupedSessions,
   useWorkspaceAttention,

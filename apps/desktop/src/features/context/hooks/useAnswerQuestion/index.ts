@@ -1,8 +1,9 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback } from 'react';
 import type { Agent, OpenQuestion, OpenQuestionId, SessionId } from '@goodboy/types';
-import { useAppStore, useSessionOpenQuestions } from '../../../../store';
+import { useAppStore } from '../../../../store';
 import type { PersistedAnswers } from '../../../../store/slices/open-questions/answerOpenQuestions';
+import { askedQuestionsOf } from '../../../../store/slices/open-questions/held/askedQuestionsOf';
 import { answerFiles } from '../../../../store/slices/open-questions/answerFiles';
 import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import { answerDraftFiles } from '../../components/QuestionsTab/answerDraftFiles';
@@ -60,7 +61,6 @@ const delegateRequestsFor = ({
   });
 
 export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQuestionControls => {
-  const openQuestions = useSessionOpenQuestions(sessionId);
   const agents = useAppStore((state) => state.sessionPhaseRuns?.[sessionId] ?? NO_AGENTS);
   const answerOpenQuestions = useAppStore((state) => state.answerOpenQuestions);
   const spawnQuestionDelegates = useAppStore((state) => state.spawnQuestionDelegates);
@@ -79,7 +79,9 @@ export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQue
       }
       stageAnswer(question.id);
       const nowStaged = staged.includes(question.id) ? staged : [...staged, question.id];
-      const open = openQuestions.filter((candidate) => candidate.status === 'open');
+      const open = askedQuestionsOf({ state: useAppStore.getState(), sessionId }).filter(
+        (candidate) => candidate.status === 'open',
+      );
       const { answerable } = partitionDelegatedQuestions({ questions: open, agents });
       const askerId = askerOf(question);
       const fromStore = askerQuestions({ questions: answerable, askerId });
@@ -152,7 +154,6 @@ export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQue
       flashAnswered,
       noteAnswerLost,
       onPersisted,
-      openQuestions,
       reportError,
       sessionId,
       spawnQuestionDelegates,

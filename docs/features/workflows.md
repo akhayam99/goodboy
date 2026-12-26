@@ -127,7 +127,7 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 - The **More** menu of the card holds **Let an agent decide**, **Send as message** and **Dismiss question**, so **Answer** is the one filled button.
 - A blocking question holds its step until you answer or choose **Send as message**.
 - When an agent asks again in a later turn, only its newest blocking question stays open.
-- A run page shows the same card.
+- A run page shows the same card. On the Overview the card is the one of Home, where one press answers and **Undo** has five seconds.
 - When one agent asks several questions, they page as "1 of 3" with the number left, and the last **Answer** sends them together.
 
 #### Questions in the Activity
