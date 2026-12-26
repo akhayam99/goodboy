@@ -1,4 +1,4 @@
-mod lines;
+pub(crate) mod lines;
 mod rrule;
 mod time;
 mod work;

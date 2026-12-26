@@ -1,0 +1,61 @@
+# Mail
+
+The mail that needs you, apart from the rest. Goodboy never sends, moves, flags or deletes a mail.
+
+### What needs you
+
+Mail sorts the last 30 days into what waits for you, what is worth a glance and what can wait.
+
+**For you** holds a question, a review or a bill that waits for you. Each row says who wrote, what about, and the one job it calls for. A deadline written in the mail shows beside the subject. **Done** takes a row away, and **Undo** brings it back.
+
+**Good to know** holds cards with the fact in large type, such as a parcel, a payment or a meeting. **Clear all** finishes them.
+
+**Put away** holds newsletters, receipts, notices and what you are waiting for, each in one closed group. **Hide from Mail** hides a group, and you can show it again. You can also hide a sender.
+
+Open Mail from Search or run (**⌘K**). The list follows new mail while Goodboy is open.
+
+Zones two and three fold from their title, and Goodboy remembers it. The search button filters the list by sender and subject.
+
+### Reading a mail
+
+A mail opens beside the group it came from, as plain text, with attachments listed and never opened. A link of a formatted mail is written after its words with its real address.
+
+A link shows as text with its real host beside it, and opens only after you confirm. A mail with a code or a sign-in link stays closed until you press **Show text**. Its subject stays hidden in the lists, and no agent reads it.
+
+A mail that imitates someone you write to stays closed too, and its links stay off. So does a mail from their own address when its signature fails: you can only mark it **Done**. The same name from another address says **Not the address you write to**.
+
+**Done** and **Later** sit above the mail. **Later** brings it back tomorrow at 9:00.
+
+With the keys, J and K move, Enter opens, E marks done and Esc goes back.
+
+### The next step
+
+The panel at the bottom of a mail offers the one job it calls for.
+
+**Draft a reply** writes a short answer you can edit. A choice that is yours stays in square brackets. **Put it in drafts** saves it to your mailbox, and you send it from your mail app. When a mail asks for a time, the panel says if your calendar is free then.
+
+**Check first** is for a question about your code. Goodboy suggests what to check, you change it, and an Investigator reads the code. Its answer shows in the panel and goes into the reply.
+
+**Start a session** opens a line for the goal. The mail goes with it only if you turn on **Add the text of the mail**.
+
+**Review** starts the reviewer on a GitHub pull request. **Add to Your list** adds a bill with a reminder two days before.
+
+### Check sender
+
+Check sender says who signed a mail, how old the domain is and where its links go.
+
+It runs only when you press it. It answers with **This is** a company when the signature and a certified logo agree, **Nothing looks wrong**, or **This isn't** who it says. When your mail host says nothing about the signature, it answers **Can't tell who sent this**. A company logo shows by itself only for well known companies and domains you wrote to, and for others after the check. An answer it cannot find reads as unknown, never as good. A warning row on the page points at a mail that imitates someone.
+
+### Connect a mailbox
+
+Connect a mailbox with its address and an app password, over IMAP.
+
+The page says where to make an app password for Google and Apple. The server name fills itself for Gmail and iCloud addresses. Microsoft accounts and work Google accounts cannot connect this way yet. The plug button in Mail opens **Mail accounts**, where you choose which mailboxes each workspace shows. **Disconnect** removes one, and **Erase mail data** removes all of them with your marks.
+
+## Under the hood
+
+- **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days, and reads again while there is more to bring (`apps/desktop/src/store/slices/mail/loadMail.ts`). Marks and hides live in the database, the mail itself only in memory.
+- **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
+- **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
+- **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail, and by itself only for a listed brand or a domain written to (`useSenderLogo`). The domain age is asked only on the press (`useSenderCheck`).
+- **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.

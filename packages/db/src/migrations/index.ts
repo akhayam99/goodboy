@@ -123,6 +123,7 @@ import { m264VoiceHistory } from './m264-voice-history';
 import { m265WorkspaceIdentity } from './m265-workspace-identity';
 import { m266OneLevel } from './m266-one-level';
 import { m267VoiceTurns } from './m267-voice-turns';
+import { m268Mail } from './m268-mail';
 import { m001Initial } from './m001-initial';
 import { m002TelemetryKind } from './m002-telemetry-kind';
 import { m003SessionProvider } from './m003-session-provider';
@@ -539,4 +540,5 @@ export const migrations: ReadonlyArray<Migration> = [
   { version: 265, sql: m265WorkspaceIdentity },
   { version: 266, sql: m266OneLevel },
   { version: 267, sql: m267VoiceTurns },
+  { version: 268, sql: m268Mail },
 ];

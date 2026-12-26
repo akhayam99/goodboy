@@ -183,6 +183,18 @@ December 2026 against the registry:
   Chrome of the machine, and only the nightly job installs WebKit.
 - Nothing of it ships in the app or in the demo.
 
+`tokio-rustls` 0.26, `rustls` 0.23 (features `ring`, `std` and `tls12`) and
+`webpki-roots` 1 are direct dependencies of `goodboy-desktop` for the mail
+reader (`apps/desktop/src-tauri/src/mail/dial.rs`), which speaks IMAP over TLS. All three were already
+in the lock file through `reqwest`, so this adds zero new crates. The IMAP
+client and the MIME reader are ours.
+
+The mail sender check (`mail_sender/`) takes four crates that were already in
+`Cargo.lock`, at the locked versions, so no new crate is compiled for it except
+where a feature adds code: `rustls-webpki` 0.103 (`ring`, verifies a mark
+certificate chain), `rustls-pki-types` 1 (reads PEM), `flate2` 1 (unpacks the
+certified SVG) and `quick-xml` 0.39 (reads that SVG before it is shown).
+
 ## Speech engine helper
 
 The helper in `apps/desktop/src-tauri/helpers/transcribe` is a separate crate

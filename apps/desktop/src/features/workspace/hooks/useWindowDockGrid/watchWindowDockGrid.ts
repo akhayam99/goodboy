@@ -86,10 +86,6 @@ export const watchWindowDockGrid = ({
         .then((recalled) => {
           if (recalled.kind === 'shown') {
             known.set(workspaceId, recalled.stored);
-            return;
-          }
-          if (recalled.kind === 'imported' && owner === workspaceId) {
-            schedule({ workspaceId });
           }
         });
     });
