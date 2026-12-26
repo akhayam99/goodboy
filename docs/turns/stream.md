@@ -108,6 +108,14 @@ CLI, a failed probe and every other provider keep whole text blocks.
   adds the live events whose id is not stored yet. A live event is never
   dropped or shown twice. `createLatestOnly` drops an older open's answer once
   a newer one started.
+- **A transcript in memory can be partial.** `transcriptGaps[agentId]` says so,
+  and no entry means whole. `unread`: only live events, written by a run whose
+  chat was not loaded (`buffer.ts`). `reading`: the last 50 events are shown
+  and the whole history is being read. A stored row that cannot be parsed still
+  counts as one of the 50 (`listLatestTurnEventsForAgent`). `failed`: that read failed; an error
+  with Retry shows, and picking the agent again also retries. The gap closes
+  only in the `set()` that writes the whole history. Code that needs every
+  turn reads `fullTranscriptOf`, never `transcripts` alone.
 
 ## Turn events
 

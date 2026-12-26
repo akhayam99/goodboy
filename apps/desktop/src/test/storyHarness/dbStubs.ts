@@ -207,7 +207,7 @@ export const storyDbStubs = () => ({
   insertTurnFileSet: vi.fn(async () => undefined),
   purgeAgentForDelete: vi.fn(async () => [] as ReadonlyArray<string>),
   getAutoTreeByRootAgent: vi.fn(async () => null),
-  listTurnEventsForAgent: vi.fn(async () => []),
+  listLatestTurnEventsForAgent: vi.fn(async () => ({ events: [], isWhole: true })),
   listTurnEventEntriesForAgent: vi.fn(async () => []),
   listTurnEventsForSession: vi.fn(async () => []),
   insertNotification: storySpies.insertNotification,

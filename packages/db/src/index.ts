@@ -176,7 +176,7 @@ export {
   countUserTextEvents,
   readFirstUserText,
   findUndecidedPermissionAsk,
-  listTurnEventsForAgent,
+  listLatestTurnEventsForAgent,
   listTurnEventEntriesForAgent,
   listTurnEventsForSession,
   listAgentRunIdsForSession,

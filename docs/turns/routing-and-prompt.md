@@ -109,6 +109,10 @@ newest first.
 - A gap in the middle reads `[n older turns left out]`.
 - It returns `{ text, carried, leftOut, isShortened }`, never an empty block
   with nothing said.
+- The turns come from `fullTranscriptOf`: the transcript in memory when it is
+  whole, else the stored rows joined with the live events not stored yet. A
+  chat never opened since the restart carries its history too. If the stored
+  rows cannot be read, the turn fails before the spawn.
 
 When a turn moves to another provider, or starts a handoff agent, and something
 was left out, `handoffNoticeMessage` adds a note: "Carried over: 6 turns, the
@@ -180,8 +184,10 @@ retries and resumes) keeps the role's slots.
 ### Steps and size
 
 - A workflow step's first turn carries its predecessors' handoff summaries and
-  the step prompt. It emits `step_transition`, flagged `degraded` when the
-  inherited handoff was a fallback summary. A fallback rerun does not emit it
+  the step prompt. First means no reply in the whole transcript
+  (`fullTranscriptOf`), not only in the part in memory. It emits
+  `step_transition`, flagged `degraded` when the inherited handoff was a
+  fallback summary. A fallback rerun does not emit it
   again, and the transcript shows one row for a transition repeated with only
   failure notices between.
 - A turn estimated at 85% or more of the model's context window raises a

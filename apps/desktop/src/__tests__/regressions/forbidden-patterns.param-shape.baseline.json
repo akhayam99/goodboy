@@ -1866,7 +1866,7 @@
     "packages/db/src/queries/settings.ts": 5,
     "packages/db/src/queries/starred-issue.ts": 1,
     "packages/db/src/queries/telemetry.ts": 7,
-    "packages/db/src/queries/turn-event.ts": 10,
+    "packages/db/src/queries/turn-event.ts": 9,
     "packages/db/src/queries/workflow-run-history.ts": 1,
     "packages/db/src/queries/workflow.ts": 16,
     "packages/db/src/queries/workflowRoutingCodec.ts": 8,

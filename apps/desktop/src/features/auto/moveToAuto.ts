@@ -15,6 +15,7 @@ import {
   type MessageAttachment,
   type ProviderId,
   type SessionId,
+  type TurnEvent,
   type WorkspaceId,
 } from '@goodboy/types';
 import { tauriDatabase } from '../../shared/lib/db';
@@ -24,6 +25,7 @@ import { writeRunGuidance } from '../../store/runtime/runGuidance/writeRunGuidan
 import { adoptAgent, type AdoptOutcome } from '../../store/runtime/auto/adoptAgent';
 import { storeAutoImages } from '../../store/runtime/auto/storeAutoImages';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
+import { fullTranscriptOf } from '../../store/slices/transcripts/fullTranscriptOf';
 import { AGENT_KIND_META, classifyAgent } from '../session/agent-kind';
 import { isTurnStateLive } from '../session/agent-lifecycle';
 import { lastReplyOf } from '../session/lastReplyOf';
@@ -98,7 +100,6 @@ export const moveToAuto = async ({
     return { kind: 'failed', message: GONE_MESSAGE };
   }
   const kind = classifyAgent({ agent, override: state.agentKindOverride[agentId] ?? null });
-  const events = state.transcripts[agentId] ?? [];
   const mounts = (await state.loadSessionMounts({ sessionId })).map((view): PickableMount => ({
     id: view.id,
     mountName: view.mountName,
@@ -118,6 +119,12 @@ export const moveToAuto = async ({
   let images: ReadonlyArray<MessageAttachment>;
   try {
     images = await storeAutoImages({ sessionId, images: attachments });
+  } catch (error) {
+    return { kind: 'failed', message: formatError(error) };
+  }
+  let events: ReadonlyArray<TurnEvent>;
+  try {
+    events = await fullTranscriptOf({ get: useAppStore.getState, agentId });
   } catch (error) {
     return { kind: 'failed', message: formatError(error) };
   }

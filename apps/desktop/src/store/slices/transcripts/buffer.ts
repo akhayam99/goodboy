@@ -1,5 +1,6 @@
 import type { AgentId, Agent, SessionId, TurnEvent } from '@goodboy/types';
 import type { AppStore } from '../../store';
+import type { TranscriptGap } from './state';
 import type { SetFn } from './types';
 
 const COALESCE_WINDOW_MS = 16;
@@ -48,10 +49,14 @@ type DrainParams = {
 
 const drainPending = ({ state }: DrainParams): Partial<AppStore> => {
   const transcripts: Record<string, ReadonlyArray<TurnEvent>> = { ...state.transcripts };
+  let transcriptGaps: Readonly<Record<string, TranscriptGap | undefined>> = state.transcriptGaps;
   let unknownPayloadCounts: Readonly<Record<string, number>> = state.unknownPayloadCounts;
   let sessionPhaseRuns: Readonly<Record<SessionId, ReadonlyArray<Agent>>> = state.sessionPhaseRuns;
 
   for (const [agentId, entry] of pending) {
+    if (state.transcripts[agentId] === undefined) {
+      transcriptGaps = { ...transcriptGaps, [agentId]: 'unread' };
+    }
     const next = [...(state.transcripts[agentId] ?? []), ...entry.events];
     transcripts[agentId] = next;
     rowCounts.set(agentId, next.length);
@@ -87,7 +92,7 @@ const drainPending = ({ state }: DrainParams): Partial<AppStore> => {
   }
 
   pending.clear();
-  return { transcripts, unknownPayloadCounts, sessionPhaseRuns };
+  return { transcripts, transcriptGaps, unknownPayloadCounts, sessionPhaseRuns };
 };
 
 export const flushTurnEvents = (): void => {
