@@ -54,6 +54,7 @@ The preview says what an import adds, and names what you changed here that it re
 - Fixed an import that could erase working rules and settings the backup didn't have. <!-- gb area=settings -->
 - Fixed Sign in, which could install an agent again when a check got no answer. <!-- gb area=providers -->
 - Fixed the sign in of Copilot, which closed before you were done in the browser. <!-- gb area=providers -->
+- Fixed a pull request that could say it closes an issue of another project, and a Lead that could rename the wrong branch, when two projects had the same branch name. <!-- gb area=integrations -->
 - Fixed long notes and reminders that were cut and couldn't be opened, and reminders whose date couldn't be changed. <!-- gb area=app -->
 
 ## Goodboy v0.67.4
