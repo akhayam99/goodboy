@@ -408,6 +408,110 @@ describe('loading mail', () => {
   });
 });
 
+const MAC_WORK = {
+  macId: 'mail-account-1',
+  address: 'robin@harborline.example',
+  host: 'imap.harborline.example',
+};
+const MAC_HOME = { macId: 'mail-account-2', address: 'robin@cascadia.example', host: '' };
+
+const connectMac = () => useAppStore.getState().connectMacMail({ workspaceId: harborline });
+
+describe('connecting the mail of this Mac', () => {
+  it('saves every account that is on in Mail and shows it in the workspace', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK, MAC_HOME] } });
+
+    const outcome = await connectMac();
+
+    expect(outcome).toEqual({ kind: 'connected', count: 2 });
+    const accounts = useAppStore.getState().mailAccounts ?? [];
+    expect(accounts).toMatchObject([
+      { address: MAC_WORK.address, source: 'mac', macId: MAC_WORK.macId, port: 0 },
+      { address: MAC_HOME.address, source: 'mac', macId: MAC_HOME.macId, host: '' },
+    ]);
+    expect(accounts.every((account) => /^[0-9a-f]{32}$/.test(account.id))).toBe(true);
+    expect(useAppStore.getState().mailWorkspaceAccounts.map((row) => row.workspaceId)).toEqual([
+      harborline,
+      harborline,
+    ]);
+  });
+
+  it('leaves an account that is already connected as it is', async () => {
+    await connect();
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [{ ...MAC_WORK, address: 'Robin@Harborline.example' }, MAC_HOME],
+      },
+    });
+
+    const outcome = await connectMac();
+
+    expect(outcome).toEqual({ kind: 'connected', count: 1 });
+    expect(useAppStore.getState().mailAccounts).toMatchObject([
+      { id: WORK.id, source: 'imap' },
+      { address: MAC_HOME.address, source: 'mac' },
+    ]);
+  });
+
+  it('saves nothing when Mail has no account that is on', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [] } });
+
+    expect(await connectMac()).toEqual({ kind: 'none' });
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+  });
+
+  it('names the refusal of macOS', async () => {
+    stubMail({
+      handlers: {
+        mail_mac_accounts: () => Promise.reject({ kind: 'mac_denied', message: 'Not allowed' }),
+      },
+    });
+
+    expect(await connectMac()).toEqual({
+      kind: 'failed',
+      reason: 'mac_denied',
+      message: 'Not allowed',
+    });
+  });
+
+  it('keeps no account when the save fails', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK, MAC_HOME] } });
+    injectDbFault({ match: /INTO mail_workspace_accounts/, message: 'disk full' });
+
+    const outcome = await connectMac();
+
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'not_saved' });
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+    expect(useAppStore.getState().mailAccounts ?? []).toEqual([]);
+    expect(useAppStore.getState().notifications.map((entry) => entry.title)).toContain(
+      "Couldn't save the mail of this Mac",
+    );
+  });
+
+  it('asks Mail once when two connects run together', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK] } });
+
+    const outcomes = await Promise.all([connectMac(), connectMac()]);
+
+    expect(commands.filter((name) => name === 'mail_mac_accounts')).toHaveLength(1);
+    expect(outcomes).toEqual([
+      { kind: 'connected', count: 1 },
+      { kind: 'connected', count: 0 },
+    ]);
+  });
+
+  it('saves nothing for an answer nobody waits for any more', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK] } });
+
+    const outcome = await useAppStore
+      .getState()
+      .connectMacMail({ workspaceId: harborline, isStillWanted: () => false });
+
+    expect(outcome).toEqual({ kind: 'dropped' });
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+  });
+});
+
 describe('marks and hides', () => {
   const HASH = 'a1b2';
 
