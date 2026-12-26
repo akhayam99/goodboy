@@ -13,7 +13,6 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { BOARD_LANE_FADE_PX, BOARD_LANE_GAP_PX, BOARD_LANE_MIN_REM } from '@goodboy/ui';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
 import type {
   AgentId,
@@ -124,7 +123,7 @@ const mountBoard = (sessions: ReadonlyArray<Session>) =>
 const lane = (name: (typeof LANES)[number]): HTMLElement => screen.getByRole('group', { name });
 
 const showArchive = (): void => {
-  fireEvent.click(within(lane('archive')).getByRole('button', { name: 'Show all' }));
+  fireEvent.click(within(lane('archive')).getByRole('button', { name: /^Archive \d+$/ }));
 };
 
 const lanesInOrder = (): ReadonlyArray<string> =>
@@ -164,9 +163,9 @@ const openQuestionOf = (session: Session): OpenQuestion => ({
 });
 
 describe('StageBoard lanes', () => {
-  it('always renders the five lanes in pipeline order, Done and Archived included, with no dock', () => {
+  it('always renders four lanes in order with Archive under Done, and no dock', () => {
     const building = sessionOf('Add idempotency keys to the refund endpoint');
-    seed({ active: [building] });
+    seed({ active: [building], archived: [archivedOf('Update the refund macros for support')] });
     const { container } = mountBoard([building]);
 
     expect(lanesInOrder()).toEqual([...LANES]);
@@ -175,13 +174,13 @@ describe('StageBoard lanes', () => {
     expect(screen.queryByRole('button', { name: /^(Done|Archived), \d+ sessions?$/ })).toBeNull();
   });
 
-  it('gives Done and Archived their own empty line when they hold nothing', () => {
+  it('gives each lane its own empty line, and no Archive row when nothing is archived', () => {
     const building = sessionOf('Add idempotency keys to the refund endpoint');
     seed({ active: [building] });
     mountBoard([building]);
 
     expect(within(lane('done')).getByText('Nothing done yet')).toBeDefined();
-    expect(within(lane('archive')).getByText('Nothing archived')).toBeDefined();
+    expect(screen.queryByRole('group', { name: 'archive' })).toBeNull();
     expect(within(lane('running')).getByText('Nothing running')).toBeDefined();
     expect(within(lane('in review')).getByText('Nothing in review')).toBeDefined();
     expect(within(lane('open')).queryByText('Nothing open')).toBeNull();
@@ -195,10 +194,9 @@ describe('StageBoard lanes', () => {
 
     expect(within(lane('open')).getByText('2')).toBeDefined();
     expect(within(lane('done')).queryByText('0')).toBeNull();
-    expect(within(lane('archive')).queryByText('0')).toBeNull();
   });
 
-  it('shows the Done rows in place and folds Archived to its count with Show all', () => {
+  it('shows the Done rows in place and folds Archive to one row with its count', () => {
     const building = sessionOf('Add idempotency keys to the refund endpoint');
     const merged = sessionOf('Bump the lockfile after the security patch');
     const shelved = archivedOf('Update the refund macros for support');
@@ -216,7 +214,7 @@ describe('StageBoard lanes', () => {
     expect(within(lane('archive')).getByRole('button', { name: /Restore/ })).toBeDefined();
     expect(lane('archive').querySelector('article')?.getAttribute('data-density')).toBe('row');
 
-    fireEvent.click(within(lane('archive')).getByRole('button', { name: 'Hide' }));
+    fireEvent.click(within(lane('archive')).getByRole('button', { name: 'Archive 1' }));
 
     expect(within(lane('archive')).queryByRole('button', { name: shelved.goal })).toBeNull();
   });
@@ -236,19 +234,19 @@ describe('StageBoard lanes', () => {
     expect(within(lane('archive')).queryByRole('button', { name: shelved.goal })).toBeNull();
   });
 
-  it('shows a muted Loading line in Archived until the list answers, then its empty line', () => {
+  it('names Archive without a count until the list answers, then drops an empty one', () => {
     const building = sessionOf('Add idempotency keys to the refund endpoint');
     seed({ active: [building], archived: null });
     mountBoard([building]);
 
-    expect(within(lane('archive')).getByRole('status', { name: 'Loading sessions' })).toBeDefined();
-    expect(within(lane('archive')).queryByText('Nothing archived')).toBeNull();
+    expect(
+      within(lane('archive')).getByRole('status', { name: 'Loading the archive' }),
+    ).toBeDefined();
     expect(within(lane('done')).getByText('Nothing done yet')).toBeDefined();
 
     act(() => useAppStore.setState({ archivedSessions: { [workspace.id]: [] } }));
 
-    expect(within(lane('archive')).queryByRole('status', { name: 'Loading sessions' })).toBeNull();
-    expect(within(lane('archive')).getByText('Nothing archived')).toBeDefined();
+    expect(screen.queryByRole('group', { name: 'archive' })).toBeNull();
   });
 
   it('shows a running session with an open question as a yellow card at the top of Running, once', () => {
@@ -274,55 +272,20 @@ describe('StageBoard lanes', () => {
     ).toBeTruthy();
   });
 
-  it('puts Done above Archived in one lane when five do not fit, each half with its own empty line', () => {
-    const building = sessionOf('Add idempotency keys to the refund endpoint');
-    seed({ active: [building] });
-    const observers = measureBoard({ width: 900 });
-    mountBoard([building]);
-    act(() => observers.resizeAll());
+  it.each([[640], [712], [992], [1152], [2560]])(
+    'keeps four lanes and Archive under Done on a %ipx board',
+    (width) => {
+      const building = sessionOf('Add idempotency keys to the refund endpoint');
+      seed({ active: [building], archived: [archivedOf('Update the refund macros for support')] });
+      const observers = measureBoard({ width });
+      mountBoard([building]);
+      act(() => observers.resizeAll());
 
-    const done = lane('done');
-    const archived = lane('archive');
-    expect(done.parentElement).toBe(archived.parentElement);
-    expect(Array.from(done.parentElement?.children ?? [])).toEqual([done, archived]);
-    expect(lanesInOrder()).toEqual([...LANES]);
-    expect(within(done).getByText('Nothing done yet')).toBeDefined();
-    expect(within(archived).getByText('Nothing archived')).toBeDefined();
-  });
-
-  it('gives Done and Archived a lane each once five lanes fit, and keeps the order below that', () => {
-    const building = sessionOf('Add idempotency keys to the refund endpoint');
-    seed({ active: [building] });
-    const observers = measureBoard({ width: 1200 });
-    mountBoard([building]);
-    act(() => observers.resizeAll());
-
-    expect(lane('done').parentElement).toBe(lane('open').parentElement);
-    expect(lane('archive').parentElement).toBe(lane('open').parentElement);
-    expect(lanesInOrder()).toEqual([...LANES]);
-  });
-
-  it('centres a very wide board the same way: five lanes, Done and Archived beside the rest', () => {
-    const building = sessionOf('Add idempotency keys to the refund endpoint');
-    seed({ active: [building] });
-    const observers = measureBoard({ width: 2560 });
-    mountBoard([building]);
-    act(() => observers.resizeAll());
-
-    expect(lane('archive').parentElement).toBe(lane('open').parentElement);
-    expect(lanesInOrder()).toEqual([...LANES]);
-  });
-
-  it('keeps every lane when the window shrinks below four lanes and the board scrolls', () => {
-    const building = sessionOf('Add idempotency keys to the refund endpoint');
-    seed({ active: [building] });
-    const observers = measureBoard({ width: 700 });
-    mountBoard([building]);
-    act(() => observers.resizeAll());
-
-    expect(lanesInOrder()).toEqual([...LANES]);
-    expect(lane('done').parentElement).toBe(lane('archive').parentElement);
-  });
+      const done = lane('done');
+      expect(Array.from(done.parentElement?.children ?? [])).toEqual([done, lane('archive')]);
+      expect(lanesInOrder()).toEqual([...LANES]);
+    },
+  );
 });
 
 describe('StageBoard sideways scroll', () => {
@@ -358,42 +321,19 @@ describe('StageBoard sideways scroll', () => {
     return viewport;
   };
 
-  it('opens scrolled to the end, so Done and Archived are on screen, when the lanes do not fit', () => {
+  it('opens on the first lane when the lanes do not fit, and never cuts it', () => {
     const building = sessionOf('Add idempotency keys to the refund endpoint');
     seed({ active: [building] });
-    stubExtent({ scrollWidth: 1100, clientWidth: 700 });
-    const observers = measureBoard({ width: 700 });
+    stubExtent({ scrollWidth: 800, clientWidth: 600 });
+    const observers = measureBoard({ width: 600 });
     mountBoard([building]);
     act(() => observers.resizeAll());
 
-    expect(viewportOf().scrollLeft).toBe(400);
+    expect(lane('open').parentElement?.style.gridTemplateColumns).toMatch(/^repeat\(4,/);
+    expect(viewportOf().scrollLeft).toBe(0);
   });
 
-  it.each(['dark', 'light'] as const)(
-    'opens at 1100px beside the right rail in %s with the Running header whole after the fade',
-    (theme) => {
-      document.documentElement.setAttribute('data-theme', theme);
-      const building = sessionOf('Add idempotency keys to the refund endpoint');
-      seed({ active: [building] });
-      const boardWidth = 760;
-      stubExtent({ scrollWidth: 960, clientWidth: boardWidth });
-      const observers = measureBoard({ width: boardWidth });
-      mountBoard([building]);
-      act(() => observers.resizeAll());
-
-      const lanes = lane('running').parentElement;
-      const laneRem = Number.parseFloat(
-        (lanes?.style.gridTemplateColumns ?? '').replace('repeat(4,', ''),
-      );
-      const runningAt = boardWidth - 3 * laneRem * 15 + 2 * BOARD_LANE_GAP_PX;
-      expect(laneRem).toBeLessThanOrEqual(BOARD_LANE_MIN_REM);
-      expect(runningAt).toBeGreaterThanOrEqual(BOARD_LANE_FADE_PX - 0.001);
-      expect(viewportOf().scrollLeft).toBe(200);
-      document.documentElement.removeAttribute('data-theme');
-    },
-  );
-
-  it('leaves the scroller alone when five lanes fit', () => {
+  it('leaves the scroller alone when four lanes fit', () => {
     const building = sessionOf('Add idempotency keys to the refund endpoint');
     seed({ active: [building] });
     stubExtent({ scrollWidth: 1100, clientWidth: 700 });
@@ -453,14 +393,14 @@ describe('StageBoard header', () => {
     expect(within(dialog).queryByRole('group', { name: 'Repositories' })).toBeNull();
   });
 
-  it('names the filter in words on the tool row of the page head', () => {
+  it('names the filter in words at the end of the title row', () => {
     const building = sessionOf('Add idempotency keys to the refund endpoint');
     seed({ active: [building] });
     mountBoard([building]);
 
-    const toolRow = document.querySelector('[data-page="board"] [data-slot="pane-toolbar"]');
+    const titleRow = document.querySelector('[data-page="board"] [data-slot="pane-title-row"]');
     const filter = screen.getByRole('button', { name: 'Filter sessions' });
-    expect(toolRow?.contains(filter)).toBe(true);
+    expect(titleRow?.contains(filter)).toBe(true);
     expect(filter.textContent).toBe('Filter');
   });
 
@@ -516,7 +456,7 @@ describe('StageBoard selection over every lane', () => {
     expect(checkboxesIn('archive')[0]?.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('extends a Shift range from the Done half into the Archived half of the stacked lane', () => {
+  it('extends a Shift range from the Done rows into the Archive rows below them', () => {
     const done = doneCards(3);
     const shelved = [
       archivedOf('Update the refund macros for support'),

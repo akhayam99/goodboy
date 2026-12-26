@@ -505,7 +505,7 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 ### The one session filter
 
 **Filter sessions** (`StageBoard/SessionFilterPopover`, a `FilterButton`) sits in
-the Board's tool row with the count of filters on (`displayStateOf`). Its popover
+the Board's title row with the count of filters on (`displayStateOf`). Its popover
 is a labelled dialog: **Sort** (`DisplayValueRow`: Needs you first, the default,
 Alphabetical, Last activity, Created), **Projects** as `Checkbox` rows
 (`FilterCheckRow`, "ledger-core, 2", shown only when two or more projects have

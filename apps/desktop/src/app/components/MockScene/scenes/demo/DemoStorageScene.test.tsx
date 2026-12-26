@@ -40,6 +40,6 @@ describe('demo-storage', () => {
     expect(document.querySelectorAll('[data-testid="storage-folder-row"]').length).toBe(3);
     screen.getByRole('button', { name: /Remove 3 safe folders/ });
     await waitFor(() => expect(store.getState().cleanupStatus).toBe('ready'), WAIT);
-    screen.getByRole('region', { name: 'Cleanup' });
+    expect(screen.queryByRole('region', { name: 'Cleanup' })).toBeNull();
   });
 });

@@ -17,6 +17,7 @@ type Props = {
   readonly facets: ReactNode;
   readonly popoverHeight?: number;
   readonly word?: string;
+  readonly isQuiet?: boolean;
 };
 
 export const FilterButton = ({
@@ -26,6 +27,7 @@ export const FilterButton = ({
   facets,
   popoverHeight = 420,
   word,
+  isQuiet = false,
 }: Props) => {
   const dropdown = useDropdown({ width: 'w-80', expectedHeight: popoverHeight });
   const hasActive = activeCount > 0;
@@ -40,7 +42,7 @@ export const FilterButton = ({
       trigger={
         <Tooltip content={name} isSuppressed={dropdown.open || word !== undefined}>
           <Button
-            variant="secondary"
+            variant={isQuiet ? 'ghost' : 'secondary'}
             size="sm"
             aria-label={label}
             data-filter-button=""

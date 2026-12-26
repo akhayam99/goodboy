@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { Notification, NotificationCountBucket } from '@goodboy/db';
 import type { IsoDateTime } from '@goodboy/types';
-import { innerColumnStore } from '@goodboy/ui';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 
 const { state } = vi.hoisted(() => ({
@@ -131,13 +130,12 @@ const WORKSPACES = [
   { id: 'ws-2', name: 'Northwind' },
 ];
 
-const openFilterRail = (): HTMLElement => {
-  const shown = screen.queryByRole('navigation', { name: 'Filter notifications' });
-  if (shown !== null) {
-    return shown;
-  }
-  fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
-  return screen.getByRole('navigation', { name: 'Filter notifications' });
+type ViewParams = { readonly name: RegExp };
+
+const pickView = ({ name }: ViewParams): void => {
+  fireEvent.click(
+    within(screen.getByRole('tablist', { name: 'Show notifications' })).getByRole('tab', { name }),
+  );
 };
 
 beforeEach(() => {
@@ -160,20 +158,6 @@ afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
 });
-
-const stubPaneWidth = (width: number): void => {
-  class StubObserver {
-    private readonly callback: (entries: ReadonlyArray<{ contentRect: { width: number } }>) => void;
-    constructor(callback: (entries: ReadonlyArray<{ contentRect: { width: number } }>) => void) {
-      this.callback = callback;
-    }
-    observe() {
-      this.callback([{ contentRect: { width } }]);
-    }
-    disconnect() {}
-  }
-  vi.stubGlobal('ResizeObserver', StubObserver);
-};
 
 describe('NotificationsStudio', () => {
   it('renders repeated notifications as one row with a count badge', () => {
@@ -270,7 +254,7 @@ describe('NotificationsStudio', () => {
     expect(openNotificationSessionSpy).toHaveBeenLastCalledWith({ notification: checks });
   });
 
-  it('counts every facet and filters by severity from the rail', () => {
+  it('offers three views as one switch, with no list of filters beside the page', () => {
     seedNotifications({
       notifications: [
         buildNotification({ id: 'error', title: 'Error row' }),
@@ -279,17 +263,12 @@ describe('NotificationsStudio', () => {
     });
     renderStudio();
 
-    const rail = openFilterRail();
-    expect(within(rail).getByRole('button', { name: 'Errors 1' })).toBeDefined();
-    fireEvent.click(within(rail).getByRole('button', { name: /warnings/i }));
-
-    expect(screen.getByText('Warning row')).toBeDefined();
-    expect(screen.queryByText('Error row')).toBeNull();
-    expect(
-      within(rail)
-        .getByRole('button', { name: /warnings/i })
-        .getAttribute('aria-current'),
-    ).toBe('true');
+    const views = within(screen.getByRole('tablist', { name: 'Show notifications' }))
+      .getAllByRole('tab')
+      .map((tab) => tab.textContent);
+    expect(views).toEqual(['All', 'Unread2', 'Needs action']);
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Filters/ })).toBeNull();
   });
 
   it('filters to unread and to rows that need an action', () => {
@@ -305,13 +284,11 @@ describe('NotificationsStudio', () => {
       ],
     });
     renderStudio();
-    const rail = openFilterRail();
-
-    fireEvent.click(within(rail).getByRole('button', { name: /^unread/i }));
+    pickView({ name: /^unread/i });
     expect(screen.getByText('Unread row')).toBeDefined();
     expect(screen.queryByText('Read row')).toBeNull();
 
-    fireEvent.click(within(rail).getByRole('button', { name: /needs action/i }));
+    pickView({ name: /needs action/i });
     expect(screen.getByText('Read row')).toBeDefined();
     expect(screen.queryByText('Unread row')).toBeNull();
   });
@@ -341,10 +318,7 @@ describe('NotificationsStudio', () => {
       ],
     });
     renderStudio();
-    const rail = openFilterRail();
-
-    const needsAction = within(rail).getByRole('button', { name: /needs action/i });
-    fireEvent.click(needsAction);
+    pickView({ name: /needs action/i });
 
     screen.getByText('Push failed');
     expect(screen.queryByText('Near the limit')).toBeNull();
@@ -355,12 +329,10 @@ describe('NotificationsStudio', () => {
     state.workspaces = WORKSPACES;
     seedNotifications({ notifications: [buildNotification()] });
     renderStudio();
-    openFilterRail();
-
-    expect(screen.getByRole('tab', { name: /harborline/i }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByRole('tab', { name: /all/i }));
+    const from = screen.getByRole('combobox', { name: /Notifications from/ });
+    expect(from.textContent).toContain('Harborline');
+    fireEvent.click(from);
+    fireEvent.click(screen.getByRole('option', { name: 'All workspaces' }));
 
     expect(state.setNotificationScope).toHaveBeenCalledWith('all');
   });
@@ -369,7 +341,7 @@ describe('NotificationsStudio', () => {
     seedNotifications({ notifications: [buildNotification()] });
     renderStudio();
 
-    expect(screen.queryByRole('region', { name: 'Workspace' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /Notifications from/ })).toBeNull();
     expect(screen.queryByRole('tab', { name: /harborline/i })).toBeNull();
   });
 
@@ -683,104 +655,23 @@ describe('NotificationsStudio', () => {
     expect(state.markNotificationRead).toHaveBeenCalledWith('only');
   });
 
-  it('shows a filtered empty state and clears filters', () => {
+  it('says when a view is empty and goes back to all', () => {
     seedNotifications({ notifications: [buildNotification()] });
     renderStudio();
 
-    fireEvent.click(within(openFilterRail()).getByRole('button', { name: /warnings/i }));
-    expect(screen.getByRole('heading', { name: 'No notifications match' })).toBeDefined();
-    expect(
-      within(openFilterRail())
-        .getByRole('button', { name: /warnings/i })
-        .getAttribute('aria-current'),
-    ).toBe('true');
+    pickView({ name: /needs action/i });
+    screen.getByRole('heading', { name: 'No notifications match' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(screen.getByText('Summarizer failed')).toBeDefined();
-  });
-
-  it('docks the facets in a rail beside the list, with no Filters button', () => {
-    seedNotifications({ notifications: [buildNotification()] });
-    renderStudio();
-
-    const rail = screen.getByRole('complementary', { name: 'Notification filters' });
-    expect(within(rail).getByRole('navigation', { name: 'Filter notifications' })).toBeDefined();
-    expect(within(rail).getByRole('group', { name: 'Severity' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: /^Filters/ })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1, name: 'Notifications' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    screen.getByText('Summarizer failed');
   });
 
   it('keeps the page title whichever view is picked', () => {
     seedNotifications({ notifications: [buildNotification()] });
     renderStudio();
 
-    fireEvent.click(within(openFilterRail()).getByRole('button', { name: /^unread/i }));
+    pickView({ name: /^unread/i });
 
     expect(screen.getByRole('heading', { level: 1, name: 'Notifications' })).toBeDefined();
-  });
-
-  it('reads the rail width saved under the notifications key', () => {
-    localStorage.setItem('goodboy:studio-rail-width:notifications:v1', '300');
-    renderStudio();
-
-    expect(
-      screen
-        .getByRole('separator', { name: 'Resize notification filters' })
-        .getAttribute('aria-valuenow'),
-    ).toBe('300');
-  });
-
-  it('folds the rail under 880 into one Filters button that opens the same facets', () => {
-    stubPaneWidth(800);
-    seedNotifications({
-      notifications: [
-        buildNotification({ id: 'error', title: 'Error row' }),
-        buildNotification({ id: 'warning', title: 'Warning row', severity: 'warning' }),
-      ],
-    });
-    renderStudio();
-
-    expect(screen.queryByRole('complementary', { name: 'Notification filters' })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
-    const popover = screen.getByRole('dialog', { name: 'Notification filters' });
-    fireEvent.click(within(popover).getByRole('button', { name: /warnings/i }));
-
-    expect(screen.getByRole('button', { name: 'Filters, 1 active' })).toBeDefined();
-    expect(screen.getByText('Warning row')).toBeDefined();
-    expect(screen.queryByText('Error row')).toBeNull();
-  });
-
-  it('folds the rail from its first row and docks it again from the rail edge, not the header', () => {
-    seedNotifications({ notifications: [buildNotification()] });
-    renderStudio();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Hide notification filters' }));
-
-    expect(screen.queryByRole('complementary', { name: 'Notification filters' })).toBeNull();
-    expect(localStorage.getItem('goodboy:studio-rail-folded:notifications:v1')).toBe('1');
-    expect(screen.queryByRole('button', { name: 'Dock the filters' })).toBeNull();
-    const unfold = screen.getByRole('button', { name: 'Show notification filters' });
-    expect(unfold.closest('[data-studio-rail-unfold]')).not.toBeNull();
-
-    fireEvent.click(unfold);
-
-    expect(screen.getByRole('complementary', { name: 'Notification filters' })).toBeDefined();
-  });
-
-  it('folds and docks the filters as the page inner column', () => {
-    seedNotifications({ notifications: [buildNotification()] });
-    renderStudio();
-    expect(innerColumnStore.current()?.id).toBe('notifications');
-
-    act(() => {
-      innerColumnStore.toggleCurrent();
-    });
-    expect(screen.queryByRole('complementary', { name: 'Notification filters' })).toBeNull();
-
-    act(() => {
-      innerColumnStore.toggleCurrent();
-    });
-    expect(screen.getByRole('complementary', { name: 'Notification filters' })).toBeDefined();
   });
 });

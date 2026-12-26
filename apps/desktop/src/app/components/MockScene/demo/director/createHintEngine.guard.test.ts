@@ -189,6 +189,15 @@ describe('the skip guard', () => {
     engine.dispose();
   });
 
+  it('lets Tab leave the control of a later step', async () => {
+    const { engine, blocked } = start({ isGuarding: true });
+    await elapse();
+    expect(visitorKey({ selector: '#continue', key: 'Tab' })).toBe(false);
+    await elapse();
+    expect(blocked()).toEqual([]);
+    engine.dispose();
+  });
+
   it('lets the visitor use the control of the active step and type in a field', async () => {
     const { engine, tried, blocked } = start({ isGuarding: true });
     await elapse();

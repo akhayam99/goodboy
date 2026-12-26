@@ -10,7 +10,6 @@ import {
   ICON_SIZE,
   SectionHeader,
   SectionLabel,
-  SkeletonRow,
   appScrollIntoView,
 } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
@@ -71,16 +70,20 @@ export const CleanupSection = () => {
   }, [loadCleanup, reportError]);
 
   useEffect(() => {
-    if (focus?.section !== 'cleanup') {
+    if (focus?.section !== 'cleanup' || status === 'idle') {
       return;
     }
     appScrollIntoView({ element: sectionRef.current, behavior: 'smooth', block: 'start' });
     focusStorage(null);
-  }, [focus, focusStorage]);
+  }, [focus, focusStorage, status]);
 
   const chosen = items.filter((item) => chosenIds.includes(item.id));
   const chosenBytes = chosen.reduce((sum, item) => sum + (item.bytes ?? 0), 0);
-  const isLoading = status === 'idle' && items.length === 0;
+  const isDone = useAppStore((state) => state.cleanupDone !== null);
+  const isShown = items.length > 0 || kept.length > 0 || isDone || status === 'failed';
+  if (!isShown) {
+    return null;
+  }
 
   return (
     <section
@@ -96,16 +99,11 @@ export const CleanupSection = () => {
       />
       <CleanupDoneNotice />
       <Band variant="card">
-        {isLoading ? (
-          <>
-            <SkeletonRow label="Looking for leftovers" />
-            <SkeletonRow label="Looking for leftovers" />
-          </>
-        ) : items.length === 0 ? (
+        {items.length === 0 ? (
           <EmptyLine>
             {status === 'failed'
               ? "Couldn't look for leftovers. Open this page again to retry."
-              : 'Nothing to clean.'}
+              : 'Nothing else to clean.'}
           </EmptyLine>
         ) : (
           CLEANUP_GROUP_ORDER.map((group) => {
@@ -156,26 +154,28 @@ export const CleanupSection = () => {
             ))}
           </div>
         )}
-        <BandRow>
-          <Info size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
-          <span className="min-w-0 flex-1 text-meta text-faint-foreground">
-            Unpushed work and live sessions are never offered.
-          </span>
-          <Button
-            variant="primary"
-            size="sm"
-            isBusy={progress?.isBulk === true}
-            busyLabel={
-              progress === null || progress.total === null
-                ? 'Cleaning'
-                : `Cleaning ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
-            }
-            disabled={chosen.length === 0 || isBusy}
-            onClick={() => void runCleanup({ ids: chosen.map((item) => item.id), isBulk: true })}
-          >
-            {`Clean ${pluralize(chosen.length, 'item')} · ${formatBytes({ bytes: chosenBytes })}`}
-          </Button>
-        </BandRow>
+        {items.length === 0 ? null : (
+          <BandRow>
+            <Info size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
+            <span className="min-w-0 flex-1 text-meta text-faint-foreground">
+              Unpushed work and live sessions are never offered.
+            </span>
+            <Button
+              variant="primary"
+              size="sm"
+              isBusy={progress?.isBulk === true}
+              busyLabel={
+                progress === null || progress.total === null
+                  ? 'Cleaning'
+                  : `Cleaning ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
+              }
+              disabled={chosen.length === 0 || isBusy}
+              onClick={() => void runCleanup({ ids: chosen.map((item) => item.id), isBulk: true })}
+            >
+              {`Clean ${pluralize(chosen.length, 'item')} · ${formatBytes({ bytes: chosenBytes })}`}
+            </Button>
+          </BandRow>
+        )}
       </Band>
     </section>
   );

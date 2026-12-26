@@ -18,7 +18,6 @@
   "first-person": {},
   "goodboy-subject": {},
   "lowercase-start": {
-    "features/diff/components/DiffViewSelector/index.tsx": 1,
     "features/impact/components/ImpactStudio/OverviewPanel.tsx": 1,
     "features/quick-actions/grammar.ts": 7
   },
@@ -113,7 +112,6 @@
     "features/companion/components/IphonePage/PhoneRow.tsx": 2,
     "features/connections/components/CustomProviders/CustomProviderRow.tsx": 1,
     "features/context/components/QuestionsTab/AnswerSubmitButton/index.tsx": 1,
-    "features/diff/components/DiffViewSelector/index.tsx": 1,
     "features/file-versions/restoreCopyOf.ts": 1,
     "features/history/components/rebaseAbortConfirm.ts": 1,
     "features/impact/components/ImpactStudio/OverviewEmpty.tsx": 1,

@@ -141,6 +141,9 @@ auto-push-results
 b-monitoring-busy
 board
 board-delete-confirm
+board-load-crowd
+board-load-none
+board-load-one
 board-no-ongoing
 board-selected
 board-shell

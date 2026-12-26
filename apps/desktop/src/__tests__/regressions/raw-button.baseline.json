@@ -64,7 +64,6 @@
   "apps/desktop/src/features/notifications/components/NotificationRow/index.tsx": 2,
   "apps/desktop/src/features/notifications/components/NotificationRow/NotificationRowDetail.tsx": 2,
   "apps/desktop/src/features/notifications/components/NotificationRow/RetryWithPicker.tsx": 1,
-  "apps/desktop/src/features/notifications/components/NotificationsStudio/index.tsx": 1,
   "apps/desktop/src/features/onboarding/OnboardingWizard/steps/ApiKeyAgents.tsx": 1,
   "apps/desktop/src/features/onboarding/OnboardingWizard/steps/StepListRow.tsx": 1,
   "apps/desktop/src/features/onboarding/SetupChecklist/StepRow.tsx": 1,

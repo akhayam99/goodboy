@@ -70,7 +70,7 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 - **Needs you**: See what waits on you at the top of the Running lane.
 - **Merge train**: Merge several pull requests, across sessions and repositories, with one gesture.
 - **Stage board**: See where each task stands without moving cards around.
-- **Session card**: Read a task at a glance: repository and branch, a two-line title, then its state, last move and one signal.
+- **Session card**: Read a task at a glance: its title in full, its repository and pull request, and one line about what happens now.
 
 [More on the board](docs/features/board.md)
 
@@ -204,7 +204,7 @@ A workspace keeps your folders together, and one session can work across several
 
 Free disk space and clean up branches, with what is safe to remove spelled out. Goodboy tells you why each folder or branch exists and what removing it costs, so you can clear space without guessing.
 
-- **Cleanup**: Clean every leftover from one list.
+- **Cleanup**: Clean every other leftover from one list.
 - **Worktrees of a project**: Manage the worktrees of a project from its block on the session overview.
 - **Worktree folders**: Free disk space from the checkout folders of archived, deleted or gone sessions.
 - **Branches**: Delete old branches with confidence.

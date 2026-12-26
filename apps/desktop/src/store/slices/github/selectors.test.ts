@@ -23,7 +23,7 @@ vi.mock('../../store', () => ({
   useAppStore: (selector: (state: StoreState) => unknown) => selector(store.state),
 }));
 
-import { useSessionPrFetchState } from './selectors';
+import { sessionRequestFetchOf } from '../review-source/sessionRequestFetchOf';
 
 const SESSION_ID = 'session-1' as SessionId;
 const WORKSPACE_ID = 'workspace-1' as WorkspaceId;
@@ -103,7 +103,14 @@ beforeEach(() => {
   };
 });
 
-describe('useSessionPrFetchState', () => {
+const readFetchState = async () => {
+  const { useAppStore } = await import('../../store');
+  return renderHook(() =>
+    useAppStore((state) => sessionRequestFetchOf({ state, sessionId: SESSION_ID }).state),
+  );
+};
+
+describe('the fetch state of a session', () => {
   const fetchableSession = () => {
     const session = createSession(SESSION_ID);
     store.state.sessions = [session];
@@ -114,37 +121,37 @@ describe('useSessionPrFetchState', () => {
     return session;
   };
 
-  it('reports unknown while a fetchable session is still waiting on its first fetch', () => {
+  it('reports unknown while a fetchable session is still waiting on its first fetch', async () => {
     fetchableSession();
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = await readFetchState();
 
     expect(result.current).toBe('unknown');
   });
 
-  it('reports known once that session fetch has landed', () => {
+  it('reports known once that session fetch has landed', async () => {
     fetchableSession();
     store.state.mountGithub = {
       [MOUNT_ID]: { pr: null, fetchedAt: '2026-08-04T10:00:00.000Z', failedAt: null },
     };
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = await readFetchState();
 
     expect(result.current).toBe('known');
   });
 
-  it('reports unreachable once every attempt for that session failed', () => {
+  it('reports unreachable once every attempt for that session failed', async () => {
     fetchableSession();
     store.state.mountGithub = {
       [MOUNT_ID]: { pr: null, fetchedAt: null, failedAt: '2026-08-04T10:00:00.000Z' },
     };
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = await readFetchState();
 
     expect(result.current).toBe('unreachable');
   });
 
-  it('reports known for a folder project, which never gets a pull request fetched', () => {
+  it('reports known for a folder project, which never gets a pull request fetched', async () => {
     const session = createSession(SESSION_ID);
     store.state.sessions = [session];
     setProjectScope({ kind: 'folder' });
@@ -152,17 +159,17 @@ describe('useSessionPrFetchState', () => {
     store.state.sessionWorktrees = { [SESSION_ID]: ['/tmp/ws-worktree'] };
     store.state.githubStatus = { available: true };
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = await readFetchState();
 
     expect(result.current).toBe('known');
   });
 
-  it('reports known for a mount with no branch, which the sweep skips', () => {
+  it('reports known for a mount with no branch, which the sweep skips', async () => {
     fetchableSession();
     setProjectScope({ kind: 'folder' });
     store.state.sessionBranches = {};
 
-    const { result } = renderHook(() => useSessionPrFetchState(SESSION_ID));
+    const { result } = await readFetchState();
 
     expect(result.current).toBe('known');
   });

@@ -141,13 +141,11 @@ Below, `X` is the new version and `X-1` is the current latest.
    - Every new or changed main feature in X is in a chapter or scene of
      `MockScene/demo/demoChapters.ts`, or consciously left out.
    - `pnpm --filter @goodboy/desktop build:demo` passes.
-   - In a `vite preview` of `dist-demo`
-     ([mock-screenshots.md](mock-screenshots.md#static-demo-build)), every
-     chapter plays to the end with no console error and no control that does
-     nothing.
-   - The version chip in the demo top bar shows `vX`.
-   - The phone page works (touch emulation, which matches
-     `(hover: none) and (pointer: coarse)`).
+   - `pnpm e2e` is green on the release branch, or both `chrome` jobs of
+     `browser-tests.yml` are. It plays the demo from the first step to the last, by mouse
+     and by keyboard, and opens the phone page
+     ([testing.md](testing.md#the-app-is-pressed-in-a-real-browser)). A red
+     walk stops the release: it names the step that has no way on.
 3. Wait until ALL CI checks are green (`gh pr checks`). Then merge on the
    server (`gh pr merge --squash --admin`). `main` asks collaborator PRs for
    one approving review and the owner bypasses only that rule, so `--admin`
