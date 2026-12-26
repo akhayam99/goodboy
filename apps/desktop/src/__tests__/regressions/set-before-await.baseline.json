@@ -84,7 +84,6 @@
   "apps/desktop/src/store/slices/undo/index.ts": 1,
   "apps/desktop/src/store/slices/updater/applyUpdate.ts": 1,
   "apps/desktop/src/store/slices/updater/checkForUpdates.ts": 1,
-  "apps/desktop/src/store/slices/updater/downloadUpdate.ts": 1,
   "apps/desktop/src/store/slices/workflows/autoContinue.ts": 1,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 1,
   "apps/desktop/src/store/slices/workflowStudio/loadWorkflowRunHistory.ts": 1,
