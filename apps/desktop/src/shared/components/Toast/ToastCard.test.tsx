@@ -67,6 +67,34 @@ describe('ToastCard', () => {
     expect(places[0]?.inActions).toBe(false);
   });
 
+  it('shows all of a long line on Show all, only where the toast says it can', () => {
+    const message = `Call kenji-w\n${'about the settlement export '.repeat(70)}now`;
+    const reminder = { ...TOAST, title: 'Reminder', message, canShowWhole: true };
+    const { rerender } = render(<ToastCard toast={reminder} onDismiss={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+
+    const whole = document.querySelector('[data-toast-whole]');
+    expect(whole?.textContent).toBe(message);
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
+
+    rerender(
+      <ToastCard
+        key="short"
+        toast={{ ...reminder, message: 'Call kenji-w' }}
+        onDismiss={() => undefined}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
+    rerender(
+      <ToastCard
+        key="other"
+        toast={{ ...reminder, canShowWhole: false }}
+        onDismiss={() => undefined}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
+  });
+
   it('puts the title first, one line of context, then the actions in one row', () => {
     render(
       <ToastCard

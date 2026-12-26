@@ -32,6 +32,7 @@ import { seedBoardScene } from '../../BoardScene';
 import { StudioFrame } from '../../StudioFrame';
 import { StudioFrame as AppStudioFrame } from '../../../../StudioFrame';
 import { seedStudioChrome } from '../../shellChrome';
+import { BRAND_WORKSPACE_ID } from '../../brand/canon';
 
 const noop = () => undefined;
 
@@ -179,13 +180,13 @@ export const TasksStage = ({
       }
     >
       <InboxList
+        workspaceId={BRAND_WORKSPACE_ID}
         totalCount={records.length}
         visibleCount={inScope.length}
         connectedCount={connected.length}
         failureCount={failing.length}
         isLoading={false}
         hasFiltersActive={false}
-        onOpenSettings={noop}
         onClearFilters={noop}
       >
         {lookup}

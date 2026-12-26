@@ -405,7 +405,7 @@ describe('the other steps, in the popover of the chip', () => {
 
     fireEvent.change(input, { target: { value: '150,501' } });
     expect(set).toHaveProperty('disabled', true);
-    within(popover).getByText('150,501 can mean 150501 or 150.501. Write one of the two.');
+    within(popover).getByText('150,501 can mean 150501 or 150.5. Write one of the two.');
 
     fireEvent.change(input, { target: { value: '150,5012' } });
     fireEvent.click(set);

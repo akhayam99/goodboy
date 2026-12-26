@@ -117,6 +117,7 @@ type CompletedParams = {
 type SeriesParams = {
   readonly series: ReadonlyArray<PrSeriesView>;
   readonly mountId: MountId;
+  readonly projectId: ProjectId;
   readonly branch: string;
 };
 
@@ -241,13 +242,15 @@ export const isOpenRequest = ({ request }: CompletedParams): boolean =>
 const seriesPositionOf = ({
   series,
   mountId,
+  projectId,
   branch,
 }: SeriesParams): MountSeriesPosition | null => {
   for (const view of series) {
     const member = view.members.find(
       (candidate) =>
         candidate.status !== 'omitted' &&
-        (candidate.mountId === mountId || (branch !== '' && candidate.branch === branch)),
+        (candidate.mountId === mountId ||
+          (view.projectId === projectId && branch !== '' && candidate.branch === branch)),
     );
     if (member === undefined) {
       continue;
@@ -380,7 +383,12 @@ export const buildMountRows = ({
       revision: view.revision,
       parallelIndex: view.parallelIndex,
       request,
-      series: seriesPositionOf({ series, mountId: view.id, branch: view.branch }),
+      series: seriesPositionOf({
+        series,
+        mountId: view.id,
+        projectId: view.projectId,
+        branch: view.branch,
+      }),
       observation: observations.find((candidate) => candidate.mountId === view.id) ?? null,
       observedBranchHolder: null,
       isFinished: isCompletedRequest({ request }),

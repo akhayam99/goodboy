@@ -204,7 +204,7 @@ windows from both acting.
 ## Wiring into the app
 
 `startAutoRuntime.ts` is the only place the pieces meet the app; `App.tsx`
-starts it in the main window. With the gate off it only registers the screens'
+starts it in every window. With the gate off it only registers the screens'
 ports. With the gate on (the shipped value) it builds the real ports
 (`createRealAutoPorts.ts`), claims each tree it recovers, and drives every live
 tree every fifteen seconds, which renews the lease, until teardown.

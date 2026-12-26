@@ -31,14 +31,12 @@ type Props = {
   readonly sessionId: SessionId | null;
   readonly run: StartRunModel;
   readonly limit: AutoTreeLimitModel;
-  readonly demoAnchor?: string;
   readonly field: (slots: StartFieldSlots) => ReactNode;
   readonly actions: ReactNode;
   readonly note?: string | null;
   readonly blockedReason?: string | null;
   readonly canDiscard?: boolean;
   readonly isBranchLocked?: boolean;
-  readonly isPlanHidden?: boolean;
 };
 
 export const RunsStartForm = ({
@@ -46,14 +44,12 @@ export const RunsStartForm = ({
   sessionId,
   run,
   limit,
-  demoAnchor,
   field,
   actions,
   note: fixedNote,
   blockedReason = null,
   canDiscard = true,
   isBranchLocked = false,
-  isPlanHidden = false,
 }: Props) => {
   const { runAs, route, presets, isStarting } = run;
   const kind = runAs.kind === 'preset' ? 'preset' : null;
@@ -77,7 +73,6 @@ export const RunsStartForm = ({
     candidate: kind === null ? run.suggestion : null,
     takenId: workflow === null ? null : workflow.id,
     isDisabled: isStarting,
-    isOffered: !isPlanHidden,
     onTake: takeWorkflow,
   });
   const reason = blockedReason ?? startReasonOf({ hasGoal: hasText });
@@ -110,7 +105,7 @@ export const RunsStartForm = ({
         />
       ),
     workflow:
-      workflow === null || isPlanHidden ? null : (
+      workflow === null ? null : (
         <StartWorkflowControl
           workflow={workflow}
           closeness={closeness}
@@ -161,7 +156,6 @@ export const RunsStartForm = ({
             isBusy={isStarting}
             busyLabel={RUN_ROUTE_COPY.starting}
             onClick={() => void run.start()}
-            data-demo-anchor={demoAnchor}
           >
             {run.error === null ? NAMES.start : NAMES.retry}
           </Button>

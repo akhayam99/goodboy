@@ -6,6 +6,7 @@ import { revealInFileManager } from '../../../../shared/lib/reveal';
 import { revealLabelOf } from '../../../../shared/utils/revealLabelOf';
 import { SettingRow } from '../../../settings/settingRow';
 import { SettingsFold } from '../../../../shared/components/SettingsFold';
+import { importedFoldersLineOf } from '../../importedFoldersLineOf';
 import { ExportGroupsSection } from './ExportGroupsSection';
 import { NeverIncluded } from './NeverIncluded';
 import { LeftOutFindings } from './LeftOutFindings';
@@ -170,11 +171,7 @@ export const BackupPage = () => {
             tone="success"
             placement="inline"
             title="Imported"
-            body={
-              importResult.stats.unresolvedProjects > 0
-                ? `${importResult.stats.unresolvedProjects} folders stay unresolved: choose where they are and import again.`
-                : null
-            }
+            body={importedFoldersLineOf({ result: importResult })}
             actions={
               <Button variant="secondary" size="sm" onClick={resetImport}>
                 Done

@@ -8,7 +8,7 @@ import type { ReconnectCandidate } from '../../../../store/slices/workspaces/che
 import { usePickFolder } from '../../../hooks/usePickFolder';
 import { useNewProject, type NewProjectModel } from '../../../hooks/useNewProject';
 import { SETTING_NEW_PROJECT_PARENT } from '../../../../features/settings/settings';
-import { nameFromFolder } from '../../../../features/workspace/nameFromFolder';
+import { nameFromFolder } from '../../../utils/nameFromFolder';
 import { folderName } from '../../../../store/slices/terminal/terminalOwner';
 import { firstCommitPlan } from '../../../lib/folderGit';
 import { firstCommitCount } from '../../../../features/workspace/components/TrackWithGitFlow/firstCommitCount';
@@ -44,6 +44,7 @@ type Params = {
   readonly mode: NewWorkspaceMode;
   readonly workspaceId?: WorkspaceId;
   readonly start?: DraftStart;
+  readonly replacedWorkspaceId?: WorkspaceId | null;
   readonly onCreated?: (params: CreatedParams) => void;
 };
 
@@ -88,8 +89,18 @@ type DropParams = {
   readonly paths: ReadonlyArray<string>;
 };
 
+type AdoptParams = DropParams & {
+  readonly sourcePath: string;
+};
+
+type CreateParams = {
+  readonly folders: ReadonlyArray<FolderEntry>;
+  readonly name: string;
+};
+
 export type WorkspaceDraft = {
   readonly workspaceId: WorkspaceId;
+  readonly hasTarget: boolean;
   readonly stage: DraftStage;
   readonly folders: ReadonlyArray<FolderEntry>;
   readonly found: FoundSummary | null;
@@ -106,6 +117,7 @@ export type WorkspaceDraft = {
   readonly scratch: NewProjectModel;
   readonly choose: () => Promise<void>;
   readonly drop: (params: DropParams) => Promise<void>;
+  readonly adopt: (params: AdoptParams) => Promise<void>;
   readonly addFolder: () => Promise<void>;
   readonly retry: (params: PickParams & PathParams) => Promise<void>;
   readonly chooseAnother: (params: PickParams) => Promise<void>;
@@ -154,6 +166,18 @@ type UpdateParams = {
   readonly change: (folder: FolderEntry) => FolderEntry;
 };
 
+type ReplacedParams = {
+  readonly folder: FolderEntry;
+  readonly replacedWorkspaceId: WorkspaceId | null;
+};
+
+const movedFromReplaced = ({ folder, replacedWorkspaceId }: ReplacedParams): FolderEntry =>
+  folder.kind === 'unreadable' ||
+  folder.conflict === null ||
+  folder.conflict.workspaceId !== replacedWorkspaceId
+    ? folder
+    : { ...folder, conflict: { ...folder.conflict, choice: 'move' } };
+
 const updateFolder = ({ folders, path, change }: UpdateParams): ReadonlyArray<FolderEntry> =>
   folders.map((folder) => (folder.path === path ? change(folder) : folder));
 
@@ -161,6 +185,7 @@ export const useWorkspaceDraft = ({
   mode,
   workspaceId: targetWorkspaceId,
   start = 'folder',
+  replacedWorkspaceId = null,
   onCreated,
 }: Params): WorkspaceDraft => {
   const createWorkspaceWithFolders = useAppStore((state) => state.createWorkspaceWithFolders);
@@ -206,7 +231,7 @@ export const useWorkspaceDraft = ({
     only?.kind === 'repository' && only.scope === 'folder' && only.snappedFrom !== null
       ? only.snappedFrom
       : draft.sourcePath;
-  const isAdding = mode === 'add';
+  const hasTarget = mode === 'add' || targetWorkspaceId !== undefined;
   const derivedName = isScratch
     ? scratch.folderPath === null
       ? ''
@@ -214,7 +239,7 @@ export const useWorkspaceDraft = ({
     : namingPath === null
       ? ''
       : nameFromFolder({ path: namingPath });
-  const name = isAdding
+  const name = hasTarget
     ? (targetName ?? '')
     : isScratch
       ? derivedName
@@ -223,7 +248,7 @@ export const useWorkspaceDraft = ({
   const scratchBlock = scratch.isUsable ? null : 'Name the new folder.';
   const block = isScratch
     ? scratchBlock
-    : createBlock({ folders: draft.folders, name: isAdding ? null : name });
+    : createBlock({ folders: draft.folders, name: hasTarget ? null : name });
 
   const invalidate = () => {
     pickRef.current += 1;
@@ -260,7 +285,7 @@ export const useWorkspaceDraft = ({
       });
       const single = reading.entries.length === 1 ? reading.entries[0] : undefined;
       const candidate =
-        isAdding || replaces !== 'all' || single === undefined || single.kind === 'unreadable'
+        hasTarget || replaces !== 'all' || single === undefined || single.kind === 'unreadable'
           ? null
           : await checkReconnectCandidate({ rootPath: single.path });
       if (pick !== pickRef.current) {
@@ -268,7 +293,13 @@ export const useWorkspaceDraft = ({
       }
       setDraft((current) => ({
         stage: 'folders',
-        folders: mergeFolders({ current: current.folders, incoming: reading.entries, replaces }),
+        folders: mergeFolders({
+          current: current.folders,
+          incoming: reading.entries.map((folder) =>
+            movedFromReplaced({ folder, replacedWorkspaceId }),
+          ),
+          replaces,
+        }),
         sourcePath: replaces === 'all' ? reading.sourcePath : current.sourcePath,
         found: replaces === 'all' ? reading.found : current.found,
         reconnect:
@@ -442,10 +473,7 @@ export const useWorkspaceDraft = ({
     }
   };
 
-  const create = async () => {
-    if (isCreating || block !== null) {
-      return;
-    }
+  const createWith = async ({ folders, name: workspaceName }: CreateParams) => {
     setIsCreating(true);
     setError(null);
     try {
@@ -457,8 +485,12 @@ export const useWorkspaceDraft = ({
               ],
               moves: [],
             }
-          : createRequest({ folders: draft.folders });
-      const created = await createWorkspaceWithFolders({ workspaceId, name, ...request });
+          : createRequest({ folders });
+      const created = await createWorkspaceWithFolders({
+        workspaceId,
+        name: workspaceName,
+        ...request,
+      });
       if (isScratch && scratch.parent !== null) {
         await saveSetting(SETTING_NEW_PROJECT_PARENT, scratch.parent);
       }
@@ -478,6 +510,72 @@ export const useWorkspaceDraft = ({
       setError(formatError(cause));
     } finally {
       setIsCreating(false);
+    }
+  };
+
+  const create = async () => {
+    if (isCreating || block !== null) {
+      return;
+    }
+    await createWith({ folders: draft.folders, name });
+  };
+
+  const adopt = async ({ paths, sourcePath }: AdoptParams) => {
+    if (isCreating || paths.length === 0) {
+      return;
+    }
+    const firstPick = pickRef.current + 1;
+    pickRef.current += paths.length;
+    const pick = pickRef.current;
+    setReadingPath(sourcePath);
+    setError(null);
+    try {
+      const readings = await Promise.all(
+        paths.map((path, index) =>
+          readFolder({
+            path,
+            pick: firstPick + index,
+            workspaceId,
+            preview: previewProjectAdoption,
+            scan: scanFolderSignals,
+          }),
+        ),
+      );
+      const [only] = paths;
+      const candidate =
+        !hasTarget && paths.length === 1 && only !== undefined
+          ? await checkReconnectCandidate({ rootPath: only })
+          : null;
+      if (pick !== pickRef.current) {
+        return;
+      }
+      const folders = readings
+        .flatMap((reading) => reading.entries)
+        .map((folder) => movedFromReplaced({ folder, replacedWorkspaceId }));
+      const adoptedName = nameFromFolder({ path: sourcePath });
+      if (
+        createBlock({ folders, name: hasTarget ? null : adoptedName }) === null &&
+        candidate === null
+      ) {
+        setReadingPath(null);
+        await createWith({ folders, name: hasTarget ? name : adoptedName });
+        return;
+      }
+      setDraft({
+        stage: 'folders',
+        folders,
+        sourcePath,
+        found: null,
+        reconnect: candidate === null || only === undefined ? null : { rootPath: only, candidate },
+      });
+    } catch (cause) {
+      if (pick === pickRef.current) {
+        setError(formatError(cause));
+      }
+    } finally {
+      if (pick === pickRef.current) {
+        setReadingPath(null);
+      }
     }
   };
 
@@ -517,6 +615,7 @@ export const useWorkspaceDraft = ({
 
   return {
     workspaceId,
+    hasTarget,
     stage: draft.stage,
     folders: draft.folders,
     found: draft.found,
@@ -533,6 +632,7 @@ export const useWorkspaceDraft = ({
     scratch,
     choose,
     drop,
+    adopt,
     addFolder,
     retry,
     chooseAnother,

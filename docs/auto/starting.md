@@ -90,8 +90,8 @@ old Generalist agents, through the registry verbs `agent.moveToAuto` and
    artifacts in `auto_artifacts`, and one `user` outbox row with the kickoff
    (`composeAdoptionKickoff`: the ask, the last reply, the artifacts, the mount,
    your words).
-4. `moveToAuto` drives the tree through `autoDrivePort` at once. A window with no
-   runtime leaves it to the main window's tick.
+4. `moveToAuto` drives the tree through `autoDrivePort` at once. A window whose
+   runtime has not started leaves it to the first tick.
 
 The transaction refuses, writing nothing: an agent with a delegation row or a
 tree (a second click returns the first Auto), a step of a Run ("Pause or finish
@@ -125,7 +125,7 @@ call (`mount.resolveRebaseWithAuto`, `resolveRebaseWithAuto` in
   between the read and the send, the error shows and the conflict keeps asking.
 - With no Lead, one Auto agent starts through `spawnAgent` with
   `kindOverride: 'auto'` and the workspace route, its goal through the user turn
-  port (over the bridge from another window).
+  port.
 
 `rebaseAutoGoal` writes the goal for both: it names each branch, worktree, onto
 ref and conflicted file, and tells the Lead to hand each branch to one writer in

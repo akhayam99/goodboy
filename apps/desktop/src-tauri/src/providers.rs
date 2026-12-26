@@ -122,12 +122,18 @@ pub enum AuthStateKind {
 }
 
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AuthState {
     pub state: AuthStateKind,
     pub identity: Option<String>,
     pub plan: Option<String>,
+    pub ends_at: Option<String>,
     pub verified: bool,
     pub reason: Option<AuthReason>,
+}
+
+pub(crate) fn binary_of(provider_id: &str) -> Option<&'static str> {
+    spec::spec_of(provider_id).map(|spec| spec.binary)
 }
 
 impl AuthState {
@@ -136,6 +142,7 @@ impl AuthState {
             state: AuthStateKind::Connected,
             identity,
             plan,
+            ends_at: None,
             verified: true,
             reason: None,
         }
@@ -146,6 +153,7 @@ impl AuthState {
             state: AuthStateKind::Connected,
             identity: None,
             plan: None,
+            ends_at: None,
             verified: false,
             reason: Some(reason),
         }
@@ -156,6 +164,7 @@ impl AuthState {
             state: AuthStateKind::Disconnected,
             identity: None,
             plan: None,
+            ends_at: None,
             verified: true,
             reason: None,
         }
@@ -166,6 +175,7 @@ impl AuthState {
             state: AuthStateKind::Unknown,
             identity: None,
             plan: None,
+            ends_at: None,
             verified: false,
             reason: Some(reason),
         }
@@ -283,16 +293,20 @@ fn output_reason(out: &ProbeOutput) -> AuthReason {
     }
 }
 
-fn unrecognized(provider: &str, out: &ProbeOutput) -> AuthState {
+fn unrecognized_reason(provider: &str, out: &ProbeOutput) -> AuthReason {
     if out.code != Some(0) {
         log_probe_failure(provider, ProbeErrorKind::Exit, out.elapsed.as_millis());
     }
-    AuthState::unknown(output_reason(out))
+    output_reason(out)
 }
 
-fn run_auth(provider: &str, args: &[&str], budget: Budget) -> Result<ProbeOutput, AuthState> {
+fn unrecognized(provider: &str, out: &ProbeOutput) -> AuthState {
+    AuthState::unknown(unrecognized_reason(provider, out))
+}
+
+fn run_auth(provider: &str, args: &[&str], budget: Budget) -> Result<ProbeOutput, AuthReason> {
     let Some((binary, rest)) = args.split_first() else {
-        return Err(AuthState::unknown(AuthReason::EmptyCommand));
+        return Err(AuthReason::EmptyCommand);
     };
     let started = Instant::now();
     let result = probe::run_retrying(
@@ -308,14 +322,14 @@ fn run_auth(provider: &str, args: &[&str], budget: Budget) -> Result<ProbeOutput
         Err(err) => {
             let kind = spawn_error_kind(&err);
             log_probe_failure(provider, kind, started.elapsed().as_millis());
-            return Err(AuthState::unknown(spawn_failure_reason(&err)));
+            return Err(spawn_failure_reason(&err));
         }
     };
     if out.timed_out {
         log_probe_failure(provider, ProbeErrorKind::Timeout, out.elapsed.as_millis());
-        return Err(AuthState::unknown(AuthReason::TimedOut {
+        return Err(AuthReason::TimedOut {
             secs: budget.timeout.as_secs(),
-        }));
+        });
     }
     Ok(out)
 }
@@ -396,7 +410,7 @@ fn check_claude_auth_in(
     let version = match run_auth("anthropic", &[binary, "--version"], budget) {
         Ok(out) if out.code == Some(0) => claude_version::version_number(out.primary_text()),
         Ok(_) => None,
-        Err(state) => return state,
+        Err(reason) => return AuthState::unknown(reason),
     };
     if !version
         .as_deref()
@@ -406,7 +420,7 @@ fn check_claude_auth_in(
     }
     match run_auth("anthropic", &[binary, "auth", "status"], budget) {
         Ok(out) => parse_claude_auth_output(&out),
-        Err(state) => state,
+        Err(reason) => AuthState::unknown(reason),
     }
 }
 
@@ -425,7 +439,10 @@ fn parse_claude_auth_output(out: &ProbeOutput) -> AuthState {
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
                 .map(|s| s.to_string());
-            AuthState::connected(identity, plan)
+            AuthState {
+                ends_at: json_text(&value, "loginExpiresAt").filter(|text| is_a_day(text)),
+                ..AuthState::connected(identity, plan)
+            }
         }
         Some(false) => AuthState::disconnected(),
         None => unrecognized("anthropic", out),
@@ -443,11 +460,11 @@ fn check_cursor_auth_with(binary: &str, budget: Budget) -> AuthState {
                 return state;
             }
         }
-        Err(state) => return state,
+        Err(reason) => return AuthState::unknown(reason),
     }
     match run_auth("cursor", &[binary, "status"], budget) {
         Ok(out) => parse_cursor_auth_output(&out),
-        Err(state) => state,
+        Err(reason) => AuthState::unknown(reason),
     }
 }
 
@@ -534,7 +551,7 @@ fn check_codex_auth_with(binary: &str, budget: Budget) -> AuthState {
     for args in candidates {
         let out = match run_auth("codex", args, budget) {
             Ok(out) => out,
-            Err(state) => return state,
+            Err(reason) => return AuthState::unknown(reason),
         };
         let state = parse_codex_auth_output(&out);
         if state.state != AuthStateKind::Unknown {
@@ -577,7 +594,55 @@ fn gemini_creds_present() -> bool {
         .unwrap_or(false)
 }
 
+fn is_a_day(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    bytes.len() >= 10
+        && bytes[..10].iter().enumerate().all(|(index, byte)| {
+            if index == 4 || index == 7 {
+                return *byte == b'-';
+            }
+            byte.is_ascii_digit()
+        })
+}
+
+const GEMINI_LOGIN_MIN_VERSION: &str = "1.5.28";
+
 fn check_gemini_auth() -> AuthState {
+    check_gemini_auth_with("agy", AUTH_BUDGET, saved_gemini_auth())
+}
+
+fn check_gemini_auth_with(binary: &str, budget: Budget, saved: AuthState) -> AuthState {
+    let version = match run_auth("gemini", &[binary, "--version"], budget) {
+        Ok(out) if out.code == Some(0) => claude_version::version_number(out.primary_text()),
+        Ok(_) => None,
+        Err(reason) => return AuthState::unknown(reason),
+    };
+    let can_sign_in = version
+        .as_deref()
+        .is_some_and(|found| claude_version::is_at_least(found, GEMINI_LOGIN_MIN_VERSION));
+    if !can_sign_in {
+        if saved.state == AuthStateKind::Connected {
+            return saved;
+        }
+        return AuthState {
+            reason: Some(AuthReason::CliTooOld {
+                version,
+                minimum: GEMINI_LOGIN_MIN_VERSION.to_string(),
+            }),
+            ..AuthState::disconnected()
+        };
+    }
+    match run_auth("gemini", &[binary, "login", "--status"], budget) {
+        Ok(out) if out.code == Some(0) => {
+            AuthState::connected(extract_email(out.primary_text()).or(saved.identity), None)
+        }
+        Ok(out) if out.code == Some(1) => AuthState::disconnected(),
+        Ok(_) => saved,
+        Err(reason) => AuthState::unknown(reason),
+    }
+}
+
+fn saved_gemini_auth() -> AuthState {
     if let Some(identity) = extract_gemini_identity_from_creds() {
         return AuthState::connected(Some(identity), None);
     }
@@ -624,17 +689,17 @@ fn parse_opencode_credentials(output: &str) -> Vec<String> {
     names
 }
 
-fn opencode_credentials(budget: Budget) -> Result<Vec<String>, AuthState> {
+fn opencode_credentials(budget: Budget) -> Result<Vec<String>, AuthReason> {
     let out = run_auth("opencode", &["opencode", "auth", "list"], budget)?;
     if out.code != Some(0) {
-        return Err(unrecognized("opencode", &out));
+        return Err(unrecognized_reason("opencode", &out));
     }
     Ok(parse_opencode_credentials(out.primary_text()))
 }
 
 fn check_opencode_auth() -> AuthState {
     match opencode_credentials(AUTH_BUDGET) {
-        Err(state) => state,
+        Err(reason) => AuthState::unknown(reason),
         Ok(names) if names.is_empty() => AuthState::disconnected(),
         Ok(names) => AuthState::connected(Some(names.join(", ")), None),
     }
@@ -654,7 +719,7 @@ fn moonshot_credential(names: &[String]) -> Option<&String> {
 
 fn check_credential_auth(find: fn(&[String]) -> Option<&String>) -> AuthState {
     match opencode_credentials(AUTH_BUDGET) {
-        Err(state) => state,
+        Err(reason) => AuthState::unknown(reason),
         Ok(names) => match find(&names) {
             Some(name) => AuthState::connected(Some(name.clone()), None),
             None => AuthState::disconnected(),
@@ -1347,7 +1412,8 @@ mod tests {
 
     #[test]
     fn an_empty_command_has_its_own_reason() {
-        let state = run_auth("codex", &[], AUTH_BUDGET).expect_err("no command");
+        let state =
+            AuthState::unknown(run_auth("codex", &[], AUTH_BUDGET).expect_err("no command"));
         assert_eq!(state.reason, Some(AuthReason::EmptyCommand));
     }
 }

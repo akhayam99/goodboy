@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { PermissionRule, ProviderId } from '@goodboy/types';
-import { IconButton, StatusDot } from '@goodboy/ui';
-import { X } from '@goodboy/ui/icons';
+import { Button, StatusDot } from '@goodboy/ui';
 import { describeRule } from '../../utils/describeRule';
 import { RuleProviderChips } from './RuleProviderChips';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 type Props = {
   readonly rule: PermissionRule;
@@ -34,17 +34,19 @@ export const RuleRow = ({ rule, activeProviders, onRemove }: Props) => {
         <span className="shrink-0 text-meta text-muted-foreground">{where}</span>
         <RuleProviderChips rule={rule} activeProviders={activeProviders} />
       </span>
-      <IconButton
-        icon={X}
-        size="sm"
+      <Button
+        intent={actionIntentOf({ verb: 'remove' })}
         variant="ghost"
-        label={`Remove rule: ${what}`}
-        busy={isRemoving}
+        size="sm"
+        aria-label={`Remove rule: ${what}`}
+        isBusy={isRemoving}
         onClick={() => {
           setIsRemoving(true);
           void onRemove(rule).finally(() => setIsRemoving(false));
         }}
-      />
+      >
+        Remove
+      </Button>
     </li>
   );
 };

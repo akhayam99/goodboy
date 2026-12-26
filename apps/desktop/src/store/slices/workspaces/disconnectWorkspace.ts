@@ -88,6 +88,7 @@ export const disconnectWorkspace = (set: SetFn, get: GetFn) => {
               runRouting: {},
               agentTurnState: {},
               sessionBudgets: {},
+              contextUpdatedAt: {},
               summarizerStatus: {},
               budgetAlerts: [],
               unknownPayloadCounts: {},

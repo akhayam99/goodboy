@@ -1,5 +1,6 @@
 import { Trash2 } from '@goodboy/ui/icons';
 import { Button, ConfirmPopover, ICON_SIZE } from '@goodboy/ui';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { CommentFixVerb } from '../../../actions/CommentFixVerb';
 import type { HostThreadVerbs } from '../../hooks/useHostThreadVerbs';
 import type { DiffComments, DiffThread } from './types';
@@ -65,7 +66,12 @@ export const ThreadVerbs = ({ thread, comments, verbs, onEdit }: Props) => {
         </Button>
       ) : null}
       {!canDelete ? null : thread.canRestore === true ? (
-        <Button size="sm" variant="quiet" onClick={remove}>
+        <Button
+          size="sm"
+          variant="quiet"
+          intent={actionIntentOf({ verb: 'delete' })}
+          onClick={remove}
+        >
           Delete
         </Button>
       ) : (
@@ -77,7 +83,12 @@ export const ThreadVerbs = ({ thread, comments, verbs, onEdit }: Props) => {
           confirmLabel="Delete comment"
           onConfirm={remove}
           trigger={({ arm }) => (
-            <Button size="sm" variant="quiet" onClick={arm}>
+            <Button
+              size="sm"
+              variant="quiet"
+              intent={actionIntentOf({ verb: 'delete' })}
+              onClick={arm}
+            >
               Delete
             </Button>
           )}

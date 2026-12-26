@@ -175,10 +175,22 @@ export type ConfigBundleImportStats = Readonly<{
   unresolvedProjects: number;
 }>;
 
+export type FolderHolder = Readonly<{
+  workspaceName: string;
+  isDisconnected: boolean;
+  isRemoved: boolean;
+}>;
+
+export type HeldFolder = Readonly<{
+  name: string;
+  holder: FolderHolder;
+}>;
+
 export type ConfigBundleImportResult = Readonly<{
   ok: boolean;
   errors: ReadonlyArray<ConfigBundleValidationError>;
   stats: ConfigBundleImportStats;
+  heldFolders: ReadonlyArray<HeldFolder>;
 }>;
 
 export type ExportGroups = Readonly<{
@@ -247,6 +259,11 @@ export type WorkspaceMatch = Readonly<{
   bundleId: string;
   name: string;
   existingId: string | null;
+  isDisconnected: boolean;
+  isNameOnly: boolean;
+  hasReplacedSettings: boolean;
+  hasReplacedRules: boolean;
+  replacedNames: ReadonlyArray<string>;
   action: WorkspaceMatchAction;
 }>;
 
@@ -259,6 +276,8 @@ export type ProjectMatch = Readonly<{
   hasPath: boolean;
   resolvedPath: string | null;
   verdict: ProjectMatchVerdict;
+  isHere: boolean;
+  heldBy: FolderHolder | null;
 }>;
 
 export type ImportGroupStat = Readonly<{

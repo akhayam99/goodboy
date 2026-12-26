@@ -51,8 +51,10 @@ A finished export says **Saved** with the file name and a button to show the fil
 
 #### Import
 
-- **Import** shows what it adds before writing and never deletes.
-- **Merge into** adds to a workspace you have. **Add as a new workspace** leaves that one alone, and a folder it holds stays there.
+- **Import** shows what it adds and what it replaces before writing, and never deletes.
+- **Merge into** adds to a workspace you have. **Add as a new workspace** leaves that one alone. **Reconnect** brings back one you disconnected, with its folders.
+- A folder another workspace holds stays there, and the preview names that workspace. A workspace you didn't choose is never touched.
+- A value the backup doesn't have never erases yours.
 - A saved GitLab or Jira sign-in stays on its own address. If the backup names another one, the preview shows both and keeps yours.
 - The preview lists every allow rule and the first line of every script, and it carries the file's SHA-256. Import refuses a file that changed after the preview.
 - A rule that allows anything needs its own checkbox.

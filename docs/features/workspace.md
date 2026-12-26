@@ -4,7 +4,7 @@ A workspace keeps your folders together, and one session can work across several
 
 ### Start from scratch
 
-Begin with an empty folder and no repository. **Start from scratch**, inside **New workspace**, makes the folder, starts a git repository with a first commit and opens a first session in it. **Publish** later creates a GitHub repository for it, or links one you already have.
+Begin with an empty folder and no repository. **Start a new one**, inside **New workspace**, makes the folder, starts a git repository with a first commit and opens a first session in it. **Publish** later creates a GitHub repository for it, or links one you already have.
 
 ### Track a folder with git later
 

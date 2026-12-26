@@ -45,6 +45,11 @@ the chat's handoff, as the post-step summarizer is a workflow's.
   cost, which of goal, decisions and summary changed) for the drawer's
   **Context updates** row, in memory only.
 
+The time of the last update survives a restart: `loadSessionSlots` reads
+`lastContextUpdateAt` from the slot history the summarizer wrote (your own edits
+don't count) into `contextUpdatedAt`, and `useContextUpdatedAt` prefers the time
+of a pass in this window. A failed pass keeps the time of the last good one.
+
 ## Lead notes
 
 A Lead keeps no chat memory, so a session with a Lead agent reads its slots as
@@ -148,6 +153,11 @@ on the `learnings` task model (Models, Writing for you), off the summarizer
 queue, records its cost like the summarizer, and writes
 `session_context_items` of kind `learning` only for concrete explanations of a
 listed topic. `context.learnings` set to `false` stops new passes.
+
+An item that only says a topic was not explained is no learning:
+`isEmptyExplanation` drops it before it is stored, in English and Italian. Rows
+stored by an older version stay in the database, and `shownContextItems` leaves
+them out of Context, Activity and About you.
 
 ## Under the hood
 

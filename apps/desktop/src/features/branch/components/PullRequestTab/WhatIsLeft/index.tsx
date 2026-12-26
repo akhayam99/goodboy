@@ -77,7 +77,12 @@ export const WhatIsLeft = ({ session, mount, controls }: Props) => {
   const deleted =
     isAttached || mount === null
       ? null
-      : deletedBranchOf({ deleted: deletedList, sessionId, branch: mount.branch });
+      : deletedBranchOf({
+          deleted: deletedList,
+          sessionId,
+          projectId: mount.projectId,
+          branch: mount.branch,
+        });
   const nextPath = useAppStore(
     (state) =>
       (state.sessionProjectMounts[sessionId] ?? []).find(

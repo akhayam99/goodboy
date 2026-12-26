@@ -6,6 +6,7 @@ export type IpcHandler = Parameters<typeof mockIPC>[0];
 const EMPTY_ANSWERS: Readonly<Record<string, () => unknown>> = {
   detect_editors: () => [],
   detect_browsers: () => [],
+  find_code_folders: () => ({ lookedIn: [], cut: null, folders: [] }),
   db_select: () => [],
   db_execute: () => ({ rowsAffected: 0 }),
   budget_rule_list: () => [],

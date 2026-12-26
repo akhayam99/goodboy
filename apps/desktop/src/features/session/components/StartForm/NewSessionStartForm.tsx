@@ -115,7 +115,6 @@ export const NewSessionStartForm = ({
     candidate: kind === null ? autoRun.suggestion : null,
     takenId: kind === 'preset' && workflow !== null ? workflow.id : null,
     isDisabled,
-    isOffered: true,
     onTake: ({ workflow: next }) => pickKind({ next: 'preset', workflowId: next.id }),
   });
 

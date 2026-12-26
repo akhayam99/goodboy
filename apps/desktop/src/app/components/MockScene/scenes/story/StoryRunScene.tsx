@@ -3,6 +3,7 @@ import { NewSessionBridge } from '../../../../../features/session/components/New
 import { AppFrame } from '../audit/AppFrame';
 import { installSceneDatabase } from '../sceneDatabase';
 import { SETTLED_MOTION } from '../onboarding/wizardSceneSeed';
+import { seedStoryPerson } from './seedStoryPerson';
 import { storyIpcAnswer } from './storyIpc';
 import { seedStoryWorld } from './storyWorld';
 
@@ -12,6 +13,7 @@ export const StoryRunScene = () => {
   useEffect(() => {
     installSceneDatabase({ fallback: storyIpcAnswer });
     seedStoryWorld({ stage: 'asking' });
+    seedStoryPerson();
     setIsReady(true);
   }, []);
 

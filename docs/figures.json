@@ -204,8 +204,8 @@
     "recipe": "--scene 'settings-workspace&section=profile&brand=1' --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-agents": {
-    "version": "0.67.1",
-    "recipe": "--scene 'onboarding&step=agents&brand=1' --window 1280x780 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
+    "version": "0.67.3",
+    "recipe": "--scene 'onboarding&agents=several&brand=1' --window 1280x780 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/setup-cli-update": {
     "version": "0.67.1",
@@ -228,8 +228,8 @@
     "recipe": "--scene 'settings-providers&provider=anthropic&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/setup-workspace": {
-    "version": "0.67.1",
-    "recipe": "--scene 'onboarding&step=workspace&brand=1' --window 1280x860 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.67.3",
+    "recipe": "--scene 'onboarding&brand=1' --window 1280x860 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/start-story-plan": {
     "version": "0.67.1",

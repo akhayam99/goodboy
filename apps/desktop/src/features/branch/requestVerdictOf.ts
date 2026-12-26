@@ -41,6 +41,7 @@ export type RequestVerdict = {
   readonly kind: RequestVerdictKind;
   readonly tone: Tone;
   readonly long: string;
+  readonly spoken: string;
   readonly short: string;
 };
 
@@ -373,7 +374,14 @@ const checkingLongOf = ({ facts }: FactsParams): string =>
     ? 'Reading the comments'
     : `${REVIEW_SOURCE_LABEL[facts.host]} still checks if it can merge`;
 
-type Words = Omit<RequestVerdict, 'kind'>;
+type Words = Omit<RequestVerdict, 'kind' | 'spoken'>;
+
+const withoutTicksOf = ({ facts }: FactsParams): RequestVerdictFacts => ({
+  ...facts,
+  checksDone: null,
+  readAt: null,
+  settledAge: null,
+});
 
 const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) => Words>> = {
   unread: ({ facts }) => ({
@@ -501,5 +509,6 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
 
 export const requestVerdictOf = ({ facts }: FactsParams): RequestVerdict => {
   const kind = verdictKindOf({ facts });
-  return { kind, ...VERDICT_WORDS[kind]({ facts }) };
+  const words = VERDICT_WORDS[kind];
+  return { kind, ...words({ facts }), spoken: words({ facts: withoutTicksOf({ facts }) }).long };
 };

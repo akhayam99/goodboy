@@ -80,6 +80,12 @@ fn preview_lists_each_allow_rule_and_flags_wildcards_and_flipped_denies() {
 #[test]
 fn preview_shows_the_head_of_each_script() {
     let conn = export_conn();
+    conn.execute_batch(
+        "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('acme', 'Acme', 'acme', 1, 1);
+         INSERT INTO projects (id, workspace_id, name, root_path, kind, created_at, updated_at)
+         VALUES ('payments-api', 'acme', 'payments-api', '/work/payments-api', 'repo', 1, 1);",
+    )
+    .unwrap();
     let long_line = "x".repeat(300);
     let bundle = bundle_with(
         vec![],

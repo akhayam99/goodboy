@@ -52,8 +52,8 @@ re-exports.
 
 Backup and setup export ([backup.md](backup.md)). `export` builds a bundle and
 lists the findings a writer can leave out, `file` writes the `0600` file,
-`preview` matches a bundle to what exists, `apply` writes an import in one
-transaction, and `commands` holds the four Tauri commands.
+`preview` matches a bundle to what exists, `folders` and `rows` plan what happens to
+each folder and row for both, `apply` writes an import in one transaction, and `commands` holds the four Tauri commands.
 `wire_shape_tests.rs` pins the json of every bundle struct. The writer map
 counts Rust writes per file, so its baseline names `config_export/apply.rs`.
 
@@ -69,6 +69,10 @@ rebuild, each with a scope.
   `.turbo`, `.gradle`) counts at the top of a project and, for the version
   walk, at any depth.
 - **`TopOnly`** (`coverage`) counts at the top of a project only.
+
+`.next`, `.turbo` and `.gradle` carry the name of their tool, so the ignored files check
+counts them at any depth too (`TOOL_OUTPUT_DIRS`), next to the tool caches and `.husky/_`.
+Git lists such a folder file by file when the ignore rule names the files.
 
 Four readers ask it and none keeps a list of its own: the folder signals and
 the saved-versions walk (`is_skipped_in_walk`), the first-commit plan

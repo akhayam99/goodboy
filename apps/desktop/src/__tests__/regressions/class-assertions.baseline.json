@@ -23,7 +23,6 @@
   "apps/desktop/src/features/diff/components/DiffView/index.test.tsx": 1,
   "apps/desktop/src/features/notifications/components/NotificationCenter/index.test.tsx": 2,
   "apps/desktop/src/features/notifications/components/NotificationCenter/studioStacking.test.tsx": 4,
-  "apps/desktop/src/features/onboarding/OnboardingWizard/StepTransition.test.tsx": 1,
   "apps/desktop/src/features/palette/components/PaletteOverlay/index.test.tsx": 1,
   "apps/desktop/src/features/permissions/components/PermissionModePicker/index.test.tsx": 2,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderCredentialsSection.test.tsx": 1,

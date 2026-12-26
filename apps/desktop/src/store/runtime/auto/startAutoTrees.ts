@@ -17,6 +17,8 @@ const runLimitUsdOf = ({ choice }: ChosenLimitParams): number | null =>
 
 export type SessionCapParams = Readonly<{ sessionId: SessionId }>;
 
+export type SessionHereParams = Readonly<{ sessionId: SessionId }>;
+
 export type WorkspaceLimitParams = Readonly<{ workspaceId: string }>;
 
 export type StartAutoTreesParams = Readonly<{
@@ -24,6 +26,11 @@ export type StartAutoTreesParams = Readonly<{
   sessionCapUsd: (params: SessionCapParams) => number | null;
   workspaceLimitUsd: (params: WorkspaceLimitParams) => Promise<number | null>;
 }>;
+
+type StartAllParams = StartAutoTreesParams &
+  Readonly<{
+    isSessionHere?: (params: SessionHereParams) => boolean;
+  }>;
 
 export type StartAutoTreeParams = StartAutoTreesParams &
   Readonly<{
@@ -62,8 +69,11 @@ export const startAutoTrees = async ({
   ctx,
   sessionCapUsd,
   workspaceLimitUsd,
-}: StartAutoTreesParams): Promise<number> => {
-  const agents = await listAutoAgentsWithoutTree({ db: ctx.db });
+  isSessionHere = () => true,
+}: StartAllParams): Promise<number> => {
+  const agents = (await listAutoAgentsWithoutTree({ db: ctx.db })).filter(({ sessionId }) =>
+    isSessionHere({ sessionId }),
+  );
   let created = 0;
   for (const agent of agents) {
     const mountIds = await mountsOfLeadOf({

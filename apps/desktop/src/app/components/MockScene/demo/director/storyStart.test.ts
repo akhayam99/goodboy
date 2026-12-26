@@ -19,12 +19,19 @@ import {
 import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/selectSessionDraft';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_CAST } from '../../scenes/story/storyCast';
-import { STORY_LEAD, STORY_QUESTION } from '../../scenes/story/storyContent';
+import {
+  STORY_ISSUE,
+  STORY_LEAD,
+  STORY_QUESTION,
+  STORY_TASK,
+} from '../../scenes/story/storyContent';
 import { STORY_SESSION_ID } from '../../scenes/story/storySessionId';
-import { STORY_BRIEF, STORY_ROOT_ID, seedStoryWorld } from '../../scenes/story/storyWorld';
+import { STORY_ROOT_ID, seedStoryWorld } from '../../scenes/story/storyWorld';
 import { WAIT_CAP_MS } from './capCues';
 import { demoRuns } from './demoRunRegistry';
 import { installStoryStart } from './installStoryStart';
+
+const STORY_BRIEF = [STORY_ISSUE.title, '', STORY_ISSUE.description].join('\n');
 
 let store: StoryStore;
 let elapsed = 0;
@@ -100,7 +107,7 @@ describe('starting the story', () => {
       ),
     ).toEqual(['HBL-412']);
     expect(agentNames()).toEqual(['Lead']);
-    expect(leadEvents()).toMatchObject([{ kind: 'user_text', text: STORY_BRIEF }]);
+    expect(leadEvents()).toMatchObject([{ kind: 'user_text', text: STORY_TASK }]);
     expect(shownAgent()).toBe(STORY_ROOT_ID);
     expect(openQuestions()).toHaveLength(0);
   });

@@ -284,16 +284,16 @@ generation and no newer text was asked for the subject, so Stop makes it stale.
 
 ### Answering
 
-`answerAsk` (`store/runtime/auto/asks/answerAsk.ts`) answers an ask by id in the
-main window: a start goes to `confirmDelegation`, a push to the publish act once
+`answerAsk` (`store/runtime/auto/asks/answerAsk.ts`) answers an ask by id in
+its window: a start goes to `confirmDelegation`, a push to the publish act once
 it still waits for that commit, a grant to `answerGrant` (guards the tree: not
 stopped, owner lease; moves the row, bumps the phase revision, drives the tree), and a pull request grant on
 to `answerPullRequest` ([publish.md](publish.md#pull-request)).
 
 It returns allowed, declined or settled (dropped). `createAskAnswerer` runs one
 answer per id at a time: the same answer shares the result, a different one is
-settled. Another window answers through the bridge
-(`features/auto/askAnswerPort.ts`).
+settled. The screens answer through
+`features/auto/askAnswerPort.ts`.
 
 ### A tool ask of a child
 

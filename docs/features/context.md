@@ -62,7 +62,7 @@ Every card has the same head, with its title, a count from two and its actions o
 - You always see everything.
 - Agents the Lead starts read only their brief, so every part but the goal says "Lead children read only their brief".
 
-The **What Goodboy sends** card shows what each agent gets before it starts. It lists the default parts for each role, and roles that receive the same parts share a row. Each part shows its size in tokens, and each row shows its total against the brief's limit. A part with nothing in it is greyed out.
+The **What Goodboy sends** card shows what each agent gets before it starts. It lists the default parts for each role, and roles that receive the same parts share a row. Each part shows its size in tokens, and each row shows its total. The card says how long the added block can get. It is a small part of a turn, because the chat, the files and the tools come on top. A part with nothing in it is greyed out.
 
 Two roles have their own row. Agents the Lead starts read only the goal, and an Ask question shows its live work limit. Under **Context window**, each running agent shows how full its context is.
 

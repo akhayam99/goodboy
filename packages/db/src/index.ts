@@ -193,6 +193,7 @@ export {
   insertContextSlotHistory,
   listContextSlotHistory,
   countContextSlotHistoryForSession,
+  lastContextUpdateAt,
 } from './queries/context-slot';
 export {
   insertFileVersion,
@@ -452,7 +453,6 @@ export {
   type DurationByKind,
   type FlowHealth,
   type CacheEfficiencyEntry,
-  type ContextGrowthPoint,
   type TurnBucket,
   type NudgeOutcomeCount,
 } from './queries/impact';

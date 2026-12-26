@@ -1,4 +1,4 @@
-import type { GitRepoCheck } from '@goodboy/types';
+import type { CodeFolderSearch, GitRepoCheck } from '@goodboy/types';
 import {
   agentHandlers,
   agentStatus,
@@ -38,6 +38,24 @@ const NOT_FOUND: GitRepoCheck = {
   errorKind: 'not_found',
 };
 
+const LEDGER_CHECK: GitRepoCheck = {
+  ...CLONED_CHECK,
+  rootPath: LEDGER_CORE_FOLDER,
+  resolvedPath: LEDGER_CORE_FOLDER,
+};
+
+const FOUND_CODE: CodeFolderSearch = {
+  lookedIn: [CODE_FOLDER],
+  cut: null,
+  folders: [
+    {
+      path: HARBORLINE_FOLDER,
+      lastUsedAt: null,
+      repositories: [{ name: 'ledger-core', path: LEDGER_CORE_FOLDER, lastUsedAt: null }],
+    },
+  ],
+};
+
 const HARBORLINE_CHECK: GitRepoCheck = {
   isRepo: false,
   rootPath: null,
@@ -59,10 +77,14 @@ const FOLDER_COMMANDS: Readonly<Record<string, (params: HandlerParams) => unknow
     if (pathOf(args) === CLONED_FOLDER) {
       return CLONED_CHECK;
     }
+    if (pathOf(args) === LEDGER_CORE_FOLDER) {
+      return LEDGER_CHECK;
+    }
     return pathOf(args).startsWith(CODE_FOLDER)
       ? { ...HARBORLINE_CHECK, resolvedPath: pathOf(args) }
       : NOT_FOUND;
   },
+  find_code_folders: () => FOUND_CODE,
   clone_probe: () => ({ route: 'git', host: 'github', name: 'ledger-core' }),
   clone_repository: () => ({ path: CLONED_FOLDER }),
   clone_cancel: () => null,

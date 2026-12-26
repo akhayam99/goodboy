@@ -1,10 +1,12 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertSessionContextItems, insertWorkspace, upsertContextSlot } from '@goodboy/db';
+import { brandId } from '@goodboy/types';
 import type {
   AgentId,
   AgentRole,
   IsoDateTime,
   ProviderRunId,
+  SessionContextItem,
   SessionContextItemId,
   SessionId,
   TurnEvent,
@@ -276,6 +278,57 @@ describe('learnings on sqlite', () => {
     await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
     await vi.waitFor(() => expect(learningQueues.size).toBe(0));
     expect(await learningRows()).toEqual([]);
+  });
+
+  it('stores nothing when the answer only says a topic was not explained', async () => {
+    withProfile();
+    const calls = answerLearnings({
+      items: [
+        {
+          topic: 'Rust',
+          title: 'No Rust explanation in the PR text',
+          text: 'The turn only rewrote the PR text.',
+        },
+      ],
+    });
+
+    await promptOf(await startSession({ kind: 'generic' }));
+
+    await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
+    await vi.waitFor(() => expect(learningQueues.size).toBe(0));
+    expect(await learningRows()).toEqual([]);
+  });
+
+  it('hides a stored row that says there was no explanation, and keeps it in the database', async () => {
+    const { sessionId } = await startSession({ kind: 'generic' });
+    const stored = [
+      ['kept', EXPLAINED.title, EXPLAINED.text],
+      ['empty', 'Rust not explained', 'The turn changed only the copy.'],
+    ].map(([id = '', title = '', text = '']) => ({
+      id: brandId<SessionContextItemId>({ value: id }),
+      sessionId,
+      workspaceId: WORKSPACE_ID,
+      kind: 'learning' as const,
+      title,
+      text,
+      topic: 'Rust',
+      source: null,
+      audience: [],
+      status: 'active' as const,
+      createdAt: AT,
+    }));
+    await insertSessionContextItems({ db: storySqlite(), items: stored });
+    const { loadSessionContextItems, loadWorkspaceLearnings } = useAppStore.getState();
+
+    await loadSessionContextItems({ sessionId, force: true });
+    await loadWorkspaceLearnings({ workspaceId: WORKSPACE_ID, force: true });
+
+    const { sessionContextItems, workspaceLearnings } = useAppStore.getState();
+    const titles = (items: ReadonlyArray<SessionContextItem> = []) =>
+      items.map((item) => item.title);
+    expect(titles(sessionContextItems[sessionId])).toEqual([EXPLAINED.title, 'Reviewer check']);
+    expect(titles(workspaceLearnings[WORKSPACE_ID])).toEqual([EXPLAINED.title]);
+    expect(await learningRows()).toHaveLength(2);
   });
 
   it('never runs with the field empty, for a role without the line, or with the switch off', async () => {

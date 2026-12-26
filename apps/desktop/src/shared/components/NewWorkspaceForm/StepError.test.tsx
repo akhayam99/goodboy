@@ -12,7 +12,7 @@ vi.mock('../../lib/db', async () =>
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(async () => null) }));
 vi.mock('@tauri-apps/api/path', () => ({ homeDir: vi.fn(async () => '/mock') }));
 
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   importStore,
@@ -20,7 +20,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   stubStoryInvoke,
 } from '../../../store/storyHarness';
-import { NewWorkspaceForm } from './index';
+import { FirstRunForm } from './testing/FirstRunForm';
 
 beforeAll(async () => {
   await importStore();
@@ -28,16 +28,15 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ validate_git_repo: { isRepo: false, errorKind: 'not_found' } });
+  stubStoryInvoke({ find_code_folders: { lookedIn: [], cut: null, folders: [] } });
 });
 
 afterEach(cleanup);
 
 describe('an error handed to the new workspace form', () => {
-  it('is drawn in the action row, beside the buttons it blocks', () => {
-    render(
-      <NewWorkspaceForm mode="first-run" error="The folder moved" onCancel={() => undefined} />,
-    );
+  it('is drawn in the action row, beside the buttons it blocks', async () => {
+    render(<FirstRunForm error="The folder moved" onBack={() => undefined} />);
+    await act(async () => undefined);
 
     const actions = document.querySelector<HTMLElement>('[data-slot="form-actions"]');
     expect(actions).not.toBeNull();
@@ -45,8 +44,9 @@ describe('an error handed to the new workspace form', () => {
     expect(screen.getAllByText('The folder moved')).toHaveLength(1);
   });
 
-  it('draws nothing when there is none', () => {
-    render(<NewWorkspaceForm mode="first-run" onCancel={() => undefined} />);
+  it('draws nothing when there is none', async () => {
+    render(<FirstRunForm onBack={() => undefined} />);
+    await act(async () => undefined);
 
     expect(screen.queryByRole('alert')).toBeNull();
   });

@@ -116,12 +116,7 @@ export const ProviderDetailBody = ({
         />
       ) : null}
       {!isApi && !isReady && !hasDetectionError ? (
-        <ProviderConnect
-          providerId={id}
-          chrome="studio"
-          autoStart={shouldAutoConnect}
-          onDone={onRefresh}
-        />
+        <ProviderConnect providerId={id} autoStart={shouldAutoConnect} onDone={onRefresh} />
       ) : null}
       {hasDetectedCli && !isReady ? <CliGroup info={info} autoUpdate={shouldAutoUpdate} /> : null}
       {isReady ? <UsageGroup providerId={id} billing={isApi ? 'token' : 'plan'} /> : null}

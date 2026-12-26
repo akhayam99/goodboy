@@ -34,6 +34,7 @@ import {
 import { SETTING_NEW_PROJECT_PARENT } from '../../../features/settings/settings';
 import type { CreateWorkspaceWithFoldersParams } from '../../../store/slices/workspaces/createWorkspaceWithFolders';
 import { NewWorkspaceForm } from './index';
+import { FirstRunForm } from './testing/FirstRunForm';
 
 const ACME_WEB = '/mock/Code/acme-web';
 const HARBORLINE = '/mock/Code/harborline';
@@ -166,6 +167,7 @@ beforeEach(async () => {
     scan_child_repos: (args: unknown) => CHILDREN[pathOf(args)] ?? [],
     repo_identity: { rootCommits: [], remoteUrl: null },
     open_privacy_settings: null,
+    find_code_folders: { lookedIn: [], cut: null, folders: [] },
     read_folder_signals: (args: unknown) =>
       SIGNALS[pathOf(args)] ?? aFolderSignals({ path: pathOf(args) }),
     folder_git_first_commit_plan: FIRST_COMMIT_PLAN,
@@ -196,29 +198,29 @@ afterEach(() => {
   cleanup();
 });
 
-const renderFirstRun = () =>
-  render(<NewWorkspaceForm mode="first-run" onCreated={onCreated} onCancel={onCancel} />);
+const renderFirstRun = async () => {
+  render(<FirstRunForm onCreated={onCreated} onBack={onCancel} />);
+  await screen.findByRole('button', { name: /^Choose a folder/ });
+};
 
 const chooseFolder = async ({ path }: PathParams) => {
   dialog.picks = [path];
-  click(/choose folder/i);
+  click(/^Choose (a )?folder/);
   await screen.findByRole('list', { name: 'Projects' });
 };
 
 describe('NewWorkspaceForm', () => {
-  it('opens on one drop area and one primary, Choose folder, inside its own form', () => {
-    renderFirstRun();
+  it('offers three ways in when no folder for code is found, and no button to press yet', async () => {
+    await renderFirstRun();
 
-    expect(screen.getByRole('heading', { name: 'Your first workspace' })).toBeDefined();
-    expect(screen.getByRole('button', { name: /drop a folder here/i })).toBeDefined();
-    const choose = screen.getByRole('button', { name: /choose folder/i });
-    expect(choose.closest('[data-slot="form-actions"]')?.closest('form')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: /create workspace/i })).toBeNull();
+    screen.getByRole('button', { name: /^Clone a repository/ });
+    screen.getByRole('button', { name: /^Start a new one/ });
+    expect(screen.queryByRole('button', { name: /^Use/ })).toBeNull();
     expect(document.querySelector('dialog')).toBeNull();
   });
 
   it('shows a picked repository with Git and its default branch, named after the folder', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
 
     const row = within(screen.getByRole('list', { name: 'Projects' }));
@@ -234,13 +236,13 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('creates the workspace on Create, with its name edited in place, and hands back its id', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
     fireEvent.change(screen.getByRole('textbox', { name: 'Workspace name' }), {
       target: { value: 'Acme storefront' },
     });
 
-    click(/create workspace/i);
+    click(/^Use/);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
     expect(lastRequest()).toMatchObject({
@@ -252,7 +254,7 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('lists the repositories inside a folder, checked, and counts the ones that stay', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: HARBORLINE });
 
     expect(screen.getByText('Found 3 repositories in harborline.')).toBeDefined();
@@ -263,7 +265,7 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('asks what a plain folder is for, preselects Documents and never says git', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: DOCS });
 
     const row = within(screen.getByRole('list', { name: 'Projects' }));
@@ -283,7 +285,7 @@ describe('NewWorkspaceForm', () => {
         'Agents edit files in place. Each turn is saved first, so you can restore it.',
       ),
     ).toBeDefined();
-    click(/create workspace/i);
+    click(/^Use/);
 
     await waitFor(() => expect(createWorkspaceWithFolders).toHaveBeenCalled());
     expect(lastRequest().folders).toEqual([
@@ -292,7 +294,7 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('offers git to a code folder, unticked, and says how many files go in', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: SITE });
 
     expect(screen.getByText('Looks like code: a package.json and 214 source files')).toBeDefined();
@@ -308,13 +310,13 @@ describe('NewWorkspaceForm', () => {
         '214 files go in the first commit. Dependencies, build output and secrets stay out.',
       ),
     ).toBeDefined();
-    click(/create workspace/i);
+    click(/^Use/);
     await waitFor(() => expect(createWorkspaceWithFolders).toHaveBeenCalled());
     expect(lastRequest().folders).toEqual([{ kind: 'git-init', rootPath: SITE }]);
   });
 
   it('switches the face on the row and drops the git box for Documents', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: SITE });
 
     fireEvent.click(screen.getByRole('tab', { name: /Documents/ }));
@@ -328,7 +330,7 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('asks the whole repository or only this folder for a folder inside a repository', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: HANDBOOK });
 
     expect(screen.getByText('handbook is inside the git repository northwind.')).toBeDefined();
@@ -339,7 +341,7 @@ describe('NewWorkspaceForm', () => {
         .getAttribute('aria-selected'),
     ).toBe('true');
     fireEvent.click(within(scope).getByRole('tab', { name: /Only this folder/ }));
-    click(/create workspace/i);
+    click(/^Use/);
 
     await waitFor(() => expect(createWorkspaceWithFolders).toHaveBeenCalled());
     expect(lastRequest()).toMatchObject({
@@ -349,7 +351,7 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('says before Create what a very large folder keeps no versions of', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: RESEARCH });
 
     expect(screen.getByText('Looks like documents: 640 files, most of them video')).toBeDefined();
@@ -359,15 +361,12 @@ describe('NewWorkspaceForm', () => {
 
   it('names why macOS refused a folder, keeps Create off and offers the three ways out', async () => {
     const userAgent = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: DENIED });
 
     expect(screen.getByText('Allow access to ~/Documents/acme-web.')).toBeDefined();
     expect(screen.getByText('Allow access or choose another folder.')).toBeDefined();
-    expect(screen.getByRole('button', { name: /create workspace/i })).toHaveProperty(
-      'disabled',
-      true,
-    );
+    expect(screen.getByRole('button', { name: /^Use/ })).toHaveProperty('disabled', true);
     click('Open Privacy settings');
 
     await waitFor(() =>
@@ -392,7 +391,7 @@ describe('NewWorkspaceForm', () => {
     });
     const adoptProject = vi.fn();
     useAppStore.setState({ adoptProject });
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: HARBORLINE });
 
     expect(
@@ -413,10 +412,10 @@ describe('NewWorkspaceForm', () => {
 
   it('shows a failed Create under the actions, keeps the draft and reads Retry', async () => {
     createWorkspaceWithFolders.mockRejectedValueOnce(new Error('database is locked'));
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
 
-    click(/create workspace/i);
+    click(/^Use/);
 
     expect(await screen.findByRole('alert')).toBeDefined();
     expect(screen.getByText('database is locked')).toBeDefined();
@@ -427,14 +426,14 @@ describe('NewWorkspaceForm', () => {
 
   it('starts from scratch and stays in setup', async () => {
     useAppStore.setState({ settings: { [SETTING_NEW_PROJECT_PARENT]: '/mock/Code' } });
-    renderFirstRun();
-    fireEvent.click(screen.getByRole('button', { name: 'Start from scratch' }));
+    await renderFirstRun();
+    fireEvent.click(screen.getByRole('button', { name: /^Start a new one/ }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Folder name' }), {
       target: { value: 'acme-api' },
     });
 
     expect(await screen.findByText('~/Code/acme-api')).toBeDefined();
-    click(/create workspace/i);
+    click(/^Use/);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
     expect(lastRequest().folders).toEqual([
@@ -454,7 +453,7 @@ describe('NewWorkspaceForm', () => {
         moved: null,
       }),
     });
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
 
     click('Reconnect Northwind');
@@ -465,7 +464,7 @@ describe('NewWorkspaceForm', () => {
   });
 
   it('restores the name on Escape while it is being edited', async () => {
-    renderFirstRun();
+    await renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
     const name = screen.getByRole('textbox', { name: 'Workspace name' });
     fireEvent.focus(name);
@@ -476,8 +475,8 @@ describe('NewWorkspaceForm', () => {
     expect(name).toHaveProperty('value', 'Acme web');
   });
 
-  it('goes Back through its own action row', () => {
-    renderFirstRun();
+  it('goes Back through its own action row', async () => {
+    await renderFirstRun();
 
     click('Back');
 
@@ -486,7 +485,7 @@ describe('NewWorkspaceForm', () => {
 
   it('adds folders to the workspace it names, with no name to ask', async () => {
     render(<NewWorkspaceForm mode="add" workspaceId={NORTHWIND.id} onCreated={onCreated} />);
-    expect(screen.queryByRole('button', { name: 'Start from scratch' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Start a new one/ })).toBeNull();
     await chooseFolder({ path: ACME_WEB });
 
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();

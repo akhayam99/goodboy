@@ -874,6 +874,9 @@ describe('the folder cards of the session level', () => {
       ).toEqual(expect.arrayContaining([mount.mountId, ledgerMount.mountId])),
     );
     expect(useAppStore.getState().rebaseAllRuns[sessionId]?.branches).toHaveLength(2);
+    await waitFor(() =>
+      expect(useAppStore.getState().rebaseAllRuns[sessionId]?.phase).not.toBe('running'),
+    );
   });
 
   it('keeps Rebase all out of the Projects card when only one branch is behind', async () => {

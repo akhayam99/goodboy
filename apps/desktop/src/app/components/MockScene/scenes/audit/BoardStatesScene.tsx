@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { IsoDateTime, ProviderRunId, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { WORKSPACE_ID, seedBoardScene } from '../BoardScene';
+import { installSceneDatabase } from '../sceneDatabase';
 import { AppFrame } from './AppFrame';
 import { seedFrameChromeStubs } from './frameSeed';
 import { sceneParam } from './sceneParams';
@@ -99,6 +100,7 @@ const seedBoardMode = ({ mode }: ModeParams): void => {
 export const BoardStatesScene = () => {
   const [isReady, setIsReady] = useState(false);
   useEffect(() => {
+    installSceneDatabase({ fallback: () => null });
     seedBoardScene();
     seedFrameChromeStubs();
     seedBoardMode({ mode: sceneParam({ key: 'mode' }) ?? 'many' });

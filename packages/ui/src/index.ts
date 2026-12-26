@@ -142,6 +142,7 @@ export { Notice, type NoticePlacement, type NoticeTone } from './components/Noti
 export { OverflowMenu } from './components/OverflowMenu';
 export { MenuTriggerButton, type MenuTriggerSize } from './components/MenuTriggerButton';
 export { ContextMenu } from './components/ContextMenu/ContextMenu';
+export { isDestroyingLabel } from './components/ContextMenu/isDestroyingLabel';
 export { MenuList } from './components/ContextMenu/MenuList';
 export { menuShapeOf } from './components/ContextMenu/menuShapeOf';
 export { captureReturnFocus } from './confirmReturnFocus';

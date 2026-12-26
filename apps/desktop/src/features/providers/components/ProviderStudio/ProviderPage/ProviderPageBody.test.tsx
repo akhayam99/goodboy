@@ -335,7 +335,10 @@ describe('ProviderPage', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Sign in again' }));
     });
 
-    expect(state.connectProvider).toHaveBeenCalledWith('anthropic');
+    expect(state.connectProvider).toHaveBeenCalledWith({
+      providerId: 'anthropic',
+      step: 'login',
+    });
   });
 
   it('asks before signing codex in again, since codex signs out first', () => {
@@ -357,7 +360,7 @@ describe('ProviderPage', () => {
 
     fireEvent.click(within(confirm).getByRole('button', { name: 'Sign in again' }));
     expect(state.connectProvider).toHaveBeenCalledTimes(1);
-    expect(state.connectProvider).toHaveBeenCalledWith('codex');
+    expect(state.connectProvider).toHaveBeenCalledWith({ providerId: 'codex', step: 'login' });
   });
 
   it('opens the api key form in the account only when asked', () => {

@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, cn, ICON_SIZE } from '@goodboy/ui';
 import { ChevronRight } from '@goodboy/ui/icons';
-import type { WorkspaceId } from '@goodboy/types';
+import type { ReminderId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { captureKindIconOf } from '../../captureKindIconOf';
 import { captureRecentRowOf, type CaptureRecentRow } from '../../captureRecentRowOf';
+import { CaptureLineOpen } from '../CaptureLineOpen';
+import { CaptureLineText } from '../CaptureLineText';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -18,11 +20,6 @@ type TextParams = {
   readonly row: CaptureRecentRow;
 };
 
-const textClassOf = ({ row }: TextParams): string =>
-  row.isDone
-    ? 'min-w-0 truncate text-ui text-faint-foreground line-through'
-    : 'min-w-0 truncate text-ui text-foreground';
-
 const whenClassOf = ({ row }: TextParams): string =>
   row.isOverdue
     ? 'shrink-0 text-meta tabular-nums text-warning'
@@ -30,6 +27,8 @@ const whenClassOf = ({ row }: TextParams): string =>
 
 export const CaptureRecent = ({ workspaceId, now, onOpenList }: Props) => {
   const entries = useAppStore((state) => state.captureEntries);
+  const [openId, setOpenId] = useState<ReminderId | null>(null);
+  const [closedId, setClosedId] = useState<ReminderId | null>(null);
   const rows = useMemo<ReadonlyArray<CaptureRecentRow>>(
     () =>
       entries
@@ -57,11 +56,16 @@ export const CaptureRecent = ({ workspaceId, now, onOpenList }: Props) => {
         <ul className="flex flex-col">
           {rows.map((row) => {
             const Icon = captureKindIconOf({ kind: row.kind });
+            const opened =
+              row.id === openId ? entries.find((entry) => entry.id === row.id) : undefined;
             return (
               <li
                 key={row.id}
                 data-capture-recent={row.id}
-                className="flex h-8 min-w-0 items-center gap-tight rounded-md px-default"
+                className={cn(
+                  'flex min-w-0 gap-tight rounded-md px-default',
+                  opened === undefined ? 'h-8 items-center' : 'items-start bg-subtle py-tight',
+                )}
               >
                 <Icon
                   size={ICON_SIZE.control}
@@ -71,8 +75,27 @@ export const CaptureRecent = ({ workspaceId, now, onOpenList }: Props) => {
                     row.isDone ? 'text-faint-foreground' : 'text-muted-foreground',
                   )}
                 />
-                <span className={cn(textClassOf({ row }), 'flex-1')}>{row.text}</span>
-                {row.when === '' ? null : <span className={whenClassOf({ row })}>{row.when}</span>}
+                {opened === undefined ? (
+                  <CaptureLineText
+                    text={row.text}
+                    isDone={row.isDone}
+                    shouldFocus={row.id === closedId}
+                    onOpen={() => setOpenId(row.id)}
+                  />
+                ) : (
+                  <CaptureLineOpen
+                    entry={opened}
+                    now={now}
+                    isBounded
+                    onClose={() => {
+                      setOpenId(null);
+                      setClosedId(row.id);
+                    }}
+                  />
+                )}
+                {row.when === '' || opened !== undefined ? null : (
+                  <span className={whenClassOf({ row })}>{row.when}</span>
+                )}
               </li>
             );
           })}

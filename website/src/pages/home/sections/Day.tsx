@@ -63,8 +63,8 @@ export const Day = () => (
       <div className="storyHead">
         <SectionHead
           headingId="app-title"
-          title="The rest of your day"
-          rest="is in the same window"
+          title="Board, voice and calendar"
+          rest="next to your agents"
         />
       </div>
       <div className="tiles">

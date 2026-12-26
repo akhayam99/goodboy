@@ -34,12 +34,14 @@ export type SummarizerPending = {
 };
 
 export type SummariesState = {
+  readonly contextUpdatedAt: Readonly<Record<string, IsoDateTime | null>>;
   readonly summarizerStatus: Readonly<Record<string, SummarizerSessionStatus>>;
   readonly summarizerRounds: Readonly<Record<string, SummarizerRound>>;
   readonly summarizerPending: Readonly<Record<string, SummarizerPending>>;
 };
 
 export const summariesInitialState: SummariesState = {
+  contextUpdatedAt: {},
   summarizerStatus: {},
   summarizerRounds: {},
   summarizerPending: {},

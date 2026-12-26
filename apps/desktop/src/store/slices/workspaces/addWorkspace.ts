@@ -21,7 +21,7 @@ import {
 import { tauriDatabase } from '../../../shared/lib/db';
 import { repoIdentity, validateGitRepo } from '../../../shared/lib/repo';
 import { invokeWorkflowList } from '../../../features/workflows/workflows';
-import { nameFromFolder } from '../../../features/workspace/nameFromFolder';
+import { nameFromFolder } from '../../../shared/utils/nameFromFolder';
 import { folderName } from '../terminal/terminalOwner';
 import { carryAnswers } from './carryAnswers';
 import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';

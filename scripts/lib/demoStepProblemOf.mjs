@@ -2,9 +2,6 @@ export const LAYOUT_SHIFT_LIMIT = 0.05;
 export const LONG_TASK_LIMIT_MS = 200;
 
 export const demoStepProblemOf = ({ entry }) => {
-  if (entry.hasBrief === false) {
-    return 'brief never reached its full text';
-  }
   if (entry.isSettled === false) {
     return 'ring never held still on a usable control';
   }

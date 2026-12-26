@@ -17,10 +17,11 @@ import { useAppStore } from '../../../../../store';
 import { sceneClock } from '../../sceneClock';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { sceneIpcAnswer } from '../sceneIpcAnswer';
+import { SCENE_CODE_FOLDERS, SCENE_NO_CODE_FOLDERS } from './setupSceneAnswer';
 
 export type NewWorkspaceSceneState =
   | 'empty'
-  | 'likely'
+  | 'found'
   | 'repo'
   | 'many'
   | 'plain'
@@ -181,7 +182,7 @@ const HARBORLINE_REPOS = [
 
 const PICK = {
   empty: null,
-  likely: null,
+  found: null,
   repo: ACME_WEB,
   many: HARBORLINE,
   plain: ACME_DOCS,
@@ -239,6 +240,8 @@ const answerFor =
         return PICK[state];
       case 'plugin:path|resolve_directory':
         return HOME;
+      case 'find_code_folders':
+        return state === 'found' ? SCENE_CODE_FOLDERS : SCENE_NO_CODE_FOLDERS;
       case 'validate_git_repo':
         return (
           CHECKS[pathOf({ payload })] ??
@@ -280,15 +283,9 @@ const typeInto = ({ input, text }: TypeParams): void => {
 
 const clickChooseFolder = (): void => {
   const button = Array.from(document.querySelectorAll<HTMLButtonElement>('form button')).find(
-    (candidate) => candidate.textContent?.startsWith('Choose folder') === true,
+    (candidate) => candidate.textContent?.startsWith('Choose a folder') === true,
   );
   button?.click();
-};
-
-const tickCode = (): boolean => {
-  const box = document.querySelector<HTMLInputElement>('[aria-label="Look in ~/Code"]');
-  box?.click();
-  return box !== null;
 };
 
 type ClickParams = {
@@ -298,7 +295,7 @@ type ClickParams = {
 
 const clickByText = ({ selector, text }: ClickParams): void => {
   Array.from(document.querySelectorAll<HTMLElement>(selector))
-    .find((candidate) => candidate.textContent?.trim() === text)
+    .find((candidate) => (candidate.textContent ?? '').trim().startsWith(text))
     ?.click();
 };
 
@@ -312,7 +309,10 @@ const fillCloneAddress = ({ state }: AnswerParams): void => {
 
 const driveClone = ({ state }: AnswerParams): (() => void) => {
   const timers = [
-    window.setTimeout(() => clickByText({ selector: 'form button', text: 'Clone it' }), 150),
+    window.setTimeout(
+      () => clickByText({ selector: 'form button', text: 'Clone a repository' }),
+      150,
+    ),
     window.setTimeout(() => fillCloneAddress({ state }), 300),
     window.setTimeout(() => {
       if (state === 'clone') {
@@ -383,14 +383,6 @@ export const NewWorkspaceScene = ({ state, theme }: Props) => {
     if (state === 'clone' || state === 'cloning' || state === 'clone-auth') {
       return driveClone({ state });
     }
-    if (state === 'likely') {
-      const poll = window.setInterval(() => {
-        if (tickCode()) {
-          window.clearInterval(poll);
-        }
-      }, 150);
-      return () => window.clearInterval(poll);
-    }
     const timer = window.setTimeout(() => {
       if (state === 'scratch') {
         fillScratchName();
@@ -410,7 +402,7 @@ export const NewWorkspaceScene = ({ state, theme }: Props) => {
     <main className="flex h-screen w-screen justify-center overflow-hidden bg-background text-foreground">
       <div className="flex w-full max-w-[600px] flex-col" style={{ paddingTop: COLUMN_TOP_PX }}>
         <NewWorkspaceForm
-          mode="first-run"
+          mode="new"
           start={state === 'scratch' ? 'scratch' : 'folder'}
           onCancel={() => undefined}
         />

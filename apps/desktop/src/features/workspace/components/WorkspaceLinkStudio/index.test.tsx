@@ -93,6 +93,7 @@ beforeEach(async () => {
   stubStoryInvoke({
     validate_git_repo: (args: unknown) => CHECKS[pathOf(args)] ?? null,
     scan_child_repos: [],
+    find_code_folders: { lookedIn: [], cut: null, folders: [] },
     repo_identity: { rootCommits: [], remoteUrl: null },
     read_folder_signals: (args: unknown) =>
       pathOf(args) === SITE
@@ -140,25 +141,25 @@ afterEach(() => {
 
 const createFrom = async ({ path }: PathParams) => {
   dialog.picks = [path];
-  fireEvent.click(screen.getByRole('button', { name: /choose folder/i }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Choose a folder/ }));
   await screen.findByRole('list', { name: 'Projects' });
-  fireEvent.click(screen.getByRole('button', { name: /create workspace/i }));
+  fireEvent.click(screen.getByRole('button', { name: /^Create workspace/ }));
 };
 
 describe('WorkspaceLinkStudio', () => {
-  it('mounts the one form on a page surface titled New workspace, never a dialog', () => {
+  it('mounts the one form on a page surface titled New workspace, never a dialog', async () => {
     const { container } = render(<WorkspaceLinkStudio onClose={vi.fn()} />);
 
     expect(screen.getAllByRole('heading', { name: 'New workspace' })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /choose folder/i })).toBeDefined();
+    expect(await screen.findByRole('button', { name: /^Choose a folder/ })).toBeDefined();
     expect(container.querySelector('dialog')).toBeNull();
   });
 
-  it('steps its title aside while the form scrolls', () => {
+  it('steps its title aside while the form scrolls', async () => {
     render(<WorkspaceLinkStudio onClose={vi.fn()} />);
 
     const title = screen.getByRole('heading', { name: 'New workspace' });
-    const choose = screen.getByRole('button', { name: /choose folder/i });
+    const choose = await screen.findByRole('button', { name: /^Choose a folder/ });
     expect(title.closest('[data-slot="reveal-header"]')).not.toBeNull();
     expect(choose.closest('[data-page-scroller]')).not.toBeNull();
   });

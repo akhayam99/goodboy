@@ -6,6 +6,7 @@ import type {
 } from '@goodboy/types';
 import type { IsoDateTime } from '@goodboy/types';
 import type { Database } from '../client';
+import { isoFromMs } from './isoFromMs';
 
 type ContextSlotRow = {
   session_id: string;
@@ -123,6 +124,30 @@ export const countContextSlotHistoryForSession = async (
     [sessionId],
   );
   return Object.fromEntries(rows.map((row) => [row.key, row.total]));
+};
+
+type LastContextUpdateParams = {
+  readonly db: Database;
+  readonly sessionId: SessionId;
+};
+
+export const lastContextUpdateAt = async ({
+  db,
+  sessionId,
+}: LastContextUpdateParams): Promise<IsoDateTime | null> => {
+  const rows = await db.select<{ at: number | null }>(
+    `SELECT COALESCE(
+       (SELECT MAX(created_at) FROM context_slot_history
+        WHERE session_id = ? AND author = 'summarizer'),
+       (SELECT MIN(recorded_at) FROM telemetry_records
+        WHERE session_id = ? AND kind = 'summarizer' AND EXISTS (
+          SELECT 1 FROM context_slots
+          WHERE session_id = ? AND key = 'last_output_summary' AND value <> ''))
+     ) AS at`,
+    [sessionId, sessionId, sessionId],
+  );
+  const at = rows[0]?.at ?? null;
+  return at === null ? null : isoFromMs({ ms: at });
 };
 
 export const listContextSlotsForSession = async (

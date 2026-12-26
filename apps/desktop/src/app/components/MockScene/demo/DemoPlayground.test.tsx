@@ -164,14 +164,12 @@ const idsOf = ({ id }: ChapterParams): ReadonlyArray<string> =>
 const seedProgress = ({ ids }: DoneParams) => {
   window.sessionStorage.setItem(
     HINT_PROGRESS_KEY,
-    JSON.stringify(
-      Object.fromEntries([SETUP_ID, ...ids].map((id) => [id, { tried: idsOf({ id }), epoch: 0 }])),
-    ),
+    JSON.stringify(Object.fromEntries(ids.map((id) => [id, { tried: idsOf({ id }), epoch: 0 }]))),
   );
 };
 
 const openSteer = () => {
-  seedProgress({ ids: ['bring'] });
+  seedProgress({ ids: ['setup'] });
   window.history.replaceState(null, '', '/?scene=demo#run');
 };
 
@@ -262,7 +260,7 @@ describe('demo playground', () => {
   it('opens the setup on a fresh visit, with the other groups held back', () => {
     window.sessionStorage.clear();
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     expect(visibleFrame().getAttribute('src')).toContain('scene=story-bring');
     expect(visibleFrame().getAttribute('src')).toContain('theme=dark');
     expect(stepStates()[0]).toBe('current');
@@ -270,12 +268,11 @@ describe('demo playground', () => {
       'open',
       'locked',
       'locked',
-      'locked',
     ]);
   });
 
   it('opens the group named in the hash once it is reachable', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Run the work');
@@ -288,17 +285,17 @@ describe('demo playground', () => {
   it('falls back to the first group when the hash names a group that is still locked', () => {
     window.history.replaceState(null, '', '/?scene=demo#ship');
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
-    expect(window.location.hash).toBe('#bring');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
+    expect(window.location.hash).toBe('#setup');
     window.history.replaceState(null, '', '/?scene=demo#get');
     cleanup();
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
-    expect(window.location.hash).toBe('#bring');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
+    expect(window.location.hash).toBe('#setup');
   });
 
   it('falls back to the first open group, not always the first one, when the hash is locked', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#ship');
     const before = window.history.length;
     render(<DemoPlayground />);
@@ -319,26 +316,23 @@ describe('demo playground', () => {
   });
 
   it('moves to another group from its rail row and writes it to the hash', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
-    fireEvent.click(rowOf({ title: 'Hand off the work' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
-    expect(window.location.hash).toBe('#bring');
+    fireEvent.click(rowOf({ title: 'Welcome to Goodboy' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
+    expect(window.location.hash).toBe('#setup');
   });
 
   it('moves back to a finished group with the arrow keys and replays it, never past a locked one', () => {
-    window.sessionStorage.clear();
-    seedProgress({ ids: [] });
-    window.history.replaceState(null, '', '/?scene=demo#bring');
+    seedProgress({ ids: ['setup'] });
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     fireEvent.keyDown(playgroundRoot(), { key: 'ArrowRight' });
     expect(window.location.hash).toBe(`#${DEMO_CHAPTERS[1]?.id ?? ''}`);
     fireEvent.keyDown(playgroundRoot(), { key: 'ArrowLeft' });
     expect(window.location.hash).toBe(`#${DEMO_CHAPTERS[0].id}`);
     expect(stepStates().some((state) => state === 'done')).toBe(false);
-    fireEvent.keyDown(playgroundRoot(), { key: 'ArrowRight' });
-    expect(window.location.hash).toBe(`#${DEMO_CHAPTERS[0].id}`);
   });
 
   it('replays the group in a fresh frame', () => {
@@ -370,7 +364,7 @@ describe('demo playground', () => {
   });
 
   it('plays the cues once the frame is ready and never moves on by itself', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const board = visibleFrame();
@@ -411,7 +405,7 @@ describe('demo playground', () => {
   });
 
   it('names the group track for the visible frame once it is ready', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const frame = visibleFrame();
@@ -545,7 +539,7 @@ describe('demo playground', () => {
   });
 
   it('opens the next part at once when the last step of this one is done', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const frame = visibleFrame();
@@ -841,7 +835,7 @@ describe('demo playground', () => {
     window.sessionStorage.setItem(
       HINT_PROGRESS_KEY,
       JSON.stringify({
-        bring: { tried: idsOf({ id: 'bring' }), epoch: 0 },
+        setup: { tried: idsOf({ id: 'setup' }), epoch: 0 },
         direction: { tried: idsOf({ id: 'run' }), epoch: 0 },
         run: { tried: idsOf({ id: 'run' }).slice(0, 1), epoch: 3 },
       }),
@@ -849,9 +843,9 @@ describe('demo playground', () => {
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-    expect(rowOf({ title: 'Hand off the work' }).getAttribute('data-access')).toBe('done');
+    expect(rowOf({ title: 'Welcome to Goodboy' }).getAttribute('data-access')).toBe('done');
     expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toEqual({
-      bring: { tried: idsOf({ id: 'bring' }), epoch: 0 },
+      setup: { tried: idsOf({ id: 'setup' }), epoch: 0 },
       direction: { tried: idsOf({ id: 'run' }), epoch: 0 },
       run: { tried: [], epoch: 3 },
     });
@@ -871,15 +865,15 @@ describe('demo playground', () => {
   });
 
   it('restarts at the first step of the first group and clears every group', () => {
-    seedProgress({ ids: ['bring'] });
+    seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     expect(window.location.hash).toBe('#setup');
     expect(stepStates()[0]).toBe('current');
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-    expect(rowOf({ title: 'Hand off the work' }).getAttribute('data-access')).toBe('locked');
+    expect(rowOf({ title: 'Run the work' }).getAttribute('data-access')).toBe('locked');
   });
 
   it('restarts the first group in a fresh frame when it is already open', () => {

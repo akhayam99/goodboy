@@ -62,7 +62,12 @@ const mount = ({ id }: MountParams): void => {
 
 describe('the Your list scenes', () => {
   it('registers every scene for the capture', () => {
-    expect(Object.keys(YOUR_LIST_SCENES).sort()).toEqual(['your-list', 'your-list-pen']);
+    expect(Object.keys(YOUR_LIST_SCENES).sort()).toEqual([
+      'your-list',
+      'your-list-long',
+      'your-list-long-pen',
+      'your-list-pen',
+    ]);
   });
 
   it('shows a todo, a reminder and a note, each in its own section', async () => {

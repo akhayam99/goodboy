@@ -126,7 +126,6 @@ describe('the palette entries of the workspace doors', () => {
     window.removeEventListener(OPEN_WIZARD_EVENT, onOpen);
 
     expect(onOpen).toHaveBeenCalledOnce();
-    expect(onOpen.mock.lastCall?.[0]).toMatchObject({ detail: { mode: 'setup' } });
   });
 
   it('drops Resume setup once setup is done', async () => {

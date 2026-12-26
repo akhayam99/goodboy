@@ -1,286 +1,369 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+);
+vi.mock('../InlineTerminal', () => ({ InlineTerminal: () => <div>live terminal</div> }));
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ProviderId } from '@goodboy/types';
-import type { ProviderConnectState } from '../../../../store/slices/providers/types';
-
-const { state, openUrl } = vi.hoisted(() => ({
-  state: {
-    providerConnect: {} as Record<string, unknown>,
-    providers: [] as ReadonlyArray<unknown>,
-    connectProvider: vi.fn(async () => undefined),
-    cancelProviderConnect: vi.fn(async () => undefined),
-    dismissProviderConnect: vi.fn(() => undefined),
-    refreshProviders: vi.fn(async () => undefined),
-    settings: {},
-    detectedTerminals: [],
-    loadDetectedTerminals: vi.fn(async () => undefined),
-  },
-  openUrl: vi.fn(async () => undefined),
-}));
-
-vi.mock('../../../../store', () => {
-  const useAppStore = <T,>(selector: (s: typeof state) => T) => selector(state);
-  (useAppStore as unknown as { getState: () => typeof state }).getState = () => state;
-  return { useAppStore };
-});
-
-vi.mock('../../../../shared/lib/editor', () => ({ openUrl }));
-
-vi.mock('../InlineTerminal', () => ({
-  InlineTerminal: () => <div>live terminal</div>,
-}));
-
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { IDLE_CONNECT, type ProviderConnectState } from '../../../../store/slices/providers/types';
+import {
+  INITIAL_HEALTH,
+  INITIAL_HEALTH_MAP,
+} from '../../../../store/slices/providers/providerHealth';
+import { buildProviderList, type AuthState, type ProviderStatus } from '../../providers';
 import { ProviderConnect } from './index';
 
-const IDLE: ProviderConnectState = {
-  phase: 'idle',
-  step: null,
-  runId: null,
-  command: null,
-  authUrl: null,
-  identity: null,
-  errorTail: null,
-  startedAt: null,
+const SIGNED_IN: AuthState = { state: 'connected', identity: 'dana@harborline.dev', plan: 'max' };
+
+let store: StoryStore;
+const connectProvider = vi.fn(async () => undefined);
+const cancelProviderConnect = vi.fn(async () => undefined);
+const onDone = vi.fn();
+
+type SeedParams = {
+  readonly id?: ProviderId;
+  readonly version?: string | null;
+  readonly failed?: Pick<ProviderStatus, 'error' | 'errorKind'>;
+  readonly auth?: AuthState | null;
+  readonly connect?: Partial<ProviderConnectState>;
 };
 
-const setConnect = (patch: Partial<ProviderConnectState>) => {
-  state.providerConnect = { anthropic: { ...IDLE, ...patch }, gemini: { ...IDLE } };
+const seed = ({
+  id = 'anthropic',
+  version = '2.1.321 (Claude Code)',
+  failed,
+  auth = { state: 'disconnected', identity: null },
+  connect = {},
+}: SeedParams = {}) => {
+  const status: ProviderStatus = {
+    id,
+    binary: 'claude',
+    available: version !== null,
+    version,
+    error: failed?.error ?? null,
+    errorKind: failed?.errorKind ?? (version === null ? 'notFound' : null),
+  };
+  const state = store.getInitialState();
+  const missing: ProviderStatus = { ...status, available: false, errorKind: 'notFound' };
+  store.setState({
+    authResults: { [id]: auth },
+    providers: buildProviderList(
+      {
+        anthropic: missing,
+        codex: missing,
+        cursor: missing,
+        gemini: missing,
+        copilot: missing,
+        opencode: missing,
+        openrouter: missing,
+        moonshot: missing,
+        custom: missing,
+        acp: missing,
+        [id]: status,
+      },
+      { [id]: auth },
+      new Set(),
+    ),
+    providerConnect: { ...state.providerConnect, [id]: { ...IDLE_CONNECT, ...connect } },
+    connectProvider,
+    cancelProviderConnect,
+    loadDetectedTerminals: async () => undefined,
+  });
 };
 
-const renderConnect = (chrome: 'studio' | 'inline' = 'inline', id = 'anthropic') =>
-  render(<ProviderConnect providerId={id as ProviderId} chrome={chrome} onDone={vi.fn()} />);
+type MountParams = { readonly id?: ProviderId };
 
-beforeEach(() => {
-  state.connectProvider = vi.fn(async () => undefined);
-  state.cancelProviderConnect = vi.fn(async () => undefined);
-  state.dismissProviderConnect = vi.fn(() => undefined);
-  setConnect({});
+const mount = ({ id = 'anthropic' }: MountParams = {}) =>
+  render(<ProviderConnect providerId={id} onDone={onDone} />);
+
+const stepStates = () =>
+  Array.from(document.querySelectorAll('[data-connect-step]')).map((step) =>
+    step.getAttribute('data-connect-step'),
+  );
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  vi.clearAllMocks();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
-describe('ProviderConnect', () => {
-  it('offers one action at rest, with no terminal and no details', () => {
-    renderConnect();
+describe('an agent that is not on this Mac', () => {
+  it('shows the official command and runs it only on Install', () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
+    seed({ version: null });
+    mount();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
-
-    expect(state.connectProvider).toHaveBeenCalledWith('anthropic');
-    expect(screen.queryByRole('button', { name: /details/i })).toBeNull();
-    expect(screen.queryByText('live terminal')).toBeNull();
-    expect(screen.getByText(/your credentials stay with the provider/i)).toBeDefined();
+    expect(stepStates()).toEqual(['current', 'later', 'later']);
+    screen.getByText('curl -fsSL https://claude.ai/install.sh | bash');
+    expect(connectProvider).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Install Claude' }));
+    expect(connectProvider).toHaveBeenCalledWith({ providerId: 'anthropic', step: 'install' });
+    vi.restoreAllMocks();
   });
 
-  it('names the install step and swaps the action for cancel', () => {
-    setConnect({ phase: 'working', step: 'install', command: 'npm i -g claude' });
-    renderConnect();
-
-    expect(screen.getByText('Installing the Claude tool…')).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(state.cancelProviderConnect).toHaveBeenCalledWith('anthropic');
-  });
-
-  it('hands off to the browser and offers the sign-in page again only after 4 seconds', () => {
-    vi.useFakeTimers();
-    try {
-      setConnect({ phase: 'handoff', step: 'login', authUrl: 'https://claude.ai/cli' });
-      renderConnect();
-
-      expect(screen.getByText('Finish signing in from your browser.')).toBeDefined();
-      expect(screen.queryByRole('button', { name: 'Open the sign-in page again' })).toBeNull();
-      act(() => {
-        vi.advanceTimersByTime(3_999);
-      });
-      expect(screen.queryByRole('button', { name: 'Open the sign-in page again' })).toBeNull();
-      act(() => {
-        vi.advanceTimersByTime(1);
-      });
-      fireEvent.click(screen.getByRole('button', { name: 'Open the sign-in page again' }));
-      expect(openUrl).toHaveBeenCalledWith('https://claude.ai/cli');
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('offers the terminal fallback only once the wait is long enough', () => {
-    setConnect({ phase: 'waiting-long', step: 'login', command: 'claude auth login' });
-    const view = renderConnect();
-
-    expect(
-      screen.getByText('Still waiting for the browser. This can take a minute.'),
-    ).toBeDefined();
-    expect(screen.queryByText(/Still failing/)).toBeNull();
-
-    setConnect({ phase: 'fallback-offered', step: 'login', command: 'claude auth login' });
-    view.rerender(
-      <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
-    );
-
-    expect(screen.getByText(/Still failing/)).toBeDefined();
-    expect(screen.getByText('claude auth login')).toBeDefined();
-    expect(screen.getAllByRole('button', { name: 'Open in Terminal.app' })).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: /copy command/i })).toHaveLength(1);
-  });
-
-  it('auto expands the details on a stall and keeps them closed while it runs', () => {
-    setConnect({ phase: 'working', step: 'login', runId: 'run-1' });
-    const view = renderConnect();
-
-    expect(screen.queryByText('live terminal')).toBeNull();
-
-    setConnect({ phase: 'stall', step: 'login', runId: 'run-1' });
-    view.rerender(
-      <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
-    );
-
-    expect(screen.getByText('This sign-in needs a choice from you.')).toBeDefined();
-    expect(screen.getByText('live terminal')).toBeDefined();
-  });
-
-  it('keeps the forced-open details mounted when output flips the phase back to working', () => {
-    setConnect({ phase: 'stall', step: 'login', runId: 'run-1' });
-    const view = renderConnect();
-
-    expect(screen.getByText('live terminal')).toBeDefined();
-
-    setConnect({ phase: 'working', step: 'login', runId: 'run-1' });
-    view.rerender(
-      <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
-    );
-
-    expect(screen.getByText('live terminal')).toBeDefined();
-  });
-
-  it('reopens the details for a later phase that needs them after the user closed them', () => {
-    setConnect({ phase: 'stall', step: 'login', runId: 'run-1' });
-    const view = renderConnect();
-
-    fireEvent.click(screen.getByRole('button', { name: /Hide details/ }));
-    expect(screen.queryByText('live terminal')).toBeNull();
-
-    setConnect({ phase: 'failed', step: 'login', runId: 'run-1', command: 'claude auth login' });
-    view.rerender(
-      <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
-    );
-
-    expect(screen.getByText('live terminal')).toBeDefined();
-  });
-
-  it('keeps the details mounted when the run succeeds while focus sits inside them', () => {
-    setConnect({ phase: 'stall', step: 'login', runId: 'run-1' });
-    const view = renderConnect();
-
-    fireEvent.focusIn(screen.getByText('live terminal'));
-
-    setConnect({ phase: 'success', identity: 'ada@example.com', runId: 'run-1' });
-    view.rerender(
-      <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
-    );
-
-    expect(screen.getByText('live terminal')).toBeDefined();
-  });
-
-  it('lets the user close details the phase forced open', () => {
-    setConnect({ phase: 'stall', step: 'login', runId: 'run-1' });
-    renderConnect();
-
-    fireEvent.click(screen.getByRole('button', { name: /Hide details/ }));
-
-    expect(screen.queryByText('live terminal')).toBeNull();
-    expect(screen.getByRole('button', { name: /Show details/ })).toBeDefined();
-  });
-
-  it('keeps hand-opened details open across a phase change', () => {
-    setConnect({ phase: 'working', step: 'login', runId: 'run-1' });
-    const view = renderConnect();
-
-    fireEvent.click(screen.getByRole('button', { name: /Show details/ }));
-    expect(screen.getByText('live terminal')).toBeDefined();
-
-    setConnect({ phase: 'handoff', step: 'login', runId: 'run-1', authUrl: 'https://x.test' });
-    view.rerender(
-      <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
-    );
-
-    expect(screen.getByText('live terminal')).toBeDefined();
-  });
-
-  it('reports a failure with its output and retries in place', () => {
-    setConnect({
-      phase: 'failed',
-      step: 'login',
-      command: 'claude auth login',
-      errorTail: 'error: could not reach the auth server',
-      runId: 'run-1',
+  it('says why the install stopped and offers it again', () => {
+    seed({
+      version: null,
+      connect: { phase: 'failed', step: 'install', errorTail: 'curl: could not resolve host' },
     });
-    renderConnect();
+    mount();
 
-    expect(screen.getByText("Sign-in didn't finish.")).toBeDefined();
-    expect(screen.getByText('error: could not reach the auth server')).toBeDefined();
-    expect(screen.getByText('live terminal')).toBeDefined();
-    expect(screen.getByText(/Still failing/)).toBeDefined();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(state.connectProvider).toHaveBeenCalledWith('anthropic');
+    expect(stepStates()).toEqual(['broken', 'later', 'later']);
+    screen.getByText("Claude didn't install");
+    screen.getByText('curl: could not resolve host');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry Claude' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'anthropic',
+      step: 'install',
+    });
   });
 
-  it('says so when the run failed without printing anything', () => {
-    setConnect({ phase: 'failed', step: 'login', command: 'claude auth login', errorTail: null });
-    renderConnect();
+  it('says which copy runs when the install worked and it still does not start', () => {
+    const path = '/mock/npm/bin/claude';
+    seed({
+      version: null,
+      failed: { error: 'exited with 127', errorKind: 'exit' },
+      connect: { phase: 'failed', step: 'install', brokenPath: path },
+    });
+    const refreshProviders = vi.fn(async () => undefined);
+    store.setState({ refreshProviders });
+    mount();
 
-    expect(screen.getByText('It stopped without printing a reason.')).toBeDefined();
+    screen.getByText("Claude still doesn't start");
+    screen.getByText(`The copy that runs is ${path}, so remove it if it is old.`);
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(refreshProviders).toHaveBeenCalledOnce();
+    expect(store.getState().providerConnect.anthropic.phase).toBe('idle');
   });
 
-  it('names the other window instead of blaming the sign-in when the provider is busy', () => {
-    setConnect({ phase: 'blocked', step: 'login', command: 'claude auth login' });
-    renderConnect();
+  it('can be stopped while it installs', () => {
+    seed({ version: null, connect: { phase: 'working', step: 'install' } });
+    mount();
 
-    expect(screen.getByText(/Another window is already signing in to Claude/)).toBeDefined();
-    expect(screen.queryByText("Sign-in didn't finish.")).toBeNull();
-    expect(screen.queryByText(/Still failing/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeDefined();
+    expect(stepStates()).toEqual(['working', 'later', 'later']);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel Claude' }));
+    expect(cancelProviderConnect).toHaveBeenCalledWith('anthropic');
   });
 
-  it('prints the command to read inside the details, never at rest', () => {
-    setConnect({ phase: 'failed', step: 'login', command: 'claude auth login', runId: 'run-1' });
-    renderConnect();
+  it('opens the terminal by itself when the install goes quiet, and can still be stopped', () => {
+    seed({ version: null, connect: { phase: 'stall', step: 'install', runId: 'run-1' } });
+    mount();
 
-    expect(screen.getAllByText('claude auth login').length).toBeGreaterThan(1);
+    expect(stepStates()).toEqual(['working', 'later', 'later']);
+    screen.getByText('live terminal');
+    screen.getByText(/If it asks you something, answer here/);
+    screen.getByRole('button', { name: 'Cancel Claude' });
+  });
+});
+
+describe('an agent that is here', () => {
+  it('starts at the sign in', () => {
+    seed();
+    mount();
+
+    expect(stepStates()).toEqual(['done', 'current', 'later']);
+    screen.getByText('Claude Code 2.1.321 is on this Mac');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Claude' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'anthropic',
+      step: 'login',
+    });
   });
 
-  it('confirms the identity on success and never claims one when unverified', () => {
-    setConnect({ phase: 'success', identity: 'ada@example.com' });
-    const view = renderConnect();
+  it('signs in, and never installs, when the check of the sign in gave no answer', () => {
+    seed({
+      id: 'cursor',
+      version: '2026.10.09',
+      auth: { state: 'unknown', identity: null, reason: { kind: 'timed_out', secs: 10 } },
+    });
+    mount({ id: 'cursor' });
 
-    expect(screen.getByText('Connected as ada@example.com')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeDefined();
-
-    setConnect({ phase: 'finished-unverified' });
-    view.rerender(
-      <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
-    );
-
-    expect(
-      screen.getByText('Sign-in finished. Run a small task to confirm it worked.'),
-    ).toBeDefined();
-    expect(screen.queryByText(/^Connected/)).toBeNull();
+    screen.getByText(/2026\.10\.09 is on this Mac/);
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Cursor' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'cursor',
+      step: 'login',
+    });
   });
 
-  it('drops the primary action in the studio once the account is connected', () => {
-    setConnect({ phase: 'success', identity: 'ada@example.com' });
-    renderConnect('studio');
+  it("offers to install it again, or to look again, when it doesn't start", () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
+    seed({ version: null, failed: { error: 'config line 12 is wrong', errorKind: 'exit' } });
+    mount();
 
-    expect(screen.getByText('Connected as ada@example.com')).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    expect(stepStates()).toEqual(['broken', 'later', 'later']);
+    screen.getByText('config line 12 is wrong');
+    screen.getByRole('button', { name: 'Check again' });
+    fireEvent.click(screen.getByRole('button', { name: 'Install again Claude' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'anthropic',
+      step: 'install',
+    });
+    vi.restoreAllMocks();
   });
 
-  it('never offers connect for a provider Goodboy cannot drive', () => {
-    renderConnect('inline', 'gemini');
+  it('asks for an update when it is too old to sign in', () => {
+    const updateProviderCli = vi.fn(async () => undefined);
+    seed({
+      auth: {
+        state: 'unknown',
+        identity: null,
+        verified: false,
+        reason: { kind: 'cli_too_old', version: '2.1.37', minimum: '2.1.41' },
+      },
+    });
+    store.setState({ updateProviderCli });
+    mount();
 
-    expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull();
-    expect(screen.getByText(/no auth subcommand/i)).toBeDefined();
+    screen.getByText('Version 2.1.41 or later is needed.');
+    fireEvent.click(screen.getByRole('button', { name: 'Update Claude' }));
+    expect(updateProviderCli).toHaveBeenCalledWith('anthropic');
+  });
+});
+
+describe('the sign in', () => {
+  it('names the site and offers its page again only after four seconds', async () => {
+    vi.useFakeTimers();
+    seed({
+      connect: { phase: 'handoff', step: 'login', authUrl: 'https://claude.ai/oauth?code=abc' },
+    });
+    mount();
+
+    screen.getByText('Finish the sign in on claude.ai');
+    expect(document.body.textContent).not.toContain('code=abc');
+    expect(screen.queryByRole('button', { name: 'Open the page again' })).toBeNull();
+    await act(async () => vi.advanceTimersByTimeAsync(4_000));
+    screen.getByRole('button', { name: 'Open the page again' });
+  });
+
+  it('offers a terminal after two minutes and on a failure', () => {
+    seed({ connect: { phase: 'fallback-offered', step: 'login', command: 'claude auth login' } });
+    mount();
+    screen.getByText(/^The sign in is still open/);
+    screen.getByRole('button', { name: /^Open in/ });
+    cleanup();
+
+    seed({
+      connect: {
+        phase: 'failed',
+        step: 'login',
+        command: 'claude auth login',
+        errorTail: 'state mismatch',
+      },
+    });
+    mount();
+    expect(stepStates()).toEqual(['done', 'broken', 'later']);
+    screen.getByText('state mismatch');
+    screen.getByRole('button', { name: /^Open in/ });
+    screen.getByRole('button', { name: 'Sign in to Claude' });
+  });
+
+  it('says that another window does it', () => {
+    seed({ connect: { phase: 'blocked', step: 'login' } });
+    mount();
+    screen.getByText('Another window is signing in to Claude');
+    expect(screen.queryByRole('button', { name: 'Sign in to Claude' })).toBeNull();
+  });
+
+  it('opens the terminal by itself when the tool asks something', () => {
+    seed({ connect: { phase: 'stall', step: 'login', runId: 'run-1' } });
+    mount();
+    screen.getByText('live terminal');
+  });
+});
+
+describe('a sign in that ended', () => {
+  it('asks again though the last check still says connected', () => {
+    seed({ auth: SIGNED_IN });
+    store.setState({
+      providerHealth: {
+        ...INITIAL_HEALTH_MAP,
+        anthropic: { ...INITIAL_HEALTH, standing: 'signed_out' },
+      },
+    });
+    mount();
+
+    expect(stepStates()).toEqual(['done', 'broken', 'later']);
+    screen.getByText('Your Claude sign in ended');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Claude' }));
+    expect(connectProvider).toHaveBeenCalledOnce();
+  });
+});
+
+describe('the proof', () => {
+  it('shows who, the plan and the last day, then goes on by itself', async () => {
+    vi.useFakeTimers();
+    seed({
+      auth: { ...SIGNED_IN, endsAt: '2027-01-12T09:00:00Z' },
+      connect: { phase: 'success', step: 'login', identity: 'dana@harborline.dev' },
+    });
+    mount();
+
+    expect(stepStates()).toEqual(['done', 'done', 'done']);
+    screen.getByText('dana@harborline.dev, Max plan');
+    screen.getByText(/^This sign in ends on .*2027/);
+    expect(onDone).not.toHaveBeenCalled();
+    await act(async () => vi.advanceTimersByTimeAsync(1_500));
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('stays when the plan has no agent, and offers another account', async () => {
+    vi.useFakeTimers();
+    seed({
+      auth: { ...SIGNED_IN, plan: 'free' },
+      connect: { phase: 'success', step: 'login', identity: 'dana@harborline.dev' },
+    });
+    mount();
+
+    screen.getByText("This account can't run Claude Code 2.1.321");
+    screen.getByRole('button', { name: 'Use another account' });
+    await act(async () => vi.advanceTimersByTimeAsync(5_000));
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('never calls Copilot ready to work, because it cannot say who is signed in', () => {
+    seed({
+      id: 'copilot',
+      version: '1.0.105',
+      auth: {
+        state: 'connected',
+        identity: null,
+        verified: false,
+        reason: { kind: 'no_status' },
+      },
+    });
+    mount({ id: 'copilot' });
+
+    screen.getByText(/can't say who is signed in/);
+    expect(screen.queryByText('Ready to work')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Copilot' }));
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({
+      providerId: 'copilot',
+      step: 'login',
+    });
   });
 });

@@ -1,6 +1,10 @@
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { countContextSlotHistoryForSession, listContextSlotsForSession } from '@goodboy/db';
+import {
+  countContextSlotHistoryForSession,
+  lastContextUpdateAt,
+  listContextSlotsForSession,
+} from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { EMPTY_LOADING } from '../sessions/sessionMutators';
 import type { AppState } from '../../types';
@@ -26,12 +30,14 @@ export const loadSessionSlots = (set: SetFn) => {
   return async (sessionId: SessionId) => {
     set((state) => ({ sessionLoading: withSlotsReading({ state, sessionId, isReading: true }) }));
     try {
-      const [slots, counts] = await Promise.all([
+      const [slots, counts, updatedAt] = await Promise.all([
         listContextSlotsForSession(tauriDatabase, sessionId),
         countContextSlotHistoryForSession(tauriDatabase, sessionId),
+        lastContextUpdateAt({ db: tauriDatabase, sessionId }),
       ]);
       set((state) => ({
         sessionSlots: { ...state.sessionSlots, [sessionId]: slots },
+        contextUpdatedAt: { ...state.contextUpdatedAt, [sessionId]: updatedAt },
         slotHistoryCounts: { ...state.slotHistoryCounts, [sessionId]: counts },
         sessionSlotsLoad: { ...state.sessionSlotsLoad, [sessionId]: 'loaded' },
         sessionLoading: withSlotsReading({ state, sessionId, isReading: false }),
