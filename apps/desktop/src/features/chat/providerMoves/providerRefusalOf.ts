@@ -31,7 +31,13 @@ export const providerRefusalOf = ({ item, routings }: Params): ProviderRefusal |
   }
   const from = providerIdOf({ value: routings[item.runId]?.provider ?? null });
   const { kind } = classifyProviderError({ message: item.message });
-  if (from === null || kind === 'other' || kind === 'cli_too_old' || kind === 'timeout') {
+  if (
+    from === null ||
+    kind === 'other' ||
+    kind === 'cli_too_old' ||
+    kind === 'timeout' ||
+    kind === 'read_only_unheld'
+  ) {
     return null;
   }
   return { runId: item.runId, from, cause: kind, detail: item.message };

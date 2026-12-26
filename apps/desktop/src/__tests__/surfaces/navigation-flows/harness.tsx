@@ -807,6 +807,7 @@ export const installNavigationHooks = (): void => {
     configure({ asyncUtilTimeout: WAIT.timeout });
     useAppStore = await importStore();
     await Promise.all([
+      import('../../../features/branch/components/BranchPage'),
       import('../../../features/settings/components/SettingsStudio'),
       import('../../../app/components/HelpStudio'),
       import('../../../features/workspace/components/WorkspaceLinkStudio'),

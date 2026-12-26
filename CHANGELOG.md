@@ -63,7 +63,7 @@ The words "into main" under the title are a button on your own pull request. Pic
 #### Read only holds at every level
 <!-- gb area=agents pr=2947 -->
 
-Pick Read only for new sessions and no run changes anything, whatever its level. The stricter of the two always wins, for the Lead, its agents and a start by voice. Start tells you when that happens. If you never picked a mode, nothing changes.
+Pick Read only for new sessions and no run writes files or runs commands, whatever its level. Each provider now has to hold it: one that can't does not start, and the next in your order takes over. One exception stays: a command you always allow in Claude's own settings. If you never picked a mode, nothing changes.
 
 #### Accounts tell the truth
 <!-- gb area=integrations pr=2947 -->

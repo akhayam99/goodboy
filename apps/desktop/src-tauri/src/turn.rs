@@ -39,6 +39,8 @@ pub enum TurnError {
     AdmissionLost(String),
     #[error("{0}")]
     ConfigWithheld(String),
+    #[error("read_only_unheld:{0}")]
+    ReadOnlyUnheld(&'static str),
     #[error("the working folder is missing: {0}")]
     WorkingDirMissing(String),
 }
@@ -55,6 +57,7 @@ impl TurnError {
             TurnError::DeliveryDuplicate(_) => "delivery_duplicate",
             TurnError::AdmissionLost(_) => "admission_lost",
             TurnError::ConfigWithheld(_) => "config_withheld",
+            TurnError::ReadOnlyUnheld(_) => "read_only_unheld",
             TurnError::WorkingDirMissing(_) => "working_dir_missing",
         }
     }
@@ -372,6 +375,7 @@ struct RunConfigDirForParams<'a> {
     binary: &'a str,
     cursor_max_mode: bool,
     is_force: bool,
+    is_read_only: bool,
 }
 
 fn run_config_dir_for(
@@ -379,6 +383,7 @@ fn run_config_dir_for(
         binary,
         cursor_max_mode,
         is_force,
+        is_read_only,
     }: RunConfigDirForParams<'_>,
 ) -> Option<std::path::PathBuf> {
     if !is_cursor_agent(binary) {
@@ -387,6 +392,7 @@ fn run_config_dir_for(
     crate::cursor_config::run_config_dir(crate::cursor_config::RunConfigDirParams {
         is_max_mode: cursor_max_mode,
         is_force,
+        is_read_only,
     })
 }
 
@@ -459,6 +465,24 @@ fn ensure_working_dir(dir: &str) -> Result<(), TurnError> {
     Err(TurnError::WorkingDirMissing(dir.to_string()))
 }
 
+fn read_only_hold_of(
+    args: &SpawnOneArgs<'_>,
+    custom_env: &[(String, String)],
+) -> Result<crate::providers::read_only_hold::Hold, TurnError> {
+    let own_config = custom_env
+        .iter()
+        .find(|(name, _)| name == crate::custom_provider::CONFIG_ENV)
+        .map(|(_, value)| value.clone())
+        .or_else(|| std::env::var(crate::custom_provider::CONFIG_ENV).ok());
+    crate::providers::read_only_hold::read_only_hold(crate::providers::read_only_hold::HoldParams {
+        binary: args.binary,
+        permission_mode: args.permission_mode,
+        working_dir: args.working_dir,
+        opencode_config: own_config.as_deref(),
+    })
+    .map_err(TurnError::ReadOnlyUnheld)
+}
+
 fn spawn_one<E: TurnEmitter>(
     app: &E,
     registry: &ChildRegistry,
@@ -484,8 +508,18 @@ fn spawn_one<E: TurnEmitter>(
         }
     }
 
-    if let Some(run) = args.custom_run {
-        command.envs(crate::custom_provider::env_for(run));
+    let custom_env = args
+        .custom_run
+        .map(crate::custom_provider::env_for)
+        .unwrap_or_default();
+    let hold = match args.acp_run {
+        Some(_) => Default::default(),
+        None => read_only_hold_of(&args, &custom_env)?,
+    };
+    command.envs(custom_env);
+    command.envs(hold.env);
+    for name in hold.env_off {
+        command.env_remove(name);
     }
 
     crate::providers::launch_guard::apply_launch_guard_env(&mut command, args.launch_guard);
@@ -505,7 +539,10 @@ fn spawn_one<E: TurnEmitter>(
     );
 
     let prompt = turn_stdin(args.binary, &args);
-    let mut cli_args = turn_args(args.binary, &args);
+    let mut cli_args = crate::codex_connectors::with_connectors_off(
+        turn_args(args.binary, &args),
+        &hold.codex_off,
+    );
     let is_force = cli_args.iter().any(|arg| arg == "--force");
     let mcp_carry = crate::cursor_mcp_auth::carry_for(args.binary, args.working_dir);
     let can_enforce_mcp =
@@ -523,6 +560,7 @@ fn spawn_one<E: TurnEmitter>(
             binary: args.binary,
             cursor_max_mode: args.cursor_max_mode,
             is_force,
+            is_read_only: crate::providers::read_only_hold::is_read_only(args.permission_mode),
         })
         .ok_or_else(|| TurnError::ConfigWithheld(CURSOR_RUN_CONFIG_UNAVAILABLE.to_string()))?;
         command.env("CURSOR_CONFIG_DIR", directory);
@@ -2124,15 +2162,19 @@ mod tests {
     }
 
     #[test]
-    fn opencode_args_other_modes_run_the_plan_agent() {
+    fn opencode_args_other_modes_run_an_agent_that_does_not_build() {
         let empty: Vec<String> = vec![];
         for binary in ["opencode", "/usr/local/bin/opencode"] {
             for mode in ["plan", "default", "dontAsk", "acceptEdits", "unknown"] {
                 let args = args_for_mode(mode, &empty);
                 let cli = turn_args(binary, &args);
+                let agent = match mode {
+                    "plan" => "goodboy-read-only",
+                    _ => "plan",
+                };
                 assert_eq!(
                     flag_value(&cli, "--agent").as_deref(),
-                    Some("plan"),
+                    Some(agent),
                     "{binary} {mode}"
                 );
             }
@@ -2183,6 +2225,7 @@ mod tests {
                 binary,
                 cursor_max_mode: true,
                 is_force: true,
+                is_read_only: false,
             })
             .is_none());
         }
