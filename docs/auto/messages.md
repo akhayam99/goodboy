@@ -38,10 +38,9 @@ never a row: the `auto_delivery` item only starts a turn. An event with no
 origin is a bubble: there is no text sniffing. The delivery keeps the whole
 text; a resumed Lead reads the news only ([blocks.md](blocks.md#a-turn-is-news-and-the-ledger)).
 
-Another window forwards the message over the bridge with an id that stays the
-same until taken, so sending the same words again reuses it. Main remembers each
-id for 10 minutes and answers a repeat with the first answer; a message main lost
-is sent again. No answer in 30 seconds counts as not taken.
+When another window still holds the lease of the tree, for up to 30 seconds after it let
+go of the workspace, the message is saved and goes out on the first tick that gets the
+lease (`waitingForLease` in `startAutoRuntime`).
 
 ## Answer while working
 
@@ -70,8 +69,8 @@ chat.
 A `user` outbox row carries `origin` (`operator`, `permission`, `continue`,
 `answers` or `system`) and `userText`, the words as typed. The caller that knows
 why it sends sets the origin through `rowOrigin` on `SendTurnInput`; with none,
-the row is `operator`. `routeAutoUserTurn` passes both to the Auto door, over the
-bridge too, and writes the bubble only for an `operator` row. `payload.text`
+the row is `operator`. `routeAutoUserTurn` passes both to the Auto door
+and writes the bubble only for an `operator` row. `payload.text`
 stays what the Lead reads, held answer lines included.
 
 `acceptedNotesOf` (behind `readMessagesOf` and `requestMessagesOf`) and the pending rows go through `noteTextOf`: a note is the
@@ -117,7 +116,7 @@ A row reads one status word: "Waits for this reply", "Waits for <task of the
 child>" or "Waits for 2 agents" (`pendingMessageLineOf`, `waitingForOf`), or
 "Not delivered" with the reason after it.
 
-**Send now** (`runtime.sendNow`, `registerSendNowPort`, the window bridge)
+**Send now** (`runtime.sendNow`, `registerSendNowPort`)
 delivers one row at once as its own Auto turn and leaves the children running.
 It claims the row in the tree's queue with the phase revision and `claimed_by`,
 so a child ending at the same moment cannot deliver it twice.
@@ -128,7 +127,7 @@ watchdog's case: `deliverNext` delivers the pending `user` rows and logs one
 
 ## Edit and Remove
 
-Both use one withdraw (`runtime.withdraw`, `registerWithdrawPort`, the bridge,
+Both use one withdraw (`runtime.withdraw`, `registerWithdrawPort`,
 `withdrawMessage`). In the tree's queue it checks the phase revision and ends the
 `pending` row as `dropped`, reason `withdrawn` (`withdrawAutoOutboxStatement`,
 guarded on `claimed_by IS NULL`); a row the stop dropped as `stopped` can be

@@ -93,13 +93,11 @@ agent shows. A number is the address of the work, not the order of the roles.
 The feature is always on: there is no gate, no setting and no context to read.
 `autoUnavailableReason` only says when no provider is connected.
 
-The runtime (`startAutoRuntime`) runs in the main window, ticks every 15 seconds
-from its start (`AUTO_TICK_MS`) and drives the trees that exist. Another window
-has no runtime: it hands Stop, Retry, a message to the Lead and a confirm answer
-to the main window over a Tauri event (`features/auto/bridge/`:
-`createAutoBridgeClient` there, `serveAutoBridge` in main) and waits up to 30
-seconds. No answer reads "The main window did not answer. Do it from the main
-window." on the tail.
+Every window has a runtime (`startAutoRuntime`). It ticks every 15 seconds from its
+start (`AUTO_TICK_MS`) and drives the trees of the sessions that window has loaded,
+because a turn runs from the store of its window. The lease of a tree keeps two
+windows off it. A tree of a workspace no window shows is left as it is, and is
+recovered on the first tick after its workspace opens.
 
 ## Pages
 

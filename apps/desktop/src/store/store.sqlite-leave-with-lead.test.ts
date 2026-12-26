@@ -2,27 +2,21 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import {
   getAutoTree,
   getAutoTreeByRootAgent,
-  insertProject,
-  insertSessionMount,
   insertWorkspace,
   listAutoDelegations,
 } from '@goodboy/db';
-import { nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
+import { nextWorkspaceId } from '@goodboy/types/testing';
+import { brandId, type AgentId, type AutoTreeId, type SessionId } from '@goodboy/types';
 import {
-  brandId,
-  type AgentId,
-  type AutoTreeId,
-  type MountId,
-  type ProjectId,
-  type ProviderRunId,
-  type SessionId,
-  type TurnEvent,
-} from '@goodboy/types';
+  attachLedgerCore,
+  createLeadRuns,
+  DELEGATE_TO_TWO,
+  importWindowModules,
+} from '../test/leadRuns';
 import { stopWork } from './runtime/live-work/stopWork';
 import { clearedWorkspaceState } from './slices/workspaces/clearedWorkspaceState';
 import { summarizerQueues } from './slices/turn/turnHelpers';
 import {
-  buildStoryProject,
   buildStoryWorkspace,
   connectedAnthropicState,
   importStore,
@@ -30,9 +24,7 @@ import {
   resetStoryStore,
   rowsOf,
   STORE_IMPORT_TIMEOUT_MS,
-  storySpies,
   storySqlite,
-  stubStoryInvoke,
   type StoryStore,
 } from './storyHarness';
 
@@ -74,22 +66,7 @@ const WAIT = { timeout: 8_000 };
 const TICK_MS = 10;
 const TICKS_TO_WAKE = 30;
 
-type Spawn = {
-  readonly runId: ProviderRunId;
-  readonly deliveryId?: string;
-  readonly confinedRole?: string;
-  readonly prompt?: string;
-};
-
-type Started = Readonly<{ runId: string; role: string; prompt: string }>;
-
-const runs = {
-  deliveries: new Map<string, string>(),
-  live: new Set<string>(),
-  ends: new Map<string, () => void>(),
-  texts: new Map<string, string>(),
-  started: new Array<Started>(),
-};
+let runs = createLeadRuns();
 
 let useAppStore: StoryStore;
 let startAutoRuntime: typeof import('./runtime/auto/startAutoRuntime').startAutoRuntime;
@@ -97,40 +74,6 @@ let stopRuntime: () => void = () => undefined;
 let sessionId: SessionId;
 let leadId: AgentId;
 let treeId: AutoTreeId;
-
-type RunParams = {
-  readonly runId: string;
-};
-
-type EndParams = RunParams & {
-  readonly text: string;
-};
-
-const endRun = ({ runId, text }: EndParams): void => {
-  runs.texts.set(runId, text);
-  runs.live.delete(runId);
-  runs.ends.get(runId)?.();
-};
-
-const heldRun = (spawn: Spawn): AsyncIterable<TurnEvent> => {
-  const { runId } = spawn;
-  runs.deliveries.set(spawn.deliveryId ?? runId, runId);
-  runs.live.add(runId);
-  runs.started.push({ runId, role: spawn.confinedRole ?? '', prompt: spawn.prompt ?? '' });
-  const ended = new Promise<void>((resolve) => {
-    runs.ends.set(runId, resolve);
-  });
-  return (async function* stream(): AsyncIterable<TurnEvent> {
-    await ended;
-    const delta = runs.texts.get(runId) ?? '';
-    if (delta !== '') {
-      yield { kind: 'assistant_text', runId, delta, at: TEST_NOW };
-    }
-  })();
-};
-
-const leadTurns = (): ReadonlyArray<Started> =>
-  runs.started.filter((started) => started.role === 'auto');
 
 const ticksPass = async (): Promise<void> => {
   const { tauriDatabase } = await import('../shared/lib/db');
@@ -150,55 +93,18 @@ const treeNow = async () => {
   return { phase: tree?.phase, blockedReason: tree?.blockedReason };
 };
 
-const attachLedgerCore = async (): Promise<void> => {
-  const project = buildStoryProject({
-    id: brandId<ProjectId>({ value: 'project-ledger-core' }),
-    workspaceId: harborline.id,
-    name: 'ledger-core',
-    kind: 'repo',
-    rootPath: '/work/harborline/ledger-core',
-  });
-  await insertProject({ db: storySqlite(), project });
-  await insertSessionMount({
-    db: storySqlite(),
-    mount: {
-      id: brandId<MountId>({ value: 'mount-ledger-core' }),
-      sessionId,
-      projectId: project.id,
-      worktreePath: '/work/harborline/ledger-core/.goodboy/worktrees/export',
-      lastWorktreePath: null,
-      branch: 'ak/ledger-export',
-      baseBranch: 'main',
-      parallelIndex: 0,
-      mountName: 'ledger-core',
-      repoSlug: null,
-      isAttached: true,
-      diskState: 'present',
-      revision: 0,
-      branchOrigin: 'created',
-      createdAt: TEST_NOW,
-      updatedAt: TEST_NOW,
-    },
-  });
-  useAppStore.setState({ projects: [project] });
-};
-
-const DELEGATE = `Two agents will look.\n<<auto>>${JSON.stringify({
-  action: 'delegate',
-  requestId: 'r1',
-  children: [
-    { role: 'scout', task: 'map the ledger export', reason: 'orientation' },
-    { role: 'investigator', task: 'find why the export drifts', reason: 'cause' },
-  ],
-})}<</auto>>`;
-
 const startLeadWithTwoAgents = async (): Promise<void> => {
   const { session } = await useAppStore.getState().createSession({
     workspaceId: harborline.id,
     goal: 'Reconcile the ledger export',
   });
   sessionId = session.id;
-  await attachLedgerCore();
+  const project = await attachLedgerCore({
+    harness: await import('./storyHarness'),
+    workspaceId: harborline.id,
+    sessionId,
+  });
+  useAppStore.setState({ projects: [project] });
   leadId = await useAppStore
     .getState()
     .spawnAgent(sessionId, { kindOverride: 'auto', name: 'Lead' });
@@ -209,10 +115,10 @@ const startLeadWithTwoAgents = async (): Promise<void> => {
     content: 'Reconcile the ledger export',
     origin: 'operator',
   });
-  await vi.waitFor(() => expect(leadTurns()).toHaveLength(1), WAIT);
+  await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(1), WAIT);
   const tree = await getAutoTreeByRootAgent({ db: storySqlite(), rootAgentId: leadId });
   treeId = brandId<AutoTreeId>({ value: tree?.id ?? '' });
-  endRun({ runId: leadTurns()[0]?.runId ?? '', text: DELEGATE });
+  runs.endRun({ runId: runs.leadTurns()[0]?.runId ?? '', text: DELEGATE_TO_TWO });
   await vi.waitFor(() => expect(runs.started).toHaveLength(3), WAIT);
   await vi.waitFor(async () => expect((await treeNow()).phase).toBe('waiting'), WAIT);
 };
@@ -239,11 +145,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
-  runs.deliveries.clear();
-  runs.live.clear();
-  runs.ends.clear();
-  runs.texts.clear();
-  runs.started.length = 0;
+  runs = createLeadRuns();
   await resetStoryStore();
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace: harborline });
@@ -256,33 +158,13 @@ beforeEach(async () => {
     archivedSessions: {},
     ...connectedAnthropicState(),
   });
-  const routing = await import('../features/providers/routing');
-  vi.mocked(routing.resolveProviderForTurn).mockResolvedValue({
-    selectedProvider: 'anthropic',
-    selectedModel: 'claude-sonnet-4-5',
-    reason: 'preferred',
-    fallbackUsed: false,
-  });
-  storySpies.scratchDirPrepare.mockResolvedValue('/tmp/goodboy-root/scratch/harborline');
-  stubStoryInvoke({ workspaces_with_unread: [], workflow_list: [], step_def_list: [] });
-  storySpies.cancelTurn.mockImplementation(async (runId: unknown) => {
-    endRun({ runId: String(runId), text: '' });
-  });
-  storySpies.listLiveRunIds.mockImplementation(async () => new Set(runs.live));
-  storySpies.runTurn.mockImplementation(heldRun);
-  const turn = await import('../features/chat/turn');
-  vi.mocked(turn.lookupDeliveryRun).mockImplementation(async ({ deliveryId }) => {
-    const runId = runs.deliveries.get(deliveryId);
-    return runId === undefined ? null : { runId, isLive: runs.live.has(runId) };
-  });
+  runs.install({ modules: await importWindowModules() });
   await startLeadWithTwoAgents();
 });
 
 afterEach(async () => {
   stopRuntime();
-  for (const runId of [...runs.live]) {
-    endRun({ runId, text: '' });
-  }
+  runs.endAll();
   await vi.waitFor(() => {
     const live = Object.values(useAppStore.getState().agentTurnState).filter(
       (turn) => turn?.kind === 'running' || turn?.kind === 'starting',
@@ -303,7 +185,7 @@ const leaveEverything = async (): Promise<void> => {
 
 const expectNoTurnByItself = async (): Promise<void> => {
   await ticksPass();
-  expect({ turns: leadTurns().length, tree: await treeNow() }).toEqual({
+  expect({ turns: runs.leadTurns().length, tree: await treeNow() }).toEqual({
     turns: 1,
     tree: { phase: 'stopped', blockedReason: null },
   });
@@ -358,12 +240,12 @@ describe('leaving while a Lead has two agents at work', () => {
   it('brings the stopped work back when the person presses Continue', async () => {
     await leaveEverything();
     await startAppAgain();
-    const before = leadTurns().length;
+    const before = runs.leadTurns().length;
 
     await useAppStore.getState().continueStoppedAgent({ sessionId, agentId: leadId });
 
-    await vi.waitFor(() => expect(leadTurns()).toHaveLength(before + 1), WAIT);
-    const prompt = leadTurns().at(-1)?.prompt ?? '';
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(before + 1), WAIT);
+    const prompt = runs.leadTurns().at(-1)?.prompt ?? '';
     expect(prompt).toContain('map the ledger export');
     expect(prompt).toContain('find why the export drifts');
   });
@@ -377,7 +259,7 @@ describe('a Lead cut by an update or a crash', () => {
 
     await startAppAgain();
 
-    await vi.waitFor(() => expect(leadTurns()).toHaveLength(2), WAIT);
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(2), WAIT);
     const stopped = await rowsOf<{ stopped_by: string | null }>({
       sql: 'SELECT stopped_by FROM agents WHERE parent_agent_id = ?',
       params: [leadId],
