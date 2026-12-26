@@ -9,7 +9,7 @@ const WINDOW_RADIUS_RATIO = 0.0135;
 const NOTE_RATIO = 0.37;
 const WORDMARK_RATIO = 0.76;
 
-const drawLogos = (paths) =>
+const drawLogos = ({ paths }) =>
   paths
     .map((path) => `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${path}"/></svg>`)
     .join('');
@@ -25,8 +25,8 @@ export const createCardHtml = ({ format, tileColor, mascotBase64 }) => {
     bodyClass: 'card',
     content: `
       <div class="sky"></div>
-      <div class="window"><img src="${pictureUrl(`${SOURCE}/window.avif`)}" alt=""></div>
-      <div class="logos">${drawLogos(agents)}<i></i>${drawLogos(tools)}</div>
+      <div class="window"><img src="${pictureUrl({ relativePath: `${SOURCE}/window.avif` })}" alt=""></div>
+      <div class="logos">${drawLogos({ paths: agents })}<i></i>${drawLogos({ paths: tools })}</div>
       <div class="words">
         ${hasWordmark ? createWordmark({ size: text * WORDMARK_RATIO, tileColor, mascotBase64 }) : ''}
         <h1>${headline}</h1>
@@ -34,7 +34,7 @@ export const createCardHtml = ({ format, tileColor, mascotBase64 }) => {
       </div>`,
     extraCss: `
       body { position: relative; color: #fff; -webkit-font-smoothing: antialiased }
-      .sky { position: absolute; inset: 0; background: linear-gradient(${sky.shade}deg, rgb(6 12 24 / 0.5), rgb(6 12 24 / 0.42) 52%, rgb(6 12 24 / 0.2) 82%), url(${pictureUrl(`${SOURCE}/${sky.file}.avif`)}) 50% ${sky.y}% / cover no-repeat }
+      .sky { position: absolute; inset: 0; background: linear-gradient(${sky.shade}deg, rgb(6 12 24 / 0.5), rgb(6 12 24 / 0.42) 52%, rgb(6 12 24 / 0.2) 82%), url(${pictureUrl({ relativePath: `${SOURCE}/${sky.file}.avif` })}) 50% ${sky.y}% / cover no-repeat }
       .window { position: absolute; left: ${window.left}px; top: ${window.top}px; width: ${window.width}px; overflow: hidden; border-radius: ${radius}px; background: rgb(14 21 36 / 0.36); backdrop-filter: blur(${radius * 2}px) saturate(1.7); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.34), inset 0 1px 0 rgb(255 232 208 / 0.6), 0 ${radius * 4}px ${radius * 7}px -${radius * 1.6}px rgb(2 7 15 / 0.8), 0 ${radius * 0.6}px ${radius * 2}px -${radius * 0.4}px rgb(2 7 15 / 0.45) }
       .window img { display: block; width: 100% }
       .logos { position: absolute; left: ${logos.left}px; top: ${logos.top}px; width: ${logos.width}px; display: flex; align-items: center; justify-content: space-between; opacity: 0.94 }
