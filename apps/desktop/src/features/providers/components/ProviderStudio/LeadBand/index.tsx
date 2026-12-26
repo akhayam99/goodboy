@@ -13,8 +13,7 @@ type Props = {
 
 const LABEL = 'Who works with what';
 
-const AGENTS_HELP =
-  'The Lead asks for a heavy, a standard or a light model. Goodboy takes the first with room.';
+const AGENTS_HELP = 'The Lead asks for a heavy, a standard or a light model.';
 
 export const LeadBand = ({ workspaceId, connectedProviderIds, voiceRow }: Props) => (
   <Band inset="content" label={LABEL} ariaLabel={LABEL} headingLevel={2}>

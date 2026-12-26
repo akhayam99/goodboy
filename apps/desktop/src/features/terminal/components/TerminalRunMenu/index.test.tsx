@@ -273,7 +273,7 @@ describe('the Run menu', () => {
   });
 });
 
-describe('the saved commands of the Run menu', () => {
+describe('the saved commands of the Run menu, from useSavedCommands', () => {
   const openRowMenu = async () => {
     await openMenu();
     fireEvent.click(screen.getByRole('button', { name: 'More actions for copy env' }));

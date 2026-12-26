@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useCurrentSession } from '../../../store';
 import { useShortcut } from '../../../shared/keyboard/useShortcut';
-import { AskedAction } from '../../actions/components/AskedAction';
+import { AskedAction } from '../../actions/AskedAction';
 import { useActionControls } from '../../actions/useActionControls';
 import type { ObjectTarget } from '../../actions/types';
 import { ArmedActionPopover } from '../../../shared/components/HeaderConfirm/ArmedActionPopover';

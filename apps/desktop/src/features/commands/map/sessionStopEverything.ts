@@ -1,4 +1,5 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { liveAgentCountIn } from '../../../store/runtime/live-work/liveAgentCountIn';
 import { liveAgentsOf } from '../../../store/runtime/live-work/liveAgentsOf';
 import type { AppStore } from '../../../store/store';
 import { stopAgentsLabelOf } from '../../session/stopAgentsLabelOf';
@@ -22,11 +23,8 @@ const liveIdsOf = ({ state, workspaceId }: LiveParams): ReadonlyArray<SessionId>
     .filter((session) => liveAgentsOf({ state, sessionId: session.id }).length > 0)
     .map((session) => session.id);
 
-const countOf = ({ state, workspaceId }: LiveParams): number =>
-  liveIdsOf({ state, workspaceId }).reduce(
-    (sum, sessionId) => sum + liveAgentsOf({ state, sessionId }).length,
-    0,
-  );
+const liveAgentCountOf = ({ state, workspaceId }: LiveParams): number =>
+  liveAgentCountIn({ state, sessionIds: liveIdsOf({ state, workspaceId }) });
 
 export const SESSION_STOP_EVERYTHING: AnyVoiceCommand = commandFromStoreWrite<StopArgs>({
   command: {
@@ -44,11 +42,11 @@ export const SESSION_STOP_EVERYTHING: AnyVoiceCommand = commandFromStoreWrite<St
       es: ['para todo', 'para todos los agentes'],
     },
     pre: ({ args, state }) =>
-      countOf({ state, workspaceId: args.workspace }) === 0
+      liveAgentCountOf({ state, workspaceId: args.workspace }) === 0
         ? { reason: 'No agent is at work.' }
         : null,
     describe: ({ args, state }) =>
-      stopAgentsLabelOf({ count: countOf({ state, workspaceId: args.workspace }) }),
+      stopAgentsLabelOf({ count: liveAgentCountOf({ state, workspaceId: args.workspace }) }),
     run: async ({ args, env }) => {
       const sessionIds = liveIdsOf({ state: env.getState(), workspaceId: args.workspace });
       const { stopped, stillRunning } = await stopEverything({

@@ -6,11 +6,11 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { useShallow } from 'zustand/react/shallow';
-import { RoutingPicker } from '../../../../shared/components/RoutingPicker';
-import type { PickedRoute } from '../../../../shared/components/RoutingPicker/PickedRoute';
-import { useAppStore } from '../../../../store';
-import { selectResolution } from '../../../../store/runtime/models/selectResolution';
-import type { AppState } from '../../../../store/types';
+import { RoutingPicker } from '../../../shared/components/RoutingPicker';
+import type { PickedRoute } from '../../../shared/components/RoutingPicker/PickedRoute';
+import { useAppStore } from '../../../store';
+import { selectResolution } from '../../../store/runtime/models/selectResolution';
+import type { AppState } from '../../../store/types';
 
 const TASK = 'voice_coordinator';
 

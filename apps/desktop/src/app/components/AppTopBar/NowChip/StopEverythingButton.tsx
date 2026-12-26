@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { liveAgentsOf } from '../../../../store/runtime/live-work/liveAgentsOf';
+import { liveAgentCountIn } from '../../../../store/runtime/live-work/liveAgentCountIn';
 import { actionIntentOf } from '../../../../features/actions/actionIntentOf';
 import { stopAgentsLabelOf } from '../../../../features/session/stopAgentsLabelOf';
 import { stopEverything } from '../../../../features/session/stopEverything';
@@ -13,9 +13,7 @@ type Props = {
 };
 
 export const StopEverythingButton = ({ sessionIds }: Props) => {
-  const count = useAppStore((state) =>
-    sessionIds.reduce((sum, sessionId) => sum + liveAgentsOf({ state, sessionId }).length, 0),
-  );
+  const count = useAppStore((state) => liveAgentCountIn({ state, sessionIds }));
   const showToast = useShowToast();
   const [isStopping, setIsStopping] = useState(false);
   if (count === 0 && !isStopping) {

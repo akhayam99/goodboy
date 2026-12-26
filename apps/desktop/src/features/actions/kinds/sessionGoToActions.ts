@@ -14,7 +14,7 @@ type PathParams = {
   readonly choice: string | null;
 };
 
-const pathOf = ({ facts, choice }: PathParams): string | null =>
+const chosenPathOf = ({ facts, choice }: PathParams): string | null =>
   sessionWorktreesOf({ facts }).find((worktree) => worktree.id === choice)?.path ??
   facts.worktreePath;
 
@@ -29,7 +29,7 @@ export const SESSION_EXTERNAL_OPEN_ACTIONS: ReadonlyArray<ActionDefinition<Sessi
     blockedReason: ({ facts }) => (facts.worktreePath === null ? NO_WORKTREE_REASON : null),
     choices: sessionWorktreeChoicesOf,
     run: ({ facts, choice }) =>
-      openFolderAction({ path: pathOf({ facts, choice }), sessionId: facts.sessionId }),
+      openFolderAction({ path: chosenPathOf({ facts, choice }), sessionId: facts.sessionId }),
   },
   {
     id: 'session.terminalApp',
@@ -41,7 +41,7 @@ export const SESSION_EXTERNAL_OPEN_ACTIONS: ReadonlyArray<ActionDefinition<Sessi
     blockedReason: ({ facts }) => (facts.worktreePath === null ? NO_WORKTREE_REASON : null),
     choices: sessionWorktreeChoicesOf,
     run: async ({ facts, env, choice }) => {
-      const path = pathOf({ facts, choice });
+      const path = chosenPathOf({ facts, choice });
       if (path === null) {
         return;
       }

@@ -51,7 +51,7 @@ type CompareParams = {
   readonly right: WeightRow;
 };
 
-const nameOf = ({ model }: NameParams): string => {
+const modelNameOf = ({ model }: NameParams): string => {
   const { group, checkpoint } = model.presentation;
   return checkpoint == null ? group : `${group} ${checkpoint}`;
 };
@@ -63,7 +63,11 @@ const compareRows = ({ left, right }: CompareParams): number => {
   return right.version.localeCompare(left.version, 'en', { numeric: true });
 };
 
-const rowsOf = ({ provider, hidden, weights }: ProviderParams): ReadonlyArray<WeightRow> => {
+const providerRowsOf = ({
+  provider,
+  hidden,
+  weights,
+}: ProviderParams): ReadonlyArray<WeightRow> => {
   const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
   const newest = newestModelKeys({ provider });
   const onCount = catalog.filter(
@@ -75,7 +79,7 @@ const rowsOf = ({ provider, hidden, weights }: ProviderParams): ReadonlyArray<We
       return {
         provider,
         key: model.key,
-        name: nameOf({ model }),
+        name: modelNameOf({ model }),
         version: model.presentation.version,
         isOn,
         isMoved: weights?.[`${provider}:${model.key}`] !== undefined,
@@ -88,7 +92,7 @@ const rowsOf = ({ provider, hidden, weights }: ProviderParams): ReadonlyArray<We
 };
 
 export const weightViewOf = ({ providers, hidden, weights }: Params): WeightView => {
-  const rows = providers.flatMap((provider) => rowsOf({ provider, hidden, weights }));
+  const rows = providers.flatMap((provider) => providerRowsOf({ provider, hidden, weights }));
   return {
     columns: WEIGHT_ORDER.map((weight) => ({
       weight,

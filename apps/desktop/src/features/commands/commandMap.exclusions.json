@@ -108,6 +108,7 @@
   "action:writeReview.deleteDraft": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:writeReview.editDraft": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "adapted:card": "acts on a selection inside an open view; say the command that opens it and use the keys there",
+  "adapted:model": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "adapted:suggestion": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "destination:browser": "covered by dock.open",
   "destination:monitoring": "covered by dock.open",

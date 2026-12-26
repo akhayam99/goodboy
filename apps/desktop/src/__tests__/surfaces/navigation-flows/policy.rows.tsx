@@ -43,7 +43,7 @@ const openModelsPolicy = async (): Promise<void> => {
   });
   await openPalette(/^Workspace settings: Models/, 'Models');
   await workspacePage();
-  await screen.findByRole('region', { name: 'Providers' });
+  await screen.findByRole('region', { name: 'Order' });
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {

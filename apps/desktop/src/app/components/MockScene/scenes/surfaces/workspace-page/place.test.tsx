@@ -73,6 +73,6 @@ describe('the Workspace page scenes', () => {
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Models' }, WAIT));
 
-    expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('region', { name: 'Order' }, WAIT)).toBeDefined();
   });
 });

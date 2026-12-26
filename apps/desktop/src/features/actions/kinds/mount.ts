@@ -443,8 +443,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
         ? null
         : {
             title: `Remove ${facts.label} from the session?`,
-            description:
-              'Its folder goes too, unless it holds uncommitted work. Undo brings the row back, not the folder.',
+            description: "The kept folder goes too, and Undo can't bring it back.",
             confirmLabel: REMOVE_FROM_SESSION,
             role: 'danger',
           },

@@ -173,7 +173,7 @@ describe('the Workspace page', () => {
     open({ tab: 'models' });
     render(<Harness />);
 
-    expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('region', { name: 'Order' }, WAIT)).toBeDefined();
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
     expect(tabOf({ name: 'Models' }).getAttribute('aria-selected')).toBe('true');
   });
@@ -189,7 +189,7 @@ describe('the Workspace page', () => {
       tab: 'models',
       section: null,
     });
-    expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('region', { name: 'Order' }, WAIT)).toBeDefined();
 
     fireEvent.click(tabOf({ name: 'Projects' }));
 

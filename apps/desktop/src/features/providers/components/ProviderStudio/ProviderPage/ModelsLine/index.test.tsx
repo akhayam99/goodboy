@@ -9,14 +9,14 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
-} from '../../../../../store/storyHarness';
-import { ModelsLine } from './ModelsLine';
+} from '../../../../../../store/storyHarness';
+import { ModelsLine } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 let useAppStore: StoryStore;
@@ -62,6 +62,6 @@ describe('the models line of a provider', () => {
     });
     render(<ModelsLine providerId="anthropic" />);
 
-    screen.getByText(/doesn't know 2 more models/);
+    screen.getByText(/2 more models of this account are too new/);
   });
 });

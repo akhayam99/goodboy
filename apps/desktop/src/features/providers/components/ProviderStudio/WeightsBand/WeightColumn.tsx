@@ -1,3 +1,4 @@
+import { EmptyLine } from '@goodboy/ui';
 import type { ModelRowHandlers } from './modelTargetOf';
 import { WeightModelRow } from './WeightModelRow';
 import { WEIGHT_COPY } from './weightCopy';
@@ -21,7 +22,7 @@ export const WeightColumn = ({ column, handlers }: Props) => {
         <p className="text-meta text-faint-foreground">{copy.job}</p>
       </header>
       {column.rows.length === 0 ? (
-        <p className="text-meta text-faint-foreground">No model here</p>
+        <EmptyLine>No model here</EmptyLine>
       ) : (
         <ul className="relative -left-2 flex w-[calc(100%+16px)] min-w-0 flex-col">
           {column.rows.map((row) => (

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Button, ICON_SIZE } from '@goodboy/ui';
-import { ProviderGlyph } from '../../../../../shared/components/RoutingPicker/ProviderGlyph';
+import { Button } from '@goodboy/ui';
 import { SettingsFold } from '../../../../../shared/components/SettingsFold';
 import type { ModelRowHandlers } from './modelTargetOf';
+import { OffModelRow } from './OffModelRow';
 import type { WeightRow, WeightView } from './weightViewOf';
 
 type Props = {
@@ -22,23 +22,7 @@ export const OffModels = ({ view, handlers }: Props) => {
       <p className="text-meta text-muted-foreground">Off in every workspace and in every picker.</p>
       <ul aria-label="Models that are off" className="flex min-w-0 flex-col">
         {rows.map((row) => (
-          <li
-            key={`${row.provider}:${row.key}`}
-            className="flex h-7 min-w-0 items-center gap-tight"
-          >
-            <ProviderGlyph id={row.provider} size={ICON_SIZE.row} />
-            <span className="min-w-0 truncate text-ui text-muted-foreground">
-              {`${row.name} ${row.version}`}
-            </span>
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-label={`Turn on ${row.name} ${row.version}`}
-              onClick={() => void handlers.onSwitch({ row, isOn: true })}
-            >
-              Turn on
-            </Button>
-          </li>
+          <OffModelRow key={`${row.provider}:${row.key}`} row={row} handlers={handlers} />
         ))}
       </ul>
       {view.olderOff.length === 0 || isOlderShown ? null : (

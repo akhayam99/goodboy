@@ -7,6 +7,7 @@ import { PROVIDER_LABEL } from '../../../providerLabel';
 import { modelTargetOf, type ModelRowHandlers } from './modelTargetOf';
 import { WEIGHT_COPY } from './weightCopy';
 import { WEIGHT_ORDER } from './weightOrder';
+import { weightRowLabelOf } from './weightRowLabelOf';
 import type { WeightRow } from './weightViewOf';
 
 type Props = {
@@ -21,7 +22,7 @@ type KeyParams = {
 const STEP_OF_KEY: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
 
 export const WeightModelRow = ({ row, handlers }: Props) => {
-  const label = `${row.name} ${row.version}`;
+  const label = weightRowLabelOf({ row });
   const target = modelTargetOf({ row, handlers });
 
   const onMoveKey = ({ event }: KeyParams): void => {

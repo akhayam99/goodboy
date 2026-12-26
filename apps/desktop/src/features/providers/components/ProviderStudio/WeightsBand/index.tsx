@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { RotateCcw } from '@goodboy/ui/icons';
 import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import type { WorkspaceId } from '@goodboy/types';
-import { Band, Button, ICON_SIZE } from '@goodboy/ui';
+import { Band, Button, FieldError, ICON_SIZE } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../../store';
 import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
@@ -82,11 +82,7 @@ export const WeightsBand = ({ workspaceId }: Props) => {
             <OffModels view={view} handlers={handlers} />
           </div>
         )}
-        {error === null ? null : (
-          <p role="alert" className="text-meta text-danger">
-            {error}
-          </p>
-        )}
+        <FieldError id="models-by-weight-error" error={error} />
       </Band>
     </WeightsAnchor>
   );

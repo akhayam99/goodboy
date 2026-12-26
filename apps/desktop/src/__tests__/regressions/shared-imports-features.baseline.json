@@ -19,7 +19,7 @@
   "apps/desktop/src/shared/components/RoutingLabel/routingLabelModel.ts": 3,
   "apps/desktop/src/shared/components/RoutingPicker/AxesSection.tsx": 2,
   "apps/desktop/src/shared/components/RoutingPicker/EffortChips.tsx": 1,
-  "apps/desktop/src/shared/components/RoutingPicker/ModelVisibilityLink.tsx": 3,
+  "apps/desktop/src/shared/components/RoutingPicker/ModelVisibilityLink.tsx": 2,
   "apps/desktop/src/shared/components/RoutingPicker/NoConnectedProviders.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/ProviderGlyph.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/ProviderGrid.tsx": 2,

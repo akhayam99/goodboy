@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { SessionId, SessionMountView } from '@goodboy/types';
 import { STORY_NOW } from '../../../store/storyHarness';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
+import { NAMES } from '../../../shared/utils/names';
 import {
   type Row,
   WAIT,
@@ -91,6 +92,12 @@ const giveLedgerMount = ({ isOnlyMount }: LedgerMountParams): void => {
 };
 
 export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
+  {
+    name: 'Edit commits from Search or run opens the Commits tab',
+    covers: ['openRewriteHistory'],
+    open: () => openPalette(new RegExp(`^${NAMES.editCommits}`), NAMES.editCommits),
+    lands: branchTab('commits'),
+  },
   {
     name: 'the Commits tab opens from the branch page',
     covers: [],

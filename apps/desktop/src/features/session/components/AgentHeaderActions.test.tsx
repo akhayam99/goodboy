@@ -280,7 +280,7 @@ describe('AgentHeaderActions', () => {
       const expected = {
         plain: ['Rename', 'Delete agent'],
         adopted: ['Rename', 'Delete agent'],
-        autoRoot: ['Rename', 'Delete agent'],
+        autoRoot: ['Rename', 'Mark done', 'Delete run'],
       } as const;
       expect(labels).toEqual(expected[state]);
     },

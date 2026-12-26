@@ -188,7 +188,7 @@ describe('settingsPaletteEntries', () => {
     expect(open).toHaveBeenCalledWith(target);
   });
 
-  it.each(['Lead model', 'Models in older plan runs', 'Look for new commits'])(
+  it.each(['The Lead', 'Models in older plan runs', 'Look for new commits'])(
     'lists the row %s',
     (label) => {
       expect(entriesOf().map((entry) => entry.label)).toContain(label);
@@ -198,7 +198,7 @@ describe('settingsPaletteEntries', () => {
   it('sends the older plan run row and the model rows to the Models tab', () => {
     const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
     const entries = entriesOf({ openWorkspace });
-    for (const label of ['Models in older plan runs', 'Lead model', 'Models by weight']) {
+    for (const label of ['Models in older plan runs', 'The Lead', 'Models by weight']) {
       entries.find((entry) => entry.label === label)?.run();
     }
 
@@ -222,11 +222,9 @@ describe('settingsPaletteEntries', () => {
     ]);
   });
 
-  it('opens Models on the Provider order row, which still answers to its old names', () => {
+  it('opens Models on the Order row, which still answers to its old names', () => {
     const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
-    const entry = entriesOf({ openWorkspace }).find(
-      (candidate) => candidate.label === 'Provider order',
-    );
+    const entry = entriesOf({ openWorkspace }).find((candidate) => candidate.label === 'Order');
     entry?.run();
 
     expect(entry?.secondary).toEqual(
@@ -241,7 +239,7 @@ describe('settingsPaletteEntries', () => {
     expect(placeOf('Look for new commits')).toBe('Editor, terminal, git · Git');
     expect(placeOf('Command status')).toBe('Editor, terminal, git · Built-in terminal');
     expect(placeOf('Rebuild the index')).toBe('Storage and search · Search');
-    expect(placeOf('Provider order')).toBe('Models · Providers');
+    expect(placeOf('Order')).toBe('Models · Order');
     expect(placeOf('Branch prefix')).toBe('Branches · Naming');
   });
 });

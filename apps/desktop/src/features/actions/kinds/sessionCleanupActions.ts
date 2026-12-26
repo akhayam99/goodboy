@@ -10,13 +10,13 @@ type Params = {
   readonly facts: SessionFacts;
 };
 
-const labelOf = ({ facts }: Params): string =>
+const cleanUpLabelOf = ({ facts }: Params): string =>
   `Delete ${facts.mergedMountIds.length} folders and branches`;
 
 export const SESSION_CLEANUP_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   {
     id: 'session.cleanUpMerged',
-    label: labelOf,
+    label: cleanUpLabelOf,
     description: ({ facts }) => `${facts.mergedMountIds.length} merged branches`,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
@@ -26,7 +26,7 @@ export const SESSION_CLEANUP_ACTIONS: ReadonlyArray<ActionDefinition<SessionFact
     slot: () => 'inline',
     pendingLabel: () => 'Deleting…',
     confirm: ({ facts }) => ({
-      title: `${labelOf({ facts })}?`,
+      title: `${cleanUpLabelOf({ facts })}?`,
       description: 'Each branch is merged.',
       notes: ['A branch with uncommitted or unpushed work stays, and says why.'],
       confirmLabel: 'Delete',

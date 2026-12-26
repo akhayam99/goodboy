@@ -320,6 +320,30 @@ describe('a header or row ⋯ holds at most six rows in any one state', () => {
     });
   });
 
+  describe('model', () => {
+    it.each([
+      ['a model at its own weight', false],
+      ['a model you moved', true],
+    ] as const)('%s', (_state, isMoved) => {
+      const facts = {
+        provider: 'Claude',
+        choices: [
+          { weight: 'standard', label: 'Standard' },
+          { weight: 'light', label: 'Light' },
+        ],
+        isMoved,
+        isLastOn: false,
+        onMove: async () => undefined,
+        onReset: async () => undefined,
+        onTurnOff: async () => undefined,
+      } as const;
+      expectWithinSix({
+        kinds: ['model'],
+        rows: rowsOfTarget({ target: { kind: 'model', facts } }),
+      });
+    });
+  });
+
   describe('port row', () => {
     it.each(PORT_ROW_STATES)('%s, with a stop control', (_state, facts) => {
       const actions = resolveActions({ definitions: PORT_KIND.actions, facts });
@@ -564,6 +588,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/session/components/AgentHeaderActions.tsx': ['agent'],
   'features/session/components/ContextDrawer/SlotSourceActions.tsx': ['contextSlot'],
   'features/session/components/MountRowMenuButton.tsx': ['mount'],
+  'features/providers/components/ProviderStudio/WeightsBand/WeightModelRow.tsx': ['model'],
   'features/terminal/components/TerminalRunMenu/RunMenuRowMenu.tsx': ['savedCommand'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/EditorMenu.tsx': ['workflow'],
   'features/workflows/components/WorkflowStudio/WorkflowList/WorkflowListRow.tsx': ['workflow'],

@@ -160,6 +160,8 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
         clipboardWrites.push(text);
       });
       await openPalette(new RegExp(`^${label}$`), label);
+      fireEvent.mouseDown((await screen.findAllByRole('option', { name: / · / }))[0]!);
+      await settle();
     },
     lands: async () => {
       await waitFor(() => expect(clipboardWrites).toHaveLength(1), WAIT);

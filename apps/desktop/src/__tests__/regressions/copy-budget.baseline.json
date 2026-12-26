@@ -143,7 +143,7 @@
     "features/settings/components/SettingsStudio/WorkspaceReviewRepliesSection.tsx": 1,
     "features/settings/mergeReachCopy.ts": 1,
     "features/settings/pullRequestFromCopy.ts": 1,
-    "features/settings/settingRows.ts": 4,
+    "features/settings/settingRows.ts": 3,
     "features/wireframes/capturedWireframeFidelity.ts": 1,
     "features/workflows/levelSettingCopy.ts": 1,
     "features/workspace-chat/components/ChatList/ChatPurgeConfirm.tsx": 1,

@@ -186,7 +186,7 @@ describe('Models by weight', () => {
       (item) => item.textContent?.startsWith('Turn off') === true,
     );
     expect(off?.getAttribute('aria-disabled')).toBe('true');
-    expect(off?.textContent).toContain('The last model of Claude stays on');
+    expect(off?.getAttribute('aria-description')).toBe('The last model of Claude stays on');
   });
 
   it('keeps older versions behind their own button in the Off list', () => {

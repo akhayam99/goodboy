@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { ArmedActionPopover } from '../../../shared/components/HeaderConfirm/ArmedActionPopover';
-import type { ObjectTarget } from '../types';
-import { useActionControls } from '../useActionControls';
+import { ArmedActionPopover } from '../../shared/components/HeaderConfirm/ArmedActionPopover';
+import type { ObjectTarget } from './types';
+import { useActionControls } from './useActionControls';
 
 type Props = {
   readonly target: ObjectTarget;

@@ -323,11 +323,8 @@ describe('RoutingPicker', () => {
     render(<RoutingPicker {...baseProps} provider="codex" model="gpt-5.6-sol" />);
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Choose which Codex models show here' }));
-    expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'workspace',
-      tab: 'models',
-      row: 'models-by-weight',
-    });
+    const studio = useAppStore.getState().appStudio;
+    expect(studio).toMatchObject({ kind: 'workspace', tab: 'models', row: 'models-by-weight' });
   });
 
   it('marks a changed model with a dot and resets it from the popover footer', () => {

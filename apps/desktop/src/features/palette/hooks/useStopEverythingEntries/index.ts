@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
-import { liveAgentsOf } from '../../../../store/runtime/live-work/liveAgentsOf';
+import { liveAgentCountIn } from '../../../../store/runtime/live-work/liveAgentCountIn';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { stopEverything } from '../../../session/stopEverything';
@@ -13,9 +13,8 @@ export const useStopEverythingEntries = ({}: Params): ReadonlyArray<PaletteEntry
   const workspaceName = useCurrentWorkspace()?.name ?? '';
   const { running } = useNowSessions({});
   const showToast = useShowToast();
-  const count = useAppStore((state) =>
-    running.reduce((sum, { id }) => sum + liveAgentsOf({ state, sessionId: id }).length, 0),
-  );
+  const sessionIds = useMemo(() => running.map(({ id }) => id), [running]);
+  const count = useAppStore((state) => liveAgentCountIn({ state, sessionIds }));
   return useMemo(
     () =>
       stopEverythingEntries({
@@ -24,10 +23,10 @@ export const useStopEverythingEntries = ({}: Params): ReadonlyArray<PaletteEntry
         stop: () =>
           stopEverything({
             getState: useAppStore.getState,
-            sessionIds: running.map(({ id }) => id),
+            sessionIds,
             showToast,
           }),
       }),
-    [count, running, showToast, workspaceName],
+    [count, sessionIds, showToast, workspaceName],
   );
 };
