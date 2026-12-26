@@ -7,9 +7,13 @@ const ROOT = join(__dirname, '..', '..', '..', '..', '..');
 
 const SENTENCE = 'One goal in, a reviewed branch out.';
 
+const README_SENTENCE = 'Hand a task to your coding agents and get back a branch you can merge';
+
 const PUSH_LINE = 'Goodboy pushes nothing until you say so.';
 
-const SERVERS_LINE = 'The app has no servers of ours.';
+const README_PUSH_LINE = 'the branch goes online if you say so, or if your level allows it.';
+
+const SERVERS_LINE = 'Goodboy has no server, no account and no telemetry.';
 
 const README = 'README.md';
 
@@ -34,29 +38,30 @@ const GUIDE_OVERVIEW = join(
   'startChapters.ts',
 );
 
-const SENTENCE_PLACES: ReadonlyArray<readonly [string, string]> = [
-  ['the README', README],
-  ['the Agents step', AGENTS_STEP],
-  ['the Guide overview', GUIDE_OVERVIEW],
+const SENTENCE_PLACES: ReadonlyArray<readonly [string, string, string]> = [
+  ['the README', README, README_SENTENCE],
+  ['the Agents step', AGENTS_STEP, SENTENCE],
+  ['the Guide overview', GUIDE_OVERVIEW, SENTENCE],
 ];
 
-const PUSH_PLACES: ReadonlyArray<readonly [string, string]> = [
-  ['the README', README],
-  ['the Agents step', AGENTS_STEP],
+const PUSH_PLACES: ReadonlyArray<readonly [string, string, string]> = [
+  ['the README', README, README_PUSH_LINE],
+  ['the Agents step', AGENTS_STEP, PUSH_LINE],
 ];
 
-const flat = (path: string): string => readFileSync(join(ROOT, path), 'utf8').replace(/\s+/g, ' ');
+const flat = (path: string): string =>
+  readFileSync(join(ROOT, path), 'utf8').replaceAll('<br>', ' ').replace(/\s+/g, ' ');
 
-describe('Goodboy has one sentence', () => {
-  it.each(SENTENCE_PLACES)('opens %s with the same sentence', (_name, path) => {
-    expect(flat(path)).toContain(SENTENCE);
+describe('Goodboy says what it does in one sentence', () => {
+  it.each(SENTENCE_PLACES)('opens %s with its sentence', (_name, path, sentence) => {
+    expect(flat(path)).toContain(sentence);
   });
 
-  it.each(PUSH_PLACES)('says in %s what Goodboy pushes', (_name, path) => {
-    expect(flat(path)).toContain(PUSH_LINE);
+  it.each(PUSH_PLACES)('says in %s what Goodboy pushes', (_name, path, line) => {
+    expect(flat(path)).toContain(line);
   });
 
-  it('says in the README that the app has no servers of ours', () => {
+  it('says in the README that Goodboy has no server', () => {
     expect(flat(README)).toContain(SERVERS_LINE);
   });
 
@@ -65,9 +70,12 @@ describe('Goodboy has one sentence', () => {
     expect(readFileSync(join(ROOT, 'SECURITY.md'), 'utf8')).toMatch(/^## Your data$/m);
   });
 
-  it('is one sentence of at most 20 words, with no unexplained acronym', () => {
-    expect(SENTENCE.split(/\s+/).length).toBeLessThanOrEqual(20);
-    expect(SENTENCE.split(/(?<=[.?!])\s+/)).toHaveLength(1);
-    expect(SENTENCE).not.toMatch(/\bADE\b/);
-  });
+  it.each([SENTENCE, README_SENTENCE])(
+    'keeps "%s" to one sentence of at most 20 words, with no unexplained acronym',
+    (sentence) => {
+      expect(sentence.split(/\s+/).length).toBeLessThanOrEqual(20);
+      expect(sentence.split(/(?<=[.?!])\s+/)).toHaveLength(1);
+      expect(sentence).not.toMatch(/\bADE\b/);
+    },
+  );
 });
