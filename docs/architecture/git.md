@@ -210,12 +210,16 @@ work in `person_write/tests.rs`.
 
 ## A folder is deleted only when nothing is lost
 
-Every delete of a worktree goes through `validate_removal_with` (`worktree/remove.rs`):
+The delete of a worktree goes through `validate_removal_with` (`worktree/remove.rs`):
 the clean up after a merge, Delete folder and branch, archive, unmount and the folder
 list of Workspace. It keeps the folder when its commit is on no branch, no tag and no
 online branch (`holds_commits_on_no_branch_with`), also after a confirmed delete. The
 backups under `refs/goodboy` do not count, they expire. It also asks the lease and the
 record of agents at work (`is_folder_held`).
+
+Clean up in Workspace moves a folder to the Trash instead (`trash_worktree_with`). Its
+rule is stricter: every commit must be online, and the copy keeps the git folder of the
+worktree. Temporary copies Goodboy makes for itself are deleted without this check.
 
 ## Diff file sides
 
