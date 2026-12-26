@@ -72,12 +72,9 @@ describe('the destination list', () => {
 
   it('finds Accounts by Providers, Integrations and its former names', () => {
     expect(destinationOf({ id: 'connections' }).label).toBe(NAMES.accounts);
-    expect(destinationOf({ id: 'connections' }).aliases).toEqual([
-      'Providers',
-      'Integrations',
-      'Connect',
-      'Connections',
-    ]);
+    expect(destinationOf({ id: 'connections' }).aliases).toEqual(
+      expect.arrayContaining(['Providers', 'Integrations', 'Connect', 'Connections', 'Sign in']),
+    );
   });
 
   it('keeps the former name Changelog searchable on What is new', () => {

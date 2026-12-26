@@ -175,7 +175,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 #### Find a setting
 
-**Search or run** (**⌘K**) finds any setting by its name, its old name or its help line. Settings has no search field of its own.
+**Search or run** (**⌘K**) finds any setting by its name, its old name, its help line or the words people use: "full access", "vs code", "start over". Settings has no search field of its own.
 
 - A result names the setting and its page. It opens the page and lights the row for a moment.
 - Searching Providers or Integrations finds **Go to Accounts**. Runs, Run defaults or Start as finds **Rules › Initiative**.

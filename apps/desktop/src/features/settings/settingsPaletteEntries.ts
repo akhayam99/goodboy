@@ -1,5 +1,6 @@
 import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
+import { ACCOUNT_WORDS } from '../../shared/navigation/accountWords';
 import { openConnection } from '../connections/openConnection';
 import type { PaletteEntry } from '../palette/types';
 import { WORKSPACE_SEARCH_PLACES } from '../workspace/workspaceSearchPlaces';
@@ -43,7 +44,7 @@ const connectionsEntry: PaletteEntry = {
   group: 'action',
   icon: CONCEPT_ICONS.connections,
   tag: 'Settings',
-  secondary: [NAMES.providers, 'Integrations'],
+  secondary: [NAMES.providers, 'Integrations', ...ACCOUNT_WORDS],
   run: () => openConnection({ focus: null }),
 };
 
@@ -80,7 +81,12 @@ const rowEntries = ({
       icon: CONCEPT_ICONS[page.scope === 'app' ? 'settings' : 'workspace'],
       tag: 'Setting',
       detail: settingRowPlace({ row }),
-      secondary: [...row.formerNames, row.help, ...(row.band === null ? [] : [row.band])],
+      secondary: [
+        ...row.formerNames,
+        ...row.words,
+        row.help,
+        ...(row.band === null ? [] : [row.band]),
+      ],
       run: () =>
         page.scope === 'app'
           ? open({ ...page, row: row.key })

@@ -11,6 +11,7 @@ import {
   TRANSCRIPTION_LANGUAGE_LABEL,
 } from './transcriptionLanguageHelp';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
+import { SETTING_WORDS } from './settingWords';
 import { SPEECH_LANGUAGE_HELP } from './speechLanguageHelp';
 import type { RulesSection } from '../workspace/rulesSection';
 import type { WorkspaceTab } from '../workspace/workspaceTab';
@@ -34,6 +35,7 @@ export type SettingRow = {
   readonly page: SettingRowPage;
   readonly band: string | null;
   readonly formerNames: ReadonlyArray<string>;
+  readonly words: ReadonlyArray<string>;
   readonly field: WorkspaceSettingField | null;
 };
 
@@ -50,6 +52,7 @@ type RowParams = {
 const row = ({ formerNames = [], field, ...entry }: RowParams): SettingRow => ({
   ...entry,
   formerNames: [...formerNames, ...formerNamesOf(entry.label)],
+  words: SETTING_WORDS[entry.key] ?? [],
   field: field ?? null,
 });
 

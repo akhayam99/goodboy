@@ -2,6 +2,7 @@ import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import type { ShortcutId } from '../keyboard/registry';
 import { NAMES, formerNamesOf } from '../utils/names';
+import { ACCOUNT_WORDS } from './accountWords';
 
 export type FootDestinationId = 'settings' | 'guide' | 'whatsNew';
 
@@ -212,7 +213,13 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     menuId: 'menu.connections',
     home: 'column',
     scope: 'workspace',
-    aliases: [NAMES.providers, NAMES.integrations, 'Connect', ...formerNamesOf(NAMES.accounts)],
+    aliases: [
+      NAMES.providers,
+      NAMES.integrations,
+      'Connect',
+      ...formerNamesOf(NAMES.accounts),
+      ...ACCOUNT_WORDS,
+    ],
     group: 'setup',
     meaning: 'Agents, calendar and tools you connected.',
   },

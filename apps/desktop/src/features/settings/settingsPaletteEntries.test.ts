@@ -123,7 +123,9 @@ describe('settingsPaletteEntries', () => {
       const connections = entries.find((candidate) => candidate.key === CONNECTIONS_SETTING_KEY);
 
       expect(connections?.label).toBe('Go to Accounts');
-      expect(connections?.secondary).toEqual(['Providers', 'Integrations']);
+      expect(connections?.secondary).toEqual(
+        expect.arrayContaining(['Providers', 'Integrations', 'Sign in', 'API key']),
+      );
       expect(entries.filter((entry) => /^(Providers|Integrations):/.test(entry.label))).toEqual([]);
     }
   });
