@@ -6,23 +6,25 @@ const NOW = new Date(2026, 11, 2, 11, 20, 40, 500).getTime();
 const TEXT = 'Merge ledger-core in 2 hours';
 
 describe('captureDraftOf', () => {
-  it('strikes the date words for a reminder', () => {
+  it('takes the date words out of a reminder', () => {
     const parsed = parseCapture({ text: TEXT, now: NOW });
-    const draft = captureDraftOf({ parsed, kindOverride: null, now: NOW });
-    expect(draft.kind).toBe('reminder');
-    expect(draft.text).toBe('Merge ledger-core');
-    expect(draft.struck).toEqual(['in 2 hours']);
+
+    expect(captureDraftOf({ parsed, dueAt: parsed.dueAt })).toMatchObject({
+      kind: 'reminder',
+      text: 'Merge ledger-core',
+      dueAt: parsed.dueAt,
+      spans: [{ start: 18, end: 28 }],
+    });
   });
 
-  it.each(['note', 'todo'] as const)(
-    'keeps the whole text when the type is changed to %s',
-    (kind) => {
-      const parsed = parseCapture({ text: TEXT, now: NOW });
-      const draft = captureDraftOf({ parsed, kindOverride: kind, now: NOW });
-      expect(draft.kind).toBe(kind);
-      expect(draft.text).toBe(TEXT);
-      expect(draft.struck).toEqual([]);
-      expect(draft.dueAt).toBeNull();
-    },
-  );
+  it('keeps the whole text when it is not a date', () => {
+    const parsed = parseCapture({ text: TEXT, now: NOW });
+
+    expect(captureDraftOf({ parsed, dueAt: null })).toMatchObject({
+      kind: 'todo',
+      text: TEXT,
+      dueAt: null,
+      spans: [],
+    });
+  });
 });

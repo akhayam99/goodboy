@@ -1,8 +1,10 @@
 import type { ReminderId, WorkspaceId } from '@goodboy/types';
+import type { NoteChoice } from '../../../features/capture/noteChoice';
 import type { NoteWords } from '../../../features/capture/noteWords';
 
 export type NoteDraft = Readonly<{
   text: string;
+  choice: NoteChoice;
   savedAt: number;
 }>;
 

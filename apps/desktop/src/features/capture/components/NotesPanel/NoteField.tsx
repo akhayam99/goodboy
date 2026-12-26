@@ -5,7 +5,7 @@ import { useDictationField } from '../../../../shared/hooks/useDictationField';
 
 type Props = Pick<
   ComponentProps<'textarea'>,
-  'aria-describedby' | 'aria-invalid' | 'onKeyDown' | 'placeholder' | 'rows'
+  'aria-describedby' | 'aria-invalid' | 'onKeyDown' | 'onScroll' | 'placeholder' | 'rows'
 > & {
   readonly fieldRef: Ref<HTMLTextAreaElement>;
   readonly label: string;

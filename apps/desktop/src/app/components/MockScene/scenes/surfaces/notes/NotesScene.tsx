@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { brandId, type ReminderId } from '@goodboy/types';
+import { NO_NOTE_CHOICE } from '../../../../../../features/capture/noteChoice';
 import { StageBoard } from '../../../../../../features/workspace/components/StageBoard';
 import { useAppStore, useSessions } from '../../../../../../store';
 import { useSceneClicks } from '../../audit/useSceneClicks';
@@ -28,7 +29,7 @@ export const NotesScene = ({ kind, text = '', entryId, press = NO_PRESS }: Props
     useAppStore.setState({ currentWorkspaceId: WORKSPACE_ID });
     store.setNoteDraft({
       workspaceId: WORKSPACE_ID,
-      draft: text === '' ? null : { text, savedAt: Date.now() },
+      draft: text === '' ? null : { text, choice: NO_NOTE_CHOICE, savedAt: Date.now() },
     });
     store.openNotes({
       entryId: entryId === undefined ? null : brandId<ReminderId>({ value: entryId }),

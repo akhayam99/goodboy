@@ -320,13 +320,14 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 
 [More on transcription](docs/features/transcription.md)
 
-<a id="the-pen"></a><a id="find-a-note"></a><a id="your-notes"></a><a id="an-open-note"></a><a id="your-list"></a><a id="reminders"></a>
+<a id="the-pen"></a><a id="what-it-understood"></a><a id="find-a-note"></a><a id="your-notes"></a><a id="an-open-note"></a><a id="your-list"></a><a id="reminders"></a>
 
 ## Notes and reminders
 
 Write a note from the top bar, and find it again in the same box.
 
 - **The pen**: The pen sits right of the search in the top bar and opens your notes, with one box to write and to find.
+- **What it understood**: The words that make the date are lit in the text, and the day and the hour show under it before you save.
 - **Find a note**: Type in the same box, and what you already wrote about it shows below, also from inside a long note.
 - **Your notes**: With the box empty you see your notes: Late, Today, Later, Notes and what is done.
 - **An open note**: Press a note to read all of it in the same place and change it, and it saves while you type.

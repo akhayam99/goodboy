@@ -211,7 +211,11 @@ describe('leaving a note', () => {
 });
 
 describe('the text in the box', () => {
-  const draft = { text: 'half a thought', savedAt: 5 };
+  const draft = {
+    text: 'half a thought',
+    choice: { day: 5, minutes: 540, isOff: false },
+    savedAt: 5,
+  };
 
   it('is there after a restart, and gone once it is taken away', async () => {
     store().setNoteDraft({ workspaceId, draft });

@@ -50,6 +50,7 @@ export const NoteList = ({ workspaceId, entries, now, isLoaded }: Props) => {
               <Button
                 variant="quiet"
                 size="xs"
+                isFlush
                 onClick={() =>
                   void useAppStore.getState().snoozeCaptures({
                     workspaceId,
@@ -97,10 +98,11 @@ export const NoteList = ({ workspaceId, entries, now, isLoaded }: Props) => {
       )}
       {done.length === 0 ? null : (
         <section aria-label="Done" data-note-section="done" className="flex min-w-0 flex-col">
-          <div className="flex h-8 items-center pl-1">
+          <div className="flex h-8 items-center pl-4">
             <Button
               variant="quiet"
               size="xs"
+              isFlush
               aria-expanded={opened.isDone}
               onClick={() => setOpened((current) => ({ ...current, isDone: !current.isDone }))}
             >

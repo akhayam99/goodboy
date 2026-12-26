@@ -11,24 +11,10 @@ export type CaptureSavedMessage = Readonly<{
   message: string;
 }>;
 
-const savedTitleOf = ({ entry, now }: Params): string => {
-  switch (entry.kind) {
-    case 'todo':
-      return 'Saved as a todo';
-    case 'note':
-      return 'Saved as a note';
-    case 'reminder':
-      return entry.dueAt === null
-        ? 'Saved as a reminder'
-        : `Saved as a reminder for ${captureWhenOf({ at: entry.dueAt, now })}`;
-    default: {
-      const unreachable: never = entry.kind;
-      return unreachable;
-    }
-  }
-};
-
 export const captureSavedMessageOf = ({ entry, now }: Params): CaptureSavedMessage => ({
-  title: savedTitleOf({ entry, now }),
+  title:
+    entry.dueAt === null
+      ? 'Saved in Notes'
+      : `Reminds you ${captureWhenOf({ at: entry.dueAt, now, isInSentence: true })}`,
   message: entry.text,
 });

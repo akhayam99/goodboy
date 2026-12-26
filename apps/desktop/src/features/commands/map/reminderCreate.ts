@@ -3,7 +3,7 @@ import { captureAddCommand } from './captureAddCommand';
 
 export const REMINDER_CREATE: AnyVoiceCommand = captureAddCommand({
   id: 'reminder.create',
-  kindOverride: 'reminder',
+  isReminder: true,
   verb: 'Set a reminder',
   empty: 'Say what to be reminded of, and when.',
   phrases: {

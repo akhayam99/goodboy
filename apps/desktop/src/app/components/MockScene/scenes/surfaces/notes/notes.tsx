@@ -7,6 +7,7 @@ export const NOTES_SCENES = {
   'notes-life': () => <NotesScene kind="life" />,
   'notes-empty': () => <NotesScene kind="empty" />,
   'notes-write': () => <NotesScene kind="day" text="Call Robin about ledger-core tomorrow at 9" />,
+  'notes-correct': () => <NotesScene kind="day" text="call the bank at 5" press={['Day']} />,
   'notes-find': () => <NotesScene kind="life" text="settlement" />,
   'notes-open': () => <NotesScene kind="day" entryId="scene-note-mara" press={['Later']} />,
   'notes-long': () => <NotesScene kind="life" entryId={LONG_NOTE_ID} />,

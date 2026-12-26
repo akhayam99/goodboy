@@ -454,6 +454,12 @@
           "also": "pen"
         },
         {
+          "title": "What it understood",
+          "text": "The words that make a date are lit in the text, and one press changes the day or the hour.",
+          "group": "Notes and reminders",
+          "also": "reminder date"
+        },
+        {
           "title": "Find a note",
           "text": "Type in the same box, and what you already wrote about it shows below.",
           "group": "Notes and reminders",

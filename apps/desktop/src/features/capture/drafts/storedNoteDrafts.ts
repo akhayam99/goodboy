@@ -2,6 +2,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 import { STORAGE_PREFIXES } from '../../../shared/lib/storage-keys';
 import { storedText } from '../../../shared/lib/storedText';
+import { NO_NOTE_CHOICE, type NoteChoice } from '../noteChoice';
 import type { NoteDraft } from '../../../store/slices/notes/state';
 
 type WorkspaceParams = {
@@ -23,6 +24,22 @@ type RawParams = {
 const prefixOf = ({ workspaceId }: WorkspaceParams): string =>
   `${STORAGE_PREFIXES.noteDraft}${workspaceId}:`;
 
+type ValueParams = {
+  readonly value: unknown;
+};
+
+const numberOrNull = ({ value }: ValueParams): number | null =>
+  typeof value === 'number' ? value : null;
+
+const storedChoiceOf = ({ value }: ValueParams): NoteChoice =>
+  isRecord(value)
+    ? {
+        day: numberOrNull({ value: value['day'] }),
+        minutes: numberOrNull({ value: value['minutes'] }),
+        isOff: value['isOff'] === true,
+      }
+    : NO_NOTE_CHOICE;
+
 const storedDraftOf = ({ raw }: RawParams): NoteDraft | null => {
   if (raw === '') {
     return null;
@@ -33,7 +50,11 @@ const storedDraftOf = ({ raw }: RawParams): NoteDraft | null => {
       return null;
     }
     const savedAt = value['savedAt'];
-    return { text: value['text'], savedAt: typeof savedAt === 'number' ? savedAt : 0 };
+    return {
+      text: value['text'],
+      choice: storedChoiceOf({ value: value['choice'] }),
+      savedAt: typeof savedAt === 'number' ? savedAt : 0,
+    };
   } catch {
     return null;
   }

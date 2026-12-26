@@ -7,8 +7,15 @@ type Props = {
 };
 
 export const NoteMore = ({ count, what, onShow }: Props) => (
-  <div className="flex h-8 items-center pl-8">
-    <Button variant="quiet" size="xs" aria-label={`Show ${count} more ${what}`} onClick={onShow}>
+  <div className="flex h-8 items-center gap-tight px-2">
+    <span aria-hidden className="w-6 shrink-0" />
+    <Button
+      variant="quiet"
+      size="xs"
+      isFlush
+      aria-label={`Show ${count} more ${what}`}
+      onClick={onShow}
+    >
       {count} more
     </Button>
   </div>

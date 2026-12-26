@@ -33,6 +33,7 @@ export const NoteWaits = ({ entry, now }: Props) => {
       <Button
         variant="quiet"
         size="xs"
+        isFlush
         onClick={() =>
           void useAppStore.getState().scheduleCapture({
             workspaceId: entry.workspaceId,

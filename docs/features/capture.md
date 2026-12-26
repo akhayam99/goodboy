@@ -10,9 +10,19 @@ Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS). Type and press **En
 
 - **⇧↵** adds a line, and a paste keeps its lines. The first line is the title.
 - What you typed stays when you close the box, change page or restart Goodboy. It goes only when it is saved.
-- A date makes it a reminder. English and Italian both work: "tomorrow at 9", "in 2 hours", "domani alle 9", "il 4 febbraio".
+- A date makes it a reminder. English and Italian both work: "tomorrow at 9", "in 2 hours", "domani alle 9", "il 4 febbraio". See [what it understood](#what-it-understood).
 - **@** links an event of today and **#** links a repo. During a call you joined from Goodboy, a new note links to that meeting, and the **×** on its chip turns the link off.
 - If the save fails, the box keeps your text and says why.
+
+### What it understood
+
+The words that make the date are lit in the text, and the day and the hour show under it before you save.
+
+- Press the day or the hour to change it. **Not a date** keeps your words as you wrote them.
+- "At 5" can be two hours, so the other one is a press away. From 1 to 7 on another day it takes the afternoon.
+- An hour that has passed today becomes tomorrow, and a line says so.
+- Words that only look like a date stay words: "version 2.5", "the friday demo", "last friday". When two days are named, it picks none.
+- Only the first line is read. "Every Monday" reminds you once, on the next Monday.
 
 ### Find a note
 
@@ -60,7 +70,7 @@ This part is for contributors and agents who change the feature.
 - Kinds: a new note is a `todo` with no date and a `reminder` with one. Older rows of kind `note` and the notes of a meeting stay as they are and look the same. `captureAtOf` gives the time a row waits for, whatever its kind: the later of `due_at` and `snoozed_until`, where a stored `0` means not moved.
 - Two windows: each write is announced through `announceCaptureChange`, and the other window loads that workspace again. `saveCaptureWords` writes only when the stored words are still the ones the edit started from (`replaceReminderWords`).
 - What is typed: `apps/desktop/src/store/slices/notes/` holds the panel, the draft of the box and the open edits. Both are also kept in local storage, a draft per workspace and window. `loadNoteDraft` takes over the draft of a window that is no longer open.
-- The words: `parseCapture` in `apps/desktop/src/features/capture/parse/` reads the first line with one captured `now`. `captureDraftOf` builds what is saved, and `captureLinksOf` matches `@` and `#` words to today's events and the workspace repos.
+- The words: `parseCapture` in `apps/desktop/src/features/capture/parse/` reads the first line with the `now` of the last key. It gives the time and the places of the words it read, so `NoteMirror` lights the words that are cut from the saved text. `scanCapture` holds what is not a date. `noteDueOf` puts what you pressed over what you wrote, `captureDraftOf` builds what is saved, voice included, and `captureLinksOf` matches `@` and `#` words to today's events and the workspace repos.
 - The panel: `PenButton` in `apps/desktop/src/app/components/AppTopBar/` loads `NotesPanel` on first open. `noteSectionsOf` makes the sections, `noteHitsOf` the search, and `NoteRows` draws only the rows in view. The row menu is `CAPTURE_LINE_KIND` in `apps/desktop/src/features/actions/kinds/captureLine.ts`. The shortcut is `capture.open`, see [Keyboard](keyboard.md).
 - Your list: a `column` page named `yourList` in `packages/ui/src/frameGeometry.ts`, opened as the `yourList` studio. `railPlaceOf` keeps the Calendar door lit on it. `yourListSectionsOf` makes the sections.
 - One count: `dueCapturesOf` is the only list of due reminders, and `dueNotesOf` splits it into late and due today. `useDueReminders` feeds the Needs you cards, the Board lane count and the number beside **Your list**.
