@@ -1,0 +1,218 @@
+.levelsShell {
+  padding-block: 64px;
+}
+
+.levelsShell,
+.levelsBoard {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.levelsPick {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--raise);
+}
+
+.levelsPick::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 24px) / 5);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.1);
+  transform: translateX(calc(var(--pick) * (100% + 4px)));
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.levelsOption {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--t3);
+  transition:
+    background 0.2s ease-out,
+    color 0.2s ease-out;
+}
+
+.levelsOption:hover {
+  color: var(--t1);
+  transition: none;
+}
+
+.levelsOption[aria-selected='true'] {
+  color: var(--t1);
+}
+
+.levelsNumber {
+  font: 500 16px/20px var(--sans);
+}
+
+.levelsName {
+  display: none;
+}
+
+.levelsPanel {
+  display: grid;
+  gap: 16px;
+}
+
+.levelsText {
+  font: 500 18px/26px var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--t1);
+  text-wrap: pretty;
+}
+
+.levelsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  font: 400 15px/22px var(--sans);
+}
+
+.levelsRow dt {
+  color: var(--t2);
+}
+
+.levelsRow dd {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--t3);
+}
+
+.levelsRow dd::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--t4);
+  transition: background 0.2s ease-out;
+}
+
+.levelsRow[data-answer='ask'] dd,
+.levelsRow[data-answer='unsure'] dd,
+.levelsRow[data-answer='you'] dd {
+  color: var(--t1);
+}
+
+.levelsRow[data-answer='ask'] dd::before {
+  background: var(--needs-you);
+  box-shadow: none;
+}
+
+.levelsRow[data-answer='unsure'] dd::before {
+  box-shadow: inset 0 0 0 1.5px var(--needs-you);
+}
+
+.levelsRow[data-answer='you'] dd::before {
+  background: var(--t1);
+  box-shadow: none;
+}
+
+@media (min-width: 760px) {
+  .levelsShell {
+    gap: 56px;
+    padding-block: 0;
+  }
+
+  .levelsBoard {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: stretch;
+    gap: 0;
+    padding: 12px;
+    border-radius: 28px;
+    background: var(--raise);
+  }
+
+  .levelsPanel {
+    align-content: center;
+    gap: 24px;
+    padding: 40px 44px;
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  .levelsText {
+    font-size: 22px;
+    line-height: 30px;
+    letter-spacing: -0.025em;
+  }
+
+  .levelsPick {
+    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 20px 20px 20px 8px;
+    border-radius: 0;
+    background: none;
+  }
+
+  .levelsPick::before {
+    inset: auto 20px auto 8px;
+    top: 50%;
+    width: auto;
+    height: 64px;
+    border-radius: 16px;
+    transform: translateY(calc(-168px + var(--pick) * 68px));
+  }
+
+  .levelsOption {
+    grid-template-columns: 28px minmax(0, 1fr);
+    justify-items: start;
+    min-height: 64px;
+    padding: 0 20px;
+  }
+
+  .levelsName {
+    display: block;
+    font: 600 19px/26px var(--sans);
+    letter-spacing: -0.025em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .levelsText,
+  .levelsRow dd {
+    animation: level-swap 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .levelsRow:nth-child(2) dd {
+    animation-delay: 0.04s;
+  }
+
+  .levelsRow:nth-child(3) dd {
+    animation-delay: 0.08s;
+  }
+
+  .levelsRow:nth-child(4) dd {
+    animation-delay: 0.12s;
+  }
+
+  .levelsRow:nth-child(5) dd {
+    animation-delay: 0.16s;
+  }
+}
+
+@keyframes level-swap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

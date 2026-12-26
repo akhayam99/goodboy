@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ import {
   recordFigure,
 } from './lib/figures.mjs';
 import { frozenClockSource } from './lib/frozenClock.mjs';
-import { hasReadError, healReads } from './lib/glassHeal.mjs';
+import { countLoading, hasReadError, healReads } from './lib/glassHeal.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIRECTORY = resolve(
@@ -20,15 +20,16 @@ const OUT_DIRECTORY = resolve(
 );
 
 const THEMES = ['dark', 'light'];
+const BOOT_ATTEMPTS = 160;
 
 const STAGE = {
   dark: {
-    gradient: 'linear-gradient(160deg, #173239 0%, #101b1f 46%, #0b0e11 100%)',
+    gradient: 'linear-gradient(160deg, #3a485c 0%, #232d3b 46%, #161d27 100%)',
     line: 'rgb(255 255 255 / 0.06)',
     edge: 'rgb(255 255 255 / 0.1)',
   },
   light: {
-    gradient: 'linear-gradient(160deg, #dde7e9 0%, #e8eef0 46%, #f1f4f6 100%)',
+    gradient: 'linear-gradient(160deg, #d3dce8 0%, #e2e8f0 46%, #edf1f6 100%)',
     line: 'rgb(16 17 19 / 0.06)',
     edge: 'rgb(16 17 19 / 0.1)',
   },
@@ -36,7 +37,7 @@ const STAGE = {
 
 const USAGE = `usage: node scripts/feature-shots.mjs --scene <key&params> --out <name>
   [--selector <css>] [--clip x,y,w,h] [--window 1280x800] [--pad 24]
-  [--scale 3] [--wait 5000] [--frame-pad 40] [--themes dark,light]
+  [--scale 3] [--wait 5000] [--frame-pad 12] [--themes dark,light]
   [--click "Text one,Text two"] [--scroll <css>] [--hover <css>] [--version x.y.z]
   [--base http://localhost:5230] [--out-dir <folder>] [--frozen-at 2026-11-05T16:00:00]
        node scripts/feature-shots.mjs --scene <key&params> --probe <css> [--window 1280x800]`;
@@ -65,7 +66,7 @@ const parseArgs = (argv) => {
     pad: Number(args.pad ?? 24),
     scale: Number(args.scale ?? 3),
     wait: Number(args.wait ?? 5000),
-    framePad: Number(args['frame-pad'] ?? 40),
+    framePad: Number(args['frame-pad'] ?? 12),
     click: args.click ? args.click.split(',') : [],
     hover: args.hover ?? null,
     scroll: args.scroll ?? null,
@@ -79,8 +80,21 @@ const parseArgs = (argv) => {
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
+const portOf = async ({ profile }) => {
+  const portFile = join(profile, 'DevToolsActivePort');
+  for (let attempt = 0; attempt < 150; attempt += 1) {
+    if (existsSync(portFile)) {
+      const port = Number(readFileSync(portFile, 'utf8').split('\n')[0]);
+      if (port > 0) {
+        return port;
+      }
+    }
+    await sleep(200);
+  }
+  throw new Error('Chrome did not open a devtools port');
+};
+
 const openChrome = async ({ width, height }) => {
-  const port = 9400 + Math.floor(Math.random() * 500);
   const profile = mkdtempSync(join(tmpdir(), 'feature-shots-'));
   const chrome = spawn(
     chromePathOf(),
@@ -90,7 +104,7 @@ const openChrome = async ({ width, height }) => {
       '--no-sandbox',
       '--hide-scrollbars',
       '--disable-site-isolation-trials',
-      `--remote-debugging-port=${port}`,
+      '--remote-debugging-port=0',
       `--user-data-dir=${profile}`,
       `--window-size=${width},${height}`,
       'about:blank',
@@ -104,8 +118,10 @@ const openChrome = async ({ width, height }) => {
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   };
   try {
+    const port = await portOf({ profile });
     const send = await connect({ port });
-    return { send, close };
+    const openTab = () => openPage({ port });
+    return { send, openTab, close };
   } catch (error) {
     close();
     throw error;
@@ -125,6 +141,16 @@ const connect = async ({ port }) => {
   if (!page) {
     throw new Error('no page target');
   }
+  return attach({ page });
+};
+
+const openPage = async ({ port }) => {
+  const address = `http://127.0.0.1:${port}/json/new?about:blank`;
+  const page = await (await fetch(address, { method: 'PUT' })).json();
+  return attach({ page });
+};
+
+const attach = async ({ page }) => {
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((done, fail) => {
     socket.addEventListener('open', done);
@@ -186,7 +212,9 @@ function scrollToTop({ selector }) {
 }
 
 function clickText(text) {
-  const targets = [...this.querySelectorAll('button, [role="tab"], [role="menuitem"], [role="button"], a')];
+  const targets = [
+    ...this.querySelectorAll('button, [role="tab"], [role="menuitem"], [role="button"], a'),
+  ];
   const target = targets.find(
     (element) =>
       (element.textContent ?? '').trim().startsWith(text) ||
@@ -212,6 +240,20 @@ function describeMatches(selector) {
   });
 }
 
+const BOOTED =
+  "document.readyState === 'complete' && document.getElementById('boot-shell') === null && document.body.innerText.trim() !== ''";
+
+const waitForBoot = async ({ send, url }) => {
+  for (let attempt = 0; attempt < BOOT_ATTEMPTS; attempt += 1) {
+    const booted = await send('Runtime.evaluate', { expression: BOOTED, returnByValue: true });
+    if (booted.result?.result?.value === true) {
+      return;
+    }
+    await sleep(250);
+  }
+  throw new Error(`the app did not start in ${url}`);
+};
+
 const captureScene = async ({ send, options, theme }) => {
   await send('Emulation.setDeviceMetricsOverride', {
     width: options.width,
@@ -227,6 +269,7 @@ const captureScene = async ({ send, options, theme }) => {
   }
   const url = `${options.base}/?scene=${options.scene}&theme=${theme}`;
   await send('Page.navigate', { url });
+  await waitForBoot({ send, url });
   await sleep(options.wait);
   await healReads({ send });
   for (const text of options.click) {
@@ -278,6 +321,9 @@ const captureScene = async ({ send, options, theme }) => {
     box = options.clip ?? [0, 0, options.width, options.height];
   }
   const [x, y, w, h] = box.map(Math.round);
+  if ((await countLoading({ send, box: [x, y, w, h] })) > 0) {
+    throw new Error(`a part of the picture is still loading in ${url}`);
+  }
   const shot = await send('Page.captureScreenshot', {
     format: 'png',
     clip: { x, y, width: w, height: h, scale: options.scale },
@@ -320,11 +366,12 @@ html,body{margin:0;background:transparent}
 </style></head><body><div class="stage"><div class="view"><img src="data:image/png;base64,${png}"></div></div></body></html>`;
 };
 
-const composeFrame = async ({ send, capture, options, theme, workDirectory }) => {
+const composeFrame = async ({ openTab, capture, options, theme, workDirectory }) => {
   const frameWidth = capture.width + options.framePad * 2;
   const frameHeight = capture.height + options.framePad * 2;
   const htmlPath = join(workDirectory, `${theme}.html`);
   writeFileSync(htmlPath, frameHtml({ ...capture, framePad: options.framePad, theme }));
+  const send = await openTab();
   await send('Emulation.setDeviceMetricsOverride', {
     width: frameWidth,
     height: frameHeight,
@@ -338,7 +385,7 @@ const composeFrame = async ({ send, capture, options, theme, workDirectory }) =>
     format: 'png',
     clip: { x: 0, y: 0, width: frameWidth, height: frameHeight, scale: 1 },
   });
-  await send('Emulation.setDefaultBackgroundColorOverride', {});
+  await send('Page.close');
   if (!shot.result?.data) {
     throw new Error(`frame failed ${JSON.stringify(shot.error ?? {})}`);
   }
@@ -372,7 +419,7 @@ const main = async () => {
     console.error('feature-shots: timeout');
     chrome.close();
     process.exit(1);
-  }, 120000);
+  }, 240000);
   try {
     if (options.probe) {
       await probeScene({ send: chrome.send, options });
@@ -381,7 +428,7 @@ const main = async () => {
     for (const theme of options.themes) {
       const capture = await captureScene({ send: chrome.send, options, theme });
       const { outPath, pixels, frameWidth } = await composeFrame({
-        send: chrome.send,
+        openTab: chrome.openTab,
         capture,
         options,
         theme,

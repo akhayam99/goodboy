@@ -10,8 +10,8 @@ export const AdeIntro = () => (
       </h2>
       <div className="adeIntroText">
         <p className="homeLead" data-reveal="">
-          An agentic development environment runs several coding agents at once, each in its own
-          copy of the code. You review their work before it merges.
+          An agentic development environment runs several coding agents at once, with a separate
+          copy of the code for each task. You review their work before it merges.
         </p>
         <p className="homeLead" data-reveal="">
           An editor is enough while you write the code yourself. You need an ADE once several agents

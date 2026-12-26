@@ -1,0 +1,49 @@
+.problemShell {
+  display: grid;
+  gap: 24px;
+  padding-block: 72px;
+}
+
+.sectionTitle .problemWord {
+  display: inline;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.problemPair {
+  display: grid;
+  gap: 20px;
+}
+
+.problemPair p {
+  font: 450 20px/30px var(--sans);
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+}
+
+.problemBefore {
+  color: var(--t3);
+}
+
+.problemAfter {
+  color: var(--t1);
+}
+
+@media (min-width: 760px) {
+  .problemShell {
+    gap: 48px;
+    padding-block: 144px 128px;
+  }
+
+  .problemPair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 72px;
+  }
+
+  .problemPair p {
+    max-width: 520px;
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+  }
+}

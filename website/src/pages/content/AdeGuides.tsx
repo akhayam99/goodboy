@@ -7,7 +7,7 @@ export const AdeGuides = () => (
     <div className="prose">
       <h2 id="ade-guides">{ADE_GUIDE.guides.heading}</h2>
       <p>{ADE_GUIDE.guides.intro}</p>
-      <GuideLinkList guides={GUIDES} />
+      <GuideLinkList guides={GUIDES} isTitleOnly />
     </div>
   </section>
 );

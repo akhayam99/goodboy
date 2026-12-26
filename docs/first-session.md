@@ -11,7 +11,7 @@ Go from install to a merged pull request in one session. The steps use Harborlin
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-light.webp" alt="The Workspace step of setup: a drop area for a folder, ~/Code and ~/Documents, Clone it, Start from scratch and Choose folder">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### 2. Write the ask
 
@@ -19,14 +19,14 @@ Press ⌘N. On the New session page, write the goal in your own words, such as "
 
 ### 3. Watch it on the board
 
-The Board shows every session in five lanes: **Open**, **Running**, **In review**, **Done** and **Archive**. Your session sits in the lane that matches what is happening in it. When an agent needs an answer or an OK, the card turns yellow, moves to the top of **Running** and says why. Press ⌥⌘↓ to jump to the next session that needs you.
+The Board shows every session in four lanes: **Open**, **Running**, **In review** and **Done**, which also holds the **Archive** row. Your session sits in the lane that matches what is happening in it. When an agent needs an answer or an OK, the card turns yellow, moves to the top of **Running** and says why. Press ⌥⌘↓ to jump to the next session that needs you.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-light.webp" alt="The Harborline board in five lanes: Open, Running with two sessions waiting on a question, In review, Done and Archive">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-light.webp" alt="The Harborline board in four lanes: Open, Running with two sessions waiting on a question, In review and Done with the Archive row">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### 4. Review in place
 
@@ -37,7 +37,7 @@ When the work is ready, Next in the session offers **Open a pull request for hl/
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Review tab of the Branch page for pull request 318 with its comments grouped by state">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### 5. Merge from the session
 
@@ -48,7 +48,7 @@ Press **Push** in the Branch header. A short confirm counts the fixes, replies a
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The Branch header with Push, and a confirm that counts the fixes and replies to send">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Next
 

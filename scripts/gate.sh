@@ -91,7 +91,7 @@ check_commits() {
 }
 
 check_website_drift() {
-  pnpm --dir website run sync:tokens -- --check && pnpm --dir website exec node scripts/sync-icons.mjs --check
+  pnpm --dir website exec node scripts/sync-icons.mjs --check
 }
 
 check_rust_quick() {

@@ -15,7 +15,7 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
       'The site collects usage data automatically when you visit: the pages you open, number of users, session statistics and the data that tracking tools such as cookies produce. Server logs kept for operation and maintenance may include IP addresses.',
       'Without your consent, the site counts page views with the Vercel Web Analytics counter, which sets no cookie and tells visits apart with a hash made from the request that resets every day. The mock-data demo at demo.getgoodboy.dev does the same.',
       'With your consent, the site also loads Google Tag Manager and Google Analytics 4, which set cookies and collect usage data. If you refuse or do not answer, nothing from Google loads.',
-      `If you write to ${SITE.controller.email}, your email address and your message are used to answer you.`,
+      `If you write to ${SITE.controller.email} or ${SITE.contact}, your email address and your message are used to answer you.`,
     ],
   },
   {
@@ -42,8 +42,8 @@ export const PRIVACY_SECTIONS: readonly LegalSection[] = [
     items: [
       'Vercel Inc. (United States) hosts the site and provides the cookieless visit counter. It processes usage data as described in Vercel privacy policy.',
       'GitHub, Inc. (United States) hosts the download files and the pictures of the docs pages. The home page asks GitHub for the links of the newest version when it opens, and a docs page loads its pictures from there. Both happen whatever you choose on the banner, and GitHub receives your IP address and the browser details that come with any request.',
-      `Plus Five Five, Inc. (United States) provides Resend, which receives and stores the messages you send to ${SITE.controller.email}. It processes your email address, the content of your message with any attachments, and delivery details such as the recipient and the time.`,
-      `Google also provides Gmail, where a copy of each message to ${SITE.controller.email} arrives with its attachments. Vercel runs the step that forwards the copy.`,
+      `Plus Five Five, Inc. (United States) provides Resend, which receives and stores the messages you send to ${SITE.controller.email} or ${SITE.contact}. It processes your email address, the content of your message with any attachments, and delivery details such as the recipient and the time.`,
+      `Google also provides Gmail, where a copy of each of those messages arrives with its attachments. Vercel runs the step that forwards the copy.`,
       'Google Ireland Limited (Ireland) provides Google Tag Manager, to manage tags and scripts, and Google Analytics 4, to analyze traffic and behavior. They process usage data, number of users, session statistics and tracking tools, and only after you accept. Google deletes IP addresses before the data is recorded in a data center, and it may use the data to contextualize and personalize ads in its own advertising network.',
     ],
   },

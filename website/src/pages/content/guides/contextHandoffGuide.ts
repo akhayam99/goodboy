@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -103,7 +102,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
       paragraphs: [
         'Goodboy keeps the goal, the decisions and the running summary with the session, not with one agent. Each workflow step starts from a short brief, whichever provider runs it.',
       ],
-      figure: GUIDE_CAPTURES.context,
+      figure: 'context',
       items: [
         {
           id: 'decisions',

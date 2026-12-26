@@ -23,6 +23,9 @@ export const foldRowOf = ({ fold, graph }: Params): SpineRowData => {
   const rows = fold.rowKeys.flatMap((key) => graph.rowByKey.get(key) ?? []);
   const counts = foldCountsOf({ rows });
   const name = countWordOf({ count: fold.agentCount, noun: 'agent' });
+  const numbers = rows
+    .map(({ number }) => number)
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const files = rows.reduce((total, row) => total + row.story.made.changedFileCount, 0);
   return {
     id: fold.key,
@@ -32,7 +35,7 @@ export const foldRowOf = ({ fold, graph }: Params): SpineRowData => {
     isSettled: true,
     number: '',
     stateWord: counts.map(({ text }) => text).join(', '),
-    title: name,
+    title: `${name}, ${numbers[0] ?? ''} to ${numbers.at(-1) ?? ''}`,
     mark: (
       <AgentRowNode state="stopped" ring={RING}>
         <Layers size={ICON_SIZE.row} aria-hidden />
