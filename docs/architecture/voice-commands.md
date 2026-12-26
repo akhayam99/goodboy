@@ -327,7 +327,9 @@ keeps them stable.
 - **`isUntrusted`** marks a read of text that came from outside: a check log,
   a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
   `look.transcript`, `look.page`, `look.diff`). After one of them, the loop asks
-  for a yes before every write.
+  for a yes before every write. The one exception is `canRunAfterOutsideText`,
+  set on the theme, the glass look and the zoom commands only.
+  `commandMap.confirmGate.test.ts` lists them.
 - **`hasOutsideTitle`** marks a read that found a title somebody else may have
   written: `look.pullRequest`, `look.session`, `look.tasks` and `look.calendar`
   when they return a pull request, a task or an event. Those titles and the

@@ -19,6 +19,7 @@ export const THEME_SET: AnyVoiceCommand = commandFromStoreWrite<ThemeArgs>({
     args: { theme: { kind: 'choice', choices: THEME_CHOICES } },
     effect: 'write',
     risk: 'reversible',
+    canRunAfterOutsideText: true,
     undo: { inverse: 'theme.set' },
     phrases: {
       it: ['modalità scura', 'passa al tema chiaro', 'tema scuro'],

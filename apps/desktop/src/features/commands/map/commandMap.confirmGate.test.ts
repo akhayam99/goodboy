@@ -90,3 +90,20 @@ describe('every confirm command of the map', () => {
     expect(leaks).toEqual([]);
   });
 });
+
+describe('the commands that never ask after a read of outside text', () => {
+  it('are the theme, the glass look and the zoom, each with a way back', () => {
+    const free = commandMap.filter((command) => command.canRunAfterOutsideText !== undefined);
+
+    expect(free.map((command) => command.id).sort()).toEqual([
+      'theme.set',
+      'window.translucent',
+      'zoom.in',
+      'zoom.out',
+      'zoom.reset',
+      'zoom.set',
+    ]);
+    expect(free.every((command) => riskOf({ command }) === 'reversible')).toBe(true);
+    expect(free.every((command) => typeof command.undo === 'object')).toBe(true);
+  });
+});
