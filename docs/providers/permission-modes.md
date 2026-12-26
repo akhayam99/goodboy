@@ -286,8 +286,11 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
 
 ## Default mode
 
-- Every workspace starts on Full access (`workspaces.default_permission_mode`),
-  written when the workspace is created (`NEW_WORKSPACE_PERMISSION_MODE`)
+- A new workspace writes the mode picked in `NewWorkspaceForm`
+  (`workspaces.default_permission_mode`), preselected on Full access
+  (`NEW_WORKSPACE_PERMISSION_MODE`). `createWorkspaceWithFolders`, `addWorkspace`,
+  `createWorkspace` and `createNewProject` take it as `defaultPermissionMode` and
+  write Full access when no mode is given. A reconnected workspace keeps its own
 - A read with no workspace, no default or an unknown mode falls back to Ask first
   (`FAIL_CLOSED_PERMISSION_MODE`), resolved per provider through `resolveModeFor`,
   never to Full access

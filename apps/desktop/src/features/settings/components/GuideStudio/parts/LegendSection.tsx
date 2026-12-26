@@ -1,5 +1,5 @@
 import { tintClasses } from '@goodboy/ui';
-import { MODE_COPY, PICKER_MODES } from '../../../../permissions/modeCopy';
+import { MODE_COPY, PICKER_MODES } from '../../../../../shared/copy/modeCopy';
 import { contextUsageTone } from '../../../../session/contextUsageTone';
 import { LegendaGrid } from './LegendaGrid';
 import { LegendBlock } from './LegendBlock';

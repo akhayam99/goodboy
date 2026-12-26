@@ -95,6 +95,18 @@ const readyStatus = ({ args }: PrepareArgs) => ({
 const acmeRows = () =>
   countOf({ sql: 'SELECT COUNT(*) AS count FROM workspaces WHERE id = ?', params: [ACME] });
 
+type StoredModeParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const storedModeOf = async ({ workspaceId }: StoredModeParams): Promise<string | undefined> =>
+  (
+    await rowsOf<{ readonly default_permission_mode: string }>({
+      sql: 'SELECT default_permission_mode FROM workspaces WHERE id = ?',
+      params: [workspaceId],
+    })
+  )[0]?.default_permission_mode;
+
 const seedNorthwind = async () => {
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace: northwind });
@@ -159,6 +171,56 @@ describe('createWorkspaceWithFolders', () => {
     expect(
       useAppStore.getState().projects.filter((project) => project.workspaceId === ACME),
     ).toHaveLength(2);
+  });
+
+  it('stores Full access when no permission is picked', async () => {
+    const created = await useAppStore.getState().createWorkspaceWithFolders({
+      workspaceId: ACME,
+      name: 'Acme web',
+      folders: [{ kind: 'repository', rootPath: '/Users/me/Code/acme-web', defaultBranch: 'main' }],
+      moves: [],
+    });
+
+    expect(created.workspace.defaultPermissionMode).toBe('bypassPermissions');
+    expect(await storedModeOf({ workspaceId: ACME })).toBe('bypassPermissions');
+  });
+
+  it('stores the picked permission, and a new pick on a retry that finds the workspace made', async () => {
+    const request = {
+      workspaceId: ACME,
+      name: 'Acme web',
+      folders: [{ kind: 'repository', rootPath: '/Users/me/Code/acme-web', defaultBranch: 'main' }],
+      moves: [],
+      defaultPermissionMode: 'default',
+    } satisfies CreateWorkspaceWithFoldersParams;
+    const created = await useAppStore.getState().createWorkspaceWithFolders(request);
+
+    expect(created.workspace.defaultPermissionMode).toBe('default');
+    expect(await storedModeOf({ workspaceId: ACME })).toBe('default');
+
+    const retried = await useAppStore
+      .getState()
+      .createWorkspaceWithFolders({ ...request, defaultPermissionMode: 'plan' });
+
+    expect(retried.workspace.defaultPermissionMode).toBe('plan');
+    expect(await storedModeOf({ workspaceId: ACME })).toBe('plan');
+    expect(
+      useAppStore.getState().workspaces.find((workspace) => workspace.id === ACME)
+        ?.defaultPermissionMode,
+    ).toBe('plan');
+  });
+
+  it('leaves the permission of a workspace alone when it only gains a folder', async () => {
+    const { createWorkspaceWithFolders, setWorkspacePermissionDefault } = useAppStore.getState();
+    await setWorkspacePermissionDefault({ workspaceId: NORTHWIND, mode: 'plan' });
+    await createWorkspaceWithFolders({
+      workspaceId: NORTHWIND,
+      name: 'Northwind',
+      folders: [{ kind: 'repository', rootPath: '/Users/me/Code/acme-web', defaultBranch: 'main' }],
+      moves: [],
+    });
+
+    expect(await storedModeOf({ workspaceId: NORTHWIND })).toBe('plan');
   });
 
   it('starts the first copy of a plain folder after Create, never of a repository', async () => {

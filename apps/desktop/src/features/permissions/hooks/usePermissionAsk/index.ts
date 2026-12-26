@@ -9,7 +9,7 @@ import { shownToolModeOf } from '../../../../store/slices/permissions/shownToolM
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
-import { modeCopyOf } from '../../modeCopy';
+import { modeCopyOf } from '../../../../shared/copy/modeCopy';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
 import { permissionSubjectOf } from '../../permissionSubjectOf';
 import { permissionAskTitleOf } from '../../permissionAskTitleOf';

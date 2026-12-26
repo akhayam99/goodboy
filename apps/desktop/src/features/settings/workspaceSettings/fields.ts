@@ -8,8 +8,8 @@ import {
   type OverrideSettings,
 } from '@goodboy/types';
 import { DEFAULT_AFTER_MERGE_RULE } from '../../../store/slices/branch-cleanup';
-import { DEFAULT_MODE_COPY } from '../../permissions/defaultModeCopy';
-import { DEFAULT_PERMISSION_MODE, MODE_COPY, PICKER_MODES } from '../../permissions/modeCopy';
+import { DEFAULT_MODE_COPY } from '../../../shared/copy/defaultModeCopy';
+import { DEFAULT_PERMISSION_MODE, MODE_COPY, PICKER_MODES } from '../../../shared/copy/modeCopy';
 import { EDIT_POSTED_REPLY_OFF, EDIT_POSTED_REPLY_ON } from '../../resolve/editPostedReplySetting';
 import {
   REPLY_SETTINGS_DEFAULT,

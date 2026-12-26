@@ -21,7 +21,11 @@ vi.mock('@tauri-apps/api/path', () => ({ homeDir: vi.fn(async () => '/mock') }))
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { describeProjectAdoption } from '@goodboy/db';
-import type { FolderSignals, GitRepoCheck } from '@goodboy/types';
+import {
+  NEW_WORKSPACE_PERMISSION_MODE,
+  type FolderSignals,
+  type GitRepoCheck,
+} from '@goodboy/types';
 import { aFolderSignals, aProject, aWorkspace } from '@goodboy/types/testing';
 import {
   importStore,
@@ -33,7 +37,10 @@ import {
 } from '../../../store/storyHarness';
 import { SETTING_NEW_PROJECT_PARENT } from '../../../features/settings/settings';
 import type { CreateWorkspaceWithFoldersParams } from '../../../store/slices/workspaces/createWorkspaceWithFolders';
+import { DEFAULT_MODE_COPY } from '../../copy/defaultModeCopy';
+import { modeCopyOf } from '../../copy/modeCopy';
 import { NewWorkspaceForm } from './index';
+import { NEW_WORKSPACE_PERMISSION_COPY } from './newWorkspacePermissionCopy';
 
 const ACME_WEB = '/mock/Code/acme-web';
 const HARBORLINE = '/mock/Code/harborline';
@@ -204,6 +211,19 @@ const chooseFolder = async ({ path }: PathParams) => {
   click(/choose folder/i);
   await screen.findByRole('list', { name: 'Projects' });
 };
+
+const permissionModes = (): HTMLElement =>
+  screen.getByRole('tablist', { name: DEFAULT_MODE_COPY.label });
+
+const pickedPermission = (): string | null =>
+  within(permissionModes()).getByRole('tab', { selected: true }).textContent;
+
+type PickPermissionParams = {
+  readonly label: string;
+};
+
+const pickPermission = ({ label }: PickPermissionParams) =>
+  fireEvent.click(within(permissionModes()).getByRole('tab', { name: label }));
 
 describe('NewWorkspaceForm', () => {
   it('opens on one drop area and one primary, Choose folder, inside its own form', () => {
@@ -425,6 +445,82 @@ describe('NewWorkspaceForm', () => {
     expect(onCreated).not.toHaveBeenCalled();
   });
 
+  it.each(['first-run', 'new'] as const)(
+    'shows the permission choice before Create in %s, set to what a new workspace gets',
+    async (mode) => {
+      render(<NewWorkspaceForm mode={mode} onCreated={onCreated} />);
+      await chooseFolder({ path: ACME_WEB });
+
+      const modes = within(permissionModes());
+      expect(modes.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+        'Read only',
+        'Ask first',
+        'Edits allowed',
+        'Full access',
+      ]);
+      expect(modes.getByRole('tab', { selected: true }).textContent).toBe(
+        modeCopyOf({ mode: NEW_WORKSPACE_PERMISSION_MODE }).label,
+      );
+      expect(screen.getByText('Does anything without asking.')).toBeDefined();
+      expect(screen.getByText(NEW_WORKSPACE_PERMISSION_COPY.lead)).toBeDefined();
+      click(/create workspace/i);
+
+      await waitFor(() => expect(createWorkspaceWithFolders).toHaveBeenCalled());
+      expect(lastRequest().defaultPermissionMode).toBe(NEW_WORKSPACE_PERMISSION_MODE);
+    },
+  );
+
+  it('keeps the picked permission through a failed Create and sends it again on Retry', async () => {
+    createWorkspaceWithFolders.mockRejectedValueOnce(new Error('database is locked'));
+    renderFirstRun();
+    await chooseFolder({ path: ACME_WEB });
+    pickPermission({ label: 'Ask first' });
+    click(/create workspace/i);
+
+    expect(await screen.findByText('database is locked')).toBeDefined();
+    expect(pickedPermission()).toBe('Ask first');
+    click(/^retry/i);
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
+    expect(
+      createWorkspaceWithFolders.mock.calls.map(([request]) => request.defaultPermissionMode),
+    ).toEqual(['default', 'default']);
+  });
+
+  it('keeps the picked permission when the folder changes to one made from scratch', async () => {
+    useAppStore.setState({ settings: { [SETTING_NEW_PROJECT_PARENT]: '/mock/Code' } });
+    renderFirstRun();
+    await chooseFolder({ path: ACME_WEB });
+    pickPermission({ label: 'Read only' });
+    click('Remove acme-web');
+    click('Start from scratch');
+
+    expect(pickedPermission()).toBe('Read only');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Folder name' }), {
+      target: { value: 'acme-api' },
+    });
+    await screen.findByText('~/Code/acme-api');
+    click(/create workspace/i);
+
+    await waitFor(() => expect(createWorkspaceWithFolders).toHaveBeenCalled());
+    expect(lastRequest().defaultPermissionMode).toBe('plan');
+  });
+
+  it('locks the permission choice while the workspace is being made', async () => {
+    createWorkspaceWithFolders.mockReturnValue(new Promise(() => undefined));
+    renderFirstRun();
+    await chooseFolder({ path: ACME_WEB });
+    click(/create workspace/i);
+
+    await waitFor(() =>
+      expect(
+        within(permissionModes())
+          .getAllByRole('tab')
+          .every((tab) => tab.hasAttribute('disabled')),
+      ).toBe(true),
+    );
+  });
+
   it('starts from scratch and stays in setup', async () => {
     useAppStore.setState({ settings: { [SETTING_NEW_PROJECT_PARENT]: '/mock/Code' } });
     renderFirstRun();
@@ -457,9 +553,17 @@ describe('NewWorkspaceForm', () => {
     renderFirstRun();
     await chooseFolder({ path: ACME_WEB });
 
+    expect(
+      screen.getByText('If you reconnect Northwind, it keeps the permissions it had.'),
+    ).toBeDefined();
     click('Reconnect Northwind');
 
-    await waitFor(() => expect(addWorkspace).toHaveBeenCalledWith({ rootPath: ACME_WEB }));
+    await waitFor(() =>
+      expect(addWorkspace).toHaveBeenCalledWith({
+        rootPath: ACME_WEB,
+        defaultPermissionMode: NEW_WORKSPACE_PERMISSION_MODE,
+      }),
+    );
     expect(onCreated).toHaveBeenCalledWith({ workspaceId: NORTHWIND.id });
     expect(createWorkspaceWithFolders).not.toHaveBeenCalled();
   });
@@ -490,9 +594,11 @@ describe('NewWorkspaceForm', () => {
     await chooseFolder({ path: ACME_WEB });
 
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
+    expect(screen.queryByRole('tablist', { name: DEFAULT_MODE_COPY.label })).toBeNull();
     click(/^add 1 folder/i);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith({ workspaceId: NORTHWIND.id }));
     expect(lastRequest()).toMatchObject({ workspaceId: NORTHWIND.id, name: 'Northwind' });
+    expect(lastRequest().defaultPermissionMode).toBeUndefined();
   });
 });
