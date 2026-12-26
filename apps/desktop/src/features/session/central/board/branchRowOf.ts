@@ -170,11 +170,6 @@ type EntryParams = {
 const behindOf = ({ entry }: EntryParams): number =>
   entry.fact.behind === null ? 0 : entry.fact.behind;
 
-const behindWordOf = ({ entry }: EntryParams): BranchRowWord => ({
-  word: `${behindOf({ entry })} behind ${entry.fact.baseBranch}`,
-  tone: 'neutral',
-});
-
 const storyWordOf = ({ entry }: EntryParams): BranchRowWord => {
   const { story } = entry;
   return { word: story.word, tone: story.tone };
@@ -198,9 +193,6 @@ const entryRungOf = ({ entry, runningCount }: RungParams): RungOfState | 'runnin
   }
   if (runningCount > 0) {
     return 'running';
-  }
-  if (state === 'open' && behindOf({ entry }) > 0) {
-    return 'your-move';
   }
   return rung;
 };
@@ -236,12 +228,11 @@ const entryResultOf = ({ ...params }: RungParams): RungResult => {
     };
   }
   if (rung === 'your-move') {
-    const kinds = CARD_KINDS_OF_STATE[state] ?? REBASE_KINDS;
-    const word = RUNG_OF_STATE[state] === 'your-move' ? story : behindWordOf({ entry });
+    const kinds = CARD_KINDS_OF_STATE[state] ?? NO_KINDS;
     const label = OPEN_LABEL_OF_STATE[state];
     return {
       rung,
-      word,
+      word: story,
       action:
         label === undefined
           ? cardActionOf({ cards, kinds })

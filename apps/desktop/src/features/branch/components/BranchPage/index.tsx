@@ -3,6 +3,7 @@ import { REVIEW_SOURCE_CAPABILITIES } from '@goodboy/core/review-source';
 import { PageColumn, PaneShell } from '@goodboy/ui';
 import type { PullRequestHost, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { branchRequestTextOf } from '../../../../store/slices/github/openBranchRequest/branchRequestTextOf';
 import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
 import { pullRequestViewOf } from '../../../../store/slices/pull-request-view/pullRequestViewOf';
 import { refreshActiveRequest } from '../../../../store/slices/review-source/refreshActiveRequest';
@@ -23,6 +24,7 @@ import { useBranchStart } from '../../hooks/useBranchStart';
 import { usePullRequestReadiness } from '../../hooks/usePullRequestReadiness';
 import { useRequestVerdict } from '../../hooks/useRequestVerdict';
 import { lostHostOf } from '../../lostHostOf';
+import { branchStartHeaderOf } from '../../branchNextStepOf';
 import { pullRequestNextStepOf } from '../../pullRequestNextStepOf';
 import { pushPhaseYieldsOf } from '../../pushPhaseYieldsOf';
 import { hasOpenRebaseStopOf } from '../../hasOpenRebaseStopOf';
@@ -169,13 +171,12 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     [start.step.originOnly, start.step.ahead, start.step.behind, start.step.state],
   );
   const nextStep = isBranchStart
-    ? start.step.header
+    ? branchStartHeaderOf({ state: start.step.state })
     : pullRequestNextStepOf({
         state: scope.state,
         facts: prReadiness.facts,
         readiness: prReadiness.readiness,
         hasReviewer: prReadiness.reviewers.people.length > 0,
-        behind: start.step.behind ?? 0,
         isStopOpen: hasOpenRebaseStop,
       });
 
@@ -233,15 +234,21 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     onMutated();
   }, [onMutated, sessionId, setPullRequestMode]);
 
+  const hasRequestText = useAppStore(
+    (state) =>
+      historyMountId !== null &&
+      branchRequestTextOf({ state, sessionId, mountId: historyMountId }) !== null,
+  );
   const isGithubConnected = !githubConnection.isResolved || githubConnection.isAuthenticated;
   const capabilities = sources.source?.capabilities ?? REVIEW_SOURCE_CAPABILITIES[host];
   const isFormLeading =
     isBranchStart &&
     tab === 'pr' &&
-    start.step.state === 'unpushed' &&
+    controls.step === 'openRequest' &&
+    !hasRequestText &&
     !bitbucketRemote.isBitbucket &&
     (sources.entries.length > 0 || repo !== null);
-  const isStepHidden = isFormLeading && controls.step === 'push';
+  const isStepHidden = isFormLeading;
   const isPrimaryYielding =
     isFormLeading ||
     pushPhaseYieldsOf({ kind: branchReview.push.phase.kind }) ||
@@ -302,6 +309,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               mountPath={identity.mountPath}
               branch={identity.mount?.branch ?? null}
               start={start}
+              hasHeadStep={controls.primary !== null && !isStepHidden}
               mountId={historyMountId}
               readiness={prReadiness}
               branchFacts={branchFacts}

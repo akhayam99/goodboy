@@ -1,1 +1,1 @@
-export const ONLINE_COPY_CHANGED_MESSAGE = 'Origin changed. Check again before force pushing.';
+export const ONLINE_COPY_CHANGED_MESSAGE = 'Origin changed. Check it again, then push.';

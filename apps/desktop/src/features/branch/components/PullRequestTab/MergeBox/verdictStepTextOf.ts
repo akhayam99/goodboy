@@ -38,11 +38,12 @@ export const verdictStepTextOf = ({ step, facts }: Params): string => {
       return 'apply the check fix';
     case 'fixChecks':
       return facts.failing === 1 ? 'fix the failing check' : 'fix the failing checks';
-    case 'rebase':
-      if (facts.hasConflicts) {
-        return `resolve the conflicts with ${facts.base}`;
-      }
-      return facts.isRebasing ? 'finish the rebase' : `rebase onto ${facts.base}`;
+    case 'bringIn':
+      return 'add their commits under yours';
+    case 'openRequest':
+      return 'open it';
+    case 'resolve':
+      return `resolve the conflicts with ${facts.base}`;
     case 'markReady':
       return 'mark it ready for review';
     case 'requestReview':

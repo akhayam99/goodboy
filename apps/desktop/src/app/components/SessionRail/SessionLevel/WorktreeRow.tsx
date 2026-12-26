@@ -3,7 +3,7 @@ import type { SessionId, WorktreeStatus } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { MountRowView } from '../../../../store/slices/project-mounts/mountRowModel';
 import { branchPushFactsOf } from '../../../../shared/lib/branchPushState';
-import { mainBehindOf, unmergedCount } from '../../../../shared/lib/gitStatus';
+import { unmergedCount } from '../../../../shared/lib/gitStatus';
 import { useMountRowMenu } from '../../../../features/session/hooks/useMountRowMenu';
 import { MountRowMenuButton } from '../../../../features/session/components/MountRowMenuButton';
 import { branchRowFactsOf } from '../../../../features/branch/branchRowFactsOf';
@@ -42,7 +42,6 @@ export const WorktreeRow = ({
 }: Props) => {
   const path = row.worktreePath ?? row.lastWorktreePath;
   const runs = useWorktreeCheckRuns({ sessionId, row });
-  const behind = mainBehindOf({ status, isDone: row.isFinished });
   const conflicts =
     status === null || row.isFinished ? null : unmergedCount({ workingTree: status.workingTree });
   const facts = branchRowFactsOf({
@@ -50,7 +49,6 @@ export const WorktreeRow = ({
     mountName: row.mountName,
     request: row.request,
     checks: runs,
-    behind,
     conflicts,
     notPushed: row.isFinished ? 0 : branchPushFactsOf({ status }).toPush,
   });

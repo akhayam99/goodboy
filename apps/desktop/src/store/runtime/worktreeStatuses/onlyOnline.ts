@@ -20,6 +20,7 @@ type ClearParams = {
 export type OnlineCommit = {
   readonly sha: string;
   readonly subject: string;
+  readonly author?: string;
 };
 
 type RememberParams = {
@@ -90,6 +91,6 @@ export const loadOnlyOnline = async ({
   entryByMount.set(mountId, {
     branch,
     knownRemoteSha: origin.knownRemoteSha,
-    commits: origin.onlyOnline.map(({ sha, subject }) => ({ sha, subject })),
+    commits: origin.onlyOnline.map(({ sha, subject, author }) => ({ sha, subject, author })),
   });
 };

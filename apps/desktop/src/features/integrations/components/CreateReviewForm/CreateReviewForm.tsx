@@ -27,6 +27,7 @@ import { SCRIBE_WRITING_REASON } from '../../../../store/slices/scribe/scribeWri
 import { useSessionRepo } from '../../../../store/slices/worktrees/useSessionRepo';
 import type { PushFixFollowUp } from '../../../../store/slices/history/types';
 import { CreateNotices } from './CreateNotices';
+import { NewerBaseLine } from './NewerBaseLine';
 import { openedSentenceOf } from './openedSentenceOf';
 import { requestReviewersOrWarn } from './requestReviewersOrWarn';
 import { ReviewSettings } from './ReviewSettings';
@@ -349,12 +350,13 @@ export const CreateReviewForm = ({
 
   const draftLabel = canSetDraft && isDraft ? nouns.createDraft : nouns.create;
   const lowerDraftLabel = `${draftLabel.charAt(0).toLowerCase()}${draftLabel.slice(1)}`;
-  const createLabel = canForce
-    ? `Force push and ${lowerDraftLabel}`
-    : hasPushStep && unpushed > 0
-      ? `Push and ${lowerDraftLabel}`
-      : draftLabel;
+  const createLabel =
+    canForce || (hasPushStep && unpushed > 0) ? `Push and ${lowerDraftLabel}` : draftLabel;
+  const shouldAsk = canForce && (onlyOnline === null || onlyOnline.length > 0);
   const forceConfirm = forcePushConfirm({ onlyOnline });
+  const forcePush = canForce
+    ? { confirmedOnlyOnline: onlyOnline?.map((commit) => commit.sha) ?? null }
+    : null;
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-section md:grid-cols-[minmax(0,1fr)_296px]">
@@ -405,6 +407,9 @@ export const CreateReviewForm = ({
           </p>
         )}
         <div data-slot="create-actions" className="flex items-center justify-end gap-2">
+          {repo === null ? null : (
+            <NewerBaseLine worktreePath={repo.worktreePath} base={base} status={status} />
+          )}
           {hasText && (
             <Button
               {...actionButtonLookOf({ verb: 'discard', variant: 'ghost' })}
@@ -423,14 +428,14 @@ export const CreateReviewForm = ({
               disabled={isWriting || title.trim().length === 0}
               isBusy={isCreating}
               onClick={() =>
-                canForce ? setIsConfirmingForce(true) : void onCreate({ forcePush: null })
+                shouldAsk ? setIsConfirmingForce(true) : void onCreate({ forcePush })
               }
             >
               {createLabel}
             </Button>
           </Tooltip>
         </div>
-        {isConfirmingForce && canForce && (
+        {isConfirmingForce && shouldAsk && (
           <InlineConfirm
             role="danger"
             icon={<ArrowUpToLine size={ICON_SIZE.control} aria-hidden />}
@@ -448,9 +453,7 @@ export const CreateReviewForm = ({
               </div>
             }
             onConfirm={async () => {
-              await onCreate({
-                forcePush: { confirmedOnlyOnline: onlyOnline?.map((commit) => commit.sha) ?? null },
-              });
+              await onCreate({ forcePush });
             }}
             onCancel={() => setIsConfirmingForce(false)}
           />

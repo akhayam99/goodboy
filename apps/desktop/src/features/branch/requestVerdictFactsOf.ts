@@ -5,6 +5,7 @@ import { formatAge } from '../../shared/utils/time/formatAge';
 import { formatClock } from '../../shared/utils/time/formatClock';
 import type { PullRequestFacts } from '../actions/kinds/pullRequestFacts';
 import { checksCountsOf } from '../integrations/github/checksRollup';
+import type { OnlineCommit } from '../../store/runtime/worktreeStatuses/onlyOnline';
 import type { PrMergeReadiness } from '../review/prMergeReadiness';
 import type { BranchReviewCounts } from './branchPrimary';
 import type { BranchCommentFacts, BranchStep } from './branchStepOf';
@@ -23,6 +24,7 @@ type Params = {
   readonly comments: BranchCommentFacts;
   readonly isAwaitingRun: boolean;
   readonly conflictFiles: number;
+  readonly onlineCommits: ReadonlyArray<OnlineCommit>;
   readonly unreachableSince: string | null;
   readonly work: string | null;
   readonly now: number;
@@ -36,6 +38,22 @@ const loginsOf = ({ reviewers, state }: ReviewersParams): ReadonlyArray<string> 
   reviewers.people
     .filter((reviewer) => reviewer.state === state)
     .map((reviewer) => reviewer.person.login);
+
+type WaitsParams = Pick<Params, 'reviewers'> & {
+  readonly facts: Pick<PullRequestFacts, 'review' | 'changesRequestedBy'>;
+};
+
+const waitsForOf = ({ reviewers, facts }: WaitsParams): ReadonlyArray<string> => {
+  const pending = loginsOf({ reviewers, state: 'pending' });
+  if (facts.review !== 'changes_requested') {
+    return pending;
+  }
+  if (loginsOf({ reviewers, state: 'changes_requested' }).length > 0) {
+    return [];
+  }
+  const askers = new Set(facts.changesRequestedBy.map((login) => login.toLowerCase()));
+  return pending.filter((login) => askers.has(login.toLowerCase()));
+};
 
 type AgeParams = Pick<Params, 'pr' | 'state' | 'now'>;
 
@@ -66,6 +84,7 @@ export const requestVerdictFactsOf = ({
   comments,
   isAwaitingRun,
   conflictFiles,
+  onlineCommits,
   unreachableSince,
   work,
   now,
@@ -95,8 +114,9 @@ export const requestVerdictFactsOf = ({
     isAwaitingRun,
     review: facts.review,
     changesBy: asked.length > 0 ? asked : facts.changesRequestedBy,
-    waitsFor: loginsOf({ reviewers, state: 'pending' }),
+    waitsFor: waitsForOf({ reviewers, facts }),
     isPushing: review.isPushing || review.push.state !== 'idle',
+    onlineCommits,
     unpushed: facts.unpushed,
     replies: review.replies,
     hasConflicts: facts.hasConflicts,

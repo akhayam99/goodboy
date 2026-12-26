@@ -373,11 +373,11 @@ describe('the create form', () => {
     });
   });
 
-  it('offers Opens as and Reviewers on GitHub and no Reviewers on GitLab', async () => {
+  it('offers a draft and Reviewers on GitHub and no Reviewers on GitLab', async () => {
     const github = renderScene({ name: 'branch-create', state: 'empty' });
     await titleField();
 
-    expect(screen.getByRole('tablist', { name: 'Opens as' })).toBeDefined();
+    expect(screen.getByRole('switch', { name: 'Open as a draft' })).toBeDefined();
     expect(screen.getByRole('region', { name: 'Reviewers' })).toBeDefined();
     expect(screen.getByRole('region', { name: 'Closes' })).toBeDefined();
     github.unmount();
@@ -385,13 +385,13 @@ describe('the create form', () => {
     renderScene({ name: 'branch-create-gitlab', state: 'empty' });
     await screen.findByRole('textbox', { name: 'Merge request title' });
 
-    expect(screen.getByRole('tablist', { name: 'Opens as' })).toBeDefined();
+    expect(screen.getByRole('switch', { name: 'Open as a draft' })).toBeDefined();
     expect(screen.queryByRole('region', { name: 'Reviewers' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Closes' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Create merge request' })).toBeDefined();
   });
 
-  it('hides Opens as when the host cannot set a draft', async () => {
+  it('hides the draft switch when the host cannot set a draft', async () => {
     const seeded = renderScene({ name: 'branch-create', state: 'empty' });
     await titleField();
     seeded.unmount();
@@ -416,7 +416,7 @@ describe('the create form', () => {
     );
     await titleField();
 
-    expect(screen.queryByRole('tablist', { name: 'Opens as' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Open as a draft' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Reviewers' })).toBeNull();
   });
 
@@ -612,7 +612,7 @@ describe('the create form', () => {
       );
     });
 
-    it('opens it as a draft when Draft is picked', async () => {
+    it('opens it as a draft when the switch is on', async () => {
       renderScene({ name: 'branch-create-gitlab', state: 'empty' });
       await screen.findByRole('textbox', { name: 'Merge request title' });
       const createMrForSession = vi.fn(async () => ({
@@ -621,7 +621,7 @@ describe('the create form', () => {
       }));
       act(() => store.setState({ createMrForSession }));
 
-      fireEvent.click(screen.getByRole('tab', { name: 'Draft' }));
+      fireEvent.click(screen.getByRole('switch', { name: 'Open as a draft' }));
       fireEvent.click(screen.getByRole('button', { name: 'Create draft merge request' }));
 
       await waitFor(() =>
@@ -761,21 +761,18 @@ describe('the create form on a diverged branch', () => {
     return { create, onCreated };
   };
 
-  it('offers Force push and create instead of a plain push that origin would refuse', async () => {
+  it('keeps the same words when the push replaces the copy online', async () => {
     await renderDiverged();
 
-    await screen.findByRole('button', { name: 'Force push and create pull request' });
+    await screen.findByRole('button', { name: 'Push and create pull request' });
 
-    expect(screen.queryByRole('button', { name: 'Push and create pull request' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Create pull request' })).toBeNull();
   });
 
-  it('asks the force push confirm first and creates nothing until it is confirmed', async () => {
+  it('asks about their commit first and creates nothing until it is confirmed', async () => {
     const { create } = await renderDiverged();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Force push and create pull request' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Push and create pull request' }));
 
     const confirm = await screen.findByRole('group', {
       name: 'Replace the branch on origin and drop 1 commit?',
@@ -784,16 +781,14 @@ describe('the create form on a diverged branch', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it('creates with the force push and the online commits the person saw', async () => {
+  it('replaces and creates with the online commits the person saw', async () => {
     const { create, onCreated } = await renderDiverged();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Force push and create pull request' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Push and create pull request' }));
     const confirm = await screen.findByRole('group', {
       name: 'Replace the branch on origin and drop 1 commit?',
     });
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Force push anyway' }));
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Replace it anyway' }));
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith({ number: 318, url: null }));
     expect(create).toHaveBeenCalledWith(
@@ -804,9 +799,7 @@ describe('the create form on a diverged branch', () => {
   it('leaves the branch and the text alone when the confirm is cancelled', async () => {
     const { create } = await renderDiverged();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Force push and create pull request' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Push and create pull request' }));
     const confirm = await screen.findByRole('group', {
       name: 'Replace the branch on origin and drop 1 commit?',
     });

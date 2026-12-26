@@ -174,7 +174,7 @@ keeps the host path: a copy at the branch head and a reply the host receives.
 
 The branch header counts commits ahead of origin through `branchPushFactsOf`,
 as does the Push action. A branch with nothing left to push reads Up to date
-with origin; a diverged branch names both sides (`branchStartLineOf`). The
+with origin (`branchStartLineOf`). The
 request summary calls its total commits on this branch (the Commits tab).
 
 ## A connection that fails

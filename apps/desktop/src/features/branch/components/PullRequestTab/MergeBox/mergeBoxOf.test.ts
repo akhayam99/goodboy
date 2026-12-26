@@ -122,7 +122,6 @@ const build = ({
       },
       readiness,
       hasReviewer: reviewers.length > 0,
-      behind: behind ?? 0,
       isStopOpen: false,
     }),
     hasConflicts: merged.hasConflicts,

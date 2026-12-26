@@ -20,6 +20,7 @@ export type RequestVerdictKind =
   | 'draft'
   | 'toFix'
   | 'toPush'
+  | 'onlineAhead'
   | 'stopped'
   | 'conflicts'
   | 'checking'
@@ -61,6 +62,7 @@ export type RequestVerdictFacts = {
   readonly changesBy: ReadonlyArray<string>;
   readonly waitsFor: ReadonlyArray<string>;
   readonly isPushing: boolean;
+  readonly onlineCommits: ReadonlyArray<{ readonly author?: string }>;
   readonly unpushed: number;
   readonly replies: number;
   readonly hasConflicts: boolean;
@@ -95,6 +97,7 @@ export const NO_VERDICT_FACTS: RequestVerdictFacts = {
   changesBy: [],
   waitsFor: [],
   isPushing: false,
+  onlineCommits: [],
   unpushed: 0,
   replies: 0,
   hasConflicts: false,
@@ -137,8 +140,12 @@ const stepKindOf = ({ step, facts }: StepKindParams): RequestVerdictKind => {
     case 'pushCheckFix':
     case 'publish':
       return 'toPush';
-    case 'rebase':
-      return facts.hasConflicts ? 'conflicts' : openKindOf({ facts });
+    case 'bringIn':
+      return 'onlineAhead';
+    case 'resolve':
+      return 'conflicts';
+    case 'openRequest':
+      return openKindOf({ facts });
     case 'markReady':
       return 'draft';
     case 'requestReview':
@@ -351,6 +358,14 @@ const checkingLongOf = ({ facts }: FactsParams): string =>
     ? 'Reading the comments'
     : `${REVIEW_SOURCE_LABEL[facts.host]} still checks if it can merge`;
 
+const onlineAheadLongOf = ({ facts }: FactsParams): string => {
+  const authors = facts.onlineCommits.flatMap(({ author = '' }) => (author === '' ? [] : [author]));
+  const names = [...new Set(authors)];
+  const who = names.length === 0 ? 'Somebody' : namedOf({ items: names });
+  const count = Math.max(facts.onlineCommits.length, 1);
+  return `${who} pushed ${countNoun({ count, one: 'commit' })} you don't have`;
+};
+
 type Words = Omit<RequestVerdict, 'kind'>;
 
 const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) => Words>> = {
@@ -413,6 +428,11 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
     tone: 'warning',
     long: toPushLongOf({ facts }),
     short: facts.step === 'retryPush' ? 'Push failed' : 'Not pushed',
+  }),
+  onlineAhead: ({ facts }) => ({
+    tone: 'warning',
+    long: onlineAheadLongOf({ facts }),
+    short: 'New commits online',
   }),
   stopped: () => ({
     tone: 'warning',

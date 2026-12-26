@@ -116,9 +116,8 @@ resolved`) and summaries folded behind `Show summary` (`groupBotActivity`); a
 ## Without a pull request
 
 The section is the branch page (`BranchStartPage`): no merge box and no summary. Its
-line (`branchStartLineOf`) names the branch with `3 not pushed`, `Up to date with
-origin`, `Diverged` (warning, when origin has commits the branch lacks) or
-`Rebasing`; adds `3 behind main` only when the base moved; and adds `Pre-push hook
+line (`branchStartLineOf`) reads `3 commits, only on this Mac`, `Up to date with origin`,
+`2 commits only on origin` or `Rebasing`, and adds `Pre-push hook
 passed` or `Pre-push hook declined` with its age once this machine pushed, a pass
 only while nothing waits to be pushed.
 
@@ -140,19 +139,20 @@ host default filling it only when empty.
   the session's write destination. On GitLab `CreateMrForm` takes the same mount and
   prefill and hands the mount to `createMrForSession`.
 - **Its submit is the tab's one primary**, as `Push and create pull request` while
-  commits are not on origin; while it leads, the header's push waits in `⋯` and any
-  other header step steps down (`isFormLeading`). While the branch is behind, the
-  header's Rebase leads and the submit is secondary.
-- On a diverged branch the submit reads `Force push and create pull request`: it
-  opens the Push action's confirm (`forcePushConfirm`, listing the commits that exist
-  only online), then force pushes with lease and opens the request
+  commits are not on origin; while it leads, the header's `Open pull request` steps down
+  (`isFormLeading`). When a text waits or a conflict is predicted the header leads and the
+  submit is secondary. A base that moved changes nothing: `NewerBaseLine` says
+  `main has 2 newer commits, and yours fit on them.` once the prediction is clean.
+- When the copy online has other commits the submit keeps its words and follows
+  [the push](branch-push.md#a-push-that-replaces-the-copy-online): it asks only when a
+  commit would be lost or origin is not read, then pushes with lease and opens the request
   (`createPrForSession` with `forcePush`); a plain push is never tried there.
 - While a rebase is stopped the form waits and lists the conflicting files; a branch
   with no commit of its own shows `No commits on this branch yet`.
 - **Layout.** One input card (the title as a large borderless field, the
   description growing from 6 to 16 lines, `Write with Scribe` with its routing and a
   faint `Markdown` in the bottom row); the settings as properties in the side column
-  (`Into`; `Opens as` with `Ready for review | Draft` only where the host sets
+  (`Into`; the switch `Open as a draft` only where the host sets
   drafts; `Reviewers` only where it can request them, asked right after creation;
   `Closes` with the linked issues; the changelog entry under `More options` when
   Scribe wrote one); the actions inline at the end, right aligned: `Discard text`

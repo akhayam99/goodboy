@@ -315,14 +315,14 @@ The page shows the pull request of the branch you opened, even while a rebase ru
 
 #### A branch with no pull request
 
-A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, how far it's behind its base when the base moved, a declined pre-push hook when there is one, and then the form.
+A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, a declined pre-push hook when there is one, and then the form.
 
-- **Push and create pull request** is the one primary button while the commits are only on your machine, with **Push 3 commits** beside the title for a push alone.
-- **Rebase on main** leads while the branch is behind. Once the branch is pushed and up to date, the form's **Create pull request** leads.
+- **Push and create pull request** is the one filled button, also when main moved. A line beside it says when main has newer commits and yours fit on them.
+- **Open pull request** is the blue button of the branch on the other tabs. When the Lead or Scribe wrote the text, one press pushes and opens it. With no text it opens the form. A push that fails opens nothing and says why.
 - The form is filled from the branch. One commit gives its headline as the title, several give the linked issue and the first headline, and the description lists the commits.
 - It always opens the pull request from the branch on screen.
-- When origin also holds commits the branch lacks, the branch reads **Diverged**, never Pushed.
-- Then the form offers **Force push and create pull request** behind the same confirm as **Force push**.
+- When somebody pushed a commit you don't have, the form asks before it replaces the branch online.
+- **Open as a draft** is a switch, where the host has drafts.
 - While a rebase is stopped on conflicts, the form waits and the conflicting files are listed instead.
 
 <picture>
@@ -367,7 +367,7 @@ Read the branch against its base in **Changes**, unified or split. The changed f
 - The toolbar counts the results that wait for you, such as **2 fixes ready, 1 answer**. A click goes to the next one.
 - The diff follows the files on disk. It updates by itself after a fix you apply, an undo, a commit, a rebase, a pull, a branch switch or an agent turn. An edit in your editor or terminal shows within a few seconds. Your place, the open files, your **Viewed** marks and a comment you are writing stay as they are. Nothing changes when the files did not.
 - With **Wrap** off, a long line scrolls sideways but a comment stays as wide as the diff on screen and wraps its own text, so a long comment never widens the scroll.
-- The Branch header refreshes after a local commit edit. **Force push** waits in **⋯** behind its confirm.
+- The Branch header refreshes after a local commit edit, with **Push** as its button.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-diff-dark.webp">

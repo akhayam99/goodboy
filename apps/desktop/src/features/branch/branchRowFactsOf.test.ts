@@ -38,7 +38,6 @@ const BASE = {
   mountName: 'payments-api',
   request: requestOf(),
   checks: null,
-  behind: null,
   conflicts: null,
 } satisfies Parameters<typeof branchRowFactsOf>[0];
 
@@ -114,7 +113,6 @@ describe('the facts of a branch row', () => {
       ...BASE,
       request: requestOf({ state: 'merged' }),
       checks: [run('failure')],
-      behind: 4,
       conflicts: 2,
     });
     expect(merged.isFinished).toBe(true);
@@ -122,8 +120,8 @@ describe('the facts of a branch row', () => {
     expect(branchRowFactsOf(BASE).isFinished).toBe(false);
   });
 
-  it('shows the one signal worst first: Rebase stopped, then failing, then behind', () => {
-    const all = { checks: [run('failure'), run('failure')], conflicts: 2, behind: 6 };
+  it('shows the one signal worst first: Rebase stopped, then failing, then not pushed', () => {
+    const all = { checks: [run('failure'), run('failure')], conflicts: 2, notPushed: 6 };
     expect(branchRowFactsOf({ ...BASE, ...all }).signal).toEqual({
       kind: 'conflict',
       tone: 'warning',
@@ -136,17 +134,12 @@ describe('the facts of a branch row', () => {
     });
     expect(
       branchRowFactsOf({ ...BASE, ...all, checks: [run('success')], conflicts: 0 }).signal,
-    ).toEqual({ kind: 'behind', tone: 'warning', text: '6 behind' });
+    ).toEqual({ kind: 'not-pushed', tone: 'warning', text: 'Not pushed' });
   });
 
-  it('puts not pushed after behind', () => {
-    expect(branchRowFactsOf({ ...BASE, behind: 6, notPushed: 3 }).signal?.text).toBe('6 behind');
-    expect(branchRowFactsOf({ ...BASE, notPushed: 3 }).signal?.text).toBe('Not pushed');
-  });
-
-  it('shows no signal for running checks, a clean branch or an unknown distance', () => {
+  it('shows no signal for running checks, a clean branch or main that moved', () => {
     expect(branchRowFactsOf({ ...BASE, checks: [run('pending')] }).signal).toBeNull();
-    expect(branchRowFactsOf({ ...BASE, behind: 0, conflicts: 0 }).signal).toBeNull();
+    expect(branchRowFactsOf({ ...BASE, conflicts: 0 }).signal).toBeNull();
     expect(branchRowFactsOf(BASE).signal).toBeNull();
   });
 

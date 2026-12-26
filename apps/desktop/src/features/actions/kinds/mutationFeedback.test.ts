@@ -8,6 +8,9 @@ import { allKindActions } from '../testing/allKindActions';
 
 const MUTATING: ReadonlyArray<string> = [
   'diff.rebase',
+  'diff.resolveConflicts',
+  'diff.bringOriginIn',
+  'diff.createPullRequest',
   'diff.push',
   'diff.abortRebase',
   'diff.removeWorktree',
@@ -19,8 +22,6 @@ const MUTATING: ReadonlyArray<string> = [
   'pullRequest.cancelAutoMerge',
   'pullRequest.mergeWhenGreen',
 ];
-
-const OPENS_A_FORM: ReadonlyArray<string> = ['diff.createPullRequest'];
 
 const SAYS_IT_IN_A_TOAST: ReadonlyArray<string> = ['diff.archiveSession'];
 
@@ -47,10 +48,7 @@ describe('every mutating button action says what is happening and what happened'
   it('puts every async action of the diff and pull request kinds in the list', () => {
     const unlisted = ALL.filter(
       (action) =>
-        isAsync(action) &&
-        !MUTATING.includes(action.id) &&
-        !OPENS_A_FORM.includes(action.id) &&
-        !SAYS_IT_IN_A_TOAST.includes(action.id),
+        isAsync(action) && !MUTATING.includes(action.id) && !SAYS_IT_IN_A_TOAST.includes(action.id),
     ).map((action) => action.id);
     expect(unlisted).toEqual([]);
   });
@@ -125,7 +123,7 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
   },
   {
     reason: 'opens a form or a sign in flow, and the form draws its own busy',
-    ids: ['diff.createPullRequest', 'mount.createPullRequest', 'provider.reauth'],
+    ids: ['mount.createPullRequest', 'provider.reauth'],
   },
   {
     reason: 'starts or stops an agent and returns; the agent row and its stopping phase say it',
@@ -187,9 +185,9 @@ describe('pushDoneLabel', () => {
     expect(pushDoneLabel({ facts: { ...facts, unpushed: 3 } })).toBe('Pushed 3 commits to origin.');
   });
 
-  it('says force pushed for a diverged branch and counts its own commits', () => {
+  it('says the same for a push that replaced, and counts its own commits', () => {
     expect(pushDoneLabel({ facts: { ...facts, isDiverged: true, ahead: 2, unpushed: 5 } })).toBe(
-      'Force pushed 2 commits to origin.',
+      'Pushed 2 commits to origin.',
     );
   });
 });

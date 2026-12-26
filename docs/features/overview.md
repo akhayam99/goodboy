@@ -245,7 +245,7 @@ This part is for contributors and agents who change the feature.
 - Settled says Merged or Closed, with **Delete folder and branch** on a merged tile. Asked says **Asks you**, with **Answer**.
 - Stopped says **Rebase stopped**, with **Open rebase**. `BoardTile` reads it from `hasOpenRebaseStopOf`, so a stop with a pull request or a saved stop counts. The button opens the tab its fact names (`tabForFactOf`), as **Open check** and **Open comments** do.
 - Permission says **Needs approval** or **Needs permission**, with **Open**. Blocked says how many checks failed, **Conflicts**, **Changes requested** or **Branch gone**. Its button is the card of that state, **Open check** or **Open comments**.
-- Waiting says **Checks run**, **Waits for a review**, **In the queue** or **No review yet**. Ready says **Ready to merge**, with the merge card. Your move says **Not pushed**, **No pull request**, **Draft** or **N behind main**, with its card.
+- Waiting says **Checks run**, **Waits for a review**, **In the queue** or **No review yet**. Ready says **Ready to merge**, with the merge card. Your move says **Not pushed**, **No pull request**, **Draft**, with its card.
 - `BoardTile` calls it once. It hands the word to `BoardTileFacts` (`data-board-word`) and the action to `BoardTileAction`.
 - `branchRowOf.test.ts` and the `u50-branch-rows` scene cover the rungs.
 - Activity: `OverviewRecentRows` draws the newest three top-level rows of `useActivitySpine` (`recentRowsOf`, lanes shut) through `ActivitySpine`, deferred like `LogPane`.

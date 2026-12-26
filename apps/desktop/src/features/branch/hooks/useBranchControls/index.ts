@@ -13,6 +13,8 @@ import { mainBehindOf } from '../../../../shared/lib/gitStatus';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
 import { selectMountForPath } from '../../../../store/slices/project-mounts/selectors';
 import { isMountRequestMerged } from '../../../../store/slices/project-mounts/mountRowModel';
+import type { OnlineCommit } from '../../../../store/runtime/worktreeStatuses/onlyOnline';
+import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import {
   DIFF_CHANGE_BASE_EVENT,
@@ -53,6 +55,7 @@ import { openFixComments } from '../../../../store/slices/resolve/openFixComment
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { openReviewComment } from '../../../resolve/openReviewComment';
 import { REVIEW_BULK_LABEL, bulkAcceptFailureLine } from '../../../resolve/reviewBulkCopy';
+import { useOnlyOnline } from '../useOnlyOnline';
 import { useBranchCheckStep, type BranchCheckWork } from '../useBranchCheckStep';
 
 type Params = {
@@ -73,6 +76,8 @@ const NO_FACTS: Pick<PullRequestFacts, 'checks' | 'hasConflicts'> = {
   checks: 'none',
   hasConflicts: false,
 };
+
+const NO_ONLINE: ReadonlyArray<OnlineCommit> = [];
 
 const NO_COMMENTS: BranchStepComments = {
   facts: NO_COMMENT_FACTS,
@@ -98,6 +103,7 @@ export type BranchControls = {
   readonly checkWork: BranchCheckWork;
   readonly isAwaitingRun: boolean;
   readonly conflictFiles: number;
+  readonly onlineCommits: ReadonlyArray<OnlineCommit>;
   readonly primary: BranchPrimary | null;
   readonly secondary: BranchPrimary | null;
   readonly press: (action: BranchPrimary) => void;
@@ -166,6 +172,13 @@ export const useBranchControls = ({
     isEnabled: worktreePath !== null && canRebase && !rebase.isRunning,
   });
   const conflictCount = prediction?.conflictFiles.length ?? 0;
+  const workspaceId = useAppStore(
+    (state) => sessionById(state.sessions, sessionId)?.workspaceId ?? null,
+  );
+  const onlyOnline = useOnlyOnline({
+    ...{ mountId, worktreePath, workspaceId, projectId },
+    status: diff.status,
+  });
 
   const diffTarget = useMemo<DiffActionTarget | null>(
     () =>
@@ -179,8 +192,19 @@ export const useBranchControls = ({
             remoteKind,
             patch: diff.patch,
             rebaseConflicts: conflictCount,
+            hasHostConflict: facts.hasConflicts,
+            onlyOnline,
           },
-    [conflictCount, diff.patch, diff.status, remoteKind, sessionId, worktreePath],
+    [
+      conflictCount,
+      facts.hasConflicts,
+      onlyOnline,
+      diff.patch,
+      diff.status,
+      remoteKind,
+      sessionId,
+      worktreePath,
+    ],
   );
   const pullRequestTarget = useMemo<PullRequestActionTarget>(
     () => ({
@@ -253,7 +277,7 @@ export const useBranchControls = ({
         checkNote: checkStep.note,
         hasPullRequest: pr !== null && !isRequestMerged,
         state,
-        nextStep,
+        nextStep: nextStep === 'openRequest' && conflictCount > 0 ? 'resolve' : nextStep,
         hasConflicts: facts.hasConflicts,
         hasOpenRebaseStop,
         mergeLabel,
@@ -262,6 +286,7 @@ export const useBranchControls = ({
       checkStep.facts,
       checkStep.note,
       comments.facts,
+      conflictCount,
       diffControls.actions,
       facts.hasConflicts,
       hasOpenRebaseStop,
@@ -428,6 +453,7 @@ export const useBranchControls = ({
     checkWork: checkStep.work,
     isAwaitingRun: checkStep.facts.isAwaitingRun,
     conflictFiles: conflictCount,
+    onlineCommits: onlyOnline ?? NO_ONLINE,
     primary,
     secondary,
     press,

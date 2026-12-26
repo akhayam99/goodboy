@@ -28,6 +28,8 @@ type Props = {
   readonly lostHost?: LostHost | null;
 };
 
+const REBASE_IDS: ReadonlySet<string> = new Set(['diff.rebase', 'diff.resolveConflicts']);
+
 const LOCAL_STEPS: ReadonlySet<BranchStep> = new Set<BranchStep>([
   'answer',
   'apply',
@@ -35,6 +37,7 @@ const LOCAL_STEPS: ReadonlySet<BranchStep> = new Set<BranchStep>([
   'suggestRun',
   'fixChecks',
   'startCheckFix',
+  'resolve',
 ]);
 
 type ButtonParams = {
@@ -57,7 +60,7 @@ export const BranchHeader = ({
   const secondary = isStepAway || lostHost !== null ? null : controls.secondary;
 
   const buttonOf = ({ action, slot, variant }: ButtonParams) => {
-    const rebaseWork = action.actionId === 'diff.rebase' ? controls.rebaseWork : null;
+    const rebaseWork = REBASE_IDS.has(action.actionId) ? controls.rebaseWork : null;
     const state = actionButtonStateOf({
       controls: rebaseWork === null ? controls.controlsOf(action) : null,
       actionId: action.actionId,

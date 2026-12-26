@@ -92,7 +92,6 @@ const glanceStepOf = ({ facts }: FactsParams): BranchStep => {
     },
     readiness,
     hasReviewer: true,
-    behind: 0,
     isStopOpen: false,
   });
   const [step = null] = branchStepsOf({

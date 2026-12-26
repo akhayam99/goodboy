@@ -316,13 +316,11 @@ describe('one tree for every branch', () => {
     expect(document.querySelector('[data-worktree-status]')).toBeNull();
   });
 
-  it('shows a behind pill without a row rebase action', async () => {
+  it('shows no pill for a base that moved', async () => {
     seedTwoProjects({ status: worktreeStatusOf({ behind: 6 }) });
     await openWorktree();
     await mountRail();
-    expect(
-      within(rowButton('payments-api', /#418/)).getByTestId('branch-row-chip').textContent,
-    ).toBe('6 behind');
+    expect(within(rowButton('payments-api', /#418/)).queryByTestId('branch-row-chip')).toBeNull();
     expect(document.querySelector('[data-worktree-status]')).toBeNull();
     expect(document.querySelector('[data-worktree-verb]')).toBeNull();
   });
@@ -445,17 +443,15 @@ describe('the branch rows', () => {
     expect(projectToggle('payments-api').querySelector('svg')).not.toBeNull();
   });
 
-  it('draws one chip at most, worst first: failing checks, else behind, never a word for approved, queued, draft or running', async () => {
+  it('draws one chip at most, for failing checks, never a word for behind, approved, queued, draft or running', async () => {
     seedTwoProjects({ status: worktreeStatusOf({ behind: 3 }) });
     failChecks({ mountId: mount.mountId, prNumber: 418 });
     await mountRail();
 
-    await waitFor(() =>
-      expect(
-        within(rowButton('ledger-core', /#77/)).getByTestId('branch-row-chip').textContent,
-      ).toBe('3 behind'),
+    const failing = await waitFor(() =>
+      within(rowButton('payments-api', /#418/)).getAllByTestId('branch-row-chip'),
     );
-    const failing = within(rowButton('payments-api', /#418/)).getAllByTestId('branch-row-chip');
+    expect(within(rowButton('ledger-core', /#77/)).queryByTestId('branch-row-chip')).toBeNull();
     expect(failing).toHaveLength(1);
     expect(failing[0]?.textContent).toBe('1 check failed');
   });
@@ -479,7 +475,7 @@ describe('the branch rows', () => {
     expect(within(rowButton('payments-api', /#418/)).queryByTestId('branch-row-chip')).toBeNull();
   });
 
-  it('draws Conflict for a branch with unmerged files, above Behind', async () => {
+  it('draws Conflict for a branch with unmerged files, on a branch that is also behind', async () => {
     seedTwoProjects({ status: worktreeStatusOf({ behind: 2, unmerged: 1 }) });
     await mountRail();
 
@@ -716,11 +712,8 @@ describe('rebase all on the rows', () => {
     );
   });
 
-  it('lets the behind chip leave once a branch is rebased, even while its status is stale', async () => {
+  it('draws no chip on a rebased branch, even while its status is stale', async () => {
     const ids = await seedBatch();
-    await waitFor(() =>
-      expect(chipOf('payments-api', /branch hl\/one/)?.textContent).toBe('4 behind'),
-    );
 
     seedRun({ states: ids.map((id, index) => [id, index === 0 ? 'rebased' : 'queued', null]) });
     await settle();
@@ -807,7 +800,7 @@ describe('rebase all on the rows', () => {
     await settle();
 
     expect(useAppStore.getState().rebaseAllRuns[sessionId]).toBeUndefined();
-    expect(chipOf('payments-api', /branch hl\/two/)?.textContent).toBe('4 behind');
+    expect(chipOf('payments-api', /branch hl\/two/)).toBeNull();
   });
 });
 describe('the folder cards of the session level', () => {

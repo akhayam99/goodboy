@@ -58,7 +58,9 @@ When a step stops on a conflict, the notice names the step and the file, and you
 
 ### Push with lease and restore
 
-**Force push** updates the online branch separately after a local edit. It sits in **Branch actions** and says your branch and origin differ. It is one verb, whichever button started it.
+**Push** updates the online branch separately after a local edit. After a squash it is the same button with the same word: it replaces your old commits online, and Goodboy keeps a backup of them here.
+
+Goodboy asks only when somebody else would lose a commit, or when it can't check origin.
 
 It checks origin with a lease so a teammate's newer push is never overwritten. A push that used the lease also finishes the waiting rebase or rewrite, with the edited replies, the pushed event and the pull request description.
 
@@ -98,7 +100,8 @@ If someone pushed after you applied, Goodboy lists their new commits and offers 
 
 #### Start a rebase
 
-- The Branch header owns **Rebase on main**, and the branch **⋯** menu has **Rebase…**. It starts on the base of your branch, and you can pick another. Confirm, and the rebase runs. The Commits page has no Rebase button. Its base row reads `Based on main 9d4b1f7`.
+- When main moves and your work still fits, there is nothing to do. The branch **⋯** menu has **Rebase…** if you want it. It starts on the base of your branch, and you can pick another. The Commits page has no Rebase button. Its base row reads `Based on main 9d4b1f7`.
+- When main changed the same lines, the Branch header says **Resolve 2 conflicts**. A press leaves your branch as it is and asks who resolves them.
 - A branch with no commit of its own that is behind moves forward the same way.
 - A base branch that exists only on origin is fetched first. If it is gone from both places, the card says so and you pick another base in the Rebase picker. If origin could not be reached, the card shows that fetch failure instead.
 - If your uncommitted files are in the way, Goodboy asks once to set them aside. It brings them back after the move.
@@ -112,12 +115,14 @@ While Push, Rebase, Merge or another Branch header action runs, its button shows
 
 #### Push after a rebase
 
-**Force push** replaces the branch on origin only if nobody pushed since you last looked. A failed Push or Force push in the Branch header offers the same two actions.
+**Push** replaces the branch on origin only if nobody pushed since you last looked. A failed push in the Branch header offers the same two actions.
+
+When somebody pushed a commit you don't have, the line says who. **Add it under yours** keeps it, then pushes. **Replace it** asks first and lists what goes.
 
 If origin changed between your confirm and the push, the failure leads with **Check again**:
 
 1. **Check again** fetches and lists the commits only on origin, with author and subject.
-2. It asks again: **Force push anyway** drops them, **Rebase on their commits** keeps them.
+2. It asks again: **Replace it anyway** drops them, **Rebase on their commits** keeps them.
 3. It offers no **Retry**, since that would reuse the old check.
 
 There, **Fix with an agent** and **Open in Terminal** read origin again first and keep everything on origin. The agent rebases on it, and the terminal gets a rebase on origin, then a push. A failed start shows in the card, not in a toast.
@@ -153,7 +158,7 @@ The banner, the panel and the Next row run the same verbs. A hint typed under **
 
 #### After the rebase
 
-Once the branch caught up, by the Lead or by you, the panel reads **Rebased on main** and **Origin still has the old copy**. **Push** is the force push with lease of the Branch header. The panel reads **Pushed to origin** once origin has it.
+Once the branch caught up, by the Lead or by you, the panel reads **Rebased on main** and **Origin still has the old copy**. **Push** is the button of the Branch header. The panel reads **Pushed to origin** once origin has it.
 
 When someone pushed while you rebased, the panel reads **Rebased here, but origin has 1 new commit** and names the commit. It offers three verbs:
 
@@ -204,7 +209,7 @@ A branch that conflicts goes to one Lead run. The Lead resolves the conflicts on
 The **Rebase N branches** step in Next opens the same flow as an inline picker.
 
 - Every behind branch is checked. The button reads **Rebase all**, or **Rebase 2** after you uncheck one.
-- You push from the Branch header, which asks before a force push.
+- You push from the Branch header.
 
 #### When a stop settles
 
@@ -257,7 +262,8 @@ This part is for contributors and agents who change the feature.
 - Push after a rebase: `diff.push` is the branch page's one push action. `bringOriginInAndPush` adds the commits someone pushed to yours, then pushes with the lease of what it brought in.
 - Verbs of a stopped rebase: `rebaseStopVerbs({ get, sessionId, mountId })` in `apps/desktop/src/store/slices/history/rebaseStopVerbs.ts` is the one set the banner, the panel and the Next row run. `useJobBannerActions` keeps the error per branch.
 - Push failures: `isPrePushFailure` in `apps/desktop/src/shared/lib/` is the test the Local checks cell uses too.
-- Origin moved before a force push: `pushMount` marks the failure `isOriginMoved`. `PushFailureActions` runs `checkBranchOrigin`, which drops a late answer, and `forcePushCheckedBranch`, which leases the checked sha. `branchPushPlan` reads origin again for the agent and the terminal. All three live in `apps/desktop/src/store/slices/history/pushFix/`.
+- What a push would lose: `commits_lost_by_a_replace` in `history/remote.rs` takes the commits that are only online and drops the ones you wrote that a backup of this branch still holds. The rest counts, and a commit of somebody else always does. `useOnlyOnline` reads it for the header.
+- Origin moved before a push that replaces: `pushMount` marks the failure `isOriginMoved`. `PushFailureActions` runs `checkBranchOrigin`, which drops a late answer, and `forcePushCheckedBranch`, which leases the checked sha. `branchPushPlan` reads origin again for the agent and the terminal. All three live in `apps/desktop/src/store/slices/history/pushFix/`.
 - Rebase started elsewhere: `apps/desktop/src/features/history/JobBanner/GitRebaseRow.tsx` draws the row.
 - Open stop: `hasOpenRebaseStopOf` in `apps/desktop/src/features/branch/hasOpenRebaseStopOf.ts` is the one test for a Goodboy stop in the phase `stopped` or a rebase in progress. `apps/desktop/src/features/history/historyRecovery.ts` and `apps/desktop/src/features/history/rebaseStopOf.ts` bring a stop back after a restart, a reload or in a second window.
 - Rebase all: `apps/desktop/src/features/history/RebaseAllCard/index.tsx` draws the card.

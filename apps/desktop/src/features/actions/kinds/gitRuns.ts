@@ -37,7 +37,7 @@ export const canForcePush = ({ facts }: PushParams): boolean => facts.isDiverged
 
 export const pushBlockedReason = ({ facts }: PushParams): string | null =>
   facts.isDiverged && facts.ahead === 0
-    ? 'Origin has a commit this branch lacks. Rebase on it first.'
+    ? 'Origin has a commit this branch lacks. Add it under yours first.'
     : null;
 
 const MAX_LISTED = 3;
@@ -60,10 +60,10 @@ export const forcePushConfirm = ({ onlyOnline }: ForceConfirmParams): ActionConf
   const lost = onlyOnline ?? [];
   if (lost.length > 0) {
     return {
-      title: `Replace the branch on origin and drop ${countNoun({ count: lost.length, one: 'commit', many: 'commits' })}?`,
-      description: 'These exist only online and are lost if you force push.',
+      title: `Replace the branch on origin and drop ${countNoun({ count: lost.length, one: 'commit' })}?`,
+      description: 'These exist only online and are lost if you replace it.',
       notes: lostCommitsNotes({ subjects: lost.map((commit) => commit.subject) }),
-      confirmLabel: 'Force push anyway',
+      confirmLabel: 'Replace it anyway',
       role: 'danger',
     };
   }
@@ -72,31 +72,29 @@ export const forcePushConfirm = ({ onlyOnline }: ForceConfirmParams): ActionConf
     description:
       onlyOnline === null
         ? "This machine hasn't checked origin yet. Anything pushed there since is lost."
-        : 'Origin has no commits you lack. Nothing there is lost.',
-    confirmLabel: 'Force push',
+        : 'Nothing of others is there. A backup of your old commits stays here.',
+    confirmLabel: 'Replace it',
     role: 'danger',
   };
 };
 
 export const pushConfirm = ({ facts }: PushParams): ActionConfirm | null =>
-  canForcePush({ facts }) ? forcePushConfirm({ onlyOnline: facts.onlyOnline }) : null;
+  canForcePush({ facts }) && (facts.onlyOnline === null || facts.onlyOnline.length > 0)
+    ? forcePushConfirm({ onlyOnline: facts.onlyOnline })
+    : null;
 
 export const pushLabel = ({ facts }: PushParams): string => {
   const own = facts.isDiverged && facts.ahead > 0 ? facts.ahead : facts.unpushed;
-  const noun = countNoun({ count: own, one: 'commit', many: 'commits' });
-  return facts.isDiverged ? `Force push ${noun}` : `Push ${noun}`;
+  return `Push ${countNoun({ count: own, one: 'commit' })}`;
 };
 
 export const pushDoneLabel = ({ facts }: PushParams): string => {
   const own = facts.isDiverged && facts.ahead > 0 ? facts.ahead : facts.unpushed;
-  const noun = countNoun({ count: own, one: 'commit', many: 'commits' });
-  return facts.isDiverged ? `Force pushed ${noun} to origin.` : `Pushed ${noun} to origin.`;
+  return `Pushed ${countNoun({ count: own, one: 'commit' })} to origin.`;
 };
 
 export const pushDescription = ({ facts }: PushParams): string | null =>
-  facts.isDiverged
-    ? 'Your branch and origin differ. Force push replaces the branch on origin (with lease).'
-    : null;
+  facts.isDiverged ? 'Replaces the copy on origin. A backup is kept here.' : null;
 
 const refreshWorktreeStatus = async ({ worktreePath, baseBranch }: StatusParams): Promise<void> => {
   await ensure({

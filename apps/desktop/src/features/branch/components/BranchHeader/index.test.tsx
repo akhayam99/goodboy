@@ -620,11 +620,11 @@ describe('BranchHeader while a rebase runs', () => {
     });
   };
 
-  it('draws the Rebase verb busy with the word and the step of the run', () => {
+  it('draws the Resolve verb busy with the word and the step of the run', () => {
     withMountPr();
     status = statusOf({ behind: 4 });
     seedRun();
-    renderHeader({ pr: PR, nextStep: 'rebase', hasConflicts: true });
+    renderHeader({ pr: PR, nextStep: 'resolve', hasConflicts: true });
 
     const verb = primaries()[0];
     expect(verb?.getAttribute('aria-busy')).toBe('true');
@@ -706,7 +706,7 @@ describe('BranchHeader blocked reason', () => {
     expect(screen.queryByRole('button', { name: /Push 2 commits/ })).toBeNull();
   });
 
-  it('keeps Force push out of the header while the online copy moved, in the menu behind its confirm', () => {
+  it('keeps Push in the header while the online copy moved, and asks while origin is not read', () => {
     const open: PullRequestState = { ...PR, isDraft: false };
     withRequest(open);
     status = {
@@ -715,9 +715,9 @@ describe('BranchHeader blocked reason', () => {
     };
     renderHeader({ pr: open });
 
-    expect(screen.queryByRole('button', { name: /Force push/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
-    screen.getByRole('menuitem', { name: /Force push 3 commits/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Push 3 commits' }));
+    screen.getByText('Replace the branch on origin?');
+    screen.getByRole('button', { name: 'Replace it' });
   });
 });
 
@@ -850,12 +850,12 @@ describe('the menu of an own open pull request', () => {
       step: null,
       at: statusOf({}),
     },
-    { name: 'behind main', pr: open, step: 'rebase' as const, at: statusOf({ behind: 4 }) },
+    { name: 'behind main', pr: open, step: null, at: statusOf({ behind: 4 }) },
     { name: 'work not committed', pr: open, step: null, at: statusOf({ changed: 2 }) },
     {
       name: 'conflicts',
       pr: { ...open, mergeable: false },
-      step: 'rebase' as const,
+      step: 'resolve' as const,
       at: statusOf({ behind: 2 }),
     },
     {
@@ -873,18 +873,17 @@ describe('the menu of an own open pull request', () => {
     expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual(SAME_ROWS);
   });
 
-  it('adds the push while the header does not draw it: main moved and commits wait', () => {
+  it('keeps the push in the header when main moved, so the menu stays the same', () => {
     withRequest(open);
     status = {
       ...statusOf({ behind: 2 }),
       upstreamDistance: { kind: 'known', ahead: 2, behind: 0 },
     };
     renderHeader({ pr: open });
-    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
 
-    const rows = screen.getAllByRole('menuitem').map((row) => row.textContent ?? '');
-    expect(rows.filter((row) => !SAME_ROWS.includes(row))).toEqual(['Push 2 commits']);
-    expect(rows.filter((row) => SAME_ROWS.includes(row))).toEqual(SAME_ROWS);
+    expect(primaries().map((button) => button.textContent)).toEqual(['Push 2 commits']);
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+    expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual(SAME_ROWS);
   });
 });
 

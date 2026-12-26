@@ -158,7 +158,7 @@ export const HistoryRunStatus = ({
       : run.phase === 'applying'
         ? 'A backup of the current history is saved first.'
         : run.phase === 'pushing'
-          ? 'A safe force push (with lease): it stops if someone else pushed in the meantime.'
+          ? 'It replaces the copy on origin, and stops if someone else pushed in the meantime.'
           : 'Your branch is untouched until you apply.';
   return (
     <div role="status" className="flex flex-col gap-tight rounded-lg bg-fill p-default">

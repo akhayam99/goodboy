@@ -1,3 +1,4 @@
+use super::backups::holds_in_backup;
 use super::commits::is_ancestor;
 use super::plan::{plan_error, short};
 use super::rebase::RebaseCommit;
@@ -23,7 +24,36 @@ pub struct OnlineCommit {
     pub author: String,
 }
 
-fn commits_only_online(cwd: &Path, remote_sha: &str) -> Result<Vec<OnlineCommit>, WorktreeError> {
+struct AuthoredCommit {
+    email: String,
+    commit: OnlineCommit,
+}
+
+fn own_email(cwd: &Path) -> Option<String> {
+    let email = git(cwd, &["config", "user.email"]).ok()?;
+    let email = email.trim();
+    (!email.is_empty()).then(|| email.to_string())
+}
+
+fn is_own_and_kept(cwd: &Path, branch: &str, own: Option<&str>, authored: &AuthoredCommit) -> bool {
+    own.is_some_and(|email| email.eq_ignore_ascii_case(&authored.email))
+        && holds_in_backup(cwd, branch, &authored.commit.sha)
+}
+
+fn commits_lost_by_a_replace(
+    cwd: &Path,
+    branch: &str,
+    remote_sha: &str,
+) -> Result<Vec<OnlineCommit>, WorktreeError> {
+    let own = own_email(cwd);
+    Ok(commits_only_online(cwd, remote_sha)?
+        .into_iter()
+        .filter(|authored| !is_own_and_kept(cwd, branch, own.as_deref(), authored))
+        .map(|authored| authored.commit)
+        .collect())
+}
+
+fn commits_only_online(cwd: &Path, remote_sha: &str) -> Result<Vec<AuthoredCommit>, WorktreeError> {
     let range = format!("HEAD...{remote_sha}");
     let raw = git(
         cwd,
@@ -32,7 +62,7 @@ fn commits_only_online(cwd: &Path, remote_sha: &str) -> Result<Vec<OnlineCommit>
             "--cherry-pick",
             "--right-only",
             "--reverse",
-            "--format=%H%x1f%an%x1f%s",
+            "--format=%H%x1f%ae%x1f%an%x1f%s",
             &range,
         ],
     )?;
@@ -40,11 +70,17 @@ fn commits_only_online(cwd: &Path, remote_sha: &str) -> Result<Vec<OnlineCommit>
         .lines()
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
-            let mut parts = line.splitn(3, '\u{1f}');
-            OnlineCommit {
-                sha: parts.next().unwrap_or_default().to_string(),
-                author: parts.next().unwrap_or_default().to_string(),
-                subject: parts.next().unwrap_or_default().to_string(),
+            let mut parts = line.splitn(4, '\u{1f}');
+            let mut next = || parts.next().unwrap_or_default().to_string();
+            let sha = next();
+            let email = next();
+            AuthoredCommit {
+                email,
+                commit: OnlineCommit {
+                    sha,
+                    author: next(),
+                    subject: next(),
+                },
             }
         })
         .collect())
@@ -85,7 +121,7 @@ pub(crate) fn origin_ahead(
             subject: parts.next().unwrap_or_default().to_string(),
         });
     }
-    let only_online = commits_only_online(cwd, &remote_sha)?;
+    let only_online = commits_lost_by_a_replace(cwd, branch, &remote_sha)?;
     Ok(OriginAhead {
         remote_sha,
         known_remote_sha,

@@ -35,6 +35,7 @@ type Props = {
   readonly mountPath: string | null;
   readonly branch: string | null;
   readonly start: BranchStart;
+  readonly hasHeadStep: boolean;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
   readonly branchFacts: PullRequestBranchFacts;
@@ -67,6 +68,7 @@ export const PullRequestTab = ({
   mountPath,
   branch,
   start,
+  hasHeadStep,
   mountId,
   readiness,
   branchFacts,
@@ -96,6 +98,7 @@ export const PullRequestTab = ({
         mountPath={mountPath}
         branch={branch}
         step={start.step}
+        hasHeadStep={hasHeadStep}
         configuredBase={start.configuredBase}
         commits={commits}
         conflictFiles={start.conflictFiles}

@@ -123,7 +123,7 @@ describe('Delete folder and branch', () => {
     const confirm = itemOf({ entries, label: 'Delete folder and branch…' }).confirm;
 
     expect(confirm?.description).toBe(
-      'Its folder goes too. Your after-merge setting decides about the branch on origin.',
+      'Your after-merge setting decides about the branch on origin.',
     );
     expect(confirm?.confirmLabel).toBe('Delete folder and branch');
     expect(confirm?.alt?.label).toBe('Close branch');

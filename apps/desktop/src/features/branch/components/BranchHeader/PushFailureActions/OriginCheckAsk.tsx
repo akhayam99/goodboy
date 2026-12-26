@@ -21,7 +21,7 @@ type AskParams = {
 const askOf = ({ count }: AskParams): string =>
   count === 0
     ? 'Origin has no commits this branch lacks. Nothing there is lost.'
-    : `Origin has ${countNoun({ count, one: 'commit', many: 'commits' })} this branch lacks. Force push drops them, a rebase keeps them.`;
+    : `Origin has ${countNoun({ count, one: 'commit', many: 'commits' })} this branch lacks. A replace drops them, a rebase keeps them.`;
 
 export const OriginCheckAsk = ({ check, phase, onForcePush, onRebase }: Props) => {
   const count = check.onlyOnline.length;
@@ -46,7 +46,7 @@ export const OriginCheckAsk = ({ check, phase, onForcePush, onRebase }: Props) =
         <Button
           size="sm"
           variant="secondary"
-          intent={actionIntentOf({ verb: 'force push' })}
+          intent={actionIntentOf({ verb: 'replace' })}
           isBusy={phase === 'pushing'}
           disabled={isBusy}
           onClick={onForcePush}

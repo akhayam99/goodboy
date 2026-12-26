@@ -158,6 +158,7 @@ const requestBranchStateOf = ({ request, kind }: VerdictStateParams): BranchStat
       }
       return kind === 'draft' ? 'draft' : 'changes-requested';
     case 'toPush':
+    case 'onlineAhead':
     case 'pushing':
       return 'not-pushed';
     case 'askAgain':

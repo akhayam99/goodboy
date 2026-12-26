@@ -4,7 +4,6 @@ import {
   FileCode,
   GitBranch,
   GitCompare,
-  GitPullRequestCreate,
   History,
   Undo2,
 } from '@goodboy/ui/icons';
@@ -12,30 +11,33 @@ import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { dirtyTreeSentence } from '../../../shared/lib/dirtyTreeCopy';
 import { openFolderAction } from '../openFolderAction';
-import { SCRIBE_WRITING_REASON } from '../../../store/slices/scribe/scribeWritingReason';
 import { selectMountForPath } from '../../../store/slices/project-mounts/selectors';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type { ActionDefinition, DiffActionTarget, ObjectKindDefinition } from '../types';
-import { countNoun } from '../../../shared/utils/countNoun';
 import { NAMES } from '../../../shared/utils/names';
 import { runningAgentCountOf } from '../../../store/runtime/live-work/runningAgentCountOf';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { archiveConfirmOf } from '../../session/archiveConfirmOf';
 import { archiveSessions } from '../../session/sessionArchive';
 import { lifecyclePortsOf } from './lifecyclePortsOf';
-import { abortRebase, rebaseMount, settleRequest } from './gitRuns';
+import { abortRebase, rebaseMount } from './gitRuns';
 import { REBASE_RUNNING_REASON } from './rebaseRunningReason';
 import { mountFactsFor } from './mount';
 import type { MountFacts } from './mountFacts';
 import { MOUNT_CLEAN_UP_ACTION } from './mountCleanUpAction';
 import { mountCleanUpWordsOf } from './mountCleanUpWordsOf';
+import { BRING_ORIGIN_IN_ACTION } from './bringOriginInAction';
+import { OPEN_REQUEST_ACTION } from './openRequestAction';
 import { pushAction } from './pushAction';
+import { RESOLVE_CONFLICTS_ACTION } from './resolveConflictsAction';
 import { copySetupFilesAndTell } from './copySetupFilesAndTell';
 import { VERBS } from '../../../shared/utils/verbs';
 
 export type DiffFacts = MountFacts & {
   readonly patch: string;
   readonly rebaseConflicts: number;
+  readonly head?: string | null;
+  readonly hasHostConflict?: boolean;
   readonly runningAgentCount?: number;
 };
 
@@ -98,10 +100,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
   },
   {
     id: 'diff.rebase',
-    label: ({ facts }) =>
-      facts.rebaseConflicts > 0
-        ? `Rebase on ${facts.baseBranch} · ${countNoun({ count: facts.rebaseConflicts, one: 'conflict', many: 'conflicts' })}`
-        : `Rebase on ${facts.baseBranch}`,
+    label: ({ facts }) => `Rebase on ${facts.baseBranch}`,
     icon: GitBranch,
     group: 'act',
     when: ({ facts }) => facts.behind > 0 && !facts.isRebasing && facts.isLeadPushing !== true,
@@ -118,6 +117,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
         ...statusParams({ facts }),
       }),
   },
+  RESOLVE_CONFLICTS_ACTION,
   {
     id: 'diff.rebaseOnto',
     label: 'Rebase…',
@@ -139,32 +139,10 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
   },
   pushAction({
     id: 'diff.push',
-    slot: ({ facts }) =>
-      hasPr({ facts }) && facts.behind === 0 && !facts.isDiverged ? 'primary' : 'menu',
+    slot: ({ facts }) => (hasPr({ facts }) ? 'primary' : 'menu'),
   }),
-  {
-    id: 'diff.createPullRequest',
-    label: ({ facts }) => (facts.createProvider === 'gitlab' ? 'Create MR' : 'Create PR'),
-    icon: GitPullRequestCreate,
-    group: 'act',
-    when: ({ facts }) =>
-      !hasPr({ facts }) && facts.ahead > 0 && !facts.isRebasing && facts.createProvider !== null,
-    blockedReason: ({ facts }) =>
-      facts.createProvider === 'github' && facts.isScribeWriting ? SCRIBE_WRITING_REASON : null,
-    slot: ({ facts }) => (facts.behind === 0 ? 'primary' : 'menu'),
-    run: async ({ facts, env }) => {
-      if (facts.createProvider === null) {
-        return;
-      }
-      settleRequest({
-        outcome: await env.getState().openMountRequest({
-          sessionId: facts.sessionId,
-          mountId: facts.mountId,
-          provider: facts.createProvider,
-        }),
-      });
-    },
-  },
+  OPEN_REQUEST_ACTION,
+  BRING_ORIGIN_IN_ACTION,
   {
     id: 'diff.abortRebase',
     label: 'Abort rebase',
@@ -313,6 +291,9 @@ export const DIFF_KIND: ObjectKindDefinition<DiffActionTarget, DiffFacts> = {
           ...facts,
           patch: target.patch,
           rebaseConflicts: target.rebaseConflicts,
+          head: target.status?.head ?? null,
+          hasHostConflict: target.hasHostConflict === true,
+          ...(target.onlyOnline === undefined ? {} : { onlyOnline: target.onlyOnline }),
           runningAgentCount: runningAgentCountOf({ state, sessionId: target.sessionId }),
         };
   },

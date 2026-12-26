@@ -70,7 +70,7 @@ describe('a rebase job while it runs', () => {
 
   it('moves the branch, then updates the online copy', () => {
     expect(job({ phase: 'applying' })?.line).toBe('Moving the branch. A backup is saved first.');
-    expect(job({ phase: 'pushing' })?.line).toBe('Updating origin with a safe force push');
+    expect(job({ phase: 'pushing' })?.line).toBe('Replacing the copy on origin');
   });
 
   it('says who it waits for', () => {

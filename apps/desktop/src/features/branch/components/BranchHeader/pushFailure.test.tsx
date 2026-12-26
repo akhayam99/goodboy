@@ -137,7 +137,13 @@ const MOUNT_GITHUB: MountGithubState = {
 beforeEach(async () => {
   await resetStoryStore();
   status = null;
-  stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 } });
+  stubStoryInvoke({
+    db_select: [],
+    db_execute: { rowsAffected: 0 },
+    history_origin_ahead: () => {
+      throw new Error('offline');
+    },
+  });
   useAppStore.setState({
     sessions: [aSession({ id: SESSION_ID })],
     projects: [aProject({ id: PROJECT_ID, name: 'payments-api', baseBranch: 'main' })],
@@ -347,7 +353,7 @@ describe('BranchHeader push failure', () => {
     );
   });
 
-  it('offers the same two actions on a failed force push and keeps the force lease', async () => {
+  it('offers the same two actions on a failed push that replaces, and keeps its lease', async () => {
     withRequest(open);
     status = upstreamAt({ ahead: 2, behind: 1 });
     const { fixBranchPushWithAgent, prefillBranchPushTerminal } = failPushWith({
@@ -355,9 +361,8 @@ describe('BranchHeader push failure', () => {
     });
     renderHeader({ pr: open });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Force push 3 commits/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Force push$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Push 3 commits' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Replace it' }));
     const alert = await screen.findByRole('alert');
 
     fireEvent.click(within(alert).getByRole('button', { name: 'Fix with an agent' }));
@@ -378,14 +383,13 @@ describe('BranchHeader push failure', () => {
     withRequest(open);
     status = upstreamAt({ ahead: 2, behind: 1 });
     const { fixBranchPushWithAgent, prefillBranchPushTerminal } = failPushWith({
-      error: 'Origin changed. Check again before force pushing.',
+      error: 'Origin changed. Check it again, then push.',
       reason: 'moved',
     });
     renderHeader({ pr: open });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Force push 3 commits/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Force push$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Push 3 commits' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Replace it' }));
     const alert = await screen.findByRole('alert');
 
     within(alert).getByRole('button', { name: 'Check again' });

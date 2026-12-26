@@ -336,11 +336,10 @@ describe('branchRowOf', () => {
     });
   });
 
-  it('rung 9: says N behind main with Rebase on an open branch that fell behind', () => {
+  it('asks nothing of an open branch that only fell behind', () => {
     expect(rowFor({ branch: branchOf({ behind: 4 }), cards: ['rebase-project'] })).toMatchObject({
-      rung: 'your-move',
-      word: { word: '4 behind main' },
-      action: { kind: 'card', index: 0 },
+      rung: 'waiting',
+      word: { word: 'No review yet' },
     });
   });
 

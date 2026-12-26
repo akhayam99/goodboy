@@ -101,7 +101,7 @@ names the repository when the session has several.
 2. **The answer** (`BranchHeadLine`). With a pull request the line starts with the
    verdict ([below](#the-verdict)), then the number, the branch and `into` the base.
    Under 720px the branch leaves first, then the number. Without a pull request it reads
-   `Not pushed`, `Pushed` or `Rebasing` and the distance to the base. `into
+   `3 commits, only on this Mac`, `Up to date with origin` or `Rebasing`. `into
 main` is a button (`BranchTarget`) on your own live request where the host can
    move it (`canChangeTarget`: GitHub, GitLab): it lists the branches of the repository
    the request goes into, read from the host (`listTargets`), and runs
@@ -145,7 +145,7 @@ worktree); a folder project cannot fork.
 
 ### What a branch says about its remote
 
-- `Not pushed`, `Pushed` and `Diverged` read the branch's own remote copy
+- What waits to go online reads the branch's own remote copy
   (`branchPushStateOf`), never its base.
 - A branch whose pull request merged reads `Merged` even with no git ancestry (a
   squash merge), everywhere (`isMountRequestMerged`).
@@ -163,13 +163,16 @@ match wins:
 5. `Retry push`;
 6. `Fix N comments`, opening the Fix comments drawer;
 7. `Push fix` for a check fix not yet on origin;
-8. `Push N commits`;
-9. `Publish N replies`;
-10. `Rebase on main` when the host says the request conflicts and the base moved;
-11. `Apply fix` once the Debugger proposed one;
-12. `Fix checks` while a check fails, but not while a pushed fix waits for its run
+8. `Add it under yours` when origin holds a commit of somebody else (`diff.bringOriginIn`),
+   with `Replace it` as the second button;
+9. `Push N commits`;
+10. `Publish N replies`;
+11. `Resolve N conflicts` when the host says the request conflicts
+    (`diff.resolveConflicts`);
+12. `Apply fix` once the Debugger proposed one;
+13. `Fix checks` while a check fails, but not while a pushed fix waits for its run
     (`isAwaitingRun`);
-13. the pull request's own step.
+14. the pull request's own step.
 
 Comments come before the push so the branch is pushed once; a conflict is rebased
 before the checks, since a host may not re-run a conflicting request.
@@ -197,8 +200,7 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
 - While the new pull request form leads, the header draws no push (it waits in
   `⋯`), so the unpushed count is said once, under the title.
 - A comment selection takes the fill, and the step steps down until it clears.
-- A closed request has no push, and `Force push` never sits there: while origin
-  moved it waits in `⋯` behind its confirm.
+- A closed request has no push.
 - **An open stop** (`hasOpenRebaseStopOf`: the stop the rebase panel shows, through
   `rebaseStopOf`, live or rebuilt from session events after a restart, or a
   worktree mid rebase, from the live status or, for the registry and the palette,
@@ -208,8 +210,7 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
 - A blocked `Merge`, `Mark ready` or `Reopen` draws no primary. The merge box says
   why a merge can't run; `Mark ready` waits in `⋯`, disabled with its reason. The
   header never repeats its primary in `⋯`.
-- While the branch is behind and another step leads, `Rebase…` waits in `⋯`, its
-  one home.
+- A base that moved is no step: `Rebase…` waits in `⋯`, its one home.
 
 ### The pull request's own step
 
@@ -217,8 +218,7 @@ push`) in the secondary alone, no primary beside it; `Publish N replies` stays i
 nobody was asked (`Ask for a review`); `Ask omar-t again` once changes were requested and nothing is left
 to fix (`pullRequest.askAgain`, one press, no picker, only the people whose last
 answer is a request for changes: `askAgainLoginsOf`); the
-merge method (`Squash and merge`) once ready; `Rebase on main` when only the base
-moved; `Reopen` when closed. None while a reviewer, a check or a comment that needs
+merge method (`Squash and merge`) once ready; `Reopen` when closed. None while a reviewer, a check or a comment that needs
 you is on it (counted for the shown request only, `pullRequestThreadsOf`), on a
 queued or merged one, or while a banner holds the next action. On someone else's
 open request the step is `Write a review` (`pullRequest.writeReview`).
@@ -228,10 +228,17 @@ running checks are the one thing missing, on GitHub only: its tooltip and its qu
 say that GitHub does the merge. While it is on, the same place holds `Cancel
 auto-merge` (`autoMergeOf`).
 
-Without a pull request the comment steps come first, then `branchNextStepOf`: `Push
-N commits` while commits are not on origin, `Rebase on main` while behind, and none
-once pushed and up to date, where the create form's `Create pull request` is the
-one primary.
+Without a pull request the comment steps come first, then `Open pull request`
+(`diff.createPullRequest`), or `Resolve N conflicts` when the prediction finds one. On the
+first tab the form's own button leads, and the header steps down, unless a text waits.
+
+**`openBranchRequest` is the one store action that opens a request.** The caller names
+the branch and the commit the person saw (`seen`), and may ask for a draft (`isDraft`) or
+give its own `text`. It reads the folder again and refuses when the branch or the commit
+changed, or a rebase runs. Then it pushes exactly that commit and opens the request with
+the text the Lead or Scribe left (`branchRequestTextOf`). A pull request the Lead holds
+for an answer is answered, not opened twice. With no text, or when the copy online has
+other commits, it changes nothing and answers `needs-form`.
 
 ### After the merge
 
@@ -282,7 +289,7 @@ for another. An own open pull request always holds seven:
   Copy branch name, Rebase… and Copy setup files; a merged one adds `Archive session`.
 - `Rebase…` opens `RebaseOntoRow` with the branch's own base picked, or pick another.
 - The push joins the second group only while the header does not draw it
-  (`branchShownIdsOf`): a comment leads, main moved, or the online copy moved.
+  (`branchShownIdsOf`), for example while a comment leads.
 - `Cancel auto-merge` joins it only while the header can't draw it.
 - A merge that is blocked has no row: the merge box says why. Edit title and
   description is a click on the text, Request review is `+` at Reviewers, Change base
