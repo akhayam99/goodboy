@@ -23,6 +23,11 @@ This release turns the first launch into one page that fills itself in, from the
 
 The first launch and **New workspace** list the repositories in your code folders, and the one you used last comes first. Goodboy reads only names and dates, never your files, and nothing leaves your Mac.
 
+#### Permissions of a new workspace
+<!-- gb area=settings -->
+
+**New workspace** says what new sessions may do, and **Change** lets you pick another mode before you create it.
+
 ### Improved
 
 #### The first launch on one page
@@ -43,6 +48,11 @@ You see the official command first, and it runs only when you press **Install**.
 You see the whole command, its folder and its branch before you can allow it. A long one shows its start and its end, and asks for **Show all** first. A change to a file shows the lines that change.
 
 **Allow and continue** covers that one command and asks again for the next. Where only the whole tool can be allowed, the button says it lasts until the turn ends.
+
+#### Merge after you say yes
+<!-- gb area=review -->
+
+When your goal asks for a merge and you never chose how merging works, Goodboy opens the pull request and asks you in the chat first. A yes counts for that commit: if a newer one comes, it asks again.
 
 #### Import a backup
 <!-- gb area=settings -->
