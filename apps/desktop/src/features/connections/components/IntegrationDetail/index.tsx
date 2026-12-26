@@ -11,7 +11,7 @@ import { IntegrationMenu } from '../../../actions/IntegrationMenu';
 import { ConnectTool } from '../../../connect/ConnectTool';
 import { useToolPage } from '../../hooks/useToolPage';
 import { GithubBody } from './GithubBody';
-import { StateWord } from './StateWord';
+import { ToneWord } from '../ToneWord';
 import { ToolBody } from './ToolBody';
 
 type Props = {
@@ -40,7 +40,13 @@ export const IntegrationDetail = ({ workspaceId, workspaceName, tool, onUp }: Pr
           {label}
         </span>
       }
-      meta={<StateWord toolState={toolState} />}
+      meta={
+        <ToneWord
+          word={toolState.word}
+          tone={toolState.tone}
+          dataAttributes={{ 'data-tool-state': toolState.kind }}
+        />
+      }
       actions={
         page.isConnected ? (
           <>

@@ -1,3 +1,7 @@
+accounts-first
+accounts-list
+accounts-no-workspace
+accounts-repair
 action-intents
 action-run-busy
 action-run-busy-light

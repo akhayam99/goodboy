@@ -50,6 +50,15 @@ const GITLAB: IntegrationBinding = {
   provider: 'gitlab',
   config: { userName: 'Platform Lead', userId: '7', host: 'https://gitlab.northwind.dev' },
 };
+const GITLAB_PROOF = {
+  user: { id: 7, username: 'platform-lead', name: 'Platform Lead' },
+  scopes: ['read_api'],
+  expiresAt: null,
+  projectCount: 1,
+  knownProject: null,
+  issueCount: 0,
+  issues: [],
+};
 const GITLAB_USER = { id: 7, username: 'platform-lead', name: 'Platform Lead' };
 
 let useAppStore: StoryStore;
@@ -96,6 +105,7 @@ describe('IntegrationDetail', () => {
   it('shows what the tool does in the workspace with the counts Tasks wrote', async () => {
     stubStoryInvoke({
       integration_credential_has_secret: true,
+      gitlab_token_proof: GITLAB_PROOF,
       gitlab_validate_connection: GITLAB_USER,
     });
     renderGitlab();
@@ -103,7 +113,7 @@ describe('IntegrationDetail', () => {
     const uses = await screen.findByRole('region', { name: 'In Harborline' });
     within(uses).getByRole('button', { name: 'Merge requests, 4' });
     within(uses).getByRole('button', { name: 'Issues in Tasks, 2' });
-    await screen.findByText('Connected');
+    await screen.findByText('Works');
     const account = screen.getByRole('region', { name: 'Account' });
     await within(account).findByText('platform-lead');
     within(account).getByText('gitlab.northwind.dev');
@@ -119,6 +129,7 @@ describe('IntegrationDetail', () => {
     );
     stubStoryInvoke({
       integration_credential_has_secret: hasSecret,
+      gitlab_token_proof: GITLAB_PROOF,
       gitlab_validate_connection: GITLAB_USER,
     });
     renderGitlab();
@@ -148,6 +159,7 @@ describe('IntegrationDetail', () => {
   it('turns red and offers a new key when the host refuses the saved one', async () => {
     stubStoryInvoke({
       integration_credential_has_secret: true,
+      gitlab_token_proof: GITLAB_PROOF,
       gitlab_validate_connection: () =>
         Promise.reject({ kind: 'http', message: 'http error 401', failureKind: 'bad_credentials' }),
     });
@@ -182,7 +194,7 @@ describe('IntegrationDetail', () => {
     fireEvent.paste(frame, { clipboardData: { getData: () => 'glpat-stand-in' } });
 
     await screen.findByText('Can open merge requests and reply');
-    screen.getByText('Connected');
+    screen.getByText('Works');
     await waitFor(
       () => expect(screen.queryByRole('region', { name: 'Connect GitLab' })).toBeNull(),
       { timeout: 2500 },

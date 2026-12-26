@@ -1,0 +1,114 @@
+import type {
+  IntegrationBinding,
+  IntegrationCredentialId,
+  IsoDateTime,
+  WorkspaceIntegrationProvider,
+} from '@goodboy/types';
+import { brandId } from '@goodboy/types';
+import type { IntegrationKeyStatus } from '../../../../../../store/slices/integrations/state';
+import { useAppStore } from '../../../../../../store';
+import { ConnectionsFrame } from '../../audit/ConnectionsFrame';
+import { mockSceneIpc } from '../../mockSceneIpc';
+import { TOOL_FRAME_ANSWERS } from './toolFrameAnswers';
+import { SETTINGS_WORKSPACE_ID } from '../../audit/settingsSeed';
+
+type Look = 'works' | 'repair' | 'first' | 'closed';
+
+type Props = {
+  readonly look: Look;
+};
+
+type CredentialParams = {
+  readonly tool: WorkspaceIntegrationProvider;
+};
+
+const DAY_MS = 86_400_000;
+const DATE_LENGTH = 10;
+const AT = brandId<IsoDateTime>({ value: '2026-12-20T08:00:00.000Z' });
+
+const credentialOf = ({ tool }: CredentialParams): IntegrationCredentialId =>
+  brandId<IntegrationCredentialId>({ value: `scene-credential-${tool}` });
+
+const placeOf = ({ tool }: CredentialParams) => ({
+  id: brandId<IntegrationBinding['id']>({ value: `scene-binding-${tool}` }),
+  workspaceId: SETTINGS_WORKSPACE_ID,
+  projectId: null,
+  credentialId: credentialOf({ tool }),
+  createdAt: AT,
+  updatedAt: AT,
+});
+
+const endsSoon = (): string =>
+  new Date(Date.now() + 6 * DAY_MS).toISOString().slice(0, DATE_LENGTH);
+
+const bindings = (): ReadonlyArray<IntegrationBinding> => [
+  {
+    ...placeOf({ tool: 'gitlab' }),
+    provider: 'gitlab',
+    config: {
+      userName: 'Platform Lead',
+      userId: '42',
+      username: 'platform-lead',
+      host: 'https://gitlab.northwind.dev',
+      scopes: ['read_api'],
+      endsAt: endsSoon(),
+    },
+  },
+  {
+    ...placeOf({ tool: 'linear' }),
+    provider: 'linear',
+    config: {
+      workspaceUrlKey: 'harborline',
+      viewerUserId: 'scene-robin',
+      viewerName: 'Robin Hale',
+    },
+  },
+];
+
+const statusOfLook = {
+  works: 'works',
+  repair: 'missing',
+  first: 'works',
+  closed: 'works',
+} as const satisfies Record<Look, IntegrationKeyStatus>;
+
+const seedOf = {
+  works: () => seed({ look: 'works' }),
+  repair: () => seed({ look: 'repair' }),
+  first: () => seed({ look: 'first' }),
+  closed: () => seed({ look: 'closed' }),
+} as const satisfies Record<Look, () => void>;
+
+const seed = ({ look }: Props): void => {
+  const isFirst = look === 'first';
+  mockSceneIpc((command) => TOOL_FRAME_ANSWERS[command]);
+  useAppStore.setState((state) => ({
+    workspaceIntegrations: { [SETTINGS_WORKSPACE_ID]: isFirst ? [] : bindings() },
+    integrationCredentials: [],
+    calendarSources: [],
+    mailAccounts: [],
+    loadMailAccounts: async () => undefined,
+    loadCalendarSources: async () => undefined,
+    checkTools: async () => undefined,
+    githubStatus: isFirst ? null : state.githubStatus,
+    githubWorkspaceStatus: isFirst ? {} : state.githubWorkspaceStatus,
+    providers: isFirst
+      ? state.providers.map((provider) => ({
+          ...provider,
+          connection: provider.id === 'anthropic' ? 'installed_disconnected' : 'missing',
+          identity: null,
+        }))
+      : state.providers.map((provider) => ({
+          ...provider,
+          version: look === 'works' ? '99.0.0' : provider.version,
+        })),
+    integrationKeyChecks: {
+      [credentialOf({ tool: 'gitlab' })]: { status: 'works', checkedAt: Date.now() },
+      [credentialOf({ tool: 'linear' })]: { status: statusOfLook[look], checkedAt: Date.now() },
+    },
+  }));
+};
+
+export const AccountsScene = ({ look }: Props) => (
+  <ConnectionsFrame focus={null} hasWorkspace={look !== 'closed'} seed={seedOf[look]} />
+);

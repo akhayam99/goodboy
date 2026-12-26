@@ -48,6 +48,7 @@ const gitlabOf = ({ workspaceId }: KeyParams): IntegrationBinding => ({
     userId: '7',
     username: 'platform-lead',
     host: `https://${workspaceId}.test`,
+    scopes: ['read_api'],
   },
   credentialId: keyOf({ workspaceId }),
   createdAt: AT,
@@ -133,7 +134,11 @@ describe('checking a saved key with its host', () => {
 
       await expect(check()).rejects.toThrow("GitLab didn't answer. This is what it said last.");
 
-      expect(answerOf({ workspaceId: HARBORLINE })).toEqual({ status: 'works', checkedAt: 1 });
+      expect(answerOf({ workspaceId: HARBORLINE })).toEqual({
+        status: 'works',
+        checkedAt: 1,
+        failedAt: expect.any(Number),
+      });
     },
   );
 

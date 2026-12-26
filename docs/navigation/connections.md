@@ -9,20 +9,25 @@ in ⌘K. It is the one home of providers and integrations.
 
 ## The index
 
-- Three tabs, Providers, Calendar and Integrations (`ACCOUNTS_TABS`). The tab
-  lives in `ConnectionsFocusView`, so it survives a detail page: a provider page
-  comes back to Providers and a tool page to Integrations. Each tab keeps its
-  own scroll (`useScrollMemory`, keyed by workspace and tab).
-- The head is the title and the tabs. It adds a line only when no provider is
-  ready (`connectionsSubtitle`).
-- One tile per provider and integration that is set up, in a fixed order
-  (`connectionGroups`), and under them an Add a provider section of compact tiles by domain
-  (Coding agents, Model APIs, Cloud platforms, Local models; a group with no addable tile is hidden, and Cloud platforms is empty until a native adapter exists), each a logo, a name
-  and Add (`AddProviderGrid`, `addTilesOf`). Add turns a preset tile into its
-  setup with Check connection. Integrations keep a Not set up group 32 with the
-  verb that sets it up (`ConnectionTile`, `SetupTile`).
-- Health changes a tile's word and border, never its place.
-- The tile word and the word in a provider page's head both come from
+- One page, no tabs: Agents, Code and tasks (for the open workspace), Calendars,
+  and Mail only while a mailbox is connected (`ConnectionsIndex`,
+  `AccountsSection`). One scroll memory per workspace (`useScrollMemory`).
+- The head is the title. It adds a line only when no agent is ready
+  (`connectionsSubtitle`).
+- One row per account, in a fixed place (`connectionGroups`, `AccountListRow`):
+  logo, name, who, usage, state word, one button. Health changes the word and the
+  button, never the place.
+- The row opens the page of the account. The button repairs it where it is:
+  **Update** runs the update of the agent, **Sign in** opens its sign in,
+  **Renew** opens the connect frame under the row. A failed update keeps the button
+  and says so under the row.
+- **Add an agent** opens `AddProviderGrid` in the page: first the agents found on
+  this Mac and not signed in, then four kinds that open one at a time
+  (`addTilesOf`). It is open by itself when no agent is ready.
+- **Also connects to** lists the tools that aren't connected (`AlsoConnects`). A
+  press opens the connect frame in the page.
+- With no workspace open, Code and tasks says how to get one.
+- The word of a row and the word in a provider page's head both come from
   `connectionStateOf`, which takes a tool's word from `toolStateOf`, the same
   word the tool page's head shows.
 - A tool connects through [the connect frame](connect-frame.md).
@@ -30,10 +35,12 @@ in ⌘K. It is the one home of providers and integrations.
   the tool page alike (`workspaceBindingsOf`).
 - GitHub signs in through its own tool ([the connect frame](connect-frame.md#github-signs-in-by-itself)). It has no key: whether it is connected comes from `isGithubConnected`
   alone.
-- The Calendar tab lists the connected calendars and the ways to add one
-  (`CalendarAccounts`, built from the calendar connect parts). The Calendar
-  page still asks right there when none is connected
-  ([calendar.md](../features/calendar.md#your-day-and-your-week)).
+- Calendars lists the connected calendars and the ways to add one
+  (`CalendarAccounts`, built from the calendar connect parts). A row opens its
+  calendars under it. The Calendar page still asks right there when none is
+  connected ([calendar.md](../features/calendar.md#your-day-and-your-week)).
+- A mailbox row opens its settings under it (`MailRows`). There is no way to add
+  one from here.
 
 ## Key checks
 
@@ -44,10 +51,15 @@ in ⌘K. It is the one home of providers and integrations.
   (`failureKind` `bad_credentials`) reads Key refused in red, like Key missing,
   and the page offers a new key in place.
 - Nothing else blames the key. No network, a timeout, a rate limit or an error
-  of the host keeps the last answer. A key no host has answered for reads Not
-  checked, never Connected.
+  of the host keeps the last answer. The row then reads Couldn't check, with the
+  time it last worked (`failedAt`, written by `noteKeySilence`). A key no host has answered for reads Not
+  checked, never Works.
 - The index checks every key of the workspace at most once a minute unless its
   refresh forces it (`checkTools`).
+- A token with an end date turns amber a week before, on its row and on the
+  Accounts door, before any check (`toolStateOf`, `toolEndsAtOf`). Only GitLab says
+  the date. An account saved before the date was kept reads it with the next check
+  (`refreshViewerIdentity`).
 - A failed check keeps the last answer and shows the error on the refresh
   button. That error is the newest check of the workspace it names
   (`toolCheckErrors`, latest only per workspace): Refresh clears it once the
@@ -55,13 +67,16 @@ in ⌘K. It is the one home of providers and integrations.
 
 ## Detail pages
 
-A tile, or a Not set up row, pushes its detail page through `openConnection`:
+A row pushes its detail page through `openConnection`:
 
 - studio focus `{ kind: 'provider', provider }`, with the install or sign in
   step, or `{ kind: 'tool', tool }` (`IntegrationDetail`);
 - under one back button that reads Back to Accounts;
-- the button and Esc go back to the index, on the tab of the page and at the
+- the button and Esc go back to the index, at the
   scroll it had (`useScrollMemory`), and the door always lands on the index.
+
+An agent's page has its usage, its monthly limit (`MonthlyLimit`, the same
+`CapEditor` as Impact, one value for every workspace), its models and its account.
 
 The tool page says what the tool does in the workspace, one row per use with
 its count and a link to Tasks. The counts are the open records Tasks last
@@ -73,9 +88,6 @@ A missing or bad key is renewed in place: **Renew** opens
 keychain slot of the binding and the binding is kept (`saveToolConnection`). A key
 check asked before the save is dropped. A key of somebody else gets its own slot,
 after the person picks it.
-
-A GitLab or Bitbucket account saved before its username was stored fills it in with
-the next check (`refreshViewerIdentity`).
 
 ## Links into Connections
 

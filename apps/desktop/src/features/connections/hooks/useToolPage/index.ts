@@ -9,6 +9,7 @@ import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey
 import { isGithubConnected } from '../../../integrations/github/isGithubConnected';
 import { useGithubConnection } from '../../../integrations/github/useGithubConnection';
 import { integrationTargetOf } from '../../../integrations/integrationTargetOf';
+import { toolEndsAtOf } from '../../model/toolEndsAtOf';
 import { toolStateOf } from '../../model/toolStateOf';
 
 type PageFailure = {
@@ -48,7 +49,13 @@ export const useToolPage = ({ workspaceId, tool }: Params) => {
   const isConnected = isGithub
     ? isGithubConnected({ statuses: [github.status, globalGithub] })
     : binding !== undefined;
-  const toolState = toolStateOf({ isConnected, hasKey: !isGithub, keyCheck });
+  const toolState = toolStateOf({
+    isConnected,
+    hasKey: !isGithub,
+    keyCheck,
+    endsAt: toolEndsAtOf({ binding }),
+    nowMs: Date.now(),
+  });
   const refreshGithub = github.refresh;
 
   const verify = useCallback(async (): Promise<void> => {

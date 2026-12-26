@@ -12,6 +12,7 @@ export type IntegrationKeyStatus = 'works' | 'missing' | 'refused' | 'unanswered
 export type IntegrationKeyCheck = {
   readonly status: IntegrationKeyStatus;
   readonly checkedAt: number;
+  readonly failedAt?: number;
 };
 
 export type IntegrationsState = {

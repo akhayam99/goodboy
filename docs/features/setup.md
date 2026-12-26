@@ -94,7 +94,7 @@ Each workspace has one page in Places, with an Overview, then tabs for its proje
 
 ### One page per provider
 
-Each provider has its own page in **Accounts** with its usage first, then the models shown in the picker, your account and what works with it. Providers billed per token say so instead of showing usage windows.
+Each provider has its own page in **Accounts** with its usage first, then a monthly limit, the models shown in the picker, your account and what works with it. Providers billed per token say so instead of showing usage windows.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-dark.webp">
@@ -127,7 +127,7 @@ See which permission modes a provider can honor before you pick one, from **Read
 
 ### Integrations
 
-Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Accounts**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Each tile says when it was last checked and turns red only when the tool needs you, for example a key that left this Mac's keychain. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
+Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Accounts**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Every account is a row with one word for its state. When something is wrong the row has one button that fixes it there: **Update**, **Sign in** or **Renew**. A GitLab token turns amber a week before it ends. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
 
 Goodboy asks each tool whether your key still works. A key that ended or was removed reads **Key refused** in red, and its page takes a new one. With no network the last answer stays. **Renew** takes a new key and says what went wrong: the key, a missing right or no answer.
 

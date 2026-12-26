@@ -6,6 +6,7 @@ import {
   importStore,
   resetStoryStore,
   storySpies,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
 import { brandId } from '@goodboy/types';
@@ -364,6 +365,16 @@ describe('store contract', () => {
         updatedAt: NOW,
       };
 
+      const PROOF = {
+        user: { id: 3, username: 'nadia-p', name: 'Harborline Dev' },
+        scopes: ['read_api'],
+        expiresAt: '2027-03-01',
+        projectCount: 1,
+        knownProject: null,
+        issueCount: 0,
+        issues: [],
+      };
+
       type UsernameParams = {
         readonly binding: IntegrationBinding | undefined;
       };
@@ -375,29 +386,31 @@ describe('store contract', () => {
         const store = useAppStore;
         storySpies.getIntegrationBinding.mockResolvedValueOnce(legacy);
         store.setState({ workspaceIntegrations: { [WS_ID]: [legacy] } });
-        storySpies.gitlabValidateConnection.mockResolvedValueOnce({
-          id: 3,
-          username: 'nadia-p',
-          name: 'Harborline Dev',
-        });
+        stubStoryInvoke({ gitlab_token_proof: PROOF });
 
         const outcomes = await store.getState().refreshViewerIdentity({ workspaceId: WS_ID });
 
         expect(outcomes).toEqual(['refreshed']);
-        expect(storySpies.gitlabValidateConnection).toHaveBeenCalledWith(
-          CRED_ID,
-          'https://gitlab.com',
-          null,
-        );
+        expect(storySpies.tauriInvoke).toHaveBeenCalledWith('gitlab_token_proof', {
+          credentialId: CRED_ID,
+          host: 'https://gitlab.com',
+          token: null,
+          projectPath: null,
+        });
         const gitlab = store.getState().workspaceIntegrations[WS_ID]?.[0];
         expect(gitlab?.id).toBe('gl-legacy');
         expect(usernameOf({ binding: gitlab })).toBe('nadia-p');
+        expect(gitlab?.config).toMatchObject({ scopes: ['read_api'], endsAt: '2027-03-01' });
       });
 
       it('leaves the connection as it was when the host refuses, so the reconnect line stays', async () => {
         const store = useAppStore;
         store.setState({ workspaceIntegrations: { [WS_ID]: [legacy] } });
-        storySpies.gitlabValidateConnection.mockRejectedValueOnce(new Error('401'));
+        stubStoryInvoke({
+          gitlab_token_proof: () => {
+            throw new Error('401');
+          },
+        });
 
         const outcomes = await store.getState().refreshViewerIdentity({ workspaceId: WS_ID });
 
@@ -410,12 +423,8 @@ describe('store contract', () => {
         const store = useAppStore;
         storySpies.getIntegrationBinding.mockResolvedValueOnce(legacy);
         store.setState({ workspaceIntegrations: { [WS_ID]: [legacy] } });
-        storySpies.gitlabValidateConnection.mockRejectedValueOnce(new Error('offline'));
-        storySpies.gitlabValidateConnection.mockResolvedValueOnce({
-          id: 3,
-          username: 'nadia-p',
-          name: 'Harborline Dev',
-        });
+        const answers = [Promise.reject(new Error('offline')), Promise.resolve(PROOF)];
+        stubStoryInvoke({ gitlab_token_proof: () => answers.shift() });
 
         expect(await store.getState().refreshViewerIdentity({ workspaceId: WS_ID })).toEqual([
           'failed',
@@ -428,16 +437,45 @@ describe('store contract', () => {
         );
       });
 
-      it('does not call the host for a connection that already has its username', async () => {
+      it('does not call the host for a connection that already has its username and its rights', async () => {
         const store = useAppStore;
         const complete: IntegrationBinding = {
           ...legacy,
-          config: { userName: 'Amin K', userId: '9', username: 'amin', host: 'https://gitlab.com' },
+          config: {
+            userName: 'Robin Hale',
+            userId: '9',
+            username: 'robin',
+            host: 'https://gitlab.com',
+            scopes: ['read_api'],
+          },
         };
         store.setState({ workspaceIntegrations: { [WS_ID]: [complete] } });
 
         expect(await store.getState().refreshViewerIdentity({ workspaceId: WS_ID })).toEqual([]);
-        expect(storySpies.gitlabValidateConnection).not.toHaveBeenCalled();
+        expect(storySpies.tauriInvoke).not.toHaveBeenCalledWith(
+          'gitlab_token_proof',
+          expect.anything(),
+        );
+      });
+
+      it('writes nothing when the host does not say what the token may do', async () => {
+        const store = useAppStore;
+        const named: IntegrationBinding = {
+          ...legacy,
+          config: {
+            userName: 'Harborline Dev',
+            userId: '3',
+            username: 'nadia-p',
+            host: 'https://gitlab.com',
+          },
+        };
+        store.setState({ workspaceIntegrations: { [WS_ID]: [named] } });
+        stubStoryInvoke({ gitlab_token_proof: { ...PROOF, scopes: null, expiresAt: null } });
+
+        expect(await store.getState().refreshViewerIdentity({ workspaceId: WS_ID })).toEqual([
+          'refreshed',
+        ]);
+        expect(storySpies.upsertIntegrationBinding).not.toHaveBeenCalled();
       });
     });
 

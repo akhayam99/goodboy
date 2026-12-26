@@ -40,3 +40,30 @@ test('GitHub waits for the person with the code in view', async ({ page, context
   await expect(frame.getByText('Code WDJB-MJHT is copied')).toBeVisible();
   await expect(frame.getByText('Waiting for you on github.com')).toBeVisible();
 });
+
+test('renew a missing key under its own row in Accounts', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openScene({ page, scene: 'accounts-repair' });
+  const tools = page.getByRole('region', { name: 'Code and tasks' });
+  await expect(tools.getByRole('button', { name: 'Linear, Key missing' })).toBeVisible();
+
+  await tools.getByRole('listitem').filter({ hasText: 'Linear' }).getByText('Renew').click();
+  const frame = tools.getByRole('region', { name: 'Connect Linear' });
+  await frame.getByRole('button', { name: 'I have a key' }).click();
+  await page.evaluate(() => navigator.clipboard.writeText('stand-in-key'));
+  await frame.getByRole('button', { name: 'Paste' }).click();
+
+  await expect(frame.getByText('Checked and saved')).toBeVisible();
+  await frame.getByRole('button', { name: 'Done' }).click();
+  await expect(tools.getByRole('button', { name: 'Linear, Works' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Accounts' })).toBeVisible();
+});
+
+test('add a tool from Accounts and stay on the page', async ({ page }) => {
+  await openScene({ page, scene: 'accounts-list' });
+  await page.getByRole('button', { name: 'Connect Slack' }).click();
+  const frame = page.getByRole('region', { name: 'Connect Slack' });
+  await expect(frame.getByRole('button', { name: 'Open Slack' })).toBeVisible();
+  await frame.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('button', { name: 'Connect Slack' })).toBeVisible();
+});

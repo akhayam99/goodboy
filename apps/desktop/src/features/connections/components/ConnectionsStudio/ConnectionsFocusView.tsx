@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import type { Workspace } from '@goodboy/types';
-import type { AccountsTab } from '../../accountsTabs';
 import type { ConnectionsFocus } from '../../connectionsFocus';
 import { openConnection } from '../../openConnection';
 import { ConnectionsIndex } from '../ConnectionsIndex';
@@ -12,28 +10,8 @@ type Props = {
   readonly focus: ConnectionsFocus | null;
 };
 
-type TabParams = {
-  readonly focus: ConnectionsFocus | null;
-};
-
-const tabOfFocus = ({ focus }: TabParams): AccountsTab | null => {
-  if (focus === null) {
-    return null;
-  }
-  return focus.kind === 'tool' ? 'integrations' : 'providers';
-};
-
 export const ConnectionsFocusView = ({ currentWorkspace, focus }: Props) => {
-  const [tab, setTab] = useState<AccountsTab>(tabOfFocus({ focus }) ?? 'providers');
-  const [seenFocus, setSeenFocus] = useState(focus);
-  if (seenFocus !== focus) {
-    setSeenFocus(focus);
-    const focusTab = tabOfFocus({ focus });
-    if (focusTab !== null) {
-      setTab(focusTab);
-    }
-  }
-  const index = <ConnectionsIndex workspace={currentWorkspace} tab={tab} onTabChange={setTab} />;
+  const index = <ConnectionsIndex workspace={currentWorkspace} />;
   if (focus === null) {
     return index;
   }
