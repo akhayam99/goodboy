@@ -1,21 +1,21 @@
+import { fenceOf } from './fenceOf';
+
 type Params = {
   readonly text: string;
 };
 
-const FENCE = /^`{3,}/;
-
 export const closeOpenFence = ({ text }: Params): string => {
   let open: string | null = null;
   for (const line of text.split('\n')) {
-    const fence = FENCE.exec(line)?.[0];
-    if (fence === undefined) {
+    const fence = fenceOf({ line });
+    if (fence === null) {
       continue;
     }
     if (open === null) {
-      open = fence;
+      open = fence.marks;
       continue;
     }
-    if (line.trim() === fence && fence.length >= open.length) {
+    if (fence.info === '' && fence.marks.startsWith(open)) {
       open = null;
     }
   }

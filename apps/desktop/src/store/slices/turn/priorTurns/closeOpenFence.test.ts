@@ -10,6 +10,29 @@ describe('closeOpenFence', () => {
     },
   );
 
+  it.each([
+    ['tildes', '~~~text\nrm notes', '~~~'],
+    ['five marks', '`````md\n```\nrm notes\n```', '`````'],
+    ['an indented fence', '  ```sh\nrm notes', '```'],
+    ['tildes around backticks', '~~~\n```\nrm notes\n```', '~~~'],
+    ['backticks around tildes', '```\n~~~\nrm notes\n~~~', '```'],
+    ['a shorter fence after a longer one', '````\nrm notes\n```', '````'],
+    ['a second opening line inside', '```\nrm notes\n```sh', '```'],
+  ])('closes %s', (_name, text, fence) => {
+    expect(closeOpenFence({ text })).toBe(`${text}\n${fence}`);
+  });
+
+  it.each([
+    '~~~\nnotes\n~~~',
+    '   ```\nnotes\n ```  ',
+    '```\nnotes\n`````',
+    '~~~ a ~ b\nnotes\n~~~~',
+    '```inline``` then more',
+    '    ```\nindented code',
+  ])('leaves text with nothing open as it is: %j', (text) => {
+    expect(closeOpenFence({ text })).toBe(text);
+  });
+
   it('closes an untrusted block that was cut, past any shorter fence inside it', () => {
     const block = untrustedBlock({
       source: 'an issue',
