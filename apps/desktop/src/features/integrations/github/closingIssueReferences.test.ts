@@ -21,6 +21,7 @@ describe('closingIssueReferences', () => {
   it('references a github issue linked on the current branch', () => {
     const refs = closingIssueReferences({
       tasks: [task({ branch: 'ak/cards' })],
+      projectId: null,
       branch: 'ak/cards',
       body: '',
     });
@@ -30,6 +31,7 @@ describe('closingIssueReferences', () => {
   it('skips a github issue linked on another branch', () => {
     const refs = closingIssueReferences({
       tasks: [task({ branch: 'ak/other' })],
+      projectId: null,
       branch: 'ak/cards',
       body: '',
     });
@@ -39,6 +41,7 @@ describe('closingIssueReferences', () => {
   it('never closes an issue the link says it is only part of', () => {
     const refs = closingIssueReferences({
       tasks: [task({ branch: 'ak/cards', relation: 'part-of' })],
+      projectId: null,
       branch: 'ak/cards',
       body: '',
     });
@@ -57,6 +60,7 @@ describe('closingIssueReferences', () => {
         task({ provider: 'sentry', externalId: '99', identifier: 'SENTRY-99', branch: 'ak/cards' }),
         task({ provider: 'gitlab', externalId: '7', identifier: '!7', branch: 'ak/cards' }),
       ],
+      projectId: null,
       branch: 'ak/cards',
       body: '',
     });
@@ -70,6 +74,7 @@ describe('closingIssueReferences', () => {
         task({ externalId: '41', identifier: '#41' }),
         task({ externalId: '41', identifier: '#41', branch: 'ak/cards' }),
       ],
+      projectId: null,
       branch: 'ak/cards',
       body: '',
     });
@@ -79,6 +84,7 @@ describe('closingIssueReferences', () => {
   it('does not repeat a reference the body already closes', () => {
     const refs = closingIssueReferences({
       tasks: [task({ branch: 'ak/cards' }), task({ externalId: '52', identifier: '#52' })],
+      projectId: null,
       branch: 'ak/cards',
       body: 'Fixes #41 in the card renderer.',
     });
@@ -90,6 +96,7 @@ describe('appendClosingReferences', () => {
   it('appends the reference block after the body', () => {
     const references = closingIssueReferences({
       tasks: [task({ branch: 'ak/cards' })],
+      projectId: null,
       branch: 'ak/cards',
       body: 'Documents the change.',
     });

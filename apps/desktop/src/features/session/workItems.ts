@@ -27,6 +27,7 @@ export type MountBranchState = Readonly<{
 
 type Params = {
   readonly tasks: ReadonlyArray<SessionExternalTask>;
+  readonly currentProjectId: ProjectId | null;
   readonly currentBranch: string | null;
   readonly branchPrs: ReadonlyArray<PullRequestState>;
   readonly mountBranches?: ReadonlyArray<MountBranchState>;
@@ -37,6 +38,7 @@ const workItemKey = ({ task }: { readonly task: SessionExternalTask }): string =
 
 export const buildWorkItems = ({
   tasks,
+  currentProjectId,
   currentBranch,
   branchPrs,
   mountBranches = [],
@@ -48,9 +50,10 @@ export const buildWorkItems = ({
       (mount) =>
         mount.branch === branch && (task.projectId == null || mount.projectId === task.projectId),
     );
-    const isOnCurrentBranch =
-      branch == null || hasNoBranches || branch === currentBranch || taskMounts.length > 0;
-    const isActiveBranch = branch == null || branch === currentBranch;
+    const isCurrentProject =
+      task.projectId == null || currentProjectId === null || task.projectId === currentProjectId;
+    const isActiveBranch = branch == null || (isCurrentProject && branch === currentBranch);
+    const isOnCurrentBranch = isActiveBranch || hasNoBranches || taskMounts.length > 0;
     const prs = isOnCurrentBranch && isActiveBranch ? branchPrs : [];
     const mountStates = taskMounts.map(({ state }) => state);
     const isMountMerged =

@@ -5,6 +5,7 @@ import type {
   IsoDateTime,
   MountId,
   MountPullRequestLink,
+  ProjectId,
   PrSeriesMembership,
   SessionExternalTask,
   SessionId,
@@ -63,6 +64,7 @@ type ParseParams = {
 type SeriesLineParams = {
   readonly membership: PrSeriesMembership | null;
   readonly tasks: ReadonlyArray<SessionExternalTask>;
+  readonly projectId: ProjectId;
   readonly branch: string;
   readonly body: string;
 };
@@ -70,6 +72,7 @@ type SeriesLineParams = {
 const partOfLines = ({
   membership,
   tasks,
+  projectId,
   branch,
   body,
 }: SeriesLineParams): ReadonlyArray<string> => {
@@ -77,7 +80,7 @@ const partOfLines = ({
     membership === null
       ? []
       : seriesReferenceLines({ series: membership.series, member: membership.member, body });
-  const fromTasks = partOfReferences({ tasks, branch, body }).filter(
+  const fromTasks = partOfReferences({ tasks, projectId, branch, body }).filter(
     (line) => !fromSeries.includes(line),
   );
   return [...fromTasks, ...fromSeries];
@@ -183,6 +186,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
         body: filledBody,
         references: closingIssueReferences({
           tasks: references,
+          projectId: mount.projectId,
           branch: mount.branch,
           body: filledBody,
         }),
@@ -191,11 +195,17 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
             ? partOfLines({
                 membership,
                 tasks: linkedTasks,
+                projectId: mount.projectId,
                 branch: mount.branch,
                 body: filledBody,
               })
             : mode === 'closing'
-              ? partOfReferences({ tasks: partOfTasks, branch: mount.branch, body: filledBody })
+              ? partOfReferences({
+                  tasks: partOfTasks,
+                  projectId: mount.projectId,
+                  branch: mount.branch,
+                  body: filledBody,
+                })
               : [],
       });
       args.push('--body', isScribeBody === true ? signScribeBody({ body: finalBody }) : finalBody);
@@ -332,6 +342,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
     if (!hasFields && created !== null && mode === 'closing') {
       const filledReferences = closingIssueReferences({
         tasks: linkedTasks,
+        projectId: mount.projectId,
         branch: mount.branch,
         body: created.body,
       });
