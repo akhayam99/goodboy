@@ -942,7 +942,7 @@ alt text names what is visible.
 ## Pictures for the changelog
 
 A changelog entry can carry a before/after picture (`image=<name>` in
-`CHANGELOG.md`, see `docs/release-command.md` Format). These come from the
+`CHANGELOG.md`, see [changelog.md](changelog.md)). These come from the
 same mock scenes, captured a different way: `scripts/changelog-shots.mjs
 <scene> <name> <before|after>` drives headless Chrome over CDP against the
 scene at `http://localhost:5230/?scene=<scene>&theme=<dark|light>` (start
@@ -981,8 +981,8 @@ saves `docs/changelog/next/<name>-<before|after>-{dark,light}.webp`.
   look the same, mean the shot is wrong.
 - **Check it in What's new.** Files are not enough: open each pair in the
   What's new window on the release branch, in dark and light, and press
-  Before and After. The checklist is in
-  [release-command.md](release-command.md) → Release notes → Procedure.
+  Before and After. The change shows, the selected element is in both frames,
+  the two sizes match and nothing is cut off.
 - **What's new shows it whole.** A picture keeps its own shape, shrunk to at
   most 480px tall, and a Before and After pair share one frame height. A tall
   rail is shrunk until it is unreadable, so crop landscape. The

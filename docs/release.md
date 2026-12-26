@@ -1,13 +1,12 @@
 # Release runbook
 
 > **Read this when** you need the technical detail of a release: signing,
-> notarization, updater, homebrew. **Not for** the step order an agent
-> executes (`docs/release-command.md`).
+> notarization, updater, homebrew. **Not for** the changelog section of a release
+> ([changelog.md](changelog.md)) or its number ([versioning.md](versioning.md)).
 
-This file explains what a Goodboy release is made of. The steps an agent
-runs, in order, live in [release-command.md](release-command.md). That file is
-the only place that says what to run and when. This file says what the pieces
-are and why they behave the way they do.
+This file explains what a Goodboy release is made of and why the pieces behave
+the way they do. The maintainer runs the release, and the steps in order are in
+the private `goodboy-atlas` repository.
 
 There are two targets, both attached to the same draft release:
 
@@ -73,8 +72,7 @@ There are two targets, both attached to the same draft release:
 - The squash merge of the release PR on `main` redeploys `demo.getgoodboy.dev`
   from Vercel; no other commit on `main` does, so a broken demo ships with the
   release. Whoever cuts the release checks the demo against the new version
-  before that commit, as step 2 of
-  [release-command.md](release-command.md) lists. The rule and the project
+  before that commit. The rule and the project
   settings are in [mock-screenshots.md](mock-screenshots.md#published-demo).
 
 ## Cargo cache
@@ -113,39 +111,6 @@ The release build reads its notes from the `## Goodboy vX` section of
 `CHANGELOG.md`. If that section is missing, the build fails. That is why the
 notes are written before the tag exists.
 
-## Why the release candidate exists
-
-The tag is what starts the build. So if the build fails on the real tag, that
-official version number is used up. The rc (release candidate) is a practice
-run that can fail in a place you can throw away. Rc tags and their draft
-pre-releases are the only release artifacts you may delete.
-
-A change to `release.yml`, to a script it runs or to the version of the
-Tauri CLI needs an rc before the next real tag. No pull request check runs the
-`sign` job, because it needs the keys. A red step in `sign` tells where to look:
-
-| Red step                           | Look at                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| check the digest                   | the artifact, not the code: run all jobs again                         |
-| fetch the tauri cli                | the npm registry, or a lock file without the Apple silicon binary      |
-| sign the helpers                   | the certificate, its password or the identity                          |
-| bundle, sign and notarize          | the last line of the log: codesign, the answer of Apple, or the `.dmg` |
-| check the signature and the ticket | a wrong team, or a ticket that was not stapled                         |
-| write the draft release            | a release of the same tag that is already published or doubled         |
-
-An rc is verified when Gatekeeper accepts the app from a normal double-click,
-`spctl` reports `accepted, source=Notarized Developer ID`, and
-`xcrun stapler validate` passes on the app. The rc proves
-the pipeline, not the file you ship. The real tag builds the dmg again, so the
-same check runs on the draft's own dmg before it is published, and the cask
-sha is compared with that checked file. What to run and when is in
-[release-command.md](release-command.md) steps 4 and 6. The machines to test
-the rc on, and what the macOS pull request check does and does not prove, are
-in [ci/macos.md](ci/macos.md).
-
-A release that changes the voice command map or the coordinator prompt also
-runs `pnpm voice:eval` first ([release-command.md](release-command.md)).
-
 ## Signing and notarization
 
 The app is signed under the maintainer's **personal Apple Developer
@@ -154,22 +119,12 @@ Individual** team.
 - Team ID: **M3R9H4QX65**. Any other team id in `codesign` output is a failure.
 - Signing identity: `Developer ID Application: Amin Khayam (M3R9H4QX65)`.
 
-Repo secrets on `akhayam99/goodboy` (already set):
-
-| Secret                       | What it is                                              |
-| ---------------------------- | ------------------------------------------------------- |
-| `APPLE_CERTIFICATE`          | Developer ID Application cert, exported `.p12`, base64  |
-| `APPLE_CERTIFICATE_PASSWORD` | password for the `.p12`                                 |
-| `APPLE_SIGNING_IDENTITY`     | `Developer ID Application: Amin Khayam (M3R9H4QX65)`    |
-| `APPLE_ID`                   | Apple ID email for notarytool                           |
-| `APPLE_PASSWORD`             | app-specific password for that Apple ID (not the login) |
-| `APPLE_TEAM_ID`              | `M3R9H4QX65`                                            |
-
-The `sign` job of `release.yml` gives them to two steps: `sign the helpers` gets
-the certificate, and `bundle, sign and notarize` gets all six and the updater
-key. To rotate the cert, export the `.p12` again from Keychain Access ("My Certificates", right-click the Developer ID cert, Export). Then run
-`base64 -i cert.p12 | gh secret set APPLE_CERTIFICATE --repo akhayam99/goodboy`
-and update `APPLE_CERTIFICATE_PASSWORD`.
+The `sign` job of `release.yml` gives the certificate to the step `sign the
+helpers`, and the certificate, the Apple account and the updater key to `bundle,
+sign and notarize`. No pull request check runs that job, because it needs the
+keys. So a change to `release.yml`, to a script it runs or to the version of the
+Tauri CLI is proved by a release candidate, a `vX-rc.1` tag, before the next real
+one.
 
 The macOS `build` job and the Linux build step both set `GOODBOY_BUILD_SHA` to the release commit. The
 `app_platform` command bakes its first 12 characters into the binary, and bug
@@ -271,66 +226,9 @@ Homebrew removes the quarantine attribute when it installs the cask.
    of the team above and carries a stapled ticket. Only then does the `bump` job,
    on Linux, render the cask from `packaging/goodboy.rb` with the hash of that
    same file and push it to `Casks/goodboy.rb` in the tap.
-3. It authenticates with the `HOMEBREW_TAP_TOKEN` secret on `akhayam99/goodboy`
-   (fine-grained PAT, `contents: write` on the tap repo).
-4. The `released` event has not always fired when a draft was published (it
-   did not for 0.48.2). Recover without editing the cask by hand: run the
-   `homebrew` workflow with `gh workflow run homebrew.yml -f tag=v0.48.2` (use
-   the real tag). `workflow_dispatch` runs only once `homebrew.yml` with the
-   input is on `main`, so an older `main` has to take the release first. The
-   tag must be `v` followed by digits and dots, matched on the whole value,
-   and its release must be published: a draft or a missing release stops the
-   run before it downloads anything.
-
-If `homebrew.yml` fails after publishing, that is a real failure, not an
-expected skip. Check the run, fix it and re-run it before you call the release
-done. An expired token goes to the owner, because agents are not allowed to
-rotate secrets.
-
-macOS runners are scarce, so `verify` can wait 15 minutes and end as cancelled.
-The tap is untouched then. Start the workflow again with the tag, as in step 4:
-running it twice for one tag is safe, because an unchanged cask makes no commit.
-A `verify` that is red on `codesign` or `stapler` is different: do not run it
-again. Compare the published dmg with the one checked before publishing and
-tell the owner.
-
-## Protect the release
-
-These are settings of the repository on GitHub. No file here can change them and
-only the owner can. All of them start from the **Settings** tab.
-
-1. **Only the owner makes a release tag.** Rules → Rulesets → New ruleset → New
-   tag ruleset. Set it to Active, add the target pattern `v*`, and turn on
-   Restrict creations, Restrict updates and Restrict deletions. In the bypass
-   list put the Repository admin role and nothing else. The rc tags match `v*`
-   too, so whoever cuts a release uses the owner's account.
-2. **Only a release tag reaches the signing keys.** The `sign` job already names
-   the environment `release`. GitHub creates it, empty and with no rule, the
-   first time the job runs, and until you fill it the job gets the repository
-   secrets as before. So the rest is settings, in this order:
-   1. Environments → `release`, or New environment with that name when it is not
-      there yet. Under Deployment branches and tags choose Selected branches and
-      tags, and add the tag rule `v*`. Required reviewers is optional: it asks
-      for one click on each release and each rc.
-   2. Add the six `APPLE_*` secrets and the two `TAURI_*` secrets to that
-      environment. GitHub never shows a stored value, so take them from where you
-      keep the originals. If the original of the updater key is lost, stop here:
-      installed apps accept updates from that key only.
-   3. Cut an rc and check that it is signed and notarized. A secret of the
-      environment wins over a repository secret of the same name.
-   4. Delete the eight secrets under Secrets and variables → Actions →
-      Repository secrets. Until this step any branch can still read them.
-
-   `HOMEBREW_TAP_TOKEN` and `VERCEL_TOKEN` stay repository secrets, because their
-   workflows also run from `main` or from a pull request.
-
-3. **A published file never changes.** General → Releases → Enable release
-   immutability. A draft can still take files, so the release steps stay the same.
-   After publishing, a wrong file means a new version.
-4. **Every action is pinned.** Actions → General → Require actions to be pinned to
-   a full-length commit SHA. Our workflows already are, and
-   `scripts/workflow-safety.test.mjs` keeps them so. Open a pull request right
-   after and read its checks: the rule also covers an action used inside another.
+3. An unchanged cask makes no commit, so the workflow can run twice for one tag.
+   Run it by hand with `gh workflow run homebrew.yml -f tag=vX` and a published
+   tag.
 
 ## Troubleshooting
 
@@ -338,15 +236,6 @@ only the owner can. All of them start from the **Settings** tab.
   built before `tauri build`. The workflow runs
   `pnpm turbo run build --filter=@goodboy/desktop^...` first. So a new
   workspace package must be a dependency of `@goodboy/desktop`.
-- **"The specified item could not be found in the keychain"**:
-  `APPLE_SIGNING_IDENTITY` must match the cert in `APPLE_CERTIFICATE` exactly,
-  including the team ID in parentheses.
-- **Notarization auth error**: `APPLE_PASSWORD` must be an app-specific password
-  (appleid.apple.com), and `APPLE_ID` / `APPLE_TEAM_ID` must belong to the same
-  Individual team.
-- **macOS Keychain `.p12` uses legacy RC2-40**: to read it locally with
-  OpenSSL 3, you need `openssl pkcs12 ... -legacy`. CI uses `security import`,
-  which handles it out of the box.
 - **Local reproduction**: `pnpm tauri:build`, or
   `pnpm --filter @goodboy/desktop tauri build --target universal-apple-darwin`
   for the macOS universal artifact. On an x86_64 Linux host, `pnpm tauri:build`

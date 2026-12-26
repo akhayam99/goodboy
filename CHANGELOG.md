@@ -1,7 +1,7 @@
 # Changelog
 
 Release notes for Goodboy, newest first. Entries from v0.5.0 on follow the
-format in `docs/release-command.md` (Format): an opening sentence, New,
+format in `docs/changelog.md`: an opening sentence, New,
 Improved and Fixed sections, and a hidden comment with each entry's area
 and reference. `.github/workflows/release.yml` reads the section for the
 version being tagged and uses it verbatim as the GitHub release body and
