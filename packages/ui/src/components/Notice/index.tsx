@@ -109,23 +109,26 @@ export const Notice = ({
       <div
         data-notice-layout
         className={cn(
-          'grid items-start gap-x-3 gap-y-2',
+          'grid items-start gap-y-2',
+          isRow ? 'gap-x-default' : 'gap-x-3',
           isRow
-            ? 'grid-cols-[minmax(0,1fr)] items-center @md/notice:grid-cols-[minmax(0,1fr)_auto]'
+            ? 'grid-cols-[auto_minmax(0,1fr)] items-center @md/notice:grid-cols-[auto_minmax(0,1fr)_auto]'
             : 'grid-cols-[auto_minmax(0,1fr)]',
           !isRow && isActionsBeside && '@md/notice:grid-cols-[auto_minmax(0,1fr)_auto]',
           isTitleOnly && isActionsBeside && '@md/notice:items-center',
         )}
       >
-        {isRow ? null : (
-          <Icon
-            size={ICON_SIZE.notice}
-            weight={ICON_WEIGHT.notice}
-            aria-hidden
-            {...(iconTestId !== undefined ? { 'data-testid': iconTestId } : {})}
-            className={cn('shrink-0', !isTitleOnly && 'mt-0.5', tint.icon)}
-          />
-        )}
+        <Icon
+          size={ICON_SIZE.notice}
+          weight={ICON_WEIGHT.notice}
+          aria-hidden
+          {...(iconTestId !== undefined ? { 'data-testid': iconTestId } : {})}
+          className={cn(
+            'shrink-0',
+            !isTitleOnly && !isRow && 'mt-0.5',
+            isRow && tone === 'info' ? 'text-muted-foreground' : tint.icon,
+          )}
+        />
         <div className={cn('flex min-w-0 flex-col items-start', isRow ? 'gap-0' : 'gap-1')}>
           <p
             className={cn(
@@ -180,10 +183,9 @@ export const Notice = ({
         {hasContent({ node: actions }) && (
           <div
             className={cn(
-              'flex flex-wrap items-center gap-2',
-              isRow ? '@md/notice:col-start-2' : 'col-start-2',
+              'col-start-2 flex flex-wrap items-center gap-2',
               isActionsBeside && '@md/notice:row-start-1',
-              !isRow && isActionsBeside && '@md/notice:col-start-3',
+              isActionsBeside && '@md/notice:col-start-3',
             )}
           >
             {actions}

@@ -14,7 +14,7 @@ A Lead, agent, branch, pull request, diff, review or artifact page has its own h
 
 **Close** at the right end of the title row on a tab, or ⌘W on a tab, leaves the session for Home. It stops nothing and archives nothing, so the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
 
-One quiet line under the title says where the session came from, what it cost and how long its agents worked. It reads like **HBL-412 · $3.47 of $10.00 · 5h 48m of agent time**. The key opens the task, and a right click on it holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. The spend opens its limit.
+One line under the title starts with the state of the session, in its colour. Then it says where the session came from, what it cost and how long its agents worked. It reads like **Needs you · HBL-412 · $3.47 of $10.00 · 5h 48m of agent time**. The key opens the task, and a right click on it holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. The spend opens its limit.
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show a count. There is no Changes tab, because changes belong to a branch and its pull request. They open from the row of the branch under **Branches**.
 

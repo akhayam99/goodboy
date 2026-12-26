@@ -10,6 +10,8 @@ import { elapsedWordOf } from '../../../central/board/elapsedWordOf';
 import { NOW_LIMIT } from '../../../central/now/nowRowsOf';
 import { nowTextOf } from '../../../central/now/nowTextOf';
 import { STAGE_TONE } from '../../../session-stage';
+import { AgentRing } from '../AgentRing';
+import { AgentWho } from '../AgentWho';
 import type { NowItem } from '../nowItemsOf';
 
 type Props = {
@@ -26,7 +28,7 @@ const CLOCK_MS = 15_000;
 
 const ENDED = 'Ended';
 
-const LINE = 'relative -left-3 min-h-8 w-[calc(100%+24px)] min-w-0 items-center gap-tight px-3';
+const LINE = 'relative -left-3 min-h-10 w-[calc(100%+24px)] min-w-0 items-center gap-tight px-3';
 
 export const NowSection = ({ sessionId, slots, hold }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
@@ -64,12 +66,22 @@ export const NowSection = ({ sessionId, slots, hold }: Props) => {
             onClick={() => open({ id: agentId })}
             className={LINE}
           >
-            <span className="shrink-0 text-ui text-foreground">
+            <AgentRing
+              sessionId={sessionId}
+              agentId={brandId<AgentId>({ value: agentId })}
+              state={isGone ? 'done' : isWait ? 'needsYou' : 'running'}
+            />
+            <TruncatedText className="min-w-0 max-w-3/5 text-ui text-foreground">
               {item.kind === 'row' ? item.row.who : item.wait.who}
-            </span>
+            </TruncatedText>
             <TruncatedText className="min-w-0 flex-1 text-ui text-muted-foreground">
               {isGone ? ENDED : item.kind === 'row' ? nowTextOf({ row: item.row }) : item.wait.text}
             </TruncatedText>
+            <AgentWho
+              sessionId={sessionId}
+              agentId={brandId<AgentId>({ value: agentId })}
+              name={null}
+            />
             {isGone ? null : (
               <StatusDot
                 tone={isWait ? STAGE_TONE.attention : STAGE_TONE.running}
