@@ -2,10 +2,7 @@
   "else-branch": {
     "website/src/hooks/useReveal/index.ts": 1
   },
-  "extra-component-per-file": {
-    "website/src/mocks/kit/RunTree.tsx": 2,
-    "website/src/mocks/kit/WorkNode.tsx": 3
-  },
+  "extra-component-per-file": {},
   "function-component": {},
   "comment": {
     "apps/desktop/src/__tests__/regressions/cross-feature-imports.test.ts": 1,

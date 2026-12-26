@@ -12039,11 +12039,6 @@
       "count": 1
     }
   },
-  "website/src/components/CardRow.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
   "website/src/components/NavMenu.tsx": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 3
@@ -12073,70 +12068,6 @@
   "website/src/lib/downloads.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
-    }
-  },
-  "website/src/mocks/kit/AppButton.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "website/src/mocks/kit/AppRow.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "website/src/mocks/kit/Chip.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "website/src/mocks/kit/GroupLabel.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "website/src/mocks/kit/KindChip.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 4
-    }
-  },
-  "website/src/mocks/kit/KindGlyph.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "website/src/mocks/kit/RecordState.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "website/src/mocks/kit/RunTree.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
-  "website/src/mocks/kit/StateBadge.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "website/src/mocks/kit/ToneBar.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "website/src/mocks/kit/railGeometry.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 3
     }
   },
   "website/src/pages/features/Cluster.tsx": {

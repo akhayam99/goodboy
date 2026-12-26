@@ -188,9 +188,9 @@ the component instead of a gap in the mock.
 - **Every "role" badge goes through `classifyAgent`.** The
   `agentKindOverride` entry for the agent id wins, then `agent.kind`, then the
   agent name. Setting `kind: 'implementer'` on the agent is enough.
-  Components that take `agentKindOverride` as a prop (`RunTree`)
-  read the prop instead of the store, so an override set only in the store
-  does not reach them.
+  Functions that take `agentKindOverride` as a parameter
+  (`sessionSpendByAgent`, `buildTimelineGroups`) read what they are given, not
+  the store.
 - **Provider/model routing badges** fall back to `run.modelOverride` /
   `run.providerOverride` on the `Agent` object when the
   `agentModelOverride`/`agentProviderOverride` prop maps are empty. Use real
@@ -200,7 +200,7 @@ the component instead of a gap in the mock.
   catalog.
 - **Fan-out / sub-agents** in the workflow detail come from
   `sessionPhaseRuns`: an agent with `parentAgentId` set is a child of that
-  step. `RunTree` numbers it (`2.1`, `2.2`) and draws it on its own lane one
+  step. `RunGraph` numbers it (`2.1`, `2.2`) and draws it on its own lane one
   column right. You don't compute or render that yourself.
 - **Mounting anything that calls `useToast` on its own throws `useToast must
 be used inside ToastProvider`.** `main.tsx` renders `MockScene` in place of
