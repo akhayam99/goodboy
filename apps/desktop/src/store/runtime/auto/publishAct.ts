@@ -27,7 +27,7 @@ import { releaseHeldPullRequests } from './asks/releaseHeldPullRequests';
 import { delegationRoleOf } from './attemptEnvelope';
 import { placeOfDelegation } from './asks/mergeHold/placeOfDelegation';
 import { withMergeHeld } from './asks/mergeHold/withMergeHeld';
-import { onlineShaOf } from './onlineShaOf';
+import { onlineShaOf } from './settledPush/onlineShaOf';
 import { executePublish } from './executePublish';
 import { readChangeRules } from './launchGuard/readChangeRules';
 import { readIsForceRemembered } from './level/readIsForceRemembered';
