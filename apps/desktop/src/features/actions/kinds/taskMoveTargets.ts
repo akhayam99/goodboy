@@ -63,8 +63,14 @@ export const taskMoveTargets = ({
   }
   for (const row of branchRows) {
     const placed = row.branch ?? '';
-    const projectId =
-      row.projectId ?? mounts.find((mount) => mount.branch === placed)?.projectId ?? null;
+    const holders = new Set(
+      mounts.filter((mount) => mount.branch === placed).map((mount) => mount.projectId),
+    );
+    const [holder] = holders;
+    if (row.projectId === undefined && holders.size > 1) {
+      continue;
+    }
+    const projectId = row.projectId ?? holder ?? null;
     const place = { projectId, branch: placed };
     places.set(choiceIdOf(place), place);
   }

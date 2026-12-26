@@ -125,11 +125,26 @@ describe('hostActionsOf on the local area actions', () => {
     '<<branch-rename from="a">><</branch-rename>>',
     '<<branch-rename from="a b" to="c">><</branch-rename>>',
     '<<branch-rename from="a" to="-c">><</branch-rename>>',
+    '<<branch-rename mount="../m2" from="a" to="b">><</branch-rename>>',
     '<<area-drop>><</area-drop>>',
     '<<area-drop mount="../m2">><</area-drop>>',
     '<<area-drop mount="m2">>',
   ])('drops %s', (text) => {
     expect(hostActionsOf({ text })).toEqual([]);
+  });
+
+  it('reads the mount of a rename, and keeps the same rename in two mounts apart', () => {
+    const [ledger, notify] = hostActionsOf({
+      text: '<<branch-rename mount="m1" from="a" to="b">><</branch-rename>><<branch-rename mount="m2" from="a" to="b">><</branch-rename>>',
+    });
+    if (ledger === undefined || notify === undefined) {
+      throw new Error('both renames should be read');
+    }
+    expect(ledger).toEqual({ kind: 'renameBranch', from: 'a', to: 'b', mount: 'm1' });
+    expect(hostActionKeyOf({ treeId: 'tree-1', action: ledger })).not.toBe(
+      hostActionKeyOf({ treeId: 'tree-1', action: notify }),
+    );
+    expect(hostActionLabelOf({ action: notify })).toBe('rename the branch a to b in m2');
   });
 
   it('keys and labels them by target', () => {

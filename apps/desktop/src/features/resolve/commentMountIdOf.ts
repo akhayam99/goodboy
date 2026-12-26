@@ -20,7 +20,7 @@ export const commentMountIdOf = ({
   }
   const noteId = thread.diffCommentId ?? noteIdOfThread({ threadId: thread.threadId });
   const note = notes.find((candidate) => candidate.id === noteId) ?? null;
-  const match = attached.find(
+  const [match, other] = attached.filter(
     (mount) =>
       note !== null &&
       note.branch !== undefined &&
@@ -28,7 +28,7 @@ export const commentMountIdOf = ({
       (note.projectId === undefined || mount.projectId === note.projectId),
   );
   if (match !== undefined) {
-    return match.id;
+    return other === undefined ? match.id : null;
   }
   const [only] = attached;
   return attached.length === 1 && only !== undefined ? only.id : null;

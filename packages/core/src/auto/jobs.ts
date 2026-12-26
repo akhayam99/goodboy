@@ -65,7 +65,7 @@ export const AUTO_MARKER_LINES = {
   deleteBranch:
     '`<<branch-delete name="old-branch">><</branch-delete>>` deletes a remote branch: the user is asked first, and it is refused while an open pull request uses the branch',
   renameBranch:
-    '`<<branch-rename from="old-name" to="new-name">><</branch-rename>>` renames a local branch and keeps its mount on it',
+    '`<<branch-rename mount="m1" from="old-name" to="new-name">><</branch-rename>>` renames the local branch of the mount you name and keeps the mount on it: two mounts often have a branch with the same name, so always name one',
   dropArea:
     '`<<area-drop mount="m1">><</area-drop>>` drops an area: it unmounts it, removes its folder and deletes its run branch when that branch was never pushed',
 } as const satisfies Readonly<Record<AutoMarkerKind, string>>;
