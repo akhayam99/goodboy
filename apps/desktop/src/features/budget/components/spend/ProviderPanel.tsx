@@ -21,7 +21,7 @@ import { spendFigures } from '../../spendFigures';
 import { CapEditor, type SaveLimitParams } from './CapEditor';
 import { CostRing } from './CostRing';
 import { CoverageNotice } from './CoverageNotice';
-import { HistoryStartNote } from './HistoryStartNote';
+import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote';
 import { ModelTable } from './ModelTable';
 import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import { TurnsTable } from './TurnsTable';

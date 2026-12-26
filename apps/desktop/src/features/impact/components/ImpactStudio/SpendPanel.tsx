@@ -1,6 +1,6 @@
 import type { ProviderName, SessionId } from '@goodboy/types';
 import { SectionHeader, PaneShell } from '@goodboy/ui';
-import { HistoryStartNote } from '../../../budget/components/spend/HistoryStartNote';
+import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote';
 import { SpendSection } from '../../../budget/components/spend/SpendSection';
 import type { WorkspaceSpend } from '../../../budget/hooks/useWorkspaceSpend';
 import type { ImpactMetrics } from '../../hooks/useImpactMetrics';

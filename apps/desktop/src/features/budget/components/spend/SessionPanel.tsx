@@ -7,7 +7,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import type { QueryResult } from '../../../../shared/types/queryResult';
 import type { WorkspaceTurn } from './lib';
-import { HistoryStartNote } from './HistoryStartNote';
+import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote';
 import { SessionBudgetContent } from './SessionBudgetContent';
 
 type Props = {
