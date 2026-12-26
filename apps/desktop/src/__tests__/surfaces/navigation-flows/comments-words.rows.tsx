@@ -402,11 +402,7 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
       });
       await openComments(ctx);
 
-      await screen.findByRole('button', { name: 'Fix 3 comments' });
-      await clickButton('Branch actions');
-      await click(await screen.findByRole('menuitem', { name: 'Choose the comments to fix…' }));
-      const drawer = await screen.findByRole('region', { name: 'Fix comments' }, WAIT);
-      await click(within(drawer).getByRole('button', { name: 'Start fix for 3' }));
+      await click(await screen.findByRole('button', { name: 'Fix 3 comments' }));
       await settle();
     },
     lands: async (ctx) => {

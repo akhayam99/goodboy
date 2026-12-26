@@ -94,6 +94,17 @@ export const setBranchPushed = ({ isPushed }: UpstreamParams): void => {
   resetWorktreeStatusCache();
 };
 
+let changedNow = 0;
+
+type ChangedParams = {
+  readonly count: number;
+};
+
+export const setChangedFiles = ({ count }: ChangedParams): void => {
+  changedNow = count;
+  resetWorktreeStatusCache();
+};
+
 const BRIDGE: Readonly<Record<string, unknown>> = {
   gh_install_way: 'homebrew',
   gh_install: true,
@@ -248,6 +259,7 @@ export const bridge = (command: string, args?: BridgeArgs): Promise<unknown> => 
     return Promise.resolve({
       ...STATUS,
       upstreamDistance: upstreamDistanceNow,
+      workingTree: { ...STATUS.workingTree, unstaged: changedNow, changed: changedNow },
       branch: branchAt(args?.worktreePath),
     });
   }
@@ -861,6 +873,7 @@ export const runNavigationRows = ({ rows }: RunParams): void => {
           await row.lands(ctx);
         } finally {
           setBranchPushed({ isPushed: false });
+          setChangedFiles({ count: 0 });
         }
         expectOwnControlsOnly(ctx);
 

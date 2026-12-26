@@ -42,7 +42,7 @@ type BodyParams = {
   readonly text: string;
 };
 
-const bodyOf = ({ get, sessionId, text }: BodyParams): string =>
+const commentBodyOf = ({ get, sessionId, text }: BodyParams): string =>
   appendAttribution({
     body: text.trim(),
     isEnabled: isSessionAttributionEnabled({ get, sessionId }),
@@ -77,7 +77,7 @@ const sendOnce = async ({ set, get, ...target }: RunParams): Promise<void> => {
     patchConversation({ set, ...target, patch: () => ({ send: { kind: 'failed', message } }) });
   const { draft, attempt } = current();
   const viewer = viewerLoginOf({ state: get(), ...target });
-  const body = bodyOf({ get, sessionId: target.sessionId, text: draft.text });
+  const body = commentBodyOf({ get, sessionId: target.sessionId, text: draft.text });
   const port = conversationPortOf({ get, ...target });
   if (attempt !== null || current().comments === null) {
     let comments: ReadonlyArray<PullRequestComment>;

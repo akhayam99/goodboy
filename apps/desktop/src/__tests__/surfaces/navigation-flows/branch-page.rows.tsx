@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { STORY_NOW } from '../../../store/storyHarness';
 import {
   type Ctx,
@@ -18,6 +18,7 @@ import {
   openCrumb,
   openWorktreeEntry,
   openPalette,
+  setChangedFiles,
   settle,
   useAppStore,
   findSection,
@@ -70,6 +71,20 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
     covers: ['lens:branch'],
     open: () => openCrumb(/Branch/),
     lands: both(branchTab('pr'), ownPage),
+  },
+  {
+    name: 'branch page: Commit 2 files lands on Changes with the commit panel open',
+    covers: ['openCommitPanel', 'navigate'],
+    setup: () => setChangedFiles({ count: 2 }),
+    open: async () => {
+      await openCrumb(/Branch/);
+      await branchPageReady();
+      await clickButton('Commit 2 files');
+    },
+    lands: async (ctx) => {
+      await branchTab('files')(ctx);
+      expect(await screen.findByRole('region', { name: 'Commit' }, WAIT)).toBeDefined();
+    },
   },
   {
     name: 'branch page: the Comments tab opens the Branch on its Comments',
