@@ -25,7 +25,7 @@ export const MeetingDeleted = ({ meetingId }: Props) => {
       showMeetingList();
       return;
     }
-    openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: 'meetings' } });
+    openDrawer({ kind: 'calendar-meetings', sessionId: null, payload: null });
   };
   const restore = async (): Promise<void> => {
     setIsRestoring(true);

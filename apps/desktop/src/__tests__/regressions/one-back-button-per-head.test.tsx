@@ -44,7 +44,6 @@ const TITLED_SCENES = [
   'u36-p19b-disconnected',
   'u37-artifact-report-scrolled-light',
   'u50-activity-dark',
-  'your-list',
   'session-head-branch',
   'run-page-plan',
   'run-page-agent',

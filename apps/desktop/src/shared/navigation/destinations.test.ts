@@ -26,7 +26,7 @@ describe('the destination list', () => {
       'Calendar',
       'Workspace',
       'Voice',
-      'Your list',
+      'Notes',
       'Accounts',
       'Impact',
       'Monitoring',
@@ -100,7 +100,7 @@ describe('the destination list', () => {
   it('names the destination in the shortcut sheet, and says Show or hide for a right rail tool', () => {
     const keyed = DESTINATIONS.filter((destination) => destination.shortcutId !== undefined);
 
-    expect(keyed.map((destination) => destination.id)).toEqual(['terminal', 'settings']);
+    expect(keyed.map((destination) => destination.id)).toEqual(['notes', 'terminal', 'settings']);
     keyed.forEach((destination) => {
       const id = destination.shortcutId;
       const expected =
@@ -115,14 +115,14 @@ describe('the destination list', () => {
     expect(rail.map((destination) => destination.id)).toEqual(['terminal', 'browser']);
   });
 
-  it('finds Your list by Todos, Notes and Reminders, and Calendar by Meetings only', () => {
-    const yourList = destinationOf({ id: 'yourList' });
+  it('finds Notes by Todos, Reminders and its former name, and Calendar by Meetings only', () => {
+    const notes = destinationOf({ id: 'notes' });
     const calendar = destinationOf({ id: 'calendar' });
 
-    expect(yourList.label).toBe('Your list');
-    expect(yourList.aliases).toEqual(['Todos', 'Notes', 'Reminders']);
+    expect(notes.label).toBe('Notes');
+    expect(notes.aliases).toEqual(['Todos', 'Reminders', 'Your list']);
     expect(calendar.aliases).not.toContain('Reminders');
-    expect(yourList.home).toBe('topBar');
+    expect(notes.home).toBe('topBar');
   });
 
   it('takes Mail and Monitoring off the places rail and the Go menu and keeps them in the palette', () => {

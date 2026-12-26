@@ -329,9 +329,9 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'calendar-add', sessionId: null, payload: null },
   },
   {
-    kind: 'calendar-notes',
-    region: 'Your list',
-    drawer: { kind: 'calendar-notes', sessionId: null, payload: { tab: 'yourList' } },
+    kind: 'calendar-meetings',
+    region: 'Meetings',
+    drawer: { kind: 'calendar-meetings', sessionId: null, payload: null },
   },
   {
     kind: 'calendar-meeting',

@@ -20,7 +20,6 @@ const scopesOf = ({ place }: Params): ReadonlyArray<ShortcutScope> => {
     case 'chat':
       return ['chatPage'];
     case 'calendar':
-    case 'yourList':
     case 'calendarMeeting':
       return ['calendarPage'];
     case null:

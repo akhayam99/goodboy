@@ -478,10 +478,10 @@
           "also": "long note"
         },
         {
-          "title": "Your list",
-          "text": "Your list holds the todos, notes and reminders you jotted, apart from Tasks.",
+          "title": "In the Calendar",
+          "text": "A note with an hour stands in the week at its hour, and a click opens it.",
           "group": "Notes and reminders",
-          "also": "your list"
+          "also": "your list, reminders in the week"
         },
         {
           "title": "Reminders",
@@ -503,7 +503,7 @@
         },
         {
           "title": "Notes",
-          "text": "A note on a meeting is the same note you jot with the pen, so it shows in Your list too.",
+          "text": "A note on a meeting is the same note you jot with the pen, so it shows in your notes too.",
           "group": "Meetings",
           "also": "notes"
         },

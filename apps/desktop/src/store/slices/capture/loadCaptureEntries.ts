@@ -36,7 +36,7 @@ export const loadCaptureEntries = ({ set, get }: SliceDeps) => {
       }
       await get().reportError({
         recovery: CHECK_STATE,
-        title: "Couldn't load your list",
+        title: "Couldn't load your notes",
         error,
         workspaceId,
       });

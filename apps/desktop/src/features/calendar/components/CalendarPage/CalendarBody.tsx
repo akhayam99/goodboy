@@ -1,4 +1,4 @@
-import type { CalendarEvent } from '@goodboy/types';
+import type { CalendarEvent, ReminderEntry } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
 import type { CalendarViewModel } from '../../calendarViewOf';
@@ -18,6 +18,7 @@ type Props = {
   readonly onConnected: () => void;
   readonly onChooseCalendars: () => void;
   readonly events: ReadonlyArray<CalendarEvent>;
+  readonly notes: ReadonlyArray<ReminderEntry>;
   readonly shown: number;
   readonly model: CalendarViewModel;
   readonly nowNext: NowNextLine | null;
@@ -32,6 +33,7 @@ export const CalendarBody = ({
   onConnected,
   onChooseCalendars,
   events,
+  notes,
   shown,
   model,
   nowNext,
@@ -79,6 +81,7 @@ export const CalendarBody = ({
             model={model}
             span={span}
             events={events}
+            notes={notes}
             selectedId={selectedId}
             onSelect={onSelect}
           />

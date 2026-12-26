@@ -11,7 +11,6 @@ const ROWS: ReadonlyArray<readonly [ColumnPlace, RailRow]> = [
   ['mail', 'workspace'],
   ['notifications', 'workspace'],
   ['addWorkspace', 'workspace'],
-  ['yourList', 'calendar'],
   ['calendarMeeting', 'calendar'],
   ['new', 'new'],
   ['board', 'board'],

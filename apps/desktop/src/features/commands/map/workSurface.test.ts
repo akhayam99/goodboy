@@ -277,15 +277,18 @@ describe('the capture line commands', () => {
     expect(dbSpies.snoozeReminder).toHaveBeenCalledTimes(2);
   });
 
-  it('edits the text of the named line and undoes it back to the old text', async () => {
+  it('edits the text and the hour of the named line in one go, and undoes both', async () => {
     const { kit } = await runStep({
       step: {
         commandId: 'captureLine.edit',
-        args: { line: 'line-robin', text: 'Call Robin Hale at three' },
+        args: { line: 'line-robin', text: 'Call Mara Ilic at three' },
       },
     });
 
-    expect(store.getState().captureEntries[0]?.text).toBe('Call Robin Hale at three');
+    const [edited] = store.getState().captureEntries;
+    expect(edited?.text).toBe('Call Mara Ilic');
+    expect(new Date(edited?.dueAt ?? 0).getHours()).toBe(15);
+    expect(dbSpies.editReminderText).toHaveBeenCalledTimes(1);
 
     await store.getState().undoHistoryEntry({
       entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',

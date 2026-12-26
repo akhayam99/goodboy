@@ -1,6 +1,7 @@
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { formatClock } from '../../../shared/utils/time/formatClock';
+import { dueNotesOf } from '../../capture/dueNotesOf';
 import type { Answer, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
 import { isTodayKnownOf } from './isTodayKnownOf';
@@ -11,6 +12,7 @@ type Params = {
 };
 
 const CALENDAR: AnswerTarget = { kind: 'place', place: 'calendar' };
+const NOTES: AnswerTarget = { kind: 'place', place: 'notes' };
 
 type DayParams = {
   readonly now: number;
@@ -38,9 +40,8 @@ export const todayAnswerOf = ({ state, now }: Params): Answer => {
           .filter((event) => event.start < day.to && event.end > day.from)
           .sort((a, b) => a.start - b.start)
       : [];
-  const due = state.captureEntries.filter(
-    (entry) => entry.doneAt === null && entry.dueAt !== null && entry.dueAt < day.to,
-  );
+  const { late, today } = dueNotesOf({ entries: state.captureEntries, now });
+  const due = [...late, ...today];
   const next = events.find((event) => !event.isAllDay && event.start >= now);
   const nextText =
     next === undefined ? '' : `, next ${next.title} at ${formatClock({ at: next.start })}`;
@@ -65,7 +66,7 @@ export const todayAnswerOf = ({ state, now }: Params): Answer => {
         key: `due:${entry.id}`,
         label: entry.text,
         detail: 'Due',
-        target: CALENDAR,
+        target: NOTES,
       })),
     ],
   });

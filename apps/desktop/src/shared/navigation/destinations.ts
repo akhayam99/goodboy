@@ -15,7 +15,7 @@ export type DestinationId =
   | 'calendar'
   | 'workspacePage'
   | 'voice'
-  | 'yourList'
+  | 'notes'
   | 'connections'
   | 'impact'
   | 'terminal'
@@ -198,12 +198,14 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     meaning: 'Say or type what you want done, then confirm or undo.',
   },
   {
-    id: 'yourList',
-    label: NAMES.yourList,
-    icon: CONCEPT_ICONS.yourList,
+    id: 'notes',
+    label: NAMES.notes,
+    paletteLabel: 'Notes and reminders',
+    icon: CONCEPT_ICONS.notes,
     home: 'topBar',
     scope: 'workspace',
-    aliases: ['Todos', 'Notes', 'Reminders'],
+    aliases: ['Todos', 'Reminders', 'Your list'],
+    shortcutId: 'capture.open',
   },
   {
     id: 'connections',

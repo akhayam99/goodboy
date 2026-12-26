@@ -16,6 +16,16 @@ export const CAL_MORE_HEIGHT_PX = 20;
 
 export const CAL_MORE_GAP_PX = 4;
 
+export const CAL_LINE_HEIGHT_PX = 22;
+
+export const CAL_LINE_MINUTES = Math.ceil((CAL_LINE_HEIGHT_PX / CAL_HOUR_PX) * 60);
+
+export const CAL_LINE_BESIDE_PX = 24;
+
+export const CAL_LINE_BESIDE_WIDE_PX = 220;
+
+export const CAL_LINE_WIDE_COLUMN_PX = 480;
+
 export const CAL_STACK_OFFSET_PX = 16;
 
 export const CAL_STACK_OFFSET_NARROW_PX = 6;

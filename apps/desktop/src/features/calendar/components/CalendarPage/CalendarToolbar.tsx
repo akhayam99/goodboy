@@ -5,7 +5,7 @@ import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView } from '../../calendarView';
 import { CalendarMonth } from './CalendarMonth';
-import { CalendarNotes } from './CalendarNotes';
+import { CalendarMeetings } from './CalendarMeetings';
 
 type Props = {
   readonly span: CalendarView;
@@ -17,9 +17,8 @@ type Props = {
   readonly onToday: () => void;
   readonly onPick: (day: number) => void;
   readonly days: number;
-  readonly dueCount: number;
-  readonly isNotesOpen: boolean;
-  readonly onToggleNotes: () => void;
+  readonly isMeetingsOpen: boolean;
+  readonly onToggleMeetings: () => void;
   readonly sources: ReactNode;
 };
 
@@ -38,9 +37,8 @@ export const CalendarToolbar = ({
   onToday,
   onPick,
   days,
-  dueCount,
-  isNotesOpen,
-  onToggleNotes,
+  isMeetingsOpen,
+  onToggleMeetings,
   sources,
 }: Props) => {
   const month = useDropdown({
@@ -115,7 +113,7 @@ export const CalendarToolbar = ({
         onChange={onSpan}
       />
       <div data-calendar-head-group="list" className="flex items-center gap-tight">
-        <CalendarNotes dueCount={dueCount} isOpen={isNotesOpen} onToggle={onToggleNotes} />
+        <CalendarMeetings isOpen={isMeetingsOpen} onToggle={onToggleMeetings} />
         {sources}
       </div>
     </div>

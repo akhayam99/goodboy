@@ -50,6 +50,7 @@ const CONTEXT_SECTIONS: ReadonlySet<unknown> = new Set([
 
 const REMOVED_STUDIOS: ReadonlyMap<string, StudioPlace> = new Map<string, StudioPlace>([
   ['companion', IPHONE_SETTINGS_PLACE],
+  ['yourList', { kind: 'calendar' }],
 ]);
 
 const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set(['work', 'voice']);
@@ -67,7 +68,6 @@ const KNOWN_STUDIOS = {
   mail: true,
   calendar: true,
   workspace: true,
-  yourList: true,
   calendarMeeting: true,
 } satisfies Record<StudioKind, true>;
 

@@ -7,7 +7,6 @@
   "action:taskList.manageTools": "the tools list is a page; place.open opens Connections",
   "destination:terminal": "the terminal is a dock tool; dock.open shows it",
   "menu:terminal.studio": "the terminal studio is the dock maximized; dock.open shows it",
-  "shortcut:capture.open": "the pen opens the box to write in; capture.add saves the note you say",
   "shortcut:lens.overview": "the overview is a lens choice of session.lens",
   "shortcut:lens.plans": "the plans view is a lens choice of session.lens",
   "shortcut:lens.workflows": "the workflows view is a lens choice of session.lens",

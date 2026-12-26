@@ -163,8 +163,12 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'A click on a meeting opens a drawer beside the week with Join call and Copy link.',
       },
       {
-        term: 'Notes',
-        desc: 'Opens from the Calendar head, with Meetings and Your list.',
+        term: 'Meetings',
+        desc: 'Opens from the Calendar head and lists the calls with notes, a transcript or a report.',
+      },
+      {
+        term: 'Reminders',
+        desc: 'A note with an hour stands in the week at its hour. A click opens it under the pen.',
       },
       {
         term: 'Connect a calendar',

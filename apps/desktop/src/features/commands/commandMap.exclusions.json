@@ -125,7 +125,6 @@
   "shortcut:calendar.nextKey": "covered by calendar.next",
   "shortcut:calendar.previousKey": "covered by calendar.previous",
   "shortcut:calendar.week": "covered by calendar.view",
-  "shortcut:capture.open": "opens a form, covered by capture.add",
   "shortcut:chat.newHere": "covered by chat.new",
   "shortcut:composer.newLine": "covered by agent.message",
   "shortcut:composer.send": "covered by agent.message",

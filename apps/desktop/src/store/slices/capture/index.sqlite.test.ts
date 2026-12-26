@@ -289,6 +289,32 @@ describe('the capture slice', () => {
     expect(lines()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: false }]);
   });
 
+  it.each(['todo', 'reminder'] as const)(
+    'writes the text and the date of a %s in one go, clears the snooze and undoes all of it',
+    async (kind) => {
+      const entry = await add({ kind });
+      const target = { workspaceId, entryId: entry.id };
+      await useAppStore.getState().snoozeCapture({ ...target, snoozedUntil: 900 });
+      const before = useAppStore.getState().captureEntries[0];
+
+      await useAppStore.getState().editCapture({ ...target, text: 'Call Robin', dueAt: 7_000 });
+      const stored = async () => {
+        await useAppStore.getState().loadCaptureEntries({ workspaceId, doneSince: 0 });
+        return useAppStore.getState().captureEntries[0];
+      };
+      expect(await stored()).toMatchObject({
+        kind: 'reminder',
+        trigger: 'time',
+        text: 'Call Robin',
+        dueAt: 7_000,
+        snoozedUntil: null,
+      });
+
+      expect(await useAppStore.getState().undoLastOperation()).toBe(true);
+      expect(await stored()).toEqual(before);
+    },
+  );
+
   it('keeps the old text when the edit write fails', async () => {
     const entry = await add({ kind: 'todo' });
     const execute = failNextWrite({ table: 'reminders' });

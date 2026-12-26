@@ -286,7 +286,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 
 - **The Meetings page**: Meetings lists every meeting that holds notes, a transcript or a report, newest first.
 - **The meeting page**: Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it.
-- **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
+- **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in your notes too.
 - **Transcript**: The Transcript tab starts with a find field that keeps only the lines that match, in every call.
 - **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
 - **Settings**: Settings has a Meetings group for the call prompt, the speech model, the transcription language and your transcripts.
@@ -320,7 +320,7 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 
 [More on transcription](docs/features/transcription.md)
 
-<a id="the-pen"></a><a id="what-it-understood"></a><a id="find-a-note"></a><a id="your-notes"></a><a id="an-open-note"></a><a id="your-list"></a><a id="reminders"></a>
+<a id="the-pen"></a><a id="what-it-understood"></a><a id="find-a-note"></a><a id="your-notes"></a><a id="an-open-note"></a><a id="in-the-calendar"></a><a id="reminders"></a>
 
 ## Notes and reminders
 
@@ -331,7 +331,7 @@ Write a note from the top bar, and find it again in the same box.
 - **Find a note**: Type in the same box, and what you already wrote about it shows below, also from inside a long note.
 - **Your notes**: With the box empty you see your notes: Late, Today, Later, Notes and what is done.
 - **An open note**: Press a note to read all of it in the same place and change it, and it saves while you type.
-- **Your list**: Your list opens from the Calendar head, in a drawer that shows how many reminders are due.
+- **In the Calendar**: A note with an hour stands in the week and in the day, at its hour, with a bell.
 - **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
 
 [More on notes](docs/features/capture.md)

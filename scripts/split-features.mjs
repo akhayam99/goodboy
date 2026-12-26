@@ -92,7 +92,7 @@ const AREAS = [
     'Transcription',
     ['The speech model', 'The speech engine', 'What it writes', 'Where it works'],
   ],
-  ['capture', 'Capture and Your list', ['The pen', 'Your list', 'Reminders']],
+  ['capture', 'Notes and reminders', ['The pen', 'Find a note', 'Reminders']],
   [
     'voice',
     'Voice control',

@@ -48,13 +48,13 @@ Press a note to read all of it in the same place and change it, and it saves whi
 - **Delete** takes it away, and so does leaving it empty. Both have **Undo**.
 - If another window changed the same note, you see both texts and choose. Nothing is written over by itself.
 
-### Your list
+### In the Calendar
 
-**Your list** opens from the Calendar head, in a drawer that shows how many reminders are due. The drawer's expand icon and the search (**Todos**, **Notes**, **Reminders**) open the page. The page starts with a link back to Calendar.
+A note with an hour stands in the week and in the day, at its hour, with a bell. Press it to open it under the pen.
 
-- **Today** holds what is due today and anything overdue, which shows in amber. **Later** holds what is due after today. **No date** holds todos and the reminders that wait for CI, an agent or a call, with the trigger written out, for example "When CI is green on #412".
-- **Notes** and **Done** come last. The page shows the current workspace by name, or **All workspaces**.
-- Tick a line to mark it done, or open its menu with a right click. **Open** shows it under the pen.
+- Where a meeting is at the same hour, the meeting makes room and the bell stands beside it. In the day view its title fits there too.
+- Several at the same hour are one line, such as "4 reminders". Press it to open your notes.
+- What is late isn't drawn in the past. It is under **Late** in your notes.
 
 ### Reminders
 
@@ -70,10 +70,11 @@ This part is for contributors and agents who change the feature.
 
 - Storage: every note is a row of `reminders`, written by TypeScript only. The first line is `text` and the rest is `body`, split by `noteWordsOf`. The slice is `apps/desktop/src/store/slices/capture/`, mounted by `createCalendarSlice` so `store.ts` stays under its ceiling. `captureEntries` is one flat list across workspaces. Every action names its workspace, applies state after the write and has an undo.
 - Kinds: a new note is a `todo` with no date and a `reminder` with one. Older rows of kind `note` and the notes of a meeting stay as they are and look the same. `captureAtOf` gives the time a row waits for, whatever its kind: the later of `due_at` and `snoozed_until`, where a stored `0` means not moved.
+- An edit by voice: `editCapture` writes the text, and the date said with it, in one write. A new date clears the snooze, and the undo restores all of it.
 - Two windows: each write is announced through `announceCaptureChange`, and the other window loads that workspace again. `saveCaptureWords` writes only when the stored words are still the ones the edit started from (`replaceReminderWords`).
 - What is typed: `apps/desktop/src/store/slices/notes/` holds the panel, the draft of the box and the open edits. Both are also kept in local storage, a draft per workspace and window. `loadNoteDraft` takes over the draft of a window that is no longer open.
 - The words: `parseCapture` in `apps/desktop/src/features/capture/parse/` reads the first line with the `now` of the last key. It gives the time and the places of the words it read, so `NoteMirror` lights the words that are cut from the saved text. `scanCapture` holds what is not a date. `noteDueOf` puts what you pressed over what you wrote, `captureDraftOf` builds what is saved, voice included, and `captureLinksOf` matches `@` and `#` words to today's events and the workspace repos.
 - The panel: `PenButton` in `apps/desktop/src/app/components/AppTopBar/` loads `NotesPanel` on first open. `noteSectionsOf` makes the sections, `noteHitsOf` the search, and `NoteRows` draws only the rows in view. The row menu is `CAPTURE_LINE_KIND` in `apps/desktop/src/features/actions/kinds/captureLine.ts`. The shortcut is `capture.open`, see [Keyboard](keyboard.md).
-- Your list: a `column` page named `yourList` in `packages/ui/src/frameGeometry.ts`, opened as the `yourList` studio. `railPlaceOf` keeps the Calendar door lit on it. `yourListSectionsOf` makes the sections.
-- One count: `dueCapturesOf` is the only list of due reminders, and `dueNotesOf` splits it into late and due today. `useDueReminders` feeds the Needs you cards, the Board lane count and the number beside **Your list**.
+- In the Calendar: `calendarLinesOf` makes the lines of a day from the notes of the workspace, and `blockLayoutOf` in `packages/ui` makes room for them.
+- One count: `dueCapturesOf` is the only list of due reminders, and `dueNotesOf` splits it into late and due today. `useDueReminders` feeds the Needs you cards and the Board lane count.
 - One owner: `useReminderTriggers` loads every workspace's lines every 30 seconds in each window, and fires the held triggers of its own workspace. `useReminderBanners` shows banners in the main window only. It holds them while `callQuietStore` has a call running, skips what was due before launch, and dedupes by `reminderBannerKeyOf`, the id and the due time. `reminderBannersOf` is the pure part. Tested in `reminderBannersOf.test.ts`, `useReminderBanners/index.test.tsx` and `reminders.sqlite.test.tsx`.

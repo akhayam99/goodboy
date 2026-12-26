@@ -370,18 +370,13 @@ export const insertReminderEntry = async ({ db, entry }: InsertEntryParams): Pro
   );
 };
 
-type ReminderDue = {
-  readonly dueAt: number | null;
-  readonly snoozedUntil: number | null;
-};
-
 type EditParams = {
   readonly db: Database;
   readonly workspaceId: WorkspaceId;
   readonly reminderId: ReminderId;
   readonly text: string;
   readonly body: string;
-  readonly due?: ReminderDue;
+  readonly schedule?: ReminderSchedule;
   readonly updatedAt: number;
 };
 
@@ -391,14 +386,25 @@ export const editReminderText = async ({
   reminderId,
   text,
   body,
-  due,
+  schedule,
   updatedAt,
 }: EditParams): Promise<boolean> => {
-  if (due !== undefined) {
+  if (schedule !== undefined) {
     const moved = await db.execute(
-      `UPDATE reminders SET text = ?, body = ?, due_at = ?, snoozed_until = ?, updated_at = ?
-     WHERE id = ? AND workspace_id = ? AND trigger_kind = 'time' AND done_at IS NULL`,
-      [text, body, due.dueAt, due.snoozedUntil, updatedAt, reminderId, workspaceId],
+      `UPDATE reminders SET text = ?, body = ?, kind = ?, trigger_kind = ?, due_at = ?,
+       snoozed_until = ?, updated_at = ?
+     WHERE id = ? AND workspace_id = ? AND trigger_kind IN ('time', 'none') AND done_at IS NULL`,
+      [
+        text,
+        body,
+        schedule.kind,
+        schedule.trigger,
+        schedule.dueAt,
+        schedule.snoozedUntil,
+        updatedAt,
+        reminderId,
+        workspaceId,
+      ],
     );
     return moved.rowsAffected > 0;
   }

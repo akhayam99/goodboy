@@ -48,7 +48,6 @@ const STUDIOS: Readonly<Record<string, object>> = {
   chat: { kind: 'chat', chatId: 'chat-northwind' },
   mail: { kind: 'mail' },
   calendar: { kind: 'calendar' },
-  yourList: { kind: 'yourList' },
   calendarMeeting: { kind: 'calendarMeeting' },
   workspace: { kind: 'workspace', tab: 'models', section: null },
 };
@@ -244,6 +243,13 @@ const WORK_STUDIO_BLOB: ExpectedBlob = {
   expected: null,
 };
 
+const YOUR_LIST_STUDIO_BLOB: ExpectedBlob = {
+  name: 'retired studio yourList',
+  kind: 'yourList',
+  blob: blobOf({ place: SESSION_PLACE, studio: { kind: 'yourList' } }),
+  expected: { kind: 'calendar' },
+};
+
 const VOICE_STUDIO_BLOB: ExpectedBlob = {
   name: 'retired studio voice',
   kind: 'voice',
@@ -264,6 +270,7 @@ export const PREVIOUS_BUILD_BLOBS = {
   studios: STUDIO_BLOBS,
   workStudio: WORK_STUDIO_BLOB,
   voiceStudio: VOICE_STUDIO_BLOB,
+  yourListStudio: YOUR_LIST_STUDIO_BLOB,
   drawers: DRAWER_BLOBS,
   places: PLACE_BLOBS,
   draft: DRAFT_BLOB,

@@ -90,7 +90,7 @@ describe('the rest of a reload', () => {
     expect(store.getState().currentSessionId).toBe(ARCHIVED);
   });
 
-  it.each([{ kind: 'calendar' }, { kind: 'yourList' }, { kind: 'calendarMeeting' }] as const)(
+  it.each([{ kind: 'calendar' }, { kind: 'calendarMeeting' }] as const)(
     'comes back to the $kind studio after a reload and Back returns to the page',
     async (studio) => {
       const before = restoreTestStore();

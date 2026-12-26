@@ -555,7 +555,12 @@ lanes of at least 240px, four at most, with the same pill for the rest. The pill
 and the all day `+N` are one primitive, `WeekGridMoreButton`: it owns an anchored
 popover of 328px that `renderMore` fills, and closes on a pick. With `onSelect` each block is a button
 named by its `ariaLabel` that hands back its element,
-and `selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
+and `selectedKey` marks the open one. A day's `lines` are
+reminders: 22px tall, a bell and a title in a 1px outline, drawn once `onSelectLine` is
+passed. A line has no length, so it never takes a lane from a meeting. Alone it runs
+the width of the day. Where it meets a meeting or a band, those give up room at the
+right edge: 24px in a week column, where only the bell shows, and 220px from a column
+of 480px. The viewport opens at `scrollToMinute` and
 again when `scrollKey` changes. The Calendar Week and Day views are its one
 reader; scenes `week-grid-dark` and `week-grid-light` show it.
 

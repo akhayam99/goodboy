@@ -231,7 +231,6 @@ describe('the sidebar', () => {
     ['inbox', 'inbox'],
     ['chat', 'chat'],
     ['calendar', 'calendar'],
-    ['yourList', 'calendar'],
     ['calendarMeeting', 'calendar'],
     ['workspacePage', 'workspacePage'],
     ['connections', 'connections'],

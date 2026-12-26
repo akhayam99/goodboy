@@ -17,7 +17,6 @@ type PageRoot = {
 const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   { page: 'board', files: ['features/workspace/components/StageBoard/SessionsHeader.tsx'] },
   { page: 'inbox', files: ['features/inbox/components/InboxStudio/index.tsx'] },
-  { page: 'yourList', files: ['features/capture/components/YourListPage/index.tsx'] },
   {
     page: 'calendarMeeting',
     files: [
@@ -122,7 +121,6 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   storage: 'column',
   mail: 'column',
   calendar: 'full',
-  yourList: 'column',
   calendarMeeting: 'column',
   workspace: 'column',
   connections: 'column',
@@ -175,7 +173,6 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   mail: 'rows',
   calendar: 'rows',
   workspace: 'rows',
-  yourList: 'rows',
   calendarMeeting: 'rows',
 };
 

@@ -27,7 +27,9 @@ export const editCapture = ({ set, get }: SliceDeps) => {
       (entry) => entry.id === entryId && entry.workspaceId === workspaceId,
     );
     const isMoved = dueAt !== undefined;
-    const moved = isMoved ? { dueAt, snoozedUntil: null } : null;
+    const moved = isMoved
+      ? ({ kind: 'reminder', trigger: 'time', dueAt, snoozedUntil: null } as const)
+      : null;
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     return commitAfterConfirm({
       get,
@@ -40,7 +42,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
           reminderId: entryId,
           text: trimmed,
           body: before?.body ?? '',
-          ...(moved !== null && { due: moved }),
+          ...(moved !== null && { schedule: moved }),
           updatedAt: Date.now(),
         });
         if (!isEdited) {
@@ -53,6 +55,12 @@ export const editCapture = ({ set, get }: SliceDeps) => {
         if (before === undefined) {
           return;
         }
+        const earlier = {
+          kind: before.kind,
+          trigger: before.trigger,
+          dueAt: before.dueAt,
+          snoozedUntil: before.snoozedUntil,
+        };
         get().undoable({
           isSilent: true,
           message: 'Line edited',
@@ -64,9 +72,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
               reminderId: entryId,
               text: before.text,
               body: before.body,
-              ...(isMoved && {
-                due: { dueAt: before.dueAt, snoozedUntil: before.snoozedUntil },
-              }),
+              ...(isMoved && { schedule: earlier }),
               updatedAt: Date.now(),
             });
             if (isRestored) {
@@ -77,7 +83,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
                 patch: {
                   text: before.text,
                   body: before.body,
-                  ...(isMoved && { dueAt: before.dueAt, snoozedUntil: before.snoozedUntil }),
+                  ...(isMoved && earlier),
                 },
               });
             }

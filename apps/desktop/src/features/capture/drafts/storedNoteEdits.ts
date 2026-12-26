@@ -13,13 +13,13 @@ type WriteParams = EntryParams & {
   readonly edit: NoteEdit | null;
 };
 
-const keyOf = ({ entryId }: EntryParams): string =>
+const noteEditKeyOf = ({ entryId }: EntryParams): string =>
   storageKeyOf({ prefix: STORAGE_PREFIXES.noteEdit, id: entryId });
 
 export const storedNoteEdits = {
   read: ({ entryId }: EntryParams): NoteEdit | null => {
     try {
-      const value: unknown = JSON.parse(storedText.read({ key: keyOf({ entryId }) }));
+      const value: unknown = JSON.parse(storedText.read({ key: noteEditKeyOf({ entryId }) }));
       if (!isRecord(value) || !isRecord(value['base'])) {
         return null;
       }
@@ -45,7 +45,7 @@ export const storedNoteEdits = {
   },
   write: ({ entryId, edit }: WriteParams): void =>
     storedText.write({
-      key: keyOf({ entryId }),
+      key: noteEditKeyOf({ entryId }),
       text: edit === null ? '' : JSON.stringify(edit),
     }),
 };

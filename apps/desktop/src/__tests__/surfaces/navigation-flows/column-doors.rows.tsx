@@ -308,13 +308,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'calendar head: Your list then Meetings opens the Meetings page',
+    name: 'calendar head: Meetings opens the Meetings page from the drawer',
     covers: ['studio:calendarMeeting'],
     door: 'visible',
     open: async () => {
       await click(doorIn('calendar'));
-      await clickButton(/^Your list/);
-      await click(await screen.findByRole('tab', { name: 'Meetings' }));
+      await clickButton('Meetings');
       await clickButton('Open Meetings');
     },
     lands: both(
@@ -322,17 +321,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       () => heading('Meetings'),
       async () => expect(doorIn('calendar').getAttribute('aria-current')).toBe('page'),
     ),
-  },
-  {
-    name: 'calendar head: Your list opens its page from the drawer',
-    covers: ['studio:yourList'],
-    door: 'visible',
-    open: async () => {
-      await click(doorIn('calendar'));
-      await clickButton(/^Your list/);
-      await clickButton('Open Your list');
-    },
-    lands: () => studio('Your list'),
   },
   {
     name: 'top bar: the pen opens Notes',
@@ -348,10 +336,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Workspace'),
   },
   {
-    name: 'palette: Go to Your list',
-    covers: ['palette:Your list'],
-    open: () => openPalette(/^Your list/, 'Your list'),
-    lands: () => studio('Your list'),
+    name: 'palette: Go to Notes',
+    covers: ['palette:Notes'],
+    open: () => openPalette(/^Notes/, 'Your list'),
+    lands: () => visible('dialog', 'Notes'),
   },
   {
     name: 'palette: Go to Calendar',
