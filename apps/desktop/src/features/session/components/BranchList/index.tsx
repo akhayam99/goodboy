@@ -20,6 +20,7 @@ import { branchListOf } from './branchListOf';
 import { BranchRow } from './BranchRow';
 import { FailedReads } from './FailedReads';
 import { MergedBranchesFoot } from './MergedBranchesFoot';
+import { NewBranchButton } from './NewBranchButton';
 import { ProjectPopovers } from './ProjectPopovers';
 import type { BranchBoardView } from './useBranchBoard';
 
@@ -98,7 +99,10 @@ export const BranchList = ({
       <div className="flex h-7 min-w-0 items-center justify-between gap-tight">
         <SectionLabel label={NAMES.branches} headingLevel={2} />
         {isArchived ? null : (
-          <MountProjectAction sessionId={sessionId} workspaceId={session.workspaceId} />
+          <div className="flex shrink-0 items-center gap-default">
+            <NewBranchButton sessionId={sessionId} />
+            <MountProjectAction sessionId={sessionId} workspaceId={session.workspaceId} />
+          </div>
         )}
       </div>
       <ProjectPopovers sessionId={sessionId} />

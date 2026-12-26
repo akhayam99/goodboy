@@ -8,13 +8,15 @@ import { LinkWorkPicker } from './LinkWorkPicker';
 import { taskKey } from './linkWorkRows';
 import { useLinkWorkItems, type LinkWorkItems } from './useLinkWorkItems';
 
+const NO_KEYS: ReadonlyArray<string> = [];
+
 type LinkedParams = {
   readonly recordOf: LinkWorkItems['recordOf'];
 };
 
 type Props = {
   readonly renderLinked?: (params: LinkedParams) => ReactNode;
-  readonly hasLinkedWork?: boolean;
+  readonly linkedKeys?: ReadonlyArray<string>;
   readonly initialQuery?: string;
   readonly initialSource?: SessionExternalTaskProvider;
   readonly session: Session;
@@ -29,9 +31,9 @@ export const LinkWorkPanel = ({
   initialQuery = '',
   initialSource,
   renderLinked,
-  hasLinkedWork = false,
+  linkedKeys = NO_KEYS,
 }: Props) => {
-  const [isLeadFirst] = useState(hasLinkedWork);
+  const [isLeadFirst] = useState(linkedKeys.length > 0);
   const [query, setQuery] = useState(initialQuery);
   const [error, setError] = useState<string | null>(null);
   const [isLinking, setIsLinking] = useState(false);
@@ -97,6 +99,7 @@ export const LinkWorkPanel = ({
       isLinking={isLinking}
       error={error}
       {...(renderLinked !== undefined ? { lead: renderLinked({ recordOf: work.recordOf }) } : {})}
+      leadKeys={linkedKeys}
       isLeadFirst={isLeadFirst}
       onLink={(task, choice) => void link(task, choice)}
       onStar={(task) => void star(task)}

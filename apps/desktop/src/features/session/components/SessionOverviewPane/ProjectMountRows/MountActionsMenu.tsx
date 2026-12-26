@@ -103,6 +103,7 @@ export const MountActionsMenu = ({
   const blockers = BLOCKER_CODES.filter((code) => blockerKey.split(',').includes(code));
   const { showToast } = useToast();
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isWorkKept, setIsWorkKept] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [stage, setStage] = useState<string | null>(null);
   const [assessments, setAssessments] = useState<ReadonlyArray<MountAssessment> | null>(null);
@@ -164,7 +165,8 @@ export const MountActionsMenu = ({
   useProjectDetachRequest({
     projectKey,
     canTake: detachTargets.length > 0,
-    onRequest: () => {
+    onRequest: ({ isWorkKept: isKept }) => {
+      setIsWorkKept(isKept);
       setIsConfirming(true);
       assess();
     },
@@ -230,6 +232,7 @@ export const MountActionsMenu = ({
         isRepoProject,
         blockers,
         assessments,
+        isWorkKept,
       })}
       isOpen={isConfirming}
       isBusy={isBusy}

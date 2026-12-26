@@ -16,7 +16,7 @@ tab of the session has it.
 - `+N` and `+` open the same list under the line, an `AnchoredPopover`, so a browser
   page below it is covered (`createOverlayWatch`). Escape gives the focus back to the
   one that opened it: `useDropdown` prefers the trigger with `aria-expanded="true"`.
-- The list holds the search of `LinkWorkPicker`, then the linked tasks, then
+- The list holds the search of `LinkWorkPicker`, then **Linked**, then
   **Earlier** with its count. Typing hides the linked tasks and shows results. With
   tasks linked no result is chosen until you type or press an arrow, so Enter never
   links by accident.
@@ -26,6 +26,8 @@ tab of the session has it.
   owner, repository and number), and an issue linked as a task is listed once.
 - Earlier is work on a branch the session no longer holds, or a merged one
   (`buildWorkItems`).
+- The keys share one column, as wide as the longest one shown, up to 16 characters
+  (`linkedKeyStyleOf`).
 - A row shows the state of the task when Tasks has read it (`useLinkWorkItems`,
   `recordOf`). A task Tasks has not read shows no state.
 - **Unlink** is on the row, on hover and on focus. The row becomes `Unlinked HBL-412`
@@ -92,7 +94,10 @@ repository. It opens the picker (`MountProjectAction`): the folders an agent ask
 from the workspace (`mountWithUndo`). A folder of repositories, a project of another
 workspace or a failure says why and offers Open workspace projects.
 
-**New branch**, **Worktrees** and **Unmount** of a project sit in the menu of its
-branches. `ProjectPopovers` hosts their forms, one set per project of the session, so
-the registry verb (`project.newBranch`) opens the same form from Search or run and by
-voice. The form is `NewBranchMountAction`, and it has no button of its own.
+**New branch** stands beside it (`NewBranchButton`): one press with one project, a
+menu of the projects with more. It is also in the menu of a branch, under its project,
+with **Worktrees** and **Close branch and unmount** (`project.closeAndDetach`). That
+act asks first, removes a clean folder and keeps every folder with work in it. Once the
+branches are closed the menu says **Unmount**. `ProjectPopovers` hosts the forms, one
+set per project of the session, so the registry verb (`project.newBranch`) opens the
+same form from Search or run and by voice.

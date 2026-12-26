@@ -624,6 +624,22 @@ describe('what the Projects card did, on Branches', () => {
     expect(openSessionAgents).toHaveBeenCalledWith({ sessionId });
   });
 
+  it('asks which project a new branch is for when the session holds more than one', async () => {
+    seedTwoProjects({ status: worktreeStatusOf({}) });
+    await showOverview();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New branch' }));
+    const choice = await screen.findByRole('menu', { name: 'New branch in' });
+    expect(
+      within(choice)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['payments-api', 'ledger-core']);
+    fireEvent.click(within(choice).getByRole('menuitem', { name: 'ledger-core' }));
+
+    await screen.findByRole('dialog', { name: 'New branch in ledger-core' });
+  });
+
   it('takes a dropped task on a live branch, and none on a merged one', async () => {
     seedTwoProjects({ status: worktreeStatusOf({}) });
     extraMount({ seed: branchOf('merged-one'), state: 'merged', number: 90 });

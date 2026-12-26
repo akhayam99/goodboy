@@ -60,7 +60,7 @@ Point agents at the right repo without naming it. Star a folder and give it a on
 
 Let agents edit in parallel without touching your checkout. Each branch gets its own worktree, a separate folder with its own changes and pull request. Goodboy names it gb- and six characters, such as gb-7k2q9x, and shows the session and the branch next to it.
 
-- **New branch**, in the menu of a branch under its project, adds one.
+- **New branch**, in the head of **Branches**, adds one.
 - **Close branch** clears a merged one.
 - **Reopen** brings back one whose files were kept.
 

@@ -76,7 +76,7 @@ export const LinkWorkOptions = ({ listId, rows, activeKey, onPoint, onPick }: Pr
           }}
         >
           <IntegrationGlyph provider={row.task.provider} size="xs" />
-          <span className="w-32 shrink-0 truncate text-code text-muted-foreground">
+          <span className="w-(--linked-key) shrink-0 truncate text-code text-muted-foreground">
             {row.task.identifier}
           </span>
           <span className="min-w-0 flex-1 truncate text-foreground">{row.task.title}</span>

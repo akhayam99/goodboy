@@ -9,6 +9,8 @@ import { useLinkWorkPopover } from '../../hooks/useLinkWorkPopover';
 import { useTaskDrag } from '../../hooks/useTaskDrag';
 import { LINK_TASK_LABEL } from '../../linkTaskCopy';
 import { LazyLinkWorkPanel } from '../SessionOverviewPane/LazyLinkWorkPanel';
+import { linkedKeyStyleOf } from '../SessionOverviewPane/linkedKeyStyleOf';
+import { linkedKeysOf } from './linkedKeysOf';
 import { LinkedWorkList } from './LinkedWorkList';
 import { originOf } from './originOf';
 import { OriginButton } from './OriginButton';
@@ -118,7 +120,9 @@ export const LinkedWork = ({ session }: Props) => {
         }
       >
         {!dropdown.open ? null : isArchived ? (
-          <div className="p-1">{listOf({ recordOf: () => null })}</div>
+          <div style={linkedKeyStyleOf({ keys: linkedKeysOf({ work }) })} className="p-1">
+            {listOf({ recordOf: () => null })}
+          </div>
         ) : (
           <Suspense fallback={<SkeletonRows label="Loading linked tasks" />}>
             <LazyLinkWorkPanel
@@ -126,7 +130,7 @@ export const LinkedWork = ({ session }: Props) => {
               session={session}
               initialQuery={query}
               {...(source !== null ? { initialSource: source } : {})}
-              hasLinkedWork={work.count > 0}
+              linkedKeys={linkedKeysOf({ work })}
               renderLinked={listOf}
               onLinked={closeToTrigger}
               onClose={closeToTrigger}

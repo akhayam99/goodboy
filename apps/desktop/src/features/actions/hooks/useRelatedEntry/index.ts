@@ -12,21 +12,20 @@ type Params = {
 
 const NO_ENTRIES: ReadonlyArray<MenuEntry> = [];
 
-const NOTHING_BLOCKED: Readonly<Record<string, string>> = {};
+const NOTHING_HIDDEN: ReadonlySet<string> = new Set();
 
 export const useRelatedEntry = ({ related, env }: Params): ReadonlyArray<MenuEntry> => {
   const { actions, run } = useObjectActions({ target: related?.target ?? null, env });
   const label = related?.label ?? null;
-  const blockedReasons = related?.blockedReasons ?? NOTHING_BLOCKED;
+  const hidden = related?.hidden ?? NOTHING_HIDDEN;
   return useMemo(() => {
     const shortLabels = new Map(actions.map((action) => [action.id, action.shortLabel]));
     const children = toMenuEntries({ actions, env, run }).flatMap((entry) =>
-      entry.kind === 'item'
+      entry.kind === 'item' && !hidden.has(entry.key)
         ? [
             {
               ...entry,
               label: shortLabels.get(entry.key) ?? entry.label,
-              blockedReason: blockedReasons[entry.key] ?? entry.blockedReason,
             },
           ]
         : [],
@@ -45,5 +44,5 @@ export const useRelatedEntry = ({ related, env }: Params): ReadonlyArray<MenuEnt
         onSelect: () => undefined,
       },
     ];
-  }, [actions, blockedReasons, env, label, run]);
+  }, [actions, env, hidden, label, run]);
 };

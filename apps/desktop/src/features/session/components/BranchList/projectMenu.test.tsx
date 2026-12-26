@@ -9,7 +9,6 @@ import { brandedId } from '../../../history/testing/brandedId';
 import { resetWorktreeStatusCache } from '../../../../store/runtime/worktreeStatuses/cache';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { WorkTimeProvider } from '../../../workTreeModel/WorkTimeProvider';
-import { UNMOUNT_BLOCKED_REASON } from '../../unmountBlockedReason';
 import { CentralColumn } from '../SessionOverviewPane/CentralColumn';
 import {
   buildStoryAgent,
@@ -50,9 +49,20 @@ vi.mock('../../../providers/routing', async () =>
 vi.mock('../../../budget/budget', async () =>
   (await import('../../../../store/storyHarness')).budgetModuleMock(),
 );
-vi.mock('../../../worktree/worktree', async () =>
-  (await import('../../../../store/storyHarness')).worktreeModuleMock(),
-);
+vi.mock('../../../worktree/worktree', async () => ({
+  ...(await import('../../../../store/storyHarness')).worktreeModuleMock(),
+  worktreeDetachAssessment: async ({ worktreePath }: { readonly worktreePath: string }) => ({
+    kind: 'assessed',
+    path: worktreePath,
+    branch: 'goodboy/ledger-export',
+    hasUpstream: true,
+    affectedFiles: 2,
+    localOnlyCommits: 0,
+    ignoredFiles: 0,
+    ignoredFileSamples: [],
+    integration: { kind: 'unmerged', base: 'main' },
+  }),
+}));
 vi.mock('../../../../shared/lib/repo', async () =>
   (await import('../../../../store/storyHarness')).repoModuleMock(),
 );
@@ -174,14 +184,14 @@ const openCloseConfirm = async (): Promise<HTMLElement> => {
 };
 
 describe('the project in the menu of its branch', () => {
-  it('holds New branch, Worktrees and Unmount, and no head on the page does', async () => {
+  it('holds New branch, Worktrees and one act that closes the branch and unmounts', async () => {
     await show();
-    expect(screen.queryByRole('button', { name: /New branch|Worktrees|Unmount/ })).toBeNull();
 
     await openProjectMenu();
 
     screen.getByRole('menuitem', { name: 'Worktrees' });
-    screen.getByRole('menuitem', { name: /^Unmount/ });
+    screen.getByRole('menuitem', { name: 'Close branch and unmount' });
+    expect(screen.queryByRole('menuitem', { name: /^Unmount/ })).toBeNull();
   });
 
   it('opens the form of a new branch on the page', async () => {
@@ -203,15 +213,22 @@ describe('the project in the menu of its branch', () => {
     expect(loadStorage).toHaveBeenCalled();
   });
 
-  it('says why Unmount waits while a branch is attached, and asks nothing', async () => {
+  it('opens the form of a new branch from the head of Branches in one press', async () => {
+    await show();
+    fireEvent.click(screen.getByRole('button', { name: 'New branch' }));
+
+    await screen.findByRole('dialog', { name: 'New branch in ledger-core' });
+  });
+
+  it('asks before it closes the branch and unmounts, and never offers to delete work', async () => {
     await show();
     await openProjectMenu();
-    const unmount = screen.getByRole('menuitem', { name: /^Unmount/ });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close branch and unmount' }));
 
-    expect(unmount.getAttribute('aria-disabled')).toBe('true');
-    expect(unmount.getAttribute('aria-description')).toBe(UNMOUNT_BLOCKED_REASON);
-    fireEvent.click(unmount);
-    expect(screen.queryByRole('dialog', { name: 'Unmount ledger-core?' })).toBeNull();
+    const question = await screen.findByRole('dialog', { name: 'Unmount ledger-core?' });
+    await within(question).findByRole('button', { name: 'Unmount and keep files' });
+    expect(question.textContent).toContain('has work that is only on this Mac');
+    expect(within(question).queryByRole('button', { name: /delete/i })).toBeNull();
   });
 });
 

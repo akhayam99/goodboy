@@ -15,6 +15,7 @@ import type { LaunchExternalTask } from '../../../inbox/launchSpecFor';
 
 import { LinkWorkOptions } from './LinkWorkOptions';
 import { linkOptionIdOf } from './linkOptionIdOf';
+import { linkedKeyStyleOf } from './linkedKeyStyleOf';
 import { LinkScopePreview } from './LinkScopePreview';
 import { relationFor, type LinkChoice } from './linkScope';
 import { starIdentityOfTask, starKey } from '../../../integrations/starred/starredIssueOf';
@@ -40,6 +41,7 @@ type Props = {
   readonly isLinking: boolean;
   readonly error: string | null;
   readonly lead?: ReactNode;
+  readonly leadKeys?: ReadonlyArray<string>;
   readonly isLeadFirst?: boolean;
   readonly onLink: (task: LaunchExternalTask, choice: LinkChoice) => void;
   readonly onStar: (task: LaunchExternalTask) => void;
@@ -47,6 +49,8 @@ type Props = {
 };
 
 const NONE_ACTIVE = -1;
+
+const NO_KEYS: ReadonlyArray<string> = [];
 
 const LIST_FORMAT = new Intl.ListFormat('en', { type: 'disjunction' });
 
@@ -80,6 +84,7 @@ export const LinkWorkPicker = ({
   isLinking,
   error,
   lead,
+  leadKeys = NO_KEYS,
   isLeadFirst = false,
   onLink,
   onStar,
@@ -199,7 +204,12 @@ export const LinkWorkPicker = ({
         ) : null}
         <Divider />
       </PopoverPin>
-      <div className="flex flex-col gap-1 p-1">
+      <div
+        style={linkedKeyStyleOf({
+          keys: [...(isQueryEmpty ? leadKeys : NO_KEYS), ...rows.map((row) => row.task.identifier)],
+        })}
+        className="flex flex-col gap-1 p-1"
+      >
         {lead === undefined ? null : <div hidden={!isQueryEmpty}>{lead}</div>}
         {view.kind === 'unknownLink' ? (
           <p className="px-3 py-2 text-meta text-muted-foreground">
