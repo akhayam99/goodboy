@@ -23,7 +23,7 @@ export const ChatSessionMark = ({ marker, onOpen }: Props) => {
           }
         }}
         className={cn(
-          'pointer-events-auto flex shrink-0 items-center gap-1 rounded-sm hover:text-foreground',
+          "pointer-events-auto relative flex shrink-0 items-center gap-1 rounded-sm after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
           FOCUS_RING,
         )}
       >

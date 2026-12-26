@@ -80,7 +80,7 @@ An agent that you stopped, or a restart stopped, stays under **Idle** as **Stopp
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Change model**, **Rename**, **Stop** while it works and **Delete agent**. Right click on the agent lists the same rows. On the page the model has its own control, so the menu leaves it out. The other verbs are in Search or run: **Open agent**, **Message this agent**, **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead** and **Mark finished**.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu starts with **Continue** when the agent stopped or failed. Then come **Change model**, **Rename** and **Mark done**, and under a line **Stop** and **Delete agent**. When its account is signed out, the first row reads **Connect Claude**, with the name of that agent's account. Right click on the agent lists the same rows. The other verbs are in Search or run: **Open agent**, **Message this agent**, **Open in Changes**, **Send to Lead, read only** and **Take back from the Lead**.
 
 Delete asks first and says what goes. The chat can't be brought back, and commits stay. On a Lead it reads "Delete this run?" and counts the agents that stop with it.
 
@@ -286,7 +286,9 @@ Stop an agent without losing its work.
 
 #### Stop all
 
-**Stop all running agents (N)** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included.
+**Stop 2 agents** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included.
+
+To stop them all at once, open the list of what runs in the top bar and press **Stop 3 agents**. It stops the agents of every session in that list, in this workspace. Your scripts and a transcript go on. The message that follows has **Continue** for all of them, and **Retry** when one didn't stop.
 
 A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again.
 
@@ -476,7 +478,7 @@ An agent of a Lead has no time limit. One that shows no output for 30 minutes, w
 
 Two helpers of one agent run at once. A third waits under **Queued** and starts when one is done, and it leaves if the agent stops waiting for it.
 
-When the work rests, the Lead reads **Done**. **Mark finished** in its header menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
+When the work rests, the Lead reads **Done**. **Mark done** in its menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
 
 #### Hand an agent to a Lead
 
@@ -484,7 +486,7 @@ Use **Send to Lead, read only** in the menu of an agent you started yourself. Th
 
 A finished agent offers no **Continue with** card for a next role. Say what should happen next to the Lead, or leave the field empty and the Lead decides from the chat.
 
-The agent keeps its chat and its files, but you can only read them from then on. **Take over from the Lead** takes the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
+The agent keeps its chat and its files, but you can only read them from then on. **Take back from the Lead** gives you the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 
 #### Checks and push
 
@@ -528,7 +530,7 @@ Get agents and summaries in the language of your goal. To fix the language inste
 
 This part is for contributors and agents who change the feature.
 
-- Entry reads: the **Close** verb waits for the open questions (`AgentFacts.read`, `agent.close` needs `record`). `LeadHeadTail` draws `ActionSlotSkeleton` until `autoTreeViews[sessionId]` exists, and `loadAutoTrees` stores an empty list for a session with no run, so no run and not read differ. The composer draws one `ActionSlotSkeleton` in the Send and Stop slot until `isTurnReadOf` says the agent's turn is known. A light agent row is not the turn. Tests: `agent.read.test.ts`, `LeadHeadTail/index.test.tsx`, `isTurnReadOf.test.ts`, `SendControl.test.tsx`.
+- Entry reads: **Mark done** waits for the open questions (`AgentFacts.read`, `agent.done` needs `record`). `LeadHeadTail` draws `ActionSlotSkeleton` until `autoTreeViews[sessionId]` exists, and `loadAutoTrees` stores an empty list for a session with no run, so no run and not read differ. The composer draws one `ActionSlotSkeleton` in the Send and Stop slot until `isTurnReadOf` says the agent's turn is known. A light agent row is not the turn. Tests: `agent.read.test.ts`, `LeadHeadTail/index.test.tsx`, `isTurnReadOf.test.ts`, `SendControl.test.tsx`.
 - Provider of an agent with no choice of its own: the session's default, then the first provider you turned on in Provider order, then the workspace default (`agentProviderOf`). Test: `agent.read.test.ts`.
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity page draws each agent run as a spine head (`ActivityRunHead`). Details in `docs/auto.md`.
 - Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentRow`, in the card and in `AutoTrace`, and Open in Changes lives in the agent menu.

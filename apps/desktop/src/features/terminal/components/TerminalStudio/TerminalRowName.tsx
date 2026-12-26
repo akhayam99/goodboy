@@ -2,10 +2,14 @@ import { useState, type KeyboardEvent } from 'react';
 import { ICON_SIZE, cn, useEscapeLayer } from '@goodboy/ui';
 import { TerminalSquare } from '@goodboy/ui/icons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
+import { useRenameRequest } from '../../../../shared/hooks/useRenameRequest';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
+import type { TerminalTabId } from '../../../../shared/types/terminal';
+import { terminalRenameKeyOf } from '../../terminalRenameKeyOf';
 
 type Props = {
   readonly id?: string;
+  readonly tabId: TerminalTabId;
   readonly name: string;
   readonly isSelected: boolean;
   readonly isTab?: boolean;
@@ -15,6 +19,7 @@ type Props = {
 
 export const TerminalRowName = ({
   id,
+  tabId,
   name,
   isSelected,
   isTab = false,
@@ -43,6 +48,11 @@ export const TerminalRowName = ({
   };
 
   useEscapeLayer(cancel, draft !== null);
+  useRenameRequest({
+    objectKey: terminalRenameKeyOf({ tabId }),
+    anchorKeys: [null],
+    onRename: () => setDraft(name),
+  });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'Enter') {

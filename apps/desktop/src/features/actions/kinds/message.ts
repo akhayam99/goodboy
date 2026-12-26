@@ -1,4 +1,4 @@
-import { Copy, FileCode, Quote } from '@goodboy/ui/icons';
+import { Copy, Quote } from '@goodboy/ui/icons';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { NAMES } from '../../../shared/utils/names';
@@ -12,14 +12,6 @@ export type MessageFacts = {
   readonly agentId: AgentId | null;
   readonly hasComposer: boolean;
 };
-
-const plainText = ({ text }: { readonly text: string }): string =>
-  text
-    .replace(/```[^\n]*\n?/g, '')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/^\s{0,3}(#{1,6}|>)\s?/gm, '')
-    .replace(/(\*\*|__|`)/g, '')
-    .trim();
 
 const quoted = ({ text }: { readonly text: string }): string =>
   text
@@ -84,14 +76,6 @@ export const MESSAGE_KIND: ObjectKindDefinition<MessageActionTarget, MessageFact
       id: 'message.copy',
       label: 'Copy message',
       icon: Copy,
-      group: 'copy',
-      when: ({ facts }) => facts.text.trim() !== '',
-      run: ({ facts, env }) => env.copyText({ text: plainText(facts) }),
-    },
-    {
-      id: 'message.copyMarkdown',
-      label: 'Copy as Markdown',
-      icon: FileCode,
       group: 'copy',
       when: ({ facts }) => facts.text.trim() !== '',
       run: ({ facts, env }) => env.copyText({ text: facts.text }),

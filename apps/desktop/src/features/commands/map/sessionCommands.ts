@@ -10,6 +10,7 @@ import { SESSION_START_RUN } from './sessionStartRun';
 import { SESSION_OPEN } from './sessionOpen';
 import { SESSION_RENAME } from './sessionRename';
 import { SESSION_SET_LIMIT } from './sessionSetLimit';
+import { SESSION_STOP_EVERYTHING } from './sessionStopEverything';
 import { sessionActionCommand } from './sessionActionCommand';
 
 export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
@@ -24,6 +25,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   SESSION_ASK_ABOUT,
   SESSION_EFFORT,
   SESSIONS_MARK_READ,
+  SESSION_STOP_EVERYTHING,
   sessionActionCommand({
     actionId: 'session.writeFromWork',
     verb: 'Draft the title and goal from the linked work of',
@@ -115,8 +117,8 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     risk: 'act',
     undo: 'toast',
     phrases: {
-      it: ['ferma tutto nella sessione', 'stoppa tutti gli agenti'],
-      en: ['stop everything in the session', 'stop all agents'],
+      it: ['ferma tutto nella sessione', 'stoppa gli agenti della sessione'],
+      en: ['stop everything in the session', 'stop the agents of this session'],
     },
   }),
   sessionActionCommand({

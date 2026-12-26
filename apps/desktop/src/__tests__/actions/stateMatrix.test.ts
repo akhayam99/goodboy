@@ -141,9 +141,7 @@ describe('Stop all running agents', () => {
       target: SESSION_TARGET,
     })?.resolve();
 
-    expect(resolved?.find((action) => action.id === 'session.stopAll')?.label).toBe(
-      'Stop all running agents (1)',
-    );
+    expect(resolved?.find((action) => action.id === 'session.stopAll')?.label).toBe('Stop 1 agent');
   });
 
   it('stops each running agent as the user and reports how many stopped', async () => {
@@ -314,13 +312,13 @@ describe('pinning a session', () => {
     )
       .filter((action) => action.id === 'session.pin')
       .map((action) => action.label);
-    expect(labels).toEqual(['Pin session']);
+    expect(labels).toEqual(['Pin']);
     useAppStore.setState({ sessionPins: { [WORKSPACE]: [{ id: SESSION, at: 1 }] } });
     expect(
       (bindTarget({ state: useAppStore.getState(), target: SESSION_TARGET })?.resolve() ?? [])
         .filter((action) => action.id === 'session.unpin')
         .map((action) => action.label),
-    ).toEqual(['Unpin session']);
+    ).toEqual(['Unpin']);
   });
 
   it('pins and unpins the session it was opened on', async () => {
@@ -1722,7 +1720,7 @@ describe('actions run against the real store', () => {
 
   it('closes and reopens an agent', async () => {
     seed(standalone({ status: 'failed' }));
-    await run(AGENT_TARGET, 'agent.close');
+    await run(AGENT_TARGET, 'agent.done');
     const closed = useAppStore.getState().sessionPhaseRuns[SESSION]?.[0];
     expect(closed?.doneAt).not.toBeUndefined();
     await run(AGENT_TARGET, 'agent.reopen');

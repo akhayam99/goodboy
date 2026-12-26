@@ -2,6 +2,7 @@ import { EmptyLine, WeekGrid } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
 import { ObjectMenuDelegate } from '../../../actions/ObjectMenuDelegate';
 import type { ObjectTarget } from '../../../actions/types';
+import { eventTargetOf } from '../../eventTargetOf';
 import { useJoinEvent } from '../../hooks/useJoinEvent';
 import { moreRowsOf } from '../../moreRowsOf';
 import { CalendarMorePopover } from '../CalendarMorePopover';
@@ -25,13 +26,9 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect }: Prop
   const onJoin = useJoinEvent({ events });
   const targetOf = ({ key }: KeyParams): ObjectTarget | null => {
     const event = events.find((candidate) => candidate.id === key);
-    if (event === undefined) {
-      return null;
-    }
-    return {
-      kind: 'item',
-      facts: { name: event.title, openLabel: 'Open event', onOpen: () => onSelect({ id: key }) },
-    };
+    return event === undefined
+      ? null
+      : eventTargetOf({ event, now: Date.now(), onOpen: () => onSelect({ id: key }) });
   };
   const only = model.days[0];
   const isDayEmpty =

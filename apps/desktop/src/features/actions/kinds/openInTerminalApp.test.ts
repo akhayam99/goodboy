@@ -101,7 +101,7 @@ const sessionFacts: SessionFacts = {
   worktreePath: '/work/payments-api',
   mounts: [],
   worktreePaths: ['/work/payments-api'],
-  prUrl: null,
+  requestLinks: [],
   requestHost: 'github',
   runningAgentCount: 0,
   hasUnread: false,

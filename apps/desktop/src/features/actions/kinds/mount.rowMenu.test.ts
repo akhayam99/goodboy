@@ -85,15 +85,15 @@ describe('the list of a branch is explicit per state', () => {
     ]);
   });
 
-  it('closed: Reopen, two copies and Unmount', () => {
+  it('closed: Reopen, two copies and Remove from session', () => {
     expect(
       labelsOf({
         entries: menuOf({ facts: factsOf({ state: 'Worktree closed, files kept' }) }),
       }),
-    ).toEqual(['Reopen', 'Copy branch name', 'Copy path', 'Unmount']);
+    ).toEqual(['Reopen', 'Copy branch name', 'Copy path', 'Remove from session']);
   });
 
-  it('gone and closed: one Unmount, not two', () => {
+  it('gone and closed: one Remove from session, not two', () => {
     const facts = {
       ...factsOf({ state: 'Worktree closed, files kept' }),
       isBranchGone: true,
@@ -101,10 +101,10 @@ describe('the list of a branch is explicit per state', () => {
     };
 
     expect(labelsOf({ entries: menuOf({ facts }) })).toEqual([
-      'Restore branch',
+      'Reopen',
       'Copy branch name',
       'Copy path',
-      'Unmount',
+      'Remove from session',
     ]);
   });
 });

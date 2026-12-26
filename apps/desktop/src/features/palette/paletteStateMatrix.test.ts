@@ -38,7 +38,13 @@ const LIVE: SessionFacts = {
   worktreePath: '/worktrees/ledger-core',
   mounts: [],
   worktreePaths: ['/worktrees/ledger-core'],
-  prUrl: 'https://example.test/harborline/ledger-core/pull/318',
+  requestLinks: [
+    {
+      id: 'pr-318',
+      label: '#318',
+      url: 'https://example.test/harborline/ledger-core/pull/318',
+    },
+  ],
   requestHost: 'github',
   runningAgentCount: 0,
   hasUnread: false,
@@ -71,6 +77,7 @@ const AGENT: AgentFacts = {
   isRun: false,
   liveCount: 0,
   autoRest: null,
+  continueState: 'none',
 };
 
 type ViewParams<F> = {
@@ -171,9 +178,9 @@ describe('palette verbs follow the session state', () => {
       'Start…',
       'Link work',
       'Set limit…',
+      'Copy worktree path',
       'Copy branch name',
       'Copy pull request link',
-      'Copy worktree path',
     ]);
   });
 
@@ -184,7 +191,7 @@ describe('palette verbs follow the session state', () => {
       branch: null,
       worktreePath: null,
       worktreePaths: [],
-      prUrl: null,
+      requestLinks: [],
     };
 
     expect(sessionView({ facts, query: '' })).toEqual([
@@ -221,9 +228,9 @@ describe('palette verbs follow the session state', () => {
     expect(sessionView({ facts, query: '' })).toEqual([
       'Restore',
       'Open activity',
+      'Copy worktree path',
       'Copy branch name',
       'Copy pull request link',
-      'Copy worktree path',
     ]);
     for (const query of ['archive', 'review', 'diff', 'terminal', 'editor', 'rename', 'start']) {
       expect(sessionView({ facts, query })).toEqual([]);
@@ -241,14 +248,14 @@ describe('palette verbs follow the agent state', () => {
     expect(agentView({ facts: AGENT, query: 'interrupt' })).toEqual([]);
   });
 
-  it('offers Close on a halted agent and Reopen on one closed by hand', () => {
+  it('offers Mark done on a halted agent and Reopen on one marked done', () => {
     const halted = agentView({ facts: { ...AGENT, isClosable: true }, query: '' });
     const closed = agentView({ facts: { ...AGENT, isClosedByUser: true }, query: '' });
 
-    expect(halted).toContain('Close');
+    expect(halted).toContain('Mark done');
     expect(halted).not.toContain('Reopen');
     expect(closed).toContain('Reopen');
-    expect(closed).not.toContain('Close');
+    expect(closed).not.toContain('Mark done');
   });
 
   it('stops offering Message and Change model once the agent is closed by hand', () => {
@@ -259,7 +266,7 @@ describe('palette verbs follow the agent state', () => {
     expect(closed).toEqual([]);
   });
 
-  it('never offers Close to an agent that is running or already closed', () => {
+  it('never offers Mark done to an agent that is running or already closed', () => {
     expect(agentView({ facts: { ...AGENT, isTurnRunning: true }, query: 'close' })).toEqual([]);
     expect(agentView({ facts: { ...AGENT, isClosedByUser: true }, query: 'close' })).toEqual([]);
   });

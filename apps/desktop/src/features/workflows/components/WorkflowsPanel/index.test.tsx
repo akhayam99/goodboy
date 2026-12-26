@@ -483,7 +483,7 @@ describe('WorkflowsPanel editor', () => {
     vi.useFakeTimers();
     renderPanel();
     openWorkflow('Plan and build');
-    openMenuItem('Duplicate workflow');
+    openMenuItem('Duplicate');
 
     expect(screen.getByRole('textbox', { name: 'Workflow name' })).toHaveProperty(
       'value',
@@ -515,7 +515,8 @@ describe('WorkflowsPanel editor', () => {
   it('duplicates from a list row into the same form', () => {
     state.phaseTemplates = { 'ws-1': [makeWorkflow({ name: 'Plan and build' })] };
     renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate Plan and build' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for Plan and build' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
 
     screen.getByRole('heading', { name: 'New workflow' });
     expect(screen.getByRole('textbox', { name: 'Workflow name' })).toHaveProperty(

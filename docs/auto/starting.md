@@ -98,9 +98,9 @@ tree (a second click returns the first Auto), a step of a Run ("Pause or finish
 the run first."), a running turn, a kind with no role, and any agent whose
 parent or child chain holds an Auto agent.
 
-The source keeps its row and chat; its composer becomes **Moved to the Lead**
-(`AdoptedNotice`) with **Open the Lead** and **Take over from the Lead**, and inside
-a tree the Continue buttons and handoff chip hide. **Take over from the Lead**
+The source keeps its row and chat; its composer says that the Lead has it
+(`AdoptedNotice`) with **Open the Lead** and **Take back from the Lead**, and inside
+a tree the Continue buttons and handoff chip hide. **Take back from the Lead**
 (`detachAdopted`, also in the move's toast) waits for the turn to end, removes
 the adopted delegation, its artifacts and the unread words about it, and bumps
 the tree revision. The Auto agent stays.

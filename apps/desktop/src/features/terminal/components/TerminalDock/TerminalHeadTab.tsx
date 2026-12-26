@@ -10,6 +10,8 @@ import type { DockTerminal } from '../../dockTerminalsOf';
 import { useAppStore } from '../../../../store';
 import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
 import type { ObjectTarget } from '../../../actions/types';
+import { requestTerminalRename } from '../../requestTerminalRename';
+import { useTerminalSplit } from '../../hooks/useTerminalSplit';
 import { useTerminalTabFacts } from '../../hooks/useTerminalTabFacts';
 import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
 import type { TerminalExit } from '../../TerminalExit';
@@ -22,6 +24,7 @@ const RESTART_ROOM_PX = 96;
 
 type Props = {
   readonly terminal: DockTerminal;
+  readonly terminals: ReadonlyArray<DockTerminal>;
   readonly panelKey: TerminalPanelKey;
   readonly known: ReadonlyArray<TerminalTabId>;
   readonly domId: string;
@@ -44,6 +47,7 @@ type Props = {
 
 export const TerminalHeadTab = ({
   terminal,
+  terminals,
   panelKey,
   known,
   domId,
@@ -69,17 +73,20 @@ export const TerminalHeadTab = ({
   const state = terminalTabStateOf({ tab, isBusy, exit, run });
   const isBusyNow = state === 'running';
   const isLifted = useIsShellLifted({ id: tab.id });
+  const split = useTerminalSplit({ tab, terminals });
   const facts = useTerminalTabFacts({
     worktree: terminal.worktree,
     tab,
     handoffSessionId: pageSessionId,
     canOpenSession: pageSessionId === null,
-    split: null,
+    split,
+    verbs: {
+      onRestart: state === 'stopped' ? onRestart : null,
+      onRename: () => requestTerminalRename({ tabId: tab.id }),
+      onClose: isBusyNow ? onArm : onClose,
+    },
   });
-  const menuTarget: ObjectTarget =
-    facts === null
-      ? { kind: 'item', facts: { name: tab.title, openLabel: 'Show terminal', onOpen: onSelect } }
-      : { kind: 'terminalTab', facts };
+  const menuTarget: ObjectTarget | null = facts === null ? null : { kind: 'terminalTab', facts };
   useEffect(() => {
     if (!isSelected) {
       return;
@@ -151,6 +158,7 @@ export const TerminalHeadTab = ({
             />
             <TerminalRowName
               id={domId}
+              tabId={tab.id}
               name={tab.title}
               isSelected={isSelected}
               isTab

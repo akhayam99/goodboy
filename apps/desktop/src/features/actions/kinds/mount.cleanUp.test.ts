@@ -340,7 +340,7 @@ const sessionFacts = ({ ids }: SessionParams): SessionFacts => ({
   worktreePath: null,
   mounts: [],
   worktreePaths: [],
-  prUrl: null,
+  requestLinks: [],
   requestHost: 'github',
   hasLinkedIssues: false,
   runningAgentCount: 0,
@@ -360,7 +360,7 @@ describe('session.cleanUpMerged', () => {
     expect(sessionCleanUpOf({ ids: ['a'] })).toEqual([]);
     const [action] = sessionCleanUpOf({ ids: ['a', 'b'] });
 
-    expect(action?.shortLabel).toBe('Clean up 2 merged');
+    expect(action?.shortLabel).toBe('Delete 2 folders and branches');
     expect(action?.confirm?.items).toEqual(['hl/a', 'hl/b']);
   });
 });

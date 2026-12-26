@@ -72,7 +72,7 @@ beforeEach(async () => {
   });
 });
 
-describe('the Move to Auto and Take over from the Lead verbs of an agent', () => {
+describe('the Move to Auto and Take back from the Lead verbs of an agent', () => {
   it('shows Move to Auto on a standalone agent of a standard role ', () => {
     const facts = factsOf();
 
@@ -141,7 +141,7 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
     expect(factsOf().canMoveToAuto).toBe(true);
   });
 
-  it('is not offered inside a tree, and offers Take over from the Lead on an adopted agent', async () => {
+  it('is not offered inside a tree, and offers Take back from the Lead on an adopted agent', async () => {
     let counter = 0;
     await adoptAgent({
       db,
@@ -194,11 +194,11 @@ describe('the Move to Auto and Take over from the Lead verbs of an agent', () =>
     expect(idsViewing(null)).toContain('agent.message');
   });
 
-  it('keeps Take over from the Lead while the experiment is off, because it is the way back', () => {
+  it('keeps Take back from the Lead while the experiment is off, because it is the way back', () => {
     expect(idsOf(factsOf({ isAdopted: true }))).toContain('agent.detachFromAuto');
   });
 
-  it('does not offer Take over from the Lead on an agent that was never moved', () => {
+  it('does not offer Take back from the Lead on an agent that was never moved', () => {
     expect(idsOf(factsOf({ isAdopted: false }))).not.toContain('agent.detachFromAuto');
   });
 });
@@ -298,7 +298,7 @@ describe('running the verbs', () => {
 
     expect(outcome).toBe('unchanged');
     expect(reportError).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Couldn't detach from the Lead" }),
+      expect.objectContaining({ title: "Couldn't take it back from the Lead" }),
     );
   });
 });

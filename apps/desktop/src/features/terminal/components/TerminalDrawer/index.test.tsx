@@ -251,9 +251,7 @@ describe('the head of a docked terminal', () => {
     renderDocked({ host: hostOf() });
     const head = await headOf();
     fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
-    expect(
-      within(screen.getByRole('menu')).queryByRole('menuitem', { name: /Split shell/ }),
-    ).toBeNull();
+    expect(within(screen.getByRole('menu')).queryByRole('menuitem', { name: /Split/ })).toBeNull();
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
 
     act(() => {
@@ -269,7 +267,7 @@ describe('the head of a docked terminal', () => {
     });
     fireEvent.click(await within(head).findByRole('button', { name: 'More on payments-api' }));
     fireEvent.click(
-      within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Split shell right' }),
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Split right' }),
     );
 
     await waitFor(() =>
@@ -375,7 +373,7 @@ describe('the terminal of a session', () => {
     within(head).getByRole('button', { name: 'Close' });
     fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
 
-    within(screen.getByRole('menu')).getByRole('menuitem', { name: /Copy worktree path/ });
+    within(screen.getByRole('menu')).getByRole('menuitem', { name: /Copy path/ });
   });
 });
 

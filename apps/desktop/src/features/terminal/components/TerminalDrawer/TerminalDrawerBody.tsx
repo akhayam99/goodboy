@@ -15,6 +15,8 @@ import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
 import { useIsMountRemoved } from '../../hooks/useIsMountRemoved';
 import { useTerminalPanel } from '../../hooks/useTerminalPanel';
+import { closeDockTerminal } from '../../closeDockTerminal';
+import { requestTerminalRename } from '../../requestTerminalRename';
 import { useTerminalSplit } from '../../hooks/useTerminalSplit';
 import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
@@ -180,6 +182,21 @@ export const TerminalDrawerBody = ({
             canOpenSession={false}
             isMenuOnly
             split={split}
+            verbs={{
+              onRestart:
+                model.exits.get(selected.id) === undefined
+                  ? null
+                  : () => model.restartTab(selected),
+              onRename: () => requestTerminalRename({ tabId: selected.id }),
+              onClose: () =>
+                busyIds.has(selected.id)
+                  ? closeArm.arm({ id: selected.id })
+                  : closeDockTerminal({
+                      tab: selected,
+                      terminals: dockTerminals,
+                      selectedId: selected.id,
+                    }),
+            }}
           />
         }
         onClose={onClose}

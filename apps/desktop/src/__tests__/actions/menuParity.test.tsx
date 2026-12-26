@@ -144,15 +144,15 @@ describe('every ⋯ menu and its right click list the same actions in the same o
 
     fireEvent.contextMenu(context);
     const before = menuLabels();
-    expect(before).toContain('Pin session');
-    expect(before).not.toContain('Unpin session');
+    expect(before).toContain('Pin');
+    expect(before).not.toContain('Unpin');
     await closeMenus();
 
     act(() => useAppStore.setState({ sessionPins: { [WORKSPACE]: [{ id: SESSION, at: 1 }] } }));
     fireEvent.contextMenu(context);
     const after = menuLabels();
-    expect(after).toContain('Unpin session');
-    expect(after).not.toContain('Pin session');
+    expect(after).toContain('Unpin');
+    expect(after).not.toContain('Pin');
   });
 
   it('session menu: the ⋯ and the right click list the same rows, six at most, no submenu', async () => {
@@ -181,7 +181,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
 
     expect(fromContext).toEqual(fromOverflow);
     expect(fromContext.length).toBeLessThanOrEqual(6);
-    expect(fromContext).toEqual(['Rename', 'Pin session', 'Archive']);
+    expect(fromContext).toEqual(['Rename', 'Pin', 'Archive']);
     expect(registry.map((action) => action.id)).toEqual(
       expect.arrayContaining(['session.open', 'session.startRun']),
     );
@@ -304,9 +304,9 @@ describe('every ⋯ menu and its right click list the same actions in the same o
   });
 
   it.each([
-    { state: 'finished', agent: { status: 'failed' as const }, row: 'Close' },
-    { state: 'closed', agent: { status: 'failed' as const, doneAt: FIXTURE_NOW }, row: 'Reopen' },
-  ])('agent page: a $state agent keeps $row in the palette, not in the ⋯', ({ agent, row }) => {
+    { state: 'failed', agent: { status: 'failed' as const }, row: 'Mark done' },
+    { state: 'done', agent: { status: 'failed' as const, doneAt: FIXTURE_NOW }, row: 'Reopen' },
+  ])('agent page: a $state agent has $row in the ⋯', ({ agent, row }) => {
     const shown = agentFixture(agent);
     seedActionState({ useAppStore, seed: { agents: [shown], mounts: [mountFixture()] } });
     withMenus(
@@ -320,8 +320,8 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
 
     expect(menuLabels()).toContain('Rename');
-    expect(menuLabels()).not.toContain(row);
-    expect(menuLabels().length).toBeLessThanOrEqual(5);
+    expect(menuLabels()).toContain(row);
+    expect(menuLabels().length).toBeLessThanOrEqual(6);
   });
 
   it('record header: the ⋯ holds Open in tool, and the right click lists the same', async () => {
@@ -496,7 +496,7 @@ describe('⌘K lists the same set as the registry, in the order of the state', (
     )
       .filter((action) => action.blockedReason === null)
       .map((action) =>
-        action.label
+        (action.ariaLabel ?? action.label)
           .replace(/^Open /, '')
           .replace(/…$/, '')
           .toLowerCase(),

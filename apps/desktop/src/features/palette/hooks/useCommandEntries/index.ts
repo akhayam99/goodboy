@@ -59,12 +59,6 @@ import { dockPanelEntries } from '../../sources/dockPanelEntries';
 import { stagePaneEntries } from '../../sources/stagePaneEntries';
 import { selectStageTree } from '../../../../shared/navigation/selectStageTree';
 import { resetLayoutEntry } from '../../sources/resetLayoutEntry';
-import { calendarEntries } from '../../sources/calendarEntries';
-import { CALENDAR_SPAN_KEY } from '../../../calendar/calendarSpanKey';
-import { parseCalendarSpan } from '../../../calendar/parseCalendarSpan';
-import { saveCalendarSpan } from '../../../calendar/saveCalendarSpan';
-import { stepShownDay } from '../../../calendar/stepShownDay';
-import { calendarStepDaysOf } from '../../../calendar/calendarStepDaysOf';
 import { workspaceEntries } from '../../sources/workspaceEntries';
 import { scriptPinEntries } from '../../sources/scriptPinEntries';
 import { useScriptPins } from '../../../scripts';
@@ -76,6 +70,7 @@ import { glassEntry } from '../../sources/glassEntry';
 import { themeEntries } from '../../sources/themeEntries';
 import { leadEntries } from '../../sources/leadEntries';
 import { useOpenLeadRows } from '../useOpenLeadRows';
+import { useStopEverythingEntries } from '../useStopEverythingEntries';
 import { openSessionAnywhere } from '../../openSessionAnywhere';
 import type { PaletteEntry } from '../../types';
 import { useSessionsEverywhere } from '../useSessionsEverywhere';
@@ -139,15 +134,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     sessionId === null ? false : isAskStreaming({ state: s, sessionId }),
   );
   const isInSession = useAppStore((s) => sessionId !== null && s.appStudio === null);
-  const isOnCalendar = useAppStore((s) => s.appStudio?.kind === 'calendar');
-  const calendarSpan = useAppStore((s) =>
-    parseCalendarSpan({
-      raw:
-        currentWorkspace !== null
-          ? s.workspaceValues[currentWorkspace.id]?.[CALENDAR_SPAN_KEY]
-          : undefined,
-    }),
-  );
+  const stopEntries = useStopEverythingEntries({});
   const destinations = useLensDestinations({ sessionId });
   const workspaceProjects = useMemo(
     () =>
@@ -224,6 +211,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       });
     }
 
+    out.push(...stopEntries);
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
     out.push(...dockPanelEntries({ grid: dockGrid, workspaceId: dockWorkspaceId }));
     out.push(
@@ -234,26 +222,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       }),
     );
     out.push(resetLayoutEntry());
-    if (currentWorkspace !== null) {
-      const calendarWorkspaceId = currentWorkspace.id;
-      out.push(
-        ...calendarEntries({
-          isOnCalendar,
-          span: calendarSpan,
-          onStep: ({ direction }) =>
-            stepShownDay({
-              days: calendarStepDaysOf({
-                shown: useAppStore.getState().calendarDaysShown,
-                span: calendarSpan,
-              }),
-              direction,
-              now: Date.now(),
-            }),
-          onToday: () => useAppStore.getState().showCalendarDay({ day: null }),
-          onSpan: ({ span }) => void saveCalendarSpan({ workspaceId: calendarWorkspaceId, span }),
-        }),
-      );
-    }
     out.push(
       ...worktreesPaletteEntries({
         sessionId,
@@ -485,8 +453,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     isAskOpen,
     isAskReplying,
     isInSession,
-    isOnCalendar,
-    calendarSpan,
+    stopEntries,
     destinations,
     openWorkspace,
     navigate,

@@ -295,6 +295,31 @@ describe('a header or row ⋯ holds at most six rows in any one state', () => {
     });
   });
 
+  describe('terminal tab', () => {
+    const verbs = { onRename: () => undefined, onClose: () => undefined };
+    const target = (onRestart: (() => void) | null): ObjectTarget => ({
+      kind: 'terminalTab',
+      facts: {
+        path: '/work/ledger-core',
+        sessionId: SESSION,
+        onOpenSession: () => undefined,
+        sendOutput: { label: 'Send last output', blockedReason: null, onSend: () => undefined },
+        split: { onSplitRight: () => undefined, onSplitDown: () => undefined },
+        verbs: { ...verbs, onRestart },
+      },
+    });
+
+    it.each([
+      ['a shell that runs', null],
+      ['a shell that ended', () => undefined],
+    ] as const)('%s', (_state, onRestart) => {
+      expectWithinSix({
+        kinds: ['terminalTab'],
+        rows: rowsOfTarget({ target: target(onRestart) }),
+      });
+    });
+  });
+
   describe('port row', () => {
     it.each(PORT_ROW_STATES)('%s, with a stop control', (_state, facts) => {
       const actions = resolveActions({ definitions: PORT_KIND.actions, facts });
@@ -540,6 +565,8 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/session/components/ContextDrawer/SlotSourceActions.tsx': ['contextSlot'],
   'features/session/components/MountRowMenuButton.tsx': ['mount'],
   'features/terminal/components/TerminalRunMenu/RunMenuRowMenu.tsx': ['savedCommand'],
+  'features/workflows/components/WorkflowStudio/WorkflowEditor/EditorMenu.tsx': ['workflow'],
+  'features/workflows/components/WorkflowStudio/WorkflowList/WorkflowListRow.tsx': ['workflow'],
   'features/storage/components/StoragePage/WorktreeRowActions.tsx': ['worktree'],
   'features/voice/components/AssistantPane/AssistantMenu.tsx': ['voice'],
   'features/workspace-chat/components/ChatRoom/ChatHeaderMenu.tsx': ['chat'],

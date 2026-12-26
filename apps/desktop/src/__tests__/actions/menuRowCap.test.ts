@@ -96,7 +96,7 @@ describe('one menu list per object kind holds six rows at most, in every state',
 
     expect(labels).toHaveLength(5);
     expect(labels).toContain('Open beside');
-    expect(labels).toContain('Stop all running agents (1)');
+    expect(labels).toContain('Stop 1 agent');
   });
 
   it.each(AGENT_STATES)('agent, %s', (_state, value) => {

@@ -57,8 +57,8 @@ export const SESSION_STATES: ReadonlyArray<
       'session.linkIssue',
       'session.spend',
       'session.copySetupFiles',
-      'session.copyBranch',
       'session.copyWorktreePath',
+      'session.copyBranch',
       'session.stopAll',
       'session.archive',
       'session.delete (Archive it first)',
@@ -89,9 +89,9 @@ export const SESSION_STATES: ReadonlyArray<
       'session.linkIssue',
       'session.spend',
       'session.copySetupFiles',
+      'session.copyWorktreePath',
       'session.copyBranch',
       'session.copyPr',
-      'session.copyWorktreePath',
       'session.archive',
       'session.delete (Archive it first)',
     ],
@@ -108,8 +108,8 @@ export const SESSION_STATES: ReadonlyArray<
       'session.restore',
       'session.open',
       'session.openLog',
-      'session.copyBranch',
       'session.copyWorktreePath',
+      'session.copyBranch',
       'session.delete',
     ],
   ],
@@ -117,8 +117,8 @@ export const SESSION_STATES: ReadonlyArray<
 ];
 
 export const SESSION_MENU_ROWS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
-  ['draft', ['Rename', 'Pin session', 'Archive']],
-  ['running', ['Rename', 'Pin session', 'Stop all running agents (1)', 'Archive']],
-  ['needs you, with a pull request', ['Rename', 'Pin session', 'Archive']],
+  ['draft', ['Rename', 'Pin', 'Archive']],
+  ['running', ['Rename', 'Pin', 'Stop 1 agent', 'Archive']],
+  ['needs you, with a pull request', ['Rename', 'Pin', 'Archive']],
   ['archived', ['Restore', 'Delete']],
 ];

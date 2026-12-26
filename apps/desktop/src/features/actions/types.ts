@@ -30,6 +30,8 @@ import type { NewFormFacts } from './kinds/newForm';
 import type { TaskListFacts } from './kinds/taskList';
 import type { MailFacts } from './kinds/mail';
 import type { VoiceChatFacts } from './kinds/voiceChat';
+import type { EventFacts } from './kinds/event';
+import type { WorkflowFacts } from './kinds/workflow';
 import type { WorkflowListFacts } from './kinds/workflowList';
 import type { NotificationsFacts } from './kinds/notifications';
 import type { NotificationFacts } from './kinds/notification';
@@ -567,13 +569,23 @@ export type MeetingMergeParams = {
   readonly targetId: string;
 };
 
+export type EventActionTarget = {
+  readonly kind: 'event';
+  readonly facts: EventFacts;
+};
+
+export type WorkflowActionTarget = {
+  readonly kind: 'workflow';
+  readonly facts: WorkflowFacts;
+};
+
 export type MeetingActionTarget = {
   readonly kind: 'meeting';
   readonly canCopy: boolean;
   readonly canDelete: boolean;
   readonly isTranscribing: boolean;
   readonly mergeChoices: ReadonlyArray<MeetingMergeChoice>;
-  readonly markdownOf: () => string;
+  readonly markdownOf: () => string | Promise<string>;
   readonly onDelete: () => void;
   readonly onMerge: (params: MeetingMergeParams) => void;
 };
@@ -655,6 +667,8 @@ export type ObjectTarget =
   | ReminderActionTarget
   | CaptureLineActionTarget
   | MeetingActionTarget
+  | EventActionTarget
+  | WorkflowActionTarget
   | SavedCommandActionTarget
   | TranscriptLineActionTarget
   | ReportActionTarget;

@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import { useOpenSession } from '../../../../shared/hooks/useOpenSession';
-import type { TerminalTabFacts } from '../../../actions/kinds/terminalTab';
+import type { TerminalTabFacts, TerminalTabVerbs } from '../../../actions/kinds/terminalTab';
 import type { TerminalSplit } from '../../terminalSplitOf';
 import type { TerminalWorktree } from '../../terminalWorktrees';
 import { useTerminalOutputHandoff } from '../useTerminalOutputHandoff';
@@ -12,6 +12,7 @@ type Params = {
   readonly handoffSessionId: SessionId | null;
   readonly canOpenSession: boolean;
   readonly split: TerminalSplit | null;
+  readonly verbs?: TerminalTabVerbs | null;
 };
 
 export const useTerminalTabFacts = ({
@@ -20,6 +21,7 @@ export const useTerminalTabFacts = ({
   handoffSessionId,
   canOpenSession,
   split,
+  verbs = null,
 }: Params): TerminalTabFacts | null => {
   const openSession = useOpenSession();
   const handoff = useTerminalOutputHandoff({
@@ -30,18 +32,24 @@ export const useTerminalTabFacts = ({
   });
   const { path } = worktree;
   const sessionId = canOpenSession ? worktree.sessionId : null;
-  if (path === null && sessionId === null && !handoff.canHandOff && split === null) {
+  if (
+    path === null &&
+    sessionId === null &&
+    !handoff.canHandOff &&
+    split === null &&
+    verbs === null
+  ) {
     return null;
   }
   return {
     path,
-    isWorkspace: worktree.kind === 'workspace',
     sessionId,
     onOpenSession: () => {
       if (sessionId !== null) {
         openSession({ sessionId });
       }
     },
+    ...(verbs !== null && { verbs }),
     ...(split !== null && {
       split: {
         onSplitRight: () => split.onSplit({ side: 'right' }),

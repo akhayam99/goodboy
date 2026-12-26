@@ -358,8 +358,9 @@ before projecting it as writable. Disk states:
   removal only retries that step, and a folder another session uses by then
   stays in the workspace.
 - **Forget** deletes the row of a mount that is already off disk or kept on
-  purpose; it never touches the directory. Unmount on a closed or deleted
-  branch (`mount.forget`, `mount.removeGone`) offers Undo: `restoreMountRow`
+  purpose; it never touches the directory. **Remove from session** on a closed or
+  deleted branch (`mount.forget`, `mount.removeGone`) runs at once with Undo, and asks
+  only when a kept folder goes too: `restoreMountRow`
   puts the deleted row back as it was. A deleted branch whose kept folder was
   removed comes back without it, and the toast says so.
 - **Unmount** on an idle folder (the next step) offers Undo, which attaches the
@@ -784,9 +785,9 @@ the Overview (`OverviewNotices`, one `MountNotices` per open mount, the first la
 
 - **A closed worktree** keeps its row under Branches. `useClosedBranch` words its state:
   `Closed, folder kept`, `Folder removed` or, when its branch was deleted locally and
-  on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen`
-  or `Restore branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
-  the row menu holds `Remove` for a deleted branch (`removeGoneMount`, after the
+  on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen`,
+  which restores a deleted branch first when Goodboy kept a saved copy
+  (`restoreGoneBranch`), and the row menu holds `Remove from session` (`removeGoneMount`, after the
   dirty-files guard).
 - **A failed action** of that mount raises `MountActionFailureNotice`
   (`danger`, `Couldn't <verb> <project>`, `Details`, `Retry`); a failure whose

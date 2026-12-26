@@ -9,6 +9,7 @@ import { recordTerminalScriptRun } from './recordTerminalScriptRun';
 import { reattachScriptRuns } from './reattachScriptRuns';
 import { refreshDiscoveredScripts } from './refreshDiscoveredScripts';
 import { reinstallWorktreeDeps } from './reinstallWorktreeDeps';
+import { restoreScript } from './restoreScript';
 import { runDiscoveredScript } from './runDiscoveredScript';
 import { runScript } from './runScript';
 import { saveScript } from './saveScript';
@@ -21,6 +22,7 @@ export const createScriptsSlice = ({ set, get }: SliceDeps) => {
     loadScripts: loadScripts(set, get),
     saveScript: saveScript(get),
     deleteScript: deleteScript(set),
+    restoreScript: restoreScript({ get }),
     loadDiscoveredScripts: loadDiscoveredScripts(set, get),
     refreshDiscoveredScripts: refreshDiscoveredScripts(set, get),
     runScript: runScript(set, get),

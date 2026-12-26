@@ -7,6 +7,7 @@ import { sessionPlace } from '../../../store/slices/navigation/place';
 import type { RecordVerb } from '../../../shared/components/StudioDetail/RecordActions/types';
 import type { ActionDefinition, ObjectKindDefinition, RecordActionTarget } from '../types';
 import { VERBS } from '../../../shared/utils/verbs';
+import { openOnToolLabelOf } from './openOnToolLabelOf';
 
 export type RecordFacts = {
   readonly identifier: string;
@@ -100,7 +101,7 @@ export const RECORD_KIND: ObjectKindDefinition<RecordActionTarget, RecordFacts> 
     },
     {
       id: 'record.openInProvider',
-      label: ({ facts }) => `Open on ${facts.providerLabel}`,
+      label: ({ facts }) => openOnToolLabelOf({ tool: facts.providerLabel }),
       icon: ArrowUpRight,
       group: 'act',
       when: ({ facts }) => facts.url !== '',

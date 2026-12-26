@@ -12,7 +12,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 - The dock stays open as you move between pages. Each session keeps its own terminals running while you are away. The rail button shows how many run.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
-- Drag a shell tab to reorder it, out of the strip to split it into a new Terminal panel beside or below, or onto another strip to join it. You can have three Terminal panels. **Split shell right**, **Split shell down** and ⌘K do the same without the mouse, or press Shift+Enter on a tab, choose with the arrows, then Enter. ⌘Z undoes it. Each Terminal panel then moves like any other panel, and its + adds a shell to that panel.
+- Drag a shell tab to reorder it, out of the strip to split it into a new Terminal panel beside or below, or onto another strip to join it. You can have three Terminal panels. **Split right**, **Split down** and ⌘K do the same without the mouse, or press Shift+Enter on a tab, choose with the arrows, then Enter. ⌘Z undoes it. Each Terminal panel then moves like any other panel, and its + adds a shell to that panel.
 - **⌘T** adds a tab in place. **⌘N** opens a picker of folders and existing worktrees, one row each with the project and the branch. Type to filter.
 - Drag a dock tab to the foot of the page to run it under the page, on any page. The preview shows the final layout before you let go, **Esc** puts everything back and **⌘Z** undoes the move. With the keyboard, focus the tab, press **Enter**, walk the targets with the arrow keys and press **Enter** again.
 - In the dock the header has one scope picker (project, then branch). **+** adds a tab in the current scope.
@@ -25,7 +25,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 #### The tab strip
 
-- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. A right click on a tab opens the same verbs for that tab. A folder with no session has a quiet **Copy folder path** instead.
+- The **⋯** menu holds **Send last output**, **Rename**, **Split right**, **Split down**, **Copy path** and **Close tab**. A right click on a tab opens the same rows for that tab. Once the shell ended, **Restart** takes the first place.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
 - Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.

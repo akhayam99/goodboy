@@ -67,6 +67,8 @@ export const mountEventName = ({
   readonly mountId: MountId;
 }): string => `${name}:${mountId}`;
 
+const REMOVE_FROM_SESSION = 'Remove from session';
+
 const isOpen = ({ facts }: FactsOnly): boolean => !facts.isClosed && facts.worktreePath !== null;
 
 const openRequestOf = ({
@@ -382,12 +384,12 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.restoreBranch',
-    label: 'Restore branch',
+    label: 'Reopen',
     icon: RotateCcw,
     group: 'next',
     when: ({ facts }) => facts.canRestoreBranch,
     slot: () => 'inline',
-    pendingLabel: () => 'Restoring…',
+    pendingLabel: () => 'Reopening…',
     run: async ({ facts, env }) => {
       await env
         .getState()
@@ -414,20 +416,12 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   MOUNT_CLOSE_KEEP_FOLDER_ACTION,
   {
     id: 'mount.forget',
-    label: NAMES.unmount,
+    label: REMOVE_FROM_SESSION,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
     when: ({ facts }) => facts.isClosed && !facts.isBranchGone,
     blockedReason: ({ facts }) => facts.blockers[0] ?? null,
-    confirm: ({ facts }) => ({
-      title: `Unmount ${facts.label}?`,
-      description:
-        facts.keptPath === null
-          ? 'The branch and any pull request stay.'
-          : `The branch and any pull request stay, and its files stay on disk at ${facts.keptPath}.`,
-      confirmLabel: NAMES.unmount,
-      role: 'alert',
-    }),
+    isUndoable: true,
     run: async ({ facts, env }) => {
       const { removed } = await env
         .getState()
@@ -438,20 +432,22 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   {
     id: 'mount.removeGone',
     pendingLabel: () => 'Removing…',
-    label: NAMES.unmount,
+    label: REMOVE_FROM_SESSION,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
     when: ({ facts }) => facts.isBranchGone,
     blockedReason: ({ facts }) => facts.blockers[0] ?? null,
-    confirm: ({ facts }) => ({
-      title: `Unmount ${facts.label}?`,
-      description:
-        facts.keptPath === null
-          ? 'The branch is already deleted. This only clears the row from the session.'
-          : 'The branch is already deleted. Its kept folder is removed too, unless it holds uncommitted work.',
-      confirmLabel: NAMES.unmount,
-      role: 'danger',
-    }),
+    isUndoable: true,
+    confirm: ({ facts }) =>
+      facts.keptPath === null
+        ? null
+        : {
+            title: `Remove ${facts.label} from the session?`,
+            description:
+              'Its folder goes too, unless it holds uncommitted work. Undo brings the row back, not the folder.',
+            confirmLabel: REMOVE_FROM_SESSION,
+            role: 'danger',
+          },
     run: async ({ facts, env }) => {
       const result = await env
         .getState()

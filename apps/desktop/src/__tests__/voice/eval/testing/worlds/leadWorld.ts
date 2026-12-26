@@ -182,14 +182,14 @@ export const leadWorld: WorldBuilder = ({ fx, evalCase, commandId }) => {
       return worldOf({ state: { autoTreeViews: withPlansOf({ fx }) } });
     case 'agent.moveToAuto':
       return worldOf({ state: idleReviewerOf({ fx }) });
-    case 'agent.close':
-      return reviewerWorldOf({ fx, change: { status: 'failed' } });
+    case 'agent.done':
+      return /\blead\b/i.test(evalCase.said)
+        ? restingLeadWorldOf({ fx })
+        : reviewerWorldOf({ fx, change: { status: 'failed' } });
     case 'agent.reopen':
       return reviewerWorldOf({ fx, change: { status: 'stopped', doneAt: AT } });
     case 'agent.detachFromAuto':
       return adoptedWorldOf({ fx });
-    case 'agent.markAutoFinished':
-      return restingLeadWorldOf({ fx });
     default:
       return null;
   }

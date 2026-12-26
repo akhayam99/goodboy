@@ -1,4 +1,3 @@
-import { wireframeDescription } from './wireframeDescription';
 import {
   ArchiveRestore,
   Copy,
@@ -43,7 +42,6 @@ import {
   saveArtifactSource,
   spawnWireframeVariant,
 } from '../../artifacts/artifactActionRuns';
-import { artifactSourceExport } from '../../artifacts/hooks/useArtifactExport/artifactSourceExport';
 import { ARTIFACT_REGENERATE_EVENT } from '../../reports/ARTIFACT_REGENERATE_EVENT';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import { DRAFT_RUN_WORDS } from '../../plans/planComments/DRAFT_RUN_WORDS';
@@ -337,11 +335,10 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
   },
   {
     id: 'artifact.regenerate',
-    label: 'Regenerate',
+    label: 'Write again',
     icon: RotateCcw,
     group: 'next',
     when: ({ facts }) => facts.kind === 'report' && isLiveStored({ facts }),
-    description: () => 'Write this report again, with a hint if you want',
     blockedReason: ({ facts }) => portBlocked({ facts, id: 'regenerate' }),
     isBusy: ({ facts }) => portBusy({ facts, id: 'regenerate' }),
     run: ported({
@@ -357,11 +354,10 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
   },
   {
     id: 'artifact.newVariant',
-    label: 'New variant',
+    label: 'Draw again',
     icon: RotateCcw,
     group: 'next',
     when: ({ facts }) => facts.kind === 'wireframe' && isLiveStored({ facts }),
-    description: ({ facts }) => wireframeDescription({ artifact: wireframeOf({ facts }) }),
     blockedReason: ({ facts }) => portBlocked({ facts, id: 'newVariant' }),
     isBusy: ({ facts }) => portBusy({ facts, id: 'newVariant' }),
     run: ported({
@@ -441,15 +437,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
   },
   {
     id: 'artifact.saveSource',
-    label: ({ facts }) =>
-      portLabel({
-        facts,
-        id: 'saveSource',
-        fallback:
-          facts.kind === 'wireframe'
-            ? 'Save a copy to…'
-            : `${artifactSourceExport({ sourceFormat: artifactOf({ facts })?.sourceFormat ?? 'markdown' }).actionLabel} to…`,
-      }),
+    label: ({ facts }) => portLabel({ facts, id: 'saveSource', fallback: 'Save as…' }),
     icon: FileDown,
     group: 'copy',
     placement: artifactCopyPlacementOf,
@@ -477,11 +465,7 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     slot: ({ facts }) => (facts.kind === 'wireframe' ? 'secondary' : 'menu'),
     placement: artifactBrowserPlacementOf,
     when: isStored,
-    description: ({ facts }) =>
-      portOf({ facts, id: 'openInBrowser' })?.description ??
-      (facts.kind === 'wireframe'
-        ? 'Opens the saved folder in your browser'
-        : 'Opens the saved file. Print it from there as a PDF.'),
+    description: ({ facts }) => portOf({ facts, id: 'openInBrowser' })?.description ?? null,
     blockedReason: ({ facts }) =>
       portBlocked({ facts, id: 'openInBrowser' }) ?? noCopyReason({ facts }),
     isBusy: ({ facts }) => portBusy({ facts, id: 'openInBrowser' }),
@@ -502,7 +486,6 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     group: 'copy',
     placement: 'palette',
     when: isStored,
-    description: () => 'The copy kept on disk for this artifact',
     blockedReason: ({ facts }) =>
       portBlocked({ facts, id: 'showInFinder' }) ?? noCopyReason({ facts }),
     run: ported({
@@ -522,7 +505,6 @@ const ARTIFACT_ACTIONS: ReadonlyArray<ActionDefinition<ArtifactFacts>> = [
     group: 'danger',
     slot: () => 'inline',
     isUndoable: true,
-    description: () => 'Moves it to Recently deleted. Restore it any time.',
     when: ({ facts }) => isLiveStored({ facts }),
     run: ported({
       id: 'delete',

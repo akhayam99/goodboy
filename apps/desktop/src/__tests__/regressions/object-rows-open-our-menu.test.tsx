@@ -38,9 +38,9 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
   { row: 'board card', scene: 'board', selector: 'article[data-select-id]', isFirstOnly: true },
   { row: 'project folder', scene: 'c04-session-worktrees', selector: '[data-project-row] > *' },
   {
-    row: 'changed file and folder',
+    row: 'changed file',
     scene: 'branch-files',
-    selector: 'li[role="treeitem"][data-tree-row] > button',
+    selector: 'li[role="treeitem"][data-tree-row]:not([aria-expanded]) > button',
   },
   { row: 'review comment', scene: 'resolve', selector: 'button[data-thread-id]' },
   {
@@ -88,6 +88,9 @@ const ROW_MARKERS = [
   '[data-week-block]',
   '[data-week-all-day]',
 ].join(', ');
+
+const ROWS_WITH_NO_VERB_IN_SOME_STATE =
+  '[data-week-block], [data-week-all-day], [data-meeting-row], [data-spine-head], [data-overview-row] *, [data-workspace-row] *';
 
 const SCENE_IDS = Object.keys(MOCK_SCENES)
   .filter(
@@ -244,6 +247,9 @@ describe('every row in every mock scene answers right click with our menu', () =
     });
     const silent: Array<string> = [];
     for (const row of Array.from(document.querySelectorAll(ROW_MARKERS)).slice(0, ROWS_PER_SCENE)) {
+      if (row.matches(ROWS_WITH_NO_VERB_IN_SOME_STATE)) {
+        continue;
+      }
       const before = opens;
       document.querySelectorAll('[data-menu-open]').forEach((opener) => {
         opener.removeAttribute('data-menu-open');

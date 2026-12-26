@@ -237,7 +237,7 @@ A merged branch is done. It shows no behind count, no warning dot, no rebase off
 - The confirmation offers **Close branch** instead, which keeps the local branch and removes the folder, and counts the files that aren't committed.
 - **Undo** brings the branch back in a fresh folder.
 - **Close branch** shows on its own only on a branch that didn't merge.
-- With two or more merged branches in a session, **Clean up N merged** does the same for each.
+- With two or more merged branches in a session, **Delete 2 folders and branches** does the same for each.
 
 ## Under the hood
 

@@ -69,13 +69,13 @@ const matrixOf = ({ target, viewing = null }: MatrixParams): ReadonlyArray<strin
   );
 
 describe('transcript message menu', () => {
-  it('offers open, quote and both copies on a message of a live agent', () => {
+  it('offers open, quote and one copy on a message of a live agent', () => {
     seedActionState({ useAppStore, seed: standalone({ status: 'completed' }) });
     expect(
       matrixOf({
         target: message({ agentId: AGENT, text: 'The **ledger-core** join is unindexed.' }),
       }),
-    ).toEqual(['message.openAgent', 'message.quote', 'message.copy', 'message.copyMarkdown']);
+    ).toEqual(['message.openAgent', 'message.quote', 'message.copy']);
   });
 
   it('leaves out Open agent on the page of that agent, and keeps it for another agent', () => {
@@ -86,30 +86,25 @@ describe('transcript message menu', () => {
     expect(matrixOf({ target, viewing: { kind: 'agent', id: AGENT } })).toEqual([
       'message.quote',
       'message.copy',
-      'message.copyMarkdown',
     ]);
     expect(matrixOf({ target, viewing: { kind: 'agent', id: other } })).toContain(
       'message.openAgent',
     );
   });
 
-  it('offers only the copies when no agent can take a reply', () => {
+  it('offers only the copy when no agent can take a reply', () => {
     seedActionState({ useAppStore, seed: {} });
     expect(
       matrixOf({ target: message({ agentId: null, text: 'Northwind asked for half even.' }) }),
-    ).toEqual(['message.copy', 'message.copyMarkdown']);
+    ).toEqual(['message.copy']);
   });
 
-  it('copies plain text or the markdown source, and quotes into the draft', async () => {
+  it('copies the markdown source, as the icon does, and quotes into the draft', async () => {
     seedActionState({ useAppStore, seed: standalone({ status: 'completed' }) });
     copies.length = 0;
     const target = message({ agentId: AGENT, text: 'The **ledger-core** join is `unindexed`.' });
     await runObjectAction({ target, actionId: 'message.copy', env, choice: null });
-    await runObjectAction({ target, actionId: 'message.copyMarkdown', env, choice: null });
-    expect(copies).toEqual([
-      'The ledger-core join is unindexed.',
-      'The **ledger-core** join is `unindexed`.',
-    ]);
+    expect(copies).toEqual(['The **ledger-core** join is `unindexed`.']);
     await runObjectAction({ target, actionId: 'message.quote', env, choice: null });
     expect(useAppStore.getState().agentDraft[AGENT]).toBe(
       '> The **ledger-core** join is `unindexed`.\n\n',

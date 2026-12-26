@@ -275,7 +275,7 @@ describe('the session head', () => {
     });
   });
 
-  it('lists Rename, Pin, Stop all, Archive and Delete in More session actions', () => {
+  it('lists Rename, Pin, Stop and Archive in More session actions', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
     renderWorkspace();
 
@@ -284,14 +284,8 @@ describe('the session head', () => {
     const rows = screen
       .getAllByRole('menuitem')
       .map((row) => row.textContent?.replace(/\s+/g, ' ').trim() ?? '');
-    expect(rows).toHaveLength(5);
-    for (const [index, word] of [
-      'Rename',
-      'Pin session',
-      'Stop all running agents',
-      'Archive',
-      'Delete',
-    ].entries()) {
+    expect(rows).toHaveLength(4);
+    for (const [index, word] of ['Rename', 'Pin', 'Stop', 'Archive'].entries()) {
       expect(rows[index]).toContain(word);
     }
     expect(rows.some((row) => row.includes('Ask about this session'))).toBe(false);

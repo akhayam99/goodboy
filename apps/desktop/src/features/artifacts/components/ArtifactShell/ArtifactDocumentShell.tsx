@@ -121,7 +121,6 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
     },
     saveSource: {
       run: exporter.saveSource,
-      label: `${exporter.sourceActionLabel} to…`,
       isBusy: exporter.status.kind === 'busy',
     },
     showInFinder: {

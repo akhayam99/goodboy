@@ -60,13 +60,11 @@ export const RunGraph = ({
         sessionId={session.id}
         agentId={graph.rowByKey.get(id)?.agentId ?? null}
         rowKey={id}
-        title={graph.rowByKey.get(id)?.title ?? ''}
-        onOpen={() => onOpenKeyChange({ key: id })}
       >
         {children}
       </RunGraphRowMenu>
     ),
-    [graph, onOpenKeyChange, session.id],
+    [graph, session.id],
   );
   const addressedKey =
     storyAgentId === null ? null : (graph.rowKeyByAgentId.get(storyAgentId) ?? null);

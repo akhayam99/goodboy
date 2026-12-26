@@ -4,7 +4,7 @@ import {
   DELETE_REMOVED_LINE,
   deleteKeptLine,
 } from '../../session/deleteSessionCopy';
-import { GitBranch, Link2, OctagonX, Pencil, Pin, PinOff } from '@goodboy/ui/icons';
+import { Link2, OctagonX, Pencil, Pin, PinOff } from '@goodboy/ui/icons';
 import type { PaneSide } from '@goodboy/ui';
 import type {
   MountId,
@@ -26,6 +26,7 @@ import { liveAgentsOf } from '../../../store/runtime/live-work/liveAgentsOf';
 import { unreadTargetOf } from '../../../store/slices/agents/unreadTargetOf';
 import { sessionHasUnread } from '../../../store/slices/session-view/sessionHasUnread';
 import { openStartRun } from '../../session/startRun/openStartRun';
+import { stopAgentsLabelOf } from '../../session/stopAgentsLabelOf';
 import { stopAllWithResume } from '../../session/stopAllWithResume';
 import { refreshSession } from '../../session/refreshSession';
 import { openSessionSpendLimitEdit } from '../../budget/openSessionSpendLimitEdit';
@@ -45,12 +46,13 @@ import { NAMES } from '../../../shared/utils/names';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import { behindBranchesOf } from '../../history/behindBranchesOf';
 import { SESSION_EXTERNAL_OPEN_ACTIONS } from './sessionGoToActions';
-import { copyRequestLinkLabelOf } from '../../branch/copyRequestLinkLabelOf';
 import { VERBS } from '../../../shared/utils/verbs';
 import { sessionPullRequestHostOf } from '../../../store/slices/review-source/sessionPullRequestOf';
 import { lifecyclePortsOf } from './lifecyclePortsOf';
 import { SESSION_BRANCH_ACTIONS } from './sessionBranchActions';
 import { SESSION_ASK_ACTION } from './sessionAskAction';
+import { SESSION_COPY_ACTIONS } from './sessionCopyActions';
+import { sessionRequestLinksOf, type SessionRequestLink } from './sessionRequestLinksOf';
 import { SESSION_WORKTREE_ACTIONS } from './sessionWorktreeActions';
 import { isEmptySessionOf } from './isEmptySessionOf';
 import { mergedFactsOf, type MergedFacts } from './mergedMountsOf';
@@ -74,7 +76,7 @@ export type SessionFacts = MergedFacts & {
   readonly worktreePath: string | null;
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly worktreePaths: ReadonlyArray<string>;
-  readonly prUrl: string | null;
+  readonly requestLinks: ReadonlyArray<SessionRequestLink>;
   readonly requestHost: PullRequestHost;
   readonly hasLinkedIssues: boolean;
   readonly runningAgentCount: number;
@@ -217,7 +219,8 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   ...SESSION_STAGE_ACTIONS,
   {
     id: 'session.pin',
-    label: NAMES.pin,
+    label: 'Pin',
+    ariaLabel: () => NAMES.pin,
     icon: Pin,
     group: 'act',
     when: ({ facts }) => isUnarchived({ facts }) && !facts.isPinned,
@@ -225,7 +228,8 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   },
   {
     id: 'session.unpin',
-    label: NAMES.unpin,
+    label: 'Unpin',
+    ariaLabel: () => NAMES.unpin,
     icon: PinOff,
     group: 'act',
     when: ({ facts }) => isUnarchived({ facts }) && facts.isPinned,
@@ -282,26 +286,8 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
       openSessionSpendLimitEdit({ state: env.getState(), sessionId: facts.sessionId }),
   },
   {
-    id: 'session.copyBranch',
-    label: 'Copy branch name',
-    icon: GitBranch,
-    group: 'copy',
-    placement: 'palette',
-    when: ({ facts }) => facts.branch !== null,
-    run: ({ facts, env }) => env.copyText({ text: facts.branch ?? '' }),
-  },
-  {
-    id: 'session.copyPr',
-    label: ({ facts }) => copyRequestLinkLabelOf({ host: facts.requestHost }),
-    icon: VERBS.copyLink.icon,
-    group: 'copy',
-    placement: 'palette',
-    when: ({ facts }) => facts.prUrl !== null,
-    run: ({ facts, env }) => env.copyText({ text: facts.prUrl ?? '' }),
-  },
-  {
     id: 'session.stopAll',
-    label: ({ facts }) => `${NAMES.stopRunning} (${facts.runningAgentCount})`,
+    label: ({ facts }) => stopAgentsLabelOf({ count: facts.runningAgentCount }),
     icon: OctagonX,
     group: 'danger',
     when: ({ facts }) => isUnarchived({ facts }) && facts.runningAgentCount > 0,
@@ -360,6 +346,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     },
   },
   ...SESSION_WORKTREE_ACTIONS,
+  ...SESSION_COPY_ACTIONS,
   ...SESSION_BRANCH_ACTIONS,
 ];
 
@@ -415,7 +402,7 @@ export const SESSION_KIND: ObjectKindDefinition<SessionActionTarget, SessionFact
       worktreePath: worktreePaths[0] ?? null,
       mounts,
       worktreePaths,
-      prUrl: state.sessionGithub[target.sessionId]?.pr?.url ?? null,
+      requestLinks: sessionRequestLinksOf({ state, sessionId: target.sessionId }),
       requestHost: sessionPullRequestHostOf({ state, sessionId: target.sessionId }),
       runningAgentCount: liveAgentsOf({ state, sessionId: target.sessionId }).length,
       hasUnread: sessionHasUnread({ state, sessionId: target.sessionId }),

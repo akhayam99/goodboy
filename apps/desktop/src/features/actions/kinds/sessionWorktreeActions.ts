@@ -4,53 +4,20 @@ import { openSessionTerminal } from '../../terminal/openSessionTerminal';
 import { ALL_CHOICES_ID, type ActionChoice, type ActionDefinition } from '../types';
 import { copySetupFilesAndTell } from './copySetupFilesAndTell';
 import type { SessionFacts } from './session';
+import { sessionWorktreeChoicesOf } from './sessionWorktreeChoicesOf';
+import { sessionWorktreesOf } from './sessionWorktreesOf';
 import { VERBS } from '../../../shared/utils/verbs';
-
-type SessionWorktree = {
-  readonly id: string;
-  readonly name: string;
-  readonly branch: string | null;
-  readonly path: string;
-};
 
 type FactsParams = {
   readonly facts: SessionFacts;
-};
-
-type WorktreeLabelParams = {
-  readonly worktree: SessionWorktree;
 };
 
 type TextParams = FactsParams & {
   readonly choice: string | null;
 };
 
-const worktreesOf = ({ facts }: FactsParams): ReadonlyArray<SessionWorktree> => {
-  const mounted = facts.mounts
-    .filter((mount) => mount.worktreePath !== '')
-    .map((mount) => ({
-      id: mount.mountId,
-      name: mount.mountName,
-      branch: mount.branch === '' ? null : mount.branch,
-      path: mount.worktreePath,
-    }));
-  if (mounted.length > 0) {
-    return mounted;
-  }
-  return facts.worktreePaths.map((path) => ({
-    id: path,
-    name:
-      path
-        .split('/')
-        .filter((part) => part !== '')
-        .at(-1) ?? path,
-    branch: null,
-    path,
-  }));
-};
-
 const worktreeChoices = ({ facts }: FactsParams): ReadonlyArray<ActionChoice> => {
-  const worktrees = worktreesOf({ facts });
+  const worktrees = sessionWorktreesOf({ facts });
   return worktrees.length < 2
     ? []
     : [
@@ -69,26 +36,6 @@ const worktreeChoices = ({ facts }: FactsParams): ReadonlyArray<ActionChoice> =>
           detail: 'One per line',
         },
       ];
-};
-
-const worktreeLabel = ({ worktree }: WorktreeLabelParams): string =>
-  worktree.branch === null ? worktree.name : `${worktree.name} · ${worktree.branch}`;
-
-const worktreeTerminalChoices = ({ facts }: FactsParams): ReadonlyArray<ActionChoice> => {
-  const worktrees = worktreesOf({ facts });
-  return worktrees.length < 2
-    ? []
-    : worktrees.map((worktree) => ({
-        id: worktree.id,
-        label: worktreeLabel({ worktree }),
-        isCurrent: false,
-        detail: worktree.path,
-        keywords: [
-          worktree.name,
-          worktree.path,
-          ...(worktree.branch === null ? [] : [worktree.branch]),
-        ],
-      }));
 };
 
 type BranchMount = SessionProjectMount & {
@@ -115,7 +62,7 @@ const branchChoices = ({ facts }: FactsParams): ReadonlyArray<ActionChoice> => {
 };
 
 const worktreeTextFor = ({ facts, choice }: TextParams): string | null => {
-  const worktrees = worktreesOf({ facts });
+  const worktrees = sessionWorktreesOf({ facts });
   if (choice === ALL_CHOICES_ID) {
     return worktrees.map((worktree) => worktree.path).join('\n');
   }
@@ -131,10 +78,10 @@ export const SESSION_WORKTREE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFac
     ...VERBS.openInTerminal,
     group: 'open',
     placement: 'palette',
-    when: ({ facts }) => !facts.isArchived && worktreesOf({ facts }).length > 0,
-    choices: worktreeTerminalChoices,
+    when: ({ facts }) => !facts.isArchived && sessionWorktreesOf({ facts }).length > 0,
+    choices: sessionWorktreeChoicesOf,
     run: ({ facts, env, choice }) => {
-      const worktrees = worktreesOf({ facts });
+      const worktrees = sessionWorktreesOf({ facts });
       const picked = worktrees.find((worktree) => worktree.id === choice) ?? worktrees[0];
       if (picked === undefined) {
         return;
@@ -171,7 +118,7 @@ export const SESSION_WORKTREE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFac
     ...VERBS.copyWorktreePath,
     group: 'copy',
     placement: 'palette',
-    when: ({ facts }) => worktreesOf({ facts }).length > 0,
+    when: ({ facts }) => sessionWorktreesOf({ facts }).length > 0,
     choices: worktreeChoices,
     run: ({ facts, env, choice }) => {
       const text = worktreeTextFor({ facts, choice });

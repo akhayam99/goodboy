@@ -60,7 +60,7 @@ describe('Auto rests and only the user finishes it', () => {
     expect(await listAutoTreesToRecover({ db: world.state.world.db })).toEqual([]);
   });
 
-  it('undoes Mark finished back to the phase it came from', async () => {
+  it('undoes Mark done back to the phase it came from', async () => {
     const world = await resting();
     await move({ world, from: 'answering', to: 'finished' });
 

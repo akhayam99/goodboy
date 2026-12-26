@@ -44,8 +44,8 @@ export const ReportRegenerateBar = ({ sessionId, artifact, headSlot }: Props) =>
     <span data-testid="report-regenerate" className="flex min-w-0 items-center gap-2">
       {regenerate.isRegenerating ? (
         <>
-          <Button size="sm" variant="secondary" isBusy busyLabel="Regenerating" disabled>
-            Regenerate
+          <Button size="sm" variant="secondary" isBusy busyLabel="Writing again" disabled>
+            Write again
           </Button>
           <Button
             size="sm"
@@ -60,8 +60,8 @@ export const ReportRegenerateBar = ({ sessionId, artifact, headSlot }: Props) =>
       ) : (
         <>
           <ReportHintPopover
-            title="Regenerate report"
-            confirmLabel="Regenerate"
+            title="Write this report again"
+            confirmLabel="Write again"
             isOpen={isHintOpen}
             onCancel={() => setIsHintOpen(false)}
             onConfirm={({ hint }) => {
@@ -70,7 +70,7 @@ export const ReportRegenerateBar = ({ sessionId, artifact, headSlot }: Props) =>
             }}
             trigger={() => (
               <Button size="sm" variant="secondary" onClick={() => setIsHintOpen(true)}>
-                Regenerate
+                Write again
               </Button>
             )}
           />

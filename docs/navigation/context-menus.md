@@ -41,7 +41,7 @@ read the same list, so a verb never lives on one surface only.
 - **Unknown is not no.** A verb that depends on a read fact names it in `readNeeds`:
   `git` (the git status landed), `host` (the code host answered), `hostSettled` (the
   host answered or failed) or `record` (what the agent or the pull request itself
-  needs, folded by its kind: Close an agent, Create and Write review). The mount kind keeps one read per fact (`readOf`, from
+  needs, folded by its kind: Mark an agent done, Create and Write review). The mount kind keeps one read per fact (`readOf`, from
   `mountFactsReadOf`). Push, Rebase, Open changes and Edit commits need `git` and
   `hostSettled`. Create PR and Delete branch need `git` and `host`, because a request
   may exist or be merged. While a needed read is pending, an inline verb leaves its
@@ -62,22 +62,26 @@ read the same list, so a verb never lives on one surface only.
 
 ## What each object offers
 
-| Object           | Rows, in order. After the bar: under the line                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| A session        | Open beside (while another session is open), Rename, Pin or Unpin; bar; Stop its agents (while one runs), Archive                         |
-| An empty session | The same, with Delete at the end. Empty: no agent, no branch, no artifact                                                                 |
-| An archived one  | Restore; bar; Delete                                                                                                                      |
-| Several sessions | Archive N, Restore N, Delete N                                                                                                            |
-| An agent         | Change model, Rename; bar; Stop while a turn runs, Delete agent                                                                           |
-| A branch         | Open PR, Open in editor, Open in Terminal, Copy branch name, Copy path; bar; Close branch, or the delete of folder and branch once merged |
-| A closed branch  | Reopen, or Restore branch, Copy branch name, Copy path; bar; Unmount                                                                      |
-| An artifact      | Run plan, Run again, Regenerate or New variant, Edit, Open in browser (a wireframe, or its own page), Copy, Save; bar; Delete             |
-| A deleted one    | Restore; bar; Delete permanently                                                                                                          |
-| A task in Tasks  | Start from it, or Open session, Star, Open on its tool, Copy link, Copy its key                                                           |
-| A chat           | Rename, Pin or Unpin, Mark as read or unread; bar; Archive. Archived: Restore; bar; Delete                                                |
-| A port           | Open in browser, Open session, Pin, or Edit description and Unpin, Hide, Copy URL; bar; Stop                                              |
-| A commit         | Reword, Combine (two), Copy SHA; bar; Drop commit. Move up, Move down and Copy subject are in ⌘K                                          |
-| The Goodboy chat | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen       |
+| Object           | Rows, in order. After the bar: under the line                                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A session        | Open beside (while another session is open), Rename, Pin or Unpin; bar; Stop its agents (while one runs), Archive                                               |
+| An empty session | The same, with Delete at the end. Empty: no agent, no branch, no artifact                                                                                       |
+| An archived one  | Restore; bar; Delete                                                                                                                                            |
+| Several sessions | Archive N, Restore N, Delete N                                                                                                                                  |
+| An agent         | Continue (stopped or failed; Connect Claude when signed out), Reopen, Change model, Rename, Mark done; bar; Stop, Delete agent. On a Lead: Stop run, Delete run |
+| A branch         | Open PR, Open in editor, Open in Terminal, Copy branch name, Copy path; bar; Close branch, or the delete of folder and branch once merged                       |
+| A closed branch  | Reopen (it restores a deleted branch first), Copy branch name, Copy path; bar; Remove from session                                                              |
+| An artifact      | Run plan, Run again, Write again or Draw again, Edit, Open in browser (a wireframe, or its own page), Copy, Save as…; bar; Delete                               |
+| A deleted one    | Restore; bar; Delete permanently                                                                                                                                |
+| A task in Tasks  | Start from it, or Open session, Star, Open in Linear (on a code host: Open on GitHub), Copy link, Copy its key                                                  |
+| A chat           | Rename, Pin or Unpin, Mark as read or unread; bar; Archive. Archived: Restore; bar; Delete                                                                      |
+| A port           | Open in browser, Open session, Pin, or Edit description and Unpin, Hide, Copy URL; bar; Stop                                                                    |
+| An event         | Join call, Start transcribing, Copy link; bar; Stop transcript. Over: the menu of its meeting. Nothing to do: no menu                                           |
+| A meeting        | Copy meeting, Merge into another meeting; bar; Delete transcript                                                                                                |
+| A workflow       | Start a run, Duplicate, Undo changes (its page); bar; Delete (yours)                                                                                            |
+| A terminal tab   | Restart (once ended) or Send last output, Rename, Split right, Split down, Copy path; bar; Close tab                                                            |
+| A commit         | Reword, Combine (two), Copy SHA; bar; Drop commit. Move up, Move down and Copy subject are in ⌘K                                                                |
+| The Goodboy chat | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen                             |
 
 - The session's asks setting is the default of a run started without its own and of
   agents outside a workflow; the Runs header has no switch.
@@ -290,11 +294,12 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
   (`inline-confirm-placement.baseline.json` is empty).
 - **A verb that loses work confirms on its button**: Delete, Delete permanently,
   Discard, Close run, Merge ("Merge #318 into main?"), Close pull request ("Close
-  #318 without merging?"), Delete script, Close branch, Unmount, Abort rebase,
-  Restore a backup, and a pull request review draft. Remove from session and a
-  storage worktree's Remove keep their detailed confirm in their own menu.
+  #318 without merging?"), Close branch, Unmount, Abort rebase,
+  Restore a backup, and a pull request review draft. A storage worktree's Remove
+  keeps its detailed confirm in its own menu. Remove from session asks only when a kept
+  folder goes too, because Undo does not bring that folder back.
 - **A reversible verb runs at once with Undo**: Archive, Delete on an artifact,
-  Close agent, Unlink, Stop tracking, Remove from this branch, deleting a diff note
+  Mark done, Unlink, Stop tracking, deleting a saved command, Remove from this branch, deleting a diff note
   (Undo posts it again), removing a commit on Commits. Reversible removals never ask
   ([model.md](model.md#undo-operations)).
 
@@ -317,9 +322,8 @@ Every object row answers right click with its object menu, never the webview's.
 - A row with no verbs reuses the nearest object's kind (a GitHub issue row `link`, a
   worktree page row its branch's `mount`); a row with no object (a Done row, a
   folder in the changed tree, an Activity decision or history batch row) takes the
-  generic `item`: Open with its own label, and Copy name. That covers a calendar event, a
-  meeting row, a workflow row, a connection tile, a board row with no branch and a
-  graph row with no agent. A link in rendered text
+  generic `item`, whose only verb is the click, so no menu opens. An event, a meeting, a
+  workflow and a terminal tab have a kind of their own. A link in rendered text
   gets Open link and Copy link.
 
 The native menu stays in three places (`useNativeMenuPolicy`, `keepsNativeMenu`):

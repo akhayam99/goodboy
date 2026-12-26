@@ -92,14 +92,14 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     },
   }),
   agentActionCommand({
-    actionId: 'agent.close',
+    actionId: 'agent.done',
     restoredText: 'Agent reopened',
-    verb: 'Close',
+    verb: 'Mark as done:',
     effect: 'write',
     undo: 'toast',
     phrases: {
-      it: ["chiudi l'agente", 'segna finito il reviewer'],
-      en: ['close the agent', 'mark the reviewer done'],
+      it: ["chiudi l'agente", 'segna finito il reviewer', 'il Lead ha finito'],
+      en: ['close the agent', 'mark the reviewer done', 'the lead is done'],
     },
   }),
   agentActionCommand({
@@ -125,23 +125,12 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   agentActionCommand({
     actionId: 'agent.detachFromAuto',
-    verb: 'Take over from the Lead',
+    verb: 'Take back from the Lead',
     effect: 'write',
     undo: 'none',
     phrases: {
       it: ['prendi il controllo del reviewer dal Lead', 'togli il reviewer al Lead'],
-      en: ['take the reviewer over from the lead', 'detach the agent from the lead'],
-    },
-  }),
-  agentActionCommand({
-    actionId: 'agent.markAutoFinished',
-    restoredText: 'Lead reopened',
-    verb: 'Mark the Lead finished for',
-    effect: 'write',
-    undo: 'toast',
-    phrases: {
-      it: ['segna il Lead come finito', 'il Lead ha finito'],
-      en: ['mark the lead finished', 'the lead is done'],
+      en: ['take the reviewer back from the lead', 'detach the agent from the lead'],
     },
   }),
 ];

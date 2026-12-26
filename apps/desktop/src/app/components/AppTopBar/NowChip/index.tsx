@@ -1,6 +1,6 @@
 import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { SessionAttentionReason, SessionId } from '@goodboy/types';
 import { AnchoredPopover, Divider, PopoverPin } from '@goodboy/ui';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
@@ -20,6 +20,7 @@ import { NowIdleNote } from './NowIdleNote';
 import { NowPill } from './NowPill';
 import { NowThisMacGroup } from './NowThisMacGroup';
 import { NowTranscribingRow } from './NowTranscribingRow';
+import { StopEverythingButton } from './StopEverythingButton';
 import { useNowRecording } from './useNowRecording';
 import { useTopBarDropdown } from '../useTopBarDropdown';
 import { attentionPlace } from '../../../../features/session/attentionPlace';
@@ -84,6 +85,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
     }
   }, [isOpen, closeHover]);
 
+  const runningIds = useMemo(() => running.map((session) => session.id), [running]);
   const active = running.length + scripts.length;
   const total = active + (recording.isRecording ? 1 : 0);
   const hasThisMac = portsInUse !== null || iphone.isShown;
@@ -139,9 +141,10 @@ export const NowChip = ({ onOpenScript }: Props) => {
     >
       <PopoverPin edge="start">
         <header className="flex items-center gap-2 px-3 py-2">
-          <span className="truncate text-meta font-semibold text-foreground">
+          <span className="min-w-0 flex-1 truncate text-meta font-semibold text-foreground">
             {workspace == null ? 'Now' : `Now in ${workspace.name}`}
           </span>
+          <StopEverythingButton sessionIds={runningIds} />
         </header>
         <Divider />
       </PopoverPin>

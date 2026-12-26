@@ -6,11 +6,17 @@ import type { SessionFacts } from './session';
 
 const CLEAN_UP_MERGED_MIN_BRANCHES = 2;
 
+type Params = {
+  readonly facts: SessionFacts;
+};
+
+const labelOf = ({ facts }: Params): string =>
+  `Delete ${facts.mergedMountIds.length} folders and branches`;
+
 export const SESSION_CLEANUP_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
   {
     id: 'session.cleanUpMerged',
-    label: 'Clean up merged branches',
-    shortLabel: ({ facts }) => `Clean up ${facts.mergedMountIds.length} merged`,
+    label: labelOf,
     description: ({ facts }) => `${facts.mergedMountIds.length} merged branches`,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
@@ -18,12 +24,12 @@ export const SESSION_CLEANUP_ACTIONS: ReadonlyArray<ActionDefinition<SessionFact
     when: ({ facts }) =>
       !facts.isArchived && facts.mergedMountIds.length >= CLEAN_UP_MERGED_MIN_BRANCHES,
     slot: () => 'inline',
-    pendingLabel: () => 'Cleaning up…',
+    pendingLabel: () => 'Deleting…',
     confirm: ({ facts }) => ({
-      title: `Clean up ${facts.mergedMountIds.length} merged branches?`,
-      description: 'Removes each folder and local branch.',
+      title: `${labelOf({ facts })}?`,
+      description: 'Each branch is merged.',
       notes: ['A branch with uncommitted or unpushed work stays, and says why.'],
-      confirmLabel: 'Clean up',
+      confirmLabel: 'Delete',
       role: 'danger',
       goes: 'The folder and the local branch of each one',
       stays: 'The pull requests, and any branch holding work',

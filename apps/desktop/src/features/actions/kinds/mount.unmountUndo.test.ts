@@ -168,7 +168,7 @@ describe('Unmount a closed or deleted branch, then Undo', () => {
     await runAction({ id: 'mount.forget' });
     expect(rows()).toHaveLength(0);
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Unmounted goodboy/ledger-export.' }),
+      expect.objectContaining({ message: 'Removed goodboy/ledger-export from the session.' }),
     );
 
     expect(await undo()).toBe(true);
@@ -187,7 +187,7 @@ describe('Unmount a closed or deleted branch, then Undo', () => {
     );
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'Unmounted goodboy/ledger-export and removed its folder.',
+        message: 'Removed goodboy/ledger-export and its folder.',
       }),
     );
 
