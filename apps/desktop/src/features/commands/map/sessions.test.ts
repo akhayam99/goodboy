@@ -949,6 +949,24 @@ describe('session.startRun', () => {
     expect(ports.launch).not.toHaveBeenCalled();
   });
 
+  it('asks first when the goal reads the same as the title of a session in the background', async () => {
+    store.setState({
+      sessions: store
+        .getState()
+        .sessions.map((candidate) =>
+          candidate.id === other.id
+            ? { ...candidate, goal: 'Add tests for the retry guard', title: null }
+            : candidate,
+        ),
+    });
+    const ports = launchPorts();
+
+    const step = await runIn({ ports, utterance: 'add tests for the retry guard' });
+
+    expect(step?.status).toBe('needs');
+    expect(ports.launch).not.toHaveBeenCalled();
+  });
+
   it('starts at once in the session on screen, or in the one said by name', async () => {
     const named = launchPorts();
     const onScreen = launchPorts();

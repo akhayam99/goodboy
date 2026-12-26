@@ -120,6 +120,7 @@ describe('useArtifactContextPreview', () => {
       ],
     };
     state.transcripts = {
+      'agent-2': [],
       'agent-1': [
         { kind: 'assistant_text', runId: 'turn-1', at: '2026-09-16T10:00:00.000Z', delta: 'found' },
       ],

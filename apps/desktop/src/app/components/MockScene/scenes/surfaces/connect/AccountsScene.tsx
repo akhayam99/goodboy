@@ -9,6 +9,7 @@ import type { IntegrationKeyStatus } from '../../../../../../store/slices/integr
 import { useAppStore } from '../../../../../../store';
 import { ConnectionsFrame } from '../../audit/ConnectionsFrame';
 import { mockSceneIpc } from '../../mockSceneIpc';
+import { bindingRowsOf } from './bindingRowsOf';
 import { TOOL_FRAME_ANSWERS } from './toolFrameAnswers';
 import { SETTINGS_WORKSPACE_ID } from '../../audit/settingsSeed';
 
@@ -81,9 +82,14 @@ const seedOf = {
 
 const seed = ({ look }: Props): void => {
   const isFirst = look === 'first';
-  mockSceneIpc((command) => TOOL_FRAME_ANSWERS[command]);
+  const held = isFirst ? [] : bindings();
+  mockSceneIpc((command, payload) =>
+    command === 'db_select'
+      ? bindingRowsOf({ payload, bindings: held })
+      : TOOL_FRAME_ANSWERS[command],
+  );
   useAppStore.setState((state) => ({
-    workspaceIntegrations: { [SETTINGS_WORKSPACE_ID]: isFirst ? [] : bindings() },
+    workspaceIntegrations: { [SETTINGS_WORKSPACE_ID]: held },
     integrationCredentials: [],
     calendarSources: [],
     mailAccounts: [],

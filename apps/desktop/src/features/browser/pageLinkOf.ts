@@ -67,8 +67,16 @@ export const pageLinkOf = ({ links, position, words = '' }: Params): BrowserPage
   );
   if (position !== undefined) {
     const listed = listedOf({ links });
-    const inView = listed.filter((link) => link.isInView);
-    return (inView.length >= position ? inView : listed)[position - 1] ?? null;
+    const first = Math.max(
+      0,
+      listed.findIndex((link) => link.isInView),
+    );
+    const ahead = listed.slice(first);
+    const counted = [
+      ...ahead.filter((link) => link.isInView),
+      ...ahead.filter((link) => !link.isInView),
+    ];
+    return counted[position - 1] ?? null;
   }
   if (wanted.length === 0) {
     return null;

@@ -347,6 +347,50 @@ describe('GitlabConnect', () => {
     );
   });
 
+  it('sends nothing before it knows the own server, and never to gitlab.com', async () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'My own server' }));
+    const open = screen.getByRole('button', { name: 'Open GitLab' });
+    expect(open.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(open);
+    expect(callsOf('open_url')).toHaveLength(0);
+
+    paste(TOKEN);
+    const address = screen.getByLabelText('Address of your server');
+    fireEvent.change(address, { target: { value: 'not a host' } });
+    fireEvent.blur(address);
+    vi.useFakeTimers();
+    fireEvent.change(address, { target: { value: 'gitlab.exam' } });
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    vi.useRealTimers();
+    expect(callsOf('gitlab_token_proof')).toHaveLength(0);
+
+    fireEvent.change(address, { target: { value: 'gitlab.example.com' } });
+    fireEvent.keyDown(address, { key: 'Enter' });
+    await screen.findByText('Checked and saved', undefined, { timeout: 2500 });
+    expect(callsOf('gitlab_token_proof').map(([, args]) => args)).toEqual([
+      expect.objectContaining({ host: 'https://gitlab.example.com', token: TOKEN }),
+    ]);
+  });
+
+  it('asks for the server of a saved account that does not say it', async () => {
+    const unknown = { ...SAVED, account: '' };
+    await upsertIntegrationCredential(storySqlite(), unknown);
+    useAppStore.setState({ integrationCredentials: [unknown] });
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Use Platform Lead' }));
+
+    const address = await screen.findByLabelText('Address of your server');
+    expect(callsOf('gitlab_token_proof')).toHaveLength(0);
+    fireEvent.change(address, { target: { value: 'gitlab.northwind.dev' } });
+    fireEvent.keyDown(address, { key: 'Enter' });
+    await screen.findByText('Checked and saved', undefined, { timeout: 2500 });
+    expect(callsOf('gitlab_token_proof')[0]?.[1]).toMatchObject({
+      host: 'https://gitlab.northwind.dev',
+      credentialId: CREDENTIAL_ID,
+    });
+  });
+
   it('reads the clipboard only when Paste is pressed', async () => {
     const readText = vi.fn(async () => ` ${TOKEN} `);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText } });
@@ -423,6 +467,44 @@ describe('GitlabConnect over an account that broke', () => {
     const state = useAppStore.getState();
     expect(state.workspaceIntegrations[WORKSPACE_ID]?.[0]?.id).toBe(HELD.id);
     expect(state.integrationKeyChecks[CREDENTIAL_ID]?.status).toBe('works');
+  });
+
+  it('writes nothing when the account changed while the new token was checked', async () => {
+    const other = brandId<IntegrationCredentialId>({ value: 'cred-other' });
+    let answer: (value: unknown) => void = () => undefined;
+    stubStoryInvoke({
+      gitlab_token_proof: () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+      integration_binding_replace_secret: null,
+      gitlab_connect: null,
+    });
+    show();
+    paste(TOKEN);
+    await waitFor(() => expect(callsOf('gitlab_token_proof')).toHaveLength(1));
+    await upsertIntegrationCredential(storySqlite(), { ...SAVED, id: other });
+    await upsertIntegrationBinding({
+      db: storySqlite(),
+      binding: {
+        ...HELD,
+        credentialId: other,
+        config: { ...HELD.config, userId: '9', username: 'dana-r', scopes: ['read_api'] },
+      },
+    });
+    await act(async () => answer(PROOF));
+
+    await screen.findByText('This account changed in the meantime');
+    expect(callsOf('integration_binding_replace_secret')).toHaveLength(0);
+    expect(callsOf('gitlab_connect')).toHaveLength(0);
+    const rows = await rowsOf({ sql: 'SELECT credential_id FROM integration_bindings' });
+    expect(rows).toEqual([{ credential_id: other }]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    await waitFor(() => expect(callsOf('gitlab_token_proof')).toHaveLength(2));
+    await act(async () => answer(PROOF));
+    await screen.findByText('This is platform-lead. Before it was dana-r');
+    expect(callsOf('gitlab_connect')).toHaveLength(0);
   });
 
   it('names both people before it changes the account', async () => {

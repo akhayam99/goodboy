@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { toolNeedAnswer } from '../../../features/connect/toolNeedAnswer';
 import type { SliceDeps } from '../../slice-types';
-import { closeToolNeed } from './closeToolNeed';
+import { dropToolNeedIds } from './dropToolNeedIds';
 import type { ToolNeed } from './state';
 
 type Params = {
@@ -16,6 +16,6 @@ export const declineToolNeed =
     if (need === undefined) {
       return;
     }
-    await toolNeedAnswer({ sessionId, tool, ids: need.ids, isConnected: false });
-    closeToolNeed({ set })({ sessionId, tool });
+    const ids = await toolNeedAnswer({ sessionId, tool, ids: need.ids, isConnected: false });
+    dropToolNeedIds({ set })({ ids });
   };

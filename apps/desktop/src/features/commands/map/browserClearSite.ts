@@ -9,7 +9,9 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { browserLiveTabOf } from './browserLiveTabOf';
 import { browserScopeOf } from './browserScopeOf';
+import { SEEN_CHANGED } from './seenChanged';
 import { webAddressOf } from './webAddressOf';
+import { withSeenGuard } from './withSeenGuard';
 
 type SiteArgs = {
   readonly site?: string;
@@ -74,7 +76,7 @@ const siteTabFor = ({ args, state }: FindParams): SiteTab | null => {
   return scope === null ? null : openTabOn({ state, scope, wanted });
 };
 
-export const BROWSER_CLEAR_SITE: AnyVoiceCommand = commandFromStoreWrite<SiteArgs>({
+const CLEAR_SITE = commandFromStoreWrite<SiteArgs>({
   command: {
     id: 'browser.clearSite',
     area: 'look',
@@ -96,7 +98,7 @@ export const BROWSER_CLEAR_SITE: AnyVoiceCommand = commandFromStoreWrite<SiteArg
     },
     describe: ({ args, state }) => {
       const found = siteTabFor({ args, state });
-      const site = found === null ? (args.site ?? 'the site').trim() : bareHostOf(found);
+      const site = found === null ? (args.site ?? 'the site').trim() : found.host;
       return `Clear the browser data of ${site} and sign out there`;
     },
     run: async ({ args, env }) => {
@@ -117,4 +119,14 @@ export const BROWSER_CLEAR_SITE: AnyVoiceCommand = commandFromStoreWrite<SiteArg
       return { isOk: true, touched: [] };
     },
   },
+});
+
+export const BROWSER_CLEAR_SITE: AnyVoiceCommand = withSeenGuard({
+  command: CLEAR_SITE,
+  seenOf: ({ args, state }) => {
+    const { site } = args;
+    const found = siteTabFor({ args: typeof site === 'string' ? { site } : {}, state });
+    return found === null ? null : `${found.liveId} ${found.host}`;
+  },
+  changed: SEEN_CHANGED,
 });

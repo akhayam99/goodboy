@@ -53,7 +53,7 @@ type Props<P extends ConnectProof> = {
   readonly words: TokenWords;
   readonly rights: ReadonlyArray<ConnectRight>;
   readonly canCopyRights?: boolean;
-  readonly pageUrl: string;
+  readonly pageUrl: string | null;
   readonly endedTitle: string | null;
   readonly previous: PreviousAccount | null;
   readonly why: string | null;
@@ -64,6 +64,7 @@ type Props<P extends ConnectProof> = {
   readonly fieldsKey?: string;
   readonly hasFields?: boolean;
   readonly fieldsOf?: (params: FieldsParams) => ReactNode;
+  readonly isEmpty?: (params: ProofParams<P>) => boolean;
   readonly isChoiceOpen?: (params: ProofParams<P>) => boolean;
   readonly choiceOf?: (params: ChoiceParams<P>) => ReactNode;
   readonly hasHead: boolean;
@@ -102,6 +103,7 @@ export const TokenConnect = <P extends ConnectProof>({
   fieldsKey = '',
   hasFields = true,
   fieldsOf,
+  isEmpty,
   isChoiceOpen,
   choiceOf,
   hasHead,
@@ -119,6 +121,7 @@ export const TokenConnect = <P extends ConnectProof>({
     fieldsKey,
     hasFields,
     previousAccount: previous?.key ?? null,
+    isEmpty: ({ proof }) => isEmpty?.({ proof }) ?? false,
     shouldChoose: ({ proof }) => isChoiceOpen?.({ proof }) ?? false,
     check,
     save,
@@ -138,6 +141,9 @@ export const TokenConnect = <P extends ConnectProof>({
   }, [shouldFollow, onDone]);
 
   const openPage = (): void => {
+    if (pageUrl === null) {
+      return;
+    }
     openLink({ url: pageUrl, sessionId: null, place: 'outside' });
     connect.restart();
   };
@@ -197,6 +203,7 @@ export const TokenConnect = <P extends ConnectProof>({
             />
           ) : null,
           isSaved: connect.savedId !== null,
+          canOpen: pageUrl !== null,
           onOpen: openPage,
           onHave: connect.restart,
         }),
@@ -223,6 +230,7 @@ export const TokenConnect = <P extends ConnectProof>({
           onKeep: connect.keep,
           onTakeOther: connect.takeOther,
           onSaveAgain: connect.saveAgain,
+          onCheckAgain: connect.retry,
           onRestart: connect.restart,
         }),
       ]}

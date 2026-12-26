@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   sentryListOrganizations,
   sentryListProjects,
@@ -54,7 +53,7 @@ export const SentryConnect = ({
   onClose,
 }: ToolConnectProps) => {
   const connect = useToolConnect({ workspaceId, tool: 'sentry', label: LABEL, noun: 'token' });
-  const [held] = useState(connect.held?.provider === 'sentry' ? connect.held : null);
+  const held = connect.held?.provider === 'sentry' ? connect.held : null;
   const heldOrg = held?.config.org ?? null;
   const source = CONNECT_SOURCES.sentry;
 
@@ -75,6 +74,7 @@ export const SentryConnect = ({
         weakOpenLabel: 'Open Sentry',
         deniedHelp: 'Sentry asks for org:read, project:read and event:read.',
         notFoundHelp: 'Sentry found no organization for it.',
+        emptyHelp: 'Join a team that has a project in Sentry.',
         chooseTitle: 'Which project?',
         chooseHelp: 'Its unresolved issues become tasks.',
       }}
@@ -96,6 +96,7 @@ export const SentryConnect = ({
       isFlat={isFlat}
       shouldTakeFocus={shouldTakeFocus}
       isElsewhere={connect.isElsewhere}
+      isEmpty={({ proof }) => proof.places.length === 0}
       isChoiceOpen={({ proof }) => proof.picked === null}
       choiceOf={({ proof, onChoose }) => (
         <ConnectChoice

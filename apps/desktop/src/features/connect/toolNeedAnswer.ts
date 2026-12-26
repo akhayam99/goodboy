@@ -9,5 +9,10 @@ type Params = {
   readonly isConnected: boolean;
 };
 
-export const toolNeedAnswer = ({ sessionId, tool, ids, isConnected }: Params): Promise<void> =>
-  invokeCommand<void>('tool_need_answer', { sessionId, tool, ids, isConnected });
+export const toolNeedAnswer = ({
+  sessionId,
+  tool,
+  ids,
+  isConnected,
+}: Params): Promise<ReadonlyArray<string>> =>
+  invokeCommand<ReadonlyArray<string>>('tool_need_answer', { sessionId, tool, ids, isConnected });

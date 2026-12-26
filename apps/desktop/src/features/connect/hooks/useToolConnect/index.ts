@@ -5,6 +5,8 @@ import type {
   WorkspaceIntegrationProvider,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { AccountChangedError } from '../../../../store/slices/integrations/accountChangedError';
+import { toolBindingOf } from '../../../../store/slices/integrations/toolBindingOf';
 import type { ConnectKey } from '../../connectKey';
 import { endedTitleOf } from '../../endedTitleOf';
 import { toolKeyOf } from '../../toolKeyOf';
@@ -28,9 +30,10 @@ type SaveParams = {
 
 export const useToolConnect = ({ workspaceId, tool, label, noun }: Params) => {
   const { binding, status } = useToolBinding({ workspaceId, tool });
-  const [held] = useState(binding);
+  const [held, setHeld] = useState(binding);
   const isElsewhere = useConnectedElsewhere({ binding, status });
   const saveToolConnection = useAppStore((state) => state.saveToolConnection);
+  const loadIntegrations = useAppStore((state) => state.loadIntegrations);
   const [endedTitle] = useState(() =>
     endedTitleOf({
       label,
@@ -40,13 +43,34 @@ export const useToolConnect = ({ workspaceId, tool, label, noun }: Params) => {
       nowMs: Date.now(),
     }),
   );
-  const save = ({ key, isSameAccount, label: name, account, config }: SaveParams): Promise<void> =>
-    saveToolConnection({
-      workspaceId,
-      provider: tool,
-      config,
-      key: toolKeyOf({ key, isSameAccount, label: name, account }),
-    });
+  const save = async ({
+    key,
+    isSameAccount,
+    label: name,
+    account,
+    config,
+  }: SaveParams): Promise<void> => {
+    try {
+      await saveToolConnection({
+        workspaceId,
+        provider: tool,
+        config,
+        key: toolKeyOf({
+          key,
+          isSameAccount,
+          heldId: held?.credentialId ?? null,
+          label: name,
+          account,
+        }),
+      });
+    } catch (error) {
+      if (error instanceof AccountChangedError) {
+        await loadIntegrations(workspaceId);
+        setHeld(toolBindingOf({ state: useAppStore.getState(), workspaceId, provider: tool }));
+      }
+      throw error;
+    }
+  };
 
   return { held, isElsewhere, endedTitle, save };
 };

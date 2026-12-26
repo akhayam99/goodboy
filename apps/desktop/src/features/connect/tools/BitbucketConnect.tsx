@@ -8,6 +8,7 @@ import {
   type BitbucketTokenProof,
 } from '../../integrations/bitbucket/bitbucketTokenProof';
 import { normalizeWorkspaceSlug } from '../../integrations/bitbucket/normalizeWorkspaceSlug';
+import { bitbucketEmailOf } from '../bitbucketEmailOf';
 import { checkKeyOf } from '../checkKeyOf';
 import { ConnectTextField } from '../ConnectFrame/ConnectTextField';
 import type { ConnectFact, ConnectProof } from '../connectProof';
@@ -19,6 +20,7 @@ import { workspaceRepoPathOf } from '../workspaceRepoPathOf';
 
 type BitbucketProof = ConnectProof & {
   readonly found: BitbucketTokenProof;
+  readonly email: string;
 };
 
 type FoundParams = {
@@ -66,6 +68,7 @@ export const BitbucketConnect = ({
       })?.split('/')[0] ??
       '',
   );
+  const [savedEmail, setSavedEmail] = useState('');
   const slug = normalizeWorkspaceSlug({ input: slugText });
   const source = CONNECT_SOURCES.bitbucket;
 
@@ -108,6 +111,7 @@ export const BitbucketConnect = ({
       shouldTakeFocus={shouldTakeFocus}
       isElsewhere={connect.isElsewhere}
       fieldsKey={slug}
+      onPickSaved={(credential) => setSavedEmail(bitbucketEmailOf({ account: credential.account }))}
       hasFields={slug !== ''}
       fieldsOf={({ isLocked }) => (
         <ConnectTextField
@@ -128,10 +132,11 @@ export const BitbucketConnect = ({
       }
       check={async ({ key }) => {
         const { credentialId, secret } = checkKeyOf({ key });
+        const email = key.kind === 'saved' ? savedEmail : '';
         const found = await bitbucketTokenProof({
           credentialId,
           workspaceSlug: slug,
-          email: '',
+          email,
           apiToken: secret,
         });
         const { user, workspace } = found.connection;
@@ -146,6 +151,7 @@ export const BitbucketConnect = ({
           isEnough: found.canReadRepos,
           canRead: found.canReadRepos,
           found,
+          email,
         };
       }}
       save={({ key, proof }) => {
@@ -155,7 +161,7 @@ export const BitbucketConnect = ({
           isSameAccount: held?.config.accountId === proof.accountKey,
           label: connection.user.displayName,
           account: `bitbucket.org/${connection.workspace.slug}`,
-          config: { ...configFromBitbucketConnection({ connection }), email: '' },
+          config: { ...configFromBitbucketConnection({ connection }), email: proof.email },
         });
       }}
       onDone={onDone}

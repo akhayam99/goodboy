@@ -1,26 +1,36 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::future::Future;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 
-use serde_json::json;
+use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::oneshot;
 
 use super::protocol::{Access, BridgeError, QueryRequest, TOOL_NOT_CONNECTED};
 
 const NEED_EVENT: &str = "query-bridge://tool-need";
-const DECLINED_EVENT: &str = "query-bridge://tool-need-declined";
-const HOLD: Duration = Duration::from_secs(100);
+const SETTLED_EVENT: &str = "query-bridge://tool-need-settled";
 const MAX_HOLDS: u8 = 4;
+const PATIENCE: Patience = Patience {
+    hold: Duration::from_secs(100),
+    grace: Duration::from_secs(30),
+};
 
 type Place = (String, String);
 
+#[derive(Clone, Copy)]
+struct Patience {
+    hold: Duration,
+    grace: Duration,
+}
+
 #[derive(Default)]
 struct Needs {
-    waiting: HashMap<String, oneshot::Sender<bool>>,
+    waiting: HashMap<String, (Place, oneshot::Sender<bool>)>,
     declined: HashSet<Place>,
     late: HashMap<Place, u8>,
+    expired: HashMap<Place, Vec<String>>,
 }
 
 fn needs() -> MutexGuard<'static, Needs> {
@@ -35,6 +45,42 @@ fn need_id() -> String {
     crate::util::uuid_v4()
 }
 
+fn register(place: &Place, id: &str) -> Option<oneshot::Receiver<bool>> {
+    let mut held = needs();
+    if held.declined.contains(place) {
+        return None;
+    }
+    let (sender, receiver) = oneshot::channel::<bool>();
+    held.waiting.insert(id.to_string(), (place.clone(), sender));
+    Some(receiver)
+}
+
+fn is_declined(place: &Place) -> bool {
+    needs().declined.contains(place)
+}
+
+fn is_waiting(id: &str) -> bool {
+    needs().waiting.contains_key(id)
+}
+
+fn take_expired(place: &Place) -> Vec<String> {
+    needs().expired.remove(place).unwrap_or_default()
+}
+
+fn forget_expired(place: &Place, id: &str) -> bool {
+    let mut held = needs();
+    let Some(ids) = held.expired.get_mut(place) else {
+        return false;
+    };
+    let before = ids.len();
+    ids.retain(|known| known != id);
+    let is_found = ids.len() < before;
+    if ids.is_empty() {
+        held.expired.remove(place);
+    }
+    is_found
+}
+
 #[derive(Clone, Copy)]
 enum Refusal {
     Declined,
@@ -45,9 +91,9 @@ enum Refusal {
 
 fn refusal(provider: &str, kind: Refusal) -> BridgeError {
     let next = match kind {
-        Refusal::Declined => "The person chose to go on without it. Go on with the rest, and name what you did not read.",
+        Refusal::Declined => "The person chose to go on without it. Go on with the rest, and name what is missing.",
         Refusal::StillWaiting => "The person has a card in this chat to connect it. Run the same command again now: it waits for them.",
-        Refusal::GaveUp => "The person did not connect it yet. Go on with the rest, and name what you did not read.",
+        Refusal::GaveUp => "The person did not connect it yet. Go on with the rest, and name what is missing.",
         Refusal::Writing => "Nothing was sent. The person has a card in this chat to connect it, and will ask again.",
     };
     BridgeError::coded(
@@ -68,13 +114,84 @@ fn late_refusal(place: &Place) -> Refusal {
 }
 
 async fn answer_within(
-    receiver: oneshot::Receiver<bool>,
+    mut receiver: oneshot::Receiver<bool>,
     id: &str,
     limit: Duration,
 ) -> Option<bool> {
-    let answer = tokio::time::timeout(limit, receiver).await;
-    needs().waiting.remove(id);
-    answer.ok().and_then(Result::ok)
+    if let Ok(answer) = tokio::time::timeout(limit, &mut receiver).await {
+        return answer.ok();
+    }
+    if needs().waiting.remove(id).is_some() {
+        return None;
+    }
+    receiver.try_recv().ok()
+}
+
+async fn hold_with<Emit>(
+    request: &QueryRequest,
+    access: Access,
+    patience: Patience,
+    emit: Emit,
+) -> Result<(), BridgeError>
+where
+    Emit: Fn(&'static str, Value) -> Result<(), String> + Clone + Send + 'static,
+{
+    let provider = request.provider.as_str();
+    let place = (request.session_id.clone(), provider.to_string());
+    if request.session_id.is_empty() || is_declined(&place) {
+        return Err(refusal(provider, Refusal::Declined));
+    }
+    let id = need_id();
+    let is_reading = matches!(access, Access::Read);
+    let need = json!({
+        "id": id,
+        "runId": request.run_id,
+        "sessionId": request.session_id,
+        "workspaceId": request.workspace_id,
+        "tool": provider,
+        "isReading": is_reading,
+    });
+    if !is_reading {
+        let _ = emit(NEED_EVENT, need);
+        return Err(refusal(provider, Refusal::Writing));
+    }
+    let settled = |ids: Vec<String>| emit(SETTLED_EVENT, json!({ "ids": ids }));
+    let Some(receiver) = register(&place, &id) else {
+        return Err(refusal(provider, Refusal::Declined));
+    };
+    if let Err(error) = emit(NEED_EVENT, need) {
+        needs().waiting.remove(&id);
+        return Err(error.into());
+    }
+    let mut gone = take_expired(&place);
+    if !is_waiting(&id) {
+        gone.push(id.clone());
+    }
+    if !gone.is_empty() {
+        let _ = settled(gone);
+    }
+    match answer_within(receiver, &id, patience.hold).await {
+        Some(true) => return Ok(()),
+        Some(false) => return Err(refusal(provider, Refusal::Declined)),
+        None => {}
+    }
+    let refused = late_refusal(&place);
+    if !matches!(refused, Refusal::StillWaiting) {
+        let _ = settled(vec![id]);
+        return Err(refusal(provider, refused));
+    }
+    needs()
+        .expired
+        .entry(place.clone())
+        .or_default()
+        .push(id.clone());
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(patience.grace).await;
+        if forget_expired(&place, &id) {
+            let _ = emit(SETTLED_EVENT, json!({ "ids": [id] }));
+        }
+    });
+    Err(refusal(provider, refused))
 }
 
 pub(super) async fn hold(
@@ -82,51 +199,33 @@ pub(super) async fn hold(
     request: &QueryRequest,
     access: Access,
 ) -> Result<(), BridgeError> {
-    let provider = request.provider.as_str();
-    if request.session_id.is_empty() {
-        return Err(refusal(provider, Refusal::Declined));
-    }
-    let place = (request.session_id.clone(), provider.to_string());
-    if needs().declined.contains(&place) {
-        return Err(refusal(provider, Refusal::Declined));
-    }
-    let id = need_id();
-    let payload = json!({
-        "id": id,
-        "runId": request.run_id,
-        "sessionId": request.session_id,
-        "workspaceId": request.workspace_id,
-        "tool": provider,
-        "isReading": matches!(access, Access::Read),
-    });
-    if !matches!(access, Access::Read) {
-        let _ = app.emit(NEED_EVENT, payload);
-        return Err(refusal(provider, Refusal::Writing));
-    }
-    let (sender, receiver) = oneshot::channel::<bool>();
-    needs().waiting.insert(id.clone(), sender);
-    if let Err(error) = app.emit(NEED_EVENT, payload) {
-        needs().waiting.remove(&id);
-        return Err(error.to_string().into());
-    }
-    match answer_within(receiver, &id, HOLD).await {
-        Some(true) => Ok(()),
-        Some(false) => Err(refusal(provider, Refusal::Declined)),
-        None => Err(refusal(provider, late_refusal(&place))),
-    }
+    let app = app.clone();
+    hold_with(request, access, PATIENCE, move |event, payload| {
+        app.emit(event, payload).map_err(|error| error.to_string())
+    })
+    .await
 }
 
-fn settle(place: Place, ids: Vec<String>, is_connected: bool) {
+fn settle(place: Place, ids: Vec<String>, is_connected: bool) -> Vec<String> {
     let mut held = needs();
     held.late.remove(&place);
+    let mut settled: BTreeSet<String> = ids.into_iter().collect();
+    settled.extend(held.expired.remove(&place).unwrap_or_default());
+    settled.extend(
+        held.waiting
+            .iter()
+            .filter(|(_, (waiting, _))| *waiting == place)
+            .map(|(id, _)| id.clone()),
+    );
     if !is_connected {
         held.declined.insert(place);
     }
-    for id in ids {
-        if let Some(sender) = held.waiting.remove(&id) {
+    for id in &settled {
+        if let Some((_, sender)) = held.waiting.remove(id) {
             let _ = sender.send(is_connected);
         }
     }
+    settled.into_iter().collect()
 }
 
 #[tauri::command]
@@ -136,14 +235,25 @@ pub async fn tool_need_answer(
     ids: Vec<String>,
     is_connected: bool,
     app: AppHandle,
-) -> Result<(), String> {
-    let declined = json!({ "sessionId": &session_id, "tool": &tool });
-    settle((session_id, tool), ids, is_connected);
-    if is_connected {
-        return Ok(());
+) -> Result<Vec<String>, String> {
+    let settled = settle((session_id, tool), ids, is_connected);
+    app.emit(SETTLED_EVENT, json!({ "ids": &settled }))
+        .map_err(|error| error.to_string())?;
+    Ok(settled)
+}
+
+pub(super) async fn refuse_write<Output>(
+    first: Result<Output, String>,
+    missing: &str,
+    held: impl Future<Output = Result<(), BridgeError>>,
+) -> Result<Output, BridgeError> {
+    match first {
+        Err(error) if error == missing => {
+            held.await?;
+            Err(error.into())
+        }
+        other => other.map_err(BridgeError::from),
     }
-    app.emit(DECLINED_EVENT, declined)
-        .map_err(|error| error.to_string())
 }
 
 pub(super) async fn retry_after<Run, Held, Output>(
@@ -165,12 +275,53 @@ where
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use super::*;
 
-    fn waiting(id: &str) -> oneshot::Receiver<bool> {
-        let (sender, receiver) = oneshot::channel();
-        needs().waiting.insert(id.to_string(), sender);
-        receiver
+    const SHORT: Patience = Patience {
+        hold: Duration::from_millis(40),
+        grace: Duration::from_millis(40),
+    };
+
+    type Heard = Arc<Mutex<Vec<(&'static str, Value)>>>;
+
+    fn waiting(session: &str, id: &str) -> oneshot::Receiver<bool> {
+        register(&(session.into(), "linear".into()), id).expect("not declined")
+    }
+
+    fn request(session: &str) -> QueryRequest {
+        serde_json::from_value(json!({
+            "workspace_id": "harborline",
+            "session_id": session,
+            "provider": "linear",
+            "verb": "issue",
+        }))
+        .expect("a request")
+    }
+
+    fn hearing(
+        heard: &Heard,
+    ) -> impl Fn(&'static str, Value) -> Result<(), String> + Clone + Send + 'static {
+        let heard = heard.clone();
+        move |event, payload| {
+            heard.lock().expect("heard").push((event, payload));
+            Ok(())
+        }
+    }
+
+    fn ids_of(heard: &Heard, event: &str) -> Vec<String> {
+        heard
+            .lock()
+            .expect("heard")
+            .iter()
+            .filter(|(name, _)| *name == event)
+            .flat_map(|(_, payload)| match payload.get("ids") {
+                Some(Value::Array(ids)) => ids.clone(),
+                _ => vec![payload["id"].clone()],
+            })
+            .filter_map(|id| id.as_str().map(str::to_string))
+            .collect()
     }
 
     fn answer(session: &str, ids: &[&str], is_connected: bool) {
@@ -181,7 +332,7 @@ mod tests {
     #[test]
     fn an_answer_reaches_the_command_that_waits_and_only_once() {
         tauri::async_runtime::block_on(async {
-            let receiver = waiting("need-answer");
+            let receiver = waiting("session-answer", "need-answer");
             answer("session-answer", &["need-answer", "need-unknown"], true);
             answer("session-answer", &["need-answer"], true);
 
@@ -197,7 +348,7 @@ mod tests {
     #[test]
     fn a_person_who_goes_on_without_it_is_not_asked_again_in_that_session() {
         tauri::async_runtime::block_on(async {
-            let receiver = waiting("need-no");
+            let receiver = waiting("session-no", "need-no");
             answer("session-no", &["need-no"], false);
 
             assert_eq!(
@@ -217,7 +368,7 @@ mod tests {
     #[test]
     fn nobody_answers_and_the_command_ends_by_itself() {
         tauri::async_runtime::block_on(async {
-            let receiver = waiting("need-late");
+            let receiver = waiting("session-late", "need-late");
 
             let reply = answer_within(receiver, "need-late", Duration::from_millis(20)).await;
 
@@ -235,6 +386,121 @@ mod tests {
 
         assert_eq!(kinds, vec![true, true, true, false]);
         assert!(matches!(late_refusal(&place), Refusal::StillWaiting));
+    }
+
+    #[test]
+    fn a_no_answers_every_read_of_its_session_even_one_the_window_did_not_know() {
+        tauri::async_runtime::block_on(async {
+            let known = waiting("session-race", "race-known");
+            let unknown = waiting("session-race", "race-unknown");
+            let other = waiting("session-race-other", "race-other");
+
+            let settled = settle(
+                ("session-race".into(), "linear".into()),
+                vec!["race-known".into()],
+                false,
+            );
+
+            assert_eq!(settled, vec!["race-known", "race-unknown"]);
+            assert_eq!(known.await, Ok(false));
+            assert_eq!(unknown.await, Ok(false));
+            assert!(is_waiting("race-other"));
+            assert!(register(&("session-race".into(), "linear".into()), "race-after").is_none());
+            drop(other);
+            needs().waiting.remove("race-other");
+        });
+    }
+
+    #[test]
+    fn a_no_that_lands_while_the_card_is_on_its_way_takes_the_card_back() {
+        tauri::async_runtime::block_on(async {
+            let heard = Heard::default();
+            let hear = hearing(&heard);
+            let emit = move |event: &'static str, payload: Value| {
+                if event == NEED_EVENT {
+                    settle(("session-cross".into(), "linear".into()), Vec::new(), false);
+                }
+                hear(event, payload)
+            };
+
+            let held = hold_with(&request("session-cross"), Access::Read, SHORT, emit).await;
+
+            assert_eq!(
+                held.expect_err("declined").code.as_deref(),
+                Some(TOOL_NOT_CONNECTED)
+            );
+            assert_eq!(ids_of(&heard, NEED_EVENT), ids_of(&heard, SETTLED_EVENT));
+        });
+    }
+
+    #[test]
+    fn every_window_hears_when_a_read_that_ran_out_does_not_come_back() {
+        tauri::async_runtime::block_on(async {
+            let heard = Heard::default();
+            let asked = request("session-gone");
+
+            let held = hold_with(&asked, Access::Read, SHORT, hearing(&heard)).await;
+
+            assert!(held
+                .expect_err("late")
+                .message
+                .contains("Run the same command"));
+            assert!(ids_of(&heard, SETTLED_EVENT).is_empty());
+            tokio::time::sleep(SHORT.grace * 5).await;
+            assert_eq!(ids_of(&heard, SETTLED_EVENT), ids_of(&heard, NEED_EVENT));
+        });
+    }
+
+    #[test]
+    fn a_read_that_comes_back_replaces_its_old_id_after_the_new_one() {
+        tauri::async_runtime::block_on(async {
+            let heard = Heard::default();
+            let asked = request("session-again");
+            let slow = Patience {
+                grace: Duration::from_secs(5),
+                ..SHORT
+            };
+            let _ = hold_with(&asked, Access::Read, slow, hearing(&heard)).await;
+            let _ = hold_with(&asked, Access::Read, slow, hearing(&heard)).await;
+
+            let events: Vec<&str> = heard
+                .lock()
+                .expect("heard")
+                .iter()
+                .map(|(name, _)| *name)
+                .collect();
+            assert_eq!(events, vec![NEED_EVENT, NEED_EVENT, SETTLED_EVENT]);
+            assert_eq!(
+                ids_of(&heard, SETTLED_EVENT)[0],
+                ids_of(&heard, NEED_EVENT)[0]
+            );
+        });
+    }
+
+    #[test]
+    fn a_write_shows_the_card_and_never_waits_nor_runs_again() {
+        tauri::async_runtime::block_on(async {
+            let heard = Heard::default();
+            let asked = request("session-write");
+            let held = hold_with(&asked, Access::Write, PATIENCE, hearing(&heard));
+
+            let refused = refuse_write(
+                Err::<Value, String>("no account".into()),
+                "no account",
+                held,
+            )
+            .await;
+
+            let error = refused.expect_err("no account");
+            assert_eq!(error.code.as_deref(), Some(TOOL_NOT_CONNECTED));
+            assert!(error.message.contains("Nothing was sent"));
+            assert_eq!(heard.lock().expect("heard")[0].1["isReading"], false);
+
+            let other = refuse_write(Err::<Value, String>("422".into()), "no account", async {
+                panic!("asked for an account that is there")
+            });
+            assert_eq!(other.await.expect_err("422").message, "422");
+        });
     }
 
     #[test]

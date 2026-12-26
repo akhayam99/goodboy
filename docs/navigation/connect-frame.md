@@ -135,6 +135,18 @@ button comes back and the person presses it.
 | A push that GitHub refuses for `workflow`           | `PushRightNotice`, `missingPushRightOf`                              | the person pushes again                                     |
 | A Slack reply without `chat:write`                  | `SlackDraftCard`                                                     | the person sends again                                      |
 
+A key goes only to a host the person has finished writing. An address that is empty,
+broken or still being typed blocks the page and the check (`useHostField`). A saved
+GitLab account that doesn't say its server asks for it.
+
+A save names the account it replaces (`expectedId`). When the workspace points to
+another account by then, nothing is written and the frame says so
+(`AccountChangedError`). A Bitbucket account saved with an email keeps signing with
+it. Only a pasted token goes alone.
+
+When the answer to an agent doesn't arrive, the card stays with **Retry**. It sends the
+answer again, never the key.
+
 Several agents of a chat that miss the same tool share one card (`toolNeeds` in
 the store, `addToolNeed`). **Go on without it** answers them all and asks no more in
 that session. A window that didn't connect the tool drops the card too.

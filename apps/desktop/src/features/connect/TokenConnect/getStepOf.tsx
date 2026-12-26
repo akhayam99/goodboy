@@ -18,6 +18,7 @@ type Params<P extends ConnectProof> = {
   readonly address: ReactNode;
   readonly saved: ReactNode;
   readonly isSaved: boolean;
+  readonly canOpen: boolean;
   readonly onOpen: () => void;
   readonly onHave: () => void;
 };
@@ -32,6 +33,7 @@ export const getStepOf = <P extends ConnectProof>({
   address,
   saved,
   isSaved,
+  canOpen,
   onOpen,
   onHave,
 }: Params<P>): ConnectStep => {
@@ -44,7 +46,7 @@ export const getStepOf = <P extends ConnectProof>({
     };
   }
   if (phase.kind !== 'open') {
-    const canOpenAgain = phase.kind === 'paste' || phase.kind === 'foreign';
+    const canOpenAgain = canOpen && (phase.kind === 'paste' || phase.kind === 'foreign');
     return {
       id: 'get',
       status: 'done',
@@ -64,7 +66,7 @@ export const getStepOf = <P extends ConnectProof>({
         {address}
         {rights.length === 0 ? null : <ConnectRights rights={rights} canCopy={canCopyRights} />}
         <div className="flex min-w-0 flex-wrap items-center gap-tight">
-          <OpenPageButton label={words.openLabel} onOpen={onOpen} />
+          <OpenPageButton label={words.openLabel} canOpen={canOpen} onOpen={onOpen} />
           <Button size="sm" variant="quiet" onClick={onHave}>
             I have a {words.noun}
           </Button>
