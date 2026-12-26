@@ -5,7 +5,7 @@
 > **Not for** which model Auto picks ([routing.md](routing.md)) or how the picker
 > groups models ([model-picker.md](../model-picker.md)).
 
-This page shows how to ship or retire a model and where a price, an effort level or a CLI version floor lives. These pages do not list models. The models, their context window, cost tier and
+This page shows how to ship or retire a model, and where a price, an effort level or a CLI version floor lives. The models, their context window, cost tier and
 effort ladder live in `packages/core/src/providers/capabilities.ts` and each
 provider's `catalog.ts`. Folders are named after the CLI, not the provider id, so
 the anthropic catalog is `providers/claude/catalog.ts`.
@@ -136,7 +136,7 @@ the anthropic catalog is `providers/claude/catalog.ts`.
   default and out of Auto. The GPT-5.6 rows stay as they were, because a model
   missing from a vendor page is not proof that its slug stopped running
 - A model the signed-in CLI lists and the catalog does not know reaches the
-  picker through Test connection (see Listed models)
+  picker through **Check again** (see [Listed models](#listed-models))
 
 ### Cheap model
 
@@ -240,39 +240,8 @@ Gemini 3.6, 3.7 and 3.8 Flash bill 0.75/3.75 per Mtok (cached 0.075) until
 December 31, 2026 and 1.50/7.50 (cached 0.15) from January 1, 2027, both in
 `gemini/cost.ts`. No test depends on the date of the day.
 
-Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
-
-- Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
-  date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
-  back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
-  `costCoverage` reads the same key (`claudePriceOf`), so a priced alias counts
-  as measured
-
-### Cache writes
-
-`priceLevels.ts` bills a cache write at 1.25 times the input rate. Claude has a
-second rate: a write kept for one hour bills at 2 times
-(`ONE_HOUR_CACHE_WRITE_FACTOR` in `claude/cost.ts`).
-
-- `longCacheWriteTokensOf` reads
-  `usage.cache_creation.ephemeral_1h_input_tokens` from a stream result, from each
-  assistant message and from a background task's answer. It travels as
-  `longCacheWriteInputTokens`
-- Only that part bills at the one hour rate, capped at the write total. A usage
-  with no split bills every write at 1.25 times
-- Every other provider bills every write at 1.25 times, split or not
-- A telemetry row keeps the price worked out when it was recorded. A later rate
-  change moves no saved amount
-
-### Gemini price dates
-
-Gemini 3.6, 3.7 and 3.8 Flash bill 0.75/3.75 per Mtok (cached 0.075) in
-`gemini/cost.ts` until December 31, 2026. Google lists 1.50/7.50 (cached 0.15)
-from January 1, 2027, so move the three rows then. `priceSources.test.ts` turns
-red on that day so the move cannot be forgotten.
-
 Gemini 4 Carbon carries 4/20 (cached 0.20), the rate Google lists from December
-1, 2026, not the lower launch rate that ends the day before.
+1, 2026, and not the lower launch rate that ended the day before.
 
 ### Prices by prompt size
 
@@ -335,8 +304,8 @@ and counts cached tokens.
    `planTurnFallback`). An entry is live only for the signed-in account and
    while the plan it was learned on is still the plan (`selectRefusedModels`).
    It has no timer: an entry ends on a plan change (`clearModelsOfOtherPlan`
-   runs on every probe), an account change, an accepted run or a passed **Test
-   connection** (`clearRefusedModels`), so the next run asks the provider again
+   runs on every probe), an account change, an accepted run or a passed **Check
+   again** (`clearRefusedModels`), so the next run asks the provider again
 5. An accepted run on the model clears the entry in `finalizeTurnStream`
 
 `classifyProviderError` reads a refusal only from text a CLI printed:
@@ -355,7 +324,7 @@ account`
   real error subtype, then `result` (`aux-output.ts`), so the user sees the
   provider's reason and never the word `success`
 
-Four CLIs list models and one prints its list in help text. **Test connection**
+Four CLIs list models and one prints its list in help text. **Check again**
 (`provider_test_connection`, `test_connection.rs`) returns the ids of
 `cursor-agent models`, `agy models`, `opencode models` (only `opencode/` ids) and
 the `model` block of `copilot help config`. `learnListedModels` marks every

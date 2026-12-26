@@ -497,7 +497,7 @@
         },
         {
           "title": "Settings",
-          "text": "Settings has a Meetings group with two rows.",
+          "text": "Settings has a Meetings group for the call prompt, the speech model, the transcription language and your transcripts.",
           "group": "Meetings",
           "also": "settings"
         },

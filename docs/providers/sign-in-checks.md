@@ -21,7 +21,7 @@ equal (ids, order, binaries).
   `hasAccountModelList` and `canFollowRules`. A flag exists only when code branches on it, and a test per flag pins its
   value
 
-Never compare with a provider id (`=== 'cursor'`): add a flag and read it.
+Add a flag and read it instead of comparing with a provider id (`=== 'cursor'`).
 `provider-id-comparisons.test.ts` counts the comparisons left, and the count only
 falls. A new provider follows [add-a-provider](../recipes/add-a-provider.md).
 
@@ -206,7 +206,7 @@ Pinned by `providerHealth.test.ts`:
 - A run refused for authentication adds a refusal (`feedAuthRefusal`, from the
   stream and `recoverTurnFailure`, once per run). Three in 10 minutes open the
   breaker. A good run or a new sign-in closes it; a good probe does not, because
-  the probe said "connected" for 95 Cursor runs that were all refused
+  a probe can answer "connected" while every run is refused
 
 `connectionOfHealth` derives `ProviderConnectionState`, so readers of
 `connection === 'connected'` keep working. `cannot_check` reads as `connected`
