@@ -372,6 +372,7 @@ export * from './queries/artifact-orphan';
 export * from './queries/session-branch-mark';
 export * from './queries/worktree-root';
 export { insertSessionEvent, listSessionEvents } from './queries/session-event';
+export { listWorkspaceTrace, type WorkspaceTraceEntry } from './queries/workspace-trace';
 export {
   listProviderCredentials,
   insertProviderCredential,

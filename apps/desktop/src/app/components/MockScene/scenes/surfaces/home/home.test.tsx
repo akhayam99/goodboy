@@ -24,7 +24,25 @@ import { HOME_PLACE_SCENES } from './home';
 
 const WAIT = { timeout: 15_000 };
 
-const HOME_NEXT_UP = HOME_PLACE_SCENES['home-next-up'];
+type ShowParams = {
+  readonly id: keyof typeof HOME_PLACE_SCENES;
+};
+
+const show = ({ id }: ShowParams) => {
+  const Scene = HOME_PLACE_SCENES[id];
+  return render(
+    <ToastProvider>
+      <Scene />
+    </ToastProvider>,
+  );
+};
+
+const says = (sentence: string): Promise<void> =>
+  waitFor(
+    () =>
+      expect(document.querySelector('[data-home-sentence]')?.textContent).toBe(`Home. ${sentence}`),
+    WAIT,
+  );
 
 beforeAll(async () => {
   installFakeResizeObserver();
@@ -52,83 +70,32 @@ afterEach(async () => {
   ]);
 });
 
-describe('the Home place scenes', () => {
-  it.each(Object.entries(HOME_PLACE_SCENES).filter(([id]) => id.startsWith('home-place')))(
-    'shows Home with no rail door in %s, with its page guide button and no usage or spend card',
-    async (_id, Scene) => {
-      render(
-        <ToastProvider>
-          <Scene />
-        </ToastProvider>,
-      );
+describe('the Home scenes', () => {
+  it('shows a full day: what waits, what works, what comes and what happened', async () => {
+    show({ id: 'home-full' });
 
-      await screen.findByRole('heading', { name: 'Home' }, WAIT);
-
-      expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
-      await waitFor(() =>
-        expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull(),
-      );
-      expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
-      await screen.findByRole('button', { name: 'Connect a calendar' }, WAIT);
-      expect(document.querySelector('[data-home-widget="branchesToClean"]')).not.toBeNull();
-      expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
-      screen.getByRole('button', { name: 'Help' });
-      expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
-      expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
-    },
-  );
-
-  it('shows the Next meetings card with the next meeting when a calendar is connected', async () => {
-    render(
-      <ToastProvider>
-        <HOME_NEXT_UP />
-      </ToastProvider>,
-    );
-
-    const card = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-home-widget="nextUp"]');
-      expect(found?.textContent).toContain('Northwind sync: payments-api rollout');
-      return found;
+    await says('Two things wait for you, two sessions are at work.');
+    expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
+    screen.getByRole('button', { name: 'Help' });
+    const work = screen.getByRole('region', { name: 'At work' });
+    expect(within(work).getAllByRole('listitem')).toHaveLength(2);
+    const later = await screen.findByRole('region', { name: /^(Later today|Tomorrow)$/ }, WAIT);
+    expect(within(later).getAllByRole('listitem').length).toBeGreaterThan(0);
+    const trace = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-home-trace]');
+      expect(found).not.toBeNull();
+      return found ?? document.body;
     }, WAIT);
-    expect(card?.textContent).toContain('Next meetings');
+    expect(trace.textContent).toContain('Weekly dependency sweep');
+  });
+
+  it('counts what waits the same as the Board', async () => {
+    show({ id: 'home-crowd' });
+    await says('Nine things wait for you, six sessions are at work.');
     expect(
-      within(card ?? document.body).getAllByRole('button', { name: /^Join call for / }).length,
-    ).toBeGreaterThan(0);
-  });
-
-  it('counts what needs you once: the hero, the badge and the rows agree', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
-
-    await waitFor(() =>
-      expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull(),
-    );
-    const card = document.querySelector('[data-home-widget="needsYou"]') ?? document.body;
-    const rows = card.querySelectorAll('li').length;
-    const finish = document.querySelector('[data-home-widget="sessionsToFinish"]');
-
-    expect(card.querySelector('[data-count-badge]')?.textContent).toBe(String(rows));
-    expect(finish?.textContent).toContain(`${rows} need you`);
-  });
-
-  it('puts every session in the same bucket as the Board', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
-    await waitFor(() =>
-      expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).not.toBeNull(),
-    );
-    const legend =
-      document.querySelector('[data-home-widget="sessionsToFinish"]')?.textContent ?? '';
-    const home = (word: string): number =>
-      Number(new RegExp(`(\\d+) ${word}`).exec(legend)?.[1] ?? 0);
+      within(screen.getByRole('list', { name: 'Next in line' })).getAllByRole('listitem'),
+    ).toHaveLength(4);
+    screen.getByRole('button', { name: '4 more on the Board' });
     cleanup();
 
     render(
@@ -136,42 +103,63 @@ describe('the Home place scenes', () => {
         <WorkspaceBoard workspaceId={WORKSPACE_ID} />
       </ToastProvider>,
     );
-    await waitFor(() => expect(document.querySelector('[data-lane="running"]')).not.toBeNull());
-    const lane = (key: string): number =>
-      document.querySelectorAll(`[data-lane="${key}"] [data-select-id]`).length;
 
-    expect(home('running')).toBe(lane('running'));
-    expect(home('in review')).toBe(lane('review'));
-    expect(home('open')).toBe(lane('building'));
-    expect(home('need you')).toBe(document.querySelectorAll('[data-needs-you-card]').length);
+    await waitFor(
+      () => expect(document.querySelectorAll('[data-needs-you-card]')).toHaveLength(9),
+      WAIT,
+    );
+    expect(document.querySelectorAll('[data-lane="running"] [data-select-id]')).toHaveLength(6);
   });
 
-  it('draws a busy Home from its saved layout, with the rest under Hidden and a handle on each card', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
+  it('turns a quiet day into the start of the next thing', async () => {
+    show({ id: 'home-quiet' });
 
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Customize' }, WAIT));
-    await screen.findByRole('button', { name: 'Show long running' }, WAIT);
-    screen.getByRole('button', { name: 'Show spend' });
-    const cells = document.querySelectorAll('[data-home-cell]');
-    expect(cells.length).toBeGreaterThanOrEqual(4);
-    expect(document.querySelectorAll('[data-widget-grip]')).toHaveLength(cells.length);
-    expect(document.querySelectorAll('[data-widget-resize]').length).toBeGreaterThan(0);
+    await says('Nothing needs you now.');
+    const start = screen.getByRole('region', { name: 'Start the next thing' });
+    within(start).getByRole('button', { name: /^Go back to / });
+    within(start).getByRole('button', { name: /^Open HBL-409/ });
   });
 
-  it('opens the name menu on the busy Home with Home and Impact doors and no Workflows row', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
+  it('asks one question on the first day', async () => {
+    show({ id: 'home-first' });
 
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
+    await says('What should get done first?');
+    expect(document.querySelector('[data-home-trace]')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'At work' })).toBeNull();
+  });
+
+  it('says when an agent can work again, and keeps what waits beside it', async () => {
+    show({ id: 'home-limit' });
+
+    await waitFor(
+      () =>
+        expect(document.querySelector('[data-home-sentence]')?.textContent).toMatch(
+          /^Home\. No agent can work until .+\. Two things wait for you\.$/,
+        ),
+      WAIT,
     );
+    expect(
+      within(screen.getByRole('list', { name: 'When each account is back' })).getAllByRole(
+        'listitem',
+      ),
+    ).toHaveLength(5);
+    fireEvent.click(
+      within(screen.getByRole('list', { name: 'Next in line' })).getAllByRole('button')[0] ??
+        document.body,
+    );
+    await waitFor(() =>
+      expect(document.querySelector('[data-session-need="question"]')).not.toBeNull(),
+    );
+  });
+
+  it('offers a calendar where the day would be', async () => {
+    show({ id: 'home-no-calendar' });
+
+    await screen.findByRole('button', { name: 'Connect a calendar' }, WAIT);
+  });
+
+  it('opens the name menu with Home and Impact doors and no Workflows row', async () => {
+    show({ id: 'home-full' });
 
     fireEvent.click(await screen.findByRole('button', { name: /Switch workspace/ }, WAIT));
     await screen.findByLabelText('Open Workspace', undefined, WAIT);
