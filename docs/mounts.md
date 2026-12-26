@@ -223,6 +223,10 @@ A writer lease is re-entrant for the holder that has the token: it is granted
 again even while another attempt waits in the queue, and the queue keeps its
 order.
 
+Only the queue of fixes stands in line (`isInLine`, `drainResolveQueue`). Everybody
+else asks once: a refused Apply, push or commit leaves nothing behind, also when its
+window reloads or closes. A place in line ends three minutes after the last question.
+
 ## Git later
 
 A plain folder gets git only when you ask, or when git shows up by itself.

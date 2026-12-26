@@ -199,3 +199,70 @@ fn undo_puts_the_files_back_as_open_changes_and_refuses_once_it_is_online_or_not
     assert_eq!(status(&root), before);
     assert_eq!(undo(), UndoCommitOutcome::BranchMoved);
 }
+
+#[test]
+fn lists_the_open_files_when_a_folder_became_a_file() {
+    let root = repo("folder-to-file");
+    std::fs::create_dir_all(root.join("config")).unwrap();
+    std::fs::write(root.join("config/rates.ts"), "one\n").unwrap();
+    git_ok(&root, &["add", "."]);
+    git_ok(&root, &["commit", "-m", "config"]);
+    std::fs::remove_dir_all(root.join("config")).unwrap();
+    std::fs::write(root.join("config"), "one file now\n").unwrap();
+
+    let open = uncommitted_files(&root).map(|open| open.files.len());
+
+    assert_eq!(open.map_err(|error| error.to_string()), Ok(2));
+}
+
+fn nested(root: &Path, name: &str) -> PathBuf {
+    let inner = root.join(name);
+    std::fs::create_dir_all(&inner).unwrap();
+    git_ok(&inner, &["init", "-b", "main"]);
+    git_ok(&inner, &["config", "user.email", "robin@example.com"]);
+    git_ok(&inner, &["config", "user.name", "Robin Hale"]);
+    git_ok(&inner, &["config", "commit.gpgsign", "false"]);
+    std::fs::write(inner.join("relay.ts"), "one\n").unwrap();
+    git_ok(&inner, &["add", "."]);
+    git_ok(&inner, &["commit", "-m", "one"]);
+    inner
+}
+
+#[test]
+fn commits_no_submodule_that_moved_after_the_list_was_read() {
+    let root = repo("submodule");
+    let inner = nested(&root, "notify-relay");
+    git_ok(&root, &["add", "notify-relay"]);
+    git_ok(&root, &["commit", "-m", "submodule"]);
+    git_ok(&inner, &["commit", "--allow-empty", "-m", "seen"]);
+    let args = args_for(&root, &["notify-relay"]);
+    git_ok(&inner, &["commit", "--allow-empty", "-m", "never seen"]);
+
+    let done = commit_files(&args).unwrap();
+
+    assert!(
+        matches!(done, CommitFilesOutcome::FilesChanged { .. }),
+        "{done:?}"
+    );
+}
+
+#[test]
+fn an_undo_that_fails_leaves_the_commit_in_place() {
+    let root = repo("undo-lock");
+    std::fs::write(root.join("ledger.ts"), "two\n").unwrap();
+    let CommitFilesOutcome::Committed { sha } =
+        commit_files(&args_for(&root, &["ledger.ts"])).unwrap()
+    else {
+        panic!("not committed");
+    };
+    std::fs::write(root.join(".git/index.lock"), "").unwrap();
+
+    let undone = undo_commit(&UndoCommitArgs {
+        worktree_path: root.to_string_lossy().into_owned(),
+        branch: "hl/fix".into(),
+        sha: sha.clone(),
+    });
+
+    assert!(undone.is_err());
+    assert_eq!(git_ok(&root, &["rev-parse", "HEAD"]), sha);
+}

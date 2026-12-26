@@ -1,7 +1,6 @@
 use super::error::WorktreeError;
 use crate::worktree_writer::{
-    acquire_lease, cancel_lease, emit_lease_event, release_lease, RunLeaseGuard,
-    WriterLeaseRegistry,
+    acquire_lease, emit_lease_event, release_lease, RunLeaseGuard, WriterLeaseRegistry,
 };
 use serde::Serialize;
 use tauri::AppHandle;
@@ -22,7 +21,6 @@ pub(super) fn write_alone<T>(
 ) -> Result<PersonWrite<T>, WorktreeError> {
     let lease = acquire_lease(registry, path, holder, None);
     let Some(token) = lease.token.as_deref().filter(|_| lease.is_granted) else {
-        cancel_lease(registry, path, holder);
         return Ok(PersonWrite::Busy {
             holder: lease.holder.or_else(|| lease.waiting.first().cloned()),
         });

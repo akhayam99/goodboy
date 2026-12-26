@@ -24,7 +24,8 @@ export type FileRestoreOutcome =
   | { readonly kind: 'sameAlready' }
   | { readonly kind: 'changedSince' }
   | { readonly kind: 'branchMoved' }
-  | { readonly kind: 'midOperation' };
+  | { readonly kind: 'midOperation' }
+  | { readonly kind: 'folderReplaced' };
 
 export const restoreFile = ({
   worktreePath,

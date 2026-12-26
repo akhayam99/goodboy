@@ -175,12 +175,14 @@ its Undo, Restore a file and its Undo. The commands live in
   every run that can write (`isFolderWriter` at the spawn), and `write_alone` asks it
   after it has the lease. Applying a fix asks it too. The record is in the app, not in a
   window, so it knows an agent of another window and one that started a moment ago.
-- An agent that starts while a press still writes waits for it, at most two minutes.
+- An agent that starts while a press still writes waits for it, at most two minutes. A
+  stop in that time holds (`SpawningRuns`): the run never starts, whichever window asked.
 - The store asks first, in `writeInFolder` (`store/slices/folder-writes/`), so the
   refusal comes at once. It throws `FolderBusyError` with the agent, and every place that
   shows it offers **Stop**. An agent whose turn ended or that works in a copy never counts.
 - The caller names the folder, the branch and the commit it saw. Each act checks them
   again right before it writes, and a merge, a rebase or a file in conflict stops it.
+- Restore refuses when a link or a file stands where a folder of the path was.
 - Goodboy builds some commits without `git commit`: a fix that lands and the commits of
   a rewriter. `signed_commit.rs` signs them when `commit.gpgSign` is on. A fix that cannot
   be signed stays in the files with the reason, and a rewrite is refused.
@@ -205,6 +207,15 @@ its Undo, Restore a file and its Undo. The commands live in
 
 Tests on real repositories sit beside each file, with a second window and an agent at
 work in `person_write/tests.rs`.
+
+## A folder is deleted only when nothing is lost
+
+Every delete of a worktree goes through `validate_removal_with` (`worktree/remove.rs`):
+the clean up after a merge, Delete folder and branch, archive, unmount and the folder
+list of Workspace. It keeps the folder when its commit is on no branch, no tag and no
+online branch (`holds_commits_on_no_branch_with`), also after a confirmed delete. The
+backups under `refs/goodboy` do not count, they expire. It also asks the lease and the
+record of agents at work (`is_folder_held`).
 
 ## Diff file sides
 

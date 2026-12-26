@@ -128,15 +128,21 @@ const tokenKey = ({ path, holder }: WorktreeWriterParams): string => `${path}\x0
 export const holdsWorktreeWriter = ({ path, holder }: WorktreeWriterParams): boolean =>
   grantedTokens.has(tokenKey({ path, holder }));
 
+type AcquireWriterParams = WorktreeWriterParams & {
+  readonly isInLine?: boolean;
+};
+
 export const acquireWorktreeWriter = async ({
   path,
   holder,
-}: WorktreeWriterParams): Promise<WorktreeWriterLease> => {
+  isInLine = false,
+}: AcquireWriterParams): Promise<WorktreeWriterLease> => {
   const key = tokenKey({ path, holder });
   const lease = await invokeCommand<WorktreeWriterLease>('worktree_writer_acquire', {
     path,
     holder,
     token: grantedTokens.get(key) ?? null,
+    ...(isInLine && { isInLine }),
   }).catch(() => deniedLease({ path, holder }));
   if (lease.isGranted && lease.token !== null) {
     grantedTokens.set(key, lease.token);

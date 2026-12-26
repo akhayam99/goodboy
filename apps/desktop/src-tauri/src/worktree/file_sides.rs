@@ -51,7 +51,11 @@ pub(super) fn confined_path(root: &Path, path: &str) -> Result<String, WorktreeE
                     });
                 }
             }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+                ) => {}
             Err(error) => return Err(error.into()),
         }
     }

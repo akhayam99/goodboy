@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::util::lock_or_recover;
-use crate::worktree_writer::{lease_status, WriterLeaseRegistry};
+use crate::worktree_writer::{live_holder, WriterLeaseRegistry};
 
 const PERSON_HOLDERS: [&str; 2] = ["person-", "accept:"];
 const POLL: Duration = Duration::from_millis(50);
@@ -17,6 +17,10 @@ struct FolderRun {
 
 #[derive(Default, Clone)]
 pub struct FolderRuns(Arc<Mutex<HashMap<String, FolderRun>>>);
+
+fn is_git_folder(path: &Path) -> bool {
+    path.components().any(|part| part.as_os_str() == ".git")
+}
 
 pub fn folder_root(path: &str) -> PathBuf {
     let own = std::fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
@@ -33,7 +37,11 @@ impl FolderRuns {
             run_id.to_string(),
             FolderRun {
                 agent_id: agent_id.map(str::to_string),
-                folders: folders.iter().map(|folder| folder_root(folder)).collect(),
+                folders: folders
+                    .iter()
+                    .filter(|folder| !is_git_folder(Path::new(folder)))
+                    .map(|folder| folder_root(folder))
+                    .collect(),
             },
         );
     }
@@ -49,25 +57,40 @@ impl FolderRuns {
 }
 
 fn is_person_at_work(leases: &WriterLeaseRegistry, folder: &str) -> bool {
-    let status = lease_status(leases, folder);
-    !status.has_exited
-        && status
-            .holder
-            .is_some_and(|holder| PERSON_HOLDERS.iter().any(|kind| holder.starts_with(kind)))
+    live_holder(leases, folder)
+        .is_some_and(|holder| PERSON_HOLDERS.iter().any(|kind| holder.starts_with(kind)))
 }
 
-pub fn wait_for_person(leases: &WriterLeaseRegistry, folders: &[&str], limit: Duration) -> bool {
+#[derive(Debug, PartialEq, Eq)]
+pub enum Waited {
+    Free,
+    Stopped,
+    TooLong,
+}
+
+pub fn wait_for_person(
+    leases: &WriterLeaseRegistry,
+    folders: &[&str],
+    limit: Duration,
+    is_stopped: impl Fn() -> bool,
+) -> Waited {
     let started = Instant::now();
     while folders
         .iter()
         .any(|folder| is_person_at_work(leases, folder))
     {
+        if is_stopped() {
+            return Waited::Stopped;
+        }
         if started.elapsed() >= limit {
-            return false;
+            return Waited::TooLong;
         }
         std::thread::sleep(POLL);
     }
-    true
+    match is_stopped() {
+        true => Waited::Stopped,
+        false => Waited::Free,
+    }
 }
 
 #[cfg(test)]

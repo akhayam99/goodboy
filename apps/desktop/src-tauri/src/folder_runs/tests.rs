@@ -1,4 +1,4 @@
-use super::{wait_for_person, FolderRuns};
+use super::{wait_for_person, FolderRuns, Waited};
 use crate::worktree_writer::{acquire_lease, release_lease, WriterLeases};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -62,7 +62,15 @@ fn an_agent_waits_out_a_write_of_the_person_and_only_that() {
     let short = Duration::from_millis(120);
     let lease = acquire_lease(&leases, &root, "person-commit", None);
 
-    assert!(!wait_for_person(&leases, &[&root], short));
+    let go_on = || false;
+    assert_eq!(
+        wait_for_person(&leases, &[&root], short, go_on),
+        Waited::TooLong
+    );
+    assert_eq!(
+        wait_for_person(&leases, &[&root], short, || true),
+        Waited::Stopped
+    );
 
     let later = std::sync::Arc::clone(&leases);
     let path = root.clone();
@@ -70,9 +78,33 @@ fn an_agent_waits_out_a_write_of_the_person_and_only_that() {
         std::thread::sleep(Duration::from_millis(150));
         release_lease(&later, &path, "person-commit", lease.token.as_deref());
     });
-    assert!(wait_for_person(&leases, &[&root], Duration::from_secs(20)));
+    assert_eq!(
+        wait_for_person(&leases, &[&root], Duration::from_secs(20), go_on),
+        Waited::Free
+    );
     release.join().unwrap();
 
     acquire_lease(&leases, &root, "agent-2", None);
-    assert!(wait_for_person(&leases, &[&root], short));
+    assert_eq!(
+        wait_for_person(&leases, &[&root], short, go_on),
+        Waited::Free
+    );
+}
+
+#[test]
+fn a_fix_made_in_a_copy_does_not_hold_the_main_checkout() {
+    let root = folder("main");
+    let copy = folder("copy");
+    let git_dir = root.join(".git/worktrees/copy");
+    let objects = root.join(".git/objects");
+    std::fs::create_dir_all(&git_dir).unwrap();
+    std::fs::create_dir_all(&objects).unwrap();
+    let runs = FolderRuns::default();
+    runs.hold(
+        "run-1",
+        Some("resolver-1"),
+        &[&text(copy), &text(git_dir), &text(objects)],
+    );
+
+    assert_eq!(runs.writer_in(&text(root), |_| true), None);
 }

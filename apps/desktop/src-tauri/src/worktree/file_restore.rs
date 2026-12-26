@@ -32,6 +32,7 @@ pub enum FileRestoreOutcome {
     ChangedSince,
     BranchMoved,
     MidOperation,
+    FolderReplaced,
 }
 
 #[derive(Debug, Deserialize)]
@@ -92,6 +93,15 @@ fn root_of(path: &str) -> Result<PathBuf, WorktreeError> {
     Path::new(path)
         .canonicalize()
         .map_err(|_| WorktreeError::RepoNotFound(path.to_string()))
+}
+
+fn is_folder_replaced(root: &Path, rel: &str) -> bool {
+    Path::new(rel)
+        .ancestors()
+        .skip(1)
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .filter_map(|parent| std::fs::symlink_metadata(root.join(parent)).ok())
+        .any(|found| !found.is_dir())
 }
 
 fn version_on_disk(root: &Path, rel: &str) -> Result<Option<FileVersion>, WorktreeError> {
@@ -183,6 +193,9 @@ fn replace(
 pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
     let root = root_of(&args.worktree_path)?;
     let rel = confined_path(&root, &args.path)?;
+    if is_folder_replaced(&root, &rel) {
+        return Ok(FileRestoreOutcome::FolderReplaced);
+    }
     if is_mid_operation(&root)? {
         return Ok(FileRestoreOutcome::MidOperation);
     }
@@ -199,6 +212,9 @@ pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome,
 pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome, WorktreeError> {
     let root = root_of(&args.worktree_path)?;
     let rel = confined_path(&root, &args.path)?;
+    if is_folder_replaced(&root, &rel) {
+        return Ok(FileRestoreOutcome::FolderReplaced);
+    }
     if is_mid_operation(&root)? {
         return Ok(FileRestoreOutcome::MidOperation);
     }

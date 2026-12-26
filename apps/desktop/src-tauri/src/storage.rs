@@ -230,13 +230,14 @@ fn folder_facts_blocking(
 
 #[tauri::command]
 pub async fn worktree_folder_facts(
+    app: tauri::AppHandle,
     leases: tauri::State<'_, crate::worktree_writer::WriterLeases>,
     requests: Vec<FolderFactsRequest>,
 ) -> Result<Vec<WorktreeFolderFacts>, WorktreeError> {
     let registry = leases.0.clone();
     tauri::async_runtime::spawn_blocking(move || {
         folder_facts_blocking(requests, &mut |target| {
-            crate::worktree_writer::is_lease_live(&registry, target.to_string_lossy().as_ref())
+            crate::turn::is_folder_held(&app, &registry, target)
         })
     })
     .await

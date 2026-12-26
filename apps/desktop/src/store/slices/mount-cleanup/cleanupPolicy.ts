@@ -10,6 +10,7 @@ import type {
 } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { terminalsInFolder } from '../../../features/terminal/terminalsInFolder';
+import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { removeWorktreeChecked } from '../../../features/worktree/worktree';
 import type { AppState } from '../../types';
@@ -138,8 +139,13 @@ type RemovalReasonParams = {
   readonly reasons: ReadonlyArray<WorktreeRemovalReason>;
 };
 
+const REASON_WORDS: Readonly<Partial<Record<WorktreeRemovalReason, string>>> = {
+  'ignored-files': IGNORED_FILES_REASON,
+  'commits-on-no-branch': COMMITS_ON_NO_BRANCH_REASON,
+};
+
 const removalReasonOf = ({ reasons }: RemovalReasonParams): string =>
-  reasons.map((reason) => (reason === 'ignored-files' ? IGNORED_FILES_REASON : reason)).join(', ');
+  reasons.map((reason) => REASON_WORDS[reason] ?? reason).join(', ');
 
 export const cleanupMountDirectory = async ({
   get,

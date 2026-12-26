@@ -1,6 +1,8 @@
 use super::{write_alone, PersonWrite};
 use crate::worktree::error::WorktreeError;
-use crate::worktree_writer::{acquire_lease, lease_status, release_lease, WriterLeases};
+use crate::worktree_writer::{
+    acquire_lease, acquire_write_set, lease_status, release_lease, WriterLeases,
+};
 use std::cell::Cell;
 
 fn folder(name: &str) -> String {
@@ -107,4 +109,47 @@ fn an_ordinary_agent_that_took_no_lease_stops_the_write_too_and_the_folder_is_gi
     );
     assert!(!was_run.get(), "the folder was written under the agent");
     assert!(lease_status(&registry, &path).holder.is_none());
+}
+
+#[test]
+fn who_asks_once_and_is_refused_never_stands_in_line() {
+    let registry = WriterLeases::new().0;
+    let path = folder("dead-waiter");
+    let first = write_alone(
+        &registry,
+        &path,
+        "person-commit",
+        || None,
+        || {
+            assert!(!acquire_lease(&registry, &path, "accept:candidate-1", None).is_granted);
+            Ok(1)
+        },
+    )
+    .unwrap();
+    assert_eq!(first, PersonWrite::Done { outcome: 1 });
+
+    assert_eq!(
+        write_alone(&registry, &path, "person-commit", || None, || Ok(2)).unwrap(),
+        PersonWrite::Done { outcome: 2 }
+    );
+}
+
+#[test]
+fn who_asks_once_and_is_refused_never_stops_the_agents_of_a_lead() {
+    let registry = WriterLeases::new().0;
+    let path = folder("dead-waiter-lead");
+    write_alone(
+        &registry,
+        &path,
+        "person-commit",
+        || None,
+        || {
+            acquire_lease(&registry, &path, "accept:candidate-1", None);
+            Ok(1)
+        },
+    )
+    .unwrap();
+
+    let lead_child = acquire_write_set(&registry, std::slice::from_ref(&path), "agent-1");
+    assert!(lead_child.is_granted, "{lead_child:?}");
 }

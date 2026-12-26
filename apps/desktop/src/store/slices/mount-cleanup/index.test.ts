@@ -292,6 +292,10 @@ describe('the directory cleanup policy', () => {
     { reasons: ['writer-lease-held'], text: 'writer-lease-held' },
     { reasons: ['ignored-files'], text: 'it has files git ignores that exist only there' },
     {
+      reasons: ['commits-on-no-branch'],
+      text: 'the folder has commits on no branch. Make a branch of them first',
+    },
+    {
       reasons: ['untracked-files', 'ignored-files'],
       text: 'untracked-files, it has files git ignores that exist only there',
     },

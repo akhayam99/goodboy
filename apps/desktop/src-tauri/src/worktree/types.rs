@@ -62,6 +62,7 @@ pub enum WorktreeRemovalReason {
     NotRegistered,
     OutsideWorktreeFolder,
     UnpushedCommits,
+    CommitsOnNoBranch,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]

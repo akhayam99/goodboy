@@ -43,6 +43,8 @@ pub enum TurnError {
     ReadOnlyUnheld(&'static str),
     #[error("your commit still runs in this folder. Start the agent again when it ends")]
     FolderBusy,
+    #[error("stopped before it started")]
+    Stopped,
     #[error("the working folder is missing: {0}")]
     WorkingDirMissing(String),
 }
@@ -61,6 +63,7 @@ impl TurnError {
             TurnError::ConfigWithheld(_) => "config_withheld",
             TurnError::ReadOnlyUnheld(_) => "read_only_unheld",
             TurnError::FolderBusy => "folder_busy",
+            TurnError::Stopped => "stopped",
             TurnError::WorkingDirMissing(_) => "working_dir_missing",
         }
     }
@@ -99,6 +102,15 @@ pub fn folder_writer(app: &AppHandle, folder: &str) -> Option<String> {
     state.5.writer_in(folder, |run_id| turns.is_live(run_id))
 }
 
+pub fn is_folder_held(
+    app: &AppHandle,
+    leases: &crate::worktree_writer::WriterLeaseRegistry,
+    folder: &std::path::Path,
+) -> bool {
+    let path = folder.to_string_lossy();
+    crate::worktree_writer::is_lease_live(leases, &path) || folder_writer(app, &path).is_some()
+}
+
 fn enter_folder(
     state: &TurnRegistry,
     leases: &crate::worktree_writer::WriterLeaseRegistry,
@@ -114,10 +126,12 @@ fn enter_folder(
     state
         .5
         .hold(&args.run_id, args.agent_id.as_deref(), &folders);
-    if crate::folder_runs::wait_for_person(leases, &folders, PERSON_WRITE_WAIT) {
-        return Ok(());
+    let is_stopped = || state.4.is_stopped(&args.run_id);
+    match crate::folder_runs::wait_for_person(leases, &folders, PERSON_WRITE_WAIT, is_stopped) {
+        crate::folder_runs::Waited::Free => Ok(()),
+        crate::folder_runs::Waited::Stopped => Err(TurnError::Stopped),
+        crate::folder_runs::Waited::TooLong => Err(TurnError::FolderBusy),
     }
-    Err(TurnError::FolderBusy)
 }
 
 static IS_EXITING: AtomicBool = AtomicBool::new(false);
@@ -867,6 +881,9 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
     };
     let _spawning = admit_spawn(app, &state, &args)?;
     enter_folder(&state, &leases.0, &args)?;
+    if state.4.is_stopped(&args.run_id) {
+        return Err(TurnError::Stopped);
+    }
     claim_delivery(&state, &args)?;
     let spawned = spawn_one(
         app,
@@ -917,6 +934,13 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
     );
     if spawned.is_err() {
         release_delivery(&state, &args);
+        return spawned;
+    }
+    if state.4.is_stopped(&args.run_id) {
+        crate::logging::note_failure(
+            "late stop",
+            cancel_run(&state.0, &args.run_id).map_err(|error| error.to_string()),
+        );
     }
     spawned
 }
@@ -974,7 +998,15 @@ pub async fn turn_release(state: State<'_, TurnRegistry>, run_id: String) -> Res
 
 #[tauri::command]
 pub async fn turn_cancel(state: State<'_, TurnRegistry>, run_id: String) -> Result<(), TurnError> {
-    cancel_run(&state.0, &run_id)
+    stop_turn(&state, &run_id)
+}
+
+fn stop_turn(state: &TurnRegistry, run_id: &str) -> Result<(), TurnError> {
+    let was_waiting = state.4.stop(run_id);
+    match cancel_run(&state.0, run_id) {
+        Err(TurnError::NotFound(_)) if was_waiting => Ok(()),
+        done => done,
+    }
 }
 
 fn cancel_run(registry: &ChildRegistry, run_id: &str) -> Result<(), TurnError> {
@@ -1175,6 +1207,45 @@ mod tests {
         }
         let found = registry.2.lookup("delivery-1", |_| false);
         assert_eq!(found.map(|run| run.run_id), Some("run-1".to_string()));
+    }
+
+    #[test]
+    fn a_stop_while_an_agent_waits_for_a_commit_keeps_it_from_starting() {
+        let folder = std::env::temp_dir().join(format!(
+            "goodboy-stop-waiting-{}-{}",
+            std::process::id(),
+            crate::util::now_nanos()
+        ));
+        std::fs::create_dir_all(folder.join(".git")).unwrap();
+        let folder = folder.to_string_lossy().into_owned();
+        let leases = crate::worktree_writer::WriterLeases::new().0;
+        let lease = crate::worktree_writer::acquire_lease(&leases, &folder, "person-commit", None);
+        let registry = TurnRegistry::new();
+        let args: SpawnArgs = serde_json::from_value(serde_json::json!({
+            "runId": "run-1",
+            "model": "sonnet",
+            "workingDir": folder,
+            "prompt": "go",
+            "agentId": "agent-1",
+            "isFolderWriter": true,
+        }))
+        .unwrap();
+        let _spawning = registry.4.hold(&args.run_id);
+
+        std::thread::scope(|scope| {
+            let waiting = scope.spawn(|| enter_folder(&registry, &leases, &args));
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            let stopped = stop_turn(&registry, "run-1");
+            crate::worktree_writer::release_lease(
+                &leases,
+                &folder,
+                "person-commit",
+                lease.token.as_deref(),
+            );
+            let entered = waiting.join().unwrap();
+            assert!(stopped.is_ok(), "{stopped:?}");
+            assert!(matches!(entered, Err(TurnError::Stopped)), "{entered:?}");
+        });
     }
 
     fn admitted_args(run_id: &str) -> SpawnArgs {

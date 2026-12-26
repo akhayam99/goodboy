@@ -336,6 +336,10 @@ describe('a folder that moved since the page was read', () => {
   it.each([
     ['branchMoved', 'The folder is on another branch or commit now. Nothing was restored.'],
     ['midOperation', 'A merge or a rebase is open in this folder. Finish it first.'],
+    [
+      'folderReplaced',
+      'A link or a file stands where the folder of this file was. Nothing was restored.',
+    ],
   ])('restores nothing on %s and says why', async (kind, expected) => {
     const restore = vi.fn(() => ({ kind: 'done', outcome: { kind } }));
     stubStoryInvoke({ worktree_restore_file: restore });

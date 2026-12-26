@@ -564,7 +564,11 @@ export const drainResolveQueue = async ({
       continue;
     }
     await evictStaleWaiters({ worktreePath, runs });
-    const lease = await acquireWorktreeWriter({ path: worktreePath, holder: attempt.agentId });
+    const lease = await acquireWorktreeWriter({
+      path: worktreePath,
+      holder: attempt.agentId,
+      isInLine: true,
+    });
     if (!lease.isGranted) {
       deniedPaths.add(worktreePath);
       continue;

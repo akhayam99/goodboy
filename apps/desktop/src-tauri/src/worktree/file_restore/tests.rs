@@ -191,3 +191,33 @@ fn never_writes_over_a_conflict() {
     );
     assert_eq!(read(&root, "ledger.ts"), before);
 }
+
+#[cfg(unix)]
+#[test]
+fn never_takes_a_link_or_a_file_away_that_stands_where_the_folder_was() {
+    let root = repo("link");
+    std::fs::create_dir_all(root.join("config")).unwrap();
+    std::fs::write(root.join("config/rates.ts"), "main\n").unwrap();
+    git_ok(&root, &["add", "."]);
+    git_ok(&root, &["commit", "-m", "config"]);
+    git_ok(&root, &["branch", "-f", "main", "HEAD"]);
+    std::fs::remove_dir_all(root.join("config")).unwrap();
+    std::fs::create_dir_all(root.join("shared")).unwrap();
+    std::fs::write(root.join("shared/fees.ts"), "shared\n").unwrap();
+    std::os::unix::fs::symlink("shared", root.join("config")).unwrap();
+
+    assert_eq!(
+        restore(&root, "config/rates.ts"),
+        FileRestoreOutcome::FolderReplaced
+    );
+    let found = std::fs::symlink_metadata(root.join("config")).unwrap();
+    assert!(found.file_type().is_symlink());
+
+    std::fs::remove_file(root.join("config")).unwrap();
+    std::fs::write(root.join("config"), "one file now\n").unwrap();
+    assert_eq!(
+        restore(&root, "config/rates.ts"),
+        FileRestoreOutcome::FolderReplaced
+    );
+    assert_eq!(read(&root, "config"), "one file now\n");
+}

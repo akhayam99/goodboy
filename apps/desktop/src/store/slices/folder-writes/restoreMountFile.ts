@@ -16,6 +16,8 @@ type VersionParams = {
 const REFUSED = {
   branchMoved: 'The folder is on another branch or commit now. Nothing was restored.',
   midOperation: 'A merge or a rebase is open in this folder. Finish it first.',
+  folderReplaced:
+    'A link or a file stands where the folder of this file was. Nothing was restored.',
 } as const;
 const CHANGED_WHILE = 'The file changed at the same moment. Nothing was restored.';
 const CHANGED_AFTER = 'You changed this file after the restore, so Undo would lose your change.';
@@ -41,14 +43,14 @@ export const restoreMountFile = async ({
     ...target,
     write: () => restoreFile({ worktreePath, branch, head, baseBranch, path }),
   });
-  if (outcome.kind === 'branchMoved' || outcome.kind === 'midOperation') {
-    throw new Error(REFUSED[outcome.kind]);
-  }
   if (outcome.kind === 'changedSince') {
     throw new Error(CHANGED_WHILE);
   }
   if (outcome.kind === 'sameAlready') {
     return false;
+  }
+  if (outcome.kind !== 'restored') {
+    throw new Error(REFUSED[outcome.kind]);
   }
   const { before, after } = outcome;
   get().undoable({
@@ -60,11 +62,11 @@ export const restoreMountFile = async ({
         ...target,
         write: () => putBackFile({ worktreePath, branch, path, before, after }),
       });
-      if (back.kind === 'branchMoved' || back.kind === 'midOperation') {
-        throw new Error(REFUSED[back.kind]);
+      if (back.kind === 'changedSince' || back.kind === 'sameAlready') {
+        throw new Error(CHANGED_AFTER);
       }
       if (back.kind !== 'restored') {
-        throw new Error(CHANGED_AFTER);
+        throw new Error(REFUSED[back.kind]);
       }
       await refreshFolder({ get, ...target });
       noteRestored({ set, mountId, path, restored: null });

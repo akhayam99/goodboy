@@ -161,6 +161,15 @@ fn status_of(cwd: &Path) -> Result<Status, WorktreeError> {
     })
 }
 
+fn submodule_at(folder: &Path) -> Option<String> {
+    if !folder.join(".git").exists() {
+        return None;
+    }
+    resolve_commit(folder, "HEAD")
+        .ok()
+        .map(|sha| format!("160000:{sha}"))
+}
+
 fn contents_of(
     cwd: &Path,
     paths: &[String],
@@ -171,10 +180,10 @@ fn contents_of(
     Ok(found
         .into_iter()
         .map(|(path, content)| {
-            (
-                path,
-                content.map(|held| format!("{}:{}", held.mode, held.oid)),
-            )
+            let text = content
+                .map(|held| format!("{}:{}", held.mode, held.oid))
+                .or_else(|| submodule_at(&cwd.join(&path)));
+            (path, text)
         })
         .collect())
 }
@@ -343,7 +352,15 @@ pub(super) fn undo_commit(args: &UndoCommitArgs) -> Result<UndoCommitOutcome, Wo
         .split('\0')
         .filter(|path| !path.is_empty())
         .collect();
-    git(
+    let set_index = |commit: &str| match paths.is_empty() {
+        true => Ok(String::new()),
+        false => literal(
+            cwd,
+            &with_paths(&["reset", "--quiet", commit, "--"], &paths),
+        ),
+    };
+    set_index(&parent)?;
+    let moved = git(
         cwd,
         &[
             "update-ref",
@@ -353,9 +370,10 @@ pub(super) fn undo_commit(args: &UndoCommitArgs) -> Result<UndoCommitOutcome, Wo
             &parent,
             &sha,
         ],
-    )?;
-    if !paths.is_empty() {
-        literal(cwd, &with_paths(&["reset", "--quiet", "--"], &paths))?;
+    );
+    if let Err(error) = moved {
+        crate::logging::note_failure("undo commit index", set_index(&sha));
+        return Err(error);
     }
     Ok(UndoCommitOutcome::Undone)
 }
