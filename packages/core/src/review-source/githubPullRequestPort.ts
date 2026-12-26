@@ -67,6 +67,19 @@ const VIEW_FIELDS = [
 
 const FIRST_FILES = 7;
 
+const MERGES_AT_ONCE: ReadonlySet<string> = new Set(['CLEAN', 'HAS_HOOKS', 'UNSTABLE']);
+
+const NOTHING_TO_WAIT_FOR =
+  'GitHub would merge it right now: this branch requires no check or review first. It stays open.';
+
+type ReadJsonParams = {
+  readonly fields: string;
+};
+
+type RawMergeState = {
+  readonly mergeStateStatus?: string | null;
+};
+
 const REPO_OF_URL = /^https?:\/\/[^/]+\/([^/]+\/[^/]+)\/pull\/\d+/;
 
 const COLLABORATORS_JQ = '.[] | [.login, .avatar_url] | @tsv';
@@ -230,11 +243,11 @@ export const githubPullRequestPort = ({
     }
   };
 
-  const view = async (): Promise<RawView> => {
+  const readJson = async <T>({ fields }: ReadJsonParams): Promise<T> => {
     try {
-      return await runJson<RawView>({
+      return await runJson<T>({
         runner,
-        args: ['pr', 'view', number, ...repoFlags, '--json', VIEW_FIELDS],
+        args: ['pr', 'view', number, ...repoFlags, '--json', fields],
         opts: options,
         shape: 'object',
       });
@@ -251,6 +264,8 @@ export const githubPullRequestPort = ({
       });
     }
   };
+
+  const view = (): Promise<RawView> => readJson<RawView>({ fields: VIEW_FIELDS });
 
   const states = (): Promise<PrReadStates> =>
     slug === ''
@@ -447,6 +462,14 @@ export const githubPullRequestPort = ({
     },
     mergeWhenGreen: async ({ method, expectedHeadSha }) => {
       requirePullRequestCapability({ capabilities, capability: 'canMergeWhenGreen' });
+      const { mergeStateStatus } = await readJson<RawMergeState>({ fields: 'mergeStateStatus' });
+      if (mergeStateStatus != null && MERGES_AT_ONCE.has(mergeStateStatus)) {
+        throw new PullRequestPortError({
+          kind: 'failed',
+          message: NOTHING_TO_WAIT_FOR,
+          details: mergeStateStatus,
+        });
+      }
       await write({
         args: [
           'pr',

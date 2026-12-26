@@ -115,7 +115,10 @@ permissions page, `MergeReachSection`) decides when: `isRunMergeOn`
   opens ready for review, since a draft cannot auto merge; any other opens as a
   draft.
 - After `opened`, `turnOnRunAutoMerge` calls the `turnOnAutoMerge` port with the
-  chosen method and the opened commit. GitHub turns it on; GitLab and Bitbucket
+  chosen method and the opened commit. The port first reads the merge state: when
+  the branch requires no check or review, `gh pr merge --auto` would merge at
+  once, checks still running included, so it refuses and says why
+  (`mergeWhenGreen` in `githubPullRequestPort.ts`). GitLab and Bitbucket
   answer off with the host's reason (`capabilityReasonOf`). Off or a throw leaves
   the pull request open and adds the reason to the record and the Lead's line
   (`runAutoMergeNoteOf`).
