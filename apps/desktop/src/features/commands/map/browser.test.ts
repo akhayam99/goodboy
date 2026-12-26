@@ -372,6 +372,49 @@ describe('browser.clearSite', () => {
     });
   });
 
+  it('asks with the exact host of the page, www and m included', async () => {
+    const mobile = { ...docs, url: 'https://m.acme.dev/limits' };
+    const wide = { ...board, url: 'https://www.acme.dev' };
+    store.setState({ browserSessionTabs: { [session.id]: [mobile, wide] } });
+
+    const onMobile = await runStep({
+      step: { commandId: 'browser.clearSite', args: { site: 'acme.dev' } },
+    });
+    store.setState({ browserActiveTab: { [session.id]: board.id } });
+    const onWide = await runStep({ step: { commandId: 'browser.clearSite', args: {} } });
+
+    expect(onMobile?.describe).toBe('Clear the browser data of m.acme.dev and sign out there');
+    expect(onWide?.describe).toBe('Clear the browser data of www.acme.dev and sign out there');
+  });
+
+  it('clears nothing when another tab came in front between the question and the yes', async () => {
+    const twin = { ...board, url: docs.url };
+    store.setState({ browserSessionTabs: { [session.id]: [docs, twin] } });
+    await runStep({ step: { commandId: 'browser.clearSite', args: {} } });
+
+    store.setState({ browserActiveTab: { [session.id]: twin.id } });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      'That changed since you saw it. Say it again.',
+    );
+    expect(host.clearData).not.toHaveBeenCalled();
+  });
+
+  it('clears nothing when the page moved to another host of the site before the yes', async () => {
+    const wide = { ...docs, url: 'https://www.acme.dev' };
+    const mobile = { ...docs, url: 'https://m.acme.dev' };
+    store.setState({ browserSessionTabs: { [session.id]: [wide] } });
+    await runStep({ step: { commandId: 'browser.clearSite', args: { site: 'acme.dev' } } });
+
+    store.setState({ browserSessionTabs: { [session.id]: [mobile] } });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(host.clearData).not.toHaveBeenCalled();
+  });
+
   it('never clears another site when the named one is not open', async () => {
     const step = await runStep({
       step: { commandId: 'browser.clearSite', args: { site: 'harborline.dev' } },

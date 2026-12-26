@@ -121,6 +121,8 @@ newest first.
 - A newest message that alone is over the budget is carried cut, ending with
   `[shortened: n characters left out]`. A fenced block the cut left open is
   closed first (`closeOpenFence`), so an untrusted block never swallows the rest.
+  The label of a cut message, or of one that opens with a fence, stands on a line
+  of its own, so the fence still opens.
 - A gap in the middle reads `[n older turns left out]`.
 - It returns `{ text, carried, leftOut, isShortened }`, never an empty block
   with nothing said.
