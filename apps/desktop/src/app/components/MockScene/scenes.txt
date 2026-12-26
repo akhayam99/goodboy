@@ -33,6 +33,8 @@ agent-brief
 agent-brief-question
 agent-rows-asks
 agent-rows-asks-360
+agent-rows-command
+agent-rows-command-360
 agent-rows-own-page
 agent-rows-own-page-360
 agent-rows-own-push
@@ -583,6 +585,10 @@ lead-live-rows
 lead-live-running
 lead-live-thinking
 lead-live-waiting
+lead-permission-edit
+lead-permission-long
+lead-permission-marked
+lead-permission-outside
 lead-permission-wait
 lead-transcript-narrow-dark
 lead-transcript-narrow-light

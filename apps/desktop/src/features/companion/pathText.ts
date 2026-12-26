@@ -5,8 +5,14 @@ const PATH_PATTERN = new RegExp(
   'g',
 );
 
+const SYSTEM_PATH = /^[/](?:dev|tmp|usr|bin|etc|opt|var)[/]/;
+
 type Params = {
   readonly text: string;
+};
+
+type KeepParams = Params & {
+  readonly isSystemKept?: boolean;
 };
 
 const leafOf = ({ text }: Params): string => {
@@ -14,5 +20,7 @@ const leafOf = ({ text }: Params): string => {
   return parts[parts.length - 1] ?? '';
 };
 
-export const withoutAbsolutePaths = ({ text }: Params): string =>
-  text.replace(PATH_PATTERN, (path) => leafOf({ text: path }));
+export const withoutAbsolutePaths = ({ text, isSystemKept = false }: KeepParams): string =>
+  text.replace(PATH_PATTERN, (path) =>
+    isSystemKept && path !== text && SYSTEM_PATH.test(path) ? path : leafOf({ text: path }),
+  );

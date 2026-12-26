@@ -1,5 +1,5 @@
 import type { PermissionRulePattern } from '@goodboy/types';
-import { exactGrantText } from './exactGrantText';
+import { exactGrantText, WHOLE_INPUT } from './exactGrantText';
 import { isPlainRuleText } from './isPlainRuleText';
 import { ruleRefusalOf } from './ruleRefusalOf';
 
@@ -168,6 +168,11 @@ const readScopeOf = ({ toolName, input }: ActionTarget): string | null => {
   return isFile ? scopeText({ path: trimmed }) : `${scopeText({ path: trimmed })}/**`;
 };
 
+const NAMEABLE_TOOL = /^[\w-]+$/;
+
+const wholeCallText = ({ toolName, input }: ActionTarget): string =>
+  exactGrantText({ tool: toolName, field: WHOLE_INPUT, value: JSON.stringify(input) ?? 'null' });
+
 export const oncePatternText = ({ toolName, input }: ActionTarget): string | null => {
   if (toolName === 'Read') {
     const path = filePathOf({ input });
@@ -201,9 +206,9 @@ export const oncePatternText = ({ toolName, input }: ActionTarget): string | nul
   if (FILE_PATH_TOOLS.has(toolName)) {
     const field = toolName === 'NotebookEdit' ? 'notebook_path' : 'file_path';
     const path = stringField({ input, key: field }) ?? '';
-    return path === '' ? null : exactGrantText({ tool: toolName, field, value: path });
+    return path === '' ? null : wholeCallText({ toolName, input });
   }
-  return toolName;
+  return NAMEABLE_TOOL.test(toolName) ? wholeCallText({ toolName, input }) : toolName;
 };
 
 export type PrefixRule = {
