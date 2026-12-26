@@ -37,15 +37,15 @@ const ROWS: ReadonlyArray<Row> = [
     kind: 'closed',
     long: 'Closed without merging',
     short: 'Closed',
-    tone: 'neutral',
+    tone: 'danger',
   },
   {
     name: 'queued',
     facts: { state: 'queued', queuePosition: 2 },
     kind: 'queued',
-    long: 'In the merge queue, 2nd',
-    short: 'In the queue',
-    tone: 'info',
+    long: 'In merge queue, 2nd',
+    short: 'In merge queue',
+    tone: 'warning',
   },
   {
     name: 'auto-merge is on',
@@ -93,7 +93,7 @@ const ROWS: ReadonlyArray<Row> = [
     kind: 'draft',
     long: "Draft. Reviewers aren't told yet",
     short: 'Draft',
-    tone: 'neutral',
+    tone: 'draft',
   },
   {
     name: 'a draft with a failed check keeps the draft word',
@@ -101,7 +101,7 @@ const ROWS: ReadonlyArray<Row> = [
     kind: 'draft',
     long: 'Draft, with 1 failed check',
     short: 'Draft, 1 check failed',
-    tone: 'neutral',
+    tone: 'draft',
   },
   {
     name: 'comments and a check to fix',
@@ -109,7 +109,7 @@ const ROWS: ReadonlyArray<Row> = [
     kind: 'toFix',
     long: "Can't merge yet: 2 comments and 1 check",
     short: '1 check failed',
-    tone: 'warning',
+    tone: 'danger',
   },
   {
     name: 'three things name two and count the rest',
@@ -123,7 +123,7 @@ const ROWS: ReadonlyArray<Row> = [
     kind: 'toFix',
     long: "Can't merge yet: 2 comments, 1 check and 1 more",
     short: '1 check failed',
-    tone: 'warning',
+    tone: 'danger',
   },
   {
     name: 'commits are only here',
@@ -171,7 +171,7 @@ const ROWS: ReadonlyArray<Row> = [
     kind: 'waiting',
     long: 'Waiting for dana-r',
     short: 'Waits for dana-r',
-    tone: 'info',
+    tone: 'success',
   },
   {
     name: 'only checks are missing',

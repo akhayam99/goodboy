@@ -258,7 +258,7 @@ A button or menu entry takes its verb from this table, and the old verb stays a
 
 - **Show in Finder**: opens a file or folder in the file manager; **Show in
   folder** on Linux (`revealLabelOf` in `shared/utils/revealLabelOf.ts`).
-- **In the queue**: a pull request waiting in its host's merge queue. **No
+- **In merge queue**: a pull request waiting in its host's merge queue. **No
   pull request** (**No merge request** on GitLab), never No PR.
 - **External terminal**: the terminal app outside Goodboy; **Terminal** is the
   one inside it.

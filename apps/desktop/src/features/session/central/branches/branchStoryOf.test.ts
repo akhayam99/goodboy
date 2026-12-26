@@ -432,17 +432,17 @@ describe('branchStoryOf, steps that do not apply', () => {
     expect(statesOf({ fact })).toBe('dddcst');
   });
 
-  it('shows In the queue on the Merged step', () => {
+  it('shows In merge queue on the Merged step', () => {
     const fact = factOf({ request: { state: 'queued', checks: 'success' } });
     const story = storyOf({ fact });
-    expect(story.word).toBe('In the queue');
+    expect(story.word).toBe('In merge queue');
     expect(story.steps[5]?.state).toBe('current');
     expect(story.tone).toBe('neutral');
   });
 
   it('keeps the circle on a queued PR that was not read lately', () => {
     const fact = factOf({ request: { state: 'queued' }, isStale: true });
-    expect(storyOf({ fact }).word).not.toBe('In the queue');
+    expect(storyOf({ fact }).word).not.toBe('In merge queue');
   });
 
   it.each(['github', 'gitlab', 'bitbucket'] as const)(

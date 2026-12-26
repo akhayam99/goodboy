@@ -6,6 +6,7 @@ import { countNoun } from '../../shared/utils/countNoun';
 import { namedListOf } from '../../shared/utils/namedListOf';
 import { onlineAheadLineOf } from './onlineAheadLineOf';
 import { ordinalOf } from '../../shared/utils/ordinalOf';
+import { NAMES } from '../../shared/utils/names';
 import type { PullRequestPresentationState } from '../../shared/utils/pullRequestPresentation';
 import type { BranchStep, BranchStepKind } from './branchStepOf';
 
@@ -363,9 +364,9 @@ const VERDICT_WORDS: Readonly<Record<RequestVerdictKind, (params: FactsParams) =
     tone: 'warning',
     long:
       facts.queuePosition === null
-        ? 'In the merge queue'
-        : `In the merge queue, ${ordinalOf({ n: facts.queuePosition })}`,
-    short: 'In the queue',
+        ? NAMES.inMergeQueue
+        : `${NAMES.inMergeQueue}, ${ordinalOf({ n: facts.queuePosition })}`,
+    short: NAMES.inMergeQueue,
   }),
   armed: ({ facts }) => ({
     tone: 'info',

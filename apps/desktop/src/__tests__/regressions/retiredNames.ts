@@ -169,7 +169,6 @@ const SHARED: ReadonlyArray<RetiredName> = [
   { id: 'switch-branch', pattern: /\bSwitch branch\b/, use: NAMES.newBranch },
   { id: 'in-review-page', pattern: /\bin Review\b/, use: NAMES.comments },
   { id: 'merge-when-green', pattern: /\bMerge when green\b/, use: NAMES.mergeWhenGreen },
-  { id: 'in-merge-queue', pattern: /\bIn merge queue\b/, use: NAMES.inMergeQueue },
   {
     id: 'delete-local-branch',
     pattern: /\bDelete local branch(?:es)?\b/,

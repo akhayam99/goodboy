@@ -36,8 +36,8 @@ describe('pullRequestWordOf', () => {
     expect(pullRequestWordOf({ pr: prOf({ reviewDecision: 'approved' }) })).toBe('Ready to merge');
   });
 
-  it('says In the queue for a queued request', () => {
-    expect(pullRequestWordOf({ pr: prOf({ state: 'queued' }) })).toBe('In the queue');
+  it('says In merge queue for a queued request', () => {
+    expect(pullRequestWordOf({ pr: prOf({ state: 'queued' }) })).toBe('In merge queue');
   });
 
   it('says who it waits for when a review is required', () => {

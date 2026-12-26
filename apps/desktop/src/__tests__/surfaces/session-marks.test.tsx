@@ -178,7 +178,7 @@ describe.each(NEEDS_YOU_REASONS)('every surface says %s the same way', (reason) 
 describe('a session in the merge queue', () => {
   const tone = ATTENTION_REASON_META['pr-queued'].tone;
   const mark = tableMarkOf({ reason: 'pr-queued' });
-  const words = 'In the queue';
+  const words = 'In merge queue';
 
   it('stays in review, so it never fills the Now chip or the palette Needs you rows', () => {
     const { info } = queuedSession();

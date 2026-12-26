@@ -77,7 +77,7 @@ describe('the node of a session in the merge queue', () => {
       kind: 'queue',
       reason: 'pr-queued',
       tone: 'primary',
-      label: 'In the queue',
+      label: 'In merge queue',
       hasUnread: false,
     });
   });
