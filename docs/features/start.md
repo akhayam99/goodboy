@@ -113,7 +113,7 @@ A failed start keeps the goal and settings. Its cause appears above the form act
 
 ### Initiative
 
-A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal. No level merges, releases or deploys. A goal reaches at most a pull request, and merging is yours.
+A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal. No level merges, releases or deploys. A goal reaches at most a pull request, and merging is yours unless you turn on [auto merge](security.md#pull-requests-and-merging) for the workspace.
 
 - **1 Asks often**: asks before edits, commands and each agent.
 - **2 Asks before risky steps**: edits on its own, and asks before commands that write and before new agents.
@@ -144,7 +144,7 @@ From level 3 a doubt goes first to an agent that knows the product. Its answer s
 - Each workspace gets the highest level that allows nothing the old settings did not. A workspace that ran without stopping gets 3, and the level menu offers 4.
 - One note in the level menu lists what now asks. **Hide this note** removes it.
 
-Four rules never change: a force push off the run's own branch asks and takes a backup, you merge, agents never push, and the Lead never writes code.
+Four rules never change: a force push off the run's own branch asks and takes a backup, no level merges, agents never push, and the Lead never writes code.
 
 ### The model of a run
 

@@ -16,8 +16,6 @@ export type MergeReachSetting = Readonly<{
   method: PrMergeMethod;
 }>;
 
-export const DEFAULT_MERGE_REACH: MergeReachSetting = { merging: 'goal', method: 'squash' };
-
 export const FAIL_CLOSED_MERGE_REACH: MergeReachSetting = { merging: 'never', method: 'squash' };
 
 type RawParams = {
@@ -38,13 +36,13 @@ const mergeValueOf = ({ raw }: RawParams): unknown => {
 export const parseMergeReach = ({ raw }: RawParams): MergeReachSetting => {
   const value = mergeValueOf({ raw });
   if (!isRecord(value)) {
-    return DEFAULT_MERGE_REACH;
+    return FAIL_CLOSED_MERGE_REACH;
   }
   const merging = MERGE_REACH_VALUES.find((candidate) => candidate === value['merging']);
   const method = MERGE_REACH_METHODS.find((candidate) => candidate === value['method']);
   return {
-    merging: merging ?? DEFAULT_MERGE_REACH.merging,
-    method: method ?? DEFAULT_MERGE_REACH.method,
+    merging: merging ?? FAIL_CLOSED_MERGE_REACH.merging,
+    method: method ?? FAIL_CLOSED_MERGE_REACH.method,
   };
 };
 

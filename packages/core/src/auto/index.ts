@@ -157,7 +157,6 @@ export {
   type PullRequestRow,
 } from './pullRequestReach';
 export {
-  DEFAULT_MERGE_REACH,
   FAIL_CLOSED_MERGE_REACH,
   MERGE_REACH_METHODS,
   MERGE_REACH_VALUES,

@@ -8,11 +8,11 @@ type ReachCopy = Readonly<{
 export const MERGE_REACH_COPY = {
   goal: {
     label: 'When the goal or the workflow says so',
-    hint: 'A run merges only when your goal or its workflow asks in words.',
+    hint: 'The Lead reads your goal or workflow and decides on GitHub auto merge.',
   },
   never: {
     label: 'Never merge',
-    hint: "Even a goal that asks can't merge a pull request.",
+    hint: 'Even a goal that asks never turns on auto merge.',
   },
   green: {
     label: 'Merge when green',

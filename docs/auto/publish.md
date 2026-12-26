@@ -104,14 +104,16 @@ permissions page, `MergeReachSection`) decides when: `isRunMergeOn`
 
 | Choice                                | Auto merge turned on                       |
 | ------------------------------------- | ------------------------------------------ |
+| Never merge, the default              | never; a `"merge"` ask gets a refusal note |
 | When the goal or the workflow says so | only when the Lead set `"merge":true`      |
-| Never merge                           | never; a `"merge"` ask gets a refusal note |
 | Merge when green                      | on every pull request the run opens        |
 
 - The scribe row of the Lead's capability table (`JOBS`) says when to
   add `"merge":true`, and only a scribe may carry it (`resolveDelegateChild`).
 - `runMergeOf` decides before the publication: `readMergeReach` reads the row and
-  falls back to Never merge when the read fails. A pull request that will merge
+  falls back to Never merge when the row is missing, unreadable or unknown, or
+  when the read fails. Only a pick in `MergeReachSection` writes the row, so a
+  stored choice is always the user's. A pull request that will merge
   opens ready for review, since a draft cannot auto merge; any other opens as a
   draft.
 - After `opened`, `turnOnRunAutoMerge` calls the `turnOnAutoMerge` port with the

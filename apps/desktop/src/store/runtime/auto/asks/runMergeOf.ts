@@ -4,7 +4,8 @@ import { brandId, type PrMergeMethod, type WorkspaceId } from '@goodboy/types';
 import { readMergeReach } from '../../reach/readMergeReach';
 import type { AgentVerbContext } from '../verbContext';
 
-export const AUTO_MERGE_REFUSED = 'It does not merge by itself: this workspace never merges.';
+export const AUTO_MERGE_REFUSED =
+  'It does not merge by itself: Merging is on Never merge in this workspace.';
 
 const NO_WORKSPACE = 'It does not merge by itself: the workspace of this pull request is unknown.';
 

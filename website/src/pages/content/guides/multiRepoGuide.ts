@@ -118,7 +118,7 @@ export const MULTI_REPO_GUIDE = {
       {
         question: 'Does Goodboy merge every repository at once?',
         answer:
-          'No. A run reaches at most a pull request, and merging is yours. Merge in order goes one pull request at a time, and only when you start it.',
+          'No. A run reaches at most a pull request, and merging is yours unless you turn on auto merge. Merge in order goes one pull request at a time, and only when you start it.',
       },
       {
         question: 'Can agents edit two repos at the same time?',
