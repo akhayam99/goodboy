@@ -40,6 +40,7 @@ pnpm-debug.log*
 
 # test
 coverage/
+e2e-results/
 *.timestamp-*.mjs
 
 # misc

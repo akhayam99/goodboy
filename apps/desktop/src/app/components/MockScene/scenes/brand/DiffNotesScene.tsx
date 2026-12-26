@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '../../../../../store';
 import { ShellFrame } from '../shellChrome';
 import { NOTE_IDS, resolveNotesFor, type NotePlace } from '../resolveNotesSeed';
-import { CTX_SESSION, CTX_SESSION_ID, seedContextBase } from './contextBase';
+import { BRAND_SESSION } from './canon';
+import { CTX_PAYMENTS_ID, CTX_SESSION, CTX_SESSION_ID, seedContextBase } from './contextBase';
 import { APPLY_WEBHOOK_NOTE_LINE, APPLY_WEBHOOK_PATH, POST_CREDIT_PATH } from './contextDiffPatch';
 import { DiffStage } from './DiffStage';
 
@@ -27,7 +28,13 @@ export const DiffNotesScene = () => {
       isStarted: false,
     });
     useAppStore.setState({
-      diffComments: { [CTX_SESSION_ID]: notes },
+      diffComments: {
+        [CTX_SESSION_ID]: notes.map((note) => ({
+          ...note,
+          projectId: CTX_PAYMENTS_ID,
+          branch: BRAND_SESSION.branch,
+        })),
+      },
       sessionResolveQueueItems: { [CTX_SESSION_ID]: entries },
       sessionResolveAttempts: { [CTX_SESSION_ID]: attempts },
       diffFocus: {},

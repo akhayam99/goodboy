@@ -1,0 +1,122 @@
+name: browser tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '53 2 * * *'
+  pull_request:
+    paths:
+      - 'apps/desktop/src/**'
+      - 'apps/desktop/e2e/**'
+      - 'apps/desktop/playwright.*.ts'
+      - 'apps/desktop/index.html'
+      - 'apps/desktop/public/**'
+      - 'apps/desktop/vite/**'
+      - 'apps/desktop/vite.config.ts'
+      - 'apps/desktop/package.json'
+      - 'packages/*/src/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/browser-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  chrome:
+    name: chrome (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: demo walk
+            flag: --grep
+          - part: flows
+            flag: --grep-invert
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: press the app
+        env:
+          FLAG: ${{ matrix.flag }}
+        run: pnpm --filter @goodboy/desktop run e2e "$FLAG" "a visitor plays the whole demo"
+
+      - name: keep the trace and the pictures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-chrome-${{ strategy.job-index }}
+          path: e2e-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  webkit:
+    name: webkit
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GOODBOY_E2E_WEBKIT: '1'
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: install webkit
+        run: pnpm --filter @goodboy/desktop exec playwright install --with-deps webkit
+
+      - name: press the app
+        run: pnpm --filter @goodboy/desktop run e2e
+
+      - name: keep the trace and the pictures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-webkit
+          path: e2e-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  report:
+    name: report e2e failure
+    needs: [chrome, webkit]
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    concurrency:
+      group: e2e-report-issue
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: open or update the e2e issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LABEL: e2e
+          TITLE: the nightly browser tests are failing
+          MESSAGE: The demo walk or a core flow failed in Chrome or WebKit on the nightly run.
+        run: node scripts/report-ci-issue.mjs

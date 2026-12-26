@@ -168,6 +168,21 @@ The website draws the same glyphs: `website/scripts/sync-icons.mjs` copies the
 generated drawings it imports, under the names `@goodboy/ui/icons` exports,
 into the site mocks, so the site has no icon dependency of its own.
 
+`@playwright/test` 1.65.2 (npm, pinned exactly, a dev dependency of
+`apps/desktop`) presses the demo and the core flows in a real browser
+([testing.md](testing.md#the-app-is-pressed-in-a-real-browser)). Checked on 25
+December 2026 against the registry:
+
+- **In-house**: `scripts/demo-walk.mjs` is that version, over the DevTools
+  protocol, for one page and Chrome only. Locators that wait, traces, workers
+  and WebKit are thousands of lines more.
+- **Maintenance**: released 1 December 2026, a release every month, maintained by
+  Microsoft. The package dates from 2020.
+- **Licence**: Apache-2.0, for it and for `playwright` and `playwright-core`.
+- **Transitive deps**: those two, 19 MB on disk. No install script, so an install downloads no browser: a local run uses the
+  Chrome of the machine, and only the nightly job installs WebKit.
+- Nothing of it ships in the app or in the demo.
+
 ## Speech engine helper
 
 The helper in `apps/desktop/src-tauri/helpers/transcribe` is a separate crate

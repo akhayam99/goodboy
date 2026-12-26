@@ -8,6 +8,8 @@
     "build": "tsc -p tsconfig.build.json && vite build",
     "build:bundle": "vite build",
     "build:demo": "tsc -p tsconfig.build.json && VITE_GOODBOY_MOCK=1 vite build --mode demo --outDir dist-demo --base ./",
+    "build:e2e": "VITE_GOODBOY_MOCK=1 vite build --mode demo --outDir dist-demo --base ./ --logLevel error",
+    "e2e": "playwright test",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
@@ -40,6 +42,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.12.4",
     "@testing-library/react": "^16.3.3",
