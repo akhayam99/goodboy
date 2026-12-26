@@ -300,6 +300,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       facts.phase === 'open' &&
       facts.checks === 'pending' &&
       facts.pr?.isAutoMerge !== true &&
+      facts.canMergeAtOnce !== true &&
       (facts.pr?.headSha ?? null) !== null &&
       can({ facts, capability: 'canMergeWhenGreen' }),
     blockedReason: ({ facts }) =>
@@ -570,6 +571,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
             mergeMethods: view.mergeMethods,
             mergeMethodReasons: view.mergeMethodReasons,
             commitCount: view.commits.length,
+            canMergeAtOnce: view.canMergeAtOnce === true,
           }),
     });
   },

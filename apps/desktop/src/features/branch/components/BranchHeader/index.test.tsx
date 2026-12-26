@@ -771,6 +771,11 @@ describe('Merge when checks pass, in the header', () => {
     status = statusOf({});
     renderHeader({ pr: waiting });
     vi.mocked(invoke).mockClear();
+    vi.mocked(invoke).mockResolvedValueOnce({
+      stdout: JSON.stringify({ mergeStateStatus: 'BLOCKED' }),
+      stderr: '',
+      exitCode: 0,
+    });
 
     const press = screen.getByRole('button', { name: 'Merge when checks pass' });
     fireEvent.click(press);

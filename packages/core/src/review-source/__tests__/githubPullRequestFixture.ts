@@ -19,6 +19,7 @@ export const PR_VIEW_JSON = {
   updatedAt: '2026-10-06T09:30:00Z',
   mergedAt: null,
   mergeable: 'MERGEABLE',
+  mergeStateStatus: 'BLOCKED',
   reviewDecision: 'REVIEW_REQUIRED',
   autoMergeRequest: null,
   closingIssuesReferences: [

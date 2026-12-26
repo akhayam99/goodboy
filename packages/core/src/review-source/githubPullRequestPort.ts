@@ -61,6 +61,7 @@ const VIEW_FIELDS = [
   'updatedAt',
   'mergedAt',
   'mergeable',
+  'mergeStateStatus',
   'reviewDecision',
   'autoMergeRequest',
   'closingIssuesReferences',
@@ -95,31 +96,39 @@ const MERGE_FLAG: Readonly<Record<PrMergeMethod, string>> = {
 
 const MERGE_METHOD_ORDER: ReadonlyArray<PrMergeMethod> = HOST_CAPABILITIES.github.mergeMethods;
 
-type RawView = RawPullRequest & {
-  readonly createdAt?: string | null;
-  readonly author?: {
-    readonly login?: string | null;
-    readonly name?: string | null;
-  } | null;
-  readonly closingIssuesReferences?: ReadonlyArray<{
-    readonly number: number;
-    readonly url?: string | null;
-  }> | null;
-  readonly commits?: ReadonlyArray<{
-    readonly oid: string;
-    readonly messageHeadline?: string | null;
-    readonly committedDate?: string | null;
-    readonly authors?: ReadonlyArray<{
+type MergeStateParams = {
+  readonly raw: RawMergeState;
+};
+
+const canMergeAtOnceOf = ({ raw }: MergeStateParams): boolean =>
+  raw.mergeStateStatus != null && MERGES_AT_ONCE.has(raw.mergeStateStatus);
+
+type RawView = RawPullRequest &
+  RawMergeState & {
+    readonly createdAt?: string | null;
+    readonly author?: {
       readonly login?: string | null;
       readonly name?: string | null;
+    } | null;
+    readonly closingIssuesReferences?: ReadonlyArray<{
+      readonly number: number;
+      readonly url?: string | null;
     }> | null;
-  }> | null;
-  readonly files?: ReadonlyArray<{
-    readonly path: string;
-    readonly additions?: number | null;
-    readonly deletions?: number | null;
-  }> | null;
-};
+    readonly commits?: ReadonlyArray<{
+      readonly oid: string;
+      readonly messageHeadline?: string | null;
+      readonly committedDate?: string | null;
+      readonly authors?: ReadonlyArray<{
+        readonly login?: string | null;
+        readonly name?: string | null;
+      }> | null;
+    }> | null;
+    readonly files?: ReadonlyArray<{
+      readonly path: string;
+      readonly additions?: number | null;
+      readonly deletions?: number | null;
+    }> | null;
+  };
 
 type RawRepoMethods = {
   readonly squashMergeAllowed?: boolean | null;
@@ -364,6 +373,7 @@ export const githubPullRequestPort = ({
         updatedAt: raw.updatedAt,
         mergedAt: raw.mergedAt ?? null,
         mergeable: state.mergeable,
+        canMergeAtOnce: canMergeAtOnceOf({ raw }),
         reviewDecision: state.reviewDecision,
         reviewers: pullRequestReviewersOf({ reviews: read.reviews, requests: read.reviewRequests }),
         resolves: resolvesOf({ raw }),
@@ -496,12 +506,12 @@ export const githubPullRequestPort = ({
     },
     mergeWhenGreen: async ({ method, expectedHeadSha }) => {
       requirePullRequestCapability({ capabilities, capability: 'canMergeWhenGreen' });
-      const { mergeStateStatus } = await readJson<RawMergeState>({ fields: 'mergeStateStatus' });
-      if (mergeStateStatus != null && MERGES_AT_ONCE.has(mergeStateStatus)) {
+      const raw = await readJson<RawMergeState>({ fields: 'mergeStateStatus' });
+      if (canMergeAtOnceOf({ raw })) {
         throw new PullRequestPortError({
           kind: 'failed',
           message: NOTHING_TO_WAIT_FOR,
-          details: mergeStateStatus,
+          details: raw.mergeStateStatus ?? '',
         });
       }
       await write({
