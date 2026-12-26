@@ -12,7 +12,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildVoiceTurn, LOOK_TOOLS } from '@goodboy/core/voice';
+import { buildVoiceTurn, LOOK_TOOLS, VOICE_LOOP_LIMITS } from '@goodboy/core/voice';
 import {
   brandId,
   type AgentId,
@@ -38,6 +38,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { lookOnce } from '../../../../../store/slices/voice/looks/lookOnce';
 import { registerTerminalText } from '../../../../../shared/components/GenericTerminalPanel/terminalText';
 import type { PullRequestRef } from '../../../../commands/resolvedArgs';
 import { terminalOwnerKey } from '../../../../../store/slices/terminal/terminalOwner';
@@ -496,6 +497,29 @@ describe('look.transcript', () => {
       isMarkingViewed: false,
     });
     expect(run.isOk && run.data).toMatchObject({ text: 'assistant: The guard holds.' });
+  });
+
+  it('keeps the end of a long chat in what the model is sent', () => {
+    const line = `He said "retry" and "sign" again. ${'word '.repeat(40)}`;
+    store.setState({
+      transcripts: {
+        [fx.a2.id]: [replied(`${Array(80).fill(line).join('\n')}\nVerdict: the guard holds.`)],
+      },
+    });
+    const handles = handleTableOf();
+    const args = { agent: { handle: handles.handleOf({ kind: 'agent', value: fx.a2.id }) } };
+
+    const { result } = lookOnce({
+      call: { tool: 'look.transcript', args },
+      state: store.getState(),
+      tools: LOOK_TOOLS,
+      handles,
+      workspaceId: null,
+      now: NOW,
+    });
+
+    expect(result.text.length).toBeLessThanOrEqual(VOICE_LOOP_LIMITS.resultChars);
+    expect(result.text).toContain('Verdict: the guard holds.');
   });
 
   it('reads the last 40 lines of the agent messages', () => {

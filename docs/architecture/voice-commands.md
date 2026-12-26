@@ -371,7 +371,9 @@ codes and control characters, cut to its cap and goes to the model only inside
 `concluded` is one line the app writes itself, with counts and file names and
 never a quoted line, and it is what the thread shows. A source that is missing
 reads as `text` holding the reason and `concluded` starting with `Not available`,
-never as a throw. The caps are in `UNTRUSTED_CAPS`.
+never as a throw. The caps are in `UNTRUSTED_CAPS`. The prompt keeps the first
+`VOICE_LOOP_LIMITS.resultChars` of a read, so `tailReadOf` cuts a log or a chat
+from its start until the end fits.
 
 - `look.checkLog` takes a pull request handle and a check name. It reads the
   lines the PR page already keeps in `checkLogs`, at most 60. When the log was
