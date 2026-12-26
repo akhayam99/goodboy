@@ -48,7 +48,7 @@ You can tell where a task stands from the page alone, without a raw diff or a fi
 
 1. **The goal.** The page opens on what the task is for, in the words you gave it.
 2. **What waits for you.** **Needs you** comes next, and each move says why in words.
-3. **Where each branch stands.** Every row under **Branches** says the state of its pull request.
+3. **Where each branch stands.** Every row under **Branches** says the state of its pull request in its colour.
 4. **What it costs.** The line under the title adds up the spend and the time of every agent.
 
 #### Archived sessions
@@ -100,10 +100,10 @@ See where each branch of the session stands, and what finished, under **Branches
 
 #### A branch row
 
-Each branch is one row with its name, its project, its pull request and state, the lines added and removed, and its runs.
+Each branch is one row with its name, its project, its pull request and state, the size of its diff and its runs. The size is the number of files, the lines added in green and the lines removed in red.
 
-- The state is about the branch alone, such as **#318 · 1 check failed**, **#57 · Ready to merge** or **No pull request**. A question or a running agent shows once, above, and never on the row.
-- A dot marks a state that asks for attention, moves or can merge. Every other state is plain text.
+- The state is about the branch alone, such as **#318 · 1 check failed** or **#57 · Ready to merge**. A branch with no pull request says **3 commits ahead**. A question or a running agent shows once, above, and never on the row.
+- The icon of the pull request has the colour of its state: draft gray, in review green, in the queue amber, merged purple and closed red. The word beside the number has the colour of what it says, so a failed check is red.
 - The rows that need attention come first, then the rest, then the merged and closed ones.
 - A click opens the page of the branch, on its checks when a check failed. A click on the lines opens **Changes**.
 - A press on the state opens a card with what else is true, such as the failed checks by name.
@@ -241,7 +241,7 @@ This part is for contributors and agents who change the feature.
 - No branch: work with no branch has a row in Now, Needs you, Next or Activity (`CentralColumn.noBranch.test.tsx`).
 - Now: `useSessionWork` reads `live_work` through `readLiveWork` and `listenWorkChanged`, at most once a second. `liveGroupsOf` keeps the latest delegation of an agent the Lead retried. `nowRowsOf` lists each live agent once, says **Working** for a run with no live turn, and turns `agentWriterWait` into a wait line. `nowItemsOf` puts the waits first, and `NowSection` folds at `NOW_LIMIT`.
 - Branch row: `branchRowOf` owns the state word of a row, its tone, the branch tab it opens (`tabForFactOf`) and the hover facts. It knows the branch only, never asks or runs. The first rung that matches wins: settled, stopped, then the rung of the branch state. `branchRowOf.test.ts` and the `u50-branch-rows` scene cover it.
-- Branch list: `branchListOf` flattens the groups of `branchBoardOf` into one list of `BranchRow`, on `BRANCH_LIST_COLUMNS`. The project column leaves below 480 px and the lines below 600 px. `BranchRowState` draws the request and the word. Lines come from `useMountDiffStats` and runs from `branchWorkCountsOf`, the owners of the two tabs.
+- Branch list: `branchListOf` flattens the groups of `branchBoardOf` into one list of `BranchRow`, on `BRANCH_LIST_COLUMNS`. The runs leave below 760 px, the project below 560 px, the files below 520 px and the lines below 440 px. `BranchRowState` draws the request icon (`requestStateOf`, `pullRequestStateToneOf`) and the word in its tone (`WORK_STATE_TONE`). Lines come from `useMountDiffStats` and runs from `branchWorkCountsOf`, the owners of the two tabs.
 - Failed reads: `FailedReads` draws one line for every mount in `failedMountIds` and stays, busy, while `retryingMountIds` holds one (`FailedReads/index.test.tsx`).
 - Activity: `OverviewRecentRows` draws the newest three rows of `useActivitySpine` that already happened (`recentRowsOf`), deferred like `LogPane`. A run that works or needs you is left to the sections above when they have a row.
 - Deleted branch row: a removed mount keeps its row through `buildMountRows`, which falls back to the stored link (`storedRequestOf`) when no live request is cached. `BranchRowState` makes the number a link (`openLink`) on a settled row, and `ReopenBranch` offers `mount.reopen` (`fetchableRequestOf`). `loadWorkspaceMountHistory` and `loadMountHistory` read the detached mounts and their links, whatever their disk state. Tested in `BranchList/index.test.tsx` and `loadSessionMounts.test.ts`.

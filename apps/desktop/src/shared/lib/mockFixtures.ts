@@ -3,6 +3,7 @@ import type { ArtifactProvenance } from '@goodboy/types';
 export type MockMountDiffStat = {
   readonly additions: number;
   readonly deletions: number;
+  readonly files?: number;
 };
 
 type MountDiffStatParams = {

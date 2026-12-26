@@ -32,7 +32,7 @@ describe('describeSessionStage', () => {
     expect(approved.reason).not.toBe(errored.reason);
   });
 
-  it('describes a session in the merge queue as in review, in its own calm tone and words', () => {
+  it('describes a session in the merge queue as in review, in amber and its own words', () => {
     const queued = describeSessionStage(
       info({ stage: 'review', attention: 'pr-queued', reason: 'PR #327 in the merge queue' }),
     );
@@ -40,10 +40,10 @@ describe('describeSessionStage', () => {
     expect(queued).toMatchObject({
       label: 'in review',
       reason: 'PR #327 in the merge queue',
-      tone: 'primary',
+      tone: 'warning',
     });
     expect(attentionWordsOf({ reason: 'pr-queued' })).toBe('In merge queue');
-    expect(ATTENTION_REASON_META['pr-queued']).toMatchObject({ mark: 'queue', tone: 'primary' });
+    expect(ATTENTION_REASON_META['pr-queued']).toMatchObject({ mark: 'queue', tone: 'warning' });
     expect(queued.tone).not.toBe(
       describeSessionStage(info({ stage: 'attention', attention: 'pr-approved' })).tone,
     );
@@ -54,7 +54,7 @@ describe('describeSessionStage', () => {
     const closed = describeSessionStage(info({ stage: 'done', prState: 'closed' }));
 
     expect(merged.tone).toBe('merged');
-    expect(closed.tone).toBe('neutral');
+    expect(closed.tone).toBe('danger');
     expect(merged.icon).not.toBe(closed.icon);
   });
 

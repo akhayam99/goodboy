@@ -301,7 +301,7 @@ export const describeSessionStage = ({
     return {
       label: meta.label,
       reason: given ?? closed.reason,
-      tone: 'neutral',
+      tone: closed.tone,
       icon: closed.icon,
     };
   }
