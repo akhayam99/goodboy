@@ -8,10 +8,11 @@ import { useAppStore } from '../../../../../../store';
 import { seedWizardScene } from '../../onboarding/wizardSceneSeed';
 import { landOnRun } from '../landOnRun';
 import { storyBringAnswer } from '../storyBringIpc';
-import { typeExampleKey } from '../typeExampleKey';
+import { pasteExampleKey } from '../pasteExampleKey';
 import { typeStoryTask } from '../typeStoryTask';
 
 const WIZARD = '[aria-label="Goodboy setup"]';
+const LINEAR_FRAME = 'section[aria-label="Connect Linear"]';
 const POLL_MS = 80;
 const REOPEN_MS = 400;
 
@@ -64,9 +65,12 @@ export const useStoryBring = (): SceneStatus => {
     if (!isReady) {
       return;
     }
-    let hasTypedKey = false;
     const timer = window.setInterval(() => {
-      hasTypedKey = hasTypedKey || typeExampleKey({ root: document });
+      const frame = document.querySelector(LINEAR_FRAME);
+      if (frame !== null) {
+        pasteExampleKey({ frame });
+        return;
+      }
       if (typeStoryTask()) {
         window.clearInterval(timer);
       }

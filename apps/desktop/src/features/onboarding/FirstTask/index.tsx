@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EmptyLine, Skeleton } from '@goodboy/ui';
+import { EmptyLine, Skeleton, appScrollIntoView } from '@goodboy/ui';
 import type { Project, ProviderId, WorkspaceId } from '@goodboy/types';
 import { PickRows } from '../../../shared/components/PickRows';
 import { useAppStore } from '../../../store';
 import { selectSessionDraft } from '../../../store/slices/sessionDraft/selectSessionDraft';
-import { ToolConnectPanel } from '../../connections/ToolConnectPanel';
+import { ToolDoor } from '../../connect/ToolDoor';
 import { useToolConnections } from '../../integrations/useToolConnections';
 import { issueGoalOf } from '../../session/issueGoalOf';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
@@ -68,18 +68,14 @@ export const FirstTask = ({
           ? { pickedIssues: [], workflowGoal: explainText }
           : { pickedIssues: [issue], workflowGoal: issueGoalOf({ candidate: issue }) },
     });
-    window.requestAnimationFrame(() => boxRef.current?.scrollIntoView({ block: 'nearest' }));
+    window.requestAnimationFrame(() =>
+      appScrollIntoView({ element: boxRef.current, block: 'nearest' }),
+    );
   };
 
   if (openTool !== null) {
     return (
-      <ToolConnectPanel
-        workspaceId={workspaceId}
-        tool={openTool}
-        why="To start from your issues"
-        isConnected={connected[openTool]}
-        onClose={closeTool}
-      />
+      <ToolDoor workspaceId={workspaceId} tool={openTool} onDone={closeTool} onClose={closeTool} />
     );
   }
 

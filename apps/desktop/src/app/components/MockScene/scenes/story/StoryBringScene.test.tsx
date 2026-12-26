@@ -87,7 +87,7 @@ const found = async ({ selector }: AnchorParams): Promise<HTMLElement> =>
   waitFor(() => anchorOf({ selector }), { timeout: 10000 });
 
 const WIZARD = '[aria-label="Goodboy setup"]';
-const KEY_FIELD = '#linear-api-key';
+const LINEAR_FRAME = 'section[aria-label="Connect Linear"]';
 
 const hasLinear = (): boolean =>
   Object.values(store.getState().workspaceIntegrations)
@@ -109,7 +109,7 @@ type CheckParams = {
 const checkKey = ({ token }: CheckParams): Promise<unknown> =>
   Promise.resolve().then(() =>
     storyBringAnswer({
-      command: 'linear_validate_connection',
+      command: 'linear_key_proof',
       payload: { token },
       isLanded: false,
     }),
@@ -141,12 +141,12 @@ describe('the setup scene', () => {
     ]);
   }, 40000);
 
-  it('types the example key once, connects Linear through the real check and writes the task', async () => {
+  it('brings the example key once, connects Linear through the real check and writes the task', async () => {
     await mount();
     await press({ name: /^Claude/ });
     await press({ name: /^Use Harborline/ });
     await press({ name: 'Connect Linear' });
-    await found({ selector: KEY_FIELD });
+    await found({ selector: LINEAR_FRAME });
     expect(hasLinear()).toBe(false);
     await waitFor(() => expect(hasLinear()).toBe(true), { timeout: 12000 });
     const binding = Object.values(store.getState().workspaceIntegrations)
@@ -170,7 +170,7 @@ describe('the setup scene', () => {
   it('refuses any other key with the real error', async () => {
     await expect(checkKey({ token: 'lin_api_not_the_example_key' })).rejects.toBeDefined();
     await expect(checkKey({ token: STORY_EXAMPLE_KEY })).resolves.toMatchObject({
-      name: 'Dana R.',
+      viewer: { name: 'Dana R.' },
     });
   }, 10000);
 

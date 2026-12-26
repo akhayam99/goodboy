@@ -183,7 +183,7 @@ describe('demo playground chrome', () => {
     render(<DemoPlayground />);
     fireEvent.click(screen.getByRole('button', { name: 'Replay the demo' }));
     expect(window.location.hash).toBe('#setup');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     const rail = screen.getByRole('navigation', { name: 'Playground groups' });
     const rows = Array.from(rail.querySelectorAll('button[data-access]'));
     expect(rows.map((row) => row.getAttribute('data-access'))).toEqual([
@@ -404,7 +404,7 @@ describe('demo playground chrome', () => {
     fireEvent.keyDown(rootOf(), { key: 'k', code: 'KeyK', metaKey: isMac, ctrlKey: !isMac });
     fireEvent.click(
       within(screen.getByRole('navigation', { name: 'Playground groups' })).getByRole('button', {
-        name: /^Set up Goodboy/,
+        name: /^Welcome to Goodboy/,
       }),
     );
     const frames = Array.from(document.querySelectorAll('iframe')).filter(

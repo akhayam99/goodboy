@@ -32,6 +32,10 @@ type RenderParams = {
   readonly onClearFilters?: () => void;
 };
 
+type ListParams = {
+  readonly connectedCount: number;
+};
+
 const renderList = ({
   totalCount = 2,
   visibleCount = 2,
@@ -91,6 +95,31 @@ describe('InboxList', () => {
     await screen.findByRole('region', { name: 'Connect Linear' });
     fireEvent.click(screen.getByRole('button', { name: 'Close Linear' }));
     screen.getByRole('button', { name: /^Linear/ });
+  });
+
+  it('keeps the proof of a new tool on the page until it is closed', async () => {
+    const listWith = ({ connectedCount }: ListParams) => (
+      <InboxList
+        totalCount={0}
+        visibleCount={0}
+        connectedCount={connectedCount}
+        failureCount={0}
+        isLoading={connectedCount > 0}
+        hasFiltersActive={false}
+        workspaceId={WORKSPACE_ID}
+        onClearFilters={() => undefined}
+      >
+        {null}
+      </InboxList>
+    );
+    const view = render(listWith({ connectedCount: 0 }));
+    fireEvent.click(screen.getByRole('button', { name: /^Linear/ }));
+    const frame = await screen.findByRole('region', { name: 'Connect Linear' });
+
+    view.rerender(listWith({ connectedCount: 1 }));
+    expect(screen.getByRole('region', { name: 'Connect Linear' })).toBe(frame);
+    fireEvent.click(screen.getByRole('button', { name: 'Close Linear' }));
+    screen.getByRole('status', { name: 'Loading tasks' });
   });
 
   it('says what will be here the first time, when connected tools return nothing', () => {

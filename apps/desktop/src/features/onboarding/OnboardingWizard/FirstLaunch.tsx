@@ -5,6 +5,7 @@ import { isTypingTarget } from '../../../shared/keyboard/isTypingTarget';
 import { useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import { firstFolderOf } from '../../../store/slices/projects/firstFolderOf';
+import { SETUP_TITLE } from '../setupTitle';
 import { enterWizardStep, finishWizard, pauseWizard } from '../onboardingSettings';
 import { AgentStep } from './AgentStep';
 import { BackupStep } from './BackupStep';
@@ -200,7 +201,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
           <div className="flex min-h-full flex-col items-center px-inset py-section">
             <div className="flex w-full max-w-160 flex-col gap-section">
               <div className="flex flex-col gap-1">
-                <h2 className="text-display text-foreground">Welcome to Goodboy</h2>
+                <h2 className="text-display text-foreground">{SETUP_TITLE}</h2>
                 <p className="text-prose text-muted-foreground">
                   You say what should get done. Agents do it in a branch of their own. Nothing is
                   pushed until you say so.

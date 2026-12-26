@@ -260,7 +260,7 @@ describe('demo playground', () => {
   it('opens the setup on a fresh visit, with the other groups held back', () => {
     window.sessionStorage.clear();
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     expect(visibleFrame().getAttribute('src')).toContain('scene=story-bring');
     expect(visibleFrame().getAttribute('src')).toContain('theme=dark');
     expect(stepStates()[0]).toBe('current');
@@ -285,12 +285,12 @@ describe('demo playground', () => {
   it('falls back to the first group when the hash names a group that is still locked', () => {
     window.history.replaceState(null, '', '/?scene=demo#ship');
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     expect(window.location.hash).toBe('#setup');
     window.history.replaceState(null, '', '/?scene=demo#get');
     cleanup();
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     expect(window.location.hash).toBe('#setup');
   });
 
@@ -319,8 +319,8 @@ describe('demo playground', () => {
     seedProgress({ ids: ['setup'] });
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
-    fireEvent.click(rowOf({ title: 'Set up Goodboy' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    fireEvent.click(rowOf({ title: 'Welcome to Goodboy' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     expect(window.location.hash).toBe('#setup');
   });
 
@@ -843,7 +843,7 @@ describe('demo playground', () => {
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-    expect(rowOf({ title: 'Set up Goodboy' }).getAttribute('data-access')).toBe('done');
+    expect(rowOf({ title: 'Welcome to Goodboy' }).getAttribute('data-access')).toBe('done');
     expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toEqual({
       setup: { tried: idsOf({ id: 'setup' }), epoch: 0 },
       direction: { tried: idsOf({ id: 'run' }), epoch: 0 },
@@ -869,7 +869,7 @@ describe('demo playground', () => {
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome to Goodboy');
     expect(window.location.hash).toBe('#setup');
     expect(stepStates()[0]).toBe('current');
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);

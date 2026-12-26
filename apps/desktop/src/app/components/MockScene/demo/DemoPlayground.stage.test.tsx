@@ -244,7 +244,7 @@ describe('demo playground stage states', () => {
     window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     report({ frame: visibleFrame(), type: 'ready' });
-    fireEvent.click(rowOf({ title: 'Set up Goodboy' }));
+    fireEvent.click(rowOf({ title: 'Welcome to Goodboy' }));
     const next = frameOf({ scene: chapterOf({ id: 'setup' }).beats[0]?.scene ?? '' });
     report({ frame: next, type: 'ready' });
     expect(visibleFrame()).toBe(next);
@@ -308,7 +308,7 @@ describe('demo playground stage states', () => {
       expect(window.history.length).toBe(historyLength + 1);
       expect(heading()).toBe('Run the work');
       expect(rowOf({ title: 'Run the work' }).getAttribute('aria-current')).toBe('page');
-      expect(rowOf({ title: 'Set up Goodboy' }).getAttribute('data-access')).toBe('done');
+      expect(rowOf({ title: 'Welcome to Goodboy' }).getAttribute('data-access')).toBe('done');
       expect(document.activeElement).toBe(playgroundRoot());
       expect(document.querySelectorAll('iframe')).toHaveLength(1);
       expect(visibleFrame().getAttribute('src')).toContain('scene=story-bring&');
@@ -356,14 +356,14 @@ describe('demo playground stage states', () => {
       window.history.replaceState(null, '', '/?scene=demo#ship');
       render(<DemoPlayground />);
       const before = visibleFrame();
-      fireEvent.click(rowOf({ title: 'Set up Goodboy' }));
+      fireEvent.click(rowOf({ title: 'Welcome to Goodboy' }));
       expect(window.location.hash).toBe('#setup');
-      expect(heading()).toBe('Set up Goodboy');
+      expect(heading()).toBe('Welcome to Goodboy');
       expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
       expect(rowOf({ title: 'Run the work' }).getAttribute('data-access')).toBe('done');
       expect(visibleFrame()).not.toBe(before);
       elapse({ ms: dwellOfLast({ id: 'setup' }) * 2 });
-      expect(heading()).toBe('Set up Goodboy');
+      expect(heading()).toBe('Welcome to Goodboy');
       expect(document.activeElement).toBe(playgroundRoot());
     });
 
@@ -378,7 +378,7 @@ describe('demo playground stage states', () => {
       elapse({ ms: open === undefined ? RESULT_DWELL_MS : dwellOf({ hint: open }) });
       expect(stepStates().filter((state) => state === 'done')).toHaveLength(1);
 
-      fireEvent.click(rowOf({ title: 'Set up Goodboy' }));
+      fireEvent.click(rowOf({ title: 'Welcome to Goodboy' }));
       expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toMatchObject({
         run: { tried: [] },
       });
@@ -393,7 +393,7 @@ describe('demo playground stage states', () => {
       elapse({ ms: dwellOfLast({ id: 'setup' }) });
 
       expect(heading()).toBe('Run the work');
-      expect(rowOf({ title: 'Set up Goodboy' }).getAttribute('data-access')).toBe('done');
+      expect(rowOf({ title: 'Welcome to Goodboy' }).getAttribute('data-access')).toBe('done');
       expect(stepStates()[0]).toBe('current');
       expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
     });
@@ -406,7 +406,7 @@ describe('demo playground stage states', () => {
       report({ frame: guide, type: 'ready' });
       tried({ frame: guide, hintId: chapterOf({ id: 'run' }).hints[0]?.id ?? '' });
 
-      fireEvent.click(rowOf({ title: 'Set up Goodboy' }));
+      fireEvent.click(rowOf({ title: 'Welcome to Goodboy' }));
 
       expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toMatchObject({
         setup: { tried: [] },
@@ -422,7 +422,7 @@ describe('demo playground stage states', () => {
       expect(window.location.hash).toBe('#ship');
       expect(window.history.length).toBe(historyLength);
       expect(heading()).toBe('Review and ship');
-      expect(rowOf({ title: 'Set up Goodboy' }).getAttribute('data-access')).toBe('done');
+      expect(rowOf({ title: 'Welcome to Goodboy' }).getAttribute('data-access')).toBe('done');
     });
 
     it('opens Get Goodboy when a page load names a group and every group is done', () => {

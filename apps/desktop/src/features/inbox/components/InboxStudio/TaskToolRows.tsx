@@ -1,10 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ICON_SIZE } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import { PickRow } from '../../../../shared/components/PickRows/PickRow';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
-import { ToolConnectPanel } from '../../../connections/ToolConnectPanel';
+import { ToolDoor } from '../../../connect/ToolDoor';
 
 const TOOL_DETAIL = {
   github: 'Issues of your repositories',
@@ -18,15 +18,23 @@ const TOOLS = ['github', 'gitlab', 'jira', 'linear', 'sentry'] as const;
 
 type TaskTool = (typeof TOOLS)[number];
 
+type OpenParams = {
+  readonly isOpen: boolean;
+};
+
 type Props = {
   readonly workspaceId: WorkspaceId;
+  readonly onOpenChange: (params: OpenParams) => void;
 };
 
 const TITLE = 'Where do your tasks live?';
 
-export const TaskToolRows = ({ workspaceId }: Props) => {
+export const TaskToolRows = ({ workspaceId, onOpenChange }: Props) => {
   const [openTool, setOpenTool] = useState<TaskTool | null>(null);
-  const close = useCallback(() => setOpenTool(null), []);
+  const close = (): void => {
+    setOpenTool(null);
+    onOpenChange({ isOpen: false });
+  };
   return (
     <section
       aria-label={TITLE}
@@ -42,11 +50,11 @@ export const TaskToolRows = ({ workspaceId }: Props) => {
       <div className="flex min-w-0 flex-col gap-0.5">
         {TOOLS.map((tool) =>
           tool === openTool ? (
-            <ToolConnectPanel
+            <ToolDoor
               key={tool}
               workspaceId={workspaceId}
               tool={tool}
-              why="To show your tasks"
+              onDone={close}
               onClose={close}
             />
           ) : (
@@ -55,7 +63,10 @@ export const TaskToolRows = ({ workspaceId }: Props) => {
               icon={<IntegrationGlyph provider={tool} size={ICON_SIZE.hero} />}
               title={integrationLabel({ provider: tool })}
               detail={TOOL_DETAIL[tool]}
-              onPick={() => setOpenTool(tool)}
+              onPick={() => {
+                setOpenTool(tool);
+                onOpenChange({ isOpen: true });
+              }}
             />
           ),
         )}

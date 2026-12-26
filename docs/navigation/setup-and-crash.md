@@ -105,7 +105,7 @@ Change, one step is open, a later one is its name.
 
 **Open your backup** (`BackupStep`, only while there is no workspace) is the import of
 Settings with the same preview, then the tool accounts of the backup, each repaired in
-place with `RenewAccount`.
+place with `ConnectTool`.
 
 ### A setup that stopped
 

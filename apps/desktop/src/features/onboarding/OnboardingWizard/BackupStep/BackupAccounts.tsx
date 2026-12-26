@@ -5,8 +5,8 @@ import { Check } from '@goodboy/ui/icons';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { useAppStore } from '../../../../store';
-import { RenewAccount } from '../../../connections/RenewAccount';
-import { toolIdentity } from '../../../integrations/toolIdentity';
+import { ConnectTool } from '../../../connect/ConnectTool';
+import { toolAccountOf } from '../../../connections/model/toolAccountOf';
 import { lostAccountsOf } from './lostAccountsOf';
 
 type Props = {
@@ -40,7 +40,7 @@ export const BackupAccounts = ({ onDone }: Props) => {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-ui text-foreground">{label}</span>
                   <span className="truncate text-meta text-muted-foreground">
-                    {`${isBack ? '' : 'Was '}${toolIdentity({ binding })}, in ${workspaceName}`}
+                    {`${isBack ? '' : 'Was '}${toolAccountOf({ binding }).who}, in ${workspaceName}`}
                   </span>
                 </span>
                 {isBack ? (
@@ -60,14 +60,15 @@ export const BackupAccounts = ({ onDone }: Props) => {
                 )}
               </div>
               {isOpen ? (
-                <RenewAccount
+                <ConnectTool
                   workspaceId={workspaceId}
-                  binding={binding}
-                  label={label}
+                  tool={binding.provider}
+                  hasHead={false}
                   onDone={() => {
                     setOpenId(null);
                     void checkTools({ workspaceId, isForced: true });
                   }}
+                  onClose={() => setOpenId(null)}
                 />
               ) : null}
             </li>

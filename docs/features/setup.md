@@ -27,7 +27,7 @@ An agent connects in three steps, in the page: install it, sign in, see the proo
 
 The last step asks what should get done first. Your open issues are there, and **Explain how payments-api works** is always there: it only reads and changes nothing. A pick writes the task into the field, and you can edit it. Enter starts.
 
-Your tasks live somewhere else? **Linear**, **Jira** and **GitLab** connect right there.
+Your tasks live somewhere else? **Linear**, **Jira** and **GitLab** connect right there, in the same three steps.
 
 #### Leave and come back
 

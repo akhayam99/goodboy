@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Button, EmptyLine, EmptyState, ListGrid, Skeleton } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
@@ -29,7 +29,9 @@ export const InboxList = ({
   onClearFilters,
   children,
 }: Props) => {
-  const isShowingSkeleton = isLoading && totalCount === 0;
+  const [isToolOpen, setIsToolOpen] = useState(false);
+  const isShowingSkeleton = isLoading && totalCount === 0 && !isToolOpen;
+  const isAsking = isToolOpen || (!isShowingSkeleton && connectedCount === 0 && totalCount === 0);
   return (
     <div className="flex flex-col gap-section">
       {isShowingSkeleton ? (
@@ -43,10 +45,17 @@ export const InboxList = ({
           ))}
         </div>
       ) : null}
-      {!isShowingSkeleton && connectedCount === 0 && totalCount === 0 ? (
-        <TaskToolRows workspaceId={workspaceId} />
+      {isAsking ? (
+        <TaskToolRows
+          workspaceId={workspaceId}
+          onOpenChange={({ isOpen }) => setIsToolOpen(isOpen)}
+        />
       ) : null}
-      {!isShowingSkeleton && connectedCount > 0 && totalCount === 0 && failureCount === 0 ? (
+      {!isAsking &&
+      !isShowingSkeleton &&
+      connectedCount > 0 &&
+      totalCount === 0 &&
+      failureCount === 0 ? (
         <EmptyState
           size="page"
           icon={CONCEPT_ICONS.inbox}
@@ -72,9 +81,11 @@ export const InboxList = ({
           No tasks match.
         </EmptyLine>
       ) : null}
-      <ListGrid label="Task items" columns={TASK_COLUMNS} isGrouped>
-        {children}
-      </ListGrid>
+      {isToolOpen ? null : (
+        <ListGrid label="Task items" columns={TASK_COLUMNS} isGrouped>
+          {children}
+        </ListGrid>
+      )}
     </div>
   );
 };

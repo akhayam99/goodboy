@@ -1,3 +1,5 @@
+import { SETUP_TITLE } from '../../../../features/onboarding/setupTitle';
+
 export type DemoGroup = {
   readonly id: string;
   readonly title: string;
@@ -9,7 +11,7 @@ export const DEMO_GROUPS = {
   setup: {
     id: 'setup',
     tick: 'Set up',
-    title: 'Set up Goodboy',
+    title: SETUP_TITLE,
     line: 'Pick an agent and your code, connect Linear and start',
   },
   run: {

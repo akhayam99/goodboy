@@ -318,10 +318,10 @@ describe('cloning a repository on the Workspace step', () => {
           );
         }}
       >
-        <NewWorkspaceForm mode="first-run" />
+        <FirstRunForm onCreated={onCreated} />
       </GithubDoorContext.Provider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Clone it' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Clone a repository/ }));
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await pressClone();
 
@@ -334,7 +334,7 @@ describe('cloning a repository on the Workspace step', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
     });
 
-    await screen.findByRole('list', { name: 'Projects' });
+    await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
     expect(callsOf({ command: 'clone_repository' })).toHaveLength(1);
   });
 
