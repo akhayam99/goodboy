@@ -15,6 +15,7 @@ export {
 export { useSessionPlans } from './slices/plans/selectors';
 export { useSessionRequestHost } from './slices/github/selectors';
 export { useMountDiffStats, type MountDiffStat } from './slices/project-mounts/useMountDiffStats';
+export { useSessionDiffTotal } from './slices/project-mounts/hooks/useSessionDiffTotal';
 export { useProjectMountsForSessions } from './slices/project-mounts/useProjectMountsForSessions';
 export {
   useOpenSessions,

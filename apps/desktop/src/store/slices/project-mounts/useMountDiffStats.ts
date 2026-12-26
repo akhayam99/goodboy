@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useShallow } from 'zustand/react/shallow';
+import { useEffect, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { readMockMountDiffStat } from '../../../shared/lib/mockFixtures';
-import { useAppStore } from '../../store';
 import { loadMountChangedFiles } from './loadMountChangedFiles';
-import { selectMountBaseBranch } from './selectors';
 import { useMountDiffRevision } from './useMountDiffRevision';
+import { useMountStatTargets } from './hooks/useMountStatTargets';
 
 export type MountDiffStat = {
   readonly additions: number;
@@ -43,49 +41,10 @@ const loadMountDiffStat = async ({
   };
 };
 
-type MountStatTarget = {
-  readonly worktreePath: string;
-  readonly baseBranch: string | null;
-};
-
-const EMPTY_MOUNT_TARGET_CELLS: ReadonlyArray<string | null> = [];
-
-const decodeMountTargets = (
-  cells: ReadonlyArray<string | null>,
-): ReadonlyArray<MountStatTarget> => {
-  const targets: MountStatTarget[] = [];
-  for (let index = 0; index + 1 < cells.length; index += 2) {
-    const worktreePath = cells[index];
-    if (worktreePath != null) {
-      targets.push({ worktreePath, baseBranch: cells[index + 1] ?? null });
-    }
-  }
-  return targets;
-};
-
 export const useMountDiffStats = (
   sessionId: SessionId | null,
 ): ReadonlyMap<string, MountDiffStat> => {
-  const targetCells = useAppStore(
-    useShallow((s) => {
-      if (sessionId == null) {
-        return EMPTY_MOUNT_TARGET_CELLS;
-      }
-      const rows = s.sessionWorktreeRecords?.[sessionId];
-      if (rows == null || rows.length === 0) {
-        return EMPTY_MOUNT_TARGET_CELLS;
-      }
-      return rows.flatMap((row): ReadonlyArray<string | null> =>
-        row.worktreePath === ''
-          ? []
-          : [
-              row.worktreePath,
-              selectMountBaseBranch({ state: s, sessionId, path: row.worktreePath }),
-            ],
-      );
-    }),
-  );
-  const targets = useMemo(() => decodeMountTargets(targetCells), [targetCells]);
+  const targets = useMountStatTargets({ sessionId });
   const revision = useMountDiffRevision({ sessionId });
 
   const [stats, setStats] = useState<ReadonlyMap<string, MountDiffStat>>(EMPTY_MOUNT_DIFF_STATS);

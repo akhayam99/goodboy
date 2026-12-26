@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { SessionId } from '@goodboy/types';
-import { useAppStore, useMountDiffStats } from '../../../../../store';
+import { useAppStore, useSessionDiffTotal } from '../../../../../store';
 import { sessionStageRequestOf } from '../../../../../store/slices/session-view/sessionStageRequest';
 import { checksRunsOf, checksSummaryOf } from '../../../../integrations/github/checksRollup';
 import { requestChecksOf } from '../../../../board/mergeTrain/requestChecksOf';
@@ -15,7 +15,7 @@ type Params = {
 };
 
 export const useCardFacts = ({ sessionId, isShown, isFailureSaid }: Params): CardFacts => {
-  const stats = useMountDiffStats(isShown ? sessionId : null);
+  const diff = useSessionDiffTotal({ sessionId: isShown ? sessionId : null });
   const github = useAppStore((state) => state.sessionGithub[sessionId]);
   const request = useAppStore(
     useShallow((state) => {
@@ -32,20 +32,13 @@ export const useCardFacts = ({ sessionId, isShown, isFailureSaid }: Params): Car
     }),
   );
   return useMemo(() => {
-    const total = [...stats.values()].reduce(
-      (sum, stat) => ({
-        additions: sum.additions + stat.additions,
-        deletions: sum.deletions + stat.deletions,
-      }),
-      { additions: 0, deletions: 0 },
-    );
     const isSettled = request?.state === 'merged' || request?.state === 'closed';
     const runs = checksRunsOf({
       pr: github?.pr?.number === request?.number ? (github?.pr ?? null) : null,
       detail: github?.detail ?? null,
     });
     return {
-      diff: total.additions + total.deletions === 0 ? null : total,
+      diff,
       checks:
         request === null || isSettled
           ? null
@@ -55,5 +48,5 @@ export const useCardFacts = ({ sessionId, isShown, isFailureSaid }: Params): Car
               isFailureSaid,
             }),
     };
-  }, [stats, github, request, isFailureSaid]);
+  }, [diff, github, request, isFailureSaid]);
 };
