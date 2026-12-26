@@ -2,6 +2,7 @@ import type { ResultMergeAsk } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
 import type { AgentVerbContext } from '../../verbContext';
 import { AUTO_MERGE_REFUSED } from '../runMergeOf';
+import { hostTargetOf } from './hostTargetOf';
 import { mergeChoiceNowOf } from './mergeChoiceNowOf';
 import type { MergeHold } from './mergeHoldsOf';
 import { mergeMessageOf } from './mergeMessageOf';
@@ -38,7 +39,10 @@ export const takeMergeBack = async ({ ctx, hold, via }: Params): Promise<void> =
   const choice = await mergeChoiceNowOf({ ctx, delegation: hold.delegation });
   const isAnswered = hold.merge.state === 'on' || hold.merge.state === 'turning_on';
   if (isAnswered && choice === 'on') {
-    await writeMerge({ ctx, hold, next: null });
+    const { method, sha, state } = hold.merge;
+    const target = hostTargetOf({ hold, ...(via !== undefined && { via }) });
+    const isOn = state === 'on' || (await ctx.ports.readAutoMerge(target)).isOn;
+    await writeMerge({ ctx, hold, next: isOn ? null : { state: 'asked', method, sha } });
     return;
   }
   const turned = await turnOffOnHost({ ctx, hold, ...(via !== undefined && { via }) });

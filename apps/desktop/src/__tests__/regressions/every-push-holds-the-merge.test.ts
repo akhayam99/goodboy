@@ -12,13 +12,13 @@ const SOURCES = desktopSources()
   )
   .map((path) => ({ path, text: readFileSync(join(SRC, path), 'utf8') }));
 
-type CallParams = {
-  readonly call: RegExp;
+type NameParams = {
+  readonly name: RegExp;
   readonly under?: string;
 };
 
-const callersOf = ({ call, under = '' }: CallParams): ReadonlyArray<string> =>
-  SOURCES.filter(({ path, text }) => path.startsWith(under) && call.test(text))
+const filesNaming = ({ name, under = '' }: NameParams): ReadonlyArray<string> =>
+  SOURCES.filter(({ path, text }) => path.startsWith(under) && name.test(text))
     .map(({ path }) => path)
     .sort();
 
@@ -26,10 +26,15 @@ const textOf = (path: string): string => SOURCES.find((source) => source.path ==
 
 const RUN = 'store/runtime/auto/';
 const GITHUB = 'store/slices/github/';
+const ENGINE = 'features/history/historyEngine.ts';
+const GH = 'features/integrations/github/github.ts';
 
 describe('every push takes a yes for an older commit back first', () => {
-  it('knows the three functions that push for the app', () => {
-    expect(callersOf({ call: /await (gitPush|pushWithLease)\(/ })).toEqual([
+  it('knows every file that names a push, called, returned or passed on', () => {
+    expect(filesNaming({ name: /git_push/ })).toEqual([ENGINE, GH]);
+    expect(filesNaming({ name: /\b(gitPush|pushWithLease)\b/ })).toEqual([
+      ENGINE,
+      GH,
       `${GITHUB}forcePushSessionBranch.ts`,
       `${GITHUB}pushExpectedLease.ts`,
       `${GITHUB}pushSessionBranch.ts`,
@@ -37,10 +42,18 @@ describe('every push takes a yes for an older commit back first', () => {
   });
 
   it('reaches them only through pushBranch, behind the merge guard', () => {
-    const callers = callersOf({
-      call: /(await|return) (pushSessionBranch|forcePushSessionBranch|pushExpectedLease)\(/,
-    });
-    expect(callers).toEqual([`${GITHUB}pushBranch.ts`]);
+    const name = /\b(pushSessionBranch|forcePushSessionBranch|pushExpectedLease)\b/;
+    expect(filesNaming({ name })).toEqual([
+      `${GITHUB}branchPushResult.ts`,
+      `${GITHUB}forcePushSessionBranch.ts`,
+      `${GITHUB}pushBranch.ts`,
+      `${GITHUB}pushExpectedLease.ts`,
+      `${GITHUB}pushSessionBranch.ts`,
+    ]);
+    expect(textOf(`${GITHUB}branchPushResult.ts`)).toContain('import type { pushSessionBranch }');
+    expect(textOf(`${GITHUB}forcePushSessionBranch.ts`)).toContain(
+      'import type { pushSessionBranch }',
+    );
 
     const text = textOf(`${GITHUB}pushBranch.ts`);
     expect(text).toContain('currentMergeGuardPort()');
@@ -49,9 +62,15 @@ describe('every push takes a yes for an older commit back first', () => {
   });
 
   it('holds the merge in each push of a run, the put back included', () => {
-    const callers = callersOf({ call: /ports\s*\.pushBranch\(/, under: RUN });
-    expect(callers).toEqual([`${RUN}executePublish.ts`, `${RUN}publishAct.ts`]);
-    for (const path of callers) {
+    expect(filesNaming({ name: /\bpushBranch\b/, under: RUN })).toEqual([
+      `${RUN}createRealAutoPorts.ts`,
+      `${RUN}executePublish.ts`,
+      `${RUN}ports.ts`,
+      `${RUN}publishAct.ts`,
+      `${RUN}pushAutoBranch.ts`,
+      `${RUN}resolveChild/repairedChildOf.ts`,
+    ]);
+    for (const path of [`${RUN}executePublish.ts`, `${RUN}publishAct.ts`]) {
       expect(textOf(path)).toContain('return withMergeHeld({');
     }
   });

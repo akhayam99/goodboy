@@ -371,6 +371,8 @@ export type AutoMergeTargetParams = Readonly<{
   sessionId: SessionId;
   mountId: string;
   number: number;
+  projectId: string | null;
+  url: string | null;
 }>;
 
 export type ScribePublication =

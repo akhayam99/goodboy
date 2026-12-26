@@ -241,7 +241,11 @@ describe('a goal that asks for a merge in a workspace that never chose', () => {
     await pushNextCommit({ world });
 
     expect(world.state.ports.autoMergesOff).toEqual([
-      { sessionId: AUTO_SEED_SESSION, mountId: LEDGER_MOUNT.id, number: 421 },
+      expect.objectContaining({
+        sessionId: AUTO_SEED_SESSION,
+        mountId: LEDGER_MOUNT.id,
+        number: 421,
+      }),
     ]);
     expect(world.state.ports.pushes.at(-1)?.sha).toBe(NEXT);
     expect(world.state.ports.autoMerges).toHaveLength(1);

@@ -11,6 +11,7 @@ import { formatError } from '@goodboy/ui';
 import type { AskAnswer, AskAnswerResult } from '../../../../features/auto/askAnswerPort';
 import { publishQueue } from '../publishQueue';
 import type { AgentVerbContext } from '../verbContext';
+import { hostTargetOf } from './mergeHold/hostTargetOf';
 import { isMergeUnanswered } from './mergeHold/isMergeUnanswered';
 import { mergeChoiceNowOf } from './mergeHold/mergeChoiceNowOf';
 import { mergeHoldsOf, type MergeHold } from './mergeHold/mergeHoldsOf';
@@ -70,9 +71,9 @@ type FailedParams = HoldParams & {
 };
 
 const settleFailedYes = async ({ ctx, hold, reason }: FailedParams): Promise<string | null> => {
-  const { sessionId, mountId, number, merge } = hold;
+  const { number, merge } = hold;
   const { method, sha } = merge;
-  const now = await ctx.ports.readAutoMerge({ sessionId, mountId, number }).catch((): null => null);
+  const now = await ctx.ports.readAutoMerge(hostTargetOf({ hold })).catch((): null => null);
   if (now === null) {
     throw new Error(
       `${reason} Goodboy can't tell yet whether #${number} merges by itself. It keeps checking.`,
@@ -95,15 +96,14 @@ const settleFailedYes = async ({ ctx, hold, reason }: FailedParams): Promise<str
 
 const turnOnFor = async ({ ctx, hold }: HoldParams): Promise<string | null> => {
   const { sessionId, mountId, number, merge } = hold;
-  const target = { sessionId, mountId, number };
   const failure = await ctx.ports
-    .turnOnAutoMerge({ ...target, method: merge.method, sha: merge.sha })
+    .turnOnAutoMerge({ sessionId, mountId, number, method: merge.method, sha: merge.sha })
     .then((outcome) => (outcome.kind === 'off' ? outcome.message : null))
     .catch((error: unknown) => formatError(error));
   if (failure !== null) {
     return settleFailedYes({ ctx, hold, reason: failure });
   }
-  const now = await ctx.ports.readAutoMerge(target).catch((): null => null);
+  const now = await ctx.ports.readAutoMerge(hostTargetOf({ hold })).catch((): null => null);
   const isMoved = now !== null && now.isOn && now.headSha !== null && now.headSha !== merge.sha;
   if (isMoved) {
     return settleFailedYes({ ctx, hold, reason: NEWER_COMMIT });
