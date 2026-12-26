@@ -146,7 +146,7 @@ Tidy many sessions at once. A card has no checkbox. Pick cards with:
 - **Select** in a card's right click menu
 - **⌘A** for all of them
 
-Then **Archive**, **Restore** or **Delete** them from the bar at the bottom. Archive stops live agents first and asks once, **Stop 2 agents and archive**. With nothing live it archives at once. Delete asks first. Archive and Restore can be undone, and when some sessions couldn't be archived the bar names them with **Retry**.
+Then **Archive**, **Restore** or **Delete** them from the bar at the bottom. Archive stops live agents first and asks once, **Stop 2 agents and archive**. With nothing live it archives at once. Delete asks first, then stops live agents too, and a session whose agents do not stop stays. Archive and Restore can be undone, and when some sessions couldn't be archived the bar names them with **Retry**.
 
 **↑** and **↓** move between the cards of a lane, the ones that need you included. With **Shift** they extend the pick one card at a time.
 

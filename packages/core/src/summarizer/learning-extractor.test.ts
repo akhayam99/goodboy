@@ -52,6 +52,12 @@ describe('parseLearningCandidates', () => {
     ]);
   });
 
+  it('keeps the words of the model out of an unreadable answer', () => {
+    expect(() =>
+      parseLearningCandidates({ raw: 'Rate limit handling explained', topics: TOPICS }),
+    ).toThrow(/^learning response was not valid JSON$/);
+  });
+
   it('throws on an answer that is not the JSON object', () => {
     expect(() => parseLearningCandidates({ raw: 'Sure, here you go', topics: TOPICS })).toThrow(
       LearningExtractorError,

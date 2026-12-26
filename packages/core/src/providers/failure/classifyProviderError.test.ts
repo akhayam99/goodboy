@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type ProviderRunId } from '@goodboy/types';
+import { TEST_NOW } from '@goodboy/types/testing';
 import { READ_ONLY_UNHELD_REASONS } from './READ_ONLY_UNHELD_REASONS';
 import { classifyProviderError } from './classifyProviderError';
+import { parseJsonLine } from '../gemini/parser';
 
 const BASE_NOW = new Date(2026, 6, 30, 9, 0, 0);
 
@@ -168,5 +171,126 @@ describe('classifyProviderError', () => {
       model: 'gpt-5.5-high',
       action: 'enable_max_mode',
     });
+  });
+
+  describe('text that only looks like a provider failure', () => {
+    it.each([
+      [
+        'a message index equal to a status code',
+        'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.401.content.0.image.source.base64: image cannot be empty"}}',
+      ],
+      [
+        'a message index equal to the rate limit code',
+        'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.429.content.0.image.source.base64: image cannot be empty"}}',
+      ],
+      [
+        'a message index equal to a gateway code',
+        'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.503.content.0.image.source.base64: image cannot be empty"}}',
+      ],
+      ['a full context in Claude', 'Context limit reached · /compact or /clear to continue'],
+      ['a full context window', 'Context window limit reached'],
+      ['a token count in a usage line', '{"usage":{"output_tokens":401,"input_tokens":429}}'],
+      ['a count at the start of a line', '503 files checked'],
+      ['a full context in Kimi', 'Your request exceeded model token limit: 262144'],
+      ['too many Codex agents', 'agent thread limit reached'],
+      [
+        'an MCP server that needs a sign-in',
+        'MCP client for `github` failed to start: handshaking with MCP server failed: Auth required, when send initialize request',
+      ],
+      [
+        'an MCP server that answers 401 in the Codex log',
+        'ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when 401 Unauthorized',
+      ],
+      [
+        'an MCP module path in the Codex log',
+        'ERROR codex_mcp_client::connection: worker quit, status 401 Unauthorized',
+      ],
+      [
+        'a tool failure in the Codex log',
+        'ERROR codex_core::tools::router: error=exec_command failed for `/bin/zsh -lc curl`: connection refused',
+      ],
+    ])('leaves %s unclassified', (_name, message) => {
+      expect(classifyProviderError({ message })).toEqual({ kind: 'other' });
+    });
+
+    it.each([401, 429, 503])(
+      'ignores a token count of %i in a Gemini result without an error text',
+      (tokens) => {
+        const events = parseJsonLine(
+          JSON.stringify({
+            event: 'result',
+            result: { status: 'ERROR', usage: { input_tokens: 9000, output_tokens: tokens } },
+          }),
+          { runId: brandId<ProviderRunId>({ value: 'run-gemini' }), now: () => TEST_NOW },
+        );
+        const message = events.flatMap((event) => (event.kind === 'error' ? [event.message] : []));
+
+        expect(message).toHaveLength(1);
+        expect(message.map((text) => classifyProviderError({ message: text }).kind)).toEqual([
+          'other',
+        ]);
+      },
+    );
+
+    it('ignores the reply of the model in a Gemini result without an error text', () => {
+      const events = parseJsonLine(
+        JSON.stringify({
+          event: 'result',
+          result: { status: 'ERROR', response: 'The API now returns 429 on a rate limit.' },
+        }),
+        { runId: brandId<ProviderRunId>({ value: 'run-gemini' }), now: () => TEST_NOW },
+      );
+      const message = events.flatMap((event) => (event.kind === 'error' ? [event.message] : []));
+
+      expect(message).toEqual(['ERROR: {"event":"result","result":{"status":"ERROR"}}']);
+    });
+
+    it('reads the provider failure under the noise of an MCP server', () => {
+      expect(
+        classifyProviderError({
+          message: [
+            'MCP client for `github` failed to start: handshaking with MCP server failed: Auth required, when send initialize request',
+            "You've hit your usage limit. Try again later.",
+          ].join('\n'),
+        }),
+      ).toEqual({ kind: 'usage_limit' });
+    });
+  });
+
+  it.each([
+    ['Not logged in · Please run /login', 'authentication'],
+    ['Authentication required · Sign in again to continue', 'authentication'],
+    ['API Error: 401 Invalid authentication credentials', 'authentication'],
+    ['Failed to authenticate. API Error: 401 {"type":"error"}', 'authentication'],
+    ['Error: 401 Unauthorized', 'authentication'],
+    ['401 unauthorized', 'authentication'],
+    ['401 {"type":"error","error":{"type":"authentication_error"}}', 'authentication'],
+    ['unexpected status 401 Unauthorized: , url: https://api.openai.com', 'authentication'],
+    ['{"name":"APIError","data":{"statusCode":401}}', 'authentication'],
+    ['HTTP/1.1 401', 'authentication'],
+    ['APIError: 401 the key was refused', 'authentication'],
+    ['Request failed (401)', 'authentication'],
+    ['401 invalid x-api-key', 'authentication'],
+    ['Not logged in. Run claude login.\nauth required', 'authentication'],
+    ['Request rejected (429)', 'rate_limit'],
+    ['HTTP 429', 'rate_limit'],
+    ['request failed: 429', 'rate_limit'],
+    ['429 status code (no body)', 'rate_limit'],
+    ['Error code: 429 - {}', 'rate_limit'],
+    ['exceeded retry limit, last status: 429 Too Many Requests', 'rate_limit'],
+    ['429 rate limit reached for this model', 'rate_limit'],
+    ['Organization-level RPM limit reached', 'rate_limit'],
+    ["You've reached your 5-hour usage limit", 'usage_limit'],
+    ['Claude usage limit reached', 'usage_limit'],
+    ['5-hour limit reached ∙ resets 3am', 'usage_limit'],
+    ['API Error: 503', 'unreachable'],
+    ['InternalServerError: 503', 'unreachable'],
+    ['the API returned a 503', 'unreachable'],
+    ['{"httpStatus":503}', 'unreachable'],
+    ['unexpected status 502 Bad Gateway: Unknown error', 'unreachable'],
+    ['status code 504', 'unreachable'],
+    ['Request timed out', 'unreachable'],
+  ] as const)('keeps reading %s as %s', (message, kind) => {
+    expect(classifyProviderError({ message }).kind).toBe(kind);
   });
 });
