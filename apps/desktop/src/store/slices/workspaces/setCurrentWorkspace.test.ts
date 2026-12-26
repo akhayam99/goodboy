@@ -38,6 +38,7 @@ vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
     getSetting: vi.fn(async () => null),
     listAgentsForSessions: vi.fn(async () => new Map()),
+    listAutoTreesToRecover: vi.fn(async () => []),
     listAgentSummariesForSessions: vi.fn(async () => []),
     listAgentOutputSummaries: vi.fn(async () => []),
     listDecidedNudgeEventsForSessions: vi.fn(async () => []),

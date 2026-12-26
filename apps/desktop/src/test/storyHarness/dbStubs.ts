@@ -8,6 +8,7 @@ const { resetResolveQueryMocks: _resetResolveQueryMocks, ...storyResolveDbQuerie
 
 export const storyDbStubs = () => ({
   ...storyResolveDbQueries,
+  listAutoTreesToRecover: vi.fn(async () => []),
   hasOtherSessionTurnSince: vi.fn(async () => false),
   insertAgentTurnSpan: vi.fn(async () => undefined),
   recordAgentStatus: vi.fn(async () => undefined),

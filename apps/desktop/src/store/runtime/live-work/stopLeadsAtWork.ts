@@ -1,17 +1,23 @@
-import { listAutoDelegations, listAutoTreesOfSession, type AutoTree } from '@goodboy/db';
-import type { AgentId, SessionId } from '@goodboy/types';
+import {
+  listAutoDelegations,
+  listAutoTreesOfSession,
+  listAutoTreesToRecover,
+  type AutoTree,
+} from '@goodboy/db';
+import type { AgentId } from '@goodboy/types';
 import { stopLeadRun } from '../../../features/auto/stopLeadRun';
 import { isTurnStateLive } from '../../../features/session/agent-lifecycle';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { AppStore } from '../../store';
 import { CHECK_STATE } from '../../slices/notifications/errorRecovery';
 import { isTreeAtWork } from './isTreeAtWork';
+import type { StopWorkScope } from './stopPlanOf';
 
-type LeadState = Pick<AppStore, 'agentTurnState' | 'reportError'>;
+type LeadState = Pick<AppStore, 'sessions' | 'agentTurnState' | 'reportError'>;
 
 type Params = {
   readonly getState: () => LeadState;
-  readonly sessionId: SessionId;
+  readonly scope: StopWorkScope;
 };
 
 export type StoppedLeads = Readonly<{
@@ -48,9 +54,41 @@ const leadAtWorkOf = async ({ tree }: LeadParams): Promise<ReadonlyArray<LeadAtW
   return [{ tree, memberIds: [tree.rootAgentId, ...openChildIds] }];
 };
 
-export const stopLeadsAtWork = async ({ getState, sessionId }: Params): Promise<StoppedLeads> => {
-  const trees = await listAutoTreesOfSession({ db: tauriDatabase, sessionId });
-  const leads = (await Promise.all(trees.map((tree) => leadAtWorkOf({ tree })))).flat();
+const treesInScope = async ({ getState, scope }: Params): Promise<ReadonlyArray<AutoTree>> => {
+  if (scope.kind === 'session') {
+    return listAutoTreesOfSession({ db: tauriDatabase, sessionId: scope.sessionId });
+  }
+  const sessionIds = new Set(getState().sessions.map((session) => session.id));
+  if (sessionIds.size === 0) {
+    return [];
+  }
+  const trees = await listAutoTreesToRecover({ db: tauriDatabase });
+  return trees.filter((tree) => sessionIds.has(tree.sessionId));
+};
+
+const leadsInScope = async ({
+  getState,
+  scope,
+}: Params): Promise<ReadonlyArray<LeadAtWork> | null> => {
+  try {
+    const trees = await treesInScope({ getState, scope });
+    return (await Promise.all(trees.map((tree) => leadAtWorkOf({ tree })))).flat();
+  } catch (error) {
+    void getState().reportError({
+      recovery: CHECK_STATE,
+      title: "Couldn't read which Leads are at work",
+      error,
+      ...(scope.kind === 'session' && { sessionId: scope.sessionId }),
+    });
+    return null;
+  }
+};
+
+export const stopLeadsAtWork = async ({ getState, scope }: Params): Promise<StoppedLeads> => {
+  const leads = await leadsInScope({ getState, scope });
+  if (leads === null) {
+    return { ...NO_LEADS, stillRunning: 1 };
+  }
   const results = await Promise.all(
     leads.map(async ({ tree, memberIds }) => {
       const live = memberIds.filter((agentId) =>
@@ -64,7 +102,7 @@ export const stopLeadsAtWork = async ({ getState, sessionId }: Params): Promise<
           recovery: CHECK_STATE,
           title: "Couldn't stop the run",
           error,
-          sessionId,
+          sessionId: tree.sessionId,
         });
         const after = live.filter((agentId) =>
           isTurnStateLive({ turnState: getState().agentTurnState[agentId], includeBlocked: true }),

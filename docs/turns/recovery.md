@@ -183,6 +183,10 @@ A `decision_note` goes first ("Resumed after Goodboy restarted." or
 through `sendTurn`, so budgets, limits and pins apply, and a resumed step
 completes like any other.
 
+A quit confirmed in the sheet stops each Lead at work with its agents, so its tree is `stopped` and
+the next launch starts nothing. A tree that an update, a crash or a quit without the sheet cut is not
+stopped, and `recoverTree` picks its work up.
+
 ### Anything else stays Stopped by restart
 
 An agent the marker does not name (a crash, a force quit), or one whose
