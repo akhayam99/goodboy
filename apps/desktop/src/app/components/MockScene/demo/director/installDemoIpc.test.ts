@@ -9,6 +9,9 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { listAutoTreesOfSession, listAutoTreesToRecover } from '@goodboy/db';
+import { brandId, type SessionId } from '@goodboy/types';
+import { tauriDatabase } from '../../../../../shared/lib/db';
 import { storyIpcAnswer } from '../../scenes/story/storyIpc';
 import { STORY_EXAMPLE_KEY } from '../../scenes/story/storyTasks';
 import { installDemoIpc } from './installDemoIpc';
@@ -85,6 +88,12 @@ describe('the demo IPC boundary', () => {
       command === 'read_folder_signals' ? { ok: true } : undefined,
     );
     await expect(pending).resolves.toEqual({ ok: true });
+  });
+
+  it('answers which Leads to stop, so Archive and Stop never wait for ever', async () => {
+    const sessionId = brandId<SessionId>({ value: 'session-harborline' });
+    await expect(listAutoTreesOfSession({ db: tauriDatabase, sessionId })).resolves.toEqual([]);
+    await expect(listAutoTreesToRecover({ db: tauriDatabase })).resolves.toEqual([]);
   });
 
   it('answers a worktree change read with an empty summary, not a list', async () => {

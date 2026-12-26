@@ -1,6 +1,6 @@
 import type { SliceDeps } from '../../slice-types';
 import type { HistoryMountInput } from './types';
-import { historyDraftReads } from './historyDraftReads';
+import { historyDraftReads } from './draftRead/historyDraftReads';
 
 type Params = HistoryMountInput & {
   readonly token: string;

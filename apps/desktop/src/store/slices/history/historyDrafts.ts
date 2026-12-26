@@ -5,9 +5,10 @@ import { predictHistoryPlan, readHistoryGraph } from '../../../features/history/
 import { initialPlanItems, normalizePlanItems } from '../../../features/history/historyPlan';
 import { listBranchCommits } from '../../../features/worktree/worktree';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { selectMountById } from '../project-mounts/selectors';
 import { historyTargetOf } from './historyTargetOf';
 import { identityChange, identityOf } from './historyIdentity';
-import { historyDraftReads } from './historyDraftReads';
+import { historyDraftReads } from './draftRead/historyDraftReads';
 import type {
   EditHistoryDraftInput,
   GetFn,
@@ -71,15 +72,15 @@ const schedulePrediction = ({ set, get, mountId, delayMs }: PredictParams): void
       if (draft === undefined) {
         return;
       }
+      const mount = selectMountById({ state: get(), sessionId: draft.sessionId, mountId });
+      if (mount === null) {
+        patchDraft({ set, mountId, patch: { isPredicting: false } });
+        return;
+      }
       const ticket = (sequence.get(mountId) ?? 0) + 1;
       sequence.set(mountId, ticket);
-      const worktreePath = historyTargetOf({
-        get,
-        sessionId: draft.sessionId,
-        mountId,
-      }).worktreePath;
       void predictHistoryPlan({
-        worktreePath,
+        worktreePath: mount.worktreePath,
         base: draft.baseSha,
         head: draft.headSha,
         steps: draft.items,

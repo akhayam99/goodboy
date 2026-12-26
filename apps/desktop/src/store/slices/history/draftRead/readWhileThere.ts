@@ -1,5 +1,5 @@
-import { selectMountById } from '../project-mounts/selectors';
-import type { GetFn, HistoryMountInput } from './types';
+import { selectMountById } from '../../project-mounts/selectors';
+import type { GetFn, HistoryMountInput } from '../types';
 
 type Params = HistoryMountInput & {
   readonly get: GetFn;

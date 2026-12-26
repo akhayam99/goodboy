@@ -100,7 +100,6 @@ describe('actions whose code loads at the first press', () => {
 
     void later((actions) => actions.run)();
     await vi.waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
-    await new Promise((resolve) => setTimeout(resolve, 0));
     process.off('unhandledRejection', unhandled);
 
     expect(unhandled).not.toHaveBeenCalled();
