@@ -82,10 +82,10 @@ With no session yet, **No sessions yet** says a session is one goal, its agents 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-light.webp" alt="The Harborline board in five lanes: Open, Running with two sessions waiting on a question, In review, Done and Archive">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-light.webp" alt="The Harborline board in four lanes: Open, Running with two sessions waiting on a question, In review and Done with an Archive row">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Done and Archived lanes
 
@@ -132,10 +132,10 @@ Hover a card, or focus its title with the keyboard, to open the hover card with 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-card-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-card-light.webp" width="676" alt="Four session cards: Warn merchants before a payout hold in notify-relay and Fix the rounding drift in the settlement export in ledger-core, each with 1 question for you, and Stop retried webhooks posting a second credit in payments-api and one more project with pull request #318 and Reconcile the settlement export against the ledger snapshot in ledger-core with pull request #90">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-card-light.webp" width="792" alt="The Running and In review lanes: Warn merchants before a payout hold in notify-relay and Fix the rounding drift in the settlement export in ledger-core, each waiting on a question, two more sessions with 1 agent running, and Stop retried webhooks posting a second credit in payments-api and notify-relay with pull requests #318 and #57 and Reconcile the settlement export against the ledger snapshot in ledger-core with draft pull request #90">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Bulk select
 

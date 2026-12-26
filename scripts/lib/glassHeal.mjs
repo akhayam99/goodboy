@@ -65,6 +65,16 @@ const HEAL = `
     ]);
     return { mountGithub: { ...Object.fromEntries(seeded), ...(state.mountGithub ?? {}) } };
   });
+  useAppStore.setState((state) => {
+    const unreadOf = (known, empty) =>
+      Object.fromEntries(
+        state.sessions.filter(({ id }) => known?.[id] === undefined).map(({ id }) => [id, empty]),
+      );
+    return {
+      autoTreeViews: { ...unreadOf(state.autoTreeViews, []), ...(state.autoTreeViews ?? {}) },
+      sessionTelemetry: { ...unreadOf(state.sessionTelemetry, []), ...(state.sessionTelemetry ?? {}) },
+    };
+  });
   if (paths.length > 0) {
     await refreshWorktreeStatuses({ worktreePaths: paths });
   }
@@ -77,7 +87,11 @@ const HEAL = `
 const READ_ERROR_CHECK = `document.body.innerText.includes("Couldn't read")`;
 
 export const healReads = async ({ send }) => {
-  const healed = await send('Runtime.evaluate', { expression: HEAL, awaitPromise: true, returnByValue: true });
+  const healed = await send('Runtime.evaluate', {
+    expression: HEAL,
+    awaitPromise: true,
+    returnByValue: true,
+  });
   if (healed.result?.exceptionDetails !== undefined) {
     throw new Error(`heal threw ${JSON.stringify(healed.result.exceptionDetails.exception ?? {})}`);
   }
@@ -85,6 +99,23 @@ export const healReads = async ({ send }) => {
 };
 
 export const hasReadError = async ({ send }) => {
-  const checked = await send('Runtime.evaluate', { expression: READ_ERROR_CHECK, returnByValue: true });
+  const checked = await send('Runtime.evaluate', {
+    expression: READ_ERROR_CHECK,
+    returnByValue: true,
+  });
   return checked.result?.result?.value === true;
+};
+
+const loadingCheckOf = ({ box: [x, y, width, height] }) => `
+[...document.querySelectorAll('[data-skeleton-phase="skeleton"]')].filter((node) => {
+  const rect = node.getBoundingClientRect();
+  return rect.width > 0 && rect.right > ${x} && rect.left < ${x + width} && rect.bottom > ${y} && rect.top < ${y + height};
+}).length`;
+
+export const countLoading = async ({ send, box }) => {
+  const checked = await send('Runtime.evaluate', {
+    expression: loadingCheckOf({ box }),
+    returnByValue: true,
+  });
+  return checked.result?.result?.value ?? 0;
 };

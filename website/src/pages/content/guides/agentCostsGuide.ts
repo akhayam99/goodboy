@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -87,7 +86,7 @@ export const AGENT_COSTS_GUIDE = {
       paragraphs: [
         'Goodboy runs the agents you already pay for, so the bill stays with each provider. The limits below are yours, set inside the app.',
       ],
-      figure: GUIDE_CAPTURES.spend,
+      figure: 'spend',
       items: [
         {
           id: 'run-limit',

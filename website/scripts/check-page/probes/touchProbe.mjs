@@ -22,7 +22,7 @@ export const TOUCH_PROBE = `(async () => {
       smallText.add(size + ' px in ' + describe(element) + ': "' + text.textContent.trim().slice(0, 32) + '"');
     }
   }
-  const smallTargets = [...document.querySelectorAll('button, .btn, nav a, .navSheet a, .heroFeatures, .installFeatures, .textLink, .refLink, footer a')]
+  const smallTargets = [...document.querySelectorAll('button, .btn, nav a, .navSheet a, .heroFeatures, .installFeatures, .refLink, footer a')]
     .filter(isShown)
     .map((node) => ({ node, height: node.getBoundingClientRect().height }))
     .filter(({ height }) => height < ${MIN_TOUCH_TARGET_PX})

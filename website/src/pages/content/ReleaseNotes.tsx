@@ -1,6 +1,6 @@
 import { SITE } from '../../lib/site';
 import type { Crumb } from '../../lib/Crumb';
-import type { ReleaseSummary } from './ChangelogIndex';
+import type { ReleaseSummary } from './ReleaseSummary';
 import { ContentPage } from './ContentPage';
 import { formatDate } from './formatDate';
 import { Pager, type PagerLink } from './Pager';
@@ -21,6 +21,7 @@ const pagerLink = (label: string, release: ReleaseSummary | null): readonly Page
 
 export const ReleaseNotes = ({ crumbs, release, notesHtml, newer, older }: Props) => (
   <ContentPage
+    time="night"
     crumbs={crumbs}
     title={`Goodboy ${release.version}`}
     lead={release.summary}

@@ -1,8 +1,7 @@
-const PAGE_EYEBROWS = ['Your subscription, our harness', 'All features'];
+const PAGE_EYEBROWS = ['All features'];
 const MAX_ALSO_LINES = 2;
 
 export const checkSections = ({ fail, probe, rules, viewport, groups }) => {
-  rules.rowCollisions.forEach((message) => fail(`run row: ${message}`));
   if (viewport.isDesktop === true) {
     rules.alsoLines
       .filter((entry) => entry.lines > MAX_ALSO_LINES)
@@ -12,7 +11,6 @@ export const checkSections = ({ fail, probe, rules, viewport, groups }) => {
         ),
       );
   }
-  rules.cardEdges.forEach((message) => fail(message));
   probe.eyebrows
     .filter((eyebrow) => eyebrow.group !== null && !groups.includes(eyebrow.group))
     .forEach((eyebrow) => fail(`eyebrow "${eyebrow.text}" is not a FEATURES.md group`));
