@@ -13,7 +13,7 @@ const NPM_CODEX: &str = "npm install -g @openai/codex@latest";
 const NPM_COPILOT: &str = "npm install -g @github/copilot@latest";
 const NPM_OPENCODE: &str = "npm install -g opencode-ai@latest";
 
-const UPDATE: &str = "update";
+const UPDATE_ACTION: &str = "update";
 const UPDATE_WITH_NPM: &str = "update-with-npm";
 
 const ALLOWED_ENV: &[&str] = &["NO_OPEN_BROWSER"];
@@ -46,7 +46,7 @@ const ROWS: &[Row] = &[
         linux: CURL_CLAUDE,
         win32: "powershell -Command \"irm https://claude.ai/install.ps1 | iex\"",
     },
-    same("anthropic", UPDATE, "claude update"),
+    same("anthropic", UPDATE_ACTION, "claude update"),
     same("anthropic", "login", "claude auth login --claudeai"),
     same("anthropic", "logout", "claude auth logout"),
     Row {
@@ -67,7 +67,7 @@ const ROWS: &[Row] = &[
     },
     Row {
         provider: "codex",
-        action: UPDATE,
+        action: UPDATE_ACTION,
         darwin: CURL_CODEX,
         linux: CURL_CODEX,
         win32: NPM_CODEX,
@@ -82,7 +82,7 @@ const ROWS: &[Row] = &[
         linux: CURL_COPILOT,
         win32: "winget install GitHub.Copilot",
     },
-    same("copilot", UPDATE, "copilot update"),
+    same("copilot", UPDATE_ACTION, "copilot update"),
     same("copilot", UPDATE_WITH_NPM, NPM_COPILOT),
     same("copilot", "login", "copilot login"),
     Row {
@@ -92,7 +92,7 @@ const ROWS: &[Row] = &[
         linux: CURL_GEMINI,
         win32: IRM_GEMINI,
     },
-    same("gemini", UPDATE, "agy update"),
+    same("gemini", UPDATE_ACTION, "agy update"),
     same("gemini", "login", "agy login"),
     same("gemini", "logout", "agy logout"),
     Row {
@@ -104,7 +104,7 @@ const ROWS: &[Row] = &[
     },
     Row {
         provider: "opencode",
-        action: UPDATE,
+        action: UPDATE_ACTION,
         darwin: CURL_OPENCODE,
         linux: CURL_OPENCODE,
         win32: NPM_OPENCODE,
@@ -159,7 +159,7 @@ fn command_for(
     };
     let found = match action {
         UPDATE_WITH_NPM => None,
-        UPDATE if is_from_npm => row_of(UPDATE_WITH_NPM).or_else(|| row_of(UPDATE)),
+        UPDATE_ACTION if is_from_npm => row_of(UPDATE_WITH_NPM).or_else(|| row_of(UPDATE_ACTION)),
         _ => row_of(action),
     };
     found.ok_or_else(|| ProviderCommandError::Unknown {
@@ -188,7 +188,7 @@ pub fn lifecycle_command(
     command_for(
         provider,
         action,
-        action == UPDATE && is_installed_with_npm(provider),
+        action == UPDATE_ACTION && is_installed_with_npm(provider),
     )
 }
 
@@ -249,7 +249,7 @@ mod tests {
             assert!(command_for(row.provider, row.action, false).is_ok());
         }
         for provider in OPENCODE_FAMILY {
-            for action in ["install", UPDATE, "login", "logout"] {
+            for action in ["install", UPDATE_ACTION, "login", "logout"] {
                 assert!(command_for(provider, action, false).is_ok());
             }
         }
@@ -289,8 +289,14 @@ mod tests {
             ("anthropic", "claude update", "claude update"),
             ("gemini", "agy update", "agy update"),
         ] {
-            assert_eq!(command_for(provider, UPDATE, true).unwrap(), with_npm);
-            assert_eq!(command_for(provider, UPDATE, false).unwrap(), without);
+            assert_eq!(
+                command_for(provider, UPDATE_ACTION, true).unwrap(),
+                with_npm
+            );
+            assert_eq!(
+                command_for(provider, UPDATE_ACTION, false).unwrap(),
+                without
+            );
         }
     }
 
@@ -327,7 +333,7 @@ mod tests {
     #[cfg(not(target_os = "windows"))]
     #[test]
     fn no_install_or_update_of_codex_asks_a_question() {
-        for action in ["install", UPDATE] {
+        for action in ["install", UPDATE_ACTION] {
             let command = command_for("codex", action, false).unwrap();
             assert!(
                 command.ends_with("| CODEX_NON_INTERACTIVE=1 sh"),

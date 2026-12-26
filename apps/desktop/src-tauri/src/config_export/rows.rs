@@ -120,7 +120,9 @@ fn give_own_ids(conn: &Connection, bundle: &mut ConfigBundle) -> Result<(), rusq
             Some(id) => Some(id.clone()),
             None => {
                 let owner = owner_of(conn, WORKFLOW_OWNER, &next)?;
-                Some(next).filter(|_| owner.is_none_or(|owner| owner == workflow.workspace_id))
+                owner
+                    .is_none_or(|owner| owner == workflow.workspace_id)
+                    .then_some(next)
             }
         };
     }
