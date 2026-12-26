@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { WorkspaceId, WorkspaceProfile } from '@goodboy/types';
 import { Band } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { answerInTime } from '../../../../shared/lib/answerInTime';
 import { ProfileForm } from '../../../../shared/components/ProfileForm';
 import { normalizeWorkspaceProfile } from '../../../../shared/utils/normalizeWorkspaceProfile';
 import { rebaseProfile } from '../../../../shared/utils/rebaseProfile';
@@ -37,7 +38,11 @@ export const WorkspaceProfileSection = ({ workspaceId }: Props) => {
       return;
     }
     try {
-      await loadWorkspaceProfile({ workspaceId });
+      await answerInTime({
+        promise: loadWorkspaceProfile({ workspaceId }),
+        ms: 5_000,
+        message: "The saved profile didn't open, so nothing was changed.",
+      });
       const latest = normalizeWorkspaceProfile({
         profile: useAppStore.getState().workspaces.find(({ id }) => id === workspaceId)?.profile,
       });

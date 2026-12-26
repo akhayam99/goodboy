@@ -61,13 +61,16 @@ pub(super) fn instructions_in(workspace: &WorkspaceBundle) -> String {
 
 #[derive(Default)]
 pub(super) struct SavedInstructions {
-    guidance: String,
-    working_rules: String,
+    rules: Option<serde_json::Value>,
+    working_rules: Option<String>,
 }
 
 impl SavedInstructions {
     pub(super) fn text(&self) -> String {
-        joined(&self.guidance, &self.working_rules)
+        joined(
+            guidance_in(self.rules.as_ref()),
+            self.working_rules.as_deref().unwrap_or_default(),
+        )
     }
 }
 
@@ -87,46 +90,42 @@ pub(super) fn instructions_here(
     let Some((rules, working_rules)) = saved else {
         return Ok(SavedInstructions::default());
     };
-    let rules = rules.and_then(|text| serde_json::from_str(&text).ok());
     Ok(SavedInstructions {
-        guidance: guidance_in(rules.as_ref()).to_string(),
-        working_rules: working_rules.unwrap_or_default(),
+        rules: rules.and_then(|text| serde_json::from_str(&text).ok()),
+        working_rules,
     })
 }
 
-fn write_guidance(
-    conn: &Connection,
-    workspace_id: &str,
-    text: &str,
-) -> Result<bool, rusqlite::Error> {
-    let changed = conn.execute(
-        "UPDATE workspaces SET workflow_rules = json_set(workflow_rules, '$.standingGuidance', ?2)
-         WHERE id = ?1
-           AND CASE WHEN json_valid(workflow_rules)
-                    THEN json_type(workflow_rules) = 'object' ELSE 0 END",
-        rusqlite::params![workspace_id, text],
-    )?;
-    Ok(changed > 0)
+fn filled_rules(rules: Option<serde_json::Value>) -> Option<serde_json::Value> {
+    rules.filter(|rules| rules.as_object().is_some_and(|keys| !keys.is_empty()))
 }
 
-pub(super) fn land_instructions(
+pub(super) fn fit_instructions(
     conn: &Connection,
-    workspace: &WorkspaceBundle,
-    before: &SavedInstructions,
+    workspace: &mut WorkspaceBundle,
 ) -> Result<(), rusqlite::Error> {
+    let here = instructions_here(conn, &workspace.id)?;
     let text = instructions_in(workspace);
-    if text.is_empty() {
-        if !before.guidance.is_empty() {
-            write_guidance(conn, &workspace.id, &before.guidance)?;
+    let incoming = filled_rules(workspace.overrides.workflow_rules.take());
+    let kept = guidance_in(here.rules.as_ref()).to_string();
+    let (rules, guidance, working_rules) = match (text.is_empty(), incoming) {
+        (true, incoming) => (incoming, kept, here.working_rules),
+        (false, Some(incoming)) => (Some(incoming), text, None),
+        (false, None) => match filled_rules(here.rules) {
+            Some(rules) => (Some(rules), text, None),
+            None => (None, String::new(), Some(text)),
+        },
+    };
+    workspace.overrides.workflow_rules = rules.map(|mut rules| {
+        if !guidance.is_empty() {
+            rules[GUIDANCE_KEY] = guidance.into();
         }
-        return Ok(());
-    }
-    let is_in_guidance = write_guidance(conn, &workspace.id, &text)?;
-    let working_rules = (!is_in_guidance).then_some(text);
-    conn.execute(
-        "UPDATE workspace_profiles SET working_rules = ?2 WHERE workspace_id = ?1",
-        rusqlite::params![workspace.id, working_rules],
-    )?;
+        rules
+    });
+    workspace
+        .profile
+        .get_or_insert_with(Default::default)
+        .working_rules = working_rules;
     Ok(())
 }
 

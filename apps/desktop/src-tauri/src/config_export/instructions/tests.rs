@@ -151,3 +151,20 @@ fn a_rule_is_a_duplicate_only_as_the_same_line() {
     );
     assert_eq!(joined("Use pnpm.", "Use pnpm."), "Use pnpm.");
 }
+
+#[test]
+fn a_backup_without_a_profile_still_replaces_both_old_texts() {
+    let conn = workspace((Some("Use npm."), Some("Never open a pull request")));
+    let mut bundle = backup((Some("Use pnpm."), None));
+    bundle.workspaces[0].profile = None;
+    apply_bundle(&conn, bundle, &targets(), &HashMap::new(), false).unwrap();
+    let left: (Option<String>, i64) = conn
+        .query_row(
+            "SELECT p.working_rules, json_extract(w.workflow_rules, '$.spendLimitUsd')
+             FROM workspaces w JOIN workspace_profiles p ON p.workspace_id = w.id",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(left, (None, 25));
+}
