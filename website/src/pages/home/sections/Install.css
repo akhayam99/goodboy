@@ -1,28 +1,23 @@
 .install {
-  --t1: #0b0c0d;
-  --t2: #44494f;
-  --t3: #5c636a;
-  --t4: #7c838b;
-  --bg: #f1f2f3;
-  --btn-bg: #0b0c0d;
-  --btn-ink: #f1f2f3;
-  --btn-hover: #2a2e32;
-  --hover: rgb(0 0 0 / 0.06);
-  --line-strong: rgb(0 0 0 / 0.2);
-  background: var(--bg);
-  color: var(--t1);
+  --t2: rgb(255 255 255 / 0.92);
+  --t3: rgb(255 255 255 / 0.78);
+  --t4: rgb(255 255 255 / 0.6);
+  --btn-bg: #ffffff;
 }
 
 .installShell {
   display: grid;
-  justify-items: start;
+  justify-items: center;
+  align-content: start;
   gap: 24px;
-  padding-block: 72px;
+  min-height: 640px;
+  padding-block: 64px;
+  text-align: center;
 }
 
 .installHead {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 16px;
 }
 
@@ -42,7 +37,7 @@
 
 .installActions {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 12px;
   width: 100%;
 }
@@ -50,7 +45,7 @@
 .installMore {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
+  justify-items: center;
   gap: 8px;
   width: 100%;
 }
@@ -64,7 +59,9 @@
   height: 48px;
   padding: 0 6px 0 20px;
   border-radius: 999px;
-  background: #e3e5e7;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   font: 400 14px/20px var(--mono);
   text-align: left;
 }
@@ -103,11 +100,13 @@
 }
 
 .installCopy.done {
-  color: oklch(0.5 0.13 150);
+  color: oklch(0.85 0.14 150);
 }
 
 .installOther {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
   font: 400 14px/20px var(--sans);
   color: var(--t3);
@@ -121,7 +120,8 @@
 @media (min-width: 760px) {
   .installShell {
     gap: 32px;
-    padding-block: 144px;
+    min-height: 760px;
+    padding-block: 112px;
   }
 
   .install .sectionTitle {

@@ -15,7 +15,7 @@ Find a file by what you want to change.
 | I want to change                               | Look in                                                                                                          |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | the hero or any landing section                | `src/pages/home/sections/` (one file per section), assembled by `src/pages/home/HomePage.tsx`                    |
-| a picture of the app, on any page              | `src/scenes/` (`scenes.css` holds the shared look)                                                               |
+| a picture of the app or a landscape, any page  | `src/pictures/` (`SHOTS.ts` lists the pictures, `files/` holds them), shown by `Shot.tsx` and `Landscape.tsx`    |
 | the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                              |
 | the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
 | one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
@@ -30,7 +30,7 @@ Find a file by what you want to change.
 
 Where code runs:
 
-- Browser: `src/pages/*/main.tsx` entries, `src/components/`, `src/scenes/`,
+- Browser: `src/pages/*/main.tsx` entries, `src/components/`, `src/pictures/`,
   `src/hooks/`, `src/lib/`.
 - Build time only: `website/scripts/prerender.mjs` and `website/src/prerender/`, which render
   the pages and write `dist/`. `website/vite/` holds the clean-URL plugin that
@@ -288,37 +288,46 @@ table row) it has in the area file. Check the page fails when they drift.
 
 ## Product views
 
-Every picture of the app is a scene drawn in HTML, in `website/src/scenes/`, never a screenshot: it is sharp at any
-zoom, its text reflows on a phone and it is made for the space it sits in, so nothing is cut.
+Every picture of the app is a photo of the real interface with mock data, saved as AVIF in `website/src/pictures/files/`.
+`Shot.tsx` shows one by its id in `SHOTS.ts`, which holds its size and its alt text.
 
-- A scene shows one idea with four to six rows, in the look of the app: its state colors (amber asks you, cyan runs,
-  green is done), its role icons (`RoleGlyph.tsx`) and the brand marks. Names are mock names only.
-- `Scene.tsx` is the root: one panel with one hairline, a label that says what the picture shows (`role="img"`), and
-  `data-nosnippet`, so a search result never quotes a picture. The panel's text is hidden from screen readers.
-- A scene adapts to its box, not to the window: it sits in a `cell` container and `scenes.css` uses container queries.
-- An element with `data-step` and `stepStyle` comes in after the ones before it, once, when the scene shows.
-- `SCENES.ts` names the scenes a feature cluster (`scene` in `features.data.json`) or a guide section (`figure`) may show. A
-  guide never shows a scene that contradicts its text.
-- The only other images are brand assets, see [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
-  screenshots.
+- A picture is cut on the app's own edges: a whole window, a whole pane or a whole panel. No row, button or word is cut in
+  half, apart from a tile whose picture runs off the bottom on purpose.
+- A phone gets its own picture, taken with the app in a narrow window, never a smaller copy of the wide one. The file is
+  `<id>-phone-800.avif`.
+- A wide picture has two files, `<id>-1120.avif` and `<id>-2080.avif` (the hero 1440 and 2560). Every file stays under 100 KB.
+- Take the photos from a mock scene, see [docs/mock-screenshots.md](../docs/mock-screenshots.md). Names are mock names only.
+- A feature cluster names its picture in `shot` of `features.data.json`, a guide section in `figure`. A guide never shows a
+  picture that contradicts its text.
+- The `/docs` pages show the guide's own screenshots.
+
+## Landscapes
+
+One mountain range runs through the site, and the hour changes: `dawn`, `morn`, `noon`, `gold`, `dusk` and `night`
+(`DayTime.ts`). On the home page a task starts in the morning and merges at sunset. `Landscape.tsx` shows it in three kinds:
+`hero`, `card` for a rounded section (`scape`), and `band` behind the head of an inner page. Docs open at dusk, guides in the
+late afternoon, the changelog and the legal pages at night.
+
+- `node website/scripts/draw-landscape.mjs <name> <width> <height> <hours> [horizon]` draws it from the same terrain, so a new
+  hour is the same place. It writes PNG files and needs `ffmpeg`; `avifenc` makes the files the site serves.
+- Text on a landscape is white, over `--g-sky-shade` or the flat shade of a band.
 
 ## Theme
 
 The site has one theme, dark, whatever the system asks: there is no toggle and
 nothing is kept in the browser for it. Colours come from the tokens at the top
 of `website/src/styles/base.css`:
-one page background, a `--band` a step above it, `--raise` and `--raise-high` for panels and what sits on them,
-one raised surface for controls, hairlines instead of shadows, four text
-tiers (`--t1` to `--t4`) and a teal `--accent` that marks text links and focus
-rings only. The logo is always the dark tile with the white dog.
-Two vertical hairlines frame every page from 1280 px (`railed`) and one horizontal line parts two sections (`sec`), so a cell needs no
-frame of its own. The closing call to action, on the home page, `/features` and every guide, is the one light surface.
+one page background, `--raise` and `--raise-high` for panels and what sits on them, four text
+tiers (`--t1` to `--t4`) and a teal `--accent` that marks focus rings. The logo is always the dark tile with the white dog.
+Only a picture of the app has a shadow (`--shot-shadow`). Sections have no lines between them: space and the landscapes
+part them.
 
 ## Motion
 
-Motion uses transform and opacity only, never blur, glow or a library. An entrance lasts 0.6 to 1.5 seconds on `--ease-settle`
-and plays once: a title rises with its second half a beat later, the rows of a scene come in one after the other. The run in the hero moves by itself once and waits under the pointer.
-Nothing loops but the small ring of an agent at work and the slow orbits. `prefers-reduced-motion` shows every end state at once.
+Motion uses transform and opacity only, never a library. An entrance lasts 0.6 to 1.5 seconds on `--ease-settle`
+and plays once. The chapters of the tour stick under the header and the next one slides over, in CSS alone; the landscapes drift
+with `animation-timeline` where the browser has it. Nothing loops but the slow orbits. `prefers-reduced-motion` shows every end
+state at once.
 
 ## Type
 
@@ -489,23 +498,20 @@ Rules that run on every page:
 - A section never runs into the next one, and its content never spills below
   it. The consent card never covers the h1. On `/`, the first button of the hero and the card fit together in
   660 px, what a phone shows with its browser bars open.
-- Marketing pages: no raster image in `main`, no `img` and no `picture`.
-- No shadow on a scene. The features page with no `.scene` fails, so the rule cannot pass by finding
-  nothing.
-- The home page is at most 11,800 px tall at 1440 and on a phone, and one section, chapter or tile at most 1,400 px.
+- Marketing pages: a raster image in `main` is a `Shot` or a `Landscape`, nothing else. A marketing page
+  with no `Shot` fails.
+- The home page is at most 13,400 px tall at 1440 and 12,200 px on a phone, and one section, chapter or tile at most 1,450 px.
 - Every image that renders has loaded; an image hidden by the theme is skipped.
-- An eyebrow is a `FEATURES.md` group name verbatim, or one of the
-  page eyebrows listed in the script (the hero's "Your subscription, our harness" and "All features").
+- An eyebrow is a `FEATURES.md` group name verbatim, or the
+  page eyebrow listed in the script ("All features").
 - On `/`, the first heading of each section sits on the shell's left edge,
   within 1 px, unless it is centred.
-- Gradients: no gradient paints anything but `--g-stage-gradient` and `--g-ring-shade`, the
-  black shade behind the home page rings. A source scan
+- Gradients: no gradient paints anything but `--g-sky-shade`, the shade that keeps text readable on a
+  landscape, and `--g-ring-shade`, the black shade behind the home page rings. A source scan
   of `website/src` fails on any `linear-`, `radial-` or `conic-gradient(` outside
   the token definitions, except in a mask property or in a rule that also sets a mask. A
   computed-style scan of the page (pseudo-elements included) fails on any other
   painted gradient. Add no new gradient; use a flat colour.
-- Board scene: the cards of a row, across the stage columns, differ in height by
-  at most 1 px.
 - Copy, on marketing pages: a sentence has at most 20 words, and no word repeats across an eyebrow,
   heading and lead, apart from `goodboy`, `task`, `tasks` and the function
   words `your`, `with`, `that`, `this` and `from`.
@@ -518,16 +524,16 @@ Rules that run on every page:
 
 Budgets, in the `PAGE_BUDGETS` constant:
 
-- `/`: at most 11000 px tall at 1440 and 10000 px on a phone, and no section over
-  1400 px.
-- `/features`: at most 8400 px tall at 1440 and 11500 px on a phone, and no
-  cluster over 900 px at 1440 or 1300 px on a phone.
+- `/`: at most 13400 px tall at 1440 and 12200 px on a phone, and no section over
+  1450 px. Four of those screens are the chapters of the tour, which stack while you scroll.
+- `/features`: at most 9800 px tall at 1440 and 13400 px on a phone, and no
+  cluster over 900 px at 1440 or 1650 px on a phone.
 - The hero: at least 240 px of `[data-hero-capture]` shows in the first 900 px at
   1440, and the hero capture is fully opaque after load.
 
 Phone run, which emulates touch:
 
-- Visible text is 13 px or more, the text of a scene included.
+- Visible text is 13 px or more.
 - Every button, `.btn`, nav link and menu link is 44 px tall or more.
 - There is a visible menu button, and on marketing pages a visible
   `[data-star]` element.
@@ -559,11 +565,6 @@ repository. When the canon changes, it changes everywhere in one pass.
 
 ## Image frames
 
-Every frame that hosts a picture reads its corners from tokens in
-`website/src/styles/base.css`: `--r-stage` for the outer radius, `--stage-pad` and
-`--stage-border-width` for the space inside it, and `--r-shot` for the picture
-or window it holds, which is the larger of `--r-view` and the outer radius minus
-the padding and the border. A new frame or window inside a stage uses
-`--r-shot` and never a number. A feature-guide figure is a picture with its own
-transparent-cornered frame, so `.prose` draws no border or clip around an image
+A picture reads its corners from `--r-shot` in `website/src/styles/base.css`, and a section that holds a landscape from `.scape`.
+A feature-guide figure is a picture with its own transparent-cornered frame, so `.prose` draws no border or clip around an image
 from `features/`.

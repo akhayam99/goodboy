@@ -108,7 +108,7 @@ with `#boot-shell` when the app mounts.
 The Tauri build, `pnpm dev` and the app's own `index.html` never carry either, and
 `apps/desktop/vite/demoHtml.test.ts` pins that.
 
-The hero of the website links it on a computer, through `SITE.demo` in
+The last section of the website links it on a computer, through `SITE.demo` in
 `website/src/lib/site.ts`. A phone gets no link.
 
 Production deploys only on a release commit, so the demo always matches the
@@ -837,8 +837,8 @@ file: a hero that moves through nine pages, eight tiles cropped to one detail, a
 (`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. The
 feature-area guide images live in the public
 [goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
-light `.webp` pairs. The website draws its product views
-in HTML and holds no picture of the app: see `website/README.md` under Product views.
+light `.webp` pairs. The website holds its own photos of
+the app, taken from these scenes: see `website/README.md` under Product views.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.
 

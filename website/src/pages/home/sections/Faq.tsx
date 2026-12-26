@@ -4,7 +4,7 @@ import { SITE } from '../../../lib/site';
 import { HOME_FAQ } from './HOME_FAQ';
 
 export const Faq = () => (
-  <section className="sec faq" id="faq" aria-labelledby="faq-title">
+  <section className="faq" id="faq" aria-labelledby="faq-title">
     <div className="shell faqShell">
       <div className="faqHead">
         <h2 id="faq-title" className="sectionTitle" data-reveal="">

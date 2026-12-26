@@ -39,8 +39,8 @@
 .cpSide a {
   display: block;
   padding: 5px 0;
-  font: 400 14px/20px var(--sans);
-  color: var(--t3);
+  font: 450 14px/20px var(--sans);
+  color: rgb(255 255 255 / 0.76);
   text-wrap: pretty;
   transition: color 0.16s;
 }
@@ -52,50 +52,57 @@
 }
 
 .cpDocsNav a[aria-current] {
-  font-weight: 500;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .ixGroups,
 .clList {
   display: grid;
-  margin-inline: calc(-1 * var(--shell-pad));
   list-style: none;
+}
+
+.ixGroups {
+  gap: 56px;
 }
 
 .ixGroup {
   display: grid;
-  border-top: 1px solid var(--line);
+  align-content: start;
+  gap: 20px;
 }
 
 .ixTitle {
-  padding: 32px var(--shell-pad) 16px;
-  font: 500 24px/30px var(--display);
-  letter-spacing: -0.018em;
+  font: 600 26px/32px var(--display);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .ixList {
   display: grid;
-  gap: 1px;
-  background: var(--line);
+  gap: 8px;
   list-style: none;
 }
 
 .ixList .cpItem {
-  padding: 20px var(--shell-pad);
-  background: var(--bg);
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--raise);
   box-shadow: none;
   transition: background 0.2s ease-out;
 }
 
 .ixList .cpItem:hover {
-  background: var(--band);
+  background: var(--raise-high);
 }
 
 .clGroup {
   display: grid;
   gap: 8px;
-  padding: 32px var(--shell-pad);
+  padding-block: 32px;
+}
+
+.clGroup + .clGroup {
   border-top: 1px solid var(--line);
 }
 
@@ -111,8 +118,8 @@
 }
 
 .clTitle {
-  font: 500 24px/30px var(--display);
-  letter-spacing: -0.018em;
+  font: 600 26px/32px var(--display);
+  letter-spacing: -0.035em;
 }
 
 .clText {
@@ -202,13 +209,13 @@
   max-width: 600px;
   margin-top: 12px;
   font: 400 16px/26px var(--sans);
-  color: var(--t3);
+  color: rgb(255 255 255 / 0.84);
   text-wrap: pretty;
 }
 
 .cpDate {
   font: 400 14px/20px var(--sans);
-  color: var(--t3);
+  color: rgb(255 255 255 / 0.8);
 }
 
 .crumbs ol {
@@ -218,7 +225,7 @@
   gap: 6px;
   list-style: none;
   font: var(--t-caption);
-  color: var(--t3);
+  color: rgb(255 255 255 / 0.8);
 }
 
 .crumbs li {
@@ -229,21 +236,16 @@
 
 .crumbs li + li::before {
   content: '/';
-  color: var(--t4);
+  color: rgb(255 255 255 / 0.5);
 }
 
 .crumbs a {
-  color: var(--t3);
+  color: rgb(255 255 255 / 0.8);
   transition: color 0.16s;
 }
 
 .crumbs a:hover {
   color: var(--t1);
-}
-
-.cpList {
-  display: grid;
-  list-style: none;
 }
 
 .cpItem {
@@ -256,8 +258,8 @@
 }
 
 .cpItemTitle {
-  font: 500 18px/26px var(--display);
-  letter-spacing: -0.01em;
+  font: 600 18px/26px var(--display);
+  letter-spacing: -0.02em;
 }
 
 .cpItemTitle a {
@@ -295,11 +297,6 @@
   transform: none;
 }
 
-.cpItemMeta {
-  font: 400 13px/20px var(--sans);
-  color: var(--t3);
-}
-
 .cpItemText {
   max-width: 68ch;
   font: 400 15px/24px var(--sans);
@@ -323,8 +320,8 @@
 
 .prose h2 {
   padding-top: 48px;
-  font: 500 28px/34px var(--display);
-  letter-spacing: -0.022em;
+  font: 600 28px/34px var(--display);
+  letter-spacing: -0.035em;
   color: var(--t1);
   scroll-margin-top: 24px;
 }
@@ -335,8 +332,8 @@
 
 .prose h3 {
   padding-top: 16px;
-  font: 500 20px/28px var(--display);
-  letter-spacing: -0.012em;
+  font: 600 20px/28px var(--display);
+  letter-spacing: -0.02em;
   color: var(--t1);
   scroll-margin-top: 24px;
 }
@@ -488,24 +485,30 @@
     padding-top: 40px;
     font-size: 30px;
     line-height: 38px;
-    letter-spacing: -0.024em;
+    letter-spacing: -0.038em;
+  }
+
+  .ixGroups {
+    gap: 88px;
   }
 
   .ixGroup {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 28px;
   }
 
   .ixTitle {
-    padding-block: 36px;
+    font-size: 32px;
+    line-height: 38px;
   }
 
   .ixList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-left: 1px;
+    gap: 12px;
   }
 
   .ixList .cpItem {
-    padding: 32px 32px 36px;
+    padding: 28px;
+    border-radius: 20px;
   }
 
   .ixList .cpItem:last-child:nth-child(odd) {

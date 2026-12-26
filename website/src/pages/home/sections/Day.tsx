@@ -1,12 +1,8 @@
 import './Day.css';
-import type { ReactNode } from 'react';
 import { ArrowIcon } from '../../../components/ArrowIcon';
+import { Shot } from '../../../components/Shot';
 import { SITE } from '../../../lib/site';
-import { BoardScene } from '../../../scenes/BoardScene';
-import { BrowserScene } from '../../../scenes/BrowserScene';
-import { MeetingScene } from '../../../scenes/MeetingScene';
-import { ReposScene } from '../../../scenes/ReposScene';
-import { VoiceScene } from '../../../scenes/VoiceScene';
+import type { ShotId } from '../../../pictures/SHOTS';
 import { MORE_ITEMS } from './MORE_ITEMS';
 import { SectionHead } from './SectionHead';
 
@@ -16,7 +12,8 @@ type Tile = {
   readonly text: string;
   readonly cluster: string;
   readonly isWide?: boolean;
-  readonly scene: () => ReactNode;
+  readonly shot: ShotId;
+  readonly isPhoneSize?: boolean;
 };
 
 const TILES: readonly Tile[] = [
@@ -26,40 +23,41 @@ const TILES: readonly Tile[] = [
     text: 'See every task by stage, and find the ones that wait for you.',
     cluster: 'running',
     isWide: true,
-    scene: BoardScene,
+    shot: 'board',
   },
   {
     id: 'voice',
     title: 'Voice control',
     text: 'Say what you want done. Goodboy asks before it merges or deletes.',
     cluster: 'running',
-    scene: VoiceScene,
+    shot: 'voice',
   },
   {
     id: 'browser',
     title: 'Browser',
     text: 'Lend a tab to an agent that has to try your app.',
     cluster: 'agents',
-    scene: BrowserScene,
+    shot: 'browser',
   },
   {
     id: 'meetings',
     title: 'Calendar and meetings',
     text: 'Each call keeps its transcript, with the report you ask for.',
     cluster: 'running',
-    scene: MeetingScene,
+    shot: 'meeting',
+    isPhoneSize: true,
   },
   {
     id: 'workspace',
     title: 'Several repositories',
     text: 'One session works across them, with a pull request for each.',
     cluster: 'context',
-    scene: ReposScene,
+    shot: 'repos',
   },
 ];
 
 export const Day = () => (
-  <section className="sec day" id="app" aria-labelledby="app-title">
+  <section className="day" id="app" aria-labelledby="app-title">
     <div className="shell">
       <div className="storyHead">
         <SectionHead
@@ -74,6 +72,7 @@ export const Day = () => (
             key={tile.id}
             id={tile.id}
             className="tile"
+            data-shot={tile.shot}
             data-wide={tile.isWide === true ? '' : undefined}
           >
             <div className="tileText">
@@ -85,7 +84,13 @@ export const Day = () => (
               </h3>
               <p>{tile.text}</p>
             </div>
-            <div className="cell">{tile.scene()}</div>
+            <div className="tileShot">
+              <Shot
+                id={tile.shot}
+                sizes="(min-width: 1024px) 840px, 92vw"
+                isPhoneSize={tile.isPhoneSize}
+              />
+            </div>
           </article>
         ))}
       </div>

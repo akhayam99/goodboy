@@ -170,7 +170,7 @@ export const AGENTIC_IDE_GUIDE = {
       paragraphs: [
         'Goodboy is a free ADE for macOS and Linux. It runs the coding agents you already use and leaves your editor where it is.',
       ],
-      figure: 'review',
+      figure: 'fix',
       items: [
         {
           id: 'your-agents',

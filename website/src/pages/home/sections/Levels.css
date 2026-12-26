@@ -129,52 +129,61 @@
 @media (min-width: 760px) {
   .levelsShell {
     gap: 56px;
-    padding-block: 128px 0;
+    padding-block: 0;
   }
 
   .levelsBoard {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: stretch;
     gap: 0;
-    margin-inline: calc(-1 * var(--shell-pad));
-    border-top: 1px solid var(--line);
+    padding: 12px;
+    border-radius: 28px;
+    background: var(--raise);
   }
 
   .levelsPanel {
     align-content: center;
-    padding: 40px var(--shell-pad) 40px 56px;
-    background: var(--band);
-    box-shadow: inset 1px 0 0 var(--line);
+    gap: 24px;
+    padding: 40px 44px;
+    border-radius: 18px;
+    background: var(--bg);
+  }
+
+  .levelsText {
+    font-size: 22px;
+    line-height: 30px;
+    letter-spacing: -0.025em;
   }
 
   .levelsPick {
-    align-content: start;
+    align-content: center;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-    padding: 40px 24px 40px calc(var(--shell-pad) - 16px);
+    gap: 4px;
+    padding: 20px 20px 20px 8px;
     border-radius: 0;
     background: none;
   }
 
   .levelsPick::before {
-    inset: 40px 24px auto calc(var(--shell-pad) - 16px);
+    inset: auto 20px auto 8px;
+    top: 50%;
     width: auto;
-    height: 56px;
-    border-radius: 14px;
-    transform: translateY(calc(var(--pick) * 58px));
+    height: 64px;
+    border-radius: 16px;
+    transform: translateY(calc(-168px + var(--pick) * 68px));
   }
 
   .levelsOption {
     grid-template-columns: 28px minmax(0, 1fr);
     justify-items: start;
-    min-height: 56px;
-    padding: 0 16px;
+    min-height: 64px;
+    padding: 0 20px;
   }
 
   .levelsName {
     display: block;
-    font: 500 18px/26px var(--sans);
-    letter-spacing: -0.01em;
+    font: 600 19px/26px var(--sans);
+    letter-spacing: -0.025em;
   }
 }
 

@@ -12,6 +12,7 @@ type Props = {
 
 export const DocsIndex = ({ crumbs, docs }: Props) => (
   <ContentPage
+    time="dusk"
     crumbs={crumbs}
     title="Feature guide"
     lead="Each page explains how one part of Goodboy works."

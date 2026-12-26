@@ -17,6 +17,7 @@ type Props = {
 
 export const AdePage = ({ crumbs }: Props) => (
   <ContentPage
+    time="dawn"
     crumbs={crumbs}
     title={ADE_GUIDE.title}
     lead={ADE_GUIDE.definition}

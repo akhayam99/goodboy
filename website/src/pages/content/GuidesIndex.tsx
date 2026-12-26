@@ -29,6 +29,7 @@ export const GuidesIndex = ({ crumbs, guides }: Props) => {
       title="Guides to running AI coding agents"
       lead="Each guide answers one question you hit when coding agents do real work: running several at once, keeping them apart, passing context, reviewing what they ship and keeping the bill down."
       isWide
+      time="gold"
     >
       <div className="ixGroups">
         {GUIDE_GROUPS.map((group) => (

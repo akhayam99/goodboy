@@ -87,7 +87,7 @@ export const AGENTS_TOGETHER_GUIDE = {
       paragraphs: [
         'Goodboy runs the agents already installed on your computer. You sign in to each from the app and keep the plans you already pay for.',
       ],
-      figure: 'team',
+      figure: 'run',
       items: [
         {
           id: 'sign-in',

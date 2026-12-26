@@ -2,6 +2,7 @@ import '../content/SubPage.css';
 import '../home/sections/Chapter.css';
 import './FeaturesPage.css';
 import { Analytics } from '@vercel/analytics/react';
+import { Landscape } from '../../components/Landscape';
 import { StarButton } from '../../components/StarButton';
 import { Statement } from '../../components/Statement';
 import { LATEST_VERSION } from '../../data/latestVersion';
@@ -23,7 +24,8 @@ export const FeaturesPage = () => {
   return (
     <>
       <Nav current="features" />
-      <main id="main" className="featuresPage railed">
+      <main id="main" className="featuresPage underSky">
+        <Landscape time="morn" kind="band" isPriority />
         <div className="shell">
           <div className="ftIntro">
             <Statement

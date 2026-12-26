@@ -22,6 +22,7 @@ const pagerLink = (label: string, doc: DocSummary | null): readonly PagerLink[] 
 
 export const DocArticle = ({ crumbs, doc, docs, bodyHtml, clusterId, previous, next }: Props) => (
   <ContentPage
+    time="dusk"
     crumbs={crumbs}
     title={doc.title}
     lead={doc.intro === '' ? undefined : doc.intro}

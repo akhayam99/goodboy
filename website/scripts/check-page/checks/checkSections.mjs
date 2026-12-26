@@ -1,4 +1,4 @@
-const PAGE_EYEBROWS = ['Your subscription, our harness', 'All features'];
+const PAGE_EYEBROWS = ['All features'];
 const MAX_ALSO_LINES = 2;
 
 export const checkSections = ({ fail, probe, rules, viewport, groups }) => {

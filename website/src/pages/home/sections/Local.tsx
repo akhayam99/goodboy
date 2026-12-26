@@ -1,4 +1,5 @@
 import './Local.css';
+import { Landscape } from '../../../components/Landscape';
 import { SITE } from '../../../lib/site';
 import { SectionHead } from './SectionHead';
 
@@ -16,18 +17,17 @@ const FACTS = [
 ];
 
 export const Local = () => (
-  <section className="sec local" id="local" aria-labelledby="local-title">
-    <div className="shell">
-      <div className="storyHead">
-        <SectionHead
-          headingId="local-title"
-          title="Goodboy runs on your computer"
-          rest="and has no server, no account and no telemetry"
-          href={`${SITE.features}#storage`}
-          about="security and storage"
-          guide={{ label: 'How to run coding agents locally', href: SITE.guides.local }}
-        />
-      </div>
+  <section className="local scape" id="local" aria-labelledby="local-title">
+    <Landscape time="night" />
+    <div className="shell localShell">
+      <SectionHead
+        headingId="local-title"
+        title="Goodboy runs on your computer"
+        rest="and has no server, no account and no telemetry"
+        href={`${SITE.features}#storage`}
+        about="security and storage"
+        guide={{ label: 'How to run coding agents locally', href: SITE.guides.local }}
+      />
       <dl className="localFacts">
         {FACTS.map((fact) => (
           <div key={fact.name} data-reveal="">

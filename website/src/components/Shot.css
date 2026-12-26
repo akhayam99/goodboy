@@ -1,0 +1,12 @@
+.shot {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-shot);
+  background: var(--shot-bg);
+  box-shadow: var(--shot-shadow);
+}
+
+.shot img {
+  width: 100%;
+  height: auto;
+}

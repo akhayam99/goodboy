@@ -3,23 +3,14 @@
   gap: 24px;
 }
 
-.prose > .guideScene {
+.prose > .shot {
+  width: 100%;
   max-width: none;
-  padding-block: 16px;
-  container: cell / inline-size;
 }
 
-.prose .scene :is(ul, ol) {
-  gap: 0;
-  padding-left: 0;
-}
-
-.prose .scene .planList {
-  gap: 8px;
-}
-
-.prose .scene :is(code, b) {
-  font-size: inherit;
+.prose .shot img {
+  border: 0;
+  border-radius: 0;
 }
 
 .guideItem {

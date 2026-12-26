@@ -11,20 +11,6 @@ export const PAGE_PROBE = `(async () => {
     .map((node) => node.textContent ?? '')
     .join('\\n');
   const middot = /[^\\s\\u00b7]+[ \\u00a0]*\\u00b7[ \\u00a0]*[^\\s\\u00b7]+[ \\u00a0]*\\u00b7[ \\u00a0]*[^\\s\\u00b7]+/;
-  const isShadow = (value) => {
-    if (value === 'none') {
-      return false;
-    }
-    return value.split(/,(?![^(]*\\))/).some((layer) => {
-      const lengths = layer.replace(/[a-z]+\\([^)]*\\)|#[0-9a-f]+/gi, '').match(/-?[\\d.]+px/g) ?? [];
-      const [x = '0px', y = '0px', blur = '0px'] = lengths;
-      return parseFloat(x) !== 0 || parseFloat(y) !== 0 || parseFloat(blur) !== 0;
-    });
-  };
-  const shadowed = [...document.querySelectorAll('.scene, .scene *')]
-    .filter((node) => !node.hasAttribute('data-shadow-exception'))
-    .filter((node) => isShadow(getComputedStyle(node).boxShadow) || getComputedStyle(node).filter.includes('drop-shadow'))
-    .map((node) => String(node.className || node.tagName));
   const brokenImages = [...document.querySelectorAll('img')]
     .filter((image) => image.getClientRects().length > 0)
     .filter((image) => !(image.complete && image.naturalWidth > 0))
@@ -43,6 +29,7 @@ export const PAGE_PROBE = `(async () => {
     .map((node) => node.textContent.trim())
     .filter((text) => text.endsWith('.'));
   const blocks = [...document.querySelectorAll('body > #root > nav, main > *, body > #root > footer')]
+    .filter((node) => getComputedStyle(node).position !== 'absolute')
     .map((node) => ({ node, box: node.getBoundingClientRect() }))
     .filter(({ box }) => box.height > 0);
   const name = (node) => node.id || node.getAttribute('aria-label') || String(node.className || node.tagName).split(' ')[0];
@@ -88,24 +75,6 @@ export const PAGE_PROBE = `(async () => {
         : [];
     }),
   );
-  const boardRows = [...document.querySelectorAll('.boardLanes')].flatMap((board) => {
-    const columns = [...board.querySelectorAll('.boardLane')].filter((column) => column.getBoundingClientRect().height > 0);
-    const bands = new Map();
-    columns.forEach((column) => {
-      const band = Math.round(column.getBoundingClientRect().top);
-      bands.set(band, [...(bands.get(band) ?? []), column]);
-    });
-    return [...bands.values()].flatMap((band) => {
-      const rows = Math.max(...band.map((column) => column.querySelectorAll('.boardCard').length));
-      return Array.from({ length: rows }, (_, row) => {
-        const heights = band
-          .map((column) => column.querySelectorAll('.boardCard')[row])
-          .filter((card) => card !== undefined)
-          .map((card) => card.getBoundingClientRect().height);
-        return { row, spread: Math.max(...heights) - Math.min(...heights), heights: heights.map((height) => Math.round(height * 10) / 10) };
-      });
-    });
-  });
   const isVisible = (node) => {
     const box = node.getBoundingClientRect();
     return box.width > 0 && box.height > 0 && getComputedStyle(node).visibility !== 'hidden';
@@ -123,17 +92,14 @@ export const PAGE_PROBE = `(async () => {
     height: root.scrollHeight,
     hasEmDash: text.includes('\\u2014'),
     middot: (text.match(middot) ?? [null])[0],
-    shadowed,
     paintedGradients,
-    boardRows,
-    hasBoard: [...document.querySelectorAll('.boardLanes')].some((board) => board.getBoundingClientRect().height > 0),
     tablists: [...document.querySelectorAll('[role=tablist]')].map((tablist) => ({
       selected: [...tablist.querySelectorAll('[role=tab][aria-selected=true]')].length,
       invalidControls: [...tablist.querySelectorAll('[role=tab]')]
         .filter((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? '') === null)
         .length,
     })),
-    hasScene: document.querySelector('.scene') !== null,
+    shots: document.querySelectorAll('main .shot').length,
     brokenImages,
     periods,
     collisions,
@@ -150,21 +116,5 @@ export const PAGE_PROBE = `(async () => {
       brand: node.closest('svg').getAttribute('data-brand'),
       d: node.getAttribute('d'),
     })),
-    brandInkColors: (() => {
-      const inkProbe = document.createElement('span');
-      inkProbe.style.color = 'var(--brand-ink)';
-      inkProbe.style.position = 'absolute';
-      inkProbe.style.opacity = '0';
-      document.body.appendChild(inkProbe);
-      const inkColor = getComputedStyle(inkProbe).color;
-      inkProbe.remove();
-      return [...document.querySelectorAll('.provider svg[data-brand]')]
-        .filter((node) => node.getAttribute('fill') === 'currentColor')
-        .map((node) => ({
-          brand: node.getAttribute('data-brand'),
-          color: getComputedStyle(node).color,
-          ink: inkColor,
-        }));
-    })(),
   };
 })()`;

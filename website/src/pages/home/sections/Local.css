@@ -1,22 +1,28 @@
+.localShell {
+  display: grid;
+  align-content: space-between;
+  gap: 120px;
+  padding-block: 48px 32px;
+}
+
+.local .sectionTitle span {
+  color: rgb(255 255 255 / 0.72);
+}
+
 .localFacts {
   display: grid;
-  gap: 1px;
-  margin-inline: calc(-1 * var(--shell-pad));
-  padding-top: 1px;
-  background: var(--line);
+  gap: 20px;
 }
 
 .localFacts > div {
   display: grid;
   align-content: start;
   gap: 4px;
-  padding: 20px var(--shell-pad);
-  background: var(--bg);
 }
 
 .localFacts dt {
-  font: 500 18px/26px var(--sans);
-  letter-spacing: -0.015em;
+  font: 600 18px/26px var(--sans);
+  letter-spacing: -0.02em;
   color: var(--t1);
 }
 
@@ -27,25 +33,19 @@
 }
 
 @media (min-width: 760px) {
-  .localFacts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .localShell {
+    min-height: 680px;
+    padding-block: 80px 56px;
   }
 
-  .localFacts > div {
-    padding-block: 40px;
+  .localFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
   }
 }
 
 @media (min-width: 1024px) {
   .localFacts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .localFacts > div {
-    padding-inline: 28px;
-  }
-
-  .localFacts > div:first-child {
-    padding-left: var(--shell-pad);
   }
 }

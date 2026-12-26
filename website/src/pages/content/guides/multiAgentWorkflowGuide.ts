@@ -112,7 +112,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       paragraphs: [
         'A Goodboy workflow puts the steps in one session and carries the brief between them for you.',
       ],
-      figure: 'steps',
+      figure: 'graph',
       items: [
         {
           id: 'roles-and-workflows',

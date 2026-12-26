@@ -1,129 +1,114 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  margin-top: -64px;
+  padding-top: 64px;
+}
+
 .heroShell {
   display: grid;
-  gap: 24px;
+  gap: 40px;
   padding-top: 40px;
 }
 
 .heroHead {
   display: grid;
-  justify-items: start;
-  gap: 16px;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
 }
 
 .heroTitle {
-  max-width: 1060px;
-  font: 500 42px/44px var(--display);
-  letter-spacing: -0.045em;
+  max-width: 1080px;
+  font: 600 44px/46px var(--display);
+  letter-spacing: -0.048em;
   text-wrap: balance;
 }
 
-.heroRow {
-  display: grid;
-  gap: 24px;
-}
-
-.heroActions {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: 12px;
+.heroLead {
+  max-width: 600px;
+  font: 450 18px/27px var(--sans);
+  letter-spacing: -0.012em;
+  color: rgb(255 255 255 / 0.92);
+  text-wrap: balance;
 }
 
 .heroCtas {
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
 }
 
-.heroAlts {
-  display: flex;
-  gap: 16px;
-  font: 400 14px/20px var(--sans);
-  color: var(--t2);
+.heroCtas .btn {
+  height: 48px;
+  padding: 0 24px;
+  font: 600 16px/20px var(--sans);
 }
 
-.heroAlts a {
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 4px;
+.hero .ctaNote {
+  color: rgb(255 255 255 / 0.86);
 }
 
-.heroAlts a:hover {
-  color: var(--t1);
-}
-
-.heroRun {
-  min-width: 0;
-  margin-top: 16px;
-  margin-inline: calc(-1 * var(--shell-pad));
-  border-top: 1px solid var(--line);
-}
-
-.heroNote {
-  margin-top: -24px;
-  margin-inline: calc(-1 * var(--shell-pad));
-  padding: 16px var(--shell-pad);
-  border-top: 1px solid var(--line);
+.heroShot .shot {
+  --r-shot: 14px;
 }
 
 @media (min-width: 760px) {
   .heroShell {
-    gap: 32px;
-    padding-top: 88px;
+    gap: 72px;
+    padding-top: 80px;
+  }
+
+  .heroHead {
+    gap: 24px;
   }
 
   .heroTitle {
-    font-size: 72px;
-    line-height: 74px;
+    font-size: clamp(56px, 5.6vw, 84px);
+    line-height: 1.02;
     letter-spacing: -0.052em;
   }
 
-  .heroRow {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 40px;
+  .heroLead {
+    font-size: 21px;
+    line-height: 32px;
   }
 
-  .heroRow .homeLead {
-    max-width: 480px;
+  .heroCtas {
+    margin-top: 8px;
   }
 
-  .heroActions {
-    justify-items: end;
-  }
-
-  .heroRun {
-    margin-top: 24px;
-  }
-
-  .heroNote {
-    margin-top: -32px;
-    padding-block: 20px;
-  }
-}
-
-@media (min-width: 760px) and (max-width: 1023px) {
-  .heroTitle {
-    font-size: 58px;
-    line-height: 60px;
-  }
-
-  .heroRow {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .heroActions {
-    justify-items: start;
+  .hero .heroShell {
+    max-width: 1328px;
+    padding-inline: 24px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .heroRun {
-    animation: hero-settle 1.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  .heroHead > * {
+    animation: hero-rise 1s var(--ease-settle) backwards;
+  }
+
+  .heroHead > :nth-child(2) {
+    animation-delay: 0.07s;
+  }
+
+  .heroHead > :nth-child(n + 3) {
+    animation-delay: 0.14s;
+  }
+
+  .heroShot {
+    animation: hero-settle 1.5s var(--ease-settle) backwards;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(28px);
   }
 }
 
 @keyframes hero-settle {
   from {
-    transform: translateY(40px);
+    transform: translateY(150px);
   }
 }

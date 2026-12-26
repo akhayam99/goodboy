@@ -3,7 +3,7 @@ import './SectionHead.css';
 import { SITE } from '../../../lib/site';
 
 export const AdeIntro = () => (
-  <section className="sec adeIntro" id="ade" aria-labelledby="ade-title">
+  <section className="adeIntro" id="ade" aria-labelledby="ade-title">
     <div className="shell adeIntroShell">
       <h2 id="ade-title" className="sectionTitle" data-reveal="">
         You write code in an editor <span>and direct agents in an ADE</span>

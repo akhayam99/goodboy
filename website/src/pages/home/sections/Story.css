@@ -1,71 +1,18 @@
 .storyHead {
-  padding-block: 64px 40px;
+  padding-block: 72px 40px;
 }
 
-.roles {
+.chapters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin-inline: calc(-1 * var(--shell-pad));
-  padding-block: 1px;
-  background: var(--line);
-  list-style: none;
-}
-
-.role {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: 16px var(--shell-pad);
-  background: var(--bg);
-  font: 400 14px/20px var(--sans);
-  color: var(--t2);
-}
-
-.role b {
-  font: 500 16px/24px var(--sans);
-  letter-spacing: -0.01em;
-  color: var(--t1);
-}
-
-.roleChange {
-  color: var(--t3);
-}
-
-@media (min-width: 760px) {
-  .roles + .chapter {
-    border-top: 0;
-  }
-}
-
-@media (max-width: 759px) {
-  .roles {
-    display: none;
-  }
+  gap: 8px;
 }
 
 @media (min-width: 760px) {
   .storyHead {
-    padding-block: 128px 72px;
+    padding-block: 112px 56px;
   }
 
-  .role {
-    padding-block: 24px;
-    font-size: 15px;
-    line-height: 22px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .roles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .role {
-    padding-inline: 24px;
-  }
-
-  .role:nth-child(5n + 1) {
-    padding-left: var(--shell-pad);
+  .chapters {
+    gap: 12px;
   }
 }

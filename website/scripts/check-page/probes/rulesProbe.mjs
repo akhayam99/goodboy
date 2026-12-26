@@ -54,6 +54,7 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
       .map((node) => ({ name: node.id, height: Math.round(node.getBoundingClientRect().height) })),
     rasters: [...document.querySelectorAll('main img, main picture')]
       .filter((node) => node.tagName === 'PICTURE' || !isSvgSource(node))
+      .filter((node) => node.closest('.shot, .land') === null)
       .map((node) => describe(node) + ' ' + (node.getAttribute('src') ?? '')),
     heroMock: heroBox === null ? null : {
       top: heroBox.top + window.scrollY,

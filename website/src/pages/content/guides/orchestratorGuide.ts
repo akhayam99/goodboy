@@ -142,7 +142,7 @@ export const ORCHESTRATOR_GUIDE = {
       paragraphs: [
         'In Goodboy the orchestrator is the Lead, an agent that runs each goal. It writes a plan only for work with parts, hands each part to the narrowest role that fits, such as a Tester or a CI fixer, and reads what comes back.',
       ],
-      figure: 'team',
+      figure: 'run',
       items: [
         {
           id: 'lead-models',

@@ -12,6 +12,7 @@ type Props = {
 
 export const ChangelogIndex = ({ crumbs, releases }: Props) => (
   <ContentPage
+    time="night"
     crumbs={crumbs}
     title="Changelog"
     lead="See what each Goodboy release adds, improves and fixes, newest first."

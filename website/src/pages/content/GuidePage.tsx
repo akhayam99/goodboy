@@ -20,6 +20,7 @@ export const GuidePage = ({ guide, crumbs }: Props) => (
     lead={guide.definition}
     links={<GuideByline updated={guide.updated} />}
     toc={tocOfGuide({ guide })}
+    time="gold"
   >
     {guide.sections.map((section) => (
       <GuideSectionView key={section.id} section={section} />

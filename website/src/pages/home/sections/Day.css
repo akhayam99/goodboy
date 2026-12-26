@@ -1,29 +1,33 @@
+.day {
+  padding-block: 72px;
+}
+
 .tiles {
   display: grid;
-  gap: 1px;
-  margin-inline: calc(-1 * var(--shell-pad));
-  padding-top: 1px;
-  background: var(--line);
+  gap: 12px;
 }
 
 .tile {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 24px;
   min-width: 0;
-  background: var(--bg);
+  overflow: clip;
+  border-radius: 24px;
+  background: var(--raise);
   transition: background 0.3s ease-out;
 }
 
 .tileText {
   display: grid;
   gap: 4px;
-  padding: 32px var(--shell-pad) 20px;
+  padding: 24px 24px 0;
 }
 
 .tileText h3 {
-  font: 500 20px/28px var(--sans);
-  letter-spacing: -0.02em;
+  font: 600 22px/28px var(--sans);
+  letter-spacing: -0.03em;
 }
 
 .tileText h3 a {
@@ -51,52 +55,61 @@
   text-wrap: pretty;
 }
 
-.tile .cell {
-  align-items: start;
-  padding: 0 var(--shell-pad) 32px;
-  background: none;
-  box-shadow: none;
+.tileShot {
+  height: 270px;
+  padding-inline: 24px;
+}
+
+.tileShot .shot {
+  --r-shot: 12px 12px 0 0;
+  --shot-shadow: 0 0 0 1px rgb(255 255 255 / 0.13);
+  transition: transform 0.6s var(--ease-settle);
+}
+
+.tile[data-shot='browser'] .shot {
+  --r-shot: 12px 0 0 0;
+  width: 540px;
 }
 
 .dayMore {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin-inline: calc(-1 * var(--shell-pad));
-  padding-top: 1px;
-  background: var(--line);
+  gap: 24px 20px;
+  padding-top: 40px;
   list-style: none;
-}
-
-.dayMore li {
-  background: var(--bg);
 }
 
 .dayMore a {
   display: grid;
   align-content: start;
   gap: 2px;
-  height: 100%;
-  padding: 16px var(--shell-pad);
-  font: 400 14px/20px var(--sans);
+  font: 400 15px/22px var(--sans);
   color: var(--t3);
-  transition: background 0.2s ease-out;
 }
 
 .dayMore b {
-  font: 500 16px/24px var(--sans);
-  letter-spacing: -0.01em;
+  font: 600 16px/24px var(--sans);
+  letter-spacing: -0.015em;
   color: var(--t1);
 }
 
 @media (hover: hover) {
-  .tile:hover,
-  .dayMore a:hover {
-    background: var(--band);
+  .tile:hover {
+    background: var(--raise-high);
+  }
+
+  .tile:hover .shot {
+    transform: translateY(-8px);
   }
 
   .tile:hover h3 svg {
     transform: translateX(4px);
+  }
+
+  .dayMore a:hover b {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
   }
 }
 
@@ -108,8 +121,11 @@
   .tiles {
     grid-auto-columns: min(86%, 340px);
     grid-auto-flow: column;
+    margin-inline: calc(-1 * var(--shell-pad));
+    padding-inline: var(--shell-pad);
     overflow-x: auto;
     overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--shell-pad);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
@@ -124,6 +140,10 @@
 }
 
 @media (min-width: 760px) {
+  .day {
+    padding-block: 112px 120px;
+  }
+
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -133,24 +153,31 @@
   }
 
   .tileText {
-    padding-block: 40px 28px;
+    padding: 32px 32px 0;
   }
 
-  .tile .cell {
-    padding-bottom: 40px;
+  .tileShot {
+    height: 380px;
+    padding-inline: 32px;
   }
 
   .dayMore {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+    padding-top: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .dayMore a {
-    padding: 24px;
-    font-size: 15px;
-    line-height: 22px;
+  .tile[data-wide] {
+    grid-column: span 2;
   }
 
-  .dayMore li:nth-child(4n + 1) a {
-    padding-left: var(--shell-pad);
+  .tileShot {
+    height: 396px;
   }
 }

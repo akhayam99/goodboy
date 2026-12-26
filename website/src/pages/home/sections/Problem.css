@@ -12,7 +12,7 @@
 }
 
 .problemText {
-  font: 500 25px/33px var(--display);
+  font: 550 27px/34px var(--display);
   letter-spacing: -0.03em;
   color: var(--t1);
   text-wrap: pretty;
@@ -22,7 +22,7 @@
   .problemShell {
     grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
     gap: 40px;
-    padding-block: 160px;
+    padding-block: 144px;
   }
 
   .problemTitle {
@@ -31,9 +31,9 @@
   }
 
   .problemText {
-    font-size: 46px;
-    line-height: 56px;
-    letter-spacing: -0.038em;
+    font-size: 50px;
+    line-height: 58px;
+    letter-spacing: -0.045em;
   }
 }
 

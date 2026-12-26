@@ -110,7 +110,7 @@ export const PARALLEL_AGENTS_GUIDE = {
       paragraphs: [
         'Goodboy runs the coding agents already on your computer and does the steps above for each goal.',
       ],
-      figure: 'team',
+      figure: 'run',
       items: [
         {
           id: 'session-per-goal',

@@ -6,8 +6,8 @@
 
 .sectionTitle {
   max-width: 800px;
-  font: 500 32px/36px var(--display);
-  letter-spacing: -0.035em;
+  font: 600 34px/37px var(--display);
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -71,9 +71,9 @@
   }
 
   .sectionTitle {
-    font-size: 52px;
-    line-height: 56px;
-    letter-spacing: -0.042em;
+    font-size: 58px;
+    line-height: 60px;
+    letter-spacing: -0.05em;
   }
 
   .homeLead {

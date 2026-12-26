@@ -152,7 +152,7 @@ export const GLOSSARY_GUIDE = {
       id: 'goodboy-terms',
       heading: 'Terms in Goodboy',
       paragraphs: ['These are the words the app uses on screen, in alphabetical order.'],
-      figure: 'team',
+      figure: 'run',
       items: [
         {
           id: 'artifact',

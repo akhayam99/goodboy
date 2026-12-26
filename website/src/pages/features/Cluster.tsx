@@ -1,6 +1,7 @@
 import './Cluster.css';
+import { Shot } from '../../components/Shot';
 import { SITE } from '../../lib/site';
-import { SCENES, type SceneId } from '../../scenes/SCENES';
+import type { ShotId } from '../../pictures/SHOTS';
 import { splitLead } from '../content/splitLead';
 
 export type FeatureItem = {
@@ -22,7 +23,7 @@ export type FeatureCluster = {
   readonly title: string;
   readonly lead: string;
   readonly groups: readonly string[];
-  readonly scene: SceneId;
+  readonly shot: ShotId;
   readonly guides: readonly FeatureGuide[];
   readonly items: readonly FeatureItem[];
 };
@@ -38,10 +39,9 @@ export const Cluster = ({ cluster }: Props) => {
   const also = cluster.items.flatMap((item) =>
     item.also === undefined || item.shown !== true ? [] : [item.also],
   );
-  const Picture = SCENES[cluster.scene];
 
   return (
-    <section id={cluster.id} className="sec ftCluster" aria-labelledby={headingId}>
+    <section id={cluster.id} className="ftCluster" aria-labelledby={headingId}>
       <div className="shell">
         <div className="ftTop">
           <header className="ftHead">
@@ -57,8 +57,8 @@ export const Cluster = ({ cluster }: Props) => {
               </p>
             )}
           </header>
-          <div className="cell">
-            <Picture />
+          <div className="ftShot" data-reveal="">
+            <Shot id={cluster.shot} sizes="(min-width: 1280px) 720px, 92vw" />
           </div>
         </div>
         <ul className="ftItems" data-count={mains.length}>

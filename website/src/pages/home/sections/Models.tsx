@@ -1,11 +1,11 @@
 import './Models.css';
 import { SITE } from '../../../lib/site';
-import { ModelsScene } from '../../../scenes/ModelsScene';
+import { Shot } from '../../../components/Shot';
 import { ModelsDownload } from './ModelsDownload';
 import { SectionHead } from './SectionHead';
 
 export const Models = () => (
-  <section className="sec models" id="weight" aria-labelledby="weight-title">
+  <section className="models" id="weight" aria-labelledby="weight-title">
     <div className="shell modelsShell">
       <div className="modelsHead">
         <SectionHead
@@ -19,8 +19,8 @@ export const Models = () => (
         />
         <ModelsDownload />
       </div>
-      <div className="cell">
-        <ModelsScene />
+      <div className="modelsShot" data-reveal="">
+        <Shot id="models" sizes="(min-width: 1280px) 760px, 92vw" />
       </div>
     </div>
   </section>

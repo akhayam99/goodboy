@@ -17,7 +17,7 @@ const WORDS = STORY.split(' ');
 const wordStyle = ({ position }: WordParams): WordStyle => ({ '--w': position / WORDS.length });
 
 export const Problem = () => (
-  <section className="sec problem" id="why" aria-labelledby="why-title">
+  <section className="problem" id="why" aria-labelledby="why-title">
     <div className="shell problemShell">
       <h2 id="why-title" className="problemTitle">
         Stop re-explaining yourself

@@ -21,6 +21,7 @@ const pagerLink = (label: string, release: ReleaseSummary | null): readonly Page
 
 export const ReleaseNotes = ({ crumbs, release, notesHtml, newer, older }: Props) => (
   <ContentPage
+    time="night"
     crumbs={crumbs}
     title={`Goodboy ${release.version}`}
     lead={release.summary}

@@ -12,3 +12,13 @@
     padding-block: 104px 72px;
   }
 }
+
+.featuresPage .ftRail {
+  margin-bottom: 72px;
+}
+
+@media (min-width: 760px) {
+  .featuresPage .ftRail {
+    margin-bottom: 120px;
+  }
+}
