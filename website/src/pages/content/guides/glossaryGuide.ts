@@ -1,4 +1,4 @@
-import { HOME_HERO } from '../../../lib/HOME_HERO';
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -153,7 +153,7 @@ export const GLOSSARY_GUIDE = {
       id: 'goodboy-terms',
       heading: 'Terms in Goodboy',
       paragraphs: ['These are the words the app uses on screen, in alphabetical order.'],
-      figure: HOME_HERO,
+      figure: GUIDE_CAPTURES.hero,
       items: [
         {
           id: 'artifact',

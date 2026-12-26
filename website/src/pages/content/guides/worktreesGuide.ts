@@ -1,4 +1,4 @@
-import { HOME_HERO } from '../../../lib/HOME_HERO';
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -105,7 +105,7 @@ export const WORKTREES_GUIDE = {
       paragraphs: [
         'Goodboy runs the steps above for every branch an agent works on, and shows what stays shared.',
       ],
-      figure: HOME_HERO,
+      figure: GUIDE_CAPTURES.hero,
       items: [
         {
           id: 'one-per-branch',

@@ -1,4 +1,4 @@
-import { TOUR_CAPTURES } from '../../../lib/TOUR_CAPTURES';
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -53,7 +53,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       paragraphs: [
         'In Goodboy the Branch page holds one branch with its pull request, review comments, changed files, commits and checks. Open it from the Projects card of a session, then open its Comments tab.',
       ],
-      figure: TOUR_CAPTURES.review,
+      figure: GUIDE_CAPTURES.review,
       steps: [
         {
           text: 'Check the comments you want fixed, or use Fix comments to check every open one.',

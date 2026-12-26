@@ -108,9 +108,8 @@ with `#boot-shell` when the app mounts.
 The Tauri build, `pnpm dev` and the app's own `index.html` never carry either, and
 `apps/desktop/vite/demoHtml.test.ts` pins that.
 
-The website does not link it for now: the demo stays live at its own address,
-and `SITE.demo` in `website/src/lib/site.ts` keeps the url for when a link comes
-back.
+The hero of the website links it on a computer, through `SITE.demo` in
+`website/src/lib/site.ts`. A phone gets no link.
 
 Production deploys only on a release commit, so the demo always matches the
 version on the download page. Vercel creates no deployment on a push
@@ -925,8 +924,7 @@ The last six are guide shots.
 `hero-desk-glass` is a Lead session with three agents, two done and one
 reviewing, a test run in the terminal below and the changes on the right, and no
 browser. Changing the window or the step of a shot changes the size of its file:
-update `width`, `height` and `bw` in `website/src/lib/HOME_HERO.ts`,
-`website/src/lib/TOUR_CAPTURES.ts` or `website/src/lib/GUIDE_CAPTURES.ts`, and the crop for a phone. Delete
+update `width`, `height` and `bw` in `website/src/lib/GUIDE_CAPTURES.ts`, and the crop for a phone. Delete
 the old sizes from `website/public/home` when a size changes.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.

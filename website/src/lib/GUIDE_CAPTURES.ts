@@ -1,6 +1,34 @@
 import type { CaptureImage } from './CaptureImage';
 
 export const GUIDE_CAPTURES = {
+  hero: {
+    name: 'hero',
+    width: 5718,
+    height: 3732,
+    alt: 'A Harborline session where the Lead has three agents on one task, two done and one still reviewing, with the test run in the terminal below and the changes on the right',
+    crop: { x: 366, y: 102, w: 666, h: 540, bw: 1906 },
+  },
+  workspace: {
+    name: 'workspace',
+    width: 2848,
+    height: 2200,
+    alt: 'The session Stop retried webhooks posting a second credit with two projects mounted: payments-api with pull request #318 in review and #311 merged, and notify-relay with #57 running its checks',
+    crop: { x: 0, y: 0, w: 712, h: 550, bw: 712 },
+  },
+  team: {
+    name: 'team',
+    width: 3320,
+    height: 2824,
+    alt: 'The Lead chat of a payout export: a Tester, an Implementer and a Reviewer, all three done',
+    crop: { x: 0, y: 0, w: 830, h: 706, bw: 830 },
+  },
+  review: {
+    name: 'review',
+    width: 1936,
+    height: 3376,
+    alt: 'A review comment open in a drawer: kenji-w asks to cap the retries on a 429, and the proposed change to metrics.ts and retryPolicy.ts',
+    crop: { x: 0, y: 0, w: 484, h: 620, bw: 484 },
+  },
   desk: {
     name: 'desk',
     width: 2136,

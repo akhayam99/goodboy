@@ -12,21 +12,21 @@ deployed by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-| I want to change                               | Look in                                                                                                                                                            |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| the hero or any landing section                | `src/pages/home/sections/` (`Hero.tsx`, `Rings.tsx`, `Tour.tsx`, `More.tsx`, `AdeIntro.tsx`, `Faq.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx` |
-| a product mock shown on the page               | `src/mocks/` (`kit/` is the shared app look)                                                                                                                       |
-| the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                                                                                |
-| the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                                                                             |
-| one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts`                                                   |
-| docs, changelog, release or 404 pages          | `src/pages/content/`                                                                                                                                               |
-| titles, JSON-LD, sitemap, feed, markdown       | `src/prerender/`                                                                                                                                                   |
-| a release snapshot                             | `src/data/releases/` (written by the release flow)                                                                                                                 |
-| colours, type, layout tokens                   | `src/styles/base.css`                                                                                                                                              |
-| shared button, chapter or logo pieces          | `src/components/`                                                                                                                                                  |
-| shared helpers, theme, links and URLs          | `src/lib/` (`site.ts` holds every link)                                                                                                                            |
-| a hook                                         | `src/hooks/useFoo/index.ts`                                                                                                                                        |
-| fonts, hero images, favicon, brand assets      | `public/`                                                                                                                                                          |
+| I want to change                               | Look in                                                                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the hero or any landing section                | `src/pages/home/sections/` (one file per section), assembled by `src/pages/home/HomePage.tsx`                    |
+| a product mock shown on the page               | `src/mocks/` (`kit/` is the shared app look)                                                                     |
+| the features page or its copy                  | `src/pages/features/`, copy in `features.data.json`                                                              |
+| the ADE guide page and its copy                | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
+| one of the seventeen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
+| docs, changelog, release or 404 pages          | `src/pages/content/`                                                                                             |
+| titles, JSON-LD, sitemap, feed, markdown       | `src/prerender/`                                                                                                 |
+| a release snapshot                             | `src/data/releases/` (written by the release flow)                                                               |
+| colours, type, layout tokens                   | `src/styles/base.css`                                                                                            |
+| shared button, chapter or logo pieces          | `src/components/`                                                                                                |
+| shared helpers, theme, links and URLs          | `src/lib/` (`site.ts` holds every link)                                                                          |
+| a hook                                         | `src/hooks/useFoo/index.ts`                                                                                      |
+| fonts, hero images, favicon, brand assets      | `public/`                                                                                                        |
 
 Where code runs:
 
@@ -176,13 +176,19 @@ is too long.
 
 - `/`, the landing page, from `website/index.html` and `website/src/pages/home/HomePage.tsx`.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
-  Rings, Tour, More, AdeIntro, Faq, Install, Footer. Rings orbit the coding agents on the outer
+  Rings, HowItWorks, Team, Levels, Models, AppCards, Local, More, AdeIntro, Faq, Install, Footer. The hero
+  holds HeroTour, nine pages of the app in tabs (`website/src/lib/APP_VIEWS.ts`). Only the first picture is in the
+  HTML; the next one loads just before it shows. On a computer the tour runs once and stops at a click,
+  under the pointer and with reduced motion (`usePlayThrough`, which HowItWorks shares). On a phone it moves only at a tap.
+  Rings orbit the coding agents on the outer
   ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
-  off screen and `prefers-reduced-motion` stops them. Tour is `<div id="tour">`,
-  which `SITE.howItWorks` points at, and holds one `Beat` per entry of
-  `TOUR_BEATS.ts`: a heading with a dimmed second half, a lead of one or two
-  sentences, a Read more link to a `/features#<cluster>` anchor and a `Capture`. A beat can add
-  a `guide`, a plain text link to the guide that goes deeper, and `hasDownload`, a download button under its picture.
+  off screen and `prefers-reduced-motion` stops them. HowItWorks is `id="tour"`,
+  which `SITE.howItWorks` points at: six steps (`RUN_STEPS.ts`) beside a drawing of the run, which a phone leaves out.
+  Agents of one task share its branch, so no line may say that each agent has its own worktree. Team lists the ten agents
+  by what they may change, and Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
+  `docs/features/start.md` and the root README. Models keeps the second download button, AppCards shows eight pages up close
+  (a swipe row on a phone) and Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
+  The header shows Download on a computer, on the home page only once the hero buttons are out of sight.
   AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
   Install is the close band, `id="install"`, right after Faq, so its button is also the one that follows the questions. Faq holds the questions about Goodboy
   itself (price, agents, data, systems), with the contact address (`SITE.controller.email`) under its heading and its copy in `HOME_FAQ.ts`; a guide
@@ -218,7 +224,7 @@ is too long.
   `PageMeta` of each from its data, with its `published` and `updated` dates, so a guide is in the sitemap and `llms.txt` with no
   other list, and its path is added to `seo-published-paths.json`. A claim in a guide
   links to the `/docs/<area>` heading that holds it, and each guide links to the ADE
-  guide and to at least two sibling guides. `/guides` lists every topic guide
+  guide and to at least two sibling guides. `/guides` lists the ADE guide and every topic guide by subject (`GUIDE_GROUPS.ts`, where a missing guide fails the build)
   (`website/src/pages/content/GuidesIndex.tsx`, a CollectionPage), the header links it as Guides, and every guide and
   the ADE page sit under it in the breadcrumb (Home, Guides, the guide), so the URLs stay
   at the root and need no redirect. The footer's Guides column links All guides and six of
@@ -243,7 +249,7 @@ is too long.
   the meta author and the JSON-LD author.
   Word count, keyword repetition and an exact-match H1 do nothing; a guide is
   as long as its answer.
-- `/changelog`, every release newest first, and `/changelog/<version>`, one
+- `/changelog`, every release newest first, with the patches of a minor folded under it (`groupReleases`), and `/changelog/<version>`, one
   page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the
   `## Goodboy v<version>` entry in `CHANGELOG.md`. `/changelog.xml` is the
@@ -255,7 +261,8 @@ is too long.
   anchor GitHub gives it. Every area adds the words people search to its
   page title, from a map in `website/src/prerender/SEARCH_HINTS.ts`. Every
   page carries breadcrumbs, a link to the same file on GitHub and its
-  neighbours.
+  neighbours. From 1100 px it also has every doc on the left, grouped like the clusters of `/features` (`groupDocs`),
+  and its sections on the right (`Toc`, with the current one marked by `startTocSpy`). Guides have the same list of sections.
 
 These pages exist only in the build: `website/content.html` is their one
 template, and its client entry `website/src/pages/content/main.tsx` hydrates
@@ -300,18 +307,11 @@ tokens as the page, so it is sharp at any zoom and ships no raster file.
 - A mock that plays runs once, when it scrolls into view, through
   `usePlayOnce`. It rests on its final state under `prefers-reduced-motion`.
 - The home page shows the app through `Capture`: a crop of a capture of the app,
-  never a React mock. The hero is the whole app window, with the glass material
-  on, floating on a dark teal-slate wallpaper made for the page (the `site`
-  palette of `scripts/glass-shots.mjs`), with macOS corners, a shadow and three
-  traffic lights. Every other capture is one page of the app as a rounded glass
-  panel on the same wallpaper, with no sidebar. The chrome shows the wallpaper
-  through it, blurred; the panels stay crisp. The picture is the whole stage, so from 760 px the capture
-  fills its frame with no padding and no second gradient behind it, and a phone
-  keeps the padded stage around the crop. A beat names its capture from
-  `website/src/lib/TOUR_CAPTURES.ts` in `TOUR_BEATS.ts` and the hero in `website/src/lib/HOME_HERO.ts`, each as a
+  never a React mock. The hero pictures are whole windows (`APP_VIEWS.ts`), the cards of AppCards are close-ups
+  (`APP_CARDS.ts`) and guides use `GUIDE_CAPTURES.ts`. The set of the hero and the cards shows the calmer look of the app, the same as the root README,
+  and is shot again when that look ships. Each entry is a
   `CaptureImage`: the file name, its pixel size, the alt text and the crop (`x`,
-  `y`, `w`, `h` and the width `bw` the crop is measured against, the shot's width
-  in CSS pixels, which is a third of `width`). On a phone the
+  `y`, `w`, `h` and the width `bw` the crop is measured against, the width of the shot in CSS pixels). On a phone the
   frame shows that crop; from 760 px the whole capture shows. The files are
   `website/public/home/cap-<name>-<width>.avif`, at the widths
   `website/src/lib/captureWidths.json` lists: the widest size the page shows, twice
@@ -328,7 +328,7 @@ site:hero` only the hero, see [docs/mock-screenshots.md](../docs/mock-screenshot
   `sizes`, so the `img` reuses the request. At least 240 px of it must show in the
   first 900 px at 1440. Every other capture loads lazily.
 - A guide shows one capture, in the section about Goodboy, through the same
-  `Capture`: a section's `figure` names a tour capture, the hero or one of
+  `Capture`: a section's `figure` names one of
   `website/src/lib/GUIDE_CAPTURES.ts`. A guide capture is the content panels of
   one scene with no sidebar, shot by `pnpm site:shots` like the home captures
   but with no README copy (a shot without `readme`). Its alt text says what
