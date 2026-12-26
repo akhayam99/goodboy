@@ -328,14 +328,6 @@ export const openComments = async (ctx: Ctx): Promise<void> => {
   await waitFor(() => expect(list()).toBeDefined(), WAIT);
 };
 
-const sidebarNamesTheBranches = (): void => {
-  const identity = document.querySelector<HTMLElement>(
-    '[data-level-layer="session"]:not([inert]) [data-worktree-current]',
-  );
-  expect(identity).not.toBeNull();
-  expect(identity?.textContent ?? '').not.toBe('');
-};
-
 export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
   {
     name: 'comments: accepting two reads Fixed on both rows in place, no push line, and the question still leads',
@@ -344,7 +336,6 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
       installComments({ sessionId: ctx.sessionId, seeds: SEEDS });
       await openComments(ctx);
       expect(rowCount(group('Needs you'))).toBe(3);
-      sidebarNamesTheBranches();
 
       await applyNeedsYou({ count: 2 });
     },
@@ -362,7 +353,6 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
       expect(document.querySelector('[data-branch-primary]')?.textContent).toBe(
         'Answer the question',
       );
-      sidebarNamesTheBranches();
     },
   },
   {

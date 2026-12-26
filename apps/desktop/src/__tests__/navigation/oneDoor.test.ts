@@ -14,14 +14,7 @@ const TOP_BAR_ROOT = join(SRC, 'app', 'components', 'AppTopBar');
 const SIGN_ROOTS = [RAIL_ROOT, SESSION_RAIL_ROOT, PINNED_ROOT, BELL_ROOT, TOP_BAR_ROOT];
 const SESSION_RAIL_PREFIX = 'app/components/SessionRail/';
 
-const SHOWN_ROWS: ReadonlySet<string> = new Set([
-  'app/components/SessionRail/SessionLevel/BranchRowLine.tsx',
-  'app/components/SessionRail/SessionLevel/LevelLinked.tsx',
-  'app/components/SessionRail/SessionLevel/LinkedTaskRow/index.tsx',
-]);
-
 const CURRENT_MARK = "isCurrent ? 'page' : undefined";
-const SHOWN_MARK = "isShown ? 'page' : undefined";
 
 const INTERNAL_MOVES = /\b(setActiveLens|setCurrentSession|selectAgent)\b/;
 
@@ -75,15 +68,9 @@ describe('one selected sign across the navigation surfaces', () => {
     expect(marks.length).toBeGreaterThan(0);
     expect(
       marks
-        .filter(({ expression }) => expression !== CURRENT_MARK && expression !== SHOWN_MARK)
+        .filter(({ expression }) => expression !== CURRENT_MARK)
         .map(({ path, expression }) => `${path}: ${expression}`),
     ).toEqual([]);
-  });
-
-  it('lets only the session rail branch and linked rows light from the shown work', () => {
-    const shown = marksOf().filter(({ expression }) => expression === SHOWN_MARK);
-
-    expect(shown.map(({ path }) => path).sort()).toEqual([...SHOWN_ROWS].sort());
   });
 
   it('derives every place current from the one column place', () => {

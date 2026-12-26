@@ -51,7 +51,6 @@ import {
   lens,
   openCrumb,
   openPalette,
-  sessionLevel,
   settle,
   useAppStore,
   visible,
@@ -1245,13 +1244,12 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'session.linkWork',
-    note: 'on the Context tab, where the Linked card lives',
+    note: 'on the Overview, in the line under the title',
     open: async () => {
-      await sessionLevel();
       await settle();
       await pressed('session.linkWork', document.body);
     },
-    lands: () => visible('dialog', 'Link work'),
+    lands: () => visible('dialog', 'Linked tasks'),
   }),
   keyRow({
     id: 'lens.explore',

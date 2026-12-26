@@ -54,7 +54,7 @@ import {
 } from '../testing/aRebaseRun';
 import { JobBanner } from './index';
 import { useMountGitWork } from '../../../store/hooks/useMountGitWork';
-import { branchRowChipOf } from '../../../app/components/SessionRail/SessionLevel/branchRowChipOf';
+import { branchRunWordOf } from '../../session/components/BranchList/branchRunWordOf';
 import { brandedId } from '../testing/brandedId';
 
 const PROJECT_ID = brandedId<ProjectId>({ value: 'project-payments' });
@@ -294,13 +294,13 @@ describe('the job banner', () => {
       useMountGitWork({ sessionId: A_REBASE_SESSION_ID, mountId: A_REBASE_MOUNT_ID }),
     );
     const work = result.current;
-    const chip = branchRowChipOf({
-      signal: null,
+    const said = branchRunWordOf({
       rebase: null,
       isSettled: false,
       isRebaseStopped: false,
       isBatchSettled: false,
       work,
+      run: null,
       conflictFiles: [],
     });
     const line = screen.getByRole('status', { name: 'Rebase job' });
@@ -308,8 +308,7 @@ describe('the job banner', () => {
     expect(work?.word).toBe('Replaying');
     expect(line.getAttribute('aria-busy')).toBeNull();
     expect(line.textContent).toContain(work?.label ?? 'missing');
-    expect(chip?.text).toBe(work?.word);
-    expect(chip?.isBreathing).toBe(true);
+    expect(said?.word).toBe(work?.word);
   });
 
   it('offers to see what the rewriter did while it merges', async () => {

@@ -162,7 +162,7 @@ under its title (the first lap) receives it through `PaneBannerContext` and `Pan
 draws it as the first body block on the column, once, so the title never moves. The session overview's goal band under the header holds one
 `Goal` line (an 11px faint label, the goal in muted text on one line with an
 ellipsis) only when the goal says more than the title, or `Add a goal` when
-there is none, then one row of facts: `Context`, `Artifacts`, linked work, `Link work` and the cost. Goal, decisions and summary
+there is none, then one row of facts: `Context`, `Artifacts`, linked work, `Link a task` and the cost. Goal, decisions and summary
 live in the Context drawer, never as a block in the column. `scroll="body"` keeps the header fixed above a scrolling body that fades
 softly under it, with no hairline across the pane,
 `scroll="self"` hands the body a bounded region that scrolls itself (a
@@ -323,7 +323,7 @@ When confirmation fails, `InlineConfirm` stays open and shows the formatted reas
 
 ## Section rhythm
 
-`PANE_RHYTHM.stack` separates peer sections. `Divider` separates app chrome from content, never content from content: [docs/styling.md](../../../docs/styling.md) owns the rule. The folder groups in the Projects card are content too: the parent's 12px `gap` sets one group apart from the next, one step above the flush rows inside a group, with no `Divider`. Section children do not add margins. `SectionHeader` is the standard section heading, with an optional description. The eyebrow size is the default for every surface. `size="page"` is only for a document whose body is prose the reader came for, such as the guide or a creation flow's form sections. Description copy comes only through `hint`, so its size and muted tone stay matched to the heading grade.
+`PANE_RHYTHM.stack` separates peer sections. `Divider` separates app chrome from content, never content from content: [docs/styling.md](../../../docs/styling.md) owns the rule. Section children do not add margins. `SectionHeader` is the standard section heading, with an optional description. The eyebrow size is the default for every surface. `size="page"` is only for a document whose body is prose the reader came for, such as the guide or a creation flow's form sections. Description copy comes only through `hint`, so its size and muted tone stay matched to the heading grade.
 
 **One page, one section header.** The sections of a page (the Overview's Projects, Next and Unassigned notes) all open with `SectionHeader` at `headingLevel={2}`: the eyebrow, an optional count in `meta`, the section's one control in `action` and its one line of explanation in `hint`. A section never builds its own heading from a `h2` and type classes.
 

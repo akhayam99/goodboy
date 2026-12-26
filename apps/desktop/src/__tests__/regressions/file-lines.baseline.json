@@ -26,7 +26,6 @@
   "apps/desktop/src/features/search/components/SearchMode/index.tsx": 294,
   "apps/desktop/src/features/session/agent-kind.ts": 672,
   "apps/desktop/src/features/session/components/ContextDrawer/DecisionsSection.tsx": 377,
-  "apps/desktop/src/features/session/components/SessionOverviewPane/LinkWorkPicker.tsx": 302,
   "apps/desktop/src/features/wireframes/buildWireframeContext.ts": 611,
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeViewerBody.tsx": 335,
   "apps/desktop/src/features/wireframes/flowLayout/buildFlowLayout.ts": 999,

@@ -128,13 +128,13 @@
         },
         {
           "title": "Undo an unlink",
-          "text": "Link work adds a task. Unlink acts at once with a 10-second Undo toast, and ⌘Z works too. The log keeps a Re-link.",
+          "text": "Link a task adds one. Unlink acts at once with a 10-second Undo toast, and ⌘Z works too. The log keeps a Re-link.",
           "group": "Start a task",
           "also": "undo unlink"
         },
         {
-          "title": "Star an issue from Link work",
-          "text": "Press Star it under an issue in Link work to keep it for the whole workspace, in Tasks, Starred, with Undo.",
+          "title": "Star an issue from Link a task",
+          "text": "Press Star it under an issue in Link a task to keep it for the whole workspace, in Tasks, Starred, with Undo.",
           "group": "Start a task",
           "also": "star from link work"
         },
@@ -1254,7 +1254,7 @@
         },
         {
           "title": "Link an item to a session",
-          "text": "Attach a Tasks item to work that already exists, on a session, its branch or the whole workspace. Link work searches every connected tracker at once, and linked work lives in the session pages, where a record opens with a way back.",
+          "text": "Attach a Tasks item to work that already exists, on a session, its branch or the whole workspace. Link a task searches every connected tracker at once, and linked work lives in the session pages, where a record opens with a way back.",
           "group": "Tasks and your tools",
           "also": "link to a session"
         },

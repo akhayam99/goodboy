@@ -188,11 +188,11 @@ Whatever its reason, the pull request's Merge says **Conflicts with main. Resolv
 
 #### Rebase all
 
-**Rebase all** rebases every clean branch of a session with git, one at a time. It sits on the session Projects card when two or more branches are behind their base. Search or run has **Rebase all behind branches**.
+**Rebase all** rebases every clean branch of a session with git, one at a time. When two or more branches are behind their base, **Next** offers it. With that step dismissed, it sits above the branches on the Overview. Search or run has **Rebase all behind branches**.
 
 A branch that conflicts goes to one Lead run. The Lead resolves the conflicts one by one and asks only when one is ambiguous.
 
-- While it runs, the card line reads **Rebasing 2 of 9** with **Abort**. Once the Lead has the rest, it reads **The Lead has the rest**.
+- While it runs, the line reads **Rebasing 2 of 9** with **Abort**. Once the Lead has the rest, it reads **The Lead has the rest**.
 - **Abort** stops the branches that haven't started and leaves the finished ones rebased. A failure on one branch never undoes the others.
 - Each branch shows its own state on its row in the tree:
 
@@ -252,8 +252,8 @@ This part is for contributors and agents who change the feature.
 - Fact cards on a planned row: `historyMarkCardOf` and `conflictCardOf`.
 - Push with lease: `pushBranch({ mode: 'lease' })` is the one verb. A push that used the lease also finishes the waiting rebase or rewrite, with the edited replies, the `Pushed` event and the pull request description, in `apps/desktop/src/store/slices/history/settleHistoryPush.ts`.
 - Rebase progress: `features/history/rebaseJob.ts` reports `progress`. The banner is `apps/desktop/src/features/history/JobBanner/index.tsx` and the live notice is `apps/desktop/src/features/history/components/CommitsHistory/HistoryLiveNotice/index.tsx`, which keep the hint of a failed start.
-- One running rebase: `useMountGitWork` (`store/hooks/useMountGitWork`, built on `rebaseJobOf` and `mountGitWorkOf`) reads `historyRuns[mountId]` and gives the word, the step, the seconds and `canStop`. The header verb (`useBranchControls.rebaseWork`), the rail chip (`branchRowChipOf`), the Next card (`useSuggestionActions`) and `JobBanner` all read it, and `isRebaseRunningOf` feeds the `isBusy` of `diff.rebase` and `mount.rebase`. The run stamps `startedAt` in `rebaseBranch`. `RebaseOntoRow` runs **Rebase on another branch…** (`diff.rebaseOnto`) through the same `rebaseBranch`.
-- Any other action started from a menu, a right click, the palette or a shortcut claims the run of its object in `claimedRunOf`. The key comes from `actionRunKeyOf` and is shared by the mount and its diff. `usePendingRun` reads one entry of `actionRuns`. The `⋯` trigger, the menu rows (`toMenuEntries`) and the rail chip (`branchRowChipOf`, kind `working`) draw it after 150 ms (`usePendingMark`).
+- One running rebase: `useMountGitWork` (`store/hooks/useMountGitWork`, built on `rebaseJobOf` and `mountGitWorkOf`) reads `historyRuns[mountId]` and gives the word, the step, the seconds and `canStop`. The header verb (`useBranchControls.rebaseWork`), the branch row (`branchRunWordOf`), the Next card (`useSuggestionActions`) and `JobBanner` all read it, and `isRebaseRunningOf` feeds the `isBusy` of `diff.rebase` and `mount.rebase`. The run stamps `startedAt` in `rebaseBranch`. `RebaseOntoRow` runs **Rebase on another branch…** (`diff.rebaseOnto`) through the same `rebaseBranch`.
+- Any other action started from a menu, a right click, the palette or a shortcut claims the run of its object in `claimedRunOf`. The key comes from `actionRunKeyOf` and is shared by the mount and its diff. `usePendingRun` reads one entry of `actionRuns`. The `⋯` trigger, the menu rows (`toMenuEntries`) and the branch row (`branchRunWordOf`) draw it after 150 ms (`usePendingMark`).
 - Stopped rebase panel: `apps/desktop/src/features/history/components/RebaseStopPanel.tsx`, with `apps/desktop/src/features/history/components/RebaseConflictPrompt.tsx` and the count from `rebaseConflictOf`.
 - Resolve in terminal: `apps/desktop/src/store/slices/history/resolveRebaseMyself.ts` starts the rebase, and `worktree_start_rebase` refuses a worktree no longer on the expected branch.
 - File states in the panel: `apps/desktop/src/features/history/components/RebaseStopFiles.tsx` names each state to a screen reader. `is_stage_only` in `worktree_rebase_conflicts` and `apps/desktop/src/features/history/rebaseFileStatesOf.ts` find a conflict without markers. `worktree_continue_rebase` stages the resolved files and continues.

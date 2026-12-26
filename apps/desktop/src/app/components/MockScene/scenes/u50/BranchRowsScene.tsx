@@ -244,6 +244,8 @@ export const BranchRowsScene = ({ theme }: Props) => {
         session={SESSION}
         view={view}
         mountRows={[closedRowOf()]}
+        statusOf={() => null}
+        isRebaseInNext={false}
         failedMountIds={new Set([mountIdOf({ id: 'failed' })])}
         retryingMountIds={NO_IDS}
         onRetryRead={() => undefined}

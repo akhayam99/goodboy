@@ -66,7 +66,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open the session folder in the external terminal app, not the built-in terminal.',
   'session.openWorktreeTerminal':
     'Open a built-in terminal tab inside a worktree folder of a session.',
-  'session.linkIssue': 'Open the context tab of a session to link an issue or task to it.',
+  'session.linkIssue': 'Open the overview of a session to link an issue or task to it.',
   'lead.send':
     'Message the Lead of a session, after a yes. A commit is asked this way: the app never commits.',
   'lead.answer': 'Answer a question the Lead asked in a session.',

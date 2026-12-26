@@ -9,6 +9,8 @@ import type { DropdownAlign, DropdownSide } from '../useDropdownDirection';
 const FOCUSABLE_TRIGGER =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const OPEN_TRIGGER = 'button[aria-expanded="true"]:not([disabled])';
+
 type Params = {
   readonly disabled?: boolean;
   readonly side?: DropdownSide;
@@ -101,7 +103,10 @@ export const useDropdown = ({
     if (!isFocusLost && !isFocusInside) {
       return;
     }
-    const trigger = containerRef.current?.querySelector<HTMLElement>(FOCUSABLE_TRIGGER);
+    const container = containerRef.current;
+    const trigger =
+      container?.querySelector<HTMLElement>(OPEN_TRIGGER) ??
+      container?.querySelector<HTMLElement>(FOCUSABLE_TRIGGER);
     trigger?.focus();
   }, []);
 

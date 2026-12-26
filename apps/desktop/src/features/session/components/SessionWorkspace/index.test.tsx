@@ -259,7 +259,7 @@ vi.mock('./parts/IntegrationPane/GithubTaskDetail', () => ({
 vi.mock('../SessionOverviewPane/LinkIssueAction', () => ({
   LinkIssueAction: ({ initialSource }: { initialSource?: string }) => (
     <button type="button" data-testid="link-work-action">
-      {`Link work from ${initialSource ?? 'any tracker'}`}
+      {`Link a task from ${initialSource ?? 'any tracker'}`}
     </button>
   ),
 }));
@@ -730,7 +730,7 @@ describe('SessionWorkspace github issue lens', () => {
     render(<SessionWorkspace session={session} />);
 
     screen.getByText('No GitHub issue linked');
-    expect(screen.getByTestId('link-work-action').textContent).toBe('Link work from github');
+    expect(screen.getByTestId('link-work-action').textContent).toBe('Link a task from github');
   });
 
   it('keeps a visited lens mounted and hidden while another lens shows', async () => {

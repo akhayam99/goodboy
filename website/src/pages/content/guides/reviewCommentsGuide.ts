@@ -50,7 +50,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       id: 'the-loop',
       heading: 'Fix review comments in Goodboy',
       paragraphs: [
-        'In Goodboy the Branch page holds one branch with its pull request, review comments, changed files, commits and checks. Open it from the Projects card of a session, then open its Comments tab.',
+        'In Goodboy the Branch page holds one branch with its pull request, review comments, changed files, commits and checks. Open it from Branches on the Overview of a session, then open its Comments tab.',
       ],
       figure: 'fix',
       steps: [

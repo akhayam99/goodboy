@@ -44,6 +44,7 @@ export type ListGridRowProps = {
   readonly onSelect?: (event: MouseEvent<HTMLElement>) => void;
   readonly selection?: ListGridRowSelection;
   readonly isSelected?: boolean;
+  readonly isDimmed?: boolean;
   readonly ariaLabel?: string;
   readonly tooltip?: ReactNode;
   readonly rowHeight?: 28 | 32 | 40 | 'stack';
@@ -96,6 +97,7 @@ export const ListGridRow = ({
   onSelect,
   selection,
   isSelected = false,
+  isDimmed = false,
   ariaLabel,
   tooltip,
   rowHeight = 32,
@@ -191,6 +193,7 @@ export const ListGridRow = ({
       className={cn(
         'group/grid-row group/row col-span-full grid grid-cols-subgrid',
         selection !== undefined && 'group/select-row',
+        isDimmed && 'opacity-50',
         arrivalClass,
       )}
     >

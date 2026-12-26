@@ -297,9 +297,6 @@
   "apps/desktop/src/__tests__/surfaces/navigation-flows/harness.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
     }
   },
   "apps/desktop/src/__tests__/surfaces/navigation-flows/notes.rows.tsx": {
@@ -1612,11 +1609,6 @@
   "apps/desktop/src/features/branch/hooks/useBranchIdentity/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
-    }
-  },
-  "apps/desktop/src/features/branch/switchBranchMount.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
     }
   },
   "apps/desktop/src/features/budget/components/SpendLimitFields.tsx": {

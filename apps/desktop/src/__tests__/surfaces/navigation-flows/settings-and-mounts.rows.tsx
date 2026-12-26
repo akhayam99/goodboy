@@ -15,7 +15,6 @@ import {
   paletteToConnections,
   settingsPage,
   workspacePage,
-  sessionLevel,
   studio,
   useAppStore,
   visible,
@@ -123,19 +122,18 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     covers: ['openExternalTaskLens'],
     seed: 'issue',
     open: async () => {
-      await sessionLevel();
-      await clickButton(/^Open HBL-377$/);
+      await clickButton(/^Open HBL-377,/);
     },
     lands: async () => expect((await screen.findAllByText(/HBL-377/)).length).toBeGreaterThan(0),
   },
   {
-    name: 'back arrow returns to the Context tab the branch was opened from',
+    name: 'back arrow returns to the Overview the branch was opened from',
     covers: ['back'],
     open: async () => {
       await openBranchFiles();
       await clickBackArrow();
     },
-    lands: lens('context'),
+    lands: lens(null),
   },
   {
     name: 'forward arrow returns to the diff',

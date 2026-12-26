@@ -60,17 +60,15 @@ Point agents at the right repo without naming it. Star a folder and give it a on
 
 Let agents edit in parallel without touching your checkout. Each branch gets its own worktree, a separate folder with its own changes and pull request. Goodboy names it gb- and six characters, such as gb-7k2q9x, and shows the session and the branch next to it.
 
-- **New branch**, the **+** on a folder row of the session's **Projects** card, adds one.
+- **New branch**, in the menu of a branch under its project, adds one.
 - **Close branch** clears a merged one.
 - **Reopen** brings back one whose files were kept.
 
-#### The Projects card
+#### The branches of a session
 
-The card is one tree for every branch of the session. A branch is one line: its pull request state as a colored glyph, its pull request title (or the branch name when there is none) and, only when something needs you, one chip. The chip says failing checks, a conflict or how far the branch is behind.
+**Branches** on the Overview lists every branch of the session, with its project, the state of its pull request and its changes. **Mount a project** adds a project.
 
-Live branches come first. Merged and closed ones fold into one **finished** line.
-
-Click a branch to open its pages: pull request, comments, changes, commits and checks. A branch that is behind shows its **Rebase** line.
+Click a branch to open its pages: pull request, comments, changes, commits and checks.
 
 The branch menu opens from the dots on the row, a right click or ⇧F10, and holds Rebase, Close branch and the rest.
 

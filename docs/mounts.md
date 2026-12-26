@@ -574,18 +574,9 @@ turn already carries `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`,
   agent on that mount finishes it), `Open in Terminal`, and `Abort rebase`
   behind an inline confirm (`worktree_abort_rebase`, which refuses when no
   rebase is stopped).
-- **A worktree names its layers under its row.** The current branch row of the Projects tree in the
-  Context tab holds the code host layers as entries: Pull request with its number,
-  Files with the diff count (`useMountDiffStats`, read from
-  `sessionWorktreeRecords`, which `applyMountViews` rewrites on every mount
-  change, so a branch attached or forked while the session is open counts at
-  once) and Comments while review comments wait. `Rewrite history` sits in the
-  row menu of the tree.
-- **Finished worktrees fold into `N finished`.** A row is finished when its
-  request merged or closed (`isCompletedRequest` in `buildMountRows`,
-  `mountRowModel.ts`); the session level folds those rows under one
-  `N finished` row per project. Ancestry never decides it, so a row never moves
-  when its worktree status arrives.
+- **A finished worktree is one whose request merged or closed**
+  (`isCompletedRequest` in `buildMountRows`, `mountRowModel.ts`). Ancestry never
+  decides it, so a row never moves when its worktree status arrives.
 - **A GitLab row reads the same facts as a GitHub one.** `refreshSessionMr`
   fills the `gitlab` entry of `mountRequests` per mount and, for an open merge request only, reads it
   once more (`gitlab_get_mr`: the head pipeline and the merge status) with its
@@ -771,11 +762,8 @@ action the user can see, or allows one on a mount the user sees as gone.
 ## Worktree rows and the Overview notices
 
 The Overview shows one block per project ([features/overview.md](features/overview.md)).
-In the Context tab a worktree is a one line row of the
-Projects tree (`WorktreeRow`: state glyph, the pull request
-title or the branch, at most one chip: failing, conflict or behind). A branch
-is one row with no rows under it; its pages (Pull request, Comments, Changes,
-Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, a right click, Shift+F10) holds the
+A branch is one row of its Branches section, whose pages (Pull request, Comments,
+Changes, Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, a right click, Shift+F10) holds the
 `mount` kind of the action registry (`features/actions/kinds/mount.ts`). The `⋯`
 is an explicit list per state (`features/session/mountRowMenuOf.ts`): an open
 branch has Open pull request, Open (Editor, Terminal, External terminal),
@@ -818,9 +806,8 @@ task's own project, `isCopy` keeps the source): it computes the next rows of tha
 task and writes them once, so one Undo restores the exact rows, including
 removing a generated session row. `assignSessionExternalTask` and
 `takeOffSessionExternalTask` are thin callers of it. A task of another project is
-refused. **Link work to this branch** (the `mount.putTaskOnBranch` label in a
-mount menu) opens the put on a branch picker anchored under the branch row of
-the tree. `forkMount` takes `taskIdentifier` and `taskTitle` so a
+refused. **Link a task to this branch** (the `mount.putTaskOnBranch` label in a
+mount menu) opens the put on a branch picker anchored at the branch row. `forkMount` takes `taskIdentifier` and `taskTitle` so a
 worktree made for a task is named `{prefix}/{task-id}-{slug}`. The Linked rows,
 the Board card and the sidebar dedupe by provider and external id
 (`distinctTasks`); a task only placed on a branch is a Linked row too, named

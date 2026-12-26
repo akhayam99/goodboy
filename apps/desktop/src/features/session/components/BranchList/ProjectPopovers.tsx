@@ -2,7 +2,6 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Project, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
-import { projectNewBranchEventOf } from '../../../actions/kinds/project';
 import { ProjectWorktreesForProject } from '../../../storage/ProjectWorktreesForProject';
 import { sessionProjectIdsOf } from '../../sessionProjectIdsOf';
 import { MountActionsMenu } from '../SessionOverviewPane/ProjectMountRows/MountActionsMenu';
@@ -40,8 +39,6 @@ export const ProjectPopovers = ({ sessionId }: Props) => {
             sessionId={sessionId}
             projectId={project.id}
             projectName={project.name}
-            presentation="host"
-            openEvent={projectNewBranchEventOf({ sessionId, projectId: project.id })}
           />
           <ProjectWorktreesForProject
             projectId={project.id}

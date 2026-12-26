@@ -89,7 +89,6 @@
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/ConnectProjectRow.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/DetachDetails.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountProjectList.tsx": 1,
-  "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/NewBranchMountAction.tsx": 1,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/TextChanges.tsx": 1,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane/index.tsx": 3,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane/pathSummaryList.tsx": 1,

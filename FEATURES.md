@@ -33,7 +33,7 @@ Connect your trackers, code hosts and Slack once. Their work lands in one list c
 
 [More on tasks and your tools](docs/features/inbox.md)
 
-<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a><a id="initiative"></a>
+<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="star-an-issue-from-link-a-task"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a><a id="initiative"></a>
 
 ## Start a task
 
@@ -162,7 +162,7 @@ What one agent learns, the next one reads. The goal, decisions and a running sum
 
 - **Decisions**: Record a decision once for the roles that receive it.
 - **Running summary**: After a reply, the Context tab opens on the State, so you see where things stand.
-- **Context tab**: The Context tab holds the goal, decisions, summary and explanations, with Projects and Linked beside them, and Copy context copies them.
+- **Context tab**: The Context tab holds the goal, decisions, summary and explanations, and Copy context copies them.
 - **Who receives what**: Change visibility in the card menu shows which roles receive each part of the context.
 - **Explanations**: The Explanations card shows what agents explained about the topics you follow.
 

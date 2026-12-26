@@ -11,8 +11,13 @@ import { readTaskDropTarget, taskDropTargetKey } from '../taskDropTargetKey';
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly isEnabled: boolean;
+  readonly onStart: () => void;
+};
+
+type PressParams = {
+  readonly event: ReactPointerEvent<HTMLElement>;
   readonly task: SessionExternalTask;
-  readonly branch: string | null;
 };
 
 type Payload = {
@@ -77,10 +82,12 @@ const swallowNextClick = ({ origin }: SwallowParams) => {
   };
 };
 
-export const useTaskDrag = ({ sessionId, task, branch }: Params) => {
+export const useTaskDrag = ({ sessionId, isEnabled, onStart }: Params) => {
   const engine = usePointerDrag<Payload>({
+    isEnabled,
     canStartOnControls: true,
     onStart: ({ payload }) => {
+      onStart();
       taskDragStore.setView({
         view: {
           sessionId: payload.sessionId,
@@ -156,14 +163,19 @@ export const useTaskDrag = ({ sessionId, task, branch }: Params) => {
   });
 
   const onPointerDown = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
+    ({ event, task }: PressParams) => {
       clearSwallow();
       engine.onPointerDown({
         event,
-        payload: { origin: event.currentTarget, sessionId, task, branch },
+        payload: {
+          origin: event.currentTarget,
+          sessionId,
+          task,
+          branch: task.scope === 'branch' ? (task.branch ?? null) : null,
+        },
       });
     },
-    [branch, engine, sessionId, task],
+    [engine, sessionId],
   );
 
   return { onPointerDown };

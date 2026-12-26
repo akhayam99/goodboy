@@ -1,13 +1,20 @@
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { IsoDateTime, Session, SessionExternalTaskProvider } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { LaunchExternalTask } from '../../../inbox/launchSpecFor';
 import type { LinkChoice } from './linkScope';
 import { LinkWorkPicker } from './LinkWorkPicker';
-import { useLinkWorkItems } from './useLinkWorkItems';
+import { taskKey } from './linkWorkRows';
+import { useLinkWorkItems, type LinkWorkItems } from './useLinkWorkItems';
+
+type LinkedParams = {
+  readonly recordOf: LinkWorkItems['recordOf'];
+};
 
 type Props = {
+  readonly renderLinked?: (params: LinkedParams) => ReactNode;
+  readonly hasLinkedWork?: boolean;
   readonly initialQuery?: string;
   readonly initialSource?: SessionExternalTaskProvider;
   readonly session: Session;
@@ -21,7 +28,10 @@ export const LinkWorkPanel = ({
   onClose,
   initialQuery = '',
   initialSource,
+  renderLinked,
+  hasLinkedWork = false,
 }: Props) => {
+  const [isLeadFirst] = useState(hasLinkedWork);
   const [query, setQuery] = useState(initialQuery);
   const [error, setError] = useState<string | null>(null);
   const [isLinking, setIsLinking] = useState(false);
@@ -32,6 +42,15 @@ export const LinkWorkPanel = ({
     workspaceId: session.workspaceId,
     query,
   });
+
+  const isOwnListShown = renderLinked !== undefined && query.trim() === '';
+  const items = useMemo(
+    () =>
+      isOwnListShown
+        ? work.items.filter(({ task }) => !work.linkedKeys.has(taskKey({ task })))
+        : work.items,
+    [isOwnListShown, work.items, work.linkedKeys],
+  );
 
   const link = async (task: LaunchExternalTask, choice: LinkChoice): Promise<void> => {
     setError(null);
@@ -68,7 +87,7 @@ export const LinkWorkPanel = ({
     <LinkWorkPicker
       query={query}
       onQueryChange={setQuery}
-      items={work.items}
+      items={items}
       lookedUp={work.lookedUp}
       linkedKeys={work.linkedKeys}
       starredKeys={work.starredKeys}
@@ -77,6 +96,8 @@ export const LinkWorkPanel = ({
       isLoading={work.isLoading}
       isLinking={isLinking}
       error={error}
+      {...(renderLinked !== undefined ? { lead: renderLinked({ recordOf: work.recordOf }) } : {})}
+      isLeadFirst={isLeadFirst}
       onLink={(task, choice) => void link(task, choice)}
       onStar={(task) => void star(task)}
       onClose={onClose}

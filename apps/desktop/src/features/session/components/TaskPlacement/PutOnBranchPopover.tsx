@@ -69,7 +69,7 @@ export const PutOnBranchPopover = ({ sessionId, mountId, projectId, branch, anch
   );
   const entries = useMemo<ReadonlyArray<MenuEntry>>(() => {
     return [
-      { kind: 'header', key: 'title', label: `Link work to ${branch}` },
+      { kind: 'header', key: 'title', label: `Link a task to ${branch}` },
       ...(available.length === 0
         ? [
             {
@@ -77,7 +77,7 @@ export const PutOnBranchPopover = ({ sessionId, mountId, projectId, branch, anch
               key: 'empty',
               label:
                 groups.length === 0
-                  ? 'Link work to this session first.'
+                  ? 'Link a task to this session first.'
                   : 'Every linked task is already here.',
             } satisfies MenuEntry,
           ]
@@ -104,7 +104,7 @@ export const PutOnBranchPopover = ({ sessionId, mountId, projectId, branch, anch
       {
         kind: 'item',
         key: 'link-work',
-        label: 'Link work',
+        label: 'Link a task',
         icon: Link2,
         onSelect: () => {
           window.dispatchEvent(new CustomEvent(linkIssueEventName({ sessionId })));
@@ -119,7 +119,7 @@ export const PutOnBranchPopover = ({ sessionId, mountId, projectId, branch, anch
     <AnchoredPopover
       dropdown={dropdown}
       role="dialog"
-      ariaLabel="Link work to this branch"
+      ariaLabel="Link a task to this branch"
       anchorClassName="flex shrink-0"
       trigger={
         anchor ?? (
@@ -128,11 +128,11 @@ export const PutOnBranchPopover = ({ sessionId, mountId, projectId, branch, anch
             tone="neutral"
             bordered={false}
             kind="reference"
-            ariaLabel={`Link work to ${branch}`}
+            ariaLabel={`Link a task to ${branch}`}
             expanded={isOpen}
             hasPopup="dialog"
             onClick={dropdown.toggle}
-            title="Link work to this branch"
+            title="Link a task to this branch"
             icon={<Plus size={ICON_SIZE.row} aria-hidden />}
             className="w-6 justify-center px-0"
           />
@@ -141,7 +141,7 @@ export const PutOnBranchPopover = ({ sessionId, mountId, projectId, branch, anch
     >
       {worktreeTask === null ? (
         <div className="flex flex-col gap-2">
-          <MenuList label="Link work to this branch" entries={entries} onClose={close} />
+          <MenuList label="Link a task to this branch" entries={entries} onClose={close} />
           {groups.length === 0 ? null : (
             <div className="flex flex-col gap-1 p-2">
               {groups.map(({ task }) => (

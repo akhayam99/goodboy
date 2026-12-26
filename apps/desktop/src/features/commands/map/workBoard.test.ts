@@ -617,7 +617,7 @@ describe('undo paths of the work board', () => {
   });
 
   it('task.unlink unlinks exactly the named task of the named session', async () => {
-    const unlinkSessionExternalTask = vi.fn(async () => undefined);
+    const unlinkSessionExternalTask = vi.fn(async () => null);
     store.setState({ unlinkSessionExternalTask });
 
     const step = await runStep({ step: { commandId: 'task.unlink', args: { task: taskKey } } });

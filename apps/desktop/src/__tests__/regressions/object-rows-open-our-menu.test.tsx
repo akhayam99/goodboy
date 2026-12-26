@@ -30,13 +30,11 @@ type RowCase = {
   readonly row: string;
   readonly scene: string;
   readonly selector: string;
-  readonly opens?: string;
   readonly isFirstOnly?: boolean;
 };
 
 const ROW_CASES: ReadonlyArray<RowCase> = [
   { row: 'board card', scene: 'board', selector: 'article[data-select-id]', isFirstOnly: true },
-  { row: 'project folder', scene: 'c04-session-worktrees', selector: '[data-project-row] > *' },
   {
     row: 'changed file and folder',
     scene: 'branch-files',
@@ -58,19 +56,13 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
   {
     row: 'branch or pull request',
     scene: 'c04-session-worktrees',
-    selector:
-      'ul[aria-label$=" worktrees"] > li [data-row-opened], ul[aria-label$=" worktrees"] > li .group\\/row',
-  },
-  {
-    row: 'finished branch',
-    scene: 'c04-session-worktrees',
-    selector: '[data-finished-fold] ul .group\\/row',
-    opens: '[data-finished-fold] > button',
+    selector: '[data-branch-row] [data-list-grid-row]',
   },
   {
     row: 'linked work',
-    scene: 'c04-session-worktrees',
-    selector: 'ul[aria-label="Linked work"] > li button',
+    scene: 'task-links-open',
+    selector: '[data-linked-task] > button',
+    isFirstOnly: true,
   },
 ];
 
@@ -122,6 +114,7 @@ afterEach(() => {
 beforeAll(async () => {
   await importStore();
   await import('../../features/resolve/components/FixCommentsDrawer');
+  await import('../../features/session/components/SessionOverviewPane/LinkWorkPanel');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -161,15 +154,8 @@ const mount = async ({ scene }: MountParams): Promise<void> => {
 };
 
 describe('every object row answers right click with our menu', () => {
-  it.each(ROW_CASES)('$row rows in $scene', async ({ scene, selector, opens, isFirstOnly }) => {
+  it.each(ROW_CASES)('$row rows in $scene', async ({ scene, selector, isFirstOnly }) => {
     await mount({ scene });
-    const opener = opens === undefined ? null : document.querySelector<HTMLElement>(opens);
-    if (opener !== null) {
-      await act(async () => {
-        opener.click();
-        await vi.advanceTimersByTimeAsync(SETTLE_MS);
-      });
-    }
     const found = Array.from(document.querySelectorAll(selector));
     const rows = isFirstOnly === true ? found.slice(0, 1) : found;
     expect(rows.length).toBeGreaterThan(0);

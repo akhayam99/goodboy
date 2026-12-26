@@ -9,7 +9,6 @@
   "apps/desktop/src/app/components/DrawerHost.test.tsx": 1,
   "apps/desktop/src/app/components/MockScene/scenes/u23/headers.test.tsx": 1,
   "apps/desktop/src/app/components/MockScene/useHideSceneToasts/index.test.ts": 1,
-  "apps/desktop/src/app/components/SessionRail/branchTree.test.tsx": 1,
   "apps/desktop/src/features/artifacts/components/ArtifactStudio/index.test.tsx": 2,
   "apps/desktop/src/features/branch/components/BranchChecks.test.tsx": 1,
   "apps/desktop/src/features/branch/components/BranchPage/index.test.tsx": 1,

@@ -11,7 +11,6 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { worktreeStatusOf } from '../../../../test/worktreeStatusOf';
-import { SessionContextCards } from '../../../../app/components/SessionContextCards';
 import {
   SESSION_ID,
   seedActivityRunScene,
@@ -21,7 +20,6 @@ import { AskPane } from '../../ask/components/AskPane';
 import { ASK_FOCUS_EVENT } from '../../ask/askFocusEvent';
 import { currentStack } from '../../../../store/slices/navigation/currentStack';
 import { selectIsContextTabOpen } from '../../../../store/slices/contextDrawer/selectIsContextTabOpen';
-import { ContextCardsContext } from '../../contextCardsContext';
 import { ContextTab } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -64,12 +62,7 @@ const session = () => {
   return found;
 };
 
-const mount = () =>
-  render(
-    <ContextCardsContext.Provider value={SessionContextCards}>
-      <ContextTab session={session()} />
-    </ContextCardsContext.Provider>,
-  );
+const mount = () => render(<ContextTab session={session()} />);
 
 const TASK: SessionExternalTask = {
   sessionId: SESSION_ID,
@@ -115,26 +108,14 @@ describe('the Context tab', () => {
     expect(selectIsContextTabOpen({ state: store.getState(), sessionId: SESSION_ID })).toBe(true);
   });
 
-  it('lists projects and linked work as cards, and a linked item opens with its own action', async () => {
-    const open = vi.fn();
-    store.setState({
-      sessionExternalTasks: { [SESSION_ID]: [TASK] },
-      openExternalTaskLens: open,
-    });
+  it('holds no projects and no linked tasks: both live on the Overview', async () => {
+    store.setState({ sessionExternalTasks: { [SESSION_ID]: [TASK] } });
     mount();
 
     const tab = await screen.findByTestId('context-tab');
-    within(tab).getByRole('group', { name: 'Projects' });
-    const linked = within(within(tab).getByRole('group', { name: 'Linked' }));
-    expect(linked.getByRole('button', { name: 'Open NW-142' }).textContent).toBe(
-      'NW-142Retry webhook deliveries on a 502',
-    );
-    linked.getByRole('button', { name: 'Link work' });
-
-    fireEvent.click(linked.getByRole('button', { name: 'Open NW-142' }));
-
-    expect(open).toHaveBeenCalledWith(SESSION_ID, TASK);
-    within(tab).getByRole('group', { name: 'Linked' });
+    expect(within(tab).queryByRole('group', { name: 'Projects' })).toBeNull();
+    expect(within(tab).queryByRole('group', { name: 'Linked' })).toBeNull();
+    expect(within(tab).queryByRole('button', { name: /NW-142|Link a task/ })).toBeNull();
   });
 
   it('keeps the conversation of the Ask pane when it is closed and opened again, and starts no agent', async () => {

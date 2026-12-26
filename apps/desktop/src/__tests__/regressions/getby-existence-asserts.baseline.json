@@ -64,7 +64,6 @@
   "apps/desktop/src/app/components/MockScene/scenes/u25/r4-workspace.test.tsx": 4,
   "apps/desktop/src/app/components/MockScene/scenes/u25/terminal-page.test.tsx": 1,
   "apps/desktop/src/app/components/PanelBoundary/index.test.tsx": 7,
-  "apps/desktop/src/app/components/SessionRail/branchTree.test.tsx": 11,
   "apps/desktop/src/app/components/StudioFrame/index.test.tsx": 5,
   "apps/desktop/src/app/components/StudioFrame/popoverEscape.test.tsx": 1,
   "apps/desktop/src/app/hooks/useAppOverlays/index.test.tsx": 1,

@@ -77,7 +77,7 @@ export const MULTI_REPO_GUIDE = {
           id: 'branch-per-repo',
           title: 'A branch and a pull request for each repo',
           paragraphs: [
-            'A folder gets a branch only when an agent edits it, so reading costs nothing. The Projects card of the session lists each repository it touches, with its branch and the size of its changes.',
+            'A folder gets a branch only when an agent edits it, so reading costs nothing. Branches on the Overview lists each repository the session touches, with its branch and the size of its changes.',
             'Merge, mark ready, reopen and close act on the repository of the branch on screen, never on another one. When a session has more than one repository, the push confirm names the one it pushes to.',
           ],
           links: [

@@ -115,18 +115,18 @@ const facts = (): HTMLElement => {
 };
 
 describe('OverviewFacts origin', () => {
-  it('leads with nothing when no ticket and no chat started the session', () => {
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+  it('leads with Link a task in words when nothing is linked', () => {
+    render(<OverviewFacts session={SESSION} />);
 
-    expect(facts().querySelector('[data-overview-ticket]')).toBeNull();
+    expect(facts().textContent).toBe('Link a task·Set a limit');
     expect(within(facts()).queryByText(/From chat/)).toBeNull();
   });
 
   it('leads with the key of the one linked ticket, says its title, and opens it', () => {
     useAppStore.setState({ sessionExternalTasks: { [SESSION_ID]: [HBL_412] } });
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+    render(<OverviewFacts session={SESSION} />);
 
-    expect(facts().firstElementChild?.matches('[data-overview-ticket]')).toBe(true);
+    expect(facts().firstElementChild?.matches('[data-linked-work]')).toBe(true);
     const open = within(facts()).getByRole('button', {
       name: 'Open HBL-412, Stop retried webhooks posting a second credit',
     });
@@ -151,7 +151,7 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+    render(<OverviewFacts session={SESSION} />);
 
     expect(facts().textContent).toBe('HBL-412·Set a limit· 5h 48m of agent time');
   });
@@ -210,18 +210,19 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+    render(<OverviewFacts session={SESSION} />);
 
     expect(within(facts()).getByRole('button', { name: /^Open HBL-412,/ })).toBeInstanceOf(
       HTMLElement,
     );
     expect(within(facts()).queryByText('HBL-398')).toBeNull();
-    const more = within(facts()).getByRole('button', { name: 'Open all 3 linked tasks' });
+    const more = within(facts()).getByRole('button', { name: 'Show all 3 linked tasks' });
     expect(more.textContent).toBe('+2');
 
     fireEvent.click(more);
 
-    expect(useAppStore.getState().activeLens[SESSION_ID]).toBe('context');
+    expect(screen.getByRole('dialog', { name: 'Linked tasks' })).toBeInstanceOf(HTMLElement);
+    expect(useAppStore.getState().activeLens[SESSION_ID] ?? null).toBeNull();
   });
 
   it('names the first session part-of ticket even when a branch row of another ticket comes first', () => {
@@ -239,13 +240,13 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+    render(<OverviewFacts session={SESSION} />);
 
     expect(within(facts()).getByRole('button', { name: /^Open HBL-412,/ })).toBeInstanceOf(
       HTMLElement,
     );
     expect(
-      within(facts()).getByRole('button', { name: 'Open all 2 linked tasks' }).textContent,
+      within(facts()).getByRole('button', { name: 'Show all 2 linked tasks' }).textContent,
     ).toBe('+1');
   });
 
@@ -285,9 +286,9 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+    render(<OverviewFacts session={SESSION} />);
 
-    expect(facts().firstElementChild?.matches('[data-overview-ticket]')).toBe(true);
+    expect(facts().firstElementChild?.matches('[data-linked-work]')).toBe(true);
     expect(within(facts()).queryByText(/From chat|Payments retry design/)).toBeNull();
   });
 });

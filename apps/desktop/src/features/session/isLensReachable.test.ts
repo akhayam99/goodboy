@@ -77,7 +77,7 @@ describe('isLensReachable', () => {
     );
   });
 
-  it('does not reach the provider chord on an archived session, where Link work is gone', () => {
+  it('does not reach the provider chord on an archived session, where Link a task is gone', () => {
     seed({ isArchived: true });
     const state = store.getState();
     expect(isLensReachable({ state, sessionId: SESSION, lens: 'linear' })).toBe(false);

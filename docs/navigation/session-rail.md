@@ -1,6 +1,6 @@
 # The session page tabs, head and back button
 
-> **Read this when** you change a session's page tabs, its head and title row, its back button, Esc inside a session, or how the user moves between sessions. **Not for** the Projects and Linked cards ([projects-card.md](projects-card.md)), the tools beside the page ([session-tools.md](session-tools.md)) or what each tab shows ([lens-surfaces.md](lens-surfaces.md)).
+> **Read this when** you change a session's page tabs, its head and title row, its back button, Esc inside a session, or how the user moves between sessions. **Not for** linked tasks and Rebase all ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md)), the tools beside the page ([session-tools.md](session-tools.md)) or what each tab shows ([lens-surfaces.md](lens-surfaces.md)).
 
 ## Session page tabs
 
@@ -23,8 +23,7 @@ with or without a branch, from one list (`pagesOf` in
   tabs do not own (an integration list) selects no tab; a place that no longer
   exists opens Overview. A tab press opens its lens (`openSessionPage`) and writes
   nothing else.
-- **Context** is `ContextTab`: the Projects and Linked cards (`SessionLevel`,
-  through `ContextCardsContext`), then goal, decisions, summary and explanations
+- **Context** is `ContextTab`: goal, decisions, summary and explanations
   (`ContextDrawer` in page mode). `openContextDrawer` navigates to the tab and
   keeps the section, view and highlight in the place's rows (`context.section`,
   `context.view`, `context.highlight`); it opens no drawer.
@@ -287,9 +286,8 @@ and the age.
 - `⌥⌘↓` lands on the next session that needs you, in the board's order, on its
   `attentionPlace`.
 - A focused terminal and an open dialog keep these keys.
-- Any move into a session starts a fresh history entry. A worktree row click goes
-  through `switchBranchMount` to that branch's landing tab
-  ([branch-page.md](branch-page.md#sections-and-landing)).
+- Any move into a session starts a fresh history entry. A branch row opens
+  the tab of what it says ([branch-page.md](branch-page.md#sections-and-landing)).
 
 ### Pins
 

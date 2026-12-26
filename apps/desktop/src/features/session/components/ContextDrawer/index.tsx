@@ -1,6 +1,6 @@
 import { slotValue } from './slotValue';
 import { useWriteContextSlot } from './useWriteContextSlot';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BandStack, DrawerFrame, ScrollFade } from '@goodboy/ui';
 import { activeDecisionsNewestFirst } from '@goodboy/core/context';
 import type { SessionId } from '@goodboy/types';
@@ -55,7 +55,6 @@ type Props = {
   readonly view: ContextDrawerView;
   readonly highlight?: ReadonlyArray<number>;
   readonly isPage?: boolean;
-  readonly cards?: ReactNode;
   readonly onClose: () => void;
 };
 
@@ -65,7 +64,6 @@ export const ContextDrawer = ({
   view,
   highlight = EMPTY_ARRAY,
   isPage = false,
-  cards,
   onClose,
 }: Props) => {
   const slots = useSessionSlots(sessionId);
@@ -219,16 +217,10 @@ export const ContextDrawer = ({
 
   const copy = <ContextCopyButton brief={brief} />;
   const status = view === 'current' ? <SummaryStatus value={summary} /> : null;
-  const lead = (
-    <>
-      {status}
-      {cards}
-    </>
-  );
-
   if (isPage) {
     return (
-      <ContextPageFrame sessionId={sessionId} action={copy} cards={lead} frameRef={scrollRef}>
+      <ContextPageFrame sessionId={sessionId} action={copy} frameRef={scrollRef}>
+        {status}
         {sections}
       </ContextPageFrame>
     );

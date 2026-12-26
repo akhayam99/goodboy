@@ -171,7 +171,7 @@ describe('palette verbs follow the session state', () => {
       'Pin session',
       'Refresh session',
       'Start…',
-      'Link work',
+      'Link a task',
       'Set limit…',
       'Copy title',
       'Copy branch name',
@@ -198,7 +198,7 @@ describe('palette verbs follow the session state', () => {
       'Pin session',
       'Refresh session',
       'Start…',
-      'Link work',
+      'Link a task',
       'Set limit…',
       'Copy title',
     ]);
@@ -454,7 +454,7 @@ describe('the empty palette ranks the session verbs by state', () => {
     expect(titles(screen)).toEqual(['For this session', 'Go to', 'App']);
     expect(labelsOf(screen, 'For this session')).toEqual([
       'Start…',
-      'Link work',
+      'Link a task',
       'Open in Terminal',
       'Open in editor',
       'Open changes',

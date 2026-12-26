@@ -1,21 +1,22 @@
-import type { SessionId } from '@goodboy/types';
+import type { Session } from '@goodboy/types';
 import { elapsedWordOf } from '../../../central/board/elapsedWordOf';
 import { useSessionAgentTime } from '../../../hooks/useSessionAgentTime';
-import { OverviewTicket } from '../OverviewTicket';
+import { LinkedWork } from '../../LinkedWork';
 import { SessionCostChip } from '../SessionCostChip';
 
 type Props = {
-  readonly sessionId: SessionId;
+  readonly session: Session;
 };
 
-export const OverviewFacts = ({ sessionId }: Props) => {
+export const OverviewFacts = ({ session }: Props) => {
+  const sessionId = session.id;
   const elapsedMs = useSessionAgentTime({ sessionId });
   return (
     <div
       data-overview-facts=""
       className="flex h-5 min-w-0 items-center gap-1 text-meta text-muted-foreground"
     >
-      <OverviewTicket sessionId={sessionId} />
+      <LinkedWork session={session} />
       <SessionCostChip sessionId={sessionId} />
       {elapsedMs > 0 ? (
         <span className="min-w-0 truncate tabular-nums">

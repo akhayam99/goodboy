@@ -1,6 +1,5 @@
 import { useCallback, useEffect } from 'react';
 import { useAppStore } from '../../../../../store';
-import { STORAGE_KEYS } from '../../../../../shared/lib/storage-keys';
 import { openPaneOf } from '../../../../../features/session/panes/openPaneOf';
 import { openClusterPane } from './openClusterPane';
 import type { ClusterPane } from '../../../../../features/session/panes/clusterPane';
@@ -9,13 +8,12 @@ import { SESSION_ID } from '../activityRunSeed';
 import { seedR4Rail } from './r4RailSeed';
 import { pickSessionMenuItem } from '../pickSessionMenuItem';
 
-export type R4RailState = 'session' | 'cards-folded' | 'tools-open' | 'narrow' | 'delete' | 'tree';
+export type R4RailState = 'session' | 'tools-open' | 'narrow' | 'delete' | 'tree';
 
 const PICK_INTERVAL_MS = 50;
 
 const CARD_STATES: ReadonlySet<R4RailState> = new Set<R4RailState>([
   'session',
-  'cards-folded',
   'tree',
   'tools-open',
 ]);
@@ -40,17 +38,6 @@ type Props = {
 };
 
 export const R4RailScene = ({ state }: Props) => {
-  useEffect(
-    () => () => {
-      try {
-        localStorage.removeItem(STORAGE_KEYS.sessionRailFoldedCards);
-        localStorage.removeItem(STORAGE_KEYS.sessionRailTreeOpen);
-      } catch {
-        return;
-      }
-    },
-    [],
-  );
   useEffect(() => {
     if (state !== 'delete') {
       return;
@@ -64,7 +51,6 @@ export const R4RailScene = ({ state }: Props) => {
   }, [state]);
   const seed = useCallback(() => {
     seedR4Rail({
-      isCardFolded: state === 'cards-folded',
       hasManyBranches: state === 'tree',
     });
     if (CARD_STATES.has(state)) {

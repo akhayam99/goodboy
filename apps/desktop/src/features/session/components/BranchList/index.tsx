@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Button, ListGrid, SectionLabel } from '@goodboy/ui';
 import type { MountId, Session } from '@goodboy/types';
-import { useMountDiffStats } from '../../../../store';
+import { useAppStore, useMountDiffStats } from '../../../../store';
 import type { MountRowView } from '../../../../store/slices/project-mounts/mountRowModel';
 import { NAMES } from '../../../../shared/utils/names';
 import { useHeldSlots } from '../../../../shared/hooks/useHeldSlots';
 import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import { useRegionName } from '../../../../shared/hooks/useRegionName';
+import { RebaseAllCard } from '../../../history/RebaseAllCard';
+import { rebaseAllBatchSettledOf } from '../../../history/RebaseAllCard/rebaseAllBatchSettledOf';
 import type { RetryMountReadParams } from '../../../../shared/lib/mountReadOf';
 import { AlsoInNotices } from '../SessionOverviewPane/AlsoInNotices';
 import { MountProjectAction } from '../SessionOverviewPane/ProjectMountRows/MountProjectAction';
+import type { OverviewNoticesView } from '../SessionOverviewPane/useOverviewNotices';
 import { sectionHoldOf } from '../SessionOverviewPane/sectionHoldOf';
 import { BRANCH_LIST_COLUMNS } from './branchListColumns';
 import { BranchListContext, type BranchListContextValue } from './BranchListContext';
@@ -24,6 +27,8 @@ type Props = {
   readonly session: Session;
   readonly view: BranchBoardView;
   readonly mountRows: ReadonlyArray<MountRowView>;
+  readonly statusOf: OverviewNoticesView['statusOf'];
+  readonly isRebaseInNext: boolean;
   readonly failedMountIds: ReadonlySet<MountId>;
   readonly retryingMountIds: ReadonlySet<MountId>;
   readonly onRetryRead: (params: RetryMountReadParams) => void;
@@ -34,6 +39,8 @@ export const BranchList = ({
   session,
   view,
   mountRows,
+  statusOf,
+  isRebaseInNext,
   failedMountIds,
   retryingMountIds,
   onRetryRead,
@@ -69,9 +76,17 @@ export const BranchList = ({
       ),
     [mountRows],
   );
+  const rebaseRun = useAppStore((state) => state.rebaseAllRuns[sessionId] ?? null);
+  const isBatchSettled = rebaseAllBatchSettledOf({
+    run: rebaseRun,
+    statusOf: ({ mountId }) => {
+      const row = mountRows.find((candidate) => candidate.mountId === mountId);
+      return row === undefined ? null : statusOf({ row });
+    },
+  });
   const value = useMemo<BranchListContextValue>(
-    () => ({ session, newRowIds, diffStatByPath }),
-    [diffStatByPath, newRowIds, session],
+    () => ({ session, newRowIds, isBatchSettled, diffStatByPath }),
+    [diffStatByPath, isBatchSettled, newRowIds, session],
   );
   return (
     <section
@@ -83,14 +98,11 @@ export const BranchList = ({
       <div className="flex h-7 min-w-0 items-center justify-between gap-tight">
         <SectionLabel label={NAMES.branches} headingLevel={2} />
         {isArchived ? null : (
-          <MountProjectAction
-            sessionId={sessionId}
-            workspaceId={session.workspaceId}
-            presentation="button"
-          />
+          <MountProjectAction sessionId={sessionId} workspaceId={session.workspaceId} />
         )}
       </div>
       <ProjectPopovers sessionId={sessionId} />
+      {isArchived ? null : <RebaseAllCard sessionId={sessionId} isOffered={!isRebaseInNext} />}
       <FailedReads
         failedMountIds={failedMountIds}
         retryingMountIds={retryingMountIds}

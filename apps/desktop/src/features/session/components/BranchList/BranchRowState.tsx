@@ -13,15 +13,16 @@ type Props = {
   readonly entry: BranchEntry;
   readonly words: BranchRow;
   readonly closedWord: string | null;
+  readonly isRunTold: boolean;
 };
 
 export const NOT_READ = 'Not read';
 
 const SEPARATOR = ' · ';
 
-export const BranchRowState = ({ sessionId, entry, words, closedWord }: Props) => {
+export const BranchRowState = ({ sessionId, entry, words, closedWord, isRunTold }: Props) => {
   const { request } = entry.fact;
-  const read = branchReadOf({ entry });
+  const read = isRunTold ? 'read' : branchReadOf({ entry });
   const state = request === null ? 'none' : requestStateOf({ request });
   const mark = pullRequestStateToneOf({ state });
   return (

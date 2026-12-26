@@ -80,7 +80,7 @@ A mock scene that seeds a conflict run gives it the same head as its worktree st
 
 ### Rebase all has one source for per-branch state
 
-The batch in the store (`rebaseAllRuns`, read through `rebaseAllBranchOf`) feeds the row chip (`branchRowChipOf`) and the card header (`rebaseAllSummaryOf`); keep no second list. A `rebased` row draws no behind chip even on a stale git status, which is why the chip reads the batch first. A late answer lands by run id and `patchRun` drops it when the run was cleared or replaced. Abort lets the branch in flight finish and marks the queued ones skipped.
+The batch in the store (`rebaseAllRuns`, read through `rebaseAllBranchOf`) feeds the word on the branch row (`branchRunWordOf`) and the line above the rows (`rebaseAllSummaryOf`); keep no second list. A `rebased` row says Rebased even on a stale git status, which is why the word reads the batch first. A late answer lands by run id and `patchRun` drops it when the run was cleared or replaced. Abort lets the branch in flight finish and marks the queued ones skipped.
 
 ## Moving uncommitted work
 

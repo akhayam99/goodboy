@@ -23,7 +23,7 @@ import {
 } from '../../app/components/MockScene/scenes/audit/settingsSeed';
 import { StageBoard } from '../../features/workspace/components/StageBoard';
 import { NowChip } from '../../app/components/AppTopBar/NowChip';
-import { LevelLinked } from '../../app/components/SessionRail/SessionLevel/LevelLinked';
+import { LinkedWork } from '../../features/session/components/LinkedWork';
 
 const STAGE_DEFAULT_REASONS = ['no PR yet', 'awaiting review'];
 const LIMIT_FIGURE = /\d+(?:\.\d+)?\s?%/;
@@ -79,8 +79,14 @@ describe('one home per fact', () => {
       if (session === undefined) {
         return;
       }
-      await mount({ ui: <LevelLinked session={session} isActive /> });
-      const text = document.body.textContent ?? '';
+      await mount({ ui: <LinkedWork session={session} /> });
+      fireEvent.click(screen.getByRole('button', { name: /^Show all/ }));
+      const list = await screen.findByRole('dialog', { name: 'Linked tasks' });
+      const linkedList = await within(list).findByRole('list', { name: 'Linked tasks' });
+      within(list)
+        .queryAllByRole('button', { name: /^Earlier/ })
+        .forEach((earlier) => fireEvent.click(earlier));
+      const text = linkedList.closest('[data-linked-list]')?.textContent ?? '';
 
       for (const task of tasks) {
         expect(text.split(task.identifier).length - 1, task.identifier).toBe(1);

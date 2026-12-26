@@ -78,28 +78,19 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
         ).not.toBeNull();
         return;
       }
-      const linked = await screen.findByRole('list', { name: 'Linked work' });
+      const linked = await screen.findByRole('list', { name: 'Linked tasks' });
       within(linked).getByRole('button', { name: 'Open PAYMENTS-42 in Tasks' });
       within(linked).getByRole('button', { name: 'Open HBL-97 on hl/surface-retry-state' });
       expect(screen.queryByText('Confirm the earlier retry rollout')).toBeNull();
-      const history = screen.getByRole('button', { name: 'History 1' });
-      expect(history.getAttribute('aria-expanded')).toBe('false');
-      fireEvent.click(history);
-      const opened = screen.getByRole('list', { name: 'Linked history' });
+      const earlier = screen.getByRole('button', { name: 'Earlier 1' });
+      expect(earlier.getAttribute('aria-expanded')).toBe('false');
+      fireEvent.click(earlier);
+      const opened = screen.getByRole('list', { name: 'Earlier tasks' });
       within(opened).getByText('Confirm the earlier retry rollout');
-      expect(history.compareDocumentPosition(opened)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(within(linked).queryByText('Confirm the earlier retry rollout')).toBeNull();
-      expect(history.getAttribute('aria-expanded')).toBe('true');
-      fireEvent.click(history);
+      expect(earlier.compareDocumentPosition(opened)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(earlier.getAttribute('aria-expanded')).toBe('true');
+      fireEvent.click(earlier);
       expect(screen.queryByText('Confirm the earlier retry rollout')).toBeNull();
-      const tab = screen.getByTestId('context-tab');
-      const heads = [...tab.querySelectorAll('[data-context-block] > * [data-context-head]')];
-      expect(heads.length).toBeGreaterThanOrEqual(6);
-      const status = tab.querySelector('[data-context-status] [data-context-head]');
-      expect(status?.querySelector('[data-context-head-actions]')).not.toBeNull();
-      expect(tab.firstElementChild?.firstElementChild?.hasAttribute('data-context-status')).toBe(
-        true,
-      );
     },
   );
 });
