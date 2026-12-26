@@ -78,7 +78,9 @@ GitHub, GitLab) and a record there belongs to one.
 - A GitHub or GitLab record belongs to the project whose `Project.remoteUrl` is
   its repo. A tracker record never belongs to a project; its row shows the
   tracker's own project or team.
-- A Sentry error belongs to every project linked to its Sentry project in **Accounts › Sentry**, many to many (`project_sentry_links`, m191). Links can be
+- A Sentry error belongs to every project linked to its Sentry project in
+  **Accounts › Sentry**, many to many (`project_sentry_links`, m191). Links can
+  be
   suggested from Sentry code mappings and wait for your Link. A project that
   reads Sentry shows the Sentry glyph in Settings.
 - The filter applies to mapped sources only: a Sentry, GitHub or GitLab record

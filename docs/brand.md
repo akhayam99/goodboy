@@ -50,7 +50,8 @@ The app draws the mark as the same black tile in three places, all through
 - the launcher on Workspaces, 40px;
 - the setup header, 24px.
 
-It is always the whole tile. Empty states inside a workspace and agent kinds use a concept tile (`ConceptTile`), the stage chips or
+It is always the whole tile. Empty states inside a workspace and agent kinds
+use a concept tile (`ConceptTile`), the stage chips or
 the kind chip. `dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot`
 inside `BrandTile` alone and pins the importers of `BrandTile` to
 `BootBrand.tsx`, `WizardHeader.tsx` and
@@ -139,7 +140,8 @@ both themes.
 
 Two rules stop a row of logos from looking like a partner page:
 
-- **Show a category completely or not at all.** Showing four providers out of all of them claims that those four are the ones
+- **Show a category completely or not at all.** Showing four providers out of
+  all of them claims that those four are the ones
   that matter.
 - **Label the rows.** With `Agents` and `Your work` as labels, a grid of logos
   reads like a sentence. Without labels, the same logos look like integrations
@@ -177,7 +179,8 @@ logos at all.
 ## Rendering
 
 Assets are rendered with **system Chrome headless**, from an HTML card that
-uses the real tokens and the real mask. Chrome is the only renderer, so the project needs no image library.
+uses the real tokens and the real mask. Chrome is the only renderer, so the
+project needs no image library.
 
 ```
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \

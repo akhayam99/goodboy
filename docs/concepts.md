@@ -19,7 +19,8 @@ lines and links to the page in [concepts/](concepts/) that holds the detail. The
 - **Run**: one go at a goal inside a session, started as a workflow, an agent or the Lead
 - **Plan**: the steps an agent writes before it builds, kept as an artifact you approve or revise
 - **Lead**: the agent that picks how a run goes and starts helpers, under your limit (`auto` in code; on screen, Auto means only an automatic pick of a model or a folder)
-- **Scout**: a role that reads the code, can try your app in the browser, answers and changes nothing
+- **Scout**: a role that reads the code, can try your app in the browser,
+  answers and changes nothing
 - **Artifact**: a plan, report or wireframe an agent saves as its own page
 - **Lens**: one view of a session, such as its plans, questions or diff
 - **Turn**: one message from you and one answer from the agent
@@ -95,9 +96,11 @@ A few rules are always true:
 
 ## Sessions
 
-A **session** holds one goal. Goodboy derives its stage on every read. The stages are **open**, **running**,
+A **session** holds one goal. Goodboy derives its stage on every read. The
+stages are **open**, **running**,
 **needs you**, **in review** and **done**, and the board has a lane for each one
-except **needs you**, whose cards sit at the top of **Running**. "Running" means an agent turn starting or running,
+except **needs you**, whose cards sit at the top of **Running**. "Running"
+means an agent turn starting or running,
 an agent waiting for a permission, or a workflow run deciding its next step.
 
 Each state word means what this table says. The regression guard checks its own

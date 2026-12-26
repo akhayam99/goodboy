@@ -61,11 +61,13 @@ dialog; `openFixComments`). The page does not move, and the open comment stays
 selected.
 
 - It lists every open comment, host threads and notes together, grouped by file,
-  with the same filters as the Review tab. The comments that opened it start checked.
+  with the same filters as the Review tab. The comments that opened it start
+  checked.
 - The model chip opens the shared picker for the resolver role.
 - `Analyze only` runs the resolver in `propose` mode: it edits nothing on the
   branch and keeps its changes as proposals (`recordResolveAttempt`). `Start fix
-for N` is the `apply` mode. The choice is `ResolveLaunchChoice.mode`, `apply` when absent.
+for N` is the `apply` mode. The choice is `ResolveLaunchChoice.mode`, `apply`
+  when absent.
 - The commit style comes from the settings or the last batch.
 - The choice is saved on the batch and on every attempt (`launch_choice_json`),
   and each start carries the thread ids and the marker contract.
@@ -74,13 +76,15 @@ Activity shows each launch as one row, `Fix comments · N comments`. A later
 launch on a comment of an earlier batch is spawned with that resolver's
 `parentAgentId`, so it nests under it.
 
-To start a run from another page, `requestReview` with a `fix` request writes a pending launch into the `review-launch` slice
+To start a run from another page, `requestReview` with a `fix` request writes a
+pending launch into the `review-launch` slice
 (`reviewLaunchRequests`), and the Review tab consumes it when it mounts.
 
 ### One agent, one copy
 
 A fix run is one agent in its own copy of the branch, so it never fights the
-branch you are on. One fix run works on a branch at a time, and the next one reads `Waiting`. Answering a question, retrying a
+branch you are on. One fix run works on a branch at a time, and the next one
+reads `Waiting`. Answering a question, retrying a
 comment and typing in the transcript all continue the same agent in the same
 copy; Start over is the one way to a new agent.
 
