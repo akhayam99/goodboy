@@ -137,7 +137,10 @@ On launch, then about once an hour while Goodboy is in use (`useUpdaterPolling`)
 older than the last one is dropped (`checkForUpdates`), and a check that finds
 the version already downloading or downloaded keeps it instead of starting
 over. A found version downloads in the background unless **Download updates in
-the background** is off.
+the background** is off. `latest.json` names the public download address of the
+archive, never the one of GitHub's API: that one allows 60 anonymous requests an
+hour for a whole network, then answers 403. Retry after a failed download asks
+for `latest.json` again.
 
 One card is the only prompt (`features/updater/components/UpdateArrivalCard.tsx`),
 and one hook gives every surface the same verbs (`useUpdateCard`, state from

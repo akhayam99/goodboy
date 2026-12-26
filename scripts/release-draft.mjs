@@ -134,7 +134,7 @@ const main = () => {
 
   const releaseId = draftIdOf({ repo, tag, sha, name: `${product} ${tag}`, notes });
   replaceAsset({ repo, releaseId, ...dmg });
-  const archiveId = replaceAsset({ repo, releaseId, ...archive });
+  replaceAsset({ repo, releaseId, ...archive });
   replaceAsset({ repo, releaseId, ...signature });
 
   const manifest = updaterManifestOf({
@@ -142,7 +142,7 @@ const main = () => {
     notes,
     publishedAt: new Date().toISOString(),
     signature: readFileSync(signature.path, 'utf8'),
-    url: `https://api.github.com/repos/${repo}/releases/assets/${archiveId}`,
+    url: `https://github.com/${repo}/releases/download/${tag}/${archive.name}`,
   });
   const path = join(mkdtempSync(join(tmpdir(), 'goodboy-release-')), 'latest.json');
   writeFileSync(path, JSON.stringify(manifest, null, 2));

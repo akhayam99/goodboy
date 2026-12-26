@@ -200,6 +200,25 @@ describe('updater slice', () => {
     expect(getState().updateFailure).toEqual({ phase: 'download', message: 'connection reset' });
   });
 
+  it('asks for the update again on a retry, so a corrected address is used', async () => {
+    const refused = vi
+      .fn()
+      .mockRejectedValue(new Error('Download request failed with status: 403 Forbidden'));
+    const corrected = vi.fn(async () => undefined);
+    checkMock.mockResolvedValueOnce({ version: '0.2.0', download: refused, body: '' });
+    const { slice, getState } = harness({ autoDownload: 'false' });
+    await slice.checkForUpdates();
+    await slice.downloadUpdate();
+    expect(getState().updateFailure?.phase).toBe('download');
+
+    checkMock.mockResolvedValueOnce({ version: '0.2.0', download: corrected, body: '' });
+    await slice.downloadUpdate();
+    expect(refused).toHaveBeenCalledTimes(1);
+    expect(corrected).toHaveBeenCalledTimes(1);
+    expect(getState().updaterStatus).toBe('ready');
+    expect(getState().updateFailure).toBeNull();
+  });
+
   it('downloadUpdate prefetches the after picture of a New entry with an image', async () => {
     const download = vi.fn(async () => undefined);
     const body = [
