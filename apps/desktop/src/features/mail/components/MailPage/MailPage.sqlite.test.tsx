@@ -1,0 +1,503 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { insertWorkspace } from '@goodboy/db';
+import {
+  brandId,
+  type MailAccount,
+  type MailAccountId,
+  type MailList,
+  type MailMessage,
+  type WorkspaceId,
+} from '@goodboy/types';
+import { nextWorkspaceId } from '@goodboy/types/testing';
+import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
+import { ToastProvider } from '../../../../shared/components/Toast';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  buildStoryWorkspace,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  rowsOf,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { MAIL_NOW, mailMessageOf } from '../../view/testing/mailMessageOf';
+import { MailBridge } from '../MailBridge';
+import { MailPage } from './index';
+
+const PASSWORD = 'app-password-for-tests';
+const WAIT = { timeout: 10_000 };
+const BOX: MailAccount = {
+  id: brandId<MailAccountId>({ value: 'box-work' }),
+  address: 'robin@harborline.example',
+  host: 'imap.harborline.example',
+  port: 993,
+  createdAt: 10,
+};
+
+type AgoParams = { readonly hours: number };
+
+const ago = ({ hours }: AgoParams) => (MAIL_NOW - Date.now()) / 3_600_000 + hours;
+
+const ASK = () =>
+  mailMessageOf({
+    uid: 1,
+    from: 'nora@northwind.example',
+    name: 'Nora Vale',
+    subject: 'Refund rounding on two invoices',
+    text: 'Can you tell me if the fix lands by Friday?',
+    hoursAgo: ago({ hours: 1 }),
+  });
+
+const CODE = () =>
+  mailMessageOf({
+    uid: 2,
+    from: 'no-reply@acme.example',
+    name: 'Acme sign in',
+    subject: 'Your sign-in code is 482913',
+    text: 'Your sign-in code is 482913.',
+    hoursAgo: ago({ hours: 2 }),
+  });
+
+const SENT = () =>
+  mailMessageOf({
+    uid: 9,
+    box: 'sent',
+    from: BOX.address,
+    to: ['dana@cascadia.example'],
+    subject: 'Notes',
+    hoursAgo: ago({ hours: 200 }),
+  });
+
+const FAKE = () =>
+  mailMessageOf({
+    uid: 3,
+    from: 'alert@cascad1a.example',
+    name: 'Cascadia Security',
+    subject: 'Your account is limited',
+    text: 'Dear customer, confirm your details today.',
+    isVerified: false,
+    hoursAgo: ago({ hours: 3 }),
+  });
+
+type PaymentParams = {
+  readonly domain: string;
+  readonly isVerified: boolean;
+  readonly uid: number;
+};
+
+const payment = ({ domain, isVerified, uid }: PaymentParams) =>
+  mailMessageOf({
+    uid,
+    from: `receipts@${domain}`,
+    name: domain,
+    subject: 'You paid 24.90 € to Acme Cloud',
+    text: 'You paid 24.90 € to Acme Cloud.',
+    isVerified,
+    hoursAgo: ago({ hours: uid }),
+  });
+
+type ListParams = { readonly items: ReadonlyArray<MailMessage> };
+
+const listed = ({ items }: ListParams): MailList => ({
+  items,
+  failedAccounts: [],
+  isCut: false,
+  isPartial: false,
+});
+
+type Handlers = Readonly<Record<string, unknown>>;
+
+const calls: Array<string> = [];
+
+type StubParams = {
+  readonly items?: ReadonlyArray<MailMessage>;
+  readonly handlers?: Handlers;
+};
+
+const stubMail = ({ items = [ASK()], handlers = {} }: StubParams = {}) => {
+  const all: Handlers = {
+    mail_connect: BOX,
+    mail_forget: undefined,
+    mail_watch: undefined,
+    mail_list: listed({ items }),
+    mail_domain_age: { domain: 'x', registeredAt: null },
+    mail_sender_logo: { domain: 'x', logo: null },
+    ...handlers,
+  };
+  stubStoryInvoke(
+    Object.fromEntries(
+      Object.entries(all).map(([name, handler]) => [
+        name,
+        (args: unknown) => {
+          calls.push(name);
+          return typeof handler === 'function' ? handler(args) : handler;
+        },
+      ]),
+    ),
+  );
+};
+
+let useAppStore: StoryStore;
+let harborline: WorkspaceId;
+let northwind: WorkspaceId;
+
+const connectBox = () =>
+  useAppStore.getState().connectMailAccount({
+    workspaceId: harborline,
+    request: { address: BOX.address, host: BOX.host, port: 993, password: PASSWORD },
+  });
+
+type PageParams = { readonly workspaceId: WorkspaceId };
+
+const Page = ({ workspaceId }: PageParams) => (
+  <ToastProvider>
+    <UndoToastBridge />
+    <MailBridge />
+    <MailPage key={workspaceId} workspaceId={workspaceId} />
+  </ToastProvider>
+);
+
+const forYou = () => within(screen.getByRole('region', { name: 'For you' }));
+
+const openNora = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT));
+};
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  const db = await openStorySqlite();
+  harborline = nextWorkspaceId();
+  northwind = nextWorkspaceId();
+  await insertWorkspace({ db, workspace: buildStoryWorkspace({ id: harborline }) });
+  await insertWorkspace({
+    db,
+    workspace: buildStoryWorkspace({ id: northwind, name: 'Northwind', slug: 'northwind' }),
+  });
+  useAppStore.setState({ currentWorkspaceId: harborline });
+  calls.length = 0;
+  stubMail();
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('the mail page', () => {
+  it('draws the zones with their counts and the warning', async () => {
+    stubMail({ items: [ASK(), CODE(), FAKE(), SENT()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    expect(forYou().getByRole('heading', { name: 'For you' }).parentElement?.textContent).toBe(
+      'For you1',
+    );
+    forYou().getByText(/A mail says it is from cascadia.example/);
+    screen.getByRole('button', { name: /^Notices/ });
+  });
+
+  it('says when the mailbox holds more than the list', async () => {
+    stubMail({ handlers: { mail_list: { ...listed({ items: [ASK()] }), isCut: true } } });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    await screen.findByText("Older mail of the last 30 days isn't shown", undefined, WAIT);
+  });
+
+  it('takes a mail away with Done and brings it back with Undo', async () => {
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+
+    fireEvent.click(forYou().getByRole('button', { name: 'Done' }));
+    await screen.findByText('Nothing needs you', undefined, WAIT);
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }, WAIT));
+
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+  });
+
+  it('hides a pile and shows it again', async () => {
+    stubMail({ items: [CODE()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Notices/ }, WAIT));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide from Mail' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show Notices again' }, WAIT));
+
+    await screen.findByRole('button', { name: /^Notices/ }, WAIT);
+  });
+
+  it('remembers a folded zone', async () => {
+    stubMail({ items: [CODE()] });
+    await connectBox();
+    const first = render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Put away/ }, WAIT));
+    await waitFor(
+      () => expect(screen.queryByRole('button', { name: /^Notices/ })).toBeNull(),
+      WAIT,
+    );
+    first.unmount();
+
+    render(<Page workspaceId={harborline} />);
+
+    const fold = await screen.findByRole('button', { name: /^Put away/ }, WAIT);
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('drops the late answer of the workspace that was left', async () => {
+    const release: Array<() => void> = [];
+    stubMail({
+      handlers: {
+        mail_list: () =>
+          new Promise<MailList>((resolve) => {
+            release.push(() => resolve(listed({ items: [ASK()] })));
+          }),
+      },
+    });
+    await connectBox();
+    const view = render(<Page workspaceId={harborline} />);
+    await waitFor(() => expect(release.length).toBeGreaterThan(0), WAIT);
+
+    useAppStore.setState({ currentWorkspaceId: northwind });
+    view.rerender(<Page workspaceId={northwind} />);
+    await screen.findByText('Choose the mailboxes this workspace shows.', undefined, WAIT);
+    release.forEach((resolve) => resolve());
+    expect(useAppStore.getState().mailInboxes[northwind]?.list ?? null).toBeNull();
+    await waitFor(
+      () => expect(useAppStore.getState().mailInboxes[harborline]?.list?.items).toHaveLength(1),
+      WAIT,
+    );
+
+    expect(screen.queryByText('Refund rounding on two invoices')).toBeNull();
+  });
+
+  it('keeps the list when a read fails', async () => {
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    stubMail({
+      handlers: {
+        mail_list: () => Promise.reject({ kind: 'network', message: 'No route to the host' }),
+      },
+    });
+
+    await act(() => useAppStore.getState().loadMail({ workspaceId: harborline }));
+
+    await screen.findByText("Couldn't read your mail", undefined, WAIT);
+    screen.getByRole('button', { name: /^Open Nora Vale/ });
+  });
+
+  it('never draws the text or subject of a mail with a code', async () => {
+    stubMail({ items: [CODE()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Notices/ }, WAIT));
+    expect(document.body.textContent).not.toContain('482913');
+
+    fireEvent.click(screen.getByRole('button', { name: /A code or a sign-in link/ }));
+
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+    expect(document.body.innerHTML).not.toContain('482913');
+  });
+
+  it('keeps the text of an imitation closed until asked', async () => {
+    stubMail({ items: [FAKE(), SENT()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'See why' }, WAIT));
+    await screen.findByText('The text is closed', undefined, WAIT);
+    expect(document.body.textContent).not.toContain('confirm your details');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
+
+    screen.getByText(/confirm your details/);
+  });
+
+  it('asks for the logo of a company never written to only on Check sender', async () => {
+    stubMail({ items: [payment({ domain: 'unsigned-pay.example', isVerified: false, uid: 1 })] });
+    await connectBox();
+    const first = render(<Page workspaceId={harborline} />);
+    await screen.findByRole('button', { name: /^Open unsigned-pay/ }, WAIT);
+    expect(calls).not.toContain('mail_sender_logo');
+    first.unmount();
+    stubMail({ items: [payment({ domain: 'signed-pay.example', isVerified: true, uid: 2 })] });
+    render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Open signed-pay/ }, WAIT));
+    expect(calls).not.toContain('mail_sender_logo');
+    expect(calls).not.toContain('mail_domain_age');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check sender' }));
+
+    await screen.findByText('Nothing looks wrong', undefined, WAIT);
+    expect(calls.filter((name) => name === 'mail_sender_logo')).toHaveLength(1);
+    expect(calls.filter((name) => name === 'mail_domain_age')).toHaveLength(1);
+  });
+
+  it.each([
+    ['a listed brand', 'paypal.com', []],
+    ['a domain written to', 'written-pay.example', ['desk@written-pay.example']],
+  ])('asks for the logo of %s by itself', async (_case, domain, to) => {
+    stubMail({
+      items: [
+        payment({ domain, isVerified: true, uid: 4 }),
+        mailMessageOf({ uid: 8, box: 'sent', from: BOX.address, to, hoursAgo: ago({ hours: 90 }) }),
+      ],
+    });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    await waitFor(() => expect(calls).toContain('mail_sender_logo'), WAIT);
+  });
+
+  it('cannot tell who sent a mail the host says nothing about', async () => {
+    const silent = payment({ domain: 'silent-pay.example', isVerified: false, uid: 5 });
+    stubMail({ items: [{ ...silent, isReported: false }] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Open silent-pay/ }, WAIT));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Check sender' }, WAIT));
+
+    await screen.findByText("Can't tell who sent this", undefined, WAIT);
+  });
+
+  it('closes a refused mail of a written address and offers only Done', async () => {
+    const refused = mailMessageOf({
+      uid: 6,
+      from: 'dana@cascadia.example',
+      name: 'Dana Ortiz',
+      subject: 'New bank details',
+      text: 'Please pay the next invoice to the new account.',
+      isVerified: false,
+      hoursAgo: ago({ hours: 2 }),
+    });
+    stubMail({ items: [refused, SENT()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByText(/and it isn't signed by their host/, undefined, WAIT);
+
+    fireEvent.click(screen.getByRole('button', { name: 'See why' }));
+
+    await screen.findByText('The text is closed', undefined, WAIT);
+    expect(screen.queryByRole('button', { name: 'Hide this sender' })).toBeNull();
+    screen.getAllByRole('button', { name: 'Done' });
+  });
+
+  it('shows a mail with a code to the person and to nobody else', async () => {
+    stubMail({ items: [CODE()] });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Notices/ }, WAIT));
+    fireEvent.click(screen.getByRole('button', { name: /A code or a sign-in link/ }));
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
+
+    screen.getByText('Your sign-in code is 482913.');
+    screen.getByRole('heading', { name: 'Your sign-in code is 482913' });
+    expect(screen.queryByRole('button', { name: 'Draft a reply' })).toBeNull();
+    expect(calls).not.toContain('summarize_session');
+  });
+
+  it('hides the subject of a refused mail that holds a code', async () => {
+    stubMail({
+      items: [
+        { ...CODE(), from: { name: '', address: 'dana@cascadia.example' }, isVerified: false },
+        SENT(),
+      ],
+    });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'See why' }, WAIT));
+
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+    expect(document.body.innerHTML).not.toContain('482913');
+  });
+
+  it('never shows the mail of one workspace on another', async () => {
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    cleanup();
+    await useAppStore
+      .getState()
+      .setWorkspaceMailAccounts({ workspaceId: northwind, accountIds: [BOX.id] });
+    stubMail({ items: [] });
+    useAppStore.setState({ currentWorkspaceId: northwind });
+
+    render(<Page workspaceId={northwind} />);
+
+    await waitFor(
+      () => expect(useAppStore.getState().mailInboxes[northwind]?.list?.items).toEqual([]),
+      WAIT,
+    );
+    expect(screen.queryByText('Refund rounding on two invoices')).toBeNull();
+    expect(useAppStore.getState().mailInboxes[harborline]?.list?.items).toHaveLength(1);
+  });
+
+  it('keeps nothing of a refused sign in, and no password on the page', async () => {
+    stubMail({
+      handlers: {
+        mail_connect: () =>
+          Promise.reject({ kind: 'sign_in_refused', message: 'Sign in was refused' }),
+      },
+    });
+    render(<Page workspaceId={harborline} />);
+    const form = within(await screen.findByRole('form', { name: 'Connect a mailbox' }, WAIT));
+    fireEvent.change(form.getByLabelText('Address'), { target: { value: 'robin@gmail.com' } });
+    fireEvent.change(form.getByLabelText('App password'), { target: { value: PASSWORD } });
+    expect(form.getByLabelText<HTMLInputElement>('IMAP server').value).toBe('imap.gmail.com');
+
+    fireEvent.click(form.getByRole('button', { name: 'Connect mailbox' }));
+
+    await screen.findByRole('alert', undefined, WAIT);
+    expect(form.getByLabelText<HTMLInputElement>('App password').value).toBe('');
+    expect(document.body.innerHTML).not.toContain(PASSWORD);
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+  });
+
+  it('moves, opens, closes and finishes with the keys', async () => {
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+
+    fireEvent.keyDown(window, { key: 'j', code: 'KeyJ' });
+    fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
+    await screen.findByRole('button', { name: 'Mail' }, WAIT);
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    fireEvent.keyDown(window, { key: 'j', code: 'KeyJ' });
+    fireEvent.keyDown(window, { key: 'e', code: 'KeyE' });
+
+    await screen.findByText('Nothing needs you', undefined, WAIT);
+  });
+
+  it('opens a mail at once from its row', async () => {
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+
+    await openNora();
+
+    await screen.findByRole('heading', { name: 'Refund rounding on two invoices' }, WAIT);
+  });
+});

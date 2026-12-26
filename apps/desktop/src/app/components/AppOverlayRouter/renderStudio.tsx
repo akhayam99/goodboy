@@ -34,6 +34,11 @@ const ConnectionsStudio = lazyNamed({
   load: () => import('../../../features/connections/components/ConnectionsStudio'),
   pick: ({ ConnectionsStudio }) => ConnectionsStudio,
 });
+const MailStudio = lazyNamed({
+  load: () => import('../../../features/mail/components/MailStudio'),
+  pick: ({ MailStudio }) => MailStudio,
+});
+
 const CalendarStudio = lazyNamed({
   load: () => import('../../../features/calendar/components/CalendarStudio'),
   pick: ({ CalendarStudio }) => CalendarStudio,
@@ -105,6 +110,10 @@ export const renderStudio = ({
     case 'chat':
       return currentWorkspace === null ? null : (
         <ChatStudio workspaceId={currentWorkspace.id} chatId={overlay.chatId} onClose={close} />
+      );
+    case 'mail':
+      return currentWorkspace === null ? null : (
+        <MailStudio workspaceId={currentWorkspace.id} onClose={close} />
       );
     case 'calendar':
       return currentWorkspace === null ? null : (

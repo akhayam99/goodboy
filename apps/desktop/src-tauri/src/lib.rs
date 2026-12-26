@@ -60,6 +60,8 @@ mod live_work;
 mod local_image;
 mod local_model;
 mod logging;
+mod mail;
+mod mail_sender;
 mod mcp_claude_config;
 mod mcp_read_allowlist;
 mod meeting_recorder;
@@ -347,6 +349,7 @@ pub fn run() {
         .manage(calendar::alerts_runner::CallAlerts::default())
         .manage(calendar::alerts_commands::ChipView::default())
         .manage(calendar::alerts_place::ChipPlace::default())
+        .manage(mail::watch::WatchSet::default())
         .setup(move |app| {
             use tauri::Manager;
             logging::init(app.handle());
@@ -457,6 +460,13 @@ pub fn run() {
             calendar::alerts_commands::calendar_chip_view,
             calendar::alerts_commands::calendar_chip_resize,
             calendar::alerts_commands::calendar_chip_act,
+            mail::commands::mail_connect,
+            mail::commands::mail_forget,
+            mail_sender::commands::mail_forget_logos,
+            mail::commands::mail_list,
+            mail::commands::mail_text,
+            mail::commands::mail_watch,
+            mail::commands::mail_put_draft,
             meeting_recorder::commands::meeting_recorder_state,
             meeting_recorder::commands::meeting_recorder_segments,
             meeting_recorder::commands::meeting_recorder_start,
@@ -507,6 +517,8 @@ pub fn run() {
             releases::releases_list,
             releases::release_changelog,
             changelog_images::changelog_image,
+            mail_sender::commands::mail_sender_logo,
+            mail_sender::commands::mail_domain_age,
             explore::explore_list,
             explore::explore_read,
             explore::explore_open,

@@ -19,6 +19,7 @@ const FATES: Readonly<Record<string, Fate>> = {
   reminders: 'moved',
   integration_bindings: 'moved',
   workspace_starred_issues: 'moved',
+  mail_workspace_accounts: 'moved',
   workspace_profiles: 'deleted-by-merge',
   notifications: 'detached',
   retained_worktree_paths: 'detached',
