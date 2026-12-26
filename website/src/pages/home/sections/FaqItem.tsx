@@ -41,19 +41,21 @@ export const FaqItem = ({ question, children }: Props) => {
     <details className="faqItem" ref={itemRef}>
       <summary onClick={(event) => handleClick({ event })}>
         <h3>{question}</h3>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M8 3v10M3 8h10" />
-        </svg>
+        <span className="faqMark">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+        </span>
       </summary>
       <div className="faqReveal">
         <div className="faqAnswer">{children}</div>

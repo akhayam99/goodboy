@@ -1,3 +1,8 @@
+.chapters[data-stacked] .chapter {
+  position: sticky;
+  top: min(var(--nav-height), 100svh - var(--card-height) - 8px);
+}
+
 .chapterHead {
   display: grid;
   gap: 12px;
@@ -72,11 +77,9 @@
 
 @media (min-width: 1024px) and (min-height: 700px) {
   .chapter {
-    position: sticky;
-    top: 84px;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    height: calc(100svh - 96px);
+    height: calc(100svh - var(--nav-height) - 12px);
     max-height: 960px;
   }
 

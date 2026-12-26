@@ -23,8 +23,8 @@
 .land[data-kind='hero'],
 .land[data-kind='band'] {
   bottom: auto;
-  -webkit-mask-image: linear-gradient(#000 52%, transparent);
-  mask-image: linear-gradient(#000 52%, transparent);
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
 }
 
 .land[data-kind='hero'] {
@@ -63,7 +63,7 @@
 
 @media (min-width: 760px) {
   .land[data-kind='hero'] {
-    height: clamp(1080px, 79.2vw, 1250px);
+    height: clamp(1180px, 86vw, 1420px);
   }
 
   .land[data-kind='hero'] img {

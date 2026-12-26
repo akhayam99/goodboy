@@ -26,6 +26,12 @@
   border-radius: var(--r-shot);
 }
 
+.heroShot .shot {
+  background: rgb(9 14 20 / 0.16);
+  -webkit-backdrop-filter: blur(28px) saturate(2);
+  backdrop-filter: blur(28px) saturate(2);
+}
+
 @media (min-width: 760px) {
   .heroShot .shot,
   .scape .shot {

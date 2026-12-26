@@ -39,29 +39,28 @@ export const Nav = ({ current }: Props) => {
 
   return (
     <header className={isScrolled ? 'nav scrolled' : 'nav'} id="top">
-      <div className="shell">
-        <div className="navInner">
+      <div className="shell navInner">
+        <div className="navPill navBrand">
           <Logo />
-          <nav className="navLinks" aria-label="Primary">
-            {menuLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                aria-current={link.isCurrent === true ? 'page' : undefined}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <span className="navSpacer" />
-          <div className="navActions">
-            <a className="iconButton navGithub" href={SITE.repo} aria-label="Goodboy on GitHub">
-              <BrandMark brand="github" size={18} />
-            </a>
-            <NavDownload isHidden={current === 'home' && !isPastHero} />
-          </div>
-          <NavMenu links={menuLinks} />
         </div>
+        <nav className="navPill navLinks" aria-label="Primary">
+          {menuLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={link.isCurrent === true ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <div className="navPill navActions">
+          <a className="iconButton navGithub" href={SITE.repo} aria-label="Goodboy on GitHub">
+            <BrandMark brand="github" size={18} />
+          </a>
+          <NavDownload isHidden={current === 'home' && !isPastHero} />
+        </div>
+        <NavMenu links={menuLinks} />
       </div>
     </header>
   );

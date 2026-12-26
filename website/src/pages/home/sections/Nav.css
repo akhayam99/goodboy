@@ -3,89 +3,118 @@
   top: 0;
   z-index: 50;
   height: var(--nav-height);
-  padding-top: 10px;
+  padding-top: 12px;
+  transform: translateY(var(--nav-shift, 0px));
 }
 
 .navInner {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.navPill {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 56px;
-}
-
-.navInner::before {
-  content: '';
-  position: absolute;
-  inset: 0 -14px;
-  z-index: -1;
+  height: 48px;
   border-radius: 999px;
-  background: rgb(14 20 28 / 0.58);
+  background: rgb(14 20 28 / 0.28);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow:
-    var(--glass-edge),
-    0 12px 40px rgb(3 7 13 / 0.36);
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
+  box-shadow: var(--glass-edge);
+  transition: background 0.3s ease-out;
 }
 
-.nav.scrolled .navInner::before {
-  opacity: 1;
+.nav.scrolled .navPill {
+  background: rgb(18 25 34 / 0.62);
+}
+
+.navBrand {
+  justify-self: start;
+  padding: 0 18px 0 10px;
 }
 
 .navLinks {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding-left: 16px;
+  padding: 0 5px;
 }
 
-.navActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.navLinks a,
-.iconButton {
-  padding: 6px 12px;
+.navLinks::before {
+  content: '';
+  position: absolute;
+  position-anchor: --nav-hot;
+  top: 5px;
+  right: anchor(right);
+  bottom: 5px;
+  left: anchor(left);
   border-radius: 999px;
-  font: var(--t-nav);
-  color: rgb(255 255 255 / 0.88);
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  opacity: 0;
   transition:
-    background 0.16s ease-out,
-    color 0.16s ease-out;
+    left 0.36s var(--ease-settle),
+    right 0.36s var(--ease-settle),
+    opacity 0.2s ease-out;
+}
+
+.navLinks:has(a:hover)::before,
+.navLinks:has(a[aria-current])::before {
+  opacity: 1;
+}
+
+.navLinks a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font: 500 14px/20px var(--sans);
+  letter-spacing: -0.006em;
+  color: rgb(255 255 255 / 0.86);
+  transition: color 0.16s ease-out;
 }
 
 .navLinks a:hover,
-.iconButton:hover {
-  color: var(--t1);
-  background: var(--hover);
-  transition: none;
+.navLinks a[aria-current] {
+  color: #ffffff;
 }
 
-.navLinks a[aria-current='page'] {
-  color: var(--t1);
+.navLinks a:hover,
+.navLinks:not(:has(a:hover)) a[aria-current] {
+  anchor-name: --nav-hot;
 }
 
-.navSpacer {
-  flex: 1;
+@supports not (anchor-name: --nav-hot) {
+  .navLinks::before {
+    display: none;
+  }
+
+  .navLinks a:hover,
+  .navLinks a[aria-current] {
+    background: rgb(255 255 255 / 0.13);
+  }
+}
+
+.navActions {
+  justify-self: end;
+  padding: 0 5px;
 }
 
 .iconButton {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: rgb(255 255 255 / 0.9);
+  transition: background 0.16s ease-out;
 }
 
-@media (max-width: 860px), (hover: none) and (pointer: coarse) {
-  .navLinks,
-  .navGithub {
-    display: none;
-  }
+.iconButton:hover {
+  background: rgb(255 255 255 / 0.13);
 }
 
 .navDownload {
@@ -93,8 +122,9 @@
   justify-content: flex-end;
   max-width: 120px;
   overflow: clip;
+  border-radius: 999px;
   transition:
-    max-width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    max-width 0.4s var(--ease-settle),
     opacity 0.2s ease-out,
     visibility 0s;
 }
@@ -104,14 +134,25 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    max-width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    max-width 0.4s var(--ease-settle),
     opacity 0.2s ease-out,
-    visibility 0s linear 0.3s;
+    visibility 0s linear 0.4s;
 }
 
 .navDownload .btn {
   flex: none;
-  height: 36px;
-  padding: 0 14px;
+  height: 38px;
+  padding: 0 16px;
   font-size: 14px;
+}
+
+@media (max-width: 860px), (hover: none) and (pointer: coarse) {
+  .navInner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .navLinks,
+  .navActions {
+    display: none;
+  }
 }

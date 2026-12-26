@@ -184,7 +184,7 @@ is too long.
   has its own worktree. Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
   `docs/features/start.md` and the root README. Models keeps the second download button, Day shows four more parts of the app
   (a swipe row on a phone) and Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
-  The header shows Download on a computer, on the home page only once the hero buttons are out of sight.
+  The header is three glass capsules: the logo, the links with a lens that follows the pointer, and GitHub with Download on a computer (on the home page only once the hero buttons are out of sight). Below 860 px and on touch it is the logo and a round button with three lines. On `/features` the group bar pushes the header away while you scroll (`usePushedNav`) and takes the logo and Download with it. The chapters stack on a phone too: `useStackedCards` measures each card, so one taller than the screen scrolls to its end before the next covers it.
   AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
   Install is the close band, `id="install"`, right after Faq, so its button is also the one that follows the questions. Faq holds the questions about Goodboy
   itself (price, agents, data, systems), with the contact address (`SITE.contact`) under its heading; an answer opens and closes with a short transition (`FaqItem.tsx`) and its copy in `HOME_FAQ.ts`; a guide
@@ -293,6 +293,8 @@ Every picture of the app is a photo of the real interface with mock data, saved 
   half, apart from a tile whose picture runs off the bottom on purpose.
 - A phone gets its own picture, taken with the app in a narrow window, never a smaller copy of the wide one. The file is
   `<id>-phone-800.avif`.
+- The hero is the app in its own glass mode on a clear background (AVIF with alpha), so the page's landscape shows through
+  the sidebar.
 - A wide picture has two files, `<id>-1120.avif` and `<id>-2080.avif` (the hero 1440 and 2560). Every file stays under 100 KB.
 - Take the photos from a mock scene, see [docs/mock-screenshots.md](../docs/mock-screenshots.md). Names are mock names only.
 - A feature cluster names its picture in `shot` of `features.data.json`, a guide section in `figure`. A guide never shows a

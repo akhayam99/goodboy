@@ -1,5 +1,8 @@
 import './ClusterRail.css';
 import { useEffect, useRef, useState } from 'react';
+import { DogMascot } from '../../components/DogMascot';
+import { NavDownload } from '../../components/NavDownload';
+import { usePushedNav } from '../../hooks/usePushedNav';
 
 type RailItem = {
   readonly id: string;
@@ -12,7 +15,8 @@ type Props = {
 
 export const ClusterRail = ({ items }: Props) => {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? '');
-  const railRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const { markRef, isStuck } = usePushedNav();
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') {
@@ -45,7 +49,7 @@ export const ClusterRail = ({ items }: Props) => {
   }, [items]);
 
   useEffect(() => {
-    const rail = railRef.current;
+    const rail = listRef.current;
     const chip = rail?.querySelector<HTMLElement>('[aria-current="true"]');
     if (rail === null || chip === null || chip === undefined) {
       return;
@@ -58,20 +62,29 @@ export const ClusterRail = ({ items }: Props) => {
   }, [activeId]);
 
   return (
-    <nav className="ftRail" aria-label="Feature groups" ref={railRef}>
-      <ul className="ftRailList">
-        {items.map((item) => (
-          <li key={item.id}>
-            <a
-              className="ftRailLink"
-              href={`#${item.id}`}
-              aria-current={item.id === activeId ? 'true' : undefined}
-            >
-              {item.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      <div ref={markRef} aria-hidden="true" />
+      <div className="ftRail" data-stuck={isStuck ? '' : undefined}>
+        <a className="ftRailHome" href="/" aria-label="Goodboy home" inert={!isStuck}>
+          <DogMascot size={24} color="#fff" />
+        </a>
+        <nav className="ftRailNav" aria-label="Feature groups">
+          <ul className="ftRailList" ref={listRef}>
+            {items.map((item) => (
+              <li key={item.id}>
+                <a
+                  className="ftRailLink"
+                  href={`#${item.id}`}
+                  aria-current={item.id === activeId ? 'true' : undefined}
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <NavDownload isHidden={!isStuck} />
+      </div>
+    </>
   );
 };
