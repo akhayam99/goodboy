@@ -129,9 +129,11 @@ See which permission modes a provider can honor before you pick one, from **Read
 
 Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Accounts**, and see the account behind each. A folder can use a different account than its workspace. Keys stay in your system credential store. Each tile says when it was last checked and turns red only when the tool needs you, for example a key that left this Mac's keychain. A page menu holds **Open in Tasks**, **Check again** and **Disconnect**.
 
-Goodboy asks each tool whether your key still works. A key that ended or was removed reads **Key refused** in red, and its page takes a new one. With no network the last answer stays. **Replace key** says what went wrong: the key, a missing right or no answer.
+Goodboy asks each tool whether your key still works. A key that ended or was removed reads **Key refused** in red, and its page takes a new one. With no network the last answer stays. **Renew** takes a new key and says what went wrong: the key, a missing right or no answer.
 
-Each form names what the token needs. GitLab needs **api**. Bitbucket needs an API token with scopes. GitHub needs `gh` on this Mac, and says so before it asks for a token.
+GitLab connects in three steps: a page with the name and the right filled in, a paste, and the proof with your name and your open issues. It asks to read first. **Let it open merge requests too** asks for both.
+
+The other forms name what the token needs. Bitbucket needs an API token with scopes. GitHub needs `gh` on this Mac, and says so before it asks for a token.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">

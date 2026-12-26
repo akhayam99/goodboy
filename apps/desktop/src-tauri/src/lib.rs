@@ -895,6 +895,7 @@ pub fn run() {
             sentry::sentry_resolve_short_id,
             sentry::sentry_fetch_issue_detail,
             gitlab::gitlab_validate_connection,
+            gitlab::gitlab_token_proof,
             gitlab::gitlab_connect,
             gitlab::gitlab_fetch_assigned_issues,
             gitlab::gitlab_fetch_issue,

@@ -216,7 +216,6 @@
     "apps/desktop/src/features/companion/mobileConfinement.test.ts": 2,
     "apps/desktop/src/features/integrations/bitbucket/BitbucketFormBody.test.tsx": 3,
     "apps/desktop/src/features/integrations/github/GithubFormBody.test.tsx": 3,
-    "apps/desktop/src/features/integrations/gitlab/GitlabFormBody.test.tsx": 3,
     "apps/desktop/src/features/integrations/hooks/useConnectedIntegrations/index.test.tsx": 2,
     "apps/desktop/src/features/integrations/jira/JiraFormBody.test.tsx": 3,
     "apps/desktop/src/features/integrations/shared/goalBodyCap.test.ts": 3,

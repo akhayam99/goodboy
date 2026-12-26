@@ -8,6 +8,7 @@ import { ToolUsesSection } from '../ToolUsesSection';
 import { AccountSection } from './AccountSection';
 import { CHANNELS_SECTION_ID } from './channelsSectionId';
 import { KeyProblemNotice } from './KeyProblemNotice';
+import { RenewAccount } from './RenewAccount';
 import { ToolOwnSections } from './ToolOwnSections';
 
 type Props = {
@@ -23,22 +24,25 @@ const openChannels = (): void => {
 };
 
 export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState }: Props) => {
-  const [isReplacing, setIsReplacing] = useState(false);
+  const [isRenewing, setIsRenewing] = useState(false);
   const hasKeyProblem = hasKeyProblemOf({ toolState });
-  const replace = () => setIsReplacing(true);
-  const done = () => setIsReplacing(false);
+  const renew = () => setIsRenewing(true);
 
   return (
     <>
-      {hasKeyProblem ? (
-        <KeyProblemNotice
+      {isRenewing ? (
+        <RenewAccount
           workspaceId={workspaceId}
           binding={binding}
           label={label}
+          onDone={() => setIsRenewing(false)}
+        />
+      ) : null}
+      {hasKeyProblem && !isRenewing ? (
+        <KeyProblemNotice
+          label={label}
           isRefused={toolState.kind === 'keyRefused'}
-          isReplacing={isReplacing}
-          onReplace={replace}
-          onReplaceDone={done}
+          onRenew={renew}
         />
       ) : null}
       <ToolUsesSection
@@ -48,15 +52,7 @@ export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState
         isPaused={hasKeyProblem}
         onOpenChannels={openChannels}
       />
-      <AccountSection
-        workspaceId={workspaceId}
-        binding={binding}
-        label={label}
-        toolState={toolState}
-        isReplacing={isReplacing}
-        onReplace={replace}
-        onReplaceDone={done}
-      />
+      <AccountSection binding={binding} canRenew={!isRenewing && !hasKeyProblem} onRenew={renew} />
       <ToolOwnSections workspaceId={workspaceId} binding={binding} />
     </>
   );

@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { useShallow } from 'zustand/react/shallow';
-import type { GitlabIntegrationBinding, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
-import { ConnectForm } from '../components/ConnectForm';
-import { IdentityHealthLine } from '../components/IdentityHealthLine';
+import { toolBindingOf } from '../../../store/slices/integrations/toolBindingOf';
+import { ConnectTool } from '../../connect/ConnectTool';
 import { IntegrationConnectedRow } from '../components/IntegrationConnectedRow';
 import { disconnectDescriptionOf } from '../disconnectDescriptionOf';
-import { normalizeHostUrl } from '../shared/normalizeHostUrl';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -15,86 +13,43 @@ type Props = {
   readonly hasHeaderDisconnect?: boolean;
 };
 
-const DEFAULT_HOST = 'https://gitlab.com';
-
 export const GitlabFormBody = ({
   workspaceId,
   onConnected,
   shouldAutoFocus = false,
   hasHeaderDisconnect = false,
 }: Props) => {
-  const integrations = useAppStore(useShallow((s) => s.workspaceIntegrations[workspaceId] ?? []));
-  const gitlab =
-    integrations.find((i): i is GitlabIntegrationBinding => i.provider === 'gitlab') ?? null;
-  const config = gitlab ? gitlab.config : null;
-  const connectGitlab = useAppStore((s) => s.connectGitlab);
-  const disconnectIntegration = useAppStore((s) => s.disconnectIntegration);
+  const binding = useAppStore((state) => toolBindingOf({ state, workspaceId, provider: 'gitlab' }));
+  const disconnectIntegration = useAppStore((state) => state.disconnectIntegration);
+  const [isConnecting, setIsConnecting] = useState(binding === null);
 
-  const [host, setHost] = useState(DEFAULT_HOST);
+  if (binding === null && !isConnecting) {
+    setIsConnecting(true);
+  }
 
-  if (gitlab != null && config != null) {
+  if (binding?.provider !== 'gitlab' || isConnecting) {
     return (
-      <div className="flex w-full min-w-0 flex-col gap-2">
-        <IdentityHealthLine workspaceId={workspaceId} binding={gitlab} />
-        <IntegrationConnectedRow
-          provider="gitlab"
-          credentialId={gitlab?.credentialId ?? null}
-          primary={`Connected as ${config.userName}`}
-          secondary={config.host}
-          disconnectDescription={disconnectDescriptionOf({ provider: 'gitlab' })}
-          hasHeaderDisconnect={hasHeaderDisconnect}
-          onDisconnect={() => disconnectIntegration({ workspaceId, provider: 'gitlab' })}
-        />
-      </div>
+      <ConnectTool
+        workspaceId={workspaceId}
+        tool="gitlab"
+        shouldTakeFocus={shouldAutoFocus}
+        onDone={() => {
+          setIsConnecting(false);
+          onConnected?.();
+        }}
+      />
     );
   }
 
   return (
-    <ConnectForm
-      tokenLabel="Personal access token"
-      tokenPlaceholder="glpat-…"
-      tokenLink={{
-        label: 'Get one from GitLab',
-        href: `${normalizeHostUrl({ input: host, fallback: DEFAULT_HOST })}/-/user_settings/personal_access_tokens?name=Goodboy&scopes=api`,
-      }}
-      credentialProvider="gitlab"
-      config={{
-        presentation: 'disclosure',
-        disclosureLabel: 'Self-hosted GitLab',
-        fields: [
-          {
-            id: 'gitlab-host',
-            label: 'Host',
-            placeholder: DEFAULT_HOST,
-            value: host,
-            onValueChange: setHost,
-          },
-        ],
-      }}
-      note={{
-        label: 'Scopes needed',
-        body: (
-          <p>
-            Tick api: it lets agents open, review and merge merge requests. A token with read_api
-            can only read.
-          </p>
-        ),
-      }}
-      shouldAutoFocus={shouldAutoFocus}
-      onCredentialSelect={(credential) => {
-        if (credential !== null && credential.account !== '') {
-          setHost(credential.account);
-        }
-      }}
-      onSubmit={async ({ token, credentialId }) => {
-        await connectGitlab({
-          workspaceId,
-          host: normalizeHostUrl({ input: host, fallback: DEFAULT_HOST }),
-          token,
-          credentialId,
-        });
-        onConnected?.();
-      }}
+    <IntegrationConnectedRow
+      provider="gitlab"
+      credentialId={binding.credentialId}
+      primary={`Connected as ${binding.config.userName}`}
+      secondary={binding.config.host}
+      disconnectDescription={disconnectDescriptionOf({ provider: 'gitlab' })}
+      hasHeaderDisconnect={hasHeaderDisconnect}
+      onDisconnect={() => disconnectIntegration({ workspaceId, provider: 'gitlab' })}
     />
   );
 };

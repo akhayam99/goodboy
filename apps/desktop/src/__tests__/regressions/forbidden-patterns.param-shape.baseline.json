@@ -1177,7 +1177,6 @@
     "apps/desktop/src/store/slices/integrations/configFromLinearViewer.ts": 1,
     "apps/desktop/src/store/slices/integrations/configFromSentry.ts": 1,
     "apps/desktop/src/store/slices/integrations/connectBitbucket.ts": 1,
-    "apps/desktop/src/store/slices/integrations/connectGitlab.ts": 1,
     "apps/desktop/src/store/slices/integrations/connectJira.ts": 1,
     "apps/desktop/src/store/slices/integrations/connectLinear.ts": 1,
     "apps/desktop/src/store/slices/integrations/connectSentry.ts": 1,

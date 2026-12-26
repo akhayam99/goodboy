@@ -6,6 +6,9 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -18,9 +21,17 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import {
+  insertWorkspace,
+  upsertIntegrationBinding,
+  upsertIntegrationCredential,
+} from '@goodboy/db';
+import { aWorkspace } from '@goodboy/types/testing';
+import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
   resetStoryStore,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
@@ -49,6 +60,20 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  await openStorySqlite();
+  await insertWorkspace({
+    db: storySqlite(),
+    workspace: aWorkspace({ id: WORKSPACE_ID, name: 'Harborline' }),
+  });
+  await upsertIntegrationCredential(storySqlite(), {
+    id: CREDENTIAL_ID,
+    provider: 'gitlab',
+    label: 'Platform Lead',
+    account: 'https://gitlab.northwind.dev',
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+  });
+  await upsertIntegrationBinding({ db: storySqlite(), binding: GITLAB });
   useAppStore.setState({
     workspaceIntegrations: { [WORKSPACE_ID]: [GITLAB] },
     toolUseCounts: { [WORKSPACE_ID]: { gitlab: { mergeRequests: 4, issues: 2 } } },
@@ -66,12 +91,6 @@ const renderGitlab = () =>
       onUp={() => undefined}
     />,
   );
-
-const typeKey = (value: string): void => {
-  fireEvent.change(screen.getByLabelText('New Personal access token'), {
-    target: { value },
-  });
-};
 
 describe('IntegrationDetail', () => {
   it('shows what the tool does in the workspace with the counts Tasks wrote', async () => {
@@ -136,40 +155,39 @@ describe('IntegrationDetail', () => {
 
     const alert = await screen.findByRole('alert');
     within(alert).getByText('GitLab no longer accepts this key.');
-    within(alert).getByRole('button', { name: 'Paste a new key' });
+    within(alert).getByRole('button', { name: 'Renew' });
     screen.getByText('Key refused');
   });
 
-  it('keeps the old state and the typed key when the host refuses, then saves on retry', async () => {
-    let isRefused = true;
+  it('renews in place: the frame says what is wrong, shows the proof and folds', async () => {
     stubStoryInvoke({
       integration_credential_has_secret: false,
-      gitlab_validate_connection: () => {
-        if (isRefused) {
-          throw { kind: 'http', message: 'http error 401', failureKind: 'bad_credentials' };
-        }
-        return GITLAB_USER;
+      gitlab_token_proof: {
+        user: GITLAB_USER,
+        scopes: ['api'],
+        expiresAt: null,
+        projectCount: 14,
+        knownProject: null,
+        issueCount: 0,
+        issues: [],
       },
       integration_binding_replace_secret: null,
     });
     renderGitlab();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Paste a new key' }));
-    typeKey('glpat-new');
-    fireEvent.click(screen.getByRole('button', { name: 'Save key' }));
+    const alert = await screen.findByRole('alert');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Renew' }));
+    const frame = screen.getByRole('region', { name: 'Connect GitLab' });
+    within(frame).getByText("Your GitLab token isn't on this Mac");
+    fireEvent.paste(frame, { clipboardData: { getData: () => 'glpat-stand-in' } });
 
-    await screen.findByText("GitLab didn't accept this key. Check it and try again.");
-    expect(screen.getByLabelText('New Personal access token')).toHaveProperty('value', 'glpat-new');
-    screen.getByText('Key missing');
-    expect(useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]).toEqual([GITLAB]);
-
-    isRefused = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-    await waitFor(() => expect(screen.queryByText('Key missing')).toBeNull());
+    await screen.findByText('Can open merge requests and reply');
     screen.getByText('Connected');
-    expect(screen.queryByLabelText('New Personal access token')).toBeNull();
-    expect(useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]).toEqual([GITLAB]);
+    await waitFor(
+      () => expect(screen.queryByRole('region', { name: 'Connect GitLab' })).toBeNull(),
+      { timeout: 2500 },
+    );
+    expect(useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]?.[0]?.id).toBe(GITLAB.id);
   });
 
   it('shows the setup path of a tool that is not connected', async () => {

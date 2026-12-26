@@ -41,7 +41,6 @@
   "apps/desktop/src/features/integrations/components/ConnectForm/index.test.tsx": 1,
   "apps/desktop/src/features/integrations/components/IntegrationCredentialPicker/index.test.tsx": 1,
   "apps/desktop/src/features/integrations/components/LaunchSessionPanel/index.test.tsx": 1,
-  "apps/desktop/src/features/integrations/gitlab/GitlabFormBody.test.tsx": 1,
   "apps/desktop/src/features/integrations/gitlab/GitlabIssueDetail/index.test.tsx": 1,
   "apps/desktop/src/features/integrations/gitlab/MergeRequest/MrDetailPanel/index.test.tsx": 1,
   "apps/desktop/src/features/integrations/gitlab/MergeRequest/useGitlabIssues.test.ts": 1,

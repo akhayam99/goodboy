@@ -585,7 +585,6 @@
     "apps/desktop/src/features/integrations/github/components/PullRequest/ResolvedThread.tsx": 1,
     "apps/desktop/src/features/integrations/github/GithubAccountRows/GhMissingNotice.tsx": 1,
     "apps/desktop/src/features/integrations/github/GithubAccountRows/index.tsx": 4,
-    "apps/desktop/src/features/integrations/gitlab/GitlabFormBody.tsx": 1,
     "apps/desktop/src/features/integrations/gitlab/MergeRequest/MrDetailPanel/index.tsx": 1,
     "apps/desktop/src/features/integrations/jira/AssigneePicker.tsx": 1,
     "apps/desktop/src/features/integrations/sentry/SentryBreadcrumbs.tsx": 1,

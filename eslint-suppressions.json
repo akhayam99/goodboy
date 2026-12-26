@@ -3012,11 +3012,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/integrations/gitlab/GitlabFormBody.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    }
-  },
   "apps/desktop/src/features/integrations/gitlab/GitlabFormBody.tsx": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
@@ -7344,11 +7339,6 @@
     }
   },
   "apps/desktop/src/store/slices/integrations/connectBitbucket.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/integrations/connectGitlab.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }

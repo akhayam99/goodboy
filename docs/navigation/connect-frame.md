@@ -1,0 +1,74 @@
+# The connect frame
+
+> **Read this when** you connect a tool or an agent anywhere in the app, renew a key, or add a right, a page or a token shape. **Not for** the list of accounts and the key checks ([connections.md](connections.md)) or how an agent's sign in runs ([../providers/sign-in-checks.md](../providers/sign-in-checks.md)).
+
+Every connection is the same three steps, in one panel inside the page and never
+a dialog: get it, bring it back, the proof. The code is `features/connect/`.
+
+## The parts
+
+- **`ConnectFrame`** draws a head and three `ConnectStep`s and holds no logic. A
+  step has a status (`later`, `current`, `working`, `done`, `broken`), a title, a
+  help line, a quiet control at its end and a body. Any subject can use it: a tool
+  with a token, a sign in page, an agent.
+- **`TokenConnect`** is the frame for a tool with a token. `useTokenConnect` is
+  its machine, `getStepOf`, `bringStepOf` and `proofStepOf` turn a phase into a
+  step, and every word of a failure lives there.
+- **`ConnectTool`** picks the connector of a tool (`tools/`). A door mounts this
+  one, with the workspace, the tool, what it needs (`read` or `write`), `onDone`
+  and `onClose`.
+- **`ConnectProofView`** shows the person, what Goodboy can and can't do, up to
+  three open items and the day the token ends.
+
+## Rules
+
+1. What this Mac already knows comes first, in one button: an account saved in the
+   keychain, a tool that is signed in, a sign in page. A pasted key is the second
+   way, one quiet line.
+2. One step is open, the others are one line. The frame has one filled button.
+3. Nothing is saved before the proof. A token that misses a right is saved only
+   after **Keep it for reading**. A token of somebody else is saved only after the
+   person picks it, and it gets its own place in the keychain.
+4. A failed keychain write changes nothing, keeps the token in the field and
+   offers **Try again** without asking the host again (`saveToolConnection`).
+5. The clipboard is read only when the person presses **Paste**, never by itself. A
+   paste is checked at once, typing after half a second. A paste anywhere in the
+   frame goes to the token, except in another field. A late answer is dropped.
+6. A change of the address drops the answer of the old one before it is used.
+7. Escape closes the frame and gives the focus back to the button that opened it.
+   When another window connects the same tool, an untouched frame closes itself.
+8. The pages of the hosts open in the person's own browser, where they are signed
+   in.
+9. The proof stays for a second and a half, then `onDone` runs.
+
+## Where a key goes
+
+| Step               | Where the key is                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| Pasted             | In the memory of the frame. A password field shows it as dots                                             |
+| Its shape is known | `tokenShapeOf` compares the start with `TOKEN_SHAPES`. A key of another host stops here and is never sent |
+| Checked            | It goes to its own host, through the Rust command of that host, over https                                |
+| Saved              | In the keychain, through Rust. The database gets the account, the rights and the end date                 |
+| After              | The field is empty. Closing the frame drops it too                                                        |
+
+The frame shows its own sentence for each kind of failure (`connectFailureOf`) and
+never the text of the host, since a host can repeat what it was sent. The key is
+never in the store, a log, an error, an address or a picture.
+
+## Rights and pages
+
+`CONNECT_SOURCES` holds, per tool, the page, the rights to read, the rights to
+write and the official page that proves each. `connectSources.test.ts` fails on a
+row without one. What no official page says stays out.
+
+A first connection asks to read. The rights to write come when a door needs them
+(`need: 'write'`), or when the person asks for both at once.
+
+GitLab says what a token may do and when it ends
+([`GET /personal_access_tokens/self`](https://docs.gitlab.com/api/personal_access_tokens/),
+in `gitlab_token_proof`). When it doesn't say, the proof says so.
+
+## Scenes
+
+`?scene=connect-gitlab-open`, `-paste`, `-wrong`, `-refused`, `-offline`, `-weak`,
+`-ended`, `-other` and `-done`.

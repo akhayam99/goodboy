@@ -259,6 +259,7 @@
     "gitlab_reply_to_mr_discussion",
     "gitlab_resolve_mr_discussion",
     "gitlab_search_project_users",
+    "gitlab_token_proof",
     "gitlab_unapprove_mr",
     "gitlab_update_issue",
     "gitlab_update_mr",

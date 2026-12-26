@@ -401,6 +401,15 @@ confirm-session-delete
 confirm-signout
 confirm-worktree-remove
 confirmpopover
+connect-gitlab-done
+connect-gitlab-ended
+connect-gitlab-offline
+connect-gitlab-open
+connect-gitlab-other
+connect-gitlab-paste
+connect-gitlab-refused
+connect-gitlab-weak
+connect-gitlab-wrong
 context-drawer
 context-mark-read
 conversation

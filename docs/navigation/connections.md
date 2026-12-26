@@ -25,8 +25,9 @@ in ⌘K. It is the one home of providers and integrations.
 - The tile word and the word in a provider page's head both come from
   `connectionStateOf`, which takes a tool's word from `toolStateOf`, the same
   word the tool page's head shows.
-- A connect form says once that the key is kept in the keychain, in its footer
-  (`ConnectForm`, `KEY_STORAGE_NOTE`).
+- A tool connects through [the connect frame](connect-frame.md). The tools that
+  don't use it yet keep `ConnectForm`, which says in its footer that the key is
+  kept in the keychain.
 - Only workspace bindings count as connected tools, on the index, the door and
   the tool page alike (`workspaceBindingsOf`).
 - GitHub has no key: whether it is connected comes from `isGithubConnected`
@@ -70,7 +71,9 @@ its count and a link to Tasks. The counts are the open records Tasks last
 loaded (`toolUseCountsOf`, read through `selectToolUseCount`); nothing shows
 before Tasks loaded them. A tool whose key is missing reads Paused.
 
-A missing or bad key is replaced in place (`replaceIntegrationKey`):
+A missing or bad key is renewed in place, with **Renew**. GitLab opens [the
+connect frame](connect-frame.md). The other tools ask for the new key
+(`replaceIntegrationKey`):
 
 1. The host checks the new key first.
 2. The keychain slot of the binding is rewritten, and the binding is kept.
