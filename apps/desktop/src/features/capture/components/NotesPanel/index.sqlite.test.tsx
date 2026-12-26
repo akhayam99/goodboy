@@ -285,19 +285,48 @@ describe('the list', () => {
     expect(titlesIn({ element: notes }).length).toBeLessThan(80);
   });
 
-  it('shows no line of another workspace', async () => {
+  it('keeps the notes of another workspace out, and shows its late ones with its name', async () => {
     const other = nextWorkspaceId();
     await insertWorkspace({
       db: storySqlite(),
       workspace: buildStoryWorkspace({ id: other, slug: 'northwind', name: 'Northwind' }),
     });
     await seed({ entries: [{ id: 'mine', text: 'Mine' }] });
-    await seed({ entries: [{ id: 'other', text: 'Not mine', workspaceId: other }] });
+    useAppStore.setState((state) => ({
+      workspaces: [
+        ...state.workspaces,
+        buildStoryWorkspace({ id: other, slug: 'northwind', name: 'Northwind' }),
+      ],
+    }));
+    const dueAt = Date.now() - 1000;
+    await seed({
+      entries: [
+        { id: 'other', text: 'Not mine', workspaceId: other },
+        { id: 'ahead', text: 'Ahead', workspaceId: other, dueAt: Date.now() + 3_600_000 },
+        ...[1, 2, 3, 4].map((day) => ({
+          id: `late-${day}`,
+          text: `Late ${day}`,
+          workspaceId: other,
+          dueAt: dueAt - day,
+        })),
+      ],
+    });
     await useAppStore.getState().loadCaptureEntries({ workspaceId: other, doneSince: 0 });
     await open();
     await screen.findByText('Mine');
 
+    const late = await section('Late in other workspaces');
+    expect(titlesIn({ element: late })).toHaveLength(3);
+    expect(within(late).getAllByText('Northwind')).toHaveLength(3);
+    fireEvent.click(
+      within(late).getByRole('button', { name: 'Show 1 more late in other workspaces' }),
+    );
+    fireEvent.click(within(late).getByRole('checkbox', { name: 'Done: Late 1' }));
+    await waitFor(() => expect(titlesIn({ element: late })).not.toContain('Late 1'));
+    expect(titlesIn({ element: late })).toHaveLength(3);
+
     expect(screen.queryByText('Not mine')).toBeNull();
+    expect(screen.queryByText('Ahead')).toBeNull();
     await write({ text: 'mine' });
     expect(titlesIn({ element: await section('Already in your notes') })).toHaveLength(2);
   });

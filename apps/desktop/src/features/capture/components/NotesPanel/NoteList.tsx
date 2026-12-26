@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Button, EmptyLine, ICON_SIZE } from '@goodboy/ui';
 import { ChevronRight } from '@goodboy/ui/icons';
 import type { ReminderEntry, WorkspaceId } from '@goodboy/types';
@@ -14,6 +14,7 @@ type Props = {
   readonly entries: ReadonlyArray<ReminderEntry>;
   readonly now: number;
   readonly isLoaded: boolean;
+  readonly elsewhere: ReactNode;
 };
 
 type Opened = Readonly<{
@@ -26,7 +27,7 @@ const LATE_SHOWN = 3;
 const NOTES_SHOWN = 12;
 const CLOSED: Opened = { isLate: false, isNotes: false, isDone: false };
 
-export const NoteList = ({ workspaceId, entries, now, isLoaded }: Props) => {
+export const NoteList = ({ workspaceId, entries, now, isLoaded, elsewhere }: Props) => {
   const [opened, setOpened] = useState(CLOSED);
   const sections = useMemo(() => noteSectionsOf({ entries, now }), [entries, now]);
   const { late, today, later, notes, done } = sections;
@@ -35,7 +36,12 @@ export const NoteList = ({ workspaceId, entries, now, isLoaded }: Props) => {
 
   if (entries.length === 0) {
     return isLoaded ? (
-      <EmptyLine className="px-default">Write anything. A date in it becomes a reminder.</EmptyLine>
+      <div className="flex min-w-0 flex-col gap-tight">
+        <EmptyLine className="px-default">
+          Write anything. A date in it becomes a reminder.
+        </EmptyLine>
+        {elsewhere}
+      </div>
     ) : null;
   }
   return (
@@ -74,6 +80,7 @@ export const NoteList = ({ workspaceId, entries, now, isLoaded }: Props) => {
           )}
         </NoteSection>
       )}
+      {elsewhere}
       {today.length === 0 ? null : (
         <NoteSection id="today" label="Today">
           <NoteRows entries={today} now={now} label="Today" />

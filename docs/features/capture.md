@@ -23,6 +23,7 @@ The words that make the date are lit in the text, and the day and the hour show 
 - An hour that has passed today becomes tomorrow, and a line says so.
 - Words that only look like a date stay words: "version 2.5", "the friday demo", "last friday". When two days are named, it picks none.
 - Only the first line is read.
+- The first date you write also says that a reminder rings only while the app is open. It says it once.
 
 ### It repeats
 
@@ -46,6 +47,7 @@ Type in the same box, and what you already wrote about it shows below, also from
 With the box empty you see your notes: **Late**, **Today**, **Later**, **Notes** and what is done.
 
 - **Late** shows three, then the rest. **All to tomorrow** moves all of them to 09:00, with one **Undo**.
+- **Late in other workspaces** shows what came due elsewhere, each with the name of its workspace.
 - **Later** also holds what waits for checks, an agent or the end of a call, in words.
 - Press the circle when a note is done. It moves to the foot of the list, and the circle there opens it again.
 - A right click shows the same steps as the open note.
@@ -69,11 +71,11 @@ A note with an hour stands in the week and in the day, at its hour, with a bell.
 
 ### Reminders
 
-A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves into Needs you, on the Board, with the name of its workspace when that isn't the one you are in. Its menu snoozes it for an hour or until the next working morning at 09:00, or marks it done. By voice, "until tomorrow" means tomorrow at 09:00, also on a Friday.
+A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves to **Late** in your notes, under the pen, with the name of its workspace when that isn't the one you are in. Its menu snoozes it for an hour or until the next working morning at 09:00, or marks it done. By voice, "until tomorrow" means tomorrow at 09:00, also on a Friday.
 
-Click its card to open it under the pen. A reminder that belongs to a session or a pull request opens that instead. On the toast, **Show all** shows a long text whole.
+Press it to open it. By voice, "open the reminder" goes to its session or pull request when it has one. On the toast, **Show all** shows a long text whole.
 
-Goodboy also shows one system banner for it, from the main window only, so two windows give one banner. When Goodboy is in front, the banner is a toast that leaves by itself once the reminder is done, deleted, moved or snoozed, in either window. During a call the banner waits and shows when the call ends. A reminder that came due while Goodboy was closed shows in Needs you at the next launch, with no banner. If macOS blocks banners, the reminder still lands in Needs you. A reminder can't fire while Goodboy is closed.
+Goodboy also shows one system banner for it, from the main window only, so two windows give one banner. When Goodboy is in front, the banner is a toast that leaves by itself once the reminder is done, deleted, moved or snoozed, in either window. During a call the banner waits and shows when the call ends. A reminder that came due while Goodboy was closed is under **Late** at the next launch, with no banner. If macOS blocks banners, the reminder is still there. A reminder can't fire while Goodboy is closed.
 
 ## Under the hood
 
@@ -88,5 +90,5 @@ This part is for contributors and agents who change the feature.
 - The words: `parseCapture` in `apps/desktop/src/features/capture/parse/` reads the first line with the `now` of the last key. It gives the time and the places of the words it read, so `NoteMirror` lights the words that are cut from the saved text. `scanCapture` holds what is not a date. `noteDueOf` puts what you pressed over what you wrote, `captureDraftOf` builds what is saved, voice included, and `captureLinksOf` matches `@` and `#` words to today's events and the workspace repos.
 - The panel: `PenButton` in `apps/desktop/src/app/components/AppTopBar/` loads `NotesPanel` on first open. `noteSectionsOf` makes the sections, `noteHitsOf` the search, and `NoteRows` draws only the rows in view. The row menu is `CAPTURE_LINE_KIND` in `apps/desktop/src/features/actions/kinds/captureLine.ts`. The shortcut is `capture.open`, see [Keyboard](keyboard.md).
 - In the Calendar: `calendarLinesOf` makes the lines of a day from the notes of the workspace, and `blockLayoutOf` in `packages/ui` makes room for them.
-- One count: `dueCapturesOf` is the only list of due reminders, and `dueNotesOf` splits it into late and due today. `useDueReminders` feeds the Needs you cards and the Board lane count.
+- One count: `dueCapturesOf` is the only list of due reminders, and `dueNotesOf` splits it into late and due today.
 - One owner: `useReminderTriggers` loads every workspace's lines every 30 seconds in each window, and fires the held triggers of its own workspace. `useReminderBanners` shows banners in the main window only. It holds them while `callQuietStore` has a call running, skips what was due before launch, and dedupes by `reminderBannerKeyOf`, the id and the due time. `reminderBannersOf` is the pure part. Tested in `reminderBannersOf.test.ts`, `useReminderBanners/index.test.tsx` and `reminders.sqlite.test.tsx`.

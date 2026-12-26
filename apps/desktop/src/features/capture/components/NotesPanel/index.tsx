@@ -4,7 +4,9 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { captureDoneSinceOf } from '../../captureDoneSinceOf';
+import { dueCapturesOf } from '../../dueCapturesOf';
 import { NoteBox } from './NoteBox';
+import { NoteElsewhere } from './NoteElsewhere';
 import { NoteFound } from './NoteFound';
 import { NoteLinks } from './NoteLinks';
 import { NoteList } from './NoteList';
@@ -36,6 +38,10 @@ export const NotesPanel = ({ workspaceId }: Props) => {
   const { closeNotes, openNotes } = useAppStore.getState();
   const box = useNoteBox({ workspaceId, onSaved: closeNotes });
   const mine = all.filter((entry) => entry.workspaceId === workspaceId);
+  const lateElsewhere = dueCapturesOf({
+    entries: all.filter((entry) => entry.workspaceId !== workspaceId),
+    now,
+  });
 
   useEffect(() => {
     let isLive = true;
@@ -104,7 +110,13 @@ export const NotesPanel = ({ workspaceId }: Props) => {
         {hasText ? (
           <NoteFound workspaceId={workspaceId} entries={all} query={box.text} now={now} />
         ) : (
-          <NoteList workspaceId={workspaceId} entries={mine} now={now} isLoaded={isLoaded} />
+          <NoteList
+            workspaceId={workspaceId}
+            entries={mine}
+            now={now}
+            isLoaded={isLoaded}
+            elsewhere={<NoteElsewhere entries={lateElsewhere} now={now} />}
+          />
         )}
       </div>
     </>

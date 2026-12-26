@@ -12,6 +12,7 @@ import { repeatInSentenceOf } from '../../repeat/repeatInSentenceOf';
 import { repeatWordsOf } from '../../repeat/repeatWordsOf';
 import { MomentField } from './MomentField';
 import type { NoteBoxModel } from './useNoteBox';
+import { useRingNote } from './useRingNote';
 
 type Props = {
   readonly box: NoteBoxModel;
@@ -42,6 +43,9 @@ export const NoteUnderstood = ({ box }: Props) => {
   const [isPickingDay, setIsPickingDay] = useState(false);
   const [isPickingHour, setIsPickingHour] = useState(false);
   const { due, now } = box;
+  const isRingNoteShown = useRingNote({
+    isReady: due !== null && due.other === null && !due.isMoved,
+  });
   if (due === null) {
     return null;
   }
@@ -199,7 +203,7 @@ export const NoteUnderstood = ({ box }: Props) => {
             That hour has passed today, so it is {day === 'Tomorrow' ? 'tomorrow' : day}.
           </p>
         ) : null}
-        {pick === null && other === null && !isMoved ? (
+        {pick === null && isRingNoteShown ? (
           <p className="text-meta text-faint-foreground">Rings only while the app is open.</p>
         ) : null}
       </div>
