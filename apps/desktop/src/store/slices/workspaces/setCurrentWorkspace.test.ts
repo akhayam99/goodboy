@@ -38,10 +38,12 @@ vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
     getSetting: vi.fn(async () => null),
     listAgentsForSessions: vi.fn(async () => new Map()),
+    listAutoTreesToRecover: vi.fn(async () => []),
     listAgentSummariesForSessions: vi.fn(async () => []),
     listAgentOutputSummaries: vi.fn(async () => []),
     listDecidedNudgeEventsForSessions: vi.fn(async () => []),
     listOpenQuestionsForSessions: vi.fn(async () => []),
+    listSessionBranchMarks: vi.fn(async () => []),
     listExternalTasksForWorkspace: vi.fn(async () => []),
     listMountPullRequestLinks: vi.fn(async () => []),
     listProjectsForWorkspace: vi.fn(async () => h.projects),
@@ -76,6 +78,7 @@ vi.mock('../../../features/workflows/workflows', () => ({
   invokeWorkflowsForSession: vi.fn(async () => []),
 }));
 vi.mock('../sessions/reconcileSessionRuns', () => ({
+  isRunOwnedHere: vi.fn(() => false),
   reattachableTurn: vi.fn(() => null),
   reconcileLoadedAgent: vi.fn(),
   reconcileLoadedSessions: vi.fn(async ({ sessions }: ReconcileParams) => sessions),

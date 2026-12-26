@@ -7,13 +7,6 @@ export const LINE_PREFIX: Record<DiffHunkLine['kind'], string> = {
   context: ' ',
 };
 
-export const STATUS_LETTER: Record<FileDiffStatus, string> = {
-  added: 'A',
-  modified: 'M',
-  deleted: 'D',
-  renamed: 'R',
-};
-
 export const STATUS_WORD: Record<FileDiffStatus, string> = {
   added: 'Added',
   modified: 'Modified',
@@ -25,7 +18,7 @@ export const STATUS_TONE: Record<FileDiffStatus, Tone> = {
   added: 'success',
   modified: 'neutral',
   deleted: 'danger',
-  renamed: 'neutral',
+  renamed: 'merged',
 };
 
 export type SplitPath = {

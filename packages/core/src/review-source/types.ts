@@ -19,6 +19,7 @@ export type ReviewSourceCapabilities = Readonly<{
   canReopen: boolean;
   canCancelAutoMerge: boolean;
   canMergeWhenGreen: boolean;
+  canComment: boolean;
 }>;
 
 export type ReviewSourceThread = Readonly<{
@@ -74,6 +75,7 @@ const NO_PULL_REQUEST_WRITES = {
   canReopen: false,
   canCancelAutoMerge: false,
   canMergeWhenGreen: false,
+  canComment: false,
 } as const;
 
 export const REVIEW_SOURCE_CAPABILITIES = {
@@ -92,6 +94,7 @@ export const REVIEW_SOURCE_CAPABILITIES = {
     canReopen: true,
     canCancelAutoMerge: true,
     canMergeWhenGreen: true,
+    canComment: true,
   },
   gitlab: {
     canReply: true,
@@ -108,6 +111,7 @@ export const REVIEW_SOURCE_CAPABILITIES = {
     canReopen: true,
     canCancelAutoMerge: true,
     canMergeWhenGreen: false,
+    canComment: true,
   },
   bitbucket: {
     canReply: true,
@@ -124,6 +128,7 @@ export const REVIEW_SOURCE_CAPABILITIES = {
     canReopen: false,
     canCancelAutoMerge: false,
     canMergeWhenGreen: false,
+    canComment: true,
   },
   local: { canReply: false, canResolve: true, ...NO_PULL_REQUEST_WRITES },
 } as const satisfies Readonly<Record<ReviewSourceKind, ReviewSourceCapabilities>>;

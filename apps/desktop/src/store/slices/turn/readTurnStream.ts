@@ -302,6 +302,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       ...(confinedRole !== undefined && { confinedRole }),
       ...(ctx.input.deliveryId !== undefined && { deliveryId: ctx.input.deliveryId }),
       ...(ctx.hasAdmission && { hasAdmission: true }),
+      ...(ctx.isFolderWriter && { isFolderWriter: true }),
       ...((isolatedCopyPath !== null || isScribeTurn) && { blocksPush: true }),
       ...(isAutoChild && { isAutoChild: true }),
       ...(roleTools !== null && { roleTools }),

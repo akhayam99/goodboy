@@ -18,6 +18,7 @@ import {
 } from './keptBecause';
 import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import { leadHoldBlockOf } from '../storage/leadHoldBlockOf';
+import { ignoredFilesOf } from './ignoredFilesOf';
 import { isMountInUse } from './mountInUse';
 import { repoDeletesMergedBranches } from './repoDeletesMergedBranches';
 import { resolveAfterMergeRule } from './resolveAfterMergeRule';
@@ -117,7 +118,13 @@ export const runAfterMergeCleanup = (set: SetFn, get: GetFn) => {
       return ask(keptBecauseInUse({ branch }));
     }
     if (unmounted.kept) {
-      return ask(keptBecauseFolder({ branch, reason: unmounted.reason }));
+      const { reason } = unmounted;
+      const ignoredFiles = await ignoredFilesOf({
+        reason,
+        repoRoot: view.repoRoot,
+        path: view.worktreePath,
+      });
+      return ask(keptBecauseFolder({ branch, reason, ignoredFiles }));
     }
     const githubDeletes =
       rule === 'local-and-origin'

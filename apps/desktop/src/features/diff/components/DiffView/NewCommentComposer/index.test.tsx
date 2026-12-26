@@ -41,9 +41,15 @@ describe('NewCommentComposer', () => {
     const onClose = vi.fn();
     const { unmount } = render(
       <NewCommentComposer
-        label="Comment on line 40"
-        submitLabel="Add comment"
-        onSave={onSave}
+        comments={{
+          threads: [],
+          submitLabel: 'Add comment',
+          composerLabel: 'Comment',
+          allowFileLevel: true,
+          onSubmit: onSave,
+        }}
+        filePath="src/ledger.ts"
+        anchor={{ side: 'new', lineNumber: 40 }}
         onClose={onClose}
       />,
     );

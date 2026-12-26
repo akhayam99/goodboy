@@ -13,9 +13,10 @@ import { FIX_RUN_QUESTION_COPY } from './reviewFlowCopy';
 type Props = {
   readonly sessionId: SessionId;
   readonly row: ResolveQueueRow;
+  readonly isPlain?: boolean;
 };
 
-export const ResolverQuestionCard = ({ sessionId, row }: Props) => {
+export const ResolverQuestionCard = ({ sessionId, row, isPlain = false }: Props) => {
   const { threadId } = row.thread;
   const answerQuestions = useAppStore((s) => s.answerQuestions);
   const question = row.thread.question ?? null;
@@ -57,7 +58,7 @@ export const ResolverQuestionCard = ({ sessionId, row }: Props) => {
   };
 
   return (
-    <ResolverQuestionFrame threadId={threadId} question={question}>
+    <ResolverQuestionFrame threadId={threadId} question={question} isPlain={isPlain}>
       {options.length > 0 && (
         <div
           role="radiogroup"

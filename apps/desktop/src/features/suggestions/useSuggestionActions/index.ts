@@ -32,7 +32,7 @@ import { mergeSeriesAction } from './mergeSeriesAction';
 import { openPrActions } from './openPrActions';
 import { planReadyAction } from './planReadyAction';
 import { pushActions } from './pushActions';
-import { moveTrackerAction } from './moveTrackerAction';
+import { moveTrackerAction } from '../moveTrackerAction';
 import { askAgentAction } from './askAgentAction';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
 import { typedCommandOf } from '../../terminal/typedCommandOf';

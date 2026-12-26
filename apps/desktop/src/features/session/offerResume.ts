@@ -5,6 +5,8 @@ import type { AppStore } from '../../store/store';
 
 export type ResumeState = Pick<AppStore, 'undoable' | 'continueStoppedAgent' | 'agentTurnState'>;
 
+const WENT_ON_MESSAGE = 'It already went on, so there was nothing to continue.';
+
 type Params = {
   readonly getState: () => ResumeState;
   readonly sessionId: SessionId;
@@ -54,6 +56,7 @@ export const offerResume = ({
     message,
     showToast,
     actionLabel: NAMES.continue,
+    conflictMessage: WENT_ON_MESSAGE,
     doneMessage: agentIds.length === 1 ? 'Continued.' : `Continued ${agentIds.length} agents.`,
     isCurrent: () => [...remaining].some((agentId) => isStillStopped({ agentId })),
     undo: async () => {

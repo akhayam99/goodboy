@@ -139,7 +139,7 @@ Ports has no row (`home: 'menu'` in `destinations.ts`).
   belongs to, so the voice can say Board while a session is open.
 - **Two marks** (`useDoorSignals`, chosen by `railMarkOf`): the needs-you count on
   the Board, as a warning count, and a dot on Tasks for new tasks. The reasons go in
-  the accessible name: "Board, 2 sessions need you: Checks failing, 1 question for
+  the accessible name: "Board, 2 sessions need you: Checks failed, 1 question for
   you" (`doorSignalOf`). Running terminals and browser tabs count on the right rail.
 - **One count of sessions that need you.** The Board count reads
   `useWorkspaceAttention` over every session of the

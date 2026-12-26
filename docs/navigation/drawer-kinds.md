@@ -17,7 +17,7 @@
 `DrawerHost` hands a report or a wireframe to `ArtifactReadingDrawer`, with **Open
 full page** as its one header action. Opening another artifact replaces it; a deleted one opens the gone state (`GoneObject`) with Close.
 
-A pull request opens its **Conversation** tab from every entrance; only a search
+A pull request opens its **Pull request** tab from every entrance; only a search
 hit on a comment opens **Comments**. Labels name the place: **Open in Context**,
 **Open in Runs**, **Open activity**, **Open pull request**. When Search opens an
 artifact in the panel, find in view (`startViewFind`, `scope: 'panel'`) reads the

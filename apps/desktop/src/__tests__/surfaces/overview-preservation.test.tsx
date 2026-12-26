@@ -168,10 +168,10 @@ describe('Overview capabilities from the session Overview', () => {
     expect(decide.closest('[data-needs-you-rows]')).toBeNull();
   });
 
-  it('offers Restore branch on the row of a deleted branch and Unmount in its menu', async () => {
+  it('offers Reopen branch on the row of a deleted branch and Unmount in its menu', async () => {
     await mountScene({ name: 'c05-overview-notices' });
 
-    const restore = branches().getByRole('button', { name: /^Restore branch / });
+    const restore = branches().getByRole('button', { name: /^Reopen branch / });
     const row = present({
       value: restore.closest<HTMLElement>('[data-branch-row]'),
       what: 'the row',

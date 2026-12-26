@@ -14,6 +14,7 @@ import type {
   ResolveUncapturedWork,
   SessionId,
 } from '@goodboy/types';
+import type { CandidateLanding } from '../../../features/worktree/candidateLandings';
 import type { ThreadGitFacts } from './threadGitState';
 
 export type ResolveCandidateWithItems = Readonly<{
@@ -22,6 +23,7 @@ export type ResolveCandidateWithItems = Readonly<{
   isNotApplied?: boolean;
   notAppliedWhy?: 'moved' | 'changed';
   isInWorkingTree?: boolean;
+  undo?: CandidateLanding;
 }>;
 
 export type ThreadRecheck = Readonly<{

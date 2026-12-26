@@ -58,10 +58,6 @@ export const LOCAL_SHORTCUTS = {
   'review.up': { file: REVIEW_FLOW, mentions: 'review.up' },
   'review.select': { file: REVIEW_FLOW, mentions: 'review.select' },
   'review.selectAll': { file: REVIEW_FLOW, mentions: 'review.selectAll' },
-  'review.accept': { file: REVIEW_FLOW, mentions: 'review.accept' },
   'review.edit': { file: REVIEW_FLOW, mentions: 'review.edit' },
-  'review.reply': { file: REVIEW_FLOW, mentions: 'review.reply' },
   'review.skip': { file: REVIEW_FLOW, mentions: 'review.skip' },
-  'review.undo': { file: REVIEW_FLOW, mentions: 'review.undo' },
-  'review.fix': { file: REVIEW_FLOW, mentions: 'review.fix' },
 } as const satisfies Partial<Record<ShortcutId, LocalReader>>;

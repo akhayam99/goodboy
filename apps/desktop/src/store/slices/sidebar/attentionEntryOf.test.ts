@@ -25,7 +25,7 @@ describe('attentionEntryOf', () => {
     expect(entry).toEqual({
       count: 2,
       tone: 'danger',
-      reasonWords: ["1 comment didn't go out", '1 question for you', 'Checks failing'],
+      reasonWords: ["1 comment didn't go out", '1 question for you', 'Checks failed'],
     });
   });
 

@@ -14,7 +14,6 @@ export type FileThreads = {
   readonly onFile: ReadonlyArray<DiffThread>;
   readonly outdated: ReadonlyArray<DiffThread>;
   readonly commentedSpots: ReadonlySet<string>;
-  readonly openCount: number;
 };
 
 type AnchorParams = {
@@ -55,6 +54,5 @@ export const useFileThreads = ({ threads, hunks, isBodyLoaded }: Params): FileTh
       onFile: placed.onFile,
       outdated: placed.outdated.map((thread) => ({ ...thread, isOutdated: true })),
       commentedSpots,
-      openCount: threads.filter((thread) => !thread.isResolved).length,
     };
   }, [hunks, isBodyLoaded, threads]);

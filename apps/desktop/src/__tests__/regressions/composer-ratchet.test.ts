@@ -56,12 +56,15 @@ const NOT_AGENT: Readonly<Record<string, string>> = {
     'a review on GitHub, read by people',
   'features/branch/components/PullRequestTab/PullRequestDescription.tsx':
     'the pull request body, read by people',
+  'features/branch/components/PullRequestTab/Conversation/ConversationBox.tsx':
+    'a comment on the pull request, read by people',
   'features/integrations/components/CreateReviewForm/ReviewTextCard.tsx':
     'the pull request body, read by people',
   'features/chat/components/ChatView/SlackDraftCard.tsx': 'a Slack reply, read by people',
   'features/resolve/components/ReviewFlow/CommentRunOutcome.tsx':
     'the reply a comment run posts on the host, read by people',
   'features/history/components/CommitsHistory/RewordEditor.tsx': 'a commit message',
+  'features/diff/components/CommitPanel/index.tsx': 'a commit message',
   'features/scripts/components/ScriptEditor/index.tsx': 'a shell script',
   'features/mail/components/MailReader/MailDock/MailDockDraft.tsx': 'a mail draft, read by people',
   'features/meetings/components/MeetingNoteForm.tsx': 'a note kept on a meeting, read by you',

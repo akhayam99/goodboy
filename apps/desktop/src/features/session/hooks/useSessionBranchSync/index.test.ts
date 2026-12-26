@@ -139,7 +139,7 @@ describe('useSessionBranchSync', () => {
 
     await waitFor(() =>
       expect(readOnlyOnline({ mountId: mount.mountId, branch: RENAMED })).toEqual([
-        { sha: '7c41e0a9b8c7', subject: 'Round the ledger totals' },
+        { sha: '7c41e0a9b8c7', subject: 'Round the ledger totals', author: 'Northwind' },
       ]),
     );
   });

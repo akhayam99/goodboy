@@ -19,6 +19,7 @@ import { LazyNewWorkspaceForm } from '../../../../shared/components/NewWorkspace
 import { SetupLine } from '../../../onboarding/SetupLine';
 import { useIsMainWindow } from '../../useIsMainWindow';
 import { BlockedBoard } from './BlockedBoard';
+import { blockedCopyOf } from './BlockedBoard/blockedCopyOf';
 import { BoardFactsFrame } from './BoardFactsFrame';
 import { BoardSkeleton } from './BoardSkeleton';
 import { BoardEmpty } from './BoardEmpty';
@@ -74,8 +75,12 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
   );
   useArchivedSessionsLoad({ workspaceId, isReady: boardReady });
 
-  const { byStage, infos } = useBoardByStage({ workspaceId, groups, sessions });
-  const { cards: needsYouCards } = useNeedsYou({ sessions, infos });
+  const { byStage, infos, unplaced } = useBoardByStage({ workspaceId, groups, sessions });
+  const placed = useMemo(
+    () => sessions.filter((session) => !unplaced.has(session.id)),
+    [sessions, unplaced],
+  );
+  const { cards: needsYouCards } = useNeedsYou({ sessions: placed, infos });
   const dueReminders = useDueReminders({});
   const stripIds = useMemo(
     () => new Set<string>(needsYouCards.map((card) => card.sessionId)),
@@ -84,10 +89,12 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
 
   const boardSessions = useMemo(
     () => [
-      ...BOARD_STAGES.flatMap((stage) => [...(byStage.get(stage) ?? EMPTY_ARRAY)]),
+      ...BOARD_STAGES.flatMap((stage) =>
+        (byStage.get(stage) ?? EMPTY_ARRAY).filter((session) => !unplaced.has(session.id)),
+      ),
       ...projectArchived,
     ],
-    [byStage, projectArchived],
+    [byStage, projectArchived, unplaced],
   );
   const selection = useBoardSelection({ sessions: boardSessions });
   const { selectedIds } = selection;
@@ -124,27 +131,8 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
   const hasUsableProject =
     workspaceProjects.some((project) => project.kind === 'folder') ||
     projectGitStatuses.some(({ status }) => status?.state === 'ready');
-  const areAllRepoProjectsMissing =
-    projectGitStatuses.length > 0 &&
-    projectGitStatuses.every(({ status }) => status?.state === 'missing');
   const statusesPending = projectGitStatuses.some(({ status }) => status === null);
-  const blockedReason = !hasProjects
-    ? 'Add a folder first'
-    : statusesPending
-      ? 'Reading git status'
-      : areAllRepoProjectsMissing
-        ? 'The folder is unreachable'
-        : 'This folder needs a git repository with one commit first';
-  const unreachableDescription =
-    projectGitStatuses.length === 1
-      ? 'Relink this folder in workspace settings.'
-      : 'Relink these folders in workspace settings.';
-  const hasUnbornRepo = projectGitStatuses.some(({ status }) => status?.state === 'unborn');
-  const blockedDescription = areAllRepoProjectsMissing
-    ? unreachableDescription
-    : hasUnbornRepo
-      ? 'Sessions branch from the latest commit, and this repository has none yet.'
-      : 'Sessions branch from the latest commit. Add another folder in workspace settings, or track this one with git there.';
+  const blockedCopy = blockedCopyOf({ entries: projectGitStatuses });
   const boardShownIds = new Set<string>(
     groups.flatMap((group) => group.sessions.map((session) => session.id)),
   );
@@ -193,8 +181,8 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
           {!pending && hasProjects && empty && !hasUsableProject && !statusesPending && (
             <BlockedBoard
               entries={projectGitStatuses}
-              title={blockedReason}
-              description={blockedDescription}
+              title={blockedCopy.title}
+              description={blockedCopy.description}
             />
           )}
 
@@ -203,6 +191,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
               <BoardLanes
                 layout={layout}
                 byStage={byStage}
+                unplaced={unplaced}
                 archived={projectArchived}
                 needsYou={
                   <>

@@ -9,7 +9,7 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../../store/storyHarness')).dbLibModuleMock(),
 );
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import * as goodboyDb from '@goodboy/db';
 import {
   brandId,
@@ -36,6 +36,7 @@ import {
   FIXTURE_ROOT,
   FIXTURE_SESSION,
 } from '../../auto/testing/autoViewFixtures';
+import { registerTreeStopPort } from '../../auto/treeStopPort';
 import { bumpSendSequence } from '../../companion/actions/sendSequence';
 import type { PlanInputStep } from '../plan';
 import { modelEntries } from '../resolve/entries/modelEntries';
@@ -264,7 +265,7 @@ describe('lead.stop', () => {
 
   it('lead.stop then undo continues the live Lead of that session only', async () => {
     const continueStoppedAgent = vi.fn(async () => undefined);
-    const cancelTurnConfirmed = vi.fn(async () => {
+    const stopTree = vi.fn(async () => {
       store.setState({
         agentTurnState: {},
         sessionPhaseRuns: {
@@ -274,11 +275,12 @@ describe('lead.stop', () => {
           ],
         },
       });
-      return { outcome: 'exited' as const, exitedAt: AT };
+      return 'stopped' as const;
     });
+    registerTreeStopPort({ port: stopTree });
+    onTestFinished(() => registerTreeStopPort({ port: null }));
     store.setState({
       autoTreeViews: { [session.id]: twoTrees() },
-      cancelTurnConfirmed,
       continueStoppedAgent,
       agentTurnState: { [LIVE_ROOT]: { kind: 'running', runId: RUN, startedAt: AT } },
     });
@@ -288,9 +290,9 @@ describe('lead.stop', () => {
       ports: kit.ports,
       steps: [{ commandId: 'lead.stop', args: { session: session.id } }],
     });
-    expect(cancelTurnConfirmed).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: session.id, agentId: LIVE_ROOT }),
-    );
+    expect(stopTree).toHaveBeenCalledWith({
+      treeId: twoTrees().find((view) => view.tree.rootAgentId === LIVE_ROOT)?.tree.id,
+    });
     const entryId = voiceTurnListOf({ state: store.getState() })[0]?.id ?? '';
 
     const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });

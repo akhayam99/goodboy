@@ -16,6 +16,7 @@ type Props = {
   readonly mountPath: string | null;
   readonly branch: string | null;
   readonly step: BranchNextStep;
+  readonly hasHeadStep?: boolean;
   readonly configuredBase: string | null;
   readonly commits: ReadonlyArray<BranchCommit>;
   readonly conflictFiles: ReadonlyArray<string>;
@@ -33,6 +34,7 @@ export const BranchStartPage = ({
   mountPath,
   branch,
   step,
+  hasHeadStep = false,
   configuredBase,
   commits,
   conflictFiles,
@@ -70,7 +72,7 @@ export const BranchStartPage = ({
         mountPath={mountPath}
         prefill={prefill}
         defaultBase={configuredBase ?? ''}
-        submitVariant={step.submit === 'secondary' ? 'secondary' : 'primary'}
+        submitVariant={hasHeadStep ? 'secondary' : 'primary'}
         isRepoMissing={false}
         isConnected={isConnected}
         onConnected={onConnected}

@@ -4,7 +4,6 @@ import { HeaderScene } from './diffFileActions/HeaderScene';
 
 export const U25_B_DIFF_FILE_ACTIONS_SCENES = {
   'file-actions-header': HeaderScene,
-  'file-whole-drawer-unified': () => <DrawerScene isSplit={false} />,
-  'file-whole-drawer-split': () => <DrawerScene isSplit />,
+  'file-whole-drawer-unified': DrawerScene,
   'filter-files-focused': FilterScene,
 };

@@ -89,6 +89,16 @@ describe('mapMrToPullRequestState', () => {
   });
 
   it.each([
+    [{ detailedMergeStatus: 'discussions_not_resolved' }, true],
+    [{ detailedMergeStatus: 'ci_still_running', hasResolvedBlockingDiscussions: false }, true],
+    [{ hasResolvedBlockingDiscussions: false }, true],
+    [{ detailedMergeStatus: 'mergeable', hasResolvedBlockingDiscussions: true }, false],
+    [{}, false],
+  ])('reads %j as held by its threads %s', (patch, isHeld) => {
+    expect(mapMrToPullRequestState({ mr: { ...MR, ...patch } })?.isHeldByThreads).toBe(isHeld);
+  });
+
+  it.each([
     [{ hasConflicts: true, mergeStatus: 'can_be_merged' as const }, false],
     [{ hasConflicts: false, mergeStatus: 'checking' as const }, null],
     [{ hasConflicts: false, mergeStatus: 'unchecked' as const }, null],

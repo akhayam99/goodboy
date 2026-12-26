@@ -4,6 +4,7 @@ import { NEEDS_RUN_COPY } from '../../resolve/needsRunCopy';
 import { remoteActionLabel } from '../../resolve/reviewRemote';
 import type { ReviewCommentState } from '../../resolve/reviewCommentState';
 import { requestReview } from '../../review/reviewRequest';
+import { startCommentFix } from './startCommentFix';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { agentPlace } from '../../../store/slices/navigation/place';
 import type { ObjectKindDefinition, ReviewCommentActionTarget } from '../types';
@@ -103,12 +104,8 @@ export const REVIEW_COMMENT_RUN_ACTIONS: ObjectKindDefinition<
       facts.state === 'new' &&
       (isFree({ facts }) || (isRunFinished({ facts }) && !hasOverlay({ facts }))),
     slot: ({ facts }) => (isRunFirst({ facts }) || isRunFinished({ facts }) ? 'menu' : 'primary'),
-    run: ({ facts, env }) =>
-      requestReview({
-        getState: env.getState,
-        sessionId: facts.sessionId,
-        request: { kind: 'fix', threadIds: [facts.threadId] },
-      }),
+    pendingLabel: () => 'Starting',
+    run: startCommentFix,
   },
   {
     id: 'reviewComment.addToRun',

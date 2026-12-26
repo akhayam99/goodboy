@@ -41,6 +41,7 @@ mod fake_cli;
 mod figma_reach;
 mod file_versions;
 mod folder_git;
+mod folder_runs;
 mod folder_signals;
 mod frame_protocol;
 mod gh_allowlist;
@@ -615,6 +616,15 @@ pub fn run() {
             worktree::worktree_diff_file,
             worktree::worktree_diff_files,
             worktree::worktree_file_sides,
+            worktree::worktree_save_viewed,
+            worktree::worktree_uncommitted_files,
+            worktree::worktree_commit_files,
+            worktree::worktree_undo_commit,
+            worktree::worktree_undo_candidate,
+            worktree::worktree_candidate_landings,
+            worktree::worktree_restore_file,
+            worktree::worktree_put_back_file,
+            worktree::worktree_diff_since_viewed,
             worktree::worktree_grep_word,
             worktree::worktree_changed_files,
             worktree::worktree_setup_proposal,

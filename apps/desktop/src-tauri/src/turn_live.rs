@@ -10,7 +10,7 @@ use crate::util::lock_or_recover;
 pub const LIVE_FUNCTION: &str = "turn_is_live";
 
 #[derive(Default, Clone)]
-pub struct SpawningRuns(Arc<Mutex<HashSet<String>>>);
+pub struct SpawningRuns(Arc<Mutex<HashSet<String>>>, Arc<Mutex<HashSet<String>>>);
 
 pub struct SpawningGuard {
     runs: SpawningRuns,
@@ -20,10 +20,24 @@ pub struct SpawningGuard {
 impl Drop for SpawningGuard {
     fn drop(&mut self) {
         lock_or_recover(&self.runs.0).remove(&self.run_id);
+        lock_or_recover(&self.runs.1).remove(&self.run_id);
     }
 }
 
 impl SpawningRuns {
+    pub fn stop(&self, run_id: &str) -> bool {
+        let spawning = lock_or_recover(&self.0);
+        if !spawning.contains(run_id) {
+            return false;
+        }
+        lock_or_recover(&self.1).insert(run_id.to_string());
+        true
+    }
+
+    pub fn is_stopped(&self, run_id: &str) -> bool {
+        lock_or_recover(&self.1).contains(run_id)
+    }
+
     pub fn hold(&self, run_id: &str) -> SpawningGuard {
         lock_or_recover(&self.0).insert(run_id.to_string());
         SpawningGuard {

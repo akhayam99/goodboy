@@ -205,6 +205,41 @@ describe('parseCapture italian', () => {
     });
   });
 
+  it.each([
+    ['send the invoices on 4th February', 'send the invoices'],
+    ['send the invoices in the 4th February', 'send the invoices'],
+    ['send the invoices on the 4th of February', 'send the invoices'],
+    ['send the invoices by Feb 4', 'send the invoices'],
+    ['manda le fatture il 4 febbraio', 'manda le fatture'],
+    ['entro il quattro febbraio manda le fatture', 'manda le fatture'],
+  ])('reads the day and the month in "%s"', (text, left) => {
+    const result = parse({ text });
+    expect(result.text).toBe(left);
+    expect(result.isDueDefaulted).toBe(false);
+    expect(result.dueAt).toBe(new Date(2027, 1, 4, 9, 0).getTime());
+  });
+
+  it('keeps a date still ahead in this year, a given year and a given hour', () => {
+    expect(parse({ text: 'demo il 20 dicembre alle 15:30' }).dueAt).toBe(
+      at({ day: 20, hour: 15, minute: 30 }),
+    );
+    expect(parse({ text: 'demo 1 marzo 2028' }).dueAt).toBe(new Date(2028, 2, 1, 9, 0).getTime());
+    expect(parse({ text: 'demo on 29 February' }).dueAt).toBe(
+      new Date(2028, 1, 29, 9, 0).getTime(),
+    );
+  });
+
+  it('puts a date that is today at the next hour', () => {
+    expect(parse({ text: 'demo on December 2nd' }).dueAt).toBe(at({ day: 2, hour: 12 }));
+  });
+
+  it('leaves a day that does not exist and the verb "may" in the text', () => {
+    expect(parse({ text: 'demo on 31 February' }).dueAt).toBeNull();
+    expect(parse({ text: 'we may 5x the retries' }).dueAt).toBeNull();
+    expect(parse({ text: 'this may 5 times fail' }).dueAt).toBeNull();
+    expect(parse({ text: 'review 4 may' }).kind).toBe('reminder');
+  });
+
   it('reads weekdays with and without the accent and with "prossimo"', () => {
     expect(parse({ text: 'venerdì demo' }).dueAt).toBe(at({ day: 4, hour: 9 }));
     expect(parse({ text: 'venerdi demo' }).dueAt).toBe(at({ day: 4, hour: 9 }));

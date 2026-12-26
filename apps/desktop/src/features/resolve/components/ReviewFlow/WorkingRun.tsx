@@ -11,7 +11,7 @@ import { attributionOf } from '../../../chat/utils/attributionOf';
 import { useReadyFixFirst } from '../../hooks/useReadyFixFirst';
 import { LANE_QUEUED_SENTENCE } from '../../laneCopy';
 import { FIX_RUN_THREAD_COPY } from '../../reviewFlowCopy';
-import { ReadyFixFirst } from './ReadyFixFirst';
+import { FixBeforeLine } from '../../FixBeforeLine';
 
 type Props = {
   readonly attempt: ResolveAttempt;
@@ -42,7 +42,7 @@ export const WorkingRun = ({ attempt }: Props) => {
   const since = attempt.startedAt ?? attempt.createdAt;
   const elapsed = formatDuration({ durationMs: Math.max(0, now - since) });
   if (readyThreadId !== null) {
-    return <ReadyFixFirst sessionId={attempt.sessionId} threadId={readyThreadId} />;
+    return <FixBeforeLine sessionId={attempt.sessionId} threadId={readyThreadId} />;
   }
   return (
     <div

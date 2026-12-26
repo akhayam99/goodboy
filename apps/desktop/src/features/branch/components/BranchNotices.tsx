@@ -1,3 +1,4 @@
+import { Notice } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { ActionConfirmPanel } from '../../actions/components/ActionControls/ActionConfirmPanel';
 import { ActionStatusLine } from '../../actions/components/ActionControls/ActionStatusLine';
@@ -18,6 +19,8 @@ type Props = {
   readonly isStepHidden: boolean;
   readonly isSetupOfferShown: boolean;
 };
+
+const TOLD_BY_THE_HEAD = ['pullRequest.mergeWhenGreen', 'pullRequest.cancelAutoMerge'];
 
 export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferShown }: Props) => {
   const isPushNext = !isStepHidden && controls.primary?.actionId === 'diff.push';
@@ -43,6 +46,15 @@ export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferS
       {pushFailure === null && activeMountId !== null && (
         <PushFixStatus sessionId={sessionId} mountId={activeMountId} />
       )}
+      {controls.fixError !== null && (
+        <Notice
+          tone="danger"
+          placement="inline"
+          role="alert"
+          title="Couldn't start the fix"
+          body={controls.fixError}
+        />
+      )}
       <ActionStatusLine
         controls={controls.diffControls}
         shownIds={shownIds}
@@ -54,6 +66,7 @@ export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferS
         controls={controls.pullRequestControls}
         shownIds={shownIds}
         showReasons={false}
+        toldElsewhereIds={TOLD_BY_THE_HEAD}
       />
       <ActionConfirmPanel controls={controls.pullRequestControls} />
       <ActionStatusLine

@@ -21,6 +21,20 @@ type ChangeTargetParams = Readonly<{
   target: string;
 }>;
 
+export type PullRequestComment = Readonly<{
+  id: string;
+  replyTo: string;
+  author: PullRequestPerson;
+  body: string;
+  createdAt: string;
+  url: string | null;
+}>;
+
+export type WriteCommentParams = Readonly<{
+  body: string;
+  replyTo: string | null;
+}>;
+
 export type PullRequestPort = Readonly<{
   nouns: PullRequestNouns;
   read: () => Promise<PullRequestView>;
@@ -30,6 +44,8 @@ export type PullRequestPort = Readonly<{
     readonly query: string;
   }) => Promise<ReadonlyArray<PullRequestPerson>>;
   requestReviewers: (params: { readonly logins: ReadonlyArray<string> }) => Promise<void>;
+  listComments: () => Promise<ReadonlyArray<PullRequestComment>>;
+  comment: (params: WriteCommentParams) => Promise<{ readonly id: string }>;
   listTargets: () => Promise<RequestTargets>;
   changeTarget: (params: ChangeTargetParams) => Promise<void>;
   setDraft: (params: { readonly isDraft: boolean }) => Promise<void>;
@@ -122,4 +138,5 @@ export const PULL_REQUEST_CAPABILITY_METHODS = {
   canReopen: 'reopen',
   canCancelAutoMerge: 'cancelAutoMerge',
   canMergeWhenGreen: 'mergeWhenGreen',
+  canComment: 'comment',
 } as const satisfies Readonly<Record<PullRequestCapability, keyof PullRequestPort>>;

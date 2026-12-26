@@ -138,13 +138,13 @@ activity`), Fix in warning when waiting questions grew (`Question waiting`). Arr
   transcript** on a failure.
 - The Needs you row for the pull request calls `openReview` with `{ kind: 'threads',
 mountId, threadIds: [first comment that waits on you] }`. A `threads` destination
-  needs no mount or pull request: Review focuses the set's first thread, and the set
+  needs no mount or pull request: Comments focuses the set's first thread, and the set
   stays in `reviewSelections[sessionId]`.
 - `{ kind: 'notes', threadIds }` lands on the first note (`noteLandingPlace`): the
   Changes card, scrolled to it, without a pull request; its thread in Comments with
   one. No drawer opens.
-- Back, or Up when Review is below, returns to Review with that comment focused; Up
-  from a page reached otherwise opens Review on it. No return pills: the Diff and a
+- Back, or Up when Comments is below, returns to Comments with that comment focused; Up
+  from a page reached otherwise opens Comments on it. No return pills: the Diff and a
   fix run transcript come back through Back.
 
 ## One function per number
@@ -153,11 +153,11 @@ mountId, threadIds: [first comment that waits on you] }`. A `threads` destinatio
   one left open on the host included; `need you` the asking, proposed, failed and
   fixable ones.
 - **The Comments tab count** is those two over every branch thread, notes included,
-  read by `pullRequestThreadCountsOf`, which the merge box reads too; until the queue
+  read by `pullRequestThreadCountsOf`, which the list reads too; until the queue
   loads both show the unresolved host thread heads. Its open count is the switch's
   `Open` under `All`; under `Notes` or `On GitHub` the switch counts that source while
   the tab keeps every branch thread.
-- **The pull request page** counts the `On GitHub` source (the merge box, the
+- **The pull request page** counts the `On GitHub` source (the list, the
   Activity line, the review apps;
   [branch-conversation.md](branch-conversation.md#the-activity)).
 - `commentsCountOf` counts the same open threads for the merge label and actions,

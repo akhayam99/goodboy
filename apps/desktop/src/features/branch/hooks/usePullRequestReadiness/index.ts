@@ -19,6 +19,7 @@ import {
   sessionMergeFacts,
   type PullRequestFacts,
 } from '../../../actions/kinds/pullRequestFacts';
+import { commentsReadOf } from './commentsReadOf';
 import { requestReviewersOf } from '../../../actions/kinds/requestReviewersOf';
 import { reviewCounts } from '../../../resolve/reviewCounts';
 import { evaluatePrMergeReadiness, type PrMergeReadiness } from '../../../review/prMergeReadiness';
@@ -60,6 +61,13 @@ export const usePullRequestReadiness = ({
         ?.projectId ?? null,
   );
   const viewer = useAppStore((state) => pullRequestViewerOf({ host, state }));
+  const commentsRead = useAppStore((state) =>
+    commentsReadOf({
+      threads: state.sessionResolveThreads?.[sessionId],
+      host,
+      github: branchGithubOf({ state, sessionId, mountId }),
+    }),
+  );
   const { unread } = useUnreadThreads({ sessionId, mountId });
   const prNumber = github?.pr?.number ?? null;
   const view = useAppStore(
@@ -75,6 +83,7 @@ export const usePullRequestReadiness = ({
       mergeView: view,
       isRebaseStopOpen,
       unpushed,
+      commentsRead,
     });
     const detail = github?.detail ?? null;
     const reviewers =
@@ -91,6 +100,7 @@ export const usePullRequestReadiness = ({
   }, [
     github,
     host,
+    commentsRead,
     isRebaseStopOpen,
     prNumber,
     projectId,

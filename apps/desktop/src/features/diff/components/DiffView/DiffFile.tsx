@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefCallback,
 } from 'react';
-import { Button, cn, EmptyState, ScrollFade } from '@goodboy/ui';
+import { Button, cn, EmptyState } from '@goodboy/ui';
 import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
 import type { DiffCommentAnchor, DiffCommentSide, FileDiff } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
@@ -17,27 +17,42 @@ import { useDiffTokens } from '../../hooks/useDiffTokens';
 import { useRevealInFile } from '../../hooks/useRevealInFile';
 import { useVisibleLines } from '../../hooks/useVisibleLines';
 import { bodyEstimatePx } from '../../lib/bodyEstimatePx';
+import { isWaitingThread } from '../../lib/isWaitingThread';
 import { isGeneratedPath } from '../../lib/fileStatus';
-import { lineText } from '../../lib/lineText';
 import { BodyNotice } from './BodyNotice';
 import { NewCommentComposer } from './NewCommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
 import { CommentThread } from './CommentThread';
-import { scrollWidthScope } from '../../lib/scrollWidthScope';
+import { openInEditorHereOf } from '../../lib/openInEditorHereOf';
+import type { ViewedState } from '../../lib/reviewedFiles';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
+import { OutdatedThreads } from './OutdatedThreads';
+import { SinceNote } from './SinceNote';
+import { isSpotReveal } from '../../lib/isSpotReveal';
+import { useSinceViewed } from '../../hooks/useSinceViewed';
+import { useExpandWhole } from '../../hooks/useExpandWhole';
+import { useTokenHunks } from '../../hooks/useTokenHunks';
 import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
-import type { DiffComments, DiffFileActions, DiffReveal, DiffThread, DiffViewed } from './types';
+import type {
+  DiffComments,
+  DiffFileActions,
+  DiffReveal,
+  DiffThread,
+  DiffViewed,
+  SinceMark,
+} from './types';
 
 type Props = {
   readonly file: FileDiff;
   readonly loadFileSides: FileSidesLoader | null;
   readonly registerExpandAll: ((path: string, expand: (() => Promise<void>) | null) => void) | null;
   readonly layout: DiffLayoutMode;
-  readonly wrap: boolean;
   readonly threads: ReadonlyArray<DiffThread>;
   readonly comments: DiffComments | null;
-  readonly viewed: DiffViewed | null;
+  readonly viewedState: ViewedState | null;
+  readonly since: SinceMark | null;
+  readonly onToggleViewed: DiffViewed['onToggle'] | null;
   readonly fileActions: DiffFileActions | null;
   readonly registerRef: RefCallback<HTMLElement>;
   readonly isVisible: boolean;
@@ -50,20 +65,16 @@ type Props = {
   readonly onRevealed: () => void;
 };
 
-const rangeLabel = (anchor: DiffCommentAnchor): string =>
-  anchor.endLineNumber && anchor.endLineNumber !== anchor.lineNumber
-    ? `lines ${anchor.lineNumber} to ${anchor.endLineNumber}`
-    : `line ${anchor.lineNumber}`;
-
 const DiffFileView = ({
-  file,
+  file: whole,
   loadFileSides,
   registerExpandAll,
   layout,
-  wrap,
   threads,
   comments,
-  viewed,
+  viewedState: savedViewedState,
+  since,
+  onToggleViewed,
   fileActions,
   registerRef,
   isVisible,
@@ -76,30 +87,10 @@ const DiffFileView = ({
   onRevealed,
 }: Props) => {
   const isBodyLoaded = bodyState === 'loaded';
-  const context = useFileSides({ file, load: isBodyLoaded ? loadFileSides : null });
-  const tokenHunks = useMemo(() => {
-    if (context.gaps.length === 0) {
-      return file.hunks;
-    }
-    return context.gaps.flatMap((gap) => {
-      const contextHunk = {
-        header: '',
-        oldStart: gap.oldStart,
-        newStart: gap.newStart,
-        oldLines: 0,
-        newLines: 0,
-        lines: [...gap.before, ...gap.after],
-      };
-      const hunk = file.hunks[gap.index];
-      if (hunk === undefined) {
-        return [contextHunk];
-      }
-      return [contextHunk, hunk];
-    });
-  }, [context.gaps, file.hunks]);
-  const viewedState = isReadOnly ? null : (viewed?.stateOf(file) ?? null);
-  const isHeavy = file.binary || isGeneratedPath(file.path);
-  const isMarked = viewedState === 'viewed' || viewedState === 'checking';
+  const viewedState = isReadOnly ? null : savedViewedState;
+  const isHeavy = whole.binary || isGeneratedPath(whole.path);
+  const isHeldOpen = threads.some((thread) => isWaitingThread({ thread }));
+  const isMarked = !isHeldOpen && (viewedState === 'viewed' || viewedState === 'checking');
   const [collapsed, setCollapsed] = useState(isMarked || isHeavy);
   const wasMarked = useRef(isMarked);
   useEffect(() => {
@@ -108,7 +99,18 @@ const DiffFileView = ({
       setCollapsed(isMarked);
     }
   }, [isMarked]);
+  const sinceView = useSinceViewed({
+    file: whole,
+    mark: viewedState === 'stale' && isBodyLoaded ? since : null,
+    isShown: isVisible && !collapsed,
+    isWholeAsked: reveal !== null && isSpotReveal({ reveal }),
+  });
+  const isSince = sinceView.kind === 'since';
+  const file = sinceView.shown;
+  const context = useFileSides({ file, load: isBodyLoaded && !isSince ? loadFileSides : null });
+  const tokenHunks = useTokenHunks({ file, gaps: context.gaps });
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [keyRange, setKeyRange] = useState<Drag | null>(null);
   const [composer, setComposer] = useState<Composer | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const setSection = useCallback(
@@ -127,7 +129,7 @@ const DiffFileView = ({
   };
   const closeFile = (): void => {
     setComposer(null);
-    focusIn('[data-file-comment-trigger]');
+    focusIn('[data-slot="diff-file-header"] button');
   };
   useRevealInFile({
     sectionRef,
@@ -151,11 +153,20 @@ const DiffFileView = ({
   });
 
   const canComment = comments !== null && !isReadOnly;
-  const { onLines, onFile, outdated, commentedSpots, openCount } = useFileThreads({
+  const { onLines, onFile, outdated, commentedSpots } = useFileThreads({
     threads,
     hunks: tokenHunks,
     isBodyLoaded,
   });
+
+  const openOn = useCallback(({ side, start, end }: Drag): void => {
+    const lo = Math.min(start, end);
+    const hi = Math.max(start, end);
+    setComposer({
+      kind: 'line',
+      anchor: { side, lineNumber: lo, ...(hi > lo ? { endLineNumber: hi } : {}) },
+    });
+  }, []);
 
   useEffect(() => {
     if (drag === null) {
@@ -166,20 +177,20 @@ const DiffFileView = ({
       if (current === null) {
         return;
       }
-      const lo = Math.min(current.start, current.end);
-      const hi = Math.max(current.start, current.end);
-      setComposer({
-        kind: 'line',
-        anchor: { side: current.side, lineNumber: lo, ...(hi > lo ? { endLineNumber: hi } : {}) },
-      });
+      openOn(current);
       setDrag(null);
     };
     window.addEventListener('pointerup', onUp);
     return () => window.removeEventListener('pointerup', onUp);
-  }, [drag]);
+  }, [drag, openOn]);
 
-  const selection: LineSelection | null = drag
-    ? { side: drag.side, lo: Math.min(drag.start, drag.end), hi: Math.max(drag.start, drag.end) }
+  const marked = drag ?? keyRange;
+  const selection: LineSelection | null = marked
+    ? {
+        side: marked.side,
+        lo: Math.min(marked.start, marked.end),
+        hi: Math.max(marked.start, marked.end),
+      }
     : composer?.kind === 'line'
       ? {
           side: composer.anchor.side,
@@ -207,10 +218,6 @@ const DiffFileView = ({
     );
   };
 
-  const onActivate = (side: DiffCommentSide, line: number) => {
-    setComposer({ kind: 'line', anchor: { side, lineNumber: line } });
-  };
-
   const renderThreads = (list: ReadonlyArray<DiffThread>) =>
     comments === null
       ? null
@@ -230,25 +237,10 @@ const DiffFileView = ({
         {renderThreads(list)}
         {isComposerHere && comments !== null && composer?.kind === 'line' ? (
           <NewCommentComposer
-            label={`${comments.composerLabel} on ${rangeLabel(composer.anchor)}`}
-            submitLabel={comments.submitLabel}
-            onSave={({ body }) => comments.onSubmit(file.path, composer.anchor, body)}
+            comments={comments}
+            filePath={file.path}
+            anchor={composer.anchor}
             onClose={() => closeLine(composer.anchor)}
-            onAsked={() => setComposer(null)}
-            onAskAgent={
-              comments.onAskAgent
-                ? ({ body: note }) =>
-                    comments.onAskAgent?.({
-                      filePath: file.path,
-                      anchor: composer.anchor,
-                      text: lineText({
-                        file: { ...file, hunks: tokenHunks },
-                        anchor: composer.anchor,
-                      }),
-                      ...(note.length > 0 && { note }),
-                    }) === true
-                : undefined
-            }
           />
         ) : null}
       </div>
@@ -270,34 +262,17 @@ const DiffFileView = ({
     showAll();
     setCollapsed(false);
   }, [expandContextAll, showAll]);
-  const autoExpanded = useRef<{
-    readonly path: string;
-    readonly hunks: FileDiff['hunks'];
-    readonly load: FileSidesLoader | null;
-  } | null>(null);
-  useEffect(() => {
-    if (!isWhole) {
-      return;
-    }
-    const last = autoExpanded.current;
-    if (
-      last !== null &&
-      last.path === file.path &&
-      last.hunks === file.hunks &&
-      last.load === loadFileSides
-    ) {
-      return;
-    }
-    autoExpanded.current = { path: file.path, hunks: file.hunks, load: loadFileSides };
-    void expandAll();
-  }, [expandAll, file.hunks, file.path, isWhole, loadFileSides]);
+  useExpandWhole({ file, isWhole, load: loadFileSides, expandAll });
   useEffect(() => {
     registerExpandAll?.(file.path, expandAll);
     return () => registerExpandAll?.(file.path, null);
   }, [expandAll, file.path, registerExpandAll]);
 
   const toggleViewed =
-    viewed === null || isReadOnly ? null : () => viewed.onToggle(file, viewedState !== 'viewed');
+    onToggleViewed === null || isReadOnly
+      ? null
+      : () => onToggleViewed(file, viewedState !== 'viewed');
+  const openHere = openInEditorHereOf({ fileActions, path: file.path, sectionRef });
 
   return (
     <section
@@ -305,23 +280,21 @@ const DiffFileView = ({
       data-file-path={file.path}
       aria-label={file.path}
       data-file-card=""
-      className="flex min-w-0 flex-col rounded-lg border border-border-soft bg-background"
+      className="flex min-w-0 flex-col"
     >
       <FileHeader
         file={file}
         isCollapsed={collapsed}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
-        commentCount={openCount}
         viewed={viewedState}
         onToggleViewed={toggleViewed}
-        onOpenInEditor={
-          fileActions?.onOpenInEditor ? () => fileActions.onOpenInEditor?.(file.path) : null
-        }
+        onOpenInEditor={openHere}
+        fileActions={fileActions}
         onShowWhole={
           file.binary || loadFileSides === null
             ? null
             : fileActions?.onShowWhole
-              ? () => fileActions.onShowWhole?.(file)
+              ? () => fileActions.onShowWhole?.(whole)
               : () => void expandAll()
         }
         onCommentOnFile={
@@ -350,22 +323,26 @@ const DiffFileView = ({
           className="flex min-w-0 flex-col gap-2 pb-2 [content-visibility:auto]"
           style={{ containIntrinsicSize: `auto ${bodyPx}px` }}
         >
-          {outdated.length > 0 || onFile.length > 0 || composer?.kind === 'file' ? (
+          <SinceNote view={sinceView} hiddenComments={outdated.length} />
+          {onFile.length > 0 || composer?.kind === 'file' ? (
             <div className="flex flex-col gap-2 py-1">
-              {renderThreads(outdated)}
               {renderThreads(onFile)}
               {composer?.kind === 'file' && comments !== null ? (
                 <NewCommentComposer
-                  label={comments.fileComposer?.label ?? `${comments.composerLabel} on this file`}
-                  submitLabel={comments.fileComposer?.submitLabel ?? comments.submitLabel}
-                  onSave={({ body }) => comments.onSubmit(file.path, null, body)}
+                  comments={comments}
+                  filePath={file.path}
+                  anchor={null}
                   onClose={closeFile}
                 />
               ) : null}
             </div>
           ) : null}
-          {bodyState !== 'loaded' ? (
-            <BodyNotice state={bodyState} path={file.path} onRetry={onRetryBody} />
+          {bodyState !== 'loaded' || sinceView.kind === 'reading' ? (
+            <BodyNotice
+              state={bodyState === 'loaded' ? 'pending' : bodyState}
+              path={file.path}
+              onRetry={onRetryBody}
+            />
           ) : file.binary || (file.hunks.length === 0 && !hasContext) ? (
             <EmptyState
               size="section"
@@ -375,21 +352,12 @@ const DiffFileView = ({
               className="justify-center"
             />
           ) : (
-            <ScrollFade
-              orientation="horizontal"
-              className={cn('min-w-0', drag !== null && 'select-none')}
-              viewportClassName={scrollWidthScope({ isWide: !wrap && layout === 'unified' })}
-            >
+            <div className={cn('min-w-0', drag !== null && 'select-none')}>
               <DiffRows
                 file={file}
                 context={context}
-                onOpenInEditor={
-                  fileActions?.onOpenInEditor === undefined
-                    ? null
-                    : () => fileActions.onOpenInEditor?.(file.path)
-                }
+                onOpenInEditor={openHere}
                 layout={layout}
-                wrap={wrap}
                 tokens={tokens}
                 visibleLines={visibleLines}
                 canComment={canComment}
@@ -398,9 +366,19 @@ const DiffFileView = ({
                 blocksAfter={blocksAfter}
                 onPress={onPress}
                 onHover={onHover}
-                onActivate={onActivate}
+                onRange={setKeyRange}
+                onComment={openOn}
+                onLeave={() => focusIn('[data-slot="diff-file-header"] button')}
               />
-            </ScrollFade>
+            </div>
+          )}
+          {outdated.length === 0 || comments === null || isSince ? null : (
+            <OutdatedThreads
+              threads={outdated}
+              comments={comments}
+              place="on lines that are gone"
+              shownThreadId={reveal?.threadId ?? null}
+            />
           )}
           {nextStep > 0 ? (
             <div

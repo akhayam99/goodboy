@@ -4,8 +4,10 @@ import { STORAGE_PREFIXES, persistedPref } from '../../../shared/lib/storage-key
 
 export type ViewedState = 'none' | 'viewed' | 'stale' | 'checking' | 'unread';
 
-type ReviewedMark = {
+export type ReviewedMark = {
   readonly content: string;
+  readonly at?: number;
+  readonly blob?: string;
 };
 
 type CountsOnlyMark = string;
@@ -26,14 +28,20 @@ type TargetParams = {
   readonly sessionId: SessionId | null;
   readonly view: DiffView;
   readonly mountId: MountId | null;
+  readonly scope?: string | null;
 };
 
-export const reviewedKeyOf = ({ sessionId, view, mountId }: TargetParams): string | null => {
+export const reviewedKeyOf = ({
+  sessionId,
+  view,
+  mountId,
+  scope = null,
+}: TargetParams): string | null => {
   if (sessionId === null) {
     return null;
   }
   const owner = mountId === null ? sessionId : `${sessionId}:${mountId}`;
-  return `${STORAGE_PREFIXES.diffReviewed}${owner}:${viewKeyOf(view)}`;
+  return `${STORAGE_PREFIXES.diffReviewed}${owner}:${scope ?? viewKeyOf(view)}`;
 };
 
 const NOTHING_REVIEWED: ReviewedMap = {};
@@ -59,15 +67,43 @@ type SaveParams = {
   readonly key: string | null;
   readonly current: ReviewedMap;
   readonly contents: ReadonlyMap<string, string | null>;
+  readonly at?: number;
 };
 
-export const saveReviewedContents = ({ key, current, contents }: SaveParams): ReviewedMap => {
+export const saveReviewedContents = ({
+  key,
+  current,
+  contents,
+  at = Date.now(),
+}: SaveParams): ReviewedMap => {
   const before = key === null ? current : readReviewedMap({ key });
   const kept = Object.entries(before).filter(([path]) => !contents.has(path));
   const added = [...contents].flatMap(([path, content]) =>
-    content === null ? [] : [[path, { content }] as const],
+    content === null ? [] : [[path, { content, at }] as const],
   );
   const next: ReviewedMap = Object.fromEntries([...kept, ...added]);
+  if (key !== null) {
+    reviewedPref({ key }).write(next);
+  }
+  return next;
+};
+
+type BlobParams = {
+  readonly key: string | null;
+  readonly current: ReviewedMap;
+  readonly contents: ReadonlyMap<string, string | null>;
+  readonly blobs: Readonly<Record<string, string>>;
+};
+
+export const saveReviewedBlobs = ({ key, current, contents, blobs }: BlobParams): ReviewedMap => {
+  const before = key === null ? current : readReviewedMap({ key });
+  const next: ReviewedMap = Object.fromEntries(
+    Object.entries(before).map(([path, mark]) => {
+      const blob = ownValue({ table: blobs, key: path });
+      const isSameLook = typeof mark !== 'string' && mark.content === contents.get(path);
+      return [path, blob !== undefined && isSameLook ? { ...mark, blob } : mark] as const;
+    }),
+  );
   if (key !== null) {
     reviewedPref({ key }).write(next);
   }

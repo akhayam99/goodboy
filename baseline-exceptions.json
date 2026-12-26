@@ -649,5 +649,12 @@
     "count": 2,
     "reason": "0.67.1 drops More next steps, Summary and Open rebase, which nothing reads after the new Overview",
     "release": "0.67.1"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "0.67.3 brings the names of the pull request plan the owner approved on 25 December: the tabs Pull request and Comments, Merge when checks pass, Delete folder and branch, Delete folders and branches, and Run again",
+    "release": "0.67.3"
   }
 ]

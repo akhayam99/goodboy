@@ -169,7 +169,7 @@ describe('the pull request writes through the real store', () => {
     });
     await waitFor(() =>
       expect(document.querySelector('[data-merge-box]')?.textContent).toContain(
-        '3 commits not pushed',
+        '3 commits are only on this Mac',
       ),
     );
 
@@ -182,7 +182,9 @@ describe('the pull request writes through the real store', () => {
 
     await waitFor(() => expect(pushBranch).toHaveBeenCalledTimes(1));
     await waitFor(() =>
-      expect(document.querySelector('[data-merge-box]')?.textContent).not.toContain('not pushed'),
+      expect(document.querySelector('[data-merge-box]')?.textContent).not.toContain(
+        'only on this Mac',
+      ),
     );
     expect(document.querySelector('[data-branch-primary="diff.push"]')).toBeNull();
   });

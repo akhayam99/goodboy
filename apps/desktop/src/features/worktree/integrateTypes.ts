@@ -9,4 +9,5 @@ export type IntegrateCandidateParams = {
 export type IntegratedWorktreeCandidate = {
   readonly sha: string;
   readonly landing: 'commits' | 'workingTree';
+  readonly notSigned?: string;
 };

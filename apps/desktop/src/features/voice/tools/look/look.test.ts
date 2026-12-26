@@ -234,7 +234,14 @@ describe('look.session', () => {
 
     expect(plainOf(result.session?.title)).toBe('Retry webhooks without double credit');
     expect(result.agents).toEqual([
-      { handle: 'a1', name: 'Review the retry guard', role: 'reviewer', state: 'idle' },
+      {
+        handle: 'a1',
+        name: 'Review the retry guard',
+        role: 'reviewer',
+        state: 'idle',
+        started: expect.any(String),
+        finished: expect.any(String),
+      },
     ]);
     expect(result.cost).toEqual({ spentUsd: 0, limitUsd: null });
     expect(result.pullRequest?.number).toBe(318);
@@ -300,6 +307,29 @@ describe('look.session', () => {
     expect(result.leads?.map((lead) => lead.state)).toEqual(['finished']);
     expect(board.sessions.map((row) => row.lead)).toEqual(['finished', null, null]);
     expectNoIds(result);
+  });
+
+  it('calls a Lead at rest idle, never working, and says which one is open', () => {
+    const view = aView({ phase: 'done' });
+    store.setState({
+      autoTreeViews: {
+        [fx.s2.id]: [{ ...view, tree: { ...view.tree, sessionId: fx.s2.id } }],
+      },
+      selectedAgentId: { [fx.s2.id]: view.tree.rootAgentId },
+    });
+
+    const result = lookSession({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      sessionId: fx.s2.id,
+    });
+    const board = lookSessions({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
+    expect(result.leads?.[0]?.state).toBe('idle, its last turn is done');
+    expect(result.leads?.[0]?.isOnScreen).toBe(true);
+    expect(result.leads?.[0]?.name).not.toBe('');
+    expect(board.sessions[0]?.lead).toBe('idle, its last turn is done');
   });
 
   it('reads a session with a failing check as failing and says to fix it', () => {

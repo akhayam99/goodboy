@@ -51,7 +51,7 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
     icon: 'checks',
     tone: 'danger',
     mark: '!',
-    words: 'Checks failing',
+    words: 'Checks failed',
     isBlocking: true,
   }),
   'open-question': entryOf({
@@ -103,7 +103,7 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
     icon: 'pr',
     tone: 'success',
     mark: 'approved',
-    words: 'Approved, ready to merge',
+    words: 'Ready to merge',
   }),
   'unread-reply': entryOf({ icon: 'message', tone: 'info', mark: 'none', words: 'New reply' }),
   'run-stopped': entryOf({

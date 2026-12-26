@@ -183,7 +183,7 @@ describe('opening a plan or a report search hit', () => {
 });
 
 describe('opening a pull request search hit', () => {
-  it('lands on the Conversation tab of the session', async () => {
+  it('lands on the Pull request tab of the session', async () => {
     const isOpened = await openSearchHit({
       hit: { ...hitOf('unused'), docId: 'pr:7', kind: 'pr', refId: '7' },
       query: 'batch',

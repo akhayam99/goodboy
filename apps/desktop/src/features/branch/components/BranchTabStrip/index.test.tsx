@@ -78,14 +78,14 @@ describe('the facts on the branch tabs', () => {
   it('draws the open comment count in faint ink when nothing needs you', () => {
     draw({});
 
-    expect(countOf(/^Review/)?.textContent).toBe('4');
-    expect(countOf(/^Review/)?.className).toContain('text-faint-foreground');
+    expect(countOf(/^Comments/)?.textContent).toBe('4');
+    expect(countOf(/^Comments/)?.className).toContain('text-faint-foreground');
   });
 
   it('tints the comment count only when something needs you', () => {
     draw({ commentsNeedYou: 2 });
 
-    expect(countOf(/^Review/)?.className).not.toContain('text-faint-foreground');
+    expect(countOf(/^Comments/)?.className).not.toContain('text-faint-foreground');
   });
 
   it('draws the passed checks faint', () => {
@@ -102,7 +102,7 @@ describe('the facts on the branch tabs', () => {
     expect(countOf(/^Checks/)?.className).not.toContain('text-faint-foreground');
   });
 
-  it('draws the state word on a merged pull request', () => {
+  it('leaves the state word of a merged pull request to the line under the title', () => {
     render(
       <BranchTabStrip
         tabs={[BRANCH_TAB_REGISTRY.pr]}
@@ -122,6 +122,6 @@ describe('the facts on the branch tabs', () => {
       />,
     );
 
-    expect(screen.getByRole('tab', { name: /^Conversation/ }).textContent).toContain('Merged');
+    expect(screen.getByRole('tab', { name: /^Pull request/ }).textContent).not.toContain('Merged');
   });
 });

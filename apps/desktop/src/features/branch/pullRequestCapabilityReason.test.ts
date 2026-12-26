@@ -33,20 +33,13 @@ describe('capabilityReasonOf', () => {
     ['canClose', 'Push this branch to a host to close a pull request'],
     ['canReopen', 'Push this branch to a host to reopen a pull request'],
     ['canCancelAutoMerge', 'Push this branch to a host to cancel auto-merge for a pull request'],
-    [
-      'canMergeWhenGreen',
-      'Push this branch to a host to turn on merge when green for a pull request',
-    ],
+    ['canMergeWhenGreen', 'Push this branch to a host to turn on auto-merge for a pull request'],
   ] as const)('tells a branch with no host to push it before %s', (capability, reason) => {
     expect(capabilityReasonOf({ kind: 'local', capability })).toBe(reason);
   });
 
   it.each([
-    [
-      'gitlab',
-      'canMergeWhenGreen',
-      'To turn on merge when green for a merge request, open it on GitLab',
-    ],
+    ['gitlab', 'canMergeWhenGreen', 'To turn on auto-merge for a merge request, open it on GitLab'],
     [
       'bitbucket',
       'canCancelAutoMerge',
@@ -55,7 +48,7 @@ describe('capabilityReasonOf', () => {
     [
       'bitbucket',
       'canMergeWhenGreen',
-      'To turn on merge when green for a pull request, open it on Bitbucket',
+      'To turn on auto-merge for a pull request, open it on Bitbucket',
     ],
   ] as const)('names the noun and the host for %s without %s', (kind, capability, reason) => {
     expect(capabilityReasonOf({ kind, capability })).toBe(reason);

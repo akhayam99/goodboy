@@ -39,6 +39,7 @@ export type MountRequestView = Readonly<{
   checks: PullRequestChecks;
   reviewDecision: PullRequestState['reviewDecision'];
   isMergeable?: boolean | null;
+  isHeldByThreads?: boolean;
   isChecksAbsent?: boolean;
   isReviewOptional?: boolean;
   url: string;
@@ -181,6 +182,7 @@ export const mountRequestOf = ({ state, mountId }: RequestParams): MountRequestV
       isDraft: mapped.isDraft,
       checks: mapped.checks,
       reviewDecision: mapped.reviewDecision,
+      isHeldByThreads: mapped.isHeldByThreads === true,
       isChecksAbsent: (gitlab?.mr?.headPipeline ?? null) === null,
       isReviewOptional: mapped.reviewDecision === null && gitlab?.approvals != null,
       url: mapped.url,

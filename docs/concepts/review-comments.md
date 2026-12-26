@@ -192,7 +192,7 @@ comment whose push failed.
 | `Reply only` | R   | drops the change and sends a reply; `Reply` where there is no change to drop                                            |
 | `Skip`       | S   |                                                                                                                         |
 | `Undo`       | U   | until the push; `Undo skip` on a skipped comment                                                                        |
-| `Fix`        | F   | on a comment nobody started: opens the Fix comments drawer, with **Back to the comment** (`fromThreadId`)               |
+| `Fix`        | F   | on a comment nobody started: starts one fix at once, on the comment you are on                                          |
 
 - Apply fix and Skip move to the next open comment. J and K, or the arrows, move;
   Escape closes the drawer.

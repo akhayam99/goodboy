@@ -9,7 +9,6 @@ type BranchRowChipKind =
   | 'not-pushed'
   | 'failing'
   | 'conflict'
-  | 'behind'
   | 'queued'
   | 'rebasing'
   | 'working'

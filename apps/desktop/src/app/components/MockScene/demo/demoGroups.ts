@@ -24,6 +24,6 @@ export const DEMO_GROUPS = {
     id: 'ship',
     tick: 'Ship',
     title: 'Review and ship',
-    line: "Accept a reviewer's requested change and publish it",
+    line: 'Comment on a line, apply the fix, merge it and clean up',
   },
 } as const satisfies Readonly<Record<string, DemoGroup>>;

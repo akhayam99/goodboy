@@ -1,5 +1,4 @@
-import { ArrowDown, ArrowUp } from '@goodboy/ui/icons';
-import { Button, ICON_SIZE, Skeleton } from '@goodboy/ui';
+import { Button, Skeleton } from '@goodboy/ui';
 
 import type { ContextGap } from '../../lib/contextGaps';
 import type { ExpandContextParams } from '../../hooks/useFileSides';
@@ -39,7 +38,7 @@ export const GapRow = ({
       aria-rowindex={rowIndex}
       data-slot="diff-gap"
       data-find-skip=""
-      className="flex h-7 bg-subtle"
+      className="flex h-7"
     >
       <div
         role="gridcell"
@@ -58,8 +57,8 @@ export const GapRow = ({
           <>
             <span>Couldn't load the lines</span>
             <Button
-              size="sm"
-              variant="ghost"
+              size="xs"
+              variant="quiet"
               onClick={() => reveal({ index: gap.index, direction: retryDirection })}
             >
               Retry
@@ -86,31 +85,29 @@ export const GapRow = ({
           <>
             {!hasNextHunk || gap.count === null ? null : (
               <Button
-                size="sm"
-                variant="ghost"
+                size="xs"
+                variant="quiet"
                 aria-label={`Show ${gap.revealCount} preceding lines`}
                 onClick={() => reveal({ index: gap.index, direction: 'up' })}
               >
-                <ArrowUp size={ICON_SIZE.row} aria-hidden />
                 Show {gap.revealCount} lines
               </Button>
             )}
             {hasPreviousHunk ? (
               <Button
-                size="sm"
-                variant="ghost"
+                size="xs"
+                variant="quiet"
                 aria-label={
                   gap.count === null ? 'Show more lines' : `Show ${gap.revealCount} following lines`
                 }
                 onClick={() => reveal({ index: gap.index, direction: 'down' })}
               >
-                <ArrowDown size={ICON_SIZE.row} aria-hidden />
                 {gap.count === null ? 'Show more lines' : `Show ${gap.revealCount} lines`}
               </Button>
             ) : null}
             <Button
-              size="sm"
-              variant="ghost"
+              size="xs"
+              variant="quiet"
               onClick={() => reveal({ index: gap.index, direction: 'all' })}
             >
               {gap.count === null ? 'Show all lines' : `Show ${gap.count} lines`}

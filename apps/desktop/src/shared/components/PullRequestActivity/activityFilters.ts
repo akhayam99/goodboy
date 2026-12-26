@@ -1,8 +1,7 @@
 import { isBotLogin } from '@goodboy/core/review-source';
-import type { PullRequestActivityFilter } from '../../../store/slices/pull-request-view/state';
 import type { ActivityItem } from './activityItem';
 
-export type ActivityFilter = PullRequestActivityFilter;
+export type ActivityFilter = 'all' | 'people' | 'bots';
 
 type ActivityLane = Exclude<ActivityFilter, 'all'>;
 

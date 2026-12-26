@@ -18,6 +18,7 @@ const { state, gitStatuses, groups } = vi.hoisted(() => ({
   state: {
     bugReportDraft: { issueType: 'bug', title: '', description: '' },
     boardReady: true,
+    unplacedSessions: new Map(),
     archivedSessions: {} as Record<string, ReadonlyArray<Session>>,
     loadArchivedSessions: vi.fn(),
     workspaces: [] as ReadonlyArray<Workspace>,
@@ -36,7 +37,11 @@ vi.mock('./useBoardByStage', () => ({
     groups: grouped,
   }: {
     readonly groups: ReadonlyArray<{ key: string; sessions: ReadonlyArray<Session> }>;
-  }) => ({ byStage: new Map(grouped.map((group) => [group.key, group.sessions])), infos: {} }),
+  }) => ({
+    byStage: new Map(grouped.map((group) => [group.key, group.sessions])),
+    infos: {},
+    unplaced: new Map(),
+  }),
 }));
 
 vi.mock('./NeedsYouCards/useNeedsYou', () => ({

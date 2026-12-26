@@ -75,4 +75,20 @@ describe('ActionStatusLine pending word', () => {
 
     expect(screen.queryByRole('status')).toBeNull();
   });
+
+  it('draws no line for a result the page tells elsewhere, and still draws the others', () => {
+    const outcome = { actionId: 'session.stopAgents', message: 'Agents stopped.' };
+    const controls = { ...controlsOf({ slot: 'primary' }), outcome };
+    const { rerender } = render(<ActionStatusLine controls={controls} showReasons={false} />);
+    expect(screen.getByRole('status').textContent).toContain('Agents stopped.');
+
+    rerender(
+      <ActionStatusLine
+        controls={controls}
+        showReasons={false}
+        toldElsewhereIds={['session.stopAgents']}
+      />,
+    );
+    expect(screen.queryByRole('status')).toBeNull();
+  });
 });

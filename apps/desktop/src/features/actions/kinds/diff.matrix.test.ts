@@ -126,7 +126,7 @@ const STATES: ReadonlyArray<{
     expected: [
       ...TOOLS,
       'diff.rebaseOnto menu',
-      'diff.push menu',
+      'diff.push primary',
       'diff.rewriteHistory secondary',
       'diff.restoreBackup menu',
       ...OPEN_COPIES,
@@ -211,39 +211,57 @@ describe.each(STATES)('diff, $name', ({ facts: state, expected }) => {
 });
 
 describe('diff, the rebase label', () => {
-  it('names the predicted conflicts on Rebase', () => {
-    expect(matrixOf({ definitions, facts: facts({ behind: 4, rebaseConflicts: 2 }) })).toContain(
-      'diff.rebase primary',
+  it('offers Resolve with the count when the prediction or the host finds a conflict', () => {
+    const resolve = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
+      resolveActions({ definitions, facts: facts(overrides) }).find(
+        (action) => action.id === 'diff.resolveConflicts',
+      );
+
+    expect(resolve({ overrides: { behind: 4, rebaseConflicts: 2 } })?.label).toBe(
+      'Resolve 2 conflicts',
     );
-    const rebase = DIFF_KIND.actions.find((action) => action.id === 'diff.rebase');
-    const label = rebase?.label;
-    expect(
-      typeof label === 'function'
-        ? label({ facts: facts({ behind: 4, rebaseConflicts: 2 }) })
-        : label,
-    ).toBe('Rebase on main · 2 conflicts');
+    expect(resolve({ overrides: { hasHostConflict: true } })?.label).toBe('Resolve the conflicts');
+    expect(resolve({ overrides: { behind: 4 } })).toBeUndefined();
+    expect(resolve({ overrides: { rebaseConflicts: 2, pr: 'merged' } })).toBeUndefined();
   });
 
-  it('counts own commits and says force push once the branch diverged from origin', () => {
+  it('offers to add commits of others only when there are some', () => {
+    const bringIn = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
+      resolveActions({ definitions, facts: facts(overrides) }).find(
+        (action) => action.id === 'diff.bringOriginIn',
+      );
+    const theirs = { sha: 'e4', subject: 'Round the fee once', author: 'omar-t' };
+
+    expect(bringIn({ overrides: { isDiverged: true, onlyOnline: [theirs] } })?.label).toBe(
+      'Add it under yours',
+    );
+    expect(
+      bringIn({ overrides: { isDiverged: true, onlyOnline: [theirs], dirty: 2 } })?.blockedReason,
+    ).not.toBeNull();
+    expect(bringIn({ overrides: { isDiverged: true, onlyOnline: [] } })).toBeUndefined();
+    expect(bringIn({ overrides: { isDiverged: true, onlyOnline: null } })).toBeUndefined();
+  });
+
+  it('counts own commits with the same word once the branch differs from origin', () => {
     const push = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
       resolveActions({ definitions: DIFF_KIND.actions, facts: facts(overrides) }).find(
         (action) => action.id === 'diff.push',
       );
 
     expect(push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true } })?.label).toBe(
-      'Force push 5 commits',
+      'Push 5 commits',
     );
     expect(push({ overrides: { ahead: 1, unpushed: 9, isDiverged: true } })?.label).toBe(
-      'Force push 1 commit',
+      'Push 1 commit',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.label).toBe('Push 2 commits');
     expect(push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true } })?.description).toBe(
-      'Your branch and origin differ. Force push replaces the branch on origin (with lease).',
+      'Replaces the copy on origin. A backup is kept.',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.description).toBeNull();
   });
 
-  it('enables the force push with a confirm only when the branch has own commits', () => {
+  it('asks only when a commit of others could go, or origin is not read', () => {
     const push = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
       resolveActions({ definitions: DIFF_KIND.actions, facts: facts(overrides) }).find(
         (action) => action.id === 'diff.push',
@@ -254,17 +272,12 @@ describe('diff, the rebase label', () => {
     expect(forced?.confirm).toEqual({
       title: 'Replace the branch on origin?',
       description: "This machine hasn't checked origin yet. Anything pushed there since is lost.",
-      confirmLabel: 'Force push',
+      confirmLabel: 'Replace it',
       role: 'danger',
     });
     expect(
       push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true, onlyOnline: [] } })?.confirm,
-    ).toEqual({
-      title: 'Replace the branch on origin?',
-      description: 'Origin has no commits you lack. Nothing there is lost.',
-      confirmLabel: 'Force push',
-      role: 'danger',
-    });
+    ).toBeNull();
     expect(
       push({
         overrides: {
@@ -278,9 +291,9 @@ describe('diff, the rebase label', () => {
       })?.confirm,
     ).toEqual({
       title: 'Replace the branch on origin and drop 5 commits?',
-      description: 'These exist only online and are lost if you force push.',
+      description: 'These exist only online and are lost if you replace it.',
       notes: ['Fix rounding', 'Add retry', 'Drop flag', 'and 2 more'],
-      confirmLabel: 'Force push anyway',
+      confirmLabel: 'Replace it anyway',
       role: 'danger',
     });
     expect(
@@ -294,7 +307,7 @@ describe('diff, the rebase label', () => {
       })?.confirm?.title,
     ).toBe('Replace the branch on origin and drop 1 commit?');
     expect(push({ overrides: { ahead: 0, unpushed: 2, isDiverged: true } })?.blockedReason).toBe(
-      'Origin has a commit this branch lacks. Rebase on it first.',
+      'Origin has a commit this branch lacks. Add it under yours first.',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.confirm).toBeNull();
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.blockedReason).toBeNull();

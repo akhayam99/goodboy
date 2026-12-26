@@ -18,22 +18,24 @@ import { effectiveDiffLayout } from '../../hooks/useDiffLayoutMode/effectiveDiff
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useScrollAnchor } from '../../../../shared/hooks/useScrollAnchor';
 
-import { useDiffWrap } from '../../hooks/useDiffWrap';
 import { useDiffFindSource } from '../../hooks/useDiffFindSource';
 import { useFollowScroll } from '../../hooks/useFollowScroll';
 import { useRequestSeenBodies } from '../../hooks/useRequestSeenBodies';
 import type { FileSidesLoader } from '../../hooks/useFileSides';
+import { useCondensedHead } from '../../hooks/useCondensedHead';
+import { TabEnd } from '../../../../shared/components/TabEnd';
+import { LayoutButton } from '../LayoutButton';
 import { PeekHost, type IdentifierPeekConfig } from '../IdentifierPeek/PeekHost';
 import { readOnlyCommentsOf } from '../../lib/readOnlyComments';
-import { DiffFile } from './DiffFile';
-import { DisplayMenu } from './DisplayMenu';
+import { threadsByFileOf } from '../../lib/threadsByFileOf';
+import { LineDraftsContext, type LineDrafts } from '../../lineDraftsContext';
+import { GroupedFile } from './GroupedFile';
 import { GoneFileThreads } from './GoneFileThreads';
 import { PaneFrame } from './PaneFrame';
-import { ToolbarRow } from './ToolbarRow';
-import type { DiffBodies, DiffComments, DiffFileActions, DiffThread, DiffViewed } from './types';
-import type { DiffReveal } from './types';
+import type { DiffBodies, DiffComments, DiffFileActions, DiffGroups } from './types';
+import type { DiffReveal, DiffThread, DiffViewed } from './types';
 
-export type { DiffComments, DiffThread } from './types';
+export type { DiffComments } from './types';
 
 const BATCH_SIZE = 20;
 const SETTLE_FRAMES = 30;
@@ -49,6 +51,7 @@ type Props = {
   readonly comments?: DiffComments | null;
   readonly viewed?: DiffViewed | null;
   readonly fileActions?: DiffFileActions | null;
+  readonly groups?: DiffGroups | null;
   readonly focusPath?: string | null;
   readonly focusThreadId?: string | null;
   readonly focusLine?: number | null;
@@ -56,14 +59,12 @@ type Props = {
   readonly registerScroller?: (scroll: ((path: string) => void) | null) => void;
   readonly registerFileFocus?: (focus: ((path: string) => void) | null) => void;
   readonly onActivePathChange?: (path: string) => void;
-  readonly presentation?: 'pane' | 'peek' | 'inline' | 'split';
+  readonly presentation?: 'pane' | 'peek' | 'inline';
   readonly footer?: ReactNode;
   readonly isReadOnly?: boolean;
   readonly isWholeFile?: boolean;
-  readonly layoutOverride?: DiffLayoutMode | null;
-  readonly toolbarStart?: ReactNode;
-  readonly toolbarEnd?: ReactNode;
-  readonly belowToolbar?: ReactNode;
+  readonly head?: ReactNode;
+  readonly controls?: ReactNode;
   readonly columnWidth?: 'column' | 'full';
   readonly identifierPeek?: IdentifierPeekConfig | null;
 };
@@ -84,6 +85,7 @@ export const DiffView = ({
   comments = null,
   viewed = null,
   fileActions = null,
+  groups = null,
   focusPath = null,
   focusThreadId = null,
   focusLine = null,
@@ -95,20 +97,16 @@ export const DiffView = ({
   footer,
   isReadOnly = false,
   isWholeFile = false,
-  layoutOverride = null,
-  toolbarStart,
-  toolbarEnd,
-  belowToolbar = null,
+  head = null,
+  controls = null,
   columnWidth = 'column',
   identifierPeek = null,
 }: Props) => {
   const isPeek = presentation === 'peek';
   const [savedLayout, setLayout] = useDiffLayoutMode();
-  const [savedWrap, setWrap] = useDiffWrap();
   const inner = useElementWidth();
   const fit = effectiveDiffLayout({ preference: savedLayout, innerWidthPx: inner.width });
-  const layout: DiffLayoutMode = isPeek ? (layoutOverride ?? 'unified') : fit.layout;
-  const wrap = isPeek || savedWrap;
+  const layout: DiffLayoutMode = isPeek ? 'unified' : fit.layout;
   const [mountedCount, setMountedCount] = useState(BATCH_SIZE);
   const setActivePath = useActivePathNotice({ onActivePathChange });
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
@@ -128,6 +126,7 @@ export const DiffView = ({
   const trackExpandAll = useCallback((path: string, expand: (() => Promise<void>) | null) => {
     registerExpandAllRef.current?.(path, expand);
   }, []);
+  const lineDrafts = useRef<LineDrafts>(new Map());
   const filesRef = useRef(files);
   filesRef.current = files;
   const pathsKey = useMemo(() => files.map((file) => file.path).join('\n'), [files]);
@@ -137,15 +136,10 @@ export const DiffView = ({
     [comments, isReadOnly],
   );
 
-  const threadsByFile = useMemo(() => {
-    const map = new Map<string, DiffThread[]>();
-    for (const thread of shownComments?.threads ?? []) {
-      const list = map.get(thread.filePath) ?? [];
-      list.push(thread);
-      map.set(thread.filePath, list);
-    }
-    return map;
-  }, [shownComments?.threads]);
+  const threadsByFile = useMemo(
+    () => threadsByFileOf({ threads: shownComments?.threads ?? EMPTY_THREADS }),
+    [shownComments?.threads],
+  );
 
   const snapToTop = useSnapToTop();
   const cancelSettle = useCallback(() => {
@@ -202,7 +196,12 @@ export const DiffView = ({
   }, [cancelSettle]);
 
   const holdForJump = useCallback(() => lockedPath.current !== null, []);
-  useScrollAnchor({ viewportRef, rowSelector: FILE_CARD_SELECTOR, shouldHold: holdForJump });
+  useScrollAnchor({
+    viewportRef,
+    rowSelector: FILE_CARD_SELECTOR,
+    shouldHold: holdForJump,
+  });
+  useCondensedHead({ viewportRef, isOn: presentation === 'pane' });
 
   useFollowScroll({
     viewportRef,
@@ -421,45 +420,53 @@ export const DiffView = ({
   });
 
   const body = (
-    <div ref={setBody} data-reading-region="" className="flex flex-col gap-2 pb-6">
-      <GoneFileThreads
-        comments={shownComments}
-        focusThreadId={focusThreadId}
-        onFocusHandled={onFocusHandled}
-      />
-      {files.slice(0, mountedCount).map((file) => (
-        <DiffFile
-          key={file.path}
-          file={file}
-          loadFileSides={loadFileSides}
-          registerExpandAll={trackExpandAll}
-          layout={layout}
-          wrap={wrap}
-          threads={threadsByFile.get(file.path) ?? EMPTY_THREADS}
+    <LineDraftsContext.Provider value={lineDrafts.current}>
+      <div ref={setBody} data-reading-region="" className="flex flex-col gap-default pb-6">
+        {files.slice(0, mountedCount).map((file) => (
+          <GroupedFile
+            key={file.path}
+            groups={groups}
+            refOf={registerRef}
+            file={file}
+            loadFileSides={loadFileSides}
+            registerExpandAll={trackExpandAll}
+            layout={layout}
+            threads={threadsByFile.get(file.path) ?? EMPTY_THREADS}
+            comments={shownComments}
+            viewedState={viewed?.stateOf(file) ?? null}
+            onToggleViewed={viewed?.onToggle ?? null}
+            since={isReadOnly ? null : (viewed?.sinceOf?.(file) ?? null)}
+            fileActions={fileActions}
+            isVisible={seen.has(file.path)}
+            bodyState={bodies?.stateOf({ path: file.path }) ?? 'loaded'}
+            onRetryBody={bodies?.retry ?? null}
+            isReadOnly={isReadOnly}
+            isWhole={isWholeFile}
+            reveal={reveal?.path === file.path ? reveal : null}
+            onRevealPlaced={releaseJump}
+            onRevealed={clearReveal}
+          />
+        ))}
+        {mountedCount < files.length ? (
+          <div
+            data-find-skip=""
+            className="flex flex-col gap-default"
+            aria-label="Loading more files"
+          >
+            <Skeleton className="h-9 w-full rounded-md" />
+            <span className="text-center text-meta tabular-nums text-muted-foreground">
+              {mountedCount} of {files.length} files
+            </span>
+          </div>
+        ) : null}
+        <GoneFileThreads
           comments={shownComments}
-          viewed={viewed}
-          fileActions={fileActions}
-          registerRef={registerRef(file.path)}
-          isVisible={seen.has(file.path)}
-          bodyState={bodies?.stateOf({ path: file.path }) ?? 'loaded'}
-          onRetryBody={bodies?.retry ?? null}
-          isReadOnly={isReadOnly}
-          isWhole={isWholeFile}
-          reveal={reveal?.path === file.path ? reveal : null}
-          onRevealPlaced={releaseJump}
-          onRevealed={clearReveal}
+          focusThreadId={focusThreadId}
+          onFocusHandled={onFocusHandled}
         />
-      ))}
-      {mountedCount < files.length ? (
-        <div data-find-skip="" className="flex flex-col gap-2" aria-label="Loading more files">
-          <Skeleton className="h-9 w-full rounded-md" />
-          <span className="text-center text-meta tabular-nums text-muted-foreground">
-            {mountedCount} of {files.length} files
-          </span>
-        </div>
-      ) : null}
-      {footer}
-    </div>
+        {footer}
+      </div>
+    </LineDraftsContext.Provider>
   );
 
   const content =
@@ -479,38 +486,29 @@ export const DiffView = ({
     );
   }
 
-  const isSplit = presentation === 'split';
-  const end = (
-    <>
-      <DisplayMenu fit={fit} onLayout={setLayout} wrap={wrap} onWrap={setWrap} />
-      {toolbarEnd}
-    </>
+  const ends = (
+    <TabEnd>
+      <LayoutButton fit={fit} onLayout={setLayout} />
+      {controls}
+    </TabEnd>
   );
-  const toolbar = <ToolbarRow start={toolbarStart} end={end} isRow={isSplit} />;
 
   if (presentation === 'inline') {
     return (
       <div data-slot="diff-view" className="flex min-w-0 flex-col gap-default">
-        {toolbar}
-        {belowToolbar}
+        {ends}
+        {head}
         {content}
       </div>
     );
   }
 
   return (
-    <PaneFrame
-      isSplit={isSplit}
-      columnWidth={columnWidth}
-      viewportRef={viewportRef}
-      head={
-        <>
-          {toolbar}
-          {belowToolbar}
-        </>
-      }
-    >
-      {content}
-    </PaneFrame>
+    <>
+      {ends}
+      <PaneFrame columnWidth={columnWidth} viewportRef={viewportRef} head={head}>
+        {content}
+      </PaneFrame>
+    </>
   );
 };

@@ -1,8 +1,10 @@
 import { Button, inlineMarkdownText } from '@goodboy/ui';
+import type { FileDiff } from '@goodboy/types';
 import {
   PARTIAL_ACCEPTANCE,
   PARTIAL_REFUSAL,
 } from '../../../../store/slices/resolve/acceptResolveQueueItem';
+import { ChangedLines } from '../../../diff/ChangedLines';
 import { COMMENT_RESULT_COPY } from '../../commentOutcomeCopy';
 import type { ResolveCandidateDiff } from '../../hooks/useResolveCandidateDiff';
 import { RESOLVE_COMMENT_UNAVAILABLE } from '../../resolveQueueCopy';
@@ -10,10 +12,20 @@ import { sharedCandidateBlocker, type SharedCandidateMember } from '../../shared
 import { firstSentence } from '../ReviewFlow/firstSentence';
 import { ProposedChange } from '../ReviewFlow/ProposedChange';
 
+type OpenFileParams = {
+  readonly file: FileDiff;
+};
+
+export type ChangeOnDiff = {
+  readonly path: string;
+  readonly onOpenFile: (params: OpenFileParams) => void;
+};
+
 type Props = {
   readonly diff: ResolveCandidateDiff;
   readonly isFolded: boolean;
   readonly members: ReadonlyArray<SharedCandidateMember>;
+  readonly onDiff?: ChangeOnDiff | null;
   readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
 };
 
@@ -30,18 +42,29 @@ const alsoFixedTitle = ({ member }: TitleParams): string =>
     ? RESOLVE_COMMENT_UNAVAILABLE
     : firstSentence({ text: inlineMarkdownText({ text: member.title }) });
 
-export const CommentResultChange = ({ diff, isFolded, members, onGoToComment }: Props) => {
+export const CommentResultChange = ({
+  diff,
+  isFolded,
+  members,
+  onDiff = null,
+  onGoToComment,
+}: Props) => {
   const blocker = sharedCandidateBlocker({ members });
+  const isShown = !diff.isLoading && !diff.isUnreadable && diff.files.length > 0;
   return (
     <>
-      <ProposedChange
-        files={diff.files}
-        isLoading={diff.isLoading}
-        isUnreadable={diff.isUnreadable}
-        onRetry={diff.retry}
-        isOffTarget={diff.isOffTarget}
-        isFolded={isFolded}
-      />
+      {onDiff !== null && isShown ? (
+        <ChangedLines path={onDiff.path} files={diff.files} onOpenFile={onDiff.onOpenFile} />
+      ) : (
+        <ProposedChange
+          files={diff.files}
+          isLoading={diff.isLoading}
+          isUnreadable={diff.isUnreadable}
+          onRetry={diff.retry}
+          isOffTarget={diff.isOffTarget}
+          isFolded={isFolded}
+        />
+      )}
       {members.length > 0 && !isFolded && (
         <ul
           aria-label={COMMENT_RESULT_COPY.alsoFixes}

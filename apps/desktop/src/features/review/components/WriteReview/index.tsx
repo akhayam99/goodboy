@@ -3,8 +3,9 @@ import { ErrorStrip, EmptyState, PageColumn, Skeleton } from '@goodboy/ui';
 import type { PrReviewDraft, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
-import { DiffView, type DiffComments } from '../../../diff/components/DiffView';
-import { useAskAgent } from '../../../diff/hooks/useAskAgent';
+import { FilesDiff } from '../../../diff/FilesDiff';
+import type { DiffComments } from '../../../diff/components/DiffView/types';
+import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
 import { FILE_LEVEL_LINE } from '../../../../store/slices/review-drafts/fileLevel';
 import { FILE_DRAFT_COMPOSER, draftThread } from '../../../diff/lib/draftThreads';
 import { selectDisplayedMount } from '../../../../store/slices/project-mounts/selectors';
@@ -19,13 +20,14 @@ import { ReviewTargetChooser } from './ReviewTargetChooser';
 
 type Props = {
   readonly session: Session;
+  readonly railSlot?: BranchRailSlot | null;
 };
 
 const WRITE_REVIEW_ACTIONS_LABEL = 'Review actions';
 const NO_TARGET = 'No pull request is open to hold it.';
 const NO_DRAFTS: ReadonlyArray<PrReviewDraft> = [];
 
-export const WriteReview = ({ session }: Props) => {
+export const WriteReview = ({ session, railSlot = null }: Props) => {
   const sessionId = session.id as SessionId;
   const menuTarget = useMemo(
     () => ({ kind: 'writeReview' as const, sessionId, draftId: null }),
@@ -41,8 +43,7 @@ export const WriteReview = ({ session }: Props) => {
   const addReviewDraft = useAppStore((s) => s.addReviewDraft);
   const updateReviewDraft = useAppStore((s) => s.updateReviewDraft);
   const discardReviewDraft = useAppStore((s) => s.discardReviewDraft);
-  const askAgent = useAskAgent({ sessionId, preferKind: 'pr-reviewer' });
-  const { files, loading, error, refresh } = useReviewDiff({ session, mountId });
+  const { files, patch, loading, error, refresh } = useReviewDiff({ session, mountId });
   const drafts = useMemo(
     () =>
       reviewTarget === null
@@ -60,7 +61,7 @@ export const WriteReview = ({ session }: Props) => {
   const comments = useMemo<DiffComments>(
     () => ({
       threads: drafts.map(draftThread),
-      submitLabel: 'Add draft',
+      submitLabel: FILE_DRAFT_COMPOSER.submitLabel,
       composerLabel: 'Draft',
       allowFileLevel: true,
       fileComposer: FILE_DRAFT_COMPOSER,
@@ -79,31 +80,23 @@ export const WriteReview = ({ session }: Props) => {
           body,
         });
       },
-      onAskAgent: askAgent,
+      hasPreview: true,
       onEdit: (id, body) => updateReviewDraft(id, body),
       onDelete: (id) => void discardReviewDraft(id),
     }),
-    [
-      addReviewDraft,
-      askAgent,
-      discardReviewDraft,
-      drafts,
-      reviewTarget,
-      sessionId,
-      updateReviewDraft,
-    ],
+    [addReviewDraft, discardReviewDraft, drafts, reviewTarget, sessionId, updateReviewDraft],
   );
 
   if (review.kind === 'onHost') {
     return (
-      <PageColumn>
+      <PageColumn width="column">
         <HostReviewNotice sessionId={sessionId} url={review.hostUrl} />
       </PageColumn>
     );
   }
   if (loading) {
     return (
-      <PageColumn className="flex flex-col gap-default">
+      <PageColumn width="column" className="flex flex-col gap-default">
         <ReviewTargetChooser sessionId={sessionId} review={review} />
         {[0, 1].map((index) => (
           <div key={index} role="status" aria-label="Loading diff" className="flex flex-col gap-2">
@@ -117,7 +110,7 @@ export const WriteReview = ({ session }: Props) => {
   }
   if (error != null) {
     return (
-      <PageColumn className="flex flex-col gap-default">
+      <PageColumn width="column" className="flex flex-col gap-default">
         <ReviewTargetChooser sessionId={sessionId} review={review} />
         <ErrorStrip labels={['the diff']} error={new Error(error)} onRetry={refresh} />
       </PageColumn>
@@ -125,7 +118,7 @@ export const WriteReview = ({ session }: Props) => {
   }
   if (files.length === 0) {
     return (
-      <PageColumn>
+      <PageColumn width="column">
         <EmptyState
           size="section"
           tone={CONCEPT_TONE.diff}
@@ -138,11 +131,16 @@ export const WriteReview = ({ session }: Props) => {
     );
   }
   return (
-    <DiffView
+    <FilesDiff
+      sessionId={sessionId}
+      mountId={mountId}
       files={files}
+      patch={patch}
+      marksScope={`review:${reviewTarget?.provider ?? 'host'}:${reviewTarget?.prNumber ?? 0}`}
+      title="Your review"
       comments={comments}
-      columnWidth="full"
-      toolbarEnd={
+      railSlot={railSlot}
+      controls={
         <>
           <ReviewPanelButton sessionId={sessionId} review={review} drafts={drafts} />
           <ObjectOverflowMenu target={menuTarget} label={WRITE_REVIEW_ACTIONS_LABEL} />

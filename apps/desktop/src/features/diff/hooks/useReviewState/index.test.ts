@@ -41,9 +41,11 @@ vi.mock('../useDiffNotes', () => ({
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import type { FileDiff, IsoDateTime, SessionId } from '@goodboy/types';
+import { brandId, type FileDiff, type IsoDateTime, type SessionId } from '@goodboy/types';
 import { STORE_IMPORT_TIMEOUT_MS, importStore } from '../../../../store/storyHarness';
 import type { DiffThread } from '../../components/DiffView/types';
+import type { TreeRow } from '../../lib/changeTree';
+import { STORAGE_KEYS } from '../../../../shared/lib/storage-keys';
 import type { SessionDiff } from '../useSessionDiff';
 import { useReviewState } from '.';
 
@@ -220,8 +222,8 @@ describe('useReviewState', () => {
     ];
     const { result } = run();
 
-    expect(result.current.commentCountOf('src/ledger/ledger.ts')).toBe(2);
-    expect(result.current.commentCountOf('src/ledger/export/page.tsx')).toBe(0);
+    expect(result.current.kindsOf('src/ledger/ledger.ts').notes).toBe(2);
+    expect(result.current.kindsOf('src/ledger/export/page.tsx').notes).toBe(0);
   });
 
   it('counts the open threads of both kinds on one file and names each kind', () => {
@@ -242,33 +244,18 @@ describe('useReviewState', () => {
     ];
     const { result } = run();
 
-    expect(result.current.commentCountOf('src/ledger/ledger.ts')).toBe(2);
     expect(result.current.kindsOf('src/ledger/ledger.ts')).toEqual({
       notes: 1,
       host: 1,
       hostLabel: 'GitHub',
+      tone: null,
     });
     expect(result.current.kindsOf('src/ledger/export/page.tsx')).toEqual({
       notes: 0,
       host: 0,
       hostLabel: null,
+      tone: null,
     });
-  });
-
-  it('shows a file with only a host thread under the Commented filter', () => {
-    h.hostThreads = [
-      threadAt({
-        id: 'review:1',
-        filePath: 'src/ledger/ledger.ts',
-        isResolved: false,
-        source: 'host',
-      }),
-    ];
-    const { result } = run();
-
-    act(() => result.current.setCommentedOnly(true));
-
-    expect(result.current.tree.files.map((file) => file.path)).toEqual(['src/ledger/ledger.ts']);
   });
 
   it('merges the verbs of both kinds into one set of comments', () => {
@@ -328,21 +315,9 @@ describe('useReviewState filters', () => {
   it('keeps only files that are not viewed when Unviewed is on', () => {
     const { result } = runStable();
 
-    act(() => result.current.setUnviewedOnly(true));
+    act(() => result.current.setIsLeftOnly(true));
 
     expect(shown(result)).toEqual(['src/ledger/export/page.tsx', 'pnpm-lock.yaml']);
-  });
-
-  it('keeps only files with open notes when With notes is on', () => {
-    h.threads = [
-      threadAt({ id: 'a', filePath: 'src/ledger/ledger.ts', isResolved: false }),
-      threadAt({ id: 'b', filePath: 'src/ledger/export/page.tsx', isResolved: true }),
-    ];
-    const { result } = runStable();
-
-    act(() => result.current.setCommentedOnly(true));
-
-    expect(shown(result)).toEqual(['src/ledger/ledger.ts']);
   });
 
   it('combines the chips with the query and drops all of them on clear', () => {
@@ -350,7 +325,7 @@ describe('useReviewState filters', () => {
 
     act(() => {
       result.current.setQuery('ledger');
-      result.current.setUnviewedOnly(true);
+      result.current.setIsLeftOnly(true);
     });
     expect(shown(result)).toEqual(['src/ledger/export/page.tsx']);
 
@@ -370,16 +345,6 @@ describe('useReviewState filters', () => {
 
     act(() => result.current.jumpTo('pnpm-lock.yaml'));
     expect(result.current.collapsed.has('group:generated')).toBe(false);
-  });
-
-  it('regroups the tree by kind', () => {
-    const { result } = runStable();
-
-    act(() => result.current.setGroup('kind'));
-
-    expect(
-      result.current.tree.rows.filter((row) => row.kind === 'folder').map((row) => row.label),
-    ).toEqual(['Source', 'Generated']);
   });
 
   describe('tree.files identity with no filter on', () => {
@@ -426,12 +391,12 @@ describe('useReviewState filters', () => {
       rerender({ diff: STABLE });
 
       expect(result.current.tree.files).toBe(before);
-      expect(result.current.commentCountOf('pnpm-lock.yaml')).toBe(1);
+      expect(result.current.kindsOf('pnpm-lock.yaml').notes).toBe(1);
     });
 
     it('builds a new array only when a filter is on', () => {
       const { result, rerender } = runWith();
-      act(() => result.current.setUnviewedOnly(true));
+      act(() => result.current.setIsLeftOnly(true));
       const before = result.current.tree.files;
 
       rerender({
@@ -549,7 +514,7 @@ describe('useReviewState file-level comments', () => {
       body: 'Split this file',
       canEdit: true,
     });
-    expect(result.current.commentCountOf('src/ledger/ledger.ts')).toBe(1);
+    expect(result.current.kindsOf('src/ledger/ledger.ts').notes).toBe(1);
   });
 
   it('leaves line drafts to the Write review view', () => {
@@ -580,7 +545,45 @@ describe('useReviewState file-level comments', () => {
   });
 });
 
-describe('useReviewState on a big change', () => {
+describe('useReviewState on a change over 60 files', () => {
+  const files = [
+    ...Array.from({ length: 58 }, (_, index) => fileAt(`apps/web/c${index}.ts`)),
+    ...Array.from({ length: 4 }, (_, index) => fileAt(`docs/part${index}.md`)),
+  ];
+  const runWith = (shown: ReadonlyArray<FileDiff>) =>
+    renderHook(() =>
+      useReviewState({
+        sessionId: brandId<SessionId>({ value: 'session-1' }),
+        worktreePath: '/w/ledger',
+        diff: { ...diffOf(), files: shown },
+      }),
+    );
+  const labels = (rows: ReadonlyArray<TreeRow>): ReadonlyArray<string> =>
+    rows.flatMap((row) => (row.kind === 'folder' ? [row.label] : []));
+
+  it('sorts by what matters with the code open and the rest closed, and remembers Show folders', () => {
+    const first = runWith(files);
+    expect(labels(first.result.current.tree.rows)).toEqual(['Code', 'Config and docs']);
+    expect([...first.result.current.collapsed]).toEqual(['group:config']);
+
+    act(() => first.result.current.order?.onToggle());
+    expect(labels(first.result.current.tree.rows)).toEqual(['apps/web', 'docs']);
+    first.unmount();
+
+    expect(labels(runWith(files).result.current.tree.rows)).toEqual(['apps/web', 'docs']);
+  });
+
+  it('keeps the folders and offers no order on a small change', () => {
+    const { result } = runWith(files.slice(0, 60));
+
+    expect(result.current.order).toBeNull();
+    expect(labels(result.current.tree.rows)).toEqual(['apps/web', 'docs']);
+  });
+});
+
+describe('useReviewState on a big change, by folder', () => {
+  beforeEach(() => localStorage.setItem(STORAGE_KEYS.diffFilesByFolders, 'true'));
+
   const bigFiles = [
     ...Array.from({ length: 320 }, (_, index) => fileAt(`apps/web/c${index}.ts`)),
     ...Array.from({ length: 20 }, (_, index) => fileAt(`apps/api/r${index}.ts`)),

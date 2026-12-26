@@ -10,7 +10,8 @@ import {
 } from '@goodboy/ui';
 import { CircleDollarSign } from '@goodboy/ui/icons';
 import { ComposerSetting } from '../../shared/components/ComposerSurface/ComposerSetting';
-import { parseSpendLimit } from '../budget/parseSpendLimit';
+import { parseSpendLimit } from '../../shared/utils/spendLimit/parseSpendLimit';
+import { spendLimitDoubtOf } from '../../shared/utils/spendLimit/spendLimitDoubtOf';
 import { AutoLimitChoices } from './AutoLimitChoices';
 import { AUTO_LIMIT_COPY, type AutoLimitKind } from './autoLimitCopy';
 import type { AutoTreeLimitView } from './useAutoTreeLimit';
@@ -45,7 +46,7 @@ export const AutoLimitChip = ({ limit, kind, isDisabled, onChangeDefault }: Prop
   });
   const { toggle, close } = dropdown;
   const [draft, setDraft] = useState(amountTextOf({ usd }));
-  const parsed = parseSpendLimit(draft);
+  const parsed = parseSpendLimit({ draft });
   const isInvalid = draft.trim() !== '' && parsed === null;
   const title = AUTO_LIMIT_COPY.titleOf({ kind });
   const name = isDefault
@@ -104,7 +105,11 @@ export const AutoLimitChip = ({ limit, kind, isDisabled, onChangeDefault }: Prop
           aria-invalid={isInvalid}
           onChange={(event) => setDraft(event.target.value)}
         />
-        {isInvalid ? <p className="text-meta text-danger">{AUTO_LIMIT_COPY.invalid}</p> : null}
+        {isInvalid ? (
+          <p className="text-meta text-danger">
+            {spendLimitDoubtOf({ draft }) ?? AUTO_LIMIT_COPY.invalid}
+          </p>
+        ) : null}
         <div className="flex justify-end gap-2">
           {usd === null ? null : (
             <Button

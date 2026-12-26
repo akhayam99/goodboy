@@ -31,6 +31,7 @@ import {
 import { DrawerHost } from '../../../../app/components/DrawerHost';
 import { captureWindowLocation } from '../../../../store/slices/navigation/captureWindowLocation';
 import { BranchPage } from '../../../branch/components/BranchPage';
+import { requestReview } from '../../../review/reviewRequest';
 
 type StoreState = ReturnType<StoryStore['getState']>;
 
@@ -84,7 +85,7 @@ const mount = async ({ threadId }: MountParams): Promise<void> => {
   await settle();
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
 
 type RowParams = {
   readonly threadId: string;
@@ -181,23 +182,32 @@ describe('the comment drawer', () => {
     ).not.toBeNull();
   });
 
-  it('opens the Fix comments drawer on this comment from Fix', async () => {
+  it('starts the fix of this comment from Fix and stays on it', async () => {
+    const createResolveBatch = vi.fn<StoreState['createResolveBatch']>(
+      () => new Promise(() => undefined),
+    );
     await mount({ threadId: THREAD_IDS.retryConstant });
+    useAppStore.setState({ createResolveBatch });
 
     fireEvent.click(within(actions()).getByRole('button', { name: /^Fix/ }));
     await settle();
 
-    const open = useAppStore.getState().drawer;
-    expect(open?.kind).toBe('fix-comments');
-    expect(open?.kind === 'fix-comments' ? open.payload.threadIds : null).toEqual([
-      THREAD_IDS.retryConstant,
-    ]);
+    expect(createResolveBatch).toHaveBeenCalledWith(
+      expect.objectContaining({ threadIds: [THREAD_IDS.retryConstant] }),
+    );
+    expect(openThread()).toBe(THREAD_IDS.retryConstant);
   });
 
   it('goes back from the Fix comments drawer to the comment it came from', async () => {
     await mount({ threadId: THREAD_IDS.retryConstant });
 
-    fireEvent.click(within(actions()).getByRole('button', { name: /^Fix/ }));
+    act(() => {
+      requestReview({
+        getState: useAppStore.getState,
+        sessionId: SESSION.id,
+        request: { kind: 'fix', threadIds: [THREAD_IDS.retryConstant] },
+      });
+    });
     await settle();
     const fixing = useAppStore.getState().drawer;
     expect(fixing?.kind === 'fix-comments' ? fixing.payload.fromThreadId : null).toBe(

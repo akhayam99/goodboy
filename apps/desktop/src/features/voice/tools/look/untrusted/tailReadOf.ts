@@ -16,8 +16,9 @@ export const tailReadOf = ({ text, lineCount }: Params): Tail => {
   const lines = cleanLinesOf({ text });
   const kept = lines.slice(-lineCount);
   const joined = kept.join('\n');
-  const isCut = joined.length > UNTRUSTED_CAPS.linesChars;
-  const final = isCut ? joined.slice(-UNTRUSTED_CAPS.linesChars) : joined;
+  const extra = JSON.stringify(joined).length - UNTRUSTED_CAPS.linesChars;
+  const isCut = extra > 0;
+  const final = isCut ? joined.slice(extra) : joined;
   return {
     text: final,
     lineCount: final === '' ? 0 : final.split('\n').length,

@@ -8,7 +8,6 @@ import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { buildChangeTree } from '../../lib/changeTree';
 import { NO_KINDS } from '../../lib/commentKinds';
 import { ChangeTree } from '.';
-import { KEY_HELP } from './keyHelp';
 
 const fileAt = (path: string, extra: Partial<FileDiff> = {}): FileDiff => ({
   path,
@@ -27,17 +26,16 @@ const FILES = [
   fileAt('package.json'),
 ];
 
-const NO_FILTER = {
+type Head = Parameters<typeof ChangeTree>[0]['head'];
+
+const HEAD: Head = {
+  shown: 'changed',
+  onShown: vi.fn(),
+  left: 4,
+  find: { isShown: true, isByHand: false, open: vi.fn(), close: vi.fn() },
   query: '',
   onQuery: vi.fn(),
-  unviewedOnly: false,
-  onUnviewedOnly: vi.fn(),
-  commentedOnly: false,
-  onCommentedOnly: vi.fn(),
-  group: 'folders' as const,
-  onGroup: vi.fn(),
-  isFiltering: false,
-  onClear: vi.fn(),
+  filterRef: createRef(),
 };
 
 const renderTree = (overrides: Partial<Parameters<typeof ChangeTree>[0]> = {}) =>
@@ -45,14 +43,13 @@ const renderTree = (overrides: Partial<Parameters<typeof ChangeTree>[0]> = {}) =
     <ChangeTree
       tree={buildChangeTree({ files: FILES })}
       allFiles={FILES}
-      filter={NO_FILTER}
-      filterRef={createRef()}
+      head={HEAD}
+      onClear={vi.fn()}
       activePath={null}
       collapsed={new Set()}
       onToggleFolder={vi.fn()}
       onPick={vi.fn()}
       stateOf={() => 'none'}
-      commentCountOf={() => 0}
       kindsOf={() => NO_KINDS}
       isReadOnly={false}
       onToggleViewed={vi.fn()}
@@ -127,22 +124,8 @@ describe('ChangeTree on a big change', () => {
   });
 });
 
-const openFilterMenu = () => {
-  fireEvent.click(screen.getByRole('button', { name: /^Filter and group files/ }));
-  return within(screen.getByRole('menu', { name: 'Filter and group files' }));
-};
-
 describe('ChangeTree', () => {
-  it('teaches the keys in a tooltip, never as a line in the rail', () => {
-    renderTree();
-
-    expect(screen.queryByText(KEY_HELP)).toBeNull();
-    expect(KEY_HELP).toContain('J K move');
-    expect(KEY_HELP).toContain('viewed');
-    expect(KEY_HELP).toContain('/ filter');
-  });
-
-  it('shows no count or +/- on an expanded folder, and the +/- on a file only at 280 or more', () => {
+  it('shows the +/- of every folder and file, only at 280 or more, and no file count', () => {
     const observers = installFakeResizeObserver();
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(0, 0, 360, 600),
@@ -152,13 +135,8 @@ describe('ChangeTree', () => {
 
     const folder = itemOf(/\bexport\b/);
     expect(within(folder).queryByText('2')).toBeNull();
-    expect(within(folder).queryByText('+6')).toBeNull();
-    expect(
-      within(itemOf(/page\.tsx/))
-        .getByText('+3')
-        .closest('[data-tone]')
-        ?.getAttribute('data-tone'),
-    ).toBe('diff');
+    within(folder).getByText('+6');
+    expect(within(itemOf(/page\.tsx/)).getByText('+3').className).toContain('text-success');
 
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(0, 0, 260, 600),
@@ -166,9 +144,10 @@ describe('ChangeTree', () => {
     act(() => observers.resizeAll());
 
     expect(within(itemOf(/page\.tsx/)).queryByText('+3')).toBeNull();
+    expect(within(itemOf(/\bexport\b/)).queryByText('+6')).toBeNull();
   });
 
-  it('shows a collapsed folder +/- in one muted tone, its file count only in the tooltip', () => {
+  it('keeps green and red on a collapsed folder, its file count only in the tooltip', () => {
     const observers = installFakeResizeObserver();
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(0, 0, 360, 600),
@@ -178,10 +157,8 @@ describe('ChangeTree', () => {
 
     const folder = itemOf(/\bexport\b/);
     expect(within(folder).queryByText('2')).toBeNull();
-    const tones = ['+6', '−2'].map((text) =>
-      within(folder).getByText(text).closest('[data-tone]')?.getAttribute('data-tone'),
-    );
-    expect(tones).toEqual(['muted', 'muted']);
+    expect(within(folder).getByText('+6').className).toContain('text-success');
+    expect(within(folder).getByText('−2').className).toContain('text-danger');
   });
 
   it('puts +N and -M as two cells next to the right edge of files and closed folders', () => {
@@ -202,20 +179,48 @@ describe('ChangeTree', () => {
     expect(deltas.map((delta) => delta?.textContent)).toEqual(['+6−2', '+3−1']);
   });
 
+  it('heads the list with Changed, N left and All files, and hands the pick over', () => {
+    const onShown = vi.fn();
+    renderTree({ head: { ...HEAD, onShown } });
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Changed',
+      '4 left',
+      'All files',
+    ]);
+    fireEvent.click(screen.getByRole('tab', { name: '4 left' }));
+    expect(onShown).toHaveBeenCalledWith({ shown: 'left' });
+  });
+
+  it('says nothing of what is left while the marks are still checked', () => {
+    renderTree({ head: { ...HEAD, left: null } });
+
+    expect(screen.queryByRole('tab', { name: /left/ })).toBeNull();
+  });
+
+  it('keeps the find field behind its button until it is asked for', () => {
+    const open = vi.fn();
+    renderTree({ head: { ...HEAD, find: { ...HEAD.find, isShown: false, open } } });
+
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Find a file' }));
+    expect(open).toHaveBeenCalled();
+  });
+
   it('heads the list with the filter, with no Next, keys or fold of its own', () => {
     renderTree();
 
     const first = screen.getByRole('navigation', { name: 'Changed files' }).querySelector('input');
     expect(first?.getAttribute('aria-label')).toBe('Search files');
-    expect(screen.queryByRole('button', { name: 'Next unviewed file' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Keyboard shortcuts' })).toBeNull();
   });
 
-  it('shows files with their status letter and rename source', () => {
+  it('shows files with their status mark and rename source', () => {
     renderTree();
 
-    expect(screen.getByLabelText('Renamed').textContent).toBe('R');
-    expect(screen.getByLabelText('Deleted').textContent).toBe('D');
+    screen.getByRole('img', { name: 'Renamed' });
+    screen.getByRole('img', { name: 'Deleted' });
     expect(screen.getByText('from src/ledger/csv.ts')).toBeDefined();
   });
 
@@ -261,14 +266,13 @@ describe('ChangeTree', () => {
       <ChangeTree
         tree={buildChangeTree({ files: FILES })}
         allFiles={FILES}
-        filter={NO_FILTER}
-        filterRef={createRef()}
+        head={HEAD}
+        onClear={vi.fn()}
         activePath={null}
         collapsed={new Set(['dir:src/ledger/export'])}
         onToggleFolder={onToggleFolder}
         onPick={vi.fn()}
         stateOf={() => 'none'}
-        commentCountOf={() => 0}
         kindsOf={() => NO_KINDS}
         isReadOnly={false}
         onToggleViewed={vi.fn()}
@@ -358,14 +362,13 @@ describe('ChangeTree', () => {
       <ChangeTree
         tree={tree}
         allFiles={FILES}
-        filter={NO_FILTER}
-        filterRef={createRef()}
+        head={HEAD}
+        onClear={vi.fn()}
         activePath={activePath}
         collapsed={collapsed}
         onToggleFolder={vi.fn()}
         onPick={vi.fn()}
         stateOf={() => 'none'}
-        commentCountOf={() => 0}
         kindsOf={() => NO_KINDS}
         isReadOnly={false}
         onToggleViewed={vi.fn()}
@@ -391,14 +394,13 @@ describe('ChangeTree', () => {
       <ChangeTree
         tree={tree}
         allFiles={FILES}
-        filter={NO_FILTER}
-        filterRef={createRef()}
+        head={HEAD}
+        onClear={vi.fn()}
         activePath="src/ledger/export/csv.ts"
         collapsed={collapsed}
         onToggleFolder={vi.fn()}
         onPick={vi.fn()}
         stateOf={() => 'none'}
-        commentCountOf={() => 0}
         kindsOf={() => NO_KINDS}
         isReadOnly={false}
         onToggleViewed={vi.fn()}
@@ -421,14 +423,13 @@ describe('ChangeTree', () => {
       <ChangeTree
         tree={tree}
         allFiles={FILES}
-        filter={NO_FILTER}
-        filterRef={createRef()}
+        head={HEAD}
+        onClear={vi.fn()}
         activePath="src/ledger/export/csv.ts"
         collapsed={collapsed}
         onToggleFolder={vi.fn()}
         onPick={vi.fn()}
         stateOf={() => 'none'}
-        commentCountOf={() => 0}
         kindsOf={() => NO_KINDS}
         isReadOnly={false}
         onToggleViewed={vi.fn()}
@@ -481,34 +482,15 @@ describe('ChangeTree', () => {
       name: 'Changed since you viewed it',
     });
     expect(mark.querySelector('span')).not.toBeNull();
-    expect(
-      openFilterMenu().getByRole('menuitemradio', { name: /^Unviewed/ }).textContent,
-    ).toContain('4');
-  });
-
-  it('counts the unviewed and the commented files on the filter', () => {
-    renderTree({
-      stateOf: (file) => (file.path === 'package.json' ? 'viewed' : 'none'),
-      commentCountOf: (path) => (path === 'src/ledger/export/page.tsx' ? 3 : 0),
-      kindsOf: (path) =>
-        path === 'src/ledger/export/page.tsx'
-          ? { notes: 2, host: 1, hostLabel: 'GitHub' }
-          : NO_KINDS,
-    });
-
-    const menu = openFilterMenu();
-    expect(menu.getByRole('menuitemradio', { name: /^Unviewed/ }).textContent).toContain('3');
-    expect(menu.getByRole('menuitemradio', { name: /^Commented/ }).textContent).toContain('1');
   });
 
   it('shows the comment count of a file and names its kinds in the tooltip', async () => {
     vi.useFakeTimers();
     try {
       renderTree({
-        commentCountOf: (path) => (path === 'src/ledger/export/page.tsx' ? 3 : 0),
         kindsOf: (path) =>
           path === 'src/ledger/export/page.tsx'
-            ? { notes: 2, host: 1, hostLabel: 'GitHub' }
+            ? { notes: 2, host: 1, hostLabel: 'GitHub', tone: null }
             : NO_KINDS,
       });
 
@@ -526,9 +508,8 @@ describe('ChangeTree', () => {
 
   it('names a file with only pull request threads by the host', () => {
     renderTree({
-      commentCountOf: (path) => (path === 'package.json' ? 1 : 0),
       kindsOf: (path) =>
-        path === 'package.json' ? { notes: 0, host: 1, hostLabel: 'GitLab' } : NO_KINDS,
+        path === 'package.json' ? { notes: 0, host: 1, hostLabel: 'GitLab', tone: null } : NO_KINDS,
     });
 
     expect(screen.getByRole('img', { name: '1 on GitLab' })).toBeDefined();
@@ -549,20 +530,31 @@ describe('ChangeTree', () => {
   });
 
   it('keeps the counts on every file while the tree shows only the filtered ones', () => {
-    const onClear = vi.fn();
+    const onQuery = vi.fn();
     const shown = FILES.filter((file) => file.path === 'package.json');
     renderTree({
       tree: buildChangeTree({ files: shown }),
-      filter: { ...NO_FILTER, query: 'pack', isFiltering: true, onClear },
+      head: { ...HEAD, query: 'pack', onQuery },
     });
 
-    expect(
-      openFilterMenu().getByRole('menuitemradio', { name: /^Unviewed/ }).textContent,
-    ).toContain('4');
+    expect(screen.getByRole('tab', { name: '4 left' }).textContent).toBe('4 left');
     expect(screen.getByText('Showing 1 of 4')).toBeDefined();
     expect(screen.queryByRole('treeitem', { name: /page\.tsx/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onQuery).toHaveBeenCalledWith('');
+  });
+
+  it('says that every file was looked at when nothing is left', () => {
+    const onClear = vi.fn();
+    renderTree({
+      tree: buildChangeTree({ files: [] }),
+      head: { ...HEAD, shown: 'left', left: 0 },
+      onClear,
+    });
+
+    screen.getByText('You looked at every file.');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all changes' }));
     expect(onClear).toHaveBeenCalled();
   });
 
@@ -570,7 +562,8 @@ describe('ChangeTree', () => {
     const onClear = vi.fn();
     renderTree({
       tree: buildChangeTree({ files: [] }),
-      filter: { ...NO_FILTER, query: 'zzz', isFiltering: true, onClear },
+      head: { ...HEAD, query: 'zzz' },
+      onClear,
     });
 
     expect(screen.getByText('No files match.')).toBeDefined();
@@ -579,58 +572,9 @@ describe('ChangeTree', () => {
     expect(onClear).toHaveBeenCalled();
   });
 
-  it('shows all, unviewed or commented files one at a time and switches the grouping', () => {
-    const onUnviewedOnly = vi.fn();
-    const onCommentedOnly = vi.fn();
-    const onGroup = vi.fn();
-    renderTree({ filter: { ...NO_FILTER, onUnviewedOnly, onCommentedOnly, onGroup } });
-
-    expect(
-      openFilterMenu().getByRole('menuitemradio', { name: 'All' }).getAttribute('aria-checked'),
-    ).toBe('true');
-    fireEvent.click(screen.getByRole('menuitemradio', { name: /^Unviewed/ }));
-    expect(onUnviewedOnly).toHaveBeenLastCalledWith(true);
-    expect(onCommentedOnly).toHaveBeenLastCalledWith(false);
-    openFilterMenu();
-    fireEvent.click(screen.getByRole('menuitemradio', { name: /^Commented/ }));
-    expect(onUnviewedOnly).toHaveBeenLastCalledWith(false);
-    expect(onCommentedOnly).toHaveBeenLastCalledWith(true);
-    openFilterMenu();
-    fireEvent.click(screen.getByRole('menuitemradio', { name: /Kind/ }));
-
-    expect(onGroup).toHaveBeenCalledWith('kind');
-  });
-
-  it('names the active filter on the trigger and leaves the corner badge unannounced', () => {
-    renderTree();
-    expect(screen.queryByRole('button', { name: /active$/ })).toBeNull();
-    cleanup();
-
-    renderTree({ filter: { ...NO_FILTER, commentedOnly: true } });
-    const trigger = screen.getByRole('button', { name: 'Filter and group files, 1 active' });
-    expect(trigger.parentElement?.querySelector('[role="img"]')).toBeNull();
-  });
-
-  it('reads the filter back from the two switches, unviewed first', () => {
-    renderTree({ filter: { ...NO_FILTER, unviewedOnly: true } });
-    expect(
-      openFilterMenu()
-        .getByRole('menuitemradio', { name: /^Unviewed/ })
-        .getAttribute('aria-checked'),
-    ).toBe('true');
-    cleanup();
-
-    renderTree({ filter: { ...NO_FILTER, commentedOnly: true } });
-    expect(
-      openFilterMenu()
-        .getByRole('menuitemradio', { name: /^Commented/ })
-        .getAttribute('aria-checked'),
-    ).toBe('true');
-  });
-
   it('sends the typed query to the filter and clears it on Escape', () => {
     const onQuery = vi.fn();
-    renderTree({ filter: { ...NO_FILTER, query: 'csv', onQuery } });
+    renderTree({ head: { ...HEAD, query: 'csv', onQuery } });
 
     const input = screen.getByRole('searchbox', { name: 'Search files' });
     fireEvent.change(input, { target: { value: 'csvx' } });
@@ -658,13 +602,6 @@ describe('ChangeTree', () => {
     const row = itemOf(/Generated/);
     expect(row.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('treeitem', { name: /pnpm-lock/ })).toBeNull();
-  });
-
-  it('shows the folder next to the name in the Kind grouping', () => {
-    renderTree({ tree: buildChangeTree({ files: FILES, group: 'kind' }) });
-
-    expect(itemOf(/Source/)).toBeDefined();
-    expect(screen.getAllByText('src/ledger/export')).toHaveLength(2);
   });
 });
 

@@ -245,6 +245,7 @@ fn blocking_error(error: tauri::Error) -> WorktreeError {
 
 #[tauri::command]
 pub async fn worktree_cleanup_trash(
+    app: tauri::AppHandle,
     leases: tauri::State<'_, crate::worktree_writer::WriterLeases>,
     repo_path: String,
     path: String,
@@ -263,9 +264,7 @@ pub async fn worktree_cleanup_trash(
                 trash: &trash,
             },
             &mut |cwd, args| git(cwd, args),
-            &mut |folder| {
-                crate::worktree_writer::is_lease_live(&registry, folder.to_string_lossy().as_ref())
-            },
+            &mut |folder| crate::turn::is_folder_held(&app, &registry, folder),
             &mut |folder| super::detach::local_only_commit_count(folder),
         )
     })

@@ -104,7 +104,7 @@ export const RUN_HINTS: ReadonlyArray<DemoHint> = [
     instruction: 'Your test is in plan 2. Press **Approve and build**.',
     working: [
       { text: 'Two agents work side by side', when: always },
-      { text: 'Claude reached its limit, Codex goes on', when: hasMoved },
+      { text: 'One reached its limit, another goes on', when: hasMoved },
       {
         text: 'A Tester runs your test too',
         when: ({ state }) => hasRole({ state, role: 'tester' }),

@@ -109,11 +109,11 @@ describe('rankCandidates', () => {
 
   it('boosts a verb of the scope over the same verb elsewhere', () => {
     const items: ReadonlyArray<RankCandidate> = [
-      { key: 'global', label: 'Open Review' },
-      { key: 'scoped', label: 'Open Review', isScopeVerb: true },
+      { key: 'global', label: 'Open Comments' },
+      { key: 'scoped', label: 'Open Comments', isScopeVerb: true },
     ];
 
-    const ranked = rankCandidates({ items, query: 'review', frecency: EMPTY_FRECENCY, now: NOW });
+    const ranked = rankCandidates({ items, query: 'comments', frecency: EMPTY_FRECENCY, now: NOW });
 
     expect(ranked[0]?.item.key).toBe('scoped');
   });

@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { brandId, type AgentId } from '@goodboy/types';
+import { brandId, type AgentId, type ProjectId } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -17,6 +17,9 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { branchTabPlaceOf } from '../../branch/branchTabPlaceOf';
+import { aMountView } from '../../session/testing/aMountView';
+import { aProjectMountOf } from '../../session/testing/aProjectMountOf';
 import { LeadChatUnderTest } from '../testing/LeadChatUnderTest';
 import { FIXTURE_SESSION } from '../testing/autoViewFixtures';
 import { workLeadDependencyView } from '../testing/workLeadDependencyView';
@@ -76,6 +79,32 @@ describe('the asks of the Lead in the chat', () => {
     expect(screen.queryByRole('button', { name: "Don't push" })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Open the pull request\? waits after/ }));
     screen.getByRole('button', { name: 'Open the pull request' });
+  });
+
+  it('opens the changes of the branch the pull request is for, and answers nothing', () => {
+    const port = vi.fn<AskAnswerPort>(async () => 'allowed');
+    const navigate = vi.fn<ReturnType<StoryStore['getState']>['navigate']>();
+    renderDock({ view: workLeadPushView(), port });
+    const view = aMountView({
+      key: 'ledger-core',
+      sessionId: FIXTURE_SESSION,
+      projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+      projectName: 'ledger-core',
+      branch: 'hl/ledger-csv',
+    });
+    useAppStore.setState({
+      navigate,
+      sessionProjectMounts: {
+        [FIXTURE_SESSION]: [aProjectMountOf({ view })],
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Open the pull request\? waits after/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read the changes' }));
+
+    expect(navigate).toHaveBeenCalledWith({
+      to: branchTabPlaceOf({ sessionId: FIXTURE_SESSION, mountId: view.id, tab: 'files' }),
+    });
+    expect(port).not.toHaveBeenCalled();
   });
 
   it('answers by ask id once and drops a second answer to the same ask', async () => {

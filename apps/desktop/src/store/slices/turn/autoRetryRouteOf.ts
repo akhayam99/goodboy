@@ -1,8 +1,7 @@
-import { parseAutoDelegationRole } from '@goodboy/core/auto';
 import type { Agent, AgentId } from '@goodboy/types';
 import { autoTreeOfAgent } from '../../../features/auto/autoTreeOfAgent';
-import { AGENT_KIND_META, kindForRole } from '../../../features/session/agent-kind';
 import type { AutoTreeView } from '../auto-view/state';
+import { autoRetryMessageOf, GENERIC_RETRY_MESSAGE } from './continueLead/autoRetryMessageOf';
 import { AUTO_CONFINED_ROLE } from './confinedRoleOf';
 
 export type AutoRetryRoute = Readonly<{
@@ -16,34 +15,12 @@ type Params = {
   readonly agentId: AgentId;
 };
 
-const GENERIC_MESSAGE = 'Continue the agent that stopped from where it left off.';
-
-type MessageParams = {
-  readonly delegationId: string;
-  readonly role: string;
-  readonly task: unknown;
-};
-
-const messageOf = ({ delegationId, role, task }: MessageParams): string => {
-  const parsed = parseAutoDelegationRole({ role });
-  if (parsed === null) {
-    return GENERIC_MESSAGE;
-  }
-  const noun = AGENT_KIND_META[kindForRole({ role: parsed })].noun;
-  const lead = `Continue the ${noun} that stopped (delegation ${delegationId}) from where it left off`;
-  return typeof task === 'string' && task !== '' ? `${lead}: ${task}` : `${lead}.`;
-};
-
 export const autoRetryRouteOf = ({ views, runs, agentId }: Params): AutoRetryRoute | null => {
   const tree = autoTreeOfAgent({ views, agentId });
   if (tree?.kind === 'child') {
     return {
       rootAgentId: tree.view.tree.rootAgentId,
-      message: messageOf({
-        delegationId: tree.delegation.id,
-        role: tree.delegation.role,
-        task: tree.delegation.request.task,
-      }),
+      message: autoRetryMessageOf({ delegation: tree.delegation }),
     };
   }
   if (tree?.kind === 'root') {
@@ -54,5 +31,5 @@ export const autoRetryRouteOf = ({ views, runs, agentId }: Params): AutoRetryRou
   if (parent === undefined || parent.kind !== AUTO_CONFINED_ROLE) {
     return null;
   }
-  return { rootAgentId: parent.id, message: GENERIC_MESSAGE };
+  return { rootAgentId: parent.id, message: GENERIC_RETRY_MESSAGE };
 };

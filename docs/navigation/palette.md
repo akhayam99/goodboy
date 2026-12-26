@@ -131,7 +131,7 @@ about this session` comes first, opening the Ask pane with the query
   with Undo.
 - The registry owns a session's Review, Changes and Open in terminal, so lens rows
   with those names step aside. Lens rows take their labels from the shortcut
-  registry, which reads `NAMES` (`Overview`, `Review`, `Changes`, `Pull request`);
+  registry, which reads `NAMES` (`Overview`, `Comments`, `Changes`, `Pull request`);
   `Comments`, `Files`, `Diff` and `Session` still answer as former names. A lens
   named by a noun that is not a place reads in lowercase: **Open running agents**.
 - **Keys.** ↑↓ move; ↵ runs the row (an object row opens it); → opens an object row's

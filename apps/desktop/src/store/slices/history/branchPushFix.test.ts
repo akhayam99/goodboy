@@ -394,7 +394,7 @@ describe('settleBranchPushFix', () => {
     expect(read().reportError).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Couldn't push the fix.",
-        error: 'Origin changed. Check again before force pushing.',
+        error: 'Origin changed. Check it again, then push.',
         recovery: { clause: 'work-kept' },
       }),
     );
@@ -735,7 +735,7 @@ describe('prefillBranchPushTerminal', () => {
         ...input({ isForce: true }),
         confirmedRemoteSha: 'remote-sha',
       }),
-    ).rejects.toThrow('Origin changed. Check again before force pushing.');
+    ).rejects.toThrow('Origin changed. Check it again, then push.');
     expect(addTerminalTab).not.toHaveBeenCalled();
   });
 
@@ -755,7 +755,7 @@ describe('prefillBranchPushTerminal', () => {
         confirmedOnlyOnline: ['early-commit'],
         confirmedRemoteSha: 'remote-sha',
       }),
-    ).rejects.toThrow('Origin changed. Check again before force pushing.');
+    ).rejects.toThrow('Origin changed. Check it again, then push.');
     expect(addTerminalTab).not.toHaveBeenCalled();
   });
 });

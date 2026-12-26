@@ -68,6 +68,12 @@ export const BranchRowState = ({ sessionId, entry, words, closedWord }: Props) =
             facts={words.hoverFacts}
           />
         )}
+        {closedWord !== null || read !== 'read' || words.behind === null ? null : (
+          <span data-branch-behind="" className="flex min-w-0 text-faint-foreground">
+            <span className="shrink-0">{SEPARATOR}</span>
+            <span className="min-w-0 truncate">{words.behind}</span>
+          </span>
+        )}
       </span>
     </span>
   );

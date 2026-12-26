@@ -19,10 +19,13 @@ import {
   PullRequestPortError,
   isPullRequestPortError,
   requirePullRequestCapability,
+  type PullRequestComment,
   type PullRequestPort,
   type RequestTargets,
+  type WriteCommentParams,
 } from './pullRequestPort';
 import { HOST_CAPABILITIES } from './hostCapabilities';
+import { isGitlabLineThread, type GitlabNotePosition } from './isGitlabLineThread';
 import { REVIEW_SOURCE_CAPABILITIES, type ReviewSourceCapabilities } from './types';
 
 export type GitlabPersonPayload = Readonly<{
@@ -87,6 +90,20 @@ export type GitlabMergeSettingsPayload = Readonly<{
 
 export type GitlabMergeStateEvent = 'close' | 'reopen';
 
+export type GitlabNotePayload = Readonly<{
+  id: number;
+  body: string;
+  isSystem: boolean;
+  position: GitlabNotePosition | null;
+  author: GitlabPersonPayload | null;
+  createdAt: string;
+}>;
+
+export type GitlabDiscussionPayload = Readonly<{
+  id: string;
+  notes: ReadonlyArray<GitlabNotePayload>;
+}>;
+
 export type GitlabPullRequestTransport = Readonly<{
   readMergeRequest: () => Promise<GitlabMergeRequestPayload>;
   readCommits: () => Promise<ReadonlyArray<GitlabCommitPayload>>;
@@ -108,6 +125,8 @@ export type GitlabPullRequestTransport = Readonly<{
   projectMergeSettings: () => Promise<GitlabMergeSettingsPayload>;
   listBranches: () => Promise<RequestTargets>;
   searchUsers: (params: { readonly query: string }) => Promise<ReadonlyArray<GitlabPersonPayload>>;
+  readDiscussions: () => Promise<ReadonlyArray<GitlabDiscussionPayload>>;
+  createNote: (params: WriteCommentParams) => Promise<number>;
 }>;
 
 type Params = Readonly<{
@@ -338,6 +357,32 @@ const softly = async <T>({
   }
 };
 
+type PlainNotesParams = Readonly<{
+  discussions: ReadonlyArray<GitlabDiscussionPayload>;
+  mrUrl: string | null;
+}>;
+
+const SOMEBODY: PullRequestPerson = { login: 'Someone', name: null, avatarUrl: null };
+
+const plainNotesOf = ({
+  discussions,
+  mrUrl,
+}: PlainNotesParams): ReadonlyArray<PullRequestComment> =>
+  discussions
+    .filter((discussion) => !isGitlabLineThread(discussion))
+    .flatMap((discussion) =>
+      discussion.notes
+        .filter((note) => !note.isSystem)
+        .map((note) => ({
+          id: String(note.id),
+          replyTo: discussion.id,
+          author: note.author === null ? SOMEBODY : personOf({ person: note.author }),
+          body: note.body,
+          createdAt: note.createdAt,
+          url: mrUrl === null ? null : `${mrUrl}#note_${note.id}`,
+        })),
+    );
+
 export const gitlabPullRequestPort = ({
   transport,
   mrUrl,
@@ -470,6 +515,16 @@ export const gitlabPullRequestPort = ({
       await write(() =>
         transport.updateMergeRequest({ reviewerIds: [...new Set([...current, ...added])] }),
       );
+    },
+    listComments: async () => {
+      requirePullRequestCapability({ capabilities, capability: 'canComment' });
+      const discussions = await reached(() => transport.readDiscussions());
+      return plainNotesOf({ discussions, mrUrl });
+    },
+    comment: async ({ body, replyTo }) => {
+      requirePullRequestCapability({ capabilities, capability: 'canComment' });
+      const id = await write(() => transport.createNote({ body, replyTo }));
+      return { id: String(id) };
     },
     listTargets: async () => {
       requirePullRequestCapability({ capabilities, capability: 'canChangeTarget' });

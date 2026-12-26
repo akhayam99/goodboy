@@ -1,4 +1,5 @@
-import type { Workspace, WorkspaceId } from '@goodboy/types';
+import type { SessionId, Workspace, WorkspaceId } from '@goodboy/types';
+import type { UnplacedLane } from './unplacedSessionsOf';
 
 type WorkspaceSwitchError = {
   readonly workspaceId: WorkspaceId;
@@ -13,6 +14,7 @@ export type WorkspacesState = {
   readonly workspaceSwitchError: WorkspaceSwitchError | null;
   readonly workspaceFactsError: string | null;
   readonly workspaceDetailError: WorkspaceSwitchError | null;
+  readonly unplacedSessions: ReadonlyMap<SessionId, UnplacedLane>;
 };
 
 export const workspacesInitialState: WorkspacesState = {
@@ -23,4 +25,5 @@ export const workspacesInitialState: WorkspacesState = {
   workspaceSwitchError: null,
   workspaceFactsError: null,
   workspaceDetailError: null,
+  unplacedSessions: new Map(),
 };

@@ -5,6 +5,7 @@ import type { AppStore } from '../../../store/store';
 import type { PullRequestRef, ResolvedValue } from '../../commands/resolvedArgs';
 import type { RawArgs } from '../../commands/rawArgs';
 import { focusedFieldOf } from './focusedFieldOf';
+import { agentHandleOf } from './agentHandleOf';
 import { handleValueOf } from './handleValueOf';
 import type { CalendarLookRange } from './look/calendarRangeOf';
 import { lookBoard } from './look/lookBoard';
@@ -184,7 +185,7 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     return { isOk: true, data: lookProjects({ ...base, workspaceId }) };
   }
   if (tool === 'look.transcript') {
-    const value = handleValueOf({ args, name: 'agent', handles, kind: 'agent' });
+    const value = agentHandleOf({ args, handles });
     return {
       isOk: true,
       data: lookTranscript({ state, agentId: typeof value === 'string' ? value : null }),

@@ -85,10 +85,15 @@ describe('the branch row ⋯ is an explicit list per state', () => {
     ).toEqual(['Open PR #318', 'Open', 'Copy', 'Close branch']);
   });
 
-  it('merged: the pull request, Open, Copy and one verb, Delete local branch', () => {
+  it('merged: the pull request, Open, Copy and one verb, Delete folder and branch', () => {
     const entries = overflowOf({ facts: factsOf({ state: 'Merged' }) });
 
-    expect(labelsOf({ entries })).toEqual(['Open PR #318', 'Open', 'Copy', 'Delete local branch…']);
+    expect(labelsOf({ entries })).toEqual([
+      'Open PR #318',
+      'Open',
+      'Copy',
+      'Delete folder and branch…',
+    ]);
     expect(itemOf({ entries, label: 'Copy' }).children?.map((child) => child.label)).toEqual([
       'Branch name',
       'Path',
@@ -103,24 +108,24 @@ describe('the branch row ⋯ is an explicit list per state', () => {
     ).toEqual(['Reopen', 'Copy', 'Unmount']);
   });
 
-  it('never shows Close branch beside Delete local branch on a merged branch, even on right click', () => {
+  it('never shows Close branch beside Delete folder and branch on a merged branch, even on right click', () => {
     const labels = labelsOf({ entries: rightClickOf({ facts: factsOf({ state: 'Merged' }) }) });
 
-    expect(labels).toContain('Delete local branch…');
+    expect(labels).toContain('Delete folder and branch…');
     expect(labels).not.toContain('Close branch');
     expect(labels).not.toContain('Clean up');
   });
 });
 
-describe('Delete local branch', () => {
+describe('Delete folder and branch', () => {
   it('confirms with what goes and stays, and offers Close branch instead', () => {
     const entries = overflowOf({ facts: factsOf({ state: 'Merged' }) });
-    const confirm = itemOf({ entries, label: 'Delete local branch…' }).confirm;
+    const confirm = itemOf({ entries, label: 'Delete folder and branch…' }).confirm;
 
     expect(confirm?.description).toBe(
-      'Its folder goes too. Your after-merge setting decides about the branch on origin.',
+      'Your after-merge setting decides about the branch on origin.',
     );
-    expect(confirm?.confirmLabel).toBe('Delete local branch');
+    expect(confirm?.confirmLabel).toBe('Delete folder and branch');
     expect(confirm?.alt?.label).toBe('Close branch');
     expect(confirm?.notes).toEqual(['Close branch keeps the local branch and removes the folder.']);
   });
@@ -129,7 +134,7 @@ describe('Delete local branch', () => {
     const facts = { ...factsOf({ state: 'Merged' }), dirty: 3 };
     const confirm = itemOf({
       entries: overflowOf({ facts }),
-      label: 'Delete local branch…',
+      label: 'Delete folder and branch…',
     }).confirm;
 
     expect(confirm?.notes?.[0]).toBe(

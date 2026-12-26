@@ -223,6 +223,10 @@ A writer lease is re-entrant for the holder that has the token: it is granted
 again even while another attempt waits in the queue, and the queue keeps its
 order.
 
+Only the queue of fixes stands in line (`isInLine`, `drainResolveQueue`). Everybody
+else asks once: a refused Apply, push or commit leaves nothing behind, also when its
+window reloads or closes. A place in line ends three minutes after the last question.
+
 ## Git later
 
 A plain folder gets git only when you ask, or when git shows up by itself.
@@ -480,7 +484,7 @@ the Trash (`worktree_cleanup_trash`), and Undo moves both back and registers
 the worktree again (`worktree_cleanup_restore`). A proposal settles when its
 worktree is removed (`settleMountCleanup`). The list never offers a worktree
 that has unpushed commits, changes, an open terminal, a running process or an
-agent still using it (`isMountInUse`, shared with Delete local branch). A live
+agent still using it (`isMountInUse`, shared with Delete folder and branch). A live
 Lead holds the folder it works in and every folder a child of its current
 generation worked on, settled or not, also with no primary mount; a Lead that
 only talked holds nothing. The primary mount is never read. The hold is read
@@ -776,7 +780,7 @@ Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, 
 is an explicit list per state (`features/session/mountRowMenuOf.ts`): an open
 branch has Open pull request, Open (Editor, Terminal, External terminal),
 Copy (Branch name, Path) and Close branch; a merged one has
-Open pull request, Open, Copy and Delete local branch…, whose confirm offers
+Open pull request, Open, Copy and Delete folder and branch…, whose confirm offers
 Close branch instead (`altActionId`), and Close branch is hidden on a merged
 branch (`placement`); a closed one has Reopen, Copy and Unmount. Close branch
 is a danger row. Its Keep the folder outcome is `mount.closeKeepFolder`, kept
@@ -791,7 +795,7 @@ the Overview (`OverviewNotices`, one `MountNotices` per open mount, the first la
 - **A closed worktree** keeps its row under Branches. `useClosedBranch` words its state:
   `Closed, folder kept`, `Folder removed` or, when its branch was deleted locally and
   on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen`
-  or `Restore branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
+  or `Reopen branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
   the row menu holds `Remove` for a deleted branch (`removeGoneMount`, after the
   dirty-files guard).
 - **A failed action** of that mount raises `MountActionFailureNotice`

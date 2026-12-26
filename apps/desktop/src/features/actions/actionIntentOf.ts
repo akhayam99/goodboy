@@ -60,6 +60,8 @@ const PRIMARY_VERBS: ReadonlySet<string> = new Set([
   'mount.push',
   'review.push',
   'diff.createPullRequest',
+  'diff.bringOriginIn',
+  'diff.resolveConflicts',
   'mount.createPullRequest',
   'pullRequest.create',
   'pullRequest.merge',

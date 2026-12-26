@@ -88,7 +88,9 @@ describe('fixSignalsOf', () => {
       queueRowAt({ stage: 'working', threadId: 'PRRT_working' }),
     ];
 
-    expect(fixSignalsOf({ threads: rows.map((row) => row.thread) }).commentsNeedYou).toBe(4);
+    expect(
+      fixSignalsOf({ threads: rows.map((row) => row.thread), comments: [] }).commentsNeedYou,
+    ).toBe(4);
   });
 });
 
@@ -114,7 +116,7 @@ describe('pullRequestThreadsOf', () => {
     const scoped = pullRequestThreadsOf({ threads, projectId: PROJECT_A, prNumber: 318 });
 
     expect(scoped).toEqual([own, note]);
-    expect(fixSignalsOf({ threads: scoped }).commentsNeedYou).toBe(2);
-    expect(fixSignalsOf({ threads }).commentsNeedYou).toBe(4);
+    expect(fixSignalsOf({ threads: scoped, comments: [] }).commentsNeedYou).toBe(2);
+    expect(fixSignalsOf({ threads, comments: [] }).commentsNeedYou).toBe(4);
   });
 });

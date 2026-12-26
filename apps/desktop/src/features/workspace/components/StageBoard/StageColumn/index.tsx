@@ -17,12 +17,15 @@ import {
 } from '../../../../../shared/utils/statePresentation';
 import { sentenceCase } from '../../../../../shared/utils/sentenceCase';
 import { StageBoardCard } from '../StageBoardCard';
+import { CardPlaceholder } from '../CardPlaceholder';
 import { ArchiveRow } from './ArchiveRow';
 import { DoneLaneMenu } from './DoneLaneMenu';
 import type { BoardNavigation } from '../useBoardNavigation';
 import { EMPTY_COPY } from './emptyCopy';
 
 const LANE_WINDOW = 50;
+
+const NONE_UNPLACED: ReadonlyMap<string, SessionStage> = new Map();
 
 const ROW_BLEED = 'relative -left-3 w-[calc(100%+24px)]';
 
@@ -68,6 +71,7 @@ type ModifierEvent = {
 type StageColumnProps = {
   readonly spec: BoardLaneSpec;
   readonly sessions: ReadonlyArray<Session>;
+  readonly unplaced?: ReadonlyMap<string, SessionStage>;
   readonly action?: ReactNode;
   readonly lead?: ReactNode;
   readonly leadCount?: number;
@@ -85,6 +89,7 @@ type StageColumnProps = {
 export const StageColumn = ({
   spec,
   sessions,
+  unplaced = NONE_UNPLACED,
   action,
   lead = null,
   leadCount = 0,
@@ -101,6 +106,8 @@ export const StageColumn = ({
   const view = viewFor(spec);
   const count = sessions.length + leadCount;
   const isEmpty = count === 0;
+  const placed = sessions.filter((session) => !unplaced.has(session.id));
+  const isReading = placed.length < sessions.length;
   const { isSelected } = selection;
   const [isWindowOpen, setIsWindowOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
@@ -122,7 +129,7 @@ export const StageColumn = ({
     <div
       role="group"
       aria-label={view.presentation.label}
-      aria-busy={isLoading}
+      aria-busy={isLoading || isReading}
       data-lane={view.key}
       className={cn(
         'flex max-h-full min-h-0 w-full min-w-0 flex-col self-start',
@@ -151,15 +158,15 @@ export const StageColumn = ({
               >
                 {sentenceCase({ text: view.presentation.label })}
               </span>
-              {!isEmpty && (
+              {!isEmpty && !isReading && (
                 <span className="text-meta tabular-nums text-faint-foreground">{count}</span>
               )}
             </span>
           </Tooltip>
           {action === undefined ? null : <div className="flex min-w-0 justify-end">{action}</div>}
-          {view.key === 'done' && !isEmpty && (
+          {view.key === 'done' && placed.length > 0 && (
             <div className="flex translate-x-2">
-              <DoneLaneMenu sessions={sessions} />
+              <DoneLaneMenu sessions={placed} />
             </div>
           )}
         </div>
@@ -186,19 +193,27 @@ export const StageColumn = ({
             {lead}
             {motion.map((entry) => (
               <ListItemMotion key={entry.key} phase={entry.phase}>
-                <StageBoardCard
-                  session={entry.value}
-                  nav={nav}
-                  archived={view.archived}
-                  density={isFinished ? 'row' : 'card'}
-                  selected={isSelected(entry.value.id as SessionId)}
-                  onModifierClick={selection.onItemClick}
-                  getSelectedIds={selection.getSelectedIds}
-                  onClearSelection={onClearSelection}
-                  onRestore={onRestore}
-                  onHoverEnter={onCardEnter}
-                  onHoverLeave={onCardLeave}
-                />
+                {unplaced.has(entry.value.id) ? (
+                  <CardPlaceholder
+                    session={entry.value}
+                    density={isFinished ? 'row' : 'card'}
+                    lane={unplaced.get(entry.value.id) ?? 'building'}
+                  />
+                ) : (
+                  <StageBoardCard
+                    session={entry.value}
+                    nav={nav}
+                    archived={view.archived}
+                    density={isFinished ? 'row' : 'card'}
+                    selected={isSelected(entry.value.id as SessionId)}
+                    onModifierClick={selection.onItemClick}
+                    getSelectedIds={selection.getSelectedIds}
+                    onClearSelection={onClearSelection}
+                    onRestore={onRestore}
+                    onHoverEnter={onCardEnter}
+                    onHoverLeave={onCardLeave}
+                  />
+                )}
               </ListItemMotion>
             ))}
             {hiddenCount > 0 && (

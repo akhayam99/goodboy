@@ -27,7 +27,6 @@
   "apps/desktop/src/features/integrations/github/components/PullRequest/ThreadPathChip.tsx": "path",
   "apps/desktop/src/features/integrations/gitlab/MergeRequest/MrDetailPanel/index.tsx": "branch",
   "apps/desktop/src/features/integrations/sentry/SentryStackTrace.tsx": "code",
-  "apps/desktop/src/features/diff/components/DiffViewSelector/index.tsx": "path",
   "apps/desktop/src/features/permissions/components/PermissionDecisionCard/index.tsx": "command",
   "apps/desktop/src/features/permissions/components/PermissionsSettings/AddRuleForm.tsx": "command",
   "apps/desktop/src/features/permissions/components/PermissionsSettings/RecentDecisions.tsx": "command",

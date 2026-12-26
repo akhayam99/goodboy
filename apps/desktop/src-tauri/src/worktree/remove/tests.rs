@@ -534,3 +534,53 @@ mod verdict {
         assert_eq!(folder_verdict(&[], 0, false), FolderVerdict::Unavailable);
     }
 }
+
+fn detached_with_a_commit(root: &Path, name: &str) -> (PathBuf, String) {
+    let target = add_worktree(root, name);
+    git_ok(&target, &["checkout", "--quiet", "--detach"]);
+    std::fs::write(target.join("ledger.ts"), "work of an agent\n").unwrap();
+    git_ok(&target, &["add", "ledger.ts"]);
+    git_ok(&target, &["commit", "--quiet", "-m", "only here"]);
+    let sha = git_ok(&target, &["rev-parse", "HEAD"]);
+    (target, sha)
+}
+
+#[test]
+fn keeps_a_folder_whose_commits_are_on_no_branch_also_when_the_delete_was_confirmed() {
+    let root = init_repo("detached");
+    let (target, sha) = detached_with_a_commit(&root, "detached");
+    git_ok(
+        &root,
+        &["update-ref", "refs/goodboy/recovery/one/pre", &sha],
+    );
+
+    for mode in [WorktreeRemovalMode::Safe, WorktreeRemovalMode::Confirmed] {
+        assert_eq!(
+            kept_reasons(remove_with_mode(&root, &target, mode)),
+            vec![WorktreeRemovalReason::CommitsOnNoBranch]
+        );
+    }
+    assert!(target.exists());
+}
+
+#[test]
+fn a_branch_a_tag_or_an_online_branch_that_holds_the_commits_lets_the_folder_go() {
+    for (name, holder) in [
+        ("branch", "refs/heads/hl/kept"),
+        ("tag", "refs/tags/kept"),
+        ("online", "refs/remotes/origin/hl/kept"),
+    ] {
+        let root = init_repo(name);
+        let (target, sha) = detached_with_a_commit(&root, name);
+        git_ok(&root, &["update-ref", holder, &sha]);
+
+        assert!(
+            matches!(
+                remove(&root, &target),
+                WorktreeRemovalResult::Removed { .. }
+            ),
+            "{holder}"
+        );
+        assert!(!target.exists());
+    }
+}

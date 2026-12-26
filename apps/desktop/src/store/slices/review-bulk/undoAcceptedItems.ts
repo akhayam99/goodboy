@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { isUndoableAccept } from '../../../features/resolve/bulkAccept';
 import { launchRowsOf } from '../../../features/resolve/reviewRows';
+import { takeBackAcceptedFix } from '../../../features/resolve/takeBackAcceptedFix';
 import type { GetFn } from '../../slice-types';
 
 type Params = {
@@ -18,7 +19,13 @@ export const undoAcceptedItems = async ({ get, sessionId, itemIds }: Params): Pr
     if (row === undefined || !isUndoableAccept({ row })) {
       continue;
     }
-    await get().reopenResolveQueueItem({ sessionId, itemId, revision: row.thread.revision });
+    await takeBackAcceptedFix({
+      state: get(),
+      sessionId,
+      threadId: row.thread.threadId,
+      itemId,
+      revision: row.thread.revision,
+    });
     undone += 1;
   }
   return undone > 0;

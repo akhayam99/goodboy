@@ -4,9 +4,9 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
-  type RefObject,
 } from 'react';
 import { EmptyLine, Button, ScrollFade, useEscapeLayer } from '@goodboy/ui';
 import type { FileDiff } from '@goodboy/types';
@@ -15,13 +15,11 @@ import {
   foldedAncestorOf,
   visibleRows,
   type ChangeTree as ChangeTreeModel,
-  type TreeGroup,
 } from '../../lib/changeTree';
 import type { CommentKinds } from '../../lib/commentKinds';
 import type { DiffFileActions } from '../DiffView/types';
 import type { ViewedState } from '../../lib/reviewedFiles';
 import { rowHeightOf } from '../../lib/rowHeightOf';
-import { viewedCountOf } from '../../lib/viewedCountOf';
 import { WINDOW_MIN_ROWS, layoutRows, windowOf } from '../../../../shared/utils/windowRows';
 import { useRowWindow } from '../../hooks/useRowWindow';
 import { FileRow } from './FileRow';
@@ -31,31 +29,17 @@ import { TreeHead } from './TreeHead';
 import { nameLengthOf } from './nameLengthOf';
 import { treeKeyAction } from './treeKeys';
 
-type TreeFilter = {
-  readonly query: string;
-  readonly onQuery: (query: string) => void;
-  readonly unviewedOnly: boolean;
-  readonly onUnviewedOnly: (next: boolean) => void;
-  readonly commentedOnly: boolean;
-  readonly onCommentedOnly: (next: boolean) => void;
-  readonly group: TreeGroup;
-  readonly onGroup: (group: TreeGroup) => void;
-  readonly isFiltering: boolean;
-  readonly onClear: () => void;
-};
-
 type Props = {
   readonly tree: ChangeTreeModel;
   readonly allFiles: ReadonlyArray<FileDiff>;
   readonly total?: number;
-  readonly filter: TreeFilter;
-  readonly filterRef: RefObject<HTMLInputElement | null>;
+  readonly head: Omit<ComponentProps<typeof TreeHead>, 'shownCount' | 'total'>;
+  readonly onClear: () => void;
   readonly activePath: string | null;
   readonly collapsed: ReadonlySet<string>;
   readonly onToggleFolder: (id: string) => void;
   readonly onPick: (path: string) => void;
   readonly stateOf: (file: FileDiff) => ViewedState;
-  readonly commentCountOf: (path: string) => number;
   readonly kindsOf: (path: string) => CommentKinds;
   readonly isReadOnly: boolean;
   readonly onToggleViewed: (file: FileDiff) => void;
@@ -70,6 +54,8 @@ type ListSlotParams = {
 
 const DELTA_MIN_RAIL_PX = 280;
 
+const ALL_LOOKED_AT = 'You looked at every file.';
+
 type RowIdParams = {
   readonly id: string;
 };
@@ -80,14 +66,13 @@ export const ChangeTree = ({
   tree,
   allFiles,
   total = allFiles.length,
-  filter,
-  filterRef,
+  head,
+  onClear,
   activePath,
   collapsed,
   onToggleFolder,
   onPick,
   stateOf,
-  commentCountOf,
   kindsOf,
   isReadOnly,
   onToggleViewed,
@@ -107,14 +92,6 @@ export const ChangeTree = ({
   const states = useMemo(
     () => new Map(allFiles.map((file) => [file.path, stateOf(file)] as const)),
     [allFiles, stateOf],
-  );
-  const unviewedCount = useMemo(
-    () => allFiles.length - viewedCountOf({ files: allFiles, stateOf }),
-    [allFiles, stateOf],
-  );
-  const commentedCount = useMemo(
-    () => allFiles.filter((file) => commentCountOf(file.path) > 0).length,
-    [allFiles, commentCountOf],
   );
   const stage = useElementWidth();
   const railWidth = stage.width ?? 0;
@@ -212,23 +189,7 @@ export const ChangeTree = ({
       aria-label="Changed files"
       className="flex min-h-0 w-full min-w-0 flex-col"
     >
-      <TreeHead
-        total={total}
-        unviewed={unviewedCount}
-        commented={commentedCount}
-        query={filter.query}
-        onQuery={filter.onQuery}
-        filterRef={filterRef}
-        unviewedOnly={filter.unviewedOnly}
-        onUnviewedOnly={filter.onUnviewedOnly}
-        commentedOnly={filter.commentedOnly}
-        onCommentedOnly={filter.onCommentedOnly}
-        group={filter.group}
-        onGroup={filter.onGroup}
-        shown={tree.files.length}
-        isFiltering={filter.isFiltering}
-        onClear={filter.onClear}
-      />
+      <TreeHead {...head} shownCount={tree.files.length} total={total} />
       {listSlot !== undefined ? (
         listSlot({ hasDelta })
       ) : (
@@ -238,11 +199,11 @@ export const ChangeTree = ({
           viewportRef={viewportRef}
           isPageScroller={false}
         >
-          {rows.length === 0 && filter.isFiltering ? (
+          {rows.length === 0 ? (
             <div className="flex flex-col items-start gap-2 px-3 py-2 text-meta text-muted-foreground">
-              <EmptyLine>No files match.</EmptyLine>
-              <Button size="sm" variant="ghost" onClick={filter.onClear}>
-                Clear
+              <EmptyLine>{head.query === '' ? ALL_LOOKED_AT : 'No files match.'}</EmptyLine>
+              <Button size="sm" variant="ghost" onClick={onClear}>
+                {head.query === '' ? 'Show all changes' : 'Clear'}
               </Button>
             </div>
           ) : null}
