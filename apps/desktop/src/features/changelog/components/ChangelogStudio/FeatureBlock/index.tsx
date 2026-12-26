@@ -1,19 +1,24 @@
-import type { ChangelogFeature } from '../../parseChangelog';
-import type { ChangelogScreen } from '../../changelogScreens';
-import { ReleaseImage } from '../ReleaseImage';
-import { OpenScreenLink } from './OpenScreenLink';
+import { InlineMarkdown } from '@goodboy/ui';
+import type { ChangelogFeature } from '../../../parseChangelog';
+import type { ChangelogScreen } from '../../../changelogScreens';
+import { ReleaseImage } from '../../ReleaseImage';
+import { OpenScreenLink } from '../OpenScreenLink';
 
 const HEADING_TAG = {
   2: 'h2',
   3: 'h3',
 } as const satisfies Record<2 | 3, 'h2' | 'h3'>;
 
+type OpenScreenParams = {
+  readonly screen: ChangelogScreen;
+};
+
 type Props = {
   readonly version: string;
   readonly feature: ChangelogFeature;
   readonly headingLevel: 2 | 3;
   readonly hasBefore: boolean;
-  readonly onOpenScreen?: (params: { readonly screen: ChangelogScreen }) => void;
+  readonly onOpenScreen?: (params: OpenScreenParams) => void;
 };
 
 export const FeatureBlock = ({
@@ -29,7 +34,7 @@ export const FeatureBlock = ({
       <Heading className="text-ui text-foreground">{feature.title}</Heading>
       {feature.paragraphs.map((paragraph, index) => (
         <p key={index} className="text-prose text-foreground">
-          {paragraph}
+          <InlineMarkdown text={paragraph} />
         </p>
       ))}
       {feature.image !== null ? (

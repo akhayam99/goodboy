@@ -68,6 +68,7 @@ const cardsOf = (kinds: ReadonlyArray<AutoActionTarget['kind']>) =>
   actionCardsOf({ owners: [], suggestions: [], autoTargets: kinds.map((kind) => targetOf(kind)) });
 
 const HANDLERS: PointerHold['handlers'] = {
+  ref: () => undefined,
   onPointerEnter: () => undefined,
   onPointerLeave: () => undefined,
   onPointerDown: () => undefined,
