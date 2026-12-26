@@ -273,6 +273,8 @@ shows only while it is true:
   moved, or Goodboy did not create the branch. The other rows still work.
 - `DeletedLine` says what went, with `Undo` (`restoreFolderAndBranch`): the branch comes
   back from the keep ref and the folder is made again, so ignored files do not return.
+  When the folder fails, the line stays, says that the branch is back and its folder isn't,
+  and `Retry` makes the folder.
   When it was not pressed here and the after-merge setting is on, the line names the setting.
 - The page stays on the merged branch once its folder is gone (`removedMountOf`).
 - With no row it reads `Nothing. This branch is done.`

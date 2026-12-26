@@ -6,8 +6,8 @@ type Params = {
   readonly branch: string;
 };
 
-export const deletedBranchOf = ({ deleted, sessionId, branch }: Params): DeletedBranch | null =>
-  deleted.find(
-    (entry) =>
-      entry.sessionId === sessionId && entry.branch === branch && entry.restoredAt === null,
-  ) ?? null;
+export const deletedBranchOf = ({ deleted, sessionId, branch }: Params): DeletedBranch | null => {
+  const own = deleted.filter((entry) => entry.sessionId === sessionId && entry.branch === branch);
+  const latest = [...own].sort((left, right) => right.deletedAt.localeCompare(left.deletedAt))[0];
+  return own.find((entry) => entry.restoredAt === null) ?? latest ?? null;
+};

@@ -85,6 +85,7 @@ export const WhatIsLeft = ({ session, mount, controls }: Props) => {
   );
   const hasFolderRow = isAttached && folder !== null;
   const hasNextRow = next !== null && nextPath !== null;
+  const isFolderMissing = deleted !== null && deleted.restoredAt !== null;
   const isEmpty = !hasFolderRow && !hasNextRow && moves.length === 0 && archive === null;
   const nextNumber =
     next === null
@@ -94,55 +95,57 @@ export const WhatIsLeft = ({ session, mount, controls }: Props) => {
   return (
     <section aria-label={LABEL} className="@container flex min-w-0 flex-col gap-tight">
       <h2 className="text-ui text-muted-foreground">{LABEL}</h2>
-      <div className="flex min-w-0 flex-col rounded-lg border border-border-soft bg-subtle p-1">
-        {isEmpty ? (
-          <MergeBoxPassing passing={DONE} />
-        ) : (
-          <ul className="flex min-w-0 flex-col">
-            {hasFolderRow && (
-              <FolderRow
-                action={folder}
-                controls={controls}
-                worktreePath={mount.worktreePath}
-                isOriginGoing={rule === 'local-and-origin'}
-                onSize={onSize}
-              />
-            )}
-            {moves.map((move) => (
-              <TicketRow key={move.key} sessionId={sessionId} move={move} />
-            ))}
-            {hasNextRow && (
-              <LeftRow icon={GitBranch} title={`${nextNumber} comes next`} detail={next.label}>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() =>
-                    navigate({ to: branchPlace({ sessionId, mountPath: nextPath, tab: 'pr' }) })
-                  }
+      {isEmpty && isFolderMissing ? null : (
+        <div className="flex min-w-0 flex-col rounded-lg border border-border-soft bg-subtle p-1">
+          {isEmpty ? (
+            <MergeBoxPassing passing={DONE} />
+          ) : (
+            <ul className="flex min-w-0 flex-col">
+              {hasFolderRow && (
+                <FolderRow
+                  action={folder}
+                  controls={controls}
+                  worktreePath={mount.worktreePath}
+                  isOriginGoing={rule === 'local-and-origin'}
+                  onSize={onSize}
+                />
+              )}
+              {moves.map((move) => (
+                <TicketRow key={move.key} sessionId={sessionId} move={move} />
+              ))}
+              {hasNextRow && (
+                <LeftRow icon={GitBranch} title={`${nextNumber} comes next`} detail={next.label}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      navigate({ to: branchPlace({ sessionId, mountPath: nextPath, tab: 'pr' }) })
+                    }
+                  >
+                    {`Open ${nextNumber}`}
+                  </Button>
+                </LeftRow>
+              )}
+              {archive !== null && (
+                <LeftRow
+                  icon={Archive}
+                  title="No other branch of this session is open"
+                  detail="An archived session keeps its runs and comes back with Undo"
                 >
-                  {`Open ${nextNumber}`}
-                </Button>
-              </LeftRow>
-            )}
-            {archive !== null && (
-              <LeftRow
-                icon={Archive}
-                title="No other branch of this session is open"
-                detail="An archived session keeps its runs and comes back with Undo"
-              >
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  isBusy={archive.isBusy}
-                  onClick={() => controls.press(archive)}
-                >
-                  Archive session
-                </Button>
-              </LeftRow>
-            )}
-          </ul>
-        )}
-      </div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    isBusy={archive.isBusy}
+                    onClick={() => controls.press(archive)}
+                  >
+                    Archive session
+                  </Button>
+                </LeftRow>
+              )}
+            </ul>
+          )}
+        </div>
+      )}
       {deleted !== null && mountId !== null && (
         <DeletedLine
           sessionId={sessionId}
