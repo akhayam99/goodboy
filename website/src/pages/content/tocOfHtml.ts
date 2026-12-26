@@ -5,8 +5,7 @@ type Params = {
 };
 
 const SECTION = /<h2 id="([^"]+)">([^\n]*)<\/h2>\n/g;
-const TAG = /<[^<>]*>/g;
-const BRACKET = /[<>]/g;
+const TEXT_OUTSIDE_TAGS = /(?:^|>)([^<>]*)/g;
 const ENTITIES: readonly (readonly [string, string])[] = [
   ['&quot;', '"'],
   ['&#39;', "'"],
@@ -20,6 +19,6 @@ export const tocOfHtml = ({ html }: Params): readonly TocItem[] =>
     id,
     title: ENTITIES.reduce(
       (text, [entity, character]) => text.replaceAll(entity, character),
-      inner.replace(TAG, '').replace(BRACKET, ''),
+      [...inner.matchAll(TEXT_OUTSIDE_TAGS)].map(([, text = '']) => text).join(''),
     ),
   }));
