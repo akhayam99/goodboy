@@ -18,6 +18,8 @@ export type ConnectPhase<P extends ConnectProof> =
   | ConnectFailure
   | { readonly kind: 'weak'; readonly proof: P }
   | { readonly kind: 'otherAccount'; readonly proof: P }
+  | { readonly kind: 'empty'; readonly proof: P }
+  | { readonly kind: 'changed'; readonly proof: P }
   | { readonly kind: 'choosing'; readonly proof: P }
   | { readonly kind: 'saving'; readonly proof: P }
   | { readonly kind: 'notSaved'; readonly proof: P }

@@ -323,6 +323,11 @@ pub async fn dispatch(
         scope.resolved = Some(super::mount::resolve_scope_mount(app, &scope)?);
     }
     if creates_request(&request.provider, &request.verb) {
+        if request.provider == "github" {
+            let gate = super::github::gate(&scope).await;
+            let held = super::tool_need::hold(app, request, spec.access);
+            super::tool_need::refuse_write(gate, super::github::NOT_CONNECTED, held).await?;
+        }
         return super::mount::create_request(app, &scope, &request.provider).await;
     }
     let args = &request.args;
@@ -335,9 +340,9 @@ pub async fn dispatch(
             super::tool_need::retry_after(first, is_missing, held, run).await
         }
         Access::Write | Access::Publish => {
-            run_write(app, &request.provider, &request.verb, &scope, args)
-                .await
-                .map_err(BridgeError::from)
+            let first = run_write(app, &request.provider, &request.verb, &scope, args).await;
+            let held = super::tool_need::hold(app, request, spec.access);
+            super::tool_need::refuse_write(first, super::github::NOT_CONNECTED, held).await
         }
     }
 }

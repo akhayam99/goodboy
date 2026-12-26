@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { gitlabTokenProof } from '../../../integrations/gitlab/gitlabTokenProof';
-import { normalizeHostUrl } from '../../../integrations/shared/normalizeHostUrl';
 import { checkKeyOf } from '../../checkKeyOf';
 import { ConnectTextField } from '../../ConnectFrame/ConnectTextField';
 import { CONNECT_SOURCES } from '../../connectSources';
+import { gitlabAccountKeyOf } from '../../gitlabAccountKeyOf';
 import { gitlabProofOf, type GitlabProof } from '../../gitlabProofOf';
 import { gitlabTokenPageOf } from '../../gitlabTokenPageOf';
+import { useHostField } from '../../hooks/useHostField';
 import { useToolConnect } from '../../hooks/useToolConnect';
 import { hostNameOf } from '../../hostNameOf';
 import { TokenConnect } from '../../TokenConnect';
@@ -30,9 +31,21 @@ export const GitlabConnect = ({
   const connect = useToolConnect({ workspaceId, tool: 'gitlab', label: LABEL, noun: 'token' });
   const held = connect.held?.provider === 'gitlab' ? connect.held : null;
   const [need, setNeed] = useState(firstNeed);
-  const [hostText, setHostText] = useState(held?.config.host ?? DEFAULT_HOST);
   const [isOwnServer, setIsOwnServer] = useState(false);
-  const host = normalizeHostUrl({ input: hostText, fallback: DEFAULT_HOST });
+  const field = useHostField({ initial: held?.config.host ?? DEFAULT_HOST });
+  const { host } = field;
+  const place = host === null ? 'Your own server' : hostNameOf({ url: host });
+  const address = isOwnServer ? (
+    <ConnectTextField
+      label="Address of your server"
+      placeholder="gitlab.example.com"
+      value={field.text}
+      shouldFocus={host === null}
+      hint={host !== null && !field.isSettled ? 'Press Enter to use it.' : null}
+      onType={field.type}
+      onSettle={field.settle}
+    />
+  ) : null;
 
   return (
     <TokenConnect<GitlabProof>
@@ -41,7 +54,7 @@ export const GitlabConnect = ({
       words={{
         label: LABEL,
         noun: 'token',
-        place: hostNameOf({ url: host }),
+        place,
         getTitle: 'Create a token in GitLab',
         getHelp: 'The name and the right are filled in.',
         gotTitle: 'Token created',
@@ -50,18 +63,18 @@ export const GitlabConnect = ({
         weakHelp: 'To open a merge request, GitLab asks for api.',
         weakOpenLabel: need === 'write' ? 'Open GitLab with api' : 'Open GitLab with read_api',
         deniedHelp: 'GitLab asks for read_api, or for api to write too.',
-        notFoundHelp: `No GitLab answers at ${hostNameOf({ url: host })}.`,
+        notFoundHelp: `No GitLab answers at ${place}.`,
         chooseTitle: '',
         chooseHelp: null,
       }}
       rights={CONNECT_SOURCES.gitlab[need].rights}
-      pageUrl={gitlabTokenPageOf({ host, need })}
+      pageUrl={host === null ? null : gitlabTokenPageOf({ host, need })}
       endedTitle={connect.endedTitle}
       previous={
         held === null
           ? null
           : {
-              key: held.config.userId,
+              key: gitlabAccountKeyOf({ host: held.config.host, userId: held.config.userId }),
               name: held.config.username ?? held.config.userName,
               credentialId: held.credentialId,
             }
@@ -71,30 +84,28 @@ export const GitlabConnect = ({
       isFlat={isFlat}
       shouldTakeFocus={shouldTakeFocus}
       isElsewhere={connect.isElsewhere}
-      fieldsKey={host}
+      fieldsKey={host ?? ''}
+      hasFields={field.isSettled}
+      fieldsOf={() => address}
       onPickSaved={(credential) => {
-        if (credential.account !== '') {
-          setHostText(credential.account);
-        }
+        field.fill({ text: credential.account });
+        setIsOwnServer(credential.account === '');
       }}
       headAction={
         held === null && !isOwnServer ? (
-          <Button size="sm" variant="quiet" onClick={() => setIsOwnServer(true)}>
+          <Button
+            size="sm"
+            variant="quiet"
+            onClick={() => {
+              setIsOwnServer(true);
+              field.fill({ text: '' });
+            }}
+          >
             My own server
           </Button>
         ) : null
       }
-      address={
-        isOwnServer ? (
-          <ConnectTextField
-            label="Address of your server"
-            placeholder="gitlab.example.com"
-            value={hostText === DEFAULT_HOST ? '' : hostText}
-            shouldFocus
-            onType={setHostText}
-          />
-        ) : null
-      }
+      address={address}
       more={
         need === 'read' ? (
           <Button size="sm" variant="quiet" onClick={() => setNeed('write')}>
@@ -103,6 +114,9 @@ export const GitlabConnect = ({
         ) : null
       }
       check={async ({ key }) => {
+        if (host === null) {
+          throw new Error('The address of the server is missing.');
+        }
         const { credentialId, secret } = checkKeyOf({ key });
         const projectPath = workspaceRepoPathOf({
           projects: useAppStore.getState().projects,
@@ -116,14 +130,17 @@ export const GitlabConnect = ({
         const { user, scopes, expiresAt } = proof.found;
         return connect.save({
           key,
-          isSameAccount: held?.config.userId === String(user.id),
+          isSameAccount:
+            held !== null &&
+            proof.accountKey ===
+              gitlabAccountKeyOf({ host: held.config.host, userId: held.config.userId }),
           label: user.name,
-          account: host,
+          account: proof.host,
           config: {
             userName: user.name,
             userId: String(user.id),
             username: user.username,
-            host,
+            host: proof.host,
             scopes: scopes ?? undefined,
             endsAt: expiresAt ?? undefined,
           },

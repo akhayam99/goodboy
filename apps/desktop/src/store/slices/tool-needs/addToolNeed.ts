@@ -4,7 +4,7 @@ import type { ToolNeed } from './state';
 
 type Params = {
   readonly sessionId: SessionId;
-  readonly need: ToolNeed;
+  readonly need: Pick<ToolNeed, 'tool' | 'workspaceId' | 'isReading' | 'ids'>;
 };
 
 export const addToolNeed =
@@ -15,13 +15,13 @@ export const addToolNeed =
       const same = held.find((entry) => entry.tool === need.tool);
       const next =
         same === undefined
-          ? [...held, need]
+          ? [...held, { ...need, isOpen: false, failure: null }]
           : held.map((entry) =>
               entry === same
                 ? {
-                    ...need,
-                    isReading: same.isReading || need.isReading,
-                    ids: [...same.ids, ...need.ids],
+                    ...same,
+                    isReading: need.isReading || (same.isReading && same.ids.length > 0),
+                    ids: [...same.ids, ...need.ids.filter((id) => !same.ids.includes(id))],
                   }
                 : entry,
             );

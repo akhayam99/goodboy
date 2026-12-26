@@ -13,9 +13,8 @@ type NeedEvent = {
   readonly isReading: boolean;
 };
 
-type DeclinedEvent = {
-  readonly sessionId: SessionId;
-  readonly tool: IntegrationGlyphProvider;
+type SettledEvent = {
+  readonly ids: ReadonlyArray<string>;
 };
 
 export const listenToolNeeds = async (): Promise<UnlistenFn> => {
@@ -28,15 +27,14 @@ export const listenToolNeeds = async (): Promise<UnlistenFn> => {
     state.addToolNeed({ sessionId, need: { tool, workspaceId, isReading, ids: [id] } });
     if (isToolConnected({ state, workspaceId, tool })) {
       void state.meetToolNeeds({ workspaceId, tool });
-      state.closeToolNeed({ sessionId, tool });
     }
   });
-  const stopDeclined = await listen<DeclinedEvent>(
-    'query-bridge://tool-need-declined',
-    ({ payload }) => useAppStore.getState().closeToolNeed(payload),
+  const stopSettled = await listen<SettledEvent>(
+    'query-bridge://tool-need-settled',
+    ({ payload }) => useAppStore.getState().dropToolNeedIds({ ids: payload.ids }),
   );
   return () => {
     stopNeeds();
-    stopDeclined();
+    stopSettled();
   };
 };

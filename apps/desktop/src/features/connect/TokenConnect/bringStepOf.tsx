@@ -129,6 +129,8 @@ export const bringStepOf = <P extends ConnectProof>({
     case 'denied':
     case 'weak':
     case 'otherAccount':
+    case 'empty':
+    case 'changed':
     case 'choosing':
     case 'saving':
     case 'notSaved':

@@ -7,13 +7,13 @@ import {
   type JiraProject,
   type JiraUser,
 } from '../../integrations/jira/client';
-import { normalizeHostUrl } from '../../integrations/shared/normalizeHostUrl';
 import { checkKeyOf } from '../checkKeyOf';
 import { ConnectChoice } from '../ConnectFrame/ConnectChoice';
 import { ConnectTextField } from '../ConnectFrame/ConnectTextField';
 import type { ConnectProof } from '../connectProof';
 import { CONNECT_SOURCES } from '../connectSources';
 import { hostNameOf } from '../hostNameOf';
+import { useHostField } from '../hooks/useHostField';
 import { useToolConnect } from '../hooks/useToolConnect';
 import { TokenConnect } from '../TokenConnect';
 import type { ToolConnectProps } from '../toolConnectProps';
@@ -50,9 +50,9 @@ export const JiraConnect = ({
 }: ToolConnectProps) => {
   const connect = useToolConnect({ workspaceId, tool: 'jira', label: LABEL, noun: 'token' });
   const held = connect.held?.provider === 'jira' ? connect.held : null;
-  const [siteText, setSiteText] = useState(held?.config.siteUrl ?? '');
+  const siteField = useHostField({ initial: held?.config.siteUrl ?? '' });
   const [emailText, setEmailText] = useState(held?.config.email ?? '');
-  const site = normalizeHostUrl({ input: siteText, fallback: '' });
+  const site = siteField.host ?? '';
   const email = emailText.trim();
   const source = CONNECT_SOURCES.jira;
 
@@ -73,6 +73,7 @@ export const JiraConnect = ({
         weakOpenLabel: 'Open Atlassian',
         deniedHelp: 'Your account has no access to this site.',
         notFoundHelp: 'No Jira answers at this address.',
+        emptyHelp: 'Ask who runs Jira for access to a project.',
         chooseTitle: 'Which project?',
         chooseHelp: 'Its issues become tasks.',
       }}
@@ -94,17 +95,19 @@ export const JiraConnect = ({
       shouldTakeFocus={shouldTakeFocus}
       isElsewhere={connect.isElsewhere}
       fieldsKey={`${site} ${email}`}
-      hasFields={site !== '' && email.includes('@')}
+      hasFields={siteField.isSettled && email.includes('@')}
       onPickSaved={(credential) => setEmailText(credential.account)}
       fieldsOf={({ isLocked }) => (
         <>
           <ConnectTextField
             label="Site"
             placeholder="acme.atlassian.net"
-            value={siteText}
+            value={siteField.text}
             isLocked={isLocked}
             shouldFocus={site === ''}
-            onType={setSiteText}
+            hint={site !== '' && !siteField.isSettled ? 'Press Enter to use it.' : null}
+            onType={siteField.type}
+            onSettle={siteField.settle}
           />
           <ConnectTextField
             label="Email"
@@ -116,6 +119,7 @@ export const JiraConnect = ({
           />
         </>
       )}
+      isEmpty={({ proof }) => proof.projects.length === 0}
       isChoiceOpen={({ proof }) => proof.projectKey === null}
       choiceOf={({ proof, onChoose }) => (
         <ConnectChoice

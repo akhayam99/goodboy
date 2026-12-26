@@ -2,6 +2,7 @@ import { pluralize } from '../../shared/utils/pluralize';
 import type { GitlabTokenProof } from '../integrations/gitlab/gitlabTokenProof';
 import type { ConnectFact, ConnectProof } from './connectProof';
 import type { ConnectNeed } from './connectNeed';
+import { gitlabAccountKeyOf } from './gitlabAccountKeyOf';
 import { hostNameOf } from './hostNameOf';
 
 type Params = {
@@ -12,6 +13,7 @@ type Params = {
 
 export type GitlabProof = ConnectProof & {
   readonly found: GitlabTokenProof;
+  readonly host: string;
 };
 
 const gitlabFactsOf = ({ found }: Pick<Params, 'found'>): ReadonlyArray<ConnectFact> => {
@@ -59,7 +61,7 @@ export const gitlabProofOf = ({ found, host, need }: Params): GitlabProof => {
     who: user.username,
     name: user.name,
     where: hostNameOf({ url: host }),
-    accountKey: String(user.id),
+    accountKey: gitlabAccountKeyOf({ host, userId: String(user.id) }),
     facts: gitlabFactsOf({ found }),
     items: issues.map(({ reference, title }) => ({
       id: reference.slice(reference.lastIndexOf('#')),
@@ -69,5 +71,6 @@ export const gitlabProofOf = ({ found, host, need }: Params): GitlabProof => {
     isEnough: need === 'write' ? canWrite : canRead,
     canRead,
     found,
+    host,
   };
 };
