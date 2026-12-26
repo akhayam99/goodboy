@@ -661,7 +661,7 @@
     "rule": "names-freeze",
     "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
     "count": 3,
-    "reason": "0.67.3 takes the words of the settings and actions plan pages of 25 December: Tone, Read answers aloud, You speak, Review replies, Storage, Updates and backup, Give to the Lead, Remove from session. It drops Command status and Stop all running agents, which nothing reads",
-    "release": "0.67.3"
+    "reason": "0.67.6 takes the words of the settings and actions plan pages of 25 December: Tone, Read answers aloud, You speak, Review replies, Storage, Updates and backup, Give to the Lead, Remove from session. It drops Command status and Stop all running agents, which nothing reads",
+    "release": "0.67.6"
   }
 ]
