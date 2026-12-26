@@ -491,7 +491,7 @@
         },
         {
           "title": "Reminders",
-          "text": "A reminder comes due in any workspace and moves into Needs you.",
+          "text": "A reminder comes due in any workspace and moves to the top of your notes.",
           "group": "Notes and reminders",
           "also": "reminders"
         },
