@@ -1,5 +1,6 @@
 import { formatRequestInput } from '../formatRequestInput';
 import { askedCommandOf } from './askedCommandOf';
+import { hasUnknownBashField } from './hasUnknownBashField';
 
 type Params = {
   readonly toolName: string;
@@ -7,4 +8,5 @@ type Params = {
 };
 
 export const askTextOf = ({ toolName, input }: Params): string | null =>
-  (toolName === 'Bash' ? askedCommandOf({ input }) : null) ?? formatRequestInput({ input });
+  (toolName === 'Bash' && !hasUnknownBashField({ input }) ? askedCommandOf({ input }) : null) ??
+  formatRequestInput({ input });

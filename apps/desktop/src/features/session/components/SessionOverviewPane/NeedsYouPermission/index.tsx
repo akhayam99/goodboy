@@ -1,11 +1,7 @@
 import { Button, Tooltip } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { isCutInput } from '../../../../../store/slices/permissions/isCutInput';
-import { useRunPlace } from '../../../../../store/hooks/useRunPlace';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
-import { askTextOf } from '../../../../permissions/commandText/askTextOf';
-import { bashNoteOf } from '../../../../permissions/commandText/bashNoteOf';
-import { useCommandReading } from '../../../../permissions/commandReading';
+import { useRequestReading } from '../../../../permissions/commandReading';
 import type { OpenPermissionAsk } from '../../../../permissions/openPermissionAsksOf';
 import { usePermissionAsk } from '../../../../permissions/permissionAsk';
 import { CommandToAllow } from '../../../../permissions/permissionSurfaces';
@@ -18,28 +14,20 @@ type Props = {
   readonly isPrimary: boolean;
 };
 
-const ALLOW = 'Allow and continue';
+const ALLOW = 'Allow';
 
 const DENY = 'Deny';
 
 const PERMISSION = 'Permission';
 
 export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props) => {
-  const place = useRunPlace({ sessionId, agentId });
-  const reading = useCommandReading({
-    id: ask.toolUseId,
-    text: isCutInput({ input: ask.input })
-      ? null
-      : askTextOf({ toolName: ask.toolName, input: ask.input }),
-    place,
-    runNote: bashNoteOf({ toolName: ask.toolName, input: ask.input }),
-  });
+  const reading = useRequestReading({ item: ask, sessionId, agentId });
   const permission = usePermissionAsk({
     item: ask,
     sessionId,
     agentId,
-    isDocked: false,
     isWhole: reading.isWhole,
+    isSettling: reading.isSettling,
     onAnswered: () => undefined,
   });
   const isLoud = isPrimary && !reading.hasUnseen;
@@ -51,11 +39,11 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
       {...actionButtonLookOf({ verb: ALLOW, variant })}
       {...(reading.isKeyAllowed && { 'data-move-verb': '' })}
       className="shrink-0"
-      disabled={permission.isBusy || !permission.canAct}
+      disabled={permission.isAllowHeld || !permission.canAct}
       isBusy={permission.pending === 'allow'}
       onClick={permission.allow}
     >
-      {ALLOW}
+      {permission.allowLabel}
     </Button>
   );
   const note = permission.allowRefusal ?? reading.note;
@@ -85,7 +73,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
               </Button>
             )}
             {!permission.canAllow ? null : isKeyAllowed ? (
-              <Tooltip content={ALLOW} shortcut="list.open">
+              <Tooltip content={permission.allowLabel} shortcut="list.open">
                 {allow}
               </Tooltip>
             ) : (

@@ -13,7 +13,7 @@ const READS_WHOLE: Readonly<Record<string, string>> = {
   'features/permissions/components/PermissionRequestCard/index.tsx': '<CommandToAllow',
   'features/session/components/SessionOverviewPane/NeedsYouPermission/index.tsx': '<CommandToAllow',
   'features/commands/map/leadAllow.ts': 'isAskReadWhole',
-  'features/companion/actions/answerPermission.ts': 'isShownWholeOnPhone',
+  'features/companion/actions/answerPermission.ts': 'phoneRequestOf',
 };
 
 const DELIVERS_A_GIVEN_ANSWER: ReadonlySet<string> = new Set([

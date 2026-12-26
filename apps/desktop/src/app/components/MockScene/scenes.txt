@@ -581,8 +581,10 @@ lead-live-rows
 lead-live-running
 lead-live-thinking
 lead-live-waiting
+lead-permission-edit
 lead-permission-long
 lead-permission-marked
+lead-permission-outside
 lead-permission-wait
 lead-transcript-narrow-dark
 lead-transcript-narrow-light

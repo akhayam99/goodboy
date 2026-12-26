@@ -21,7 +21,7 @@ type MountParams = {
 
 const SESSION_FOLDER = "In the session's own folder";
 
-export type RunSpot = Readonly<{ place: string; folder: string | null }>;
+export type RunSpot = Readonly<{ place: string; name: string; folder: string | null }>;
 
 const mountPlaceOf = ({ mount }: MountParams): string =>
   isBranchlessSession({ branch: mount.branch })
@@ -46,18 +46,23 @@ export const runSpotOf = ({ state, sessionId, agentId }: Params): RunSpot | null
       return null;
     }
     const place = mountPlaceOf({ mount: pinned });
+    const name = pinned.mountName;
     return copy === null
-      ? { place, folder: isInCopy ? null : pinned.worktreePath }
-      : { place: place.replace('In ', 'In a copy of '), folder: copy.copyPath };
+      ? { place, name, folder: isInCopy ? null : pinned.worktreePath }
+      : { place: place.replace('In ', 'In a copy of '), name, folder: copy.copyPath };
   }
   const mount =
     selectActiveMount({ state, sessionId }) ?? selectAutomaticTurnMount({ state, sessionId });
   if (mount !== null) {
-    return { place: mountPlaceOf({ mount }), folder: isInCopy ? null : mount.worktreePath };
+    return {
+      place: mountPlaceOf({ mount }),
+      name: mount.mountName,
+      folder: isInCopy ? null : mount.worktreePath,
+    };
   }
   const folder =
     selectFirstLapProject({ state, sessionId }) ?? inPlaceFoldersOf({ state, sessionId })[0];
   return folder === undefined
-    ? { place: SESSION_FOLDER, folder: null }
-    : { place: `In ${folder.name}`, folder: folder.rootPath };
+    ? { place: SESSION_FOLDER, name: '', folder: null }
+    : { place: `In ${folder.name}`, name: folder.name, folder: folder.rootPath };
 };

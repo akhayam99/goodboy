@@ -52,7 +52,8 @@ export const onceRefusalOf = ({
   if (grant === null) {
     return NO_TARGET;
   }
-  if (exactGrantOf({ grant }) === null || toolClassOf({ toolName }) === 'read') {
+  const toolClass = toolClassOf({ toolName });
+  if (exactGrantOf({ grant }) === null || toolClass === 'read' || toolClass === 'other') {
     return null;
   }
   return isReadOnlyAgent({ state, sessionId, agentId }) ? READ_ONLY : null;

@@ -9,9 +9,11 @@ type Props = {
   readonly asker: string;
   readonly question: string;
   readonly look: 'page' | 'row';
+  readonly allowLabel: string;
   readonly reading: CommandReading;
   readonly canAct: boolean;
   readonly isBusy: boolean;
+  readonly isAllowHeld: boolean;
   readonly pending: AskAction | null;
   readonly alwaysAllowLabel: string | null;
   readonly allowRefusal: string | null;
@@ -22,16 +24,16 @@ type Props = {
   readonly onDeny: () => void;
 };
 
-const ALLOW = 'Allow and continue';
-
 export const PermissionDockAsk = ({
   id,
   asker,
   question,
   look,
+  allowLabel,
   reading,
   canAct,
   isBusy,
+  isAllowHeld,
   pending,
   alwaysAllowLabel,
   allowRefusal,
@@ -51,10 +53,10 @@ export const PermissionDockAsk = ({
     main={
       canAct && allowRefusal === null && reading.isWhole
         ? {
-            label: ALLOW,
+            label: allowLabel,
             verb: 'allow',
             isBusy: pending === 'allow',
-            isDisabled: isBusy,
+            isDisabled: isAllowHeld,
             isGray: reading.hasUnseen,
           }
         : null
@@ -72,7 +74,7 @@ export const PermissionDockAsk = ({
                     label: alwaysAllowLabel,
                     verb: 'always allow',
                     isBusy: pending === 'alwaysAllow',
-                    isDisabled: isBusy,
+                    isDisabled: isAllowHeld,
                     onSelect: onAlwaysAllow,
                   },
                 ]),

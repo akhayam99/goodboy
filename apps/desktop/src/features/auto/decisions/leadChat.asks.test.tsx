@@ -49,6 +49,13 @@ type RenderParams = {
   readonly port: AskAnswerPort;
 };
 
+const allowReady = (): Promise<HTMLElement> =>
+  waitFor(() => {
+    const allow = screen.getByRole('button', { name: 'Allow nock@14.0.1' });
+    expect(allow.hasAttribute('disabled')).toBe(false);
+    return allow;
+  });
+
 const renderDock = ({ view, port }: RenderParams) => {
   registerAskAnswerPort({ port });
   useAppStore.setState({
@@ -138,7 +145,7 @@ describe('the asks of the Lead in the chat', () => {
     const port = vi.fn<AskAnswerPort>(async () => 'allowed');
     renderDock({ view: workLeadDependencyView(), port });
 
-    const allow = screen.getByRole('button', { name: 'Allow nock@14.0.1' });
+    const allow = await allowReady();
     fireEvent.click(allow);
     fireEvent.click(allow);
     await waitFor(() => expect(port).toHaveBeenCalledTimes(1));
@@ -168,7 +175,7 @@ describe('the asks of the Lead in the chat', () => {
       }),
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Allow nock@14.0.1' }));
+    fireEvent.click(await allowReady());
 
     await screen.findByText('The database is locked.');
   });

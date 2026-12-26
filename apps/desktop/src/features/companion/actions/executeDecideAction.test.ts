@@ -215,6 +215,12 @@ describe.each(CASES)('$kind', (kase) => {
   });
 });
 
+const keeping = vi.hoisted(() => ({
+  ask: vi.fn<(params: { worktreePath: string; path: string }) => Promise<boolean>>(),
+}));
+
+vi.mock('../../worktree/worktreeKeepsChange', () => ({ worktreeKeepsChange: keeping.ask }));
+
 const tagging = vi.hoisted(() => ({
   note: vi.fn<(params: { phoneId: string; ruleId: string }) => Promise<boolean>>(),
   drop: vi.fn<(params: { id: string }) => Promise<void>>(),
@@ -338,6 +344,45 @@ describe('answerPermission with allowAlways', () => {
     expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
     const denied = await run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict: 'deny' } });
     expect(denied.result).toBe('done');
+  });
+
+  it('allows a change by its path only when Changes keeps it, and always denies it', async () => {
+    const input = {
+      file_path: `${LEDGER.worktreePath}/src/refund.ts`,
+      old_string: '1',
+      new_string: '2',
+    };
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName: 'Edit',
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const state = {
+      transcripts: { [AGENT]: [ask] },
+      sessionProjectMounts: { [SESSION]: [LEDGER] },
+    };
+    const seenInputHash = permissionHashOf({
+      toolName: 'Edit',
+      input,
+      folder: LEDGER.worktreePath,
+    });
+    const answer = ({ verdict }: { readonly verdict: string }) => {
+      clearActionLedger();
+      const kit = buildTestStore({ state });
+      return run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict } });
+    };
+    keeping.ask.mockResolvedValue(true);
+    expect((await answer({ verdict: 'allow' })).result).toBe('done');
+    expect(keeping.ask).toHaveBeenCalledWith({
+      worktreePath: LEDGER.worktreePath,
+      path: input.file_path,
+    });
+    keeping.ask.mockResolvedValue(false);
+    expect((await answer({ verdict: 'allow' })).refusal?.message).toContain('on your Mac');
+    expect((await answer({ verdict: 'deny' })).result).toBe('done');
   });
 
   it('allows a command that names its own folder, and refuses it once the folder is another', async () => {

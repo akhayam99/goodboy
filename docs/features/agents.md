@@ -242,10 +242,10 @@ With an empty message box you can answer from the keyboard, once the card has be
 #### Permissions and questions
 
 - A permission asks with **Allow and continue**, **Always allow**, **Deny** and a `⋯` for the rarer answers. The button you press shows it is working at once, and the others wait. One line stays in the chat for each answer, such as "Allowed rm -rf node_modules".
-- The card shows the whole command, with its folder and branch. A command longer than 12 lines shows its start and its end, and you can allow it only after **Show all**. Characters you can't normally see are marked.
+- The card shows the whole command, with its folder and branch. A command longer than 12 lines shows its start and its end, and you can allow it only after **Show all**. Characters you can't normally see are marked. A change to a file shows its changed lines. One that Changes can undo can be allowed without **Show all**.
 - A question asks with its options as numbered rows and **Something else** for your own words. **Undo** takes the answer back until the agent starts on it.
 - On a Lead, a permission, a question or a push of an agent opens in the row of that agent, and names it and its project. When two wait, one is open and the other is one line in its own row. An answer folds to one line there. **Open agent** goes to its page.
-- **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead.
+- **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead. Where only the tool can be allowed, the button says so: "Allow reads in apps/billing until this turn ends".
 - Goodboy never offers **Always allow** for a command that can run any other, such as `bash` or `sudo`.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
 - An **Always allow** that couldn't resume reads **Stopped before your answer** with a filled **Continue**.

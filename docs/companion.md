@@ -330,16 +330,27 @@ role still starts an agent. A v2 phone sends no `spawnAgent` at all, so only a
 v1 phone that still offers the role picker sees the refusal.
 
 An allow, once or always, is refused with `not-permitted` when the phone can't
-have shown the request as it runs (`isShownWholeOnPhone`). The message says to
-look at it on the Mac. A Bash command is sent with the paths of the folder it
-runs in written from that folder: `.` for the folder, `./dist` for one inside
-(`ownPathsOf`). Only a whole word or a whole quoted word counts, with no `..`,
-variable, escape or brace in it, and only before the command goes to another
-folder or machine. Any other absolute path is cut to its file name, and then the
-Mac refuses. So it does over 400 characters sent and for a character nobody
-sees. The folder is part of the hash the phone sends back, so a run that moved is
-refused with `version-changed`. A file edit or a read is named by its file, so
-its path alone doesn't refuse it. Deny always works.
+have shown the request as it runs (`phoneRequestOf`). The message says to look at
+it on the Mac.
+
+- The folder of the run is sent as a label, `[ledger-core]/dist`, with one line
+  under it that says what the label is. A label is no shell text, so it can't
+  change what a command means, wherever the path stands in it (`folderLabelled`).
+- These still refuse, because the label would be wrong: `..`, a variable, an
+  escape or a brace in the path, which can lead out of the folder; `ssh`,
+  `docker` and the like, where the same path is another folder; and a command
+  that already holds the label.
+- `/dev`, `/tmp`, `/usr`, `/bin`, `/etc`, `/opt` and `/var` are sent as they are.
+  Any other absolute path is cut to its file name and refuses.
+- An edit is sent as "Edit" and its path, on purpose without its content, and a
+  read as "Read" and its path. A path outside the folder refuses, and so does a
+  change that Changes doesn't keep. Any other tool sends its whole input.
+- Over 400 characters, a character nobody sees, a command outside the sandbox and
+  a field the text leaves out refuse too.
+- The folder is part of the hash the phone sends back, so a run that moved is
+  refused with `version-changed`.
+
+Deny always works.
 
 ## Listener lifetime
 

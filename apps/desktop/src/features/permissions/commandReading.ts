@@ -1,2 +1,3 @@
+export { textToReadOf } from './commandText/textToReadOf';
 export { useCommandReading } from './hooks/useCommandReading';
-export { useIsSettling } from './hooks/useIsSettling';
+export { useRequestReading } from './hooks/useRequestReading';

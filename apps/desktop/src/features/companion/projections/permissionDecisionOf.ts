@@ -3,7 +3,7 @@ import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { PermissionDecision } from '../contract/decisions';
 import { permissionHashOf } from '../actions/versions';
 import { actionIdOf } from './actionIdOf';
-import { phoneCommandOf } from './phoneCommandOf';
+import { phoneRequestOf } from './phoneRequestOf';
 import { safeTextOf } from './safeTextOf';
 import type { WorkspaceScope } from './workspaceScope';
 
@@ -32,9 +32,17 @@ export const permissionDecisionOf = ({ scope, sessionId }: Params): PermissionDe
       continue;
     }
     const folder = scope.runFolders?.[agent.id] ?? null;
-    const inputHash = permissionHashOf({ toolName: ask.toolName, input: ask.input, folder });
+    const inputHash = permissionHashOf({
+      toolName: ask.toolName,
+      input: ask.input,
+      folder: folder?.path,
+    });
     const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
-    const command = phoneCommandOf({ toolName: ask.toolName, input: ask.input, folder });
+    const command = phoneRequestOf({
+      toolName: ask.toolName,
+      input: ask.input,
+      folder,
+    }).text;
     return {
       kind: 'permission',
       actionId: actionIdOf({

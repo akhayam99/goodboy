@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
+import { useMemo } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { requestToReadOf } from '../../commandText/requestToReadOf';
+import { textToReadOf } from '../../commandText/textToReadOf';
 import { wholeOnPage } from '../../commandText/wholeOnPage';
 import { useCommandReading } from '../../hooks/useCommandReading';
 import { CommandToAllow } from './index';
@@ -19,7 +22,8 @@ type Props = {
 };
 
 const Probe = ({ text, id = 'tool-1', place = 'In ledger-core, branch hl/replay' }: Props) => {
-  const reading = useCommandReading({ id, text, place });
+  const request = useMemo(() => textToReadOf({ text }), [text]);
+  const reading = useCommandReading({ id, request, place });
   return (
     <>
       <CommandToAllow reading={reading} />
@@ -139,5 +143,149 @@ describe('CommandToAllow', () => {
     expect(wholeOnPage.has({ id: 'tool-1', text })).toBe(true);
     unmount();
     expect(wholeOnPage.has({ id: 'tool-1', text })).toBe(false);
+  });
+});
+
+type EditProps = {
+  readonly count: number;
+  readonly isChangeKept: boolean;
+};
+
+const EditProbe = ({ count, isChangeKept }: EditProps) => {
+  const request = useMemo(
+    () =>
+      requestToReadOf({
+        toolName: 'Write',
+        input: { file_path: '/work/ledger-core/src/refund.ts', content: linesOf({ count }) },
+      }),
+    [count],
+  );
+  const reading = useCommandReading({
+    id: 'tool-1',
+    request,
+    place: 'In ledger-core',
+    folder: '/work/ledger-core',
+    isChangeKept,
+  });
+  return (
+    <>
+      <CommandToAllow reading={reading} />
+      {reading.showAllLabel === null ? null : (
+        <button type="button" onClick={reading.showAll}>
+          {reading.showAllLabel}
+        </button>
+      )}
+      {reading.isWhole ? <button type="button">Allow</button> : null}
+      <output>{reading.isKeyAllowed ? 'key' : 'no key'}</output>
+    </>
+  );
+};
+
+const change = () => screen.getByRole('group', { name: 'What will change' });
+
+describe('a change to a file', () => {
+  it('is drawn as its lines, with the path from the folder', () => {
+    render(<EditProbe count={3} isChangeKept />);
+    expect(change().textContent).toContain('src/refund.ts');
+    expect(change().textContent).not.toContain('/work/ledger-core');
+    expect(change().querySelectorAll('[data-change="add"]')).toHaveLength(3);
+    screen.getByRole('button', { name: 'Allow' });
+  });
+
+  it('that Changes keeps shows 40 changed lines and can be allowed without the rest', () => {
+    const { rerender } = render(<EditProbe count={40} isChangeKept />);
+    expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
+    rerender(<EditProbe count={52} isChangeKept />);
+    expect(change().querySelectorAll('[data-change="add"]')).toHaveLength(40);
+    expect(change().querySelector('[data-command-gap]')?.textContent).toBe('12 lines not shown');
+    screen.getByRole('button', { name: 'Allow' });
+    screen.getByText('no key');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 52 lines' }));
+    expect(change().querySelectorAll('[data-change="add"]')).toHaveLength(52);
+  });
+
+  it('that nothing keeps follows the rule of a command: whole first', () => {
+    render(<EditProbe count={13} isChangeKept={false} />);
+    expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 13 lines' }));
+    screen.getByRole('button', { name: 'Allow' });
+  });
+});
+
+describe('a request in view', () => {
+  type Watch = (entries: ReadonlyArray<{ readonly isIntersecting: boolean }>) => void;
+  let watch: Watch = () => undefined;
+
+  class FakeObserver {
+    constructor(callback: Watch) {
+      watch = callback;
+    }
+    observe = () => undefined;
+    disconnect = () => undefined;
+  }
+
+  const Settling = () => {
+    const request = useMemo(() => textToReadOf({ text: 'pnpm test' }), []);
+    const reading = useCommandReading({ id: 'tool-1', request, place: null });
+    return (
+      <>
+        <CommandToAllow reading={reading} />
+        <output>{reading.isSettling ? 'wait' : 'ready'}</output>
+      </>
+    );
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('is ready only a moment after it came in view, and again after it left', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    render(<Settling />);
+    act(() => watch([{ isIntersecting: false }]));
+    act(() => {
+      vi.advanceTimersByTime(450);
+    });
+    screen.getByText('wait');
+    expect(wholeOnPage.has({ id: 'tool-1', text: 'pnpm test' })).toBe(false);
+
+    act(() => watch([{ isIntersecting: true }]));
+    screen.getByText('wait');
+    expect(wholeOnPage.has({ id: 'tool-1', text: 'pnpm test' })).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(399);
+    });
+    screen.getByText('wait');
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    screen.getByText('ready');
+
+    act(() => watch([{ isIntersecting: false }]));
+    screen.getByText('wait');
+    expect(wholeOnPage.has({ id: 'tool-1', text: 'pnpm test' })).toBe(false);
+  });
+});
+
+describe('a command outside the sandbox', () => {
+  const Outside = () => {
+    const request = useMemo(
+      () =>
+        requestToReadOf({
+          toolName: 'Bash',
+          input: { command: 'pnpm test', dangerouslyDisableSandbox: true },
+        }),
+      [],
+    );
+    return <CommandToAllow reading={useCommandReading({ id: 'tool-1', request, place: null })} />;
+  };
+
+  it('says so on a line of its own', () => {
+    render(<Outside />);
+    expect(block().querySelector('[data-command-sandbox]')?.textContent).toBe(
+      'Runs outside the sandbox',
+    );
   });
 });

@@ -56,15 +56,21 @@ describe('oncePatternText', () => {
     ).toBe('Bash(pnpm test --filter ledger-core)');
   });
 
-  it('names the one file of an edit exactly, never a rule the CLI reads its own way', () => {
+  it('names an edit by its whole input, never by a rule the CLI reads its own way', () => {
     const cases = [
       { toolName: 'Edit', field: 'file_path', path: '/repo/src/refund.ts' },
       { toolName: 'Write', field: 'file_path', path: '/repo/app/(auth)/[id]/page.tsx' },
       { toolName: 'NotebookEdit', field: 'notebook_path', path: '/repo/ledger.ipynb' },
     ];
     for (const { toolName, field, path } of cases) {
-      const grant = oncePatternText({ toolName, input: { [field]: path } });
-      expect(exactGrantOf({ grant: grant ?? '' })).toEqual({ tool: toolName, field, value: path });
+      const input = { [field]: path, content: 'x' };
+      const grant = oncePatternText({ toolName, input });
+      expect(exactGrantOf({ grant: grant ?? '' })).toEqual({
+        tool: toolName,
+        field: '*',
+        value: JSON.stringify(input),
+      });
+      expect(oncePatternText({ toolName, input: { content: 'x' } })).toBeNull();
     }
   });
 

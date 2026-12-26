@@ -1,6 +1,6 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useRef, useState } from 'react';
-import { isFilePathTool, prefixRuleFor } from '@goodboy/core/permissions';
+import { isFilePathTool, onceReachOf, prefixRuleFor, toolClassOf } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
@@ -12,7 +12,6 @@ import { isReportedError } from '../../../../store/slices/notifications/reported
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
 import { modeCopyOf } from '../../modeCopy';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
-import { useIsSettling } from '../useIsSettling';
 import { permissionSubjectOf } from '../../permissionSubjectOf';
 import { permissionAskTitleOf } from '../../permissionAskTitleOf';
 
@@ -20,8 +19,8 @@ type Params = {
   readonly item: OpenPermissionAsk;
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;
-  readonly isDocked: boolean;
   readonly isWhole: boolean;
+  readonly isSettling: boolean;
   readonly onAnswered: () => void;
 };
 
@@ -36,6 +35,8 @@ type ReasonParams = {
 
 export type AskAction = 'allow' | 'alwaysAllow' | 'deny' | 'neverAllow';
 
+const ALLOWS: ReadonlySet<AskAction> = new Set(['allow', 'alwaysAllow']);
+
 type BusyParams = {
   readonly kind: AskAction;
   readonly action: () => Promise<unknown>;
@@ -45,6 +46,8 @@ type ResolvedLineParams = {
   readonly kind: AskAction;
   readonly subject: string;
 };
+
+const ALLOW = 'Allow and continue';
 
 const RESOLVED_VERB: Readonly<Record<AskAction, string>> = {
   allow: 'Allowed',
@@ -60,14 +63,10 @@ export const usePermissionAsk = ({
   item,
   sessionId,
   agentId,
-  isDocked,
   isWhole,
+  isSettling,
   onAnswered,
 }: Params) => {
-  const isSettling = useIsSettling({
-    key: `${item.toolUseId}\n${isWhole}\n${JSON.stringify(item.input) ?? ''}`,
-    isSettledAtStart: !isDocked,
-  });
   const [resolved, setResolved] = useState<AskAction | null>(null);
   const [pending, setPending] = useState<AskAction | null>(null);
   const isInFlight = useRef(false);
@@ -98,7 +97,7 @@ export const usePermissionAsk = ({
     permissionSubjectOf({ toolName, input: item.input })?.replace(/\s+/g, ' ') ?? rule.subject;
 
   const withBusy = async ({ kind, action }: BusyParams): Promise<void> => {
-    if (isInFlight.current || isSettling) {
+    if (isInFlight.current || (isSettling && ALLOWS.has(kind))) {
       return;
     }
     isInFlight.current = true;
@@ -124,13 +123,18 @@ export const usePermissionAsk = ({
 
   const canSaveRule = isWhole && !isCutInput({ input: item.input });
 
+  const isForTurn =
+    onceReachOf({ toolName, input: item.input, isReadOnly: toolMode === 'plan' }) === 'turn';
+  const turnSubject = toolClassOf({ toolName }) === 'read' ? rule.subject : toolName;
+
   const target =
     sessionId === null || agentId === null
       ? null
       : { sessionId, agentId, toolUseId, toolName, runId };
 
   return {
-    isBusy: pending !== null || isSettling,
+    isBusy: pending !== null,
+    isAllowHeld: pending !== null || isSettling,
     pending,
     isResolved: resolved !== null,
     resolvedLine:
@@ -144,6 +148,7 @@ export const usePermissionAsk = ({
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
     modeLabel: toolMode === null ? null : modeCopyOf({ mode: toolMode }).label,
+    allowLabel: isForTurn ? `Allow ${turnSubject} until this turn ends` : ALLOW,
     ruleLabel: rule.label,
     sessionLabel: rule.sessionLabel,
     alwaysAllowLabel: isFilePathTool({ toolName }) ? place : rule.label,

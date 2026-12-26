@@ -157,6 +157,8 @@ export const buildTestStore = ({ state = {} }: BuildParams = {}): TestStore => {
     sessionActiveProject: {},
     projects: [],
     bootstrapPhase: {},
+    workspaces: [],
+    workspaceValues: {},
     ...state,
   });
   return { store, actions, ports: { approvePlan, setTreeCap }, approvePlan, setTreeCap };

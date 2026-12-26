@@ -1,5 +1,4 @@
 import { prefixRuleFor } from '@goodboy/core/permissions';
-import { runSpotOf } from '../../../store/hooks/useRunPlace/runSpotOf';
 import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { HandlerParams, HandlerResult } from './handlerTypes';
@@ -15,7 +14,9 @@ import {
   undeliveredOf,
   type UndeliveredPermission,
 } from './undeliveredPermissions';
-import { isShownWholeOnPhone } from '../projections/phoneCommandOf';
+import { phoneRequestOf } from '../projections/phoneRequestOf';
+import { runFolderOf } from '../projections/runFolderOf';
+import { isKeptChange } from './isKeptChange';
 import { safeTextOf } from '../projections/safeTextOf';
 import { permissionHashOf } from './versions';
 import { sessionIdOf, agentIdOf } from './ids';
@@ -76,8 +77,8 @@ export const answerPermission = async ({
       ? refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' })
       : refusedResult({ code: 'unknown-target', message: "This request isn't on your Mac." });
   }
-  const folder = runSpotOf({ state: store, sessionId, agentId })?.folder ?? null;
-  const hash = permissionHashOf({ toolName: ask.toolName, input: ask.input, folder });
+  const folder = runFolderOf({ state: store, sessionId, agentId });
+  const hash = permissionHashOf({ toolName: ask.toolName, input: ask.input, folder: folder?.path });
   if (hash !== action.seenInputHash) {
     return refusedResult({
       code: 'version-changed',
@@ -93,9 +94,18 @@ export const answerPermission = async ({
     runId: ask.runId,
   };
   const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
-  const unread = isShownWholeOnPhone({ toolName: ask.toolName, input: ask.input, folder })
-    ? null
-    : NOT_WHOLE;
+  const isWhole = phoneRequestOf({ toolName: ask.toolName, input: ask.input, folder }).isWhole;
+  const isAllowed =
+    action.verdict === 'deny' ||
+    (isWhole && (await isKeptChange({ toolName: ask.toolName, input: ask.input, folder })));
+  const unread = isAllowed ? null : NOT_WHOLE;
+  const isStillOpen = openPermissionAsksOf({
+    events: getStore().transcripts[agentId] ?? [],
+    turnState: getStore().agentTurnState[agentId],
+  }).some((candidate) => candidate.toolUseId === ask.toolUseId);
+  if (!isStillOpen) {
+    return refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' });
+  }
   const isRuleExact =
     ask.toolName !== 'Bash' || safeTextOf({ text: rule.label, max: 160 }) === rule.label;
   const refusal = {

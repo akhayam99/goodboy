@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   brandId,
   type IsoDateTime,
@@ -100,6 +100,13 @@ beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
+const ready = (): Promise<void> =>
+  waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Allow and continue' }).hasAttribute('disabled'),
+    ).toBe(false),
+  );
+
 beforeEach(async () => {
   await resetStoryStore();
 });
@@ -124,6 +131,7 @@ describe('Needs you for a Lead waiting on a permission', () => {
     });
     useAppStore.setState({ allowAndContinue });
     render(<Probe />);
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });

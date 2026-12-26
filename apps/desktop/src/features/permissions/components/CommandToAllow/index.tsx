@@ -13,12 +13,22 @@ const PROBE = '0'.repeat(50);
 
 const END_SLACK_PX = 4;
 
+type ElementParams = {
+  readonly element: HTMLElement;
+};
+
+const isOnScreen = ({ element }: ElementParams): boolean => {
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom >= 0 && top <= window.innerHeight;
+};
+
 const UNSEEN = "It holds characters you can't normally see. They are marked.";
 
 const warningIcon = tintClasses('warning').icon;
 
 export const CommandToAllow = ({ reading }: Props) => {
-  const { id, text, place, lineCount, isWhole, isRevealed, measure } = reading;
+  const { id, text, place, lineCount, isAllRead, isRevealed, measure, setInView } = reading;
+  const hasText = text !== null;
   const box = useBoxWidth();
   const probeRef = useRef<HTMLSpanElement>(null);
   const blockRef = useRef<HTMLDivElement>(null);
@@ -36,9 +46,24 @@ export const CommandToAllow = ({ reading }: Props) => {
     }
   }, [box.width]);
   useEffect(
-    () => (isWhole && text !== null ? wholeOnPage.tell({ id, text }) : undefined),
-    [id, isWhole, text],
+    () => (isAllRead && text !== null ? wholeOnPage.tell({ id, text }) : undefined),
+    [id, isAllRead, text],
   );
+  useEffect(() => {
+    const block = blockRef.current;
+    setInView({ isInView: block === null || isOnScreen({ element: block }) });
+    if (block === null || typeof IntersectionObserver === 'undefined') {
+      return () => setInView({ isInView: false });
+    }
+    const observer = new IntersectionObserver((entries) => {
+      setInView({ isInView: entries.at(-1)?.isIntersecting === true });
+    });
+    observer.observe(block);
+    return () => {
+      observer.disconnect();
+      setInView({ isInView: false });
+    };
+  }, [hasText, setInView]);
   useEffect(() => {
     if (isRevealed) {
       blockRef.current?.focus({ preventScroll: true });
@@ -75,7 +100,7 @@ export const CommandToAllow = ({ reading }: Props) => {
       <div
         ref={blockRef}
         role="group"
-        aria-label="What will run"
+        aria-label={reading.isEdit ? 'What will change' : 'What will run'}
         tabIndex={-1}
         data-decision-command=""
         className={cn(
@@ -98,6 +123,7 @@ export const CommandToAllow = ({ reading }: Props) => {
             </span>
           </div>
         </div>
+        {reading.path.length === 0 ? null : <CommandRows lines={reading.path} />}
         {reading.isScrolling ? (
           <ScrollFade
             className="max-h-96"
@@ -111,6 +137,11 @@ export const CommandToAllow = ({ reading }: Props) => {
         ) : (
           rows
         )}
+        {reading.isOutsideSandbox ? (
+          <p data-command-sandbox="" className={cn('font-sans text-meta', warningIcon)}>
+            Runs outside the sandbox
+          </p>
+        ) : null}
         {reading.runNote === null ? null : (
           <p data-command-run-note="" className="font-sans text-meta text-muted-foreground">
             {reading.runNote}

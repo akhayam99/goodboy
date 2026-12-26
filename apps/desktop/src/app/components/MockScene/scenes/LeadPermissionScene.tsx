@@ -19,19 +19,20 @@ const RUN_ID = brandId<ProviderRunId>({ value: 'mock-permission-run-ledger-core'
 const BLOCKED: TurnState = { kind: 'blocked', runId: RUN_ID, blockedAt: ASKED };
 
 type CommandParams = {
-  readonly command: string;
+  readonly toolName: string;
+  readonly input: unknown;
 };
 
-const requestOf = ({ command }: CommandParams): TurnEvent => ({
+const requestOf = ({ toolName, input }: CommandParams): TurnEvent => ({
   kind: 'permission_request',
   runId: RUN_ID,
   toolUseId: 'mock-permission-tool-ledger-core',
-  toolName: 'Bash',
-  input: { command },
+  toolName,
+  input,
   at: ASKED,
 });
 
-const seedLeadPermissionScene = ({ command }: CommandParams): void => {
+const seedLeadPermissionScene = ({ toolName, input }: CommandParams): void => {
   seedActivityQuestionScene();
   const state = useAppStore.getState();
   const [lead] = state.sessionPhaseRuns[SESSION_ID] ?? [];
@@ -43,20 +44,20 @@ const seedLeadPermissionScene = ({ command }: CommandParams): void => {
     sessionPhaseRuns: { [SESSION_ID]: [waiting] },
     sessionOpenQuestions: { [SESSION_ID]: [] },
     agentKindOverride: { ...state.agentKindOverride, [waiting.id]: 'auto' },
-    transcripts: { ...state.transcripts, [waiting.id]: [requestOf({ command })] },
+    transcripts: { ...state.transcripts, [waiting.id]: [requestOf({ toolName, input })] },
     agentTurnState: { ...state.agentTurnState, [waiting.id]: BLOCKED },
   });
 };
 
-type Props = {
-  readonly command?: string;
-};
+type Props = Partial<CommandParams>;
 
-export const LeadPermissionScene = ({ command = 'pnpm test in ledger-core' }: Props) => {
+const COMMAND = { command: 'pnpm test in ledger-core' };
+
+export const LeadPermissionScene = ({ toolName = 'Bash', input = COMMAND }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    seedLeadPermissionScene({ command });
+    seedLeadPermissionScene({ toolName, input });
     seedShellChrome({
       session: ACTIVITY_QUESTION_SESSION,
       siblings: [],
@@ -65,7 +66,7 @@ export const LeadPermissionScene = ({ command = 'pnpm test in ledger-core' }: Pr
       lens: null,
     });
     setIsReady(true);
-  }, [command]);
+  }, [input, toolName]);
 
   if (!isReady) {
     return null;

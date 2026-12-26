@@ -1,11 +1,14 @@
+import { useShallow } from 'zustand/react/shallow';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../index';
-import { runSpotOf } from './runSpotOf';
+import { runSpotOf, type RunSpot } from './runSpotOf';
 
 type Params = {
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;
 };
 
-export const useRunPlace = ({ sessionId, agentId }: Params): string | null =>
-  useAppStore((state) => runSpotOf({ state, sessionId, agentId })?.place ?? null);
+const NOWHERE: RunSpot | null = null;
+
+export const useRunPlace = ({ sessionId, agentId }: Params): RunSpot | null =>
+  useAppStore(useShallow((state) => runSpotOf({ state, sessionId, agentId }) ?? NOWHERE));

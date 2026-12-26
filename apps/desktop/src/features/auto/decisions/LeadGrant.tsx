@@ -1,9 +1,10 @@
+import { useMemo } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { mountChangesPlaceOf } from '../../branch/mountChangesPlaceOf';
 import { useRunPlace } from '../../../store/hooks/useRunPlace';
 import { DecisionAsk } from '../../decisions/decisionSurfaces';
-import { useCommandReading, useIsSettling } from '../../permissions/commandReading';
+import { textToReadOf, useCommandReading } from '../../permissions/commandReading';
 import { CommandToAllow } from '../../permissions/permissionSurfaces';
 import type { AskBar } from '../chat/askBarOf';
 import { useAnswerAsk } from '../chat/hooks/useAnswerAsk';
@@ -23,12 +24,9 @@ export const LeadGrant = ({ id, sessionId, bar }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const { changesMountId } = bar;
   const isBusy = model.busyId === bar.askId;
-  const place = useRunPlace({ sessionId, agentId: bar.agentId });
-  const reading = useCommandReading({ id: bar.askId, text: bar.code, place });
-  const isSettling = useIsSettling({
-    key: `${bar.askId}\n${reading.isWhole}\n${bar.code ?? ''}`,
-    isSettledAtStart: true,
-  });
+  const spot = useRunPlace({ sessionId, agentId: bar.agentId });
+  const request = useMemo(() => textToReadOf({ text: bar.code }), [bar.code]);
+  const reading = useCommandReading({ id: bar.askId, request, place: spot?.place ?? null });
   return (
     <DecisionAsk
       id={id}
@@ -44,7 +42,7 @@ export const LeadGrant = ({ id, sessionId, bar }: Props) => {
               verb: bar.verb,
               busyLabel: 'Sending',
               isBusy,
-              isDisabled: model.busyId !== null || isSettling,
+              isDisabled: model.busyId !== null || reading.isSettling,
               isGray: reading.hasUnseen,
             }
           : null

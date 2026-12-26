@@ -1,4 +1,9 @@
-import { actionNounOf, oncePatternText } from '@goodboy/core/permissions';
+import {
+  actionNounOf,
+  onceReachOf,
+  oncePatternText,
+  prefixRuleFor,
+} from '@goodboy/core/permissions';
 import type { AgentId, IsoDateTime, ProviderRunId, SessionId } from '@goodboy/types';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
@@ -8,6 +13,7 @@ import { NO_RESOLVED_ASKS } from './noResolvedAsks';
 import { onceRefusalOf } from './onceRefusalOf';
 import { recordPermissionDecision } from './recordPermissionDecision';
 import type { GetFn } from './types';
+import { shownToolModeOf } from './shownToolModeOf';
 import { withHeldAnswers } from './withHeldAnswers';
 import { permissionRowOf } from './permissionRowOf';
 
@@ -22,9 +28,14 @@ type Params = {
 
 type PromptParams = {
   readonly toolName: string;
+  readonly isForTurn: boolean;
+  readonly subject: string;
 };
 
-const continuePromptOf = ({ toolName }: PromptParams): string => {
+const continuePromptOf = ({ toolName, isForTurn, subject }: PromptParams): string => {
+  if (isForTurn) {
+    return `Permission for ${subject} is granted until this turn ends. Continue where you stopped.`;
+  }
   const noun = actionNounOf({ toolName });
   const what = noun === 'command' ? 'that exact command' : `that ${noun}`;
   return `Permission for ${what} is granted for this one call. Continue where you stopped.`;
@@ -44,6 +55,12 @@ export const allowAndContinue = (get: GetFn) => {
     if (grant === null || refusal !== null) {
       throw new Error(refusal ?? "This request can't be allowed.");
     }
+    const isForTurn =
+      onceReachOf({
+        toolName,
+        input,
+        isReadOnly: shownToolModeOf({ state: get(), sessionId }) === 'plan',
+      }) === 'turn';
     let isAnswered = false;
     const answer = () => {
       if (isAnswered) {
@@ -87,7 +104,14 @@ export const allowAndContinue = (get: GetFn) => {
       result: await get().sendTurn({
         sessionId,
         agentId,
-        content: withHeldAnswers({ held, prompt: continuePromptOf({ toolName }) }),
+        content: withHeldAnswers({
+          held,
+          prompt: continuePromptOf({
+            toolName,
+            isForTurn,
+            subject: prefixRuleFor({ toolName, input }).subject,
+          }),
+        }),
         permissionOnceAllows: [...heldOnceAllowsOf({ held }), grant],
         resolvedAsks: NO_RESOLVED_ASKS,
         onStarted: answer,

@@ -15,16 +15,13 @@ import { AppMenuList } from '../../../actions/AppMenuList';
 import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
-import { bashNoteOf } from '../../commandText/bashNoteOf';
-import { askTextOf } from '../../commandText/askTextOf';
-import { useCommandReading } from '../../hooks/useCommandReading';
+import { useRequestReading } from '../../hooks/useRequestReading';
 import { CommandToAllow } from '../CommandToAllow';
 import { DenyReasonPanel } from './DenyReasonPanel';
 import { PermissionDockAsk } from './PermissionDockAsk';
+import { askQuestionOf } from './askQuestionOf';
 import { ruleAskEntriesOf } from './ruleAskEntriesOf';
 import { agentPlace, useAppStore } from '../../../../store';
-import { useRunPlace } from '../../../../store/hooks/useRunPlace';
-import { isCutInput } from '../../../../store/slices/permissions/isCutInput';
 import { useAskerLine } from '../../../../store/hooks/useAskerLine';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
 
@@ -59,21 +56,13 @@ export const PermissionRequestCard = ({
     note: 'Files go with your reason',
     isEnabled: open && overflowView === 'denyReason',
   });
-  const place = useRunPlace({ sessionId, agentId });
-  const reading = useCommandReading({
-    id: item.toolUseId,
-    text: isCutInput({ input: item.input })
-      ? null
-      : askTextOf({ toolName: item.toolName, input: item.input }),
-    place,
-    runNote: bashNoteOf({ toolName: item.toolName, input: item.input }),
-  });
+  const reading = useRequestReading({ item, sessionId, agentId });
   const ask = usePermissionAsk({
     item,
     sessionId,
     agentId,
-    isDocked,
     isWhole: reading.isWhole,
+    isSettling: reading.isSettling,
     onAnswered: close,
   });
 
@@ -159,11 +148,13 @@ export const PermissionRequestCard = ({
       <PermissionDockAsk
         id={`permission:${item.toolUseId}`}
         asker={askerLine}
-        question={item.toolName === 'Bash' ? 'Run this command?' : `Use ${item.toolName}?`}
+        question={askQuestionOf({ toolName: item.toolName })}
+        allowLabel={ask.allowLabel}
         look={look}
         reading={reading}
         canAct={ask.canAct}
         isBusy={ask.isBusy}
+        isAllowHeld={ask.isAllowHeld}
         pending={ask.pending}
         alwaysAllowLabel={ask.canAlwaysAllow ? ask.alwaysAllowLabel : null}
         allowRefusal={ask.allowRefusal}
@@ -217,18 +208,18 @@ export const PermissionRequestCard = ({
             <Button
               size="sm"
               variant={reading.hasUnseen ? 'secondary' : 'primary'}
-              disabled={ask.isBusy}
+              disabled={ask.isAllowHeld}
               isBusy={ask.pending === 'allow'}
               onClick={ask.allow}
             >
-              Allow and continue
+              {ask.allowLabel}
             </Button>
           )}
           {ask.canAlwaysAllow && (
             <Button
               variant="secondary"
               size="sm"
-              disabled={ask.isBusy}
+              disabled={ask.isAllowHeld}
               isBusy={ask.pending === 'alwaysAllow'}
               onClick={() => void ask.alwaysAllow({ scope: 'workspace' })}
             >

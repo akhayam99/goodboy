@@ -53,7 +53,12 @@ import { TranscriptMountScene } from '../scenes/TranscriptMountScene';
 import { BoardFactsScene } from '../scenes/BoardFactsScene';
 import { BoardShellScene } from '../scenes/BoardShellScene';
 import { LeadPermissionScene } from '../scenes/LeadPermissionScene';
-import { MOCK_LONG_COMMAND, MOCK_MARKED_COMMAND } from '../scenes/mockCommands';
+import {
+  MOCK_EDIT_INPUT,
+  MOCK_LONG_INPUT,
+  MOCK_MARKED_INPUT,
+  MOCK_OUTSIDE_INPUT,
+} from '../scenes/mockCommands';
 import {
   ArtifactGeneratingScene,
   ArtifactReportScene,
@@ -388,9 +393,12 @@ export const BASE_SCENES = {
   'board-facts': BoardFactsScene,
   'board-shell': BoardShellScene,
   'lead-permission-wait': LeadPermissionScene,
-  'lead-permission-long': () => createElement(LeadPermissionScene, { command: MOCK_LONG_COMMAND }),
-  'lead-permission-marked': () =>
-    createElement(LeadPermissionScene, { command: MOCK_MARKED_COMMAND }),
+  'lead-permission-long': () => createElement(LeadPermissionScene, { input: MOCK_LONG_INPUT }),
+  'lead-permission-edit': () =>
+    createElement(LeadPermissionScene, { toolName: 'Edit', input: MOCK_EDIT_INPUT }),
+  'lead-permission-outside': () =>
+    createElement(LeadPermissionScene, { input: MOCK_OUTSIDE_INPUT }),
+  'lead-permission-marked': () => createElement(LeadPermissionScene, { input: MOCK_MARKED_INPUT }),
   'artifact-report': ArtifactReportScene,
   'artifact-plan-comments': ArtifactPlanCommentsScene,
   'artifact-wireframe-low': ArtifactWireframeLowScene,
