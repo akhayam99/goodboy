@@ -1,89 +1,68 @@
-import { applyHistoryRewrite, pushHistoryRewrite } from './applyHistoryRewrite';
-import {
-  applyHistoryDraft,
-  applyRewrittenHistory,
-  dismissHistoryRun,
-  rewriteDraftWithAgent,
-} from './applyHistoryDraft';
-import {
-  discardHistoryDraft,
-  editHistoryDraft,
-  loadHistoryDraft,
-  undoHistoryDraft,
-} from './historyDrafts';
-import { rebaseBranch } from './rebaseBranch';
-import { bringOriginIntoHistory } from './bringOriginIntoHistory';
-import { restoreHistory } from './restoreHistory';
-import { resumeHistoryMove } from './resumeHistoryMove';
-import { bringBackHistoryFiles } from './bringBackHistoryFiles';
-import { forgetHistoryFiles } from './forgetHistoryFiles';
-import { acceptHistoryChange } from './acceptHistoryChange';
-import { discardHistoryChange } from './discardHistoryChange';
-import { fixPushWithAgent } from './fixPushWithAgent';
+import { onDemandActions } from '../../onDemandActions';
+import type { SliceDeps } from '../../slice-types';
+import { dismissHistoryRun } from './dismissHistoryRun';
+import { readWhileThere } from './draftRead/readWhileThere';
 import { settlePushFix } from './settlePushFix';
-import { fixBranchPushWithAgent } from './fixBranchPushWithAgent';
 import { settleBranchPushFix } from './settleBranchPushFix';
 import { claimPushFixOutcome } from './pushFix/claimPushFixOutcome';
 import { dismissPushFixOutcome } from './pushFix/dismissPushFixOutcome';
 import { completePushFixOutcome } from './pushFix/completePushFixOutcome';
 import { releasePushFixClaim } from './pushFix/releasePushFixClaim';
-import { prefillBranchPushTerminal } from './prefillBranchPushTerminal';
-import { checkBranchOrigin } from './pushFix/checkBranchOrigin';
-import { forcePushCheckedBranch } from './pushFix/forcePushCheckedBranch';
 import { settleHistoryRewriter } from './settleHistoryRewriter';
-import { startHistoryRewriter } from './startHistoryRewriter';
-import { syncBranchWithRemote } from './syncBranchWithRemote';
-import type { SliceDeps } from '../../slice-types';
-import { changeLiveHistory } from './changeLiveHistory';
 import { setHistoryLiveSession } from './setHistoryLiveSession';
 import { clearLiveHistoryError } from './clearLiveHistoryError';
-import { keepRebaseStop } from './keepRebaseStop';
 import { adoptRebaseStop } from './adoptRebaseStop';
-import { resolveRebaseMyself } from './resolveRebaseMyself';
-import { bringOriginInAndPush } from './bringOriginInAndPush';
+import type { HistoryMountInput } from './types';
 
 export { historyInitialState } from './state';
 
 export const createHistorySlice = ({ set, get }: SliceDeps) => {
+  const later = onDemandActions({
+    get,
+    title: "Couldn't change this branch",
+    load: async () => (await import('./historyActions')).createHistoryActions({ set, get }),
+  });
+  const loadDraft = later((actions) => actions.loadHistoryDraft);
   return {
-    changeLiveHistory: changeLiveHistory({ set, get }),
+    changeLiveHistory: later((actions) => actions.changeLiveHistory),
     setHistoryLiveSession: setHistoryLiveSession({ set, get }),
     clearLiveHistoryError: clearLiveHistoryError({ set, get }),
-    rebaseBranch: rebaseBranch(set, get),
-    acceptHistoryChange: acceptHistoryChange({ set, get }),
-    discardHistoryChange: discardHistoryChange({ set, get }),
-    applyHistoryRewrite: applyHistoryRewrite(set, get),
-    pushHistoryRewrite: pushHistoryRewrite(set, get),
-    startHistoryRewriter: startHistoryRewriter(set, get),
+    rebaseBranch: later((actions) => actions.rebaseBranch),
+    acceptHistoryChange: later((actions) => actions.acceptHistoryChange),
+    discardHistoryChange: later((actions) => actions.discardHistoryChange),
+    applyHistoryRewrite: later((actions) => actions.applyHistoryRewrite),
+    pushHistoryRewrite: later((actions) => actions.pushHistoryRewrite),
+    startHistoryRewriter: later((actions) => actions.startHistoryRewriter),
     settleHistoryRewriter: settleHistoryRewriter(set, get),
-    fixPushWithAgent: fixPushWithAgent({ set, get }),
+    fixPushWithAgent: later((actions) => actions.fixPushWithAgent),
     settlePushFix: settlePushFix({ set, get }),
-    fixBranchPushWithAgent: fixBranchPushWithAgent({ set, get }),
+    fixBranchPushWithAgent: later((actions) => actions.fixBranchPushWithAgent),
     settleBranchPushFix: settleBranchPushFix({ set, get }),
     claimPushFixOutcome: claimPushFixOutcome({ set, get }),
     dismissPushFixOutcome: dismissPushFixOutcome({ set, get }),
     completePushFixOutcome: completePushFixOutcome({ set, get }),
     releasePushFixClaim: releasePushFixClaim({ set, get }),
-    prefillBranchPushTerminal: prefillBranchPushTerminal({ get }),
-    checkBranchOrigin: checkBranchOrigin({ get }),
-    forcePushCheckedBranch: forcePushCheckedBranch({ get }),
-    loadHistoryDraft: loadHistoryDraft(set, get),
-    editHistoryDraft: editHistoryDraft(set, get),
-    undoHistoryDraft: undoHistoryDraft(set, get),
-    dismissHistoryRun: dismissHistoryRun(set, get),
-    keepRebaseStop: keepRebaseStop({ set, get }),
+    prefillBranchPushTerminal: later((actions) => actions.prefillBranchPushTerminal),
+    checkBranchOrigin: later((actions) => actions.checkBranchOrigin),
+    forcePushCheckedBranch: later((actions) => actions.forcePushCheckedBranch),
+    loadHistoryDraft: ({ ...input }: HistoryMountInput) =>
+      readWhileThere({ get, ...input, read: () => loadDraft(input) }),
+    editHistoryDraft: later((actions) => actions.editHistoryDraft),
+    undoHistoryDraft: later((actions) => actions.undoHistoryDraft),
+    dismissHistoryRun: dismissHistoryRun({ set, get }),
+    keepRebaseStop: later((actions) => actions.keepRebaseStop),
     adoptRebaseStop: adoptRebaseStop({ set, get }),
-    resolveRebaseMyself: resolveRebaseMyself({ set, get }),
-    bringOriginInAndPush: bringOriginInAndPush({ set, get }),
-    discardHistoryDraft: discardHistoryDraft(set, get),
-    applyHistoryDraft: applyHistoryDraft(set, get),
-    applyRewrittenHistory: applyRewrittenHistory(set, get),
-    rewriteDraftWithAgent: rewriteDraftWithAgent(set, get),
-    restoreHistory: restoreHistory(set, get),
-    resumeHistoryMove: resumeHistoryMove({ set, get }),
-    bringBackHistoryFiles: bringBackHistoryFiles({ set, get }),
-    forgetHistoryFiles: forgetHistoryFiles({ set, get }),
-    bringOriginIntoHistory: bringOriginIntoHistory(set, get),
-    syncBranchWithRemote: syncBranchWithRemote(set, get),
+    resolveRebaseMyself: later((actions) => actions.resolveRebaseMyself),
+    bringOriginInAndPush: later((actions) => actions.bringOriginInAndPush),
+    discardHistoryDraft: later((actions) => actions.discardHistoryDraft),
+    applyHistoryDraft: later((actions) => actions.applyHistoryDraft),
+    applyRewrittenHistory: later((actions) => actions.applyRewrittenHistory),
+    rewriteDraftWithAgent: later((actions) => actions.rewriteDraftWithAgent),
+    restoreHistory: later((actions) => actions.restoreHistory),
+    resumeHistoryMove: later((actions) => actions.resumeHistoryMove),
+    bringBackHistoryFiles: later((actions) => actions.bringBackHistoryFiles),
+    forgetHistoryFiles: later((actions) => actions.forgetHistoryFiles),
+    bringOriginIntoHistory: later((actions) => actions.bringOriginIntoHistory),
+    syncBranchWithRemote: later((actions) => actions.syncBranchWithRemote),
   };
 };

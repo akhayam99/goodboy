@@ -131,7 +131,10 @@ const leadAsks = () =>
     transcripts: { [LEAD]: [asking] },
   });
 
-const openCards = () => screen.getAllByRole('group').map((card) => card.getAttribute('aria-label'));
+const openCards = () =>
+  [...document.querySelectorAll('[role="group"][data-decision]')].map((card) =>
+    card.getAttribute('aria-label'),
+  );
 
 describe('the decisions of a chat', () => {
   it('opens the oldest, shows the other as one line, and counts both from one list', () => {

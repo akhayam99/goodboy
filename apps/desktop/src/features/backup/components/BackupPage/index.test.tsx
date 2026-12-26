@@ -64,7 +64,9 @@ const importPreviewWith = (overrides: Record<string, unknown>) => ({
     projectCount: 0,
     workflowCount: 0,
   },
-  workspaceMatches: [{ bundleId: 'w-1', name: 'Harborline', existingId: null, action: 'add' }],
+  workspaceMatches: [
+    { bundleId: 'w-1', name: 'Harborline', existingId: null, replacedNames: [], action: 'add' },
+  ],
   projectMatches: [],
   groupStats: [{ group: 'workspaces', adds: 1, updates: 0 }],
   allowRules: [],
@@ -255,7 +257,13 @@ describe('BackupPage', () => {
     state.backupImportPath = '/tmp/setup.json';
     state.backupImportPreview = importPreviewWith({
       workspaceMatches: [
-        { bundleId: 'w-1', name: 'Harborline', existingId: 'here', action: 'merge' },
+        {
+          bundleId: 'w-1',
+          name: 'Harborline',
+          existingId: 'here',
+          replacedNames: [],
+          action: 'merge',
+        },
       ],
     });
     const classOf = (name: string) => screen.getByRole('button', { name }).className;
@@ -270,6 +278,82 @@ describe('BackupPage', () => {
     render(<BackupPage />);
     expect(classOf('Add as a new workspace')).toBe(chosen);
     expect(classOf('Merge into Harborline')).not.toBe(chosen);
+  });
+
+  it('says what each folder does before the import, and offers to reconnect', () => {
+    const folder = {
+      bundleProjectId: 'p',
+      name: 'payments-api',
+      hasPath: false,
+      resolvedPath: '/mock/Code/payments-api',
+      verdict: 'same_repository',
+      isHere: false,
+      heldBy: null,
+    };
+    const mine = { workspaceName: 'Mine', isDisconnected: false, isRemoved: false };
+    state.backupImportPath = '/tmp/setup.json';
+    state.backupImportPreview = importPreviewWith({
+      workspaceMatches: [
+        {
+          bundleId: 'w-1',
+          name: 'Harborline',
+          existingId: 'here',
+          isDisconnected: true,
+          replacedNames: [],
+          action: 'merge',
+        },
+      ],
+      projectMatches: [
+        { ...folder, bundleProjectId: 'found' },
+        { ...folder, bundleProjectId: 'guess', verdict: 'same_name_unconfirmed' },
+        {
+          ...folder,
+          bundleProjectId: 'other',
+          resolvedPath: null,
+          verdict: 'different_repository',
+        },
+        { ...folder, bundleProjectId: 'here', resolvedPath: null, isHere: true },
+        { ...folder, bundleProjectId: 'held', heldBy: mine },
+        { ...folder, bundleProjectId: 'hidden', heldBy: { ...mine, isDisconnected: true } },
+      ],
+    });
+
+    render(<BackupPage />);
+
+    screen.getByRole('button', { name: 'Reconnect Harborline' });
+    screen.getByText('/mock/Code/payments-api');
+    screen.getByText("/mock/Code/payments-api. Same name, can't confirm");
+    screen.getByText('Different repository');
+    screen.getByText('Already here');
+    screen.getByText('stays in Mine');
+    screen.getByText('stays in Mine, which is disconnected');
+    screen.getByText(/^A folder that another workspace has is never moved/);
+  });
+
+  it('says in one line what a merge replaces, and that a name alone is a guess', () => {
+    const match = {
+      bundleId: 'w-1',
+      name: 'Harborline',
+      existingId: 'here',
+      isDisconnected: false,
+      isNameOnly: true,
+      hasReplacedSettings: true,
+      hasReplacedRules: true,
+      replacedNames: ['release', 'Ship', 'Bash(git push)', 'deploy', 'lint'],
+      action: 'add',
+    };
+    state.backupImportPath = '/tmp/setup.json';
+    state.backupImportPreview = importPreviewWith({ workspaceMatches: [match] });
+    state.backupImportWorkspaceTargets = { 'w-1': null };
+    const { unmount } = render(<BackupPage />);
+    screen.getByText('A workspace here has the same name.');
+    screen.getByRole('button', { name: 'Merge into Harborline' });
+    unmount();
+
+    state.backupImportWorkspaceTargets = { 'w-1': 'here' };
+    render(<BackupPage />);
+    screen.getByText('Replaces its settings and working rules.');
+    screen.getByText('Different here, and replaced: release, Ship, Bash(git push) and 2 more.');
   });
 
   it('keeps Import now off while a new choice is being read', () => {

@@ -67,6 +67,7 @@ export type SavedCaptureWords =
 
 export type EditCaptureParams = CaptureEntryParams & {
   readonly text: string;
+  readonly dueAt?: number;
 };
 
 export type FireCaptureParams = CaptureEntryParams & {

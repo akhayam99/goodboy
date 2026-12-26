@@ -14,7 +14,9 @@ export const MeetingNotes = ({ meetingId, notes }: Props) => (
       <ul className="flex flex-col gap-tight">
         {notes.map((note) => (
           <li key={note.id} className="flex min-w-0 flex-col gap-0.5">
-            <span className="whitespace-pre-wrap text-body text-foreground">{note.text}</span>
+            <span className="whitespace-pre-wrap wrap-anywhere text-body text-foreground">
+              {note.text}
+            </span>
             <span className="text-meta text-faint-foreground">
               {formatDateTime({ at: note.createdAt })}
             </span>

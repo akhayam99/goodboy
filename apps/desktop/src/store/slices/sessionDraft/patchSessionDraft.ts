@@ -8,7 +8,12 @@ export type PatchSessionDraftParams = {
   readonly patch: Partial<SessionDraft>;
 };
 
-const TEXT_FIELDS: ReadonlyArray<keyof SessionDraft> = ['workflowGoal', 'agentPrompt', 'autoGoal'];
+const TEXT_FIELDS: ReadonlyArray<keyof SessionDraft> = [
+  'workflowGoal',
+  'heldGoal',
+  'agentPrompt',
+  'autoGoal',
+];
 
 export const patchSessionDraft = (set: SetFn, get: GetFn) => {
   return ({ workspaceId, patch }: PatchSessionDraftParams): void => {

@@ -6,9 +6,9 @@ import type { PageMeta } from './PageMeta';
 import { pageType } from './pageType';
 import { pageTypeScript } from './pageTypeScript';
 
-const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
+const OG_IMAGE = `${SITE.origin}/og-image.jpg?v=11`;
 const OG_IMAGE_ALT =
-  'The Goodboy card, a free desktop ADE built in public, says Stop re-explaining yourself above the coding agents and tools it works with';
+  'The Goodboy card says Run your coding agents as one team, open source agentic development environment, beside the app with a team of agents on one task and a row of the agents and tools it works with';
 const X_HANDLE = '@GoodboyWorks';
 
 type Params = {
@@ -43,8 +43,8 @@ export const pageHead = ({ page }: Params) => {
     property({ key: 'og:title', value: page.title }),
     property({ key: 'og:description', value: page.description }),
     property({ key: 'og:image', value: OG_IMAGE }),
-    property({ key: 'og:image:width', value: '1200' }),
-    property({ key: 'og:image:height', value: '630' }),
+    property({ key: 'og:image:width', value: '2400' }),
+    property({ key: 'og:image:height', value: '1260' }),
     property({ key: 'og:image:alt', value: OG_IMAGE_ALT }),
     property({ key: 'og:locale', value: 'en_US' }),
     named({ key: 'twitter:card', value: 'summary_large_image' }),

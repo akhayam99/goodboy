@@ -1,90 +1,30 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import {
-  NUMBERED_WIZARD_STEPS,
-  WIZARD_STEPS,
-  firstWizardStep,
-  isNumberedStepId,
-  numberedStepOf,
-  resumeStep,
-  savedWizardStepOf,
-  visibleWizardSteps,
-} from './wizardSteps';
+import { currentStepOf, savedWizardStepOf } from './wizardSteps';
 
-describe('visibleWizardSteps', () => {
-  it('runs the three steps on a first run, with Tools as a side step after them', () => {
-    expect(visibleWizardSteps({ mode: 'full', start: null })).toEqual([
+describe('the step the page is on', () => {
+  it('follows what is there, not where the person stopped', () => {
+    type Has = { readonly hasAgent: boolean; readonly hasWorkspace: boolean };
+    const at = ({ hasAgent, hasWorkspace }: Has) =>
+      currentStepOf({ changing: null, hasAgent, hasWorkspace });
+    expect(at({ hasAgent: false, hasWorkspace: false })).toBe('agents');
+    expect(at({ hasAgent: false, hasWorkspace: true })).toBe('agents');
+    expect(at({ hasAgent: true, hasWorkspace: false })).toBe('workspace');
+    expect(at({ hasAgent: true, hasWorkspace: true })).toBe('first-session');
+  });
+
+  it('opens a done step again while the person changes it', () => {
+    expect(currentStepOf({ changing: 'agents', hasAgent: true, hasWorkspace: true })).toBe(
       'agents',
-      'workspace',
-      'first-session',
-      'tools',
-    ]);
-  });
-
-  it('opens a single step on its own', () => {
-    expect(visibleWizardSteps({ mode: 'single', start: 'tools' })).toEqual(['tools']);
+    );
   });
 });
 
-describe('firstWizardStep', () => {
-  it('starts a first run on Agents, with no splash before it', () => {
-    expect(firstWizardStep({ mode: 'full', start: null })).toBe('agents');
-  });
-
-  it('starts a resume at the step it names', () => {
-    expect(firstWizardStep({ mode: 'setup', start: 'workspace' })).toBe('workspace');
-  });
-});
-
-describe('resumeStep', () => {
-  it('resumes at the last step written', () => {
-    expect(resumeStep({ saved: 'first-session', hasWorkspace: true })).toBe('first-session');
-  });
-
-  it('starts at Agents when no step was ever written', () => {
-    expect(resumeStep({ saved: null, hasWorkspace: false })).toBe('agents');
-  });
-
-  it('falls back to Workspace when the saved step needs a workspace that is gone', () => {
-    expect(resumeStep({ saved: 'first-session', hasWorkspace: false })).toBe('workspace');
-    expect(resumeStep({ saved: 'agents', hasWorkspace: false })).toBe('agents');
-  });
-});
-
-describe('savedWizardStepOf', () => {
-  it('keeps a step of the new list as it is', () => {
-    expect(savedWizardStepOf({ raw: 'agents' })).toBe('agents');
-    expect(savedWizardStepOf({ raw: 'workspace' })).toBe('workspace');
-    expect(savedWizardStepOf({ raw: 'first-session' })).toBe('first-session');
-  });
-
-  it('moves a step saved on the old Tools step to First session', () => {
-    expect(savedWizardStepOf({ raw: 'tools' })).toBe('first-session');
-  });
-
-  it('moves a step saved on the old Welcome splash to Agents', () => {
+describe('a step saved by an older version', () => {
+  it('maps the old ids and drops the ones it does not know', () => {
     expect(savedWizardStepOf({ raw: 'welcome' })).toBe('agents');
-  });
-
-  it('reads nothing and anything unknown as no saved step', () => {
-    expect(savedWizardStepOf({ raw: null })).toBeNull();
-    expect(savedWizardStepOf({ raw: '' })).toBeNull();
+    expect(savedWizardStepOf({ raw: 'tools' })).toBe('first-session');
+    expect(savedWizardStepOf({ raw: 'workspace' })).toBe('workspace');
     expect(savedWizardStepOf({ raw: 'code-host' })).toBeNull();
-  });
-});
-
-describe('numberedStepOf', () => {
-  it('keeps the Tools side step under First session in the stepper', () => {
-    expect(numberedStepOf({ step: 'tools' })).toBe('first-session');
-    expect(numberedStepOf({ step: 'workspace' })).toBe('workspace');
-  });
-});
-
-describe('isNumberedStepId', () => {
-  it('reads the three step ids and nothing else', () => {
-    expect(WIZARD_STEPS.filter(isNumberedStepId)).toEqual(NUMBERED_WIZARD_STEPS);
-    expect(isNumberedStepId('tools')).toBe(false);
-    expect(isNumberedStepId('welcome')).toBe(false);
-    expect(isNumberedStepId('')).toBe(false);
+    expect(savedWizardStepOf({ raw: null })).toBeNull();
   });
 });

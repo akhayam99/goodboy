@@ -59,6 +59,7 @@ export const useReminderBanners = ({}: Params): void => {
           at: now,
           title: banner.title,
           message: banner.body,
+          canShowWhole: true,
           announce: `${banner.title}: ${banner.body}`,
           onDismiss: () => noticed.current.delete(noticeKey),
         });

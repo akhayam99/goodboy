@@ -60,6 +60,8 @@ Press a note to read all of it in the same place and change it, and it saves whi
 
 A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves into Needs you, on the Board, with the name of its workspace when that isn't the one you are in. Its menu snoozes it for an hour or until the next working morning at 09:00, or marks it done. By voice, "until tomorrow" means tomorrow at 09:00, also on a Friday.
 
+Click its card to open it under the pen. A reminder that belongs to a session or a pull request opens that instead. On the toast, **Show all** shows a long text whole.
+
 Goodboy also shows one system banner for it, from the main window only, so two windows give one banner. When Goodboy is in front, the banner is a toast that leaves by itself once the reminder is done, deleted, moved or snoozed, in either window. During a call the banner waits and shows when the call ends. A reminder that came due while Goodboy was closed shows in Needs you at the next launch, with no banner. If macOS blocks banners, the reminder still lands in Needs you. A reminder can't fire while Goodboy is closed.
 
 ## Under the hood

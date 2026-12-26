@@ -48,6 +48,7 @@ vi.mock('@goodboy/db', async () =>
 );
 
 import { CancelledError } from '../../../shared/lib/processCancel/CancelledError';
+import { createGithubSlice } from '.';
 import { createPrForSession } from './createPrForSession';
 import type { GetFn, SetFn } from './types';
 
@@ -170,9 +171,14 @@ const buildState = (overrides: Partial<FakeState> = {}): FakeState => ({
   ...overrides,
 });
 
-const buildCreate = (state: FakeState) => {
+const depsOf = (state: FakeState) => {
   const set = vi.fn() as unknown as SetFn;
   const get = (() => state) as unknown as GetFn;
+  return { set, get };
+};
+
+const buildCreate = (state: FakeState) => {
+  const { set, get } = depsOf(state);
   return createPrForSession(set, get);
 };
 
@@ -235,6 +241,21 @@ describe('createPrForSession, issue references', () => {
     await buildCreate(state)({ sessionId: SESSION_ID, title: 'Fix cards', body: '' });
 
     expect(bodyArg()).toBe('Closes #41\nCloses #52');
+  });
+
+  it('never closes the issue of another project that has a branch with the same name', async () => {
+    const state = buildState({
+      sessionExternalTasks: {
+        [SESSION_ID]: [
+          githubIssue({ projectId: OTHER_PROJECT_ID, scope: 'branch' }),
+          githubIssue({ externalId: '52', identifier: '#52', projectId: PROJECT_ID }),
+        ],
+      },
+    });
+
+    await buildCreate(state)({ sessionId: SESSION_ID, title: 'Fix cards', body: '' });
+
+    expect(bodyArg()).toBe('Closes #52');
   });
 
   it('leaves out an issue linked on another branch', async () => {
@@ -380,6 +401,21 @@ describe('createPrForSession, mount targeting', () => {
       cwd: '/repo/.goodboy/worktrees/cards-2',
       projectId: OTHER_PROJECT_ID,
     });
+  });
+
+  it('opens on the mount shown at the press, also when another is picked while the code loads', async () => {
+    const state = buildState();
+
+    const opened = createGithubSlice(depsOf(state)).createPrForSession({
+      sessionId: SESSION_ID,
+      title: 'Fix cards',
+      body: '',
+    });
+    state.sessionActiveMount = { [SESSION_ID]: OTHER_MOUNT_ID };
+    await opened;
+
+    expect(createArgs()).toContain(BRANCH);
+    expect(createOpts()).toMatchObject({ projectId: PROJECT_ID });
   });
 
   it('persists the created request identity before any refresh', async () => {

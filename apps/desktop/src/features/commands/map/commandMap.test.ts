@@ -13,6 +13,7 @@ vi.mock('../../chat/turn', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { wholeOnPage } from '../../permissions/commandText/wholeOnPage';
 import {
   brandId,
   type AgentId,
@@ -139,7 +140,7 @@ describe('place.open', () => {
 });
 
 describe('lead.allow', () => {
-  const seedAsk = (): void => {
+  const seedAsk = ({ command = 'pnpm test' }: { readonly command?: string } = {}): void => {
     store.setState({
       transcripts: {
         [AGENT_ID]: [
@@ -148,7 +149,7 @@ describe('lead.allow', () => {
             runId: RUN_ID,
             toolUseId: 'tu-1',
             toolName: 'Bash',
-            input: { command: 'pnpm test' },
+            input: { command },
             at: ASKED_AT,
           },
         ],
@@ -204,6 +205,29 @@ describe('lead.allow', () => {
     expect(storySpies.turnSpawn).toHaveBeenCalledTimes(1);
     expect(store.getState().voicePlan?.steps[0]?.reason).toBeNull();
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('never allows a long command that is not whole on the page, and says to look at it', async () => {
+    const command = `pnpm replay ${'--day 2026-11-01 '.repeat(20)}`;
+    seedAsk({ command });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    const start = () =>
+      store.getState().startPlan({ utterance: 'allow it', ports: kit.ports, steps: [allowStep] });
+
+    await start();
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      'That request is too long to say. Open it, look at all of it, then say allow.',
+    );
+    expect(store.getState().voicePlan?.steps[0]?.pending ?? null).toBeNull();
+
+    const leave = wholeOnPage.tell({ id: 'tu-1', text: command });
+    const planId = await start();
+    expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('confirm');
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
+    leave();
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
   });
 
   it('a cancel allows nothing and keeps the request waiting', async () => {

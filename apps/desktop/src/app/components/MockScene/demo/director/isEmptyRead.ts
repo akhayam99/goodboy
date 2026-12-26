@@ -5,6 +5,8 @@ const EMPTY_TABLES: ReadonlyArray<string> = [
   'nudge_events',
 ];
 
+const LEADS_TO_STOP =
+  /\bFROM auto_trees WHERE (?:session_id = \? ORDER BY created_at|phase NOT IN \()/;
 const IMPACT_FROM_SESSIONS = /\b(?:FROM|JOIN) sessions s\b/;
 const IMPACT_WORKSPACE = /\bs\.workspace_id = \?/;
 const IMPACT_AGGREGATE = /\b(?:COUNT|SUM|MAX|COALESCE|CASE)\b/;
@@ -22,6 +24,7 @@ const isImpactRead = ({ sql }: Params): boolean =>
 export const isEmptyRead = ({ sql }: Params): boolean => {
   const text = sql.replace(/\s+/g, ' ');
   return (
+    LEADS_TO_STOP.test(text) ||
     isImpactRead({ sql: text }) ||
     EMPTY_TABLES.some((table) => text.includes(`FROM ${table} `) || text.endsWith(`FROM ${table}`))
   );

@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { PromptField } from '../../../../shared/components/PromptField';
-import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import type { RunAs } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import { startRunMountOf } from '../../startRun/startRunMountOf';
@@ -14,7 +13,7 @@ import { RunsStartForm } from '../StartForm/RunsStartForm';
 import { StartPlusMenu } from '../StartForm/StartPlusMenu';
 import { StartRunFileChip } from './StartRunFileChip';
 import type { SessionDraftMount } from '../../../../store/slices/sessionDraft/startSessionFromDraft';
-import { useStartRun } from './useStartRun';
+import { useLimitedRun } from './useLimitedRun';
 
 type SlotParams = {
   readonly isStarting: boolean;
@@ -33,7 +32,6 @@ type Props = {
   readonly label?: string;
   readonly fieldLabel?: string;
   readonly placeholder?: string;
-  readonly demoAnchor?: string;
   readonly seedText?: string;
   readonly seedMountId?: MountId | null;
   readonly startRunAs?: RunAs;
@@ -43,7 +41,6 @@ type Props = {
   readonly blockedReason?: string | null;
   readonly minRows?: number;
   readonly isFromSources?: boolean;
-  readonly isPlanHidden?: boolean;
   readonly between?: (params: SlotParams) => ReactNode;
   readonly actions?: (params: SlotParams) => ReactNode;
   readonly onStarted?: () => void;
@@ -58,7 +55,6 @@ export const StartRun = ({
   label = RUN_ROUTE_COPY.label,
   fieldLabel = label,
   placeholder = RUN_ROUTE_COPY.placeholder,
-  demoAnchor,
   seedText,
   seedMountId,
   startRunAs,
@@ -68,15 +64,13 @@ export const StartRun = ({
   blockedReason = null,
   minRows,
   isFromSources = false,
-  isPlanHidden = false,
   between,
   actions,
   onStarted,
   onLaunched,
   onLeave,
 }: Props) => {
-  const limit = useAutoTreeLimit({ workspaceId, sessionId });
-  const run = useStartRun({
+  const { run, limit } = useLimitedRun({
     workspaceId,
     sessionId,
     mount,
@@ -86,8 +80,6 @@ export const StartRun = ({
     sources,
     onStarted,
     onLaunched,
-    prepare: limit.start,
-    settleLimit: limit.settle,
   });
   const sectionRef = useRef<HTMLElement | null>(null);
   const hasText = run.text.trim() !== '';
@@ -145,12 +137,10 @@ export const StartRun = ({
         sessionId={sessionId}
         run={run}
         limit={limit}
-        demoAnchor={demoAnchor}
         note={note}
         blockedReason={blockedReason}
         canDiscard={!isFromSources}
         isBranchLocked={isFromSources}
-        isPlanHidden={isPlanHidden}
         actions={actions === undefined ? null : actions(slot)}
         field={({
           footerStart,

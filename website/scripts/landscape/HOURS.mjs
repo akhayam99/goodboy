@@ -7,6 +7,14 @@ export const HOURS = {
     ground: { rock: '#55585c', tree: '#16262a', snow: '#dfe6ee' },
     hasStars: false,
   },
+  card: {
+    sky: ['#2c4a6b', '#6d88a3', '#d9b9a6', '#f3cfae'],
+    sun: { x: 0.04, y: 0.075, z: 0.95, color: '#ffd2a0', strength: 1.5, glow: 0.85 },
+    shade: { color: '#5f7ba0', strength: 0.62 },
+    haze: { near: '#8ea3b8', far: '#d8b7a8', density: 0.03, mist: 0.55 },
+    ground: { rock: '#55585c', tree: '#16262a', snow: '#dfe6ee' },
+    hasStars: false,
+  },
   morn: {
     sky: ['#3c6c94', '#7fa6bf', '#cdd4cd', '#efdfc3'],
     sun: { x: 0.8, y: 0.34, z: 0.35, color: '#ffe2b4', strength: 1.75, glow: 0.35 },

@@ -318,7 +318,7 @@ describe('an open note', () => {
     fireEvent.change(field, { target: { value: 'Settlement\nline\n\nlast one\n' } });
     await waitFor(async () => expect((await rows())[0]?.body).toBe('line\n\nlast one'));
     expect(field.value).toBe('Settlement\nline\n\nlast one\n');
-    fireEvent.click(screen.getByRole('button', { name: 'All notes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to notes' }));
     await boxOf();
   });
 

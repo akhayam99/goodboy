@@ -4,7 +4,7 @@ import { setupSceneAnswer } from './setupSceneAnswer';
 const HOME = '/mock';
 const HARBORLINE = `${HOME}/Code/harborline`;
 const HOME_NAMES = ['code', 'Code', 'dev', 'Developer', 'projects', 'Projects', 'src', 'work'];
-const OFFERED = [`${HOME}/Code`, `${HOME}/Documents`];
+const OFFERED = [`${HOME}/Code`];
 const REPOS = ['payments-api', 'ledger-core', 'notify-relay'];
 
 type PathParams = {
@@ -28,7 +28,7 @@ const reposIn = ({ path }: PathParams): ReadonlyArray<unknown> => {
 
 describe('the folders the set up story offers', () => {
   it('lists only the home folders that hold the Harborline story', () => {
-    const listed = [...HOME_NAMES.map((name) => `${HOME}/${name}`), `${HOME}/Documents`].filter(
+    const listed = [...HOME_NAMES.map((name) => `${HOME}/${name}`)].filter(
       (path) => errorKindOf({ path }) !== 'not_found',
     );
     expect(listed.sort()).toEqual([...OFFERED].sort());

@@ -19,7 +19,7 @@
       "items": [
         {
           "title": "Your agents",
-          "text": "Setup opens on your agents, step one of three from install to a first agent reading your code.",
+          "text": "The first launch is one page that fills itself in with what it finds on this Mac: the agents, your code and a first task.",
           "group": "Set up",
           "main": true
         },

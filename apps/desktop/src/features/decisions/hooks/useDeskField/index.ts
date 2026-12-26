@@ -44,6 +44,9 @@ export const useDeskField = ({ fieldRef, isEmpty, onWrite }: Params): KeyHandler
       if (desk === null || event.nativeEvent.isComposing || event.shiftKey) {
         return false;
       }
+      if (event.key === 'Enter' && event.repeat) {
+        return true;
+      }
       return desk.press({
         key: event.key,
         hasModifier: event.metaKey || event.ctrlKey || event.altKey,

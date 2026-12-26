@@ -19,6 +19,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { ReportedError } from '../../../store/slices/notifications/reportedError';
 import { useUnhandledRejectionNotice } from './index';
 
 let useAppStore: StoryStore;
@@ -63,6 +64,17 @@ describe('useUnhandledRejectionNotice', () => {
     window.dispatchEvent(rejectionEvent(new Error('second refusal')));
 
     await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
+    expect(reportError).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays silent for a failure the person was already told about', async () => {
+    const reportError = vi.fn(async () => undefined);
+    useAppStore.setState({ reportError });
+    renderHook(() => useUnhandledRejectionNotice());
+
+    window.dispatchEvent(rejectionEvent(new ReportedError('told once')));
+    window.dispatchEvent(rejectionEvent(new Error('told never')));
+
     expect(reportError).toHaveBeenCalledTimes(1);
   });
 

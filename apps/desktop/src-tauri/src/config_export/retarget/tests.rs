@@ -318,7 +318,7 @@ fn the_preview_counts_the_merge_it_offers_before_a_choice() {
     let conn = present("here");
     let shown = preview(
         &conn,
-        bundle("there", "https://gitlab.acme.test"),
+        bundle("here", "https://gitlab.acme.test"),
         &HashMap::new(),
     );
     assert_eq!(stat(&shown, "workspaces"), (0, 1));

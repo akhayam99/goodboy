@@ -123,3 +123,60 @@ fn import_preview_group_stats_split_adds_from_updates() {
         );
     }
 }
+
+#[test]
+fn another_repository_with_the_same_name_is_not_taken_for_the_folder() {
+    let parent = std::env::temp_dir().join(format!("goodboy-same-name-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&parent);
+    let folder = parent.join("desktop");
+    std::fs::create_dir_all(&folder).unwrap();
+    crate::repo::init_repo_at(folder.to_str().unwrap()).expect("init failed");
+    let preview_of = |root_commit: Option<&str>| {
+        let mut project = bundled_project("imported-project", "/gone", "repo");
+        project.root_path = None;
+        project.root_commit = root_commit.map(str::to_string);
+        project.remote_url = root_commit.map(|_| "github.com/harborline/desktop".to_string());
+        let bundle = ConfigBundle {
+            schema_version: SCHEMA_VERSION,
+            exported_at: "2026-01-01T00:00:00Z".to_string(),
+            workspaces: vec![WorkspaceBundle {
+                id: "harborline".to_string(),
+                name: "Harborline".to_string(),
+                root_path: None,
+                projects: vec![project],
+                created_at: "2026-01-01T00:00:00Z".to_string(),
+                updated_at: "2026-01-01T00:00:00Z".to_string(),
+                overrides: WorkspaceOverridesBundle::default(),
+                profile: None,
+            }],
+            skills: vec![],
+            phase_templates: vec![],
+            permission_rules: vec![],
+            budget_rules: vec![],
+            scripts: vec![],
+            tool_bindings: vec![],
+            app_preferences: AppPreferencesBundle::default(),
+        };
+        build_import_preview(
+            &export_conn(),
+            bundle,
+            PreviewRequest {
+                sha256: "sha",
+                project_parent: parent.to_str(),
+                workspace_targets: &HashMap::new(),
+            },
+        )
+        .expect("preview failed")
+        .project_matches
+        .remove(0)
+    };
+
+    let unconfirmed = preview_of(None);
+    let other = preview_of(Some("0000000000000000000000000000000000000000"));
+    std::fs::remove_dir_all(&parent).unwrap();
+
+    assert_eq!(unconfirmed.verdict, "same_name_unconfirmed");
+    assert_eq!(unconfirmed.resolved_path.as_deref(), folder.to_str());
+    assert_eq!(other.verdict, "different_repository");
+    assert_eq!(other.resolved_path, None);
+}

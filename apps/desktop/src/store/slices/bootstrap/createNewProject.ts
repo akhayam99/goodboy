@@ -2,7 +2,7 @@ import type { Project, Workspace, WorkspaceId } from '@goodboy/types';
 import { deleteSetting } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { projectFolderCreate } from '../../../shared/lib/repo';
-import { nameFromFolder } from '../../../features/workspace/nameFromFolder';
+import { nameFromFolder } from '../../../shared/utils/nameFromFolder';
 import type { GetFn, SetFn } from '../../slice-types';
 import { bootstrapPhaseKey } from './phase';
 

@@ -60,7 +60,7 @@ export const NoteView = ({ entryId, entry, now, onBack }: Props) => {
         className="flex items-center justify-between gap-default px-inset pt-default pb-2"
       >
         <Button variant="quiet" size="xs" isFlush onClick={onBack}>
-          All notes
+          Back to notes
         </Button>
         {entry === null ? null : (
           <span className="shrink-0 text-meta text-faint-foreground">

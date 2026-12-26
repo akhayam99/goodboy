@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -73,75 +73,39 @@ const workspaceNames = (): ReadonlyArray<string> =>
   useAppStore.getState().workspaces.map((workspace) => workspace.name);
 
 describe('onboarding scene', () => {
-  it('opens on the step its id names, with no workspace before one is made', async () => {
-    await mount({ query: '&step=agents' });
+  it('opens on the code when the agent is ready and there is no workspace', async () => {
+    await mount({ query: '' });
 
-    await waitFor(() => expect(shownStep()).toBe('agents'));
+    await waitFor(() => expect(shownStep()).toBe('workspace'));
     expect(workspaceNames()).toEqual([]);
   });
 
-  it('takes a workspace state by name for the steps after Workspace', async () => {
-    await mount({ query: '&step=tools&ws=folder' });
+  it('takes a workspace state by name for the last step', async () => {
+    await mount({ query: '&step=first-session&ws=folder' });
 
-    await waitFor(() => expect(shownStep()).toBe('tools'), { timeout: 5000 });
+    await waitFor(() => expect(shownStep()).toBe('first-session'), { timeout: 5000 });
     expect(workspaceNames()).toEqual(['Acme docs']);
   });
 
   it('seeds the agents state it names', async () => {
-    await mount({ query: '&step=agents&agents=none' });
+    await mount({ query: '&agents=none' });
 
+    await screen.findByText('Which of these accounts do you have?');
     const connected = useAppStore
       .getState()
       .providers.filter((provider) => provider.connection === 'connected');
     expect(connected).toEqual([]);
   });
 
-  it('shows an old Claude CLI as needing an update, with the action on the row', async () => {
-    await mount({ query: '&step=agents&agents=outdated' });
+  it('shows an old Claude CLI as needing an update', async () => {
+    await mount({ query: '&agents=outdated' });
 
-    const row = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-row="anthropic"]');
-      if (found === null) {
-        throw new Error('no Claude row');
-      }
-      return within(found);
-    });
-    await row.findByText('Update needed');
-    row.getByText('Claude Code 2.1.37 found. Needs 2.1.41 or later');
-    row.getByRole('button', { name: 'Update Claude Code' });
+    await screen.findByText(/Claude Code 2\.1\.37 is here, too old to sign in/);
   });
 
-  it('connects Linear with a mock account and asks for no key', async () => {
-    await mount({ query: '&step=tools' });
-    expect(shownStep()).toBe('tools');
-
-    fireEvent.click(await enabledButton({ name: 'Connect Linear' }));
-
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Connect Linear' })).toBeNull(),
-    );
-    expect(screen.queryByRole('textbox')).toBeNull();
-    const state = useAppStore.getState();
-    const workspaceId = state.currentWorkspaceId;
-    expect(
-      (workspaceId === null ? [] : (state.workspaceIntegrations[workspaceId] ?? [])).map(
-        (binding) => binding.provider,
-      ),
-    ).toEqual(['linear']);
-  });
-
-  it('falls back to Agents on an old numbered step', async () => {
-    await mount({ query: '&step=1' });
-
-    await waitFor(() => expect(shownStep()).toBe('agents'));
-  });
-
-  it('walks from the folder pick to a running first session with no native call', async () => {
-    await mount({ query: '&step=workspace' });
-    expect(shownStep()).toBe('workspace');
-
-    fireEvent.click(await enabledButton({ name: /Choose folder/ }));
-    fireEvent.click(await enabledButton({ name: /Create workspace/ }));
+  it('walks from the found code to a running first session with no native call', async () => {
+    await mount({ query: '' });
+    fireEvent.click(await enabledButton({ name: /^Use Harborline/ }));
 
     await waitFor(() => expect(shownStep()).toBe('first-session'), { timeout: 5000 });
     expect(workspaceNames()).toEqual(['Harborline']);
@@ -149,10 +113,11 @@ describe('onboarding scene', () => {
     expect(
       state.projects
         .filter((project) => project.workspaceId === state.currentWorkspaceId)
-        .map((project) => project.name),
-    ).toEqual(['payments-api', 'ledger-core', 'notify-relay']);
+        .map((project) => project.name)
+        .sort(),
+    ).toEqual(['ledger-core', 'notify-relay', 'payments-api']);
 
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your task' }), {
       target: { value: FIRST_TASK },
     });
     const demoAnchor = '[data-step="first-session"] [data-demo-anchor="setup-first-start"]';
@@ -180,19 +145,18 @@ describe('onboarding scene', () => {
   }, 20000);
 
   it('answers with no GitHub only when the scene is told so', async () => {
-    await mount({ query: '&step=agents' });
+    await mount({ query: '' });
     expect(useAppStore.getState().githubStatus?.available).toBe(true);
     cleanup();
     await resetStoryStore();
 
-    await mount({ query: '&step=agents&github=none' });
+    await mount({ query: '&github=none' });
     expect(useAppStore.getState().githubStatus).toBeNull();
   });
 
   it('starts the first task on the provider and edit mode the composer showed', async () => {
-    await mount({ query: '&step=workspace' });
-    fireEvent.click(await enabledButton({ name: /Choose folder/ }));
-    fireEvent.click(await enabledButton({ name: /Create workspace/ }));
+    await mount({ query: '' });
+    fireEvent.click(await enabledButton({ name: /^Use Harborline/ }));
     await waitFor(() => expect(shownStep()).toBe('first-session'), { timeout: 5000 });
     const state = useAppStore.getState();
     const workspaceId = state.currentWorkspaceId;
@@ -201,7 +165,7 @@ describe('onboarding scene', () => {
     }
     const shown = selectWorkspaceKindRouting({ state, workspaceId, kind: 'auto' });
 
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your task' }), {
       target: { value: FIRST_TASK },
     });
     fireEvent.click(await enabledButton({ name: /^Start/ }));
@@ -215,17 +179,5 @@ describe('onboarding scene', () => {
     expect(after.sessions.find((session) => session.id === sessionId)?.permissionMode).toBe(
       toolModeOfLevel({ level: DEFAULT_AUTO_LEVEL }),
     );
-  }, 20000);
-
-  it('tells the visitor setup stays open when Skip closes it in the directed scene', async () => {
-    await mount({ query: '&step=first-session&ws=repo&director=1' });
-    await waitFor(() => expect(shownStep()).toBe('first-session'), { timeout: 5000 });
-
-    fireEvent.click(await enabledButton({ name: 'Skip' }));
-
-    await waitFor(() => expect(shownStep()).toBeNull(), { timeout: 3000 });
-    await waitFor(() => expect(shownStep()).toBe('first-session'), { timeout: 4000 });
-    const messages = useAppStore.getState().undoNotices.map((notice) => notice.toast.message);
-    expect(messages).toEqual(['Setup stays open in the demo.']);
   }, 20000);
 });

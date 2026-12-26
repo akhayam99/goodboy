@@ -38,19 +38,21 @@ describe('ci.yml shard matrix', () => {
     'utf8',
   );
 
-  it('runs the six shards this check covers on a full run', () => {
+  it('runs the eight shards this check covers on a full run', () => {
     assert.match(
       workflow,
       /shard: \$\{\{ fromJSON\(needs\.changes\.outputs\.desktop_shards\) \}\}/,
     );
     assert.match(workflow, /--shard="\$SHARD"/);
     assert.deepEqual(testPlanOf({ scope: 'full', selection: null }).desktopShards, [
-      '1/6',
-      '2/6',
-      '3/6',
-      '4/6',
-      '5/6',
-      '6/6',
+      '1/8',
+      '2/8',
+      '3/8',
+      '4/8',
+      '5/8',
+      '6/8',
+      '7/8',
+      '8/8',
     ]);
   });
 });

@@ -12,7 +12,13 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type AgentId, type ClaudePermissionMode, type WorkspaceId } from '@goodboy/types';
+import {
+  TURN_EVENT_CUT_MARK,
+  brandId,
+  type AgentId,
+  type ClaudePermissionMode,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -65,5 +71,19 @@ describe('allowing one act for an agent of the Lead', () => {
 
   it('can be allowed when nobody chose a mode', () => {
     expect(refusalFor({ rules: 'bypassPermissions' })).toBeNull();
+  });
+});
+
+describe('a request the database kept only in part', () => {
+  it.each(['Bash', 'WebFetch', 'Read'])('is never allowed, tool %s', (toolName) => {
+    expect(
+      onceRefusalOf({
+        state: useAppStore.getState(),
+        sessionId: null,
+        agentId: null,
+        toolName,
+        input: TURN_EVENT_CUT_MARK,
+      }),
+    ).toContain('only a part');
   });
 });

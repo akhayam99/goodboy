@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Button, Input } from '@goodboy/ui';
 import type { NewProjectModel } from '../../hooks/useNewProject';
-import { nameFromFolder } from '../../../features/workspace/nameFromFolder';
+import { nameFromFolder } from '../../utils/nameFromFolder';
 import { tildePath } from './tildePath';
 
 type Props = {

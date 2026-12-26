@@ -79,6 +79,11 @@ export const useDeskDecision = ({ id, short, isOpen, hasMark, decision }: Params
       if (desk === null || event.defaultPrevented || isWritingIn({ event })) {
         return;
       }
+      if (event.key === 'Enter' && event.repeat) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
       if (isPressOfButton({ event })) {
         return;

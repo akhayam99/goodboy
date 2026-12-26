@@ -627,7 +627,7 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 | `text-meta`    | 12/16                | level 5: a row help, a tooltip, a status, a time, an ordinal, a cost, a count, a second line                              |
 | `text-block`   | 13/16, regular       | the title of a calendar block, on one or two lines                                                                        |
 | `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                                        |
-| `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                                        |
+| `text-code`    | mono 12.5/20         | branch, path, command, inline code; signs such as `>=` are never joined                                                   |
 | `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                                    |
 
 A group is a `SectionLabel` title and its rows on the page background:

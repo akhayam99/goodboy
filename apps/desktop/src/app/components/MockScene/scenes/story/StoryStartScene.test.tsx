@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -18,10 +18,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { createHintEngine, type HintEngine } from '../../demo/director/createHintEngine';
-import type { DemoHintReport } from '../../demo/director/demoProtocol';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
-import { BRING_HINTS } from '../../demo/hints/bringHints';
 import { StoryStartScene } from './StoryStartScene';
 import { STORY_CAST } from './storyCast';
 import { STORY_SESSION_ID } from './storySessionId';
@@ -44,7 +41,6 @@ const TASK_START = '[data-demo-anchor="task-start"]';
 const DRAFT_START = '[data-demo-anchor="draft-start"]:not([disabled])';
 
 let store: StoryStore;
-let engine: HintEngine | null = null;
 
 beforeAll(async () => {
   store = await importStore();
@@ -66,8 +62,6 @@ beforeEach(async () => {
 
 afterEach(() => {
   demoRuns.cancelAll();
-  engine?.dispose();
-  engine = null;
   cleanup();
   clearSceneInvoke();
 });
@@ -88,24 +82,6 @@ const found = async ({ selector }: FindParams): Promise<Element> =>
     { timeout: 10000 },
   );
 
-type ClickParams = {
-  readonly element: Element;
-};
-
-const visitorClick = async ({ element }: ClickParams): Promise<boolean> => {
-  await act(async () => {
-    await new Promise<void>((resolve) => {
-      window.requestAnimationFrame(() => resolve());
-    });
-  });
-  const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-  Object.defineProperty(event, 'isTrusted', { value: true });
-  await act(async () => {
-    element.dispatchEvent(event);
-  });
-  return event.defaultPrevented;
-};
-
 const mount = async (): Promise<void> => {
   render(
     <ToastProvider>
@@ -114,24 +90,6 @@ const mount = async (): Promise<void> => {
   );
   await act(async () => undefined);
 };
-
-type ReportsParams = {
-  readonly reports: Array<DemoHintReport>;
-};
-
-const startEngine = ({ reports }: ReportsParams): void => {
-  engine = createHintEngine({
-    store,
-    view: window,
-    generation: () => 0,
-    hintsOf: () => BRING_HINTS,
-    onReport: ({ report }) => reports.push(report),
-  });
-  engine.setTrack({ chapterId: 'bring', settledIds: [], isGuarding: true });
-};
-
-const triedOf = ({ reports }: ReportsParams): ReadonlyArray<string> =>
-  reports.flatMap((report) => (report.type === 'tried' ? [report.hintId] : []));
 
 describe('the start of the story', () => {
   it('opens on HBL-412 in Tasks with the setup already done', async () => {
@@ -144,19 +102,10 @@ describe('the start of the story', () => {
     expect(store.getState().sessions).toEqual([]);
   }, 40000);
 
-  it('hands HBL-412 over with one Start that moves from the pane to the draft', async () => {
+  it('starts HBL-412 from the pane, through the draft, up to the question of the Lead', async () => {
     await mount();
-    const reports: Array<DemoHintReport> = [];
-    startEngine({ reports });
-    const other = await found({ selector: '[role="option"][aria-label^="HBL-409 "]' });
-    expect(await visitorClick({ element: other })).toBe(true);
-    await found({ selector: TASK_START });
-    expect(triedOf({ reports })).toEqual([]);
-
-    await visitorClick({ element: await found({ selector: TASK_START }) });
-    expect(triedOf({ reports })).toEqual([]);
-
-    await visitorClick({ element: await found({ selector: DRAFT_START }) });
+    fireEvent.click(await found({ selector: TASK_START }));
+    fireEvent.click(await found({ selector: DRAFT_START }));
     await waitFor(() => expect(store.getState().currentSessionId).toBe(STORY_SESSION_ID), {
       timeout: 10000,
     });
@@ -165,11 +114,9 @@ describe('the start of the story', () => {
         expect(store.getState().transcripts[STORY_CAST.look.id]?.length ?? 0).toBeGreaterThan(0),
       { timeout: 10000 },
     );
-    expect(triedOf({ reports })).toEqual([]);
     await waitFor(
       () => expect((store.getState().sessionOpenQuestions[STORY_SESSION_ID] ?? []).length).toBe(1),
       { timeout: 15000 },
     );
-    await waitFor(() => expect(triedOf({ reports })).toEqual(['bring-start']), { timeout: 10000 });
   }, 90000);
 });

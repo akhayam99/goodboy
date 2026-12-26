@@ -9,6 +9,7 @@ import {
 import { discardUncreatedSession } from '../sessions/discardUncreatedSession';
 import { branchChoiceInputOf } from './branchChoiceInputOf';
 import { draftGoalText } from './draftGoalText';
+import { EMPTY_SESSION_DRAFT, type SessionDraft } from './state';
 import type { GetFn, SetFn } from './types';
 
 const SCOUT_DRAFT_TITLE = 'Scout the folder';
@@ -62,6 +63,7 @@ export type SessionDraftStart =
 export type StartSessionFromDraftParams = {
   readonly workspaceId: WorkspaceId;
   readonly start: SessionDraftStart;
+  readonly shouldKeepOtherText?: boolean;
 };
 
 type Seed = {
@@ -166,8 +168,24 @@ const launch = async ({ get, session, start }: LaunchParams): Promise<void> => {
   }
 };
 
+type TextLeftParams = {
+  readonly draft: SessionDraft;
+  readonly shouldKeepOtherText: boolean;
+};
+
+const textLeftOf = ({ draft, shouldKeepOtherText }: TextLeftParams): Partial<SessionDraft> => ({
+  ...(draft.heldGoal !== '' && { workflowGoal: draft.heldGoal }),
+  ...(shouldKeepOtherText && draft.agentPrompt !== '' && { agentPrompt: draft.agentPrompt }),
+  ...(shouldKeepOtherText && draft.autoGoal !== '' && { autoGoal: draft.autoGoal }),
+});
+
 const runStart = (set: SetFn, get: GetFn) => {
-  return async ({ workspaceId, start }: StartSessionFromDraftParams): Promise<Session> => {
+  return async ({
+    workspaceId,
+    start,
+    shouldKeepOtherText = false,
+  }: StartSessionFromDraftParams): Promise<Session> => {
+    const draft = get().sessionDrafts[workspaceId] ?? EMPTY_SESSION_DRAFT;
     const { title, goal } = seedOf({ start });
     const candidates = start.kind === 'task' ? start.candidates : [];
     const mount = start.kind === 'task' ? (start.mount ?? null) : null;
@@ -217,6 +235,10 @@ const runStart = (set: SetFn, get: GetFn) => {
       throw error;
     }
     get().discardSessionDraft({ workspaceId });
+    const left = textLeftOf({ draft, shouldKeepOtherText });
+    if (Object.keys(left).length > 0) {
+      get().patchSessionDraft({ workspaceId, patch: left });
+    }
     set({ goodboyNamedSessionId: session.id });
     return session;
   };

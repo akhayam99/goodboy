@@ -54,8 +54,7 @@ It is always the whole tile. Empty states inside a workspace and agent kinds
 use a concept tile (`ConceptTile`), the stage chips or
 the kind chip. `dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot`
 inside `BrandTile` alone and pins the importers of `BrandTile` to
-`BootBrand.tsx`, `WizardHeader.tsx` and
-`WorkspaceLauncher/index.tsx`.
+`BootBrand.tsx` and `WorkspaceLauncher/index.tsx`.
 
 The tile has one shape everywhere except the two exceptions below:
 
@@ -99,7 +98,8 @@ value on the site, in the favicon and in the app icon: `--brand-tile` in
 The generator refuses to run when those two disagree.
 
 The tile is the same `#0b0b0d` square with the white dog in the dark and the
-light theme, drawn flat on the background. The boot splash, Workspaces and the
+light theme, drawn flat on the background. Only the social pictures and the README
+logo give it a glass top ([Social formats](#social-formats)). The boot splash, Workspaces and the
 setup header show it alone, where it reads as the app icon. The working chrome
 (top bar, sidebar) draws no mark.
 On the site, the favicon and the dock the tile stands alone.
@@ -155,21 +155,59 @@ provider is added, the asset is out of date until someone regenerates it.
 The sizes below are what each platform really shows, not what its help page
 suggests. Every one of these is generated, never cropped by hand.
 
-| Surface                     | Size                     | Keep clear                                                                          |
-| --------------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
-| X avatar                    | 1024x1024                | The corners, because of the circle crop                                             |
-| X header                    | 1500x500                 | Bottom left, where the avatar overlaps, and the top and bottom edges, cut on mobile |
-| LinkedIn company cover      | 1128x191, rendered at 2x | Bottom left, under the company logo                                                 |
-| LinkedIn profile background | 1584x396                 | The left third, under the profile photo                                             |
-| og-image                    | 1200x630                 | The bottom 100 px, where X lays the page title over the card                        |
+| Surface                     | Size                      | Keep clear                                                                 |
+| --------------------------- | ------------------------- | -------------------------------------------------------------------------- |
+| Avatar                      | 1024x1024                 | The corners, because of the circle crop                                    |
+| og-image                    | 1200x630, rendered at 2x  | The bottom left corner, where X writes the domain                          |
+| GitHub social preview       | 1280x640, rendered at 2x  | The top and bottom 80 px, which GitHub cuts in its lists                   |
+| X header                    | 1500x600, rendered at 2x  | Bottom left, under the avatar. X asks for 1500x500 but crops to this shape |
+| X post                      | 1600x900, rendered at 2x  | Nothing, X shows all of it                                                 |
+| LinkedIn company cover      | 1128x191, rendered at 2x  | The left 270 px, under the company logo                                    |
+| X logo                      | 800x800, rendered at 2x   | The corners, because of the circle crop                                    |
+| README logo                 | 176x176, rendered at 2x   | Nothing, it is drawn at 88 px with its own rounded corners                 |
+| LinkedIn logo               | 800x800, rendered at 2x   | The top half sits over the cover, the corners are rounded                  |
+| LinkedIn profile background | 1584x396, rendered at 2x  | The left third, under the profile photo                                    |
+| LinkedIn post               | 1080x1350, rendered at 2x | Nothing, it also fits an Instagram post                                    |
+| Story                       | 1080x1920, rendered at 2x | The top 250 px and the bottom 300 px, under the buttons of the app         |
+| Product Hunt gallery        | 1270x760, rendered at 2x  | Nothing                                                                    |
 
-The og-image is the one card drawn on the website's dark theme tokens, on the
-stage gradient of the site's Stop re-explaining yourself band, so a link preview
-reads as dark on X, LinkedIn and Slack. It carries the logo, the free desktop
-ADE pill, the headline, the providers in their colours and the tools in white,
-and no domain or date. Its URL in the page heads
-(`website/src/prerender/pageHead.ts`) carries a `?v=` suffix. Bump it whenever
-the PNG changes, because scrapers cache by URL.
+Every picture but the avatar and the three logos is one card with its own layout, never a crop of
+another: `website/scripts/brand-assets/social/LAYOUTS.mjs` places the words and
+the window for each surface. They share the same words, which say what Goodboy
+is, and the whole app, flat and never tilted, on the website's sunrise. The X
+header and the LinkedIn covers have no lockup, because the picture next to them
+already shows it.
+
+The window is wider than the space it gets and runs off the right edge, like on
+a real desk. The model names fall outside the picture, so a white row above it shows
+every agent and tool with a mark (`website/scripts/brand-assets/readers/readLogoPaths.mjs` reads them from the README
+row `docs/readme/readme-logos-dark.svg`).
+
+The X, LinkedIn and README logos are the avatar with a glass top: a blurred piece
+of a cover, fading to the black tile, with a light rim that follows the shape
+each page cuts. X shows a circle, LinkedIn rounds the corners to 13% of the
+width, and the README logo carries its own corners.
+`website/scripts/brand-assets/social/GLASS_LOGOS.mjs` holds the piece and the
+rim of each one. They only fit the current covers, so draw them again after a
+cover changes. The logo next to the name on the cards is the same glass, over
+the sky of the card itself. The avatar stays black, for every place where
+nothing sits behind it.
+
+The pictures live in `website/scripts/brand-assets/source/`: `window.avif` is
+the Agents view shot at 1280x640 with a transparent shell, to retake when that
+view changes. `sky-card.avif` and `sky-tall.avif` come from
+`website/scripts/draw-landscape.mjs` with the `card` hour of
+`website/scripts/landscape/HOURS.mjs`, the sun behind the window. `mascot-large.png`
+is the outline of `packages/ui/src/assets/mascot.png` redrawn at 2048 px, because
+the original looks soft at the size of a logo.
+
+They are JPEG at twice their size: at 1x the text looks soft
+on the screens people have. Keep the og-image under 600 KB, some chat apps skip
+a heavier one, and the GitHub one under its 1 MB limit. The URL in the page heads (`website/src/prerender/pageHead.ts`)
+carries a `?v=` suffix. Bump it whenever the file changes, because scrapers
+cache by URL. `/og-image.png`, the address before the JPEG, redirects to it. The
+GitHub preview is uploaded by hand in the repository settings, under Social
+preview.
 
 A banner shows up much smaller than it is made. 1500 px wide becomes about 600
 on desktop and 440 on mobile. Anything under about 40 px in the source can't be
@@ -179,8 +217,8 @@ logos at all.
 ## Rendering
 
 Assets are rendered with **system Chrome headless**, from an HTML card that
-uses the real tokens and the real mask. Chrome is the only renderer, so the
-project needs no image library.
+uses the real tokens and the real mask. `ffmpeg` then writes the final file, so
+the project needs no image library.
 
 ```
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -195,7 +233,7 @@ those, render at `--force-device-scale-factor=2` and let the platform scale it
 down. The LinkedIn cover needs this.
 
 `website/scripts/build-brand-assets.mjs` owns every generated surface (its modules sit in `website/scripts/brand-assets/`): the
-five social formats above, plus `favicon` and `app-icon`. To rebuild one
+social formats above, plus `favicon` and `app-icon`. To rebuild one
 surface and leave the rest alone, pass its slug:
 
 ```

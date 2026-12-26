@@ -13,7 +13,12 @@ const EMPTY_TEXT = 'Write something to save.';
 const GONE = 'This line is gone.';
 
 export const editCapture = ({ set, get }: SliceDeps) => {
-  return ({ workspaceId, entryId, text }: EditCaptureParams): Promise<CommitResult<string>> => {
+  return ({
+    workspaceId,
+    entryId,
+    text,
+    dueAt,
+  }: EditCaptureParams): Promise<CommitResult<string>> => {
     const trimmed = text.trim();
     if (trimmed === '') {
       return Promise.resolve({ isOk: false, error: new Error(EMPTY_TEXT) });
@@ -21,6 +26,8 @@ export const editCapture = ({ set, get }: SliceDeps) => {
     const before = get().captureEntries.find(
       (entry) => entry.id === entryId && entry.workspaceId === workspaceId,
     );
+    const isMoved = dueAt !== undefined;
+    const moved = isMoved ? { dueAt, snoozedUntil: null } : null;
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     return commitAfterConfirm({
       get,
@@ -33,6 +40,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
           reminderId: entryId,
           text: trimmed,
           body: before?.body ?? '',
+          ...(moved !== null && { due: moved }),
           updatedAt: Date.now(),
         });
         if (!isEdited) {
@@ -41,7 +49,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
         return trimmed;
       },
       commit: () => {
-        replaceCaptureEntry({ set, workspaceId, entryId, patch: { text: trimmed } });
+        replaceCaptureEntry({ set, workspaceId, entryId, patch: { text: trimmed, ...moved } });
         if (before === undefined) {
           return;
         }
@@ -56,6 +64,9 @@ export const editCapture = ({ set, get }: SliceDeps) => {
               reminderId: entryId,
               text: before.text,
               body: before.body,
+              ...(isMoved && {
+                due: { dueAt: before.dueAt, snoozedUntil: before.snoozedUntil },
+              }),
               updatedAt: Date.now(),
             });
             if (isRestored) {
@@ -63,7 +74,11 @@ export const editCapture = ({ set, get }: SliceDeps) => {
                 set,
                 workspaceId,
                 entryId,
-                patch: { text: before.text, body: before.body },
+                patch: {
+                  text: before.text,
+                  body: before.body,
+                  ...(isMoved && { dueAt: before.dueAt, snoozedUntil: before.snoozedUntil }),
+                },
               });
             }
             return isRestored;

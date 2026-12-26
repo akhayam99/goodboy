@@ -61,12 +61,7 @@ export const ProviderInlineConnect = ({
   return (
     <div className="p-default">
       <Suspense fallback={CONNECT_SKELETON}>
-        <ProviderConnect
-          providerId={providerId}
-          chrome="inline"
-          autoStart={autoStart}
-          onDone={onDone}
-        />
+        <ProviderConnect providerId={providerId} autoStart={autoStart} onDone={onDone} />
       </Suspense>
     </div>
   );

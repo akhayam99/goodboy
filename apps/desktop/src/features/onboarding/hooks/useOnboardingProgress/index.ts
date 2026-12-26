@@ -1,137 +1,67 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAppStore, useWorkspaces } from '../../../../store';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
-import { normalizeWorkspaceProfile } from '../../../../shared/utils/normalizeWorkspaceProfile';
-import { folderCountLabel } from '../../../workspace/folderCountLabel';
 import {
   ONBOARDING_PROGRESS_EVENT,
   getCompleted,
   getWizardState,
-  isCollapsed as readCollapsed,
   isFinished as readFinished,
   markStepComplete,
-  type OnboardingStepId,
-  type WizardState,
 } from '../../onboardingSettings';
-import { setupProgress, type SetupItemId, type SetupProgress } from '../../setupProgress';
+import { currentStepOf, type WizardStepId } from '../../OnboardingWizard/wizardSteps';
 
 export type OnboardingProgress = {
-  readonly setup: SetupProgress;
-  readonly details: Readonly<Record<SetupItemId, string>>;
-  readonly completed: ReadonlySet<OnboardingStepId>;
-  readonly isCollapsed: boolean;
-  readonly isFinished: boolean;
-  readonly wizard: WizardState;
+  readonly stoppedAt: WizardStepId | null;
+  readonly agentName: string | null;
   readonly isWizardDone: boolean;
-  readonly hasWorkspace: boolean;
-  readonly hasProjects: boolean;
-  readonly suggestsProfile: boolean;
+  readonly isFinished: boolean;
 };
 
 export const useOnboardingProgress = (): OnboardingProgress => {
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
-    const onChange = () => setTick((n) => n + 1);
+    const onChange = () => setTick((count) => count + 1);
     window.addEventListener(ONBOARDING_PROGRESS_EVENT, onChange);
     return () => window.removeEventListener(ONBOARDING_PROGRESS_EVENT, onChange);
   }, []);
 
-  const persistedCompleted = useMemo(() => new Set(getCompleted()), [tick]);
-  const collapsed = useMemo(() => readCollapsed(), [tick]);
-  const finished = useMemo(() => readFinished(), [tick]);
-  const wizard = useMemo(() => getWizardState(), [tick]);
-
   const workspaces = useWorkspaces();
-  const currentWorkspaceId = useAppStore((s) => s.currentWorkspaceId);
-  const workspace =
-    workspaces.find((candidate) => candidate.id === currentWorkspaceId) ?? workspaces[0] ?? null;
-  const workspaceId = workspace?.id ?? null;
-  const readyProviderId = useAppStore(
-    (s) => s.providers.find((p) => p.connection === 'connected')?.id ?? null,
+  const currentWorkspaceId = useAppStore((state) => state.currentWorkspaceId);
+  const workspaceId = currentWorkspaceId ?? workspaces[0]?.id ?? null;
+  const readyId = useAppStore(
+    (state) => state.providers.find((provider) => provider.connection === 'connected')?.id ?? null,
   );
-  const projectCount = useAppStore((s) =>
-    workspaceId === null
-      ? 0
-      : s.projects.filter((project) => project.workspaceId === workspaceId).length,
+  const hasProjects = useAppStore((state) =>
+    state.projects.some((project) => project.workspaceId === workspaceId),
   );
-  const hasProjects = projectCount > 0;
-  const foldersLabel = useAppStore((s) => folderCountLabel({ projects: s.projects, workspaceId }));
-
-  const needsFirstSessionDetect = !persistedCompleted.has('first-session');
-  const anyAgentFinished = useAppStore((s) => {
-    if (!needsFirstSessionDetect) {
-      return false;
-    }
-    for (const runs of Object.values(s.sessionPhaseRuns)) {
-      if (runs.some((agent) => agent.status === 'completed')) {
-        return true;
-      }
-    }
-    return Object.values(s.agentTurnState).some(
-      (turn) => turn.kind === 'idle' || turn.kind === 'ended',
-    );
-  });
-
-  const profile = normalizeWorkspaceProfile({ profile: workspace?.profile });
-  const hasProfile =
-    profile.roles.length > 0 ||
-    profile.explainMore.length > 0 ||
-    profile.aboutWork !== null ||
-    profile.workingRules !== null;
-
-  const live = useMemo(() => {
-    const entries: ReadonlyArray<readonly [OnboardingStepId, boolean]> = [
-      ['agents', readyProviderId !== null],
-      ['workspace', hasProjects],
-      ['first-session', anyAgentFinished],
-      ['profile', hasProfile],
-    ];
-    return entries.filter(([, isDone]) => isDone).map(([id]) => id);
-  }, [readyProviderId, hasProjects, anyAgentFinished, hasProfile]);
+  const isFirstTaskSaved = getCompleted().includes('first-session');
+  const hasFinishedTask = useAppStore(
+    (state) =>
+      !isFirstTaskSaved &&
+      (Object.values(state.sessionPhaseRuns).some((runs) =>
+        runs.some((agent) => agent.status === 'completed'),
+      ) ||
+        Object.values(state.agentTurnState).some(
+          (turn) => turn.kind === 'idle' || turn.kind === 'ended',
+        )),
+  );
 
   useEffect(() => {
-    for (const id of live) {
-      if (!persistedCompleted.has(id)) {
-        markStepComplete(id);
-      }
+    if (hasFinishedTask) {
+      markStepComplete('first-session');
     }
-  }, [live, persistedCompleted]);
+  }, [hasFinishedTask]);
 
-  const completed = useMemo(
-    () => new Set<OnboardingStepId>([...persistedCompleted, ...live]),
-    [persistedCompleted, live],
-  );
-  const setup = useMemo(() => setupProgress({ completed }), [completed]);
-  const workspaceName = workspace?.name ?? null;
-
-  const details = useMemo(
-    (): Readonly<Record<SetupItemId, string>> => ({
-      agents:
-        readyProviderId === null
-          ? 'Sign in to one agent'
-          : `${PROVIDER_LABEL[readyProviderId]} is ready`,
-      workspace:
-        workspaceName === null || !hasProjects
-          ? 'Pick a folder to work in'
-          : `${workspaceName}, ${foldersLabel}`,
-      'first-session': completed.has('first-session')
-        ? 'Your first agent finished'
-        : 'Ask Scout about the code',
-    }),
-    [readyProviderId, workspaceName, hasProjects, foldersLabel, completed],
-  );
-
+  const isWizardDone = getWizardState() === 'done';
+  const hasAll = readyId !== null && hasProjects && (isFirstTaskSaved || hasFinishedTask);
   return {
-    setup,
-    details,
-    completed,
-    isCollapsed: collapsed,
-    isFinished: finished,
-    wizard,
-    isWizardDone: wizard === 'done',
-    hasWorkspace: workspace !== null,
-    hasProjects,
-    suggestsProfile: completed.has('first-session') && !completed.has('profile'),
+    stoppedAt:
+      isWizardDone || hasAll
+        ? null
+        : currentStepOf({ changing: null, hasAgent: readyId !== null, hasWorkspace: hasProjects }),
+    agentName: readyId === null ? null : PROVIDER_LABEL[readyId],
+    isWizardDone,
+    isFinished: readFinished(),
   };
 };

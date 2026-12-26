@@ -1,10 +1,11 @@
 use super::{apply_backup_file, apply_bundle, ApplyFileRequest};
 use crate::config_export::bundle::{
-    AppPreferencesBundle, ConfigBundle, PermissionRuleBundle, ScriptBundle, SCHEMA_VERSION,
+    AppPreferencesBundle, ConfigBundle, PermissionRuleBundle, ScriptBundle, ToolBindingBundle,
+    WorkspaceBundle, WorkspaceOverridesBundle, SCHEMA_VERSION,
 };
 use crate::config_export::error::ConfigExportError;
 use crate::config_export::file::read_bundle_file;
-use crate::config_export::fixtures::export_conn;
+use crate::config_export::fixtures::{bundled_project, export_conn};
 use crate::config_export::retarget::WorkspaceTargets;
 use std::collections::HashMap;
 
@@ -223,4 +224,76 @@ fn a_backup_with_the_previewed_sha_applies() {
     .expect("import failed");
     assert!(result.ok);
     assert_eq!(result.stats.scripts, 1);
+}
+
+const OTHER_MAC: &str = "/goodboy-other-mac/work/payments-api";
+
+fn backup_of_another_mac() -> ConfigBundle {
+    let mut bundle = bundle_with(vec![], vec![script("deploy", "echo hi")]);
+    bundle.workspaces = vec![WorkspaceBundle {
+        id: "acme".to_string(),
+        name: "Acme".to_string(),
+        root_path: None,
+        projects: vec![bundled_project("payments-api", OTHER_MAC, "repo")],
+        created_at: "2026-01-01T00:00:00Z".to_string(),
+        updated_at: "2026-01-01T00:00:00Z".to_string(),
+        overrides: WorkspaceOverridesBundle::default(),
+        profile: None,
+    }];
+    bundle.tool_bindings = vec![ToolBindingBundle {
+        workspace_id: "acme".to_string(),
+        project_id: Some("payments-api".to_string()),
+        provider: "linear".to_string(),
+        config_json: "{}".to_string(),
+    }];
+    bundle
+}
+
+fn saved_folders(conn: &rusqlite::Connection) -> Vec<String> {
+    conn.prepare("SELECT root_path FROM projects")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect()
+}
+
+#[test]
+fn a_folder_this_mac_does_not_have_is_skipped_with_what_hangs_on_it() {
+    let conn = export_conn();
+    let file = BackupFile::write("folder-gone", &backup_of_another_mac());
+    let read = read_bundle_file(file.path()).expect("read failed");
+    assert_eq!(read.bundle.workspaces[0].projects[0].root_path, None);
+
+    let result = apply_backup_file(
+        &conn,
+        request(file.path(), &read.sha256, &HashMap::new(), &HashMap::new()),
+    )
+    .expect("import failed");
+
+    assert!(result.ok);
+    assert_eq!(result.stats.workspaces, 1);
+    assert_eq!(result.stats.unresolved_projects, 1);
+    assert_eq!(result.stats.scripts, 0);
+    assert_eq!(result.stats.tool_bindings, 0);
+    assert!(saved_folders(&conn).is_empty());
+}
+
+#[test]
+fn a_folder_found_on_this_mac_takes_the_place_of_the_old_path() {
+    let conn = export_conn();
+    let file = BackupFile::write("folder-found", &backup_of_another_mac());
+    let previewed = read_bundle_file(file.path()).expect("read failed").sha256;
+    let here = std::env::temp_dir().to_string_lossy().into_owned();
+    let found = HashMap::from([("payments-api".to_string(), here.clone())]);
+
+    let result = apply_backup_file(
+        &conn,
+        request(file.path(), &previewed, &found, &HashMap::new()),
+    )
+    .expect("import failed");
+
+    assert_eq!(result.stats.unresolved_projects, 0);
+    assert_eq!(result.stats.scripts, 1);
+    assert_eq!(saved_folders(&conn), vec![here]);
 }
