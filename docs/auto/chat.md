@@ -345,8 +345,11 @@ latest** while it shows, and it moves neither the text nor the box.
 ## The plan in the chat
 
 `planInsertionsOf` places one item per plan, where its Planner finished
-(`planAskedAtOf`, `placedBeforeOf`), and `dockPlanOf` decides its state; the glance, the
-placeholder and the retry targets read it too. It keeps its place through every state.
+(`planAskedAtOf`, `placedBeforeOf`), under the reply of the Lead that presents it: the
+delivery that carries the results lets it pass once (`isAnnouncedIn`, `insertionQueueOf`).
+So the reply to your approval always comes after the line that says you approved.
+`dockPlanOf` decides its state; the glance, the placeholder and the retry targets read it
+too. It keeps its place through every state.
 
 | State    | Item                                                                                                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -413,7 +416,8 @@ or fails, and it asks nothing.
   was idle reads **Stopped by you** (`AutoDockLive`).
 - The row follows the end of the chat while the chat is scrolled to the bottom
   (`useScrollPin` watches the content size).
-- An agent on its own page says its live phrase in the same place (`ConversationLiveRow`).
+- An agent on its own page says its live phrase in the same place (`ConversationLiveRow`),
+  and its end line (`AutoChildEnd`) stays quiet meanwhile, so the page says once that it runs.
 
 ### The end of the chat
 

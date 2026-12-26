@@ -128,6 +128,8 @@ const waitingBlock = ({ waiting, childLabels }: WaitingBlockParams): string | nu
   ].join('\n');
 };
 
+export const AUTO_RESULTS_HEADING = 'RESULTS FROM YOUR AGENTS';
+
 type ResultsBlockParams = {
   readonly payloads: ReadonlyArray<ResultsPayload>;
   readonly childLabels: ReadonlyMap<string, string>;
@@ -149,7 +151,7 @@ const resultsBlock = ({ payloads, childLabels }: ResultsBlockParams): string | n
     }),
   ]);
   return [
-    'RESULTS FROM YOUR AGENTS',
+    AUTO_RESULTS_HEADING,
     'The user sees each result below as the card of the agent that made it, with its own report, right above your reply. Name an agent as it is named here.',
     ...lines,
   ].join('\n');

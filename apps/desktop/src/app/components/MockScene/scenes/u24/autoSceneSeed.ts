@@ -1,5 +1,6 @@
 import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import {
+  AUTO_RESULTS_HEADING,
   AUTO_STALE_DECIDE_TEXT,
   autoBudgetOf,
   autoRefusedBlockText,
@@ -405,6 +406,14 @@ const userText = ({ time, text, run }: TextParams): TurnEvent => ({
   at: at({ time }),
 });
 
+const delivery = ({ time, text, run }: TextParams): TurnEvent => ({
+  kind: 'user_text',
+  runId: run,
+  text,
+  deliveredBy: 'auto',
+  at: at({ time }),
+});
+
 type OperatorTextParams = TextParams & {
   readonly outboxId?: string;
 };
@@ -468,6 +477,7 @@ const reply = ({ time, text, run }: TextParams): TurnEvent => ({
 
 const FIRST_REPLY =
   'This changes retry and ledger code, so I will not do it myself. A Planner goes first on Opus 5.5 because the change touches idempotency in two packages. Nothing is written until you approve its plan, then I start an Implementer and a Tester.';
+const PLAN_APPROVED_TEXT = 'Approved plan v1.';
 const SECOND_REPLY =
   'The Planner finished with a 3 part plan. Approve it and I start the Implementer and the Tester. Ask for changes and the Planner revises it first.';
 const THIRD_REPLY =
@@ -499,7 +509,9 @@ const viewOf = ({
   spentUsd,
   reservedUsd,
   pendingRefusal = null,
-  askTimes = [],
+  askTimes = artifacts.some((row) => row.artifact.approvedRevision !== null)
+    ? [ms({ time: '12:09:00' })]
+    : [],
 }: ViewParams): AutoTreeView => ({
   pendingRefusal,
   askTimes,
@@ -571,9 +583,17 @@ export const autoSceneOf = ({ state }: SceneParams): AutoSceneData => {
     userText({ time: '12:04:00', text: GOAL_TEXT, run: RUN_ONE }),
     reply({ time: '12:04:05', text: FIRST_REPLY, run: RUN_ONE }),
   ];
-  const second = [reply({ time: '12:05:40', text: SECOND_REPLY, run: RUN_TWO })];
+  const second = [
+    delivery({
+      time: '12:05:34',
+      text: `${AUTO_RESULTS_HEADING}\nThe Planner finished with a plan.`,
+      run: RUN_TWO,
+    }),
+    reply({ time: '12:05:40', text: SECOND_REPLY, run: RUN_TWO }),
+  ];
   const approved = [
-    userText({ time: '12:09:00', text: 'Approved plan v1.', run: RUN_THREE }),
+    operatorText({ time: '12:09:00', text: PLAN_APPROVED_TEXT, run: RUN_THREE }),
+    delivery({ time: '12:09:01', text: PLAN_APPROVED_TEXT, run: RUN_THREE }),
     reply({ time: '12:09:05', text: THIRD_REPLY, run: RUN_THREE }),
   ];
   switch (state) {
@@ -818,13 +838,11 @@ export const autoSceneOf = ({ state }: SceneParams): AutoSceneData => {
           ...first,
           ...second,
           ...approved,
-          {
-            kind: 'user_text',
-            runId: RUN_FOUR,
-            text: 'The Implementer, Tester and Reviewer returned their results.',
-            deliveredBy: 'auto',
-            at: at({ time: '12:14:45' }),
-          },
+          delivery({
+            time: '12:14:45',
+            text: `${AUTO_RESULTS_HEADING}\nThe Implementer, Tester and Reviewer returned.`,
+            run: RUN_FOUR,
+          }),
           reply({ time: '12:14:50', text: FINAL_REPLY, run: RUN_FOUR }),
         ],
         rootTurn: IDLE,

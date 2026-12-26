@@ -145,6 +145,16 @@ describe('the run page scenes', () => {
     screen.getByPlaceholderText('Message the Lead');
   });
 
+  it('run-page-lead-working tells the approval before the reply it started', async () => {
+    const container = await mount({ name: 'run-page-lead-working' });
+    const chat = partOf({ root: container, selector: '[data-scroll-content]' }).textContent ?? '';
+
+    expect(chat.indexOf('You approved the plan')).toBeGreaterThan(-1);
+    expect(chat.indexOf('You approved the plan')).toBeLessThan(
+      chat.indexOf('The Implementer starts now'),
+    );
+  });
+
   it('run-page-lead-working keeps the one Stop in the message box and says the state once in the head', async () => {
     const container = await mount({ name: 'run-page-lead-working' });
     const row = partOf({ root: container, selector: '[data-session-head-page]' });

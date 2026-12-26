@@ -31,12 +31,13 @@ import { lastRowIndexByRun } from './lastRowIndexByRun';
 import { heightKeyOf } from './heightKeyOf';
 import { NoStepsRow } from './NoStepsRow';
 import { isWorkflowRailRow } from './workflowRailGroup';
+import type { TranscriptItem } from '../../utils/transcript-items';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { InsertionRow } from './InsertionRow';
 import { usePlacedRows } from './usePlacedRows';
 import { bodylessUsageKeysOf } from './bodylessUsageKeysOf';
 import { footerPropsOf } from './footerPropsOf';
-import { dueInsertionsOf } from './dueInsertionsOf';
+import { insertionQueueOf } from './insertionQueueOf';
 import { isTurnStartRow } from './isTurnStartRow';
 
 type Props = {
@@ -67,6 +68,7 @@ type Props = {
 
 type FlushParams = {
   readonly beforeMs: number | null;
+  readonly item?: TranscriptItem;
 };
 
 export const TranscriptRows = ({
@@ -120,10 +122,9 @@ export const TranscriptRows = ({
       out.push(<li key={`mount-suggestion-${runId}`}>{node}</li>);
     }
   };
-  const placedInsertions = new Set<string>();
-  const flushInsertions = ({ beforeMs }: FlushParams) => {
-    for (const insertion of dueInsertionsOf({ insertions, placed: placedInsertions, beforeMs })) {
-      placedInsertions.add(insertion.key);
+  const queue = insertionQueueOf({ insertions });
+  const flushInsertions = ({ beforeMs, item }: FlushParams) => {
+    for (const insertion of queue.take({ beforeMs, item })) {
       out.push(<InsertionRow key={`insertion-${insertion.key}`} insertion={insertion} />);
     }
   };
@@ -188,7 +189,7 @@ export const TranscriptRows = ({
         userTurnOrdinal += 1;
       }
       const at = row.item.at;
-      flushInsertions({ beforeMs: Date.parse(at) });
+      flushInsertions({ beforeMs: Date.parse(at), item: row.item });
       if (isTurnStart) {
         turnStarts.add(out.length);
         if (isNewDivider) {
