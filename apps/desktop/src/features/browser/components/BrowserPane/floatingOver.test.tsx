@@ -17,6 +17,7 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import type { BrowserTabFacts } from '../../types';
+import type { IsoDateTime } from '@goodboy/types';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -114,7 +115,13 @@ beforeEach(async () => {
   store.setState({
     currentWorkspaceId: WORKSPACE_ID,
     workspaces: [buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' })],
-    sessions: [buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID })],
+    sessions: [
+      buildStorySession({
+        id: SESSION_ID,
+        workspaceId: WORKSPACE_ID,
+        archivedAt: '2026-10-06T09:00:00.000Z' as IsoDateTime,
+      }),
+    ],
     currentSessionId: SESSION_ID,
     browserSessionTabs: { [SESSION_ID]: [row] },
     browserActiveTab: { [SESSION_ID]: row.id },

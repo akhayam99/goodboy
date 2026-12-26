@@ -576,7 +576,7 @@ const REGISTRY_TARGETS: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyAr
         open: { label: 'Open session', run: vi.fn() },
       },
     },
-    ['Mark as read', 'Report this error', 'Copy text', 'Delete'],
+    ['Open', 'Mark as read', 'Report this error', 'Copy text', 'Delete'],
   ],
   [
     'provider',

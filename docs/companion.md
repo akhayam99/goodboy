@@ -28,7 +28,7 @@ A session the phone starts with Read only or Edits allowed never does more than
 that. Read only holds the session and keeps the level you picked, which counts
 once you lift the mode. Edits allowed saves level 2 at most, because on a session
 with a Lead that mode can also come from a level, so it holds nothing by itself.
-Ask first is the value the phone form opens with, and the action doesn't say
+Ask first, which the form calls Workspace rules, is the value the phone form opens with, and the action doesn't say
 whether a person picked it, so it changes nothing: that session follows the
 default mode and the level of the workspace, and can run with permissions
 bypassed. The form says so under the choice.

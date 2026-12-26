@@ -45,13 +45,15 @@ export const WorkspaceProfileSection = ({ workspaceId }: Props) => {
 
   return (
     <Band inset="content" ariaLabel="About you">
-      <ProfileNameRow />
-      <ProfileForm
-        value={draft}
-        onChange={setDraft}
-        onCommit={(next) => void commit(next)}
-        learned={<WorkspaceLearnings workspaceId={workspaceId} topics={stored.explainMore} />}
-      />
+      <div className="flex flex-col gap-default">
+        <ProfileNameRow />
+        <ProfileForm
+          value={draft}
+          onChange={setDraft}
+          onCommit={(next) => void commit(next)}
+          learned={<WorkspaceLearnings workspaceId={workspaceId} topics={stored.explainMore} />}
+        />
+      </div>
     </Band>
   );
 };

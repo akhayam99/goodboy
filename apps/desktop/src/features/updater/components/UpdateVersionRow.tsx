@@ -70,6 +70,9 @@ export const UpdateVersionRow = ({ installedVersion }: Props) => {
           {copy.detail === null ? null : (
             <span className="text-faint-foreground">{copy.detail}</span>
           )}
+          <Button size="xs" variant="ghost" className="self-start" onClick={openChangelogStudio}>
+            {NAMES.whatsNew}
+          </Button>
         </span>
       }
     >

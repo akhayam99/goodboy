@@ -40,7 +40,6 @@ export const NOTIFICATION_KIND: ObjectKindDefinition<NotificationActionTarget, N
         shortLabel: ({ facts }) => facts.open?.label ?? 'Open',
         icon: SquareArrowOutUpRight,
         group: 'open',
-        placement: 'palette',
         when: ({ facts }) => facts.open !== null,
         run: ({ facts }) => facts.open?.run(),
       },

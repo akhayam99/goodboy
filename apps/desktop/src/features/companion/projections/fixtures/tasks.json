@@ -52,7 +52,7 @@
       },
       {
         "access": "askFirst",
-        "label": "Ask first",
+        "label": "Workspace rules",
         "promise": "Follows the mode and level of the workspace."
       },
       {

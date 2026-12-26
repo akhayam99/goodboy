@@ -48,14 +48,14 @@ describe('the Preferred language scenes', () => {
   it('shows Auto under Agents when no language is set', async () => {
     renderScene({ name: 'every-run-preferred-language-auto-light' });
 
-    const picker = await screen.findByRole('combobox', { name: 'Preferred language' });
+    const picker = await screen.findByRole('combobox', { name: 'Language' });
     expect(picker.textContent).toContain('Auto');
   });
 
   it('shows the language the workspace picked, by its native name', async () => {
     renderScene({ name: 'every-run-preferred-language-italian-dark' });
 
-    const picker = await screen.findByRole('combobox', { name: 'Preferred language' });
+    const picker = await screen.findByRole('combobox', { name: 'Language' });
     expect(picker.textContent).toContain('Italiano');
   });
 });
