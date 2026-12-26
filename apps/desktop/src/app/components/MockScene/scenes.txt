@@ -563,6 +563,8 @@ home-first
 home-first-light
 home-full
 home-full-light
+home-life
+home-life-light
 home-limit
 home-no-calendar
 home-quiet

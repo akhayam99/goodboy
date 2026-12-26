@@ -75,6 +75,7 @@ const ROWS: ReadonlyArray<RowParams> = [
 
 const COUNT: Readonly<Record<HomeDay, number>> = {
   full: 7,
+  life: 7,
   crowd: 7,
   quiet: 2,
   first: 0,

@@ -9,7 +9,7 @@ import {
   type SessionId,
 } from '@goodboy/types';
 import { traceOf } from './traceOf';
-import { traceSummaryOf } from './traceSummaryOf';
+import { doneCountsOf } from './doneCountsOf';
 
 type Request = Extract<WorkspaceTraceEntry, { readonly kind: 'request' }>;
 
@@ -93,11 +93,7 @@ describe('traceOf', () => {
     });
 
     expect(rows.map((row) => row.kind)).toEqual(['stopped', 'report', 'request']);
-    expect(traceSummaryOf({ rows }).map((part) => part.text)).toEqual([
-      '1 merged',
-      '1 more done',
-      '1 stopped',
-    ]);
+    expect(doneCountsOf({ rows })).toEqual({ merged: 1, stopped: 1, unwritten: 0, other: 1 });
   });
 
   it('leaves a run that failed to the block above when it waits for you', () => {
@@ -128,6 +124,6 @@ describe('traceOf', () => {
     });
 
     expect(rows.map((row) => row.title)).toEqual(['Northwind sync']);
-    expect(traceSummaryOf({ rows }).map((part) => part.text)).toEqual(['1 done']);
+    expect(doneCountsOf({ rows })).toEqual({ merged: 0, stopped: 0, unwritten: 0, other: 1 });
   });
 });

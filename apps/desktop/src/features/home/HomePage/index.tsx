@@ -1,10 +1,10 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { HomeDesk } from './HomeDesk';
+import { HomeBriefing } from './HomeBriefing';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
 export const HomePage = ({ workspaceId }: Props) => (
-  <HomeDesk key={workspaceId} workspaceId={workspaceId} />
+  <HomeBriefing key={workspaceId} workspaceId={workspaceId} />
 );

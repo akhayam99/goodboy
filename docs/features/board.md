@@ -6,20 +6,31 @@ The Board shows every session of a workspace in lanes by stage, so you see where
 
 Home is the first page of a workspace: what waits for you, what works now, what comes today and what happened since yesterday.
 
-Home is where a workspace opens, and it shows only while nothing else is open: opening a tool, a session or the Board takes its place. Its title is a sentence with two counts, such as "Two things wait for you, one session is at work". The first is the number on **Board**, the second the one in the top bar. A zero is never said, and Home never says "Nothing needs you now" while something could not be read.
+Home is where a workspace opens, and it shows only while nothing else is open: opening a tool, a session or the Board takes its place. It is two sentences with one request between them.
 
-- **What waits** stands open in one block, with its action in place: answer a question, allow a command, try a failed run again. It is the same card as on the session's Overview, with the same keys, the same **Undo** and the same error.
-- Behind it stand the next four, then "4 more on the Board". What holds an agent at work comes first, then what failed, the plans, and the reviews. Inside a group the oldest is first. Click one, or walk them with the arrow keys and press Enter, to open it.
-- The open one never moves by itself. A new thing joins the end of the line. After an answer the next one opens and takes the focus.
-- A pull request that is ready to merge has its own place under the line. It is not counted as waiting, and **Open #90** takes you to it.
-- **At work** lists the sessions that run, with who works, the provider and for how long. The time turns yellow after a day.
-- **Later today** puts your meetings, your reminders and the accounts that come back in one order. When today is over it shows **Tomorrow**. **Join call** shows from 20 minutes before, when Goodboy knows the link. Without a calendar it offers **Connect a calendar**.
-- The last list is what happened **since yesterday**, or **today** after noon: what stopped first, then merged, approved and opened pull requests, reports and meetings with no report. One pull request is one line, with its last state. **1 more** shows the rest.
-- **Back to** beside the date opens the session you were in.
+- **The first sentence** counts what waits, such as "Seven things wait for you". It is the number on **Board**. Press **wait for you** or **1 of 7** for the list.
+- **The request** stands open on its own card: who asks, for which session, and what it needs. A question shows whole, however long it is.
+- **The second sentence** says what is at work, what can merge, what happened since yesterday and until when you are free. Each coloured word opens its list, and the sentence holds no title.
 
-When nothing waits, the block becomes the place to start the next thing. Beside the start line stand the session you were in, two new tasks and **Ask about the code**. On the first day Home asks one question: "What should get done first?"
+#### Answer a request
 
-When every connected account is at its limit, the title says when an agent can work again. The block lists each account with its time. What waits stays beside it, since an answer needs no agent.
+- Press an answer to send it. Short answers stand on one line, long ones are numbered rows. **1** to **9** send one too, once the card was in view for a moment.
+- The box for your own answer is always there, under the answers. **Enter** sends it. When a question takes more than one answer, tick them and press **Answer**.
+- What you wrote stays with its request when you go to another one, leave Home or restart the app. The list says **Draft** on it.
+- After an answer the next request opens and takes the focus.
+
+#### Go through the requests
+
+- The arrows beside **1 of 7** step through them, and so do the left and right arrow keys when no box has the cursor.
+- What holds an agent comes first, then what failed, the plans and the reviews. Inside a group the oldest is first. The list shows nine, then "4 more on the Board".
+- The open request never moves by itself. A new one joins the end of the line. When a request no longer waits, its card stays, says so and offers **Next one**.
+
+#### When there is less
+
+- When nothing waits, the card is the place to start the next thing.
+- On the first day Home asks one question: "What should get done first?"
+- When every account is at its limit, the second sentence says when an agent can work again. What waits stays open, since an answer needs no agent.
+- What can't be read has its own line with **Retry**. Home never says "Nothing needs you now" while something could not be read.
 
 ### Needs you
 
@@ -147,11 +158,13 @@ Then **Archive**, **Restore** or **Delete** them from the bar at the bottom. Arc
 
 This part is for contributors and agents who change the feature.
 
-- Home: `HomePage` (`features/home/`) reads `useHomeModel`, which holds no number of its own. What waits is `useNeedsYou`, the cards of the Board, put in order by `waitingOf`. What works is `useNowSessions`. `homeSentenceOf` writes the title and `heldOrderOf` keeps the open one in place.
-- Home, the open block: `SessionNeed` (`features/session/components/SessionNeed`) mounts the reads of that one session (`useSessionEntryReads`), as a pane beside another does, and draws the card of its Overview from `useOverviewModel`. `NeedsYouTile` has `look="open"` for it. The group round the card takes the focus when nothing else has it, and hands its keys to the desk.
+- Home: `HomeBriefing` (`features/home/HomePage/`) reads `useHomeModel`, which holds no number of its own. What waits is `useNeedsYou`, the cards of the Board, put in order by `waitingOf`, without the sessions in `unplacedSessions`. What works is `useNowSessions`. `waitingSentenceOf` and `restSentenceOf` write the two sentences from counts and hours only.
+- Home, nothing moves: `useRequestPager` keeps the order (`heldOrderOf`) and the open request. The pager stands on the line of the first sentence, so its list opens below both controls. `restSentenceOf` holds back what follows a read that has not ended, so a late one only adds at the end. `HomePage/index.test.tsx` covers a new request, one that ends elsewhere, a late read and the list.
+- Home, the request: `SessionNeed` (`features/session/components/SessionNeed`) mounts the reads of that one session (`useSessionEntryReads`) and takes what waits from `useOverviewModel`. `heldNeedOf` keeps what it shows until you act or go on. `PlainQuestion` draws a question; the other kinds use the card of the Overview with `look="open"`. A press with `event.detail` above 1 sends nothing, so a double click never answers the next card.
+- Home, drafts: `useOpenQuestions` keeps a draft for each question and `storedQuestionDrafts` writes it to local storage.
 - Home, what happened: `listWorkspaceTrace` (`packages/db`) reads the pull request events, the merged links, the failed runs and the reports of a workspace since a time, 200 at most. Its plan is tested with 500 sessions. `traceOf` keeps the last step of each pull request and leaves out a failed run that waits for you. `sinceOf` picks the start.
 - Home, the day: `aheadOf` joins `nextMeetingsOf`, the reminders and `providerReturnsOf`. `useNextUpEvents` reads the events of the next three days, keeps only the latest answer and never writes the Calendar page's `calendarDay`. `useProviderOutages` asks `providerOutageOf` for every connected account.
-- Home scenes: `home-full`, `home-crowd`, `home-quiet`, `home-first`, `home-limit` and `home-no-calendar`. A new task still counts through `isNewTaskCandidate`, which `useInboxRecords` hands to `noteTaskRecords`; `TrackerFeed` runs it whatever page shows, so Home never imports the inbox hook.
+- Home scenes: `home-life` holds the longest texts, then `home-full`, `home-crowd`, `home-quiet`, `home-first`, `home-limit` and `home-no-calendar`. A new task still counts through `isNewTaskCandidate`, which `useInboxRecords` hands to `noteTaskRecords`; `TrackerFeed` runs it whatever page shows, so Home never imports the inbox hook.
 - First paint: `setCurrentWorkspace` shows the sessions before `openWorkspaceDetail` reads the folders, the saved requests and the agents left running. `unplacedSessionsOf` names the sessions whose lane that read can still change, with the lane they most likely land in, from the agents, the open questions and `listSessionBranchMarks`. `boardByStageOf` puts them there as `CardPlaceholder`, and the badge and Needs you leave them out. The list empties when the read ends, a failed one too. `firstPaint.sqlite.test.tsx` holds the late read on a real database and checks that no card changes lane.
 - Deleted branch: `sessionStageRequestOf` reads the request of every branch (`branchRequestsOf`, the live one or the stored one from `mountPrLinks`), so `deriveSessionStage` derives Done from a merged request with nothing live. A detached branch counts only once merged. `loadWorkspaceMountHistory` reads the detached mounts, any disk state, and the links of every branch for every session on open or reload, so a cold board sees each branch's request.
 - Several branches: `sessionStageRequestOf` also returns `requests`, live first, then merged, then closed, and drops a detached branch unless it merged. `deriveSessionStage` owns the share: `mergedRequests` over `countedRequests` (merged plus live, closed left out) and `shareWords` from `mergedShareWordsOf`.

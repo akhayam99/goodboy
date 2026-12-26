@@ -1,4 +1,4 @@
-import type { SessionAttentionReason, SessionId } from '@goodboy/types';
+import type { OpenQuestionId, SessionAttentionReason, SessionId } from '@goodboy/types';
 import { waitingRankOf } from './waitingRankOf';
 
 export type WaitingItem = Readonly<{
@@ -7,6 +7,7 @@ export type WaitingItem = Readonly<{
   headline: string;
   title: string;
   since: number | null;
+  questionId: OpenQuestionId | null;
 }>;
 
 type Params = {

@@ -14,6 +14,7 @@ import type { NewTaskRow } from '../../../../../../features/inbox/newTaskRow';
 import { sessionById } from '../../../../../../store/slices/sessions/sessionIndex';
 import { WORKSPACE_ID } from '../../BoardScene';
 import type { HomeDay } from './homeDay';
+import { seedHomeLife } from './seedHomeLife';
 
 type Params = {
   readonly day: HomeDay;
@@ -336,6 +337,9 @@ export const seedHomeDay = ({ day }: Params): void => {
     return;
   }
   seedWork();
+  if (day === 'life') {
+    seedHomeLife();
+  }
   if (day === 'crowd') {
     seedCrowd();
   }

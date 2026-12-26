@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Button, SkeletonRow } from '@goodboy/ui';
 import type { Session, SessionAttentionReason } from '@goodboy/types';
-import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
-import { useStagedQuestionIds } from '../../../context/questionCardSurfaces';
+import { PlainQuestion, useStagedQuestionIds } from '../../../context/questionCardSurfaces';
 import type { DecisionList } from '../../../decisions/decisionListContext';
 import {
   DecisionScope,
@@ -14,29 +13,44 @@ import { MoveCard } from '../MoveCard';
 import { NeedsYouTile } from '../MoveCard/NeedsYouTile';
 import { NeedsYouBrowserAsk } from '../SessionOverviewPane/NeedsYouBrowserAsk';
 import { NeedsYouLead } from '../SessionOverviewPane/NeedsYouLead';
+import type { NeedsYouItem } from '../SessionOverviewPane/needsYouItemsOf';
 import { NeedsYouPermission } from '../SessionOverviewPane/NeedsYouPermission';
-import { NeedsYouQuestion } from '../SessionOverviewPane/NeedsYouQuestion';
 import { useOverviewModel } from '../SessionOverviewPane/useOverviewModel';
 import { firstNeedOf } from './firstNeedOf';
-
-type HeadParams = {
-  readonly asker: string | null;
-};
+import { heldNeedOf } from './heldNeedOf';
+import type { PressNeedKey } from './pressNeedKey';
 
 type Props = {
   readonly session: Session;
   readonly reason: SessionAttentionReason;
   readonly headline: string;
-  readonly head: (params: HeadParams) => ReactNode;
-  readonly openLabel: string;
+  readonly isAway: boolean;
+  readonly hasOther: boolean;
+  readonly keysRef: RefObject<PressNeedKey | null>;
   readonly onOpen: () => void;
+  readonly onLeave: () => void;
+};
+
+type NodeParams = {
+  readonly item: NeedsYouItem;
 };
 
 const SCROLLER = '[data-scroll-viewport]';
 
+const ACT = '[data-move-verb], [data-need-act]';
+
 const stayOpen = (): void => undefined;
 
-export const SessionNeed = ({ session, reason, headline, head, openLabel, onOpen }: Props) => {
+export const SessionNeed = ({
+  session,
+  reason,
+  headline,
+  isAway,
+  hasOther,
+  keysRef,
+  onOpen,
+  onLeave,
+}: Props) => {
   const sessionId = session.id;
   const { entryRead } = useSessionEntryReads({ sessionId });
   const { needsYou, actionsFor, kickerById, isReading } = useOverviewModel({ session });
@@ -44,57 +58,58 @@ export const SessionNeed = ({ session, reason, headline, head, openLabel, onOpen
   const desk = useDecisionDesk({ scope: `home:${sessionId}` });
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLElement | null>(null);
+  const [held, setHeld] = useState<NeedsYouItem | null>(null);
+  const [actedId, setActedId] = useState<string | null>(null);
   useLayoutEffect(() => {
     scrollerRef.current = frameRef.current?.closest<HTMLElement>(SCROLLER) ?? null;
   });
   useDecisionOffscreen({ desk, scrollerRef });
-  const item = firstNeedOf({ items: needsYou, stagedIds, reason });
-  const askerId = item?.kind === 'question' ? (item.question.createdByAgentId ?? null) : null;
-  const noun = useAskerNoun({ sessionId, agentId: askerId });
-  const list = useMemo(
-    (): DecisionList => ({ openId: null, count: 1, isAskerHidden: true, choose: stayOpen }),
-    [],
-  );
+  const isRead = entryRead !== 'reading' && !isReading;
+  const need = heldNeedOf({
+    held,
+    first: firstNeedOf({ items: needsYou, stagedIds, reason, isRead }),
+    items: needsYou,
+    stagedIds,
+    actedId,
+    isAway,
+  });
+  if (need.held !== held) {
+    setHeld(need.held);
+  }
+  const { item, state } = need;
   const itemId = item?.id ?? null;
+  const isSent = state === 'sent';
+  const leaveRef = useRef(onLeave);
+  leaveRef.current = onLeave;
+  useEffect(() => {
+    if (isSent) {
+      leaveRef.current();
+    }
+  }, [isSent]);
   useEffect(() => {
     const active = document.activeElement;
     if (itemId !== null && (active === null || active === document.body)) {
       frameRef.current?.focus({ preventScroll: true });
     }
   }, [itemId]);
-  const nodeOf = () => {
-    if (item === null) {
-      return reason !== 'pr-approved' && (entryRead === 'reading' || isReading) ? (
-        <SkeletonRow label="Reading what waits" />
-      ) : (
-        <NeedsYouTile
-          look="open"
-          moveId={null}
-          sentKey={null}
-          isPrimary
-          title={headline}
-          meta=""
-          below={null}
-          actions={
-            <Button size="sm" onClick={onOpen}>
-              {openLabel}
-            </Button>
-          }
-        />
-      );
-    }
-    switch (item.kind) {
+  useEffect(() => {
+    keysRef.current = ({ key, hasModifier }) => desk.press({ key, hasModifier });
+    return () => {
+      keysRef.current = null;
+    };
+  }, [desk, keysRef]);
+  const list = useMemo((): DecisionList => ({ openId: null, count: 1, choose: stayOpen }), []);
+
+  const nodeOf = ({ item: shown }: NodeParams) => {
+    switch (shown.kind) {
       case 'question':
         return (
-          <NeedsYouQuestion
+          <PlainQuestion
             sessionId={sessionId}
-            question={item.question}
-            note=""
-            isOpen
-            isStaged={false}
-            isGone={false}
-            isActed={false}
-            onOpen={stayOpen}
+            question={shown.question}
+            isGone={state === 'gone'}
+            onSent={() => setActedId(shown.id)}
+            onLeave={() => frameRef.current?.focus({ preventScroll: true })}
           />
         );
       case 'permission':
@@ -102,8 +117,8 @@ export const SessionNeed = ({ session, reason, headline, head, openLabel, onOpen
           <NeedsYouPermission
             look="open"
             sessionId={sessionId}
-            agentId={item.permission.agentId}
-            ask={item.permission.ask}
+            agentId={shown.permission.agentId}
+            ask={shown.permission.ask}
             isPrimary
           />
         );
@@ -112,20 +127,20 @@ export const SessionNeed = ({ session, reason, headline, head, openLabel, onOpen
           <MoveCard
             look="open"
             sessionId={sessionId}
-            card={item.card}
-            isGone={false}
+            card={shown.card}
+            isGone={state === 'gone'}
             actionsFor={actionsFor}
             density="needs"
             isPrimary
-            project={kickerById.get(item.id) ?? null}
+            project={kickerById.get(shown.id) ?? null}
           />
         );
       case 'lead':
-        return <NeedsYouLead look="open" sessionId={sessionId} wait={item.wait} isPrimary />;
+        return <NeedsYouLead look="open" sessionId={sessionId} wait={shown.wait} isPrimary />;
       case 'browser':
-        return <NeedsYouBrowserAsk look="open" lend={item.lend} isPrimary />;
+        return <NeedsYouBrowserAsk look="open" lend={shown.lend} isPrimary />;
       default: {
-        const exhaustive: never = item;
+        const exhaustive: never = shown;
         return exhaustive;
       }
     }
@@ -136,19 +151,59 @@ export const SessionNeed = ({ session, reason, headline, head, openLabel, onOpen
         ref={frameRef}
         data-session-need={item?.kind ?? 'none'}
         role="group"
-        aria-label={`Open: ${headline}`}
+        aria-label={headline}
         tabIndex={-1}
-        onKeyDown={(event) => {
-          const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
-          const isOwn = event.target === event.currentTarget && !event.repeat;
-          if (isOwn && desk.press({ key: event.key, hasModifier, isOnCard: true })) {
-            event.preventDefault();
+        onClickCapture={(event) => {
+          if (event.target instanceof Element && event.target.closest(ACT) !== null) {
+            setActedId(itemId);
           }
         }}
-        className="flex min-w-0 flex-col gap-tight outline-none"
+        className="flex min-w-0 flex-col gap-default outline-none"
       >
-        {head({ asker: noun === null ? null : `${noun} asks` })}
-        {nodeOf()}
+        {item !== null ? (
+          <div inert={state === 'gone'} className="min-w-0">
+            {nodeOf({ item })}
+          </div>
+        ) : isSent ? (
+          <p className="text-ui text-muted-foreground">
+            {held?.kind === 'question'
+              ? 'Your answer is on its way.'
+              : 'Nothing more needs you here.'}
+          </p>
+        ) : isAway || isRead ? (
+          <NeedsYouTile
+            look="open"
+            moveId={null}
+            sentKey={null}
+            isPrimary
+            title={headline}
+            meta=""
+            below={null}
+            actions={
+              isAway ? null : (
+                <Button size="sm" onClick={onOpen}>
+                  Open the session
+                </Button>
+              )
+            }
+          />
+        ) : (
+          <SkeletonRow label="Reading what waits" />
+        )}
+        {state === 'gone' ? (
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-default">
+            <p role="status" className="min-w-0 text-ui text-muted-foreground">
+              This no longer waits for you.
+            </p>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => (need.next === null ? onLeave() : setHeld(need.next))}
+            >
+              {need.next !== null || hasOther ? 'Next one' : 'Done'}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </DecisionScope>
   );

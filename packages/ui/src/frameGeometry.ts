@@ -132,7 +132,7 @@ type FramePageParams = {
 };
 
 export const PAGE_MEASURE: Readonly<Record<FramePage, PageColumnWidth>> = {
-  home: 'column',
+  home: 'measure',
   overview: 'column',
   activity: 'column',
   runs: 'column',

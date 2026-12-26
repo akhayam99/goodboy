@@ -12,12 +12,15 @@ import { dayStartOf } from '../../../calendar/dayStartOf';
 import { formatLimitReset } from '../../../providers/limits/formatLimitReset';
 import { useNeedsYou } from '../../../workspace/cardSurfaces';
 import { aheadOf } from '../../model/aheadOf';
-import { homeSentenceOf } from '../../model/homeSentenceOf';
+import { dayFactOf } from '../../model/dayFactOf';
+import { doneCountsOf } from '../../model/doneCountsOf';
 import { providerReturnsOf, type ProviderReturn } from '../../model/providerReturnsOf';
+import { restSentenceOf } from '../../model/restSentenceOf';
 import { sinceOf } from '../../model/sinceOf';
 import { traceOf } from '../../model/traceOf';
 import { waitingHeadlineOf } from '../../model/waitingHeadlineOf';
 import { waitingOf, type WaitingItem } from '../../model/waitingOf';
+import { waitingSentenceOf } from '../../model/waitingSentenceOf';
 import { nextMeetingsOf } from '../../reads/nextMeetingsOf';
 import { useHomeRead } from '../useHomeRead';
 import { useNextUpEvents } from '../useNextUpEvents';
@@ -54,6 +57,7 @@ const readyItemOf = ({ session, info }: ItemParams): ReadonlyArray<WaitingItem> 
           }),
           title: sessionTitle({ session }),
           since: info.attentionSince ?? null,
+          questionId: null,
         },
       ]
     : [];
@@ -62,9 +66,14 @@ export const useHomeModel = ({ workspaceId }: Params) => {
   const now = useNow(CLOCK_MS);
   const today = dayStartOf({ at: now });
   const sessions = useSessions();
+  const unplaced = useAppStore((state) => state.unplacedSessions);
+  const placed = useMemo(
+    () => sessions.filter((session) => !unplaced.has(session.id)),
+    [sessions, unplaced],
+  );
   const { running } = useNowSessions({});
   const infos = useAppStore((state) => stageInfosOf({ state, sessions }));
-  const { cards } = useNeedsYou({ sessions, infos });
+  const { cards } = useNeedsYou({ sessions: placed, infos });
   const questions = useAppStore(
     useShallow((state) => cards.map((card) => state.sessionOpenQuestions[card.sessionId])),
   );
@@ -110,6 +119,7 @@ export const useHomeModel = ({ workspaceId }: Params) => {
             }),
             title: sessionTitle({ session }),
             since: waitsSince,
+            questionId: questionId ?? null,
           },
         ];
       }),
@@ -118,12 +128,12 @@ export const useHomeModel = ({ workspaceId }: Params) => {
   const ready = useMemo(
     () =>
       waitingOf({
-        items: sessions.flatMap((session) => {
+        items: placed.flatMap((session) => {
           const info = infos[session.id];
           return info === undefined ? [] : readyItemOf({ session, info });
         }),
       }),
-    [infos, sessions],
+    [infos, placed],
   );
   const returns = useMemo(() => providerReturnsOf({ outages }), [outages]);
   const ahead = useMemo(
@@ -150,23 +160,38 @@ export const useHomeModel = ({ workspaceId }: Params) => {
     [since.atMs, traceRead, transcripts, waiting],
   );
   const [first] = returns;
-  const sentence = homeSentenceOf({
-    waitingCount: waiting.length,
-    readyCount: ready.length,
+  const isDayReading =
+    !calendar.isSourcesReady || (calendar.isConnected && calendar.loaded.status === 'loading');
+  const isKnown = !hasFactsFailed;
+  const hasSessions = sessions.length > 0;
+  const rest = restSentenceOf({
     workingCount: running.length,
-    isOut,
-    outUntil:
-      first === undefined
-        ? null
-        : formatLimitReset({ iso: new Date(first.atMs).toISOString(), nowMs: now }),
-    isKnown: !hasFactsFailed,
-    hasSessions: sessions.length > 0,
+    readyCount: ready.length,
+    limit: isOut
+      ? {
+          until:
+            first === undefined
+              ? null
+              : formatLimitReset({ iso: new Date(first.atMs).toISOString(), nowMs: now }),
+        }
+      : null,
+    done:
+      traceRead.status === 'loading' || transcripts.status === 'loading'
+        ? { status: 'reading' }
+        : { status: 'known', value: doneCountsOf({ rows: trace }) },
+    since: since.words,
+    day: !hasSessions
+      ? { status: 'known', value: null }
+      : isDayReading
+        ? { status: 'reading' }
+        : { status: 'known', value: dayFactOf({ ahead }) },
   });
   return {
     now,
-    isLoading,
-    hasSessions: sessions.length > 0,
-    sentence,
+    isLoading: isLoading || (waiting.length === 0 && unplaced.size > 0),
+    hasSessions,
+    sentence: waitingSentenceOf({ count: waiting.length, isKnown, hasSessions }),
+    rest,
     waiting,
     ready,
     running,
@@ -174,8 +199,6 @@ export const useHomeModel = ({ workspaceId }: Params) => {
     calendar,
     trace,
     traceRead,
-    since,
     outages,
-    isOut,
   };
 };

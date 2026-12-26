@@ -164,7 +164,7 @@ export const DecisionAsk = ({
     <DecisionCard
       cardRef={cardRef}
       isFramed={isFramed}
-      asker={list?.isAskerHidden === true ? null : asker}
+      asker={asker}
       question={question}
       detail={detail}
       tone={tone}

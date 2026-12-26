@@ -33,9 +33,13 @@ export const NeedsYouTile = ({
     {look === 'open' ? (
       <>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="min-w-0 text-heading wrap-anywhere text-foreground">{title}</p>
+          <p dir="auto" className="min-w-0 text-title wrap-anywhere text-foreground">
+            {title}
+          </p>
           {meta === '' ? null : (
-            <p className="min-w-0 text-ui wrap-anywhere text-muted-foreground">{meta}</p>
+            <p dir="auto" className="min-w-0 text-body wrap-anywhere text-muted-foreground">
+              {meta}
+            </p>
           )}
         </div>
         {below}

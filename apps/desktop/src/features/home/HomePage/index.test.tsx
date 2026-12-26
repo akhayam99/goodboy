@@ -63,6 +63,10 @@ const reportOf = ({ title }: ReportParams): WorkspaceTraceEntry => ({
 
 const WAIT = { timeout: 5_000 };
 
+const ROUND = 'Round each line, or the total?';
+
+const KEEP = 'Keep it for how long?';
+
 const older = sessionOf({ goal: 'Correggere gli arrotondamenti dei pagamenti' });
 const newer = sessionOf({ goal: 'Keep the audit log for the accountants' });
 const late = sessionOf({ goal: 'Release the holds after the bank confirms' });
@@ -119,10 +123,37 @@ const sentence = (): string => screen.getByRole('heading', { level: 1 }).textCon
 
 const openCard = (name: string) => screen.findByRole('group', { name }, WAIT);
 
-const queue = (): ReadonlyArray<string> =>
-  within(screen.getByRole('list', { name: 'Next in line' }))
+const nextRequest = (): HTMLElement => screen.getByRole('button', { name: 'Next request' });
+
+const door = (name: string): HTMLElement => screen.getByRole('button', { name });
+
+const waitingRows = (): ReadonlyArray<string> =>
+  within(screen.getByRole('list', { name: 'What waits for you' }))
     .getAllByRole('button')
     .map((row) => row.getAttribute('aria-label') ?? '');
+
+const settleAnswer = (session: Session) =>
+  vi.fn(async () => {
+    store.setState((state) => ({
+      sessionOpenQuestions: { ...state.sessionOpenQuestions, [session.id]: [] },
+    }));
+  });
+
+const answerElsewhere = (session: Session): void =>
+  act(() =>
+    store.setState((state) => ({
+      sessionOpenQuestions: { ...state.sessionOpenQuestions, [session.id]: [] },
+    })),
+  );
+
+const letCardStand = (): void => {
+  const shownAt = performance.now();
+  vi.spyOn(performance, 'now').mockReturnValue(shownAt + 900);
+};
+
+const press = (key: string): void => {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key });
+};
 
 beforeAll(async () => {
   store = await importStore();
@@ -143,68 +174,267 @@ beforeEach(async () => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('HomePage', () => {
   it('says how many wait and how many work, and stays Home for a screen reader', async () => {
     seed();
     mount();
 
-    await waitFor(
-      () => expect(sentence()).toBe('Home. Two things wait for you, one session is at work.'),
-      WAIT,
+    await waitFor(() => expect(sentence()).toBe('Home. Two things wait for you.'), WAIT);
+    fireEvent.click(await screen.findByRole('button', { name: 'at work' }, WAIT));
+    screen.getByRole('button', { name: 'Open Replay the refunds, at work' });
+  });
+
+  it('opens the oldest question whole, with every answer and the box in sight', async () => {
+    seed();
+    mount();
+
+    const card = await openCard(ROUND);
+    within(card).getByRole('button', { name: 'Only the total' });
+    within(card).getByRole('button', { name: 'Each line' });
+    within(card).getByRole('textbox', { name: 'Your own answer' });
+    screen.getByRole('button', { name: '1 of 2, show all requests' });
+  });
+
+  it('steps with the buttons and the arrow keys, and stops at both ends', async () => {
+    seed();
+    mount();
+    await openCard(ROUND);
+
+    fireEvent.click(nextRequest());
+    await openCard(KEEP);
+    expect(nextRequest().getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(nextRequest());
+    await openCard(KEEP);
+    press('ArrowLeft');
+    await openCard(ROUND);
+    press('ArrowRight');
+    await openCard(KEEP);
+  });
+
+  it('leaves the arrow keys to the box while you write', async () => {
+    seed();
+    mount();
+    const card = await openCard(ROUND);
+    const box = within(card).getByRole('textbox', { name: 'Your own answer' });
+    box.focus();
+
+    press('ArrowRight');
+    press('1');
+
+    await openCard(ROUND);
+    expect(document.activeElement).toBe(box);
+  });
+
+  it('leaves the box with Esc, keeps the text and gives the card the focus', async () => {
+    seed();
+    mount();
+    const card = await openCard(ROUND);
+    const box = within(card).getByRole<HTMLTextAreaElement>('textbox', { name: 'Your own answer' });
+    act(() => box.focus());
+    fireEvent.change(box, { target: { value: 'Only the' } });
+
+    fireEvent.keyDown(box, { key: 'Escape' });
+
+    await waitFor(() => expect(document.activeElement).toBe(card));
+    expect(box.value).toBe('Only the');
+  });
+
+  it('opens the list below its two controls, with the open one marked, and Esc closes it', async () => {
+    seed();
+    mount();
+    const card = await openCard(ROUND);
+
+    fireEvent.click(door('wait for you'));
+
+    expect(waitingRows()).toEqual([
+      `An agent asks, ${older.goal}, Open`,
+      `An agent asks, ${newer.goal}`,
+    ]);
+    const list = screen.getByRole('list', { name: 'What waits for you' });
+    for (const control of [door('wait for you'), nextRequest()]) {
+      expect(control.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+    expect(card.isConnected).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: `An agent asks, ${newer.goal}` }));
+    await openCard(KEEP);
+    expect(waitingRows()[1]).toContain('Open');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByRole('list', { name: 'What waits for you' })).toBeNull(),
     );
-    within(screen.getByRole('region', { name: 'At work' })).getByRole('button', {
-      name: 'Open Replay the refunds, at work',
-    });
   });
 
-  it('opens the oldest question whole, with the next one behind it', async () => {
+  it('never moves the open question when a new one arrives, which joins at the end', async () => {
     seed();
     mount();
-
-    const card = await openCard('Round each line, or the total?');
-    within(card).getByText('Only the total');
-    expect(queue()).toEqual([`Show Keep it for how long?, ${newer.goal}`]);
-  });
-
-  it('never moves the open question when a new one arrives, and opens the one you pull', async () => {
-    seed();
-    mount();
-    await openCard('Round each line, or the total?');
+    const card = await openCard(ROUND);
 
     act(() => ask({ session: late, text: 'Release all at once?', createdAt: '2026-09-01' }));
 
-    await openCard('Round each line, or the total?');
-    expect(queue()).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: /^Show Release all at once\?/ }));
-    await openCard('Release all at once?');
-    expect(queue()[0]).toContain('Round each line, or the total?');
+    await screen.findByRole('button', { name: '1 of 3, show all requests' }, WAIT);
+    expect(card.isConnected).toBe(true);
+    fireEvent.click(door('wait for you'));
+    expect(waitingRows().map((row) => row.includes(late.goal))).toEqual([false, false, true]);
   });
 
-  it('answers in place with the keys, then opens the next one and gives it the focus', async () => {
+  it('keeps a half written answer for each request, says Draft in the list, and after leaving', async () => {
     seed();
-    const answerOpenQuestions = vi.fn(async () => {
-      store.setState((state) => ({
-        sessionOpenQuestions: { ...state.sessionOpenQuestions, [older.id]: [] },
-      }));
+    const { unmount } = mount();
+    const card = await openCard(ROUND);
+    fireEvent.change(within(card).getByRole('textbox', { name: 'Your own answer' }), {
+      target: { value: 'Only the total, and' },
     });
+
+    fireEvent.click(nextRequest());
+    const other = await openCard(KEEP);
+    expect(within(other).getByRole<HTMLTextAreaElement>('textbox').value).toBe('');
+    fireEvent.click(door('wait for you'));
+    expect(waitingRows()[0]).toBe(`An agent asks, ${older.goal}, Draft`);
+    unmount();
+    mount();
+
+    const again = await openCard(ROUND);
+    expect(within(again).getByRole<HTMLTextAreaElement>('textbox').value).toBe(
+      'Only the total, and',
+    );
+    within(again).getByRole('button', { name: 'Each line' });
+  });
+
+  it('answers with a press, then opens the next one and gives it the focus', async () => {
+    seed();
+    const answerOpenQuestions = settleAnswer(older);
     store.setState({ answerOpenQuestions });
     mount();
-    const card = await openCard('Round each line, or the total?');
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const card = await openCard(ROUND);
 
-    fireEvent.keyDown(document.activeElement ?? document.body, { key: '1' });
-    await user.click(within(card).getByRole('button', { name: /^Answer/ }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Only the total' }));
 
+    const next = await openCard(KEEP);
     await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
-    const next = await openCard('Keep it for how long?');
-    await waitFor(() => expect(document.activeElement?.contains(next)).toBe(true), WAIT);
-    expect(document.activeElement).not.toBe(document.body);
-    await waitFor(() => expect(sentence()).toContain('One thing waits for you'), WAIT);
+    expect(answerOpenQuestions).toHaveBeenCalledWith(
+      older.id,
+      [expect.objectContaining({ answer: 'Only the total' })],
+      null,
+      expect.anything(),
+    );
+    await waitFor(() => expect(document.activeElement).toBe(next), WAIT);
+    await waitFor(() => expect(sentence()).toBe('Home. One thing waits for you.'), WAIT);
+    expect(screen.queryByRole('button', { name: 'Next request' })).toBeNull();
   });
 
-  it('keeps the question open when the answer could not be saved', async () => {
+  it('sends nothing on the second press of a double click, which lands on the next card', async () => {
+    seed();
+    const answerOpenQuestions = vi.fn(async () => undefined);
+    store.setState({ answerOpenQuestions });
+    mount();
+    const card = await openCard(ROUND);
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Only the total' }), { detail: 1 });
+    const next = await openCard(KEEP);
+    fireEvent.click(within(next).getByRole('button', { name: 'Only the total' }), { detail: 2 });
+
+    await openCard(KEEP);
+    expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers with a number once the card was in view, and not before', async () => {
+    seed();
+    const answerOpenQuestions = settleAnswer(older);
+    store.setState({ answerOpenQuestions });
+    mount();
+    const card = await openCard(ROUND);
+    await waitFor(() => expect(document.activeElement).toBe(card), WAIT);
+
+    press('2');
+    expect(answerOpenQuestions).not.toHaveBeenCalled();
+    letCardStand();
+    press('2');
+
+    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
+    await openCard(KEEP);
+  });
+
+  it('sends two ticked answers and your own words together', async () => {
+    seed();
+    const answerOpenQuestions = settleAnswer(older);
+    store.setState((state) => ({
+      answerOpenQuestions,
+      sessionOpenQuestions: {
+        ...state.sessionOpenQuestions,
+        [older.id]: (state.sessionOpenQuestions[older.id] ?? []).map((question) => ({
+          ...question,
+          selectMode: 'many' as const,
+        })),
+      },
+    }));
+    mount();
+    const card = await openCard(ROUND);
+    const send = within(card).getByRole<HTMLButtonElement>('button', { name: 'Answer' });
+    expect(send.disabled).toBe(true);
+
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'Only the total' }));
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'Each line' }));
+    fireEvent.change(within(card).getByRole('textbox', { name: 'Your own answer' }), {
+      target: { value: 'and say why' },
+    });
+    expect(answerOpenQuestions).not.toHaveBeenCalled();
+    fireEvent.click(send);
+
+    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
+    expect(answerOpenQuestions).toHaveBeenCalledWith(
+      older.id,
+      [expect.objectContaining({ answer: 'Only the total, Each line, and say why' })],
+      null,
+      expect.anything(),
+    );
+  });
+
+  it('sends your own words with Enter, without an answer picked before', async () => {
+    seed();
+    const answerOpenQuestions = settleAnswer(older);
+    store.setState({ answerOpenQuestions });
+    mount();
+    const card = await openCard(ROUND);
+    const [question] = store.getState().sessionOpenQuestions[older.id] ?? [];
+    if (question === undefined) {
+      throw new Error('the seed holds no question');
+    }
+    act(() => useOpenQuestions.getState().toggleSuggestion(question.id, 'Each line'));
+    const box = within(card).getByRole('textbox', { name: 'Your own answer' });
+    fireEvent.change(box, { target: { value: 'Neither, ask Northwind' } });
+
+    fireEvent.keyDown(box, { key: 'Enter' });
+
+    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
+    expect(answerOpenQuestions).toHaveBeenCalledWith(
+      older.id,
+      [expect.objectContaining({ answer: 'Neither, ask Northwind' })],
+      null,
+      expect.anything(),
+    );
+  });
+
+  it('keeps the card and says so when the question no longer waits, and moves on when you say', async () => {
+    seed();
+    mount();
+    const card = await openCard(ROUND);
+
+    answerElsewhere(older);
+
+    await within(card).findByText('This no longer waits for you.', undefined, WAIT);
+    within(card).getByText(ROUND);
+    expect(within(card).queryByRole('button', { name: 'Only the total' })).toBeNull();
+    expect(sentence()).toBe('Home. One thing waits for you.');
+    fireEvent.click(within(card).getByRole('button', { name: 'Next one' }));
+    await openCard(KEEP);
+  });
+
+  it('keeps the question in line when the answer could not be saved', async () => {
     seed();
     store.setState({
       answerOpenQuestions: vi.fn(async () => {
@@ -212,35 +442,60 @@ describe('HomePage', () => {
       }),
     });
     mount();
-    const card = await openCard('Round each line, or the total?');
+    const card = await openCard(ROUND);
 
-    fireEvent.keyDown(document.activeElement ?? document.body, { key: '1' });
-    fireEvent.click(within(card).getByRole('button', { name: /^Answer/ }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Only the total' }));
 
-    await waitFor(
-      () => expect(store.getState().answerOpenQuestions).toHaveBeenCalledTimes(1),
-      WAIT,
-    );
-    await openCard('Round each line, or the total?');
+    await openCard(KEEP);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous request' }));
+    const again = await openCard(ROUND);
+    await within(again).findByRole('button', { name: 'Only the total' }, WAIT);
   });
 
-  it('offers the start line when nothing waits', async () => {
+  it('walks from the sentence to the pager, the card and the box', async () => {
+    seed();
+    mount();
+    await openCard(ROUND);
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    door('wait for you').focus();
+
+    const seen: Array<string> = [];
+    for (let index = 0; index < 7; index += 1) {
+      await user.tab();
+      const active = document.activeElement;
+      seen.push(active?.getAttribute('aria-label') ?? active?.textContent ?? '');
+    }
+
+    expect(seen).toEqual([
+      'Previous request',
+      '1 of 2, show all requests',
+      'Next request',
+      `Open ${older.goal}, where it waits`,
+      'Only the total',
+      'Each line',
+      'Your own answer',
+    ]);
+  });
+
+  it('offers the start box when nothing waits', async () => {
     seedColumn({ store, sessions: [older], mounts: [[older, paymentsApi]] });
     mount();
 
     await waitFor(() => expect(sentence()).toBe('Home. Nothing needs you now.'), WAIT);
-    const block = screen.getByRole('region', { name: 'Start the next thing' });
-    within(block).getByRole('button', { name: 'Ask about the code in Chat' });
-    within(block).getByRole('button', { name: 'Start' });
+    within(screen.getByRole('region', { name: 'Start the next thing' })).getByRole('button', {
+      name: 'Start',
+    });
+    expect(screen.queryByRole('button', { name: 'Next request' })).toBeNull();
   });
 
   it('asks one question on the first day', async () => {
     seedColumn({ store, sessions: [] });
     mount();
 
-    await waitFor(() => expect(sentence()).toBe('Home. What should get done first?'), WAIT);
-    expect(screen.queryByRole('region', { name: 'At work' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Later today' })).toBeNull();
+    await waitFor(
+      () => expect(sentence()).toBe('Home. Nothing runs yet. What should get done first?'),
+      WAIT,
+    );
   });
 
   it('claims nothing while the workspace loads', () => {
@@ -249,6 +504,22 @@ describe('HomePage', () => {
 
     screen.getByRole('status', { name: 'Reading what waits for you' });
     expect(screen.queryByText(/Nothing needs/)).toBeNull();
+  });
+
+  it('says nothing of what waits while a session has no place yet, then counts it', async () => {
+    seedColumn({ store, sessions: [older], mounts: [[older, paymentsApi]] });
+    store.setState({ unplacedSessions: new Map([[older.id, 'building' as const]]) });
+    mount();
+
+    screen.getByRole('status', { name: 'Reading what waits for you' });
+    expect(screen.queryByText(/Nothing needs/)).toBeNull();
+    act(() => {
+      ask({ session: older, text: ROUND, createdAt: '2026-10-01' });
+      store.setState({ unplacedSessions: new Map() });
+    });
+
+    await openCard(ROUND);
+    expect(sentence()).toBe('Home. One thing waits for you.');
   });
 
   it('says what could not be read with a Retry, and shows it once it can', async () => {
@@ -260,9 +531,10 @@ describe('HomePage', () => {
     mount();
 
     await screen.findByText("What happened can't be read.", undefined, WAIT);
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Retry/ }));
 
-    await screen.findByRole('button', { name: 'Open the report Why webhooks were slow' }, WAIT);
+    fireEvent.click(await screen.findByRole('button', { name: 'done' }, WAIT));
+    screen.getByRole('button', { name: 'Open the report Why webhooks were slow' });
     expect(screen.queryByText("What happened can't be read.")).toBeNull();
   });
 
@@ -283,7 +555,8 @@ describe('HomePage', () => {
         <HomePage workspaceId={NORTHWIND} />
       </ToastProvider>,
     );
-    await screen.findByRole('button', { name: 'Open the report Report of Northwind' }, WAIT);
+    fireEvent.click(await screen.findByRole('button', { name: 'done' }, WAIT));
+    screen.getByRole('button', { name: 'Open the report Report of Northwind' });
 
     await act(async () => answerLate([reportOf({ title: 'Report of Harborline' })]));
 

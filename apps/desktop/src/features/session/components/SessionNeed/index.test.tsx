@@ -47,6 +47,7 @@ const request: TurnEvent = {
 };
 
 const onOpen = vi.fn();
+const onLeave = vi.fn();
 
 let store: StoryStore;
 
@@ -61,9 +62,11 @@ const show = ({ reason }: ShowParams) =>
         session={session}
         reason={reason}
         headline="Weekly dependency sweep"
-        head={() => null}
-        openLabel="Open the session"
+        isAway={false}
+        hasOther={false}
+        keysRef={{ current: null }}
         onOpen={onOpen}
+        onLeave={onLeave}
       />
     </ToastProvider>,
   );
@@ -142,10 +145,10 @@ describe('SessionNeed', () => {
   });
 
   it('keeps a door to the session when the reason has no card of its own', async () => {
-    show({ reason: 'pr-approved' });
+    show({ reason: 'unread-reply' });
 
-    screen.getByText('Weekly dependency sweep');
     fireEvent.click(await screen.findByRole('button', { name: 'Open the session' }, WAIT));
+    screen.getByText('Weekly dependency sweep');
 
     expect(onOpen).toHaveBeenCalledTimes(1);
   });

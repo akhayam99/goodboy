@@ -5,6 +5,7 @@ type Params = {
   readonly items: ReadonlyArray<NeedsYouItem>;
   readonly stagedIds: ReadonlyArray<string>;
   readonly reason: SessionAttentionReason;
+  readonly isRead: boolean;
 };
 
 const KIND_OF: Readonly<Partial<Record<SessionAttentionReason, NeedsYouItem['kind']>>> = {
@@ -13,12 +14,10 @@ const KIND_OF: Readonly<Partial<Record<SessionAttentionReason, NeedsYouItem['kin
   'browser-ask': 'browser',
 };
 
-export const firstNeedOf = ({ items, stagedIds, reason }: Params): NeedsYouItem | null => {
-  if (reason === 'pr-approved') {
-    return null;
-  }
+export const firstNeedOf = ({ items, stagedIds, reason, isRead }: Params): NeedsYouItem | null => {
   const open = items.filter(
     (item) => item.kind !== 'question' || !stagedIds.includes(item.question.id),
   );
-  return open.find((item) => item.kind === (KIND_OF[reason] ?? 'move')) ?? open[0] ?? null;
+  const wanted = open.find((item) => item.kind === (KIND_OF[reason] ?? 'move')) ?? null;
+  return wanted ?? (isRead ? (open[0] ?? null) : null);
 };

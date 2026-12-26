@@ -16,6 +16,7 @@ const itemOf = ({ id, reason, since }: ItemParams): WaitingItem => ({
   since,
   headline: id,
   title: id,
+  questionId: null,
 });
 
 describe('waitingOf', () => {

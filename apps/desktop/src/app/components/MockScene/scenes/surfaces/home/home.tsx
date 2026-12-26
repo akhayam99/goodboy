@@ -4,6 +4,8 @@ import { HomePlaceScene } from './HomePlaceScene';
 export const HOME_PLACE_SCENES = {
   'home-full': () => <HomePlaceScene theme="dark" day="full" />,
   'home-full-light': () => <HomePlaceScene theme="light" day="full" />,
+  'home-life': () => <HomePlaceScene theme="dark" day="life" />,
+  'home-life-light': () => <HomePlaceScene theme="light" day="life" />,
   'home-crowd': () => <HomePlaceScene theme="dark" day="crowd" />,
   'home-quiet': () => <HomePlaceScene theme="dark" day="quiet" />,
   'home-quiet-light': () => <HomePlaceScene theme="light" day="quiet" />,
