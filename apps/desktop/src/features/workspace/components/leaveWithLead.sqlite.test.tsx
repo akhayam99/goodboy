@@ -1,4 +1,8 @@
+// @vitest-environment happy-dom
+
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { AUTO_OWNER_LEASE_MS } from '@goodboy/core/auto';
 import {
   getAutoTree,
   getAutoTreeByRootAgent,
@@ -12,10 +16,12 @@ import {
   createLeadRuns,
   DELEGATE_TO_TWO,
   importWindowModules,
-} from '../test/leadRuns';
-import { stopWork } from './runtime/live-work/stopWork';
-import { clearedWorkspaceState } from './slices/workspaces/clearedWorkspaceState';
-import { summarizerQueues } from './slices/turn/turnHelpers';
+} from '../../../test/leadRuns';
+import { AppQuitSheet } from '../../../features/workspace/components/AppQuitSheet';
+import { WindowCloseSheet } from '../../../features/workspace/components/WindowCloseSheet';
+import { stopWork } from '../../../store/runtime/live-work/stopWork';
+import { clearedWorkspaceState } from '../../../store/slices/workspaces/clearedWorkspaceState';
+import { summarizerQueues } from '../../../store/slices/turn/turnHelpers';
 import {
   buildStoryWorkspace,
   connectedAnthropicState,
@@ -24,33 +30,61 @@ import {
   resetStoryStore,
   rowsOf,
   STORE_IMPORT_TIMEOUT_MS,
+  storySpies,
   storySqlite,
+  stubStoryInvoke,
   type StoryStore,
-} from './storyHarness';
+} from '../../../store/storyHarness';
 
-vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('./storyHarness')).tauriEventModuleMock(),
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../shared/lib/db', async () => (await import('./storyHarness')).sqliteDbLibModuleMock());
-vi.mock('../features/chat/turn', async () => (await import('./storyHarness')).turnModuleMock());
-vi.mock('../features/permissions/permissions', async () =>
-  (await import('./storyHarness')).permissionsModuleMock(),
+const page = vi.hoisted(() => ({
+  handlers: new Map<string, () => void>(),
+  destroy: vi.fn(async () => undefined),
+}));
+
+vi.mock('@tauri-apps/api/window', () => ({
+  getCurrentWindow: () => ({ destroy: page.destroy }),
+}));
+vi.mock('@tauri-apps/api/webviewWindow', () => ({
+  getCurrentWebviewWindow: () => ({
+    listen: async (event: string, handler: () => void) => {
+      page.handlers.set(event, handler);
+      return () => page.handlers.delete(event);
+    },
+  }),
+}));
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
-vi.mock('../features/providers/providers', async () =>
-  (await import('./storyHarness')).providersModuleMock(),
+vi.mock('../../../features/chat/turn', async () =>
+  (await import('../../../store/storyHarness')).turnModuleMock(),
 );
-vi.mock('../features/providers/routing', async () =>
-  (await import('./storyHarness')).routingModuleMock(),
+vi.mock('../../../features/permissions/permissions', async () =>
+  (await import('../../../store/storyHarness')).permissionsModuleMock(),
 );
-vi.mock('../features/budget/budget', async () =>
-  (await import('./storyHarness')).budgetModuleMock(),
+vi.mock('../../../features/providers/providers', async () =>
+  (await import('../../../store/storyHarness')).providersModuleMock(),
 );
-vi.mock('../features/worktree/worktree', async () =>
-  (await import('./storyHarness')).worktreeModuleMock(),
+vi.mock('../../../features/providers/routing', async () =>
+  (await import('../../../store/storyHarness')).routingModuleMock(),
 );
-vi.mock('../shared/lib/repo', async () => (await import('./storyHarness')).repoModuleMock());
-vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).plansModuleMock());
+vi.mock('../../../features/budget/budget', async () =>
+  (await import('../../../store/storyHarness')).budgetModuleMock(),
+);
+vi.mock('../../../features/worktree/worktree', async () =>
+  (await import('../../../store/storyHarness')).worktreeModuleMock(),
+);
+vi.mock('../../../shared/lib/repo', async () =>
+  (await import('../../../store/storyHarness')).repoModuleMock(),
+);
+vi.mock('../../../features/plans/plans', async () =>
+  (await import('../../../store/storyHarness')).plansModuleMock(),
+);
 
 const harborline = buildStoryWorkspace({
   id: nextWorkspaceId(),
@@ -69,14 +103,14 @@ const TICKS_TO_WAKE = 30;
 let runs = createLeadRuns();
 
 let useAppStore: StoryStore;
-let startAutoRuntime: typeof import('./runtime/auto/startAutoRuntime').startAutoRuntime;
+let startAutoRuntime: typeof import('../../../store/runtime/auto/startAutoRuntime').startAutoRuntime;
 let stopRuntime: () => void = () => undefined;
 let sessionId: SessionId;
 let leadId: AgentId;
 let treeId: AutoTreeId;
 
 const ticksPass = async (): Promise<void> => {
-  const { tauriDatabase } = await import('../shared/lib/db');
+  const { tauriDatabase } = await import('../../../shared/lib/db');
   const reads = vi.spyOn(tauriDatabase, 'select');
   await vi.waitFor(
     () =>
@@ -100,7 +134,7 @@ const startLeadWithTwoAgents = async (): Promise<void> => {
   });
   sessionId = session.id;
   const project = await attachLedgerCore({
-    harness: await import('./storyHarness'),
+    harness: await import('../../../store/storyHarness'),
     workspaceId: harborline.id,
     sessionId,
   });
@@ -123,6 +157,15 @@ const startLeadWithTwoAgents = async (): Promise<void> => {
   await vi.waitFor(async () => expect((await treeNow()).phase).toBe('waiting'), WAIT);
 };
 
+const holdLeaseElsewhere = () =>
+  storySqlite().execute(
+    "UPDATE auto_trees SET scheduler_owner = 'launch-before', owner_lease_expires_at = ?",
+    [Date.now() + AUTO_OWNER_LEASE_MS],
+  );
+
+const appCommands = (): ReadonlyArray<string> =>
+  storySpies.tauriInvoke.mock.calls.map(([command]) => String(command));
+
 const startAppAgain = async (): Promise<void> => {
   stopRuntime();
   useAppStore.setState({
@@ -141,7 +184,7 @@ const startAppAgain = async (): Promise<void> => {
 
 beforeAll(async () => {
   useAppStore = await importStore();
-  ({ startAutoRuntime } = await import('./runtime/auto/startAutoRuntime'));
+  ({ startAutoRuntime } = await import('../../../store/runtime/auto/startAutoRuntime'));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -248,6 +291,88 @@ describe('leaving while a Lead has two agents at work', () => {
     const prompt = runs.leadTurns().at(-1)?.prompt ?? '';
     expect(prompt).toContain('map the ledger export');
     expect(prompt).toContain('find why the export drifts');
+  });
+});
+
+describe('leaving while a Lead still belongs to a launch that is gone', () => {
+  const openAfterCrash = async (): Promise<void> => {
+    stopRuntime();
+    await holdLeaseElsewhere();
+    runs.endAll();
+    await vi.waitFor(
+      () => expect(storySpies.worktreeChangedFiles).toHaveBeenCalledTimes(runs.started.length),
+      WAIT,
+    );
+    await startAppAgain();
+  };
+
+  const expectLeadUntouched = async (): Promise<void> => {
+    expect(await treeNow()).toEqual({ phase: 'waiting', blockedReason: null });
+    expect(runs.leadTurns()).toHaveLength(1);
+  };
+
+  beforeEach(openAfterCrash);
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    page.handlers.clear();
+    page.destroy.mockClear();
+  });
+
+  it('switches the workspace', async () => {
+    await useAppStore.getState().setCurrentWorkspace({ id: northwind.id });
+
+    expect(useAppStore.getState().workspaceSwitchError).toBeNull();
+    expect(useAppStore.getState().currentWorkspaceId).toBe(northwind.id);
+    await expectLeadUntouched();
+  });
+
+  it('disconnects the workspace', async () => {
+    await useAppStore.getState().disconnectWorkspace(harborline.id);
+
+    expect(useAppStore.getState().workspaces.map(({ id }) => id)).toEqual([northwind.id]);
+    await expectLeadUntouched();
+  });
+
+  it('closes the window', async () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    render(<WindowCloseSheet initialAsk={{ count: 1, isStuck: false }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop 1 agent' }));
+
+    await vi.waitFor(() => expect(page.destroy).toHaveBeenCalledTimes(1), WAIT);
+    await expectLeadUntouched();
+  });
+
+  it('quits', async () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    stubStoryInvoke({ app_quit_stopped: null });
+    render(<AppQuitSheet />);
+    await vi.waitFor(() => expect(page.handlers.has('goodboy://quit-stop')).toBe(true), WAIT);
+
+    page.handlers.get('goodboy://quit-stop')?.();
+
+    await vi.waitFor(() => expect(appCommands()).toContain('app_quit_stopped'), WAIT);
+    await expectLeadUntouched();
+  });
+
+  it('archives its session', async () => {
+    await useAppStore.getState().archiveTask(sessionId);
+
+    expect(useAppStore.getState().sessions.map(({ id }) => id)).not.toContain(sessionId);
+  });
+
+  it('keeps the session when an agent of the Lead is alive in another window', async () => {
+    const [agent] = runs.started.filter(({ role }) => role !== 'auto');
+    runs.live.add(agent?.runId ?? '');
+
+    await expect(useAppStore.getState().archiveTask(sessionId)).rejects.toThrow(
+      /the session stays where it was/,
+    );
+
+    expect(useAppStore.getState().sessions.map(({ id }) => id)).toContain(sessionId);
+    runs.live.clear();
   });
 });
 

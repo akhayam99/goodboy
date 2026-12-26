@@ -126,6 +126,10 @@ with reason `leave` and scope `all`.
   no process, and marking it stopped would kill an ask the next load can
   still show. A wait whose process is alive is stopped, and archiving a
   session (scope `session`) stops the ask too.
+- A window stops only the Leads it runs. A Lead of another window is neither stopped nor
+  a reason to stay, and one whose launch is gone goes on when its workspace opens
+  again. A quit asks every window, so each stops its own. Archiving a session still
+  refuses while its Lead has a live run elsewhere (`hasLiveRun`).
 - `endedWaitingRunsOf` is the one read: a failed live list keeps nothing, so
   Stop never leaves a live agent.
 - `stopPlanOf` is the one list of what a stop reaches (agents, runs without an

@@ -135,6 +135,7 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
 };
 
 const SELECTS: ReadonlyArray<readonly [RegExp, unknown]> = [
+  [/FROM auto_trees/, []],
   [/FROM history_plans /, []],
   [/^SELECT value FROM workspace_values WHERE workspace_id = \? AND key = \?$/, []],
   [/FROM voice_(threads|history) /, []],

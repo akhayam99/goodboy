@@ -18,6 +18,7 @@ import {
 } from '@goodboy/db';
 import { retireAsks } from './asks/retireAsks';
 import { applyAutoBlock } from './applyAutoBlock';
+import { canSettleEnding } from './close/canSettleEnding';
 import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
 import { returnIdsOfRow } from './returns/returnIdsOfRow';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
@@ -34,7 +35,7 @@ export type SettleAutoTurnParams = Readonly<{
 
 export type SettleAutoTurnOutcome =
   | Readonly<{ kind: 'settled'; phase: AutoPhase }>
-  | Readonly<{ kind: 'dropped'; reason: 'no_tree' | 'stale' | 'stopping' }>;
+  | Readonly<{ kind: 'dropped'; reason: 'no_tree' | 'not_owner' | 'stale' | 'stopping' }>;
 
 const MAX_CAS_ATTEMPTS = 3;
 
@@ -273,6 +274,9 @@ export const settleAutoTurn = async ({
   ctx,
   ended,
 }: SettleAutoTurnParams): Promise<SettleAutoTurnOutcome> => {
+  if (!(await canSettleEnding({ ctx, treeId: ended.treeId }))) {
+    return { kind: 'dropped', reason: 'not_owner' };
+  }
   await reconcileTurnCost({ ctx, ended });
   const applied = await applyAutoBlock({ ctx, ended });
   const isRefused = applied.kind === 'refused';

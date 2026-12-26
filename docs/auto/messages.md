@@ -40,7 +40,8 @@ text; a resumed Lead reads the news only ([blocks.md](blocks.md#a-turn-is-news-a
 
 When another window still holds the lease of the tree, for up to 30 seconds after it let
 go of the workspace, the message is saved and goes out on the first tick that gets the
-lease (`waitingForLease` in `startAutoRuntime`).
+lease while a window shows its session. The tick reads such messages from the database
+(`listAutoTreesToRecover`), so they survive a reload.
 
 ## Answer while working
 

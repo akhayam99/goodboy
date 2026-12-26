@@ -96,8 +96,10 @@ The feature is always on: there is no gate, no setting and no context to read.
 Every window has a runtime (`startAutoRuntime`). It ticks every 15 seconds from its
 start (`AUTO_TICK_MS`) and drives the trees of the sessions that window has loaded,
 because a turn runs from the store of its window. The lease of a tree keeps two
-windows off it. A tree of a workspace no window shows is left as it is, and is
-recovered on the first tick after its workspace opens.
+windows off it: `settleAutoTurn` and `finishAttempt` take it first (`canSettleEnding`)
+and write nothing when another window has it, because that window follows the run.
+A tree of a workspace no window shows is left as it is. It is recovered when its
+workspace opens, by a tick of its own.
 
 ## Pages
 

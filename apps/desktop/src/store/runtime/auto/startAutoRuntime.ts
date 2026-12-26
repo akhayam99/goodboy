@@ -200,7 +200,6 @@ export const startAutoRuntime = async ({
         }),
       ),
   };
-  const waitingForLease = new Set<AutoTreeId>();
   registerAutoDrivePort({ port: ({ treeId }) => runtime.drive(treeId) });
   registerAutoChildTurnPort({
     port: async ({
@@ -286,9 +285,6 @@ export const startAutoRuntime = async ({
       if (outcome.kind !== 'queued') {
         return 'lost';
       }
-      if (!(await runtime.ctx.scheduler.claim({ treeId: turn.treeId }))) {
-        waitingForLease.add(turn.treeId);
-      }
       onQueued?.({
         rowId: outcome.rowId,
         ...(outcome.isRepeat === true && { isRepeat: true }),
@@ -316,14 +312,6 @@ export const startAutoRuntime = async ({
       recovered.add(tree.id);
     }
   };
-  const driveWaiting = async (): Promise<void> => {
-    for (const treeId of [...waitingForLease]) {
-      if (await runtime.ctx.scheduler.claim({ treeId })) {
-        waitingForLease.delete(treeId);
-        await runtime.drive(treeId);
-      }
-    }
-  };
   const sweepPushes = createPushSweep({
     ctx: runtime.ctx,
     onError: ({ error }: PushSweepErrorParams) => {
@@ -341,7 +329,6 @@ export const startAutoRuntime = async ({
     await startAutoTrees({ ctx: runtime.ctx, isSessionHere, ...treeCaps });
     const trees = await listAutoTreesToRecover({ db });
     await Promise.all(trees.map((tree) => tickTree(tree)));
-    await driveWaiting();
   };
   let isTicking = false;
   const run = (): void => {
@@ -362,9 +349,15 @@ export const startAutoRuntime = async ({
       });
   };
   run();
+  const stopFollowingBoard = useAppStore.subscribe((now, before) => {
+    if (now.boardReady && !before.boardReady) {
+      run();
+    }
+  });
   const stopPoll = startPoll({ run, everyMs: tickMs, gate: 'always', isImmediate: false });
   return () => {
     stopPoll();
+    stopFollowingBoard();
     unregister();
   };
 };

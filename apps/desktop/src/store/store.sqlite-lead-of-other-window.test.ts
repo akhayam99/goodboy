@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AUTO_OWNER_LEASE_MS } from '@goodboy/core/auto';
 import { getAutoTreeByRootAgent, insertWorkspace } from '@goodboy/db';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import type { AgentId, SessionId, WorkspaceId } from '@goodboy/types';
@@ -10,6 +11,7 @@ import {
   importWindowModules,
   type WindowModules,
 } from '../test/leadRuns';
+import type { stopWork } from './runtime/live-work/stopWork';
 import { clearedWorkspaceState } from './slices/workspaces/clearedWorkspaceState';
 import {
   buildStoryProject,
@@ -59,6 +61,7 @@ const northwind = buildStoryWorkspace({
 const WAIT = { timeout: 8_000 };
 const TICK_MS = 10;
 const TICKS_TO_WAKE = 30;
+const NO_TICK_MS = 600_000;
 
 type Handler = (payload: unknown) => void;
 
@@ -82,10 +85,15 @@ const memoryBus = (): AutoBridgeBus => {
   };
 };
 
+type StartParams = {
+  readonly tickMs: number;
+};
+
 type AppWindow = Readonly<{
   store: StoryStore;
-  start: () => Promise<void>;
+  start: (params?: StartParams) => Promise<void>;
   stop: () => void;
+  leaveEverything: () => ReturnType<typeof stopWork>;
 }>;
 
 type ImportParams = {
@@ -105,13 +113,16 @@ const windowOf = async ({ name }: ImportParams): Promise<AppWindow> => {
   const { importStore } = await import('./storyHarness');
   const store = await importStore();
   const { startAutoRuntime } = await import('./runtime/auto/startAutoRuntime');
+  const { stopWork: stopWorkHere } = await import('./runtime/live-work/stopWork');
   let stop: () => void = () => undefined;
   return {
     store,
-    start: async () => {
+    leaveEverything: () =>
+      stopWorkHere({ getState: store.getState, scope: { kind: 'all' }, reason: 'leave' }),
+    start: async ({ tickMs } = { tickMs: TICK_MS }) => {
       stop = await startAutoRuntime({
         isEnabled: true,
-        tickMs: TICK_MS,
+        tickMs,
         bus,
         isMain: name === 'main',
       });
@@ -189,6 +200,52 @@ const askAndDelegate = async ({ window }: { readonly window: AppWindow }): Promi
   runs.endRun({ runId: runs.leadTurns()[0]?.runId ?? '', text: DELEGATE_TO_TWO });
   await vi.waitFor(() => expect(runs.started).toHaveLength(3), WAIT);
   await vi.waitFor(async () => expect((await treeNow()).phase).toBe('waiting'), WAIT);
+};
+
+const leadAnswers = async ({ window }: { readonly window: AppWindow }): Promise<void> => {
+  await writeToLead({ window });
+  await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(1), WAIT);
+  runs.endRun({
+    runId: runs.leadTurns()[0]?.runId ?? '',
+    text: 'The export drifts by one cent.',
+  });
+  await vi.waitFor(async () => expect((await treeNow()).phase).toBe('answering'), WAIT);
+  await vi.waitFor(
+    () => expect(window.store.getState().agentTurnState[leadId]?.kind).toBe('idle'),
+    WAIT,
+  );
+};
+
+const holdLeaseElsewhere = () =>
+  storySqlite().execute(
+    "UPDATE auto_trees SET scheduler_owner = 'window-before', owner_lease_expires_at = ?",
+    [Date.now() + AUTO_OWNER_LEASE_MS],
+  );
+
+const lapseLease = () => storySqlite().execute('UPDATE auto_trees SET owner_lease_expires_at = 0');
+
+const leaseOwner = async (): Promise<string | null | undefined> =>
+  (await getAutoTreeByRootAgent({ db: storySqlite(), rootAgentId: leadId }))?.schedulerOwner;
+
+const secondTakesOver = async (): Promise<void> => {
+  const owner = await leaseOwner();
+  await lapseLease();
+  await second.start();
+  await vi.waitFor(async () => expect(await leaseOwner()).not.toBe(owner), WAIT);
+  await ticksPass();
+};
+
+const endAgents = (): void => {
+  for (const { runId, role, prompt } of [...runs.started]) {
+    if (role !== 'auto') {
+      const stepId = /step-done id=\\?"([^"\\]+)/.exec(prompt)?.[1] ?? '';
+      const found = 'The rounding is in ledger.ts:42.';
+      runs.endRun({
+        runId,
+        text: `<<outcome>>${found}<</outcome>>\n${found}\n<<step-done id="${stepId}">>`,
+      });
+    }
+  }
 };
 
 const crash = async (): Promise<void> => {
@@ -289,23 +346,11 @@ describe('a Lead in a second window, while the main window shows another workspa
     await main.start();
     await second.start();
     await makeLeadIn({ window: second });
-    await writeToLead({ window: second });
-    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(1), WAIT);
-    runs.endRun({
-      runId: runs.leadTurns()[0]?.runId ?? '',
-      text: 'The export drifts by one cent.',
-    });
-    await vi.waitFor(async () => expect((await treeNow()).phase).toBe('answering'), WAIT);
-    await vi.waitFor(
-      () => expect(second.store.getState().agentTurnState[leadId]?.kind).toBe('idle'),
-      WAIT,
-    );
-    await storySqlite().execute(
-      "UPDATE auto_trees SET scheduler_owner = 'window-before', owner_lease_expires_at = ?",
-      [Date.now() + 500],
-    );
+    await leadAnswers({ window: second });
+    await holdLeaseElsewhere();
 
     await writeToLead({ window: second });
+    await lapseLease();
 
     await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(2), WAIT);
     await ticksPass();
@@ -327,6 +372,144 @@ describe('a Lead in a second window, while the main window shows another workspa
   });
 });
 
+describe('a message for a Lead whose lease another launch still holds', () => {
+  const messageWaits = async (): Promise<void> => {
+    await main.start();
+    await showWorkspace({ window: main, workspaceId: harborline.id });
+    await makeLeadIn({ window: main });
+    await leadAnswers({ window: main });
+    await holdLeaseElsewhere();
+    await writeToLead({ window: main });
+  };
+
+  it('stays put after the person left, and goes out once when they come back', async () => {
+    await messageWaits();
+    await main.store.getState().setCurrentWorkspace({ id: northwind.id });
+    await lapseLease();
+    await ticksPass();
+
+    expect(await treeNow()).toEqual({ phase: 'answering', blockedReason: null });
+    expect(await leaseOwner()).toBe('window-before');
+    expect(runs.leadTurns()).toHaveLength(1);
+
+    await main.store.getState().setCurrentWorkspace({ id: harborline.id });
+
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(2), WAIT);
+    await ticksPass();
+    expect(runs.leadTurns()).toHaveLength(2);
+  });
+
+  it('goes out once after a reload of the window', async () => {
+    await messageWaits();
+    main.stop();
+    await lapseLease();
+
+    await main.start();
+
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(2), WAIT);
+    await ticksPass();
+    expect(runs.leadTurns()).toHaveLength(2);
+  });
+});
+
+describe('one workspace in two windows, when the second takes over a sleeping first', () => {
+  beforeEach(async () => {
+    await showWorkspace({ window: main, workspaceId: harborline.id });
+    await main.start({ tickMs: NO_TICK_MS });
+    await makeLeadIn({ window: main });
+    await showWorkspace({ window: second, workspaceId: harborline.id });
+  });
+
+  it('starts the agents of a Lead turn once, with no refusal and no second turn', async () => {
+    await writeToLead({ window: main });
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(1), WAIT);
+    await secondTakesOver();
+
+    runs.endRun({ runId: runs.leadTurns()[0]?.runId ?? '', text: DELEGATE_TO_TWO });
+
+    await vi.waitFor(() => expect(runs.started).toHaveLength(3), WAIT);
+    await vi.waitFor(async () => expect((await treeNow()).phase).toBe('waiting'), WAIT);
+    await ticksPass();
+    expect(runs.started.map(({ role }) => role).sort()).toEqual(['auto', 'investigator', 'scout']);
+    expect(await treeNow()).toEqual({ phase: 'waiting', blockedReason: null });
+  });
+
+  it('wakes the Lead once when its two agents end', async () => {
+    await askAndDelegate({ window: main });
+    await secondTakesOver();
+
+    endAgents();
+
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(2), WAIT);
+    await ticksPass();
+    expect(runs.leadTurns()).toHaveLength(2);
+    expect(runs.started).toHaveLength(4);
+  });
+});
+
+describe('one workspace in two windows, while the second runs its Lead', () => {
+  beforeEach(async () => {
+    await main.start();
+    await second.start();
+    await makeLeadIn({ window: second });
+    await askAndDelegate({ window: second });
+    await showWorkspace({ window: main, workspaceId: harborline.id });
+  });
+
+  const expectLeadAtWork = async (): Promise<void> => {
+    await ticksPass();
+    expect(await treeNow()).toEqual({ phase: 'waiting', blockedReason: null });
+    expect(runs.live.size).toBe(2);
+    expect(runs.leadTurns()).toHaveLength(1);
+  };
+
+  it('lets the first show another workspace, and the Lead goes on', async () => {
+    await main.store.getState().setCurrentWorkspace({ id: northwind.id });
+
+    expect(main.store.getState().workspaceSwitchError).toBeNull();
+    expect(main.store.getState().currentWorkspaceId).toBe(northwind.id);
+    await expectLeadAtWork();
+  });
+
+  it('lets the first disconnect the workspace, and stops nothing', async () => {
+    await main.store.getState().disconnectWorkspace(harborline.id);
+
+    expect(main.store.getState().currentWorkspaceId).not.toBe(harborline.id);
+    await expectLeadAtWork();
+  });
+
+  it('lets the first close, and stops nothing', async () => {
+    expect((await main.leaveEverything()).stillRunning).toBe(0);
+
+    await expectLeadAtWork();
+  });
+
+  it('stops the Lead when the whole app quits', async () => {
+    const answers = await Promise.all([main.leaveEverything(), second.leaveEverything()]);
+
+    expect(answers.map(({ stillRunning }) => stillRunning)).toEqual([0, 0]);
+    expect(await treeNow()).toEqual({ phase: 'stopped', blockedReason: null });
+    expect(runs.live.size).toBe(0);
+  });
+});
+
+describe('one window that slept past its own lease', () => {
+  it('starts the agents of a Lead turn that ended before the first tick, once', async () => {
+    await showWorkspace({ window: main, workspaceId: harborline.id });
+    await main.start({ tickMs: NO_TICK_MS });
+    await makeLeadIn({ window: main });
+    await writeToLead({ window: main });
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(1), WAIT);
+    await lapseLease();
+
+    runs.endRun({ runId: runs.leadTurns()[0]?.runId ?? '', text: DELEGATE_TO_TWO });
+
+    await vi.waitFor(() => expect(runs.started).toHaveLength(3), WAIT);
+    await vi.waitFor(async () => expect((await treeNow()).phase).toBe('waiting'), WAIT);
+    expect(runs.started.map(({ role }) => role).sort()).toEqual(['auto', 'investigator', 'scout']);
+  });
+});
+
 describe('a Lead of a workspace no window shows, cut by a crash', () => {
   it('waits untouched until its workspace is opened, then picks its work up once', async () => {
     await main.start();
@@ -345,5 +528,19 @@ describe('a Lead of a workspace no window shows, cut by a crash', () => {
     await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(2), WAIT);
     await ticksPass();
     expect(runs.leadTurns()).toHaveLength(2);
+  });
+
+  it('goes on when its workspace opens, before the next tick', async () => {
+    await main.start();
+    await showWorkspace({ window: main, workspaceId: harborline.id });
+    await makeLeadIn({ window: main });
+    await askAndDelegate({ window: main });
+    await crash();
+    main.store.setState({ ...clearedWorkspaceState(), currentWorkspaceId: null });
+    await main.start({ tickMs: NO_TICK_MS });
+
+    await showWorkspace({ window: main, workspaceId: harborline.id });
+
+    await vi.waitFor(() => expect(runs.leadTurns()).toHaveLength(2), WAIT);
   });
 });
