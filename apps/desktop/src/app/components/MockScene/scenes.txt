@@ -526,6 +526,7 @@ hero-desk
 hero-desk-glass
 home-busy
 home-busy-light
+home-every-card
 home-next-up
 home-next-up-light
 home-place

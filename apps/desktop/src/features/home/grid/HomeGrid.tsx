@@ -42,7 +42,11 @@ export const HomeGrid = ({ ids, sizes = {}, editing, render }: Props) => {
     onCommit: editing?.onResize ?? NO_OP,
   });
   const preview = resize.preview;
-  useGridFlip({ gridRef: ref, skipId: reorder.via === 'pointer' ? reorder.activeId : null });
+  useGridFlip({
+    gridRef: ref,
+    skipId: reorder.via === 'pointer' ? reorder.activeId : null,
+    isEnabled: editing !== undefined,
+  });
   const requests: ReadonlyArray<WidgetRequest> = reorder.liveIds.map((id) => ({
     id,
     size: preview?.id === id ? preview.size : (sizes[id] ?? HOME_WIDGETS[id].defaultSize),
@@ -73,7 +77,10 @@ export const HomeGrid = ({ ids, sizes = {}, editing, render }: Props) => {
             <div
               key={widget.id}
               data-home-cell={widget.id}
-              className="relative flex min-h-0 min-w-0 flex-col"
+              className={cn(
+                'relative flex min-w-0 flex-col',
+                editing === undefined && 'self-start',
+              )}
               style={{
                 gridColumn: `${widget.col + 1} / span ${widget.cols}`,
                 gridRow: `${widget.row + 1} / span ${widget.rows}`,
