@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, FormActions, formatError, formatUsd, Input, SectionHeader } from '@goodboy/ui';
 import { parseSpendLimit } from '../../parseSpendLimit';
 import { undoable } from '../../../../shared/utils/undoable';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 export type SaveLimitParams = {
   readonly capUsd: number;
@@ -169,10 +170,10 @@ export const CapEditor = ({
         >
           {currentCapUsd === null ? null : (
             <Button
+              intent={actionIntentOf({ verb: 'remove limit' })}
               variant="ghost"
               size="sm"
               isBusy={isBusy}
-              className="text-muted-foreground"
               onClick={() => void remove()}
             >
               Remove limit
