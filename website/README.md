@@ -176,13 +176,11 @@ is too long.
 - `/`, the landing page, from `website/index.html` and `website/src/pages/home/HomePage.tsx`.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero, Problem, Rings,
   Story, Models, Levels, Day, Local, AdeIntro, Faq, Install, Footer. The page follows one task. The hero
-  holds `run/LiveRun.tsx`, a run drawn in HTML that the visitor can play: a Scout finds the cause, the plan waits for a click
-  (or six seconds), three agents work, and the branch ends in a pull request. `useLiveRun` moves it from one phase to the next
-  (`RunPhase.ts`, `RUN_HOLDS.ts`), only while it is on screen, and it stops at the finished branch. With reduced motion it starts there.
+  shows the app at work over the first light. It has no demo link: that one sits in Install.
   Problem says why the app exists, in words that light up as you scroll. Rings orbit the coding agents on the outer
   ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
   off screen and `prefers-reduced-motion` stops them. Story is `id="tour"`, which `SITE.howItWorks` points at: four `Chapter`s, from the
-  issue to the merge, and the ten agents with what each may change (`TEAM_ROLES.ts`). Agents of one task share its branch, so no line may say that each agent
+  issue to the merge, each at a later hour of the day, and `Roles`, the ten agents with what each may change (`TEAM_ROLES.ts`). Agents of one task share its branch, so no line may say that each agent
   has its own worktree. Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
   `docs/features/start.md` and the root README. Models keeps the second download button, Day shows five more parts of the app
   (a swipe row on a phone) and Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.

@@ -94,7 +94,7 @@
 
 @media (min-width: 760px) {
   .ftShot .shot {
-    width: min(100%, 540px * var(--ratio));
+    width: min(100%, 460px * var(--ratio));
   }
 
   .ftHead {
@@ -108,7 +108,7 @@
   }
 
   .ftFoot {
-    padding-bottom: 136px;
+    padding-bottom: 112px;
   }
 }
 
