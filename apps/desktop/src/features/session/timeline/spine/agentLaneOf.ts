@@ -82,6 +82,7 @@ const outputEventOf = ({ runId, output }: OutputParams): SpineEvent => {
       parts: [{ kind: 'text', text: `Explained: ${output.item.title}` }],
       open: { kind: 'entry', entry: output },
       openLabel: 'Open in Context',
+      result: 'learning',
     });
   }
   const kind = output.kind === 'plan' ? 'plan' : output.artifact.kind;
@@ -93,6 +94,7 @@ const outputEventOf = ({ runId, output }: OutputParams): SpineEvent => {
     parts: [{ kind: 'text', text: `${ARTIFACT_KIND_MARKER_LABEL[kind]} created: ${title}` }],
     open: { kind: 'entry', entry: output },
     openLabel: `Open ${ARTIFACT_KIND_MARKER_LABEL[kind].toLowerCase()}`,
+    result: kind,
   });
 };
 

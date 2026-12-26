@@ -7,9 +7,9 @@ pub mod cleanup;
 pub mod other_tools;
 
 use crate::worktree::{
-    canonical_path, contained_worktrees_parent, folder_verdict, git, in_progress_operation,
-    local_only_commit_count, parse_porcelain, parse_working_tree, FolderVerdict, GitWorkingTree,
-    RunGit, WorktreeError, WorktreeRemovalReason,
+    canonical_path, contained_worktrees_parent, folder_verdict, git, ignored_files_at_risk_with,
+    in_progress_operation, local_only_commit_count, parse_porcelain, parse_working_tree,
+    FolderVerdict, GitWorkingTree, RunGit, WorktreeError, WorktreeRemovalReason,
 };
 
 #[derive(Debug, Deserialize)]
@@ -30,6 +30,8 @@ pub struct WorktreeFolderFacts {
     pub local_only_commits: Option<u32>,
     pub changed_files: u32,
     pub changed_sample: Option<String>,
+    pub ignored_files: u32,
+    pub ignored_sample: Option<String>,
     pub reasons: Vec<WorktreeRemovalReason>,
     pub verdict: FolderVerdict,
 }
@@ -55,6 +57,8 @@ fn empty_facts(
         local_only_commits: None,
         changed_files: 0,
         changed_sample: None,
+        ignored_files: 0,
+        ignored_sample: None,
         verdict: folder_verdict(&reasons, 0, false),
         reasons,
     }
@@ -175,6 +179,13 @@ pub(crate) fn folder_facts_with(
     };
     let (changed_files, changed_sample, status_reasons) = status_facts(&folder, run_git);
     reasons.extend(status_reasons);
+    let ignored = ignored_files_at_risk_with(&folder, run_git);
+    match &ignored {
+        Some(found) if found.count == 0 => {}
+        Some(_) => reasons.push(WorktreeRemovalReason::IgnoredFiles),
+        None if reasons.contains(&WorktreeRemovalReason::StatusUnavailable) => {}
+        None => reasons.push(WorktreeRemovalReason::StatusUnavailable),
+    }
     WorktreeFolderFacts {
         path: path.to_string(),
         exists: true,
@@ -184,6 +195,8 @@ pub(crate) fn folder_facts_with(
         local_only_commits: local_only(&folder),
         changed_files,
         changed_sample,
+        ignored_files: ignored.as_ref().map_or(0, |found| found.count),
+        ignored_sample: ignored.and_then(|found| found.samples.into_iter().next()),
         verdict: folder_verdict(&reasons, changed_files, true),
         reasons,
     }
@@ -451,6 +464,52 @@ mod tests {
         assert!(found
             .reasons
             .contains(&WorktreeRemovalReason::UntrackedFiles));
+    }
+
+    #[test]
+    fn a_folder_with_an_ignored_file_of_its_own_is_not_safe_and_names_it() {
+        let root = init_repo("facts-ignored");
+        let folder = add_goodboy_worktree(&root, "fx-sandbox");
+        std::fs::write(root.join(".git").join("info").join("exclude"), ".env*\n").unwrap();
+        std::fs::write(folder.join(".env.local"), "TOKEN=1\n").unwrap();
+
+        let found = facts(&root, &folder, false);
+
+        assert_eq!(found.changed_files, 0);
+        assert_eq!(found.ignored_files, 1);
+        assert_eq!(found.ignored_sample.as_deref(), Some(".env.local"));
+        assert_eq!(found.reasons, vec![WorktreeRemovalReason::IgnoredFiles]);
+        assert_eq!(found.verdict, FolderVerdict::Dirty);
+    }
+
+    #[test]
+    fn a_folder_whose_ignored_files_cannot_be_read_is_not_safe() {
+        let root = init_repo("facts-ignored-unread");
+        let folder = add_goodboy_worktree(&root, "rate-limits");
+        let mut run_git = |cwd: &Path, args: &[&str]| {
+            if args.contains(&"--ignored") {
+                return Err(crate::worktree::WorktreeError::Git {
+                    message: "index file corrupt".to_string(),
+                });
+            }
+            git(cwd, args)
+        };
+        let registered = registered_worktrees(&root, &mut run_git);
+
+        let found = folder_facts_with(
+            &root,
+            folder.to_str().unwrap(),
+            &registered,
+            &mut run_git,
+            &mut |_| false,
+            &mut |_| Some(0),
+        );
+
+        assert_eq!(
+            found.reasons,
+            vec![WorktreeRemovalReason::StatusUnavailable]
+        );
+        assert_ne!(found.verdict, FolderVerdict::Safe);
     }
 
     #[test]

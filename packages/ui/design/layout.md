@@ -371,9 +371,9 @@ Artifacts exempted by `DESIGN.md`, including the text of an open question, never
 
 **One card action grammar.** Two fixed slots. Navigation sits top right and is
 always visible. Lifecycle and destructive actions sit bottom right, visible at
-rest. A Board card says its state once, with the dot of its line about now: the quick
-action stays `muted-foreground` at rest and takes its tone only on hover, and a pull
-request number is quiet in every state. `CardAction` has no resting tint unless
+rest. A Board card says what happens now with one dot: the quick action stays
+`muted-foreground` at rest and takes its tone only on hover. A pull request number is
+quiet, and the icon beside it has the colour of its state. `CardAction` has no resting tint unless
 a caller passes `highlighted` for a state of its own (an inspected or armed row). The
 warning line paints with `warning-mark` (the same amber as `warning` in dark, a
 lighter amber in light), because the text amber reads brick red as a line. Icon actions use the shared `Tooltip`, never the native `title`. No action

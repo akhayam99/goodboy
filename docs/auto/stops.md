@@ -2,7 +2,7 @@
 
 > **Read this when** you change a guard that blocks or pauses a Lead tree,
 > Retry, the caps on returns, how many children run at once, the idle clock of
-> a child, or deleting the root agent. **Not for** the spend limit itself
+> a child, or deleting the root agent or the session. **Not for** the spend limit itself
 > ([limits.md](limits.md)) or how a returned child is decided
 > ([returns.md](returns.md)).
 
@@ -202,10 +202,32 @@ succeeded.
   `useAutoTreeViews`), so a tree left on a deleted or moved agent raises no
   card, line or count.
 
-A tree whose session was deleted ends stopped the next time a delivery looks at
-it (`closeOrphanTree`): its reason reads "This task was deleted, so its Lead is
-closed." and holds no id, and no turn starts.
-
 A child whose agent is gone is not stuck (`isAutoChildStuck`). A child accepted
 and not started has no agent yet and still counts, and so does one whose agent
 could not be created (`agent_not_created`): its failure and retry card stay.
+
+## Deleting the session
+
+`deleteTask` stops everything before it touches a folder or a row
+(`stopSessionForDelete`): first each tree of the session, with the same stop as
+above, so no child in the queue starts in the meantime, then every other agent
+at work (`stopWork`, [spawn.md](../turns/spawn.md#leaving-everything)). Last come
+the runs stored on its agents that are still live but not known to this window,
+such as one another window started (`stopStoredRuns`). Live runs that cannot be
+read count as running.
+
+- If a tree or an agent does not stop, the delete fails with the reason and the
+  session stays with its folders. Deleting again resumes the stop.
+- A message on its way when the session is deleted never starts its agent.
+  `sendTurn` reads `isSessionDeleted` right before the process starts and again
+  once it has started, and the delete looks for live runs once more after its
+  write. A run that still does not stop raises a warning.
+- A tree still open after its session is gone, for example deleted from another
+  window, is closed on the next pass or at the next start, before a child or a
+  turn starts (`closeIfSessionGone`). Its reason reads "This task was deleted, so
+  its Lead is closed." and holds no id. An agent that does not stop is stopped
+  again on each pass.
+- A session is gone when its row has `deleted_at` or is missing. The delete is
+  soft, so a check for the row alone never sees it
+  ([database.md](../traps/database.md#impact-counts-deleted-sessions-on-purpose)).
+  `getSessionById` does not return a deleted session.

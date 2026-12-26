@@ -28,23 +28,31 @@ export const ContextMenu = ({ label, point, entries, onClose }: Props) => {
     if (node === null) {
       return;
     }
-    setPlaced(
-      placeFloating({
-        anchor: {
-          top: point.y,
-          bottom: point.y,
-          left: point.x,
-          right: point.x,
-          width: 0,
-          height: 0,
-        },
-        tip: { width: node.offsetWidth, height: node.offsetHeight },
-        side: 'right',
-        gap: 0,
-        edge: SHELL_GUTTER_PX,
-        alignment: 'start',
-      }),
-    );
+    const place = () =>
+      setPlaced(
+        placeFloating({
+          anchor: {
+            top: point.y,
+            bottom: point.y,
+            left: point.x,
+            right: point.x,
+            width: 0,
+            height: 0,
+          },
+          tip: { width: node.offsetWidth, height: node.offsetHeight },
+          side: 'right',
+          gap: 0,
+          edge: SHELL_GUTTER_PX,
+          alignment: 'start',
+        }),
+      );
+    place();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(place);
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [point, entries.length]);
 
   useEffect(() => {
@@ -76,6 +84,7 @@ export const ContextMenu = ({ label, point, entries, onClose }: Props) => {
     <div
       ref={menuRef}
       data-context-menu
+      data-floating-layer=""
       data-menu-portal
       onContextMenu={(event) => event.preventDefault()}
       style={{

@@ -118,6 +118,10 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
             </>
           ),
           project: fact.projectName,
+          files:
+            stat === undefined || stat.files === null || stat.files === 0
+              ? null
+              : countNoun({ count: stat.files, one: 'file' }),
           runs:
             runsText === null ? null : (
               <span className="group-focus-within/row:invisible group-hover/row:invisible">
@@ -156,9 +160,14 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
                     to: branchTabPlaceOf({ sessionId, mountId: fact.mountId, tab: 'files' }),
                   })
                 }
-                className="font-normal tabular-nums text-faint-foreground"
+                className="grid grid-cols-[minmax(0,1fr)_44px] gap-tight font-normal tabular-nums"
               >
-                {`+${stat.additions} -${stat.deletions}`}
+                <span className="text-right text-success">
+                  {stat.additions === 0 ? null : `+${stat.additions}`}
+                </span>
+                <span className="text-right text-danger">
+                  {stat.deletions === 0 ? null : `-${stat.deletions}`}
+                </span>
               </Button>
             ) : null,
         },

@@ -49,7 +49,7 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const RECENT_ROWS = 3;
+const TRAIL_ROWS = 8;
 
 const settle = async () => {
   for (let round = 0; round < 3; round += 1) {
@@ -87,10 +87,10 @@ describe('the overview of a session with 171 agents', () => {
       );
     });
     await settle();
-    const rows = document.querySelectorAll('[data-overview-recent] > *').length;
+    const rows = document.querySelectorAll('[data-overview-recent] [data-trail-row]').length;
     expect(firstFrameRows).toBe(0);
     expect(commits).toBeLessThanOrEqual(OPEN_COMMIT_BUDGET);
-    expect(rows).toBe(RECENT_ROWS);
+    expect(rows).toBe(TRAIL_ROWS);
     expect(storySpies.tauriInvoke.mock.calls.length).toBeLessThanOrEqual(OPEN_IPC_BUDGET);
   });
 });

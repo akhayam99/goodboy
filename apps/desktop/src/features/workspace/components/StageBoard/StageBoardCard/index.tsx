@@ -24,6 +24,10 @@ import { CardMetaLine } from '../../../../../shared/components/BoardCard/CardMet
 import { CardNowLine } from '../../../../../shared/components/BoardCard/CardNowLine';
 import { CardNowWords } from '../../../../../shared/components/BoardCard/CardNowWords';
 import { SessionSignal } from '../SessionSignal';
+import { CardWorkers } from '../CardWorkers';
+import { CardFactsLine } from '../CardFactsLine';
+import { CardRequestsButton } from '../CardRequestsButton';
+import { useCardFacts } from '../useCardFacts';
 import { useCardStory } from '../useCardStory';
 
 type CardSelectionEvent = Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey' | 'altKey'>;
@@ -72,11 +76,16 @@ export const StageBoardCard = memo(function StageBoardCard({
     isArchived,
   });
   const paneDragStart = useCardPaneDrag({ id, title: plainTitle, isArchived });
-  const { projects, requests, line } = useCardStory({
+  const { projects, requests, line, providers } = useCardStory({
     session,
     info: summary.info,
     isArchived,
     nav,
+  });
+  const facts = useCardFacts({
+    sessionId: id,
+    isShown: !isRow,
+    isFailureSaid: line?.isAboutChecks === true,
   });
   const isHappening = line !== null && line.tone !== null;
   const anchorKey = `board:${id}`;
@@ -105,9 +114,7 @@ export const StageBoardCard = memo(function StageBoardCard({
   });
   const requestsNode =
     requests === null ? null : (
-      <SessionSignal label={requests.label} onPress={() => nav.openPullRequest(session)}>
-        {requests.numbers}
-      </SessionSignal>
+      <CardRequestsButton requests={requests} onOpen={() => nav.openPullRequest(session)} />
     );
 
   const selectFromEvent = (event: CardSelectionEvent): boolean => {
@@ -218,11 +225,13 @@ export const StageBoardCard = memo(function StageBoardCard({
               age={isHappening ? '' : summary.age}
             />
           }
+          facts={<CardFactsLine facts={facts} />}
           now={
             line === null ? null : (
               <CardNowLine
                 tone={line.tone}
                 isLive={line.isLive}
+                lead={line.isLive ? <CardWorkers providers={providers} /> : null}
                 side={line.side === null ? null : actionNode}
               >
                 {line.press === null ? (

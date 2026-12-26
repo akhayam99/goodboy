@@ -11,7 +11,7 @@ type Props = {
 export const BrowserSignInNotice = ({ model, entries }: Props) => {
   const notice = useSignInNotice({
     sessionId: model.sessionId,
-    siteHost: model.siteHost,
+    pageUrl: model.pageUrl,
     entries,
   });
   if (!notice.isShown) {

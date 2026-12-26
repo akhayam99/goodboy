@@ -55,6 +55,7 @@ pub enum WorktreeRemovalReason {
     StagedChanges,
     UnstagedChanges,
     UntrackedFiles,
+    IgnoredFiles,
     UnmergedConflicts,
     OperationInProgress,
     WriterLeaseHeld,

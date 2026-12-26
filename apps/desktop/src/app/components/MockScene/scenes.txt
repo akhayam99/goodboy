@@ -139,6 +139,7 @@ auto-push-results
 b-monitoring-busy
 board
 board-delete-confirm
+board-facts
 board-load-crowd
 board-load-none
 board-load-one
@@ -527,6 +528,7 @@ hero-desk
 hero-desk-glass
 home-busy
 home-busy-light
+home-every-card
 home-next-up
 home-next-up-light
 home-place
@@ -752,6 +754,8 @@ run-graph-agent-light
 run-graph-light
 run-graph-long
 run-graph-long-light
+run-graph-old
+run-graph-old-light
 run-graph-refused
 run-graph-refused-light
 run-graph-retry

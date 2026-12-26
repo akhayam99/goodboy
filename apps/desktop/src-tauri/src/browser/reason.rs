@@ -14,6 +14,7 @@ pub(crate) const TOO_MANY_POPUPS: &str = "too-many-popups";
 pub(crate) const SESSION_CLOSING: &str = "session-closing";
 pub(crate) const INVALID_WORKSPACE: &str = "invalid-workspace";
 pub(crate) const PROFILE_BUSY: &str = "profile-busy";
+pub(crate) const PROFILE_STUCK: &str = "profile-stuck";
 pub(crate) const PROFILE_SHARED: &str = "profile-shared";
 #[cfg_attr(target_os = "macos", allow(dead_code))]
 pub(crate) const PROFILE_UNAVAILABLE: &str = "profile-unavailable";

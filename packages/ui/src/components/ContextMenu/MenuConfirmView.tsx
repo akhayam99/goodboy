@@ -28,7 +28,14 @@ export const MenuConfirmView = ({
   const blockedReason = entry.blockedReason ?? '';
   const isHeld = entry.isBusy === true || entry.isDisabled === true || blockedReason !== '';
   return (
-    <div ref={listRef} data-menu-panel onKeyDown={onKeyDown} className="w-80 max-w-full">
+    <div
+      ref={listRef}
+      role="alertdialog"
+      aria-label={confirm.title}
+      data-menu-panel
+      onKeyDown={onKeyDown}
+      className="w-80 max-w-full"
+    >
       <InlineConfirm
         role={confirm.role}
         icon={Icon === undefined ? null : <Icon size={ICON_SIZE.control} aria-hidden />}

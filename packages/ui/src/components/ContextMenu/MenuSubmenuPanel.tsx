@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../cn';
 import { FLOATING_SURFACE } from '../../floatingSurface';
+import { placeFloating, type FloatingCoords } from '../../placeFloating';
 import { hasSubmenu } from './hasSubmenu';
 import { MenuRow } from './MenuRow';
 import { menuShapeOf } from './menuShapeOf';
@@ -33,11 +34,6 @@ type KeyParams = {
   readonly event: KeyboardEvent<HTMLDivElement>;
 };
 
-type Position = {
-  readonly left: number;
-  readonly top: number;
-};
-
 export const MenuSubmenuPanel = ({
   label,
   items,
@@ -48,7 +44,7 @@ export const MenuSubmenuPanel = ({
 }: Props) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
-  const [position, setPosition] = useState<Position | null>(null);
+  const [position, setPosition] = useState<FloatingCoords | null>(null);
   const { hasIcons } = menuShapeOf({ entries: items });
 
   const choose = ({ entry }: RowParams) => {
@@ -63,12 +59,17 @@ export const MenuSubmenuPanel = ({
   };
 
   useLayoutEffect(() => {
-    const rect = anchor.getBoundingClientRect();
-    const height = panelRef.current?.offsetHeight ?? 0;
-    const canFitRight = rect.right + GAP + PANEL_WIDTH <= window.innerWidth - EDGE;
-    const left = canFitRight ? rect.right + GAP : Math.max(EDGE, rect.left - GAP - PANEL_WIDTH);
-    const top = Math.max(EDGE, Math.min(rect.top - GAP, window.innerHeight - EDGE - height));
-    setPosition({ left, top });
+    setPosition(
+      placeFloating({
+        anchor: anchor.getBoundingClientRect(),
+        tip: { width: PANEL_WIDTH, height: panelRef.current?.offsetHeight ?? 0 },
+        side: 'right',
+        gap: GAP,
+        edge: EDGE,
+        alignment: 'start',
+        crossInset: GAP,
+      }),
+    );
   }, [anchor]);
 
   useLayoutEffect(() => {

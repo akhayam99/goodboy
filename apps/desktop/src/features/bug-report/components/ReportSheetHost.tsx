@@ -192,6 +192,7 @@ export const ReportSheetHost = () => {
     >
       <div
         ref={popupRef}
+        data-floating-layer=""
         data-report-placement={opened.isAnchored ? 'beside-trigger' : 'centered'}
         style={opened.isAnchored ? placement : undefined}
         className={cn(

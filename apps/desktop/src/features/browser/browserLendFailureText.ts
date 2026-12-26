@@ -20,7 +20,7 @@ const KNOWN: ReadonlySet<string> = new Set([
   'other-session',
 ]);
 
-const FALLBACK = "Couldn't lend this tab. Try again.";
+const FALLBACK = "Couldn't lend this tab. Retry.";
 
 export const browserLendFailureText = ({ error }: Params): string => {
   const code = toCommandError(error).message;

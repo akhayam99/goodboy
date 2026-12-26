@@ -86,11 +86,8 @@ const parseItems = ({ raw }: { readonly raw: string }): ReadonlyArray<unknown> =
   const parsed: unknown = (() => {
     try {
       return JSON.parse(extractJson({ raw }));
-    } catch (error) {
-      throw new LearningExtractorError(
-        `learning response was not valid JSON: ${error instanceof Error ? error.message : 'unknown parse error'}`,
-        raw,
-      );
+    } catch {
+      throw new LearningExtractorError('learning response was not valid JSON', raw);
     }
   })();
   if (typeof parsed !== 'object' || parsed === null || !('items' in parsed)) {

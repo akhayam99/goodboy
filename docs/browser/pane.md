@@ -56,14 +56,11 @@ address. The tabs and New tab sit in the head ([Tabs](#tabs)).
 
 ### The sign-in notice
 
-Under the row, a banner (`BrowserSignInNotice`) says
-"This browser keeps its own sign-ins for <workspace>" with Open in your browser
-(absent on a sign-in step) and Dismiss. It appears when the shown tab's console
-holds a sign-in error (`isSignInEntry`: a fetch, XHR or document answered 401
-or 403, an answer that names `UNAUTHENTICATED`, or an error line that says the user is not
-signed in). A lent tab never draws it, since its line says whose turn it is
-([doors.md](doors.md#a-tab-a-scout-works-in)). Dismiss keeps the pair of workspace and site in
-`goodboy:browser-sign-in-notice:v1`, so it never returns for that pair.
+Under the row, a banner (`BrowserSignInNotice`) says "Sign in here once, or open
+the page in your browser." with Open in your browser (absent on a sign-in step)
+and Dismiss. When it shows and how long Dismiss holds is in
+[lifecycle.md](lifecycle.md#profiles). A lent tab never draws it, since its line
+says whose turn it is ([doors.md](doors.md#a-tab-a-scout-works-in)).
 
 ### Loading, Back and Forward
 
@@ -234,7 +231,8 @@ draws it from `model.siteRecords` (`hooks/useSiteRecords`); the commands are in
   the address names the site; the tab reloads without cache only when the site
   is its own or in its trail.
 - A clear that fails keeps the list as it was and shows the error under the
-  address. A second window clearing the same workspace gets "already clearing".
+  address. A second window clearing the same workspace gets "still clearing",
+  and that line leaves by itself.
 - Under the sites the panel lists the passkeys made in Goodboy on this Mac
   (`PasskeyRow`, `model.passkeys` from `hooks/usePasskeys`): site, account
   name and date, one row each, with Remove. Two rows of one site that would

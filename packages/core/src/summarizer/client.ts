@@ -198,11 +198,8 @@ const parseDelta = ({ raw, mode }: ParseParams): ContextSlotDelta => {
   let parsed: unknown;
   try {
     parsed = JSON.parse(stripped);
-  } catch (err) {
-    throw new SummarizerParseError(
-      `summarizer response was not valid JSON: ${err instanceof Error ? err.message : String(err)}`,
-      raw,
-    );
+  } catch {
+    throw new SummarizerParseError('summarizer response was not valid JSON', raw);
   }
 
   if (typeof parsed !== 'object' || parsed === null || !('upserts' in parsed)) {

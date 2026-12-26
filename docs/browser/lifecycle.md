@@ -58,10 +58,13 @@ callback takes it, so this never deadlocks.
 Each workspace has its own browser profile: cookies, local storage and every
 other site datum, so a sign-in never crosses workspaces. The profile is also
 apart from the user's own browser: nothing is imported from Safari or Chrome, so
-a local app the user is signed in to there starts signed out here. When a page
-answers 401, 403 or `UNAUTHENTICATED`, the pane says so once per site and
-workspace (`BrowserSignInNotice`, Dismiss kept in
-`goodboy:browser-sign-in-notice:v1`) and offers Open in your browser.
+a local app the user is signed in to there starts signed out here. The pane says
+so (`BrowserSignInNotice`) and offers Open in your browser on a sign-in page
+(`isSignInAddress`, never while a passkey line shows) and after a sign-in was refused (`isSignInRefused`): a
+document answered 401, or a sign-in address of the same site answered 401 or 403. An app on this Mac shows it only after a refusal: any 401, 403 or
+`UNAUTHENTICATED`. Other refused
+calls of a public page say nothing. Dismiss holds for the site, all its
+subdomains included, in that workspace (`goodboy:browser-sign-in-notice:v1`).
 
 Open in your browser hands over the address alone, never a cookie, so it is
 offered only for an address that names a place. It is off while the tab
@@ -105,7 +108,7 @@ or a closed tab coming back closes the live and asleep views of every other
 profile, under the lifecycle lock. Those tabs stay listed as `closed` with
 their id, address and place, each owning window hears `browser://tab-state`,
 and they come back lazily through the show path. Cookies stay in the store. If
-a view will not close, it is put back, the open fails with `profile-busy`, and
+a view will not close, it is put back, the open fails with `profile-stuck`, and
 the views that did close stay closed.
 
 ### Not registered
@@ -123,7 +126,10 @@ or `everything`. The settings row only opens the browser.
 - It holds a lease on the tab's profile until the tabs are closed. A second
   clear answers `profile-busy`, also on a Mac with one shared store. While it
   runs, opening or showing a closed tab of that profile fails with
-  `profile-busy`.
+  `profile-busy`. The lease ends before the lifecycle lock is released, so a
+  show that waited for the close never meets a clear that is over. The line
+  under the address leaves when the clear answers, or after 10 s
+  (`usePaneError`).
 - `site` refuses `not-web-address` for a page that is not http or https, and
   `site-moved` when the live page is on another host by then or when an extra
   host is not in the tab's trail (below). The pane never names a site the

@@ -22,7 +22,7 @@ import type {
 } from '../../../../../../store/slices/auto-view/state';
 import { AUTO_ROOT_ID, AUTO_SESSION, type AutoSceneData } from '../../u24/autoSceneSeed';
 
-export type RunGraphSceneVariant = 'tree' | 'long' | 'refused' | 'retry';
+export type RunGraphSceneVariant = 'tree' | 'long' | 'refused' | 'retry' | 'old';
 
 type Spec = {
   readonly key: string;
@@ -37,6 +37,7 @@ type Spec = {
   readonly agentKey?: string;
   readonly model?: string;
   readonly provider?: 'codex';
+  readonly skippedFor?: string;
 };
 
 type KeyParams = {
@@ -89,6 +90,19 @@ const TASK_BY_KEY: Readonly<Record<string, string>> = {
   review: 'Check the attempt counter against the spec',
   debug: 'Pick the retry limit',
   test: 'Replay one event three times',
+  'old-1':
+    'Cerca dove il conto riceve due volte lo stesso accredito quando il fornitore ripete la consegna, e dimmi quali file toccare',
+  'old-2': 'Schreibe die Prüfung für doppelte Gutschriften in ledger-core',
+  'old-3': 'Read how notify-relay retries',
+  'old-4': 'Store the event id with each credit',
+  'old-5': 'Add the export of the ledger',
+  'old-5a': 'Check the numbers of the export against last month',
+  'old-6': 'Rename the retry limit',
+  'old-7': 'Run the tests of ledger-core',
+  'old-9': 'Rebase the branch and open the pull request',
+  'old-9c': 'Push the branch again',
+  'old-10': 'Write the release note',
+  'old-12': 'Tidy the tests of payments-api',
   'impl-again': 'Dedupe on the event id again in payments-api',
 };
 
@@ -133,7 +147,7 @@ const delegationOf = ({ spec }: SpecParams): AutoDelegation => {
     model: spec.model ?? (spec.role === 'planner' ? OPUS : SONNET),
     effort: spec.role === 'planner' ? 'high' : 'medium',
     ...(spec.provider === undefined ? {} : { routing: { provider: spec.provider } }),
-    result: state === 'settled' ? resultOf({ spec }) : null,
+    result: state === 'settled' && spec.skippedFor === undefined ? resultOf({ spec }) : null,
     settledAt: state === 'settled' ? msOf({ minute: spec.minute }) + MINUTE_MS : null,
   });
   return {
@@ -141,6 +155,9 @@ const delegationOf = ({ spec }: SpecParams): AutoDelegation => {
     childAgentId: agentIdOf({ key: spec.agentKey ?? spec.key }),
     request: {
       ...base.request,
+      ...(spec.skippedFor !== undefined && {
+        closed: { as: 'skipped', reason: spec.skippedFor },
+      }),
       task: TASK_BY_KEY[spec.key] ?? `${spec.role} work on the Harborline credit retry`,
     },
     createdAt: msOf({ minute: spec.minute }),
@@ -240,6 +257,70 @@ const REFUSED_SPECS: ReadonlyArray<Spec> = [
   { key: 'test', role: 'tester', minute: 7, state: 'accepted', status: 'pending' },
 ];
 
+type OldParams = {
+  readonly request: number;
+  readonly after?: number;
+};
+
+const OLD_ASKS: ReadonlyArray<string> = [
+  'Ora scrivi il controllo',
+  'How does notify-relay do it?',
+  'Mach das bitte in payments-api',
+  'Export the ledger too, and check the numbers against last month before you tell me it is done',
+  'Rename the limit',
+  'Run the tests',
+  'ok',
+  'Open the pull request',
+  'Push again',
+  'Write the note',
+  'Tidy the tests',
+];
+
+const OLD_REQUEST_MINUTES = 60;
+
+const oldMinuteOf = ({ request, after = 1 }: OldParams): number =>
+  (request - 1) * OLD_REQUEST_MINUTES + after;
+
+const OLD_SPECS: ReadonlyArray<Spec> = [
+  { key: 'old-1', role: 'scout', minute: oldMinuteOf({ request: 1 }) },
+  {
+    key: 'old-2',
+    role: 'implementer',
+    minute: oldMinuteOf({ request: 2 }),
+    provider: 'codex',
+    model: CODEX,
+  },
+  { key: 'old-3', role: 'custom', minute: oldMinuteOf({ request: 3 }) },
+  { key: 'old-4', role: 'implementer', minute: oldMinuteOf({ request: 4 }) },
+  { key: 'old-5', role: 'implementer', minute: oldMinuteOf({ request: 5 }) },
+  {
+    key: 'old-5a',
+    role: 'reviewer',
+    minute: oldMinuteOf({ request: 5, after: 9 }),
+    parent: 'old-5',
+    verdict: 'not_ok',
+  },
+  {
+    key: 'old-6',
+    role: 'implementer',
+    minute: oldMinuteOf({ request: 6 }),
+    outcome: 'failed',
+    status: 'failed',
+  },
+  {
+    key: 'old-7',
+    role: 'tester',
+    minute: oldMinuteOf({ request: 7 }),
+    outcome: 'stopped',
+    status: 'skipped',
+    skippedFor: 'The tests ran in the step before.',
+  },
+  { key: 'old-9', role: 'implementer', minute: oldMinuteOf({ request: 9 }) },
+  { key: 'old-9c', role: 'implementer', minute: oldMinuteOf({ request: 10 }), parent: 'old-9' },
+  { key: 'old-10', role: 'scribe', minute: oldMinuteOf({ request: 11 }) },
+  { key: 'old-12', role: 'tester', minute: oldMinuteOf({ request: 12 }) },
+];
+
 const LONG_REQUESTS = 4;
 const LONG_PER_REQUEST = 26;
 const LONG_ROLES = ['scout', 'planner', 'implementer', 'tester', 'reviewer'] as const;
@@ -268,9 +349,33 @@ const SPECS_BY_VARIANT: Readonly<Record<RunGraphSceneVariant, () => ReadonlyArra
   long: longSpecs,
   refused: () => REFUSED_SPECS,
   retry: () => RETRY_SPECS,
+  old: () => OLD_SPECS,
 };
 
+type OldRefusalParams = {
+  readonly key: string;
+  readonly request: number;
+  readonly after: number;
+  readonly role: string;
+};
+
+const oldRefusalOf = ({ key, request, after, role }: OldRefusalParams): AutoRefusal => ({
+  rowId: `refusal-${key}`,
+  createdAt: msOf({ minute: oldMinuteOf({ request, after }) }),
+  runId: 'run-old-9',
+  readByRunId: null,
+  action: 'delegate',
+  code: 'same_brief_relaunch',
+  roles: [role],
+});
+
 const refusalsOf = ({ variant }: VariantParams): ReadonlyArray<AutoRefusal> => {
+  if (variant === 'old') {
+    return [
+      oldRefusalOf({ key: 'old-9a', request: 9, after: 8, role: 'implementer' }),
+      oldRefusalOf({ key: 'old-9b', request: 9, after: 9, role: 'reviewer' }),
+    ];
+  }
   if (variant === 'refused') {
     return [
       {
@@ -301,6 +406,14 @@ const refusalsOf = ({ variant }: VariantParams): ReadonlyArray<AutoRefusal> => {
 };
 
 const messagesOf = ({ variant }: VariantParams): ReadonlyArray<AutoReadMessage> => {
+  if (variant === 'old') {
+    return OLD_ASKS.map((text, index) => ({
+      rowId: `message-old-${index}`,
+      createdAt: msOf({ minute: oldMinuteOf({ request: index + 2, after: 0 }) }),
+      text,
+      turn: index + 1,
+    }));
+  }
   if (variant !== 'long') {
     return [];
   }

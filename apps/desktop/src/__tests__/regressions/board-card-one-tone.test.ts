@@ -11,10 +11,12 @@ const sourceOf = ({ path }: { readonly path: string }): string =>
 const CARD = 'apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx';
 const NOW_LINE = 'apps/desktop/src/shared/components/BoardCard/CardNowLine.tsx';
 const META_LINE = 'apps/desktop/src/shared/components/BoardCard/CardMetaLine.tsx';
+const REQUESTS = 'apps/desktop/src/features/workspace/components/StageBoard/CardRequestsButton.tsx';
+const FACTS = 'apps/desktop/src/features/workspace/components/StageBoard/CardFactsLine.tsx';
 const SHELL = 'apps/desktop/src/shared/components/BoardCard/boardCardShell.ts';
 const OPTION_ROW = 'apps/desktop/src/shared/components/AnswerOptionRow/index.tsx';
 
-describe('a Board card says its state once', () => {
+describe('a Board card colours only what says a state', () => {
   it('draws one dot, on the line that says what happens now, and no tone line', () => {
     expect(sourceOf({ path: NOW_LINE }).match(/<StatusDot /g)).toHaveLength(1);
     for (const path of [CARD, META_LINE, SHELL]) {
@@ -37,11 +39,14 @@ describe('a Board card says its state once', () => {
     expect(source).not.toMatch(/opacity-0/);
   });
 
-  it('writes a pull request number in the quiet foreground, never in a state color', () => {
-    const source = sourceOf({ path: META_LINE });
-
-    expect(source).toMatch(/text-faint-foreground/);
-    expect(source).not.toMatch(/text-(success|danger|warning|info|merged|primary)/);
+  it('takes the colour of a pull request and of its checks from the one map, on the icon and the word', () => {
+    expect(sourceOf({ path: REQUESTS })).toMatch(/pullRequestStateToneOf\(\{ state \}\)/);
+    expect(sourceOf({ path: META_LINE })).not.toMatch(
+      /text-(success|danger|warning|info|merged|primary)/,
+    );
+    for (const path of [REQUESTS, FACTS]) {
+      expect(sourceOf({ path })).not.toMatch(/\b(bg|border|ring)-(success|danger|warning|info)/);
+    }
   });
 });
 

@@ -4,7 +4,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useRegionName } from '../../../../shared/hooks/useRegionName';
 import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import { openLens } from '../../openLens';
-import { OverviewRecentRows } from './OverviewRecentRows';
+import { OverviewTrail } from './OverviewTrail';
 
 type Props = {
   readonly session: Session;
@@ -35,7 +35,7 @@ export const OverviewLog = ({ session, isWorkTold, isAskTold, hold }: Props) => 
           {NAMES.openActivity}
         </Button>
       </span>
-      <OverviewRecentRows session={session} isWorkTold={isWorkTold} isAskTold={isAskTold} />
+      <OverviewTrail session={session} isWorkTold={isWorkTold} isAskTold={isAskTold} />
     </section>
   );
 };

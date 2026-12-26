@@ -13,6 +13,7 @@ import {
   countUserTextEvents,
   findUndecidedPermissionAsk,
   insertTurnEvent,
+  insertTurnEventsBatch,
   listAgentRunIdsForSession,
   listTurnEventEntriesForAgent,
   listTurnEventsForAgent,
@@ -78,6 +79,21 @@ describe('turn event queries', () => {
       countUserTextEvents({ db, agentId: otherAgentId, deliveryId: 'queue:q1' }),
     ).resolves.toBe(0);
     await expect(countUserTextEvents({ db, agentId })).resolves.toBe(2);
+  });
+
+  it('writes an event again without a second row or an error', async () => {
+    const entryOf = (id: string) => ({
+      id,
+      sessionId,
+      agentId,
+      event: { kind: 'user_text' as const, runId, text: id, at },
+    });
+    await insertTurnEvent(db, entryOf('event-1'));
+    await insertTurnEvent(db, entryOf('event-1'));
+    await insertTurnEventsBatch(db, [entryOf('event-1'), entryOf('event-2')]);
+
+    const stored = await listTurnEventEntriesForAgent({ db, agentId });
+    expect(stored.map((entry) => entry.id)).toEqual(['event-1', 'event-2']);
   });
 
   it('counts only user_text payloads for the requested agent', async () => {

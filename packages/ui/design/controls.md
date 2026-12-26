@@ -40,7 +40,7 @@ The bar container stays `h-9`.
   scripts), Limits, Spend and the bell. The Sessions door carries a warning
   dot when a session needs you.
 - Spend opens Impact on its Spend tab (`Spend today. Open Impact`): Impact is a
-  place on the rail, and the bar has no Impact icon and no theme toggle.
+  place on the rail, and the bar has no Impact icon.
 - The command centre says `Search or run` with its chord as bare text; the
   workspace name lives in its tooltip.
 - The Limits overflow chip prints a word, `+2 providers`, never a bare number.

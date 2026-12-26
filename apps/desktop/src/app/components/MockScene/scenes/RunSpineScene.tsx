@@ -207,10 +207,16 @@ const rowOf = ({ spec }: RowParams): SpineRowData => {
       : { laneTone: agentToneOf({ kind: laneKindOf({ spec }) }) }),
     stateWord: spec.word,
     title: spec.title,
-    model: spec.model,
-    time: spec.time,
-    glyph: <Icon size={ICON_SIZE.control} weight="bold" aria-hidden className={palette.fg} />,
-    provider: <ProviderIcon provider={spec.provider} variant="glyph" />,
+    mark: <Icon size={ICON_SIZE.control} aria-hidden className={palette.fg} />,
+    head: <span className="truncate text-ui text-foreground">{spec.title}</span>,
+    news: (
+      <span className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground">
+        <span>{spec.word}</span>
+        <ProviderIcon provider={spec.provider} variant="glyph" />
+        <span>{spec.model}</span>
+        <span>{spec.time}</span>
+      </span>
+    ),
     action:
       spec.hasAnswer === true ? (
         <Button variant="secondary" size="sm" intent={actionIntentOf({ verb: ANSWER_VERB })}>

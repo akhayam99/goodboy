@@ -14,7 +14,7 @@ A Lead, agent, branch, pull request, diff, review or artifact page has its own h
 
 **Close** at the right end of the title row on a tab, or ⌘W on a tab, leaves the session for Home. It stops nothing and archives nothing, so the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
 
-One quiet line under the title says where the session came from, what it cost and how long its agents worked. It reads like **HBL-412 · $3.47 of $10.00 · 5h 48m of agent time**. The key opens the task, and a right click on it holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. The spend opens its limit.
+One line under the title starts with the state of the session, in its colour. Then it says where the session came from, what it cost and how long its agents worked. It reads like **Needs you · HBL-412 · $3.47 of $10.00 · 5h 48m of agent time**. The key opens the task, and a right click on it holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. The spend opens its limit.
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show a count. There is no Changes tab, because changes belong to a branch and its pull request. They open from the row of the branch under **Branches**.
 
@@ -28,7 +28,7 @@ The goal opens the page when it says more than the title. The page opens once wh
 - **Now** lists each agent at work once, on a branch or not, with what it does right now and for how long. It shows three rows and **N more**, and a click on a row opens that agent.
 - **Next** holds the next steps, three at first and the rest behind **N more**.
 - **Branches** has one row per branch of the session.
-- **Activity** shows the last three things that happened, and **Open activity** shows them all.
+- **Activity** is the trace of what was done, newest first and by day, and **Open activity** shows it all.
 
 Everything below Needs you is a plain row on one left edge. A section with nothing to say isn't there. A session with no agent, no run and no branch shows the start form and nothing else. The decisions and the summary live in the **Context** tab.
 
@@ -48,7 +48,7 @@ You can tell where a task stands from the page alone, without a raw diff or a fi
 
 1. **The goal.** The page opens on what the task is for, in the words you gave it.
 2. **What waits for you.** **Needs you** comes next, and each move says why in words.
-3. **Where each branch stands.** Every row under **Branches** says the state of its pull request.
+3. **Where each branch stands.** Every row under **Branches** says the state of its pull request in its colour.
 4. **What it costs.** The line under the title adds up the spend and the time of every agent.
 
 #### Archived sessions
@@ -70,7 +70,7 @@ Pull requests opened outside Goodboy, by an agent or from a terminal, show up wh
 
 ### Activity
 
-Follow what happened in a session in one list. **Activity** on the Overview shows the last three rows, and **Open activity** opens the Activity page under the Overview. **Open › Activity** in the Board card's menu and **Open activity** in ⌘K open it too.
+Follow what happened in a session in one list. **Activity** on the Overview shows the last eight rows, and **Open activity** opens the Activity page under the Overview. **Open › Activity** in the Board card's menu and **Open activity** in ⌘K open it too.
 
 #### What a row shows
 
@@ -100,10 +100,10 @@ See where each branch of the session stands, and what finished, under **Branches
 
 #### A branch row
 
-Each branch is one row with its name, its project, its pull request and state, the lines added and removed, and its runs.
+Each branch is one row with its name, its project, its pull request and state, the size of its diff and its runs. The size is the number of files, the lines added in green and the lines removed in red.
 
-- The state is about the branch alone, such as **#318 · 1 check failed**, **#57 · Ready to merge** or **No pull request**. A question or a running agent shows once, above, and never on the row.
-- A dot marks a state that asks for attention, moves or can merge. Every other state is plain text.
+- The state is about the branch alone, such as **#318 · 1 check failed** or **#57 · Ready to merge**. A branch with no pull request says **3 commits ahead**. A question or a running agent shows once, above, and never on the row.
+- The icon of the pull request has the colour of its state: draft gray, in review green, in the queue amber, merged purple and closed red. The word beside the number has the colour of what it says, so a failed check is red.
 - The rows that need attention come first, then the rest, then the merged and closed ones.
 - A click opens the page of the branch, on its checks when a check failed. A click on the lines opens **Changes**.
 - A press on the state opens a card with what else is true, such as the failed checks by name.
@@ -241,9 +241,9 @@ This part is for contributors and agents who change the feature.
 - No branch: work with no branch has a row in Now, Needs you, Next or Activity (`CentralColumn.noBranch.test.tsx`).
 - Now: `useSessionWork` reads `live_work` through `readLiveWork` and `listenWorkChanged`, at most once a second. `liveGroupsOf` keeps the latest delegation of an agent the Lead retried. `nowRowsOf` lists each live agent once, says **Working** for a run with no live turn, and turns `agentWriterWait` into a wait line. `nowItemsOf` puts the waits first, and `NowSection` folds at `NOW_LIMIT`.
 - Branch row: `branchRowOf` owns the state word of a row, its tone, the branch tab it opens (`tabForFactOf`) and the hover facts. It knows the branch only, never asks or runs. The first rung that matches wins: settled, stopped, then the rung of the branch state. `branchRowOf.test.ts` and the `u50-branch-rows` scene cover it.
-- Branch list: `branchListOf` flattens the groups of `branchBoardOf` into one list of `BranchRow`, on `BRANCH_LIST_COLUMNS`. The project column leaves below 480 px and the lines below 600 px. `BranchRowState` draws the request and the word. Lines come from `useMountDiffStats` and runs from `branchWorkCountsOf`, the owners of the two tabs.
+- Branch list: `branchListOf` flattens the groups of `branchBoardOf` into one list of `BranchRow`, on `BRANCH_LIST_COLUMNS`. The runs leave below 760 px, the project below 560 px, the files below 520 px and the lines below 440 px. `BranchRowState` draws the request icon (`requestStateOf`, `pullRequestStateToneOf`) and the word in its tone (`WORK_STATE_TONE`). Lines come from `useMountDiffStats` and runs from `branchWorkCountsOf`, the owners of the two tabs.
 - Failed reads: `FailedReads` draws one line for every mount in `failedMountIds` and stays, busy, while `retryingMountIds` holds one (`FailedReads/index.test.tsx`).
-- Activity: `OverviewRecentRows` draws the newest three rows of `useActivitySpine` that already happened (`recentRowsOf`), deferred like `LogPane`. A run that works or needs you is left to the sections above when they have a row.
+- Activity: `OverviewTrail` draws the newest eight rows of `useActivitySpine` (`trailRowsOf`), deferred like `LogPane`. A lane event has a row when it made something (`SpineEvent.result`). A run that works or needs you is left to the sections above when they have a row. `trailMarkOf` picks the icon and tone of each row. `AgentWho` shows the provider that ran (`useAgentRouting`), with the model name when the title only says the role.
 - Deleted branch row: a removed mount keeps its row through `buildMountRows`, which falls back to the stored link (`storedRequestOf`) when no live request is cached. `BranchRowState` makes the number a link (`openLink`) on a settled row, and `ReopenBranch` offers `mount.reopen` (`fetchableRequestOf`). `loadWorkspaceMountHistory` and `loadMountHistory` read the detached mounts and their links, whatever their disk state. Tested in `BranchList/index.test.tsx` and `loadSessionMounts.test.ts`.
 - Project verbs: the menu of a branch row takes a `related` target (`useRelatedEntry`), drawn as one submenu with the `project` actions. `ProjectPopovers` holds the hidden hosts of Unmount, New branch and Worktrees, one set per session project (`sessionProjectIdsOf`), so a project with every worktree closed still hears `PROJECT_DETACH_EVENT`. Tests: `BranchList/projectMenu.test.tsx` and `BranchList/projectRemoval.test.tsx`.
 - Mount and Unmount: `announceUnmount` gives the Unmount toast its Undo through `remountAfterUnmount` when the project had one mount (`ProjectMountRows/unmountUndo.test.tsx`). `useMountRowMenu` turns Unmount off while a branch of a repo project is attached, with `UNMOUNT_BLOCKED_REASON` as its reason.
@@ -265,7 +265,7 @@ This part is for contributors and agents who change the feature.
 - Branch board model: `branchBoardOf` builds one row per branch in any state, plus a row without a branch. It sorts them into Needs you, In progress, Merged, Closed and Not on a branch. `branchFactsFor` feeds `deriveSessionStage` the facts of one branch only, its Leads included, read through the Lead stop model of `autoTreeWordOf` in `boardInputsOf`. A question on one branch leaves the others alone.
 - Lead mounts: `runMountIdsOf` lists the branches a Lead's run used. They are its own, its children's, the worktrees their turns touched and every delegation target. `primaryMountId` is never read.
 - Empty session: `useIsEmptySession` is the one rule for the start form, and `CentralColumn` places `FolderCard` after the branches.
-- Activity page: `OverviewLog` draws the Activity section with `OverviewRecentRows`. **Open activity** and `session.openLog` (`sessionActivity.ts`) open the `activity` lens. `SessionLensPane` draws it as `ActivityPage`, which is `LogPane` in its own `PaneShell` with the search, project filter and **Mark as read** in the head.
+- Activity page: `OverviewLog` draws the Activity section with `OverviewTrail`. **Open activity** and `session.openLog` (`sessionActivity.ts`) open the `activity` lens. `SessionLensPane` draws it as `ActivityPage`, which is `LogPane` in its own `PaneShell` with the search, project filter and **Mark as read** in the head.
 - Activity spine: `useActivitySpine` builds the page from `sessionSpineOf`: runs, lane events, request folds, facts and day rules. `spineViewOf` narrows it by search, project and the agent focus of `useAgentFocus` (kept in `Focus.activityAgent`). `ActivitySpine` maps it onto the `run-spine` pieces of `@goodboy/ui`. `activityMountIdsOf` reads a row's project from `mount_id`. `childQuestionEntriesOf` brings the open question of an Auto child into its Lead run, because the timeline hides Auto children.
 - Work events: `useWorkEvents` reads `listWorkEvents` when a script run starts, launches (`isLaunched`) and ends, and keeps the latest answer. It asks for the next 200 when the page runs out of rows (`useWorkEvents/index.sqlite.test.tsx`). `workEntriesOf` makes each a `work` timeline entry. `ActivityPage.sqlite.test.tsx` covers the rows, the project filter, an older run past the first page and Retry. `ActivityPage.spine.test.tsx` covers the disclosure head and the agent focus.
 - Row state: `rowStatesOf` computes the state word of each agent row once, from the resolver, job and Auto facts. Activity run heads, Now (`liveGroupsOf`) and Needs you (`needsYouOwners`) read it, so the three never disagree. `rowStatesOf.resolveState.test.ts`, `rowStatesOf.jobState.test.ts` and `rowStatesOf.autoState.test.ts` cover it. Scenes `activity`, `activity-groups`, `activity-question`, `activity-log` and their `-light` twins draw it.

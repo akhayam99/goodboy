@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { PinnedRow, usePaneDrag, type StatusMarkSpec } from '@goodboy/ui';
+import { PinnedRow, usePaneDrag } from '@goodboy/ui';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
 import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
 import { sessionPlace, useAppStore } from '../../../../store';
@@ -10,7 +10,7 @@ import { stagePlaceOf } from '../../../../store/slices/shellStage/stagePlaceOf';
 import { stagePlaceWordsOf } from '../../../../store/slices/shellStage/stagePlaceWordsOf';
 import { useSessionRowFacts } from '../../hooks/useSessionRowFacts';
 import { pinDrag } from '../../pinDrag/pinDrag';
-import { switcherDotOf } from './switcherDotOf';
+import { columnMarkOf } from './columnMarkOf';
 
 type Props = {
   readonly session: Session;
@@ -28,8 +28,7 @@ const PinnedSessionRowView = ({ session, isCurrent, kind }: Props) => {
   const { summary, node, mark, plainTitle, keys } = useSessionRowFacts({ session });
   const keyText = keys.join(' ');
   const label = keyText === '' ? plainTitle : `${keyText} ${plainTitle}`;
-  const dot = switcherDotOf({ id: session.id, info: summary.info });
-  const shown: StatusMarkSpec = dot === null ? mark : { kind: 'dot', tone: dot };
+  const shown = columnMarkOf({ id: session.id, info: summary.info, mark });
   const sessionId = brandId<SessionId>({ value: session.id });
   const place = isOnStage ? stagePlaceOf({ tree, id: session.id }) : null;
   return (

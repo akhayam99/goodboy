@@ -8888,9 +8888,6 @@
   },
   "apps/desktop/src/store/slices/sessions/deleteTask.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    },
-    "@typescript-eslint/naming-convention": {
       "count": 1
     },
     "@typescript-eslint/strict-boolean-expressions": {
@@ -11761,11 +11758,6 @@
   "packages/ui/src/components/ConfirmPopover.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 2
-    }
-  },
-  "packages/ui/src/components/ContextMenu/MenuChoicePanel.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
     }
   },
   "packages/ui/src/components/ContextMenu/menuKeys.ts": {
