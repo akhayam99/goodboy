@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { appScrollIntoView } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey';
+import { ConnectTool } from '../../../connect/ConnectTool';
 import { hasKeyProblemOf } from '../../model/hasKeyProblemOf';
 import type { ToolState } from '../../model/toolStateOf';
 import { ToolUsesSection } from '../ToolUsesSection';
@@ -23,22 +24,26 @@ const openChannels = (): void => {
 };
 
 export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState }: Props) => {
-  const [isReplacing, setIsReplacing] = useState(false);
+  const [isRenewing, setIsRenewing] = useState(false);
   const hasKeyProblem = hasKeyProblemOf({ toolState });
-  const replace = () => setIsReplacing(true);
-  const done = () => setIsReplacing(false);
+  const renew = () => setIsRenewing(true);
+  const stopRenewing = () => setIsRenewing(false);
 
   return (
     <>
-      {hasKeyProblem ? (
-        <KeyProblemNotice
+      {isRenewing ? (
+        <ConnectTool
           workspaceId={workspaceId}
-          binding={binding}
+          tool={binding.provider}
+          onDone={stopRenewing}
+          onClose={stopRenewing}
+        />
+      ) : null}
+      {hasKeyProblem && !isRenewing ? (
+        <KeyProblemNotice
           label={label}
           isRefused={toolState.kind === 'keyRefused'}
-          isReplacing={isReplacing}
-          onReplace={replace}
-          onReplaceDone={done}
+          onRenew={renew}
         />
       ) : null}
       <ToolUsesSection
@@ -48,15 +53,7 @@ export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState
         isPaused={hasKeyProblem}
         onOpenChannels={openChannels}
       />
-      <AccountSection
-        workspaceId={workspaceId}
-        binding={binding}
-        label={label}
-        toolState={toolState}
-        isReplacing={isReplacing}
-        onReplace={replace}
-        onReplaceDone={done}
-      />
+      <AccountSection binding={binding} canRenew={!isRenewing && !hasKeyProblem} onRenew={renew} />
       <ToolOwnSections workspaceId={workspaceId} binding={binding} />
     </>
   );

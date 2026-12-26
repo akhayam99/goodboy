@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+vi.mock('../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../store/storyHarness')).tauriCoreModuleMock(),
 );

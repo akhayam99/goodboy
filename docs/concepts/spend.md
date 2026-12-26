@@ -85,6 +85,12 @@ Spend tab and the Home Spend card.
 | You remove its workspace              | rows stay, the workspace is disconnected                                                          | everything, under that workspace                      |
 | A draft that never started is deleted | the row goes                                                                                      | nothing to keep                                       |
 
+No row that holds spend goes by age. Older versions, from 0.51.0, deleted spend
+after 35 days, and turns and Lead run costs after 30, and that cannot come
+back. So **All time** says the day of the first row it counts
+(`HistoryStartNote`). A session limit counts the same rows, so a session older
+than that can have spent more than it shows.
+
 A deleted session shows in Impact with a **Deleted** label and does not open.
 The store reads the archived and deleted spend once when the workspace opens
 (`dormantSpend`) and adds the live sessions on top.

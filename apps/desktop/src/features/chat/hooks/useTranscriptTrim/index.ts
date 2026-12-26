@@ -1,20 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Agent } from '@goodboy/types';
+import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 
 type Params = {
   readonly agent: Agent | null;
 };
 
-type TranscriptTrim = 'reading' | 'whole' | 'trimmed';
+type TranscriptTrim =
+  | { readonly kind: 'reading' | 'whole' | 'trimmed' }
+  | { readonly kind: 'failed'; readonly error: Error; readonly retry: () => void };
 
 type Settled = {
   readonly agentId: Agent['id'];
-  readonly trim: TranscriptTrim;
+  readonly outcome: boolean | Error;
 };
 
 export const useTranscriptTrim = ({ agent }: Params): TranscriptTrim => {
   const [settled, setSettled] = useState<Settled | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const readTranscriptTrim = useAppStore((state) => state.readTranscriptTrim);
   const hasRun =
     agent !== null && (agent.startedAt !== undefined || agent.lastFinishedAt !== undefined);
@@ -26,19 +30,30 @@ export const useTranscriptTrim = ({ agent }: Params): TranscriptTrim => {
     }
     let isCurrent = true;
     void readTranscriptTrim({ agentId })
-      .catch(() => false)
-      .then((isTrimmed) => {
+      .catch((error: unknown) => (error instanceof Error ? error : new Error(formatError(error))))
+      .then((outcome) => {
         if (isCurrent) {
-          setSettled({ agentId, trim: isTrimmed ? 'trimmed' : 'whole' });
+          setSettled({ agentId, outcome });
         }
       });
     return () => {
       isCurrent = false;
     };
-  }, [agentId, readTranscriptTrim]);
+  }, [agentId, attempt, readTranscriptTrim]);
+
+  const retry = useCallback(() => {
+    setSettled(null);
+    setAttempt((previous) => previous + 1);
+  }, []);
 
   if (agentId === null) {
-    return 'whole';
+    return { kind: 'whole' };
   }
-  return settled?.agentId === agentId ? settled.trim : 'reading';
+  if (settled === null || settled.agentId !== agentId) {
+    return { kind: 'reading' };
+  }
+  if (settled.outcome instanceof Error) {
+    return { kind: 'failed', error: settled.outcome, retry };
+  }
+  return { kind: settled.outcome ? 'trimmed' : 'whole' };
 };

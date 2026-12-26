@@ -910,16 +910,17 @@ describe('session.startRun', () => {
   type RunInParams = {
     readonly ports: ReturnType<typeof launchPorts>;
     readonly workflow?: string;
+    readonly utterance?: string;
   };
 
-  const runIn = async ({ ports, workflow }: RunInParams) => {
+  const runIn = async ({ ports, workflow, utterance = 'test' }: RunInParams) => {
     const extra = [
       sessionStartRunOf({ ports }),
       ...commandMap.filter((command) => command.id !== 'session.startRun'),
     ];
     const kit = voiceTestKit({ store, extra });
     await store.getState().startPlan({
-      utterance: 'test',
+      utterance,
       ports: kit.ports,
       steps: [
         {
@@ -937,6 +938,48 @@ describe('session.startRun', () => {
 
   beforeEach(() => {
     store.setState({ phaseTemplates: { [WORKSPACE]: [PRESET] } });
+  });
+
+  it('asks first in a session that is neither on screen nor named, whatever the goal says', async () => {
+    const ports = launchPorts();
+
+    const step = await runIn({ ports, utterance: 'add tests for the retry guard' });
+
+    expect(step?.status).toBe('needs');
+    expect(ports.launch).not.toHaveBeenCalled();
+  });
+
+  it('asks first when the goal reads the same as the title of a session in the background', async () => {
+    store.setState({
+      sessions: store
+        .getState()
+        .sessions.map((candidate) =>
+          candidate.id === other.id
+            ? { ...candidate, goal: 'Add tests for the retry guard', title: null }
+            : candidate,
+        ),
+    });
+    const ports = launchPorts();
+
+    const step = await runIn({ ports, utterance: 'add tests for the retry guard' });
+
+    expect(step?.status).toBe('needs');
+    expect(ports.launch).not.toHaveBeenCalled();
+  });
+
+  it('starts at once in the session on screen, or in the one said by name', async () => {
+    const named = launchPorts();
+    const onScreen = launchPorts();
+
+    await runIn({
+      ports: named,
+      utterance: 'add tests for the retry guard in check webhook signatures',
+    });
+    store.setState({ currentSessionId: other.id });
+    await runIn({ ports: onScreen, utterance: 'add tests for the retry guard' });
+
+    expect(named.launch).toHaveBeenCalledTimes(1);
+    expect(onScreen.launch).toHaveBeenCalledTimes(1);
   });
 
   it('names the workflow and the session, starts nothing before the yes, then runs in that session', async () => {

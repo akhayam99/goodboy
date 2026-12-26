@@ -6,7 +6,7 @@ use super::mount::MountRow;
 use crate::github::{read_token, run_gh, GhRunResult};
 use crate::remote_auth::run_git_authenticated;
 
-const NOT_CONNECTED: &str =
+pub(super) const NOT_CONNECTED: &str =
     "github is not connected: paste a personal API key in Goodboy, or sign in with `gh auth login`";
 const NO_SESSION: &str = "no session context: this command only works inside a Goodboy agent turn";
 const NO_WORKTREE: &str = "this mount has no worktree on disk: attach it before pushing";
@@ -282,23 +282,9 @@ fn shape_threads(payload: &Value) -> Value {
     Value::Array(threads)
 }
 
-async fn context(_app: &AppHandle, scope: &Scope<'_>) -> Result<Ctx, String> {
-    if scope.session.is_empty() {
-        return Err(NO_SESSION.to_string());
-    }
-    let mount = scope.require_mount().map_err(|error| error.message)?;
-    let cwd = mount
-        .working_dir()
-        .ok_or_else(|| "this mount has no directory to run gh in".to_string())?;
-    let project = match &scope.project {
-        Some(project) => Some(project.clone()),
-        None => mount.project_id.clone(),
-    };
-    let workspace = scope.workspace.to_string();
-    let gate_workspace = workspace.clone();
-    let gate_project = project.clone();
+async fn account_gate(workspace: String, project: Option<String>) -> Result<(), String> {
     let (has_token, is_gh_cli_signed_in) = tauri::async_runtime::spawn_blocking(move || {
-        let has_token = read_token(Some(&gate_workspace), gate_project.as_deref())
+        let has_token = read_token(Some(&workspace), project.as_deref())
             .map_err(|error| error.to_string())?
             .filter(|token| !token.is_empty())
             .is_some();
@@ -312,7 +298,31 @@ async fn context(_app: &AppHandle, scope: &Scope<'_>) -> Result<Ctx, String> {
     })
     .await
     .map_err(|error| error.to_string())??;
-    credential_gate(has_token, is_gh_cli_signed_in)?;
+    credential_gate(has_token, is_gh_cli_signed_in)
+}
+
+fn project_of(scope: &Scope<'_>, mount: &MountRow) -> Option<String> {
+    scope.project.clone().or_else(|| mount.project_id.clone())
+}
+
+pub(super) async fn gate(scope: &Scope<'_>) -> Result<(), String> {
+    let Ok(mount) = scope.require_mount() else {
+        return Ok(());
+    };
+    account_gate(scope.workspace.to_string(), project_of(scope, &mount)).await
+}
+
+async fn context(_app: &AppHandle, scope: &Scope<'_>) -> Result<Ctx, String> {
+    if scope.session.is_empty() {
+        return Err(NO_SESSION.to_string());
+    }
+    let mount = scope.require_mount().map_err(|error| error.message)?;
+    let cwd = mount
+        .working_dir()
+        .ok_or_else(|| "this mount has no directory to run gh in".to_string())?;
+    let project = project_of(scope, &mount);
+    let workspace = scope.workspace.to_string();
+    account_gate(workspace.clone(), project.clone()).await?;
     Ok(Ctx {
         workspace,
         project,

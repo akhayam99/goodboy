@@ -31,6 +31,8 @@ const { state } = vi.hoisted(() => {
         codex: { phase: 'idle', action: null, runId: null, errorTail: null },
       },
       agentTurnState: {},
+      budgetRules: [],
+      loadBudgetRules: vi.fn(async () => undefined),
       runRouting: {},
       updateProviderCli: vi.fn(async () => undefined),
       providerConnectionTests,

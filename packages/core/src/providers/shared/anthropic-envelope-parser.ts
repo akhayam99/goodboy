@@ -64,13 +64,25 @@ type ResultEndParams = {
   readonly at: IsoDateTime;
 };
 
+type ErrorListParams = {
+  readonly errors: unknown;
+};
+
 const RESULT_ERROR_FALLBACK = 'The run ended with an error and no message.';
+
+const errorListTextOf = ({ errors }: ErrorListParams): string | null => {
+  const lines = Array.isArray(errors)
+    ? errors.filter((entry): entry is string => typeof entry === 'string' && entry.trim() !== '')
+    : [];
+  return lines.length === 0 ? null : lines.join('\n');
+};
 
 const resultEndOf = ({ payload, runId, at }: ResultEndParams): TurnEvent => {
   const errorText = typeof payload.error === 'string' ? payload.error : null;
   const resultText = typeof payload.result === 'string' ? payload.result.trim() : '';
   if (payload.is_error === true) {
-    const message = errorText ?? (resultText === '' ? RESULT_ERROR_FALLBACK : resultText);
+    const listText = errorListTextOf({ errors: payload.errors }) ?? RESULT_ERROR_FALLBACK;
+    const message = errorText ?? (resultText === '' ? listText : resultText);
     return { kind: 'error', runId, message, at };
   }
   if (payload.subtype !== 'success' && errorText !== null) {

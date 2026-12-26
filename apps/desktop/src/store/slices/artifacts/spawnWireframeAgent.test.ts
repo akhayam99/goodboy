@@ -123,6 +123,7 @@ const baseState = {
       },
     ],
   },
+  transcriptGaps: {},
   transcripts: {
     [AGENT_ID]: [
       { kind: 'assistant_text', runId: 'r1', delta: 'the inbox lists sessions', at: NOW },

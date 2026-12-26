@@ -21,6 +21,7 @@ import { spendFigures } from '../../spendFigures';
 import { CapEditor, type SaveLimitParams } from './CapEditor';
 import { CostRing } from './CostRing';
 import { CoverageNotice } from './CoverageNotice';
+import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote';
 import { ModelTable } from './ModelTable';
 import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import { TurnsTable } from './TurnsTable';
@@ -32,6 +33,7 @@ const RING_SIZE = 96;
 type Props = {
   readonly onBack: () => void;
   readonly windowPicker: ReactNode;
+  readonly historyStartMs: number | null;
   readonly rangeLabel: string;
   readonly provider: ProviderName;
   readonly entry: ProviderBudgetEntry | null;
@@ -50,6 +52,7 @@ type Props = {
 export const ProviderPanel = ({
   onBack,
   windowPicker,
+  historyStartMs,
   rangeLabel,
   provider,
   entry,
@@ -113,6 +116,7 @@ export const ProviderPanel = ({
       meta={`${formatUsd(figures.range.usd)} spent, ${rangeText}`}
     >
       <div className="flex min-w-0">{windowPicker}</div>
+      <HistoryStartNote startMs={historyStartMs} kept="spend" />
       <ErrorStrip labels={failed.labels} error={failed.error} onRetry={retryFailed} />
       {isLoading && <StatCardsSkeleton label="Loading budget data" />}
       {figures.limit !== null && figures.month !== null ? (

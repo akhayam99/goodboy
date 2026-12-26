@@ -66,6 +66,7 @@ const state = {
   ensureSessionSlots,
   sessions: [session],
   sessionPhaseRuns: { [SESSION_ID]: [agent] },
+  transcriptGaps: {},
   transcripts: {
     [AGENT_ID]: [
       {
@@ -102,14 +103,14 @@ const withExecuting = ({ transcript }: WithExecutingParams): AppStore =>
               { kind: 'assistant_text', runId: 'turn-2', at: NOW, delta: 'a discarded first try' },
             ],
           }
-        : {}),
+        : { [EXECUTING_ID]: [] }),
     },
   }) as unknown as AppStore;
 
 describe('prepareArtifactEvidence', () => {
   it('carries report omissions and source labels into provenance', async () => {
     const prepared = await prepareArtifactEvidence({
-      state,
+      get: () => state,
       session,
       workflowRunId: RUN_ID,
       brief: null,
@@ -130,7 +131,7 @@ describe('prepareArtifactEvidence', () => {
 
   it('degrades a high fidelity request without a mount to an explicit generic theme', async () => {
     const prepared = await prepareArtifactEvidence({
-      state,
+      get: () => state,
       session,
       workflowRunId: RUN_ID,
       brief: null,
@@ -161,7 +162,7 @@ describe('prepareArtifactEvidence', () => {
       },
     });
     const prepared = await prepareArtifactEvidence({
-      state,
+      get: () => state,
       session,
       workflowRunId: RUN_ID,
       brief: null,
@@ -190,7 +191,7 @@ describe('prepareArtifactEvidence', () => {
       },
     });
     const prepared = await prepareArtifactEvidence({
-      state,
+      get: () => state,
       session,
       workflowRunId: RUN_ID,
       brief: null,
@@ -208,7 +209,7 @@ describe('prepareArtifactEvidence', () => {
     'never packs the executing agent into its own %s',
     async (kind) => {
       const prepared = await prepareArtifactEvidence({
-        state: withExecuting({ transcript: true }),
+        get: () => withExecuting({ transcript: true }),
         session,
         workflowRunId: RUN_ID,
         brief: null,
@@ -232,7 +233,7 @@ describe('prepareArtifactEvidence', () => {
 
   it('leaves out a pending agent that has produced nothing', async () => {
     const prepared = await prepareArtifactEvidence({
-      state: withExecuting({ transcript: false }),
+      get: () => withExecuting({ transcript: false }),
       session,
       workflowRunId: RUN_ID,
       brief: null,
@@ -263,7 +264,7 @@ describe('prepareArtifactEvidence session goal', () => {
     async (kind) => {
       slotsBySession[SESSION_ID] = [{ key: 'goal', value: LONG_GOAL, enabled: true }];
       const prepared = await prepareArtifactEvidence({
-        state,
+        get: () => state,
         session,
         workflowRunId: RUN_ID,
         brief: null,
@@ -282,7 +283,7 @@ describe('prepareArtifactEvidence session goal', () => {
     'sends an attached screen into the %s pack as a path to read',
     async (kind) => {
       const prepared = await prepareArtifactEvidence({
-        state,
+        get: () => state,
         session,
         workflowRunId: RUN_ID,
         brief: 'match this layout',
@@ -304,7 +305,7 @@ describe('prepareArtifactEvidence session goal', () => {
     async (kind) => {
       expect(ATTACHMENT_KIND_ROUTING.image).not.toContain(kind);
       const prepared = await prepareArtifactEvidence({
-        state,
+        get: () => state,
         session,
         workflowRunId: RUN_ID,
         brief: null,
@@ -322,7 +323,7 @@ describe('prepareArtifactEvidence session goal', () => {
   it('keeps the title alone when the user disabled the goal slot', async () => {
     slotsBySession[SESSION_ID] = [{ key: 'goal', value: LONG_GOAL, enabled: false }];
     const prepared = await prepareArtifactEvidence({
-      state,
+      get: () => state,
       session,
       workflowRunId: RUN_ID,
       brief: null,

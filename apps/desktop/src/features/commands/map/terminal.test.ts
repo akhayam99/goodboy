@@ -119,12 +119,12 @@ describe('terminal.open and terminal.newTab', () => {
 });
 
 describe('dock.close of the terminal', () => {
-  it("says the terminal isn't open, then closes it when it is", async () => {
+  it('takes a closed terminal as done, and closes it when it is open', async () => {
     const notOpen = await runStep({
       step: { commandId: 'dock.close', args: { tool: 'terminal' } },
     });
 
-    expect(notOpen?.reason).toBe("The terminal panel isn't open.");
+    expect(notOpen?.status).toBe('done');
 
     store.getState().openDrawer({
       kind: 'terminal',

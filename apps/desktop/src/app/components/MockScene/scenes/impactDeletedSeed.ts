@@ -229,6 +229,7 @@ const spendRows = () =>
       goal: session.goal,
       is_deleted: isDeletedFlag({ session }),
       spend_usd: session.spendUsd,
+      first_recorded_at: NOW - (SESSIONS.indexOf(session) * 5 + TURNS_PER_SESSION - 1) * DAY_MS,
     }));
 
 const PR_TITLES = [

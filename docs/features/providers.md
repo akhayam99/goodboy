@@ -30,7 +30,7 @@ Spend a free Codex reset at the right moment. When Codex offers one, its page sh
 
 ### Fallback when a limit is hit
 
-Keep a task moving when a provider runs out. With another eligible provider connected, the turn can move there, and the chat records where it went.
+Keep a task moving when a provider runs out. With another eligible provider connected, the turn can move there, and the chat records where it went. If the first model had already started, the next one is told which files, commands and text came before it, and asked to go on from there.
 
 Small jobs, such as titles, summaries and briefs, move to the next provider in your order too. A provider that is out is skipped until it is back, and the notification list says who answered.
 
@@ -105,7 +105,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 ### Impact
 
-See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below. A tile jumps to the section it counts. The top bar doesn't show the cost, but **Spend** does. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**. There, **Spend** goes back to the list and **Impact** goes back to the overview.
+See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below. A tile jumps to the section it counts. The top bar doesn't show the cost, but **Spend** does. **All time** says the first day it counts, because older versions deleted old spend. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**. There, **Spend** goes back to the list and **Impact** goes back to the overview.
 
 **Agents** shows which roles did the work, on which models, at which effort and for what cost. Open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
 

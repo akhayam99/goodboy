@@ -15,7 +15,7 @@ export const targetProvider = (target: LookupTarget): LookupProvider =>
 
 type LookupStatusAction =
   | {
-      readonly kind: 'open-integrations';
+      readonly kind: 'connect';
       readonly label: string;
       readonly provider: LookupProvider;
     }
@@ -27,9 +27,6 @@ export type LookupStatus = {
   readonly text: string;
   readonly action: LookupStatusAction | null;
 };
-
-const joinOr = (names: ReadonlyArray<string>): string =>
-  names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
 
 const joinAnd = (names: ReadonlyArray<string>): string =>
   names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
@@ -72,14 +69,14 @@ const failureStatus = ({
         key,
         tone: 'warning',
         text: `${name} stopped accepting your key.`,
-        action: { kind: 'open-integrations', label: 'Sign in again', provider },
+        action: { kind: 'connect', label: 'Renew it', provider },
       };
     case 'forbidden':
       return {
         key,
         tone: 'warning',
         text: `Your ${name} key can't read issues.`,
-        action: { kind: 'open-integrations', label: 'Open Integrations', provider },
+        action: { kind: 'connect', label: 'Use another key', provider },
       };
     case 'rate-limited':
       return {
@@ -120,15 +117,12 @@ export const lookupStatuses = ({
     ];
   }
   if (route.kind === 'not-connected') {
-    const names = route.providers.map((provider) => PROVIDER_LABEL[provider]);
-    return [
-      {
-        key: 'not-connected',
-        tone: 'muted',
-        text: `${route.label} looks like a ${joinOr(names)} issue. Connect ${names.length > 1 ? 'one' : 'it'} to look it up.`,
-        action: null,
-      },
-    ];
+    return route.providers.map((provider) => ({
+      key: `not-connected:${provider}`,
+      tone: 'muted',
+      text: `${route.label} could be in ${PROVIDER_LABEL[provider]}.`,
+      action: { kind: 'connect', label: `Connect ${PROVIDER_LABEL[provider]}`, provider },
+    }));
   }
   const failures = new Map<string, LookupStatus>();
   for (const miss of result.misses) {

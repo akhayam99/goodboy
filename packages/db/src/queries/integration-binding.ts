@@ -87,6 +87,24 @@ export const listIntegrationBindingsForWorkspace = async ({
   return rows.flatMap(toIntegrationBindings);
 };
 
+type CredentialParams = {
+  readonly db: Database;
+  readonly credentialId: IntegrationCredentialId;
+};
+
+export const listIntegrationBindingsForCredential = async ({
+  db,
+  credentialId,
+}: CredentialParams): Promise<ReadonlyArray<IntegrationBinding>> => {
+  const rows = await db.select<IntegrationBindingRow>(
+    `SELECT * FROM integration_bindings
+     WHERE credential_id = ?
+     ORDER BY project_id IS NOT NULL, updated_at DESC`,
+    [credentialId],
+  );
+  return rows.flatMap(toIntegrationBindings);
+};
+
 type GetParams = {
   readonly db: Database;
   readonly workspaceId: WorkspaceId;

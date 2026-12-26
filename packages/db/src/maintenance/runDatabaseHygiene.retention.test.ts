@@ -105,20 +105,24 @@ const seedAutoTree = async ({
 };
 
 describe('database retention', () => {
-  it('prunes telemetry and turn spans by age and keeps the recent ones', async () => {
+  it('never prunes spend or turn spans by age', async () => {
     const db = await makeMigratedTestDatabase();
     await seed({ db });
     await seedTelemetryAndSpans({ db });
 
-    const result = await runDatabaseHygiene({ db, now: NOW });
+    await runDatabaseHygiene({ db, now: NOW });
 
-    expect(result.telemetryRecordsDeleted).toBe(1);
-    expect(result.agentTurnSpansDeleted).toBe(1);
-    expect(await db.select('SELECT id FROM telemetry_records')).toEqual([{ id: 't-new' }]);
-    expect(await db.select('SELECT run_id FROM agent_turn_spans')).toEqual([{ run_id: 'run-new' }]);
+    expect(await db.select('SELECT id FROM telemetry_records ORDER BY id')).toEqual([
+      { id: 't-new' },
+      { id: 't-old' },
+    ]);
+    expect(await db.select('SELECT run_id FROM agent_turn_spans ORDER BY run_id')).toEqual([
+      { run_id: 'run-new' },
+      { run_id: 'run-old' },
+    ]);
   });
 
-  it('prunes settled Auto rows only for a finished tree and old enough', async () => {
+  it('prunes settled Auto rows of a finished tree by age and keeps what it spent', async () => {
     const db = await makeMigratedTestDatabase();
     await seed({ db });
     await seedAutoTree({ db, id: 'tree-done', agentId: 'agent-1', phase: 'finished' });
@@ -126,7 +130,7 @@ describe('database retention', () => {
 
     const result = await runDatabaseHygiene({ db, now: NOW });
 
-    expect(result.settledAutoRowsDeleted).toBe(2);
+    expect(result.settledAutoRowsDeleted).toBe(1);
     expect(await db.select('SELECT id FROM auto_outbox ORDER BY id')).toEqual([
       { id: 'tree-done-o2' },
       { id: 'tree-done-o3' },
@@ -135,8 +139,30 @@ describe('database retention', () => {
       { id: 'tree-live-o3' },
     ]);
     expect(await db.select('SELECT id FROM auto_reservations ORDER BY id')).toEqual([
+      { id: 'tree-done-r1' },
       { id: 'tree-done-r2' },
       { id: 'tree-done-r3' },
+      { id: 'tree-live-r1' },
+      { id: 'tree-live-r2' },
+      { id: 'tree-live-r3' },
+    ]);
+  });
+
+  it('prunes an old released reservation of a finished tree and nothing that was spent', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seed({ db });
+    await seedAutoTree({ db, id: 'tree-done', agentId: 'agent-1', phase: 'finished' });
+    await seedAutoTree({ db, id: 'tree-live', agentId: 'agent-2', phase: 'waiting' });
+    await db.execute(
+      "UPDATE auto_reservations SET updated_at = ? WHERE id IN ('tree-done-r3', 'tree-live-r3')",
+      [OLD],
+    );
+
+    await runDatabaseHygiene({ db, now: NOW });
+
+    expect(await db.select('SELECT id FROM auto_reservations ORDER BY id')).toEqual([
+      { id: 'tree-done-r1' },
+      { id: 'tree-done-r2' },
       { id: 'tree-live-r1' },
       { id: 'tree-live-r2' },
       { id: 'tree-live-r3' },

@@ -137,6 +137,7 @@ Every response has the shape `{ok, data, error}`. When the bridge refuses, it ca
 - `act_refused`: an act the lend or the page does not allow: no act right, a sign in page, a control that is gone, covered, disabled or on the never list, a text that looks like a secret or is too long
 - `ask_pending`: an ask already waits on this tab, so run `wait` and do not repeat the act
 - `ask_gone`: `wait` named an ask that is not there anymore
+- `tool_not_connected`: the workspace has no account for that tool. A read first waits for the person, up to 100 seconds, while the chat shows a card. It goes on by itself when they connect. The message says to run it again, three times at most, then to go on without it. A write never waits and never runs again, `github pr-create` included. A no answers every read of that session and tool under one lock, so none is left without a card. Every window hears by id which reads are over. A read that ran out keeps its card for 30 seconds, until it comes back
 - `fork_unsatisfied`: the fork came back as the source mount, or on another branch, so no new turn starts
 
 New codes can be added over time. The response shape stays the same.
@@ -363,6 +364,7 @@ Because of this check, the block does not appear before the listener is up or af
 - `apps/desktop/src-tauri/src/query_bridge/github.rs`: GitHub verbs over `gh`, using the workspace token or the CLI login
 - `apps/desktop/src-tauri/src/query_bridge/mount.rs`: mount verbs and request creation, passed to the frontend on `query-bridge://mount-command`
 - `apps/desktop/src-tauri/src/query_bridge/series.rs`: series verbs
+- `apps/desktop/src-tauri/src/query_bridge/tool_need.rs`: a tool that is not connected, passed to the frontend on `query-bridge://tool-need` and answered by `tool_need_answer`
 - `apps/desktop/src-tauri/src/query_bridge/project.rs`: `project materialize`, passed to the frontend on `query-bridge://project-materialize`
 - `apps/desktop/src-tauri/src/query_bridge/cli.rs`: the `query` entry point that `run_cli` runs
 - `apps/desktop/src-tauri/src/query_bridge/mod.rs`: socket path, sweep of stale sockets, listener, `query_bridge_serving`, `apply_turn_env`

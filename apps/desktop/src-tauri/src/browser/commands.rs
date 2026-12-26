@@ -10,6 +10,7 @@ use super::lend::{self, LendParams, TabLend};
 use super::lifecycle;
 use super::local::{self, LocalFile};
 use super::page_keys::PageKeys;
+use super::page_links::{self, PageLink};
 use super::page_read::{
     check_navigation, read_page_checked, Bound, PageSource, PageTarget, ReadParams,
 };
@@ -122,6 +123,13 @@ pub(crate) struct TabFindArgs {
     tab_id: String,
     needle: String,
     is_backwards: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PageLinksArgs {
+    tab_id: String,
+    session_id: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -576,6 +584,26 @@ pub(super) fn console_tab<R: Runtime>(
     args: &ConsoleReadArgs,
 ) -> Result<Webview<R>, MessageError> {
     session_tab(caller, &args.tab_id, &args.session_id)
+}
+
+#[tauri::command]
+pub async fn browser_page_links(
+    webview: Webview,
+    args: PageLinksArgs,
+) -> Result<Vec<PageLink>, MessageError> {
+    let tab = session_tab(&webview, &args.tab_id, &args.session_id)?;
+    let origins = AppOrigins::of_app(webview.app_handle());
+    let live = web_url::live_url_of(&tab).ok_or_else(|| reason::failed(TAB_GONE))?;
+    if !guard::is_web_address(&live, &origins) {
+        return Err(reason::refused(NOT_WEB_ADDRESS));
+    }
+    let registry = webview.state::<BrowserRegistry>();
+    let navigation = registry
+        .navigation_of(&args.tab_id)
+        .ok_or_else(|| reason::failed(TAB_GONE))?;
+    let links = page_links::read_links(&tab, &origins)?;
+    check_navigation(navigation, registry.navigation_of(&args.tab_id))?;
+    Ok(links)
 }
 
 #[tauri::command]

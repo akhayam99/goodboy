@@ -3,6 +3,7 @@ import { planRestartResume, type RestartReason } from './planRestartResume';
 import { withStepBoundary } from './kickoff';
 import { throwIfRefused } from './refusal/throwIfRefused';
 import type { GetFn } from './types';
+import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { sessionById } from '../sessions/sessionIndex';
 
 type Params = {
@@ -23,6 +24,7 @@ export const resumeAfterRestart = async ({
   if (get().transcripts[agentId] === undefined) {
     await get().loadAgentTranscript(sessionId, agentId);
   }
+  const transcript = await fullTranscriptOf({ get, agentId });
   const state = get();
   const session = sessionById(state.sessions, sessionId);
   const agent = (state.sessionPhaseRuns[sessionId] ?? []).find(
@@ -37,7 +39,7 @@ export const resumeAfterRestart = async ({
     agent,
     provider,
     isProviderConnected: state.authResults?.[provider]?.state !== 'disconnected',
-    transcript: state.transcripts[agentId] ?? [],
+    transcript,
     reason,
   });
   if (plan.kind === 'unresumable') {

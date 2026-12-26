@@ -7,6 +7,7 @@ import { checkFailureLineOf } from './checkFailureLineOf';
 import { INTEGRATION_KEY_READS } from './integrationKeyReads';
 import { markIntegrationKey } from './markIntegrationKey';
 import type { IntegrationKeyStatus } from './state';
+import { noteKeySilence } from './noteKeySilence';
 import { verifyKey, type KeyBinding } from './verifyKey';
 
 type Params = {
@@ -14,13 +15,19 @@ type Params = {
   readonly credentialId: IntegrationCredentialId;
 };
 
-type StatusParams = {
+type FailureParams = {
   readonly failureKind: string | null;
+};
+
+type StatusParams = FailureParams & {
   readonly previous: IntegrationKeyStatus | null;
 };
 
+const didHostAnswer = ({ failureKind }: FailureParams): boolean =>
+  failureKind === 'denied' || failureKind === 'not_found';
+
 const statusAfterFailure = ({ failureKind, previous }: StatusParams): IntegrationKeyStatus => {
-  if (failureKind === 'denied' || failureKind === 'not_found') {
+  if (didHostAnswer({ failureKind })) {
     return 'works';
   }
   return previous === null || previous === 'missing' ? 'unanswered' : previous;
@@ -63,9 +70,13 @@ export const checkIntegrationKey = ({ set, get }: SliceDeps) => {
         return;
       }
       const previous = get().integrationKeyChecks[credentialId]?.status ?? null;
-      const status = statusAfterFailure({ failureKind: failure?.kind ?? null, previous });
+      const failureKind = failure?.kind ?? null;
+      const status = statusAfterFailure({ failureKind, previous });
       if (status !== previous) {
         markIntegrationKey({ set, credentialId, status });
+      }
+      if (status === previous && !didHostAnswer({ failureKind })) {
+        noteKeySilence({ set, credentialId });
       }
       throw new Error(
         checkFailureLineOf({
@@ -78,6 +89,7 @@ export const checkIntegrationKey = ({ set, get }: SliceDeps) => {
     }
     if (claim.isCurrent()) {
       markIntegrationKey({ set, credentialId, status: 'works' });
+      void get().refreshViewerIdentity({ workspaceId });
     }
   };
 };

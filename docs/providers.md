@@ -50,7 +50,9 @@ shows whether it is installed, which account is signed in, and its **API keys**.
 
 Cursor, Codex and Gemini do not keep your conversation: Goodboy sends it again
 with each turn, as a block of prior turns of at most 8,000 estimated tokens
-(`PRIOR_TURNS_BUDGET_TOKENS`). Your original request and the end of the
+(`PRIOR_TURNS_BUDGET_TOKENS`). Claude, Copilot and the opencode family keep
+their own session, so they get that block only on a turn that has none to
+resume, such as the first one after a move. Your original request and the end of the
 conversation always go along, with a long message cut and marked. When a move
 leaves something out, the transcript says so ("Carried over: 6 turns, the plan, 2
 notes; left out: 14 older turns.").

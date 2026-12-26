@@ -47,11 +47,10 @@ is integrated when you can:
 - **Slack**: threads into sessions with the goal filled in, and replies, posted
   as the connected user. Each workspace has its own Slack connection.
 
-Linear, Jira and Sentry connect in numbered steps (`ConnectSteps`): a button
-opens the page where the key is made, the pasted key is checked on its own with
-no Connect button, and the last step picks from a list (`jira_list_projects`,
-`sentry_list_organizations`, `sentry_list_projects`). Each field uses the tool's
-own name for the secret, and a key saved for another workspace can be picked.
+Every tool connects in [the connect frame](../navigation/connect-frame.md): an
+account this Mac already has, or a new key, a paste, and the proof. Jira and Sentry
+then ask for one project (`jira_list_projects`, `sentry_list_projects`), only when
+there is more than one. Each field uses the tool's own name for the secret.
 
 ## Route an item into a session
 

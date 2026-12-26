@@ -11,12 +11,12 @@ import type { WireframeFidelity } from '../wireframes/wireframeFidelity';
 import type { WireframeScoutPlan } from '../wireframes/wireframeScoutPlan';
 import type { WireframeTarget } from '../wireframes/wireframeTarget';
 import type { ArtifactAttachment } from './artifactAttachments';
-import { artifactEvidenceAgents } from './artifactEvidenceAgents';
 import { artifactEvidenceInventory, type RecordArtifactProvenanceArgs } from './artifactProvenance';
+import { readArtifactEvidenceAgents } from './readArtifactEvidenceAgents';
 import { sessionGoalText } from './sessionGoalText';
 
 type Params = Readonly<{
-  state: AppStore;
+  get: () => AppStore;
   session: Session;
   workflowRunId: WorkflowRunId | null;
   brief: string | null;
@@ -41,7 +41,7 @@ type PreparedEvidence = Readonly<{
 }>;
 
 export const prepareArtifactEvidence = async ({
-  state,
+  get,
   session,
   workflowRunId,
   brief,
@@ -50,19 +50,22 @@ export const prepareArtifactEvidence = async ({
   executingAgentId,
   ...choice
 }: Params): Promise<PreparedEvidence> => {
+  const state = get();
   const sessionId = session.id;
   const artifacts = state.sessionArtifacts?.[sessionId] ?? [];
-  const transcripts = state.transcripts ?? {};
-  const agents = artifactEvidenceAgents({
-    agents: state.sessionPhaseRuns?.[sessionId] ?? [],
-    transcripts,
-    executingAgentId,
-  });
   const slots = await state.ensureSessionSlots(sessionId);
   const goal = sessionGoalText({ slots, session });
   if (choice.kind === 'report') {
+    const { buildReportContext, REPORT_CONTEXT_LIMITS } =
+      await import('../reports/buildReportContext');
+    const { agents, transcripts } = await readArtifactEvidenceAgents({
+      get,
+      sessionId,
+      workflowRunId,
+      executingAgentId,
+      quotedAgents: REPORT_CONTEXT_LIMITS.agents,
+    });
     const diff = await collectReportDiffEvidence({ state, sessionId, mountIds });
-    const { buildReportContext } = await import('../reports/buildReportContext');
     const context = buildReportContext({
       reportType: choice.reportType,
       brief,
@@ -105,11 +108,19 @@ export const prepareArtifactEvidence = async ({
       },
     };
   }
+  const { buildWireframeContext, WIREFRAME_CONTEXT_LIMITS } =
+    await import('../wireframes/buildWireframeContext');
+  const { agents, transcripts } = await readArtifactEvidenceAgents({
+    get,
+    sessionId,
+    workflowRunId,
+    executingAgentId,
+    quotedAgents: WIREFRAME_CONTEXT_LIMITS.agents,
+  });
   const designEvidence: DesignEvidence =
     choice.fidelity === 'high'
       ? await collectWireframeDesignProfile({ state, sessionId, mountIds })
       : { source: 'none' };
-  const { buildWireframeContext } = await import('../wireframes/buildWireframeContext');
   const context = buildWireframeContext({
     fidelity: choice.fidelity,
     target: choice.target,

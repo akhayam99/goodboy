@@ -20,7 +20,7 @@ export type ListMotionEntry<T> = ListMotionItem<T> & {
 
 type Params<T> = {
   readonly items: ReadonlyArray<ListMotionItem<T>>;
-  readonly resetKey: string;
+  readonly resetKey: string | null;
   readonly silentKeys?: ReadonlySet<string>;
   readonly shouldKeepPhases?: boolean;
 };
@@ -31,7 +31,7 @@ type Leaving<T> = ListMotionItem<T> & {
 };
 
 type MotionState<T> = {
-  readonly resetKey: string;
+  readonly resetKey: string | null;
   readonly keys: ReadonlyArray<string>;
   readonly values: ReadonlyMap<string, T>;
   readonly entering: ReadonlySet<string>;
@@ -61,7 +61,8 @@ const nextStateOf = <T>({
   if (state.resetKey === resetKey && sameKeys({ left: keys, right: state.keys })) {
     return state;
   }
-  if (state.resetKey !== resetKey || (!shouldKeepPhases && prefersReducedMotion())) {
+  const isStill = resetKey === null || (!shouldKeepPhases && prefersReducedMotion());
+  if (isStill || state.resetKey !== resetKey) {
     return stateOf({ items, resetKey });
   }
   const current = new Set(keys);

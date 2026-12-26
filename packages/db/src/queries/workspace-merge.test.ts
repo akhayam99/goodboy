@@ -150,6 +150,29 @@ describe('mergeWorkspaces', () => {
     ]);
   });
 
+  it('keeps the turn spans of the source, also those whose session is gone', async () => {
+    const db = await seed();
+    await addSession({ db, id: 'session-1', workspaceId: source });
+    await db.execute(
+      `INSERT INTO agent_turn_spans
+         (run_id, session_id, workspace_id, step_role, provider, model, started_at, ended_at, end_reason, cost_usd)
+       VALUES ('run-1', 'session-1', ?, 'lead', 'anthropic', 'model', ?, ?, 'succeeded', 0.5),
+              ('run-2', NULL, ?, 'build', 'anthropic', 'model', ?, ?, 'succeeded', 0.25)`,
+      [source, NOW, NOW, source, NOW, NOW],
+    );
+
+    await mergeWorkspaces({ db, sourceWorkspaceIds: [source], targetWorkspaceId: target });
+
+    expect(
+      await db.select(
+        'SELECT run_id, session_id, workspace_id, cost_usd FROM agent_turn_spans ORDER BY run_id',
+      ),
+    ).toEqual([
+      { run_id: 'run-1', session_id: 'session-1', workspace_id: target, cost_usd: 0.5 },
+      { run_id: 'run-2', session_id: null, workspace_id: target, cost_usd: 0.25 },
+    ]);
+  });
+
   it('carries the source reminders to the target and leaves other workspaces alone', async () => {
     const db = await seed();
     for (const [id, workspaceId] of [

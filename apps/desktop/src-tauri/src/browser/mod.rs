@@ -14,6 +14,7 @@ mod load;
 pub(crate) mod local;
 mod media;
 mod page_keys;
+mod page_links;
 pub(crate) mod page_read;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod passkey;

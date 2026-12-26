@@ -234,6 +234,8 @@ export type GitlabIntegrationConfig = Readonly<{
   userId: string;
   username?: string;
   host: string;
+  scopes?: ReadonlyArray<string>;
+  endsAt?: string;
 }>;
 
 export type JiraIntegrationConfig = Readonly<{

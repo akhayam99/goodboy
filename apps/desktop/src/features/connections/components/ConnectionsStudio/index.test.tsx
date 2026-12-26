@@ -14,6 +14,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ConnectionsStudio } from './index';
@@ -32,6 +33,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ db_select: [], db_execute: null });
   useAppStore.setState({
     workspaces: [WORKSPACE],
     currentWorkspaceId: WORKSPACE.id,
@@ -54,12 +56,8 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-type ViewportParams = {
-  readonly region?: string;
-};
-
-const viewportOf = ({ region = 'Providers' }: ViewportParams = {}): HTMLElement => {
-  const viewport = screen.getByRole('region', { name: region }).parentElement;
+const viewportOf = (): HTMLElement => {
+  const viewport = screen.getByRole('region', { name: 'Agents' }).parentElement;
   if (viewport === null) {
     throw new Error('no viewport');
   }
@@ -70,9 +68,8 @@ describe('ConnectionsStudio', () => {
   it('shows the index when no provider is in focus', async () => {
     render(<ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />);
 
-    await screen.findByRole('region', { name: 'Providers' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Integrations' }));
-    screen.getByRole('region', { name: 'Integrations' });
+    await screen.findByRole('region', { name: 'Agents' });
+    screen.getByRole('region', { name: 'Code and tasks' });
   });
 
   it('shows the provider page with one back button that leads to the index', async () => {
@@ -86,7 +83,7 @@ describe('ConnectionsStudio', () => {
     );
 
     await screen.findByRole('heading', { level: 1, name: 'Claude' });
-    expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Agents' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Accounts' }));
 
     expect(useAppStore.getState().refreshProviders).toHaveBeenCalledOnce();
@@ -97,7 +94,7 @@ describe('ConnectionsStudio', () => {
     const { rerender } = render(
       <ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />,
     );
-    await screen.findByRole('region', { name: 'Providers' });
+    await screen.findByRole('region', { name: 'Agents' });
     const before = viewportOf();
     before.scrollTop = 240;
     fireEvent.scroll(before);
@@ -112,7 +109,7 @@ describe('ConnectionsStudio', () => {
     await screen.findByRole('heading', { level: 1, name: 'Claude' });
     rerender(<ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />);
 
-    await screen.findByRole('region', { name: 'Providers' });
+    await screen.findByRole('region', { name: 'Agents' });
     expect(viewportOf().scrollTop).toBe(240);
   });
 
@@ -127,19 +124,18 @@ describe('ConnectionsStudio', () => {
     );
 
     await screen.findByRole('heading', { level: 1, name: 'GitLab' });
-    expect(screen.queryByRole('region', { name: 'Providers' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Agents' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Accounts' }));
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });
 
-  it('returns to the Integrations tab at the scroll it had before the integration page opened', async () => {
+  it('returns to the index at the scroll it had before the integration page opened', async () => {
     const { rerender } = render(
       <ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />,
     );
-    await screen.findByRole('region', { name: 'Providers' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Integrations' }));
-    const before = viewportOf({ region: 'Integrations' });
+    await screen.findByRole('region', { name: 'Agents' });
+    const before = viewportOf();
     before.scrollTop = 180;
     fireEvent.scroll(before);
 
@@ -153,7 +149,7 @@ describe('ConnectionsStudio', () => {
     await screen.findByRole('heading', { level: 1, name: 'GitLab' });
     rerender(<ConnectionsStudio currentWorkspace={WORKSPACE} onClose={() => undefined} />);
 
-    await screen.findByRole('region', { name: 'Integrations' });
-    expect(viewportOf({ region: 'Integrations' }).scrollTop).toBe(180);
+    await screen.findByRole('region', { name: 'Agents' });
+    expect(viewportOf().scrollTop).toBe(180);
   });
 });

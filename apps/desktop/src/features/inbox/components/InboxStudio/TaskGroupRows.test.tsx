@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ListGrid } from '@goodboy/ui';
 import type { InboxRecord } from '../../types';
-import { TaskGroupRows, type TaskLine } from './TaskGroupRows';
+import { TaskGroupRows } from './TaskGroupRows';
+import type { TaskLine } from './taskLine';
 import { TASK_COLUMNS } from './taskColumns';
 import { sourceFailureOf } from '../../sourceFailureOf';
 

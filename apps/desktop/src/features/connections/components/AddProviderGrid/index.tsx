@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { ProviderId } from '@goodboy/types';
-import { SectionHeader } from '@goodboy/ui';
+import { Button, Eyebrow } from '@goodboy/ui';
+import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { useAppStore } from '../../../../store';
-import { addTilesOf, type AddTileParams } from '../../model/addTilesOf';
+import { openProviderConnect } from '../../../providers/openProviderConnect';
+import { addTilesOf, type AddDomain, type AddTileParams } from '../../model/addTilesOf';
 import { providerSetupVerb } from '../../model/providerSetupVerb';
-import { openConnection } from '../../openConnection';
 import { AddGroup } from './AddGroup';
 
 type Props = {
@@ -15,14 +16,16 @@ export const AddProviderGrid = ({ setup }: Props) => {
   const providers = useAppStore((state) => state.providers);
   const acpAgents = useAppStore((state) => state.acpAgents);
   const customProviders = useAppStore((state) => state.customProviders);
+  const [openDomain, setOpenDomain] = useState<AddDomain | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const waiting = setup.flatMap((id) => {
+    const provider = providers.find((candidate) => candidate.id === id);
+    const verb = provider === undefined ? null : providerSetupVerb({ provider });
+    return provider === undefined || verb === null ? [] : [{ id, label: provider.label, verb }];
+  });
+  const found = waiting.filter((provider) => provider.verb === 'Sign in');
   const groups = addTilesOf({
-    setup: setup.flatMap((id) => {
-      const provider = providers.find((candidate) => candidate.id === id);
-      return provider === undefined || providerSetupVerb({ provider }) === null
-        ? []
-        : [{ id, label: provider.label }];
-    }),
+    setup: waiting.filter((provider) => provider.verb !== 'Sign in'),
     acpAgents,
     customProviders,
   }).filter((group) => group.tiles.length > 0);
@@ -32,28 +35,62 @@ export const AddProviderGrid = ({ setup }: Props) => {
       setOpenKey(tile.key);
       return;
     }
-    const provider = providers.find((candidate) => candidate.id === tile.id);
-    openConnection({
-      focus: {
-        kind: 'provider',
-        provider: tile.id,
-        action: provider?.connection === 'missing' ? 'install' : 'login',
-      },
+    openProviderConnect({
+      providerId: tile.id,
+      connection: providers.find((candidate) => candidate.id === tile.id)?.connection ?? 'missing',
     });
   };
 
   return (
-    <section aria-label="Add a provider" className="flex flex-col gap-section">
-      <SectionHeader label="Add a provider" headingLevel={2} />
-      {groups.map((group) => (
-        <AddGroup
-          key={group.domain}
-          group={group}
-          openKey={openKey}
-          onAdd={add}
-          onDone={() => setOpenKey(null)}
-        />
-      ))}
+    <section
+      aria-label="Add an agent"
+      className="flex min-w-0 flex-col gap-tight rounded-frame bg-subtle p-default"
+    >
+      {found.length === 0 ? null : (
+        <div
+          role="group"
+          aria-label="Found on this Mac"
+          className="flex min-w-0 flex-col gap-tight"
+        >
+          <Eyebrow label="Found on this Mac" />
+          {found.map((provider) => (
+            <div key={provider.id} className="flex min-h-9 min-w-0 items-center gap-tight px-2">
+              <ProviderGlyph id={provider.id} />
+              <span className="shrink-0 text-ui text-foreground">{provider.label}</span>
+              <span className="min-w-0 flex-1 truncate text-meta text-faint-foreground">
+                Installed, not signed in
+              </span>
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label={`Sign in to ${provider.label}`}
+                onClick={() =>
+                  openProviderConnect({
+                    providerId: provider.id,
+                    connection: 'installed_disconnected',
+                  })
+                }
+              >
+                Sign in
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+      <Eyebrow label={found.length === 0 ? 'Pick one' : 'Or pick one'} />
+      <div className="flex min-w-0 flex-col">
+        {groups.map((group) => (
+          <AddGroup
+            key={group.domain}
+            group={group}
+            isOpen={openDomain === group.domain}
+            openKey={openKey}
+            onToggle={() => setOpenDomain(openDomain === group.domain ? null : group.domain)}
+            onAdd={add}
+            onDone={() => setOpenKey(null)}
+          />
+        ))}
+      </div>
     </section>
   );
 };

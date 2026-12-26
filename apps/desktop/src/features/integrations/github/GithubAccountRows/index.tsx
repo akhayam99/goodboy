@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Eyebrow, RefreshIconButton, SkeletonRow } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
+import { useHeldConnect } from '../../../../shared/hooks/useHeldConnect';
 import { useAppStore } from '../../../../store';
 import type { GithubConnection } from '../useGithubConnection';
+import { GithubConnect } from '../../../connect/tools/GithubConnect';
+import { isGithubConnected } from '../isGithubConnected';
 import { AllWorkspacesRow } from './AllWorkspacesRow';
-import { GhMissingNotice } from './GhMissingNotice';
 import { WorkspaceRow } from './WorkspaceRow';
 
 type Props = {
@@ -17,6 +19,10 @@ export const GithubAccountRows = ({ workspaceId, workspaceName, connection }: Pr
   const status = useAppStore((state) => state.githubStatus);
   const refreshGithubStatus = useAppStore((state) => state.refreshGithubStatus);
   const [isChecking, setIsChecking] = useState(false);
+  const isConnected = isGithubConnected({ statuses: [status, connection.status] });
+  const { isConnecting, release } = useHeldConnect({
+    isConnected: isConnected || status === null || !connection.isResolved,
+  });
 
   useEffect(() => {
     if (status !== null) {
@@ -38,8 +44,21 @@ export const GithubAccountRows = ({ workspaceId, workspaceName, connection }: Pr
     return <SkeletonRow label="Checking the GitHub connection" />;
   }
 
-  if (!status.available) {
-    return <GhMissingNotice onCheck={() => void check()} />;
+  if (isConnecting) {
+    return (
+      <GithubConnect
+        workspaceId={null}
+        repo={null}
+        right={null}
+        why={null}
+        hasHead={false}
+        isFlat={false}
+        shouldTakeFocus={false}
+        shouldAskAtOnce={false}
+        onDone={release}
+        onClose={null}
+      />
+    );
   }
 
   return (
@@ -54,14 +73,14 @@ export const GithubAccountRows = ({ workspaceId, workspaceName, connection }: Pr
             className="size-6"
           />
         </div>
-        <AllWorkspacesRow status={status} />
+        {status.mode === 'absent' ? null : <AllWorkspacesRow status={status} />}
       </div>
       <div className="flex flex-col gap-2">
         <Eyebrow label={workspaceName ?? 'This workspace'} muted />
         <WorkspaceRow
           workspaceId={workspaceId}
+          workspaceName={workspaceName ?? 'this workspace'}
           connection={connection}
-          isGlobalConnected={status.mode !== 'absent'}
         />
       </div>
     </div>

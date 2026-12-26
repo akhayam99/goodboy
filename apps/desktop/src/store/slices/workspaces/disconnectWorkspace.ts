@@ -69,6 +69,7 @@ export const disconnectWorkspace = (set: SetFn, get: GetFn) => {
               sessionSummary: null,
               workspaceSummary: null,
               transcripts: {},
+              transcriptGaps: {},
               messages: {},
               sessionTelemetry: {},
               sessionSlots: {},

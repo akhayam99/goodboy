@@ -23,6 +23,7 @@ import {
 } from './turnHelpers';
 import { selectWritableMounts } from '../project-mounts/selectors';
 import { flushTurnEvents } from '../transcripts/buffer';
+import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { touchedMountIds } from './touchedMountIds';
 import { completeResolvedAgent } from './completeResolvedAgent';
 import { recordTurnSpan } from './recordTurnSpan';
@@ -243,11 +244,15 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
         createdAt: now(),
       };
       await insertMessage(tauriDatabase, message);
+      const transcript = await fullTranscriptOf({ get, agentId }).catch((error: unknown) => {
+        console.warn('read the request of a re-attached run failed', error);
+        return get().transcripts[agentId] ?? [];
+      });
       enqueueSummarizer({
         set,
         get,
         sessionId,
-        turnInput: lastUserText({ events: get().transcripts[agentId] ?? [] }),
+        turnInput: lastUserText({ events: transcript }),
         turnOutput: assistantText,
         workingDir: owner.workingDir,
         agentId,

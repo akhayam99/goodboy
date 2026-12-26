@@ -348,9 +348,157 @@ pub async fn gitlab_validate_connection(
     token: Option<String>,
     cache: State<'_, GitlabTokenCache>,
 ) -> Result<GitlabUser, GitlabError> {
-    let token =
-        integration_credentials::secret_to_verify(PROVIDER, &credential_id, token, cache.0)?;
+    let token = integration_credentials::secret_to_verify_at(
+        PROVIDER,
+        &credential_id,
+        token,
+        &BoundValue {
+            key: "host",
+            supplied: &host,
+        },
+        cache.0,
+    )?;
     get_json(&host, &token, "/user").await
+}
+
+const PROOF_ITEMS: u32 = 3;
+
+#[derive(Debug, Deserialize)]
+struct GitlabTokenSelf {
+    #[serde(default)]
+    scopes: Vec<String>,
+    #[serde(default)]
+    expires_at: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct GitlabProofIssueRaw {
+    title: String,
+    references: GitlabReferences,
+}
+
+#[derive(Debug, Deserialize)]
+struct GitlabProofProjectRaw {
+    name: String,
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct GitlabProofIssue {
+    pub reference: String,
+    pub title: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitlabTokenProof {
+    pub user: GitlabUser,
+    pub scopes: Option<Vec<String>>,
+    pub expires_at: Option<String>,
+    pub project_count: Option<u64>,
+    pub known_project: Option<String>,
+    pub issue_count: Option<u64>,
+    pub issues: Vec<GitlabProofIssue>,
+}
+
+struct Counted<T> {
+    items: Vec<T>,
+    total: Option<u64>,
+}
+
+async fn get_json_counted<T: serde::de::DeserializeOwned>(
+    host: &str,
+    token: &str,
+    path: &str,
+) -> Result<Counted<T>, GitlabError> {
+    let url = format!("{}{}", api_base(host)?, path);
+    let res = send_retrying(|| http::client().get(&url).header("PRIVATE-TOKEN", token)).await?;
+    let status = res.status();
+    let retry_after = failure::retry_after_of(res.headers());
+    let total = res
+        .headers()
+        .get("x-total")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.trim().parse::<u64>().ok());
+    let body = res.text().await?;
+    if !status.is_success() {
+        return Err(http_failure(status.as_u16(), retry_after, body));
+    }
+    let items =
+        serde_json::from_str(&body).map_err(|e| GitlabError::InvalidShape(e.to_string()))?;
+    Ok(Counted { items, total })
+}
+
+async fn token_proof(
+    host: &str,
+    token: &str,
+    project_path: Option<&str>,
+) -> Result<GitlabTokenProof, GitlabError> {
+    let user: GitlabUser = get_json(host, token, "/user").await?;
+    let held: Option<GitlabTokenSelf> =
+        get_json_optional(host, token, "/personal_access_tokens/self")
+            .await
+            .unwrap_or(None);
+    let projects_path = "/projects?membership=true&simple=true&per_page=1";
+    let issues_path = format!("/issues?scope=assigned_to_me&state=opened&per_page={PROOF_ITEMS}");
+    let known_path = project_path.map(|path| format!("/projects/{}", encode_project_path(path)));
+    let known = async {
+        match known_path {
+            Some(path) => get_json::<GitlabProofProjectRaw>(host, token, &path)
+                .await
+                .ok(),
+            None => None,
+        }
+    };
+    let (projects, issues, known) = tokio::join!(
+        get_json_counted::<serde_json::Value>(host, token, projects_path),
+        get_json_counted::<GitlabProofIssueRaw>(host, token, &issues_path),
+        known,
+    );
+    let (scopes, expires_at) = match held {
+        Some(held) => (Some(held.scopes), held.expires_at),
+        None => (None, None),
+    };
+    let (issue_count, issues) = match issues {
+        Ok(found) => (found.total, found.items),
+        Err(_) => (None, Vec::new()),
+    };
+    Ok(GitlabTokenProof {
+        user,
+        scopes,
+        expires_at,
+        project_count: projects.ok().and_then(|found| found.total),
+        known_project: known.map(|project| project.name),
+        issue_count,
+        issues: issues
+            .into_iter()
+            .map(|issue| GitlabProofIssue {
+                reference: issue.references.full,
+                title: issue.title,
+            })
+            .collect(),
+    })
+}
+
+#[tauri::command]
+pub async fn gitlab_token_proof(
+    credential_id: String,
+    host: String,
+    token: Option<String>,
+    project_path: Option<String>,
+    cache: State<'_, GitlabTokenCache>,
+) -> Result<GitlabTokenProof, GitlabError> {
+    let token = integration_credentials::secret_to_verify_at(
+        PROVIDER,
+        &credential_id,
+        token,
+        &BoundValue {
+            key: "host",
+            supplied: &host,
+        },
+        cache.0,
+    )?;
+    token_proof(&host, &token, project_path.as_deref()).await
 }
 
 #[tauri::command]
@@ -1701,6 +1849,7 @@ mod wire_shape;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::integrations::stub_host::{answer, StubHost};
 
     #[test]
     fn api_base_appends_v4_for_gitlab_com() {
@@ -3124,5 +3273,85 @@ mod tests {
         let without: GitlabMrChange =
             serde_json::from_str(r#"{"old_path":"a","new_path":"a","diff":""}"#).unwrap();
         assert!(!without.renamed_file);
+    }
+
+    const USER: &str =
+        r#"{"id":7,"username":"platform-lead","name":"Platform Lead","avatar_url":null}"#;
+
+    #[tokio::test]
+    async fn the_proof_of_a_token_says_who_it_is_and_what_it_reaches() {
+        let mut projects = answer("/api/v4/projects", 200, r#"[{"id":1}]"#);
+        projects.headers = &[("x-total", "14")];
+        let mut issues = answer(
+            "/api/v4/issues",
+            200,
+            r#"[{"title":"Retried webhooks post a second credit","references":{"full":"northwind/payments-api#212"}}]"#,
+        );
+        issues.headers = &[("x-total", "3")];
+        let host = StubHost::start(vec![
+            answer("/api/v4/user", 200, USER),
+            answer(
+                "/api/v4/personal_access_tokens/self",
+                200,
+                r#"{"scopes":["read_api"],"expires_at":"2027-12-12","active":true}"#,
+            ),
+            projects,
+            issues,
+            answer(
+                "/api/v4/projects/northwind%2Fpayments-api",
+                200,
+                r#"{"name":"payments-api"}"#,
+            ),
+        ])
+        .await;
+
+        let proof = token_proof(&host.base, "stand-in", Some("northwind/payments-api"))
+            .await
+            .unwrap();
+
+        assert_eq!(proof.user.username, "platform-lead");
+        assert_eq!(proof.scopes, Some(vec!["read_api".to_string()]));
+        assert_eq!(proof.expires_at.as_deref(), Some("2027-12-12"));
+        assert_eq!(proof.project_count, Some(14));
+        assert_eq!(proof.known_project.as_deref(), Some("payments-api"));
+        assert_eq!(proof.issue_count, Some(3));
+        assert_eq!(proof.issues[0].reference, "northwind/payments-api#212");
+        assert!(host.seen().iter().all(|path| !path.contains("stand-in")));
+    }
+
+    #[tokio::test]
+    async fn a_token_that_hides_its_rights_still_proves_who_it_is() {
+        let host = StubHost::start(vec![
+            answer("/api/v4/user", 200, USER),
+            answer("/api/v4/personal_access_tokens/self", 403, "{}"),
+            answer("/api/v4/projects", 403, "{}"),
+            answer("/api/v4/issues", 403, "{}"),
+        ])
+        .await;
+
+        let proof = token_proof(&host.base, "stand-in", None).await.unwrap();
+
+        assert_eq!(proof.scopes, None);
+        assert_eq!(proof.expires_at, None);
+        assert_eq!(proof.project_count, None);
+        assert!(proof.issues.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_token_the_host_does_not_know_is_refused() {
+        let host = StubHost::start(vec![answer(
+            "/api/v4/user",
+            401,
+            r#"{"message":"401 Unauthorized"}"#,
+        )])
+        .await;
+
+        let refused = token_proof(&host.base, "stand-in", None).await.unwrap_err();
+
+        assert_eq!(
+            refused.failure().map(|failure| failure.kind),
+            Some(HostFailureKind::BadCredentials)
+        );
+        assert_eq!(host.seen(), vec!["/api/v4/user".to_string()]);
     }
 }

@@ -19,6 +19,7 @@ const { state, collectDesignProfile, slotsBySession } = vi.hoisted(() => {
       sessionEvents: {} as Record<string, ReadonlyArray<unknown>>,
       scriptRuns: {} as Record<string, Record<string, unknown>>,
       transcripts: {} as Record<string, ReadonlyArray<unknown>>,
+      transcriptGaps: {},
       sessionMounts: {} as Record<string, ReadonlyArray<unknown>>,
       sessionProjectMounts: {} as Record<string, ReadonlyArray<unknown>>,
       sessionActiveMount: {},
@@ -68,7 +69,7 @@ beforeEach(() => {
   state.sessionArtifacts = {};
   state.sessionEvents = {};
   state.scriptRuns = {};
-  state.transcripts = {};
+  state.transcripts = { 'agent-1': [] };
   state.sessionMounts = {};
   state.sessionProjectMounts = {};
   slotsBySession[SESSION_ID] = [];
@@ -119,6 +120,7 @@ describe('useArtifactContextPreview', () => {
       ],
     };
     state.transcripts = {
+      'agent-2': [],
       'agent-1': [
         { kind: 'assistant_text', runId: 'turn-1', at: '2026-09-16T10:00:00.000Z', delta: 'found' },
       ],

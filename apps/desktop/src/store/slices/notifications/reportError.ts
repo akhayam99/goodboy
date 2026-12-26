@@ -22,6 +22,7 @@ export type ReportErrorParams = {
   stays?: string;
   isRepeating?: boolean;
   isRead?: boolean;
+  onStored?: () => void;
 };
 
 type TruncateParams = {
@@ -60,6 +61,7 @@ export const reportError = ({ get }: FactoryParams) => {
     coalesceKey,
     isRepeating,
     isRead,
+    onStored,
     ...target
   }: ReportErrorParams) => {
     if (
@@ -95,6 +97,7 @@ export const reportError = ({ get }: FactoryParams) => {
       ...(action !== undefined && { action }),
       ...(key === undefined ? {} : { coalesceKey: key }),
       ...(isRead === undefined ? {} : { isRead }),
+      ...(onStored === undefined ? {} : { onStored }),
       ...target,
     });
   };

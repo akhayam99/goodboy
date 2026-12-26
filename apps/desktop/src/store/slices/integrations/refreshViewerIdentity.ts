@@ -5,7 +5,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { bitbucketValidateConnection } from '../../../features/integrations/bitbucket/client';
-import { gitlabValidateConnection } from '../../../features/integrations/gitlab/client';
+import { gitlabTokenProof } from '../../../features/integrations/gitlab/gitlabTokenProof';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { viewerNameOf, type ViewerBinding } from '../thread-reads/viewerNameOf';
 import { commitIntegrationConnection } from './commitIntegrationConnection';
@@ -33,8 +33,19 @@ export type IdentityRefresh = 'refreshed' | 'failed' | 'stale';
 
 const gitlabConfigOf = async ({ binding }: GitlabParams): Promise<IntegrationBindingConfig> => {
   const host = binding.config.host;
-  const user = await gitlabValidateConnection(binding.credentialId, host, null);
-  return { ...binding.config, ...configFromGitlabUser(user), host };
+  const proof = await gitlabTokenProof({
+    credentialId: binding.credentialId,
+    host,
+    token: null,
+    projectPath: null,
+  });
+  return {
+    ...binding.config,
+    ...configFromGitlabUser(proof.user),
+    host,
+    ...(proof.scopes !== null && { scopes: proof.scopes }),
+    ...(proof.expiresAt !== null && { endsAt: proof.expiresAt }),
+  };
 };
 
 const bitbucketConfigOf = async ({
@@ -56,6 +67,10 @@ const bitbucketConfigOf = async ({
 const configOf = ({ binding }: BindingParams): Promise<IntegrationBindingConfig> =>
   binding.provider === 'gitlab' ? gitlabConfigOf({ binding }) : bitbucketConfigOf({ binding });
 
+const hasUnreadFacts = ({ binding }: BindingParams): boolean =>
+  viewerNameOf({ binding }) === '' ||
+  (binding.provider === 'gitlab' && binding.config.scopes === undefined);
+
 type DepsParams = {
   readonly set: SetFn;
   readonly get: GetFn;
@@ -75,12 +90,16 @@ export const refreshViewerIdentity = ({ set, get }: DepsParams) => {
     if (config === null) {
       return 'failed';
     }
+    if (JSON.stringify(config) === JSON.stringify(binding.config)) {
+      return 'refreshed';
+    }
     return commitIntegrationConnection({
       set,
       workspaceId: binding.workspaceId,
       projectId: binding.projectId ?? undefined,
       provider: binding.provider,
       credentialId: binding.credentialId,
+      expectedId: binding.credentialId,
       config,
       newCredential: null,
       storeSecret: async () => undefined,
@@ -93,7 +112,7 @@ export const refreshViewerIdentity = ({ set, get }: DepsParams) => {
     const missing = (get().workspaceIntegrations[workspaceId] ?? []).filter(
       (binding): binding is ViewerBinding =>
         (binding.provider === 'gitlab' || binding.provider === 'bitbucket') &&
-        viewerNameOf({ binding }) === '',
+        hasUnreadFacts({ binding }),
     );
     return Promise.all(missing.map((binding) => refreshOne({ binding })));
   };

@@ -20,6 +20,8 @@ type ToolSubject = {
   readonly isConnected: boolean;
   readonly hasKey: boolean;
   readonly keyCheck: IntegrationKeyCheck | null;
+  readonly endsAt: string | null;
+  readonly nowMs: number;
 };
 
 type Params = {
@@ -38,13 +40,22 @@ type VerbParams = {
   readonly verb: string;
 };
 
-const BASE: Pick<ConnectionState, 'reason' | 'setupVerb' | 'isChecking'> = {
+const BASE: Omit<ConnectionState, 'word' | 'tone'> = {
+  wordTone: 'neutral',
   reason: null,
   setupVerb: null,
+  note: null,
+  repair: null,
   isChecking: false,
 };
 
-const CHECKING: ConnectionState = { ...BASE, word: 'Checking', tone: null, isChecking: true };
+const CHECKING: ConnectionState = {
+  ...BASE,
+  word: 'Checking',
+  tone: null,
+  wordTone: 'info',
+  isChecking: true,
+};
 
 const notSetUp = ({ verb }: VerbParams): ConnectionState => ({
   ...BASE,
@@ -95,14 +106,20 @@ const providerStateOf = ({ subject }: ProviderParams): ConnectionState => {
   const status = providerRailStatus({ provider, state, nowMs, isLimitIgnored: true });
   if (status.subtitle !== undefined) {
     const tone = status.tone === 'warning' || status.tone === 'danger' ? status.tone : null;
-    return { ...BASE, word: status.subtitle, tone, reason: provider.error };
+    return {
+      ...BASE,
+      word: status.subtitle,
+      tone,
+      reason: provider.error,
+      repair: status.repair ?? null,
+    };
   }
   const limit = limitStateOf({ subject });
   if (limit !== null) {
     return limit;
   }
-  const word = isApiProvider({ id: provider.id }) ? 'Key saved' : 'Signed in';
-  return { ...BASE, word, tone: null };
+  const word = isApiProvider({ id: provider.id }) ? 'Key saved' : 'Works';
+  return { ...BASE, word, tone: null, wordTone: 'success' };
 };
 
 const toolConnectionOf = ({ subject }: ToolParams): ConnectionState => {
@@ -114,12 +131,33 @@ const toolConnectionOf = ({ subject }: ToolParams): ConnectionState => {
     return CHECKING;
   }
   if (tool.kind === 'keyMissing') {
-    return { ...BASE, word: tool.word, tone: 'danger', reason: 'Key missing on this Mac' };
+    return {
+      ...BASE,
+      word: tool.word,
+      tone: 'danger',
+      reason: 'Key missing on this Mac',
+      repair: 'renew',
+    };
   }
   if (tool.kind === 'keyRefused') {
-    return { ...BASE, word: tool.word, tone: 'danger', reason: 'Key no longer accepted' };
+    return {
+      ...BASE,
+      word: tool.word,
+      tone: 'danger',
+      reason: 'Key no longer accepted',
+      repair: 'renew',
+    };
   }
-  return { ...BASE, word: tool.word, tone: null };
+  if (tool.kind === 'ending') {
+    return { ...BASE, word: tool.word, tone: 'warning', reason: tool.word, repair: 'renew' };
+  }
+  return {
+    ...BASE,
+    word: tool.word,
+    tone: null,
+    wordTone: tool.tone === 'success' ? 'success' : 'neutral',
+    note: tool.note,
+  };
 };
 
 export const connectionStateOf = ({ subject }: Params): ConnectionState =>
