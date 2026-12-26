@@ -5,13 +5,13 @@ type Params<Insertion extends TranscriptInsertion> = {
   readonly insertions: ReadonlyArray<Insertion>;
 };
 
-type TakeParams = {
+export type TakeInsertionsParams = {
   readonly beforeMs: number | null;
   readonly item?: TranscriptItem | undefined;
 };
 
 type InsertionQueue<Insertion extends TranscriptInsertion> = Readonly<{
-  take: (params: TakeParams) => ReadonlyArray<Insertion>;
+  take: (params: TakeInsertionsParams) => ReadonlyArray<Insertion>;
 }>;
 
 export const insertionQueueOf = <Insertion extends TranscriptInsertion>({

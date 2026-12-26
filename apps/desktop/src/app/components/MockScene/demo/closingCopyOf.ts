@@ -5,7 +5,7 @@ export type ClosingCopy = {
   readonly line: string;
 };
 
-const LINE = 'The fix is online and the review is answered. You asked for one more test first.';
+const LINE = 'The fix is online and the review is answered. The test you asked for is in it.';
 
 const COPY = {
   darwin: {

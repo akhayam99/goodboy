@@ -43,6 +43,7 @@ export type DemoHint = {
   readonly recoveryAnchor?: HintAnchor;
   readonly recovery?: HintRecovery;
   readonly press?: string;
+  readonly isEnterPress?: boolean;
   readonly chain?: HintChain;
   readonly dwellMs?: number;
   readonly settle?: (params: SettleParams) => void;

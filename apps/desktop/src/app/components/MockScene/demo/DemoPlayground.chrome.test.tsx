@@ -90,7 +90,7 @@ const seedDone = ({ ids }: DoneParams) => {
 
 const warmNext = ({ frame }: { readonly frame: HTMLIFrameElement }) => {
   ready({ frame });
-  const guide = DEMO_CHAPTERS.find((chapter) => chapter.id === 'guide');
+  const guide = DEMO_CHAPTERS.find((chapter) => chapter.id === 'run');
   send({ frame, data: { generation: 0, type: 'tried', hintId: guide?.hints[0]?.id ?? '' } });
 };
 
@@ -193,7 +193,6 @@ describe('demo playground chrome', () => {
       'locked',
       'locked',
       'locked',
-      'locked',
     ]);
   });
 
@@ -223,7 +222,6 @@ describe('demo playground chrome', () => {
         .querySelectorAll('button[data-access]'),
     );
     expect(rows.map((row) => row.getAttribute('data-access'))).toEqual([
-      'done',
       'done',
       'done',
       'done',
@@ -309,12 +307,12 @@ describe('demo playground chrome', () => {
   it('opens in the theme named in the url, which beats the stored one, then drops it from the url', () => {
     seedDone({ ids: ['bring'] });
     window.localStorage.setItem(DEMO_THEME_KEY, 'dark');
-    window.history.replaceState(null, '', '/?scene=demo&theme=light#direction');
+    window.history.replaceState(null, '', '/?scene=demo&theme=light#run');
     render(<DemoPlayground />);
     expect(visibleFrame().getAttribute('src')).toContain('theme=light');
     expect(screen.queryByRole('button', { name: 'Switch to dark theme' })).not.toBeNull();
     expect(window.location.search).toBe('?scene=demo');
-    expect(window.location.hash).toBe('#direction');
+    expect(window.location.hash).toBe('#run');
     expect(window.localStorage.getItem(DEMO_THEME_KEY)).toBe('dark');
   });
 
@@ -407,7 +405,7 @@ describe('demo playground chrome', () => {
 
   it('drops a held shortcut when another group opens before its frame is ready', () => {
     seedDone({ ids: ['bring'] });
-    window.history.replaceState(null, '', '/?scene=demo#direction');
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const first = visibleFrame();
     const isMac = currentPlatform() === 'darwin';
@@ -440,13 +438,13 @@ describe('demo playground chrome', () => {
     rootOf().appendChild(field);
     fireEvent.keyDown(field, { key: 'ArrowRight', code: 'ArrowRight' });
     fireEvent.keyDown(rootOf(), { key: 'k', code: 'KeyK' });
-    expect(window.location.hash).not.toBe('#direction');
+    expect(window.location.hash).not.toBe('#run');
     expect(post.mock.calls.some(([message]) => message?.type === 'shortcut')).toBe(false);
   });
 
   it('keeps the preloaded frame out of the focus order and takes focus back from it', () => {
-    seedDone({ ids: ['bring', 'direction'] });
-    window.history.replaceState(null, '', '/?scene=demo#guide');
+    seedDone({ ids: ['bring'] });
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const shown = visibleFrame();
     warmNext({ frame: shown });
@@ -464,8 +462,8 @@ describe('demo playground chrome', () => {
   });
 
   it('takes focus back from a frame that grabs it while it boots, seen as the window blur', () => {
-    seedDone({ ids: ['bring', 'direction'] });
-    window.history.replaceState(null, '', '/?scene=demo#guide');
+    seedDone({ ids: ['bring'] });
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     warmNext({ frame: visibleFrame() });
     const preloaded = document.querySelector<HTMLIFrameElement>('iframe[data-shown="false"]');
@@ -482,8 +480,8 @@ describe('demo playground chrome', () => {
   });
 
   it('leaves focus on the shown frame when the visitor works inside it', () => {
-    seedDone({ ids: ['bring', 'direction'] });
-    window.history.replaceState(null, '', '/?scene=demo#guide');
+    seedDone({ ids: ['bring'] });
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const shown = visibleFrame();
     ready({ frame: shown });

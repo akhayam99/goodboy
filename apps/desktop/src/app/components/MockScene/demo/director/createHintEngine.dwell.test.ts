@@ -87,6 +87,12 @@ const visitorClick = ({ selector }: ClickParams): void => {
   document.querySelector(selector)?.dispatchEvent(event);
 };
 
+const visitorTab = (): void => {
+  const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  document.body.dispatchEvent(event);
+};
+
 type PointerParams = {
   readonly x: number;
   readonly y: number;
@@ -195,7 +201,7 @@ describe('the hint engine dwell', () => {
     engine.dispose();
   });
 
-  it('gives focus to the next control once the visitor presses in this visit', async () => {
+  it('gives focus to the next control, also when the app takes it back, until the visitor moves it', async () => {
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     const { engine, last } = start({ isFocusing: true });
     await elapse({ ms: 1000 });
@@ -206,6 +212,10 @@ describe('the hint engine dwell', () => {
     expect(last()).toMatchObject({ hintId: 'second' });
     expect(document.activeElement?.id).toBe('second');
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    document.querySelector<HTMLElement>('#first')?.focus();
+    await elapse({ ms: 1000 });
+    expect(document.activeElement?.id).toBe('second');
+    visitorTab();
     document.querySelector<HTMLElement>('#first')?.focus();
     await elapse({ ms: 1000 });
     expect(document.activeElement?.id).toBe('first');

@@ -107,6 +107,20 @@ const isTextField = ({ element }: FieldParams): boolean => element.matches(TEXT_
 const isOnControl = ({ target }: ControlParams): boolean =>
   target instanceof Element && target.closest(CONTROL) !== null;
 
+const isEnterElsewhere = ({ event }: GuardParams): boolean =>
+  event instanceof KeyboardEvent &&
+  event.key === 'Enter' &&
+  event.target instanceof Node &&
+  !isOnControl({ target: event.target });
+
+const isTyping = ({ event }: GuardParams): boolean =>
+  event instanceof KeyboardEvent &&
+  event.target instanceof Element &&
+  isTextField({ element: event.target }) &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete');
+
 type MovingParams = {
   readonly root: Document;
   readonly element: Element;
@@ -243,7 +257,7 @@ export const createHintEngine = ({
   let isDisposed = false;
   let isGuarding = false;
   let isFocusing = false;
-  const focused = new Set<string>();
+  let hasActedSinceShown = false;
   let dwellUntil = 0;
   let dwellStart = 0;
   let dwellTimer: number | null = null;
@@ -359,16 +373,15 @@ export const createHintEngine = ({
   };
 
   const focusControl = ({ hintId, element }: FocusParams): void => {
-    if (!isFocusing || focused.has(hintId) || clicked.has(hintId)) {
+    if (!isFocusing || hasActedSinceShown || clicked.has(hintId)) {
       return;
     }
     const control = element.matches(CONTROL) ? element : element.querySelector(CONTROL);
     if (!(control instanceof HTMLElement)) {
       return;
     }
-    control.focus({ preventScroll: true });
-    if (root.activeElement === control) {
-      focused.add(hintId);
+    if (root.activeElement !== control) {
+      control.focus({ preventScroll: true });
     }
   };
 
@@ -512,6 +525,9 @@ export const createHintEngine = ({
     candidate = '';
     stableFrames = 0;
     arrivingId = null;
+    if (shownId !== hintId) {
+      hasActedSinceShown = false;
+    }
     shownId = hintId;
     isShownPlaced = rect !== null;
     isShownRecovering = isRecovering;
@@ -568,6 +584,22 @@ export const createHintEngine = ({
       return;
     }
     const { target } = event;
+    if (isEnterElsewhere({ event }) && active.isEnterPress === true && own !== null) {
+      clicked.add(active.id);
+      clickedElements.set(active.id, own);
+      schedule();
+      return;
+    }
+    if (
+      isTyping({ event }) &&
+      target instanceof Element &&
+      active.isBlocked?.({ target }) === true
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      onReport({ report: { ...envelope(), type: 'blocked', hintId: active.id } });
+      return;
+    }
     const isActivation =
       event.type === 'click' ||
       (event instanceof KeyboardEvent && (event.key === 'Enter' || event.key === ' '));
@@ -605,6 +637,16 @@ export const createHintEngine = ({
       capture: true,
       signal: clickListener.signal,
     });
+  }
+
+  for (const type of ['pointerdown', 'keydown'] as const) {
+    view.addEventListener(
+      type,
+      (event) => {
+        hasActedSinceShown = hasActedSinceShown || event.isTrusted;
+      },
+      { capture: true, signal: clickListener.signal },
+    );
   }
 
   const unsubscribe = store.subscribe(schedule);
@@ -679,7 +721,7 @@ export const createHintEngine = ({
       clickedElements.clear();
       spent.clear();
       chained.clear();
-      focused.clear();
+      hasActedSinceShown = false;
       if (chainTimer !== null) {
         view.clearTimeout(chainTimer);
         chainTimer = null;

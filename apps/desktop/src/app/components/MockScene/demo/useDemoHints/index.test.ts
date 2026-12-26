@@ -2,21 +2,32 @@
 
 import { describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { DEMO_CHAPTERS } from '../demoChapters';
+import { DEMO_CHAPTERS, type DemoChapter } from '../demoChapters';
 import { DEMO_PROTOCOL } from '../director/demoProtocol';
+import type { DemoHint } from '../hints/demoHintTypes';
 import type { HintProgress } from '../hints/hintProgressTypes';
 import { always } from '../hints/always';
 import { useDemoHints, type DemoHints } from '.';
 
-const guideOf = () => {
-  const guide = DEMO_CHAPTERS.find((chapter) =>
-    chapter.hints.some((hint) => hint.id === 'plan-send'),
-  );
-  if (guide === undefined) {
-    throw new Error('no guide chapter');
-  }
-  return guide;
+type StepParams = {
+  readonly id: string;
 };
+
+const step = ({ id }: StepParams): DemoHint => ({
+  id,
+  instruction: `Press **${id}**.`,
+  limitMs: 8000,
+  beat: 0,
+  anchor: `#${id}`,
+  recovery: { instruction: 'Press the title to open it again.' },
+  revealWhen: always,
+  doneWhen: always,
+});
+
+const guideOf = (): DemoChapter => ({
+  ...DEMO_CHAPTERS[0],
+  hints: [step({ id: 'plan-open' }), step({ id: 'plan-send' })],
+});
 
 type ReportParams = {
   readonly isRecovering: boolean;

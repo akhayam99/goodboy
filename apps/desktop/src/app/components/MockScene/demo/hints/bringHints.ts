@@ -1,4 +1,4 @@
-import { STORY_SESSION_ID } from '../../scenes/story/storyWorld';
+import { STORY_SESSION_ID } from '../../scenes/story/storySessionId';
 import type { AppStore } from '../../../../../store/store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { always } from './always';
@@ -34,6 +34,9 @@ const hasNewIssueSession = ({ state, start }: HintProbe): boolean => {
 const hasStoryQuestion = ({ state }: StateParams): boolean =>
   (state.sessionOpenQuestions[STORY_SESSION_ID] ?? []).length > 0;
 
+const hasStoryScout = ({ state }: StateParams): boolean =>
+  (state.autoTreeViews[STORY_SESSION_ID]?.[0]?.delegations ?? []).length > 0;
+
 const isTaskRowSelected = ({ root }: RootParams): boolean =>
   root.querySelector(TASK_ROW)?.getAttribute('aria-selected') === 'true';
 
@@ -60,6 +63,7 @@ export const BRING_HINTS: ReadonlyArray<DemoHint> = [
         when: ({ state, start, root, isAnchorClicked }) =>
           hasNewIssueSession({ state, start, root, isAnchorClicked }),
       },
+      { text: 'A Scout looks for the cause', when: hasStoryScout },
     ],
     limitMs: 8000,
     chain: { selector: START, delayMs: 800 },

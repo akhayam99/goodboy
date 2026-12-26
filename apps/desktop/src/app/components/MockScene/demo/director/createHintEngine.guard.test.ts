@@ -144,6 +144,35 @@ describe('the skip guard', () => {
     engine.dispose();
   });
 
+  it('counts Enter pressed on no control as the press of a step the app answers by Enter', async () => {
+    const steps = HINTS.map((hint) => ({ ...hint, isEnterPress: true, isBlocked: () => true }));
+    const { engine, tried, blocked } = start({ isGuarding: true, hints: steps });
+    await elapse();
+    const [first] = steps;
+
+    expect(visitorKey({ selector: 'body', key: 'Enter' })).toBe(false);
+    await elapse();
+
+    expect(tried()).toEqual([first?.id]);
+    expect(blocked()).toEqual([]);
+    engine.dispose();
+  });
+
+  it('keeps the text the demo wrote when the visitor types in a blocked field', async () => {
+    const field = document.createElement('textarea');
+    field.id = 'field';
+    document.body.append(field);
+    const steps = HINTS.map((hint) => ({ ...hint, isBlocked: () => true }));
+    const { engine, blocked } = start({ isGuarding: true, hints: steps });
+    await elapse();
+
+    expect(visitorKey({ selector: '#field', key: 'x' })).toBe(true);
+    expect(visitorKey({ selector: '#field', key: 'Backspace' })).toBe(true);
+    expect(visitorKey({ selector: '#field', key: 'Tab' })).toBe(false);
+    expect(blocked()).toHaveLength(2);
+    engine.dispose();
+  });
+
   it('leaves the keys that only move focus on a blocked control alone', async () => {
     const { engine, blocked } = start({ isGuarding: true, hints: EXCLUSIVE });
     await elapse();

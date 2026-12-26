@@ -18,17 +18,11 @@ export const DEMO_GROUPS = {
     title: 'Hand off the work',
     line: 'Start from an issue and hand it to your agents',
   },
-  direction: {
-    id: 'direction',
-    tick: 'Decide',
-    title: 'Set the direction',
-    line: 'Answer the decision that blocks work',
-  },
-  guide: {
-    id: 'guide',
-    tick: 'Steer',
-    title: 'Guide the work',
-    line: 'Improve one plan before agents implement it',
+  run: {
+    id: 'run',
+    tick: 'Run',
+    title: 'Run the work',
+    line: 'Answer one question, change the plan and approve it',
   },
   ship: {
     id: 'ship',
