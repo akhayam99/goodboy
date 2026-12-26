@@ -28,6 +28,12 @@ export type DayMatch =
       readonly kind: 'weekday';
       readonly weekday: number;
       readonly isNext: boolean;
+    }
+  | {
+      readonly kind: 'date';
+      readonly month: number;
+      readonly dayOfMonth: number;
+      readonly year: number | null;
     };
 
 export type RelativeUnit = 'minutes' | 'hours' | 'days';

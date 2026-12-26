@@ -5,6 +5,7 @@ import type { AppStore } from '../../../store/store';
 import { pullRequestAtOf } from '../../commands/answers/pullRequestAtOf';
 import type { RawArgs } from '../../commands/rawArgs';
 import type { ResolvedValue } from '../../commands/resolvedArgs';
+import { agentHandleOf } from './agentHandleOf';
 import { handleValueOf } from './handleValueOf';
 import { diffKeyOf } from './look/untrusted/diffKeyOf';
 import { untrustedCache } from './look/untrusted/untrustedCache';
@@ -35,13 +36,16 @@ const pullRequestReadFor = ({ args, state, handles }: NamedParams): Promise<unkn
 };
 
 const transcriptReadFor = ({ args, state, handles }: NamedParams): Promise<unknown> | null => {
-  const value = handleValueOf({ args, name: 'agent', handles, kind: 'agent' });
+  const value = agentHandleOf({ args, handles });
   const agent = Object.values(state.sessionPhaseRuns)
     .flatMap((agents) => agents ?? [])
     .find((candidate) => candidate.id === value);
-  return agent === undefined || (state.messages[agent.id] ?? []).length > 0
+  return agent === undefined || state.transcripts[agent.id] !== undefined
     ? null
-    : state.loadAgentTranscript(agent.sessionId, agent.id, { isSelecting: false });
+    : state.loadAgentTranscript(agent.sessionId, agent.id, {
+        isSelecting: false,
+        isMarkingViewed: false,
+      });
 };
 
 const diffReadFor = ({ args, state, handles, now }: NamedParams): Promise<unknown> | null => {

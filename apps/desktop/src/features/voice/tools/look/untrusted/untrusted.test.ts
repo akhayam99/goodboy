@@ -17,9 +17,9 @@ import {
   brandId,
   type AgentId,
   type IsoDateTime,
-  type Message,
-  type MessageId,
   type PrCheckRun,
+  type ProviderRunId,
+  type TurnEvent,
   type WorkspaceId,
 } from '@goodboy/types';
 import type {
@@ -446,19 +446,64 @@ describe('look.terminal', () => {
 });
 
 describe('look.transcript', () => {
-  const message = (content: string, index: number): Message => ({
-    id: brandId<MessageId>({ value: `m${index}` }),
-    sessionId: fx.s2.id,
-    agentId: fx.a2.id,
-    role: index % 2 === 0 ? 'user' : 'assistant',
-    content,
-    createdAt: isoAt({ value: '2026-12-15T11:00:00.000Z' }),
+  const at = isoAt({ value: '2026-12-15T11:00:00.000Z' });
+  const runId = brandId<ProviderRunId>({ value: 'run-1' });
+  const asked = (text: string): TurnEvent => ({ kind: 'user_text', runId, text, at });
+  const replied = (delta: string): TurnEvent => ({ kind: 'assistant_text', runId, delta, at });
+
+  it('joins the pieces of one reply and leaves the tool calls out', () => {
+    store.setState({
+      transcripts: {
+        [fx.a2.id]: [
+          asked('check the retry guard'),
+          replied('The guard '),
+          { kind: 'tool_call_start', runId, toolUseId: 't1', toolName: 'Read', input: {}, at },
+          replied('holds.'),
+        ],
+      },
+    });
+
+    const read = lookTranscript({ state: store.getState(), agentId: fx.a2.id });
+
+    expect(read.text).toBe('user: check the retry guard\nassistant: The guard holds.');
+  });
+
+  it('loads what is not in memory first, for the handle of a Lead too, and marks nothing as read', async () => {
+    const loadAgentTranscript = vi.fn(async () => {
+      store.setState({ transcripts: { [fx.a2.id]: [replied('The guard holds.')] } });
+    });
+    store.setState({ loadAgentTranscript, transcripts: {} });
+    const handles = handleTableOf();
+    const args = { agent: { handle: handles.handleOf({ kind: 'lead', value: fx.a2.id }) } };
+
+    await warmLooks({
+      looks: [{ tool: 'look.transcript', args }],
+      state: store.getState(),
+      workspaceId: null,
+      handles,
+    });
+    const run = runLookTool({
+      tool: 'look.transcript',
+      args,
+      state: store.getState(),
+      handles,
+      workspaceId: null,
+      now: NOW,
+    });
+
+    expect(loadAgentTranscript).toHaveBeenCalledExactlyOnceWith(fx.s2.id, fx.a2.id, {
+      isSelecting: false,
+      isMarkingViewed: false,
+    });
+    expect(run.isOk && run.data).toMatchObject({ text: 'assistant: The guard holds.' });
   });
 
   it('reads the last 40 lines of the agent messages', () => {
     store.setState({
-      messages: {
-        [fx.a2.id]: Array.from({ length: 70 }, (_, index) => message(`line ${index}`, index)),
+      transcripts: {
+        [fx.a2.id]: Array.from({ length: 70 }, (_, index) =>
+          index % 2 === 0 ? asked(`line ${index}`) : replied(`line ${index}`),
+        ),
       },
     });
 
