@@ -178,7 +178,7 @@ export const SHORTCUTS = {
   ...COMPOSER_SHORTCUTS,
   'composer.submit': {
     combo: 'cmd+Enter',
-    label: 'Submit, or push from Review',
+    label: 'Submit, or push from Comments',
     plane: 'app',
     group: 'session',
   },

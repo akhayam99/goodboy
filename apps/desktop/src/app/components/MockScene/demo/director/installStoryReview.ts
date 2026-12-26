@@ -14,6 +14,7 @@ import {
   STORY_REVIEW_THREAD,
 } from '../../scenes/story/storyReviewSeed';
 import { addDemoOverlay } from './addDemoOverlay';
+import { createStoryComments } from './createStoryComments';
 import type { DirectorStore } from './directorTypes';
 import { installResolveActions } from './installResolveActions';
 import { scheduleCues } from './scheduleCues';
@@ -82,8 +83,9 @@ export const installStoryReview = ({ store }: Params): void => {
       ],
     });
   };
+  const comments = createStoryComments();
   const answerGh = ({ payload }: PayloadParams): unknown =>
-    storyGhAnswerOf({ payload, onAutoMerge: mergeByItself });
+    storyGhAnswerOf({ payload, comments, onAutoMerge: mergeByItself });
   addDemoOverlay({
     answers: {
       get worktree_status() {

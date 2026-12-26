@@ -78,3 +78,17 @@ test('read a plain comment and answer the person by name', async ({ page }) => {
   await expect(box).toBeFocused();
   await expect(box).toHaveValue('@dana-r ');
 });
+
+test('send a comment with the keys and see it once', async ({ page }) => {
+  await openScene({ page, scene: 'story-review', isPlayed: true });
+  await page.getByRole('tab', { name: 'Pull request' }).click();
+  const conversation = page.getByRole('region', { name: 'Conversation' });
+  const box = conversation.getByRole('textbox', { name: 'Write a comment on #318' });
+
+  await box.fill('Thanks, the test comes today.');
+  await box.press('ControlOrMeta+Enter');
+
+  await expect(box).toHaveValue('');
+  const sent = conversation.getByRole('article').filter({ hasText: 'the test comes today' });
+  await expect(sent).toHaveCount(1);
+});
