@@ -1,5 +1,6 @@
 import type { ReminderKind, WorkspaceId } from '@goodboy/types';
-import { captureDraftOf } from '../../capture/captureDraftOf';
+import { captureDayTextOf } from '../../capture/captureDayTextOf';
+import { captureDraftOf, type CaptureDraft } from '../../capture/captureDraftOf';
 import { captureLinksOf } from '../../capture/captureLinksOf';
 import { captureSaveOf } from '../../capture/captureSaveOf';
 import { parseCapture } from '../../capture/parse/parseCapture';
@@ -20,7 +21,19 @@ type Params = {
   readonly phrases: CommandPhrases;
 };
 
+type DraftParams = Pick<Params, 'kindOverride'> & {
+  readonly text: string;
+  readonly now: number;
+};
+
 const NO_WORKSPACE = 'Open a workspace first.';
+
+const draftOf = ({ text, kindOverride, now }: DraftParams): CaptureDraft =>
+  captureDraftOf({
+    parsed: parseCapture({ text, now, isReminder: kindOverride === 'reminder' }),
+    kindOverride,
+    now,
+  });
 
 export const captureAddCommand = ({
   id,
@@ -49,7 +62,14 @@ export const captureAddCommand = ({
         }
         return args.workspace === undefined ? { reason: NO_WORKSPACE } : null;
       },
-      describe: ({ args }) => `${verb} "${args.text.trim()}"`,
+      describe: ({ args }) => {
+        const now = Date.now();
+        const day = captureDayTextOf({
+          draft: draftOf({ text: args.text, kindOverride, now }),
+          now,
+        });
+        return `${verb} "${args.text.trim()}"${day === null ? '' : ` for ${day}`}`;
+      },
       run: async ({ args, env }) => {
         const state = env.getState();
         const workspaceId = args.workspace;
@@ -57,11 +77,7 @@ export const captureAddCommand = ({
           return { isOk: false, reason: NO_WORKSPACE };
         }
         const now = Date.now();
-        const draft = captureDraftOf({
-          parsed: parseCapture({ text: args.text, now, isReminder: kindOverride === 'reminder' }),
-          kindOverride,
-          now,
-        });
+        const draft = draftOf({ text: args.text, kindOverride, now });
         const links = captureLinksOf({
           meetingWord: draft.meetingWord,
           repoWord: draft.repoWord,

@@ -7,6 +7,7 @@ import type { ResolveRequest } from '../resolveArgs';
 import type { ResolvedArgs } from '../resolvedArgs';
 import type { ArgResult } from './argResult';
 import { candidateOf } from './candidateOf';
+import { contextResultOf } from './contextResultOf';
 import { deixisOf } from './deixisOf';
 import { entriesOf } from './entriesOf';
 import { focusValueOf } from './focusValueOf';
@@ -15,6 +16,7 @@ import { askEarlierOrScreen } from './askEarlierOrScreen';
 import { kindNounOf } from './kindNounOf';
 import { listedValueOf } from './listedValueOf';
 import { outcomeValueOf } from './outcomeValueOf';
+import { pointedLeadOf } from './pointedLeadOf';
 import { resolveEntryArg } from './resolveEntryArg';
 import { GLOSS_ARG, resolveThingArg } from './resolveThingArg';
 import { screenValueOf } from './screenValueOf';
@@ -49,13 +51,10 @@ type ScopeOfParams = {
   readonly kind: 'session' | 'agent';
 };
 
-type ContextParams = {
+type TierParams = {
   readonly argName: string;
   readonly noun: string;
   readonly entries: ReadonlyArray<IndexEntry>;
-};
-
-type TierParams = ContextParams & {
   readonly direction: TierDirection;
 };
 
@@ -76,7 +75,7 @@ const fromTier = ({ argName, noun, entries, direction }: TierParams): ArgResult 
   const current = entries.find((entry) => entry.isCurrent === true);
   const currentRank = current?.rank;
   if (currentRank === undefined) {
-    return fromContext({
+    return contextResultOf({
       argName,
       noun,
       entries: entries.filter((entry) => entry.isCurrent !== true),
@@ -109,28 +108,6 @@ const fromTier = ({ argName, noun, entries, direction }: TierParams): ArgResult 
     argName,
     question: `Which ${noun}?`,
     candidates: ahead.slice(0, MAX_OPTIONS).map((entry) => candidateOf({ entry })),
-  };
-};
-
-const fromContext = ({ argName, noun, entries }: ContextParams): ArgResult => {
-  const live = entries.filter((entry) => entry.isLive !== false);
-  const pool = live.length > 0 ? live : entries;
-  const only = pool.length === 1 ? pool[0] : undefined;
-  if (only !== undefined) {
-    return { kind: 'value', value: only.value };
-  }
-  if (pool.length === 0) {
-    return { kind: 'notFound', reason: `There is no ${noun} here.` };
-  }
-  return {
-    kind: 'clarify',
-    argName,
-    question: `Which ${noun}?`,
-    candidates: [...pool]
-      .sort((a, b) => b.activityAt - a.activityAt)
-      .slice(0, MAX_OPTIONS)
-      .map((entry) => candidateOf({ entry })),
-    ...(pool.length > MAX_OPTIONS ? { more: pool.length - MAX_OPTIONS } : {}),
   };
 };
 
@@ -189,7 +166,8 @@ export const resolveObjectArg = ({
   const noun = kindNounOf({ kind });
   if (typeof raw === 'object' && 'handle' in raw) {
     const entry = request.handles?.entryOf({ handle: raw.handle }) ?? null;
-    return entry === null || entry.kind !== kind
+    const isLeadAgent = kind === 'agent' && entry?.kind === 'lead';
+    return entry === null || (entry.kind !== kind && !isLeadAgent)
       ? { kind: 'notFound', reason: `No ${noun} is named ${raw.handle}.` }
       : { kind: 'value', value: entry.value };
   }
@@ -202,6 +180,20 @@ export const resolveObjectArg = ({
   }
   const said = spokenOf({ raw });
   const scopedTo = scopeValueOf({ request, resolved, kind: 'session' });
+  const pointed =
+    kind === 'agent' || kind === 'lead'
+      ? pointedLeadOf({
+          argName,
+          kind,
+          spoken: said,
+          state,
+          sessionId: scopedTo ?? request.screen.sessionId,
+          now,
+        })
+      : null;
+  if (pointed !== null) {
+    return pointed;
+  }
   const listed = listedValueOf({ kind, spoken: said, focus: request.focus ?? [], state, now });
   if (listed !== null) {
     return { kind: 'value', value: listed, isFromEarlier: true };
@@ -222,7 +214,7 @@ export const resolveObjectArg = ({
   });
   const { spoken, isNounOnly } = withoutKindNounOf({ spoken: said, kind, entries });
   if (spoken.trim() === '') {
-    return fromContext({ argName, noun, entries });
+    return contextResultOf({ argName, noun, entries });
   }
   const direction = kind === 'model' ? tierDirectionOf({ spoken }) : null;
   if (direction !== null) {
@@ -255,7 +247,7 @@ export const resolveObjectArg = ({
     return { kind: 'value', value: screenValue };
   }
   if (deixis !== null && SESSION_SCOPED.has(kind) && scopedTo !== null) {
-    return fromContext({ argName, noun, entries });
+    return contextResultOf({ argName, noun, entries });
   }
   if (deixis !== null) {
     const here = request.screen.sessionId;
@@ -297,5 +289,5 @@ export const resolveObjectArg = ({
   });
   const isMiss =
     ranked.kind === 'notFound' || (ranked.kind === 'clarify' && ranked.isNear === true);
-  return isMiss && isNounOnly ? fromContext({ argName, noun, entries }) : ranked;
+  return isMiss && isNounOnly ? contextResultOf({ argName, noun, entries }) : ranked;
 };

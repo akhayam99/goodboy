@@ -49,6 +49,57 @@ export const WEEKDAY_WORDS: ReadonlyMap<string, number> = new Map<string, number
   ['fri', 5],
 ]);
 
+export const MONTH_WORDS: ReadonlyMap<string, number> = new Map<string, number>([
+  ['gennaio', 0],
+  ['febbraio', 1],
+  ['marzo', 2],
+  ['aprile', 3],
+  ['maggio', 4],
+  ['giugno', 5],
+  ['luglio', 6],
+  ['agosto', 7],
+  ['settembre', 8],
+  ['ottobre', 9],
+  ['novembre', 10],
+  ['dicembre', 11],
+  ['january', 0],
+  ['february', 1],
+  ['march', 2],
+  ['april', 3],
+  ['may', 4],
+  ['june', 5],
+  ['july', 6],
+  ['august', 7],
+  ['september', 8],
+  ['october', 9],
+  ['november', 10],
+  ['december', 11],
+  ['jan', 0],
+  ['feb', 1],
+  ['apr', 3],
+  ['jun', 5],
+  ['jul', 6],
+  ['aug', 7],
+  ['sep', 8],
+  ['sept', 8],
+  ['oct', 9],
+  ['nov', 10],
+  ['dec', 11],
+]);
+
+export const FIRST_WORDS: ReadonlySet<string> = new Set(['first', 'primo']);
+
+export const DATE_PREFIXES: ReadonlySet<string> = new Set([
+  'il',
+  'the',
+  'on',
+  'in',
+  'by',
+  'for',
+  'entro',
+  'per',
+]);
+
 export const WEEKDAY_PREFIXES: ReadonlySet<string> = new Set([
   'il',
   'lo',

@@ -379,8 +379,9 @@ never as a throw. The caps are in `UNTRUSTED_CAPS`.
   It reads the scrollback the terminal registers in `terminalText`, or the Rust
   scrollback when the tab is not drawn, last 60 lines. It adds `shell`, the
   state from `terminalWaitOf`, and `question`.
-- `look.transcript` takes an agent handle and reads the last 40 lines of its
-  messages.
+- `look.transcript` takes the handle of an agent or a Lead and reads the last 40
+  lines of its chat from `state.transcripts`, through `transcriptTurnsOf`. A chat
+  that is not in memory is loaded first and stays unread.
 - `look.page` reads the text of the page in the browser panel of the session in
   front, at most 4,000 characters, through `browserHost.pageText`, the call that
   also sends a page to an agent.

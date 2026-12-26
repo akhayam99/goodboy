@@ -8,6 +8,7 @@ import {
   WEEKDAY_WORDS,
 } from './captureVocabulary';
 import { isPhraseAt } from './isPhraseAt';
+import { matchDate } from './matchDate';
 
 type Params = {
   readonly tokens: ReadonlyArray<CaptureToken>;
@@ -43,5 +44,5 @@ export const matchDay = ({ tokens, index }: Params): Matched<DayMatch> | null =>
       return { length: phrase.words.length, value: phrase.day };
     }
   }
-  return weekdayOf({ tokens, index });
+  return weekdayOf({ tokens, index }) ?? matchDate({ tokens, index });
 };

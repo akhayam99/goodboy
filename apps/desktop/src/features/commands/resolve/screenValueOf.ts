@@ -68,6 +68,9 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   if (session === undefined) {
     return null;
   }
+  if (kind === 'agent') {
+    return state.selectedAgentId[sessionId] ?? null;
+  }
   if (kind === 'mount') {
     const views = sessionMountViews({ state, sessionId });
     const activeId = state.sessionActiveMount[sessionId] ?? null;

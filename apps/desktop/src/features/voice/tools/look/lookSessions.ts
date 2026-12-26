@@ -1,6 +1,5 @@
 import { needsYouOf } from '../../../board/needsYou/needsYouOf';
 import { openSessionsOf } from '../../../commands/answers/openSessionsOf';
-import { leadEntries } from '../../../commands/resolve/entries/leadEntries';
 import { SESSION_STAGE_META } from '../../../session/session-stage';
 import { stageInfosOf } from '../../../../store/slices/session-view/stageInfosOf';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
@@ -27,7 +26,6 @@ export const lookSessions = ({ state, handles, now, stage, project }: Params) =>
       (move) => move.sessionId,
     ),
   );
-  const leads = leadEntries({ state, now });
   const wanted = (project ?? '').trim().toLowerCase();
   const matching = open
     .filter((session) => {
@@ -48,7 +46,7 @@ export const lookSessions = ({ state, handles, now, stage, project }: Params) =>
       ...sessionRefOf({ session, handles }),
       stage: SESSION_STAGE_META[infos[session.id]?.stage ?? 'building'].label,
       project: projectNameOf({ state, session }),
-      lead: leadStateOf({ leads, sessionId: session.id }),
+      lead: leadStateOf({ views: state.autoTreeViews[session.id] ?? [] }),
       pullRequest: pullRequestRefOf({ state, handles, sessionId: session.id }),
       updated: formatAge({ from: session.updatedAt, now }),
     })),
