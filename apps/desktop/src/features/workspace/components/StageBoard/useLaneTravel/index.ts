@@ -6,12 +6,12 @@ const LANE_TRAVEL_MAX_CARDS = 12;
 
 type Params = {
   readonly byStage: ReadonlyMap<string, ReadonlyArray<Session>>;
-  readonly resetKey: string;
+  readonly resetKey: string | null;
   readonly containerRef: RefObject<HTMLElement | null>;
 };
 
 type TravelState = {
-  readonly resetKey: string;
+  readonly resetKey: string | null;
   readonly laneOf: ReadonlyMap<string, string>;
   readonly travelers: ReadonlySet<string>;
   readonly epoch: number;
@@ -96,7 +96,7 @@ export const useLaneTravel = ({ byStage, resetKey, containerRef }: Params): Read
     epoch: 0,
   }));
   if (state.resetKey !== resetKey || !sameLanes({ left: state.laneOf, right: laneOf })) {
-    const isSteady = state.resetKey === resetKey && !prefersReducedMotion();
+    const isSteady = resetKey !== null && state.resetKey === resetKey && !prefersReducedMotion();
     setState({
       resetKey,
       laneOf,
