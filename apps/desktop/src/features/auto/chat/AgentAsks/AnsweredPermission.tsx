@@ -59,12 +59,12 @@ export const AnsweredPermission = ({ sessionId, agentId, item }: Props) => {
       known ?? decisionIn({ events: state.transcripts[agentId] ?? EMPTY_ARRAY, toolUseId }),
   );
   useEffect(() => setKnown(decision), [decision]);
-  if (decision === null || decision.decidedBy !== 'user') {
-    return null;
-  }
   const limits = useAppStore(
     useShallow((state) => onceLimitsOf({ state, sessionId, agentId, runId: item.runId })),
   );
+  if (decision === null || decision.decidedBy !== 'user') {
+    return null;
+  }
   const isOneCall = onceReachOf({ toolName, input, limits }) === 'call';
   const subject = permissionSubjectOf({ toolName, input }) ?? toolName;
   return (
