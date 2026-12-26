@@ -3,13 +3,17 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { scopeWorkspaceOf } from '../../../../store/slices/browser/scopeWorkspaceOf';
-import { isSignInEntry } from '../../isSignInEntry';
+import { isLoopbackHost } from '../../isLoopbackHost';
+import { isSignInAddress } from '../../isSignInAddress';
+import { isSignInRefused } from '../../isSignInRefused';
 import { signInNoticePref } from '../../signInNoticePref';
+import { siteHostOf } from '../../siteHostOf';
+import { siteKeyOf } from '../../siteKeyOf';
 import type { BrowserConsoleEntry } from '../../types';
 
 type Params = {
   readonly sessionId: SessionId;
-  readonly siteHost: string | null;
+  readonly pageUrl: string;
   readonly entries: ReadonlyArray<BrowserConsoleEntry>;
 };
 
@@ -18,7 +22,14 @@ export type SignInNotice = {
   readonly dismiss: () => void;
 };
 
-export const useSignInNotice = ({ sessionId, siteHost, entries }: Params): SignInNotice => {
+type PageParams = Pick<Params, 'pageUrl'>;
+
+const isPublicSignIn = ({ pageUrl }: PageParams): boolean => {
+  const host = siteHostOf({ url: pageUrl });
+  return host !== null && !isLoopbackHost({ host }) && isSignInAddress({ url: pageUrl });
+};
+
+export const useSignInNotice = ({ sessionId, pageUrl, entries }: Params): SignInNotice => {
   const workspaceId = useAppStore(
     (state) =>
       scopeWorkspaceOf({ sessionId }) ??
@@ -26,19 +37,22 @@ export const useSignInNotice = ({ sessionId, siteHost, entries }: Params): SignI
       null,
   );
   const [seen, setSeen] = useState<ReadonlyArray<string>>(() => signInNoticePref.read());
-  const key = workspaceId === null || siteHost === null ? null : `${workspaceId}|${siteHost}`;
-  const hasSignInError = useMemo(
-    () => entries.some((entry) => isSignInEntry({ entry })),
-    [entries],
+  const host = siteHostOf({ url: pageUrl });
+  const key =
+    workspaceId === null || host === null ? null : `${workspaceId}|${siteKeyOf({ host })}`;
+  const isSignIn = useMemo(
+    () =>
+      isPublicSignIn({ pageUrl }) || entries.some((entry) => isSignInRefused({ entry, pageUrl })),
+    [entries, pageUrl],
   );
 
   return {
-    isShown: key !== null && hasSignInError && !seen.includes(key),
+    isShown: key !== null && isSignIn && !seen.includes(key),
     dismiss: () => {
-      if (key === null || seen.includes(key)) {
+      if (key === null) {
         return;
       }
-      const sites = [...seen, key];
+      const sites = [...signInNoticePref.read().filter((site) => site !== key), key];
       setSeen(sites);
       signInNoticePref.write({ sites });
     },
