@@ -1,0 +1,18 @@
+.storyHead {
+  padding-block: 72px 40px;
+}
+
+.chapters {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 760px) {
+  .storyHead {
+    padding-block: 112px 56px;
+  }
+
+  .chapters {
+    gap: 12px;
+  }
+}

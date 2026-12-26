@@ -1,10 +1,11 @@
 import { inject } from '@vercel/analytics';
 import { mountRoot } from '../../lib/mountRoot';
+import { startTocSpy } from './startTocSpy';
 import type { NavSection } from '../../lib/NavSection';
 import { Nav } from '../home/sections/Nav';
 import '../../styles/base.css';
-import '../../styles/consent.css';
-import '../../components/Capture.css';
+import '../../components/Landscape.css';
+import '../../components/Shot.css';
 import '../../components/Statement.css';
 import '../../components/StarButton.css';
 import '../home/sections/Footer.css';
@@ -28,4 +29,5 @@ if (navRoot !== null) {
   });
 }
 
+startTocSpy();
 inject();

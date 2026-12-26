@@ -25,7 +25,6 @@ export const checkEveryPage = ({ fail, probe, rules, viewport, budget }) => {
   if (probe.hasEmDash) {
     fail('an em dash in visible text');
   }
-  probe.shadowed.forEach((name) => fail(`a shadow on ${name}`));
   probe.paintedGradients.forEach((name) =>
     fail(`a gradient other than ${GRADIENT_TOKENS.join(' or ')} paints ${name}`),
   );

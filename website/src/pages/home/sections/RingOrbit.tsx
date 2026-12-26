@@ -9,6 +9,7 @@ type Props = {
 
 type AngleStyle = CSSProperties & {
   readonly '--a': string;
+  readonly '--i': number;
 };
 
 type GapStyle = CSSProperties & {
@@ -27,7 +28,7 @@ export const RingOrbit = ({ items, isInner }: Props) => {
   return (
     <div className={isInner ? 'ring ringIn' : 'ring ringOut'} style={gaps}>
       {items.map((item, index) => {
-        const style: AngleStyle = { '--a': `${start + index * step}deg` };
+        const style: AngleStyle = { '--a': `${start + index * step}deg`, '--i': index };
         return (
           <span key={item.brand} className="orb" style={style}>
             <span className="orbKeep">

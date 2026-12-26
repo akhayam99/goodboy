@@ -47,6 +47,8 @@ export const SITE = {
   license: `${BLOB}/LICENSE.md`,
   privacy: '/privacy',
   cookies: '/cookies',
+  contact: 'info@getgoodboy.dev',
+  linkedin: 'https://www.linkedin.com/company/goodboy-ai/',
   controller: { name: 'Amin Khayam', email: 'privacy@getgoodboy.dev' },
   brew: 'brew install --cask akhayam99/tap/goodboy',
   x: 'https://x.com/GoodboyWorks',

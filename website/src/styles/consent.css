@@ -48,7 +48,7 @@
 }
 
 #cc-main#cc-main .cm {
-  width: 400px;
+  width: 340px;
   max-width: calc(100vw - 32px);
   border: 1px solid var(--line);
   box-shadow: none;
