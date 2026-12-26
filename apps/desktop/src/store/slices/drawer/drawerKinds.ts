@@ -59,5 +59,5 @@ export const DRAWER_KINDS = {
   'calendar-event': READER,
   'calendar-add': READER,
   'calendar-meeting': READER,
-  'calendar-notes': READER,
+  'calendar-meetings': READER,
 } as const satisfies Record<DrawerKind, DrawerKindRow>;

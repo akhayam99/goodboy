@@ -96,7 +96,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘↑** and **Esc** | Do what the back button of a session page does. On a session tab ⌘↑ goes to Home and Esc does nothing. A workflow goes to the list.             |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
 | **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip, or the level chip on a Lead.             |
-| **⌘⇧K**            | The pen: opens the capture box under the search to jot a todo, a note or a reminder. **Ctrl+Shift+K** off macOS.                                |
+| **⌘⇧K**            | The pen: opens your notes under the search, with the cursor in the box. **Ctrl+Shift+K** off macOS.                                             |
 
 #### Reload
 
@@ -384,4 +384,4 @@ This part is for contributors and agents who change the feature.
 - Places rail: `apps/desktop/src/App.tsx` supplies `AppShell.leftRail` without a fold control; `apps/desktop/src/app/components/ShellLeft/index.tsx` keeps it visible beside the page.
 - Move keys: `useMoveKeys` runs on the Overview column. Enter is `list.open` and clicks the `data-move-verb` button of `data-move-primary`, and declines when it is disabled. S is `move.notNow` and calls the `onNotNow` of the card's menu target, with its Undo. J and K reuse `useRowFocusKeys` on `data-move-verb`. Both keys wait unless `isOverviewShown`. The `list` scope entries live in `listShortcuts.ts`.
 - List keys: `useListKeys` follows a selected row (Tasks, Notifications). `useRowFocusKeys` moves the focus between the rows of a list with no selected row (Chat, Runs, Artifacts, Workflows, Terminal, Monitoring). The Board reads the same registry entries inside `useBoardArrowKeys`.
-- The pen shortcut: `capture.open` lives in `CAPTURE_SHORTCUTS` in `apps/desktop/src/shared/keyboard/captureShortcuts.ts`, merged by `pageShortcuts.ts`. `PenButton` binds it with `useShortcut`. `PAGE_KEY_IDS` carries it out of a browser page and `isTerminalAppChord` out of a terminal. `captureShortcuts.test.ts` pins the combos.
+- The pen shortcut: `capture.open` lives in `CAPTURE_SHORTCUTS` in `apps/desktop/src/shared/keyboard/captureShortcuts.ts`, merged by `pageShortcuts.ts`. `PenButton` binds it with `useShortcut`, and the panel itself is open or closed in the store (`openNotes`, `closeNotes`). `PAGE_KEY_IDS` carries it out of a browser page and `isTerminalAppChord` out of a terminal. `captureShortcuts.test.ts` pins the combos.

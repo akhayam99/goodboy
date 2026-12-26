@@ -1,4 +1,6 @@
 export { cn } from './cn';
+export { growToContent } from './growToContent';
+export { keepCaretVisible } from './keepCaretVisible';
 export { TYPE_ROLES } from './typeRoles';
 export { PAGE_TITLE_CLASS } from './pageTitleClass';
 export { SHEET_CLASSES, type ResizeActivity, type SheetEdge } from './sheet';
@@ -476,6 +478,7 @@ export type {
   WeekGridBlock,
   WeekGridDay,
   WeekGridJoinParams,
+  WeekGridLine,
   WeekGridMarksParams,
   WeekGridMoreRenderParams,
   WeekGridPhase,
@@ -581,6 +584,7 @@ export {
   CAL_GUTTER_PX,
   CAL_HOUR_PX,
   CAL_LANE_MIN_PX,
+  CAL_LINE_MINUTES,
   calendarFitOf,
   type CalendarDaysShown,
   type CalendarFit,

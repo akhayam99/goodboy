@@ -164,10 +164,10 @@ describe('journey: from a run back to the Overview', () => {
     const branch = placeNow();
     expect(branch.at === 'session' ? branch.view.target?.kind : null).toBe('branch');
 
-    await click(await screen.findByRole('button', { name: 'Back to Context' }));
+    await click(await screen.findByRole('button', { name: 'Back to Overview' }));
 
-    expect(placeNow()).toEqual(sessionPlace({ sessionId, lens: 'context' }));
-    expect(selectedTab()).toBe('Context');
+    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
+    expect(selectedTab()).toBe('Overview');
 
     act(() => useAppStore.getState().forward());
     await settle();

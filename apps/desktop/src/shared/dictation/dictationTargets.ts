@@ -6,6 +6,7 @@ export const DICTATION_TARGETS = {
   workspaceChat: 'Workspace chat',
   conversationReply: 'Reply in the conversation',
   paletteSearch: 'Search or run',
+  noteBox: 'Notes',
 } as const;
 
 export type DictationTargetName = (typeof DICTATION_TARGETS)[keyof typeof DICTATION_TARGETS];

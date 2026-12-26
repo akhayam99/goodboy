@@ -32,7 +32,7 @@ export const useReminderBanners = ({}: Params): void => {
     }
     const now = Date.now();
     const dueKeys = new Set(
-      dueCapturesOf({ entries, now }).map((entry) => reminderBannerKeyOf({ entry })),
+      dueCapturesOf({ entries, now }).map((entry) => reminderBannerKeyOf({ entry, now })),
     );
     for (const [noticeKey, entryKeys] of noticed.current) {
       if (!entryKeys.some((key) => dueKeys.has(key))) {

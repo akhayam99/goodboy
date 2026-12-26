@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { brandId, type MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
-import type { CalendarNotesTab } from '../../../../../../store/slices/drawer/state';
 import { AppFrame } from '../../audit/AppFrame';
 import { seedFrameChromeStubs } from '../../audit/frameSeed';
 import { useSceneClicks } from '../../audit/useSceneClicks';
@@ -24,7 +23,7 @@ type Props = {
   readonly meetingTab?: MeetingSceneTab;
   readonly isReportFailed?: boolean;
   readonly isLinePointed?: boolean;
-  readonly notesTab?: CalendarNotesTab;
+  readonly isMeetingsOpen?: boolean;
 };
 
 const CLICK_MS = 300;
@@ -52,6 +51,7 @@ const CLICKS: Readonly<Record<CalendarSceneVariant, Click>> = {
   open: { labels: ['Northwind sync'], selector: '[data-week-block] button' },
   late: { labels: ['Cascadia launch call'], selector: '[data-week-block] button' },
   week: { labels: [], selector: 'button' },
+  reminders: { labels: [], selector: 'button' },
   empty: { labels: [], selector: 'button' },
   busy: { labels: [], selector: 'button' },
   quiet: { labels: [], selector: 'button' },
@@ -65,7 +65,7 @@ export const CalendarScene = ({
   meetingTab = 'report',
   isReportFailed = false,
   isLinePointed = false,
-  notesTab,
+  isMeetingsOpen = false,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -73,7 +73,7 @@ export const CalendarScene = ({
     seedBoardScene();
     seedFrameChromeStubs();
     installCalendarScene({ variant });
-    if (isMeetingOpen || notesTab !== undefined) {
+    if (isMeetingOpen || isMeetingsOpen) {
       const meetings = meetingsSceneAnswerOf();
       const calendar = calendarSceneAnswerOf({ variant });
       mockSceneIpc((command, payload) => meetings(command, payload) ?? calendar(command, payload));
@@ -89,13 +89,13 @@ export const CalendarScene = ({
         fromEventId: null,
       });
     }
-    if (notesTab !== undefined) {
+    if (isMeetingsOpen) {
       useAppStore
         .getState()
-        .openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: notesTab } });
+        .openDrawer({ kind: 'calendar-meetings', sessionId: null, payload: null });
     }
     setIsReady(true);
-  }, [variant, isDockOpen, isMeetingOpen, notesTab]);
+  }, [variant, isDockOpen, isMeetingOpen, isMeetingsOpen]);
 
   useSceneClicks({
     isReady,

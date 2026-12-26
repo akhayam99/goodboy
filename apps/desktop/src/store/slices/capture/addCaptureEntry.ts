@@ -19,8 +19,10 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
     workspaceId,
     kind,
     text,
+    body = '',
     trigger,
     dueAt,
+    repeatRule = null,
     target,
     meeting,
     repoPath,
@@ -36,7 +38,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
       workspaceId,
       kind,
       text: trimmed,
-      body: '',
+      body,
       trigger,
       dueAt,
       offsetMs: meeting === null ? null : Math.max(0, createdAt - meeting.startAt),
@@ -45,6 +47,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
       repoPath,
       snoozedUntil: null,
       doneAt: null,
+      repeatRule,
       createdAt,
     };
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
@@ -95,7 +98,6 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
             reminderId: entry.id,
           });
           if (isRemoved) {
-            captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
             removeCaptureEntry({ set, workspaceId, entryId: entry.id });
           }
           return isRemoved;

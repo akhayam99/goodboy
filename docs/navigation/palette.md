@@ -85,7 +85,7 @@ an agent runs **Message {agent}** and **Interrupt {agent}** join.
 - Check for updates opens the Updates band of Settings > Updates and backup and runs the
   check only in a status the menu item checks too; both share `checkForUpdatesNow`
   (`features/updater`).
-- Your list, Notifications and Ports, the panel moves, the repo pulls and the
+- Notes, Notifications and Ports, the panel moves, the repo pulls and the
   worktree rows are typed only. Connect a provider is gone: Accounts answers to
   Connect and Providers. Hide widget and Show widget are gone from the
   palette; the card menu and the right click still do it.

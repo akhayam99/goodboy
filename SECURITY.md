@@ -64,7 +64,7 @@ A page in a browser tab is not a Goodboy request. It talks to its own site, like
 Mail is off until you connect a mailbox with an app password. Goodboy signs in over IMAP with TLS, checks the certificate, and reads your inbox and sent mail of the last 30 days without marking anything read.
 
 - The password lives in your system's password store, never in the database, a log, an error or an event
-- Subjects and texts stay in memory. The database keeps the address and server of each mailbox, what you marked done or later, and what you hid, including the address of a hidden sender. What you make from a mail is kept like the rest of your work: an entry of Your list holds the sender and the subject or amount, and a session or a check holds its goal or question, plus the mail when you add it
+- Subjects and texts stay in memory. The database keeps the address and server of each mailbox, what you marked done or later, and what you hid, including the address of a hidden sender. What you make from a mail is kept like the rest of your work: a note holds the sender and the subject or amount, and a session or a check holds its goal or question, plus the mail when you add it
 - Nothing in your mailbox is sent, moved, flagged or deleted. The one write is a draft, saved to your drafts folder when you ask for it
 - No image, link or attachment of a mail is loaded. A link opens only after you confirm it
 - A mail with a code or a sign-in link stays closed until you press **Show text**, keeps its subject out of the lists and never reaches a provider

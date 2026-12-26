@@ -1,21 +1,19 @@
 import { formatClock } from '../../shared/utils/time/formatClock';
-import { formatDayMonth } from '../../shared/utils/time/formatDayMonth';
-import { formatWeekday } from '../../shared/utils/time/formatWeekday';
-import { dayStartOf } from '../calendar/dayStartOf';
+import { captureDayOf } from './captureDayOf';
 
 type Params = {
   readonly at: number;
   readonly now: number;
+  readonly isInSentence?: boolean;
 };
 
-export const captureWhenOf = ({ at, now }: Params): string => {
-  const day = dayStartOf({ at });
+const RELATIVE_DAYS: ReadonlySet<string> = new Set(['Today', 'Tomorrow', 'Yesterday']);
+
+export const captureWhenOf = ({ at, now, isInSentence = false }: Params): string => {
+  const day = captureDayOf({ at, now });
   const clock = formatClock({ at });
-  if (day === dayStartOf({ at: now })) {
-    return `Today ${clock}`;
+  if (!isInSentence) {
+    return `${day} ${clock}`;
   }
-  if (day === dayStartOf({ at: now, dayOffset: 1 })) {
-    return `Tomorrow ${clock}`;
-  }
-  return `${formatWeekday({ at, isShort: true })} ${formatDayMonth({ at })} ${clock}`;
+  return RELATIVE_DAYS.has(day) ? `${day.toLowerCase()} at ${clock}` : `on ${day} at ${clock}`;
 };

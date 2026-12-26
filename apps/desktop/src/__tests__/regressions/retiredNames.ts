@@ -303,12 +303,6 @@ const SHARED: ReadonlyArray<RetiredName> = [
   { id: 'start-transcript', pattern: /\bStart transcript\b/, use: NAMES.startTranscribing },
   { id: 'pause-me', pattern: /\bPause me\b/, use: NAMES.muteMic },
   {
-    id: 'notes-for-your-list',
-    pattern: /^Notes$/,
-    use: NAMES.yourList,
-    allowedPaths: /^(?!features\/(?:calendar|meetings)\/)/,
-  },
-  {
     id: 'idle-chat-group',
     pattern: /^Idle$/,
     use: NAMES.earlier,

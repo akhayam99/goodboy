@@ -7,7 +7,7 @@ export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   workflows: ['flussi', 'flusso di lavoro', 'flujos', 'flux', 'arbeitsablaufe'],
   chat: ['conversazione', 'conversazioni', 'mensajes', 'discussion', 'unterhaltung'],
   calendar: ['calendario', 'calendrier', 'kalender', 'riunioni', 'reuniones', 'reunions'],
-  yourList: ['la mia lista', 'promemoria', 'recordatorios', 'rappels', 'erinnerungen', 'note'],
+  notes: ['appunti', 'note', 'promemoria', 'recordatorios', 'rappels', 'erinnerungen', 'notizen'],
   connections: ['connessioni', 'account', 'conexiones', 'comptes', 'verbindungen', 'konten'],
   impact: ['impatto', 'impacto', 'auswirkung', 'wirkung'],
   notifications: ['notifiche', 'notificaciones', 'benachrichtigungen', 'avvisi'],

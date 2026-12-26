@@ -18,9 +18,6 @@ import {
 } from '../../../../../../store/storyHarness';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { MOCK_SCENES } from '../../../registry';
-import { YourListStudio } from '../../../../../../features/capture/components/YourListStudio';
-import { WORKSPACE_ID } from '../../BoardScene';
-import { PageSheet } from '../../PageSheet';
 import { useCallChipRecorderStore } from '../../../../../../features/calendar/chip/callChipRecorderStore';
 import { CALENDAR_PLACE_SCENES } from './place';
 
@@ -67,20 +64,6 @@ const mount = ({ id }: MountParams): void => {
   );
 };
 
-const mountYourList = async (): Promise<void> => {
-  mount({ id: 'calendar-day' });
-  await screen.findByRole('button', { name: /Your list/ }, WAIT);
-  cleanup();
-  render(
-    <ToastProvider>
-      <UndoToastBridge />
-      <PageSheet>
-        <YourListStudio workspaceId={WORKSPACE_ID} onClose={() => undefined} />
-      </PageSheet>
-    </ToastProvider>,
-  );
-};
-
 type GridParams = {
   readonly name: 'Week' | 'Day';
 };
@@ -95,9 +78,6 @@ type BlockParams = {
 
 const block = async ({ name, view }: BlockParams): Promise<HTMLElement> =>
   within(await grid({ name: view })).findByRole('button', { name }, WAIT);
-
-const MERGE = 'Mark done: Merge payments-api #412';
-const DONE = 'Done: Merge payments-api #412';
 
 type ArgsParams = {
   readonly args: unknown;
@@ -116,15 +96,6 @@ const paramsOf = ({ args }: ArgsParams): ReadonlyArray<unknown> => {
   return Array.isArray(params) ? params : [];
 };
 
-type CheckParams = {
-  readonly name: string;
-};
-
-const isChecked = ({ name }: CheckParams): boolean => {
-  const box = screen.getByRole('checkbox', { name });
-  return box instanceof HTMLInputElement && box.checked;
-};
-
 describe('the Calendar place scenes', () => {
   it('registers every scene for the capture', () => {
     expect(Object.keys(CALENDAR_PLACE_SCENES).sort()).toEqual([
@@ -137,12 +108,12 @@ describe('the Calendar place scenes', () => {
       'calendar-meeting-report',
       'calendar-meeting-transcript',
       'calendar-meeting-transcript-line',
-      'calendar-notes-list',
-      'calendar-notes-meetings',
+      'calendar-meetings-list',
       'calendar-open',
       'calendar-open-1280-dock',
       'calendar-open-late',
       'calendar-quiet',
+      'calendar-reminders',
       'calendar-week',
       'calendar-week-1280',
       'calendar-week-1280-dock',
@@ -227,24 +198,8 @@ describe('the Calendar place scenes', () => {
     within(drawer).getByText('Your earlier report is kept.');
   });
 
-  it('calendar-notes-list shows Your list in the Notes drawer with the head count', async () => {
-    mount({ id: 'calendar-notes-list' });
-
-    const drawer = await screen.findByRole('region', { name: 'Your list' }, WAIT);
-    expect(
-      within(drawer)
-        .getByRole('tab', { name: /Your list/ })
-        .getAttribute('aria-selected'),
-    ).toBe('true');
-    await within(drawer).findByRole('checkbox', { name: MERGE }, WAIT);
-    const head = await screen.findByRole('button', { name: /^Your list/ }, WAIT);
-    expect(drawer.querySelector('[data-notes-count]')?.textContent ?? null).toBe(
-      head.querySelector('[data-notes-count]')?.textContent ?? null,
-    );
-  });
-
-  it('calendar-notes-meetings lists the meetings in the Notes drawer', async () => {
-    mount({ id: 'calendar-notes-meetings' });
+  it('calendar-meetings-list lists the meetings in their drawer', async () => {
+    mount({ id: 'calendar-meetings-list' });
 
     const drawer = await screen.findByRole('region', { name: 'Meetings' }, WAIT);
     await within(drawer).findByRole(
@@ -538,29 +493,22 @@ describe('the Calendar place scenes', () => {
     within(card).getByText('Cascadia launch call');
   });
 
-  it('has no reminders section, and Your list opens from the head', async () => {
-    mount({ id: 'calendar-day' });
+  it('calendar-reminders puts each reminder at its hour, beside a meeting when they meet', async () => {
+    mount({ id: 'calendar-reminders' });
+    await grid({ name: 'Week' });
 
-    const entry = await screen.findByRole('button', { name: /Your list/ }, WAIT);
-    expect(screen.queryByRole('textbox', { name: 'Add a reminder' })).toBeNull();
-    fireEvent.click(entry);
-    fireEvent.click(await screen.findByRole('button', { name: 'Open Your list' }, WAIT));
+    const alone = await screen.findByRole(
+      'button',
+      { name: /Reminder: Renew the relay key$/ },
+      WAIT,
+    );
+    expect(alone.textContent).toBe('Renew the relay key');
+    const beside = screen.getByRole('button', { name: /Reminder: Bring the rollout dates$/ });
+    expect(beside.textContent).toBe('');
+    screen.getByRole('button', { name: /^09:00 4 reminders: / });
+    fireEvent.click(alone);
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
-  });
-
-  it('marks a line done on Your list with no toast and brings it back with the keyboard undo', async () => {
-    await mountYourList();
-
-    const box = await screen.findByRole('checkbox', { name: MERGE }, WAIT);
-    fireEvent.click(box);
-
-    await waitFor(() => expect(isChecked({ name: DONE })).toBe(true), WAIT);
-    expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
-    await act(async () => {
-      await useAppStore.getState().undoLastOperation();
-    });
-
-    await waitFor(() => expect(isChecked({ name: MERGE })).toBe(false), WAIT);
+    const { notesPanel } = useAppStore.getState();
+    expect(notesPanel).toEqual({ isOpen: true, entryId: 'scene-reminder-key' });
   });
 });

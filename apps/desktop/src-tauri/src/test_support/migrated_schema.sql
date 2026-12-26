@@ -1531,7 +1531,7 @@ CREATE TABLE "reminders" (
   body TEXT NOT NULL DEFAULT '',
   offset_ms INTEGER,
   meeting_id TEXT REFERENCES meetings(id) ON DELETE SET NULL,
-  repo_path TEXT,
+  repo_path TEXT, repeat_rule TEXT,
   CHECK ((target_kind IS NULL) = (target_id IS NULL)),
   CHECK (trigger_kind <> 'time' OR due_at IS NOT NULL),
   CHECK (trigger_kind <> 'ci_green' OR target_kind IS 'pull_request'),

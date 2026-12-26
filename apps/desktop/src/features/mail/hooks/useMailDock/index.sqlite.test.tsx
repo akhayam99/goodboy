@@ -45,7 +45,7 @@ beforeEach(async () => {
   workspaceId = nextWorkspaceId();
 });
 
-describe('undo of adding a mail to Your list', () => {
+describe('undo of adding a mail to Notes', () => {
   it('hands the undo of the list to the undo stack', async () => {
     const message = mailMessageOf({ from: 'billing@acme.example', subject: 'Invoice 12' });
     const row = await mailViewRowOf({

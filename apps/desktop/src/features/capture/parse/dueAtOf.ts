@@ -30,11 +30,18 @@ type Plan = {
   readonly rule: Rule;
 };
 
-type TimesParams = {
-  readonly on: number;
+type ClockParams = Omit<Params, 'relative'> & {
+  readonly isToday: boolean;
+};
+
+type NowParams = {
+  readonly now: number;
 };
 
 const HALF_DAY = 12;
+const FIRST_MORNING_HOUR = 8;
+const LAST_HOUR = 23;
+const LAST_MINUTE = 59;
 
 const atOf = ({ now, offset, hour, minute }: AtParams): number => {
   const date = new Date(now);
@@ -55,10 +62,11 @@ const dayPlanOf = ({ relative, day, now }: PlanParams): Plan => {
     return { offset: 0, rule: 'day' };
   }
   if (day.kind === 'offset') {
-    return { offset: day.days, rule: 'keep' };
+    return { offset: day.days, rule: day.days === 0 ? 'day' : 'keep' };
   }
   if (day.kind === 'date') {
-    return { offset: daysUntilDateOf({ now, date: day }), rule: 'keep' };
+    const offset = daysUntilDateOf({ now, date: day });
+    return { offset, rule: offset === 0 ? 'day' : 'keep' };
   }
   const gap = (day.weekday - new Date(now).getDay() + DAYS_IN_WEEK) % DAYS_IN_WEEK;
   if (gap === 0) {
@@ -67,26 +75,36 @@ const dayPlanOf = ({ relative, day, now }: PlanParams): Plan => {
   return { offset: gap, rule: 'keep' };
 };
 
-const clockFor = ({ clock, day, now }: Omit<Params, 'relative'>): Clock => {
-  const part = day?.kind === 'offset' ? day.part : null;
+const nextHourOf = ({ now }: NowParams): Clock => {
+  const hour = new Date(now).getHours() + 1;
+  return hour > LAST_HOUR
+    ? { hour: LAST_HOUR, minute: LAST_MINUTE, isAmbiguous: false }
+    : { hour, minute: 0, isAmbiguous: false };
+};
+
+const clockFor = ({ clock, day, now, isToday }: ClockParams): Clock => {
+  const part = day?.part ?? null;
   if (clock === null) {
     const partHour = part === null ? undefined : DAY_PART_HOURS.get(part);
-    if (partHour !== undefined) {
+    const isPartAhead =
+      partHour !== undefined &&
+      (!isToday || atOf({ now, offset: 0, hour: partHour, minute: 0 }) > now);
+    if (isPartAhead) {
       return { hour: partHour, minute: 0, isAmbiguous: false };
     }
-    const isToday =
-      (day?.kind === 'offset' && day.days === 0) ||
-      (day?.kind === 'date' && daysUntilDateOf({ now, date: day }) === 0);
-    const hour = isToday ? new Date(now).getHours() + 1 : DEFAULT_DUE_HOUR;
-    return { hour, minute: 0, isAmbiguous: false };
+    return isToday
+      ? nextHourOf({ now })
+      : { hour: DEFAULT_DUE_HOUR, minute: 0, isAmbiguous: false };
   }
-  if (part === 'evening' && clock.hour >= 1 && clock.hour < HALF_DAY) {
-    return { hour: clock.hour + HALF_DAY, minute: clock.minute, isAmbiguous: false };
+  if (part === null) {
+    return clock;
   }
-  if (part !== null) {
-    return { ...clock, isAmbiguous: false };
-  }
-  return clock;
+  const isAfternoon = part !== 'morning' && clock.hour >= 1 && clock.hour < HALF_DAY;
+  return {
+    hour: isAfternoon ? clock.hour + HALF_DAY : clock.hour,
+    minute: clock.minute,
+    isAmbiguous: false,
+  };
 };
 
 export const dueAtOf = ({ now, relative, day, clock }: Params): DueResult | null => {
@@ -98,37 +116,36 @@ export const dueAtOf = ({ now, relative, day, clock }: Params): DueResult | null
   if (relative === null && day === null && clock === null) {
     return null;
   }
-  const effective = clockFor({ clock, day: relative === null ? day : null, now });
   const { offset, rule } = dayPlanOf({ relative, day, now });
-  const hours = effective.isAmbiguous
-    ? [effective.hour, effective.hour + HALF_DAY]
-    : [effective.hour];
-  const timesOn = ({ on }: TimesParams): ReadonlyArray<number> =>
-    hours.map((hour) => atOf({ now, offset: on, hour, minute: effective.minute }));
-  const sameDay = timesOn({ on: offset }).find((time) => time > now);
-  let chosenOffset = offset;
-  let dueAt = sameDay ?? timesOn({ on: offset })[0] ?? now;
-  let isMoved = false;
-  if (sameDay === undefined && rule !== 'keep') {
-    chosenOffset = offset + (rule === 'day' ? 1 : DAYS_IN_WEEK);
-    dueAt = timesOn({ on: chosenOffset })[0] ?? now;
-    isMoved = true;
+  const effective = clockFor({
+    clock,
+    day: relative === null ? day : null,
+    now,
+    isToday: offset === 0 && relative === null && day !== null && rule === 'day',
+  });
+  const { hour, minute, isAmbiguous } = effective;
+  const morningAt = atOf({ now, offset, hour, minute });
+  const eveningAt = atOf({ now, offset, hour: hour + HALF_DAY, minute });
+  const isEarly = isAmbiguous && hour < FIRST_MORNING_HOUR;
+  const wanted = isEarly && offset > 0 ? eveningAt : morningAt;
+  const ahead = [wanted, ...(isAmbiguous && offset === 0 ? [eveningAt] : [])].find(
+    (time) => time > now,
+  );
+  if (ahead !== undefined || rule === 'keep') {
+    return {
+      dueAt: ahead ?? wanted,
+      isMoved: false,
+      ambiguity: isAmbiguous && (isEarly || offset === 0) ? { morningAt, eveningAt } : null,
+    };
   }
-  const ambiguity = effective.isAmbiguous
-    ? {
-        morningAt: atOf({
-          now,
-          offset: chosenOffset,
-          hour: effective.hour,
-          minute: effective.minute,
-        }),
-        eveningAt: atOf({
-          now,
-          offset: chosenOffset,
-          hour: effective.hour + HALF_DAY,
-          minute: effective.minute,
-        }),
-      }
-    : null;
-  return { dueAt, isMoved, ambiguity };
+  const movedTo = offset + (rule === 'day' ? 1 : DAYS_IN_WEEK);
+  const moved = {
+    morningAt: atOf({ now, offset: movedTo, hour, minute }),
+    eveningAt: atOf({ now, offset: movedTo, hour: hour + HALF_DAY, minute }),
+  };
+  return {
+    dueAt: isEarly ? moved.eveningAt : moved.morningAt,
+    isMoved: true,
+    ambiguity: isAmbiguous ? moved : null,
+  };
 };

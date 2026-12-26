@@ -304,6 +304,7 @@ describe('m248 capture and meetings', () => {
       'offset_ms',
       'meeting_id',
       'repo_path',
+      'repeat_rule',
     ]);
     expect(await columnsOf({ db, table: 'meetings' })).toEqual([
       'id',

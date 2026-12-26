@@ -1,56 +1,27 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { brandId, type ReminderEntry, type ReminderId, type WorkspaceId } from '@goodboy/types';
 import { captureSavedMessageOf } from './captureSavedMessageOf';
+import { noteEntryOf } from './testing/noteEntryOf';
 
 const NOW = new Date(2026, 10, 27, 10, 31, 0).getTime();
 
-type EntryParams = {
-  readonly kind: ReminderEntry['kind'];
-  readonly text: string;
-  readonly dueAt: number | null;
-};
-
-const entryOf = ({ kind, text, dueAt }: EntryParams): ReminderEntry => ({
-  id: brandId<ReminderId>({ value: 'line-1' }),
-  workspaceId: brandId<WorkspaceId>({ value: 'ws-harborline' }),
-  kind,
-  text,
-  body: '',
-  trigger: kind === 'reminder' ? 'time' : 'none',
-  dueAt,
-  offsetMs: null,
-  target: null,
-  meetingId: null,
-  repoPath: null,
-  snoozedUntil: null,
-  doneAt: null,
-  createdAt: NOW,
-});
-
 describe('captureSavedMessageOf', () => {
-  it('names a todo and a note and puts the text under the title', () => {
-    expect(
-      captureSavedMessageOf({
-        entry: entryOf({ kind: 'todo', text: 'Merge ledger-core', dueAt: null }),
-        now: NOW,
-      }),
-    ).toEqual({ title: 'Saved as a todo', message: 'Merge ledger-core' });
-    expect(
-      captureSavedMessageOf({
-        entry: entryOf({ kind: 'note', text: 'Ask Teo about ledger-core', dueAt: null }),
-        now: NOW,
-      }).title,
-    ).toBe('Saved as a note');
+  it('says where a note went, whatever its old kind, with its text under it', () => {
+    for (const kind of ['todo', 'note'] as const) {
+      expect(
+        captureSavedMessageOf({
+          entry: noteEntryOf({ id: 'line', kind, text: 'Merge ledger-core' }),
+          now: NOW,
+        }),
+      ).toEqual({ title: 'Saved in Notes', message: 'Merge ledger-core' });
+    }
   });
 
-  it('gives a reminder its day and its time', () => {
-    const at = new Date(2026, 10, 27, 17, 0, 0).getTime();
-    expect(
-      captureSavedMessageOf({
-        entry: entryOf({ kind: 'reminder', text: 'Call Mara', dueAt: at }),
-        now: NOW,
-      }),
-    ).toEqual({ title: 'Saved as a reminder for Today 17:00', message: 'Call Mara' });
+  it('gives a reminder its day and its hour', () => {
+    const titleAt = (dueAt: number): string =>
+      captureSavedMessageOf({ entry: noteEntryOf({ id: 'line', dueAt }), now: NOW }).title;
+
+    expect(titleAt(new Date(2026, 10, 27, 17).getTime())).toBe('Reminds you today at 17:00');
+    expect(titleAt(new Date(2026, 11, 1, 9).getTime())).toBe('Reminds you on Tuesday at 09:00');
   });
 });

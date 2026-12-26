@@ -15,6 +15,7 @@ export type WorkspaceDataKey =
   | 'home.layout'
   | 'session.language'
   | 'calendar.span'
+  | 'notes'
   | 'reach.merging'
   | 'reach.pullRequest';
 

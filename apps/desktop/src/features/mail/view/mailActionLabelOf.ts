@@ -10,7 +10,7 @@ const LABELS = {
   cause: 'Find the cause',
   fix: 'Start a session',
   openItem: 'Open the thread',
-  list: 'Add to Your list',
+  list: 'Add to Notes',
   calendar: 'Open calendar',
   openSession: 'Open session',
   openMail: null,

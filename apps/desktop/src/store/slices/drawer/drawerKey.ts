@@ -50,8 +50,8 @@ export const drawerKey = (content: DrawerContent): string => {
       return `calendar-event:${content.payload.eventId}`;
     case 'calendar-add':
       return 'calendar-add';
-    case 'calendar-notes':
-      return 'calendar-notes';
+    case 'calendar-meetings':
+      return 'calendar-meetings';
     case 'calendar-meeting':
       return `calendar-meeting:${content.payload.meetingId}`;
     default: {

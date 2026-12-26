@@ -1,15 +1,14 @@
-import { useMemo, useState } from 'react';
-import type { ReminderEntry, ReminderId } from '@goodboy/types';
+import { useMemo } from 'react';
+import type { ReminderEntry } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import type { ReminderActionTarget } from '../../../actions/types';
-import { dueSinceOf } from '../../../capture/dueSinceOf';
+import { captureAtOf } from '../../../capture/captureAtOf';
 import { openReminderOwner } from '../openReminderOwner';
 import { reminderOwnerOf } from '../reminderOwnerOf';
 import { ReminderNeedsYouCard } from './ReminderNeedsYouCard';
-import { ReminderOpenCard } from './ReminderOpenCard';
 
 type Props = {
   readonly reminders: ReadonlyArray<ReminderEntry>;
@@ -23,13 +22,12 @@ type WaitParams = {
 const AGE_MS = 30_000;
 
 const waitLineOf = ({ reminder, now }: WaitParams): string => {
-  const age = formatSpan({ from: dueSinceOf({ entry: reminder }), to: now });
+  const age = formatSpan({ from: captureAtOf({ entry: reminder, now }) ?? now, to: now });
   return age === '' ? 'Reminder' : `Waiting ${age}. Reminder`;
 };
 
 export const ReminderNeedsYouCards = ({ reminders }: Props) => {
   const now = useNow(AGE_MS);
-  const [openId, setOpenId] = useState<ReminderId | null>(null);
   const sessions = useAppStore((state) => state.sessions);
   const currentWorkspaceId = useAppStore((state) => state.currentWorkspaceId);
   const archived = useAppStore((state) =>
@@ -69,19 +67,13 @@ export const ReminderNeedsYouCards = ({ reminders }: Props) => {
     };
     return (
       <ObjectMenuArea key={owner.reminder.id} target={target} anchorKey={owner.reminder.id}>
-        {owner.reminder.id === openId ? (
-          <ReminderOpenCard reminder={owner.reminder} now={now} onClose={() => setOpenId(null)} />
-        ) : (
-          <ReminderNeedsYouCard
-            reminderId={owner.reminder.id}
-            title={owner.reminder.text}
-            context={owner.context}
-            words={waitLineOf({ reminder: owner.reminder, now })}
-            onOpen={() =>
-              owner.place === null ? setOpenId(owner.reminder.id) : openReminderOwner({ owner })
-            }
-          />
-        )}
+        <ReminderNeedsYouCard
+          reminderId={owner.reminder.id}
+          title={owner.reminder.text}
+          context={owner.context}
+          words={waitLineOf({ reminder: owner.reminder, now })}
+          onOpen={() => openReminderOwner({ owner })}
+        />
       </ObjectMenuArea>
     );
   });

@@ -35,7 +35,7 @@ Capture starts only when you ask: **Start transcribing** in the meeting, or **Tr
 
 ### Notes
 
-A note on a meeting is the same note you jot with the pen, so it shows in Your list too. **Save note** shows only once you type, and ⌘Enter saves too. With no note yet, nothing fills the tab. Notes you typed stay until you delete them, even when the transcript goes.
+A note on a meeting is the same note you jot with the pen, so it shows in your notes too. **Save note** shows only once you type, and ⌘Enter saves too. With no note yet, nothing fills the tab. Notes you typed stay until you delete them, even when the transcript goes.
 
 ### Transcript
 

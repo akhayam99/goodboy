@@ -312,7 +312,7 @@ Every object row answers right click with its object menu, never the webview's.
   puts the focus back on the row.
 - A terminal tab takes `terminalTab`, a Needs you card and the session title row
   `session`, an agent row on Activity, in the run graph and in a sent work line
-  `agent`, and a Your list line `captureLine`.
+  `agent`, and a note `captureLine`.
 - A row whose object has verbs elsewhere takes that kind: a changed tree file
   `diffFile` like the diff file header, a review or fix comment row
   `reviewComment`, a Context question card `question`, a check run `checkRun`, a

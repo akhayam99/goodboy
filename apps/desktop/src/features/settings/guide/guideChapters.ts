@@ -183,7 +183,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Session pages',
-        desc: 'Tabs under the title: Overview, Runs, Artifacts and Context. Open questions wait in Needs you on the Overview. Runs opens the latest Lead. The key under the title opens the linked task, and + links another. Under a tab, Esc goes one up.',
+        desc: 'Tabs under the title: Overview, Runs, Artifacts and Context. Runs opens the latest Lead. The key under the title opens the linked task, and + links another. Under a tab, Esc goes one up.',
       },
       {
         term: 'Session actions',
@@ -274,7 +274,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Branch page',
-        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Pull request, Changes, Comments, Checks, Commits and Runs. Its header opens a terminal, the browser or a new run there.',
+        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Pull request, Changes, Comments, Checks, Commits and Runs.',
       },
       {
         term: 'Pull request',

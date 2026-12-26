@@ -223,6 +223,12 @@ describe('layouts saved by the previous build', () => {
     },
   );
 
+  it('opens the Calendar for a saved Your list page', async () => {
+    const entry = PREVIOUS_BUILD_BLOBS.yourListStudio;
+
+    expect((await restoredFrom({ entry })).appStudio).toEqual(entry.expected);
+  });
+
   it('folds a saved Voice page to the Fido chat, wide', async () => {
     const state = await restoredFrom({ entry: PREVIOUS_BUILD_BLOBS.voiceStudio });
 

@@ -456,7 +456,7 @@ describe('reminders that land in needs you', () => {
     });
   });
 
-  it('falls back to plain text and opens in place when the target is gone', async () => {
+  it('falls back to plain text and opens the note under the pen when the target is gone', async () => {
     const reminder = await add({
       text: 'Read the ledger-core plan',
       trigger: 'agent_done',
@@ -468,8 +468,9 @@ describe('reminders that land in needs you', () => {
     expect(document.querySelector('[data-slot="card-context"]')).toBeNull();
     screen.getByRole('button', { name: 'Open Read the ledger-core plan, reminder' }).click();
 
-    await screen.findByRole('group', { name: 'The whole line' });
-    expect(useAppStore.getState().appStudio?.kind).not.toBe('yourList');
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().notesPanel).toEqual({ isOpen: true, entryId: reminder.id }),
+    );
   });
 
   it('adds a CI green reminder from the pull request menu once', async () => {

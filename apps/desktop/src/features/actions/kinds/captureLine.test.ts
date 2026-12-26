@@ -1,11 +1,7 @@
-// @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { brandId, type ReminderEntry, type ReminderId, type WorkspaceId } from '@goodboy/types';
-import { RENAME_REQUEST_EVENT } from '../../../shared/utils/renameRequest';
 import { snoozeTimesOf } from '../../calendar/reminders/snoozeTimesOf';
-import type { ActionEnv } from '../types';
 import { CAPTURE_LINE_KIND, type CaptureLineFacts } from './captureLine';
-import { captureLineObjectKey } from './captureLineObjectKey';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
 
@@ -34,6 +30,7 @@ const factsOf = ({
     repoPath: null,
     snoozedUntil: null,
     doneAt,
+    repeatRule: null,
     createdAt: 1,
   },
   isCurrentWorkspace,
@@ -43,37 +40,24 @@ const factsOf = ({
 const idsOf = ({ facts }: { readonly facts: CaptureLineFacts }): ReadonlyArray<string> =>
   CAPTURE_LINE_KIND.actions.filter((action) => action.when({ facts })).map((action) => action.id);
 
-const envOf = (): ActionEnv => ({
-  getState: vi.fn(),
-  showToast: vi.fn(),
-  copyText: async () => undefined,
-  origin: 'menu',
-  anchorKey: 'line-1',
-  viewing: null,
-});
+const ALL_VERBS = [
+  'captureLine.snoozeHour',
+  'captureLine.snoozeTomorrow',
+  'captureLine.open',
+  'captureLine.done',
+  'captureLine.startSession',
+  'captureLine.delete',
+];
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
-describe('the capture line menu', () => {
-  it('offers the five verbs on an open todo of this workspace', () => {
-    expect(idsOf({ facts: factsOf({}) })).toEqual([
-      'captureLine.snoozeHour',
-      'captureLine.snoozeTomorrow',
-      'captureLine.edit',
-      'captureLine.startSession',
-      'captureLine.delete',
-    ]);
+describe('the menu of a note', () => {
+  it.each(['todo', 'reminder', 'note'] as const)('offers the same verbs on a %s', (kind) => {
+    expect(idsOf({ facts: factsOf({ kind }) })).toEqual(ALL_VERBS);
   });
 
-  it('offers no snooze on a note or a done line, and no session on a note', () => {
-    expect(idsOf({ facts: factsOf({ kind: 'note' }) })).toEqual([
-      'captureLine.edit',
-      'captureLine.delete',
-    ]);
+  it('offers no reminder on a line that is done', () => {
     expect(idsOf({ facts: factsOf({ doneAt: 5 }) })).toEqual([
-      'captureLine.edit',
+      'captureLine.open',
+      'captureLine.done',
       'captureLine.startSession',
       'captureLine.delete',
     ]);
@@ -85,25 +69,6 @@ describe('the capture line menu', () => {
     );
   });
 
-  it('asks the row to edit through the rename request', async () => {
-    const heard: Array<string> = [];
-    window.addEventListener(RENAME_REQUEST_EVENT, (event) => {
-      if (event instanceof CustomEvent) {
-        heard.push(JSON.stringify(event.detail));
-      }
-    });
-    const edit = CAPTURE_LINE_KIND.actions.find((action) => action.id === 'captureLine.edit');
-
-    await edit?.run({ facts: factsOf({}), env: envOf(), choice: null });
-
-    expect(heard).toEqual([
-      JSON.stringify({
-        objectKey: captureLineObjectKey({ entryId: brandId<ReminderId>({ value: 'line-1' }) }),
-        anchorKey: 'line-1',
-      }),
-    ]);
-  });
-
   it('marks the verbs that have an undo', () => {
     const undoable = CAPTURE_LINE_KIND.actions
       .filter((action) => action.isUndoable === true)
@@ -112,7 +77,8 @@ describe('the capture line menu', () => {
     expect(undoable).toEqual([
       'captureLine.snoozeHour',
       'captureLine.snoozeTomorrow',
-      'captureLine.edit',
+      'captureLine.done',
+      'captureLine.stopRepeat',
       'captureLine.delete',
     ]);
   });

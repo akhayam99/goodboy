@@ -47,10 +47,6 @@ const WorkspacePage = lazyNamed({
   load: () => import('../WorkspacePage'),
   pick: ({ WorkspacePage }) => WorkspacePage,
 });
-const YourListStudio = lazyNamed({
-  load: () => import('../../../features/capture/components/YourListStudio'),
-  pick: ({ YourListStudio }) => YourListStudio,
-});
 const MeetingsStudio = lazyNamed({
   load: () => import('../../../features/meetings/components/MeetingsStudio'),
   pick: ({ MeetingsStudio }) => MeetingsStudio,
@@ -129,10 +125,6 @@ export const renderStudio = ({
           flow={overlay.flow ?? null}
           onClose={close}
         />
-      );
-    case 'yourList':
-      return currentWorkspace === null ? null : (
-        <YourListStudio workspaceId={currentWorkspace.id} onClose={close} />
       );
     case 'calendarMeeting':
       return <MeetingsStudio onClose={close} />;

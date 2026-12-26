@@ -36,6 +36,10 @@ export const openDestination = ({ id }: Params): void => {
     openAssistantDock({ isWide: true });
     return;
   }
+  if (id === 'notes') {
+    state.openNotes({});
+    return;
+  }
   const place = selectColumnPlace({ state });
   if (isStudioOverSession({ place }) && place === id) {
     return;

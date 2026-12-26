@@ -262,7 +262,6 @@ export const NAMES = {
   retryVoiceStep: 'Retry this step',
   cancelVoiceSteps: 'Cancel these steps',
   clearConversation: 'Clear conversation',
-  yourList: 'Your list',
   meetings: 'Meetings',
   accounts: 'Accounts',
   impact: 'Impact',

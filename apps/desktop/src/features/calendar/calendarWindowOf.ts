@@ -1,4 +1,4 @@
-import type { WeekGridDay } from '@goodboy/ui';
+import { CAL_LINE_MINUTES, type WeekGridDay } from '@goodboy/ui';
 import { formatClock } from '../../shared/utils/time/formatClock';
 import { dayStartOf } from './dayStartOf';
 import { scrollMinuteOf } from './scrollMinuteOf';
@@ -36,8 +36,12 @@ export const calendarWindowOf = ({ days, now }: Params): CalendarWindow => {
   const blocks = days.flatMap((day) => day.blocks);
   const isTodayShown = days.some((day) => day.isToday);
   const nowMinute = isTodayShown ? Math.round((now - dayStartOf({ at: now })) / MINUTE_MS) : null;
-  const starts = blocks.map((block) => block.startMinute);
-  const ends = blocks.map((block) => block.endMinute);
+  const lines = days.flatMap((day) => day.lines ?? []);
+  const starts = [...blocks.map((block) => block.startMinute), ...lines.map((line) => line.minute)];
+  const ends = [
+    ...blocks.map((block) => block.endMinute),
+    ...lines.map((line) => line.minute + CAL_LINE_MINUTES),
+  ];
   const nowEdges = nowMinute === null ? [] : [nowMinute];
   const fromMinute = Math.max(
     0,

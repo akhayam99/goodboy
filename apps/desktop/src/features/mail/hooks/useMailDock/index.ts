@@ -223,7 +223,7 @@ export const useMailDock = ({
     if (!answer.isOk) {
       return answer.message;
     }
-    useAppStore.getState().undoable({ message: 'Added to Your list.', undo: answer.undo });
+    useAppStore.getState().undoable({ message: 'Added to Notes.', undo: answer.undo });
     await actions.done({ entry });
     return null;
   };

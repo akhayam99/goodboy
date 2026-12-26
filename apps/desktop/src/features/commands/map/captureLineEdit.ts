@@ -1,4 +1,8 @@
 import type { ReminderId } from '@goodboy/types';
+import { captureDraftOf } from '../../capture/captureDraftOf';
+import { NO_NOTE_CHOICE } from '../../capture/noteChoice';
+import { noteDueOf } from '../../capture/noteDueOf';
+import { parseCapture } from '../../capture/parse/parseCapture';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { captureLineOf } from './captureLineOf';
@@ -40,10 +44,22 @@ export const CAPTURE_LINE_EDIT: AnyVoiceCommand = commandFromStoreWrite<EditArgs
       if (entry === null) {
         return { isOk: false, reason: GONE };
       }
+      const now = Date.now();
+      const parsed = parseCapture({ text: args.text, now });
+      const canMove =
+        entry.doneAt === null && (entry.trigger === 'time' || entry.trigger === 'none');
+      const { text, dueAt, repeatRule } = captureDraftOf({
+        parsed,
+        due:
+          canMove && !parsed.isDueDefaulted
+            ? noteDueOf({ parsed, choice: NO_NOTE_CHOICE, now })
+            : null,
+      });
       const result = await env.getState().editCapture({
         workspaceId: entry.workspaceId,
         entryId: entry.id,
-        text: args.text,
+        text,
+        ...(dueAt !== null && { dueAt, repeatRule }),
       });
       return result.isOk
         ? { isOk: true, touched: [{ kind: 'reminder', id: entry.id }] }

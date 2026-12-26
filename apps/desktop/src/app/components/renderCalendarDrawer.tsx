@@ -13,9 +13,9 @@ const CalendarEventDrawer = lazyNamed({
   load: () => import('../../features/calendar/components/CalendarEventDrawer'),
   pick: ({ CalendarEventDrawer }) => CalendarEventDrawer,
 });
-const NotesDrawer = lazyNamed({
-  load: () => import('../../features/calendar/components/NotesDrawer'),
-  pick: ({ NotesDrawer }) => NotesDrawer,
+const CalendarMeetingsDrawer = lazyNamed({
+  load: () => import('../../features/calendar/components/CalendarMeetingsDrawer'),
+  pick: ({ CalendarMeetingsDrawer }) => CalendarMeetingsDrawer,
 });
 const MeetingDrawer = lazyNamed({
   load: () => import('../../features/meetings/components/MeetingDrawer'),
@@ -73,12 +73,10 @@ export const renderCalendarDrawer = ({
         closeDrawer,
         node: <CalendarAddDrawer key={drawerKey(drawer)} onClose={closeDrawer} />,
       });
-    case 'calendar-notes':
+    case 'calendar-meetings':
       return suspended({
         closeDrawer,
-        node: (
-          <NotesDrawer key={drawerKey(drawer)} tab={drawer.payload.tab} onClose={closeDrawer} />
-        ),
+        node: <CalendarMeetingsDrawer key={drawerKey(drawer)} onClose={closeDrawer} />,
       });
     case 'calendar-meeting':
       return suspended({

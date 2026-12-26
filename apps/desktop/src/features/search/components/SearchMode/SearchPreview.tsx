@@ -7,7 +7,7 @@ import { hitHeadline } from '../../hitLabels';
 import type { SearchHitTarget } from '../../searchHitTarget';
 import { hitActionTarget, hitPlanRunning } from '../../hitActionTarget';
 import { useAppStore } from '../../../../store';
-import { MarkedText } from './MarkedText';
+import { MarkedText } from '../../../../shared/components/MarkedText';
 import { providerLabel } from '../../searchFilterOptions';
 import { SearchHitActions } from './SearchHitActions';
 

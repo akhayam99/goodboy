@@ -184,7 +184,7 @@
         "The board",
         "Calendar and reminders",
         "Mail",
-        "Capture and Your list",
+        "Notes and reminders",
         "Meetings",
         "Meeting report",
         "Transcription",
@@ -218,7 +218,7 @@
         },
         {
           "area": "capture",
-          "label": "Capture and Your list"
+          "label": "Notes and reminders"
         },
         {
           "area": "meetings",
@@ -449,20 +449,50 @@
         },
         {
           "title": "The pen",
-          "text": "Click the pen next to search to jot a todo, a note or a reminder, and see what will be saved before you press Enter.",
-          "group": "Capture and Your list",
+          "text": "Click the pen next to search to write a note, press Enter, and it is saved.",
+          "group": "Notes and reminders",
           "also": "pen"
         },
         {
-          "title": "Your list",
-          "text": "Your list holds the todos, notes and reminders you jotted, apart from Tasks.",
-          "group": "Capture and Your list",
-          "also": "your list"
+          "title": "What it understood",
+          "text": "The words that make a date are lit in the text, and one press changes the day or the hour.",
+          "group": "Notes and reminders",
+          "also": "reminder date"
+        },
+        {
+          "title": "It repeats",
+          "text": "Write every Monday at 9 and the reminder comes back, one line that never piles up.",
+          "group": "Notes and reminders",
+          "also": "recurring reminder"
+        },
+        {
+          "title": "Find a note",
+          "text": "Type in the same box, and what you already wrote about it shows below.",
+          "group": "Notes and reminders",
+          "also": "search notes"
+        },
+        {
+          "title": "Your notes",
+          "text": "Late, today, later, notes and what is done, each in its place under the pen.",
+          "group": "Notes and reminders",
+          "also": "todo, to do"
+        },
+        {
+          "title": "An open note",
+          "text": "Read and change a whole note in place, tick it off, move its reminder or start a session from it.",
+          "group": "Notes and reminders",
+          "also": "long note"
+        },
+        {
+          "title": "In the Calendar",
+          "text": "A note with an hour stands in the week at its hour, and a click opens it.",
+          "group": "Notes and reminders",
+          "also": "your list, reminders in the week"
         },
         {
           "title": "Reminders",
           "text": "A reminder comes due in any workspace and moves into Needs you.",
-          "group": "Capture and Your list",
+          "group": "Notes and reminders",
           "also": "reminders"
         },
         {
@@ -479,7 +509,7 @@
         },
         {
           "title": "Notes",
-          "text": "A note on a meeting is the same note you jot with the pen, so it shows in Your list too.",
+          "text": "A note on a meeting is the same note you jot with the pen, so it shows in your notes too.",
           "group": "Meetings",
           "also": "notes"
         },

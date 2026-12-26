@@ -1,5 +1,5 @@
-import { EVENING_HOUR, MORNING_HOUR } from './captureParseConstants';
-import type { DayMatch, Relative, RelativeUnit } from './captureParseTypes';
+import { AFTERNOON_HOUR, EVENING_HOUR, MORNING_HOUR } from './captureParseConstants';
+import type { DayMatch, DayPart, Relative, RelativeUnit } from './captureParseTypes';
 
 export const DAY_WORDS: ReadonlyMap<string, DayMatch> = new Map<string, DayMatch>([
   ['oggi', { kind: 'offset', days: 0, part: null }],
@@ -17,10 +17,30 @@ export const DAY_WORDS: ReadonlyMap<string, DayMatch> = new Map<string, DayMatch
 export const DAY_PHRASES: ReadonlyArray<{
   readonly words: ReadonlyArray<string>;
   readonly day: DayMatch;
-}> = [{ words: ['day', 'after', 'tomorrow'], day: { kind: 'offset', days: 2, part: null } }];
+}> = [
+  { words: ['day', 'after', 'tomorrow'], day: { kind: 'offset', days: 2, part: null } },
+  { words: ['this', 'morning'], day: { kind: 'offset', days: 0, part: 'morning' } },
+  { words: ['questa', 'mattina'], day: { kind: 'offset', days: 0, part: 'morning' } },
+  { words: ['this', 'afternoon'], day: { kind: 'offset', days: 0, part: 'afternoon' } },
+  { words: ['questo', 'pomeriggio'], day: { kind: 'offset', days: 0, part: 'afternoon' } },
+  { words: ['this', 'evening'], day: { kind: 'offset', days: 0, part: 'evening' } },
+  { words: ['questa', 'sera'], day: { kind: 'offset', days: 0, part: 'evening' } },
+];
 
-export const DAY_PART_HOURS: ReadonlyMap<string, number> = new Map<string, number>([
+export const DAY_PART_WORDS: ReadonlyMap<string, DayPart> = new Map<string, DayPart>([
+  ['morning', 'morning'],
+  ['mattina', 'morning'],
+  ['mattino', 'morning'],
+  ['afternoon', 'afternoon'],
+  ['pomeriggio', 'afternoon'],
+  ['evening', 'evening'],
+  ['night', 'evening'],
+  ['sera', 'evening'],
+]);
+
+export const DAY_PART_HOURS: ReadonlyMap<DayPart, number> = new Map<DayPart, number>([
   ['morning', MORNING_HOUR],
+  ['afternoon', AFTERNOON_HOUR],
   ['evening', EVENING_HOUR],
 ]);
 
@@ -100,10 +120,19 @@ export const DATE_PREFIXES: ReadonlySet<string> = new Set([
   'per',
 ]);
 
+export const DAY_PREFIXES: ReadonlySet<string> = new Set(['by', 'for', 'entro', 'per']);
+
 export const WEEKDAY_PREFIXES: ReadonlySet<string> = new Set([
   'il',
   'lo',
   'on',
+  'by',
+  'for',
+  'this',
+  'entro',
+  'per',
+  'questo',
+  'questa',
   'next',
   'prossimo',
   'prossima',
@@ -217,8 +246,250 @@ export const REMIND_PHRASES: ReadonlyArray<ReadonlyArray<string>> = [
   ['ricordami'],
 ];
 
-export const REMIND_FILLERS: ReadonlySet<string> = new Set(['to', 'di']);
+export const REMIND_FILLERS: ReadonlySet<string> = new Set(['to', 'that', 'di', 'che']);
 
 export const NOTE_PREFIXES: ReadonlyArray<string> = ['note:', 'nota:'];
 
-export const HALF_WORDS: ReadonlySet<string> = new Set(['mezza', 'mezzo']);
+export const NOT_MEANT_AFTER: ReadonlySet<string> = new Set([
+  'every',
+  'each',
+  'ogni',
+  'the',
+  'a',
+  'an',
+  'of',
+  'from',
+  'since',
+  'until',
+  'till',
+  'last',
+  'past',
+  'previous',
+  'after',
+  'before',
+  'black',
+  'good',
+  'our',
+  'your',
+  'my',
+  'their',
+  'di',
+  'del',
+  'della',
+  'dello',
+  'dal',
+  'dalla',
+  'delle',
+  'dalle',
+  'da',
+  'dopo',
+  'prima',
+  'un',
+  'una',
+]);
+
+export const PAST_WORDS: ReadonlySet<string> = new Set(['ago', 'fa', 'scorso', 'scorsa']);
+
+export const TIME_UNITS: ReadonlySet<string> = new Set([
+  'minute',
+  'minutes',
+  'hour',
+  'hours',
+  'days',
+  'weeks',
+  'months',
+  'years',
+  'quarter',
+  'semester',
+  'minuto',
+  'minuti',
+  'ora',
+  'ore',
+  'giorni',
+  'settimane',
+  'mesi',
+  'anni',
+  'trimestre',
+  'semestre',
+]);
+
+export const EVERY_WORDS: ReadonlySet<string> = new Set(['every', 'each', 'ogni']);
+
+export const NOT_REPEATED_AFTER: ReadonlySet<string> = new Set([
+  'not',
+  'non',
+  'almost',
+  'quasi',
+  'nearly',
+]);
+
+export const WEEKDAY_PLURALS: ReadonlyMap<string, number> = new Map<string, number>([
+  ['sabati', 6],
+  ['domeniche', 0],
+]);
+
+export const JOINING_WORDS: ReadonlySet<string> = new Set([
+  'and',
+  'or',
+  'to',
+  'through',
+  'e',
+  'ed',
+  'o',
+  'al',
+  'alla',
+  '-',
+]);
+
+export const HAPPENED_AFTER_TODAY: ReadonlySet<string> = new Set([
+  'i',
+  'we',
+  'he',
+  'she',
+  'they',
+  'it',
+  'is',
+  'was',
+  'ho',
+  'hai',
+  'ha',
+  'abbiamo',
+  'hanno',
+  'era',
+  'erano',
+  'sono',
+]);
+
+export const CONNECTING_WORDS: ReadonlySet<string> = new Set([
+  'con',
+  'per',
+  'a',
+  'al',
+  'alla',
+  'in',
+  'su',
+  'sul',
+  'sulla',
+  'da',
+  'dal',
+  'dalla',
+  'e',
+  'o',
+  'ma',
+  'se',
+  'che',
+  'di',
+  'and',
+  'or',
+  'but',
+  'with',
+  'to',
+  'for',
+  'about',
+  'on',
+  'if',
+  'then',
+  'so',
+  'when',
+  'sharp',
+  '-',
+]);
+
+export const NOT_AN_HOUR_BEFORE: ReadonlySet<string> = new Set([
+  '%',
+  'percent',
+  'percento',
+  'of',
+  'point',
+  'time',
+  'times',
+  'volte',
+  'euro',
+  'dollars',
+]);
+
+export const NOT_AN_HOUR_AFTER: ReadonlySet<string> = new Set([
+  'look',
+  'looking',
+  'line',
+  'riga',
+  'ratio',
+  'score',
+  'version',
+  'versione',
+  'v',
+]);
+
+export const WEEKDAY_SHORT_WORDS: ReadonlySet<string> = new Set([
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+  'sun',
+  'lun',
+  'mar',
+  'mer',
+  'gio',
+  'ven',
+  'sab',
+  'dom',
+]);
+
+export const SUBJECT_VERBS: ReadonlySet<string> = new Set(['is', 'was', 'will', 'era', 'sara']);
+
+export const RANGE_WORDS: ReadonlySet<string> = new Set(['from', 'between', 'dalle', 'tra', 'fra']);
+
+export const NOT_A_WAIT_AFTER: ReadonlySet<string> = new Set([
+  'finishes',
+  'ends',
+  'expires',
+  'runs',
+  'completes',
+  'starts',
+  'loads',
+  'takes',
+  'took',
+  'done',
+  'built',
+  'fails',
+  'failed',
+  'dies',
+  'crashes',
+  'killed',
+  'scade',
+  'finisce',
+  'parte',
+  'termina',
+  'dura',
+]);
+
+export const HOUR_PERIODS: ReadonlyArray<{
+  readonly words: ReadonlyArray<string>;
+  readonly part: DayPart;
+}> = [
+  { words: ['di', 'mattina'], part: 'morning' },
+  { words: ['del', 'mattino'], part: 'morning' },
+  { words: ['della', 'mattina'], part: 'morning' },
+  { words: ['in', 'the', 'morning'], part: 'morning' },
+  { words: ['di', 'pomeriggio'], part: 'afternoon' },
+  { words: ['del', 'pomeriggio'], part: 'afternoon' },
+  { words: ['in', 'the', 'afternoon'], part: 'afternoon' },
+  { words: ['di', 'sera'], part: 'evening' },
+  { words: ['della', 'sera'], part: 'evening' },
+  { words: ['in', 'the', 'evening'], part: 'evening' },
+  { words: ['at', 'night'], part: 'evening' },
+];
+
+export const QUARTER_PHRASES: ReadonlyArray<{
+  readonly words: ReadonlyArray<string>;
+  readonly minute: number;
+}> = [
+  { words: ['e', 'mezza'], minute: 30 },
+  { words: ['e', 'mezzo'], minute: 30 },
+  { words: ['e', 'un', 'quarto'], minute: 15 },
+  { words: ['e', 'tre', 'quarti'], minute: 45 },
+  { words: ['e', 'dieci'], minute: 10 },
+  { words: ['e', 'venti'], minute: 20 },
+];

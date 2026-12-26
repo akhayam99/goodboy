@@ -2,6 +2,7 @@ const dbSpies = vi.hoisted(() => ({
   deleteReminder: vi.fn(async () => true),
   insertReminderEntry: vi.fn(async () => undefined),
   snoozeReminder: vi.fn(async () => true),
+  replaceReminderSchedule: vi.fn(async () => true),
   editReminderText: vi.fn(async () => true),
 }));
 
@@ -194,6 +195,7 @@ const lineOf = (): ReminderEntry => ({
   repoPath: null,
   snoozedUntil: null,
   doneAt: null,
+  repeatRule: null,
   createdAt: 1,
 });
 
@@ -226,6 +228,23 @@ describe('the capture line commands', () => {
     await store.getState().cancelPlan({ planId: planId() });
 
     expect(dbSpies.deleteReminder).not.toHaveBeenCalled();
+  });
+
+  it('stops the repeat of the named line at once, and keeps its next date', async () => {
+    const dueAt = Date.now() + 86_400_000;
+    store.setState({
+      captureEntries: [
+        { ...lineOf(), kind: 'reminder', trigger: 'time', dueAt, repeatRule: 'day@540' },
+      ],
+    });
+    dbSpies.replaceReminderSchedule.mockResolvedValueOnce(true);
+    const { step } = await runStep({
+      step: { commandId: 'captureLine.stopRepeat', args: { line: 'line-robin' } },
+    });
+
+    expect(step?.describe).toBe('Stop repeating "Call Robin Hale"');
+    expect(stepNow()?.status).toBe('done');
+    expect(store.getState().captureEntries[0]).toMatchObject({ dueAt, repeatRule: null });
   });
 
   it('undoes a delete by putting the same line back', async () => {
@@ -277,15 +296,18 @@ describe('the capture line commands', () => {
     expect(dbSpies.snoozeReminder).toHaveBeenCalledTimes(2);
   });
 
-  it('edits the text of the named line and undoes it back to the old text', async () => {
+  it('edits the text and the hour of the named line in one go, and undoes both', async () => {
     const { kit } = await runStep({
       step: {
         commandId: 'captureLine.edit',
-        args: { line: 'line-robin', text: 'Call Robin Hale at three' },
+        args: { line: 'line-robin', text: 'Call Mara Ilic at three' },
       },
     });
 
-    expect(store.getState().captureEntries[0]?.text).toBe('Call Robin Hale at three');
+    const [edited] = store.getState().captureEntries;
+    expect(edited?.text).toBe('Call Mara Ilic');
+    expect(new Date(edited?.dueAt ?? 0).getHours()).toBe(15);
+    expect(dbSpies.editReminderText).toHaveBeenCalledTimes(1);
 
     await store.getState().undoHistoryEntry({
       entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',

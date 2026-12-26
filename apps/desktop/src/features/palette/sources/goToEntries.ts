@@ -25,10 +25,7 @@ const DOCK_IDS = [
   'monitoring',
 ] as const satisfies ReadonlyArray<DestinationId>;
 
-const TYPED_ONLY_IDS = [
-  'yourList',
-  'notifications',
-] as const satisfies ReadonlyArray<DestinationId>;
+const TYPED_ONLY_IDS = ['notes', 'notifications'] as const satisfies ReadonlyArray<DestinationId>;
 
 const ORDER: ReadonlyArray<RailPlaceId> = PLACE_ORDER;
 

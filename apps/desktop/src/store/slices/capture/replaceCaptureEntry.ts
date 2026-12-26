@@ -1,4 +1,5 @@
 import type { ReminderEntry, ReminderId, WorkspaceId } from '@goodboy/types';
+import { announceCaptureChange } from './announceCaptureChange';
 import type { CapturePatch, SetFn } from './types';
 import { sortCaptureEntries } from './sortCaptureEntries';
 
@@ -7,6 +8,12 @@ type Params = {
   readonly workspaceId: WorkspaceId;
   readonly entryId: ReminderId;
   readonly patch: CapturePatch;
+};
+
+type PatchesParams = {
+  readonly set: SetFn;
+  readonly workspaceId: WorkspaceId;
+  readonly patches: ReadonlyMap<ReminderId, CapturePatch>;
 };
 
 type PutParams = {
@@ -37,6 +44,19 @@ export const replaceCaptureEntry = ({ set, workspaceId, entryId, patch }: Params
       ),
     }),
   }));
+  announceCaptureChange({ workspaceId });
+};
+
+export const replaceCaptureEntries = ({ set, workspaceId, patches }: PatchesParams): void => {
+  set((state) => ({
+    captureEntries: sortCaptureEntries({
+      entries: state.captureEntries.map((entry) => {
+        const patch = entry.workspaceId === workspaceId ? patches.get(entry.id) : undefined;
+        return patch === undefined ? entry : { ...entry, ...patch };
+      }),
+    }),
+  }));
+  announceCaptureChange({ workspaceId });
 };
 
 export const putCaptureEntry = ({ set, entry }: PutParams): void => {
@@ -45,6 +65,7 @@ export const putCaptureEntry = ({ set, entry }: PutParams): void => {
       entries: [...state.captureEntries.filter((candidate) => candidate.id !== entry.id), entry],
     }),
   }));
+  announceCaptureChange({ workspaceId: entry.workspaceId });
 };
 
 export const removeCaptureEntry = ({ set, workspaceId, entryId }: RemoveParams): void => {
@@ -53,4 +74,5 @@ export const removeCaptureEntry = ({ set, workspaceId, entryId }: RemoveParams):
       (entry) => !isSameLine({ entry, workspaceId, entryId }),
     ),
   }));
+  announceCaptureChange({ workspaceId });
 };

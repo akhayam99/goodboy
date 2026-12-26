@@ -93,13 +93,13 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     await openBranchFiles();
 
     expect(viewOf().lens).toBe('branch');
-    expect(backButton().textContent).toBe('Back to Context');
+    expect(backButton().textContent).toBe('Back to Overview');
     expect(screen.queryByRole('tablist', { name: 'Session pages' })).toBeNull();
 
     await click(backButton());
 
     expect(viewOf().target).toBeNull();
-    expect(viewOf().lens).toBe('context');
+    expect(viewOf().lens).toBeNull();
     expect(sessionTabNames()).toEqual(['Overview', 'Runs', 'Artifacts', 'Context']);
     expect(hasFilesRail()).toBe(false);
   });
@@ -114,7 +114,7 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     await pressEsc();
 
     expect(viewOf().target).toBeNull();
-    expect(viewOf().lens).toBe('context');
+    expect(viewOf().lens).toBeNull();
   });
 
   it('crosses the session tabs one by one and keeps exactly one tab selected', async () => {

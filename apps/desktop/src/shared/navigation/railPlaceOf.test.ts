@@ -30,18 +30,6 @@ describe('railPlaceOf', () => {
     ).toBe('chat');
   });
 
-  it('keeps the Calendar door lit on Your list, the way a session keeps the Board lit', () => {
-    const place = columnPlaceOf({
-      hasSession: false,
-      isDraftShown: false,
-      isBoardShown: false,
-      studio: 'yourList',
-    });
-
-    expect(place).toBe('yourList');
-    expect(railPlaceOf({ place })).toBe('calendar');
-  });
-
   it('keeps the Calendar door lit on a meeting page', () => {
     const place = columnPlaceOf({
       hasSession: false,

@@ -1,6 +1,6 @@
 import type { ReminderEntry } from '@goodboy/types';
 import { dueCapturesOf } from '../../capture/dueCapturesOf';
-import { dueSinceOf } from '../../capture/dueSinceOf';
+import { captureAtOf } from '../../capture/captureAtOf';
 import { reminderBannerKeyOf } from './reminderBannerKeyOf';
 
 export type ReminderBanner = Readonly<{
@@ -30,7 +30,9 @@ export const reminderBannersOf = ({
     return [];
   }
   const fresh = dueCapturesOf({ entries, now }).filter(
-    (entry) => dueSinceOf({ entry }) > launchedAt && !seenKeys.has(reminderBannerKeyOf({ entry })),
+    (entry) =>
+      (captureAtOf({ entry, now }) ?? 0) > launchedAt &&
+      !seenKeys.has(reminderBannerKeyOf({ entry, now })),
   );
   if (fresh.length === 0) {
     return [];
@@ -39,11 +41,11 @@ export const reminderBannersOf = ({
     const [only] = fresh;
     return only === undefined
       ? []
-      : [{ keys: [reminderBannerKeyOf({ entry: only })], title: TITLE, body: only.text }];
+      : [{ keys: [reminderBannerKeyOf({ entry: only, now })], title: TITLE, body: only.text }];
   }
   return [
     {
-      keys: fresh.map((entry) => reminderBannerKeyOf({ entry })),
+      keys: fresh.map((entry) => reminderBannerKeyOf({ entry, now })),
       title: `${fresh.length} reminders are due`,
       body: fresh.map((entry) => entry.text).join(', '),
     },

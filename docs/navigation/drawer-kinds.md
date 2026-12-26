@@ -48,8 +48,8 @@ taking the artifact back to the list.
 Four kinds have `sessionId` null and no session behind them: `calendar-event`
 (`{ eventId }`),
 `calendar-add` (the form of **Add a calendar**), `calendar-meeting`
-(`{ meetingId, fromEventId }`) and `calendar-notes` (`{ tab }`, `meetings` or
-`yourList`, the drawer **Notes** in the head toggles). They are side-tier detail
+(`{ meetingId, fromEventId }`) and `calendar-meetings` (no
+payload, the list that **Meetings** in the head toggles). They are side-tier detail
 panels.
 
 - `selectOpenDrawer` shows a null-session drawer on any page, so the Calendar page

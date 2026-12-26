@@ -7,6 +7,7 @@ import { isHourLabelCoveredOf } from './isHourLabelCoveredOf';
 import type {
   WeekGridDay,
   WeekGridJoinParams,
+  WeekGridLineParams,
   WeekGridMarksParams,
   WeekGridMoreRenderParams,
   WeekGridSelectParams,
@@ -31,6 +32,7 @@ type Props = {
   readonly renderMore?: (params: WeekGridMoreRenderParams) => ReactNode;
   readonly onJoin?: (params: WeekGridJoinParams) => void;
   readonly renderMarks?: (params: WeekGridMarksParams) => ReactNode;
+  readonly onSelectLine?: (params: WeekGridLineParams) => void;
 };
 
 const HOUR_MINUTES = 60;
@@ -61,6 +63,7 @@ export const WeekGrid = ({
   renderMore,
   onJoin,
   renderMarks,
+  onSelectLine,
 }: Props) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const firstHour = Math.floor(fromMinute / HOUR_MINUTES);
@@ -149,6 +152,7 @@ export const WeekGrid = ({
               renderMore={renderMore ?? null}
               onJoin={onJoin ?? null}
               renderMarks={renderMarks ?? null}
+              onSelectLine={onSelectLine ?? null}
             />
           ))}
         </div>

@@ -31,7 +31,6 @@ export type StudioPlace =
       readonly row?: string | null;
       readonly flow?: SettingsFlow | null;
     }
-  | { readonly kind: 'yourList' }
   | { readonly kind: 'calendarMeeting'; readonly meetingId?: MeetingId | null };
 
 export type StudioKind = StudioPlace['kind'];
@@ -69,7 +68,6 @@ export const studioKey = ({ studio }: KeyParams): string => {
     case 'notifications':
     case 'mail':
     case 'calendar':
-    case 'yourList':
       return studio.kind;
     case 'calendarMeeting':
       return joined(['calendarMeeting', studio.meetingId]);

@@ -18,7 +18,7 @@ type Params = {
 
 const MAX_NAME = 80;
 const MAX_SUBJECT = 100;
-const NOTHING_TO_ADD = 'This mail has nothing to add to your list.';
+const NOTHING_TO_ADD = 'This mail has nothing to add to your notes.';
 
 export const addMailToList = async ({
   workspaceId,

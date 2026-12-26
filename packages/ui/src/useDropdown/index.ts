@@ -11,7 +11,17 @@ const FOCUSABLE_TRIGGER =
 
 const OPEN_TRIGGER = 'button[aria-expanded="true"]:not([disabled])';
 
+type OpenChange = {
+  readonly isOpen: boolean;
+};
+
+type OpenControl = {
+  readonly isOpen: boolean;
+  readonly onChange: (params: OpenChange) => void;
+};
+
 type Params = {
+  readonly control?: OpenControl;
   readonly disabled?: boolean;
   readonly side?: DropdownSide;
   readonly align?: DropdownAlign;
@@ -38,6 +48,7 @@ export type DropdownController = {
 };
 
 export const useDropdown = ({
+  control,
   disabled = false,
   side = 'bottom',
   align = 'start',
@@ -50,11 +61,26 @@ export const useDropdown = ({
   viewportMargin,
   maxWidth,
 }: Params): DropdownController => {
-  const [open, setOpen] = useState(false);
+  const [isOwnOpen, setIsOwnOpen] = useState(false);
+  const open = control?.isOpen ?? isOwnOpen;
+  const openRef = useRef(open);
+  openRef.current = open;
+  const controlRef = useRef(control);
+  controlRef.current = control;
+  const setOpen = useCallback((next: boolean) => {
+    if (controlRef.current === undefined) {
+      openRef.current = next;
+      setIsOwnOpen(next);
+      return;
+    }
+    if (openRef.current !== next) {
+      controlRef.current.onChange({ isOpen: next });
+    }
+  }, []);
   const containerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const isPressInsideRef = useRef(false);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => setOpen(false), [setOpen]);
   const markPress = useCallback(() => {
     isPressInsideRef.current = true;
   }, []);
@@ -85,7 +111,8 @@ export const useDropdown = ({
         wasPressInside ||
         containerRef.current?.contains(target) === true ||
         popupRef.current?.contains(target) === true ||
-        (target instanceof Element && target.closest('[data-menu-portal]') !== null)
+        (target instanceof Element &&
+          target.closest('[data-menu-portal], [data-toast-stack]') !== null)
       ) {
         return;
       }
@@ -108,7 +135,7 @@ export const useDropdown = ({
       container?.querySelector<HTMLElement>(OPEN_TRIGGER) ??
       container?.querySelector<HTMLElement>(FOCUSABLE_TRIGGER);
     trigger?.focus();
-  }, []);
+  }, [setOpen]);
 
   useEscapeLayer(closeFromEscape, open && isEscapeEnabled);
 
@@ -123,14 +150,14 @@ export const useDropdown = ({
     };
     window.addEventListener(openEvent, onOpenRequest);
     return () => window.removeEventListener(openEvent, onOpenRequest);
-  }, [openEvent, disabled]);
+  }, [openEvent, disabled, setOpen]);
 
   const toggle = useCallback(() => {
     if (disabled) {
       return;
     }
-    setOpen((previous) => !previous);
-  }, [disabled]);
+    setOpen(!openRef.current);
+  }, [disabled, setOpen]);
   const layerTarget = usePopoverPortalTarget();
   const portalTarget =
     layerTarget ?? containerRef.current?.closest('dialog[open]') ?? document.body;
