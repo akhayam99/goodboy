@@ -23,6 +23,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { ToastProvider } from '../../../shared/components/Toast';
+import { formatDayMonth } from '../../../shared/utils/time/formatDayMonth';
 import { installFakeResizeObserver } from '../../../test/fakeResizeObserver';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -60,6 +61,29 @@ const reportOf = ({ title }: ReportParams): WorkspaceTraceEntry => ({
   artifactId: brandId<ArtifactId>({ value: 'report-1' }),
   atMs: Date.now() - 60_000,
 });
+
+type MergedParams = {
+  readonly number: number;
+};
+
+const DAY_MS = 86_400_000;
+
+const daysAgo = (days: number): string => new Date(Date.now() - days * DAY_MS).toISOString();
+
+const mergedOf = ({ number }: MergedParams): WorkspaceTraceEntry => ({
+  kind: 'request',
+  id: `merged:${number}`,
+  sessionId: brandId<SessionId>({ value: 'session-reports' }),
+  goal: 'Bump the lockfile',
+  title: 'Bump the lockfile',
+  step: 'merged',
+  number,
+  repository: 'harborline/ledger-core',
+  isGitlab: false,
+  atMs: Date.now() - 60_000,
+});
+
+const restOf = (): string => (document.querySelector('[data-home-rest]')?.textContent ?? '').trim();
 
 const WAIT = { timeout: 5_000 };
 
@@ -176,6 +200,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -504,6 +529,42 @@ describe('HomePage', () => {
 
     screen.getByRole('status', { name: 'Reading what waits for you' });
     expect(screen.queryByText(/Nothing needs/)).toBeNull();
+  });
+
+  it('shortens the second sentence when it would pass four lines', async () => {
+    const heightOf = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return Math.ceil((this.textContent ?? '').length / 14) * 32;
+      });
+    seed();
+    storySpies.listWorkspaceTrace.mockResolvedValue([mergedOf({ number: 7 })]);
+    mount();
+
+    await waitFor(
+      () => expect(restOf()).toBe('One session is at work. One was merged today.'),
+      WAIT,
+    );
+    heightOf.mockRestore();
+  });
+
+  it('says since which day when you come back after a week', async () => {
+    seedColumn({
+      store,
+      sessions: [sessionOf({ goal: older.goal, lastOpenedAt: daysAgo(9) })],
+    });
+    storySpies.listWorkspaceTrace.mockResolvedValue([mergedOf({ number: 7 })]);
+    mount();
+
+    await waitFor(
+      () =>
+        expect(restOf()).toBe(
+          `One pull request was merged since ${formatDayMonth({ at: daysAgo(9) })}.`,
+        ),
+      WAIT,
+    );
+    const [read] = storySpies.listWorkspaceTrace.mock.calls.at(-1) ?? [];
+    expect(read?.sinceMs).toBeLessThan(Date.now() - 8 * DAY_MS);
   });
 
   it('says nothing of what waits while a session has no place yet, then counts it', async () => {

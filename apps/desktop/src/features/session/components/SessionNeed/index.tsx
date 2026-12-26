@@ -18,6 +18,7 @@ import { NeedsYouPermission } from '../SessionOverviewPane/NeedsYouPermission';
 import { useOverviewModel } from '../SessionOverviewPane/useOverviewModel';
 import { firstNeedOf } from './firstNeedOf';
 import { heldNeedOf } from './heldNeedOf';
+import { needsOfReason } from './needsOfReason';
 import type { PressNeedKey } from './pressNeedKey';
 
 type Props = {
@@ -53,7 +54,7 @@ export const SessionNeed = ({
 }: Props) => {
   const sessionId = session.id;
   const { entryRead } = useSessionEntryReads({ sessionId });
-  const { needsYou, actionsFor, kickerById, isReading } = useOverviewModel({ session });
+  const { needsYou, moves, actionsFor, kickerById, isReading } = useOverviewModel({ session });
   const stagedIds = useStagedQuestionIds({});
   const desk = useDecisionDesk({ scope: `home:${sessionId}` });
   const frameRef = useRef<HTMLDivElement>(null);
@@ -65,10 +66,14 @@ export const SessionNeed = ({
   });
   useDecisionOffscreen({ desk, scrollerRef });
   const isRead = entryRead !== 'reading' && !isReading;
+  const items = useMemo(
+    () => needsOfReason({ needsYou, moves, reason }),
+    [moves, needsYou, reason],
+  );
   const need = heldNeedOf({
     held,
-    first: firstNeedOf({ items: needsYou, stagedIds, reason, isRead }),
-    items: needsYou,
+    first: firstNeedOf({ items, stagedIds, reason, isRead }),
+    items,
     stagedIds,
     actedId,
     isAway,

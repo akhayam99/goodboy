@@ -5,7 +5,7 @@ import type { NextMeeting } from '../reads/nextMeetingsOf';
 import type { AheadRow } from './aheadOf';
 import type { BriefPart } from './briefPart';
 import { dayFactOf } from './dayFactOf';
-import { restSentenceOf } from './restSentenceOf';
+import { restSentenceOf, SENTENCE_ROOMS } from './restSentenceOf';
 import { waitingSentenceOf } from './waitingSentenceOf';
 
 type PartsParams = {
@@ -128,6 +128,32 @@ describe('restSentenceOf', () => {
     ).toBe('No agent can work until 21:00. Two sessions are at work.');
     expect(textOf({ parts: restSentenceOf({ ...REST, limit: { until: null } }) })).toBe(
       'No agent can work now.',
+    );
+  });
+
+  it('drops words first, then what merged, then the day, and never what stopped or runs', () => {
+    const facts: RestParams = {
+      ...REST,
+      workingCount: 2,
+      readyCount: 1,
+      since: 'today',
+      limit: { until: '21:00' },
+      done: { status: 'known', value: { merged: 3, stopped: 1, unwritten: 0, other: 0 } },
+      day: { status: 'known', value: { kind: 'free-until', atMs: AT } },
+    };
+    const until = `You are free until ${formatClock({ at: AT })}.`;
+    const start = 'No agent can work until 21:00. Two sessions are at work. One is ready to merge.';
+    const texts = SENTENCE_ROOMS.map((room) =>
+      textOf({ parts: restSentenceOf({ ...facts, room }) }),
+    );
+
+    expect(texts.slice(1)).toEqual([
+      `${start} Three were merged and one stopped today. ${until}`,
+      `${start} One stopped today. ${until}`,
+      `${start} One stopped today.`,
+    ]);
+    expect(texts.map((text) => text.length)).toEqual(
+      [...texts.map((text) => text.length)].sort((left, right) => right - left),
     );
   });
 

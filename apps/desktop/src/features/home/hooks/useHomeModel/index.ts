@@ -17,6 +17,8 @@ import { doneCountsOf } from '../../model/doneCountsOf';
 import { providerReturnsOf, type ProviderReturn } from '../../model/providerReturnsOf';
 import { restSentenceOf } from '../../model/restSentenceOf';
 import { sinceOf } from '../../model/sinceOf';
+import { openedDayOf } from '../../model/openedDayOf';
+import { homeDays } from '../../homeDays';
 import { traceOf } from '../../model/traceOf';
 import { waitingHeadlineOf } from '../../model/waitingHeadlineOf';
 import { waitingOf, type WaitingItem } from '../../model/waitingOf';
@@ -24,6 +26,7 @@ import { waitingSentenceOf } from '../../model/waitingSentenceOf';
 import { nextMeetingsOf } from '../../reads/nextMeetingsOf';
 import { useHomeRead } from '../useHomeRead';
 import { useNextUpEvents } from '../useNextUpEvents';
+import { useSentenceRoom } from '../useSentenceRoom';
 import { useProviderOutages } from '../useProviderOutages';
 import { useTranscriptsToFinish } from '../useTranscriptsToFinish';
 
@@ -88,9 +91,23 @@ export const useHomeModel = ({ workspaceId }: Params) => {
   const reminders = useAppStore((state) => state.captureEntries);
   const calendar = useNextUpEvents({ today });
   const { outages, isOut } = useProviderOutages({ workspaceId, now });
-  const since = useMemo(() => sinceOf({ now }), [now]);
+  const lastDayMs = useMemo(
+    () =>
+      isLoading
+        ? null
+        : homeDays.visit({
+            workspaceId,
+            now: today,
+            openedDayMs: openedDayOf({ sessions: useAppStore.getState().sessions, now: today }),
+          }),
+    [isLoading, today, workspaceId],
+  );
+  const since = useMemo(() => sinceOf({ now, lastDayMs }), [lastDayMs, now]);
   const traceRead = useHomeRead({
-    load: () => readWorkspaceTrace({ workspaceId, sinceMs: since.atMs }),
+    load: async () => ({
+      sinceMs: since.atMs,
+      entries: await readWorkspaceTrace({ workspaceId, sinceMs: since.atMs }),
+    }),
     failureTitle: "Couldn't read what happened",
     coalesceKey: 'home-trace',
     reloadKey: `${workspaceId}:${since.atMs}:${Math.floor(now / TRACE_READ_MS)}`,
@@ -152,7 +169,7 @@ export const useHomeModel = ({ workspaceId }: Params) => {
   const trace = useMemo(
     () =>
       traceOf({
-        entries: traceRead.status === 'ready' ? traceRead.value : [],
+        entries: traceRead.status === 'ready' ? traceRead.value.entries : [],
         waitingIds: new Set(waiting.map((item) => item.sessionId)),
         meetings: transcripts.status === 'ready' ? transcripts.value.rows : [],
         sinceMs: since.atMs,
@@ -164,7 +181,7 @@ export const useHomeModel = ({ workspaceId }: Params) => {
     !calendar.isSourcesReady || (calendar.isConnected && calendar.loaded.status === 'loading');
   const isKnown = !hasFactsFailed;
   const hasSessions = sessions.length > 0;
-  const rest = restSentenceOf({
+  const facts: Omit<Parameters<typeof restSentenceOf>[0], 'room'> = {
     workingCount: running.length,
     readyCount: ready.length,
     limit: isOut
@@ -176,7 +193,9 @@ export const useHomeModel = ({ workspaceId }: Params) => {
         }
       : null,
     done:
-      traceRead.status === 'loading' || transcripts.status === 'loading'
+      traceRead.status === 'loading' ||
+      (traceRead.status === 'ready' && traceRead.value.sinceMs !== since.atMs) ||
+      transcripts.status === 'loading'
         ? { status: 'reading' }
         : { status: 'known', value: doneCountsOf({ rows: trace }) },
     since: since.words,
@@ -185,13 +204,16 @@ export const useHomeModel = ({ workspaceId }: Params) => {
       : isDayReading
         ? { status: 'reading' }
         : { status: 'known', value: dayFactOf({ ahead }) },
-  });
+  };
+  const full = restSentenceOf(facts);
+  const { sentenceRef, room } = useSentenceRoom({ text: full.map((part) => part.text).join('') });
   return {
     now,
     isLoading: isLoading || (waiting.length === 0 && unplaced.size > 0),
     hasSessions,
     sentence: waitingSentenceOf({ count: waiting.length, isKnown, hasSessions }),
-    rest,
+    rest: room === 'full' ? full : restSentenceOf({ ...facts, room }),
+    restRef: sentenceRef,
     waiting,
     ready,
     running,

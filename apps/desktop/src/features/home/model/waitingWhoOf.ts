@@ -1,5 +1,6 @@
 import type { AppState } from '../../../store/types';
 import { EMPTY_ARRAY } from '../../../store';
+import { decodeAuthRequiredMessage } from '../../chat/turn';
 import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
 import type { WaitingItem } from './waitingOf';
 
@@ -26,12 +27,21 @@ const askerNounOf = ({ state, item }: Params): string => {
       ].noun;
 };
 
+const isSignInWait = ({ state, item }: Params): boolean => {
+  const blocked = (state.sessionPhaseRuns[item.sessionId] ?? EMPTY_ARRAY).find(
+    (agent) => state.agentTurnState[agent.id]?.kind === 'blocked',
+  );
+  const last = blocked === undefined ? undefined : state.transcripts[blocked.id]?.at(-1);
+  return last?.kind === 'error' && decodeAuthRequiredMessage(last.message) !== null;
+};
+
 export const waitingWhoOf = ({ state, item }: Params): string => {
   if (item.reason === 'open-question') {
     return `${askerNounOf({ state, item })} asks`;
   }
   if (item.reason === 'needs-approval') {
-    return `${askerNounOf({ state, item })}, a command`;
+    const what = isSignInWait({ state, item }) ? 'a sign in' : 'a command';
+    return `${askerNounOf({ state, item })}, ${what}`;
   }
   return item.headline;
 };

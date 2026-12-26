@@ -1,5 +1,6 @@
 import type { SessionAttentionReason } from '@goodboy/types';
 import type { NeedsYouItem } from '../SessionOverviewPane/needsYouItemsOf';
+import { movesOfReason } from './movesOfReason';
 
 type Params = {
   readonly items: ReadonlyArray<NeedsYouItem>;
@@ -18,6 +19,12 @@ export const firstNeedOf = ({ items, stagedIds, reason, isRead }: Params): Needs
   const open = items.filter(
     (item) => item.kind !== 'question' || !stagedIds.includes(item.question.id),
   );
-  const wanted = open.find((item) => item.kind === (KIND_OF[reason] ?? 'move')) ?? null;
-  return wanted ?? (isRead ? (open[0] ?? null) : null);
+  const [move] = movesOfReason({
+    cards: open.flatMap((item) => (item.kind === 'move' ? [item.card] : [])),
+    reason,
+  });
+  const fit =
+    open.find((item) => item.kind === KIND_OF[reason]) ??
+    open.find((item) => item.kind === 'move' && item.card === move);
+  return fit ?? (isRead ? (open[0] ?? null) : null);
 };

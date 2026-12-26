@@ -10,7 +10,7 @@ Home is where a workspace opens, and it shows only while nothing else is open: o
 
 - **The first sentence** counts what waits, such as "Seven things wait for you". It is the number on **Board**. Press **wait for you** or **1 of 7** for the list.
 - **The request** stands open on its own card: who asks, for which session, and what it needs. A question shows whole, however long it is.
-- **The second sentence** says what is at work, what can merge, what happened since yesterday and until when you are free. Each coloured word opens its list, and the sentence holds no title.
+- **The second sentence** says what is at work, what can merge, what happened and until when you are free. Each coloured word opens its list, and the sentence holds no title.
 
 #### Answer a request
 
@@ -27,6 +27,8 @@ Home is where a workspace opens, and it shows only while nothing else is open: o
 
 #### When there is less
 
+- What happened counts from yesterday in the morning and from midnight after noon. When you were away longer it counts from the last day you were here, such as "since Monday", for the whole day.
+- The second sentence takes four lines at most. On a narrow page its words get shorter, then what merged goes, then the day. What stopped, what works and a limit always stay.
 - When nothing waits, the card is the place to start the next thing.
 - On the first day Home asks one question: "What should get done first?"
 - When every account is at its limit, the second sentence says when an agent can work again. What waits stays open, since an answer needs no agent.
@@ -161,8 +163,10 @@ This part is for contributors and agents who change the feature.
 - Home: `HomeBriefing` (`features/home/HomePage/`) reads `useHomeModel`, which holds no number of its own. What waits is `useNeedsYou`, the cards of the Board, put in order by `waitingOf`, without the sessions in `unplacedSessions`. What works is `useNowSessions`. `waitingSentenceOf` and `restSentenceOf` write the two sentences from counts and hours only.
 - Home, nothing moves: `useRequestPager` keeps the order (`heldOrderOf`) and the open request. The pager stands on the line of the first sentence, so its list opens below both controls. `restSentenceOf` holds back what follows a read that has not ended, so a late one only adds at the end. `HomePage/index.test.tsx` covers a new request, one that ends elsewhere, a late read and the list.
 - Home, the request: `SessionNeed` (`features/session/components/SessionNeed`) mounts the reads of that one session (`useSessionEntryReads`) and takes what waits from `useOverviewModel`. `heldNeedOf` keeps what it shows until you act or go on. `PlainQuestion` draws a question; the other kinds use the card of the Overview with `look="open"`. A press with `event.detail` above 1 sends nothing, so a double click never answers the next card.
+- Home, the move: `needsOfReason` puts the move that fits the reason first (`movesOfReason`), also when the Overview files it under Next, such as failed checks. `HomePage/moves.test.tsx` presses failed checks, a plan and a sign in.
+- Home, the ceiling: `useSentenceRoom` measures the second sentence and takes the next of `SENTENCE_ROOMS` while it passes four lines.
 - Home, drafts: `useOpenQuestions` keeps a draft for each question and `storedQuestionDrafts` writes it to local storage.
-- Home, what happened: `listWorkspaceTrace` (`packages/db`) reads the pull request events, the merged links, the failed runs and the reports of a workspace since a time, 200 at most. Its plan is tested with 500 sessions. `traceOf` keeps the last step of each pull request and leaves out a failed run that waits for you. `sinceOf` picks the start.
+- Home, what happened: `listWorkspaceTrace` (`packages/db`) reads the pull request events, the merged links, the failed runs and the reports of a workspace since a time, 200 at most. Its plan is tested with 500 sessions. `traceOf` keeps the last step of each pull request and leaves out a failed run that waits for you. `sinceOf` picks the start from the last day before today: `homeDays` keeps it in local storage for each workspace, and `openedDayOf` adds the last day a session was opened.
 - Home, the day: `aheadOf` joins `nextMeetingsOf`, the reminders and `providerReturnsOf`. `useNextUpEvents` reads the events of the next three days, keeps only the latest answer and never writes the Calendar page's `calendarDay`. `useProviderOutages` asks `providerOutageOf` for every connected account.
 - Home scenes: `home-life` holds the longest texts, then `home-full`, `home-crowd`, `home-quiet`, `home-first`, `home-limit` and `home-no-calendar`. A new task still counts through `isNewTaskCandidate`, which `useInboxRecords` hands to `noteTaskRecords`; `TrackerFeed` runs it whatever page shows, so Home never imports the inbox hook.
 - First paint: `setCurrentWorkspace` shows the sessions before `openWorkspaceDetail` reads the folders, the saved requests and the agents left running. `unplacedSessionsOf` names the sessions whose lane that read can still change, with the lane they most likely land in, from the agents, the open questions and `listSessionBranchMarks`. `boardByStageOf` puts them there as `CardPlaceholder`, and the badge and Needs you leave them out. The list empties when the read ends, a failed one too. `firstPaint.sqlite.test.tsx` holds the late read on a real database and checks that no card changes lane.

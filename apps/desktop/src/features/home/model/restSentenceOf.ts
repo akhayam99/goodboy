@@ -17,7 +17,12 @@ type Params = {
   readonly done: Read<DoneCounts>;
   readonly since: Since['words'];
   readonly day: Read<DayFact | null>;
+  readonly room?: SentenceRoom;
 };
+
+export type SentenceRoom = 'full' | 'short' | 'no-merged' | 'least';
+
+export const SENTENCE_ROOMS: ReadonlyArray<SentenceRoom> = ['full', 'short', 'no-merged', 'least'];
 
 type CountParams = {
   readonly count: number;
@@ -38,12 +43,21 @@ type JoinParams = {
 
 type DayParams = {
   readonly fact: DayFact;
+  readonly isJoinShown: boolean;
 };
 
 const clauseOf = ({ count, one, many, door }: ClauseParams): ReadonlyArray<Clause> =>
   count === 0
     ? []
-    : [[{ kind: 'text', text: `${countWordOf({ count })} ${count === 1 ? one : many} ` }, door]];
+    : [
+        [
+          {
+            kind: 'text',
+            text: `${[countWordOf({ count }), count === 1 ? one : many].filter((word) => word !== '').join(' ')} `,
+          },
+          door,
+        ],
+      ];
 
 const joinedClausesOf = ({ clauses, end }: JoinParams): ReadonlyArray<BriefPart> => {
   const parts = clauses.flatMap((clause, index): Clause => {
@@ -62,13 +76,13 @@ const joinedClausesOf = ({ clauses, end }: JoinParams): ReadonlyArray<BriefPart>
   return parts.length === 0 ? [] : [...parts, { kind: 'text', text: `${end} ` }];
 };
 
-const daySentenceOf = ({ fact }: DayParams): ReadonlyArray<BriefPart> => {
+const daySentenceOf = ({ fact, isJoinShown }: DayParams): ReadonlyArray<BriefPart> => {
   switch (fact.kind) {
     case 'meeting-now':
       return [
         { kind: 'text', text: 'You have ' },
         { kind: 'door', text: 'a meeting now', tone: 'neutral', door: 'day' },
-        ...(fact.meeting.call === null
+        ...(fact.meeting.call === null || !isJoinShown
           ? []
           : [
               { kind: 'text' as const, text: ', ' },
@@ -108,7 +122,9 @@ export const restSentenceOf = ({
   done,
   since,
   day,
+  room = 'full',
 }: Params): ReadonlyArray<BriefPart> => {
+  const isFull = room === 'full';
   const now: ReadonlyArray<BriefPart> = [
     ...(limit === null
       ? []
@@ -136,8 +152,8 @@ export const restSentenceOf = ({
     ...joinedClausesOf({
       clauses: clauseOf({
         count: readyCount,
-        one: 'pull request is',
-        many: 'pull requests are',
+        one: isFull ? 'pull request is' : 'is',
+        many: isFull ? 'pull requests are' : 'are',
         door: { kind: 'door', text: 'ready to merge', tone: WORK_STATE_TONE.ready, door: 'ready' },
       }),
       end: '.',
@@ -148,28 +164,29 @@ export const restSentenceOf = ({
   }
   const { merged, stopped, unwritten, other } = done.value;
   const hasNamed = merged + stopped + unwritten > 0;
+  const isStoppedOnly = room === 'no-merged' || room === 'least';
   const past = joinedClausesOf({
     clauses: [
       ...clauseOf({
-        count: merged,
-        one: 'pull request was',
-        many: 'pull requests were',
+        count: isStoppedOnly ? 0 : merged,
+        one: isFull ? 'pull request was' : 'was',
+        many: isFull ? 'pull requests were' : 'were',
         door: { kind: 'door', text: 'merged', tone: WORK_STATE_TONE.merged, door: 'done' },
       }),
       ...clauseOf({
         count: stopped,
-        one: 'run',
-        many: 'runs',
+        one: isFull ? 'run' : '',
+        many: isFull ? 'runs' : '',
         door: { kind: 'door', text: 'stopped', tone: WORK_STATE_TONE.failed, door: 'done' },
       }),
       ...clauseOf({
-        count: unwritten,
+        count: isStoppedOnly ? 0 : unwritten,
         one: 'meeting was',
         many: 'meetings were',
         door: { kind: 'door', text: 'not transcribed', tone: WORK_STATE_TONE.failed, door: 'done' },
       }),
       ...clauseOf({
-        count: hasNamed ? 0 : other,
+        count: hasNamed || isStoppedOnly ? 0 : other,
         one: 'thing got',
         many: 'things got',
         door: { kind: 'door', text: 'done', tone: 'neutral', door: 'done' },
@@ -180,6 +197,8 @@ export const restSentenceOf = ({
   return [
     ...now,
     ...past,
-    ...(day.status === 'reading' || day.value === null ? [] : daySentenceOf({ fact: day.value })),
+    ...(day.status === 'reading' || day.value === null || room === 'least'
+      ? []
+      : daySentenceOf({ fact: day.value, isJoinShown: isFull })),
   ];
 };

@@ -157,7 +157,11 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
               </div>
               <div className="flex min-w-0 flex-col gap-default empty:hidden">
                 {model.rest.length === 0 ? null : (
-                  <p data-home-rest="" className="min-w-0 text-display text-muted-foreground">
+                  <p
+                    ref={model.restRef}
+                    data-home-rest=""
+                    className="min-w-0 text-display text-muted-foreground"
+                  >
                     <BriefSentence
                       parts={model.rest}
                       openDoor={isBehindShown ? behind : null}

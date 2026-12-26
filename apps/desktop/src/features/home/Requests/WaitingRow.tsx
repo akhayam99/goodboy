@@ -26,7 +26,7 @@ export const WaitingRow = ({ item, isOpen, onPick }: Props) => {
         ariaLabel={[who, item.title, state].filter((part) => part !== null).join(', ')}
         dataAttributes={{ 'data-waiting-row': item.sessionId }}
         onClick={() => onPick({ item })}
-        className="grid h-9 min-w-0 grid-cols-[16px_minmax(0,148px)_minmax(0,1fr)_auto] items-center gap-tight px-3"
+        className="grid h-9 min-w-0 grid-cols-[16px_minmax(0,148px)_minmax(0,1fr)_auto] items-center gap-tight px-3 data-[selected=true]:bg-hover data-[selected=true]:font-normal data-[selected=true]:hover:bg-hover"
       >
         <StatusMark mark={attentionMarkOf({ reason: item.reason })} />
         <TruncatedText className="min-w-0 text-ui text-foreground">{who}</TruncatedText>
