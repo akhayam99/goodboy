@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { OverrideSettings, WorkspaceProfile } from '@goodboy/types';
 import { aWorkspace, EMPTY_OVERRIDES } from '@goodboy/types/testing';
-import { makeMigratedTestDatabase } from '../test-helpers';
+import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import type { Database } from '../client';
 import { getWorkspaceOverrides } from './settings-overrides';
 import { getSetting } from './settings';

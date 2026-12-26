@@ -8,7 +8,7 @@ use crate::config_export::file::read_bundle_file;
 use crate::config_export::folders::{
     held_folders, missing_count, FolderPlan, HeldFolder, PlannedFolder,
 };
-use crate::config_export::instructions::{instructions_here, land_instructions};
+use crate::config_export::instructions::fit_instructions;
 use crate::config_export::retarget::{fit_bundle, FitRequest, WorkspaceTargets};
 use crate::config_export::rows::fresh_id;
 use crate::config_export::validate::{validate_bundle, ValidationError};
@@ -90,11 +90,10 @@ fn profile_upsert_sql() -> String {
            (workspace_id, roles_json, about_work, working_rules, explain_more_json, updated_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6)
          ON CONFLICT(workspace_id) DO UPDATE SET
-           {roles}, {about}, {rules}, {explain},
+           {roles}, {about}, working_rules = excluded.working_rules, {explain},
            updated_at = excluded.updated_at",
         roles = kept("roles_json"),
         about = kept("about_work"),
-        rules = kept("working_rules"),
         explain = kept("explain_more_json"),
     )
 }
@@ -212,6 +211,10 @@ pub(super) fn apply_bundle(
         });
     }
 
+    for workspace in &mut bundle.workspaces {
+        fit_instructions(conn, workspace)?;
+    }
+
     conn.execute_batch("BEGIN")?;
 
     let result = (|| -> Result<ImportStats, rusqlite::Error> {
@@ -225,7 +228,6 @@ pub(super) fn apply_bundle(
             for id in &folders_to_reconnect(conn, &w.id)? {
                 fill_folder(conn, id, None, None)?;
             }
-            let instructions = instructions_here(conn, &w.id)?;
             let mut values: Vec<Value> = vec![
                 w.id.clone().into(),
                 w.name.clone().into(),
@@ -249,7 +251,6 @@ pub(super) fn apply_bundle(
                     ],
                 )?;
             }
-            land_instructions(conn, w, &instructions)?;
         }
 
         for folder in &folders {
