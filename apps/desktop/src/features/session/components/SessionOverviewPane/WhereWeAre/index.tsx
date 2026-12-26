@@ -22,7 +22,7 @@ export const WhereWeAre = ({ session }: Props) => {
     <div data-overview-standing="" className="flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 items-baseline justify-between gap-default">
         {standing.isWritten ? (
-          <p className="min-w-0 text-pretty text-body text-foreground">{standing.text}</p>
+          <p className="min-w-0 text-body text-foreground">{standing.text}</p>
         ) : (
           <TruncatedText as="p" isFocusable className="min-w-0 text-body text-foreground">
             {standing.text}

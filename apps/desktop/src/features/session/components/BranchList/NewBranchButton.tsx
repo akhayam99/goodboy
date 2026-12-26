@@ -1,10 +1,8 @@
-import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { AnchoredPopover, Button, MenuList, useDropdown, type MenuEntry } from '@goodboy/ui';
+import { AnchoredPopover, Button, SelectableRow, useDropdown } from '@goodboy/ui';
 import type { Project, ProjectId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
 import { projectNewBranchEventOf } from '../../../actions/kinds/project';
 import { sessionProjectIdsOf } from '../../sessionProjectIdsOf';
@@ -29,23 +27,10 @@ export const NewBranchButton = ({ sessionId }: Props) => {
   );
   const [only] = projects;
   const isChoice = projects.length > 1;
-  const start = useCallback(
-    ({ projectId }: StartParams): void => {
-      window.dispatchEvent(new CustomEvent(projectNewBranchEventOf({ sessionId, projectId })));
-    },
-    [sessionId],
-  );
-  const entries = useMemo<ReadonlyArray<MenuEntry>>(
-    () =>
-      projects.map((project) => ({
-        kind: 'item',
-        key: project.id,
-        label: project.name,
-        icon: CONCEPT_ICONS.projectFolder,
-        onSelect: () => start({ projectId: project.id }),
-      })),
-    [projects, start],
-  );
+  const start = ({ projectId }: StartParams): void => {
+    dropdown.close();
+    window.dispatchEvent(new CustomEvent(projectNewBranchEventOf({ sessionId, projectId })));
+  };
   if (only === undefined) {
     return null;
   }
@@ -59,13 +44,16 @@ export const NewBranchButton = ({ sessionId }: Props) => {
   return (
     <AnchoredPopover
       dropdown={dropdown}
+      role="dialog"
+      ariaLabel={`${NAMES.newBranch} in`}
       anchorClassName="shrink-0"
+      bodyClassName="flex flex-col p-1"
       trigger={
         <Button
           variant="quiet"
           size="sm"
           isFlush
-          aria-haspopup={isChoice ? 'menu' : 'dialog'}
+          aria-haspopup="dialog"
           aria-expanded={isChoice ? dropdown.open : undefined}
           onClick={press}
         >
@@ -73,7 +61,16 @@ export const NewBranchButton = ({ sessionId }: Props) => {
         </Button>
       }
     >
-      <MenuList label={`${NAMES.newBranch} in`} entries={entries} onClose={dropdown.close} />
+      {projects.map((project) => (
+        <SelectableRow
+          key={project.id}
+          selected={false}
+          onClick={() => start({ projectId: project.id })}
+          className="min-h-8 px-2 text-ui"
+        >
+          {project.name}
+        </SelectableRow>
+      ))}
     </AnchoredPopover>
   );
 };

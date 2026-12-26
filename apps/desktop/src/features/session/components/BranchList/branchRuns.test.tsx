@@ -236,6 +236,9 @@ const branches = (): HTMLElement => screen.getByRole('region', { name: 'Branches
 const wordOf = ({ name }: NameParams): string =>
   rowOf({ name }).querySelector('[data-board-word]')?.textContent ?? '';
 
+const behindOf = ({ name }: NameParams): string | null =>
+  rowOf({ name }).querySelector('[data-branch-behind] > :last-child')?.textContent ?? null;
+
 describe('rebase all above the branches', () => {
   const seedBatch = async (): Promise<ReadonlyArray<MountId>> => {
     seed({ status: worktreeStatusOf({ behind: 4 }) });
@@ -322,14 +325,15 @@ describe('rebase all above the branches', () => {
     );
   });
 
-  it('lets the behind chip leave once a branch is rebased, even while its status is stale', async () => {
+  it('lets the behind note leave once a branch is rebased, even while its status is stale', async () => {
     const ids = await seedBatch();
-    await waitFor(() => expect(wordOf({ name: 'hl/one' })).toBe('4 behind main'));
+    await waitFor(() => expect(behindOf({ name: 'hl/one' })).toBe('4 behind main'));
 
     seedRun({ states: ids.map((id, index) => [id, index === 0 ? 'rebased' : 'queued', null]) });
     await settle();
 
     expect(wordOf({ name: 'hl/one' })).toBe('Rebased');
+    expect(behindOf({ name: 'hl/one' })).toBeNull();
     expect(wordOf({ name: 'hl/two' })).toBe('Queued');
   });
 
@@ -407,7 +411,7 @@ describe('rebase all above the branches', () => {
     await settle();
 
     expect(useAppStore.getState().rebaseAllRuns[sessionId]).toBeUndefined();
-    expect(wordOf({ name: 'hl/two' })).toBe('4 behind main');
+    expect(behindOf({ name: 'hl/two' })).toBe('4 behind main');
   });
 });
 describe('what the Projects card did, on Branches', () => {
@@ -629,13 +633,13 @@ describe('what the Projects card did, on Branches', () => {
     await showOverview();
 
     fireEvent.click(screen.getByRole('button', { name: 'New branch' }));
-    const choice = await screen.findByRole('menu', { name: 'New branch in' });
+    const choice = await screen.findByRole('dialog', { name: 'New branch in' });
     expect(
       within(choice)
-        .getAllByRole('menuitem')
+        .getAllByRole('button')
         .map((item) => item.textContent),
     ).toEqual(['payments-api', 'ledger-core']);
-    fireEvent.click(within(choice).getByRole('menuitem', { name: 'ledger-core' }));
+    fireEvent.click(within(choice).getByRole('button', { name: 'ledger-core' }));
 
     await screen.findByRole('dialog', { name: 'New branch in ledger-core' });
   });

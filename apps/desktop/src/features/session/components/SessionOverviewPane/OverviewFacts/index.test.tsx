@@ -169,7 +169,7 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+    render(<OverviewFacts session={SESSION} />);
 
     expect(facts().textContent).toContain('· 12m of agent time');
   });
@@ -190,7 +190,7 @@ describe('OverviewFacts origin', () => {
         ],
       },
     });
-    render(<OverviewFacts sessionId={SESSION_ID} />);
+    render(<OverviewFacts session={SESSION} />);
 
     expect(facts().textContent).toContain('· 35m of agent time');
   });

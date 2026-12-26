@@ -14,6 +14,7 @@ export const withRunWord = ({ words, runWord }: Params): BranchRow => {
   return {
     ...words,
     word: { word, tone },
+    behind: null,
     hoverFacts: reason === null ? words.hoverFacts : [reason, ...words.hoverFacts],
   };
 };
