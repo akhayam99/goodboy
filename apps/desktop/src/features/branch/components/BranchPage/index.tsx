@@ -227,7 +227,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const isFormLeading =
     isBranchStart &&
     tab === 'pr' &&
-    controls.step === 'openRequest' &&
+    controls.primary?.actionId === 'diff.createPullRequest' &&
     !hasRequestText &&
     !bitbucketRemote.isBitbucket &&
     (sources.entries.length > 0 || repo !== null);

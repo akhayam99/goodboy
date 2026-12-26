@@ -1,9 +1,17 @@
 import type { ReactNode } from 'react';
 import { MessageSquare, Pencil, GitPullRequestClosed } from '@goodboy/ui/icons';
-import { ICON_SIZE, cn, tintClasses, type WorkNodeMark, type WorkNodeState } from '@goodboy/ui';
+import {
+  ICON_SIZE,
+  cn,
+  tintClasses,
+  type Tone,
+  type WorkNodeMark,
+  type WorkNodeState,
+} from '@goodboy/ui';
 import type { PullRequestNouns } from '@goodboy/types';
 import { countNoun } from '../../utils/countNoun';
 import type { ActivityItem } from './activityItem';
+import { ActivityStateWord as Word } from './ActivityStateWord';
 import { ActivityWho as Who } from './ActivityWho';
 import { pushLineOf } from './pushLineOf';
 
@@ -83,6 +91,16 @@ const checksLeadOf = ({ item }: ChecksLeadParams): ActivityLead => {
   return { kind: 'node', state: 'done', label: 'Checks passed', mark: DOT };
 };
 
+const checksToneOf = ({ item }: ChecksLeadParams): Tone => {
+  if (item.isFailing) {
+    return 'danger';
+  }
+  if (item.isRunning) {
+    return 'info';
+  }
+  return item.isSkipped ? 'neutral' : 'success';
+};
+
 type CommentsWordParams = {
   readonly item: Extract<ActivityItem, { kind: 'comments' }>;
 };
@@ -152,11 +170,13 @@ export const activityRowOf = ({
         line: (
           <>
             <Who login={item.who} />{' '}
-            {item.verdict === 'approved'
-              ? 'approved'
-              : item.verdict === 'changes_requested'
-                ? 'asked for changes'
-                : 'commented'}
+            {item.verdict === 'approved' ? (
+              <Word tone="success">approved</Word>
+            ) : item.verdict === 'changes_requested' ? (
+              <Word tone="warning">asked for changes</Word>
+            ) : (
+              'commented'
+            )}
           </>
         ),
         comments: item.text === '' ? [] : [{ text: item.text }],
@@ -184,14 +204,14 @@ export const activityRowOf = ({
     case 'comments':
       return {
         lead: commentsLeadOf({ item }),
-        line: commentsLine({ item }),
+        line: <Word tone={item.needYou > 0 ? 'warning' : 'neutral'}>{commentsLine({ item })}</Word>,
         comments: [],
         open: { label: 'Open comments', run: onOpenComments },
       };
     case 'checks':
       return {
         lead: checksLeadOf({ item }),
-        line: <>{item.text}</>,
+        line: <Word tone={checksToneOf({ item })}>{item.text}</Word>,
         comments: [],
         open: { label: 'Open checks', run: onOpenChecks },
       };
@@ -211,7 +231,7 @@ export const activityRowOf = ({
         lead: personLeadOf({ login: item.who, avatarUrl: item.avatarUrl }),
         line: (
           <>
-            <Who login={item.who} /> merged this {nouns.long} into{' '}
+            <Who login={item.who} /> <Word tone="merged">merged</Word> this {nouns.long} into{' '}
             <span className="text-code">{baseBranch}</span>
           </>
         ),
@@ -222,9 +242,13 @@ export const activityRowOf = ({
       return {
         lead: glyphLeadOf({
           label: 'Closed',
-          glyph: <GitPullRequestClosed size={GLYPH_SIZE} aria-hidden />,
+          glyph: <GitPullRequestClosed size={GLYPH_SIZE} aria-hidden className="text-danger" />,
         }),
-        line: <>This {nouns.long} was closed</>,
+        line: (
+          <>
+            This {nouns.long} was <Word tone="danger">closed</Word>
+          </>
+        ),
         comments: [],
         open: null,
       };

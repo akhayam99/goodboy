@@ -141,7 +141,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
   },
   pushAction({
     id: 'diff.push',
-    slot: ({ facts }) => (hasPr({ facts }) ? 'primary' : 'menu'),
+    slot: ({ facts }) => (hasPr({ facts }) || facts.createProvider === null ? 'primary' : 'menu'),
   }),
   OPEN_REQUEST_ACTION,
   BRING_ORIGIN_IN_ACTION,

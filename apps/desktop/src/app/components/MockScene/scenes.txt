@@ -158,6 +158,7 @@ branch-files-deep
 branch-files-docked
 branch-lane-chain
 branch-lane-working
+branch-merged
 branch-narrow
 branch-open
 branch-pr-github

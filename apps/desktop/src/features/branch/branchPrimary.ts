@@ -324,7 +324,10 @@ const stepPrimaryOf = ({
     case 'bringIn':
       return diffAction({ id: 'diff.bringOriginIn' });
     case 'openRequest':
-      return diffAction({ id: 'diff.createPullRequest' });
+      return (
+        diffAction({ id: 'diff.createPullRequest' }) ??
+        (canDiffPush({ diff, hasOpenRebaseStop }) ? diffAction({ id: BRANCH_PUSH_ROW }) : null)
+      );
     case 'resolve':
       return diffAction({ id: 'diff.resolveConflicts' });
     case 'markReady':

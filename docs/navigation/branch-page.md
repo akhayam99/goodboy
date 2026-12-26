@@ -99,7 +99,7 @@ names the repository when the session has several.
 1. **The title**, the one h1, on one line and the same on every tab, Changes with a file
    open included: the name of the pull request, or the branch name without one.
 2. **The answer** (`BranchHeadLine`). With a pull request the line starts with the
-   verdict ([below](#the-verdict)), then the number, the branch and `into` the base.
+   icon of its state and the verdict ([below](#the-verdict)), then the number, the branch and `into` the base.
    Under 720px the branch leaves first, then the number. Without a pull request it reads
    `3 commits, only on this Mac`, `Up to date with origin` or `Rebasing`. `into
 main` is a button (`BranchTarget`) on your own live request where the host can
@@ -116,6 +116,13 @@ On a pull request you can edit, a click on the title, or `E` on the first tab (s
 is an inline notice with Retry (`BranchTitleNote`).
 
 ### The verdict
+
+Calm is no decoration, not no colour. A state shows its colour on the icon and on its
+word, never on a box or a border: the icon from `pullRequestStateToneOf`, the word from
+the tone of the verdict. Draft is gray, in review, approved and ready green, in the
+queue amber, merged purple, closed or failed red, running blue, and what waits for you
+yellow. The rows of the first tab, the reviewers and the conversation follow the same
+rule.
 
 `requestVerdictOf` gives one answer: a kind, a tone, a long sentence for the line and a
 short one for every other place. The Overview row, the Projects row and the Workspace
@@ -231,7 +238,7 @@ say that GitHub does the merge. While it is on, the same place holds `Cancel
 auto-merge` (`autoMergeOf`).
 
 Without a pull request the comment steps come first, then `Open pull request`
-(`diff.createPullRequest`), or `Resolve N conflicts` when the prediction finds one. On the
+(`diff.createPullRequest`), or `Push` when no connected host can open one, or `Resolve N conflicts` when the prediction finds one. On the
 first tab the form's own button leads, and the header steps down, unless a text waits.
 
 **`openBranchRequest` is the one store action that opens a request.** The caller names
@@ -350,7 +357,8 @@ door resolver drops a section the state lacks.
 
 ## The counts on the tabs
 
-Each tab carries its count in faint ink, colour only for what wants you, computed
+Each tab carries its count in faint ink, with added lines green, removed lines red
+and colour for what wants you, computed
 once (`branchTabFactsOf`, on `worktreeEntryFactsOf`, for the tab and its page head).
 
 - A slot reads nothing until the current branch's data arrives, and nothing at

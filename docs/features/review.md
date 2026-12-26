@@ -234,7 +234,7 @@ Click a branch under **Projects** in a session, and the Branch page opens on **P
 
 #### Tabs
 
-The tabs under the title are **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**. Each tab shows its count in gray, and uses color only for what needs you, such as the comments that need you and the checks that fail.
+The tabs under the title are **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**. Each tab shows its count, with added lines in green and removed lines in red. Color also marks what needs you, such as the comments that need you and the checks that fail.
 
 A branch row on the Overview opens the tab its state names:
 

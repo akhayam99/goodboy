@@ -134,7 +134,7 @@ export const PullRequestPage = ({
       data-slot="overview-grid"
       className="@container grid min-w-0 grid-cols-1 gap-section @[880px]:grid-cols-[minmax(0,1fr)_17.5rem]"
     >
-      <div className="order-2 min-w-0 @[880px]:col-start-2 @[880px]:row-start-1">
+      <div className="min-w-0 @[880px]:col-start-2 @[880px]:row-start-1">
         <PullRequestProperties
           sessionId={sessionId}
           mountId={mountId}
@@ -150,7 +150,7 @@ export const PullRequestPage = ({
       </div>
       <div
         data-slot="reading-column"
-        className="order-1 flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
+        className="flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
       >
         {pr.state === 'merged' && (
           <WhatIsLeft session={session} mount={mount} controls={controls} />

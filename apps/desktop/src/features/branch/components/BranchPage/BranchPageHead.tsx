@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState } from '@goodboy/types';
+import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
 import type { PullRequestTitleEdit } from '../../hooks/usePullRequestTitleEdit';
 import { pullRequestNumberLabel } from '../../pullRequestNumberLabel';
 import { requestNounLabel } from '../../requestNounLabel';
@@ -72,6 +73,7 @@ export const BranchPageHead = ({
             target
           ) : (
             <BranchHeadLine
+              state={pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft })}
               verdict={verdict}
               number={pullRequestNumberLabel({ host, number: pr.number })}
               branch={pr.headBranch === '' ? branchName : pr.headBranch}

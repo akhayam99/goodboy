@@ -313,7 +313,7 @@ const reviewRowOf = ({
       glyph: 'waiting',
       title: `${namedListOf({ items: facts.waitsFor })} ${facts.waitsFor.length === 1 ? 'was' : 'were'} asked`,
       detail: facts.review === null ? 'Not required to merge' : 'It can merge once they approve',
-      tone: facts.review === null ? 'neutral' : 'info',
+      tone: facts.review === null ? 'neutral' : 'success',
       opens: 'comments',
     });
   }
@@ -341,7 +341,7 @@ const reviewRowOf = ({
           glyph: 'waiting',
           title: 'No approval yet',
           detail: 'It can merge once somebody approves',
-          tone: 'info',
+          tone: 'success',
           opens: 'comments',
           steps: own,
         })
@@ -352,7 +352,7 @@ const reviewRowOf = ({
     glyph: 'ask',
     title: 'Nobody has been asked to review it',
     detail: facts.review === 'review_required' ? 'It needs an approval to merge' : null,
-    tone: facts.review === 'review_required' ? 'info' : 'neutral',
+    tone: facts.review === 'review_required' ? 'warning' : 'neutral',
     opens: 'comments',
     steps: own,
   });
