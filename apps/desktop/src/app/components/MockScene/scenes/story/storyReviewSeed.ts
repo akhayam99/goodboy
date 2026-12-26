@@ -11,6 +11,7 @@ import {
   seedResolveScene,
 } from '../resolveSeed';
 import { STORY_ISSUE, STORY_REVIEW } from './storyContent';
+import { storyReviewProject } from './storyReviewProject';
 
 export const STORY_REVIEW_THREAD = THREAD_IDS.retryConstant;
 export const STORY_REVIEW_SESSION_ID = SESSION_ID;
@@ -60,6 +61,7 @@ export const seedStoryReview = (): void => {
       (entry) => entry.thread.threadId === STORY_REVIEW_THREAD,
     );
     const itemIds = new Set(queue.map((entry) => entry.item.id));
+    const [workspace] = state.workspaces;
     const github = state.sessionGithub[SESSION_ID];
     const task: SessionExternalTask = {
       sessionId: SESSION_ID,
@@ -71,6 +73,8 @@ export const seedStoryReview = (): void => {
       createdAt: at,
     };
     return {
+      projects:
+        workspace === undefined ? [] : [storyReviewProject({ at, overrides: workspace.overrides })],
       sessions: state.sessions.map((session) =>
         session.id === SESSION_ID ? STORY_REVIEW_SESSION : session,
       ),
@@ -123,17 +127,5 @@ export const seedStoryReview = (): void => {
       },
       branchThreadId: { ...state.branchThreadId, [SESSION_ID]: null },
     };
-  });
-};
-
-export const openStoryFixDrawer = (): void => {
-  useAppStore.getState().openDrawer({
-    kind: 'fix-comments',
-    sessionId: SESSION_ID,
-    payload: {
-      mountId: MOUNT_TARGET.mountId,
-      focusThreadId: STORY_REVIEW_THREAD,
-      threadIds: [STORY_REVIEW_THREAD],
-    },
   });
 };

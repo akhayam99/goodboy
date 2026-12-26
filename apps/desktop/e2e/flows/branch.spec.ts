@@ -23,21 +23,19 @@ test('leave a comment on a line of the diff, delete it and undo', async ({ page 
   await expect(comment).toContainText(COMMENT);
 });
 
-test('fix a review comment, apply it and push the branch', async ({ page }) => {
+test('fix a comment, push it, merge when checks pass and clean up', async ({ page }) => {
   await openScene({ page, scene: 'story-review', isPlayed: true });
-  await page
-    .getByRole('button', { name: /^Start fix/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Fix 1 comment' }).click();
   await page.getByRole('button', { name: 'Apply fix' }).first().click();
+  await page.getByRole('button', { name: 'Push 1 commit' }).first().click();
 
-  await page.getByRole('button', { name: /^Push 2 commits/ }).click();
-  const confirm = page.getByRole('dialog', { name: 'Replace the branch on origin?' });
-  await confirm.getByRole('button', { name: 'Replace it' }).click();
+  await page.getByRole('button', { name: 'Merge when checks pass' }).click();
+  const left = page.getByRole('region', { name: 'What is left' });
+  await left.getByRole('button', { name: 'Delete folder and branch' }).click();
 
-  await expect(page.getByText('Up to date with origin')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'No open comments' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Resolved 1' })).toBeVisible();
+  await expect(page.getByText(/^Deleted the folder and hl\/fix-duplicate-credit/)).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(left.getByRole('button', { name: 'Delete folder and branch' })).toBeVisible();
 });
 
 test('merge a pull request that is ready, and be asked first', async ({ page }) => {

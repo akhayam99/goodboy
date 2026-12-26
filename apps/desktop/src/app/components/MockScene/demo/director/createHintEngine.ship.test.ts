@@ -96,35 +96,37 @@ const BRANCH_PAGE = `
 `;
 
 describe('the ship hints on the real branch page', () => {
-  it('lights Force push on the confirmation that follows the rebase', async () => {
+  it('lights Push once the fix is a commit', async () => {
     document.body.innerHTML =
-      '<button type="button" data-confirm-action="true">Force push</button>';
+      '<button type="button" data-branch-primary="review.push">Push 1 commit</button>';
     const { engine, lastAnchor } = start({ settledIds: ['fix-start', 'fix-apply'] });
     await elapse();
     expect(lastAnchor()).toMatchObject({ hintId: 'fix-push' });
     engine.dispose();
   });
 
-  it('stays dark on the Rebase button, which the demo presses itself', async () => {
-    document.body.innerHTML =
-      '<button type="button" data-branch-primary="diff.rebase">Rebase on main</button>';
-    const { engine, lastAnchor } = start({ settledIds: ['fix-start', 'fix-apply'] });
-    await elapse();
-    expect(lastAnchor()).toBeUndefined();
-    engine.dispose();
-  });
-
-  it('lets the visitor press Force push and blocks every other control meanwhile', async () => {
+  it('lets the visitor press Push and blocks every other control meanwhile', async () => {
     document.body.innerHTML = `
-      <button type="button" data-confirm-action="true">Force push</button>
+      <button type="button" data-branch-primary="review.push">Push 1 commit</button>
       <button type="button" id="other">Other</button>
     `;
     const { engine, blocked } = start({ settledIds: ['fix-start', 'fix-apply'] });
     await elapse();
-    expect(visitorClick({ selector: '[data-confirm-action]' })).toBe(false);
+    expect(visitorClick({ selector: '[data-branch-primary]' })).toBe(false);
     expect(visitorClick({ selector: '#other' })).toBe(true);
     await elapse();
     expect(blocked()).toEqual(['fix-push']);
+    engine.dispose();
+  });
+
+  it('waits for the cleanup button to be pressable', async () => {
+    document.body.innerHTML =
+      '<button type="button" data-demo-anchor="delete-folder" disabled>Delete</button>';
+    const { engine, lastAnchor } = start({
+      settledIds: ['fix-start', 'fix-apply', 'fix-push', 'merge'],
+    });
+    await elapse();
+    expect(lastAnchor()).toBeUndefined();
     engine.dispose();
   });
 

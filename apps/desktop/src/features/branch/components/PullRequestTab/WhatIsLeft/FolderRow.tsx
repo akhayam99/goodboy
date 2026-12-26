@@ -60,6 +60,7 @@ export const FolderRow = ({ action, controls, worktreePath, isOriginGoing, onSiz
     >
       <Button
         size="sm"
+        data-demo-anchor="delete-folder"
         variant={look.variant}
         intent={look.intent}
         disabled={action.blockedReason !== null}

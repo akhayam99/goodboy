@@ -9,10 +9,12 @@ type StateParams = {
   readonly state: AppStore;
 };
 
-const START_FIX = '[data-demo-anchor="resolve-start"]';
+const START_FIX = 'button[data-branch-primary="step.fixComments"]';
 const APPLY_FIX = 'button[data-review-verb="reviewComment.accept"]';
 const HEADER_APPLY = 'button[data-branch-primary="step.apply"]';
-const CONFIRM = 'button[data-confirm-action="true"]';
+const PUSH = 'button[data-branch-primary="review.push"], button[data-branch-primary="diff.push"]';
+const AUTO_MERGE = 'button[data-branch-secondary="pullRequest.mergeWhenGreen"]';
+const DELETE = '[data-demo-anchor="delete-folder"]:not([disabled])';
 
 const isApplyBlocked = ({ target }: BlockParams): boolean =>
   target.closest(HEADER_APPLY) === null &&
@@ -31,13 +33,23 @@ const hasDraftedReply = ({ state }: StateParams): boolean =>
 const acceptedOf = ({ state }: StateParams): number =>
   itemsOf({ state }).filter((entry) => entry.item.approvalState === 'accepted').length;
 
+const requestOf = ({ state }: StateParams) =>
+  state.sessionGithub[STORY_REVIEW_SESSION_ID]?.pr ?? null;
+
+const isMerged = ({ state }: StateParams): boolean => requestOf({ state })?.state === 'merged';
+
+const isArmed = ({ state }: StateParams): boolean => requestOf({ state })?.isAutoMerge === true;
+
+const isClean = ({ state }: StateParams): boolean =>
+  Object.values(state.deletedBranches).some((deleted) => deleted.length > 0);
+
 const hasClosedThread = ({ state }: StateParams): boolean =>
   itemsOf({ state }).some((entry) => entry.thread.state === 'closed');
 
 export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'fix-start',
-    instruction: 'nadia-p asked for a test on your pull request. Press **Start fix**.',
+    instruction: 'nadia-p asked for a test on your pull request. Press **Fix 1 comment**.',
     working: [{ text: 'An agent writes the test and a reply', when: always }],
     limitMs: 8000,
     beat: 0,
@@ -60,17 +72,47 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'fix-push',
-    instruction: 'Press **Force push** to publish your fix, rebased on main with a backup kept.',
+    instruction: 'Press **Push 1 commit**. Your reply goes with it.',
     working: [
-      { text: 'The branch goes online with your reply', when: always },
-      { text: 'Pushed, and nadia-p has the reply', when: hasClosedThread },
+      { text: 'The fix goes online with your reply', when: always },
+      { text: 'Pushed, and nadia-p approves it', when: hasClosedThread },
+    ],
+    limitMs: 8000,
+    beat: 0,
+    isBlocked: isOtherControl,
+    anchor: PUSH,
+    revealWhen: ({ root }) => hasElement({ root, selector: PUSH }),
+    doneWhen: ({ root, state }) =>
+      hasClosedThread({ state }) && hasElement({ root, selector: AUTO_MERGE }),
+  },
+  {
+    id: 'merge',
+    instruction: 'Press **Merge when checks pass**.',
+    working: [
+      { text: 'It merges when the last check passes', when: always },
+      { text: 'Auto-merge is on', when: isArmed },
+      { text: 'Pull request #318 is merged', when: isMerged },
+    ],
+    limitMs: 8000,
+    beat: 0,
+    isBlocked: isOtherControl,
+    anchor: AUTO_MERGE,
+    revealWhen: ({ root }) => hasElement({ root, selector: AUTO_MERGE }),
+    doneWhen: ({ root, state }) => isMerged({ state }) && hasElement({ root, selector: DELETE }),
+  },
+  {
+    id: 'clean-up',
+    instruction: 'All is in main. Press **Delete folder and branch**.',
+    working: [
+      { text: 'Deleting on this Mac only', when: always },
+      { text: 'Merged, and your Mac is clean', when: isClean },
     ],
     limitMs: 8000,
     dwellMs: 2400,
     beat: 0,
     isBlocked: isOtherControl,
-    anchor: CONFIRM,
-    revealWhen: ({ root }) => hasElement({ root, selector: CONFIRM }),
-    doneWhen: hasClosedThread,
+    anchor: DELETE,
+    revealWhen: ({ root }) => hasElement({ root, selector: DELETE }),
+    doneWhen: isClean,
   },
 ];
