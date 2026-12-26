@@ -103,7 +103,7 @@ values are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#radius-scale)'s
 radius table.
 
 Type takes a role, never a size, a weight, a leading and a tracking written
-one by one. A page reads in five levels: `text-title` (18/28), `text-heading`
+one by one. A page reads in five levels: `text-page` (22/28), `text-heading`
 (15/24), `text-prose` (15/24, the one reading size), `text-ui`
 (13/20) and `text-meta` (12/16). A number that lines up (time, cost, count)
 adds `tabular-nums`; `text-meta` and `text-chip` do not force it. Spacing takes whole steps of the 4px grid, never a half
@@ -143,10 +143,11 @@ class with no `--color-*` token behind it fails `no-token-bypass.test.ts`.
 `bg-chrome` is the app frame and nothing else. `AppShell` paints the window
 once with `bg-backdrop` (flat chrome, no glow), and the top bar and the left
 column stay transparent on it, so one field runs behind both. The glass
-material changes that field through tokens only
+material changes that field and the floating layers through tokens only
 ([DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#surface-ladder)): never
 add a blur or a translucent fill at a call site, a floating surface takes
-`FLOATING_SURFACE` and gets the material with it. The main pane
+`FLOATING_SURFACE` and gets the material with it, and a control on the page is
+flat with glass on and off (`glass-stays-on-the-frame.test.ts`). The main pane
 stays on `bg-background`, one step in front, and every panel and drawer stays
 flat. `no-token-bypass.test.ts` fails a `bg-chrome` anywhere else and a
 `bg-backdrop` outside `AppShell` (the c02 levels scene, which draws the shell
@@ -409,11 +410,12 @@ column and measure nothing until they are pointed at the rail.
 A page root names its kind (`page="overview"`, `page="terminal"`) and
 `PAGE_MEASURE` in `packages/ui/src/frameGeometry.ts` gives the column it sits on:
 
-| Measure | Pages                                                                                                                                                      |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| column  | Overview, Runs, a run, an Auto run, Artifacts, a plan or report, Questions, the branch pages, Tasks, Workflows, Settings, Monitoring, Notifications, Guide |
-| measure | an agent conversation and the chat room (header, thread, composer)                                                                                         |
-| full    | the Board, the Terminal, the Browser                                                                                                                       |
+| Measure | Pages                                                                                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| column  | Overview, Runs, a run, an Auto run, Artifacts, a plan or report, Questions, the branch pages, Tasks, Workflows, Storage, Monitoring, Notifications, Guide |
+| form    | Settings (600px), but for Storage, which holds tables                                                                                                     |
+| measure | an agent conversation and the chat room (header, thread, composer)                                                                                        |
+| full    | the Board, the Terminal, the Browser                                                                                                                      |
 
 A loading page draws `PageSkeleton` with the same kind, so its title bar and
 body start where the page will: `STUDIO_META[kind].skeleton` names the body shape
@@ -532,12 +534,12 @@ column (`PAGE_MEASURE.agent`, the `measure` width).
 Tables and code scroll inside the column. A user message is the only filled surface of a
 transcript: a bubble that hugs its text, no border, at most 36rem and 96px clear of the
 start edge (`PANE_RHYTHM.message.user`), its time and copy button under it, in the agent
-transcript, Chat, the Ask pane and the fix run drawer. A card the system draws, such as the
-agents card, has an outline and no fill, so it never reads as your message. The rhythm is set by the parent's gap
+transcript, Chat, the Ask pane and the fix run drawer. The agents of a Lead
+are rows with no border: in a run chat only a decision is a card. The rhythm is set by the parent's gap
 (`PANE_RHYTHM.transcript`): 32px between turns, 16px between the blocks of a
-turn, 12px between paragraphs of a message. The last line sits 32px above the composer,
-the turn gap (`TRANSCRIPT_FLOOR_PX`, 24, plus the composer's 8px top), and a sent message 40px
-under the top of the view, both in `useScrollPin`.
+turn, 12px between paragraphs of a message. The last line sits 68px above the composer
+(`TRANSCRIPT_FLOOR_PX`, 60, plus the composer's 8px top), room for the line that floats over the
+box, and a sent message 40px under the top of the view, both in `useScrollPin`.
 
 **The Branch page** is one detail whose header, Ask button and every section body share the 960px
 column, so nothing moves from one section to the next. Its sections are the tab strip under its

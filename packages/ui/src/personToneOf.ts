@@ -1,6 +1,6 @@
 import type { Tone } from './tint';
 
-const PERSON_TONES: ReadonlyArray<Tone> = ['info', 'success', 'primary', 'merged', 'draft'];
+const PERSON_TONES: ReadonlyArray<Tone> = ['info', 'success', 'primary', 'merged'];
 
 type Params = {
   readonly name: string;

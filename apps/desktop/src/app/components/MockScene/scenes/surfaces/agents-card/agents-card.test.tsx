@@ -87,12 +87,10 @@ describe('the agents card scenes', () => {
   });
 
   it.each([
-    ['agents-card-1-running-dark', 1, '0 of 1 done'],
     ['agents-card-3-running-light', 3, '1 of 3 done'],
     ['agents-card-10-running-dark', 10, '4 of 10 done'],
-    ['agents-card-1-finished-light', 1, '1 of 1 done'],
     ['agents-card-3-finished-dark', 3, '3 of 3 done'],
-  ] as const)('draws %s as one card with %i rows', async (id, count, progress) => {
+  ] as const)('draws %s as one group with %i rows', async (id, count, progress) => {
     const { container } = mount({ id });
 
     await screen.findByText(progress, undefined, WAIT);
@@ -100,25 +98,27 @@ describe('the agents card scenes', () => {
     expect(rowsOf({ container })).toHaveLength(count);
   });
 
-  it('folds the nine finished agents of the settled ten and keeps the failed one open', async () => {
+  it('keeps the latest ten whole, the failed one with its reason', async () => {
     const { container } = mount({ id: 'agents-card-10-finished-dark' });
 
     await screen.findByText('9 of 10 done', undefined, WAIT);
-    expect(rowsOf({ container })).toHaveLength(1);
-    expect(rowsOf({ container })[0]?.getAttribute('data-state')).toBe('failed');
+    expect(rowsOf({ container })).toHaveLength(10);
+    expect(container.querySelectorAll('[data-agents-row][data-state="failed"]')).toHaveLength(1);
     expect(screen.queryByText(/github\.com not reachable/)).not.toBeNull();
-    screen.getByRole('button', { name: 'Show 9 finished' });
   });
 
   it.each(THEMES)(
-    'draws the pushed rows in the text column and no empty model line in %s',
+    'draws each push under its own agent and no empty model line in %s',
     async (theme) => {
       const { container } = mount({ id: `agents-card-pushed-${theme}` });
 
       await screen.findByText('Pushed ak/ledger-export at 460f4c2', undefined, WAIT);
       expect(screen.queryByText('Pushed ak/notify-relay-retry at a2440c4')).not.toBeNull();
-      const pushed = container.querySelector('[data-publish-run] [data-publish-mark]');
-      expect(pushed?.closest('[data-publish-run]')?.querySelector('[data-agent-node]')).toBeNull();
+      const pushed = [...container.querySelectorAll('[data-publish-mark]')].map((mark) =>
+        mark.closest('[data-agent-frame]')?.getAttribute('data-agent-frame'),
+      );
+      expect(new Set(pushed).size).toBe(2);
+      expect(pushed).not.toContain(undefined);
       const footers = container.querySelectorAll('button[aria-label="Turn detail"]');
       expect(footers).toHaveLength(1);
     },
@@ -132,13 +132,14 @@ describe('the agents card scenes', () => {
     expect(container.querySelector('[data-agent-node="needsYou"] [data-ring]')).not.toBeNull();
   });
 
-  it('rings the running agent and draws no strip', async () => {
+  it('gives a running and a done agent their own ring', async () => {
     const { container } = mount({ id: 'agents-card-3-running-dark' });
 
     await screen.findByText('1 of 3 done', undefined, WAIT);
-    expect(container.querySelector('[data-agents-strip]')).toBeNull();
     expect(container.querySelector('[data-agent-node="running"] [data-ring]')).not.toBeNull();
-    expect(container.querySelector('[data-agent-node="done"] [data-ring]')).toBeNull();
+    expect(
+      container.querySelector('[data-agent-node="done"] [data-ring]')?.getAttribute('data-tone'),
+    ).toBe('success');
   });
 
   it('names the provider and model of each row, from the run record', async () => {
@@ -162,20 +163,10 @@ describe('the agents card scenes', () => {
     expect(models.has('Opus 5.5')).toBe(true);
   });
 
-  it('shows a cost on each row that has spent', async () => {
-    const { container } = mount({ id: 'agents-card-3-finished-light' });
-
-    await screen.findByText('3 of 3 done', undefined, WAIT);
-    const costs = [...container.querySelectorAll('[data-agents-cost]')].map(
-      (node) => node.textContent,
-    );
-    expect(costs).toEqual(['$0.42', '$0.31', '$0.12']);
-  });
-
   it('shows the final time of a finished agent', async () => {
     const { container } = mount({ id: 'agents-card-1-finished-dark' });
 
-    await screen.findByText('1 of 1 done', undefined, WAIT);
+    await screen.findByRole('group', { name: 'Build' }, WAIT);
     const clock = container.querySelector('[data-agents-row] [data-delegation-clock]');
     expect(clock?.textContent).toBe('1m 14s');
   });
@@ -183,21 +174,17 @@ describe('the agents card scenes', () => {
   it('shows the expected time next to the clock of a running agent', async () => {
     const { container } = mount({ id: 'agents-card-1-running-dark' });
 
-    await screen.findByText('0 of 1 done', undefined, WAIT);
+    await screen.findByRole('group', { name: 'Build' }, WAIT);
     const clock = container.querySelector('[data-agents-row] [data-delegation-clock]');
     expect(clock?.textContent).toMatch(/ of ≈? ?\d/);
   });
 
-  it('folds the short Lead messages into one line and keeps the last one in the chat', async () => {
+  it('keeps the last Lead message in the chat and no short one while the group is whole', async () => {
     mount({ id: 'agents-card-3-finished-dark' });
 
     await screen.findByText('3 of 3 done', undefined, WAIT);
-    const lead = screen.getByTestId('card-lead');
-    expect(within(lead).queryByText('+2')).not.toBeNull();
     expect(screen.queryByText(/^Fixed\. The totals now round once/)).not.toBeNull();
-
-    fireEvent.click(within(lead).getByRole('button'));
-
-    expect(screen.queryByText('Waiting on the first results.')).not.toBeNull();
+    expect(screen.queryByTestId('card-lead')).toBeNull();
+    expect(screen.queryByText('Waiting on the first results.')).toBeNull();
   });
 });

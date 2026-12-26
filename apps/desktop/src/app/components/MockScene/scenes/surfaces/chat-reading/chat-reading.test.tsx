@@ -82,9 +82,9 @@ describe('the chat reading scene', () => {
   it('shows the delegated cards and the tool groups of the exchange between the messages', async () => {
     mount();
 
-    expect(
-      (await screen.findAllByRole('list', { name: 'Delegations' }, WAIT)).length,
-    ).toBeGreaterThan(0);
+    expect((await screen.findAllByRole('list', { name: 'Agents' }, WAIT)).length).toBeGreaterThan(
+      0,
+    );
     expect(screen.getAllByText(/Read 4 files/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/edited 3 files/i).length).toBeGreaterThan(0);
   });

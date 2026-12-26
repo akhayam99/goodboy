@@ -17,6 +17,7 @@ export type ShellRailItemProps = {
   readonly hasPopup?: 'dialog' | 'menu';
   readonly isBusy?: boolean;
   readonly isCurrent?: boolean;
+  readonly isStandIn?: boolean;
   readonly canReselect?: boolean;
   readonly isPressed?: boolean;
   readonly isQuiet?: boolean;

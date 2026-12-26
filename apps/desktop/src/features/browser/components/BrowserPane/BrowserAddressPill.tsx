@@ -9,8 +9,7 @@ const DANGER_BORDER = tintClasses('danger').border;
 
 const ACTIVE_SLOT = 'flex min-w-40 shrink grow basis-auto';
 
-const PILL_CHROME =
-  'h-7 rounded-md border border-border bg-button-secondary shadow-button-secondary';
+const PILL_CHROME = 'h-7 rounded-md border border-button-edge bg-button-secondary';
 
 type Props = {
   readonly model: BrowserPaneModel;

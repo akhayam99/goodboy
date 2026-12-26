@@ -54,6 +54,10 @@ describe('the native alerts each window type may use', () => {
     expect(readCapability().permissions).toContain('core:window:allow-set-badge-count');
   });
 
+  it('lets a window follow the theme of the app, so the native material matches the text on it', () => {
+    expect(readCapability().permissions).toContain('core:window:allow-set-theme');
+  });
+
   it('never grants the whole notification set, which can schedule and cancel', () => {
     expect(readCapability().permissions).not.toContain('notification:default');
   });

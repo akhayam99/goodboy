@@ -21,28 +21,29 @@ type HintAnchor = string | ((probe: HintProbe) => string | null);
 
 type HintChain = {
   readonly selector: string;
-  readonly copy: string;
   readonly delayMs: number;
 };
 
 type HintRecovery = {
-  readonly copy: string;
   readonly instruction: string;
+};
+
+type HintWorking = {
+  readonly text: string;
+  readonly when: HintCheck;
 };
 
 export type DemoHint = {
   readonly id: string;
-  readonly label: string;
-  readonly copy: string;
   readonly instruction: string;
-  readonly result: string;
-  readonly progress?: string;
-  readonly progressCopy?: string;
+  readonly working?: ReadonlyArray<HintWorking>;
+  readonly limitMs: number;
   readonly beat: number;
   readonly anchor: HintAnchor;
   readonly recoveryAnchor?: HintAnchor;
   readonly recovery?: HintRecovery;
   readonly press?: string;
+  readonly isEnterPress?: boolean;
   readonly chain?: HintChain;
   readonly dwellMs?: number;
   readonly settle?: (params: SettleParams) => void;

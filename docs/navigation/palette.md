@@ -71,11 +71,11 @@ has a recipe of verb ids: unnamed verbs follow in registry order, a Danger verb 
 never in the eight, an archived session shows only restore and copy verbs, and while
 an agent runs **Message {agent}** and **Interrupt {agent}** join.
 
-| Group  | Kind                | Rows                                                                                                                                                                                                                        |
-| ------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go to  | `goto`              | the rail in its order with its Ctrl+1 to 9 key (`goToEntries`), Settings as the ninth, then Terminal and Browser, which open the dock                                                                                       |
-| Create | `create`            | New session, New chat, New terminal, New workspace                                                                                                                                                                          |
-| App    | `action` and `help` | Resume setup (while unfinished in the main window), one Theme row that opens Dark, Light and System (`themeEntries`), Check for updates, New question, the column fold, Guide, What's new, Keyboard shortcuts, Report a bug |
+| Group  | Kind                | Rows                                                                                                                                                                                                                                                                        |
+| ------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Go to  | `goto`              | the rail in its order with its Ctrl+1 to 9 key (`goToEntries`), Settings as the ninth, then Terminal and Browser, which open the dock                                                                                                                                       |
+| Create | `create`            | New session, New chat, New terminal, New workspace                                                                                                                                                                                                                          |
+| App    | `action` and `help` | Resume setup (while unfinished in the main window), one Theme row that opens Dark, Light and System (`themeEntries`), Turn on glass or Turn off glass (`glassEntry`), Check for updates, New question, the column fold, Guide, What's new, Keyboard shortcuts, Report a bug |
 
 - New workspace answers to Open a folder and Start a new project (`formerNamesOf` in
   `shared/utils/names.ts`).

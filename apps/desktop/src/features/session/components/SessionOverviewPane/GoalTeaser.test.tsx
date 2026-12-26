@@ -21,6 +21,8 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { selectIsContextTabOpen } from '../../../../store/slices/contextDrawer/selectIsContextTabOpen';
+import { useGoalOffer } from '../../hooks/useGoalOffer';
+import { GoalOfferRow } from './GoalOfferRow';
 import { GoalTeaser } from './GoalTeaser';
 import { GoalTab } from '../ContextDrawer/GoalTab';
 import { bindTarget, runObjectAction } from '../../../actions/registry';
@@ -58,7 +60,16 @@ const fieldValue = ({ name }: FieldParams) => {
   return field.value;
 };
 type MountParams = { readonly current?: Session };
-const mount = ({ current = session }: MountParams = {}) => render(<GoalTeaser session={current} />);
+const Page = ({ current }: Required<MountParams>) => {
+  const offer = useGoalOffer({ sessionId: current.id });
+  return (
+    <>
+      <GoalTeaser session={current} />
+      {offer === null ? null : <GoalOfferRow offer={offer} />}
+    </>
+  );
+};
+const mount = ({ current = session }: MountParams = {}) => render(<Page current={current} />);
 const ready = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Write title and goal' }));
   await waitFor(() => expect(fieldValue({ name: 'Proposed title' })).toBe(BRIEF.title));
@@ -169,8 +180,7 @@ describe('GoalTeaser on the real store', () => {
   it('hints from two linked issues and persists Not now across reloads', () => {
     store.setState({ sessionExternalTasks: { [session.id]: TASKS } });
     mount();
-    screen.getByText('Write the title and goal from');
-    screen.getByText('HL-204 and HL-211');
+    screen.getByText('Write the title and goal from HL-204 and HL-211');
     screen.getByText('Fix duplicate credits');
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     cleanup();
@@ -220,7 +230,7 @@ describe('GoalTeaser on the real store', () => {
       },
     });
     mount();
-    screen.getByText('HL-204 and 2 more');
+    screen.getByText('Write the title and goal from HL-204 and 2 more');
   });
   it('reads only after a click and writes both fields with one Undo', async () => {
     store.setState({ sessionExternalTasks: { [session.id]: TASKS } });
@@ -316,7 +326,7 @@ describe('GoalTeaser on the real store', () => {
     store.setState({
       sessionExternalTasks: { [session.id]: TASKS.map((linked) => ({ ...linked })) },
     });
-    view.rerender(<GoalTeaser session={session} />);
+    view.rerender(<Page current={session} />);
     expect(fieldValue({ name: 'Proposed title' })).toBe('Reconcile credits');
   });
   it('drops a late issue read after moving to another session', async () => {
@@ -331,7 +341,7 @@ describe('GoalTeaser on the real store', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Write title and goal' }));
     expect(screen.getByRole('status').textContent).toBe('Reading 2 issues');
     const other = aSession({ goal: 'Untitled session' });
-    view.rerender(<GoalTeaser session={other} />);
+    view.rerender(<Page current={other} />);
     finish(null);
     await pending;
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add a goal' })).toBeDefined());
@@ -353,7 +363,7 @@ describe('GoalTeaser on the real store', () => {
       sessions: [session, other],
       sessionExternalTasks: { [session.id]: TASKS, [other.id]: TASKS },
     });
-    view.rerender(<GoalTeaser session={other} />);
+    view.rerender(<Page current={other} />);
     await ready();
     finish();
     await waitFor(() => expect(store.getState().undoStack).toHaveLength(1));
@@ -368,7 +378,7 @@ describe('GoalTeaser on the real store', () => {
     );
     store.setState({ sessionExternalTasks: { [session.id]: many } });
     mount();
-    screen.getByText('HL-204 and 5 more');
+    screen.getByText('Write the title and goal from HL-204 and 5 more');
     await ready();
     expect(screen.getByText('Based on the first five linked issues.')).toBeDefined();
   });

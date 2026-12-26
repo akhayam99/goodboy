@@ -1,5 +1,6 @@
 import { pullRequestOfResult } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
+import { leadAskIdOf } from '../../../store/runtime/auto/asks/leadAskIdOf';
 import { leadAsksOf, type LeadAsk } from '../../../store/runtime/auto/asks/leadAsksOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 
@@ -8,16 +9,17 @@ export type AskBarKind = 'pull_request' | 'dependency' | 'protected_file' | 'bra
 export type AskBar = Readonly<{
   askId: string;
   kind: AskBarKind;
+  asker: string;
   title: string;
+  short: string;
   code: string | null;
   detail: string;
   allowLabel: string;
   declineLabel: string;
-}>;
-
-export type AskBars = Readonly<{
-  first: AskBar | null;
-  moreCount: number;
+  verb: string;
+  isKeyAllowed: boolean;
+  askedAtMs: number | null;
+  ownerId: string | null;
 }>;
 
 type Params = {
@@ -27,6 +29,7 @@ type Params = {
 type AskParams = {
   readonly ask: LeadAsk;
   readonly delegation: AutoDelegation | null;
+  readonly askedAtMs: number | null;
 };
 
 type RoleParams = {
@@ -38,14 +41,16 @@ const roleWordOf = ({ delegation }: RoleParams): string => {
   return `${role.charAt(0).toUpperCase()}${role.slice(1)}`;
 };
 
-const pullRequestBarOf = ({ ask, delegation }: AskParams): AskBar => {
+const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => {
   const pullRequest =
     delegation === null ? null : pullRequestOfResult({ result: delegation.result });
   const title = pullRequest?.title ?? null;
   return {
     askId: ask.id,
     kind: 'pull_request',
+    asker: 'The Lead asks',
     title: 'Open the pull request?',
+    short: 'A pull request waits',
     code: null,
     detail:
       title === null
@@ -53,47 +58,63 @@ const pullRequestBarOf = ({ ask, delegation }: AskParams): AskBar => {
         : `${title} · A Scribe wrote it. It publishes after your OK.`,
     allowLabel: 'Open the pull request',
     declineLabel: 'Not yet',
+    verb: 'open pull request',
+    isKeyAllowed: false,
+    askedAtMs,
+    ownerId: ask.delegationId,
   };
 };
 
-const grantBarOf = ({ ask, delegation }: AskParams): AskBar => {
+const grantBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => {
   const isDependency = ask.kind === 'dependency';
   return {
     askId: ask.id,
     kind: isDependency ? 'dependency' : 'protected_file',
-    title: `${roleWordOf({ delegation })} needs ${isDependency ? 'a dependency' : 'a protected file'}`,
+    asker: `The ${roleWordOf({ delegation })} asks`,
+    title: isDependency ? 'Install this dependency?' : 'Change this protected file?',
+    short: isDependency ? 'A dependency is needed' : 'A protected file is needed',
     code: ask.subject,
     detail: isDependency
       ? 'It stopped before installing: nothing was downloaded, no file changed.'
       : 'It stopped before changing it: no file was changed.',
     allowLabel: `Allow ${ask.subject}`,
     declineLabel: 'Do it without',
+    verb: 'allow',
+    isKeyAllowed: true,
+    askedAtMs,
+    ownerId: ask.delegationId,
   };
 };
 
-const branchDeleteBarOf = ({ ask }: AskParams): AskBar => ({
+const branchDeleteBarOf = ({ ask, askedAtMs }: AskParams): AskBar => ({
   askId: ask.id,
   kind: 'branch_delete',
-  title: 'Delete a remote branch?',
+  asker: 'The Lead asks',
+  title: 'Delete this remote branch?',
+  short: 'A branch deletion waits',
   code: ask.subject,
   detail: "It can't be undone. No pull request uses it.",
   allowLabel: `Delete ${ask.subject}`,
   declineLabel: 'Keep it',
+  verb: 'delete branch',
+  isKeyAllowed: false,
+  askedAtMs,
+  ownerId: ask.delegationId,
 });
 
-const barOf = ({ ask, delegation }: AskParams): AskBar | null => {
+const barOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar | null => {
   switch (ask.kind) {
     case 'start':
     case 'push':
     case 'branch_ended':
       return null;
     case 'pull_request':
-      return pullRequestBarOf({ ask, delegation });
+      return pullRequestBarOf({ ask, delegation, askedAtMs });
     case 'branch_delete':
-      return branchDeleteBarOf({ ask, delegation });
+      return branchDeleteBarOf({ ask, delegation, askedAtMs });
     case 'dependency':
     case 'protected_file':
-      return grantBarOf({ ask, delegation });
+      return grantBarOf({ ask, delegation, askedAtMs });
     default: {
       const unreachable: never = ask.kind;
       return unreachable;
@@ -101,12 +122,13 @@ const barOf = ({ ask, delegation }: AskParams): AskBar | null => {
   }
 };
 
-export const askBarsOf = ({ view }: Params): AskBars => {
-  const bars = leadAsksOf({ view }).flatMap((ask): ReadonlyArray<AskBar> => {
+export const askBarsOf = ({ view }: Params): ReadonlyArray<AskBar> =>
+  leadAsksOf({ view }).flatMap((ask): ReadonlyArray<AskBar> => {
     const delegation =
       view.delegations.find((candidate) => candidate.id === ask.delegationId) ?? null;
-    const bar = barOf({ ask, delegation });
+    const grant = (view.grantAsks ?? []).find(
+      (candidate) => leadAskIdOf({ ref: { kind: 'grant', grantId: candidate.id } }) === ask.id,
+    );
+    const bar = barOf({ ask, delegation, askedAtMs: grant?.createdAt ?? null });
     return bar === null ? [] : [bar];
   });
-  return { first: bars[0] ?? null, moreCount: Math.max(0, bars.length - 1) };
-};

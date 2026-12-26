@@ -35,6 +35,7 @@ export const startPlan =
     focus = [],
     workspaceId = null,
     origin = 'user',
+    isOpenMic = false,
   }: StartPlanParams): Promise<string> => {
     runs.abort();
     latest.cancel({ key: LOOP_KEY });
@@ -52,6 +53,7 @@ export const startPlan =
       isCurrent: claim.isCurrent,
       focus,
       workspaceId,
+      isOpenMic,
       threadId: workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId }),
       ...(origin === 'user' ? { said: utterance } : {}),
     };

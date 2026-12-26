@@ -47,10 +47,8 @@ type StepParams = Partial<DemoHint> & {
 
 const step = ({ id, ...overrides }: StepParams): DemoHint => ({
   id,
-  label: id,
-  copy: `Copy of ${id}`,
   instruction: `Do ${id}.`,
-  result: `Done ${id}.`,
+  limitMs: 8000,
   beat: 0,
   anchor: `#${id}`,
   revealWhen: () => true,
@@ -265,18 +263,18 @@ describe('the hint engine', () => {
         step({
           id: 'open',
           doneWhen: () => false,
-          chain: { selector: '#second', copy: 'Second one', delayMs: 800 },
+          chain: { selector: '#second', delayMs: 800 },
         }),
       ],
     });
     engine.setTrack({ chapterId: 'test', settledIds: [] });
     await frame();
-    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isChaining: false });
+    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isClicked: false });
 
     click({ selector: '#open' });
     await frame();
 
-    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isChaining: true });
+    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isClicked: true });
     expect(pressed).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(900);

@@ -108,10 +108,31 @@ export const SESSION_PATTERNS: ReadonlyArray<FastEntry> = [
     },
   },
   {
+    commandId: 'session.lens',
+    fixed: { lens: 'overview' },
+    phrases: {
+      it: ["apri l'overview", "torna all'overview", 'apri la panoramica'],
+      en: ['open the overview', 'go to the overview', 'go back to the overview'],
+    },
+  },
+  {
     commandId: 'session.maximize',
     phrases: {
-      it: ['massimizza la sessione', 'ingrandisci la sessione'],
-      en: ['maximize the session', 'maximize this session'],
+      it: [
+        'massimizza la sessione',
+        'ingrandisci la sessione',
+        'metti a schermo intero',
+        'schermo intero',
+      ],
+      en: [
+        'maximize the session',
+        'maximize this session',
+        'full screen',
+        'fullscreen',
+        'expand full screen',
+        'expand fullscreen',
+        'make the session full screen',
+      ],
     },
   },
   {

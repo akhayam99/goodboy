@@ -87,13 +87,13 @@ describe('useAutoLiveRow', () => {
     );
   });
 
-  it('says what it waits for while agents work', () => {
+  it('leaves the end of the chat to the rows of the agents at work', () => {
     const view = aView({
       phase: 'waiting',
       delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
     });
 
-    expect(textOf({ row: rowOf({ view }) })).toContain('Waiting for Implementer');
+    expect(rowOf({ view })).toBeNull();
   });
 
   it('goes away when the phase ends', () => {

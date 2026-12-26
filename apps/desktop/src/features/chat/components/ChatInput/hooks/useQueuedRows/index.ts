@@ -13,13 +13,8 @@ import { useAutoTreeActions } from '../../../../../auto/chat/useAutoTreeActions'
 import { readAttachment } from '../../../../turn';
 import { focusComposerTextarea } from '../../focusComposerTextarea';
 import { directRevealAtOf } from '../../directRevealAtOf';
-import type { QueuedRow } from '../../../../queuedMessages/queuedRow';
+import type { QueuedRows } from '../../../../queuedMessages/queuedRows';
 import { queuedRowsOf } from '../../queuedRowsOf';
-
-type Failure = Readonly<{
-  title: string;
-  message: string;
-}>;
 
 type Params = {
   readonly sessionId: SessionId;
@@ -34,16 +29,6 @@ type Params = {
   readonly setAttachments: (next: ReadonlyArray<PendingAttachment>) => void;
   readonly wrapperRef: RefObject<HTMLDivElement | null>;
 };
-
-export type QueuedRows = Readonly<{
-  rows: ReadonlyArray<QueuedRow>;
-  failure: Failure | null;
-  onEdit: (id: string) => void;
-  onRemove: (id: string) => void;
-  onSendNow: (id: string) => void;
-  onRetry: (id: string) => void;
-  onRaiseLimit: (id: string) => void;
-}>;
 
 type IdParams = {
   readonly id: string;
@@ -95,7 +80,7 @@ export const useQueuedRows = ({
   wrapperRef,
 }: Params): QueuedRows => {
   const actions = useAutoTreeActions({ sessionId });
-  const [editFailure, setEditFailure] = useState<Failure | null>(null);
+  const [editFailure, setEditFailure] = useState<QueuedRows['failure']>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const nextReveal = nextRevealOf({ queue, nowMs: Math.max(nowMs, Date.now()) });
   useEffect(() => {

@@ -72,7 +72,7 @@ There are two targets, both attached to the same draft release:
 - The squash merge of the release PR on `main` redeploys `demo.getgoodboy.dev`
   from Vercel; no other commit on `main` does, so a broken demo ships with the
   release. Whoever cuts the release checks the demo against the new version
-  before that commit. The rule and the project
+  before that commit with `pnpm e2e`. The rule and the project
   settings are in [mock-screenshots.md](mock-screenshots.md#published-demo).
 
 ## Cargo cache

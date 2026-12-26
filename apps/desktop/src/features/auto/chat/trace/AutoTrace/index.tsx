@@ -1,145 +1,184 @@
 import { useMemo, useState } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
-import type { InsertionReply } from '../../../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
-import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
 import { isAutoPlanStartedOf } from '../../../isAutoPlanStartedOf';
-import { isAutoTreeAtRestOf } from '../../isAutoTreeAtRestOf';
-import { revisionWordOf } from '../../revisionWordOf';
-import { AutoCardReply } from '../../AutoCardReply';
-import { delegationArtifactsOf } from '../../delegationArtifactsOf';
+import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
+import { AgentPush } from '../../AgentPush';
 import { AgentRow } from '../../AgentRow';
 import { AgentRowFrame } from '../../AgentRowFrame';
-import { AgentsCardFrame } from '../../AgentsCardFrame';
-import { AgentsCardHeader } from '../../AgentsCardHeader';
-import { AgentsCardProviders } from '../../AgentsCardProviders';
-import { PublishRunRow } from '../../PublishRunRow';
+import { AgentRowList, type AgentRowItem } from '../../AgentRowList';
+import { agentRowStateOf } from '../../agentRowStateOf';
+import { AgentsGroup } from '../../AgentsGroup';
+import { askOwnersOf } from '../../askOwnersOf';
+import { delegationArtifactsOf } from '../../delegationArtifactsOf';
+import { groupDetailOf } from '../../groupDetailOf';
+import { groupFactsOf } from '../../groupFactsOf';
+import { groupTriesOf } from '../../groupTriesOf';
+import { useAgentsTime } from '../../hooks/useAgentsTime';
+import { useAskingAgentIds } from '../../hooks/useAskingAgentIds';
+import { isGroupFoldableOf } from '../../isGroupFoldableOf';
+import { leadCard } from '../../leadCard';
+import { moreWorkOf } from '../../moreWorkOf';
 import { publishRowsOf } from '../../publishRowsOf';
-import { useAgentsTotal } from '../../hooks/useAgentsTotal';
-import { usePublishAct } from '../../usePublishAct';
-import type { TraceToggleParams } from '../traceFoldTypes';
+import { publishSlotsOf } from '../../publishSlotsOf';
+import { revisionWordOf } from '../../revisionWordOf';
+import { TraceFold } from '../TraceFold';
+import { traceFoldOf } from '../traceFoldOf';
 import { traceHeadOf } from '../traceHeadOf';
-import { traceWaitsForOf } from '../traceWaitsForOf';
-import { TraceFoldLine } from '../TraceFoldLine';
+import { traceIsSettledOkOf } from '../traceIsSettledOkOf';
+import { traceItemsOf } from '../traceItemsOf';
 import { TraceLeadLine } from '../TraceLeadLine';
 import { TracePlannedRow } from '../TracePlannedRow';
-import { traceRailPositionOf } from '../traceRailPositionOf';
-import { traceFoldOf } from '../traceFoldOf';
-import { traceItemsOf } from '../traceItemsOf';
-import type { TraceModel } from '../traceTypes';
+import type { TraceItem, TraceModel } from '../traceTypes';
+import { traceWaitsForOf } from '../traceWaitsForOf';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly view: AutoTreeView;
   readonly trace: TraceModel;
   readonly segmentKey: string;
-  readonly replies?: ReadonlyArray<InsertionReply>;
+  readonly isLatest?: boolean;
   readonly onOpenChild: (agentId: AgentId) => void;
   readonly onOpenArtifact: (artifactId: string) => void;
 };
 
-const NO_REPLIES: ReadonlyArray<InsertionReply> = [];
+type ItemParams = {
+  readonly item: TraceItem;
+};
 
 export const AutoTrace = ({
   sessionId,
   view,
   trace,
   segmentKey,
-  replies = NO_REPLIES,
+  isLatest = true,
   onOpenChild,
   onOpenArtifact,
 }: Props) => {
-  const [openFolds, setOpenFolds] = useState<ReadonlySet<string>>(new Set());
-  const publishing = usePublishAct();
+  const [returnCard] = useState(() => leadCard.read({}));
   const items = useMemo(() => traceItemsOf({ nodes: trace.nodes }), [trace]);
-  const isFinished = isAutoTreeAtRestOf({ view });
-  const isPlanStarted = isAutoPlanStartedOf({ view });
-  const rows = useMemo(
-    () => traceFoldOf({ items, openFolds, isFinished }),
-    [items, openFolds, isFinished],
-  );
-  const publishRows = publishRowsOf({
-    delegations: trace.nodes.flatMap((node) => (node.delegation === null ? [] : [node.delegation])),
+  const delegations = trace.nodes.flatMap((node) => node.delegation ?? []);
+  const cards = trace.nodes.flatMap((node) => node.card ?? []);
+  const states = cards.map((card) => agentRowStateOf({ card }));
+  const publishRows = publishRowsOf({ delegations });
+  const publish = publishSlotsOf({
+    rows: publishRows,
+    shownIds: new Set(delegations.map((delegation) => delegation.id)),
   });
-  const toggle = ({ key }: TraceToggleParams) =>
-    setOpenFolds((current) => {
-      const next = new Set(current);
-      if (next.has(key)) {
-        next.delete(key);
-        return next;
-      }
-      next.add(key);
-      return next;
-    });
-  const head = traceHeadOf({ trace, isPlanStarted });
-  const agentIds = trace.nodes.flatMap((node) =>
-    node.card === null ? [] : [node.card.childAgentId],
+  const agentIds = cards.map((card) => card.childAgentId);
+  const askingIds = useAskingAgentIds({ sessionId, agentIds });
+  const askOwners = askOwnersOf({ view });
+  const rows = traceFoldOf({
+    items,
+    keptOpenIds: new Set([
+      ...publish.byDelegation.keys(),
+      ...askingIds.flatMap((agentId) => askOwners.get(agentId) ?? []),
+    ]),
+  });
+  const head = traceHeadOf({ trace, isPlanStarted: isAutoPlanStartedOf({ view }) });
+  const hasHead = trace.nodes.length > 1;
+  const facts = groupFactsOf({ delegations, all: view.delegations, hasHead });
+  const tries = groupTriesOf({ delegations, all: view.delegations });
+  const time = useAgentsTime({ agentIds });
+  const isOver = trace.nodes.every(
+    (node, index) => traceIsSettledOkOf({ node, all: trace.nodes }) || states[index] === 'stopped',
   );
-  const total = useAgentsTotal({ sessionId, agentIds });
+
+  const rowItemOf = ({ item }: ItemParams): AgentRowItem => {
+    if (item.kind === 'lead') {
+      return {
+        key: item.key,
+        isWaiting: false,
+        node: <TraceLeadLine key={item.key} text={item.text} />,
+      };
+    }
+    const { node } = item;
+    const { delegation, card } = node;
+    const waitText = traceWaitsForOf({ node, all: trace.nodes }) ?? 'Not started';
+    if (delegation === null || card === null) {
+      return {
+        key: item.key,
+        isWaiting: true,
+        node: <TracePlannedRow key={item.key} node={node} waitText={waitText} />,
+      };
+    }
+    const own = publish.byDelegation.get(delegation.id);
+    return {
+      key: item.key,
+      isWaiting: card.status.state === 'queued',
+      node: (
+        <AgentRow
+          key={item.key}
+          sessionId={sessionId}
+          rootAgentId={view.tree.rootAgentId}
+          delegation={delegation}
+          card={card}
+          name={node.title}
+          revision={revisionWordOf({ card })}
+          isNotOk={node.state === 'notOk'}
+          waitText={waitText}
+          moreWork={moreWorkOf({ delegation, delegations: view.delegations })}
+          project={facts.projectOf({ delegation })}
+          tries={tries.byDelegation.get(delegation.id) ?? []}
+          estimateKey={agentEstimateKeyOf({ delegation, card })}
+          artifacts={delegationArtifactsOf({ view, delegationId: delegation.id })}
+          isAskOwner={askOwners.get(card.childAgentId) === delegation.id}
+          onOpen={onOpenChild}
+          onOpenArtifact={onOpenArtifact}
+        >
+          {own === undefined ? null : <AgentPush sessionId={sessionId} rows={[own]} look="row" />}
+        </AgentRow>
+      ),
+    };
+  };
+
+  const rowItems = rows.map((row): AgentRowItem => {
+    if (row.kind === 'item') {
+      return rowItemOf({ item: row.item });
+    }
+    const isReturn = row.items.some(({ node }) => node.card?.childAgentId === returnCard);
+    return {
+      key: row.key,
+      isWaiting: row.foldKind === 'waiting',
+      node: (
+        <TraceFold key={row.key} row={row} isOpenAtStart={isReturn}>
+          <AgentRowList label={row.label} items={row.items.map((item) => rowItemOf({ item }))} />
+        </TraceFold>
+      ),
+    };
+  });
+  const pushes: ReadonlyArray<AgentRowItem> =
+    publish.rest.length === 0
+      ? []
+      : [
+          {
+            key: 'publish',
+            isWaiting: false,
+            node: (
+              <AgentRowFrame key="publish" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
+                <AgentPush sessionId={sessionId} rows={publish.rest} look="row" />
+              </AgentRowFrame>
+            ),
+          },
+        ];
+
   return (
-    <AgentsCardFrame label={trace.name} dataAttributes={{ 'data-auto-trace': segmentKey }}>
-      <AgentsCardHeader
-        name={head.name}
-        counts={head.counts}
-        total={total}
-        providers={
-          <AgentsCardProviders
-            sessionId={sessionId}
-            cards={trace.nodes.flatMap((node) => (node.card === null ? [] : [node.card]))}
-          />
-        }
-      />
-      {replies.map((reply) => (
-        <AutoCardReply key={reply.key} reply={reply} />
-      ))}
-      <ol aria-label="Steps" className="flex min-w-0 flex-col">
-        {rows.map((row, index) => {
-          const position = traceRailPositionOf({ index, count: rows.length });
-          if (row.kind === 'fold') {
-            return <TraceFoldLine key={row.key} row={row} position={position} onToggle={toggle} />;
-          }
-          const { item } = row;
-          if (item.kind === 'lead') {
-            return <TraceLeadLine key={item.key} text={item.text} position={position} />;
-          }
-          const { node } = item;
-          const waitText = traceWaitsForOf({ node, all: trace.nodes }) ?? 'Not started';
-          if (node.delegation === null || node.card === null) {
-            return (
-              <TracePlannedRow key={item.key} node={node} position={position} waitText={waitText} />
-            );
-          }
-          const artifacts = delegationArtifactsOf({ view, delegationId: node.delegation.id });
-          return (
-            <AgentRow
-              key={item.key}
-              sessionId={sessionId}
-              delegation={node.delegation}
-              card={node.card}
-              name={node.title}
-              revision={revisionWordOf({ card: node.card })}
-              position={position}
-              isNotOk={node.state === 'notOk'}
-              waitText={waitText}
-              estimateKey={agentEstimateKeyOf({ delegation: node.delegation, card: node.card })}
-              artifacts={artifacts}
-              onOpen={onOpenChild}
-              onOpenArtifact={onOpenArtifact}
-            />
-          );
-        })}
-        {publishRows.length === 0 ? null : (
-          <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
-            <PublishRunRow
-              rows={publishRows}
-              busyIds={publishing.busyIds}
-              onAct={({ act, delegationIds, isRemembered }) =>
-                void publishing.act({ act, delegationIds, sessionId, isRemembered })
-              }
-            />
-          </AgentRowFrame>
-        )}
-      </ol>
-    </AgentsCardFrame>
+    <AgentsGroup
+      label={head.name}
+      head={hasHead ? { name: head.name, where: facts.where, counts: head.counts } : null}
+      past={head.past}
+      detail={groupDetailOf({ roleLabels: cards.map((card) => card.roleLabel), states, time })}
+      isStopped={false}
+      isFoldable={
+        isOver &&
+        cards.length === trace.nodes.length &&
+        isGroupFoldableOf({ states: ['done'], publishRows, isAsking: askingIds.length > 0 })
+      }
+      isOpenAtStart={isLatest || cards.some((card) => card.childAgentId === returnCard)}
+      leadLines={[]}
+      dataAttributes={{ 'data-auto-trace': segmentKey }}
+    >
+      <AgentRowList label="Steps" items={[...rowItems, ...pushes]} />
+    </AgentsGroup>
   );
 };

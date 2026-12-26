@@ -96,7 +96,7 @@ never moves a row under the pointer (`appSections.ts`).
 Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies and
 commits are no longer Settings pages. Every old way in lands on the Workspace page
 through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects, `track-with-git`,
-`dev-project` and `folder-options` open the Projects tab, `models` and every model
+`dev-project`, `folder-options` and `details` (with the details form) open the Projects tab, `models` and every model
 task id open the Models tab, `workflows` opens the Workflows tab, and the rest open Rules at its section (`profile` to
 About you, `general` to Initiative, `permissions`, `security-findings`
 to Trust, `branches` and `after-merge` to Branches, `review-replies` to Replies and

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AutoBrowserStart } from '../../../../../../features/auto/chat/AutoBrowserStart';
+import { LeadSite } from '../../../../../../features/auto/decisions/LeadSite';
 import { BROWSER_START_CARDS, seedBrowserStart, type BrowserStartState } from './browserStartSeed';
 
 const FRAME_WIDTH = 420;
@@ -21,7 +21,8 @@ export const BrowserStartScene = ({ state }: Props) => {
   return (
     <div data-shot style={{ width: FRAME_WIDTH }} className="bg-background text-foreground">
       <div className="p-4">
-        <AutoBrowserStart
+        <LeadSite
+          id="site"
           sessionId={card.sessionId}
           action={card.action}
           ask={card.action.browser}

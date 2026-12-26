@@ -54,24 +54,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const FIRST: DemoHint = {
+  id: 'first',
+  instruction: 'Open the first thing to see its result.',
+  limitMs: 8000,
+  beat: 0,
+  anchor: '#first',
+  revealWhen: () => true,
+  doneWhen: ({ isAnchorClicked }) => isAnchorClicked,
+};
+
 const HINTS: ReadonlyArray<DemoHint> = [
-  {
-    id: 'first',
-    label: 'First',
-    copy: 'Open the first thing',
-    instruction: 'Open the first thing to see its result.',
-    result: 'The first thing is open.',
-    beat: 0,
-    anchor: '#first',
-    revealWhen: () => true,
-    doneWhen: ({ isAnchorClicked }) => isAnchorClicked,
-  },
+  FIRST,
   {
     id: 'second',
-    label: 'Second',
-    copy: 'Then the second thing',
     instruction: 'Then open the second thing to see its result.',
-    result: 'The second thing is open.',
+    limitMs: 8000,
     beat: 0,
     anchor: '#second',
     revealWhen: () => true,
@@ -87,6 +85,12 @@ const visitorClick = ({ selector }: ClickParams): void => {
   const event = new MouseEvent('click', { bubbles: true });
   Object.defineProperty(event, 'isTrusted', { value: true });
   document.querySelector(selector)?.dispatchEvent(event);
+};
+
+const visitorTab = (): void => {
+  const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  document.body.dispatchEvent(event);
 };
 
 type PointerParams = {
@@ -109,16 +113,21 @@ const elapse = async ({ ms }: ElapseParams): Promise<void> => {
   vi.advanceTimersByTime(ms);
 };
 
-const start = () => {
+type StartParams = {
+  readonly isFocusing?: boolean;
+  readonly hints?: ReadonlyArray<DemoHint>;
+};
+
+const start = ({ isFocusing = false, hints = HINTS }: StartParams = {}) => {
   const reports: DemoHintReport[] = [];
   const engine = createHintEngine({
     store,
     view: window,
     generation: () => 0,
-    hintsOf: ({ chapterId }) => (chapterId === 'test' ? HINTS : []),
+    hintsOf: ({ chapterId }) => (chapterId === 'test' ? hints : []),
     onReport: ({ report }) => reports.push(report),
   });
-  engine.setTrack({ chapterId: 'test', settledIds: [] });
+  engine.setTrack({ chapterId: 'test', settledIds: [], isFocusing });
   const last = (): DemoHintReport | undefined =>
     reports.filter((report) => report.type === 'anchor').at(-1);
   return { engine, reports, last };
@@ -183,15 +192,58 @@ describe('the hint engine dwell', () => {
     engine.dispose();
   });
 
-  it('never moves focus when a hint appears or changes', async () => {
-    const field = document.querySelector<HTMLElement>('#second');
-    field?.focus();
+  it('moves focus to no control before the visitor has pressed something', async () => {
     const { engine } = start();
-    await elapse({ ms: 40 });
-    expect(document.activeElement).toBe(field);
+    const before = document.activeElement;
+    await elapse({ ms: 1000 });
+
+    expect(document.activeElement).toBe(before);
+    engine.dispose();
+  });
+
+  it('gives focus to the next control, also when the app takes it back, until the visitor moves it', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const { engine, last } = start({ isFocusing: true });
+    await elapse({ ms: 1000 });
+    expect(document.activeElement?.id).toBe('first');
     visitorClick({ selector: '#first' });
-    await elapse({ ms: 3000 });
-    expect(document.activeElement).toBe(field);
+    await elapse({ ms: 1000 });
+
+    expect(last()).toMatchObject({ hintId: 'second' });
+    expect(document.activeElement?.id).toBe('second');
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    document.querySelector<HTMLElement>('#first')?.focus();
+    await elapse({ ms: 1000 });
+    expect(document.activeElement?.id).toBe('second');
+    visitorTab();
+    document.querySelector<HTMLElement>('#first')?.focus();
+    await elapse({ ms: 1000 });
+    expect(document.activeElement?.id).toBe('first');
+    engine.dispose();
+  });
+
+  it('says which line of the work holds after the press, the last one that is true', async () => {
+    const work: { isSecond: boolean } = { isSecond: false };
+    const { engine, last } = start({
+      hints: [
+        {
+          ...FIRST,
+          working: [
+            { text: 'The Lead reads you', when: () => true },
+            { text: 'Plan 2 is written', when: () => work.isSecond },
+          ],
+          doneWhen: () => false,
+        },
+      ],
+    });
+    await elapse({ ms: 40 });
+    expect(last()).toMatchObject({ workingIndex: null });
+    visitorClick({ selector: '#first' });
+    await elapse({ ms: 40 });
+    expect(last()).toMatchObject({ workingIndex: 0 });
+    work.isSecond = true;
+    await elapse({ ms: 300 });
+    expect(last()).toMatchObject({ workingIndex: 1 });
     engine.dispose();
   });
 

@@ -12,7 +12,7 @@ the content sheet over the page it replaces.
 - One studio is open at a time.
 - There is no Close button. A door page leaves by another door, Back or Esc; an
   app page (Settings, Help, New workspace) shows `Back to app` with the Esc chip
-  at the top left of its band (`StudioBackButton`, `close: 'back'` in
+  on the left edge of the page under it (`StudioBackButton`, `close: 'back'` in
   `studioMeta.ts`).
 - On close, `StudioFrame` gives focus back to what opened the studio, or to its
   door when that is gone (Search or run), unless focus already sits outside the
@@ -137,15 +137,14 @@ older members and Report this error).
   notification's own action (Retry) as a button. A failed write shows "Couldn't
   finish that" and leaves the row as it was (`runVerb`).
 
-### Scope and facets
+### Scope and views
 
-- The facets (view, severity, source and, with several workspaces, the workspace
-  scope) are a page rail beside the list (`StudioRailLayout`, `placement="page"`,
-  surface `notifications`, 288px), with counts from SQL (`countNotifications`), so
-  they stay true past the loaded page. The unread count, here and on the bell,
-  is one owner (`notificationBadgeOf`): unread errors and warnings. A count shows from two; a zero facet is
-  dimmed. The rail holds no key legend: the keys are in the tooltips and the Keyboard
-  chapter of the Guide.
+- The views (All, Unread, Needs action) are one switch in the tool row
+  (`NotificationsToolbar`), with counts from SQL (`countNotifications`), so they stay
+  true past the loaded page. With several workspaces a quiet list next to it picks
+  this workspace or all of them. The unread count, here and on the bell, is one owner
+  (`notificationBadgeOf`): unread errors and warnings. The keys are in the tooltips
+  and the Keyboard chapter of the Guide.
 - Both surfaces default to this workspace: a row belongs to its workspace, or its
   session's, and a row with neither shows in every workspace. Mark all as read and
   Delete all act on that scope.
@@ -161,8 +160,7 @@ older members and Report this error).
 
 ### Header and keys
 
-- `NotificationsHeaderActions`: the shared `FilterButton` only while the rail is
-  folded, the ghost `Mark all as read`, then the `⋯` of the `notifications` kind
+- `NotificationsHeaderActions`: the ghost `Mark all as read`, then the `⋯` of the `notifications` kind
   (Mark all as read, naming the scope, and Delete all).
 - Delete all opens a `ConfirmPopover` anchored to the `⋯`, titled with the count
   ("Delete 7 notifications?") and naming the workspace or "every workspace".
@@ -300,5 +298,5 @@ line, with Open in the tool, the `⋯` and, in Tasks, close at its end.
 ## Tests
 
 - `regressions/studio-rail-folds.test.tsx` renders Chat, Terminal, the Guide, the
-  changelog, Settings, Notifications and the file list of Changes at 800px and
+  changelog, Settings and the file list of Changes at 800px and
   expects each Show button.

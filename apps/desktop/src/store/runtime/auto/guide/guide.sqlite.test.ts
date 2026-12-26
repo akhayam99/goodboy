@@ -409,7 +409,9 @@ describe('the hold block', () => {
       suggestionId: SHIP,
     });
     expect(
-      view === undefined ? null : autoTreeWordOf({ view, rootTurn: null, isEnded: false }).state,
+      view === undefined
+        ? null
+        : autoTreeWordOf({ view, rootTurn: null, isEnded: false, isRunAsking: false }).state,
     ).toBe('asking');
   });
 

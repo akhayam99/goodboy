@@ -10,6 +10,7 @@ import type { PaneSide } from '../../pane/paneTree';
 import { PinnedPlaceGlyph } from './PinnedPlaceGlyph';
 import { SelectableRow } from '../SelectableRow';
 import { StatusMark } from '../StatusMark';
+import { SIDEBAR_TEXT_ROW_CLASS } from './sidebarRowClass';
 import type { StatusMarkSpec } from '../StatusMark/statusMarkSpec';
 
 type Props = {
@@ -54,7 +55,8 @@ export const PinnedRow = ({
 }: Props) => (
   <SelectableRow
     selected={isCurrent}
-    ariaCurrent={isCurrent ? 'true' : undefined}
+    selectedLook="place"
+    ariaCurrent={isCurrent ? 'page' : undefined}
     ariaLabel={ariaLabel}
     title={tooltip}
     tooltipSide="right"
@@ -74,13 +76,16 @@ export const PinnedRow = ({
       onSelect();
     }}
     onPointerDown={onDragStart}
-    className={cn(
-      'h-8 shrink-0 items-center gap-tight px-2 text-ui',
-      isOnStage && !isCurrent && 'bg-hover',
-    )}
+    className={cn(SIDEBAR_TEXT_ROW_CLASS, isOnStage && !isCurrent && 'bg-hover')}
   >
-    <StatusMark mark={mark} {...(markLabel !== undefined && { label: markLabel })} />
     <span className="min-w-0 flex-1 truncate">{title}</span>
     {place === null ? null : <PinnedPlaceGlyph place={place} />}
+    {mark.kind === 'empty' ? null : (
+      <StatusMark
+        mark={mark}
+        className="w-auto min-w-1.5 justify-end"
+        {...(markLabel !== undefined && { label: markLabel })}
+      />
+    )}
   </SelectableRow>
 );

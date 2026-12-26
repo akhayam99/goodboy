@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import type { Agent, SessionId, SessionProjectMount } from '@goodboy/types';
-import { Button } from '@goodboy/ui';
+import { FoldLine, StatusDot } from '@goodboy/ui';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { useConversationAsks } from '../../../../../store/hooks/useConversationAsks';
 import { classifyAgent } from '../../../agent-kind';
 import { isReadOnlyAgent } from '../../../isReadOnlyAgent';
 import { useWorktreeStatuses } from '../../../hooks/useWorktreeStatuses';
 import { dockBranchesOf } from '../dockBranchesOf';
+import { dockChangesSummaryOf } from '../dockChangesSummaryOf';
 import { AgentDockBranch } from './AgentDockBranch';
 
 type Props = {
@@ -14,11 +15,9 @@ type Props = {
   readonly agent: Agent;
 };
 
-const VISIBLE_BRANCHES = 3;
-
 export const AgentDockChanges = ({ sessionId, agent }: Props) => {
   const mounts = useAppStore((state) => state.sessionProjectMounts[sessionId] ?? EMPTY_ARRAY);
-  const [expandedFor, setExpandedFor] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
   const isLead = classifyAgent({ agent, override: null }) === 'auto';
   const isReadOnly = isReadOnlyAgent({ agent });
   const worked = useMemo((): ReadonlyArray<SessionProjectMount> => {
@@ -51,24 +50,22 @@ export const AgentDockChanges = ({ sessionId, agent }: Props) => {
   if (hasAsk || branches.length === 0) {
     return null;
   }
-  const branchKey = branches.map((branch) => branch.mountId).join('|');
-  const shown = expandedFor === branchKey ? branches : branches.slice(0, VISIBLE_BRANCHES);
-  const hiddenCount = branches.length - shown.length;
+  const rows = branches.map((branch) => (
+    <AgentDockBranch key={branch.mountId} sessionId={sessionId} branch={branch} />
+  ));
+  if (branches.length === 1) {
+    return rows;
+  }
+  const hasConflicts = branches.some((branch) => branch.kind === 'conflicts');
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      {shown.map((branch) => (
-        <AgentDockBranch key={branch.mountId} sessionId={sessionId} branch={branch} />
-      ))}
-      {hiddenCount > 0 ? (
-        <Button
-          variant="quiet"
-          size="sm"
-          className="justify-start"
-          onClick={() => setExpandedFor(branchKey)}
-        >
-          {`+${hiddenCount} more`}
-        </Button>
-      ) : null}
-    </div>
+    <FoldLine
+      glyph={<StatusDot tone={hasConflicts ? 'warning' : 'success'} size="sm" />}
+      isOpen={isOpen}
+      onSelect={() => setIsOpen((wasOpen) => !wasOpen)}
+      body={<div className="flex min-w-0 flex-col items-start gap-1">{rows}</div>}
+      dataAttributes={{ 'data-dock-line': 'changes-summary' }}
+    >
+      {dockChangesSummaryOf({ branches })}
+    </FoldLine>
   );
 };

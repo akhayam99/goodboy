@@ -190,7 +190,7 @@ To re-record, run `node scripts/lead-eval-dump.mjs <dir>`: it writes `<case>.sys
 
 Five rows come from the v4 job design: `crossing-sub` (a tester asks for an implementer and it runs as a sub), `crossing-handover` (a scribe asks for code and the Lead starts the handover with one field), `boundary-park` (a docs child that edits code is completed: the scope check names the code file for the implementer job, the scope action is a note and the code stays in the folder), `nearest-job` (13 names start their job, a misspelt or unknown name never refuses; it passes since the short delegate and carries no tag) and `tier` (a job and its sub run on their own tier by size).
 
-Twelve rows are the 0.63.0 release gate, each one a fact of the real 67 minute Lead run, in mock names. `git-cleanup` (one git delegation detaches worktrees and deletes branches, its grants cover its own commands, no `no_shell`), `deps-missing` (the implementer's brief tells it to install from the lockfile even when the task forbids installs, and its denies allow the install, no `command_denied`; the app's own install of a new mount is tested in `store.sqlite-auto-mount-project.test.ts`), `docker-off` (a service that is off ends completed with a note and no reroute hint), `second-area` (a second area is mounted by the app and a child never adds or forks a project), `drop-backend` (one agent, an `area-drop` action, MOUNTS lists the kept area only), `drop-step` (a settled step can be dropped from the plan), `no-duplicate-work` (turn 2 shows the finished step and its delegation), `language` (eight Italian turns carry a rule to answer in the user's language), `review-asks` (a review with three questions returns one evidenced verdict per question or "not checked"), `rename` (the MOUNTS line shows the new branch and a `branch-rename` action renames it), plus two rows that need more than the core: `outside-read` (`apps/desktop/src/store/runtime/auto/leadEvalOutsideRead.test.ts`, the real store and the real ports: a read outside the mounts and a git job's branch delete or `git -C` are denied, never marked allowed, with a fact line that says they were not run and to continue the agent, and a force push of an implementer is denied with its exact command and never silently) and `screen-scan` (`apps/desktop/src/features/auto/chat/leadEvalScreenScan.test.tsx`: no worktree id, home path or uuid in the sent work line or an agent row fact; `displayTextOf` in `features/auto/` is the one filter, it names a known worktree as "area on branch", cuts a home path to its last two parts and drops a uuid). `no-duplicate-work`, `deps-missing`, `outside-read` and `screen-scan` pass and carry no tag. The facts that need a live provider (the Lead's last line against `git log`, hooks, no app opened on the Mac) stay in the manual gate of the release.
+Twelve rows are the 0.63.0 release gate, each one a fact of the real 67 minute Lead run, in mock names. `git-cleanup` (one git delegation detaches worktrees and deletes branches, its grants cover its own commands, no `no_shell`), `deps-missing` (the implementer's brief tells it to install from the lockfile even when the task forbids installs, and its denies allow the install, no `command_denied`; the app's own install of a new mount is tested in `store.sqlite-auto-mount-project.test.ts`), `docker-off` (a service that is off ends completed with a note and no reroute hint), `second-area` (a second area is mounted by the app and a child never adds or forks a project), `drop-backend` (one agent, an `area-drop` action, MOUNTS lists the kept area only), `drop-step` (a settled step can be dropped from the plan), `no-duplicate-work` (turn 2 shows the finished step and its delegation), `language` (eight Italian turns carry a rule to answer in the user's language), `review-asks` (a review with three questions returns one evidenced verdict per question or "not checked"), `rename` (the MOUNTS line shows the new branch and a `branch-rename` action renames it), plus two rows that need more than the core: `outside-read` (`apps/desktop/src/store/runtime/auto/leadEvalOutsideRead.test.ts`, the real store and the real ports: a read outside the mounts and a git job's branch delete or `git -C` are denied, never marked allowed, with a fact line that says they were not run and to continue the agent, and a force push of an implementer is denied with its exact command and never silently) and `screen-scan` (`apps/desktop/src/features/auto/chat/leadEvalScreenScan.test.ts`: no worktree id, home path or uuid in the sent work line or an agent row fact; `displayTextOf` in `features/auto/` is the one filter, it names a known worktree as "area on branch", cuts a home path to its last two parts and drops a uuid). `no-duplicate-work`, `deps-missing`, `outside-read` and `screen-scan` pass and carry no tag. The facts that need a live provider (the Lead's last line against `git log`, hooks, no app opened on the Mac) stay in the manual gate of the release.
 
 A row that fails today carries `expectedToFailUntil`, the unit that fixes it: `'v3-uN'` for a v3 unit, `'v4-uN'` for a v4 build unit and `'v4-nN'` for a unit of the session review (several units join with `+`, as in `'v4-n4+v3-u7'`; the row passes only when all of them landed). `leadEvalStatusOf` reads the tag: a failing tagged row counts as green, and a tagged row that passes fails the suite with "remove its tag", so the unit that fixes a row has to untag it in the same commit. An untagged row that fails is a plain failure. The matrix test prints one metrics line per run: refusals outside the safety class (the codes v3 deletes, in `leadEvalSafetyClass.ts`, plus a readable block refused as `spec_invalid`), turns to the first started agent, handoffs on the coupled job (the smallest crew that holds every capability the job needs, minus one) and re-asks of a decided fact (1 while the Lead turn has no DECIDED section).
 
@@ -267,6 +267,52 @@ an effect: the page, the store, an open popover or a write at the database bound
 An id that cannot reach its context sits in the exemption list of that file with its
 reason, and the list can only get shorter. Review and activity keys run on a seeded
 world of the same app (`bootWorld`).
+
+## The app is pressed in a real browser
+
+`pnpm e2e` (`apps/desktop/e2e/`, Playwright) builds the public demo, serves it on
+port 5381 and presses it in the Chrome of the machine, headless, with two
+workers. It downloads no browser. A server that already listens on 5381 is
+reused as it is, so stop yours after a change in `src`, or run
+`pnpm --filter @goodboy/desktop run build:e2e` again. `GOODBOY_E2E_URL` presses another
+server, such as a dev server or the published demo. `pnpm e2e places` runs one
+file and `pnpm e2e --grep Linear` one test. Traces and pictures of a failed test go to `e2e-results/`,
+outside `apps/desktop`: a dev server that sees them reloads the page.
+
+- **The demo walk** (`e2e/demo/walk.spec.ts`) plays the whole demo four times:
+  1440x900 by mouse and by keyboard, 1000x628 in light, and with reduced motion. It
+  reads its steps from `demoChapters.ts` (`e2e/support/loadDemoSteps.ts`), so a new
+  step is walked with no change to the test. A step fails with its id when it has
+  no number and no instruction in the dock, when its control is covered, disabled, moving
+  or off the screen, when the bold word of its instruction is not the control in the
+  outline, when its control does not have the focus (Tab reaches the first one), or when
+  the next number takes longer than its `limitMs`.
+  `e2e/demo/moves.spec.ts` goes Back, refreshes and changes the theme.
+- **The core flows** (`e2e/flows/`) are short tests over the mock scenes, in the
+  words of a person.
+- Every test also fails on a console error, an uncaught error, a request that
+  fails and a request to another site (`e2e/support/watchProblems.ts`).
+
+To add a flow:
+
+1. Pick a scene that runs what you press. `&director=1` (`isPlayed` of
+   `openScene`) installs the demo's own answers, and the `story-*` scenes play a
+   whole run. A scene with no answers behind it raises console errors.
+2. Find controls by role and visible name. No class, no test id, no picture as
+   an assertion: a test fails when a person can't do the thing any more, not
+   when a box moves.
+3. Wait on what the page shows, never on a time. `expect` waits by itself. A
+   step of the setup is ready when its title has the focus.
+4. End on what the person gets: the plan, the comment, the pushed branch.
+
+There are no retries: a test that fails now and then is a defect of the app or
+of the test, and both get fixed. `browser-tests.yml` runs the walk and the rest as two
+jobs on a pull request that touches the app, and keeps the trace of a failure
+for seven days. Every night it also runs all of it in WebKit, the engine of the
+real app on macOS, and opens one issue labeled `e2e` when something fails.
+
+A quit of the app, a real provider and the native windows are out of its
+reach: they have no scene.
 
 ## Scenes
 

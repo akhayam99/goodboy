@@ -108,7 +108,7 @@ export const ProjectGroups = ({
             headingLevel={2}
             meta={<GroupCount count={groups.starred.length} />}
             hint="Agents and pickers list these first."
-            className="col-span-full px-2"
+            className="col-span-full"
           />
           <ul className="col-span-full grid grid-cols-subgrid gap-y-1">
             {groups.starred.map(row)}
@@ -125,7 +125,7 @@ export const ProjectGroups = ({
               label="Other projects"
               headingLevel={2}
               meta={<GroupCount count={groups.all.length} />}
-              className="col-span-full px-2"
+              className="col-span-full"
             />
           ) : null}
           <ul className="col-span-full grid grid-cols-subgrid gap-y-1">{visibleAll.map(row)}</ul>

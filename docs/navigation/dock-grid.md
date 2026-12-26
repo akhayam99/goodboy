@@ -266,7 +266,7 @@ none: its tabs are the head's.
   `moveShellPanel` places it; nothing happens once the window left the session the drag started in.
   A click under the 4px threshold stays a click. `dropRailTool.test.ts` and `railDrag.test.tsx`
   cover it, with the `dock-chrome-bottom-terminal` scene.
-- **Cards as a source.** A branch tile on the Overview drags into the grid like a tab (`useDetailSource` from `@goodboy/ui`,
+- **Cards as a source.** A branch row on the Overview drags into the grid like a tab (`useDetailSource` from `@goodboy/ui`,
   `DockIntakeHost` in `DrawerColumn`). The key is not in the layout yet, so every zone and the foot
   zones run with `isIncoming` and `dockIncomingMove` builds the layout: no swap, a tab joins the cell
   without removing anything, the foot takes one new cell. A tool that is already open becomes one

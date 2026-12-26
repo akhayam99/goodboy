@@ -1,6 +1,7 @@
 {
   "action:browserTab.pin": "one spoken command pins or unpins the tab the menu row acts on",
   "action:exploreFile.ask": "asking about a file is a message to the agent that names the file",
+  "action:project.worktrees": "the worktrees of every project are in the Storage section of settings",
   "action:pullRequest.askAgain": "it opens the reviewers, where Ask again is beside each person",
   "action:taskList.manageTools": "the tools list is a page; place.open opens Connections",
   "destination:terminal": "the terminal is a dock tool; dock.open shows it",

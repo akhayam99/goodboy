@@ -24,8 +24,8 @@ vi.mock('../../hooks/useDiffNotes', () => ({
   useDiffNotes: () => ({ threads: [], allowFileLevel: false }),
 }));
 
-vi.mock('./ChangesScopePill', () => ({
-  ChangesScopePill: () => null,
+vi.mock('../../hooks/useChangesPlace', () => ({
+  useChangesPlace: () => ({ project: '', branches: [] }),
 }));
 
 vi.mock('../DiffViewSelector', () => ({

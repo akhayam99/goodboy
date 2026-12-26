@@ -80,7 +80,7 @@ Catch up in one place. Each notice, from a pull request opened to a session near
 - A notice ends by itself when its cause is gone. That covers a retry that outlived the app, a resume its agent finished, a replaced summary notice and an archived session.
 - A push, a branch clean-up, a sign-in or a budget error stays until you retry it or read it. Mark as unread brings any row back.
 - On the first run after the update, errors and warnings older than two weeks are read. They stay under **All**.
-- **Open all notifications** at the foot of the list opens the Notifications page. Esc, Back or any other destination leaves it.
+- **Open all notifications** at the foot of the list opens the Notifications page, with **All**, **Unread** and **Needs action** as one switch. Esc, Back or any other destination leaves it.
 - With more than one workspace the bell has **This workspace** and **All workspaces**, and the second shows how many sessions need you in the other workspaces.
 
 #### Open the item

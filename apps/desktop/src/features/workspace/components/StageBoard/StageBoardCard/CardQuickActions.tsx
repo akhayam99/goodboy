@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { CardAction, CardActionSlot } from '@goodboy/ui';
+import { CardAction, CardActionSlot, cn } from '@goodboy/ui';
 import type { Session, SessionId } from '@goodboy/types';
 import { RestoreCardAction } from './RestoreCardAction';
 import type { DynamicAction } from './useDynamicActions';
@@ -26,7 +26,7 @@ export const CardQuickActions = ({
   <span
     onMouseEnter={onPointerEnter}
     onMouseLeave={onPointerLeave}
-    className="flex shrink-0 items-center gap-1 self-start"
+    className={cn('flex shrink-0 items-center gap-1', !isArchived && 'self-start')}
   >
     <CardActionSlot label="Session quick actions">
       {!isArchived && action !== null && (

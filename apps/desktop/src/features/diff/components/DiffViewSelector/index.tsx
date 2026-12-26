@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
@@ -20,10 +20,14 @@ import { NAMES } from '../../../../shared/utils/names';
 import { formatAdaptiveAge } from '../../../../shared/utils/time/formatAdaptiveAge';
 
 import { useNow } from '../../../../shared/hooks/useNow';
+import type { ChangesPlace } from '../../hooks/useChangesPlace';
 import { branchCommitsLabel } from '../../lib/branchCommitsLabel';
+import { baseWordOf } from './baseWordOf';
 import { CommitListCap } from './CommitListCap';
+import { diffViewSectionsOf, type PickableRow } from './diffViewSectionsOf';
 
 type Props = {
+  readonly place?: ChangesPlace;
   readonly view: DiffView;
   readonly onChange: (next: DiffView) => void;
   readonly commits: ReadonlyArray<BranchCommit>;
@@ -31,26 +35,6 @@ type Props = {
   readonly baseBranch?: string | null;
   readonly loading?: boolean;
   readonly commitTotal?: number | null;
-};
-
-type OptionRow = {
-  readonly kind: 'option';
-  readonly view: DiffView;
-  readonly label: string;
-  readonly commit?: BranchCommit;
-};
-
-type PlaceholderRow = {
-  readonly kind: 'placeholder';
-  readonly label: string;
-};
-
-type SectionRow = OptionRow | PlaceholderRow;
-
-type Section = {
-  readonly label: string;
-  readonly hint?: string;
-  readonly rows: ReadonlyArray<SectionRow>;
 };
 
 type ViewLabelParams = {
@@ -70,9 +54,11 @@ type NextFocusIndexParams = {
   readonly optionCount: number;
 };
 
-type SelectViewParams = {
-  readonly next: DiffView;
+type PickRowParams = {
+  readonly row: PickableRow;
 };
+
+const NO_PLACE: ChangesPlace = { project: '', branches: [] };
 
 const SCOPE_LABEL: Record<'working' | 'unstaged' | 'staged' | 'all', string> = {
   working: 'Working tree',
@@ -80,8 +66,6 @@ const SCOPE_LABEL: Record<'working' | 'unstaged' | 'staged' | 'all', string> = {
   staged: 'Staged only',
   all: 'Working tree',
 };
-
-const baseWord = (baseBranch: string | null): string => baseBranch ?? 'its base branch';
 
 const viewLabel = ({ view, commits, baseBranch }: ViewLabelParams): string => {
   if (view.kind === 'working') {
@@ -97,7 +81,7 @@ const viewLabel = ({ view, commits, baseBranch }: ViewLabelParams): string => {
     return `Commit ${view.sha.slice(0, 7)}`;
   }
 
-  return `Compared with ${baseWord(baseBranch)}`;
+  return `Compared with ${baseWordOf({ baseBranch })}`;
 };
 
 const viewEquals = ({ left, right }: ViewEqualsParams): boolean => {
@@ -130,6 +114,7 @@ const nextFocusIndex = ({ currentIndex, direction, optionCount }: NextFocusIndex
 };
 
 export const DiffViewSelector = ({
+  place = NO_PLACE,
   view,
   onChange,
   commits,
@@ -148,115 +133,12 @@ export const DiffViewSelector = ({
   const [query, setQuery] = useState('');
   const [focusIndex, setFocusIndex] = useState(-1);
   const searchRef = useRef<HTMLInputElement>(null);
-  const localCommits = useMemo(() => commits.filter((commit) => !commit.pushed), [commits]);
-  const pushedCommits = useMemo(() => commits.filter((commit) => commit.pushed), [commits]);
-
-  const filterMatch = useCallback(
-    (commit: BranchCommit) => {
-      const normalizedQuery = query.trim().toLowerCase();
-      if (normalizedQuery.length === 0) {
-        return true;
-      }
-
-      return (
-        commit.shortSha.toLowerCase().includes(normalizedQuery) ||
-        commit.subject.toLowerCase().includes(normalizedQuery)
-      );
-    },
-    [query],
-  );
-
   const hasQuery = query.trim().length > 0;
 
-  const sections = useMemo<ReadonlyArray<Section>>(() => {
-    const filteredLocalCommits = localCommits.filter(filterMatch);
-    const filteredPushedCommits = pushedCommits.filter(filterMatch);
-    const commitRows = ({
-      matches,
-    }: {
-      readonly matches: ReadonlyArray<BranchCommit>;
-    }): ReadonlyArray<SectionRow> =>
-      matches.map((commit) => ({
-        kind: 'option',
-        view: { kind: 'commit', sha: commit.sha },
-        label: commit.subject,
-        commit,
-      }));
-
-    const commitSections: Section[] = [];
-    if (hasQuery) {
-      if (filteredLocalCommits.length > 0) {
-        commitSections.push({
-          label: 'ready to push',
-          rows: commitRows({ matches: filteredLocalCommits }),
-        });
-      }
-      if (filteredPushedCommits.length > 0) {
-        commitSections.push({
-          label: 'on origin',
-          rows: commitRows({ matches: filteredPushedCommits }),
-        });
-      }
-    } else {
-      commitSections.push({
-        label: 'ready to push',
-        rows:
-          localCommits.length === 0
-            ? [{ kind: 'placeholder', label: 'nothing to push' }]
-            : commitRows({ matches: localCommits }),
-      });
-      commitSections.push({
-        label: 'on origin',
-        rows:
-          pushedCommits.length === 0
-            ? [
-                {
-                  kind: 'placeholder',
-                  label:
-                    status != null && status.upstream == null
-                      ? 'branch not pushed yet'
-                      : 'no commits pushed yet',
-                },
-              ]
-            : commitRows({ matches: pushedCommits }),
-      });
-    }
-
-    return [
-      {
-        label: 'branch',
-        hint: `everything this branch changes vs ${baseWord(baseBranch)}, uncommitted edits included`,
-        rows: [
-          {
-            kind: 'option',
-            view: { kind: 'branch' },
-            label: `branch vs ${baseWord(baseBranch)}`,
-          },
-        ],
-      },
-      {
-        label: 'currently editing',
-        rows: [
-          {
-            kind: 'option',
-            view: { kind: 'working', scope: 'all' },
-            label: 'working tree',
-          },
-          {
-            kind: 'option',
-            view: { kind: 'working', scope: 'staged' },
-            label: 'staged only',
-          },
-          {
-            kind: 'option',
-            view: { kind: 'working', scope: 'unstaged' },
-            label: 'unstaged only',
-          },
-        ],
-      },
-      ...commitSections,
-    ];
-  }, [baseBranch, filterMatch, hasQuery, localCommits, pushedCommits, status?.upstream]);
+  const sections = useMemo(
+    () => diffViewSectionsOf({ commits, query, baseBranch, status, branches: place.branches }),
+    [baseBranch, commits, place.branches, query, status],
+  );
 
   const hasCommitMatch = useMemo(
     () =>
@@ -269,7 +151,7 @@ export const DiffViewSelector = ({
   const options = useMemo(
     () =>
       sections.flatMap((section) =>
-        section.rows.filter((row): row is OptionRow => row.kind === 'option'),
+        section.rows.filter((row): row is PickableRow => row.kind !== 'placeholder'),
       ),
     [sections],
   );
@@ -285,9 +167,13 @@ export const DiffViewSelector = ({
     return () => window.clearTimeout(focusTimer);
   }, [open]);
 
-  const selectView = ({ next }: SelectViewParams) => {
-    onChange(next);
+  const pickRow = ({ row }: PickRowParams) => {
     close();
+    if (row.kind === 'branch') {
+      row.onSelect();
+      return;
+    }
+    onChange(row.view);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -311,7 +197,7 @@ export const DiffViewSelector = ({
       event.preventDefault();
       const focusedOption = options[focusIndex];
       if (focusedOption != null) {
-        selectView({ next: focusedOption.view });
+        pickRow({ row: focusedOption });
       }
       return;
     }
@@ -337,7 +223,11 @@ export const DiffViewSelector = ({
       className="flex flex-col bg-subtle"
       bodyClassName="max-h-[400px]"
       trigger={
-        <Tooltip content="Change diff view" isSuppressed={open} anchorClassName="min-w-0">
+        <Tooltip
+          content={place.branches.length > 0 ? 'Change branch or diff view' : 'Change diff view'}
+          isSuppressed={open}
+          anchorClassName="min-w-0"
+        >
           <button
             type="button"
             onClick={toggle}
@@ -348,7 +238,10 @@ export const DiffViewSelector = ({
               FOCUS_RING,
             )}
           >
-            <span className="truncate">{label}</span>
+            {place.project === '' ? null : (
+              <span className="min-w-0 truncate text-foreground">{`${place.project} `}</span>
+            )}
+            <span className="shrink-0">{label}</span>
             {loading ? (
               <span className="text-faint-foreground">…</span>
             ) : countLabel === null ? null : (
@@ -394,7 +287,10 @@ export const DiffViewSelector = ({
 
                 optionIndex += 1;
                 const currentOptionIndex = optionIndex;
-                const isActive = viewEquals({ left: view, right: row.view });
+                const isActive =
+                  row.kind === 'branch'
+                    ? row.isCurrent
+                    : viewEquals({ left: view, right: row.view });
                 const isFocused = currentOptionIndex === focusIndex;
                 return (
                   <div
@@ -404,7 +300,7 @@ export const DiffViewSelector = ({
                     <SelectableRow
                       selected={isActive}
                       isPressed={isActive}
-                      onClick={() => selectView({ next: row.view })}
+                      onClick={() => pickRow({ row })}
                       className={cn(
                         'items-center gap-2 px-2 py-2 text-meta text-foreground',
                         isFocused && !isActive && 'bg-hover',
@@ -419,7 +315,7 @@ export const DiffViewSelector = ({
                             : 'bg-transparent ring-transparent',
                         )}
                       />
-                      {row.commit != null ? (
+                      {row.kind === 'option' && row.commit != null ? (
                         <>
                           <span className="shrink-0 font-mono text-meta text-muted-foreground">
                             {row.commit.shortSha}

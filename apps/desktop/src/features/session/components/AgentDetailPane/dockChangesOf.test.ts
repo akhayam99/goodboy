@@ -47,23 +47,26 @@ describe('dockChangesOf', () => {
 
   it('counts the commits ahead of a clean branch', () => {
     expect(dockChangesOf({ status: statusOf({ ahead: 10 }) })).toEqual({
+      kind: 'commits',
+      count: 10,
       sentence: '10 commits',
-      hasConflicts: false,
     });
     expect(dockChangesOf({ status: statusOf({ ahead: 1 }) })?.sentence).toBe('1 commit');
   });
 
   it('counts changed files before commits', () => {
     expect(dockChangesOf({ status: statusOf({ changed: 2, ahead: 10 }) })).toEqual({
+      kind: 'files',
+      count: 2,
       sentence: '2 files changed',
-      hasConflicts: false,
     });
   });
 
   it('counts conflicts before files and commits', () => {
     expect(dockChangesOf({ status: statusOf({ unmerged: 2, changed: 5, ahead: 3 }) })).toEqual({
+      kind: 'conflicts',
+      count: 2,
       sentence: '2 conflicts',
-      hasConflicts: true,
     });
   });
 

@@ -5,7 +5,6 @@ import { useActionControls } from '../../../../actions/useActionControls';
 import type { MountActionTarget } from '../../../../actions/types';
 import { useMountRemoteHostKind } from '../../../../worktree/useMountRemoteHostKind';
 import type { RemoteBranchState } from '../../../../worktree/worktree';
-import { ClosedWorktreeNotice } from '../ClosedWorktreeNotice';
 import { ForeignCommitsNotice } from '../ProjectMountRows/ForeignCommitsNotice';
 import { MountActionFailureNotice } from '../ProjectMountRows/MountActionFailureNotice';
 import { MountBranchDecision } from '../ProjectMountRows/MountBranchDecision';
@@ -52,9 +51,6 @@ export const MountNotices = ({
 
   return (
     <>
-      {row.isAttached ? null : (
-        <ClosedWorktreeNotice sessionId={sessionId} row={row} controls={controls} />
-      )}
       {controls.failure === null ? null : (
         <MountActionFailureNotice projectName={row.projectName} controls={controls} />
       )}

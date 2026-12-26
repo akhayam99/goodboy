@@ -5,15 +5,20 @@ import { SHORTCUTS } from '../../../../shared/keyboard/registry';
 type Params = {
   readonly popoverOpen: boolean;
   readonly onEscape?: () => boolean;
+  readonly onDecisionKey?: (event: ReactKeyboardEvent<HTMLTextAreaElement>) => boolean;
 };
 
 export const composerKeyDown =
-  ({ popoverOpen, onEscape }: Params) =>
+  ({ popoverOpen, onEscape, onDecisionKey }: Params) =>
   (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (
       popoverOpen &&
       (event.key === 'ArrowUp' || event.key === 'ArrowDown' || event.key === 'Tab')
     ) {
+      event.preventDefault();
+      return;
+    }
+    if (!popoverOpen && onDecisionKey?.(event) === true) {
       event.preventDefault();
       return;
     }

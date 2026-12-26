@@ -26,11 +26,13 @@ import { WorkspaceTileGlyph } from './WorkspaceTileGlyph';
 import { workspaceMarkOf } from './workspaceMarkOf';
 
 type Props = {
+  readonly isCurrent: boolean;
+  readonly isStandIn: boolean;
   readonly onOpenHome: () => void;
   readonly onOpenImpact: () => void;
 };
 
-export const WorkspaceIdentityRow = ({ onOpenHome, onOpenImpact }: Props) => {
+export const WorkspaceIdentityRow = ({ isCurrent, isStandIn, onOpenHome, onOpenImpact }: Props) => {
   const currentWorkspace = useCurrentWorkspace();
   const subtitle = useAppStore((state) =>
     folderCountLabel({ projects: state.projects, workspaceId: currentWorkspace?.id ?? null }),
@@ -80,6 +82,9 @@ export const WorkspaceIdentityRow = ({ onOpenHome, onOpenImpact }: Props) => {
             hasPopup="dialog"
             isExpanded={dropdown.open}
             isBusy={switchingToName !== null}
+            isCurrent={isCurrent}
+            isStandIn={isStandIn}
+            canReselect
             onSelect={dropdown.toggle}
           />
         }

@@ -19,6 +19,7 @@ export type HintTrack = {
   readonly chapterId: string;
   readonly settledIds: ReadonlyArray<string>;
   readonly isGuarding: boolean;
+  readonly isFocusing: boolean;
 };
 
 export type HintReportParams = {
@@ -34,7 +35,6 @@ type AnchorState = {
   readonly isClicked: boolean;
   readonly isPressed: boolean;
   readonly isRecovering: boolean;
-  readonly isChaining: boolean;
 };
 
 type Hold = {
@@ -45,7 +45,6 @@ type Hold = {
 
 export type OffscreenHint = {
   readonly hintId: string;
-  readonly copy: string;
 };
 
 export type HintReveal = {
@@ -64,6 +63,7 @@ export type DemoHints = Steps & {
   readonly nextBeatIndex: number | undefined;
   readonly reveal: HintReveal | undefined;
   readonly working: string | undefined;
+  readonly isStuck: boolean;
   readonly isHidden: boolean;
   readonly isDismissed: boolean;
   readonly isRecovering: boolean;
@@ -76,12 +76,7 @@ export type DemoHints = Steps & {
   readonly restart: () => void;
 };
 
-type Warning = {
-  readonly hintId: string;
-};
-
 const HOLD_WAIT_MS = 20000;
-const WARNING_MS = 2400;
 
 export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints => {
   const {
@@ -98,7 +93,9 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
   const [actingId, setActingId] = useState<string | null>(null);
   const [dismissedIds, setDismissedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [pulse, setPulse] = useState(0);
-  const [warning, setWarning] = useState<Warning | null>(null);
+  const [workingIndex, setWorkingIndex] = useState<number | null>(null);
+  const [stuckId, setStuckId] = useState<string | null>(null);
+  const [hasPressed, setHasPressed] = useState(false);
 
   const { hints } = chapter;
   const steps = stepsOf({ chapter, progress });
@@ -134,8 +131,9 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
       chapterId: chapter.id,
       settledIds: settledKey.length > 0 ? settledKey.split(' ').filter((id) => ids.has(id)) : [],
       isGuarding: isEnabled,
+      isFocusing: hasPressed && isEnabled,
     };
-  }, [hints, chapter.id, settledKey, isEnabled]);
+  }, [hints, chapter.id, settledKey, isEnabled, hasPressed]);
 
   useEffect(() => {
     if (hold === null) {
@@ -162,16 +160,17 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     return () => window.clearTimeout(timer);
   }, [hold, hints]);
 
+  const runningId = actingId !== null && actingId === activeHint?.id ? actingId : null;
+  const limitMs = activeHint?.limitMs ?? 0;
+
   useEffect(() => {
-    if (warning === null) {
+    setStuckId(null);
+    if (runningId === null) {
       return;
     }
-    const timer = window.setTimeout(
-      () => setWarning((previous) => (previous === warning ? null : previous)),
-      WARNING_MS,
-    );
+    const timer = window.setTimeout(() => setStuckId(runningId), limitMs);
     return () => window.clearTimeout(timer);
-  }, [warning]);
+  }, [runningId, limitMs]);
 
   const onHintReport = useCallback(
     ({ report }: HintReportParams) => {
@@ -190,7 +189,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
           return new Set([...previous].filter((id) => id !== blockedId));
         });
         setPulse((previous) => previous + 1);
-        setWarning({ hintId: blockedId });
         return;
       }
       if (report.type === 'tried') {
@@ -206,10 +204,12 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
         return;
       }
       anchorIdRef.current = report.hintId;
+      setWorkingIndex(report.workingIndex ?? null);
       if (report.hintId !== null && report.hintId === activeIdRef.current) {
         setHold((previous) => (previous?.phase === 'wait' ? null : previous));
         if (report.isClicked === true) {
           setActingId(report.hintId);
+          setHasPressed(true);
           setHold(null);
         }
       }
@@ -221,7 +221,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
         isClicked: report.isClicked === true,
         isPressed: report.isPressed === true,
         isRecovering: report.isRecovering === true,
-        isChaining: report.isChaining === true,
       });
     },
     [hints, chapter.id, markTried],
@@ -243,7 +242,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     setAnchor(null);
   }, [beatIndex, chapter.id]);
 
-  const acting = actingId !== null && actingId === activeHint?.id ? activeHint : undefined;
+  const acting = runningId === null ? undefined : activeHint;
 
   const current = anchor !== null && anchor.chapterId === chapter.id ? anchor : null;
   const isActive = current !== null && current.hintId === activeHint?.id;
@@ -251,9 +250,10 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
   const isOpen = activeHint !== undefined && isActive && isEnabled && !isDismissed && !isFrameHeld;
   const recovery = isActive && current.isRecovering ? activeHint?.recovery : undefined;
 
-  const chainCopy = current?.isChaining === true ? activeHint?.chain?.copy : undefined;
   const working =
-    acting === undefined ? undefined : (chainCopy ?? acting.progressCopy ?? acting.progress);
+    acting === undefined || workingIndex === null
+      ? undefined
+      : acting.working?.[workingIndex]?.text;
 
   const coach = useMemo((): CoachMark | undefined => {
     if (!isOpen || activeHint === undefined || current === null || current.rect === null) {
@@ -264,19 +264,17 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     }
     return {
       hintId: activeHint.id,
-      copy: recovery?.copy ?? chainCopy ?? acting?.progressCopy ?? activeHint.copy,
       rect: current.rect,
       pulse,
-      isWarning: warning?.hintId === activeHint.id,
     };
-  }, [isOpen, activeHint, acting, recovery, current, pulse, warning, chainCopy]);
+  }, [isOpen, activeHint, current, pulse]);
 
   const offscreen = useMemo((): OffscreenHint | undefined => {
     if (!isOpen || activeHint === undefined || current === null || !current.isOffscreen) {
       return undefined;
     }
-    return { hintId: activeHint.id, copy: recovery?.copy ?? activeHint.copy };
-  }, [isOpen, activeHint, recovery, current]);
+    return { hintId: activeHint.id };
+  }, [isOpen, activeHint, current]);
 
   const hide = useCallback(() => setEnabled({ isEnabled: false }), [setEnabled]);
 
@@ -306,7 +304,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     setHold(null);
     setActingId(null);
     setDismissedIds(new Set());
-    setWarning(null);
+    setWorkingIndex(null);
   }, [resetProgress, chapter.id]);
 
   const restart = useCallback(() => {
@@ -315,7 +313,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     setHold(null);
     setActingId(null);
     setDismissedIds(new Set());
-    setWarning(null);
+    setWorkingIndex(null);
   }, [resetAllProgress]);
 
   return {
@@ -330,6 +328,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     nextBeatIndex,
     reveal,
     working,
+    isStuck: runningId !== null && stuckId === runningId,
     isHidden: !isEnabled,
     isDismissed,
     isRecovering: recovery !== undefined,

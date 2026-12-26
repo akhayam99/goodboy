@@ -2,7 +2,7 @@
 
 > **Read this when** you change what a Lead may do alone: the five levels of
 > initiative, the rows each level presets, how admission reads them, an ask and
-> its answer by id, or the action bar in the dock. **Not for** the publish step
+> its answer by id, or the ask cards in the chat. **Not for** the publish step
 > that enforces the push, force push and pull request rows
 > ([publish.md](publish.md)) or the launch guard that enforces the dependency
 > and protected file rows ([launch-guard.md](launch-guard.md)).
@@ -334,9 +334,10 @@ the grant and deletes nothing.
 
 ## Action bar asks
 
-`AutoDock` draws the first pull request, dependency or protected file ask
-(`chat/askBarOf.ts`) in `AutoDockAsk`, after the plan and the next step: one
-state, one primary, one quiet answer, and "+N more".
+Each pull request, dependency, protected file or branch delete ask is a card of its own in
+the chat (`askBarsOf` in `chat/askBarOf.ts`, `LeadGrant`), with one primary and one quiet
+answer. A pull request and a branch delete take no key
+([chat.md](chat.md#decisions)).
 
 | Ask                  | Labels                                          |
 | -------------------- | ----------------------------------------------- |
@@ -344,11 +345,11 @@ state, one primary, one quiet answer, and "+N more".
 | Dependency, file     | Allow the named package or file / Do it without |
 | Remote branch delete | Delete the named branch / Keep it               |
 
-A push or force push is never drawn in the dock: it is answered on its row in
+A push or force push is answered on its row in
 the chat (`PublishPushAsk`, `data-push-ask`). When that row is out of the
-transcript's view, a "Force push waiting" or "Push waiting" pill points at it
-(`ChatView/useOffscreenPushAsk`, `PushWaitingPill`). The pill looks only inside
-this Lead's own transcript, so another Lead's push never shows here.
+transcript's view, the line over the box says **A push waits for you** or **A force
+push waits for you** ([chat.md](chat.md#the-line-over-the-box)). Each chat has its own
+desk, so another Lead's push never shows here.
 
 - The answer goes through `answerAsk` by ask id
   (`chat/hooks/useAnswerAsk/index.ts`), so a second answer to the same ask is

@@ -343,7 +343,7 @@ the pointer is over an inner link or button, and the overlay button that opens
 the row takes the ring. A row that opens nothing carries none of it, and no
 pseudo-element stands in for the layer. The Files tree rows of a
 diff (`ChangeTree`) take the shared string; a Board card washes
-whole through `sessionCardShell` and its title button shows the pointer.
+whole through `boardCardShell` and its title button shows the pointer.
 `row-interactive-is-shared.test.ts` holds the listed rows to the shared string.
 
 A tree indents by one step. `treeIndentPx({ depth })` (12px a level on an 8px base) is the only source: the Changes tree and the All files tree set their row padding with it, so a user moving between them sees the same indent. Arrow keys in the Changes and Files trees are one pure function, `treeKeyMove` in `shared/utils`: Down and Up move a row, Right opens a branch and then enters its first child, Left closes an open branch and then goes to the parent, Enter and Space act on the row, Home and End jump. Each tree maps its rows to that shape and its result back to its own action. `hand-indent.test.ts` counts a `pl-5`, `pl-7` or `pl-9` and an inline `paddingLeft` that does not come from `treeIndentPx`.
@@ -360,7 +360,7 @@ each case.
 
 ## Session row, hover card and switcher
 
-A session row in Sessions is one line led by one `StatusMark` (the full row is
+A session row in Sessions is one line that ends in one `StatusMark` (the full row is
 below). It has no second line, no `ToneBar`, no age and no cost.
 `sessionNodeOf` picks the node (kind, tone, words, unread) from the stage and,
 under needs you, from the winning reason, and every surface that says why a
@@ -529,10 +529,10 @@ sessions`; the first `Tab` still selects the previous session wherever it sits.
 `ShellRail` and `ShellRailItem` draw the shell's left column. In the `sidebar` form
 (the one the app uses) an item is a 32px row: a 16px icon, its name in `text-ui`
 and one mark at the end. `SidebarSection` heads a group with an `Eyebrow`, and
-`PinnedRow` draws a pinned session as its `StatusMark` and a truncated title; a session on the stage takes the soft fill and a position glyph (`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it beside and a drag lifts it into the stage. The
-current place takes `aria-current="page"` and the selected row, a tool that is
-open takes `aria-pressed` and the same row, and the lit icon takes the caller's
-tone. An item carries at most one mark at its end: a count, a warning
+`PinnedRow` draws a session as a truncated title with its `StatusMark` at the right end; a session on the stage takes the soft fill and a position glyph (`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it beside and a drag lifts it into the stage. The
+current place takes `aria-current="page"` and the light pill (`place-pill`), the one
+row of the column that does, with its icon in the pill's ink. A tool that is
+open takes `aria-pressed`, the selected row and the caller's icon tone. An item carries at most one mark at its end: a count, a warning
 `CountBadge` for what needs you, the quiet `unread` dot, or a download percent. The
 mark's words join the item's name (`Board, 3 need you`). The sidebar is 232px
 wide at every window; its rows keep their name in the row and show a tooltip with

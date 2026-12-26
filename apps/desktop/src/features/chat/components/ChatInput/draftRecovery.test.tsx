@@ -149,7 +149,7 @@ describe('the session composer when a send is refused', () => {
 
     await waitFor(() => expect(sent).toHaveBeenCalledTimes(1));
     const { row, status } = await heldRow();
-    expect(status).toBe('Not delivered');
+    expect(status).toBe(`Not delivered. ${LIMIT}`);
     expect(row.getAttribute('data-status')).toBe('notDelivered');
     expect(within(row).getByText(DRAFT).textContent).toBe(DRAFT);
     expect(box.value).toBe('');
@@ -171,12 +171,12 @@ describe('the session composer when a send is refused', () => {
     await waitFor(() => expect(screen.queryByTestId('queued-message-row')).toBeNull());
   });
 
-  it('puts the held message back in the box when its row is clicked', async () => {
+  it('puts the held message back in the box on Edit', async () => {
     const { box } = await mountIdleChild({ sendTurn: async () => BLOCKED });
     await clickSend();
     const { row } = await heldRow();
 
-    fireEvent.click(within(row).getByText(DRAFT));
+    fireEvent.click(within(row).getByRole('button', { name: 'Edit' }));
 
     await waitFor(() => expect(box.value).toBe(DRAFT));
     expect(screen.queryByTestId('queued-message-row')).toBeNull();
@@ -190,9 +190,10 @@ describe('the session composer when a send is refused', () => {
     await waitFor(() => expect(box.value).toBe('and check notify-relay too'));
     const { row } = await heldRow();
 
-    fireEvent.click(within(row).getByText(DRAFT));
+    const edit = within(row).getByRole('button', { name: 'Edit' });
+    expect(edit.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(edit);
 
-    expect(within(row).getByText(DRAFT).closest('button')?.disabled).toBe(true);
     expect(box.value).toBe('and check notify-relay too');
     screen.getByTestId('queued-message-row');
   });
@@ -207,7 +208,7 @@ describe('the session composer when a send is refused', () => {
     await findBox();
 
     const { status } = await heldRow();
-    expect(status).toBe('Not delivered');
+    expect(status).toBe(`Not delivered. ${LIMIT}`);
   });
 
   it('does not overwrite what was typed while the send was pending', async () => {
@@ -256,7 +257,7 @@ describe('the session composer when a send is refused', () => {
       'provider refused the turn',
     );
     const { row, status } = await heldRow();
-    expect(status).toBe('Not delivered');
+    expect(status).toBe('Not delivered. provider refused the turn');
     expect(within(row).getByRole('button', { name: 'Retry' }).hasAttribute('disabled')).toBe(false);
   });
 });

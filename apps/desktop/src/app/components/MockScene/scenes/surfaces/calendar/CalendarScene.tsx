@@ -133,7 +133,7 @@ export const CalendarScene = ({
 
   return (
     <div
-      className="flex h-screen overflow-hidden bg-background text-foreground"
+      className="flex h-screen overflow-hidden text-foreground"
       style={width === undefined ? undefined : { width }}
     >
       <AppFrame view="calendar" hasPane={isDockOpen} />

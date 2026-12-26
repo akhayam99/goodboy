@@ -25,7 +25,6 @@ One ladder of control heights runs through every register: **24** (`xs`),
 | `Meter`                              | `xs` 4 track, `sm` 6 track; the fill is a tone, default `primary`                                            | A bar that draws a number. It is `role="meter"` with a required label, a value and a max, so the caption never carries the only reading. The track is `METER_TRACK`, which a stacked bar shares. A hand-made track beside a styled width is counted by `hand-made-meters.test.ts`.                                                                                                                                                                                                                                             |
 | `StatusDot`                          | `sm` 6, `md` 8; the fill is a tone                                                                           | A small round status mark. A hand-made round span with a status fill is counted by `hand-made-dots.test.ts`; a labelled dot takes `ariaLabel` and gets its role and name.                                                                                                                                                                                                                                                                                                                                                      |
 | `SegmentedTabs`                      | `xs` frame 28 (inside a title row that also holds actions), `sm` frame 32 (page-level tabs on their own row) | The tab keeps one weight selected or not; selection is a fill. A group of two to four choices is `SegmentedTabs`; a group of cards with a description is `ChoiceCards`.                                                                                                                                                                                                                                                                                                                                                        |
-| `ChoiceChips`                        | chip `min-h-7` 28, `rounded-full`, 8px gap, wraps; vertical rows `rounded-md`                                | A horizontal `listbox` of two to nine short answers to one question: arrows pick, keys 1 to 9 pick, one tab stop. Selection follows the selected row rule (`bg-selected`, foreground, medium weight) with a stronger border; the rest sit on a hairline. Quiet `Recommended` text marks the advised answer. A group of cards with a description is `ChoiceCards`.                                                                                                                                                              |
 | `Input`, `Textarea`, `Listbox` field | `sm` 28 (default), `md` 32                                                                                   | 13px `text-ui` text, `rounded-md`. `SearchField` (28, a capsule, search icon, clear button, `ariaLabel` required) is the one search input, with one focus ring on its container and none on the inner input; it takes a `hint` for a registered shortcut.                                                                                                                                                                                                                                                                      |
 | `Checkbox`                           | 16 box, 4px radius, inside a 24 hit area                                                                     | A disabled box takes the quiet fill only while unchecked; a checked one keeps the primary fill so its tick reads in both themes.                                                                                                                                                                                                                                                                                                                                                                                               |
 | `Switch`                             | 16 by 28 track inside a 24 target                                                                            | The label names the setting and never says On or Off: the setting goes in `ariaLabel`. The thumb moves on `translate` (`switch-thumb`), stretches while pressed and settles on `--ease-settle`.                                                                                                                                                                                                                                                                                                                                |
@@ -75,6 +74,22 @@ section label goes through `Eyebrow`.
 `scale-rules` is at its end state: its baseline lists only the files a named unit
 still has to change, and a mock scene (`design-scale-ladders`, `design-controls-scale`)
 draws every step from the tokens.
+
+## Decisions
+
+A card in a chat means that the person is needed, and nothing else is a card.
+`DecisionCard` draws it: who asks, the question, what it means, the body and the
+answers. It is a `group` named by its question, it takes focus only from code, and
+a failure is an alert inside it. `ChoiceRows` are its numbered answers, a
+`radiogroup` where a click, an arrow or a number marks a row and never sends it;
+`ChoiceRow` is one row, shared with the voice chat, where a click answers at once.
+`FoldLine` is what is over: a glyph, one sentence, an optional action beside it and
+an optional body behind a chevron, indented to the text unless `isBodyFlush` (a body with
+marks of its own, such as the rows of a group). `look="row"` is the narrow glyph slot
+inside another row. A marked number is `Kbd` with `isMarked`.
+
+The desktop composes them in `features/decisions` (`DecisionAsk`, `DecisionLine`),
+with the key rules of the box ([docs/auto/chat.md](../../../docs/auto/chat.md#decisions)).
 
 ## Listbox
 
