@@ -3,10 +3,10 @@ import { listMessagesForAgent, listTurnEventEntriesForAgent } from '@goodboy/db'
 import { tauriDatabase } from '../../../shared/lib/db';
 import { READ_FAILED } from '../notifications/errorRecovery';
 import { purgedAgentIds } from '../sessions/sessionMutators';
-import { flushTurnEvents } from '../transcripts/buffer';
-import { mergeTranscript } from '../transcripts/mergeTranscript';
+import { flushTurnEvents } from './buffer';
+import { mergeTranscript } from './mergeTranscript';
 import { transcriptReads } from './transcriptReads';
-import type { GetFn, SetFn } from './types';
+import type { GetFn, SetFn } from '../../slice-types';
 
 type Params = {
   readonly set: SetFn;
