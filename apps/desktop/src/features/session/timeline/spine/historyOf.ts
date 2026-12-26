@@ -53,6 +53,7 @@ export const historyOf = ({ entries, events, context }: Params): SpineHistory =>
         parts: [part, { kind: 'text', text: `: ${label}` }],
         open: { kind: 'entry', entry },
         openLabel: null,
+        result: 'history',
       }),
     ]);
   }

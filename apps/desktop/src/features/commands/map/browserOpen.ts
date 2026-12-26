@@ -1,14 +1,17 @@
 import type { SessionId } from '@goodboy/types';
-import { workspaceBrowserScope } from '../../../store/slices/browser/workspaceBrowserScope';
 import type { AppStore } from '../../../store/store';
 import { isLoopbackHost } from '../../browser/isLoopbackHost';
 import { openSiteInView } from '../../browser/openSiteInView';
+import { siteHostOf } from '../../browser/siteHostOf';
 import { areWordsSaid } from '../areWordsSaid';
+import { bareHostOf } from '../site/bareHostOf';
 import { isAddressSaid } from '../site/isAddressSaid';
 import { siteSearchUrlOf } from '../site/siteSearchUrlOf';
 import { sitesNamedIn } from '../site/sitesNamedIn';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { browserLiveTabOf } from './browserLiveTabOf';
+import { browserScopeOf } from './browserScopeOf';
 import { webAddressOf } from './webAddressOf';
 
 type OpenArgs = {
@@ -25,8 +28,7 @@ type TargetParams = {
   readonly args: OpenArgs;
 };
 
-type ScopeParams = {
-  readonly args: OpenArgs;
+type OnScreenParams = TargetParams & {
   readonly state: AppStore;
 };
 
@@ -50,14 +52,14 @@ const missOf = ({ args }: TargetParams): string =>
     ? `I can't search inside "${args.url.trim()}". I can open it for you.`
     : askAddressOf(args);
 
-const browserScopeOf = ({ args, state }: ScopeParams): SessionId | null => {
-  const isBehindAPage = args.session === state.currentSessionId && state.appStudio !== null;
-  if (args.session !== undefined && !isBehindAPage) {
-    return args.session;
-  }
-  return state.currentWorkspaceId === null
-    ? null
-    : workspaceBrowserScope({ workspaceId: state.currentWorkspaceId });
+const isSiteOnScreen = ({ args, state }: OnScreenParams): boolean => {
+  const url = targetUrlOf({ args });
+  const wanted = url === null ? null : siteHostOf({ url });
+  const shown = browserLiveTabOf({ state, session: args.session });
+  const here = shown === null ? null : siteHostOf({ url: shown.tab.url });
+  return (
+    wanted !== null && here !== null && bareHostOf({ host: wanted }) === bareHostOf({ host: here })
+  );
 };
 
 export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
@@ -95,7 +97,9 @@ export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
       if (targetUrlOf({ args }) === null) {
         return { reason: missOf({ args }) };
       }
-      return browserScopeOf({ args, state }) === null ? { reason: NO_WORKSPACE } : null;
+      return browserScopeOf({ state, session: args.session }) === null
+        ? { reason: NO_WORKSPACE }
+        : null;
     },
     describe: ({ args }) =>
       isSearch({ args })
@@ -105,10 +109,11 @@ export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
       const url = targetUrlOf({ args });
       return url !== null && !isLoopbackHost({ host: new URL(url).hostname });
     },
-    isSaid: ({ args, said }) => {
+    isSaid: ({ args, state, said }) => {
       if (isSearch({ args })) {
         return (
-          sitesNamedIn({ text: said }).length > 0 && areWordsSaid({ text: args.search ?? '', said })
+          (sitesNamedIn({ text: said }).length > 0 || isSiteOnScreen({ args, state })) &&
+          areWordsSaid({ text: args.search ?? '', said })
         );
       }
       const url = webAddressOf({ spoken: args.url });
@@ -119,7 +124,7 @@ export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
       if (url === null) {
         return { isOk: false, reason: missOf({ args }) };
       }
-      const scope = browserScopeOf({ args, state: env.getState() });
+      const scope = browserScopeOf({ state: env.getState(), session: args.session });
       if (scope === null) {
         return { isOk: false, reason: NO_WORKSPACE };
       }

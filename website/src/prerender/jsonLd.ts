@@ -53,7 +53,7 @@ const organization = () => ({
   name: 'Goodboy',
   url: ROOT_URL,
   logo: { '@type': 'ImageObject', url: `${SITE.origin}/favicon-192.png` },
-  sameAs: [SITE.repo, SITE.x],
+  sameAs: [SITE.repo, SITE.x, SITE.linkedin],
 });
 
 const website = () => ({

@@ -358,9 +358,9 @@ describe('the Projects tree', () => {
       .querySelector('[data-pr-state]');
 
     expect(prMarkOf('payments-api')?.getAttribute('data-pr-state')).toBe('queued');
-    expect(prMarkOf('payments-api')?.getAttribute('data-pr-tone')).toBe('neutral');
+    expect(prMarkOf('payments-api')?.getAttribute('data-pr-tone')).toBe('warning');
     expect(closed?.getAttribute('data-pr-state')).toBe('closed');
-    expect(closed?.getAttribute('data-pr-tone')).toBe('neutral');
+    expect(closed?.getAttribute('data-pr-tone')).toBe('danger');
   });
 
   it('draws a draft pull request gray and a branch with none as a neutral branch glyph', async () => {
@@ -375,7 +375,7 @@ describe('the Projects tree', () => {
     await mountRail();
 
     expect(prMarkOf('payments-api')?.getAttribute('data-pr-state')).toBe('draft');
-    expect(prMarkOf('payments-api')?.getAttribute('data-pr-tone')).toBe('neutral');
+    expect(prMarkOf('payments-api')?.getAttribute('data-pr-tone')).toBe('draft');
     expect(prMarkOf('ledger-core')?.getAttribute('data-pr-state')).toBe('none');
     expect(prMarkOf('ledger-core')?.getAttribute('data-pr-tone')).toBe('neutral');
   });

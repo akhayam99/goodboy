@@ -1,570 +1,570 @@
 {
   "features/agents-composer-menu-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2952
   },
   "features/agents-composer-menu-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2952
   },
   "features/agents-transcript-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/agents-transcript-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/agents-what-received-dark.webp": {
-    "width": 2976,
-    "height": 1164
+    "width": 2304,
+    "height": 1140
   },
   "features/agents-what-received-light.webp": {
-    "width": 2976,
-    "height": 1164
+    "width": 2304,
+    "height": 1140
   },
   "features/agents-workspace-chat-dark.webp": {
-    "width": 3160,
-    "height": 1600
+    "width": 3048,
+    "height": 1848
   },
   "features/agents-workspace-chat-light.webp": {
-    "width": 3160,
-    "height": 1600
+    "width": 3048,
+    "height": 1848
   },
   "features/artifact-compare-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/artifact-compare-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/artifact-create-dark.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/artifact-create-light.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/artifact-list-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 2817,
+    "height": 1776
   },
   "features/artifact-list-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 2817,
+    "height": 1776
   },
   "features/artifact-report-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/artifact-report-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/artifact-scouts-dark.webp": {
-    "width": 4080,
-    "height": 1230
+    "width": 3132,
+    "height": 930
   },
   "features/artifact-scouts-light.webp": {
-    "width": 4080,
-    "height": 1230
+    "width": 3132,
+    "height": 930
   },
   "features/board-card-dark.webp": {
-    "width": 2028,
-    "height": 918
+    "width": 2376,
+    "height": 1572
   },
   "features/board-card-light.webp": {
-    "width": 2028,
-    "height": 918
+    "width": 2376,
+    "height": 1572
   },
   "features/board-stage-dark.webp": {
-    "width": 4000,
-    "height": 1400
+    "width": 3888,
+    "height": 1288
   },
   "features/board-stage-light.webp": {
-    "width": 4000,
-    "height": 1400
+    "width": 3888,
+    "height": 1288
   },
   "features/context-decisions-dark.webp": {
-    "width": 3192,
-    "height": 2448
+    "width": 3024,
+    "height": 2130
   },
   "features/context-decisions-light.webp": {
-    "width": 3192,
-    "height": 2448
+    "width": 3024,
+    "height": 2130
   },
   "features/context-drawer-dark.webp": {
-    "width": 3520,
-    "height": 1940
+    "width": 3408,
+    "height": 1828
   },
   "features/context-drawer-light.webp": {
-    "width": 3520,
-    "height": 1940
+    "width": 3408,
+    "height": 1828
   },
   "features/context-summary-dark.webp": {
-    "width": 3192,
-    "height": 1134
+    "width": 3024,
+    "height": 984
   },
   "features/context-summary-light.webp": {
-    "width": 3192,
-    "height": 1134
+    "width": 3024,
+    "height": 984
   },
   "features/history-backups-dark.webp": {
-    "width": 5040,
-    "height": 2340
+    "width": 4872,
+    "height": 2172
   },
   "features/history-backups-light.webp": {
-    "width": 5040,
-    "height": 2340
+    "width": 4872,
+    "height": 2172
   },
   "features/history-conflicts-dark.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/history-conflicts-light.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/history-result-dark.webp": {
-    "width": 4080,
-    "height": 2190
+    "width": 3912,
+    "height": 2022
   },
   "features/history-result-light.webp": {
-    "width": 4080,
-    "height": 2190
+    "width": 3912,
+    "height": 2022
   },
   "features/history-rewrite-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/history-rewrite-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/history-stopped-dark.webp": {
-    "width": 4080,
-    "height": 2880
+    "width": 3912,
+    "height": 2712
   },
   "features/history-stopped-light.webp": {
-    "width": 4080,
-    "height": 2880
+    "width": 3912,
+    "height": 2712
   },
   "features/history-trial-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/history-trial-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/inbox-comment-threads-dark.webp": {
-    "width": 4080,
-    "height": 2940
+    "width": 3912,
+    "height": 2772
   },
   "features/inbox-comment-threads-light.webp": {
-    "width": 4080,
-    "height": 2940
+    "width": 3912,
+    "height": 2772
   },
   "features/inbox-list-dark.webp": {
-    "width": 5040,
-    "height": 2940
+    "width": 4872,
+    "height": 2772
   },
   "features/inbox-list-light.webp": {
-    "width": 5040,
-    "height": 2940
+    "width": 4872,
+    "height": 2772
   },
   "features/inbox-lookup-dark.webp": {
-    "width": 5040,
-    "height": 2640
+    "width": 4872,
+    "height": 2472
   },
   "features/inbox-lookup-light.webp": {
-    "width": 5040,
-    "height": 2640
+    "width": 4872,
+    "height": 2472
   },
   "features/inbox-sentry-dark.webp": {
-    "width": 5040,
-    "height": 2460
+    "width": 4872,
+    "height": 2772
   },
   "features/inbox-sentry-light.webp": {
-    "width": 5040,
-    "height": 2460
+    "width": 4872,
+    "height": 2772
   },
   "features/inbox-slack-permissions-dark.webp": {
-    "width": 3198,
-    "height": 1836
+    "width": 3024,
+    "height": 1908
   },
   "features/inbox-slack-permissions-light.webp": {
-    "width": 3198,
-    "height": 1836
+    "width": 3024,
+    "height": 1908
   },
   "features/inbox-slack-reply-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2952
   },
   "features/inbox-slack-reply-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2952
   },
   "features/keyboard-shortcuts-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/keyboard-shortcuts-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/overview-activity-dark.webp": {
-    "width": 4080,
-    "height": 2940
+    "width": 3552,
+    "height": 2772
   },
   "features/overview-activity-light.webp": {
-    "width": 4080,
-    "height": 2940
+    "width": 3552,
+    "height": 2772
   },
   "features/overview-session-dark.webp": {
-    "width": 3888,
-    "height": 2652
+    "width": 3912,
+    "height": 2592
   },
   "features/overview-session-light.webp": {
-    "width": 3888,
-    "height": 2652
+    "width": 3912,
+    "height": 2592
   },
   "features/providers-codex-reset-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2712
   },
   "features/providers-codex-reset-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2712
   },
   "features/providers-impact-overview-dark.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3072,
+    "height": 1428
   },
   "features/providers-impact-overview-light.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3072,
+    "height": 1428
   },
   "features/providers-limits-chip-dark.webp": {
-    "width": 1470,
-    "height": 1740
+    "width": 1482,
+    "height": 1560
   },
   "features/providers-limits-chip-light.webp": {
-    "width": 1470,
-    "height": 1740
+    "width": 1482,
+    "height": 1560
   },
   "features/providers-model-picker-dark.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/providers-model-picker-light.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/providers-monthly-cap-dark.webp": {
-    "width": 4080,
-    "height": 2520
+    "width": 3912,
+    "height": 2712
   },
   "features/providers-monthly-cap-light.webp": {
-    "width": 4080,
-    "height": 2520
+    "width": 3912,
+    "height": 2712
   },
   "features/review-comment-states-dark.webp": {
-    "width": 1596,
-    "height": 3072
+    "width": 1968,
+    "height": 3354
   },
   "features/review-comment-states-light.webp": {
-    "width": 1596,
-    "height": 3072
+    "width": 1968,
+    "height": 3354
   },
   "features/review-diff-dark.webp": {
-    "width": 4740,
-    "height": 2520
+    "width": 4572,
+    "height": 2352
   },
   "features/review-diff-light.webp": {
-    "width": 4740,
-    "height": 2520
+    "width": 4572,
+    "height": 2352
   },
   "features/review-pr-page-dark.webp": {
-    "width": 2360,
-    "height": 1860
+    "width": 2248,
+    "height": 1748
   },
   "features/review-pr-page-light.webp": {
-    "width": 2360,
-    "height": 1860
+    "width": 2248,
+    "height": 1748
   },
   "features/review-push-confirm-dark.webp": {
-    "width": 4080,
-    "height": 1500
+    "width": 3912,
+    "height": 1632
   },
   "features/review-push-confirm-light.webp": {
-    "width": 4080,
-    "height": 1500
+    "width": 3912,
+    "height": 1632
   },
   "features/review-resolve-dark.webp": {
-    "width": 3540,
-    "height": 2985
+    "width": 3372,
+    "height": 3192
   },
   "features/review-resolve-light.webp": {
-    "width": 3540,
-    "height": 2985
+    "width": 3372,
+    "height": 3192
   },
   "features/review-write-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/review-write-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-command-palette-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-command-palette-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-go-anywhere-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-go-anywhere-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-jump-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-jump-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-overlay-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/search-overlay-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/security-backup-notice-dark.webp": {
-    "width": 2958,
-    "height": 792
+    "width": 2262,
+    "height": 762
   },
   "features/security-backup-notice-light.webp": {
-    "width": 2958,
-    "height": 792
+    "width": 2262,
+    "height": 762
   },
   "features/security-changelog-update-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/security-changelog-update-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/security-export-import-dark.webp": {
-    "width": 4080,
-    "height": 3390
+    "width": 3912,
+    "height": 3222
   },
   "features/security-export-import-light.webp": {
-    "width": 4080,
-    "height": 3390
+    "width": 3912,
+    "height": 3222
   },
   "features/security-findings-dark.webp": {
-    "width": 4080,
-    "height": 1500
+    "width": 1974,
+    "height": 570
   },
   "features/security-findings-light.webp": {
-    "width": 4080,
-    "height": 1500
+    "width": 1974,
+    "height": 570
   },
   "features/security-newer-data-dark.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/security-newer-data-light.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/security-updates-dark.webp": {
-    "width": 1380,
-    "height": 870
+    "width": 1692,
+    "height": 612
   },
   "features/security-updates-light.webp": {
-    "width": 1380,
-    "height": 870
+    "width": 1692,
+    "height": 612
   },
   "features/setup-about-you-dark.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/setup-about-you-light.webp": {
-    "width": 4080,
-    "height": 2340
+    "width": 3912,
+    "height": 2172
   },
   "features/setup-agents-dark.webp": {
-    "width": 4080,
-    "height": 2580
+    "width": 3912,
+    "height": 2412
   },
   "features/setup-agents-light.webp": {
-    "width": 4080,
-    "height": 2580
+    "width": 3912,
+    "height": 2412
   },
   "features/setup-cli-update-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/setup-cli-update-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/setup-home-dark.webp": {
-    "width": 4080,
-    "height": 2040
+    "width": 3912,
+    "height": 1872
   },
   "features/setup-home-light.webp": {
-    "width": 4080,
-    "height": 2040
+    "width": 3912,
+    "height": 1872
   },
   "features/setup-integrations-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/setup-integrations-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/setup-permissions-dark.webp": {
-    "width": 3198,
-    "height": 1068
+    "width": 3024,
+    "height": 870
   },
   "features/setup-permissions-light.webp": {
-    "width": 3198,
-    "height": 1068
+    "width": 3024,
+    "height": 870
   },
   "features/setup-provider-page-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/setup-provider-page-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/setup-workspace-dark.webp": {
-    "width": 4080,
-    "height": 2820
+    "width": 3912,
+    "height": 2652
   },
   "features/setup-workspace-light.webp": {
-    "width": 4080,
-    "height": 2820
+    "width": 3912,
+    "height": 2652
   },
   "features/start-story-plan-dark.webp": {
-    "width": 4740,
-    "height": 2940
+    "width": 4572,
+    "height": 2772
   },
   "features/start-story-plan-light.webp": {
-    "width": 4740,
-    "height": 2940
+    "width": 4572,
+    "height": 2772
   },
   "features/storage-worktrees-dark.webp": {
-    "width": 3063,
-    "height": 1641
+    "width": 2376,
+    "height": 1188
   },
   "features/storage-worktrees-light.webp": {
-    "width": 3063,
-    "height": 1641
+    "width": 2376,
+    "height": 1188
   },
   "features/support-report-bug-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/support-report-bug-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/switch-notifications-dark.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/switch-notifications-light.webp": {
-    "width": 4080,
-    "height": 2640
+    "width": 3912,
+    "height": 2472
   },
   "features/switch-now-chip-dark.webp": {
-    "width": 4740,
-    "height": 2040
+    "width": 4572,
+    "height": 1872
   },
   "features/switch-now-chip-light.webp": {
-    "width": 4740,
-    "height": 2040
+    "width": 4572,
+    "height": 1872
   },
   "features/workflow-question-agent-dark.webp": {
-    "width": 4740,
-    "height": 2640
+    "width": 4572,
+    "height": 2472
   },
   "features/workflow-question-agent-light.webp": {
-    "width": 4740,
-    "height": 2640
+    "width": 4572,
+    "height": 2472
   },
   "features/workflow-studio-steps-dark.webp": {
-    "width": 4080,
-    "height": 1980
+    "width": 3042,
+    "height": 1284
   },
   "features/workflow-studio-steps-light.webp": {
-    "width": 4080,
-    "height": 1980
+    "width": 3042,
+    "height": 1284
   },
   "features/workspace-branches-dark.webp": {
-    "width": 3264,
-    "height": 876
+    "width": 3096,
+    "height": 600
   },
   "features/workspace-branches-light.webp": {
-    "width": 3264,
-    "height": 876
+    "width": 3096,
+    "height": 600
   },
   "features/workspace-locate-dark.webp": {
-    "width": 3192,
-    "height": 1092
+    "width": 3024,
+    "height": 1572
   },
   "features/workspace-locate-light.webp": {
-    "width": 3192,
-    "height": 1092
+    "width": 3024,
+    "height": 1572
   },
   "features/workspace-repo-status-dark.webp": {
-    "width": 2220,
-    "height": 1320
+    "width": 1224,
+    "height": 1899
   },
   "features/workspace-repo-status-light.webp": {
-    "width": 2220,
-    "height": 1320
+    "width": 1224,
+    "height": 1899
   },
   "features/workspace-several-projects-dark.webp": {
-    "width": 4080,
-    "height": 2904
+    "width": 3912,
+    "height": 2736
   },
   "features/workspace-several-projects-light.webp": {
-    "width": 4080,
-    "height": 2904
+    "width": 3912,
+    "height": 2736
   },
   "features/workspace-starred-dark.webp": {
-    "width": 3540,
-    "height": 2640
+    "width": 3372,
+    "height": 2472
   },
   "features/workspace-starred-light.webp": {
-    "width": 3540,
-    "height": 2640
+    "width": 3372,
+    "height": 2472
   },
   "features/workspace-worktrees-dark.webp": {
-    "width": 4080,
-    "height": 2940
+    "width": 3912,
+    "height": 2772
   },
   "features/workspace-worktrees-light.webp": {
-    "width": 4080,
-    "height": 2940
+    "width": 3912,
+    "height": 2772
   }
 }

@@ -4,6 +4,7 @@ import type { AutoDelegationId } from '@goodboy/types';
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
 import { advancePhase } from './advancePhase';
 import { retireBrowserAsks } from './browser/retireBrowserAsks';
+import { closeIfSessionGone } from './close/closeIfSessionGone';
 import { confirmDelegation, type ConfirmDelegationOutcome } from './confirmDelegation';
 import { createOwnTurns } from './createOwnTurns';
 import { deliverNext, type DeliverOutcome } from './deliver';
@@ -100,6 +101,9 @@ export const createAutoRuntime = ({
     inflight.add(tracked);
   };
   const driveOnce = async (treeId: AutoTree['id']): Promise<boolean> => {
+    if (await closeIfSessionGone({ ctx, treeId })) {
+      return false;
+    }
     const hasExpired = await enforceDeadlines({ ctx, treeId, watchedSinceMs });
     const hasStaleDecide = await expireStaleDecide({ ctx, treeId, ownTurns });
     const joined = await joinReady({ ctx, treeId });
@@ -137,6 +141,9 @@ export const createAutoRuntime = ({
       },
     });
   const recover = async (treeId: AutoTree['id']): Promise<boolean> => {
+    if (await closeIfSessionGone({ ctx, treeId })) {
+      return true;
+    }
     const outcome = await recoverTree({ ctx, treeId, sleep, maxPolls: watchPolls, ownTurns });
     const tree = await getAutoTree({ db: ctx.db, treeId });
     if (tree?.phase === 'blocked' && !isAutoGateBlock({ reason: tree.blockedReason })) {

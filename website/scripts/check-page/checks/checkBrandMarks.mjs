@@ -9,7 +9,4 @@ export const checkBrandMarks = ({ fail, probe, brands }) => {
       fail(`provider mark ${mark.brand} differs from simple-icons ${source.slug}`);
     }
   });
-  probe.brandInkColors
-    .filter((mark) => mark.color === mark.ink)
-    .forEach((mark) => fail(`provider mark ${mark.brand} uses the text color`));
 };

@@ -110,6 +110,22 @@ const visibleOf = ({ host, pr }: FactsParams = {}) =>
 
 const ACTION = PULL_REQUEST_KIND.actions.find((action) => action.id === ACTION_ID);
 
+type GhParams = {
+  readonly state: string;
+};
+
+const ghAt =
+  ({ state }: GhParams) =>
+  (payload?: Record<string, unknown>) => {
+    const args = payload?.['args'];
+    const isRead = Array.isArray(args) && args.includes('mergeStateStatus');
+    return {
+      stdout: isRead ? JSON.stringify({ mergeStateStatus: state }) : '',
+      stderr: '',
+      exitCode: 0,
+    };
+  };
+
 type RunParams = { readonly choice?: string | null };
 
 const run = async ({ choice = null }: RunParams = {}) => {
@@ -151,7 +167,7 @@ describe('merge when green', () => {
   });
 
   it('asks the host to merge the reviewed head with the method you chose', async () => {
-    stubStoryInvoke({ gh_run: { stdout: '', stderr: '', exitCode: 0 } });
+    stubStoryInvoke({ gh_run: ghAt({ state: 'BLOCKED' }) });
     const refresh = vi.fn(async () => undefined);
     store.setState({
       refreshSessionPr: refresh,
@@ -168,6 +184,23 @@ describe('merge when green', () => {
     expect(refresh).toHaveBeenCalledWith(SESSION.id, { force: true, mountId: MOUNT });
   });
 
+  it('merges nothing and says why when GitHub would not wait for the checks', async () => {
+    stubStoryInvoke({ gh_run: ghAt({ state: 'UNSTABLE' }) });
+    const refresh = vi.fn(async () => undefined);
+    store.setState({
+      refreshSessionPr: refresh,
+      loadPullRequestView: vi.fn(async () => undefined),
+    });
+    await expect(run()).rejects.toMatchObject({
+      message: expect.stringContaining('requires no check or review'),
+    });
+    expect(storySpies.tauriInvoke).not.toHaveBeenCalledWith(
+      'gh_run',
+      expect.objectContaining({ args: expect.arrayContaining(['--auto']) }),
+    );
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it('keeps state on failure and lets the same action retry', async () => {
     stubStoryInvoke({ gh_run: { stdout: '', stderr: 'HTTP 403: denied', exitCode: 1 } });
     const refresh = vi.fn(async () => undefined);
@@ -177,7 +210,7 @@ describe('merge when green', () => {
     });
     await expect(run()).rejects.toMatchObject({ kind: 'failed' });
     expect(refresh).not.toHaveBeenCalled();
-    stubStoryInvoke({ gh_run: { stdout: '', stderr: '', exitCode: 0 } });
+    stubStoryInvoke({ gh_run: ghAt({ state: 'BLOCKED' }) });
     await run();
     expect(refresh).toHaveBeenCalledOnce();
   });

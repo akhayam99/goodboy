@@ -134,7 +134,7 @@ describe('release draft', () => {
     for (const platform of Object.values(manifest.platforms)) {
       assert.deepEqual(platform, {
         signature: 'c2lnbmF0dXJl',
-        url: `https://api.github.com/repos/${REPO}/releases/assets/${ARCHIVE_ID}`,
+        url: `https://github.com/${REPO}/releases/download/${TAG}/Goodboy_${version}_universal.app.tar.gz`,
       });
     }
   });

@@ -28,7 +28,7 @@ You can keep writing while an answer runs. **Enter** adds your message to a tray
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-light.webp" alt="Chat in Harborline, with the places rail on the left and the chat list beside it, grouped by Pinned, Today, This week and Earlier, and the chat What changed in payments-api this week open at its end: an agent result on hl/refund-rounding-test from an implementer and a tester, a question about a separate pull request, the answer Its own pull request, please, and Done, above a read only message box">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Ask in a session
 
@@ -104,10 +104,10 @@ Check exactly what an agent was told. The top of each chat shows the message and
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-what-received-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-what-received-light.webp" alt="The top of an agent chat: an Also received row with the chips Goal, Plan, 2 files and All, the message the agent was given, and its first answers each reduced to one line such as Searched the code, read applyWebhook.ts">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-what-received-light.webp" width="768" alt="The top of an agent chat: an Also received row with the chips Goal, Plan, 2 files and All, the message the agent was given, and its first answers each reduced to one line such as Searched the code, read applyWebhook.ts">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Transcript
 
@@ -164,10 +164,10 @@ When a group is over and has left the screen, it folds into one line, such as "B
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent in a session of Harborline: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Tool calls drawer open beside the conversation with each step of the turn">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent reinstalling dependencies in payments-api: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Tool calls drawer open beside the conversation with each step of the turn">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 #### A chain or a plan in the chat
 
@@ -328,7 +328,7 @@ Do more from the message box. The **+**, named **Add to message**, opens **Attac
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-light.webp" alt="The message box of a chat with the plus menu open, listing Attach files, Add Figma design and Run a script ($), next to Edits: Ask first and the GPT-5.6 Sol model">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Attach files
 
@@ -377,7 +377,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 #### The Lead page
 
 - A Lead uses the same words as every other row: **Running**, **Needs you**, **Stopped** or **Done**. A Lead at rest with nothing open reads **Done** at every level. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
-- The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run, one numbered row each with the newest on top. A row shows the role, the task, the model and one state word. A click on a row opens its story right there: what it made, who started it, its model and cost, and each try. The row that waits for you has **Answer**. Older requests fold into one row each.
+- The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run, one numbered row each with the newest on top. A row shows the role, the task, the model and the time, and under it what came out. A click on a row opens its story right there: what it made, who started it, its model and cost, and each try. The row that waits for you has **Answer**. A finished request of five agents or more folds into one row.
 - A run started from review comments draws one line at the top of the page. It says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
 - A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
 - When you write to a Lead while its agents work, the note goes in at once. Its tree row reads **Not read yet**, and you can edit or remove it until the Lead reads it. Once it's read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.

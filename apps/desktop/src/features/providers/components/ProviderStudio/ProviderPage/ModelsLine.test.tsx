@@ -55,7 +55,11 @@ describe('the models line of a provider', () => {
   });
 
   it('says how many models of the account the catalog lacks', () => {
-    useAppStore.setState({ listedModels: [{ providerId: 'anthropic', ids: ['one', 'two'] }] });
+    useAppStore.setState({
+      listedModels: [
+        { providerId: 'anthropic', accountId: 'harborline', ids: ['one', 'two'], checkedAt: 0 },
+      ],
+    });
     render(<ModelsLine providerId="anthropic" />);
 
     screen.getByText(/doesn't know 2 more models/);

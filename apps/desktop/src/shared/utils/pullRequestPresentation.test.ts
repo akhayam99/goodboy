@@ -21,11 +21,13 @@ describe('pull request presentation', () => {
     expect(merged.icon).not.toBe(closed.icon);
   });
 
-  it('keeps green for an approval and never for an open or closed pull request', () => {
+  it('paints open and approved green, the queue amber, closed red and a draft gray', () => {
     expect(PULL_REQUEST_PRESENTATION.approved.tone).toBe('success');
-    expect(PULL_REQUEST_PRESENTATION.open.tone).toBe('info');
-    expect(PULL_REQUEST_PRESENTATION.closed.tone).toBe('neutral');
-    expect(PULL_REQUEST_PRESENTATION.approved.icon).not.toBe(PULL_REQUEST_PRESENTATION.closed.icon);
+    expect(PULL_REQUEST_PRESENTATION.open.tone).toBe('success');
+    expect(PULL_REQUEST_PRESENTATION.queued.tone).toBe('warning');
+    expect(PULL_REQUEST_PRESENTATION.closed.tone).toBe('danger');
+    expect(PULL_REQUEST_PRESENTATION.draft.tone).toBe('draft');
+    expect(PULL_REQUEST_PRESENTATION.approved.icon).not.toBe(PULL_REQUEST_PRESENTATION.open.icon);
   });
 
   it('gives every state a label and a reason, so colour is never the only carrier', () => {

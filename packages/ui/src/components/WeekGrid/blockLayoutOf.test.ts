@@ -173,6 +173,24 @@ describe('blockLayoutOf in a stack', () => {
     expect(layout.placed.get('a')?.dropPx).toBe(0);
   });
 
+  it('tells a covered block how much room its label has above the one on top', () => {
+    const layout = blockLayoutOf({
+      blocks: [
+        blockOf({ key: 'a', start: 600, end: 720 }),
+        blockOf({ key: 'b', start: 660, end: 720 }),
+        blockOf({ key: 'c', start: 780, end: 840 }),
+        blockOf({ key: 'd', start: 785, end: 800 }),
+      ],
+      columnWidth: COLUMN,
+      lanesMax: 2,
+      overlap: 'stack',
+    });
+
+    expect(layout.placed.get('a')?.clearPx).toBe(64);
+    expect(layout.placed.get('b')?.clearPx).toBeNull();
+    expect(layout.placed.get('c')?.clearPx).toBe(CAL_STACK_DROP_PX);
+  });
+
   it('keeps two blocks and attaches one chip for the others, listing every block of the pile', () => {
     const layout = blockLayoutOf({
       blocks: [

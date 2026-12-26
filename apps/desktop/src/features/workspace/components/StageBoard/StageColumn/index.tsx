@@ -5,6 +5,7 @@ import {
   ListItemMotion,
   PANE_RHYTHM,
   ScrollFade,
+  StatusDot,
   Tooltip,
   useListMotion,
 } from '@goodboy/ui';
@@ -140,7 +141,8 @@ export const StageColumn = ({
       ) : (
         <div className="flex min-h-6 shrink-0 flex-wrap items-center justify-between gap-x-2">
           <Tooltip content={stateDescription({ presentation: view.presentation })}>
-            <span className="flex shrink-0 items-baseline gap-2">
+            <span className="flex shrink-0 items-center gap-2">
+              <StatusDot tone={view.presentation.tone} size="sm" />
               <span
                 className={cn(
                   'text-ui text-strong',

@@ -373,10 +373,6 @@
     "packages/ui/src/components/Textarea.tsx": 1,
     "packages/ui/src/components/Tooltip.tsx": 1,
     "packages/ui/src/useDropdown/index.ts": 3,
-    "packages/ui/src/useDropdownDirection/index.ts": 1,
-    "website/src/mocks/kit/AppButton.tsx": 1,
-    "website/src/mocks/kit/Chip.tsx": 1,
-    "website/src/mocks/kit/GroupLabel.tsx": 1,
-    "website/src/mocks/kit/KindChip.tsx": 2
+    "packages/ui/src/useDropdownDirection/index.ts": 1
   }
 }

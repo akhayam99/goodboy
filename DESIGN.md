@@ -354,6 +354,13 @@ about its effect is a worse defect than one that reads badly.
   (`wireframePalette.ts`), low-fidelity placeholder included. The terminal
   reads its colors from the palette scales. `no-token-bypass.test.ts` rejects
   hex anywhere else.
+- **Calm is no decoration, not no colour.** A colour that says a state stays, and a
+  state has the same colour everywhere: draft gray, in review green, in the queue
+  amber, merged purple, closed or failed red, running blue, waits for you yellow. It
+  sits on the icon and on the word of the state, never on a whole box, a border or a
+  side bar. Lines added are green and lines removed red. What has no state stays gray.
+  The one map is `WORK_STATE_TONE`
+  ([rail-and-work.md](packages/ui/design/rail-and-work.md)).
 - **The stage palette tracks the life of the work**, not its mood. Done uses
   the merged purple on purpose. A finished session is almost always a merged
   pull request, and one outcome must not show in two colors.
@@ -387,7 +394,8 @@ about its effect is a worse defect than one that reads badly.
   spinner placed beside it. On a Board card it is the info dot on the line that
   says what happens now, and it breathes. A Board card has one dot and no bar:
   yellow waits for you, blue works, red failed, green is ready, and a card where
-  nothing happens has none. A card never gets a tinted box around it.
+  nothing happens has none. Its pull request icon, its checks and its line counts
+  carry their own state. A card never gets a tinted box around it.
 - **One filled primary per surface.** A page header, a drawer, a card and a
   confirm each hold at most one filled button. While a header's own confirm is
   open, the header primary steps down to secondary and the confirm holds the

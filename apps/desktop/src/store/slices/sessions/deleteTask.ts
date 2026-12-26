@@ -2,7 +2,6 @@ import type {
   IsoDateTime,
   MountDiskState,
   Project,
-  ProviderRunId,
   RetainedWorktreePath,
   SessionId,
   SessionMount,
@@ -20,14 +19,12 @@ import {
 import { tauriDatabase } from '../../../shared/lib/db';
 import { storedQuestionDrafts } from '../../../features/context/storedQuestionDrafts';
 import { storedAgentDraft } from '../agents/storedAgentDraft';
-import { cancelTurn } from '../../../features/chat/turn';
 import {
   removeSessionDirectory,
   scratchDirRemove,
   tidyRepoGoodboyDir,
 } from '../../../features/worktree/worktree';
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
-import { awaitRunStopped } from '../agents/awaitRunStopped';
 import { purgeSessionFileVersions } from '../file-versions/persistFinalizedFileVersions';
 import { dropPendingTurnEvents } from '../transcripts/buffer';
 import { cleanupMountDirectory } from '../mount-cleanup';
@@ -35,6 +32,8 @@ import { forgetMaterializationSeed } from './materializationSeeds';
 import { touchArchivedCache } from '../summaries/archivedCacheVersion';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from './sessionIndex';
+import { stopSessionForDelete } from './stopSessionForDelete';
+import { stopStoredRuns } from './stopStoredRuns';
 import { projectById } from '../projects/projectIndex';
 import { slotAfterSessionGone } from '../drawer/slotAfterSessionGone';
 
@@ -108,16 +107,11 @@ export const deleteTask = (set: SetFn, get: GetFn) => {
     if (!session) {
       throw new Error(`session not found: ${sessionId}`);
     }
+    await stopSessionForDelete({ get, sessionId });
     await get()
       .closeSessionTerminals(sessionId)
       .catch(() => undefined);
     await get().closeBrowserSessionTabs({ sessionId, end: 'deleted' });
-    let runStopped = true;
-    if (session.state.kind === 'running') {
-      const runId = (session.state as { kind: 'running'; runId: ProviderRunId }).runId;
-      await cancelTurn(runId).catch(() => undefined);
-      runStopped = await awaitRunStopped({ runId }).catch(() => false);
-    }
     const mounts = await listSessionMounts({ db: tauriDatabase, sessionId });
     const isBranchless = isBranchlessSession({
       branch: get().sessionBranches[sessionId],
@@ -156,10 +150,6 @@ export const deleteTask = (set: SetFn, get: GetFn) => {
         } catch (error) {
           keep(error, 'present');
         }
-        continue;
-      }
-      if (!runStopped) {
-        keep(new Error(`${worktreePath}: the agent did not stop`), 'present');
         continue;
       }
       const result = await cleanupMountDirectory({
@@ -220,6 +210,16 @@ export const deleteTask = (set: SetFn, get: GetFn) => {
       (question) => question.id,
     );
     await purgeSessionForDelete({ db: tauriDatabase, id: sessionId });
+    const hasStoppedLateRuns = await stopStoredRuns({ sessionId }).catch(() => false);
+    if (!hasStoppedLateRuns) {
+      void get().emitNotification({
+        kind: 'error',
+        severity: 'warning',
+        title: "An agent of the deleted session didn't stop",
+        body: 'It started while the session was being deleted and may still be running.',
+        workspaceId: session.workspaceId,
+      });
+    }
     storedAgentDraft.forget({ agentIds: storedAgentIds });
     storedQuestionDrafts.forget({ questionIds: storedQuestionIds });
     void get()

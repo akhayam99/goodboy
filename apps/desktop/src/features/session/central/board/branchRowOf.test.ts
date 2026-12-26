@@ -43,6 +43,7 @@ type BranchParams = {
   readonly behind?: number | null;
   readonly isRebasing?: boolean;
   readonly push?: 'not-pushed' | 'pushed';
+  readonly ahead?: number;
 };
 
 const branchOf = ({
@@ -56,6 +57,7 @@ const branchOf = ({
   behind = null,
   isRebasing = false,
   push = 'not-pushed',
+  ahead = 2,
 }: BranchParams): BranchFacts => ({
   mountId: brandId<MountId>({ value: 'ledger' }),
   mountPath: '/wt/ledger',
@@ -87,7 +89,7 @@ const branchOf = ({
   status: hasRequest
     ? null
     : {
-        ahead: 2,
+        ahead,
         changedFiles: 0,
         isRebasing,
         push: push === 'pushed' ? { kind: 'in-sync' } : { kind: 'not-pushed', commits: 2 },
@@ -119,14 +121,17 @@ const rowFor = ({
 };
 
 describe('branchRowOf', () => {
-  it('says Merged or Closed, quietly, whatever the checks say', () => {
+  it('says Merged in purple or Closed in red, whatever the checks say', () => {
     expect(rowFor({ branch: branchOf({ state: 'merged', checks: 'failure' }) })).toEqual({
       rung: 'settled',
-      word: { word: 'Merged', tone: 'neutral' },
+      word: { word: 'Merged', tone: 'merged' },
       fact: null,
       hoverFacts: [],
     });
-    expect(rowFor({ branch: branchOf({ state: 'closed' }) }).word.word).toBe('Closed');
+    expect(rowFor({ branch: branchOf({ state: 'closed' }) }).word).toEqual({
+      word: 'Closed',
+      tone: 'danger',
+    });
   });
 
   it('says Rebase stopped over every other state and opens the rebase', () => {
@@ -167,12 +172,14 @@ describe('branchRowOf', () => {
     ],
     [{ checks: 'pending' }, 'Checks running', 'info', 'checks-running'],
     [{ checks: 'success' }, 'Ready to merge', 'success', null],
-    [{ isDraft: true }, 'Draft', 'neutral', null],
-    [{ reviewDecision: 'review_required' }, 'In review', 'neutral', null],
-    [{}, 'Open', 'neutral', null],
+    [{ isDraft: true }, 'Draft', 'draft', null],
+    [{ reviewDecision: 'review_required' }, 'In review', 'success', null],
+    [{}, 'Open', 'success', null],
+    [{ state: 'queued' }, 'In merge queue', 'warning', null],
     [{ noun: '!', checks: 'success' }, 'Ready to merge', 'success', null],
-    [{ hasRequest: false }, 'Not pushed', 'neutral', null],
-    [{ hasRequest: false, push: 'pushed' }, NAMES.noPullRequest, 'neutral', null],
+    [{ hasRequest: false }, '2 commits ahead', 'neutral', null],
+    [{ hasRequest: false, push: 'pushed', ahead: 1 }, '1 commit ahead', 'neutral', null],
+    [{ hasRequest: false, push: 'pushed', ahead: 0 }, NAMES.noPullRequest, 'neutral', null],
   ] satisfies ReadonlyArray<readonly [BranchParams, string, string, string | null]>)(
     'reads %j as %s',
     (params, word, tone, fact) => {

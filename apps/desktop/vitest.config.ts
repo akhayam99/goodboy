@@ -6,6 +6,7 @@ import { xtermFrozenPrototype } from './vite/xtermFrozenPrototype.ts';
 
 const A11Y_TESTS = 'src/__tests__/a11y/**';
 const PERF_TESTS = '**/*.perf.test.{ts,tsx}';
+const BROWSER_TESTS = 'e2e/**';
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 export default defineConfig({
@@ -40,7 +41,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          exclude: ['**/node_modules/**', A11Y_TESTS, PERF_TESTS],
+          exclude: ['**/node_modules/**', A11Y_TESTS, PERF_TESTS, BROWSER_TESTS],
         },
       },
       {

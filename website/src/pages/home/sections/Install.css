@@ -1,14 +1,21 @@
 .install {
-  padding-block: 64px;
-  background: var(--band);
-  text-align: center;
+  --t2: rgb(255 255 255 / 0.92);
+  --t3: rgb(255 255 255 / 0.78);
+  --t4: rgb(255 255 255 / 0.6);
+  --btn-bg: #ffffff;
+}
+
+.install .land::after {
+  background: rgb(8 16 28 / 0.56);
 }
 
 .installShell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  justify-items: center;
+  align-content: start;
   gap: 24px;
+  padding-block: 72px;
+  text-align: center;
 }
 
 .installHead {
@@ -23,14 +30,12 @@
 }
 
 .installCtas {
-  justify-content: center;
   gap: 8px;
 }
 
 .installCtas .btn {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 10px;
+  height: 48px;
+  padding: 0 24px;
 }
 
 .installActions {
@@ -55,10 +60,12 @@
   width: 100%;
   max-width: 480px;
   height: 48px;
-  padding: 0 6px 0 16px;
-  border-radius: 10px;
-  background: #0a0c0e;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  padding: 0 6px 0 20px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
   font: 400 14px/20px var(--mono);
   text-align: left;
 }
@@ -83,7 +90,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 50%;
   color: var(--t3);
   transition:
     background 0.16s ease-out,
@@ -97,11 +104,13 @@
 }
 
 .installCopy.done {
-  color: oklch(0.78 0.14 150);
+  color: oklch(0.85 0.14 150);
 }
 
 .installOther {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
   font: 400 14px/20px var(--sans);
   color: var(--t3);
@@ -113,7 +122,21 @@
 }
 
 @media (min-width: 760px) {
-  .install {
-    padding-block: 96px 128px;
+  .installShell {
+    gap: 32px;
+    padding-block: 112px;
+  }
+
+  .install .sectionTitle {
+    max-width: 900px;
+    font-size: 84px;
+    line-height: 84px;
+    letter-spacing: -0.047em;
+  }
+}
+
+@media (min-width: 760px) and (hover: hover) {
+  .installShell {
+    min-height: 760px;
   }
 }

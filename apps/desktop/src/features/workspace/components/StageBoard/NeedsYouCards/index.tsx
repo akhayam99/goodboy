@@ -87,6 +87,7 @@ export const NeedsYouCards = ({
       reason={card.move.title}
       words={waitWordsOf({ card, now })}
       tone={ATTENTION_REASON_META[card.move.reason].tone}
+      isAboutChecks={card.move.reason === 'ci-failed'}
       onOpen={() => open({ card })}
       onHoverEnter={onCardEnter}
       onHoverLeave={onCardLeave}

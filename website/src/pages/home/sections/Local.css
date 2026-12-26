@@ -1,0 +1,51 @@
+.localShell {
+  display: grid;
+  align-content: space-between;
+  gap: 120px;
+  padding-block: 48px 32px;
+}
+
+.local .sectionTitle span {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.localFacts {
+  display: grid;
+  gap: 20px;
+}
+
+.localFacts > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.localFacts dt {
+  font: 600 18px/26px var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--t1);
+}
+
+.localFacts dd {
+  font: 400 16px/24px var(--sans);
+  color: var(--t2);
+  text-wrap: pretty;
+}
+
+@media (min-width: 760px) {
+  .localShell {
+    min-height: 680px;
+    padding-block: 80px 56px;
+  }
+
+  .localFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .localFacts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -76,6 +76,7 @@
     "browser_find",
     "browser_history_state",
     "browser_page_keys",
+    "browser_page_links",
     "browser_page_text",
     "browser_passkey_list",
     "browser_passkey_remove",

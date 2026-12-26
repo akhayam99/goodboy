@@ -35,6 +35,8 @@ type Props = {
 
 const HOUR_MINUTES = 60;
 const LABEL_PEEK_PX = 8;
+const HEAD_PX = 40;
+const HEAD_ALL_DAY_PX = 62;
 
 type HourParams = {
   readonly hour: number;
@@ -67,6 +69,8 @@ export const WeekGrid = ({
   const gridFrom = firstHour * HOUR_MINUTES;
   const { shares, widths } = columnsOf({ days, width });
   const template = `${CAL_GUTTER_PX}px ${shares.map((share) => `minmax(0, ${share}fr)`).join(' ')}`;
+  const hasAllDay = days.some((day) => (day.allDay?.length ?? 0) > 0);
+  const headPx = hasAllDay ? HEAD_ALL_DAY_PX : HEAD_PX;
   const nowTop = nowMinute === null ? null : ((nowMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX;
 
   useRestingScroll({
@@ -135,6 +139,7 @@ export const WeekGrid = ({
               key={day.key}
               day={day}
               fromMinute={gridFrom}
+              headPx={headPx}
               columnWidth={widths[index] ?? 0}
               lanesMax={lanesMax}
               overlap={overlap}

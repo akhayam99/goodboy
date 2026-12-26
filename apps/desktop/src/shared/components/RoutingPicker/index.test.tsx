@@ -319,13 +319,14 @@ describe('RoutingPicker', () => {
     expect(tooltipTextOf({ element: current })).toBe('Hidden in the picker');
   });
 
-  it('opens the page of the provider in view from the gear', () => {
+  it('opens the models of the workspace from the gear', () => {
     render(<RoutingPicker {...baseProps} provider="codex" model="gpt-5.6-sol" />);
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Choose which Codex models show here' }));
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'connections',
-      focus: { kind: 'provider', provider: 'codex', section: 'models' },
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'workspace',
+      tab: 'models',
+      row: 'models-by-weight',
     });
   });
 

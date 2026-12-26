@@ -6,6 +6,7 @@ import { GuideByline } from './GuideByline';
 import { GuideFaq } from './GuideFaq';
 import { GuideRelated } from './GuideRelated';
 import { GuideSectionView } from './GuideSectionView';
+import { tocOfGuide } from './tocOfGuide';
 
 type Props = {
   readonly guide: Guide;
@@ -18,6 +19,8 @@ export const GuidePage = ({ guide, crumbs }: Props) => (
     title={guide.title}
     lead={guide.definition}
     links={<GuideByline updated={guide.updated} />}
+    toc={tocOfGuide({ guide })}
+    time="gold"
   >
     {guide.sections.map((section) => (
       <GuideSectionView key={section.id} section={section} />

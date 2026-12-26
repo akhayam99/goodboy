@@ -108,6 +108,9 @@ const githubFake = (): Fake => {
       if (args[0] === 'pr' && args[1] === 'view' && joined.includes('headRefOid')) {
         return jsonOk({ headRefOid: 'abc1234' });
       }
+      if (args[0] === 'pr' && args[1] === 'view' && joined.includes('mergeStateStatus')) {
+        return jsonOk({ mergeStateStatus: 'BLOCKED' });
+      }
       if (args[0] === 'repo') {
         return jsonOk({ squashMergeAllowed: true });
       }

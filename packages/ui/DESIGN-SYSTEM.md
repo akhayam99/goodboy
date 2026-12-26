@@ -525,7 +525,11 @@ A meeting block sits at its start and spans its length at 64px an hour. It has
 no border: a flat tint of its identity colour (`--cal-tint`, 30% dark and 21%
 light, `--cal-tint-past` 14% and 11%, `--cal-tint-selected` for the open one)
 over `bg-background`, a 3px bar on the left, and a 1px `bg-background` ring that
-separates stacked blocks. The title is 13/16 at weight 500 and wraps to two
+separates stacked blocks. The block is one shape: the fill, the radius, the ring and
+the outline all sit on the list item, and the label is only text on it. The label of
+a tall block sticks under the day head while the block scrolls by. Under a block
+that covers it, the label takes only the room above: one line, no cut second line.
+The day head is opaque, so no hour label shows through. The title is 13/16 at weight 500 and wraps to two
 lines when the block is tall enough; the time sits on its own `text-meta` line
 (tabular, muted) from 44px of height, and follows the title when the block is
 shorter. A block up to 34px tall is one row with no fill, and takes the fill only
@@ -922,6 +926,11 @@ change the border colour (`border-danger`) and a pill may change the radius
 fails on any tsx file that writes `bg-floating` without importing it, bar a
 fixed list that only falls: the inline rename
 field, the `Dialog` surface table and the mock scenes.
+A box that floats carries `data-floating-layer`, a role of a menu, dialog or
+tooltip, or the dropdown portal, so a Browser page under it hides, and
+`placeFloating` first looks for a place beside the page
+([placement.md](../../docs/browser/placement.md#overlays)).
+`floating-surfaces-cover-the-page` fails on one with no mark.
 
 **Drop marks.** One component, `DropMarks` (`dropRoom/`), draws every drop in the stage and the dock with four marks and no words. The **edge bar** is a line on the edge a panel can go to: 2px at 56% of the text colour (`drop-edge`) while quiet, 3px primary (`drop-edge-armed`) when the pointer is in its hit area, a 1px halo of the background colour on both sides, 12px short of each end and 4px inside the cell (`dropEdgeBarOf`). The **landing** (`drop-landing`) is the exact rectangle the commit produces, from the same function the drop runs: a 2px primary stroke inside, an opaque `landing-wash` fill (14% primary over the background, so it reads in light as in dark), the `--radius-frame` radius, a 1px background ring. The **insert line** (`drop-insert`) is 2 by 24px in a tab strip, with the head under it washed (`drop-wash`, primary at 14% over the head, so the tabs stay readable through it; none under forced colors). A **replace** is the landing inset 4px inside the target cell, with the radius reduced by 4px. Only a target the layout model can honour is drawn (`paneMarksOf` asks the judge), only the ones near the pointer (`paneNearMarksOf`), and the edges that face each other across a gap are one bar in the gap, and every mark is at least 3:1 on the background, the drawer and the shell in both themes (`drop-marks.test.ts`). Under forced colors the bars and the line are `Highlight` (the quiet bar `CanvasText`) and the landing is a 2px `Highlight` border on `Canvas`. Marks fade in by opacity in `--duration-quick`, quiet to armed is a colour change, and nothing animates `left`, `top`, `width` or `height`; under reduced motion they appear in place. Dashed borders stay for files dragged from the system (`drop-zone`).
 
@@ -1084,6 +1093,7 @@ One size per place, so a column never mixes sizes:
 | Tools rail (Terminal, Browser, Scripts, Ask, Monitor) | `notice`  | icon over its caption, both centred on the rail |
 | Page and session header actions                       | `control` | `IconButton` `sm` and `md`                      |
 | List and table rows                                   | `row`     | leading and trailing glyphs                     |
+| State icon of an Overview row                         | `notice`  | Next, Branches and the marks of Activity        |
 
 ## Status marks
 
@@ -1396,19 +1406,20 @@ and the state word arrives as text.
   `write`): the lane tints with that role token, and the caller gives the same
   tone to every child of one lane. Do not use it for a flat list with no parent
   and child, or for a list that does not open a story: that is a `ListGrid`.
-- **`SpineRing`** is the one mark of an agent state, an icon only with no number
+- **`SpineRing`** is the mark of a state in Activity, an icon only with no number
   inside: done, failed, needs you, running, queued, refused, stopped, blocked,
   needs approval, skipped, paused, timed out. The two states that ask you are a
   bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
   ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
   progress (that is `Ring`).
-- **`SpineRow`** is the row grid: gutter, number, role glyph, title, model with
-  its provider mark, one state word cell, time, and a trailing action cell
-  outside the row button. The button carries `aria-expanded`, `aria-controls`
-  for the story and a name that ends in the state word. The current row takes
-  the neutral selected fill; a row that asks you adds a warning rail, never a
-  warm fill. Do not put a second control inside the button: the action goes in
-  the trailing cell.
+- **`SpineRow`** is one grid of two cells, `28px` for the mark and the rest for
+  the text, the same as a row of the chat. The caller gives the `mark`, the
+  `head` (line one) and the `news` (line two); the spine passes through the
+  center of the marks, and a helper sits one step in (`RUN_LANE_X_PX`). A
+  message is a small dot on the same line. The button carries `aria-expanded`,
+  `aria-controls` for the story and a name that ends in the state word. The
+  state sits on the ring and on its word, never on a fill or a side bar. Do not
+  put a second control inside the button: the action goes under the text.
 
 Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
 Home and End jump to the first and last, Enter or Space opens the story, Escape

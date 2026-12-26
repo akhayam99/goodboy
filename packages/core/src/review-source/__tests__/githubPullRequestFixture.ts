@@ -154,6 +154,9 @@ export const githubRunner = ({
         if (joined.includes('closingIssuesReferences')) {
           return jsonOk(PR_VIEW_JSON);
         }
+        if (joined.endsWith('--json mergeStateStatus')) {
+          return jsonOk({ mergeStateStatus: 'BLOCKED' });
+        }
         if (joined.endsWith('--json reviews')) {
           return jsonOk(REVIEWS_JSON);
         }

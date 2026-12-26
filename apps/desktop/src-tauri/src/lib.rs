@@ -986,6 +986,7 @@ pub fn run() {
             browser::commands::browser_history_state,
             browser::commands::browser_page_keys,
             browser::commands::browser_favicon,
+            browser::commands::browser_page_links,
             browser::commands::browser_page_text,
             browser::commands::browser_console_read,
             browser::commands::browser_pick,

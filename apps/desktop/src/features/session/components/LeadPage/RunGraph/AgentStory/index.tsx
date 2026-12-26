@@ -18,7 +18,6 @@ import { StoryLine } from './StoryLine';
 import { StoryMade } from './StoryMade';
 import { StoryTries } from './StoryTries';
 import { startedByTextOf } from './startedByTextOf';
-import { storyVerdictOf } from './storyVerdictOf';
 
 type ShowParams = {
   readonly rowKey: string;
@@ -49,9 +48,7 @@ const reportIdOf = ({ row, artifacts }: ReportParams) => {
 
 export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
-  const verdict = storyVerdictOf({ row });
   const { story } = row;
-  const sentence = row.kind === 'refusal' ? (row.refusal?.reason ?? null) : story.firstLine;
   const startedBy = startedByTextOf({ row, graph });
   const model = rowModelOf({ provider: story.provider, model: story.model });
   const spend = story.spendUsd === null ? null : spendTextOf({ spentUsd: story.spendUsd });
@@ -66,18 +63,7 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
     made.reportCount === 0 &&
     made.questionCount === 0;
   return (
-    <div
-      data-agent-story={row.key}
-      className="flex flex-col gap-default border-l-2 border-border-soft py-tight pl-default"
-    >
-      {verdict === null && sentence === null ? null : (
-        <p className="text-ui text-foreground">
-          {verdict === null ? null : (
-            <span className={verdict.className}>{`${verdict.word}. `}</span>
-          )}
-          {sentence !== null && sentence !== row.stateWord ? sentence : null}
-        </p>
-      )}
+    <div data-agent-story={row.key} className="flex flex-col gap-default pb-tight">
       {row.notes.map((note) => (
         <p key={`${note.kind}:${note.atMs}`} className="text-meta text-muted-foreground">
           {`It was refused before it started: ${note.reason}`}

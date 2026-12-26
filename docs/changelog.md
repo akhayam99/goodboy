@@ -94,9 +94,8 @@ a user sees, it means these pages:
   add what is new. Edit them in place, never rewrite them from scratch.
 - Every user-facing feature you add or change gets its website
   text updated in the same PR, or a new entry when none tells it yet. The
-  website's features page shows React mocks, so edit the mock when the
-  feature changes how the app looks. Its home page shows captures in
-  `website/public/home/`. Re-shoot every figure the
+  website shows photos of the app from `website/src/pictures/files/`: take
+  the ones the change made stale again. Re-shoot every figure the
   change made stale in `docs/readme/`, from the mock scenes as
   [mock-screenshots.md](mock-screenshots.md) describes, at a scale of 4 or
   more, in both themes. Feature-area guide figures go to goodboy-media through

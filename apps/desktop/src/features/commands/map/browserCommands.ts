@@ -1,10 +1,12 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { BROWSER_BACK } from './browserBack';
 import { BROWSER_ALL_TABS } from './browserAllTabs';
+import { BROWSER_CLEAR_SITE } from './browserClearSite';
 import { BROWSER_CLOSE_TAB } from './browserCloseTab';
 import { BROWSER_FORWARD } from './browserForward';
 import { BROWSER_NEXT_TAB } from './browserNextTab';
 import { BROWSER_OPEN } from './browserOpen';
+import { BROWSER_OPEN_LINK } from './browserOpenLink';
 import { BROWSER_PIN } from './browserPin';
 import { BROWSER_PREV_TAB } from './browserPrevTab';
 import { BROWSER_RELOAD } from './browserReload';
@@ -15,6 +17,8 @@ import { BROWSER_TAKE_BACK } from './browserTakeBack';
 
 export const BROWSER_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   BROWSER_OPEN,
+  BROWSER_OPEN_LINK,
+  BROWSER_CLEAR_SITE,
   BROWSER_NEXT_TAB,
   BROWSER_PREV_TAB,
   BROWSER_CLOSE_TAB,

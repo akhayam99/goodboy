@@ -1,5 +1,6 @@
 import type { Tone } from '@goodboy/ui';
 import { countNoun } from '../../../../shared/utils/countNoun';
+import { WORK_STATE_TONE } from '../../../../shared/utils/workStateTone';
 import { NAMES } from '../../../../shared/utils/names';
 import type { BranchEntry } from '../branches/branchStoryOf';
 import type { BranchState } from '../branches/branchStateTone';
@@ -60,18 +61,11 @@ type StateParams = {
 export const isReadyState = ({ state }: StateParams): boolean =>
   state !== null && (RUNG_OF_STATE[state] === 'ready' || state === 'queued');
 
-const MOVING_STATES: ReadonlySet<BranchState> = new Set<BranchState>([
-  'checks-running',
-  'rebasing',
+const NO_REQUEST_STATES: ReadonlySet<BranchState> = new Set<BranchState>([
+  'no-request',
+  'not-pushed',
+  'nothing-committed',
 ]);
-
-type ToneParams = {
-  readonly state: BranchState;
-  readonly tone: Tone;
-};
-
-const quietToneOf = ({ state, tone }: ToneParams): Tone =>
-  tone === 'info' && !MOVING_STATES.has(state) ? 'neutral' : tone;
 
 type EntryParams = {
   readonly entry: BranchEntry;
@@ -95,7 +89,11 @@ const stateWordOf = ({ entry, failingChecks }: WordParams): BranchRowWord => {
   if (state === 'open' && behindOf({ entry }) > 0) {
     return { word: behindTextOf({ entry }), tone: 'neutral' };
   }
-  return { word, tone: quietToneOf({ state, tone }) };
+  const ahead = entry.fact.status?.ahead ?? 0;
+  if (NO_REQUEST_STATES.has(state) && ahead > 0) {
+    return { word: `${countNoun({ count: ahead, one: 'commit' })} ahead`, tone };
+  }
+  return { word, tone };
 };
 
 const rungOf = ({ row, entry, isRebaseStopped }: Omit<Params, 'overlap'>): BranchRowRung => {
@@ -143,8 +141,8 @@ export const branchRowOf = ({ ...params }: Params): BranchRow => {
     return {
       rung,
       word: row.isClosed
-        ? { word: 'Closed', tone: 'neutral' }
-        : { word: 'Merged', tone: 'neutral' },
+        ? { word: 'Closed', tone: WORK_STATE_TONE.closed }
+        : { word: 'Merged', tone: WORK_STATE_TONE.merged },
       fact: null,
       hoverFacts: [],
     };

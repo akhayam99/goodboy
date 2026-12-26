@@ -108,9 +108,8 @@ with `#boot-shell` when the app mounts.
 The Tauri build, `pnpm dev` and the app's own `index.html` never carry either, and
 `apps/desktop/vite/demoHtml.test.ts` pins that.
 
-The website does not link it for now: the demo stays live at its own address,
-and `SITE.demo` in `website/src/lib/site.ts` keeps the url for when a link comes
-back.
+The last section of the website links it on a computer, through `SITE.demo` in
+`website/src/lib/site.ts`. A phone gets no link.
 
 Production deploys only on a release commit, so the demo always matches the
 version on the download page. Vercel creates no deployment on a push
@@ -189,9 +188,9 @@ the component instead of a gap in the mock.
 - **Every "role" badge goes through `classifyAgent`.** The
   `agentKindOverride` entry for the agent id wins, then `agent.kind`, then the
   agent name. Setting `kind: 'implementer'` on the agent is enough.
-  Components that take `agentKindOverride` as a prop (`RunTree`)
-  read the prop instead of the store, so an override set only in the store
-  does not reach them.
+  Functions that take `agentKindOverride` as a parameter
+  (`sessionSpendByAgent`, `buildTimelineGroups`) read what they are given, not
+  the store.
 - **Provider/model routing badges** fall back to `run.modelOverride` /
   `run.providerOverride` on the `Agent` object when the
   `agentModelOverride`/`agentProviderOverride` prop maps are empty. Use real
@@ -201,7 +200,7 @@ the component instead of a gap in the mock.
   catalog.
 - **Fan-out / sub-agents** in the workflow detail come from
   `sessionPhaseRuns`: an agent with `parentAgentId` set is a child of that
-  step. `RunTree` numbers it (`2.1`, `2.2`) and draws it on its own lane one
+  step. `RunGraph` numbers it (`2.1`, `2.2`) and draws it on its own lane one
   column right. You don't compute or render that yourself.
 - **Mounting anything that calls `useToast` on its own throws `useToast must
 be used inside ToastProvider`.** `main.tsx` renders `MockScene` in place of
@@ -802,103 +801,15 @@ file: a hero that moves through nine pages, eight tiles cropped to one detail, a
 (`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. The
 feature-area guide images live in the public
 [goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
-light `.webp` pairs. The website home page shows the app through captures, the files
-`website/public/home/cap-<name>-<width>.avif`, each at the widths the page
-shows and none over 100 KB. Every other product view on the site is a React mock. Which capture sits
-where, and how it is cropped, is in `website/README.md` under Product views.
-
-### Glass shots
-
-`scripts/glass-shots.mjs` (`pnpm site:shots`, or `pnpm site:hero` for the hero
-alone) makes every home capture in one pass, all in the
-dark theme, from the mock dev server (`--base <url>`, `GOODBOY_SHOT_URL`, else
-`http://localhost:5230`). `--frozen-at 2026-12-15T14:03:00` fixes the page
-clock, so the calendar week and the meeting report keep the same days from one
-run to the next. `--out-dir <folder>` writes `docs/readme` and
-`website/public/home` under `<folder>`, and `--keep <folder>` saves the pass 1
-PNGs. The hero is the whole app window with the glass
-material on, floating on a procedural wallpaper, like a macOS window on a
-desktop. Every other shot is one page of the app, framed as a rounded glass
-panel on the same wallpaper, with no sidebar and no settings nav:
-
-- Pass 1 loads the scene in headless Chrome at 3x with a transparent page. Before
-  the load it stores the glass material and the dark theme, and after it sets
-  `data-vibrancy`, `--titlebar-inset` (room for the traffic lights) and a
-  transparent root, the same as the `desk-glass-*` scenes, so the sidebar, top
-  bar and footer keep their alpha. It also sets the shell canvas to 38 percent
-  and a pane fill to 84 percent, so the wallpaper reads through the gaps
-  between panes. A scene that wraps the app in a full-window `bg-background`
-  box, like the calendar scenes, gets that box made transparent too, or the
-  shell turns black. A short script (`scripts/lib/glassHeal.mjs`) then answers
-  `worktree_status`, marks the pull request read done for a mount the scene
-  left unread, and presses **Read the branch again**, since a scene that does
-  not answer them shows a loading bar and then a failed branch read.
-  `feature-shots.mjs` runs the same script after the load and before its
-  clicks, and stops when a "Couldn't read" row is still on screen. Chrome drops
-  the alpha channel when a media emulation is set, so pass 1 sets none.
-- A feature shot measures the page it keeps (`sheetRegion` in
-  `scripts/lib/glassSteps.mjs`): one pane, or two for the calendar. The settings
-  shots first hide the settings nav and its back row, so the page takes the
-  width. The crop ends above the first line of text that the bottom edge or a
-  fade would cut, so no row is cut in half.
-- Pass 2 composes in Chrome at the same scale: the sharp wallpaper, a blurred and
-  tinted copy of it clipped to the window or panel (the chrome shows it), the
-  pass 1 picture on top, a hairline rim, a soft shadow and a 12 px radius (14 px
-  for a panel). The hero adds three traffic lights; a panel has none. The margin
-  is 7 percent of the canvas width at the sides and 5 percent at the top and
-  bottom.
-- One wallpaper is drawn in `scripts/lib/glassBackdrops.mjs`, at 4K: layered
-  blurred ridges under a soft glow. It has two palettes: `site`, a muted
-  teal-slate that fits the page, and `readme`, a muted slate blue. A shot writes
-  the site files with the `site` palette, and a README file with the `readme` one
-  when it has a `readme` name. No shot has one today. Nothing is downloaded.
-- A README file of a shot is encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored
-  text keeps its edge, and its pixels are never resampled. A site file is scaled
-  to each width in `website/src/lib/captureWidths.json` with `ffmpeg`, then encoded
-  with `avifenc` in full color (4:4:4, 10 bit) at the highest quality that stays
-  under 100 KB. `scripts/lib/siteCaptureFiles.mjs` finds that quality. Install both
-  with `brew install ffmpeg libavif`. The hero window is 1640 by 1120 in a 1906 by 1244 canvas. A feature shot is as wide as its page, about 1160 canvas
-  pixels at 3x.
-- `--keep <folder>` saves the pass 1 and the composed PNGs. Name the shots to
-  shoot a few (`pnpm site:shots team weight`). Look at every file before
-  keeping it: no error row, no empty pane, no real name.
-- A shot sets `scale` 4 when its page sits beside the text on the home page
-  (`workspace`, `team`, `report`, `review`), so the narrow file stays sharp.
-  `selectorRegion` crops to one element, like the comment drawer. On the home
-  page those four sit beside their text and alternate sides; `weight` and
-  `calendar` run past the page edge, and the phone crop keeps what matters.
-
-| Shot        | Scene                          | Step                                                          |
-| ----------- | ------------------------------ | ------------------------------------------------------------- |
-| `hero`      | `hero-desk-glass`              | none                                                          |
-| `workspace` | `hero-desk`                    | scrolls the session pane to Projects, at 4x                   |
-| `team`      | `hero-chat`                    | keeps the Lead chat pane                                      |
-| `weight`    | `settings-providers`           | hides the settings nav, scrolls to the models                 |
-| `report`    | `artifact-report`              | scrolls to the top                                            |
-| `review`    | `resolve-item`                 | crops to the comment drawer, at 4x                            |
-| `calendar`  | `calendar-meeting-report`      | keeps the week and the open meeting                           |
-| `desk`      | `hero-desk`                    | keeps the session pane                                        |
-| `board`     | `board-shell`                  | none                                                          |
-| `agents`    | `agents-trace-10-running-dark` | hides the Next step dock, pins the card under the head, at 4x |
-| `files`     | `branch-files`                 | keeps the file tree and the diff                              |
-| `context`   | `context-drawer`               | none                                                          |
-| `spend`     | `u26s-impact-spend`            | none                                                          |
-| `workflows` | `frame-studio-workflows`       | none                                                          |
-
-The last six are guide shots.
-`hero-desk-glass` is a Lead session with three agents, two done and one
-reviewing, a test run in the terminal below and the changes on the right, and no
-browser. Changing the window or the step of a shot changes the size of its file:
-update `width`, `height` and `bw` in `website/src/lib/HOME_HERO.ts`,
-`website/src/lib/TOUR_CAPTURES.ts` or `website/src/lib/GUIDE_CAPTURES.ts`, and the crop for a phone. Delete
-the old sizes from `website/public/home` when a size changes.
+light `.webp` pairs. The website holds its own photos of
+the app, taken from these scenes: see `website/README.md` under Product views.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.
 
 ## Pictures for feature-area guides
 
-Every figure in a feature-area guide sits in a stage frame: the teal-to-dark gradient
-card in dark, the pale gray one in light, with the app clip inside it. `scripts/feature-shots.mjs` captures a scene in both themes,
+Every figure in a feature-area guide sits in a stage frame: a thin slate border
+in dark, a pale blue-gray one in light, with the app clip inside it. `scripts/feature-shots.mjs` captures a scene in both themes,
 clips it, draws the frame around it and writes
 `<name>-{dark,light}.webp` into `features/` of a goodboy-media checkout,
 `../goodboy-media` next to this repo or the folder `GOODBOY_MEDIA_DIR` names:
@@ -922,10 +833,8 @@ pnpm features:shots --scene 'board-shell&brand=1' --out board-stage --selector '
   `width="<that width>"` on its `<img>`, or GitHub enlarges it.
 - `GOODBOY_SHOT_URL` or `--base` points at the dev server
   (default `http://localhost:5230`).
-- With several captures running against one dev server, a cold scene can take
-  more than the default 5 seconds and the file shows the "starting up" screen
-  (about 40 KB). Pass `--wait 30000`, capture one theme per run with
-  `--themes dark`, and look at every file before keeping it.
+- The script waits for the app to start before it counts `--wait`, and stops when
+  the app does not start in 40 seconds. Look at every file before keeping it.
 - Put `%20` for spaces inside `--scene`, or Chrome never loads the page.
 - `--click "Commits,Sort"` clicks, in order, the buttons, tabs, links or `role="button"` rows whose text starts with each name, after the scene loads and before the capture. It shoots a state a scene does not open by itself, such as a second tab or an open picker. A name that matches nothing stops the run.
 - `--hover "<css selector>"` moves the pointer to the center of the first match, after the clicks and before the capture. It shoots a tooltip or a hover card the scene does not open by itself, such as the label of the Now pill in the top bar (`--hover '[data-now-limit]'`).
@@ -968,7 +877,7 @@ pnpm features:reshoot
 
 It replays the `recipe` of every guide figure in `docs/figures.json` through
 `scripts/feature-shots.mjs`, one after the other. The README figures have no
-recipe and come from `pnpm site:shots`. Each finished figure moves to the version of the
+recipe. Each finished figure moves to the version of the
 checkout. A failed figure is named at the end and the exit code is 1; the rest
 still run.
 

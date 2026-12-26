@@ -73,6 +73,17 @@ rebuild, each with a scope.
 Four readers ask it and none keeps a list of its own: the folder signals and
 the saved-versions walk (`is_skipped_in_walk`), the first-commit plan
 (`is_dependency` for any parent folder, `is_output_at_top` for the first one),
-the detach assessment (`is_reproducible_at_top`: an ignored folder like these
-is not at risk) and the script finder (`is_dependency`, plus `.git`). Add a
-name there, with a test, and all four follow.
+the ignored files check (`is_rebuilt_dir`, in
+`apps/desktop/src-tauri/src/worktree/ignored.rs`) and the script finder
+(`is_dependency`, plus `.git`). Add a name there, with a test, and all four
+follow.
+
+The ignored files check decides what a worktree removal would lose. A folder of
+the table counts at any depth when Git ignores the whole folder. When Git lists
+single files or subfolders inside it, only a `Dependency` folder or a tool cache
+(`is_rebuilt_at_any_depth`) makes them rebuilt: a `build` folder with a local
+database in it can be the project's own. Tool caches (`TOOL_CACHE_DIRS`),
+generated code folders (`GENERATED_DIRS`) and rebuilt files (`is_rebuilt_file`,
+such as the types file Next.js writes) are known to this check only. A file with a
+secret name listed on its own never counts as rebuilt. A copy identical to the main checkout is no loss, up to 500 entries
+and 10 MiB compared.

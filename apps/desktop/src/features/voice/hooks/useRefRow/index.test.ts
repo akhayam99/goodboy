@@ -216,7 +216,7 @@ beforeEach(async () => {
 describe('the state on a pull request row', () => {
   it('is the state of the referenced repository, not of the active one with the same number', () => {
     expect(rowOf({ ref: LEDGER_REF })).toMatchObject({ tone: 'merged', word: 'Merged' });
-    expect(rowOf({ ref: PAYMENTS_REF })).toMatchObject({ tone: 'info', word: 'Open' });
+    expect(rowOf({ ref: PAYMENTS_REF })).toMatchObject({ tone: 'success', word: 'Open' });
   });
 
   it('shows no state when the same repository name lives on two hosts', () => {

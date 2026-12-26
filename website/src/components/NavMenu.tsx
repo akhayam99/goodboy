@@ -1,5 +1,6 @@
 import './NavMenu.css';
 import { useEffect, useRef, useState } from 'react';
+import { NavDownload } from './NavDownload';
 import { StarButton } from './StarButton';
 import type { TrackAttributes } from '../lib/trackAttributes';
 
@@ -26,7 +27,7 @@ export const NavMenu = ({ links }: Props) => {
     if (!isOpen) {
       return;
     }
-    sheetRef.current?.querySelector<HTMLElement>('a, button')?.focus();
+    sheetRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -63,16 +64,22 @@ export const NavMenu = ({ links }: Props) => {
       <button
         ref={buttonRef}
         type="button"
-        className="btn ghost navMenuButton"
+        className="navPill navMenuButton"
+        aria-label="Menu"
         aria-expanded={isOpen}
         aria-controls={SHEET_ID}
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
       >
-        Menu
+        <span className="navBars" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </button>
       <div
         ref={sheetRef}
         id={SHEET_ID}
+        tabIndex={-1}
         className="navSheet"
         hidden={!isOpen}
         onClick={(event) => {
@@ -93,7 +100,10 @@ export const NavMenu = ({ links }: Props) => {
             </a>
           ))}
         </nav>
-        <div className="navSheetAction onlyCoarse">
+        <div className="onlyFine">
+          <NavDownload isHidden={false} />
+        </div>
+        <div className="onlyCoarse">
           <StarButton location="nav_sheet" variant="touch" />
         </div>
       </div>

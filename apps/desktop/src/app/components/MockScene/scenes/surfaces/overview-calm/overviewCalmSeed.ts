@@ -260,7 +260,10 @@ export const seedOverviewCalm = ({ kind }: SeedParams): void => {
       }
       if (command === 'worktree_changed_files' && branch !== undefined) {
         return {
-          paths: ['src/credits/postCredit.ts'],
+          paths: Array.from(
+            { length: Math.max(1, Math.round((branch.additions + branch.deletions) / 24)) },
+            (_, index) => `src/credits/part${index}.ts`,
+          ),
           additions: branch.additions,
           deletions: branch.deletions,
         };

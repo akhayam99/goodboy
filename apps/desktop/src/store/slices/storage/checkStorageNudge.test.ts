@@ -34,6 +34,8 @@ const idleFolder = (name: string): StorageFolder => ({
     localOnlyCommits: 0,
     changedFiles: 0,
     changedSample: null,
+    ignoredFiles: 0,
+    ignoredSample: null,
     reasons: [],
     verdict: 'safe',
   },

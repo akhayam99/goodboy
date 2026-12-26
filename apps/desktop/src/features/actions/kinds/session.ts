@@ -3,6 +3,7 @@ import {
   DELETE_CANNOT_UNDO,
   DELETE_REMOVED_LINE,
   deleteKeptLine,
+  deleteStopsLine,
 } from '../../session/deleteSessionCopy';
 import { Link2, OctagonX, Pencil, Pin, PinOff } from '@goodboy/ui/icons';
 import type { PaneSide } from '@goodboy/ui';
@@ -102,8 +103,21 @@ const NO_MOUNT_REASON = 'Add a folder to this session first';
 
 const REFRESHING_REASON = 'Already refreshing';
 
-const deleteDescription = ({ isBranchless }: { readonly isBranchless: boolean }): string =>
-  `${DELETE_REMOVED_LINE} ${deleteKeptLine({ isBranchless })} ${DELETE_CANNOT_UNDO}`;
+type DeleteDescriptionParams = {
+  readonly facts: Pick<SessionFacts, 'isBranchless' | 'runningAgentCount'>;
+};
+
+const deleteDescription = ({
+  facts: { isBranchless, runningAgentCount },
+}: DeleteDescriptionParams): string =>
+  [
+    deleteStopsLine({ runningAgentCount }),
+    DELETE_REMOVED_LINE,
+    deleteKeptLine({ isBranchless }),
+    DELETE_CANNOT_UNDO,
+  ]
+    .filter((line) => line !== null)
+    .join(' ');
 
 type OpenLensParams = {
   readonly env: ActionEnv;
@@ -133,7 +147,7 @@ const restore = async ({ env, session }: LifecycleParams): Promise<ActionRunOutc
 
 const deleteConfirm = ({ facts }: { readonly facts: SessionFacts }): ActionConfirm => ({
   title: 'Delete session?',
-  description: deleteDescription({ isBranchless: facts.isBranchless }),
+  description: deleteDescription({ facts }),
   confirmLabel: 'Delete',
   role: 'danger',
   ...(!facts.isArchived && { altActionId: 'session.archive' }),

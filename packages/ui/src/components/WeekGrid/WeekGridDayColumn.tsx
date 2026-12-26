@@ -15,6 +15,7 @@ import { WeekGridMoreChip } from './WeekGridMoreChip';
 type Props = {
   readonly day: WeekGridDay;
   readonly fromMinute: number;
+  readonly headPx: number;
   readonly columnWidth: number;
   readonly lanesMax: number;
   readonly nowMinute: number | null;
@@ -35,6 +36,7 @@ const HOUR_LINES = `repeating-linear-gradient(to bottom, color-mix(in oklch, var
 export const WeekGridDayColumn = ({
   day,
   fromMinute,
+  headPx,
   columnWidth,
   lanesMax,
   nowMinute,
@@ -91,6 +93,7 @@ export const WeekGridDayColumn = ({
               block={block}
               place={place}
               fromMinute={fromMinute}
+              headPx={headPx}
               isSelected={selectedKey === block.key}
               onSelect={onSelect}
               onJoin={onJoin}

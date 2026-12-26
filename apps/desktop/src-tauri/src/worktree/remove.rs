@@ -1,5 +1,6 @@
 use super::error::WorktreeError;
 use super::git::{git_english, RunGit};
+use super::ignored::ignored_files_at_risk_with;
 use super::inspect::{common_git_dir_with, inspect_worktree_with};
 use super::status::{in_progress_operation, parse_working_tree};
 use super::types::{
@@ -62,6 +63,11 @@ pub(super) fn status_removal_reasons_with(
             reasons.push(WorktreeRemovalReason::UnmergedConflicts);
         }
     }
+    match ignored_files_at_risk_with(worktree_path, run_git) {
+        Some(found) if found.count == 0 => {}
+        Some(_) => reasons.push(WorktreeRemovalReason::IgnoredFiles),
+        None => reasons.push(WorktreeRemovalReason::StatusUnavailable),
+    }
     if in_progress_operation(worktree_path).is_some() {
         reasons.push(WorktreeRemovalReason::OperationInProgress);
     }
@@ -89,6 +95,7 @@ pub(crate) fn folder_verdict(
         || has(&WorktreeRemovalReason::StagedChanges)
         || has(&WorktreeRemovalReason::UnstagedChanges)
         || has(&WorktreeRemovalReason::UntrackedFiles)
+        || has(&WorktreeRemovalReason::IgnoredFiles)
     {
         return FolderVerdict::Dirty;
     }

@@ -21,20 +21,27 @@ export type SpinePath = {
   readonly d: string;
 };
 
+type LaneXs = readonly [number, number];
+
 type GeometryParams = {
   readonly nodes: ReadonlyArray<SpineMeasuredNode>;
+  readonly laneXs?: LaneXs;
+};
+
+type TrunkParams = {
+  readonly nodes: ReadonlyArray<SpineMeasuredNode>;
+  readonly laneXs: LaneXs;
 };
 
 type LaneParams = {
   readonly nodes: ReadonlyArray<SpineMeasuredNode>;
   readonly parent: SpineMeasuredNode;
   readonly parentIndex: number;
+  readonly laneXs: LaneXs;
 };
 
-const X_TRUNK = SPINE_LANE_X_PX[0];
-const X_LANE = SPINE_LANE_X_PX[1];
-
-const trunkPathsOf = ({ nodes }: GeometryParams): ReadonlyArray<SpinePath> => {
+const trunkPathsOf = ({ nodes, laneXs }: TrunkParams): ReadonlyArray<SpinePath> => {
+  const [trunkX] = laneXs;
   const tops = nodes.filter((node) => node.lane === 0);
   return tops.flatMap((upper, index) => {
     const node = tops[index + 1];
@@ -49,13 +56,19 @@ const trunkPathsOf = ({ nodes }: GeometryParams): ReadonlyArray<SpinePath> => {
         isMerged: false,
         isLive: false,
         tone: null,
-        d: `M${X_TRUNK} ${upper.y} L${X_TRUNK} ${node.y}`,
+        d: `M${trunkX} ${upper.y} L${trunkX} ${node.y}`,
       },
     ];
   });
 };
 
-const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<SpinePath> => {
+const lanePathsOf = ({
+  nodes,
+  parent,
+  parentIndex,
+  laneXs,
+}: LaneParams): ReadonlyArray<SpinePath> => {
+  const [trunkX, laneX] = laneXs;
   const children = nodes
     .map((node, index) => ({ node, index }))
     .filter(({ node }) => node.lane === 1 && node.parentId === parent.id);
@@ -74,11 +87,11 @@ const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<
   const forkEnd = parent.y + direction * reach;
   const middle = (parent.y + forkEnd) / 2;
   const bend = middle - direction * SPINE_FORK_BEND_PX;
-  let d = `M${X_TRUNK} ${parent.y} C${X_TRUNK} ${middle} ${X_LANE} ${bend} ${X_LANE} ${forkEnd}`;
+  let d = `M${trunkX} ${parent.y} C${trunkX} ${middle} ${laneX} ${bend} ${laneX} ${forkEnd}`;
   if (forkEnd !== first.y) {
-    d += ` L${X_LANE} ${first.y}`;
+    d += ` L${laneX} ${first.y}`;
   }
-  d += ` L${X_LANE} ${last.y}`;
+  d += ` L${laneX} ${last.y}`;
   const beyond =
     direction === 1
       ? nodes.slice(lastIndex + 1).find((node) => node.lane === 0)
@@ -95,7 +108,7 @@ const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<
     const reach = Math.min(room, SPINE_MERGE_REACH_PX);
     const end = last.y + direction * reach;
     const pull = last.y + direction * SPINE_MERGE_BEND_PX;
-    d += ` C${X_LANE} ${pull} ${X_TRUNK} ${pull} ${X_TRUNK} ${end}`;
+    d += ` C${laneX} ${pull} ${trunkX} ${pull} ${trunkX} ${end}`;
     const lastTop = nodes.filter((node) => node.lane === 0).pop();
     if (beyond === undefined && direction === 1 && lastTop !== undefined && lastTop.y < end) {
       tails.push({
@@ -105,7 +118,7 @@ const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<
         isMerged: false,
         isLive: false,
         tone: null,
-        d: `M${X_TRUNK} ${lastTop.y} L${X_TRUNK} ${end}`,
+        d: `M${trunkX} ${lastTop.y} L${trunkX} ${end}`,
       });
     }
   }
@@ -124,12 +137,15 @@ const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<
   ];
 };
 
-export const spineGeometryOf = ({ nodes }: GeometryParams): ReadonlyArray<SpinePath> => {
+export const spineGeometryOf = ({
+  nodes,
+  laneXs = SPINE_LANE_X_PX,
+}: GeometryParams): ReadonlyArray<SpinePath> => {
   const lanes = nodes.flatMap((node, index) => {
     if (node.lane !== 0) {
       return [];
     }
-    return lanePathsOf({ nodes, parent: node, parentIndex: index });
+    return lanePathsOf({ nodes, parent: node, parentIndex: index, laneXs });
   });
-  return [...trunkPathsOf({ nodes }), ...lanes];
+  return [...trunkPathsOf({ nodes, laneXs }), ...lanes];
 };

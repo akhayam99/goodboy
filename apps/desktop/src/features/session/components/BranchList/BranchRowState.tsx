@@ -1,10 +1,12 @@
-import { Button, Skeleton, StatusDot } from '@goodboy/ui';
+import { Button, cn, ICON_SIZE, Skeleton } from '@goodboy/ui';
 import { brandId, type MountId, type SessionId } from '@goodboy/types';
+import { pullRequestStateToneOf } from '../../../branch/pullRequestStateToneOf';
 import { openLink } from '../../../open/openLink';
 import { OverlapCard } from '../../../overlap/OverlapCard';
 import type { BranchRow } from '../../central/board/branchRowOf';
 import type { BranchEntry } from '../../central/branches/branchStoryOf';
 import { branchReadOf } from './branchReadOf';
+import { requestStateOf } from './requestStateOf';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -20,10 +22,16 @@ const SEPARATOR = ' · ';
 export const BranchRowState = ({ sessionId, entry, words, closedWord }: Props) => {
   const { request } = entry.fact;
   const read = branchReadOf({ entry });
-  const tone = closedWord === null && read === 'read' ? words.word.tone : 'neutral';
+  const state = request === null ? 'none' : requestStateOf({ request });
+  const mark = pullRequestStateToneOf({ state });
   return (
     <span data-branch-state="" className="flex min-w-0 items-center gap-tight tabular-nums">
-      {tone === 'neutral' ? null : <StatusDot tone={tone} size="sm" />}
+      <mark.icon
+        size={ICON_SIZE.notice}
+        aria-hidden
+        data-request-state={state}
+        className={cn('shrink-0', mark.iconClass === '' ? 'text-faint-foreground' : mark.iconClass)}
+      />
       <span className="flex min-w-0 items-baseline whitespace-pre">
         {request === null ? null : words.rung === 'settled' && request.url !== '' ? (
           <Button
@@ -56,7 +64,7 @@ export const BranchRowState = ({ sessionId, entry, words, closedWord }: Props) =
         ) : (
           <OverlapCard
             mountId={brandId<MountId>({ value: entry.fact.mountId })}
-            word={{ word: words.word.word, tone: 'neutral' }}
+            word={words.word}
             facts={words.hoverFacts}
           />
         )}

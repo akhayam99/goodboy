@@ -1,5 +1,5 @@
 import type { WorktreeTrack } from '../track/tracksOfWorkspace';
-import { folderStatusLabel } from './storageCopy';
+import { folderStatusLabel, ignoredOnlyLabel } from './storageCopy';
 
 type Params = {
   readonly track: WorktreeTrack;
@@ -11,7 +11,7 @@ export const worktreeStateLabel = ({ track }: Params): string => {
     return 'Checking';
   }
   if (verdict === 'dirty') {
-    return 'Unsaved changes';
+    return ignoredOnlyLabel({ folder }) ?? 'Unsaved changes';
   }
   if (verdict !== 'safe') {
     return folderStatusLabel({ folder, status: verdict, liveTerminals });
