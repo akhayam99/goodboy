@@ -11,6 +11,7 @@ import {
   type StoryStore,
 } from '../../../storyHarness';
 import { writeRunGuidance } from '../../../runtime/runGuidance/writeRunGuidance';
+import { workspaceInstructionsOf } from '../../../../shared/utils/workspaceInstructionsOf';
 import { saveWorkspaceInstructions } from '../../../../features/session/startRun/saveWorkspaceInstructions';
 import { readRunGuidance } from '../../../runtime/runGuidance/readRunGuidance';
 import { turnProfileOf } from './turnProfileOf';
@@ -124,8 +125,15 @@ describe('the instructions an agent gets with its turn', () => {
 });
 
 describe('the instructions after the first edit on the page', () => {
-  const edit = (text: string): Promise<void> =>
-    saveWorkspaceInstructions({ workspaceId: WORKSPACE.id, text });
+  const edit = async (text: string): Promise<void> => {
+    const base = workspaceInstructionsOf({
+      state: useAppStore.getState(),
+      workspaceId: WORKSPACE.id,
+    });
+    expect(await saveWorkspaceInstructions({ workspaceId: WORKSPACE.id, text, base })).toBe(
+      'saved',
+    );
+  };
 
   const rulesOfTheLead = async (): Promise<string> =>
     [

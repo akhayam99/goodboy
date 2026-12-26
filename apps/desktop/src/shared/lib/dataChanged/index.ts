@@ -10,6 +10,7 @@ export type WorkspaceDataKey =
   | 'auto.level'
   | 'auto.levelNotice'
   | 'overrides'
+  | 'profile'
   | 'permissionDefault'
   | 'home.layout'
   | 'session.language'

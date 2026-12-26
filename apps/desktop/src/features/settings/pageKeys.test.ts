@@ -70,7 +70,6 @@ describe('pageKeys', () => {
       permissionMode: 'general',
       roles: 'profile',
       aboutWork: 'profile',
-      workingRules: 'profile',
       explainMore: 'profile',
     });
     expect(pageKeys({ page: 'branches' })).toEqual([
@@ -191,11 +190,11 @@ describe('workspace settings plans', () => {
       [
         'No limit · No instructions',
         '$25 limit · No instructions',
-        { overrides: { workflowRules: rules } },
+        { overrides: { workflowRules: rules }, profile: { workingRules: null } },
       ],
     ]);
     expect(restore[0]?.items.map((item) => item.write)).toEqual([
-      { overrides: { workflowRules: null } },
+      { overrides: { workflowRules: null }, profile: { workingRules: null } },
     ]);
     expect(untouched).toEqual([]);
   });

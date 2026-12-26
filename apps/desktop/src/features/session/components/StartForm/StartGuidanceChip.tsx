@@ -48,7 +48,15 @@ export const StartGuidanceChip = ({
     setIsSaving(true);
     setError(null);
     try {
-      await saveWorkspaceInstructions({ workspaceId, text: value.trim() });
+      const outcome = await saveWorkspaceInstructions({
+        workspaceId,
+        text: value,
+        base: workspaceText,
+      });
+      if (outcome === 'changed') {
+        setError(COPY.changedElsewhere);
+        return;
+      }
       onPick({ next: null });
     } catch {
       setError(COPY.saveFailed);

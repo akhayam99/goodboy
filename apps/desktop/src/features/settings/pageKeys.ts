@@ -17,7 +17,6 @@ export type WorkspaceSettingField =
   | 'permissionMode'
   | 'roles'
   | 'aboutWork'
-  | 'workingRules'
   | 'explainMore'
   | 'workflowRules';
 
@@ -37,7 +36,6 @@ export const FIELD_PAGE: Readonly<Record<WorkspaceSettingField, PlanPage>> = {
   permissionMode: 'general',
   roles: 'profile',
   aboutWork: 'profile',
-  workingRules: 'profile',
   explainMore: 'profile',
   workflowRules: 'general',
 };

@@ -23,12 +23,12 @@ export const RulesSectionBody = ({ workspaceId, section }: Props): ReactNode => 
     case 'about-you':
       return (
         <>
-          <WorkspaceProfileSection workspaceId={workspaceId} />
+          <WorkspaceProfileSection key={workspaceId} workspaceId={workspaceId} />
           <ReplyLengthBand workspaceId={workspaceId} />
         </>
       );
     case 'instructions':
-      return <InstructionsBand workspaceId={workspaceId} />;
+      return <InstructionsBand key={workspaceId} workspaceId={workspaceId} />;
     case 'initiative':
       return (
         <>

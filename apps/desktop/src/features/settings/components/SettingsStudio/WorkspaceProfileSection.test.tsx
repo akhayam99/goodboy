@@ -9,6 +9,7 @@ const WORKSPACE_ID = 'ws-harborline' as WorkspaceId;
 const { state } = vi.hoisted(() => ({
   state: {
     workspaces: [] as ReadonlyArray<{ id: string; profile?: WorkspaceProfile }>,
+    loadWorkspaceProfile: vi.fn(async () => undefined),
     updateWorkspaceProfile: vi.fn(async () => undefined),
     reportError: vi.fn(async () => undefined),
     workspaceLearnings: {},
@@ -22,7 +23,9 @@ const { state } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../../store', () => ({
-  useAppStore: <T,>(selector: (s: typeof state) => T) => selector(state),
+  useAppStore: Object.assign(<T,>(selector: (s: typeof state) => T) => selector(state), {
+    getState: () => state,
+  }),
 }));
 
 import { WorkspaceProfileSection } from './WorkspaceProfileSection';

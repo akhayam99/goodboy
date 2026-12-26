@@ -1,5 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { addRulesToOpenRuns } from '../../../store/runtime/runGuidance/addRulesToOpenRuns';
 import { normalizeWorkspaceProfile } from '../../../shared/utils/normalizeWorkspaceProfile';
 import { editPostedReplyKey } from '../../resolve/editPostedReplySetting';
 import { isWorkspaceOwnedOverride, pageKeys, type WorkspaceSettingField } from '../pageKeys';
@@ -131,6 +133,9 @@ export const applyWorkspaceSettings = async ({
   if (Object.keys(write.profile).length > 0) {
     const workspace = state.workspaces.find((candidate) => candidate.id === workspaceId);
     const base = normalizeWorkspaceProfile({ profile: workspace?.profile });
+    if (base.workingRules !== null && write.profile.workingRules === null) {
+      await addRulesToOpenRuns({ db: tauriDatabase, workspaceId, rules: base.workingRules });
+    }
     await state.updateWorkspaceProfile({
       workspaceId,
       profile: normalizeWorkspaceProfile({ profile: { ...base, ...write.profile } }),

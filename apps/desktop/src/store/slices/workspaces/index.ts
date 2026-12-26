@@ -6,6 +6,7 @@ import { createWorkspaceWithFolders } from './createWorkspaceWithFolders';
 import { disconnectWorkspace } from './disconnectWorkspace';
 import { loadDisconnectedWorkspaces } from './loadDisconnectedWorkspaces';
 import { loadWorkspacePermissionDefault } from './loadWorkspacePermissionDefault';
+import { loadWorkspaceProfile } from './loadWorkspaceProfile';
 import { mergeWorkspaces } from './mergeWorkspaces';
 import { reconnectMovedProject } from './reconnectMovedProject';
 import { reconnectWorkspaceById } from './reconnectWorkspaceById';
@@ -25,6 +26,7 @@ type WorkspacesDeps = SliceDeps & {
 
 export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps) => {
   const permissionReads = createLatestOnly();
+  const profileReads = createLatestOnly();
   return {
     addWorkspace: addWorkspace(set, get),
     checkReconnectCandidate: checkReconnectCandidate(get),
@@ -37,7 +39,8 @@ export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps
     reconnectWorkspaceById: reconnectWorkspaceById(set, get),
     mergeWorkspaces: mergeWorkspaces(set, get),
     updateWorkspaceDetails: updateWorkspaceDetails({ set, get }),
-    updateWorkspaceProfile: updateWorkspaceProfile(set, get),
+    loadWorkspaceProfile: loadWorkspaceProfile({ set, reads: profileReads }),
+    updateWorkspaceProfile: updateWorkspaceProfile({ set, get, reads: profileReads }),
     reloadWorkspace: reloadWorkspace({ set, get }),
     retryWorkspaceFacts: retryWorkspaceFacts({ set, get }),
     setCurrentWorkspace: setCurrentWorkspace(set, get),

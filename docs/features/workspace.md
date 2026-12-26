@@ -261,7 +261,7 @@ With nothing running the page says **Nothing is running**. It works on macOS and
 
 ### Copy settings from another workspace
 
-Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. You see what changes before anything is saved, and folders and accounts are never copied.
+Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. You see what changes before anything is saved, the first words of the instructions too, and folders and accounts are never copied.
 
 #### Opening another workspace
 
@@ -280,7 +280,7 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 **Rules** has six sections, and each opens with what it is for.
 
 - **About you** is what agents know about you, and how long and in which language they answer.
-- **Instructions** is one text: what every agent here should always do.
+- **Instructions** is one text: what every agent here should always do. If another window changes it while you write, nothing is replaced: press **Keep mine** or **Use the other text**.
 - **Initiative** holds how much agents ask, pull requests, merging and the limit of a run.
 - **Permissions** holds your rules, the repositories you trust, recent decisions and secrets found in saved scripts.
 - **Branches** holds the names, what is left after a merge, and how a fix lands.

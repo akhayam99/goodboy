@@ -14,8 +14,17 @@ const capAmount = ({ usd }: AmountParams): string =>
 const spendRuleText = ({ rules }: RulesParams): string =>
   rules.spendLimitUsd === null ? 'No limit' : `${capAmount({ usd: rules.spendLimitUsd })} limit`;
 
-const guidanceRuleText = ({ rules }: RulesParams): string =>
-  rules.standingGuidance.trim() === '' ? 'No instructions' : 'Instructions set';
+const PREVIEW_CHARACTERS = 48;
+
+const guidanceRuleText = ({ rules }: RulesParams): string => {
+  const text = rules.standingGuidance.trim().replace(/\s+/g, ' ');
+  if (text === '') {
+    return 'No instructions';
+  }
+  const shown =
+    text.length > PREVIEW_CHARACTERS ? `${text.slice(0, PREVIEW_CHARACTERS).trimEnd()}…` : text;
+  return `Instructions: ${shown}`;
+};
 
 export const workflowRulesSummary = ({ rules }: RulesParams): string =>
   [spendRuleText({ rules }), guidanceRuleText({ rules })].join(' · ');

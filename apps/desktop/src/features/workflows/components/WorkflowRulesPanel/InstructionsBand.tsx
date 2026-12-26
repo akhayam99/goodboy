@@ -1,52 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Undo2 } from '@goodboy/ui/icons';
 import type { WorkspaceId } from '@goodboy/types';
-import { Band, Button, ICON_SIZE } from '@goodboy/ui';
+import { Band, Button, ICON_SIZE, Notice } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PromptField } from '../../../../shared/components/PromptField';
-import { workspaceInstructionsOf } from '../../../../shared/utils/workspaceInstructionsOf';
-import { useAppStore } from '../../../../store';
-import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { SettingAnchor } from '../../../settings/settingRowAnchor';
-import { saveWorkspaceInstructions } from '../../../session/startRun/saveWorkspaceInstructions';
+import { useInstructionsDraft } from '../../hooks/useInstructionsDraft';
 import { usePolishGuidance } from '../../hooks/usePolishGuidance';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
-type TextParams = {
-  readonly text: string;
-};
-
 export const InstructionsBand = ({ workspaceId }: Props) => {
-  const saved = useAppStore((state) => workspaceInstructionsOf({ state, workspaceId }));
-  const reportError = useAppStore((state) => state.reportError);
-  const [draft, setDraft] = useState(saved);
+  const { draft, isSaving, isChangedElsewhere, edit, save, keepMine, takeOther } =
+    useInstructionsDraft({ workspaceId });
   const [undo, setUndo] = useState<string | null>(null);
   const { polish, isPolishing } = usePolishGuidance({ workspaceId });
 
-  useEffect(() => {
-    setDraft(saved);
-  }, [saved]);
-
-  const write = async ({ text }: TextParams): Promise<boolean> => {
-    if (text.trim() === saved) {
-      return true;
-    }
-    try {
-      await saveWorkspaceInstructions({ workspaceId, text });
-      return true;
-    } catch (error) {
-      void reportError({
-        title: "Couldn't save the instructions",
-        error,
-        workspaceId,
-        recovery: NOTHING_CHANGED,
-        retry: () => write({ text }),
-      });
-      return false;
-    }
+  const onTakeOther = (): void => {
+    setUndo(draft);
+    takeOther();
   };
 
   const onPolish = async () => {
@@ -55,8 +29,8 @@ export const InstructionsBand = ({ workspaceId }: Props) => {
       return;
     }
     setUndo(draft);
-    setDraft(polished);
-    void write({ text: polished });
+    edit({ text: polished });
+    void save({ text: polished });
   };
 
   return (
@@ -66,9 +40,9 @@ export const InstructionsBand = ({ workspaceId }: Props) => {
           kind="document"
           label="Instructions"
           value={draft}
-          onChange={setDraft}
-          onBlur={() => void write({ text: draft })}
-          onSubmit={() => void write({ text: draft })}
+          onChange={(text) => edit({ text })}
+          onBlur={() => void save({ text: draft })}
+          onSubmit={() => void save({ text: draft })}
           keyLabels={{ send: 'saves' }}
           placeholder="One rule per line. Ask before touching migrations."
           disabled={isPolishing}
@@ -82,8 +56,8 @@ export const InstructionsBand = ({ workspaceId }: Props) => {
                   variant="ghost"
                   aria-label="Undo the rewrite"
                   onClick={() => {
-                    setDraft(undo);
-                    void write({ text: undo });
+                    edit({ text: undo });
+                    void save({ text: undo });
                     setUndo(null);
                   }}
                 >
@@ -105,6 +79,30 @@ export const InstructionsBand = ({ workspaceId }: Props) => {
           }
         />
       </SettingAnchor>
+      {isChangedElsewhere ? (
+        <Notice
+          tone="warning"
+          placement="inline"
+          role="status"
+          title="Another window changed the instructions."
+          body="What you wrote here isn't saved yet."
+          actions={
+            <>
+              <Button size="sm" variant="ghost" onClick={onTakeOther}>
+                Use the other text
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                isBusy={isSaving}
+                onClick={() => void keepMine()}
+              >
+                Keep mine
+              </Button>
+            </>
+          }
+        />
+      ) : null}
       <p className="text-meta text-muted-foreground">
         They reach the Lead, every agent of a run and new chats.
       </p>

@@ -17,7 +17,9 @@ import {
   REPLY_TEMPLATE_NO_CHANGE_DEFAULT,
 } from '../../resolve/replySettings';
 import { COMMIT_STYLE_LABEL, REPLY_TONE_LABEL, VOICE_LABEL } from '../../resolve/replySettingsCopy';
+import { joinInstructions } from '../../../shared/utils/joinInstructions';
 import { NAMES } from '../../../shared/utils/names';
+import { DEFAULT_RUN_LIMIT_USD } from '../../../store/slices/workflows/runLimit/DEFAULT_RUN_LIMIT_USD';
 import { AFTER_MERGE_SHORT_LABEL } from '../../../shared/utils/afterMergeCopy';
 import { canonicalWorkflowRules, workflowRulesSummary } from '../../workflows/workflowRulesCopy';
 import { FIELD_PAGE, type WorkspaceSettingField } from '../pageKeys';
@@ -107,6 +109,23 @@ const override = <Key extends keyof OverrideSettings>(
   key: Key,
   value: OverrideSettings[Key],
 ): Partial<WorkspaceSettingsWrite> => ({ overrides: { [key]: value } });
+
+const runRulesOf = ({ overrides, profile }: WorkspaceSettingsSnapshot): string | null => {
+  const rules = overrides?.workflowRules ?? null;
+  if (rules === null && profile.workingRules === null) {
+    return null;
+  }
+  const base = rules ?? { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: DEFAULT_RUN_LIMIT_USD };
+  return canonicalWorkflowRules({
+    rules: {
+      ...base,
+      standingGuidance: joinInstructions({
+        guidance: base.standingGuidance,
+        workingRules: profile.workingRules,
+      }),
+    },
+  });
+};
 
 const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   erase({
@@ -252,15 +271,6 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     write: (value) => ({ profile: { aboutWork: textOrNull(value) } }),
   }),
   erase({
-    id: 'workingRules',
-    label: 'How agents should work with you',
-    fallback: '',
-    parse: asText,
-    stored: ({ profile }) => textOrNull(profile.workingRules),
-    display: oneLine,
-    write: (value) => ({ profile: { workingRules: textOrNull(value) } }),
-  }),
-  erase({
     id: 'explainMore',
     label: 'Explain more about',
     fallback: [],
@@ -275,16 +285,15 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     fallback: canonicalWorkflowRules({ rules: DEFAULT_WORKFLOW_RULES }),
     parse: (value) =>
       typeof value === 'string' && parseWorkflowRulesText({ text: value }) !== null ? value : null,
-    stored: ({ overrides }) =>
-      overrides?.workflowRules == null
-        ? null
-        : canonicalWorkflowRules({ rules: overrides.workflowRules }),
+    stored: runRulesOf,
     display: (value) =>
       workflowRulesSummary({
         rules: parseWorkflowRulesText({ text: value }) ?? DEFAULT_WORKFLOW_RULES,
       }),
-    write: (value) =>
-      override('workflowRules', value === null ? null : parseWorkflowRulesText({ text: value })),
+    write: (value) => ({
+      ...override('workflowRules', value === null ? null : parseWorkflowRulesText({ text: value })),
+      profile: { workingRules: null },
+    }),
   }),
 ];
 

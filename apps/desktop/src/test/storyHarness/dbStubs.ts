@@ -75,6 +75,7 @@ export const storyDbStubs = () => ({
   replaceProjectValueIfUnchanged: storySpies.replaceProjectValueIfUnchanged,
   listProjectValues: storySpies.listProjectValues,
   getWorkspaceById: storySpies.getWorkspaceById,
+  upsertWorkspaceProfile: vi.fn(async () => undefined),
   listWorkspaces: storySpies.listWorkspaces,
   listDisconnectedWorkspaces: vi.fn(async () => [] as ReadonlyArray<Workspace>),
   listProjectsForWorkspace: storySpies.listProjectsForWorkspace,
