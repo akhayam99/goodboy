@@ -208,8 +208,10 @@ describe('ChangesPane', () => {
     );
     expect(row({ name: 'launch-memo.md, reply 2' }).textContent).toContain('−1');
     expect(
-      within(row({ name: 'interviews/summary.md, reply 1' })).getByLabelText('Added').textContent,
-    ).toBe('A');
+      within(row({ name: 'interviews/summary.md, reply 1' }))
+        .getByLabelText('Added')
+        .querySelectorAll('svg'),
+    ).toHaveLength(1);
     const memo = await screen.findByRole('region', { name: 'launch-memo.md' });
     await waitFor(() => expect(memo.textContent).toContain('Teams of 5 to 200 people'));
     const added = memo.querySelector('[data-line-kind="add"]');
