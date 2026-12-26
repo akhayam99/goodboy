@@ -1668,6 +1668,8 @@ describe('actions run against the real store', () => {
     useAppStore.setState({
       sessionPhaseRuns: { [SESSION]: [] },
       sessionArtifacts: { [SESSION]: [] },
+      sessionPlans: { [SESSION]: [] },
+      sessionProjectMounts: { [SESSION]: [] },
     });
     expect(placementOf()).toBe('everywhere');
   });
