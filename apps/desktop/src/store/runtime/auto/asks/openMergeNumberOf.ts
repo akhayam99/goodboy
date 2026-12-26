@@ -15,7 +15,8 @@ export const openMergeNumberOf = ({ delegations, generation }: Params): number |
     }
     const { mountId, number } = record;
     const latest = latestMergeOf({ delegations, mountId, number });
-    if (latest?.delegation.id === delegation.id && latest.merge.state === 'asked') {
+    const isWaiting = latest?.merge.state === 'asked' || latest?.merge.state === 'turning_on';
+    if (latest?.delegation.id === delegation.id && isWaiting) {
       return number;
     }
   }

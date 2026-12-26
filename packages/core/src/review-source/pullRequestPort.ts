@@ -53,11 +53,18 @@ export type PullRequestPort = Readonly<{
     readonly method: PrMergeMethod;
     readonly expectedHeadSha: string | null;
   }) => Promise<void>;
-  readIsAutoMerge?: () => Promise<boolean>;
+  readAutoMerge?: () => Promise<AutoMergeNow>;
   cancelAutoMerge?: () => Promise<void>;
   mergeWhenGreen?: (params: MergeWhenGreenParams) => Promise<void>;
   close: () => Promise<void>;
   reopen: () => Promise<void>;
+}>;
+
+export type AutoMergeNow = Readonly<{
+  isOpen: boolean;
+  isOn: boolean;
+  headSha: string | null;
+  enabledAt: string | null;
 }>;
 
 export type PullRequestCapability = Exclude<

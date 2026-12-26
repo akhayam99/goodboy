@@ -134,28 +134,38 @@ The ask is the `merge` field of the `opened` record (`ResultMergeAsk`,
 `auto_grants` row, because the CHECK of that table names its kinds and a new one
 needs a migration. `leadAsksOf` lists it as `merge:<delegation>:<commit>`.
 
-- **Yes** runs `answerMerge`: it turns on the host auto-merge at the asked commit,
-  then writes `on`. When the host refuses, the ask stays with the reason and a second
-  yes tries again. After a crash in between the ask is still there, and a second yes
-  sends the request again.
-- **No** writes `declined`. The pull request stays open and no later commit asks again.
-- A yes holds for its commit only. GitHub turns auto-merge off on a new push only when
-  the person can't write to the repository, so `executePublish` calls `releaseOlderMerges` before each push of a
-  run: it reads the runs of the session, turns off every auto-merge a yes put on an
-  older commit (`turnOffAutoMerge`) and moves the ask to the new commit. In a run that
-  ended, it only writes `off`. If it can't turn it off, nothing is pushed and the push
-  says why, with Retry.
-- `off` also stands for an auto-merge you turned off yourself after a yes. It is not
-  asked again in that run.
-- A push you make by hand is yours: auto-merge stays as you see it on the pull request.
-  The next Scribe that finds a newer commit turns it off and asks.
+- **Yes** runs `answerMerge`: it writes `turning_on`, turns on the host auto-merge at
+  the asked commit, reads it back, then writes `on` with the time the host gives. A
+  refusal puts the ask back with the reason. A reply that got lost is settled by what
+  the host says, and while it says nothing the ask stays.
+- **No** writes `turning_off`, turns off whatever the host has on, then writes
+  `declined`. If the host doesn't answer, the no is kept and tried again. No later
+  commit asks.
+- A yes counts for its commit only. The host's auto-merge covers later pushes too:
+  `--match-head-commit` is read when it is turned on, and GitHub turns it off by
+  itself only when the push comes from somebody who can't write to the repository.
+- `withMergeHeld` (`asks/mergeHold/`) owns "this pull request may merge at this
+  commit". Every push goes through it: `executePublish`, the put back in `publishAct`,
+  and the store's `pushBranch` for all the others, a repair and your own push included
+  (`mergeGuardPort`). It finds the yes by branch, in every session. Before the push it
+  turns an older yes off and leaves the ask on the commit that is online; after a push
+  that landed it moves the ask. If it can't turn it off, nothing is pushed.
+  `every-push-holds-the-merge.test.ts` lists the paths.
+- An agent that pushed by itself is seen when its turn ends (`attributionOf`).
+- `checkMergeHolds` compares the records with the host at the start, after a stop and
+  every minute. It takes back a yes when another commit is online, finishes a lost yes
+  or no, and closes the ask of a pull request that merged or closed.
+- The merging choice is read again at each ask, yes, push and check. Never merge turns
+  a yes off and closes the ask. A choice that merges by itself keeps auto-merge on and
+  asks nothing.
+- `off` stands for an auto-merge you turned off after a yes, not asked again in that
+  run. One you turned on yourself later has another time, and is left alone.
 - `runMergeResultOf` reads the last answer for the same number (`latestMergeOf`), so one
-  commit is asked once. An ask nobody answered moves to the newer commit, at the push or at the
-  next Scribe, and the old id is settled. Answers wait in `publishQueue` with the pushes
-  of the worktree, so a yes never crosses one.
+  commit is asked once. Answers wait in `publishQueue` with the pushes of the worktree.
 - It asks nothing for a draft or on a host with no auto-merge (`autoMergeRefusalOf`).
   The Lead gets the reason.
-- `finishTree` refuses while the answer is missing. A stop drops the ask.
+- `finishTree` refuses while the answer is missing. A stop drops the ask and
+  takes a yes back.
 
 ## A pull request honours the push row
 
@@ -196,4 +206,5 @@ the host opened it. The `work-lead-push` scene data is
 each merging choice, a host with no auto-merge, a throw, Open on a held pull
 request and a merge ask on a non scribe. `mergeAsk.sqlite.test.ts` runs the ask:
 yes, no, a refusing host, two windows, a restart, a stop, a push of a newer commit, an
-auto-merge that can't be turned off and the finish.
+auto-merge that can't be turned off and the finish. `mergeCommit.sqlite.test.ts` runs
+the rule of the commit and what the host really has.

@@ -6,12 +6,22 @@ import { MERGE_REACH_METHODS } from './mergeReach';
 type PullRequestAskState =
   'awaiting_confirm' | 'awaiting_push' | 'opening' | 'opened' | 'declined' | 'failed';
 
-const MERGE_ASK_STATES = ['asked', 'on', 'declined', 'off'] as const;
+const MERGE_ASK_STATES = [
+  'asked',
+  'turning_on',
+  'on',
+  'turning_off',
+  'declined',
+  'off',
+  'ended',
+] as const;
 
 export type ResultMergeAsk = Readonly<{
   state: (typeof MERGE_ASK_STATES)[number];
   method: PrMergeMethod;
   sha: string;
+  startedAt?: number;
+  enabledAt?: string;
 }>;
 
 export type ResultPullRequest = Readonly<{
@@ -66,7 +76,15 @@ const mergeAskOf = ({ value }: ValueParams): ResultMergeAsk | null => {
   if (state === undefined || method === undefined || sha === null) {
     return null;
   }
-  return { state, method, sha };
+  const startedAt = finiteOf({ value: value['startedAt'] });
+  const enabledAt = exactTextOf({ value: value['enabledAt'] });
+  return {
+    state,
+    method,
+    sha,
+    ...(startedAt !== null && { startedAt }),
+    ...(enabledAt !== null && { enabledAt }),
+  };
 };
 
 type ResultParams = {

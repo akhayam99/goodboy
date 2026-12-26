@@ -8,7 +8,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
-import { turnOffRunAutoMerge } from './turnOffRunAutoMerge';
+import { runAutoMergePorts } from './runAutoMergePorts';
 
 vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModuleMock());
 vi.mock('@tauri-apps/api/core', async () =>
@@ -41,7 +41,8 @@ const stubHost = ({ isAutoMerge, isMerged = false, refusal }: HostParams): Array
       }
       const view = {
         state: isMerged ? 'MERGED' : 'OPEN',
-        autoMergeRequest: isAutoMerge ? { mergeMethod: 'SQUASH' } : null,
+        headRefOid: 'abc1234',
+        autoMergeRequest: isAutoMerge ? { enabledAt: '2026-10-07T08:00:00Z' } : null,
       };
       return Promise.resolve({ stdout: JSON.stringify(view), stderr: '', exitCode: 0 });
     },
@@ -83,34 +84,34 @@ beforeEach(async () => {
   });
 });
 
-const turnOff = () =>
-  turnOffRunAutoMerge({ getState: store.getState })({
-    sessionId: SESSION.id,
-    mountId: MOUNT,
-    number: 318,
+const target = { sessionId: SESSION.id, mountId: MOUNT, number: 318 };
+
+const ports = () => runAutoMergePorts({ getState: store.getState });
+
+describe('the auto-merge of a pull request on its host', () => {
+  it('reads whether it is on, since when, and the commit online', async () => {
+    stubHost({ isAutoMerge: true });
+
+    expect(await ports().readAutoMerge(target)).toEqual({
+      isOpen: true,
+      isOn: true,
+      headSha: 'abc1234',
+      enabledAt: '2026-10-07T08:00:00Z',
+    });
   });
 
-describe('turning off the auto-merge a run turned on', () => {
-  it('cancels it on the host', async () => {
+  it('reads a merged pull request as ended, never as on', async () => {
+    stubHost({ isAutoMerge: true, isMerged: true });
+
+    expect(await ports().readAutoMerge(target)).toMatchObject({ isOpen: false, isOn: false });
+  });
+
+  it('cancels it on the host, and fails with the reason of the host', async () => {
     const calls = stubHost({ isAutoMerge: true });
+    await ports().cancelAutoMerge(target);
+    expect(calls).toEqual(['pr merge 318 --disable-auto']);
 
-    expect(await turnOff()).toBe('cancelled');
-    expect(calls).toContain('pr merge 318 --disable-auto');
-  });
-
-  it.each([
-    ['it is off already', { isAutoMerge: false }],
-    ['the pull request merged', { isAutoMerge: true, isMerged: true }],
-  ])('writes nothing when %s', async (_reason, host) => {
-    const calls = stubHost(host);
-
-    expect(await turnOff()).toBe('was_off');
-    expect(calls.some((line) => line.includes('--disable-auto'))).toBe(false);
-  });
-
-  it('fails with the reason of the host', async () => {
     stubHost({ isAutoMerge: true, refusal: 'HTTP 502 from api.github.com' });
-
-    await expect(turnOff()).rejects.toThrow('HTTP 502');
+    await expect(ports().cancelAutoMerge(target)).rejects.toThrow('HTTP 502');
   });
 });

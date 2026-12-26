@@ -7,9 +7,9 @@ import {
   getAutoDelegation,
   settleAutoAttemptPublishStatement,
   type AutoAttempt,
+  type AutoDelegation,
 } from '@goodboy/db';
 import { brandId, type AutoAttemptId, type SessionId } from '@goodboy/types';
-import { releaseOlderMerges } from '../asks/releaseOlderMerges';
 import { executePublish } from '../executePublish';
 import { publishQueue } from '../publishQueue';
 import type { AgentVerbContext } from '../verbContext';
@@ -85,6 +85,7 @@ const retryable = ({ record, message, nowMs }: RetryableParams): ResultPublish =
 
 type TaskParams = {
   readonly ctx: AgentVerbContext;
+  readonly delegation: AutoDelegation;
   readonly attemptId: AutoAttemptId;
   readonly sessionId: string;
   readonly mountId: string;
@@ -93,6 +94,7 @@ type TaskParams = {
 
 const pushPending = async ({
   ctx,
+  delegation,
   attemptId,
   sessionId,
   mountId,
@@ -137,18 +139,12 @@ const pushPending = async ({
     return 'fenced';
   }
   const executed = await executePublish({
-    ports: ctx.ports,
+    ctx,
+    delegation,
     sessionId: brandId<SessionId>({ value: sessionId }),
     mountId,
     worktreePath,
     record: { ...record, isConfirmed: true },
-    releaseOlderMerges: () =>
-      releaseOlderMerges({
-        ctx,
-        sessionId: brandId<SessionId>({ value: sessionId }),
-        mountId,
-        sha: record.sha ?? '',
-      }),
   });
   await writeSettled({ ctx, attempt, publish: executed, isClaimed: true });
   return executed.state === 'pushed' ? 'pushed' : 'failed';
@@ -167,6 +163,7 @@ export const pushSettledPublish = async ({
   const mountId = delegation?.target['mountId'];
   const worktreePath = delegation?.target['worktreePath'];
   if (
+    delegation === null ||
     typeof sessionId !== 'string' ||
     typeof mountId !== 'string' ||
     typeof worktreePath !== 'string'
@@ -175,6 +172,6 @@ export const pushSettledPublish = async ({
   }
   return publishQueue.run({
     key: worktreePath,
-    task: () => pushPending({ ctx, attemptId, sessionId, mountId, worktreePath }),
+    task: () => pushPending({ ctx, delegation, attemptId, sessionId, mountId, worktreePath }),
   });
 };

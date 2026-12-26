@@ -12,9 +12,8 @@ import {
   userSays,
   type RuntimeWorld,
 } from '../testing/runtimeWorld';
-import { AUTO_MERGE_ON } from './runAutoMergeNoteOf';
+import { AUTO_MERGE_ON, MERGE_ASKED } from './mergeHold/mergeMessageOf';
 import { AUTO_MERGE_REFUSED } from './runMergeOf';
-import { MERGE_ASKED } from './runMergeResultOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const URL = 'https://github.com/harborline/ledger-core/pull/421';

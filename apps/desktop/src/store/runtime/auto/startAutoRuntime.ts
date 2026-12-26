@@ -36,6 +36,9 @@ import { makeAutoRuntime } from './makeAutoRuntime';
 import type { SleepParams } from './startDeliveredTurn';
 import { createPushSweep, type PushSweepErrorParams } from './settledPush/createPushSweep';
 import { createAskAnswerer } from './asks/createAskAnswerer';
+import { registerMergeGuardPort } from '../../../features/auto/mergeGuardPort';
+import { guardBranchPush } from './asks/mergeHold/guardBranchPush';
+import { createMergeCheck } from './asks/mergeHold/createMergeCheck';
 import {
   startAutoTree,
   startAutoTrees,
@@ -96,6 +99,7 @@ export const startAutoRuntime = async ({
       }),
   });
   registerAskAnswerPort({ port: createAskAnswerer({ runtimeOf }) });
+  registerMergeGuardPort({ port: guardBranchPush({ ctxOf: () => runtimeOf().ctx }) });
   registerTreeStopPort({
     port: async ({ treeId }) => {
       const outcome = await runtimeOf().stop(brandId<AutoTreeId>({ value: treeId }));
@@ -182,6 +186,7 @@ export const startAutoRuntime = async ({
     registerAutoDrivePort({ port: null });
     registerDelegationDecisionPort({ port: null });
     registerAskAnswerPort({ port: null });
+    registerMergeGuardPort({ port: null });
     registerTreeStopPort({ port: null });
     holder.runtime = null;
   };
@@ -322,7 +327,18 @@ export const startAutoRuntime = async ({
       });
     },
   });
+  const checkMerges = createMergeCheck({
+    ctx: runtime.ctx,
+    isTreeHere: ({ sessionId }) => isSessionHere({ sessionId }),
+  });
   const tick = async (): Promise<void> => {
+    void checkMerges().catch((error: unknown) => {
+      void getState().reportError({
+        recovery: CHECK_STATE,
+        title: 'The Lead hit a problem',
+        error,
+      });
+    });
     if (isMain) {
       void sweepPushes();
     }

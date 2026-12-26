@@ -4,6 +4,7 @@ import type { AutoDelegationId, AutoTreeId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../slices/auto-view/state';
 import { latestMergeOf } from './latestMergeOf';
 import { leadAskIdOf } from './leadAskIdOf';
+import { isMergeUnanswered } from './mergeHold/isMergeUnanswered';
 
 export type LeadAskKind = 'start' | 'push' | 'merge' | 'branch_ended' | AutoGrantKind;
 
@@ -62,7 +63,8 @@ export const leadAsksOf = ({ view }: Params): ReadonlyArray<LeadAsk> => {
     if (
       view.mergedHold != null ||
       delegation.generation !== tree.generation ||
-      record?.merge?.state !== 'asked' ||
+      record?.merge === undefined ||
+      !isMergeUnanswered({ merge: record.merge }) ||
       record.number === null
     ) {
       return [];

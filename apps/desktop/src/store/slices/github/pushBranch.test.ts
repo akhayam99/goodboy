@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   HistoryOriginAhead,
   MountId,
@@ -54,6 +54,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../storyHarness';
+import { registerMergeGuardPort } from '../../../features/auto/mergeGuardPort';
 import { pushBranch } from './pushBranch';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
@@ -313,5 +314,29 @@ describe('the history side effects of a lease push', () => {
     expect(state().reportError).toHaveBeenCalledWith(
       expect.objectContaining({ severity: 'warning', sessionId: SESSION_ID }),
     );
+  });
+});
+
+describe('a push while a yes to merge waits on GitHub', () => {
+  afterEach(() => registerMergeGuardPort({ port: null }));
+
+  it('goes through the merge guard, by hand and by lease, and pushes nothing when it refuses', async () => {
+    const seen: Array<string | null> = [];
+    registerMergeGuardPort({
+      port: async ({ branch, sha }) => {
+        seen.push(`${branch} ${sha ?? 'head'}`);
+        return { ok: false, reason: 'failed', error: 'GitHub did not answer.' };
+      },
+    });
+
+    expect(await push({ sessionId: SESSION_ID, mountId: MOUNT_ID, mode: 'plain' })).toMatchObject({
+      ok: false,
+      error: 'GitHub did not answer.',
+    });
+    expect((await push(EXPECTED)).ok).toBe(false);
+
+    expect(seen).toEqual(['hl/feat-rates head', 'hl/feat-rates head']);
+    expect(h.gitPush).not.toHaveBeenCalled();
+    expect(h.pushWithLease).not.toHaveBeenCalled();
   });
 });
