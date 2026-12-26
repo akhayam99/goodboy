@@ -570,19 +570,19 @@ const settledPlan = ({
 
 const preparedPack = async ({
   context,
-  state,
+  get,
   session,
   containerId,
   scoutSection,
 }: Readonly<{
   context: ArtifactRunContext;
-  state: ReturnType<GetFn>;
+  get: GetFn;
   session: Parameters<typeof prepareArtifactEvidence>[0]['session'];
   containerId: AgentId;
   scoutSection: string;
 }>) => {
   const shared = {
-    state,
+    get,
     session,
     workflowRunId: context.workflowRunId,
     brief: context.brief,
@@ -681,7 +681,7 @@ const joinArtifactScoutsFor = async ({
   );
   const prepared = await preparedPack({
     context,
-    state: get(),
+    get,
     session,
     containerId,
     scoutSection: artifactScoutSection({

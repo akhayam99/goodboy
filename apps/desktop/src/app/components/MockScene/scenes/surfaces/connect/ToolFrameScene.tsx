@@ -37,6 +37,7 @@ const fill = ({ label, value }: FillParams): boolean => {
   }
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, value);
   field.dispatchEvent(new Event('input', { bubbles: true }));
+  window.setTimeout(() => field.dispatchEvent(new FocusEvent('focusout', { bubbles: true })));
   return true;
 };
 

@@ -7,11 +7,16 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../store/storyHarness')).tauriEventModuleMock(),
 );
 
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type AgentId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
@@ -37,6 +42,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  await openStorySqlite();
 });
 
 const env: ActionEnv = {

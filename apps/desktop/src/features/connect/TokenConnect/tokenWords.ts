@@ -11,6 +11,7 @@ export type TokenWords = {
   readonly weakOpenLabel: string;
   readonly deniedHelp: string;
   readonly notFoundHelp: string;
+  readonly emptyHelp?: string;
   readonly chooseTitle: string;
   readonly chooseHelp: string | null;
 };

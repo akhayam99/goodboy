@@ -107,6 +107,14 @@ refused cancel for a run already gone counts as `exited`.
   `stalled` after 5 s (**Still stopping** with **Force stop**, the same call
   again). A request for an earlier run never counts.
 
+### A session with a Lead
+
+`stopWork` with scope `session` stops each Lead at work first (`stopLeadsAtWork`, `isTreeAtWork`),
+then the other agents. An agent of a Lead cancelled alone comes back as a result and wakes the Lead
+for a new paid turn. `stopLeadRun` is the one stop of a Lead: its page, its row (`agent.stop`) and
+`stopWork` call it. The phone and the voice call the same tree port. Scope `all` does not stop trees.
+`continueStoppedAgent` on a stopped Lead names the agents of the last stop (`leadContinueMessageOf`).
+
 ### Leaving everything
 
 A workspace switch, a disconnect, the window close sheet and the quit sheet call `stopWork`

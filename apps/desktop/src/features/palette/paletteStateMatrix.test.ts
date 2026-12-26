@@ -70,6 +70,7 @@ const AGENT: AgentFacts = {
   isAdopted: false,
   noun: 'Implementer',
   isRun: false,
+  stoppableTreeId: null,
   liveCount: 0,
   autoRest: null,
 };

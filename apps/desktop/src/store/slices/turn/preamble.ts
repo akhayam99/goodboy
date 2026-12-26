@@ -15,6 +15,7 @@ import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaF
 import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
 import { closeOpenFence } from './priorTurns/closeOpenFence';
+import { startsWithFence } from './priorTurns/startsWithFence';
 
 const CONTEXT_MARKER_HINT =
   '## context handoff protocol (parsed into the shared context above, seen by every agent, never repeat what is already there)\n' +
@@ -154,7 +155,8 @@ export type PriorTurns = {
 
 const NO_PRIOR_TURNS: PriorTurns = { text: '', carried: 0, leftOut: 0, isShortened: false };
 
-const formatLine = ({ line }: LineParams): string => `${line.label}: ${line.text}`;
+const formatLine = ({ line }: LineParams): string =>
+  `${line.label}:${startsWithFence({ text: line.text }) ? '\n' : ' '}${line.text}`;
 
 const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
   const roomChars = maxTokens * CHARS_PER_TOKEN - line.label.length - 2 - MARKER_ROOM_CHARS;
@@ -162,7 +164,7 @@ const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
     return null;
   }
   const cut = line.text.slice(0, roomChars);
-  return `${line.label}: ${closeOpenFence({ text: cut })}\n[shortened: ${line.text.length - cut.length} characters left out]`;
+  return `${line.label}:\n${closeOpenFence({ text: cut })}\n[shortened: ${line.text.length - cut.length} characters left out]`;
 };
 
 const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<PriorTurnLine> => {

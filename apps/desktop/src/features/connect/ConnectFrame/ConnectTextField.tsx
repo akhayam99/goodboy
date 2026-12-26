@@ -8,7 +8,9 @@ type Props = {
   readonly type?: 'text' | 'email';
   readonly isLocked?: boolean;
   readonly shouldFocus?: boolean;
+  readonly hint?: string | null;
   readonly onType: (value: string) => void;
+  readonly onSettle?: () => void;
 };
 
 export const ConnectTextField = ({
@@ -18,7 +20,9 @@ export const ConnectTextField = ({
   type = 'text',
   isLocked = false,
   shouldFocus = false,
+  hint = null,
   onType,
+  onSettle,
 }: Props) => {
   const id = useId();
   return (
@@ -38,7 +42,14 @@ export const ConnectTextField = ({
         autoCorrect="off"
         spellCheck={false}
         onChange={(event) => onType(event.target.value)}
+        onBlur={onSettle}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            onSettle?.();
+          }
+        }}
       />
+      {hint === null ? null : <p className="text-meta text-muted-foreground">{hint}</p>}
     </div>
   );
 };

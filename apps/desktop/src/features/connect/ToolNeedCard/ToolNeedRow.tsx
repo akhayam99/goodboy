@@ -16,37 +16,40 @@ const READS = 'An agent waits to read from it, and goes on by itself.';
 const WRITES = 'Nothing was sent. Ask the agent again after.';
 
 export const ToolNeedRow = ({ sessionId, need }: Props) => {
-  const { tool, workspaceId, isReading } = need;
-  const [isOpen, setIsOpen] = useState(false);
-  const [isLeaving, setIsLeaving] = useState(false);
+  const { tool, workspaceId, isReading, isOpen, failure, ids } = need;
+  const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isConnected = useAppStore((state) => isToolConnected({ state, workspaceId, tool }));
-  const closeToolNeed = useAppStore((state) => state.closeToolNeed);
+  const openToolNeed = useAppStore((state) => state.openToolNeed);
   const declineToolNeed = useAppStore((state) => state.declineToolNeed);
+  const meetToolNeeds = useAppStore((state) => state.meetToolNeeds);
   const label = integrationLabel({ provider: tool });
-  const done = () => closeToolNeed({ sessionId, tool });
-  const close = () => {
-    setIsOpen(false);
-    if (isConnected) {
-      done();
+  const open = () => openToolNeed({ sessionId, tool, isOpen: true });
+  const close = () => openToolNeed({ sessionId, tool, isOpen: false });
+
+  const shouldAnswer = isConnected && !isOpen && failure === null && ids.length > 0;
+  useEffect(() => {
+    if (shouldAnswer) {
+      void meetToolNeeds({ workspaceId, tool });
+    }
+  }, [shouldAnswer, meetToolNeeds, workspaceId, tool]);
+
+  const goOn = async () => {
+    setIsBusy(true);
+    try {
+      await declineToolNeed({ sessionId, tool });
+      setError(null);
+    } catch (refusal) {
+      setError(formatError(refusal));
+    } finally {
+      setIsBusy(false);
     }
   };
 
-  const isMetElsewhere = isConnected && !isOpen;
-  useEffect(() => {
-    if (isMetElsewhere) {
-      closeToolNeed({ sessionId, tool });
-    }
-  }, [isMetElsewhere, closeToolNeed, sessionId, tool]);
-
-  const goOn = async () => {
-    setIsLeaving(true);
-    try {
-      await declineToolNeed({ sessionId, tool });
-    } catch (failure) {
-      setError(formatError(failure));
-      setIsLeaving(false);
-    }
+  const answerAgain = async () => {
+    setIsBusy(true);
+    await meetToolNeeds({ workspaceId, tool });
+    setIsBusy(false);
   };
 
   if (isOpen) {
@@ -55,8 +58,24 @@ export const ToolNeedRow = ({ sessionId, need }: Props) => {
         workspaceId={workspaceId}
         tool={tool}
         need={isReading ? 'read' : 'write'}
-        onDone={done}
+        onDone={close}
         onClose={close}
+      />
+    );
+  }
+  if (isConnected && failure !== null) {
+    return (
+      <Notice
+        tone="danger"
+        placement="row"
+        role="alert"
+        title={`${label} is connected, but the agent didn't hear it`}
+        body={failure}
+        actions={
+          <Button size="sm" variant="secondary" isBusy={isBusy} onClick={() => void answerAgain()}>
+            Retry
+          </Button>
+        }
       />
     );
   }
@@ -71,10 +90,10 @@ export const ToolNeedRow = ({ sessionId, need }: Props) => {
       body={error ?? (isReading ? READS : WRITES)}
       actions={
         <>
-          <Button size="sm" onClick={() => setIsOpen(true)}>
+          <Button size="sm" onClick={open}>
             Connect {label}
           </Button>
-          <Button size="sm" variant="quiet" isBusy={isLeaving} onClick={() => void goOn()}>
+          <Button size="sm" variant="quiet" isBusy={isBusy} onClick={() => void goOn()}>
             Go on without it
           </Button>
         </>
