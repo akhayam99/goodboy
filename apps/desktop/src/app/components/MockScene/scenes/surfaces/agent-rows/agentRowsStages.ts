@@ -1,7 +1,8 @@
 import type { AutoPhase } from '@goodboy/db';
+import { MOCK_LONG_COMMAND } from '../../mockCommands';
 import type { AgentRowSpec, LeadSpeech } from './agentRowsSeed';
 
-export type AgentRowsStage = 'states' | 'work' | 'story' | 'pushes' | 'asks';
+export type AgentRowsStage = 'states' | 'work' | 'story' | 'pushes' | 'asks' | 'command';
 
 type StageData = Readonly<{
   phase: AutoPhase;
@@ -291,10 +292,27 @@ const ASKS: StageData = {
   }),
 };
 
+const COMMAND: StageData = {
+  phase: 'waiting',
+  speech: [
+    { from: 'you', text: 'Replay the credits of November before the Monday close.', atMin: 12 },
+  ],
+  specs: [
+    {
+      key: 'write',
+      role: 'tester',
+      task: 'Replay November and compare the totals',
+      startedMin: 6,
+      command: MOCK_LONG_COMMAND,
+    },
+  ],
+};
+
 export const AGENT_ROWS_STAGES = {
   states: STATES,
   work: WORK,
   story: STORY,
   pushes: PUSHES,
   asks: ASKS,
+  command: COMMAND,
 } as const satisfies Readonly<Record<AgentRowsStage, StageData>>;

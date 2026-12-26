@@ -1,8 +1,11 @@
 import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { onceReachOf } from '@goodboy/core/permissions';
+import { shownToolModeOf } from '../../../store/slices/permissions/shownToolModeOf';
 import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { agentNameOf } from './agentNameOf';
+import { isAskReadWhole } from './isAskReadWhole';
 import { askLabelOf } from './askLabelOf';
 import { loadBlockedTranscripts } from './loadBlockedTranscripts';
 import { openAskOfSession } from './openAskOfSession';
@@ -14,6 +17,8 @@ type AllowArgs = {
 };
 
 const ANSWERED = 'That request was already answered.';
+
+const LOOK_AT_IT = 'That request is too long to say. Open it, look at all of it, then say allow.';
 
 export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
   command: {
@@ -43,7 +48,10 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
         toolName: found.ask.toolName,
         input: found.ask.input,
       });
-      return reason === null ? null : { reason };
+      if (reason !== null) {
+        return { reason };
+      }
+      return isAskReadWhole({ ask: found.ask }) ? null : { reason: LOOK_AT_IT };
     },
     describe: ({ args, state }) => {
       const found = openAskOfSession({ state, sessionId: args.session, toolUseId: args.request });
@@ -53,7 +61,14 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
       const who = agentNameOf({ state, agentId: found.agentId });
       const forWho = who === null ? '' : ` for ${who}`;
       const where = sessionLabelOf({ state, sessionId: args.session });
-      return `Allow ${askLabelOf({ ask: found.ask })}${forWho} in ${where}`;
+      const mode = shownToolModeOf({ state, sessionId: args.session });
+      const reach = onceReachOf({
+        toolName: found.ask.toolName,
+        input: found.ask.input,
+        isReadOnly: mode === 'plan',
+      });
+      const span = reach === 'turn' ? ' until this turn ends' : '';
+      return `Allow ${askLabelOf({ ask: found.ask })}${forWho} in ${where}${span}`;
     },
     run: async ({ args, env }) => {
       const found = openAskOfSession({
@@ -63,6 +78,9 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
       });
       if (found === null) {
         return { isOk: false, reason: ANSWERED };
+      }
+      if (!isAskReadWhole({ ask: found.ask })) {
+        return { isOk: false, reason: LOOK_AT_IT };
       }
       await env.getState().allowAndContinue({
         sessionId: args.session,

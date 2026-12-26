@@ -21,6 +21,8 @@ const FIELDS: &[(&str, &str)] = &[
     ("Grep", "path"),
     ("Glob", "path"),
 ];
+const WHOLE_INPUT: &str = "*";
+const PATH_FIELDS: &[&str] = &["file_path", "notebook_path"];
 const READ_TOOLS: &[&str] = &["Read", "Grep", "Glob"];
 const RULE_SYNTAX: &[char] = &['*', '?', '(', ')', '[', ']', ',', '\\', '\n', '\r'];
 const LIST_SYNTAX: &[char] = &['(', ')', ',', '\n', '\r'];
@@ -61,8 +63,58 @@ fn is_plain_act(rule: &str) -> bool {
     !scope.contains(RULE_SYNTAX)
 }
 
+fn is_plain_name(tool: &str) -> bool {
+    !tool.is_empty()
+        && tool
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+}
+
+fn is_edit_tool(tool: &str) -> bool {
+    FIELDS
+        .iter()
+        .any(|(name, field)| *name == tool && PATH_FIELDS.contains(field) && tool != "Read")
+}
+
+fn canonical_of(value: &Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items.iter().map(canonical_of).collect()),
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort_unstable();
+            Value::Array(
+                keys.into_iter()
+                    .map(|key| json!([key, canonical_of(&map[key])]))
+                    .collect(),
+            )
+        }
+        other => other.clone(),
+    }
+}
+
+fn whole_text_of(tool: &str, input: &Value) -> String {
+    let mut input = input.clone();
+    if let Some(map) = input.as_object_mut().filter(|_| is_edit_tool(tool)) {
+        if map.get("replace_all") == Some(&Value::Bool(false)) {
+            map.remove("replace_all");
+        }
+    }
+    format!("{WHOLE_INPUT}{}", canonical_of(&input))
+}
+
+fn whole_of(grant: ExactGrant) -> Option<ExactGrant> {
+    let input: Value = serde_json::from_str(&grant.value).ok()?;
+    is_plain_name(&grant.tool).then(|| ExactGrant {
+        value: whole_text_of(&grant.tool, &input),
+        ..grant
+    })
+}
+
 fn exact_of(allow: &str) -> Option<ExactGrant> {
     let grant: ExactGrant = serde_json::from_str(allow.strip_prefix(EXACT_PREFIX)?).ok()?;
+    if grant.field == WHOLE_INPUT {
+        return whole_of(grant);
+    }
     FIELDS
         .contains(&(grant.tool.as_str(), grant.field.as_str()))
         .then_some(grant)
@@ -96,6 +148,16 @@ impl OnceAllows {
     pub(crate) fn keep_reads(&mut self) {
         self.exact
             .retain(|grant| READ_TOOLS.contains(&grant.tool.as_str()));
+    }
+
+    pub(crate) fn turn_wide_tools(&self) -> Vec<String> {
+        self.exact
+            .iter()
+            .filter(|grant| {
+                grant.field == WHOLE_INPUT && !FIELDS.iter().any(|(name, _)| *name == grant.tool)
+            })
+            .map(|grant| grant.tool.clone())
+            .collect()
     }
 
     pub(crate) fn hook_settings(&self, exe: Option<&str>) -> Option<String> {
@@ -137,9 +199,27 @@ fn digest_of(tool: &str, value: &str) -> String {
     format!("{:x}", hasher.finalize())
 }
 
-fn hook_answer(input: &str, digests: &[String]) -> Option<String> {
-    let call: Value = serde_json::from_str(input).ok()?;
-    let tool = call.get("tool_name")?.as_str()?;
+fn whole_texts_of(call: &Value, tool: &str) -> Vec<String> {
+    let Some(input) = call.get("tool_input") else {
+        return Vec::new();
+    };
+    let mut texts = vec![whole_text_of(tool, input)];
+    let cwd = call.get("cwd").and_then(Value::as_str);
+    for field in PATH_FIELDS.iter().filter(|_| is_edit_tool(tool)) {
+        let relative = cwd
+            .zip(input.get(*field).and_then(Value::as_str))
+            .and_then(|(cwd, path)| path.strip_prefix(cwd))
+            .and_then(|rest| rest.strip_prefix('/'));
+        if let Some(relative) = relative {
+            let mut moved = input.clone();
+            moved[*field] = json!(relative);
+            texts.push(whole_text_of(tool, &moved));
+        }
+    }
+    texts
+}
+
+fn is_field_granted(call: &Value, tool: &str, digests: &[String]) -> Option<bool> {
     let field = FIELDS.iter().find(|(name, _)| *name == tool)?.1;
     let value = call.get("tool_input")?.get(field)?.as_str()?;
     let relative = (tool != "Bash")
@@ -147,9 +227,20 @@ fn hook_answer(input: &str, digests: &[String]) -> Option<String> {
         .flatten()
         .and_then(|cwd| value.strip_prefix(cwd))
         .and_then(|rest| rest.strip_prefix('/'));
-    let is_granted = std::iter::once(value)
-        .chain(relative)
-        .any(|candidate| digests.contains(&digest_of(tool, candidate)));
+    Some(
+        std::iter::once(value)
+            .chain(relative)
+            .any(|candidate| digests.contains(&digest_of(tool, candidate))),
+    )
+}
+
+fn hook_answer(input: &str, digests: &[String]) -> Option<String> {
+    let call: Value = serde_json::from_str(input).ok()?;
+    let tool = call.get("tool_name")?.as_str()?;
+    let is_granted = whole_texts_of(&call, tool)
+        .iter()
+        .any(|text| digests.contains(&digest_of(tool, text)))
+        || is_field_granted(&call, tool, digests).unwrap_or(false);
     is_granted.then(|| {
         json!({
             "hookSpecificOutput": {
@@ -314,6 +405,60 @@ mod tests {
             None
         );
         assert_eq!(hook_answer("not json", &digests), None);
+    }
+
+    #[test]
+    fn a_call_named_with_its_whole_input_is_allowed_and_no_other() {
+        let tool = "mcp__payments__refund";
+        let shown = r#"{"order":"a-1","amount":10}"#;
+        let allows = once_allows_of(&[exact(tool, "*", shown)]);
+        assert!(allows.rules.is_empty());
+        assert_eq!(allows.turn_wide_tools(), strings(&[tool]));
+        let digests = digests_in(
+            &allows
+                .hook_settings(Some("/opt/goodboy"))
+                .expect("settings"),
+        );
+        let answer = |tool: &str, input: Value| hook_answer(&call(tool, input), &digests).is_some();
+        assert!(answer(tool, json!({ "amount": 10, "order": "a-1" })));
+        assert!(!answer(tool, json!({ "amount": 90_000, "order": "a-1" })));
+        assert!(!answer(tool, json!({ "amount": 10 })));
+        assert!(!answer(
+            tool,
+            json!({ "amount": 10, "order": "a-1", "note": "x" })
+        ));
+        assert!(!answer(
+            "mcp__payments__charge",
+            json!({ "amount": 10, "order": "a-1" })
+        ));
+        assert_eq!(
+            once_allows_of(&[exact("Web|Bash", "*", shown)]),
+            OnceAllows::default()
+        );
+    }
+
+    #[test]
+    fn an_edit_is_allowed_with_the_change_that_was_shown_and_no_other() {
+        let shown =
+            json!({ "file_path": "src/a.ts", "old_string": "1", "new_string": "2" }).to_string();
+        let allows = once_allows_of(&[exact("Edit", "*", &shown)]);
+        assert!(allows.turn_wide_tools().is_empty());
+        let digests = digests_in(
+            &allows
+                .hook_settings(Some("/opt/goodboy"))
+                .expect("settings"),
+        );
+        let edit = |path: &str, new: &str, all: bool| {
+            let input = json!({
+                "file_path": path, "old_string": "1", "new_string": new, "replace_all": all,
+            });
+            hook_answer(&call("Edit", input), &digests).is_some()
+        };
+        assert!(edit("src/a.ts", "2", false));
+        assert!(edit("/work/ledger-core/src/a.ts", "2", false));
+        assert!(!edit("src/a.ts", "3", false));
+        assert!(!edit("src/a.ts", "2", true));
+        assert!(!edit("src/b.ts", "2", false));
     }
 
     #[test]

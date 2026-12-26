@@ -42,10 +42,16 @@ workspace, project or session, and the most specific rule that fits wins.
   (`Read(//dir/**)`, the only form a read-only role keeps).
 - The grant covers the act on the card and nothing more (`oncePatternText`). A
   command or a read path with none of `*`, `?`, `(`, `)`, `[`, `]`, `,`, a
-  backslash or a line break is a plain CLI rule. Any other one, and every edit,
-  is an exact act that no rule text can say, so it goes through a hook that
-  compares the whole text
-  ([permission-modes.md](../providers/permission-modes.md#an-exact-allow-on-claude)).
+  backslash or a line break is a plain CLI rule. Any other one is an exact act
+  that no rule text can say, so it goes through a hook that compares the whole
+  text ([permission-modes.md](../providers/permission-modes.md#an-exact-allow-on-claude)).
+  An edit and a call of any other tool are named by their whole input the same
+  way, so another change to the same file asks again.
+- Where no rule names the call, the allow lasts until the turn ends, and the
+  button, the voice and the phone say so: "Allow reads in apps/billing until this
+  turn ends" (`onceReachOf`). That is a search in a folder, a tool with an odd
+  name, and in Read only any tool that is not a read, since the CLI ignores the
+  hook there.
   A Bash call with no command or an edit with no path is never granted.
 - When an act can't be allowed (`onceRefusalOf`: it names no target, or the
   session is Read only, where a hook can't allow a change), the card has no
@@ -81,6 +87,65 @@ workspace, project or session, and the most specific rule that fits wins.
   is a separate overflow item, **Never allow "pnpm test" in this session**, which
   names the command prefix (the whole tool for an edit), never the bare tool.
 
+### What the card shows
+
+`CommandToAllow` draws the request on every card that can allow one: the docked
+and the inline `PermissionRequestCard`, the Overview tile (`NeedsYouPermission`)
+and the asks of the Lead for a package, a protected file or a branch
+(`LeadGrant`). `useCommandReading` holds what was shown and says when an answer
+can allow. `allow-shows-what-runs.test.ts` lists each place that allows, so a
+new one can't skip it.
+
+- The text is the one that runs (`requestToReadOf`): the command for Bash, the
+  whole input for any other tool. Nothing is trimmed. Above it stand the folder
+  and the branch (`runSpotOf`). Under it one line says that a Bash command runs
+  in the background or with a timeout (`bashNoteOf`), and one in the warning
+  colour that it runs outside the sandbox. A Bash call with a field nobody knows
+  shows its whole input.
+- `drawnLinesOf` cuts the text into lines as drawn, so one line of 1,200
+  characters is long too. A wrapped line has a mark at its start.
+- Up to 12 drawn lines show whole. A longer request shows its first 5 lines, how
+  many are not shown and its last 4. No answer that allows is on the card then,
+  **Always allow** and the menu included; **Deny** is. After **Show all** they
+  come. Above 200 lines the text scrolls, and they come once its last line was in
+  view.
+- **Show all** counts for one request and one text (`shownKey`). Another text in
+  the same card starts again.
+- Allow works 400 ms after this very request came in view, whole
+  (`isSettling`). A request that waited folded, came next in its place or was
+  scrolled away starts again, so a press meant for the one before allows nothing.
+  A key held down never allows, and Enter allows only a request that was whole
+  from the start, holds no marks and stays in the sandbox.
+- Marked with their code: control characters, zero width and direction
+  characters, blank signs, codes with no meaning, spaces other than the plain
+  one, four combining marks or more in a row, and 24 plain spaces or more between
+  two words (`commandPartsOf`). Allow is gray then. A tab is marked without a
+  warning, and spaces that start or end a line are not marked. The text is always
+  drawn left to right in the order it runs.
+- Letters that look like other letters are **not** marked. Read the names in a
+  command you don't expect.
+- `turn-event.ts` keeps no input when an event is over 64 KB, only
+  `TURN_EVENT_CUT_MARK`. `onceRefusalOf` and `allowWithRule` refuse such a
+  request, and the card says that only a part was kept.
+- By voice, `lead.allow` asks for its yes only when the request fits whole in the
+  sentence or is whole and in view in that window (`isAskReadWhole`). It checks
+  again after the yes. Otherwise it says to look at it.
+- From a phone, an allow is refused when the phone's text isn't the text that
+  runs (`phoneRequestOf`, [companion.md](../companion.md#decisions-from-the-phone)).
+- An allow has no Undo: the command may have run already.
+
+### A change to a file
+
+An `Edit`, `Write` or `MultiEdit` is drawn as its changed lines under the path
+(`editChangesOf`), not as JSON. One of another shape shows its whole input.
+
+- A change that Changes keeps can be undone there, so it shows up to 40 changed
+  lines, then how many are not shown with **Show all**, and Allow is there without
+  it. `worktree_keeps_change` says so: the file is inside the folder of the run
+  with links followed, in a repository, not ignored by Git and not in `.git`.
+- Any other change follows the rule of a command, whole first. So does every
+  change until the answer came, and one whose check failed.
+
 ### A message while the ask is open
 
 A message you type while the ask is open denies it with your text as the reason
@@ -101,10 +166,10 @@ a send that never starts leaves the ask open.
 ### Pressing an answer
 
 `usePermissionAsk` is the one hook of the docked ask, the inline ask and the
-home and overview verbs. The pressed button shows `isBusy` at once, the other
+Overview tile. The pressed button shows `isBusy` at once, the other
 actions are disabled, and a second press while one is in flight is ignored
-(`isInFlight`). A docked ask shows its buttons disabled for its first 400 ms
-(`ASK_SETTLE_MS`) instead of dropping a press silently. A refused answer keeps
+(`isInFlight`). The buttons that allow show disabled for their first 400 ms
+(`isAllowHeld`) instead of dropping a press silently; **Deny** works at once. A refused answer keeps
 the ask with one error (a `ReportedError` is not reported twice) and a press
 works again. A landed answer collapses the ask to a line such as `Allowed: gh api
 graphql -f query=…` (the command on one line, clipped, or the file path). To a Lead child that is mid-turn the answer waits for the turn to settle

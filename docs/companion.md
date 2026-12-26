@@ -329,6 +329,29 @@ role is retired, start a run from the session instead". A `spawnAgent` with no
 role still starts an agent. A v2 phone sends no `spawnAgent` at all, so only a
 v1 phone that still offers the role picker sees the refusal.
 
+An allow, once or always, is refused with `not-permitted` when the phone can't
+have shown the request as it runs (`phoneRequestOf`). The message says to look at
+it on the Mac.
+
+- The folder of the run is sent as a label, `[ledger-core]/dist`, with one line
+  under it that says what the label is. A label is no shell text, so it can't
+  change what a command means, wherever the path stands in it (`folderLabelled`).
+- These still refuse, because the label would be wrong: `..`, a variable, an
+  escape or a brace in the path, which can lead out of the folder; `ssh`,
+  `docker` and the like, where the same path is another folder; and a command
+  that already holds the label.
+- `/dev`, `/tmp`, `/usr`, `/bin`, `/etc`, `/opt` and `/var` are sent as they are.
+  Any other absolute path is cut to its file name and refuses.
+- An edit is sent as "Edit" and its path, on purpose without its content, and a
+  read as "Read" and its path. A path outside the folder refuses, and so does a
+  change that Changes doesn't keep. Any other tool sends its whole input.
+- Over 400 characters, a character nobody sees, a command outside the sandbox and
+  a field the text leaves out refuse too.
+- The folder is part of the hash the phone sends back, so a run that moved is
+  refused with `version-changed`.
+
+Deny always works.
+
 ## Listener lifetime
 
 - The listener starts at launch when at least one phone is paired, and keeps

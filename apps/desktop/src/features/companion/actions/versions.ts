@@ -37,10 +37,13 @@ export const stableJsonOf = ({ value }: ValueParams): string => {
 type PermissionParams = {
   readonly toolName: string;
   readonly input: unknown;
+  readonly folder?: string | null;
 };
 
-export const permissionHashOf = ({ toolName, input }: PermissionParams): string =>
-  digestOf({ text: `${toolName}\u0000${stableJsonOf({ value: input })}` });
+export const permissionHashOf = ({ toolName, input, folder = null }: PermissionParams): string =>
+  digestOf({
+    text: `${toolName}\u0000${stableJsonOf({ value: input })}${folder === null ? '' : `\u0000${folder}`}`,
+  });
 
 type QuestionParams = {
   readonly question: { readonly createdAt: string };
