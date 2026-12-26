@@ -48,6 +48,7 @@ import { useAskDock } from './useAskDock';
 import { useTranscriptViewport } from './useTranscriptViewport';
 import { useTranscriptAnchor } from './useTranscriptAnchor';
 import { TranscriptSkeleton } from './parts/TranscriptSkeleton';
+import { TrimmedTranscriptStart } from './parts/TrimmedTranscriptStart';
 import { TranscriptFloats } from './parts/TranscriptFloats';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
 import { useDockFailure } from './useDockFailure';
@@ -448,8 +449,6 @@ export const ChatView = ({
                 <TranscriptPlaceholder
                   session={session}
                   agentId={selectedAgentId}
-                  phaseRuns={phaseRuns}
-                  isSignedOut={isProviderDisconnected}
                   slotRef={setTailSlot}
                 />
               ) : (
@@ -467,6 +466,7 @@ export const ChatView = ({
                     data-scroll-content=""
                     className={PANE_RHYTHM.transcript.turns}
                   >
+                    <TrimmedTranscriptStart agent={selectedRun ?? null} />
                     <ChatImageLoaderProvider key={session.id} sessionId={session.id}>
                       <TranscriptRows
                         rows={rows}

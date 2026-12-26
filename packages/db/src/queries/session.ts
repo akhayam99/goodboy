@@ -326,7 +326,10 @@ export const updateSessionPermissionMode = async (
 };
 
 export const getSessionById = async (db: Database, id: SessionId): Promise<Session | null> => {
-  const rows = await db.select<SessionRow>('SELECT * FROM sessions WHERE id = ?', [id]);
+  const rows = await db.select<SessionRow>(
+    'SELECT * FROM sessions WHERE id = ? AND deleted_at IS NULL',
+    [id],
+  );
   const row = rows[0];
   if (!row) {
     return null;
@@ -517,6 +520,19 @@ export const purgeSessionForDelete = async ({
       },
     ],
   });
+};
+
+type IsSessionDeletedParams = {
+  readonly db: Database;
+  readonly id: SessionId;
+};
+
+export const isSessionDeleted = async ({ db, id }: IsSessionDeletedParams): Promise<boolean> => {
+  const rows = await db.select<{ readonly id: string }>(
+    'SELECT id FROM sessions WHERE id = ? AND deleted_at IS NOT NULL',
+    [id],
+  );
+  return rows.length > 0;
 };
 
 export const archiveSession = async (db: Database, id: SessionId): Promise<void> => {

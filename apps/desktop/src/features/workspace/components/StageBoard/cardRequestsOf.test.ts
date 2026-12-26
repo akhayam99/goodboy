@@ -25,31 +25,49 @@ describe('cardRequestsOf', () => {
     ['github', '#57', 'Open pull request 57 open'],
     ['gitlab', '!57', 'Open merge request 57 open'],
     ['bitbucket', '#57', 'Open pull request 57 open'],
-  ] as const)('writes a %s number the way its host does', (host, numbers, label) => {
+  ] as const)('writes a %s number the way its host does', (host, text, label) => {
     expect(
       cardRequestsOf({
         info: { requests: [markOf({ number: 57, host })] },
         request: NONE,
         host: 'github',
       }),
-    ).toEqual({ numbers, label });
+    ).toEqual({ shown: [{ key: '0-57', text, state: 'open' }], hiddenCount: 0, label });
   });
 
-  it('writes every number in full up to three, then how many more', () => {
-    const numbers = [318, 57, 90, 91, 92];
-    const { numbers: words, label } = cardRequestsOf({
-      info: { requests: numbers.map((number) => markOf({ number })) },
+  it('writes every number in full up to three with its own state, then how many more', () => {
+    const requests = cardRequestsOf({
+      info: {
+        requests: [
+          markOf({ number: 318, state: 'merged' }),
+          markOf({ number: 57, state: 'draft' }),
+          markOf({ number: 90 }),
+          markOf({ number: 91 }),
+          markOf({ number: 92 }),
+        ],
+      },
       request: NONE,
       host: 'github',
-    }) ?? { numbers: '', label: '' };
+    });
 
-    expect(words).toBe('#318 · #57 · #90 · +2');
-    expect(label).toBe('Open pull requests 318 open, 57 open, 90 open, 91 open, 92 open');
+    expect(requests?.shown.map(({ text, state }) => `${text} ${state}`)).toEqual([
+      '#318 merged',
+      '#57 draft',
+      '#90 open',
+    ]);
+    expect(requests?.hiddenCount).toBe(2);
+    expect(requests?.label).toBe(
+      'Open pull requests 318 merged, 57 draft, 90 open, 91 open, 92 open',
+    );
   });
 
   it('falls back to the request of the session on its own host', () => {
     expect(
       cardRequestsOf({ info: {}, request: { state: 'merged', number: 12 }, host: 'gitlab' }),
-    ).toEqual({ numbers: '!12', label: 'Open merge request 12 merged' });
+    ).toEqual({
+      shown: [{ key: '0-12', text: '!12', state: 'merged' }],
+      hiddenCount: 0,
+      label: 'Open merge request 12 merged',
+    });
   });
 });

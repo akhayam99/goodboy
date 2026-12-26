@@ -5,7 +5,8 @@ import type { StageTrackState, Tone } from '@goodboy/ui';
 import { requestGlanceOf } from '../../../branch/requestGlanceOf';
 import type { RequestVerdictKind } from '../../../branch/requestVerdictOf';
 import type { BranchFacts, BranchRequestFacts } from './branchFactsOf';
-import { BRANCH_STATE_TONE, type BranchState } from './branchStateTone';
+import { WORK_STATE_TONE } from '../../../../shared/utils/workStateTone';
+import type { BranchState } from './branchStateTone';
 
 type BranchStepId = 'commits' | 'pushed' | 'pr' | 'checks' | 'review' | 'merged';
 
@@ -433,7 +434,7 @@ const branchStoryOf = ({ fact, detail }: StoryParams): BranchStory => {
     steps: stepsOf({ standing, skips: isRead ? skipsOf({ fact }) : [] }),
     state: standing.branchState,
     word: standing.word,
-    tone: BRANCH_STATE_TONE[standing.branchState],
+    tone: WORK_STATE_TONE[standing.branchState],
     blocker,
     rank,
   };

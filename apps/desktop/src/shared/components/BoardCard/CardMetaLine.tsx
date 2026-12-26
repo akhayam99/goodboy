@@ -29,7 +29,7 @@ export const CardMetaLine = ({ projects, requests = null, age = '' }: Props) => 
           </span>
         )}
         {requests === null ? null : (
-          <span className="flex shrink-0 whitespace-nowrap">
+          <span className="flex min-w-0">
             {SEPARATOR}
             {requests}
           </span>

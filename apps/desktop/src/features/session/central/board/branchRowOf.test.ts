@@ -43,6 +43,7 @@ type BranchParams = {
   readonly behind?: number | null;
   readonly isRebasing?: boolean;
   readonly push?: 'not-pushed' | 'pushed';
+  readonly ahead?: number;
 };
 
 const branchOf = ({
@@ -56,6 +57,7 @@ const branchOf = ({
   behind = null,
   isRebasing = false,
   push = 'not-pushed',
+  ahead = 2,
 }: BranchParams): BranchFacts => ({
   mountId: brandId<MountId>({ value: 'ledger' }),
   mountPath: '/wt/ledger',
@@ -87,7 +89,7 @@ const branchOf = ({
   status: hasRequest
     ? null
     : {
-        ahead: 2,
+        ahead,
         changedFiles: 0,
         isRebasing,
         push: push === 'pushed' ? { kind: 'in-sync' } : { kind: 'not-pushed', commits: 2 },
@@ -119,14 +121,18 @@ const rowFor = ({
 };
 
 describe('branchRowOf', () => {
-  it('says Merged or Closed, quietly, whatever the checks say', () => {
+  it('says Merged in purple or Closed in red, whatever the checks say', () => {
     expect(rowFor({ branch: branchOf({ state: 'merged', checks: 'failure' }) })).toEqual({
       rung: 'settled',
-      word: { word: 'Merged', tone: 'neutral' },
+      word: { word: 'Merged', tone: 'merged' },
       fact: null,
+      behind: null,
       hoverFacts: [],
     });
-    expect(rowFor({ branch: branchOf({ state: 'closed' }) }).word.word).toBe('Closed');
+    expect(rowFor({ branch: branchOf({ state: 'closed' }) }).word).toEqual({
+      word: 'Closed',
+      tone: 'danger',
+    });
   });
 
   it('says Rebase stopped over every other state and opens the rebase', () => {
@@ -146,6 +152,7 @@ describe('branchRowOf', () => {
       rung: 'blocked',
       word: { word: '2 checks failed', tone: 'danger' },
       fact: 'checks-failing',
+      behind: null,
       hoverFacts: ['lint', 'integration'],
     });
     expect(
@@ -167,12 +174,14 @@ describe('branchRowOf', () => {
     ],
     [{ checks: 'pending' }, 'Checks run', 'info', 'checks-running'],
     [{ checks: 'success' }, 'Ready to merge', 'success', null],
-    [{ isDraft: true }, 'Draft', 'neutral', null],
-    [{ reviewDecision: 'review_required' }, 'Waits for a review', 'neutral', null],
-    [{}, 'No review yet', 'neutral', null],
+    [{ isDraft: true }, 'Draft', 'draft', null],
+    [{ reviewDecision: 'review_required' }, 'Waits for a review', 'success', null],
+    [{}, 'No review yet', 'success', null],
+    [{ state: 'queued' }, 'In merge queue', 'warning', null],
     [{ noun: '!', checks: 'success' }, 'Ready to merge', 'success', null],
-    [{ hasRequest: false }, 'Not pushed', 'neutral', null],
-    [{ hasRequest: false, push: 'pushed' }, NAMES.noPullRequest, 'neutral', null],
+    [{ hasRequest: false }, '2 commits ahead', 'neutral', null],
+    [{ hasRequest: false, push: 'pushed', ahead: 1 }, '1 commit ahead', 'neutral', null],
+    [{ hasRequest: false, push: 'pushed', ahead: 0 }, NAMES.noPullRequest, 'neutral', null],
   ] satisfies ReadonlyArray<readonly [BranchParams, string, string, string | null]>)(
     'reads %j as %s',
     (params, word, tone, fact) => {
@@ -180,19 +189,20 @@ describe('branchRowOf', () => {
     },
   );
 
-  it('asks nothing of an open branch that only fell behind, and says it on hover', () => {
+  it('asks nothing of an open branch that only fell behind, and says so beside the word', () => {
     expect(rowFor({ branch: branchOf({ behind: 4 }) })).toMatchObject({
       rung: 'waiting',
       word: { word: 'No review yet' },
-      hoverFacts: ['4 behind main'],
+      behind: '4 behind main',
+      hoverFacts: [],
     });
   });
 
-  it('keeps how far it fell behind for the hover next to a failed check', () => {
+  it('says how far it fell behind beside the failed checks too, never once it is settled', () => {
     expect(
-      rowFor({ branch: branchOf({ checks: 'failure', behind: 2 }), failingChecks: ['lint'] })
-        .hoverFacts,
-    ).toEqual(['lint', '2 behind main']);
+      rowFor({ branch: branchOf({ checks: 'failure', behind: 2 }), failingChecks: ['lint'] }),
+    ).toMatchObject({ behind: '2 behind main', hoverFacts: ['lint'] });
+    expect(rowFor({ branch: branchOf({ state: 'merged', behind: 2 }) }).behind).toBeNull();
   });
 
   it('warns about shared files on a branch that can merge, and only there', () => {

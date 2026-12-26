@@ -93,6 +93,31 @@ fn folder_removal_removes_a_clean_goodboy_worktree_and_keeps_its_branch() {
     );
 }
 
+#[test]
+fn folder_removal_allowing_local_commits_still_keeps_an_ignored_file_of_its_own() {
+    let root = init_repo("folder-ignored");
+    let target = add_goodboy_worktree(&root, "gb-ignored");
+    let exclude = root.join(".git").join("info").join("exclude");
+    std::fs::write(exclude, ".env.local\n").unwrap();
+    std::fs::write(target.join(".env.local"), "TOKEN=1\n").unwrap();
+
+    let result = remove_worktree_folder_allowing(
+        &root,
+        &target,
+        WorktreeRemovalMode::Safe,
+        true,
+        &mut |cwd, args| git(cwd, args),
+        &mut |_| false,
+    )
+    .unwrap();
+
+    assert_eq!(
+        kept_reasons(result),
+        vec![WorktreeRemovalReason::IgnoredFiles]
+    );
+    assert!(target.join(".env.local").exists());
+}
+
 fn commit_in(worktree: &Path, name: &str) {
     std::fs::write(worktree.join(name), "work\n").unwrap();
     git_ok(worktree, &["add", name]);

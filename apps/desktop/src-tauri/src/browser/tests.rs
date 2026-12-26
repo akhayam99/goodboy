@@ -33,7 +33,7 @@ use super::popup::{
 use super::profile::{begin_site_clear, ProfileId};
 use super::reason::{
     BROWSER_CALLER, INVALID_ADDRESS, NEEDLE_TOO_LONG, NOT_WEB_ADDRESS, OTHER_WINDOW, PROFILE_BUSY,
-    SESSION_CLOSING, TAB_CLOSED, TAB_GONE, TOO_MANY_POPUPS,
+    PROFILE_STUCK, SESSION_CLOSING, TAB_CLOSED, TAB_GONE, TOO_MANY_POPUPS,
 };
 use super::registry::{NewTab, TabState};
 use super::{
@@ -1502,7 +1502,7 @@ fn a_switch_that_cannot_close_one_view_restores_it_and_closes_the_rest() {
         },
         |facts| told.lock().expect("sink").push(facts.id.clone()),
     );
-    assert!(matches!(result, Err(MessageError::Failed(code)) if code == PROFILE_BUSY));
+    assert!(matches!(result, Err(MessageError::Failed(code)) if code == PROFILE_STUCK));
     assert_eq!(registry.facts("notify-relay"), Some(stuck_before));
     assert_eq!(registry.state_of("ledger-core"), Some(TabState::Closed));
     assert_eq!(registry.state_of("payments-api"), Some(TabState::Closed));

@@ -185,7 +185,7 @@ describe('branchStoryOf, pull request', () => {
       fact: factOf({ request: { isDraft: true, checks: 'success' }, status: status({}) }),
     });
     expect(draft.word).toBe('Draft');
-    expect(draft.tone).toBe('neutral');
+    expect(draft.tone).toBe('draft');
     expect(
       storyOf({ fact: factOf({ request: { checks: 'pending' }, status: status({}) }) }).word,
     ).toBe('Checks run');
@@ -196,7 +196,7 @@ describe('branchStoryOf, pull request', () => {
       }),
     });
     expect(review.word).toBe('Waits for a review');
-    expect(review.tone).toBe('info');
+    expect(review.tone).toBe('success');
   });
 
   it('says Ready to merge in green when approved and green', () => {
@@ -432,17 +432,17 @@ describe('branchStoryOf, steps that do not apply', () => {
     expect(statesOf({ fact })).toBe('dddcst');
   });
 
-  it('shows In the queue on the Merged step', () => {
+  it('shows In merge queue on the Merged step', () => {
     const fact = factOf({ request: { state: 'queued', checks: 'success' } });
     const story = storyOf({ fact });
-    expect(story.word).toBe('In the queue');
+    expect(story.word).toBe('In merge queue');
     expect(story.steps[5]?.state).toBe('current');
-    expect(story.tone).toBe('neutral');
+    expect(story.tone).toBe('warning');
   });
 
   it('keeps the circle on a queued PR that was not read lately', () => {
     const fact = factOf({ request: { state: 'queued' }, isStale: true });
-    expect(storyOf({ fact }).word).not.toBe('In the queue');
+    expect(storyOf({ fact }).word).not.toBe('In merge queue');
   });
 
   it.each(['github', 'gitlab', 'bitbucket'] as const)(

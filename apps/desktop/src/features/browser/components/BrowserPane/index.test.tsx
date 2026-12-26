@@ -373,6 +373,25 @@ afterEach(() => {
 });
 
 describe('the browser pane', () => {
+  it('drops the line of a failed show once the page is back', async () => {
+    failOnce({ command: 'browser_tab_show', reason: 'window-gone' });
+    renderPane();
+    await typeAddress({ text: 'localhost:5173/checkout' });
+    await placeView();
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'This window lost the tab. Open the page again.',
+    );
+
+    const menu = coverView();
+    await waitFor(() => expect(document.querySelector('[data-browser-cover]')).not.toBeNull());
+    act(() => {
+      menu.remove();
+    });
+
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(callsOf({ command: 'browser_tab_show' })).toHaveLength(2);
+  });
+
   it('offers one New tab action while no page is open, which opens the address field', () => {
     renderPane();
     screen.getByText('No page open');

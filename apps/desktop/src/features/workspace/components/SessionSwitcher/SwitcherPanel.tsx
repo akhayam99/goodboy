@@ -12,6 +12,7 @@ type Props = {
 
 export const SwitcherPanel = ({ sessions, pinnedCount, selectedIndex, onChoose }: Props) => (
   <div
+    data-floating-layer=""
     className={cn(
       FLOATING_SURFACE,
       'relative flex w-full max-w-105 flex-col gap-1 p-2 motion-safe:animate-studio-in',

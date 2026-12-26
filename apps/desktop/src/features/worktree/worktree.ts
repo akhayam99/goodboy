@@ -1,5 +1,6 @@
 import type { CarryOutcome } from './carryOutcome';
 import type { RangeCommit } from './rangeCommit';
+import type { SplitCandidate } from './splitCandidate';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { IntegrateCandidateParams, IntegratedWorktreeCandidate } from './integrateTypes';
 import type {
@@ -66,11 +67,6 @@ type SplitCandidatesParams = {
   readonly baseSha: string;
   readonly picks: ReadonlyArray<{ readonly candidateId: string; readonly commitSha: string }>;
   readonly stack?: boolean;
-};
-
-export type SplitCandidate = {
-  readonly candidateId: string;
-  readonly sha: string | null;
 };
 
 export const splitWorktreeCandidates = async (
@@ -475,6 +471,8 @@ export type WorktreeFolderFacts = {
   readonly localOnlyCommits: number | null;
   readonly changedFiles: number;
   readonly changedSample: string | null;
+  readonly ignoredFiles: number;
+  readonly ignoredSample: string | null;
   readonly reasons: ReadonlyArray<WorktreeRemovalReason>;
   readonly verdict: WorktreeFolderVerdict;
 };

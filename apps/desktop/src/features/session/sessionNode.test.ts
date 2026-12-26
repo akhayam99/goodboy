@@ -72,12 +72,12 @@ describe('the node of a session that needs you', () => {
 });
 
 describe('the node of a session in the merge queue', () => {
-  it('holds the queue in the calm primary tone, with its words', () => {
+  it('holds the queue in amber, with its words', () => {
     expect(nodeOf({ stage: 'review', attention: 'pr-queued' })).toMatchObject({
       kind: 'queue',
       reason: 'pr-queued',
-      tone: 'primary',
-      label: 'In the queue',
+      tone: 'warning',
+      label: 'In merge queue',
       hasUnread: false,
     });
   });

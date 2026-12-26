@@ -67,6 +67,7 @@ vi.mock('@goodboy/db', async () =>
     detachSessionMounts,
     listAgentsForSessions: async () => new Map(),
     listOpenQuestionsForSession: async () => [],
+    listAutoTreesOfSession: async () => [],
   }),
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
@@ -94,6 +95,7 @@ const makeStore = (state: { kind: string; runId?: string } = { kind: 'idle' }) =
   terminalTabs: {},
   sessionBranches: { 'sess-1': 'gb/ghost' },
   sessionPhaseRuns: {},
+  agentTurnState: {},
   closeSessionTerminals: vi.fn(async () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     order.push('terminals closed');
@@ -178,17 +180,19 @@ describe('deleting a session', () => {
     );
   });
 
-  it('never removes a directory when the running agent refuses to stop', async () => {
+  it('touches nothing when the running agent refuses to stop', async () => {
     const store = makeStore({ kind: 'running', runId: 'run-1' });
     listLiveRunIds.mockResolvedValue(new Set(['run-1']));
 
-    await deleteTask(vi.fn(), (() => store) as never)(SESSION_ID);
+    await expect(deleteTask(vi.fn(), (() => store) as never)(SESSION_ID)).rejects.toThrow(
+      "An agent didn't stop",
+    );
 
     expect(cancelTurn).toHaveBeenCalledWith('run-1');
+    expect(order).toEqual([]);
     expect(removeWorktreeChecked).not.toHaveBeenCalled();
-    const call = detachSessionMounts.mock.calls[0]?.[0];
-    expect(call?.retained).toHaveLength(1);
-    expect(call?.detached).toEqual([{ mountId: 'mount-1', diskState: 'present' }]);
+    expect(detachSessionMounts).not.toHaveBeenCalled();
+    expect(purgeSessionForDelete).not.toHaveBeenCalled();
   });
 
   it('stops before marking the session deleted when the mount detach fails', async () => {

@@ -106,8 +106,12 @@ export const RunGraph = ({
   return (
     <ScrollFade className="min-h-0 flex-1" fadeFrom="background">
       <AutoWorkTime session={session}>
-        <PageColumn width="column" className="flex flex-col gap-default pb-section">
-          <div ref={listRef} data-run-graph={agent.id} className="flex flex-col gap-default">
+        <PageColumn width="measure" className="flex flex-col gap-default pb-section">
+          <div
+            ref={listRef}
+            data-run-graph={agent.id}
+            className="@container/agents flex flex-col gap-default"
+          >
             <RunGraphMeta sessionId={session.id} view={view} graph={graph} />
             {graph.rows.length === 0 ? (
               <EmptyLine>No agents for now.</EmptyLine>

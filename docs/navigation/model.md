@@ -29,6 +29,10 @@
   **Stop 2 agents and archive**; with none it archives at once with Undo. An agent
   that does not stop keeps the session where it was, and Undo brings it back with
   its agents reading Stopped (`archiveTask`, `archiveConfirmOf`).
+- **Delete stops the Lead and the live agents first.** The confirm of one
+  session says so (**Stops 2 agents first.**, `deleteStopsLine`). One that does not stop keeps the
+  session where it was, and the confirm shows the reason (`deleteTask`,
+  [auto/stops.md](../auto/stops.md#deleting-the-session)).
 
 ### Three surfaces, three jobs
 

@@ -7,6 +7,7 @@ import {
 import { requestIdentityKeyOf } from '../project-mounts/workRecord/requestIdentityKeyOf';
 import { branchRequestOf } from '../project-mounts/workRecord/branchRequestOf';
 import type { AppState } from '../../types';
+import { pullRequestKindOf } from '../../../shared/utils/pullRequestKind';
 import { isPullRequestApproved } from './pullRequestGroup';
 import type { StagePullRequest } from './attentionFactsOf';
 
@@ -84,7 +85,7 @@ export const sessionStageRequestOf = ({ state, sessionId }: Params): StageReques
     requests: ranked.map(({ request }) => ({
       key: requestIdentityKeyOf({ request }),
       number: request.number,
-      state: request.state,
+      state: pullRequestKindOf({ state: request.state, isDraft: request.isDraft }),
       host: request.provider,
     })),
   };

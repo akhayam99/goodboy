@@ -72,8 +72,8 @@ export const Spend = ({ facts, size }: Props) => {
         <div
           className={
             size === 'L'
-              ? 'grid min-h-0 min-w-0 flex-1 grid-cols-2 gap-4'
-              : 'flex min-h-0 min-w-0 flex-1 flex-col gap-2'
+              ? 'grid min-w-0 shrink-0 grow grid-cols-2 gap-4'
+              : 'flex min-w-0 shrink-0 grow flex-col gap-2'
           }
         >
           <div className="flex min-w-0 flex-col gap-2">

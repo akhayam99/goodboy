@@ -86,9 +86,35 @@ describe('queued pull request ports', () => {
     });
     await port.mergeWhenGreen?.({ method: 'rebase', expectedHeadSha: 'abcdef1234' });
     expect(calls).toEqual([
+      ['pr', 'view', '318', '--repo', GITHUB_PR_REPO, '--json', 'mergeStateStatus'],
       ['pr', 'merge', '318', '--auto', '--rebase', '--match-head-commit', 'abcdef1234'],
     ]);
   });
+
+  it.each(['CLEAN', 'HAS_HOOKS', 'UNSTABLE'])(
+    'never merges at once when the merge state is %s and GitHub has nothing to wait for',
+    async (mergeStateStatus) => {
+      const { runner, calls } = githubRunner({
+        override: (args) =>
+          args.includes('mergeStateStatus')
+            ? { stdout: JSON.stringify({ mergeStateStatus }), stderr: '', exitCode: 0 }
+            : null,
+      });
+      const port = githubPullRequestPort({
+        runner,
+        repo: GITHUB_PR_REPO,
+        prNumber: 318,
+        prUrl: GITHUB_PR_URL,
+      });
+      await expect(
+        port.mergeWhenGreen?.({ method: 'squash', expectedHeadSha: 'abcdef1234' }),
+      ).rejects.toMatchObject({
+        kind: 'failed',
+        message: expect.stringContaining('requires no check or review'),
+      });
+      expect(calls.filter((args) => args[1] === 'merge')).toEqual([]);
+    },
+  );
 
   it.each([
     ['opened', true, 'queued'],

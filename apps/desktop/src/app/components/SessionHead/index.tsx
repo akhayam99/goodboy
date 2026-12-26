@@ -5,6 +5,7 @@ import { isTabView } from '../../../store/slices/navigation/isTabView';
 import { sessionLocationOf } from '../../../store/slices/navigation/sessionLocationOf';
 import { ObjectMenuArea } from '../../../features/actions/ObjectMenuArea';
 import { OverviewFacts } from '../../../features/session/components/SessionOverviewPane/OverviewFacts';
+import { SessionStateFact } from '../../../features/session/components/SessionOverviewPane/SessionStateFact';
 import { OverviewTitle } from '../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionPageTabs } from '../SessionPageTabs';
 import { SessionHeadActions } from './SessionHeadActions';
@@ -36,7 +37,13 @@ export const SessionHead = ({ session }: Props) => {
         <ObjectMenuArea target={{ kind: 'session', sessionId }} anchorKey={`head:${sessionId}`}>
           <PaneTitleRow
             title={<OverviewTitle session={session} />}
-            meta={<OverviewFacts sessionId={sessionId} />}
+            meta={
+              <span className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
+                <SessionStateFact session={session} />
+                <span aria-hidden>·</span>
+                <OverviewFacts sessionId={sessionId} />
+              </span>
+            }
             isHeading
             actions={<SessionHeadActions session={session} />}
           />

@@ -29,7 +29,7 @@ describe('blockLookOf', () => {
 
     expect(maybe.backgroundImage).toContain('repeating-linear-gradient');
     expect(waiting.backgroundImage).toContain('repeating-linear-gradient');
-    expect(maybe.className).toContain('outline');
+    expect(maybe.hasOutline).toBe(true);
     expect(maybe.barOpacity).toBe(1);
   });
 

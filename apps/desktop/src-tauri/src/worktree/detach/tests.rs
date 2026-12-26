@@ -158,7 +158,7 @@ fn assessment_reports_and_names_a_non_reproducible_ignored_file() {
 }
 
 #[test]
-fn assessment_excludes_reproducible_names_only_at_the_top_level() {
+fn assessment_excludes_reproducible_folders_at_any_depth() {
     let root = init_repo("assess-ignored-top-level");
     publish_repo(&root);
     let target = add_worktree(&root, "ignored-top-level");
@@ -179,11 +179,8 @@ fn assessment_excludes_reproducible_names_only_at_the_top_level() {
         panic!("expected an assessed worktree");
     };
 
-    assert_eq!(ignored_files, 2);
-    assert_eq!(
-        ignored_file_samples,
-        vec!["scratch/".to_string(), "scratch/node_modules/".to_string()]
-    );
+    assert_eq!(ignored_files, 0);
+    assert!(ignored_file_samples.is_empty());
 }
 
 #[test]

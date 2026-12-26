@@ -5,7 +5,6 @@ import type { AgentEvent } from '../../../../auto/graph/agentEventTypes';
 import type { RunGraph, RunGraphItem, RunGraphRow } from '../../../../auto/graph/runGraphTypes';
 import { agentRowOf } from './agentRowOf';
 import { foldRowOf } from './foldRowOf';
-import { laneTonesOf } from './laneTonesOf';
 import { runRequestCountOf } from './runRequestCountOf';
 import { youMarkerOf } from './youMarkerOf';
 
@@ -33,23 +32,7 @@ type ItemParams = {
 const itemRequestIndexOf = ({ item }: ItemParams): number =>
   item.kind === 'fold' ? item.fold.requestIndex : item.row.requestIndex;
 
-const NOW_MARKER: SpineRowData = {
-  id: 'now',
-  lane: 0,
-  parentId: null,
-  state: 'queued',
-  isSettled: true,
-  isMarker: true,
-  number: '',
-  stateWord: '',
-  title: 'NOW',
-  model: null,
-  time: null,
-  glyph: null,
-  provider: null,
-  action: null,
-  story: null,
-};
+const FOLD_FROM = 5;
 
 export const spineRowsOf = ({
   sessionId,
@@ -59,7 +42,6 @@ export const spineRowsOf = ({
   openFolds,
   onShowRow,
 }: Params): ReadonlyArray<SpineRowData> => {
-  const tones = laneTonesOf({ rows: graph.rows });
   const requests = runRequestCountOf({ view });
   const rowOf = ({ row }: RowParams): SpineRowData =>
     agentRowOf({
@@ -68,7 +50,6 @@ export const spineRowsOf = ({
       graph,
       events,
       artifacts: view.artifacts,
-      laneTone: row.parentKey === null ? undefined : tones.get(row.parentKey),
       onShowRow,
     });
   const oldestFirst: Array<SpineRowData> = [];
@@ -82,7 +63,7 @@ export const spineRowsOf = ({
         oldestFirst.push(rowOf({ row: item.row }));
         continue;
       }
-      if (!openFolds.has(requestIndex)) {
+      if (item.fold.rowKeys.length >= FOLD_FROM && !openFolds.has(requestIndex)) {
         oldestFirst.push(foldRowOf({ fold: item.fold, graph }));
         continue;
       }
@@ -94,5 +75,5 @@ export const spineRowsOf = ({
       }
     }
   }
-  return [NOW_MARKER, ...oldestFirst.reverse()];
+  return oldestFirst.reverse();
 };

@@ -91,14 +91,16 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         state.endBrowserVisit({ sessionId });
         return;
       }
-      model.showError({ error });
+      model.failView({ error });
     },
+    onRecovered: model.settleView,
   });
 
   const { shown: lend } = model.lends;
   const isLent = lend !== null;
   const hasAsk = lend !== null && lend.ask !== null;
-  const isPasskeyFirst = !hasAsk && (model.passkeyAsk !== null || model.isPasskeyBlocked);
+  const hasPasskeyLine = model.passkeyAsk !== null || model.isPasskeyBlocked;
+  const isPasskeyFirst = !hasAsk && hasPasskeyLine;
 
   return (
     <DrawerFrame
@@ -134,7 +136,9 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         <BrowserNotice notice={model.notice} onDismiss={model.dismissNotice} />
         <BrowserSendLine pageSend={model.pageSend} />
         {hasAsk ? null : <BrowserPasskeyNotice model={model} />}
-        {isLent ? null : <BrowserSignInNotice model={model} entries={consoleLog.entries} />}
+        {isLent || hasPasskeyLine ? null : (
+          <BrowserSignInNotice model={model} entries={consoleLog.entries} />
+        )}
         <BrowserToolsDock
           tools={tools}
           hasTab={shownTab !== null}
