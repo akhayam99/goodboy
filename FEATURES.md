@@ -289,7 +289,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab starts with a find field that keeps only the lines that match, in every call.
 - **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
-- **Settings**: Settings has a Meetings group with two rows.
+- **Settings**: Settings has a Meetings group for the call prompt, the speech model, the transcription language and your transcripts.
 
 [More on meetings](docs/features/meetings.md)
 

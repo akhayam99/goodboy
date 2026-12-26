@@ -27,7 +27,7 @@ For a change a user can see, also apply [DESIGN.md](./DESIGN.md) → One frame f
 - **No raw ids or internal words.** Look for an artifact id, a worktree id, a task prompt or an exception message on screen (`jargon-copy`).
 - **State words from one function.** A run, an agent or a row says its state once, from the function that owns it (`branchRowOf`, `autoTreeWordOf`, `state-words`). Look for the same state in two cells, or two words for one thing.
 - **Panels and menus.** Panels follow the one push or overlay rule, and a page, row or panel has one `⋯` of five rows or fewer (`menu-row-budget`).
-- **Before and after.** The main visible changes of a release carry before and after pictures, light and dark ([docs/release-command.md](./docs/release-command.md)). Look for a visible change with no pair.
+- **Before and after.** The main visible changes of a release carry before and after pictures, light and dark ([docs/changelog.md](./docs/changelog.md)). Look for a visible change with no pair.
 
 For words a person reads outside the app (docs, site, changelog, commit subjects, the PR body), apply [docs/writing.md](./docs/writing.md). Look for a slogan or a fragment as a heading, a sentence that is a list of labels, a sentence with no subject, and a fix line that names its cause.
 
