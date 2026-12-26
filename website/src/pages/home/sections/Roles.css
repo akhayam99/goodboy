@@ -62,7 +62,7 @@
 @media (min-width: 760px) {
   .rolesShell {
     gap: 48px;
-    padding-block: 112px 0;
+    padding-block: 112px 28px;
   }
 
   .rolesTitle {

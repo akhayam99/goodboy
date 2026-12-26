@@ -24,7 +24,7 @@ export const SendRoleRow = ({ row, note }: Props) => (
       {note === undefined ? null : <span className={TEXT_ROLE.hint}>{note}</span>}
     </div>
     <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
-      {`${formatTokens(row.tokens)} tokens`}
+      {row.tokens === 0 ? '0 tokens' : `About ${formatTokens(row.tokens)} tokens`}
     </span>
   </div>
 );

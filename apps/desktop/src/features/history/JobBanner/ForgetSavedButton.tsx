@@ -1,5 +1,6 @@
 import { Archive } from '@goodboy/ui/icons';
 import { Button, ConfirmPopover, ICON_SIZE } from '@goodboy/ui';
+import { actionIntentOf } from '../../actions/actionIntentOf';
 
 type Props = {
   readonly isBusy: boolean;
@@ -18,6 +19,7 @@ export const ForgetSavedButton = ({ isBusy, onConfirm }: Props) => (
     onConfirm={onConfirm}
     trigger={({ isArmed, arm }) => (
       <Button
+        intent={actionIntentOf({ verb: 'forget saved files' })}
         size="sm"
         variant="ghost"
         aria-expanded={isArmed}

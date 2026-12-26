@@ -1,6 +1,7 @@
 import './Local.css';
 import { Landscape } from '../../../components/Landscape';
 import { SITE } from '../../../lib/site';
+import { SectionCta } from './SectionCta';
 import { SectionHead } from './SectionHead';
 
 const FACTS = [
@@ -28,14 +29,17 @@ export const Local = () => (
         about="security and storage"
         guide={{ label: 'How to run coding agents locally', href: SITE.guides.local }}
       />
-      <dl className="localFacts">
-        {FACTS.map((fact) => (
-          <div key={fact.name} data-reveal="">
-            <dt>{fact.name}</dt>
-            <dd>{fact.text}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="localFoot">
+        <dl className="localFacts">
+          {FACTS.map((fact) => (
+            <div key={fact.name} data-reveal="">
+              <dt>{fact.name}</dt>
+              <dd>{fact.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <SectionCta location="local" note="No account needed." />
+      </div>
     </div>
   </section>
 );

@@ -63,7 +63,7 @@ Tauri hands a close to the page once one `onCloseRequested` listener exists, and
 2. It races the guard (`setWindowCloseGuard`, owned by `WindowCloseSheet`) against 2 seconds (`decideWindowClose`).
 3. A page too frozen to claim is closed by Rust after the same 2 seconds (`window_close.rs`).
 
-On macOS the main window hides instead of closing, because it hosts the Auto runtime. The dock icon shows it again (`RunEvent::Reopen`), and `focusWindow` shows a hidden window before focusing it. Elsewhere the main window closes and Auto stops with it.
+On macOS the main window hides instead of closing, so the Leads and agents of its workspace go on. The dock icon shows it again (`RunEvent::Reopen`), and `focusWindow` shows a hidden window before focusing it. Elsewhere the main window closes and only its own Leads stop: another window keeps running the Leads of the workspace it shows.
 
 ### Quit asks from Rust, and a frozen page never holds it
 

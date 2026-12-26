@@ -218,6 +218,12 @@
   color: rgb(255 255 255 / 0.8);
 }
 
+.cpProduct {
+  flex: 0 0 100%;
+  font: 400 16px/26px var(--sans);
+  color: rgb(255 255 255 / 0.84);
+}
+
 .crumbs ol {
   display: flex;
   flex-wrap: wrap;
@@ -344,7 +350,8 @@
 }
 
 .prose a,
-.cpDate a {
+.cpDate a,
+.cpProduct a {
   color: var(--t1);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
@@ -353,7 +360,8 @@
 }
 
 .prose a:hover,
-.cpDate a:hover {
+.cpDate a:hover,
+.cpProduct a:hover {
   text-decoration-color: var(--t1);
 }
 

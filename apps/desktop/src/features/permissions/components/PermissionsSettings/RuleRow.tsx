@@ -3,6 +3,7 @@ import type { PermissionRule, ProviderId } from '@goodboy/types';
 import { Button, cn, tintClasses } from '@goodboy/ui';
 import { describeRule } from '../../utils/describeRule';
 import { RuleProviderChips } from './RuleProviderChips';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 type Props = {
   readonly rule: PermissionRule;
@@ -39,6 +40,7 @@ export const RuleRow = ({ rule, activeProviders, onRemove }: Props) => {
       </span>
       <span className="shrink-0 text-meta text-muted-foreground">{where}</span>
       <Button
+        intent={actionIntentOf({ verb: 'remove' })}
         variant="ghost"
         size="sm"
         aria-label={`Remove rule: ${what}`}

@@ -70,6 +70,10 @@ rebuild, each with a scope.
   walk, at any depth.
 - **`TopOnly`** (`coverage`) counts at the top of a project only.
 
+`.next`, `.turbo` and `.gradle` carry the name of their tool, so the ignored files check
+counts them at any depth too (`TOOL_OUTPUT_DIRS`), next to the tool caches and `.husky/_`.
+Git lists such a folder file by file when the ignore rule names the files.
+
 Four readers ask it and none keeps a list of its own: the folder signals and
 the saved-versions walk (`is_skipped_in_walk`), the first-commit plan
 (`is_dependency` for any parent folder, `is_output_at_top` for the first one),

@@ -54,7 +54,9 @@ export const stopWork = async ({ getState, scope, reason }: Params): Promise<Sto
     ? await endedWaitingRunsOf({ state: getState() })
     : NO_KEPT_RUNS;
   const isReported = reason === 'user' || reason === 'leave';
-  const leads = isReported ? await stopLeadsAtWork({ getState, scope }) : NO_LEADS;
+  const leads = isReported
+    ? await stopLeadsAtWork({ getState, scope, isLeaving: reason === 'leave' })
+    : NO_LEADS;
   const plan = stopPlanOf({ state: getState(), scope, keptRuns });
   const { orphanRunIds, startingAgentIds } = plan;
   const targets = plan.targets.filter((target) => !leads.memberIds.has(target.agent.id));

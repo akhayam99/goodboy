@@ -1,5 +1,6 @@
 import type { AutoTreeId } from '@goodboy/types';
 import { AUTO_STARTING_SENTENCE } from './autoStartingSentence';
+import { LeadElsewhereError } from './leadElsewhereError';
 import { currentTreeStopPort } from './treeStopPort';
 
 type Params = {
@@ -7,8 +8,6 @@ type Params = {
 };
 
 const STUCK_MESSAGE = 'Some agents are still running. Press Stop again to retry.';
-
-const OTHER_WINDOW_MESSAGE = 'Another window runs this conversation. Stop it there.';
 
 export const stopLeadRun = async ({ treeId }: Params): Promise<void> => {
   const port = currentTreeStopPort();
@@ -20,6 +19,6 @@ export const stopLeadRun = async ({ treeId }: Params): Promise<void> => {
     throw new Error(STUCK_MESSAGE);
   }
   if (result === 'not_owner') {
-    throw new Error(OTHER_WINDOW_MESSAGE);
+    throw new LeadElsewhereError();
   }
 };
