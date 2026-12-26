@@ -95,7 +95,7 @@ export const ContextMenu = ({ label, point, entries, onClose }: Props) => {
         fadeSize={12}
         fadeFrom="floating"
       >
-        <MenuList label={label} entries={entries} onClose={onClose} />
+        <MenuList label={label} entries={entries} onClose={onClose} isAutoFocus={placed !== null} />
       </ScrollFade>
     </div>,
     document.body,

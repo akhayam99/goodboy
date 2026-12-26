@@ -18,6 +18,7 @@ const PLACE_NAMES: Readonly<Record<string, string | undefined>> = {
   workflows: NAMES.workflows,
   settings: NAMES.settings,
   voice: NAMES.voice,
+  workspacePage: NAMES.workspacePage,
 };
 
 export const placeLabelOf = ({ state }: Params): string => {

@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { Window } from 'happy-dom';
 import { build } from 'vite';
 import type { DemoChapter } from '../../src/app/components/MockScene/demo/demoChapters';
+import { stepNumberOf } from '../../src/app/components/MockScene/demo/hints/stepNumberOf';
 import type { DemoStep } from './demoStep';
 
 type ChaptersModule = {
@@ -22,7 +23,15 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const WORK_FOLDER = join(ROOT, 'node_modules/.e2e');
 const ENTRY = 'src/app/components/MockScene/demo/demoChapters.ts';
 
-const plainText = ({ text }: { readonly text: string }): string => text.replaceAll('**', '');
+type TextParams = {
+  readonly text: string;
+};
+
+const BOLD = /\*\*([^*]+)\*\*/;
+
+const plainText = ({ text }: TextParams): string => text.replaceAll('**', '');
+
+const wordOf = ({ text }: TextParams): string | null => BOLD.exec(text)?.[1] ?? null;
 
 const stepsOf = ({ chapters }: ChaptersParams): ReadonlyArray<DemoStep> =>
   chapters.flatMap((chapter) =>
@@ -31,9 +40,10 @@ const stepsOf = ({ chapters }: ChaptersParams): ReadonlyArray<DemoStep> =>
       groupId: chapter.id,
       groupTitle: chapter.title,
       tick: chapter.tick,
-      copy: hint.copy,
-      instruction: hint.instruction,
-      result: plainText({ text: hint.result }),
+      instruction: plainText({ text: hint.instruction }),
+      word: wordOf({ text: hint.instruction }),
+      limitMs: hint.limitMs,
+      ...stepNumberOf({ chapters, hintId: hint.id }),
       isLastOfGroup: index === chapter.hints.length - 1,
     })),
   );

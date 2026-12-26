@@ -33,7 +33,7 @@ documentation. How docs, commits and PR bodies read is in
 - `main` is protected. No direct push. A PR is required.
 - Branch naming: `<user>/<type>-<kebab-description>`, e.g. `ak/feat-integration-bindings`, `ak/chore-release-v0.1.31`. Never the worktree codename.
 - One concern per branch. Split it if it mixes two.
-- One integration branch, `ak/release-next`, for work that ships as one release. A unit branch is cut from it and its PR targets it. Never stack a unit on another unit or on an unmerged release, and never cut a release from an unmerged one. When the release lands on `main` as a squash, merge `main` into `ak/release-next` against the real base (`git merge-tree --merge-base`), never rebase and never force push. The steps are in [docs/release-command.md](./docs/release-command.md) → One integration flow.
+- One integration branch, `ak/release-next`, for work that ships as one release. A unit branch is cut from it and its PR targets it. Never stack a unit on another unit or on an unmerged release, and never cut a release from an unmerged one. When the release lands on `main` as a squash, merge `main` into `ak/release-next` against the real base (`git merge-tree --merge-base`), never rebase and never force push.
 - The release PR is the version and the changelog (with its pictures and the feature snapshot). Docs, site text, figures and the in-app Guide move with each unit PR.
 
 ### Conventional commits

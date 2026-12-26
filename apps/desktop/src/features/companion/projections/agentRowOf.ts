@@ -5,7 +5,7 @@ import { actionIdOf } from './actionIdOf';
 import { agentFactsOf } from './agentFactsOf';
 import { agentMarkOf } from './agentMarkOf';
 import { agentRoleOf } from './agentRoleOf';
-import { agentStateOf } from './agentStateOf';
+import { scopeAgentStateOf } from './scopeAgentStateOf';
 import { isLeadAgentOf } from './isLeadAgentOf';
 import type { WorkspaceScope } from './workspaceScope';
 
@@ -25,15 +25,9 @@ type Params = {
 };
 
 export const agentRowOf = ({ scope, sessionId, agent, now }: Params): AgentRow => {
-  const state = agentStateOf({
-    agent,
-    turn: scope.turnStates[agent.id],
-    view: scope.trees[sessionId]?.find((tree) => tree.tree.rootAgentId === agent.id),
-    isEnded: scope.endedAgentIds?.includes(agent.id) === true,
-  });
+  const { state, canStop } = scopeAgentStateOf({ scope, sessionId, agent });
   const isLead = isLeadAgentOf({ scope, sessionId, agent });
   const facts = agentFactsOf({ scope, sessionId, agent, now });
-  const canStop = state === 'running';
   const canContinue = state === 'stopped';
   return {
     agentId: agent.id,

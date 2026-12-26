@@ -113,3 +113,34 @@ describe('the plan part commands', () => {
     expect(step?.status).toBe('failed');
   });
 });
+
+describe('project.describe', () => {
+  it('writes the description that was said, and undo puts the old one back', async () => {
+    const describeProject = vi.fn(async () => undefined);
+    store.setState((state) => ({
+      describeProject,
+      projects: state.projects.map((project) =>
+        project.id === OTHER_ID ? { ...project, description: 'Old words' } : project,
+      ),
+    }));
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'set the description of ledger-core to the payout engine',
+      ports: kit.ports,
+      steps: [
+        { commandId: 'project.describe', args: { project: OTHER_ID, text: 'the payout engine' } },
+      ],
+    });
+
+    const step = store.getState().voicePlan?.steps[0];
+    expect(step?.status).toBe('done');
+    expect(describeProject).toHaveBeenCalledWith({
+      projectId: OTHER_ID,
+      description: 'the payout engine',
+    });
+    expect(step?.inverse).toEqual({
+      commandId: 'project.describe',
+      args: { project: OTHER_ID, text: 'Old words' },
+    });
+  });
+});

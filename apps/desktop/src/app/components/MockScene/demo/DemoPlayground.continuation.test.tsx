@@ -125,29 +125,18 @@ describe('moving on from a group the visitor just finished', () => {
     const frame = visibleFrame();
     const src = frame.getAttribute('src');
     finishGroup({ id: 'bring', frame });
-    expect(window.location.hash).toBe('#direction');
+    expect(window.location.hash).toBe('#run');
     expect(visibleFrame()).toBe(frame);
     expect(frame.getAttribute('src')).toBe(src);
-    expect(framesOf({ scene: 'story-direction' })).toHaveLength(0);
-  });
-
-  it('keeps it again from the direction to the guide', () => {
-    seedProgress({ ids: ['bring'] });
-    window.history.replaceState(null, '', '/?scene=demo#direction');
-    render(<DemoPlayground />);
-    const frame = visibleFrame();
-    finishGroup({ id: 'direction', frame });
-    expect(window.location.hash).toBe('#guide');
-    expect(visibleFrame()).toBe(frame);
-    expect(framesOf({ scene: 'story-plan' })).toHaveLength(0);
+    expect(framesOf({ scene: 'story-run' })).toHaveLength(0);
   });
 
   it('opens the review on its own scene, which is another world', () => {
-    seedProgress({ ids: ['bring', 'direction'] });
-    window.history.replaceState(null, '', '/?scene=demo#guide');
+    seedProgress({ ids: ['bring'] });
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const frame = visibleFrame();
-    finishGroup({ id: 'guide', frame });
+    finishGroup({ id: 'run', frame });
     expect(window.location.hash).toBe('#ship');
     const review = framesOf({ scene: 'story-review' });
     expect(review).toHaveLength(1);
@@ -157,8 +146,8 @@ describe('moving on from a group the visitor just finished', () => {
 
   it('seeds the next group fresh on a direct entry', () => {
     seedProgress({ ids: ['bring'] });
-    window.history.replaceState(null, '', '/?scene=demo#direction');
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
-    expect(visibleFrame().getAttribute('src')).toContain('scene=story-direction&');
+    expect(visibleFrame().getAttribute('src')).toContain('scene=story-run&');
   });
 });

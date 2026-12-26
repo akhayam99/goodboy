@@ -10,7 +10,7 @@ type PhaseParams = {
 };
 
 const wordOf = ({ phase }: PhaseParams) =>
-  autoTreeWordOf({ view: aView({ phase }), rootTurn: null, isEnded: false, isAgentAsking: false });
+  autoTreeWordOf({ view: aView({ phase }), rootTurn: null, isEnded: false, isRunAsking: false });
 
 describe('autoTreeWordOf', () => {
   it.each([
@@ -37,7 +37,7 @@ describe('autoTreeWordOf', () => {
     });
 
     expect(
-      autoTreeWordOf({ view, rootTurn: null, isEnded: false, isAgentAsking: false }),
+      autoTreeWordOf({ view, rootTurn: null, isEnded: false, isRunAsking: false }),
     ).toMatchObject({
       state: 'asking',
       word: 'Needs you',
@@ -51,8 +51,8 @@ describe('autoTreeWordOf', () => {
         phase,
         delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
       });
-      const word = (isAgentAsking: boolean) =>
-        autoTreeWordOf({ view, rootTurn: null, isEnded: false, isAgentAsking });
+      const word = (isRunAsking: boolean) =>
+        autoTreeWordOf({ view, rootTurn: null, isEnded: false, isRunAsking });
 
       expect(word(false)).toMatchObject({ word: 'Running', run: 'running', isLive: true });
       expect(word(true)).toMatchObject({ word: 'Needs you', run: 'needsYou', isLive: false });
@@ -64,13 +64,13 @@ describe('autoTreeWordOf', () => {
       view: aView({ phase: 'stopped' }),
       rootTurn: null,
       isEnded: false,
-      isAgentAsking: true,
+      isRunAsking: true,
     });
     const planned = autoTreeWordOf({
       view: aView({ phase: 'waiting', artifacts: [aPlanRow()] }),
       rootTurn: null,
       isEnded: false,
-      isAgentAsking: true,
+      isRunAsking: true,
     });
 
     expect([stopped.word, planned.word]).toEqual(['Stopped', 'Needs approval']);
@@ -93,7 +93,7 @@ describe('autoTreeWordOf', () => {
     const view = aView({ phase: 'waiting', artifacts: [aPlanRow()] });
 
     expect(
-      autoTreeWordOf({ view, rootTurn: null, isEnded: false, isAgentAsking: false }),
+      autoTreeWordOf({ view, rootTurn: null, isEnded: false, isRunAsking: false }),
     ).toMatchObject({
       state: 'asking',
       word: 'Needs approval',
@@ -110,7 +110,7 @@ describe('autoTreeWordOf', () => {
         view: { ...view, tree: { ...view.tree, blockedReason } },
         rootTurn: null,
         isEnded: false,
-        isAgentAsking: false,
+        isRunAsking: false,
       }),
     ).toMatchObject({ state: 'paused', node: 'budget', lead: { reason: 'limit' } });
   });
@@ -124,7 +124,7 @@ describe('autoTreeWordOf', () => {
         view: { ...view, tree: { ...view.tree, blockedReason } },
         rootTurn: null,
         isEnded: false,
-        isAgentAsking: false,
+        isRunAsking: false,
       }),
     ).toMatchObject({ state: 'failed', lead: { reason: 'failed' } });
   });
@@ -134,7 +134,7 @@ describe('autoTreeWordOf', () => {
       view: aView({ phase: 'waiting', capUsd: 10, spentUsd: 10 }),
       rootTurn: null,
       isEnded: false,
-      isAgentAsking: false,
+      isRunAsking: false,
     });
 
     expect(tree).toMatchObject({ state: 'paused', node: 'budget', lead: { reason: 'limit' } });

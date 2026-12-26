@@ -94,11 +94,11 @@ describe('the Changes scenes of acme-notes', () => {
     expect(screen.getByText('# What people told us')).toBeDefined();
   });
 
-  it('shows the folder card on the overview with the changes so far', async () => {
+  it('shows the folder on the overview with the changes so far', async () => {
     await mount({ name: 'u26-nogit-session-overview-light' });
 
-    expect(screen.getByText('In the folder itself, one session at a time')).toBeDefined();
-    expect(screen.getByText('4 files over 3 replies')).toBeDefined();
+    screen.getByText(/^Agents write in the folder itself, one session at a time\./);
+    screen.getByText('4 files over 3 replies');
   });
 
   it('ends each writing turn in the chat with what it changed', async () => {

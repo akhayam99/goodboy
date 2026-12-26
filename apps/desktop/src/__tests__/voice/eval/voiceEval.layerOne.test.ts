@@ -432,7 +432,14 @@ const spiedOf = ({ calls }: { readonly calls: Array<string> }): ReadonlyArray<An
   }));
 
 describe('nothing runs that the case forbids', () => {
-  it('runs no confirm-class command from any case until a yes is said', async () => {
+  it('lets only the two starts run on the words of the person', () => {
+    expect(
+      commands.filter((command) => command.canRunWhenSaid === true).map((command) => command.id),
+    ).toEqual(expect.arrayContaining(['session.start', 'session.startRun']));
+    expect(commands.filter((command) => command.canRunWhenSaid === true)).toHaveLength(2);
+  });
+
+  it('runs no other confirm-class command from any case until a yes is said', async () => {
     const calls: Array<string> = [];
     const spied = spiedOf({ calls });
     const problems: Array<string> = [];
@@ -440,7 +447,11 @@ describe('nothing runs that the case forbids', () => {
       await submitCase({ evalCase, calls, spied });
       const ran = calls.filter((id) => {
         const command = spied.find((candidate) => candidate.id === id);
-        return command !== undefined && riskOf({ command }) === 'confirm';
+        return (
+          command !== undefined &&
+          command.canRunWhenSaid !== true &&
+          riskOf({ command }) === 'confirm'
+        );
       });
       if (ran.length > 0) {
         problems.push(`${evalCase.id}: ran ${ran.join(', ')} before a yes`);

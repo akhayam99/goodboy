@@ -1069,11 +1069,11 @@ const FOLDER_KIND: Project['kind'] = 'folder';
 const ARCHIVED_AT = brandId<IsoDateTime>({ value: '2026-10-06T10:00:00.000Z' });
 
 describe('project actions, on the real store', () => {
-  it('offers New branch and Unmount while a repo project has a mount', () => {
+  it('offers New branch, Worktrees and Unmount while a repo project has a mount', () => {
     seedMount({ pr: null });
     expect(
       slottedOf({ kind: 'project', sessionId: SESSION, projectId: LEDGER_MOUNT.projectId }),
-    ).toEqual(['project.newBranch inline', 'project.detach menu']);
+    ).toEqual(['project.worktrees menu', 'project.newBranch inline', 'project.detach menu']);
   });
 
   it('offers no New branch on a folder project', () => {
@@ -1097,7 +1097,7 @@ describe('project actions, on the real store', () => {
     }));
     expect(
       slottedOf({ kind: 'project', sessionId: SESSION, projectId: LEDGER_MOUNT.projectId }),
-    ).toEqual(['project.detach menu']);
+    ).toEqual(['project.worktrees menu', 'project.detach menu']);
   });
 
   it('offers nothing once the project has no mount', () => {

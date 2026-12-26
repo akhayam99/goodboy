@@ -1,55 +1,43 @@
-import { STORY_PLANNER } from '../../scenes/story/storyContent';
+import type { ProviderId } from '@goodboy/types';
+import { STORY_CAST } from '../../scenes/story/storyCast';
+import { STORY_LEAD } from '../../scenes/story/storyContent';
+import { storyProvidersOf } from '../../scenes/story/storyProvidersOf';
+import { STORY_SESSION_ID } from '../../scenes/story/storySessionId';
 import {
-  STORY_BRIEF,
-  STORY_PLANNER_ID,
-  STORY_PLANNER_RUN,
   STORY_ROOT_ID,
   STORY_ROOT_RUN,
-  STORY_SESSION_ID,
   pickStoryAnswer,
   storyQuestionOf,
 } from '../../scenes/story/storyWorld';
-import { autoSceneOf } from '../../scenes/u24/autoSceneSeed';
-import { addAgent } from './addAgent';
-import { appendTurnEvents } from './appendTurnEvents';
-import { AUTO_STORY } from './autoStory';
-import { castAutoScene } from './castAutoScene';
 import type { DemoCue } from './directorTypes';
-import { finishAgentTurn } from './finishAgentTurn';
-import { followAgent } from './followAgent';
-import { idleAgentTurn } from './idleAgentTurn';
-import { patchAutoView } from './patchAutoView';
-import { patchDelegationState } from './patchDelegationState';
-import { showOverview } from './showOverview';
+import { endStoryLead } from './endStoryLead';
+import { finishStoryPart } from './finishStoryPart';
+import { patchStoryPhase } from './patchStoryPhase';
+import { showStoryRun } from './showStoryRun';
 import { startAgentTurn } from './startAgentTurn';
+import { startStoryLead } from './startStoryLead';
+import { startStoryPart } from './startStoryPart';
+import { storyRunIdOf } from './storyRunIdOf';
 import { storyToolCues } from './storyToolCues';
 import { textCues } from './textCues';
-import { textCuesEndMs } from './textCuesEndMs';
 
-const LEAD_THINK_AT_MS = 400;
-const LEAD_TEXT_AT_MS = 1600;
-const HANDOFF_GAP_MS = 200;
-const PLANNER_GAP_MS = 400;
-const PLANNER_THINK_MS = 1200;
-const TOOL_MS = 800;
-const INTRO_GAP_MS = 100;
-const QUESTION_GAP_MS = 1200;
-const SETTLE_GAP_MS = 300;
+type StoreParams = {
+  readonly store: Parameters<DemoCue['apply']>[0]['store'];
+};
 
-const PLANNER_MODEL = { provider: 'anthropic', model: 'claude-opus-5-5' } as const;
+const LEAD_THINK_AT_MS = 200;
+const LEAD_TEXT_AT_MS = 500;
+const LOOK_AT_MS = 1100;
+const FOUND_AT_MS = 2200;
+const ASKING_AT_MS = 2400;
+const ASKED_AT_MS = 2950;
+
+const firstOf = ({ store }: StoreParams): ProviderId =>
+  storyProvidersOf({ state: store.getState() }).first;
 
 export const storyStartCues = (): ReadonlyArray<DemoCue> => {
-  const scene = castAutoScene({ scene: autoSceneOf({ state: 'delegating' }) });
-  const planner = scene.agents.find((agent) => agent.id === STORY_PLANNER_ID);
-  const delegations = scene.view.delegations.filter(
-    (delegation) => delegation.childAgentId === STORY_PLANNER_ID,
-  );
-  const handoffAt =
-    textCuesEndMs({ atMs: LEAD_TEXT_AT_MS, text: AUTO_STORY.first }) + HANDOFF_GAP_MS;
-  const plannerAt = handoffAt + PLANNER_GAP_MS;
-  const toolAt = plannerAt + PLANNER_THINK_MS;
-  const introAt = toolAt + TOOL_MS + INTRO_GAP_MS;
-  const questionAt = textCuesEndMs({ atMs: introAt, text: STORY_PLANNER.intro }) + QUESTION_GAP_MS;
+  const lookRun = storyRunIdOf({ label: 'look' });
+  const askRun = storyRunIdOf({ label: 'asking' });
   return [
     {
       atMs: LEAD_THINK_AT_MS,
@@ -61,122 +49,49 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
           runId: STORY_ROOT_RUN,
           at,
         });
+        patchStoryPhase({ store, phase: 'deciding' });
       },
     },
     ...textCues({
       atMs: LEAD_TEXT_AT_MS,
       agentId: STORY_ROOT_ID,
       runId: STORY_ROOT_RUN,
-      text: AUTO_STORY.first,
+      text: STORY_LEAD.first,
+      maxSpanMs: LOOK_AT_MS - LEAD_TEXT_AT_MS,
     }),
     {
-      atMs: handoffAt,
+      atMs: LOOK_AT_MS,
       apply: ({ store, at }) => {
-        appendTurnEvents({
-          store,
-          agentId: STORY_ROOT_ID,
-          events: [{ kind: 'done', runId: STORY_ROOT_RUN, at }],
-        });
-        idleAgentTurn({ store, sessionId: STORY_SESSION_ID, agentId: STORY_ROOT_ID, at });
-        if (planner === undefined) {
-          return;
-        }
-        addAgent({
-          store,
-          sessionId: STORY_SESSION_ID,
-          agent: {
-            ...planner,
-            status: 'pending',
-            providerOverride: PLANNER_MODEL.provider,
-            modelOverride: PLANNER_MODEL.model,
-          },
-        });
-        patchAutoView({
-          store,
-          sessionId: STORY_SESSION_ID,
-          patch: ({ view }) => ({
-            ...view,
-            delegations: delegations.map((delegation) => ({
-              ...delegation,
-              createdAt: Date.parse(at),
-            })),
-          }),
-        });
-      },
-    },
-    {
-      atMs: plannerAt,
-      apply: ({ store, at }) => {
-        appendTurnEvents({
-          store,
-          agentId: STORY_PLANNER_ID,
-          events: [
-            {
-              kind: 'user_text',
-              runId: STORY_PLANNER_RUN,
-              text: STORY_BRIEF,
-              provider: PLANNER_MODEL.provider,
-              model: PLANNER_MODEL.model,
-              at,
-            },
-          ],
-        });
-        startAgentTurn({
-          store,
-          sessionId: STORY_SESSION_ID,
-          agentId: STORY_PLANNER_ID,
-          runId: STORY_PLANNER_RUN,
-          at,
-        });
-        patchDelegationState({
-          store,
-          sessionId: STORY_SESSION_ID,
-          childAgentId: STORY_PLANNER_ID,
-          state: 'running',
-        });
-        followAgent({ store, from: STORY_ROOT_ID, to: STORY_PLANNER_ID });
+        startStoryPart({ store, at, part: 'look', runId: lookRun, provider: firstOf({ store }) });
+        endStoryLead({ store, at, runId: STORY_ROOT_RUN });
       },
     },
     ...storyToolCues({
-      startMs: toolAt,
-      endMs: toolAt + TOOL_MS,
-      agentId: STORY_PLANNER_ID,
-      runId: STORY_PLANNER_RUN,
-      command: STORY_PLANNER.command,
-      output: STORY_PLANNER.output,
-    }),
-    ...textCues({
-      atMs: introAt,
-      agentId: STORY_PLANNER_ID,
-      runId: STORY_PLANNER_RUN,
-      text: STORY_PLANNER.intro,
+      startMs: LOOK_AT_MS + 200,
+      endMs: FOUND_AT_MS - 200,
+      agentId: STORY_CAST.look.id,
+      runId: lookRun,
+      command: 'rg -n "deliveryId" payments-api/src',
+      output: 'payments-api/src/webhooks/applyWebhook.ts',
     }),
     {
-      atMs: questionAt - SETTLE_GAP_MS,
+      atMs: FOUND_AT_MS,
       apply: ({ store, at }) => {
-        appendTurnEvents({
-          store,
-          agentId: STORY_PLANNER_ID,
-          events: [{ kind: 'done', runId: STORY_PLANNER_RUN, at }],
-        });
-        finishAgentTurn({
-          store,
-          sessionId: STORY_SESSION_ID,
-          agentId: STORY_PLANNER_ID,
-          at,
-          isViewed: true,
-        });
-        patchDelegationState({
-          store,
-          sessionId: STORY_SESSION_ID,
-          childAgentId: STORY_PLANNER_ID,
-          state: 'paused',
-        });
+        finishStoryPart({ store, at, part: 'look', runId: lookRun, provider: firstOf({ store }) });
+        startStoryLead({ store, at, runId: askRun, read: 'results' });
       },
     },
+    ...textCues({
+      atMs: ASKING_AT_MS,
+      agentId: STORY_ROOT_ID,
+      runId: askRun,
+      text: STORY_LEAD.asking,
+      maxSpanMs: ASKED_AT_MS - ASKING_AT_MS,
+    }),
     {
-      atMs: questionAt,
+      atMs: ASKED_AT_MS,
       apply: ({ store, at }) => {
+        endStoryLead({ store, at, runId: askRun });
         store.setState((current) => ({
           sessionOpenQuestions: {
             ...current.sessionOpenQuestions,
@@ -184,7 +99,7 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
           },
         }));
         pickStoryAnswer();
-        showOverview({ store });
+        showStoryRun({ store });
       },
     },
   ];

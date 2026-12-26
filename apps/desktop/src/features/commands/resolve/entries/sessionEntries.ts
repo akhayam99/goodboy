@@ -1,5 +1,6 @@
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import type { AppStore } from '../../../../store/store';
+import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { activityOf } from '../activityOf';
 import { branchNamesOf } from '../branchNamesOf';
@@ -21,7 +22,7 @@ export const sessionEntries = ({ state, now }: Params): ReadonlyArray<IndexEntry
       const prs = sessionPullRequestsOf({ state, sessionId: session.id });
       return {
         value: session.id,
-        label: session.goal,
+        label: sessionTitle({ session }),
         secondary: [
           projectName,
           ...branchNamesOf({ state, sessionId: session.id }),

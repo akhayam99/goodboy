@@ -33,6 +33,7 @@ export type TranscriptInsertion = Readonly<{
   key: string;
   beforeMs: number | null;
   keptEchoIds?: ReadonlyArray<string>;
+  isAnnouncedIn?: (params: ClaimParams) => boolean;
   claimsReply?: (params: ClaimParams) => boolean;
   claimsLead?: (params: ClaimParams) => boolean;
   claimsRecovery?: (params: RecoveryParams) => boolean;

@@ -3,6 +3,7 @@ import { settleGroups } from '../../../features/commands/fastLane/settleGroups';
 import { retargetIssueStep } from '../../../features/commands/retargetIssueStep';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
 import { siteStepOf } from '../../../features/commands/site/siteStepOf';
+import { sitesNamedIn } from '../../../features/commands/site/sitesNamedIn';
 import type { VoiceFocusRef } from '@goodboy/types';
 import type { CoordinateParams } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
@@ -21,7 +22,11 @@ export const understandUtterance = async ({
   coordinate,
 }: Params): Promise<UtteranceRoute> => {
   const verdict = matchFastLane({ text, commands: ports.commands });
-  if (verdict.kind === 'match') {
+  const isSiteSearch =
+    sitesNamedIn({ text }).length > 0 &&
+    verdict.kind === 'match' &&
+    verdict.groups.some((group) => group.some((step) => step.commandId === 'search.run'));
+  if (verdict.kind === 'match' && !isSiteSearch) {
     const state = ports.env.getState();
     const groups = verdict.groups.map((group) => {
       const moved = group.map((step) => retargetIssueStep({ step, state, text }));

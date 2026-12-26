@@ -31,7 +31,13 @@ export const readDemoHintsCommand = ({ data }: Params): DemoHintsCommand | null 
   const chapterId = readHintId({ value: Reflect.get(envelope.data, 'chapterId') });
   const settledIds = settledIdsOf({ value: Reflect.get(envelope.data, 'settledIds') });
   const isGuarding: unknown = Reflect.get(envelope.data, 'isGuarding');
-  if (chapterId === null || settledIds === null || typeof isGuarding !== 'boolean') {
+  const isFocusing: unknown = Reflect.get(envelope.data, 'isFocusing');
+  if (
+    chapterId === null ||
+    settledIds === null ||
+    typeof isGuarding !== 'boolean' ||
+    typeof isFocusing !== 'boolean'
+  ) {
     return null;
   }
   return {
@@ -42,5 +48,6 @@ export const readDemoHintsCommand = ({ data }: Params): DemoHintsCommand | null 
     chapterId,
     settledIds,
     isGuarding,
+    isFocusing,
   };
 };

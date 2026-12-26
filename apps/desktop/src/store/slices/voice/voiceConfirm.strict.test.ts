@@ -88,6 +88,18 @@ const startSend = async () =>
   });
 
 describe('an irreversible step takes only a clear yes or the verb on its button', () => {
+  it('ties a yes to the turn it let through, and a newer phrase to nothing', async () => {
+    await startSend();
+    const asked = planOf()?.id;
+
+    await say({ text: 'yes' });
+    expect(store.getState().voiceHeard?.answersTurnId).toBe(asked);
+
+    await startSend();
+    await say({ text: 'cancel' });
+    expect(store.getState().voiceHeard?.answersTurnId).toBeUndefined();
+  });
+
   it.each(['vai', 'ok vai', 'fallo', 'do it', 'sure', 'go ahead'])(
     '"%s" leaves the send waiting and says which words confirm it',
     async (word) => {

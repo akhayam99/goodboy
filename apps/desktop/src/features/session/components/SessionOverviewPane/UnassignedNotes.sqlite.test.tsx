@@ -27,6 +27,7 @@ import {
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
+import { IDLE_HOLD } from '../../testing/idleHold';
 import { UnassignedNotes } from './UnassignedNotes';
 
 const WORKSPACE_ID = 'workspace-harborline' as WorkspaceId;
@@ -68,7 +69,7 @@ const renderNotes = () =>
   render(
     <ToastProvider>
       <UndoToastBridge />
-      <UnassignedNotes sessionId={SESSION_ID} />
+      <UnassignedNotes sessionId={SESSION_ID} hold={IDLE_HOLD} />
     </ToastProvider>,
   );
 

@@ -1,0 +1,79 @@
+import type { HandleTable } from '@goodboy/core/voice';
+import { brandId, type SessionId } from '@goodboy/types';
+import { selectDisplayedMount } from '../../../store/slices/project-mounts/selectors';
+import type { AppStore } from '../../../store/store';
+import { pullRequestAtOf } from '../../commands/answers/pullRequestAtOf';
+import type { RawArgs } from '../../commands/rawArgs';
+import type { ResolvedValue } from '../../commands/resolvedArgs';
+import { handleValueOf } from './handleValueOf';
+import { diffKeyOf } from './look/untrusted/diffKeyOf';
+import { untrustedCache } from './look/untrusted/untrustedCache';
+import { warmDiff } from './look/untrusted/warmDiff';
+
+type Params = {
+  readonly tool: string;
+  readonly args: RawArgs;
+  readonly state: AppStore;
+  readonly handles: HandleTable<ResolvedValue>;
+  readonly now: number;
+};
+
+type NamedParams = Omit<Params, 'tool'>;
+
+const pullRequestReadFor = ({ args, state, handles }: NamedParams): Promise<unknown> | null => {
+  const value = handleValueOf({ args, name: 'pullRequest', handles, kind: 'pullRequest' });
+  const found =
+    typeof value === 'object' && value !== null
+      ? pullRequestAtOf({ state, pullRequest: value })
+      : null;
+  return found === null
+    ? null
+    : state.loadPullRequestView({
+        sessionId: found.sessionId,
+        ...(found.mountId === null ? {} : { mountId: found.mountId }),
+      });
+};
+
+const transcriptReadFor = ({ args, state, handles }: NamedParams): Promise<unknown> | null => {
+  const value = handleValueOf({ args, name: 'agent', handles, kind: 'agent' });
+  const agent = Object.values(state.sessionPhaseRuns)
+    .flatMap((agents) => agents ?? [])
+    .find((candidate) => candidate.id === value);
+  return agent === undefined || (state.messages[agent.id] ?? []).length > 0
+    ? null
+    : state.loadAgentTranscript(agent.sessionId, agent.id, { isSelecting: false });
+};
+
+const diffReadFor = ({ args, state, handles, now }: NamedParams): Promise<unknown> | null => {
+  const value = handleValueOf({ args, name: 'session', handles, kind: 'session' });
+  const sessionId =
+    typeof value === 'string' ? brandId<SessionId>({ value }) : state.currentSessionId;
+  const mount = sessionId === null ? null : selectDisplayedMount({ state, sessionId });
+  if (sessionId === null || mount === null) {
+    return null;
+  }
+  const file = typeof args.file === 'string' ? args.file.trim() : '';
+  const key = diffKeyOf({ sessionId, file });
+  const isKnown =
+    untrustedCache.get({ key, stamp: mount.worktreePath, now }) !== null ||
+    untrustedCache.isLoading({ key });
+  return isKnown
+    ? null
+    : warmDiff({
+        key,
+        worktreePath: mount.worktreePath,
+        baseBranch: mount.baseBranch ?? null,
+        file: file === '' ? null : file,
+        now,
+      });
+};
+
+export const warmNamedLook = ({ tool, ...params }: Params): Promise<unknown> | null => {
+  if (tool === 'look.pullRequest') {
+    return pullRequestReadFor(params);
+  }
+  if (tool === 'look.transcript') {
+    return transcriptReadFor(params);
+  }
+  return tool === 'look.diff' ? diffReadFor(params) : null;
+};

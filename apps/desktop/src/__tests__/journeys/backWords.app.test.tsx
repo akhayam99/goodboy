@@ -204,7 +204,7 @@ describe('journey: back says the page it lands on', () => {
 
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place).toMatchObject({ view: { target: { kind: 'branch', tab: 'work' } } });
-    await pressBack({ from: mount.branch, word: 'Overview' });
+    await pressBack({ from: 'Stop retried webhooks posting a second credit', word: 'Overview' });
     expect(tabNow()).toBe('Overview');
   });
 

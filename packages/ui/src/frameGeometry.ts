@@ -37,6 +37,7 @@ export const FRAME_PAGES = [
   'artifacts',
   'explore',
   'storage',
+  'mail',
   'calendar',
   'workspace',
   'yourList',
@@ -88,6 +89,7 @@ export const PAGE_FRAME: Readonly<Record<FramePage, FrameType>> = {
   guide: 'split',
   whatsNew: 'split',
   inbox: 'split',
+  mail: 'split',
   notifications: 'column',
   settings: 'split',
 };
@@ -160,6 +162,7 @@ export const PAGE_MEASURE: Readonly<Record<FramePage, PageColumnWidth>> = {
   release: 'column',
   guideChapter: 'column',
   chat: 'measure',
+  mail: 'column',
   board: 'full',
   calendar: 'full',
   workspace: 'column',

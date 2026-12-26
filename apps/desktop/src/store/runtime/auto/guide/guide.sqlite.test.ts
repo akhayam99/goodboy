@@ -411,7 +411,7 @@ describe('the hold block', () => {
     expect(
       view === undefined
         ? null
-        : autoTreeWordOf({ view, rootTurn: null, isEnded: false, isAgentAsking: false }).state,
+        : autoTreeWordOf({ view, rootTurn: null, isEnded: false, isRunAsking: false }).state,
     ).toBe('asking');
   });
 

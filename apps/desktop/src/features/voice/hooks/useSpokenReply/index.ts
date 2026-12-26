@@ -12,7 +12,7 @@ import { spokenReplyOf } from '../../reply/spokenReplyOf';
 import { stopReply } from '../../reply/stopReply';
 import { windowLabelOf } from '../../windowLabelOf';
 
-type Handled = Pick<ReplyTarget, 'heardId' | 'key'>;
+type Handled = Pick<ReplyTarget, 'heardId' | 'key' | 'isAsk'>;
 
 const stopSpeaking = (): void => stopReply({ getState: useAppStore.getState });
 
@@ -45,10 +45,13 @@ export const useSpokenReply = (): void => {
     }
     const target = replyTargetOf({ state });
     const handled = handledRef.current;
-    if (target === null || target.heardId === handled?.heardId || target.key === handled?.key) {
+    const isToldAlready =
+      target?.key === handled?.key ||
+      (target?.heardId === handled?.heardId && handled?.isAsk === false);
+    if (target === null || isToldAlready) {
       return;
     }
-    handledRef.current = { heardId: target.heardId, key: target.key };
+    handledRef.current = { heardId: target.heardId, key: target.key, isAsk: target.isAsk };
     const { language } = target;
     const text = spokenReplyOf({ markdown: target.markdown });
     if (!isOn || text === null || language === null || !isVoiceReadyIn({ state, language })) {

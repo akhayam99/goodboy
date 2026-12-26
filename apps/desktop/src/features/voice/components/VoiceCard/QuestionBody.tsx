@@ -37,6 +37,7 @@ export const QuestionBody = ({ view }: Props) => {
       isFloating
       ports={ports}
       onPick={pick}
+      onRefuse={() => void useAppStore.getState().refuseChoice()}
     />
   );
   return view.steps === undefined ? asking : <CardRows steps={view.steps} asking={asking} />;

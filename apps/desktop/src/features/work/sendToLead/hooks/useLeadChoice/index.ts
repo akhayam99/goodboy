@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../../store';
 import { useEndedLeadIds } from '../../../../../shared/hooks/useEndedLeadIds';
 import { endedLeadIdsOf } from '../../../../../store/slices/work/endedLeadIdsOf';
 import { useRunTurns } from '../../../../../store/hooks/useRunTurns';
+import { useRunQuestions } from '../../../../../store/hooks/useRunQuestions';
 import { usePoll } from '../../../../../shared/lib/usePoll';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import type { WorkLead } from '../../../../../store/slices/work/state';
@@ -27,6 +28,7 @@ const NONE: LeadChoice = { kind: 'none' };
 type ChoiceParams = {
   readonly leads: ReadonlyArray<WorkLead>;
   readonly runTurns: ReturnType<typeof useRunTurns>;
+  readonly questions: ReturnType<typeof useRunQuestions>;
   readonly endedAgentIds: ReadonlySet<AgentId>;
   readonly item: LeadItem;
   readonly isLoaded: boolean;
@@ -35,13 +37,14 @@ type ChoiceParams = {
 const leadChoiceOf = ({
   leads,
   runTurns,
+  questions,
   endedAgentIds,
   item,
   isLoaded,
 }: ChoiceParams): LeadChoice =>
   isLoaded
     ? leadCandidatesOf({
-        rows: workRowsOf({ leads, runTurns, endedAgentIds, filter: 'open' }).rows,
+        rows: workRowsOf({ leads, runTurns, questions, endedAgentIds, filter: 'open' }).rows,
         item,
       })
     : NONE;
@@ -53,6 +56,7 @@ export const useLeadChoice = ({ sessionId, item }: Params): LeadChoiceHandle => 
   const leads = useAppStore((state) => state.workLeads);
   const loadedFor = useAppStore((state) => state.workWorkspaceId);
   const runTurns = useRunTurns({ leads });
+  const questions = useRunQuestions({ leads });
   const endedAgentIds = useEndedLeadIds({ leads });
   const isLoaded = workspaceId !== null && loadedFor === workspaceId;
   usePoll({
@@ -66,8 +70,8 @@ export const useLeadChoice = ({ sessionId, item }: Params): LeadChoiceHandle => 
     restartKey: workspaceId ?? '',
   });
   const choice = useMemo(
-    () => leadChoiceOf({ leads, runTurns, endedAgentIds, item, isLoaded }),
-    [leads, runTurns, endedAgentIds, item, isLoaded],
+    () => leadChoiceOf({ leads, runTurns, questions, endedAgentIds, item, isLoaded }),
+    [leads, runTurns, questions, endedAgentIds, item, isLoaded],
   );
   const reload = useCallback(async (): Promise<LeadChoice> => {
     if (workspaceId === null) {
@@ -78,10 +82,11 @@ export const useLeadChoice = ({ sessionId, item }: Params): LeadChoiceHandle => 
     return leadChoiceOf({
       leads: latest.workLeads,
       runTurns,
+      questions,
       endedAgentIds: new Set(endedLeadIdsOf({ state: latest, leads: latest.workLeads })),
       item,
       isLoaded: latest.workWorkspaceId === workspaceId,
     });
-  }, [workspaceId, runTurns, item]);
+  }, [workspaceId, runTurns, questions, item]);
   return { choice, reload };
 };

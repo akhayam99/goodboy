@@ -53,7 +53,7 @@ type TurnParams = {
   readonly turn: LiveTurn;
 };
 
-const LOOP_PREFIX = 'You are the assistant of a developer';
+const LOOP_PREFIX = 'You are Goodboy, the assistant';
 const YES: Readonly<Record<string, string>> = { it: 'sì', en: 'yes' };
 const WORLD_CASE = { id: 'v3-live', lang: 'en', on: 'board', said: '', plan: [] };
 const UPDATE_COMMAND = 'project.updateMain';

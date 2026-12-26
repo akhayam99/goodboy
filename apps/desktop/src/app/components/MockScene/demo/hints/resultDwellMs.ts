@@ -1,1 +1,1 @@
-export const RESULT_DWELL_MS = 2000;
+export const RESULT_DWELL_MS = 0;

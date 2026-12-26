@@ -154,12 +154,10 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   Copy in other folders is not scanned yet. A text the agent reads (the Rust
   `query_bridge` folder included) and the one sentence below are the exceptions.
 - **One sentence says what Goodboy is.** "One goal in, a reviewed branch
-  out." opens the README, the Agents step and the Guide chapter What is
-  Goodboy, and `one-sentence.test.ts` keeps them equal. The website hero has
-  its own two lines ([writing.md](writing.md) → Website) and is not bound to it. The
-  claim that Goodboy pushes nothing until you say so keeps the same words in
-  the README and the Agents step; the README says the app has no servers of
-  ours and links Your data. ADE is spelled out once, where the site defines it, and
+  out." opens the Agents step and the Guide chapter What is Goodboy. The README
+  and the website hero have their own. `one-sentence.test.ts` keeps each in its
+  place. It also holds the line on what Goodboy pushes, in the Agents step and
+  the README, and the README line that Goodboy has no server. ADE is spelled out once, where the site defines it, and
   never stands in for that sentence.
 - **The product name keeps its capital.** Goodboy, never goodboy, in running
   text; only a code span, a path or an event name stays lowercase.

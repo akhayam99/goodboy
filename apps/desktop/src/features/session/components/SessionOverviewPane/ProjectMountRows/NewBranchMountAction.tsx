@@ -25,7 +25,7 @@ type Props = {
   readonly sessionId: SessionId;
   readonly projectId: ProjectId;
   readonly projectName: string;
-  readonly presentation?: 'icon' | 'button' | 'add';
+  readonly presentation?: 'host' | 'button' | 'add';
   readonly triggerClassName?: string;
   readonly openEvent?: string;
 };
@@ -86,7 +86,9 @@ export const NewBranchMountAction = ({
       role="dialog"
       ariaLabel={label}
       trigger={
-        presentation === 'add' ? (
+        presentation === 'host' ? (
+          <span aria-hidden data-new-branch-host="" className="block size-0" />
+        ) : presentation === 'add' ? (
           <LevelAddTrigger
             ariaLabel={label}
             isExpanded={dropdown.open}

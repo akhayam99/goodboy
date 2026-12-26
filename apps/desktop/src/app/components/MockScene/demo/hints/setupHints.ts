@@ -4,6 +4,7 @@ import {
 } from '../../../../../features/onboarding/OnboardingWizard/wizardSteps';
 import type { AppStore } from '../../../../../store/store';
 import { STORY_KEY_FIELD } from '../../scenes/story/storyKeyField';
+import { always } from './always';
 import type { BlockParams, DemoHint, HintCheck } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isAnyControl } from './isAnyControl';
@@ -64,11 +65,10 @@ const isOffPath = ({ target }: BlockParams): boolean =>
 export const SETUP_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'setup-agents',
-    label: 'Sign in Codex',
-    copy: 'Add a second agent',
     instruction: 'Claude is signed in. Press **Sign in** on Codex to add a second agent.',
-    chain: { selector: AGENTS_CONTINUE, copy: 'Claude stays your default agent', delayMs: 800 },
-    result: 'Claude and Codex are **Ready**, and Claude stays your default.',
+    working: [{ text: 'Claude stays your default agent', when: always }],
+    limitMs: 8000,
+    chain: { selector: AGENTS_CONTINUE, delayMs: 800 },
     beat: 0,
     anchor: ({ root }) => firstPresent({ root, selectors: AGENTS_PATH }),
     isBlocked: isOffPath,
@@ -78,12 +78,11 @@ export const SETUP_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'setup-create',
-    label: 'Create Harborline',
-    copy: 'Create your workspace',
     instruction:
       'Press **Create** to keep payments-api, ledger-core and notify-relay together in Harborline.',
-    chain: { selector: OPEN_TOOLS, copy: 'Harborline needs an issue source', delayMs: 900 },
-    result: 'Harborline holds payments-api, ledger-core and notify-relay.',
+    working: [{ text: 'Harborline needs an issue source', when: always }],
+    limitMs: 8000,
+    chain: { selector: OPEN_TOOLS, delayMs: 900 },
     beat: 0,
     anchor: ({ root }) => firstPresent({ root, selectors: CREATE_PATH }),
     isBlocked: isOffPath,
@@ -92,12 +91,9 @@ export const SETUP_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'setup-linear',
-    label: 'Connect Linear',
-    copy: 'Connect Linear',
     instruction: 'Press **Connect** on Linear to bring its issues into Goodboy.',
-    progressCopy: 'Goodboy checks the demo key with Linear',
-    progress: 'A demo key goes in, Linear checks it, and the tasks load.',
-    result: 'Linear is connected. Tasks lists 11 items from five tools.',
+    working: [{ text: 'Goodboy checks the demo key with Linear', when: always }],
+    limitMs: 8000,
     beat: 0,
     anchor: ({ root }) => firstPresent({ root, selectors: LINEAR_PATH }),
     isBlocked: isOffPath,

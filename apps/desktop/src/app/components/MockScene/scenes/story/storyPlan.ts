@@ -1,9 +1,17 @@
-import type { IsoDateTime, PlanWithCount, ProviderRunId, SessionArtifact } from '@goodboy/types';
+import type {
+  ImplementationCluster,
+  IsoDateTime,
+  PlanWithCount,
+  ProviderRunId,
+  SessionArtifact,
+} from '@goodboy/types';
 import { AUTO_PLAN_ID, AUTO_SESSION, PLANNER_ID } from '../u24/autoSceneSeed';
 import { STORY_PLAN } from './storyContent';
 
+export type StoryPlanRevision = 1 | 2;
+
 type RevisionParams = {
-  readonly revision: 1 | 2;
+  readonly revision: StoryPlanRevision;
 };
 
 type PlanParams = RevisionParams & {
@@ -15,16 +23,17 @@ type StoredParams = RevisionParams & {
   readonly runId: ProviderRunId;
 };
 
+export const storyPlanStepsOf = ({
+  revision,
+}: RevisionParams): ReadonlyArray<ImplementationCluster> =>
+  revision === 1 ? STORY_PLAN.steps : [...STORY_PLAN.steps, STORY_PLAN.added];
+
 export const storyPlanBodyOf = ({ revision }: RevisionParams): string =>
   [
     `## Goal\n\n${STORY_PLAN.goal}`,
-    `## Changes in payments-api\n\n${STORY_PLAN.changes}`,
-    [
-      `## ${STORY_PLAN.replayHeading}`,
-      STORY_PLAN.replayParagraph,
-      ...(revision === 2 ? [STORY_PLAN.concurrentParagraph] : []),
-    ].join('\n\n'),
-    `## Verification against ledger-core\n\n${STORY_PLAN.verification}`,
+    `## Steps\n\n${storyPlanStepsOf({ revision })
+      .map((step) => `- ${step.id ?? ''} ${step.title}: ${step.instructions}`)
+      .join('\n')}`,
   ].join('\n\n');
 
 export const storyPlanEnvelopeOf = ({ revision }: RevisionParams): string =>
@@ -41,7 +50,7 @@ export const storyPlanOf = ({ revision, at }: PlanParams): PlanWithCount => ({
   title: STORY_PLAN.title,
   bodyMd: storyPlanBodyOf({ revision }),
   status: 'active',
-  clusters: STORY_PLAN.clusters.map((cluster) => ({ ...cluster })),
+  clusters: storyPlanStepsOf({ revision }),
   createdAt: at,
   updatedAt: at,
   consumptionCount: 0,
@@ -57,7 +66,7 @@ export const storyPlanStoredOf = ({ revision, at, runId }: StoredParams): Sessio
   title: STORY_PLAN.title,
   sourceFormat: 'markdown',
   sourceText: storyPlanBodyOf({ revision }),
-  metadata: { clusters: STORY_PLAN.clusters.map((cluster) => ({ ...cluster })) },
+  metadata: { clusters: storyPlanStepsOf({ revision }) },
   status: 'active',
   revision,
   sourceTurnId: runId,

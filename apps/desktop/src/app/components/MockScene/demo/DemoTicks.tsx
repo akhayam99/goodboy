@@ -4,8 +4,6 @@ import { CLOSING_ID } from './closingId';
 import { CLOSING_TITLE } from './closingTitle';
 import type { DemoChapter } from './demoChapters';
 import type { GroupAccess } from './hints/groupAccessOf';
-import type { HintProgress } from './hints/hintProgressTypes';
-import { hintTally } from './hints/hintTally';
 
 type IdParams = {
   readonly id: string;
@@ -13,7 +11,6 @@ type IdParams = {
 
 type Props = {
   readonly chapters: ReadonlyArray<DemoChapter>;
-  readonly progress: HintProgress;
   readonly activeId: string;
   readonly accessOf: (params: IdParams) => GroupAccess;
   readonly onSelect: (params: IdParams) => void;
@@ -24,30 +21,18 @@ type Tick = {
   readonly id: string;
   readonly label: string;
   readonly title: string;
-  readonly detail: string;
 };
 
-export const DemoTicks = ({
-  chapters,
-  progress,
-  activeId,
-  accessOf,
-  onSelect,
-  onIntent,
-}: Props) => {
+export const DemoTicks = ({ chapters, activeId, accessOf, onSelect, onIntent }: Props) => {
   const ticks: ReadonlyArray<Tick> = [
-    ...chapters.map((chapter) => {
-      const tally = hintTally({ chapter, progress });
-      return {
-        id: chapter.id,
-        label: chapter.tick,
-        title: chapter.title,
-        detail: `${chapter.title}, ${tally.tried} of ${tally.total}`,
-      };
-    }),
+    ...chapters.map((chapter) => ({
+      id: chapter.id,
+      label: chapter.tick,
+      title: chapter.title,
+    })),
     ...(accessOf({ id: CLOSING_ID }) === 'locked'
       ? []
-      : [{ id: CLOSING_ID, label: 'Get', title: CLOSING_TITLE, detail: CLOSING_TITLE }]),
+      : [{ id: CLOSING_ID, label: 'Get', title: CLOSING_TITLE }]),
   ];
   return (
     <nav aria-label="Playground groups" className="min-w-0">
@@ -78,7 +63,7 @@ export const DemoTicks = ({
               >
                 {access === 'done' ? <Check size={ICON_SIZE.row} aria-hidden /> : null}
                 <span aria-hidden>{tick.label}</span>
-                <span className="sr-only">{tick.detail}</span>
+                <span className="sr-only">{tick.title}</span>
               </button>
             </li>
           );

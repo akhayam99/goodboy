@@ -1,23 +1,31 @@
+import type { HandleTable } from '@goodboy/core/voice';
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { loadRepoFacts } from '../../commands/answers/loadRepoFacts';
 import { withinLimit } from '../../commands/answers/withinLimit';
 import { dockTerminalsInState } from '../../terminal/dockTerminalsInState';
 import { refreshTerminalFacts } from '../../terminal/refreshTerminalFacts';
+import { warmNamedLook } from './warmNamedLook';
+import type { RawArgs } from '../../commands/rawArgs';
+import type { ResolvedValue } from '../../commands/resolvedArgs';
 import { loadGuideIndex } from '../guide/loadGuideIndex';
 
 type Params = {
-  readonly looks: ReadonlyArray<{ readonly tool: string }>;
+  readonly looks: ReadonlyArray<{ readonly tool: string; readonly args?: RawArgs }>;
   readonly state: AppStore;
   readonly workspaceId: WorkspaceId | null;
+  readonly handles?: HandleTable<ResolvedValue>;
 };
 
 const TERMINAL_TOOLS: ReadonlyArray<string> = ['look.terminal', 'look.terminals'];
 const PROJECTS_TOOL = 'look.projects';
 const GUIDE_TOOL = 'look.guide';
 const PORTS_TOOL = 'look.ports';
+const WORKFLOWS_TOOL = 'look.workflows';
+const STORAGE_TOOL = 'look.storage';
+const STORAGE_FRESH_MS = 10 * 60_000;
 
-export const warmLooks = async ({ looks, state, workspaceId }: Params): Promise<void> => {
+export const warmLooks = async ({ looks, state, workspaceId, handles }: Params): Promise<void> => {
   const tools = looks.map((look) => look.tool);
   const reads: Promise<unknown>[] = [];
   if (tools.includes(GUIDE_TOOL)) {
@@ -35,6 +43,21 @@ export const warmLooks = async ({ looks, state, workspaceId }: Params): Promise<
   }
   if (tools.includes(PORTS_TOOL)) {
     reads.push(withinLimit({ read: state.refreshMonitorSnapshot() }));
+  }
+  if (workspaceId !== null && tools.includes(WORKFLOWS_TOOL)) {
+    reads.push(withinLimit({ read: state.loadPhaseTemplates(workspaceId) }));
+  }
+  const checkedAt = state.storageStats?.checkedAt ?? 0;
+  if (tools.includes(STORAGE_TOOL) && Date.now() - checkedAt > STORAGE_FRESH_MS) {
+    reads.push(withinLimit({ read: state.loadStorage({ shouldMeasureAll: false }) }));
+  }
+  if (handles !== undefined) {
+    for (const { tool, args = {} } of looks) {
+      const read = warmNamedLook({ tool, args, state, handles, now: Date.now() });
+      if (read !== null) {
+        reads.push(withinLimit({ read }));
+      }
+    }
   }
   await Promise.allSettled(reads);
 };

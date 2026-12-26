@@ -49,6 +49,7 @@ export const DecisionActs = ({
         {...(main.busyLabel !== undefined && { busyLabel: main.busyLabel })}
         disabled={main.isDisabled}
         className="max-w-full min-w-0"
+        data-demo-anchor="decision-main"
         onClick={onMain}
       >
         <span className="min-w-0 truncate">{main.label}</span>

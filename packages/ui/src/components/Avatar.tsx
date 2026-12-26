@@ -8,7 +8,9 @@ import { personToneOf } from '../personToneOf';
 import { tintClasses } from '../tint';
 import { RemoteImageAvatarLoaderContext } from './RemoteImage/loaderContext';
 
-type AvatarSize = 'xs' | 'sm' | 'md';
+type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+
+type AvatarShape = 'round' | 'square';
 
 type Props = {
   readonly url: string | null;
@@ -17,6 +19,8 @@ type Props = {
   readonly initialsSource?: string;
   readonly initialsCount?: 1 | 2;
   readonly look?: 'hue' | 'tone';
+  readonly shape?: AvatarShape;
+  readonly picture?: string | null;
 };
 
 type Result = {
@@ -28,21 +32,42 @@ const DIMENSION_CLASS: Record<AvatarSize, string> = {
   xs: 'h-4 w-4',
   sm: 'h-5 w-5',
   md: 'h-6 w-6',
+  lg: 'h-7 w-7',
+  xl: 'h-8 w-8',
+  '2xl': 'h-10 w-10',
+  '3xl': 'h-12 w-12',
 };
 
 const FALLBACK_TEXT_CLASS: Record<AvatarSize, string> = {
   xs: 'text-chip',
   sm: 'text-meta',
   md: 'text-meta',
+  lg: 'text-meta',
+  xl: 'text-meta',
+  '2xl': 'text-ui',
+  '3xl': 'text-heading',
 };
 
-const MONOGRAM_CLASS =
-  'inline-flex shrink-0 items-center justify-center rounded-full font-semibold';
+const SQUARE_CLASS: Record<AvatarSize, string> = {
+  xs: 'rounded-sm',
+  sm: 'rounded-md',
+  md: 'rounded-md',
+  lg: 'rounded-lg',
+  xl: 'rounded-lg',
+  '2xl': 'rounded-lg',
+  '3xl': 'rounded-lg',
+};
+
+const MONOGRAM_CLASS = 'inline-flex shrink-0 items-center justify-center font-semibold';
 
 const GLYPH_SIZE: Record<AvatarSize, number> = {
   xs: ICON_SIZE.mark,
   sm: ICON_SIZE.row,
   md: ICON_SIZE.control,
+  lg: ICON_SIZE.control,
+  xl: ICON_SIZE.control,
+  '2xl': ICON_SIZE.hero,
+  '3xl': ICON_SIZE.hero,
 };
 
 export const Avatar = ({
@@ -52,11 +77,17 @@ export const Avatar = ({
   initialsSource = alt,
   initialsCount = 1,
   look = 'hue',
+  shape = 'round',
+  picture = null,
 }: Props) => {
   const load = useContext(RemoteImageAvatarLoaderContext);
   const [result, setResult] = useState<Result | null>(null);
   const address = url ?? '';
-  const dimension = DIMENSION_CLASS[size];
+  const dimension = cn(
+    DIMENSION_CLASS[size],
+    shape === 'square' ? SQUARE_CLASS[size] : 'rounded-full',
+  );
+  const givenPicture = picture?.startsWith('data:image/') === true ? picture : null;
 
   useEffect(() => {
     if (address === '' || load == null) {
@@ -79,7 +110,8 @@ export const Avatar = ({
     };
   }, [address, load]);
 
-  const dataUri = result != null && result.url === address ? result.dataUri : null;
+  const loadedPicture = result != null && result.url === address ? result.dataUri : null;
+  const dataUri = givenPicture ?? loadedPicture;
 
   if (dataUri == null) {
     const initials = initialsOf({ name: initialsSource, count: initialsCount });
@@ -124,7 +156,11 @@ export const Avatar = ({
       alt={alt}
       aria-hidden={alt === '' ? true : undefined}
       onError={() => setResult({ url: address, dataUri: null })}
-      className={cn('shrink-0 rounded-full', dimension)}
+      className={cn(
+        'shrink-0',
+        dimension,
+        shape === 'square' && 'border border-border-soft object-cover',
+      )}
     />
   );
 };

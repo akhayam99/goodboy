@@ -1697,7 +1697,7 @@ dependencies = [
 
 [[package]]
 name = "goodboy-desktop"
-version = "0.66.12"
+version = "0.67.1"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -1705,6 +1705,7 @@ dependencies = [
  "core-foundation-sys",
  "cpal",
  "dirs",
+ "flate2",
  "keyring",
  "libc",
  "log",
@@ -1712,11 +1713,15 @@ dependencies = [
  "objc2",
  "portable-pty",
  "qrcode",
+ "quick-xml",
  "rand 0.10.3",
  "regex",
  "reqwest 0.12.28",
  "ring",
  "rusqlite",
+ "rustls",
+ "rustls-pki-types",
+ "rustls-webpki",
  "serde",
  "serde_json",
  "sha2",
@@ -1730,6 +1735,8 @@ dependencies = [
  "tauri-plugin-updater",
  "thiserror 2.0.21",
  "tokio",
+ "tokio-rustls",
+ "webpki-roots",
  "windows-sys 0.61.2",
 ]
 

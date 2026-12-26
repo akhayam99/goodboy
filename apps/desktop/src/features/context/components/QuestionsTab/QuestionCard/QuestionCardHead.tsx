@@ -1,5 +1,5 @@
 import type { MenuEntry } from '@goodboy/ui';
-import type { QuestionParts } from '../questionParts';
+import type { QuestionParts } from '../../../questionParts';
 import { QuestionBlockingMark } from './QuestionBlockingMark';
 import { QuestionCardControls } from './QuestionCardControls';
 import { QuestionCardText } from './QuestionCardText';

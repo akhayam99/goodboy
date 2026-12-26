@@ -346,7 +346,8 @@ state is a `StateDot` or a glyph in a 16px column.
 - A row with `onSelect` is one button: the row is the action, it carries no
   buttons of its own and nothing appears on hover. `isSelected` sets
   `data-selected` and `aria-current`. Up and Down move focus between rows.
-- `rowHeight` is 32 by default and 28 in the sidebar.
+- `rowHeight` is 32 by default, 28 in the sidebar and 40 for the branches of the
+  session Overview.
 - `isShrinkable` on a fixed column makes its width a cap (`minmax(0,232px)`):
   in a column too narrow for every width, the `fill` column gives way first,
   then the shrinkable columns, so the grid never scrolls sideways. A track or a
@@ -498,7 +499,7 @@ that counts something no row shows (spend, time) has no `onClick` and stays a
 plain tile. `unit` is the quiet word after the number ("of 4 merged"), and
 `valueTone` colors the number (`warning` for what waits, `danger` for what
 fails, `success` for done). A count its tab already shows gets no tile, and
-the session Overview draws none: its spend and time sit in one facts line.
+the session Overview draws none: its spend and time sit in the details line of the session head.
 
 ### Week grid
 
@@ -1500,6 +1501,12 @@ in every surface. The monogram takes its lightness and chroma from the theme
 dark, a pale fill with dark initials in light, the initials at 4.5:1 on every
 hue (`avatar-tone-contrast.test.ts`). The app wires `loadAvatarImage`, which keeps one request per
 address per run.
+
+Seven sizes: `xs` 16, `sm` 20, `md` 24, `lg` 28, `xl` 32, `2xl` 40 and `3xl` 48.
+`shape` says what the sender is before the name is read: `round` for a person,
+`square` for a company or a tool. `picture` takes a picture the app already
+holds as a `data:image/` uri, such as a certified logo, and any other value
+falls back to the initials.
 
 `Person` (in the app's `shared/components/Person`) is the one chip for a person:
 the picture and the login, `Someone` when the login is missing, said once.

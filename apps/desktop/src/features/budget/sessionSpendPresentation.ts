@@ -7,7 +7,6 @@ export type SessionSpendPresentation = {
   readonly level: SessionSpendLevel;
   readonly tone: Tone;
   readonly label: string;
-  readonly compactLabel: string;
   readonly sentence: string;
   readonly ratio: number | null;
   readonly isPaused: boolean;
@@ -17,13 +16,6 @@ type Params = {
   readonly totalUsd: number;
   readonly limit: SessionBudget | null;
 };
-
-type UsdParams = {
-  readonly usd: number;
-};
-
-const limitUsd = ({ usd }: UsdParams): string =>
-  Number.isInteger(usd) ? `$${usd}` : formatUsd(usd);
 
 type LevelParams = {
   readonly ratio: number;
@@ -50,7 +42,6 @@ export const sessionSpendPresentation = ({ totalUsd, limit }: Params): SessionSp
       level: 'free',
       tone: 'neutral',
       label: formatUsd(totalUsd),
-      compactLabel: formatUsd(totalUsd),
       sentence: `${formatUsd(totalUsd)} spent in this session`,
       ratio: null,
       isPaused: false,
@@ -66,7 +57,6 @@ export const sessionSpendPresentation = ({ totalUsd, limit }: Params): SessionSp
     level,
     tone: TONE[level],
     label: isPaused ? `Paused · ${amounts}` : amounts,
-    compactLabel: `${formatUsd(totalUsd)} / ${limitUsd({ usd: capUsd })}`,
     sentence: isPaused ? `Paused, ${spent}` : spent,
     ratio,
     isPaused,

@@ -71,10 +71,15 @@ describe('a phrase that is not meant for the assistant', () => {
 
   it('is never dropped when the phrase came from a hold', async () => {
     model.say({ text: NOT_FOR_ME });
+    model.say({
+      text: JSON.stringify({ calls: [{ tool: 'say', args: { text: 'Doing well, thanks.' } }] }),
+    });
 
-    await say({ text: 'what did you say to him', isOpenMic: false });
+    await expect(say({ text: 'hey mate, how are you', isOpenMic: false })).resolves.toBe('planned');
 
-    expect(store.getState().voiceHeard?.verdict).toBe('notUnderstood');
-    expect(store.getState().voiceHeard?.nearest).toBeDefined();
+    const id = store.getState().voiceHeard?.id ?? '';
+    expect(store.getState().voiceTurns[id]?.items).toEqual([
+      expect.objectContaining({ kind: 'answer', markdown: 'Doing well, thanks.' }),
+    ]);
   });
 });

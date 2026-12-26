@@ -2,6 +2,7 @@ import { NAMES } from '../../../shared/utils/names';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { frontCommand } from './frontCommand';
 import { mountActionCommand } from './mountActionCommand';
+import { MOUNT_CREATE_DRAFT } from './mountCreateDraft';
 import { MOUNT_COPY_SETUP_FILES } from './mountCopySetupFiles';
 
 const ABORT_REBASE = mountActionCommand({
@@ -27,6 +28,7 @@ const ABORT_REBASE_CONFLICT = mountActionCommand({
 });
 
 export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
+  MOUNT_CREATE_DRAFT,
   mountActionCommand({
     actionId: 'mount.push',
     verb: 'Push',
@@ -39,7 +41,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.createPullRequest',
-    verb: 'Create a pull request for',
+    verb: 'Open the pull request form for',
     effect: 'host',
     risk: 'confirm',
     phrases: {

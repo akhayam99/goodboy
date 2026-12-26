@@ -1,4 +1,4 @@
-import type { Session, SessionId } from '@goodboy/types';
+import type { Session, SessionId, TurnState } from '@goodboy/types';
 import { isTurnStatePermissionBlocked } from '../../../features/session/agent-lifecycle';
 import type { AppState } from '../../types';
 import type { AutoViewState } from '../../slices/auto-view/state';
@@ -39,6 +39,13 @@ type LiveWorkParams = {
   readonly state: LiveWorkState;
 };
 
+type TurnParams = {
+  readonly turn: TurnState | undefined;
+};
+
+const isTurnLiveOf = ({ turn }: TurnParams): boolean =>
+  turn?.kind === 'running' || turn?.kind === 'starting';
+
 const isStoredRunning = ({ session }: Pick<SessionParams, 'session'>): boolean =>
   session.state.kind === 'running' || session.state.kind === 'starting';
 
@@ -47,7 +54,10 @@ const liveWorkFrom = ({ state, session, runStates }: FromParams): SessionLiveWor
   if (runs === undefined) {
     return { isRunning: isStoredRunning({ session }), isBlocked: false, runningCount: 0 };
   }
-  const runningCount = runStates.filter((entry) => entry.run === 'running').length;
+  const runningCount = runStates.filter(
+    (entry) =>
+      entry.run === 'running' || isTurnLiveOf({ turn: state.agentTurnState[entry.agentId] }),
+  ).length;
   return {
     runningCount,
     isRunning: runningCount > 0,

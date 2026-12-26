@@ -21,6 +21,9 @@ const READ_NOUNS: Readonly<{ [tool: string]: string }> = {
   'look.diff': 'the diff',
   'look.guide': 'the guide',
   'look.ports': 'the ports',
+  'look.workflows': 'the workflows',
+  'look.usage': 'the provider usage',
+  'look.storage': 'the storage',
 };
 
 export const readLineOf = ({ tools }: Params): string => {

@@ -40,6 +40,7 @@ const NOT_BY_VOICE_KEYS: ReadonlyArray<string> = [
   'store:session.permissionMode',
   'store:branch.forcePush',
   'store:branch.bringOriginInAndPush',
+  'action:diff.bringOriginIn',
 ];
 
 const ALLOWED_REASONS: ReadonlyArray<string> = [

@@ -35,6 +35,8 @@ describe('classifyPath', () => {
     assert.equal(classifyPath({ path: 'apps/desktop/src/a.test.ts' }).isTest, true);
     assert.equal(classifyPath({ path: 'apps/desktop/src/__tests__/a.ts' }).isTest, true);
     assert.equal(classifyPath({ path: 'apps/desktop/src/a.test.ts' }).scope, 'extended');
+    assert.equal(classifyPath({ path: 'apps/desktop/e2e/flows/a.spec.ts' }).isTest, true);
+    assert.equal(classifyPath({ path: 'apps/desktop/e2e/support/a.ts' }).kind, 'ts');
     assert.equal(classifyPath({ path: 'website/src/a.tsx' }).scope, 'extended');
     assert.equal(classifyPath({ path: 'apps/desktop/src/styles.css' }).kind, 'css');
     assert.equal(classifyPath({ path: 'scripts/a.mjs' }).kind, 'script');

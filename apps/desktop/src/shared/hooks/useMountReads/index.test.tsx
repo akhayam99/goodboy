@@ -161,6 +161,24 @@ describe('the read state of a mount', () => {
     expect([...result.current.failedMountIds]).toEqual([MOUNT]);
   });
 
+  it('is read again when the answer lands after the deadline', () => {
+    vi.useFakeTimers();
+    const { result } = reads();
+    act(() => {
+      vi.advanceTimersByTime(MOUNT_READ_DEADLINE_MS + 1);
+    });
+    expect([...result.current.failedMountIds]).toEqual([MOUNT]);
+
+    act(() => {
+      useAppStore.setState({
+        mountGithub: { [MOUNT]: githubOf({ fetchedAt: READ_AT, failedAt: null }) },
+      });
+    });
+
+    expect(result.current.failedMountIds.size).toBe(0);
+    expect(result.current.unreadMountIds.size).toBe(0);
+  });
+
   it('retries the same read, shows it as unread meanwhile, then reports the new result', async () => {
     const refresh = vi.fn(async (_sessionId: SessionId, _opts?: RefreshPrOptions) => {
       useAppStore.setState({
@@ -180,6 +198,7 @@ describe('the read state of a mount', () => {
       result.current.retry({ mountId: MOUNT });
     });
     expect(result.current.unreadMountIds.size).toBe(1);
+    expect([...result.current.retryingMountIds]).toEqual([MOUNT]);
     expect(refresh).toHaveBeenCalledWith(SESSION, { mountId: MOUNT, force: true });
 
     await act(async () => {
@@ -189,6 +208,7 @@ describe('the read state of a mount', () => {
 
     expect(result.current.unreadMountIds.size).toBe(0);
     expect(result.current.failedMountIds.size).toBe(0);
+    expect(result.current.retryingMountIds.size).toBe(0);
   });
 
   it('shows the retry again when the retried read fails once more', async () => {

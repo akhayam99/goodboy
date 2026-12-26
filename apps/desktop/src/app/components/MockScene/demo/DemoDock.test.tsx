@@ -1,66 +1,78 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DemoDock } from './DemoDock';
-import type { CoachMark } from './DemoCoachMark';
-
-const WARNING = 'Follow the outlined control first.';
-
-const coach: CoachMark = {
-  hintId: 'open',
-  copy: 'Open the plan',
-  rect: { x: 100, y: 100, width: 40, height: 24 },
-  pulse: 0,
-  isWarning: false,
-};
+import type { StepLine } from './hints/stepLineOf';
 
 type ViewParams = {
-  readonly coach?: CoachMark;
-  readonly working?: string;
-  readonly instruction?: string;
+  readonly line: StepLine | null;
+  readonly isOutlined?: boolean;
+  readonly isOffscreen?: boolean;
+  readonly onHide?: () => void;
+  readonly onReveal?: () => void;
 };
 
-const view = ({ coach: mark, working, instruction }: ViewParams) => (
+const view = ({
+  line,
+  isOutlined = false,
+  isOffscreen = false,
+  onHide = () => undefined,
+  onReveal = () => undefined,
+}: ViewParams) => (
   <DemoDock
-    coach={mark}
-    offscreen={undefined}
-    working={working}
-    instruction={instruction}
-    onHide={() => {}}
-    onReveal={() => {}}
+    line={line}
+    step={{ number: 6, total: 10 }}
+    isOutlined={isOutlined}
+    isOffscreen={isOffscreen}
+    onHide={onHide}
+    onReveal={onReveal}
   />
 );
 
-afterEach(() => {
-  cleanup();
-});
+const PRESS: StepLine = { kind: 'press', hintId: 'change', text: 'Press **Send** to ask for it.' };
+const WORKING: StepLine = { kind: 'working', text: 'The Planner changes the plan' };
+
+afterEach(cleanup);
 
 describe('the demo dock', () => {
-  it('says why a click was blocked while the hint carries the warning, then the hint alone', () => {
-    const { rerender } = render(view({ coach }));
-    expect(screen.queryByText(WARNING)).toBeNull();
-    rerender(view({ coach: { ...coach, pulse: 1, isWarning: true } }));
-    expect(screen.getByText(WARNING).textContent).toBe(WARNING);
-    rerender(view({ coach: { ...coach, pulse: 1 } }));
-    expect(screen.queryByText(WARNING)).toBeNull();
+  it('says the number and what to press, in one live region', () => {
+    render(view({ line: PRESS }));
+
+    expect(screen.getByRole('status').textContent).toBe('6 of 10Press Send to ask for it.');
   });
 
-  it('shows the working sentence as a status when no hint is open', () => {
-    render(view({ working: 'Claude is writing the plan' }));
-    expect(screen.getByRole('status').textContent).toBe('Claude is writing the plan');
-    expect(screen.queryByRole('note')).toBeNull();
+  it('says what the work does after the press, without a number', () => {
+    render(view({ line: WORKING }));
+
+    expect(screen.getByRole('status').textContent).toBe('The Planner changes the plan');
   });
 
-  it('shows the instruction as the one sentence when no hint is open', () => {
-    render(view({ instruction: 'Press **Start session**.' }));
-    expect(screen.getByTestId('demo-instruction').textContent).toBe('Press Start session.');
+  it('keeps the line when the outline is put away, and drops only the X', () => {
+    const onHide = vi.fn();
+    const { rerender } = render(view({ line: PRESS, isOutlined: true, onHide }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss hint' }));
+    expect(onHide).toHaveBeenCalledOnce();
+
+    rerender(view({ line: PRESS }));
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByTestId('demo-instruction').textContent).toBe('Press Send to ask for it.');
   });
 
-  it('holds nothing when no hint is open and nothing is running', () => {
-    render(view({}));
-    expect(screen.queryByRole('note')).toBeNull();
-    expect(screen.queryByRole('status')).toBeNull();
+  it('offers Show control beside the line while the control is off the screen', () => {
+    const onReveal = vi.fn();
+    render(view({ line: PRESS, isOffscreen: true, onReveal }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show control' }));
+
+    expect(onReveal).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('demo-instruction').textContent).toBe('Press Send to ask for it.');
+  });
+
+  it('holds nothing while there is nothing to say', () => {
+    render(view({ line: null }));
+
+    expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

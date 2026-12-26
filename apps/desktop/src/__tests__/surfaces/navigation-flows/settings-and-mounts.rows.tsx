@@ -124,7 +124,7 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     seed: 'issue',
     open: async () => {
       await sessionLevel();
-      await clickButton(/^Open HBL-377/);
+      await clickButton(/^Open HBL-377$/);
     },
     lands: async () => expect((await screen.findAllByText(/HBL-377/)).length).toBeGreaterThan(0),
   },

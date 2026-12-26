@@ -14,7 +14,7 @@ const CLICK_MS = 250;
 
 const CLOSE_LABELS: ReadonlyArray<string> = ['Close branch'];
 
-const TILE = '[data-board-row] [role="link"][aria-label="Open hl/ledger-limits overview"]';
+const ROW = '[data-branch-row] [aria-label^="hl/ledger-limits, "]';
 
 export const ProjectsCardScene = ({ theme, isConfirmOpen }: Props) => {
   const [isReady, setIsReady] = useState(false);
@@ -26,12 +26,12 @@ export const ProjectsCardScene = ({ theme, isConfirmOpen }: Props) => {
       return;
     }
     const interval = window.setInterval(() => {
-      const tile = document.querySelector<HTMLElement>(TILE);
-      if (tile === null) {
+      const row = document.querySelector<HTMLElement>(ROW);
+      if (row === null) {
         return;
       }
-      const rect = tile.getBoundingClientRect();
-      tile.dispatchEvent(
+      const rect = row.getBoundingClientRect();
+      row.dispatchEvent(
         new MouseEvent('contextmenu', {
           bubbles: true,
           cancelable: true,

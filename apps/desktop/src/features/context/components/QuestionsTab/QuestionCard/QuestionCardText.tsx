@@ -1,6 +1,6 @@
 import { FileText } from '@goodboy/ui/icons';
 import { cn, ICON_SIZE, Markdown } from '@goodboy/ui';
-import type { QuestionParts } from '../questionParts';
+import type { QuestionParts } from '../../../questionParts';
 
 type Props = {
   readonly parts: QuestionParts;

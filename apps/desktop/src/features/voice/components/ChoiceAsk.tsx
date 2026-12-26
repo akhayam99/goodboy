@@ -2,6 +2,7 @@ import { ChoiceRow } from '@goodboy/ui';
 import type { VoicePorts } from '../../commands/voicePorts';
 import { useAppStore } from '../../../store';
 import { isSpokenControlOn } from '../isSpokenControlOn';
+import { NONE_OF_THESE } from '../noneOfThese';
 import { ordinalWordOf } from '../ordinalWordOf';
 import { phraseLanguageOf } from '../phraseLanguageOf';
 import { SpokenWord } from './SpokenWord';
@@ -23,6 +24,7 @@ type Props = {
   readonly isFloating?: boolean;
   readonly ports: VoicePorts;
   readonly onPick: (params: PickParams) => void;
+  readonly onRefuse: () => void;
 };
 
 export const ChoiceAsk = ({
@@ -33,6 +35,7 @@ export const ChoiceAsk = ({
   isFloating = false,
   ports,
   onPick,
+  onRefuse,
 }: Props) => {
   const word = useAppStore((state) => {
     const plan = state.voicePlan?.id === turnId ? state.voicePlan : null;
@@ -67,6 +70,13 @@ export const ChoiceAsk = ({
             onSelect={() => onPick({ index })}
           />
         ))}
+        <ChoiceRow
+          index={null}
+          label={NONE_OF_THESE}
+          isShort
+          kind={isFloating ? 'act' : 'pick'}
+          onSelect={onRefuse}
+        />
       </div>
       {more > 0 ? (
         <p className="text-meta text-faint-foreground">{`${more} more in Search or run`}</p>

@@ -4,10 +4,8 @@ import type { DemoRect } from './director/demoProtocol';
 
 export type CoachMark = {
   readonly hintId: string;
-  readonly copy: string;
   readonly rect: DemoRect;
   readonly pulse: number;
-  readonly isWarning: boolean;
 };
 
 type Props = {

@@ -8,11 +8,10 @@ import { NOTHING_CHANGED } from '../../notifications/errorRecovery';
 import { unreadableDockGrids } from './unreadableDockGrids';
 import { isRetiredStoredDockGrid } from './isRetiredStoredDockGrid';
 import type { RecalledDockGrid } from './recalledDockGrid';
-import type { StoredWindowDock } from './readWindowDock';
 
 type ApplyParams = SliceDeps & {
   readonly workspaceId: WorkspaceId;
-  readonly stored: StoredWindowDock | null;
+  readonly raw: string | null;
   readonly claim: LatestClaim;
   readonly before: DrawerGrid;
 };
@@ -34,20 +33,17 @@ export const appliedDockGrid = ({
   set,
   get,
   workspaceId,
-  stored,
+  raw,
   claim,
   before,
 }: ApplyParams): RecalledDockGrid => {
   const state = get();
-  if (stored === null || !claim.isCurrent() || (state.drawerGrid ?? EMPTY_DRAWER_GRID) !== before) {
+  if (raw === null || !claim.isCurrent() || (state.drawerGrid ?? EMPTY_DRAWER_GRID) !== before) {
     return { kind: 'none' };
   }
-  const record = parseStoredDockGrid({ raw: stored.raw });
+  const record = parseStoredDockGrid({ raw });
   if (record === null) {
-    if (
-      !isRetiredStoredDockGrid({ raw: stored.raw }) &&
-      unreadableDockGrids.takeNotice({ workspaceId })
-    ) {
+    if (!isRetiredStoredDockGrid({ raw }) && unreadableDockGrids.takeNotice({ workspaceId })) {
       void state.reportError({
         recovery: NOTHING_CHANGED,
         title: "Couldn't read the saved panels of this window",
@@ -70,5 +66,5 @@ export const appliedDockGrid = ({
     }),
   );
   const shown = storedDockGridOf({ grid: get().drawerGrid ?? EMPTY_DRAWER_GRID });
-  return { kind: stored.isImported ? 'imported' : 'shown', stored: shown };
+  return { kind: 'shown', stored: shown };
 };

@@ -11,6 +11,8 @@ export const studioPlaceOf = ({ studio }: StudioParams): ColumnPlace => {
       return 'inbox';
     case 'chat':
       return 'chat';
+    case 'mail':
+      return 'mail';
     case 'calendar':
       return 'calendar';
     case 'workspace':

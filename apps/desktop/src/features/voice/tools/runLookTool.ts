@@ -5,6 +5,7 @@ import type { AppStore } from '../../../store/store';
 import type { PullRequestRef, ResolvedValue } from '../../commands/resolvedArgs';
 import type { RawArgs } from '../../commands/rawArgs';
 import { focusedFieldOf } from './focusedFieldOf';
+import { handleValueOf } from './handleValueOf';
 import type { CalendarLookRange } from './look/calendarRangeOf';
 import { lookBoard } from './look/lookBoard';
 import { lookCalendar } from './look/lookCalendar';
@@ -16,9 +17,12 @@ import { lookSessions, type SessionsFilter } from './look/lookSessions';
 import { lookPorts } from './look/lookPorts';
 import { lookProjects } from './look/lookProjects';
 import { lookSettings } from './look/lookSettings';
+import { lookStorage } from './look/lookStorage';
 import { lookTasks } from './look/lookTasks';
 import { lookTerminals } from './look/lookTerminals';
+import { lookUsage } from './look/lookUsage';
 import { lookWatches } from './look/lookWatches';
+import { lookWorkflows } from './look/lookWorkflows';
 import { lookCheckLog } from './look/untrusted/lookCheckLog';
 import { lookDiff } from './look/untrusted/lookDiff';
 import { lookPage } from './look/untrusted/lookPage';
@@ -38,13 +42,6 @@ export type LookRun =
   | { readonly isOk: true; readonly data: unknown }
   | { readonly isOk: false; readonly reason: string };
 
-type KindParams = {
-  readonly args: RawArgs;
-  readonly name: string;
-  readonly handles: HandleTable<ResolvedValue>;
-  readonly kind: string;
-};
-
 type TextParams = {
   readonly args: RawArgs;
   readonly name: string;
@@ -52,15 +49,6 @@ type TextParams = {
 
 const NOT_YET = "That read isn't available yet.";
 const GUIDE_UNREAD = "The guide can't be read right now. Say so, and make nothing up.";
-
-const handleValueOf = ({ args, name, handles, kind }: KindParams): ResolvedValue | null => {
-  const raw = args[name];
-  if (typeof raw !== 'object' || !('handle' in raw)) {
-    return null;
-  }
-  const entry = handles.entryOf({ handle: raw.handle });
-  return entry !== null && entry.kind === kind ? entry.value : null;
-};
 
 const argTextOf = ({ args, name }: TextParams): string | undefined => {
   const raw = args[name];
@@ -179,6 +167,15 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
   if (tool === 'look.guide') {
     const data = lookGuide({ handles, query: argTextOf({ args, name: 'query' }) ?? '' });
     return data === null ? { isOk: false, reason: GUIDE_UNREAD } : { isOk: true, data };
+  }
+  if (tool === 'look.workflows') {
+    return { isOk: true, data: lookWorkflows({ state, workspaceId }) };
+  }
+  if (tool === 'look.usage') {
+    return { isOk: true, data: lookUsage({ state, now }) };
+  }
+  if (tool === 'look.storage') {
+    return { isOk: true, data: lookStorage({ state, now }) };
   }
   if (tool === 'look.ports') {
     return { isOk: true, data: lookPorts(base) };

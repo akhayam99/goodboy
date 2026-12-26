@@ -54,7 +54,7 @@ Begin from an issue, a workflow or a question. Everything starts as one draft, a
 Open a session to see what it is for, what needs you and what happened so far.
 
 - **Session overview**: Read a session as one page, with its goal, what needs you, what runs and where each branch stands.
-- **Cards**: See where each branch of each project stands, and what finished, under Projects.
+- **Cards**: See where each branch of the session stands, and what finished, under Branches.
 - **Activity**: Follow what happened in a session in one list.
 - **Next**: Know the moves that unblock the task, such as answering a question, fixing a failing check or opening a pull request.
 
@@ -264,6 +264,20 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 
 [More on calendar](docs/features/calendar.md)
 
+<a id="what-needs-you"></a><a id="reading-a-mail"></a><a id="the-next-step"></a><a id="check-sender"></a><a id="connect-a-mailbox"></a>
+
+## Mail
+
+The mail that needs you, apart from the rest. Goodboy never sends, moves, flags or deletes a mail.
+
+- **What needs you**: Mail sorts the last 30 days into what waits for you, what is worth a glance and what can wait.
+- **Reading a mail**: A mail opens beside the group it came from, as plain text, with attachments listed and never opened.
+- **The next step**: The panel at the bottom of a mail offers the one job it calls for.
+- **Check sender**: Check sender says who signed a mail, how old the domain is and where its links go.
+- **Connect a mailbox**: Connect a mailbox with its address and an app password, over IMAP.
+
+[More on mail](docs/features/mail.md)
+
 <a id="the-meetings-page"></a><a id="the-meeting-page"></a><a id="notes"></a><a id="transcript"></a><a id="copy-and-delete"></a><a id="settings"></a>
 
 ## Meetings
@@ -275,7 +289,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab starts with a find field that keeps only the lines that match, in every call.
 - **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
-- **Settings**: Settings has a Meetings group with two rows.
+- **Settings**: Settings has a Meetings group for the call prompt, the speech model, the transcription language and your transcripts.
 
 [More on meetings](docs/features/meetings.md)
 

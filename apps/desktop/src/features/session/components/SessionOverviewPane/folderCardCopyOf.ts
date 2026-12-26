@@ -8,18 +8,16 @@ type Params = Readonly<{
 }>;
 
 export type FolderCardCopy = Readonly<{
-  face: string | null;
+  how: string;
   changes: string;
-  readOnly: string | null;
 }>;
 
-const FACE: Readonly<Record<FolderPurpose, string>> = {
-  documents: 'Documents',
-  code: 'No git yet',
-};
+const HOW =
+  'Agents write in the folder itself, one session at a time. Files are saved before each reply, so any turn can be restored.';
+
+const READ_ONLY = 'Word, PDF, Pages, Keynote, Numbers and Excel files are read only.';
 
 export const folderCardCopyOf = ({ purpose, counts }: Params): FolderCardCopy => ({
-  face: purpose === null ? null : FACE[purpose],
-  changes: (counts === undefined ? null : changesCountLabelOf({ counts })) ?? 'None yet',
-  readOnly: purpose === 'documents' ? 'Word, PDF, Pages, Keynote, Numbers and Excel files' : null,
+  how: purpose === 'documents' ? `${HOW} ${READ_ONLY}` : HOW,
+  changes: (counts === undefined ? null : changesCountLabelOf({ counts })) ?? 'No changes yet',
 });

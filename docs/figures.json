@@ -233,7 +233,7 @@
   },
   "features/start-story-plan": {
     "version": "0.63.0",
-    "recipe": "--scene 'story-plan&brand=1' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
+    "recipe": "--scene 'story-run&director=1&brand=1' --click 'Answer' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/storage-worktrees": {
     "version": "0.63.0",
@@ -253,7 +253,7 @@
   },
   "features/workflow-question-agent": {
     "version": "0.63.0",
-    "recipe": "--scene 'story-direction&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 15000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'story-run&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 15000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-studio-steps": {
     "version": "0.63.0",

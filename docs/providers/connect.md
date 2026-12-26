@@ -73,8 +73,8 @@ app. A Gemini API key works instead. **Disconnect** deletes
 - A `GH_TOKEN` or `GITHUB_TOKEN` in your shell beats the saved sign-in. Copilot
   refuses classic tokens (`ghp_`), so Goodboy leaves every token that isn't
   fine-grained (`github_pat_`) out of a Copilot run
-- There is no **Disconnect**, because the CLI has no logout command. Type
-  `/logout` inside `copilot`
+- To sign out, type `/logout` inside `copilot`. The CLI has no logout command,
+  so the page menu shows no **Disconnect**
 
 ## OpenCode
 
@@ -105,7 +105,7 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
 2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
 3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
-4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend says **price unknown**, never $0
+4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
 5. Click **Add n models**
 
 The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
@@ -127,23 +127,19 @@ An agent you add is off for Auto until you turn it on in **Provider order**.
 
 ## Grok Build
 
-**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Check connection** names whichever of the two is missing. Grok Build picks its own model, set in its own tool (its `-m` flag or `~/.grok/config.toml`); Goodboy does not list its models.
+**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Check connection** names whichever of the two is missing. You pick Grok Build's model in its own tool, with its `-m` flag or `~/.grok/config.toml`.
 
 ## Droid
 
-**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Check connection** names whichever of the two is missing. Droid picks its own model, set in its own tool; Goodboy does not list its models.
+**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Check connection** names whichever of the two is missing. You pick Droid's model in its own tool.
 
 ## Kimi Code
 
-**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code` and sign in with `kimi login`. **Check connection** names whichever of the two is missing. Kimi Code picks its own model, its default from its own config; Goodboy does not list its models.
-
-Moonshot with a key stays a separate provider, under **OpenRouter and Moonshot**.
-
-Grok Build is off for Auto until you turn it on in **Provider order**.
+**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code` and sign in with `kimi login`. **Check connection** names whichever of the two is missing. Kimi Code takes its default model from its own config. Moonshot with a key is a separate provider, under [OpenRouter and Moonshot](#openrouter-and-moonshot).
 
 ## Junie, Qwen Code, Kiro and Mistral Vibe
 
-These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash` and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`. Mistral Vibe installs with `curl -LsSf https://mistral.ai/vibe/install.sh | bash` and signs in from `vibe`, with the browser or an API key. Each picks its own model; Goodboy does not list its models.
+These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash` and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`. Mistral Vibe installs with `curl -LsSf https://mistral.ai/vibe/install.sh | bash` and signs in from `vibe`, with the browser or an API key. You pick each agent's model in its own tool.
 
 ## Preset sources
 
@@ -173,9 +169,9 @@ Claude, Cursor, Codex, Gemini, OpenRouter and Moonshot take API keys as well as
 the CLI sign-in. Keys sit in your system keychain, not in Goodboy's database.
 
 - Add as many keys as you want, each with its own name
-- Under **Workspace credentials**, pick the key each workspace uses
-- A workspace with no key shows **billed to CLI login**, one with a key **billed
-  to API key**
+- Under **Workspace credentials**, pick for each workspace the CLI login or one of
+  your keys. Without a pick, a workspace uses the CLI login, or your first key for
+  OpenRouter and Moonshot
 
 ## Switching accounts
 

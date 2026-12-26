@@ -198,4 +198,26 @@ describe('Avatar in the tone look', () => {
 
     expect(toneOf('Mara Chen')).toBe(toneOf('mara chen'));
   });
+
+  it('shows a given picture at once and asks no loader', () => {
+    const loadAvatar = vi.fn(idle);
+    render(
+      <RemoteImageLoaderProvider load={idle} loadAvatar={loadAvatar}>
+        <Avatar url={null} alt="Northwind" picture={PICTURE} shape="square" size="2xl" />
+      </RemoteImageLoaderProvider>,
+    );
+
+    expect(screen.getByRole('img', { name: 'Northwind' }).getAttribute('src')).toBe(PICTURE);
+    expect(loadAvatar).not.toHaveBeenCalled();
+  });
+
+  it.each(['https://acme.example/logo.png', 'data:text/html;base64,AAAA', 'javascript:alert(1)'])(
+    'shows the initials when the given picture is %s',
+    (picture) => {
+      render(<Avatar url={null} alt="Acme" picture={picture} />);
+
+      expect(document.querySelector('img')).toBeNull();
+      screen.getByText('A');
+    },
+  );
 });

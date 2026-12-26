@@ -1,11 +1,11 @@
 import type { DemoTimeline } from './directorTypes';
 import { installStoryAnswer } from './installStoryAnswer';
-import { installStoryPlan } from './installStoryPlan';
+import { installStoryRun } from './installStoryRun';
 
 export const storyStartTimeline = (): DemoTimeline => ({
   setup: ({ store }) => {
     installStoryAnswer({ store });
-    installStoryPlan({ store });
+    installStoryRun({ store });
   },
   prepare: () => undefined,
   cues: [],

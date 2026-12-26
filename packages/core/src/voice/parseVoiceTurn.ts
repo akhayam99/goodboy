@@ -232,7 +232,7 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
   }
   const bare = only?.call.args.text;
   if (typeof bare === 'string' && isBareQuestion({ text: bare })) {
-    return { kind: 'notUnderstood' };
+    return { kind: 'clarify', question: bare.trim() };
   }
   if (only !== undefined) {
     const spoken = only.call.args.text;

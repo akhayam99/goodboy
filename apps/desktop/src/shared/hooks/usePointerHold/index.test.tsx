@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { usePointerHold } from '.';
 
 type Props = {
@@ -73,5 +73,16 @@ describe('usePointerHold', () => {
     });
 
     expect(held()).toBe('free');
+  });
+
+  it('lets go on request while the pointer is still there', () => {
+    const { result } = renderHook(() => usePointerHold());
+    const section = document.createElement('section');
+
+    act(() => result.current.handlers.onPointerEnter({ currentTarget: section }));
+    expect(result.current.over).toBe(section);
+    act(() => result.current.release());
+
+    expect(result.current.isHeld).toBe(false);
   });
 });

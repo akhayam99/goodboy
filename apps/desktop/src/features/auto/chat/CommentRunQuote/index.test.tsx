@@ -17,7 +17,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { SESSION, seedResolveScene } from '../../../../app/components/MockScene/scenes/resolveSeed';
-import { dueInsertionsOf } from '../../../chat/components/ChatView/dueInsertionsOf';
+import { insertionQueueOf } from '../../../chat/components/ChatView/insertionQueueOf';
 import { aView, FIXTURE_ROOT } from '../../testing/autoViewFixtures';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { useAutoChat } from '../useAutoChat';
@@ -215,22 +215,19 @@ describe('the quote once per run', () => {
 
     expect(quotes).toHaveLength(1);
     expect(quotes[0]?.beforeMs).toBe(0);
-    expect(
-      dueInsertionsOf({ insertions, placed: new Set(), beforeMs: SECOND_TURN_MS - 1000 }),
-    ).toContain(quotes[0]);
+    expect(insertionQueueOf({ insertions }).take({ beforeMs: SECOND_TURN_MS - 1000 })).toContain(
+      quotes[0],
+    );
   });
 
   it('is not drawn again for the turns after a resume', () => {
     const insertions = chatKeysOf({ askTimes: [SECOND_TURN_MS - 1000, SECOND_TURN_MS] });
     const quote = insertions.find((insertion) => insertion.key.startsWith('comment-run-quote-'));
     expect(quote).toBeDefined();
-    const placed = new Set<string>();
+    const queue = insertionQueueOf({ insertions });
 
-    const first = dueInsertionsOf({ insertions, placed, beforeMs: SECOND_TURN_MS - 1000 });
-    for (const insertion of first) {
-      placed.add(insertion.key);
-    }
-    const resumed = dueInsertionsOf({ insertions, placed, beforeMs: SECOND_TURN_MS });
+    const first = queue.take({ beforeMs: SECOND_TURN_MS - 1000 });
+    const resumed = queue.take({ beforeMs: SECOND_TURN_MS });
 
     expect(first).toContain(quote);
     expect(resumed).not.toContain(quote);

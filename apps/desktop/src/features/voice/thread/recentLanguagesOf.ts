@@ -1,5 +1,8 @@
 import type { AppStore } from '../../../store/store';
 import { voiceWorkspaceOf } from '../voiceWorkspaceOf';
+import { textLanguageOf } from './textLanguageOf';
+
+const RECENT_PHRASES = 6;
 
 type Params = {
   readonly state: AppStore;
@@ -9,10 +12,20 @@ type Params = {
 export const recentLanguagesOf = ({ state, turnId }: Params): ReadonlyArray<string> => {
   const current = turnId === null ? undefined : state.voiceTurns[turnId];
   const workspaceId = current === undefined ? voiceWorkspaceOf({ state }) : current.workspaceId;
-  return state.voiceTurnIds.flatMap((id) => {
+  const languages: Array<string> = [];
+  for (const id of state.voiceTurnIds) {
     const turn = state.voiceTurns[id];
-    return id === turnId || turn === undefined || turn.workspaceId !== workspaceId
-      ? []
-      : turn.languages.slice(0, 1);
-  });
+    if (id === turnId || turn === undefined || turn.workspaceId !== workspaceId) {
+      continue;
+    }
+    const [heard] = turn.languages;
+    if (heard === undefined) {
+      continue;
+    }
+    languages.push(textLanguageOf({ text: turn.said }) ?? heard);
+    if (languages.length === RECENT_PHRASES) {
+      break;
+    }
+  }
+  return languages;
 };

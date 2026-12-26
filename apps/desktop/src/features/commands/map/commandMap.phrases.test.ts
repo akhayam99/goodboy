@@ -178,6 +178,7 @@ describe('every command of the map', () => {
         'chats',
         'ports',
         'branches',
+        'projects',
         'documents',
         'files',
         'context',

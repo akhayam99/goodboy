@@ -54,7 +54,7 @@ describe('the u47 overview rows scenes', () => {
     }
   });
 
-  it('groups the branches of two projects and gives every branch its menu', async () => {
+  it('lists the branches of two projects and gives every branch its menu', async () => {
     const Scene = U47_OVERVIEW_ROWS_SCENES['u47-overview-rows-two-projects'];
     render(
       <ToastProvider>
@@ -67,20 +67,16 @@ describe('the u47 overview rows scenes', () => {
       await vi.advanceTimersByTimeAsync(SETTLE_MS);
     });
     expect(screen.queryByText('Something went wrong')).toBeNull();
-    const board = screen.getByRole('region', { name: 'Projects' });
-
-    const projects = new Set(
-      [...board.querySelectorAll('[data-board-project]')].map((section) =>
-        section.getAttribute('data-board-project'),
-      ),
-    );
-    expect([...projects].sort()).toEqual(['ledger-core', 'payments-api']);
-    for (const tile of board.querySelectorAll<HTMLElement>('[data-board-row]')) {
-      const project = tile.closest('[data-board-project]')?.getAttribute('data-board-project');
-      const labels = within(tile)
-        .getAllByRole('button')
-        .map((button) => button.getAttribute('aria-label') ?? '');
-      expect(labels.some((label) => label.startsWith(`${project ?? ''} · `))).toBe(true);
+    const rows = [
+      ...screen
+        .getByRole('region', { name: 'Branches' })
+        .querySelectorAll<HTMLElement>('[data-branch-row]'),
+    ];
+    const text = rows.map((row) => row.textContent).join(' ');
+    expect(text).toContain('ledger-core');
+    expect(text).toContain('payments-api');
+    for (const row of rows) {
+      within(row).getByRole('button', { name: /actions$/ });
     }
   });
 });

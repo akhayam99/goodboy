@@ -1,129 +1,165 @@
-import { brandId, type ProviderRunId } from '@goodboy/types';
-import { STORY_PLANNER, STORY_REVIEW, STORY_RUN } from '../../scenes/story/storyContent';
-import { STORY_ROOT_ID, STORY_SESSION_ID } from '../../scenes/story/storyWorld';
-import { IMPLEMENTER_ID, TESTER_ID, autoSceneOf } from '../../scenes/u24/autoSceneSeed';
-import { applyAutoScene, storySceneViewOf } from './applyAutoScene';
-import { appendTurnEvents } from './appendTurnEvents';
-import { AUTO_STORY } from './autoStory';
-import { castAutoScene } from './castAutoScene';
+import type { ProviderId } from '@goodboy/types';
+import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
+import { STORY_CAST } from '../../scenes/story/storyCast';
+import { STORY_LEAD, STORY_REVIEW } from '../../scenes/story/storyContent';
+import { STORY_ROOT_ID } from '../../scenes/story/storyWorld';
+import { askStoryPullRequest } from './askStoryPullRequest';
+import { capCues } from './capCues';
 import type { DemoCue } from './directorTypes';
-import { finishAgentTurn } from './finishAgentTurn';
-import { followAgent } from './followAgent';
-import { patchAutoView } from './patchAutoView';
-import { startAgentTurn } from './startAgentTurn';
-import { storyHelperCues } from './storyHelperCues';
+import { endStoryLead } from './endStoryLead';
+import { finishStoryPart } from './finishStoryPart';
+import { moveStoryPart } from './moveStoryPart';
+import { scheduleCues } from './scheduleCues';
+import { startStoryLead } from './startStoryLead';
+import { startStoryPart } from './startStoryPart';
+import { storyRunIdOf } from './storyRunIdOf';
+import { storyToolCues } from './storyToolCues';
 import { textCues } from './textCues';
-import { textCuesEndMs } from './textCuesEndMs';
-
-const LEAD_AT_MS = 1000;
-const HELPER_GAP_MS = 100;
-const FINAL_THINK_MS = 500;
-const FINAL_SPAN_MS = 1000;
-const FINISH_GAP_MS = 200;
-
-type RunParams = {
-  readonly label: string;
-};
-
-const runOf = ({ label }: RunParams): ProviderRunId =>
-  brandId<ProviderRunId>({ value: `demo-story-${label}-${crypto.randomUUID()}` });
 
 type Params = {
-  readonly rootRun: ProviderRunId;
+  readonly first: ProviderId;
+  readonly next: ProviderId;
 };
 
-export const storyWorkCues = ({ rootRun }: Params): ReadonlyArray<DemoCue> => {
-  const implementerRun = runOf({ label: 'implementer' });
-  const finalRun = runOf({ label: 'final' });
-  const approved = storySceneViewOf({
-    scene: castAutoScene({ scene: autoSceneOf({ state: 'working' }) }),
-    revision: 2,
-  });
-  const implementer = storyHelperCues({
-    atMs: textCuesEndMs({ atMs: LEAD_AT_MS, text: AUTO_STORY.third }) + HELPER_GAP_MS,
-    from: STORY_ROOT_ID,
-    agentId: IMPLEMENTER_ID,
-    runId: implementerRun,
-    task: AUTO_STORY.implementerTask,
-    note: AUTO_STORY.implementerNote,
-    tool: { command: STORY_PLANNER.command, output: STORY_PLANNER.output },
-    edits: STORY_RUN.changedFiles,
-  });
-  const tester = storyHelperCues({
-    atMs: implementer.endMs + HELPER_GAP_MS,
-    from: IMPLEMENTER_ID,
-    agentId: TESTER_ID,
-    runId: runOf({ label: 'tester' }),
-    task: AUTO_STORY.testerTask,
-    note: AUTO_STORY.testerNote,
-    tool: { command: STORY_REVIEW.testCommand, output: STORY_REVIEW.testOutput },
-    edits: [],
-  });
-  const finalAt = tester.endMs + HELPER_GAP_MS;
-  const finalTextAt = finalAt + FINAL_THINK_MS;
-  const finishAt =
-    textCuesEndMs({ atMs: finalTextAt, text: AUTO_STORY.final, maxSpanMs: FINAL_SPAN_MS }) +
-    FINISH_GAP_MS;
+const LEAD_TEXT_AT_MS = 300;
+const START_AT_MS = 900;
+const MOVE_AT_MS = 1800;
+const BUILT_AT_MS = 2900;
+
+const TEST_AT_MS = 100;
+const TESTED_AT_MS = 1500;
+const FINAL_AT_MS = 1800;
+const ASK_AT_MS = 2200;
+const END_AT_MS = 2900;
+
+const testCues = ({ next }: Params): ReadonlyArray<DemoCue> => {
+  const testerRun = storyRunIdOf({ label: 'tester' });
+  const scribeRun = storyRunIdOf({ label: 'scribe' });
+  const leadRun = storyRunIdOf({ label: 'final' });
+  return [
+    {
+      atMs: TEST_AT_MS,
+      apply: ({ store, at }) =>
+        startStoryPart({ store, at, part: 'tester', runId: testerRun, provider: next }),
+    },
+    ...storyToolCues({
+      startMs: TEST_AT_MS + 200,
+      endMs: TESTED_AT_MS - 200,
+      agentId: STORY_CAST.tester.id,
+      runId: testerRun,
+      command: STORY_REVIEW.testCommand,
+      output: STORY_REVIEW.testOutput,
+    }),
+    {
+      atMs: TESTED_AT_MS,
+      apply: ({ store, at }) => {
+        finishStoryPart({ store, at, part: 'tester', runId: testerRun, provider: next });
+        startStoryLead({ store, at, runId: leadRun, read: 'results' });
+        startStoryPart({ store, at, part: 'scribe', runId: scribeRun, provider: next });
+      },
+    },
+    ...textCues({
+      atMs: FINAL_AT_MS,
+      agentId: STORY_ROOT_ID,
+      runId: leadRun,
+      text: STORY_LEAD.final,
+      maxSpanMs: ASK_AT_MS - FINAL_AT_MS,
+    }),
+    {
+      atMs: ASK_AT_MS,
+      apply: ({ store, at }) =>
+        askStoryPullRequest({ store, at, runId: scribeRun, provider: next }),
+    },
+    {
+      atMs: END_AT_MS,
+      apply: ({ store, at }) => endStoryLead({ store, at, runId: leadRun }),
+    },
+  ];
+};
+
+export const storyWorkCues = ({ first, next }: Params): ReadonlyArray<DemoCue> => {
+  const leadRun = storyRunIdOf({ label: 'approved' });
+  const implementerRun = storyRunIdOf({ label: 'implementer' });
+  const scoutRun = storyRunIdOf({ label: 'scout' });
+  const movedRun = storyRunIdOf({ label: 'scout-moved' });
   return [
     {
       atMs: 0,
-      apply: ({ store }) => {
-        patchAutoView({
-          store,
-          sessionId: STORY_SESSION_ID,
-          patch: ({ view }) => ({ ...view, tree: approved.tree, artifacts: approved.artifacts }),
-        });
-      },
+      apply: ({ store, at }) => startStoryLead({ store, at, runId: leadRun, read: 'message' }),
     },
     ...textCues({
-      atMs: LEAD_AT_MS,
+      atMs: LEAD_TEXT_AT_MS,
       agentId: STORY_ROOT_ID,
-      runId: rootRun,
-      text: AUTO_STORY.third,
+      runId: leadRun,
+      text: STORY_LEAD.approved,
+      maxSpanMs: START_AT_MS - LEAD_TEXT_AT_MS,
     }),
-    ...implementer.cues,
-    ...tester.cues,
     {
-      atMs: finalAt,
+      atMs: START_AT_MS,
       apply: ({ store, at }) => {
-        appendTurnEvents({
+        startStoryPart({
           store,
-          agentId: STORY_ROOT_ID,
-          events: [{ kind: 'done', runId: rootRun, at }],
-        });
-        startAgentTurn({
-          store,
-          sessionId: STORY_SESSION_ID,
-          agentId: STORY_ROOT_ID,
-          runId: finalRun,
           at,
+          part: 'implementer',
+          runId: implementerRun,
+          provider: first,
         });
-        followAgent({ store, from: TESTER_ID, to: STORY_ROOT_ID });
+        startStoryPart({ store, at, part: 'scout', runId: scoutRun, provider: first });
+        endStoryLead({ store, at, runId: leadRun });
       },
     },
-    ...textCues({
-      atMs: finalTextAt,
-      agentId: STORY_ROOT_ID,
-      runId: finalRun,
-      text: AUTO_STORY.final,
-      isParagraph: true,
-      maxSpanMs: FINAL_SPAN_MS,
+    ...storyToolCues({
+      startMs: START_AT_MS + 200,
+      endMs: BUILT_AT_MS - 200,
+      agentId: STORY_CAST.implementer.id,
+      runId: implementerRun,
+      command: 'pnpm tsc --noEmit',
+      output: 'No errors',
     }),
     {
-      atMs: finishAt,
-      apply: ({ store, at }) => {
-        applyAutoScene({ store, state: 'done', at, implementerRunId: implementerRun, revision: 2 });
-        appendTurnEvents({
+      atMs: MOVE_AT_MS,
+      apply: ({ store, at }) =>
+        moveStoryPart({
           store,
-          agentId: STORY_ROOT_ID,
-          events: [{ kind: 'done', runId: finalRun, at }],
-        });
-        finishAgentTurn({
-          store,
-          sessionId: STORY_SESSION_ID,
-          agentId: STORY_ROOT_ID,
           at,
-          isViewed: true,
+          part: 'scout',
+          fromRunId: scoutRun,
+          toRunId: movedRun,
+          from: first,
+          to: next,
+        }),
+    },
+    ...storyToolCues({
+      startMs: MOVE_AT_MS + 200,
+      endMs: BUILT_AT_MS - 200,
+      agentId: STORY_CAST.scout.id,
+      runId: movedRun,
+      command: 'rg -n "postEntry" ledger-core/src',
+      output: 'ledger-core/src/postings/postEntry.ts',
+    }),
+    {
+      atMs: BUILT_AT_MS,
+      apply: ({ store, at }) => {
+        finishStoryPart({
+          store,
+          at,
+          part: 'implementer',
+          runId: implementerRun,
+          provider: first,
+        });
+        finishStoryPart({
+          store,
+          at,
+          part: 'scout',
+          runId: movedRun,
+          provider: next,
+          movedFrom: first,
+        });
+        scheduleCues({
+          store,
+          agentId: STORY_ROOT_ID,
+          now: () => nowIso({}),
+          cues: capCues({ cues: testCues({ first, next }) }),
         });
       },
     },

@@ -23,6 +23,7 @@ export type EvalCase = {
   readonly why?: string;
   readonly isCore?: boolean;
   readonly isSpoken?: boolean;
+  readonly isHeld?: boolean;
   readonly outcomes?: ReadonlyArray<LoopOutcome>;
   readonly reads?: {
     readonly max?: number;

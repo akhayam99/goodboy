@@ -2,9 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import type { AutoPhase } from '@goodboy/db';
 import { brandId, type AgentId, type AgentStatus, type MountId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 import { agentFixture } from '../../../../__tests__/helpers/actionFixtures';
-import { FIXTURE_ROOT, aDelegation, aView } from '../../../auto/testing/autoViewFixtures';
+import { FIXTURE_ROOT, aDelegation, aPlanRow, aView } from '../../../auto/testing/autoViewFixtures';
+import { deriveSessionStage } from '../../../../store/slices/session-view/deriveSessionStage';
 import { boardInputsOf } from './boardInputsOf';
+import { branchFactsFor } from './branchFactsFor';
 
 type LeadParams = {
   readonly phase: AutoPhase;
@@ -17,9 +20,7 @@ const leadOf = ({ phase, status }: LeadParams) =>
     questions: [],
     views: [aView({ phase })],
     runTurns: {},
-    ownSpendByAgentId: new Map(),
     endedAgentIds: new Set(),
-    now: 0,
   }).leads[0];
 
 const HELPER = brandId<AgentId>({ value: 'agent-helper' });
@@ -28,7 +29,7 @@ const LEDGER = brandId<MountId>({ value: 'mount-ledger-core' });
 const NOTIFY = brandId<MountId>({ value: 'mount-notify-relay' });
 
 describe('boardInputsOf', () => {
-  it('gives each agent its own spend, so a helper of a helper counts once', () => {
+  it('files a helper of a helper under the Lead at the top', () => {
     const inputs = boardInputsOf({
       agents: [
         agentFixture({ id: FIXTURE_ROOT, status: 'running' }),
@@ -38,17 +39,14 @@ describe('boardInputsOf', () => {
       questions: [],
       views: [aView({ phase: 'deciding' })],
       runTurns: {},
-      ownSpendByAgentId: new Map([
-        [FIXTURE_ROOT, 3],
-        [HELPER, 2],
-        [NESTED, 1],
-      ]),
       endedAgentIds: new Set(),
-      now: 0,
     });
 
-    expect(inputs.leads.map((lead) => lead.spendUsd)).toEqual([3]);
-    expect(inputs.agents.map((agent) => agent.spendUsd)).toEqual([2, 1]);
+    expect(inputs.leads.map((lead) => lead.id)).toEqual([FIXTURE_ROOT]);
+    expect(inputs.agents.map((agent) => [agent.id, agent.leadId])).toEqual([
+      [HELPER, FIXTURE_ROOT],
+      [NESTED, FIXTURE_ROOT],
+    ]);
   });
 
   it('reads a Lead root through the Lead stop model, not the agent status', () => {
@@ -77,6 +75,26 @@ describe('boardInputsOf', () => {
     });
   });
 
+  it('tells a plan that waits for approval from an ask, and the row stage says so', () => {
+    const { leads } = boardInputsOf({
+      agents: [agentFixture({ id: FIXTURE_ROOT, status: 'running' })],
+      questions: [],
+      views: [aView({ phase: 'waiting', artifacts: [aPlanRow()] })],
+      runTurns: {},
+      endedAgentIds: new Set(),
+    });
+
+    expect(leads).toEqual([expect.objectContaining({ isBlocked: false, isPlanWaiting: true })]);
+    const facts = branchFactsFor({
+      session: aSession(),
+      branch: null,
+      asks: [],
+      agents: [],
+      leads,
+    });
+    expect(deriveSessionStage(facts).attention).toBe('plan-approval');
+  });
+
   it('lists the branches its children used and never the routing default', () => {
     const inputs = boardInputsOf({
       agents: [
@@ -92,9 +110,7 @@ describe('boardInputsOf', () => {
       questions: [],
       views: [aView({ phase: 'deciding' })],
       runTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: new Set(),
-      now: 0,
     });
 
     expect(inputs.leads[0]?.mountIds).toEqual([LEDGER, NOTIFY]);
@@ -116,9 +132,7 @@ describe('boardInputsOf', () => {
         }),
       ],
       runTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: new Set(),
-      now: 0,
     });
 
     expect(inputs.leads[0]?.mountIds).toEqual([NOTIFY, LEDGER]);
@@ -133,9 +147,7 @@ describe('boardInputsOf', () => {
       questions: [],
       views: [aView({ phase: 'deciding' })],
       runTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: new Set(),
-      now: 0,
       touchedMountIds: new Map([[HELPER, [brandId<MountId>({ value: LEDGER })]]]),
     });
 

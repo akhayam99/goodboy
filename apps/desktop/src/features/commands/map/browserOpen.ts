@@ -3,7 +3,10 @@ import { workspaceBrowserScope } from '../../../store/slices/browser/workspaceBr
 import type { AppStore } from '../../../store/store';
 import { isLoopbackHost } from '../../browser/isLoopbackHost';
 import { openSiteInView } from '../../browser/openSiteInView';
+import { areWordsSaid } from '../areWordsSaid';
 import { isAddressSaid } from '../site/isAddressSaid';
+import { siteSearchUrlOf } from '../site/siteSearchUrlOf';
+import { sitesNamedIn } from '../site/sitesNamedIn';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { webAddressOf } from './webAddressOf';
@@ -11,10 +14,15 @@ import { webAddressOf } from './webAddressOf';
 type OpenArgs = {
   readonly url: string;
   readonly session?: SessionId;
+  readonly search?: string;
 };
 
 type NameParams = {
   readonly url: string;
+};
+
+type TargetParams = {
+  readonly args: OpenArgs;
 };
 
 type ScopeParams = {
@@ -29,6 +37,18 @@ const askAddressOf = ({ url }: NameParams): string =>
   url.trim() === ''
     ? 'Say the name or the address of the site.'
     : `I don't know the address of "${url.trim()}". Say it, such as harborline.dev.`;
+
+const isSearch = ({ args }: TargetParams): boolean => (args.search ?? '').trim() !== '';
+
+const targetUrlOf = ({ args }: TargetParams): string | null =>
+  isSearch({ args })
+    ? siteSearchUrlOf({ spoken: args.url, search: args.search ?? '' })
+    : webAddressOf({ spoken: args.url });
+
+const missOf = ({ args }: TargetParams): string =>
+  isSearch({ args })
+    ? `I can't search inside "${args.url.trim()}". I can open it for you.`
+    : askAddressOf(args);
 
 const browserScopeOf = ({ args, state }: ScopeParams): SessionId | null => {
   const isBehindAPage = args.session === state.currentSessionId && state.appStudio !== null;
@@ -48,6 +68,7 @@ export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
     args: {
       url: { kind: 'text' },
       session: { kind: 'session', isOptional: true, isScreenDefault: true },
+      search: { kind: 'text', isOptional: true },
     },
     effect: 'navigate',
     risk: 'read',
@@ -59,6 +80,7 @@ export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
         'apri github nel browser',
         'vai sul sito di linear',
         'collegati a linear',
+        'cerca i retry dei webhook su google',
       ],
       en: [
         'open localhost:3000/settings',
@@ -66,27 +88,36 @@ export const BROWSER_OPEN: AnyVoiceCommand = commandFromStoreWrite<OpenArgs>({
         'open github in the browser',
         'go to the linear website',
         'sign me in to linear',
+        'search google for webhook retries',
       ],
     },
     pre: ({ args, state }) => {
-      if (webAddressOf({ spoken: args.url }) === null) {
-        return { reason: askAddressOf(args) };
+      if (targetUrlOf({ args }) === null) {
+        return { reason: missOf({ args }) };
       }
       return browserScopeOf({ args, state }) === null ? { reason: NO_WORKSPACE } : null;
     },
-    describe: ({ args }) => `Open ${webAddressOf({ spoken: args.url }) ?? args.url}`,
+    describe: ({ args }) =>
+      isSearch({ args })
+        ? `Search ${args.url.trim()} for ${(args.search ?? '').trim()}`
+        : `Open ${webAddressOf({ spoken: args.url }) ?? args.url}`,
     isLeaving: ({ args }) => {
-      const url = webAddressOf({ spoken: args.url });
+      const url = targetUrlOf({ args });
       return url !== null && !isLoopbackHost({ host: new URL(url).hostname });
     },
     isSaid: ({ args, said }) => {
+      if (isSearch({ args })) {
+        return (
+          sitesNamedIn({ text: said }).length > 0 && areWordsSaid({ text: args.search ?? '', said })
+        );
+      }
       const url = webAddressOf({ spoken: args.url });
       return url !== null && isAddressSaid({ url, said });
     },
     run: async ({ args, env }) => {
-      const url = webAddressOf({ spoken: args.url });
+      const url = targetUrlOf({ args });
       if (url === null) {
-        return { isOk: false, reason: askAddressOf(args) };
+        return { isOk: false, reason: missOf({ args }) };
       }
       const scope = browserScopeOf({ args, state: env.getState() });
       if (scope === null) {

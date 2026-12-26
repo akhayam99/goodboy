@@ -1,0 +1,459 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { insertWorkspace } from '@goodboy/db';
+import {
+  brandId,
+  type MailAccount,
+  type MailAccountId,
+  type MailList,
+  type MailMessage,
+  type WorkspaceId,
+} from '@goodboy/types';
+import { nextWorkspaceId } from '@goodboy/types/testing';
+import { MAIL_NOW, mailMessageOf } from '../../../features/mail/view/testing/mailMessageOf';
+import {
+  buildStoryWorkspace,
+  importStore,
+  injectDbFault,
+  openStorySqlite,
+  resetStoryStore,
+  rowsOf,
+  storySqlite,
+  stubStoryInvoke,
+  STORE_IMPORT_TIMEOUT_MS,
+  type StoryStore,
+} from '../../storyHarness';
+
+const PASSWORD = 'app-password-for-tests';
+const WORK: MailAccount = {
+  id: brandId<MailAccountId>({ value: 'box-work' }),
+  address: 'robin@harborline.example',
+  host: 'imap.harborline.example',
+  port: 993,
+  createdAt: 10,
+};
+const HOME: MailAccount = {
+  ...WORK,
+  id: brandId<MailAccountId>({ value: 'box-home' }),
+  address: 'robin@cascadia.example',
+  host: 'imap.cascadia.example',
+  createdAt: 20,
+};
+
+const SECRET_MAIL = (): MailMessage =>
+  mailMessageOf({
+    uid: 1,
+    from: 'nora@northwind.example',
+    name: 'Nora Vale',
+    subject: 'Refund rounding on two invoices',
+    text: 'Can you tell me if the fix lands by Friday?',
+    hoursAgo: (MAIL_NOW - Date.now()) / 3_600_000,
+  });
+
+type ListedParams = {
+  readonly items?: ReadonlyArray<MailMessage>;
+  readonly failed?: ReadonlyArray<MailAccountId>;
+  readonly isPartial?: boolean;
+};
+
+const listed = ({ items = [], failed = [], isPartial = false }: ListedParams = {}): MailList => ({
+  items,
+  isCut: false,
+  isPartial,
+  failedAccounts: failed.map((accountId) => ({
+    accountId,
+    kind: 'network',
+    message: 'imap.harborline.example did not answer',
+  })),
+});
+
+type CommandsParams = Readonly<Record<string, unknown>>;
+
+const commands: Array<string> = [];
+
+type HandlerParams = { readonly handlers?: CommandsParams };
+
+const stubMail = ({ handlers = {} }: HandlerParams = {}) => {
+  const all: CommandsParams = {
+    mail_connect: (args: { readonly request: { readonly address: string } }) =>
+      args.request.address === HOME.address ? HOME : WORK,
+    mail_forget: undefined,
+    mail_forget_logos: undefined,
+    mail_list: listed({ items: [SECRET_MAIL()] }),
+    ...handlers,
+  };
+  stubStoryInvoke(
+    Object.fromEntries(
+      Object.entries(all).map(([name, handler]) => [
+        name,
+        (args: unknown) => {
+          commands.push(name);
+          return typeof handler === 'function' ? handler(args) : handler;
+        },
+      ]),
+    ),
+  );
+};
+
+const refusal = () => Promise.reject({ kind: 'sign_in_refused', message: 'Sign in was refused' });
+
+type AddressParams = { readonly account?: MailAccount; readonly workspaceId?: WorkspaceId };
+
+let useAppStore: StoryStore;
+let harborline: WorkspaceId;
+let northwind: WorkspaceId;
+
+const connect = ({ account = WORK, workspaceId = harborline }: AddressParams = {}) =>
+  useAppStore.getState().connectMailAccount({
+    workspaceId,
+    request: { address: account.address, host: account.host, port: 993, password: PASSWORD },
+  });
+
+const load = () => useAppStore.getState().loadMail({ workspaceId: harborline });
+
+const inboxItems = () => useAppStore.getState().mailInboxes[harborline]?.list?.items ?? [];
+
+const everyRow = async (): Promise<string> => {
+  const tables = await rowsOf({
+    sql: "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'search_index%'",
+  });
+  const rows = await Promise.all(
+    tables.map(({ name }) => rowsOf({ sql: `SELECT * FROM "${String(name)}"` })),
+  );
+  return JSON.stringify(rows);
+};
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  const db = await openStorySqlite();
+  harborline = nextWorkspaceId();
+  northwind = nextWorkspaceId();
+  await insertWorkspace({ db, workspace: buildStoryWorkspace({ id: harborline }) });
+  await insertWorkspace({
+    db,
+    workspace: buildStoryWorkspace({ id: northwind, name: 'Northwind', slug: 'northwind' }),
+  });
+  commands.length = 0;
+  stubMail();
+});
+
+describe('connecting a mailbox', () => {
+  it('signs in first, then saves the account for the workspace', async () => {
+    const outcome = await connect();
+
+    expect(outcome).toEqual({ isOk: true, account: WORK });
+    expect(useAppStore.getState().mailAccounts).toEqual([WORK]);
+    expect(useAppStore.getState().mailWorkspaceAccounts).toEqual([
+      { workspaceId: harborline, accountId: WORK.id },
+    ]);
+    expect(await everyRow()).not.toContain(PASSWORD);
+  });
+
+  it('saves nothing when the server refuses the sign in', async () => {
+    stubMail({ handlers: { mail_connect: refusal } });
+
+    const outcome = await connect();
+
+    expect(outcome).toEqual({
+      isOk: false,
+      kind: 'sign_in_refused',
+      message: 'Sign in was refused',
+    });
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+  });
+
+  it('removes the password again when the save fails', async () => {
+    injectDbFault({ match: /INTO mail_workspace_accounts/, message: 'disk full' });
+
+    const outcome = await connect();
+
+    expect(outcome).toMatchObject({ isOk: false, kind: 'not_saved' });
+    expect(commands).toEqual(['mail_connect', 'mail_forget']);
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+    expect(useAppStore.getState().notifications.map((entry) => entry.title)).toContain(
+      "Couldn't save the mailbox",
+    );
+  });
+
+  it('does not sign in twice to the same address', async () => {
+    await connect();
+    commands.length = 0;
+
+    const outcome = await connect();
+
+    expect(outcome).toMatchObject({ isOk: false, kind: 'already_connected' });
+    expect(commands).toEqual([]);
+  });
+});
+
+describe('disconnecting and choosing mailboxes', () => {
+  beforeEach(async () => {
+    await connect();
+    await load();
+    commands.length = 0;
+  });
+
+  it('removes the password before the rows and drops its mail', async () => {
+    const result = await useAppStore.getState().disconnectMailAccount({ accountId: WORK.id });
+
+    expect(result.isOk).toBe(true);
+    expect(commands).toEqual(['mail_forget']);
+    expect(useAppStore.getState().mailAccounts).toEqual([]);
+    expect(inboxItems()).toEqual([]);
+  });
+
+  it('keeps the mailbox when its password cannot be removed', async () => {
+    stubMail({ handlers: { mail_forget: refusal } });
+
+    const result = await useAppStore.getState().disconnectMailAccount({ accountId: WORK.id });
+
+    expect(result.isOk).toBe(false);
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toHaveLength(1);
+    expect(inboxItems()).toHaveLength(1);
+  });
+
+  it('shows a mailbox in the workspaces it was chosen for', async () => {
+    await useAppStore
+      .getState()
+      .setWorkspaceMailAccounts({ workspaceId: northwind, accountIds: [WORK.id] });
+    await useAppStore
+      .getState()
+      .setWorkspaceMailAccounts({ workspaceId: harborline, accountIds: [] });
+
+    expect(useAppStore.getState().mailWorkspaceAccounts).toEqual([
+      { workspaceId: northwind, accountId: WORK.id },
+    ]);
+    expect(inboxItems()).toEqual([]);
+  });
+
+  it('erases passwords and every mail table', async () => {
+    await useAppStore.getState().hideMail({ kind: 'pile', value: 'news' });
+
+    const result = await useAppStore.getState().eraseMailData();
+
+    expect(result.isOk).toBe(true);
+    expect(commands).toEqual(['mail_forget', 'mail_forget_logos']);
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_hides' })).toEqual([]);
+    expect(useAppStore.getState().mailInboxes).toEqual({});
+  });
+
+  it('keeps the data when a password cannot be erased', async () => {
+    stubMail({ handlers: { mail_forget: refusal } });
+
+    const result = await useAppStore.getState().eraseMailData();
+
+    expect(result.isOk).toBe(false);
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toHaveLength(1);
+  });
+});
+
+describe('loading mail', () => {
+  beforeEach(async () => {
+    await connect();
+  });
+
+  it('asks for the last 30 days of the mailboxes of the workspace', async () => {
+    await connect({ account: HOME, workspaceId: northwind });
+    const requests: Array<{
+      readonly since: number;
+      readonly accounts: ReadonlyArray<MailAccount>;
+    }> = [];
+    stubMail({
+      handlers: {
+        mail_list: (args: { readonly request: (typeof requests)[number] }) => {
+          requests.push(args.request);
+          return listed();
+        },
+      },
+    });
+    const before = Date.now();
+
+    await load();
+
+    expect(requests.map((request) => request.accounts)).toEqual([[WORK]]);
+    expect(before - (requests[0]?.since ?? 0)).toBeLessThanOrEqual(30 * 24 * 60 * 60 * 1000);
+    expect(before - (requests[0]?.since ?? 0)).toBeGreaterThan(29 * 24 * 60 * 60 * 1000);
+  });
+
+  it('keeps no address, subject or text of a mail in any table', async () => {
+    await load();
+    await useAppStore.getState().loadMailAccounts();
+
+    expect(inboxItems()).toHaveLength(1);
+    const stored = await everyRow();
+    expect(stored).not.toContain('nora@northwind.example');
+    expect(stored).not.toContain('Refund rounding');
+    expect(stored).not.toContain('by Friday');
+  });
+
+  it('keeps the old list and names the error when a read fails', async () => {
+    await load();
+    stubMail({ handlers: { mail_list: refusal } });
+
+    await load();
+
+    expect(inboxItems()).toHaveLength(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.error).toBe('Sign in was refused');
+  });
+
+  it('keeps the mail of a mailbox that failed beside its failure', async () => {
+    await load();
+    stubMail({ handlers: { mail_list: listed({ failed: [WORK.id] }) } });
+
+    await load();
+
+    expect(inboxItems()).toHaveLength(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list?.failedAccounts).toHaveLength(1);
+  });
+
+  it('shares a running read and runs once more after it', async () => {
+    let answerFirst: (value: MailList) => void = () => undefined;
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          if (reads > 1) {
+            return listed();
+          }
+          return new Promise<MailList>((resolve) => {
+            answerFirst = resolve;
+          });
+        },
+      },
+    });
+
+    const first = load();
+    await vi.waitFor(() => expect(reads).toBe(1));
+    const second = load();
+    const third = load();
+    answerFirst(listed({ items: [SECRET_MAIL()] }));
+    await Promise.all([first, second, third]);
+
+    expect(reads).toBe(2);
+    expect(inboxItems()).toEqual([]);
+  });
+
+  it('reads again while the answer is partial and shows each part', async () => {
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          return listed({ items: [SECRET_MAIL()], isPartial: reads < 3 });
+        },
+      },
+    });
+
+    await load();
+
+    expect(reads).toBe(3);
+    expect(inboxItems()).toHaveLength(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list?.isPartial).toBe(false);
+  });
+
+  it('stops reading a box that stays partial', async () => {
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          return listed({ isPartial: true });
+        },
+      },
+    });
+
+    await load();
+
+    expect(reads).toBe(40);
+  });
+
+  it('drops the mail of a mailbox disconnected while it was read', async () => {
+    let answer: (value: MailList) => void = () => undefined;
+    let isAsked = false;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          isAsked = true;
+          return new Promise<MailList>((resolve) => {
+            answer = resolve;
+          });
+        },
+      },
+    });
+
+    const pending = load();
+    await vi.waitFor(() => expect(isAsked).toBe(true));
+    await useAppStore.getState().disconnectMailAccount({ accountId: WORK.id });
+    answer(listed({ items: [SECRET_MAIL()] }));
+    await pending;
+
+    expect(inboxItems()).toEqual([]);
+  });
+});
+
+describe('marks and hides', () => {
+  const HASH = 'a1b2';
+
+  it('marks a row and undoes it', async () => {
+    await useAppStore
+      .getState()
+      .markMailRow({ rowHash: HASH, lastMailAt: 5, kind: 'later', until: 99 });
+
+    expect(useAppStore.getState().mailMarks).toMatchObject([
+      { rowHash: HASH, kind: 'later', lastMailAt: 5, until: 99 },
+    ]);
+
+    await useAppStore.getState().undoMailMark({ rowHash: HASH, kind: 'later' });
+
+    expect(useAppStore.getState().mailMarks).toEqual([]);
+  });
+
+  it('keeps the state and shows the error when a mark cannot be saved', async () => {
+    injectDbFault({ match: /INTO mail_marks/, message: 'disk full' });
+
+    const result = await useAppStore
+      .getState()
+      .markMailRow({ rowHash: HASH, lastMailAt: 5, kind: 'done' });
+
+    expect(result.isOk).toBe(false);
+    expect(useAppStore.getState().mailMarks).toEqual([]);
+  });
+
+  it('forgets marks older than 60 days when it loads them', async () => {
+    await useAppStore.getState().markMailRow({ rowHash: HASH, lastMailAt: 5, kind: 'done' });
+    await storySqlite().execute('UPDATE mail_marks SET created_at = ?', [
+      Date.now() - 61 * 24 * 60 * 60 * 1000,
+    ]);
+
+    await useAppStore.getState().loadMailAccounts();
+
+    expect(useAppStore.getState().mailMarks).toEqual([]);
+  });
+
+  it('hides a sender by its lowercase address and shows it again', async () => {
+    await useAppStore.getState().hideMail({ kind: 'sender', value: ' News@Northwind.example ' });
+
+    expect(useAppStore.getState().mailHides.map((hide) => hide.value)).toEqual([
+      'news@northwind.example',
+    ]);
+
+    await useAppStore.getState().unhideMail({ kind: 'sender', value: 'News@Northwind.example' });
+
+    expect(useAppStore.getState().mailHides).toEqual([]);
+  });
+});

@@ -12,7 +12,6 @@ vi.mock('../../../../actions/useActionControls', () => ({
 vi.mock('../../../../worktree/useMountRemoteHostKind', () => ({
   useMountRemoteHostKind: () => null,
 }));
-vi.mock('../ClosedWorktreeNotice', () => ({ ClosedWorktreeNotice: () => <p>closed notice</p> }));
 vi.mock('../ProjectMountRows/ForeignCommitsNotice', () => ({
   ForeignCommitsNotice: () => <p>foreign commits</p>,
 }));

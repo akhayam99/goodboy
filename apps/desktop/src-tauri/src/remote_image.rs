@@ -102,7 +102,7 @@ fn is_blocked_host(host: &str) -> bool {
         .any(|suffix| lower.ends_with(suffix))
 }
 
-fn validate_image_url(url: &str) -> Result<Url, String> {
+pub(crate) fn validate_image_url(url: &str) -> Result<Url, String> {
     if url.is_empty() || url.len() > MAX_URL_LEN {
         return Err("that image address is not a usable url".to_string());
     }
@@ -180,7 +180,7 @@ impl Deadline {
         Self(Instant::now() + budget)
     }
 
-    fn remaining(self) -> Duration {
+    pub(crate) fn remaining(self) -> Duration {
         self.0.saturating_duration_since(Instant::now())
     }
 
@@ -199,7 +199,10 @@ impl Deadline {
     }
 }
 
-async fn resolve_public_addrs(host: &str, deadline: Deadline) -> Result<Vec<SocketAddr>, String> {
+pub(crate) async fn resolve_public_addrs(
+    host: &str,
+    deadline: Deadline,
+) -> Result<Vec<SocketAddr>, String> {
     if host_literal_ip(host).is_some() {
         return Ok(Vec::new());
     }
@@ -241,7 +244,7 @@ fn image_redirect_policy() -> Policy {
     Policy::none()
 }
 
-fn build_media_client(
+pub(crate) fn build_media_client(
     host: &str,
     addresses: &[SocketAddr],
     deadline: Deadline,

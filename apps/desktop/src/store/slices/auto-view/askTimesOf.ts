@@ -1,3 +1,4 @@
+import { storedUserOriginOf } from '@goodboy/core/auto';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
 import { noteTextOf } from './noteTextOf';
 
@@ -11,8 +12,13 @@ type RowParams = {
   readonly row: AutoOutboxRow;
 };
 
-const isWrittenByUser = ({ tree, row }: RowParams): boolean => {
-  if (row.kind !== 'user' || noteTextOf({ payload: row.payload }) === null) {
+const isSaidByUser = ({ row }: Pick<RowParams, 'row'>): boolean =>
+  row.kind === 'user' &&
+  (noteTextOf({ payload: row.payload }) !== null ||
+    storedUserOriginOf({ value: row.payload }) === 'answers');
+
+const isAskOf = ({ tree, row }: RowParams): boolean => {
+  if (!isSaidByUser({ row })) {
     return false;
   }
   if (row.state === 'accepted') {
@@ -23,6 +29,6 @@ const isWrittenByUser = ({ tree, row }: RowParams): boolean => {
 
 export const askTimesOf = ({ tree, rows }: Params): ReadonlyArray<number> =>
   rows
-    .filter((row) => isWrittenByUser({ tree, row }))
+    .filter((row) => isAskOf({ tree, row }))
     .map((row) => row.createdAt)
     .sort((first, second) => first - second);

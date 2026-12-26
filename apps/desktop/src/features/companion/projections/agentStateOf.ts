@@ -8,7 +8,8 @@ type Params = {
   readonly turn: TurnState | undefined;
   readonly view?: AutoTreeView | undefined;
   readonly isEnded: boolean;
+  readonly isRunAsking: boolean;
 };
 
-export const agentStateOf = ({ agent, turn, view, isEnded }: Params): AgentState =>
-  agentStateFrom({ agent, turn, view, isEnded });
+export const agentStateOf = ({ agent, turn, view, isEnded, isRunAsking }: Params): AgentState =>
+  agentStateFrom({ agent, turn, view, isEnded, isRunAsking });

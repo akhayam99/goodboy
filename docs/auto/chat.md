@@ -118,8 +118,9 @@ state first on the quiet line under the title (`AgentHeadState`, `LeadHeadState`
 
 ### The agents of a turn
 
-Every agent the Lead starts in one turn is one group of rows (`AutoTurnCard`, frame
-`AgentsGroup`), with no border: in the chat a card means that we need you. The trace
+Every agent the Lead starts between two messages of yours is one group of rows (`AutoTurnCard`, frame
+`AgentsGroup`), with no border: in the chat a card means that we need you. An answer to a question of the Lead counts as a
+message (`askTimesOf`), so what it started stands under the question. The trace
 below draws the same group and the same row (`AgentRow`, `AgentRowFrame`,
 `AgentRowHead`, `AgentRowNews`, `AgentRowNode`), so the two cannot drift.
 
@@ -240,7 +241,8 @@ plan's agents). The trace numbers nothing itself.
   line. A chain has only the steps
   its agents carry. An agent with no step joins a plan as an unnumbered node only
   while the plan is open: a step still runs or waits, and no message of yours
-  came after the plan rested. A chain ends at each message you write, so the
+  came after the plan rested. A chain ends at each message you write
+  and at each answer you give the Lead, so the
   message you write after a Stop starts a new chain; the Stop itself splits
   nothing, and a note the app wrote itself never ends a chain. A continue stays in the
   chain of the agent it continues, at any depth. A single agent ask is a turn group.
@@ -345,8 +347,13 @@ latest** while it shows, and it moves neither the text nor the box.
 ## The plan in the chat
 
 `planInsertionsOf` places one item per plan, where its Planner finished
-(`planAskedAtOf`, `placedBeforeOf`), and `dockPlanOf` decides its state; the glance, the
-placeholder and the retry targets read it too. It keeps its place through every state.
+(`planAskedAtOf`, `placedBeforeOf`), under the reply of the Lead that presents it: the
+delivery that carries the results lets it pass once (`isAnnouncedIn`, `insertionQueueOf`).
+So the reply to your approval always comes after the line that says you approved.
+`dockPlanOf` decides its state; the glance, the placeholder and the retry targets read it
+too. It keeps its place through every state. A step that the version before did not have like
+that is marked **New** or **Changed** (`usePlanStepMarks`, `planStepMarksOf`); a failed read
+marks nothing.
 
 | State    | Item                                                                                                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -413,7 +420,8 @@ or fails, and it asks nothing.
   was idle reads **Stopped by you** (`AutoDockLive`).
 - The row follows the end of the chat while the chat is scrolled to the bottom
   (`useScrollPin` watches the content size).
-- An agent on its own page says its live phrase in the same place (`ConversationLiveRow`).
+- An agent on its own page says its live phrase in the same place (`ConversationLiveRow`),
+  and its end line (`AutoChildEnd`) stays quiet meanwhile, so the page says once that it runs.
 
 ### The end of the chat
 

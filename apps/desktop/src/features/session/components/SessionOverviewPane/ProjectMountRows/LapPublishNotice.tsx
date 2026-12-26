@@ -60,7 +60,7 @@ export const LapPublishNotice = ({ sessionId, project, stage }: Props) => {
     <div className="flex min-w-0 flex-col gap-tight">
       <Notice
         tone="info"
-        placement="inline"
+        placement="row"
         role="status"
         title="Not published yet"
         body={remoteLineOf({ isChecking, isUnreachable })}
@@ -112,7 +112,7 @@ export const LapPublishNotice = ({ sessionId, project, stage }: Props) => {
         ) : null}
       </Notice>
       {notice === null ? null : (
-        <Notice tone="warning" placement="inline" role="alert" title={notice} />
+        <Notice tone="warning" placement="row" role="alert" title={notice} />
       )}
     </div>
   );

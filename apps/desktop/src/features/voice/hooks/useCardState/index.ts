@@ -3,6 +3,7 @@ import { useAppStore } from '../../../../store';
 import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
 import type { CardPlace } from '../../cardPlaceOf';
 import { cardViewOf, type CardView } from '../../cardViewOf';
+import { heardTurnIdOf } from '../../heardTurnIdOf';
 import { isTurnHere } from '../../isTurnHere';
 import { noticeCardOf } from '../../noticeCardOf';
 import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
@@ -31,8 +32,9 @@ export const useCardState = (): CardState => {
   const note = useAppStore((state) => state.voiceListenNote);
   const noticeDismissedKey = useAppStore((state) => state.voiceNoticeDismissedKey);
   const heardTurn = useAppStore((state): VoiceTurnEntry | null => {
-    const id = state.voiceHeard?.id;
-    const turn = id === undefined ? undefined : state.voiceTurns[id];
+    const { voiceHeard } = state;
+    const turn =
+      voiceHeard === null ? undefined : state.voiceTurns[heardTurnIdOf({ heard: voiceHeard })];
     return turn !== undefined && isTurnHere({ state, turnId: turn.id }) ? turn : null;
   });
   const choiceTurn = useAppStore((state): VoiceTurnEntry | null => {

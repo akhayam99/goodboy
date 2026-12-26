@@ -1,11 +1,10 @@
 import { Suspense } from 'react';
-import { AnchoredPopover, Button, SkeletonRows, useDropdown } from '@goodboy/ui';
+import { AnchoredPopover, SkeletonRows, useDropdown } from '@goodboy/ui';
 import type { ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
 import { lazyNamed } from '../../../../shared/lib/lazyNamed';
 import { NAMES } from '../../../../shared/utils/names';
 import { useProjectWorktrees } from '../../hooks/useProjectWorktrees';
 import { projectWorktreesEventOf } from '../../projectWorktreesEventOf';
-import { worktreesSummaryOf } from './worktreesSummaryOf';
 
 const ProjectWorktreesSheet = lazyNamed({
   load: () => import('./ProjectWorktreesSheet'),
@@ -34,26 +33,13 @@ export const ProjectWorktrees = ({
     openEvent: projectWorktreesEventOf({ sessionId: hostSessionId, projectId }),
   });
   const worktrees = useProjectWorktrees({ repoRoot, isOpen: dropdown.open });
-  const summary = worktreesSummaryOf({ worktrees });
   return (
     <AnchoredPopover
       dropdown={dropdown}
       anchorClassName="flex"
       role="dialog"
       ariaLabel={`${NAMES.worktrees} in ${projectName}`}
-      trigger={
-        <Button
-          size="sm"
-          variant="quiet"
-          data-project-worktrees=""
-          aria-haspopup="dialog"
-          aria-expanded={dropdown.open}
-          aria-label={`${NAMES.worktrees} in ${projectName}: ${summary}`}
-          onClick={() => dropdown.toggle()}
-        >
-          <span className="tabular-nums">{summary}</span>
-        </Button>
-      }
+      trigger={<span aria-hidden data-project-worktrees="" className="block size-0" />}
     >
       <Suspense fallback={<SkeletonRows label="Loading worktrees" />}>
         <ProjectWorktreesSheet

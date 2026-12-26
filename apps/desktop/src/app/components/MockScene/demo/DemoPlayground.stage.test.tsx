@@ -137,8 +137,6 @@ const tried = ({ frame, hintId }: TriedParams) => signal({ frame, hintId, type: 
 
 const blocked = ({ frame, hintId }: TriedParams) => signal({ frame, hintId, type: 'blocked' });
 
-const WARNING = 'Follow the outlined control first.';
-
 type ElapseParams = {
   readonly ms: number;
 };
@@ -211,13 +209,11 @@ const rowOf = ({ title }: RowParams): HTMLButtonElement => {
 };
 
 const stepStates = (): ReadonlyArray<string | null> => {
-  const active = groupRows().find((entry) => entry.getAttribute('data-selected') === 'true');
-  const tally = /(\d+) of (\d+)/.exec(active?.textContent ?? '');
-  if (tally === null) {
-    return [];
-  }
-  const done = Number(tally[1]);
-  return Array.from({ length: Number(tally[2]) }, (_, index) => {
+  const id = window.location.hash.replace('#', '');
+  const stored = JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}');
+  const chapter = DEMO_CHAPTERS.find((entry) => entry.id === id) ?? chapterOf({ id: SETUP_ID });
+  const done = (stored[chapter.id]?.tried ?? []).length;
+  return chapter.hints.map((_, index) => {
     if (index < done) {
       return 'done';
     }
@@ -225,7 +221,7 @@ const stepStates = (): ReadonlyArray<string | null> => {
   });
 };
 
-const instruction = (): string => screen.getByTestId('demo-dock').textContent ?? '';
+const instruction = (): string => screen.queryByTestId('demo-instruction')?.textContent ?? '';
 
 beforeEach(() => {
   window.sessionStorage.clear();
@@ -247,7 +243,7 @@ afterEach(() => {
 describe('demo playground stage states', () => {
   it('draws the coach only once the new frame has faded in after a group switch', () => {
     seedProgress({ ids: ['bring'] });
-    window.history.replaceState(null, '', '/?scene=demo#direction');
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     report({ frame: visibleFrame(), type: 'ready' });
     fireEvent.click(rowOf({ title: 'Hand off the work' }));
@@ -263,14 +259,14 @@ describe('demo playground stage states', () => {
   });
 
   it('warms the next group as soon as the first step of this one is done', () => {
-    seedProgress({ ids: ['bring', 'direction'] });
-    window.history.replaceState(null, '', '/?scene=demo#guide');
+    seedProgress({ ids: ['bring'] });
+    window.history.replaceState(null, '', '/?scene=demo#run');
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
     const nextScene = chapterOf({ id: 'ship' }).beats[0]?.scene ?? '';
     expect(document.querySelectorAll('iframe')).toHaveLength(1);
-    tried({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
+    tried({ frame, hintId: chapterOf({ id: 'run' }).hints[0]?.id ?? '' });
     expect(document.querySelectorAll('iframe')).toHaveLength(2);
     expect(frameOf({ scene: nextScene }).hasAttribute('inert')).toBe(true);
     expect(visibleFrame()).toBe(frame);
@@ -306,25 +302,14 @@ describe('demo playground stage states', () => {
 
     const heading = (): string => screen.getByRole('heading', { level: 1 }).textContent ?? '';
 
-    it('keeps the last result on the open frame for its dwell, with nothing to click', () => {
-      const { frame, last } = finishBring();
-      const result = last?.result.replaceAll('**', '');
-      expect(instruction()).toBe(result);
-      expect(frame.hasAttribute('inert')).toBe(false);
-      expect(within(screen.getByTestId('demo-stage')).queryAllByRole('button')).toHaveLength(0);
-      elapse({ ms: dwellOfLast({ id: 'bring' }) - 1 });
-      expect(heading()).toBe('Hand off the work');
-      expect(instruction()).toBe(result);
-    });
-
-    it('opens the next group by itself once the dwell ends, as Next would', () => {
+    it('opens the next group by itself, as Next would', () => {
       finishBring();
       const historyLength = window.history.length;
       elapse({ ms: dwellOfLast({ id: 'bring' }) });
-      expect(window.location.hash).toBe('#direction');
+      expect(window.location.hash).toBe('#run');
       expect(window.history.length).toBe(historyLength + 1);
-      expect(heading()).toBe('Set the direction');
-      expect(rowOf({ title: 'Set the direction' }).getAttribute('aria-current')).toBe('page');
+      expect(heading()).toBe('Run the work');
+      expect(rowOf({ title: 'Run the work' }).getAttribute('aria-current')).toBe('page');
       expect(rowOf({ title: 'Hand off the work' }).getAttribute('data-access')).toBe('done');
       expect(document.activeElement).toBe(playgroundRoot());
       expect(document.querySelectorAll('iframe')).toHaveLength(1);
@@ -332,7 +317,7 @@ describe('demo playground stage states', () => {
     });
 
     it('flows from the last group into Get Goodboy', () => {
-      seedProgress({ ids: ['bring', 'direction', 'guide'] });
+      seedProgress({ ids: ['bring', 'run'] });
       window.history.replaceState(null, '', '/?scene=demo#ship');
       render(<DemoPlayground />);
       const { hints, beats } = chapterOf({ id: 'ship' });
@@ -350,24 +335,34 @@ describe('demo playground stage states', () => {
       expect(heading()).toBe('Get Goodboy');
     });
 
-    it('stays on the group when the visitor replays it from the rail during the dwell', () => {
-      finishBring();
-      fireEvent.click(rowOf({ title: 'Hand off the work' }));
-      expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-      elapse({ ms: dwellOfLast({ id: 'bring' }) * 2 });
-      expect(heading()).toBe('Hand off the work');
+    it('keeps the last work line of the demo long enough to read, then opens Get Goodboy', () => {
+      seedProgress({ ids: ['bring', 'run'] });
+      window.history.replaceState(null, '', '/?scene=demo#ship');
+      render(<DemoPlayground />);
+      const frame = visibleFrame();
+      report({ frame, type: 'ready' });
+      const { hints } = chapterOf({ id: 'ship' });
+      for (const entry of hints) {
+        tried({ frame, hintId: entry.id });
+        elapse({ ms: entry === hints.at(-1) ? 0 : dwellOf({ hint: entry }) });
+      }
+      expect(instruction()).toBe(hints.at(-1)?.working?.at(-1)?.text);
+      elapse({ ms: dwellOfLast({ id: 'ship' }) - 1 });
+      expect(heading()).toBe('Review and ship');
+      elapse({ ms: 1 });
+      expect(heading()).toBe('Get Goodboy');
     });
 
     it('replays a finished group the rail jumps back to, and only that group', () => {
-      seedProgress({ ids: ['bring', 'direction'] });
-      window.history.replaceState(null, '', '/?scene=demo#guide');
+      seedProgress({ ids: ['bring', 'run'] });
+      window.history.replaceState(null, '', '/?scene=demo#ship');
       render(<DemoPlayground />);
       const before = visibleFrame();
       fireEvent.click(rowOf({ title: 'Hand off the work' }));
       expect(window.location.hash).toBe('#bring');
       expect(heading()).toBe('Hand off the work');
       expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-      expect(rowOf({ title: 'Set the direction' }).getAttribute('data-access')).toBe('done');
+      expect(rowOf({ title: 'Run the work' }).getAttribute('data-access')).toBe('done');
       expect(visibleFrame()).not.toBe(before);
       elapse({ ms: dwellOfLast({ id: 'bring' }) * 2 });
       expect(heading()).toBe('Hand off the work');
@@ -375,19 +370,19 @@ describe('demo playground stage states', () => {
     });
 
     it('starts an unfinished group over when a replay of an earlier group drops its frame', () => {
-      seedProgress({ ids: ['bring', 'direction'] });
-      window.history.replaceState(null, '', '/?scene=demo#guide');
+      seedProgress({ ids: ['bring'] });
+      window.history.replaceState(null, '', '/?scene=demo#run');
       render(<DemoPlayground />);
       const guide = visibleFrame();
       report({ frame: guide, type: 'ready' });
-      const [open] = chapterOf({ id: 'guide' }).hints;
+      const [open] = chapterOf({ id: 'run' }).hints;
       tried({ frame: guide, hintId: open?.id ?? '' });
       elapse({ ms: open === undefined ? RESULT_DWELL_MS : dwellOf({ hint: open }) });
       expect(stepStates().filter((state) => state === 'done')).toHaveLength(1);
 
       fireEvent.click(rowOf({ title: 'Hand off the work' }));
       expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toMatchObject({
-        guide: { tried: [] },
+        run: { tried: [] },
       });
 
       const bring = frameOf({ scene: chapterOf({ id: 'bring' }).beats[0]?.scene ?? '' });
@@ -399,31 +394,31 @@ describe('demo playground stage states', () => {
       }
       elapse({ ms: dwellOfLast({ id: 'bring' }) });
 
-      expect(heading()).toBe('Guide the work');
+      expect(heading()).toBe('Run the work');
       expect(rowOf({ title: 'Hand off the work' }).getAttribute('data-access')).toBe('done');
       expect(stepStates()[0]).toBe('current');
       expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
     });
 
     it('clears only the unfinished group it leaves and keeps every finished one', () => {
-      seedProgress({ ids: ['bring', 'direction'] });
-      window.history.replaceState(null, '', '/?scene=demo#guide');
+      seedProgress({ ids: ['bring'] });
+      window.history.replaceState(null, '', '/?scene=demo#run');
       render(<DemoPlayground />);
       const guide = visibleFrame();
       report({ frame: guide, type: 'ready' });
-      tried({ frame: guide, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
+      tried({ frame: guide, hintId: chapterOf({ id: 'run' }).hints[0]?.id ?? '' });
 
-      fireEvent.click(rowOf({ title: 'Set the direction' }));
+      fireEvent.click(rowOf({ title: 'Set up Goodboy' }));
 
       expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toMatchObject({
         bring: { tried: idsOf({ id: 'bring' }) },
-        guide: { tried: [] },
+        run: { tried: [] },
       });
       expect(rowOf({ title: 'Hand off the work' }).getAttribute('data-access')).toBe('done');
     });
 
     it('opens the group where the story stands when a page load names a finished one', () => {
-      seedProgress({ ids: ['bring', 'direction', 'guide'] });
+      seedProgress({ ids: ['bring', 'run'] });
       window.history.replaceState(null, '', '/?scene=demo#bring');
       const historyLength = window.history.length;
       render(<DemoPlayground />);
@@ -434,44 +429,27 @@ describe('demo playground stage states', () => {
     });
 
     it('opens Get Goodboy when a page load names a group and every group is done', () => {
-      seedProgress({ ids: ['bring', 'direction', 'guide', 'ship'] });
-      window.history.replaceState(null, '', '/?scene=demo#direction');
+      seedProgress({ ids: ['bring', 'run', 'ship'] });
+      window.history.replaceState(null, '', '/?scene=demo#run');
       render(<DemoPlayground />);
       expect(window.location.hash).toBe('#get');
       expect(heading()).toBe('Get Goodboy');
     });
   });
 
-  it('brings a dismissed hint back on a blocked click and says why for 2.4 s', () => {
+  it('brings a dismissed outline back on a blocked click, and says nothing else', () => {
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
     const hintId = chapterOf({ id: 'bring' }).hints[0]?.id ?? '';
     hint({ frame, hintId });
-    fireEvent.click(within(screen.getByRole('note')).getByRole('button', { name: 'Dismiss hint' }));
+    const line = instruction();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss hint' }));
     expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
+    expect(instruction()).toBe(line);
     blocked({ frame, hintId });
-    expect(within(screen.getByRole('note')).getByText(WARNING).textContent).toBe(WARNING);
-    elapse({ ms: 2399 });
-    expect(screen.queryByText(WARNING)).not.toBeNull();
-    elapse({ ms: 1 });
-    expect(screen.queryByText(WARNING)).toBeNull();
-    screen.getByTestId('demo-coach-mark');
-  });
-
-  it('does not replay an expired warning when a dismissed hint comes back', () => {
-    render(<DemoPlayground />);
-    const frame = visibleFrame();
-    report({ frame, type: 'ready' });
-    const hintId = chapterOf({ id: 'bring' }).hints[0]?.id ?? '';
-    hint({ frame, hintId });
-    blocked({ frame, hintId });
-    expect(screen.queryByText(WARNING)).not.toBeNull();
-    fireEvent.click(within(screen.getByRole('note')).getByRole('button', { name: 'Dismiss hint' }));
-    elapse({ ms: 2400 });
-    fireEvent.click(within(topBar()).getByRole('button', { name: 'Show hint' }));
-    screen.getByTestId('demo-coach-mark');
-    expect(screen.queryByText(WARNING)).toBeNull();
+    expect(screen.queryByTestId('demo-coach-mark')).not.toBeNull();
+    expect(instruction()).toBe(line);
   });
 
   it('hands focus back to the playground after Show hint, Hide hints and Show hints', () => {
@@ -479,7 +457,7 @@ describe('demo playground stage states', () => {
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
     hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
-    fireEvent.click(within(screen.getByRole('note')).getByRole('button', { name: 'Dismiss hint' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss hint' }));
     const showHint = within(topBar()).getByRole('button', { name: 'Show hint' });
     showHint.focus();
     fireEvent.click(showHint);

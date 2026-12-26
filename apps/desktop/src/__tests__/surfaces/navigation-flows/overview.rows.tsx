@@ -31,7 +31,7 @@ export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
       await settle();
     },
     lands: async (ctx) => {
-      await screen.findByRole('region', { name: 'Projects' }, WAIT);
+      await screen.findByRole('region', { name: 'Branches' }, WAIT);
       const board = document.querySelector<HTMLElement>('[data-central-column]');
       if (board === null) {
         throw new Error('the overview has no column');

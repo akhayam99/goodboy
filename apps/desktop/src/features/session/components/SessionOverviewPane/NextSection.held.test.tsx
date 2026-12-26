@@ -7,20 +7,22 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { brandId, type AgentId, type MountId, type SessionId } from '@goodboy/types';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { brandId, type AgentId, type SessionId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
 } from '../../../../store/storyHarness';
-import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import { actionCardsOf, type AutoActionTarget } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
+import { useHeldSlots } from '../../../../shared/hooks/useHeldSlots';
+import type { HeldMode } from '../../../../shared/hooks/useHeldSlots/heldMode';
+import { IDLE_HOLD } from '../../testing/idleHold';
 import { NextSection } from './NextSection';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
-const NO_FAILED: ReadonlySet<MountId> = new Set();
 
 beforeAll(async () => {
   await importStore();
@@ -67,69 +69,84 @@ const actionsFor: ActionCardActions['actionsFor'] = () => ({
 const cardsOf = (kinds: ReadonlyArray<AutoActionTarget['kind']>) =>
   actionCardsOf({ owners: [], suggestions: [], autoTargets: kinds.map((kind) => targetOf(kind)) });
 
-const HANDLERS: PointerHold['handlers'] = {
-  ref: () => undefined,
-  onPointerEnter: () => undefined,
-  onPointerLeave: () => undefined,
-  onPointerDown: () => undefined,
-};
+const SESSION = aSession({ id: SESSION_ID });
 
 type ViewParams = {
   readonly kinds: ReadonlyArray<AutoActionTarget['kind']>;
-  readonly isHeld: boolean;
-  readonly isReading?: boolean;
+  readonly mode: HeldMode;
 };
 
-const viewOf = ({ kinds, isHeld, isReading = false }: ViewParams) => (
-  <NextSection
-    sessionId={SESSION_ID}
-    cards={cardsOf(kinds)}
-    actionsFor={actionsFor}
-    hasFilledMove={false}
-    isReading={isReading}
-    failedMountIds={NO_FAILED}
-    onRetryRead={() => undefined}
-    hold={{ isHeld, handlers: HANDLERS }}
-  />
-);
+const Next = ({ kinds, mode }: ViewParams) => {
+  const { slots } = useHeldSlots({
+    items: cardsOf(kinds),
+    keyOf: ({ item }) => item.id,
+    mode,
+  });
+  return (
+    <NextSection
+      session={SESSION}
+      slots={slots}
+      mode={mode}
+      noticesView={null}
+      goalOffer={null}
+      actionsFor={actionsFor}
+      hasFilledMove={false}
+      isReading={false}
+      hold={IDLE_HOLD}
+    />
+  );
+};
 
-const moveCount = () => document.querySelectorAll('[data-move]').length;
+const moves = (): ReadonlyArray<string | null> =>
+  [...document.querySelectorAll('[data-move]')].map((move) => move.getAttribute('data-move'));
 
-describe('NextSection, held under the pointer', () => {
-  it('keeps the order and the count while a move lands during the hold', () => {
-    const view = render(viewOf({ kinds: ['failed'], isHeld: true }));
+describe('Next, held under the pointer', () => {
+  it('leaves the order alone while the pointer is below, and draws the arrival once it leaves', () => {
+    const view = render(<Next kinds={['failed']} mode="frozen" />);
 
-    view.rerender(viewOf({ kinds: ['timedOut', 'failed'], isHeld: true }));
+    view.rerender(<Next kinds={['approve', 'failed']} mode="frozen" />);
+    expect(moves()).toEqual(['auto:agent-failed:failed']);
 
-    expect(moveCount()).toBe(1);
+    view.rerender(<Next kinds={['approve', 'failed']} mode="free" />);
+    expect(moves()).toEqual(['auto:agent-approve:approve', 'auto:agent-failed:failed']);
   });
 
-  it('draws the landed move once the pointer leaves', () => {
-    const view = render(viewOf({ kinds: ['failed'], isHeld: true }));
-    view.rerender(viewOf({ kinds: ['timedOut', 'failed'], isHeld: true }));
+  it('draws an arrival last while the pointer is in Next itself, so nothing under it moves', () => {
+    const view = render(<Next kinds={['failed']} mode="own" />);
 
-    view.rerender(viewOf({ kinds: ['timedOut', 'failed'], isHeld: false }));
+    view.rerender(<Next kinds={['approve', 'failed']} mode="own" />);
 
-    expect(moveCount()).toBe(2);
+    expect(moves()).toEqual(['auto:agent-failed:failed', 'auto:agent-approve:approve']);
   });
 
-  it('draws a move that went away disabled in the same place until the pointer leaves', () => {
-    const view = render(viewOf({ kinds: ['failed'], isHeld: true }));
+  it('keeps a step that went away by itself, disabled, until the pointer leaves', () => {
+    const view = render(<Next kinds={['failed']} mode="own" />);
 
-    view.rerender(viewOf({ kinds: [], isHeld: true }));
-
-    expect(moveCount()).toBe(1);
+    view.rerender(<Next kinds={[]} mode="own" />);
     expect(screen.getByRole('button', { name: 'Retry' }).hasAttribute('disabled')).toBe(true);
-    view.rerender(viewOf({ kinds: [], isHeld: false }));
-    expect(moveCount()).toBe(0);
+
+    view.rerender(<Next kinds={[]} mode="free" />);
+    expect(moves()).toEqual([]);
   });
 
-  it('keeps the reading row where a deferred move will land', () => {
-    const view = render(viewOf({ kinds: [], isHeld: true, isReading: true }));
+  it('lets a step you pressed go as soon as the press is over', () => {
+    const view = render(<Next kinds={['failed']} mode="own" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
-    view.rerender(viewOf({ kinds: ['failed'], isHeld: true, isReading: false }));
+    view.rerender(<Next kinds={[]} mode="frozen" />);
+    expect(moves()).toHaveLength(1);
 
-    expect(moveCount()).toBe(0);
-    screen.getByLabelText('Reading the branches');
+    view.rerender(<Next kinds={[]} mode="own" />);
+    expect(moves()).toEqual([]);
+  });
+
+  it('shows three steps and the rest behind a count', () => {
+    render(<Next kinds={['failed', 'approve', 'blocked', 'timedOut']} mode="free" />);
+    expect(moves()).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole('button', { name: '1 more next steps' }));
+
+    expect(moves()).toHaveLength(4);
+    screen.getByRole('button', { name: 'Show fewer next steps' });
   });
 });

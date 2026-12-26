@@ -255,6 +255,14 @@ const planBindingMerge = ({
       },
       { sql: 'DELETE FROM workspace_starred_issues WHERE workspace_id = ?', params: [source.id] },
       { sql: 'DELETE FROM workspace_profiles WHERE workspace_id = ?', params: [source.id] },
+      {
+        sql: `INSERT OR IGNORE INTO mail_workspace_accounts
+           (id, workspace_id, account_id, created_at, updated_at)
+         SELECT lower(hex(randomblob(16))), ?, account_id, created_at, updated_at
+           FROM mail_workspace_accounts
+          WHERE workspace_id = ?`,
+        params: [targetId, source.id],
+      },
       { sql: 'DELETE FROM workspaces WHERE id = ?', params: [source.id] },
     );
   }

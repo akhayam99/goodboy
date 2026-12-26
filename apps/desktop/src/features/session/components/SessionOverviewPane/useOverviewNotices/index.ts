@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Project, SessionId, WorktreeStatus } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
+import { mountRunKeyOf } from '../../../../actions/mountRunKeyOf';
 import { useLapProject } from '../../../../bootstrap/useLapProject';
 import type { RemoteBranchState } from '../../../../worktree/worktree';
 import { useWorktreeStatusSnapshot } from '../../../hooks/useWorktreeStatuses';
@@ -15,6 +16,7 @@ import { useMountRows } from '../../../../../shared/hooks/useMountRows';
 type Params = {
   readonly sessionId: SessionId;
   readonly isEnabled: boolean;
+  readonly rebaseCardMountIds: ReadonlySet<string>;
 };
 
 type MountParams = {
@@ -37,9 +39,15 @@ export type OverviewNoticesView = {
   readonly notices: ReadonlyArray<OverviewNotice>;
 };
 
+const SEPARATOR = ' ';
+
 const NO_ROWS: ReadonlyArray<MountRowView> = [];
 
-export const useOverviewNotices = ({ sessionId, isEnabled }: Params): OverviewNoticesView => {
+export const useOverviewNotices = ({
+  sessionId,
+  isEnabled,
+  rebaseCardMountIds,
+}: Params): OverviewNoticesView => {
   const groups = useMountRows({ sessionId });
   const lap = useLapProject({ sessionId });
   const projects = useAppStore((state) => state.projects);
@@ -65,6 +73,19 @@ export const useOverviewNotices = ({ sessionId, isEnabled }: Params): OverviewNo
     [worktrees.statuses],
   );
   const foreignByMount = useForeignCommitsByMount({ rows, statusOf });
+  const failedKey = useAppStore((state) =>
+    rows
+      .filter(
+        (row) =>
+          state.actionRuns[mountRunKeyOf({ sessionId, mountId: row.mountId })]?.phase === 'failed',
+      )
+      .map((row) => row.mountId)
+      .join(SEPARATOR),
+  );
+  const failedMountIds = useMemo(
+    (): ReadonlySet<string> => new Set(failedKey === '' ? [] : failedKey.split(SEPARATOR)),
+    [failedKey],
+  );
   const isPublishShown =
     isEnabled &&
     lap.project !== null &&
@@ -80,9 +101,19 @@ export const useOverviewNotices = ({ sessionId, isEnabled }: Params): OverviewNo
         statusOf,
         foreignMountIds,
         dismissedKeys,
+        rebaseCardMountIds,
+        failedMountIds,
         isPublishShown,
       }),
-    [dismissedKeys, foreignMountIds, isPublishShown, rows, statusOf],
+    [
+      dismissedKeys,
+      failedMountIds,
+      foreignMountIds,
+      isPublishShown,
+      rebaseCardMountIds,
+      rows,
+      statusOf,
+    ],
   );
   const foreignOf = useCallback(
     ({ mountId }: MountParams) => foreignByMount.get(mountId) ?? null,
