@@ -20,7 +20,7 @@ type Props = {
 
 const RESET_KEY = 'reset-weights';
 
-const HINT = 'Move a model to change its weight, or switch it off.';
+const HINT = 'Off hides a model in every workspace.';
 
 export const WeightsBand = ({ workspaceId }: Props) => {
   const [chosen, setChosen] = useState<ReadonlyArray<ProviderId>>([]);

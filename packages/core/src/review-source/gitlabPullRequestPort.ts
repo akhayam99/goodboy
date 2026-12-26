@@ -20,6 +20,7 @@ import {
   isPullRequestPortError,
   requirePullRequestCapability,
   type PullRequestPort,
+  type RequestTargets,
 } from './pullRequestPort';
 import { HOST_CAPABILITIES } from './hostCapabilities';
 import { REVIEW_SOURCE_CAPABILITIES, type ReviewSourceCapabilities } from './types';
@@ -96,6 +97,7 @@ export type GitlabPullRequestTransport = Readonly<{
     readonly title?: string;
     readonly description?: string;
     readonly reviewerIds?: ReadonlyArray<number>;
+    readonly targetBranch?: string;
   }) => Promise<void>;
   setState: (params: { readonly stateEvent: GitlabMergeStateEvent }) => Promise<void>;
   merge: (params: {
@@ -104,6 +106,7 @@ export type GitlabPullRequestTransport = Readonly<{
   }) => Promise<void>;
   cancelAutoMerge: () => Promise<void>;
   projectMergeSettings: () => Promise<GitlabMergeSettingsPayload>;
+  listBranches: () => Promise<RequestTargets>;
   searchUsers: (params: { readonly query: string }) => Promise<ReadonlyArray<GitlabPersonPayload>>;
 }>;
 
@@ -467,6 +470,14 @@ export const gitlabPullRequestPort = ({
       await write(() =>
         transport.updateMergeRequest({ reviewerIds: [...new Set([...current, ...added])] }),
       );
+    },
+    listTargets: async () => {
+      requirePullRequestCapability({ capabilities, capability: 'canChangeTarget' });
+      return write(() => transport.listBranches());
+    },
+    changeTarget: async ({ target }) => {
+      requirePullRequestCapability({ capabilities, capability: 'canChangeTarget' });
+      await write(() => transport.updateMergeRequest({ targetBranch: target }));
     },
     setDraft: async ({ isDraft }) => {
       requirePullRequestCapability({ capabilities, capability: 'canSetDraft' });

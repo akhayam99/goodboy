@@ -1,4 +1,7 @@
+import type { SessionAccess } from '../contract/vocabulary';
 import { MAX_RAISED_LIMIT_USD } from './actionLimits';
+
+export const DEFAULT_START_ACCESS = 'askFirst' satisfies SessionAccess;
 
 const PRESET_USD = [5, 10, 25] as const;
 

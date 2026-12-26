@@ -303,7 +303,8 @@ stays on the right click menu, which is not bound.
   Agent transcript).
 - A session, an agent and a port have one list per kind, with no `only` filter:
   a verb that does not belong takes `placement: 'palette'` on its definition. The
-  run and branch menus list their rows (`branchMenuRowsOf`).
+  run menu lists its rows. The branch menu is fixed at seven (`BRANCH_MENU`,
+  [branch-page.md](branch-page.md#the--menu)).
 - Hover row menus list theirs per state. The rail branch row (`onlyOf`,
   `mountRowMenuOf`): open is Open pull request, Open, Copy and Close branch; merged is Open pull request, Open, Copy and Delete local branch; closed is
   Reopen, Copy and Unmount. The commit row (`HISTORY_ROW_MENU_IDS`; Move up, Move

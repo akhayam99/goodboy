@@ -3,6 +3,10 @@ import { ArrowUp } from '@goodboy/ui/icons';
 import { Button, ConfirmPopover, ICON_SIZE, Listbox } from '@goodboy/ui';
 import type { MountId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import {
+  resolveMountBaseBranch,
+  selectMountById,
+} from '../../../../store/slices/project-mounts/selectors';
 import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { BRANCH_PICKER_MAX_WIDTH, branchPickerOption } from '../../../worktree/branchPicker';
@@ -29,8 +33,15 @@ export const RebaseOntoRow = ({ sessionId, mountId, repoPath, ownBranch, onDone 
   const reportError = useAppStore((state) => state.reportError);
   const rebaseBranch = useAppStore((state) => state.rebaseBranch);
   const pending = usePendingAction({ sessionId });
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [branches, setBranches] = useState<ReadonlyArray<string>>([]);
+  const baseBranch = useAppStore((state) =>
+    resolveMountBaseBranch({
+      mount: selectMountById({ state, sessionId, mountId }),
+      projects: state.projects,
+    }),
+  );
+  const chosen = picked ?? branches.find((name) => name === baseBranch) ?? null;
   const [busyReason, setBusyReason] = useState<string | null>(null);
 
   useEffect(() => {
@@ -96,7 +107,7 @@ export const RebaseOntoRow = ({ sessionId, mountId, repoPath, ownBranch, onDone 
         searchPlaceholder="Search branches"
         value={chosen ?? ''}
         options={branches.map((name) => branchPickerOption({ name }))}
-        onChange={setChosen}
+        onChange={setPicked}
         valueLabel={<span>{chosen ?? PICK_LABEL}</span>}
       />
       {chosen === null ? null : (

@@ -2,6 +2,7 @@ import { getWorkspaceValue, type WorkspaceValueKey } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { SetFn } from './types';
+import { workspaceValueReads } from './workspaceValueReads';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -14,7 +15,11 @@ type Deps = {
 
 export const loadWorkspaceValue = ({ set }: Deps) => {
   return async ({ workspaceId, key }: Params): Promise<string | null> => {
+    const claim = workspaceValueReads.claim({ key: `${workspaceId}:${key}` });
     const value = await getWorkspaceValue({ db: tauriDatabase, workspaceId, key });
+    if (!claim.isCurrent()) {
+      return value;
+    }
     set((state) => {
       const held = state.workspaceValues[workspaceId] ?? {};
       if (value === null) {

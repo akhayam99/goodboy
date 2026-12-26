@@ -106,7 +106,7 @@ export const AGENT_COSTS_GUIDE = {
           id: 'pause-runs',
           title: 'Pause runs or Warn only',
           paragraphs: [
-            'Pause runs stops the run at the limit and offers Raise limit. Warn only keeps it going and tells you. The smallest limit wins: a session limit below the Lead limit lowers it, and the chip says which one applies.',
+            'A run pauses at its limit and offers Raise limit. On the limit of a session you choose: Pause runs, or Warn only, which keeps going and tells you. The smallest limit wins: a session limit below the Lead limit lowers it, and the chip says which one applies.',
           ],
           links: [{ label: 'Lead', href: `${SITE.doc('agents')}#lead` }],
         },
@@ -161,7 +161,7 @@ export const AGENT_COSTS_GUIDE = {
       {
         question: 'What happens when a run reaches its limit?',
         answer:
-          'With Pause runs the run stops and offers Raise limit. With Warn only the run keeps going and you get a warning.',
+          'It pauses and offers Raise limit. A session limit can also only warn you: the work keeps going and you get a warning.',
       },
       {
         question: 'Does Goodboy bill me for the agents?',

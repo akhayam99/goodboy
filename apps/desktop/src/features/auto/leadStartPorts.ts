@@ -1,5 +1,11 @@
 import type { AutoLevel } from '@goodboy/core/auto';
-import type { ContextSlot, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
+import type {
+  ClaudePermissionMode,
+  ContextSlot,
+  ProjectId,
+  SessionId,
+  WorkspaceId,
+} from '@goodboy/types';
 
 type SessionParams = {
   readonly sessionId: SessionId;
@@ -19,6 +25,7 @@ type CreateParams = {
 
 export type LeadCarry = Readonly<{
   level: AutoLevel | null;
+  mode: ClaudePermissionMode | null;
   limitUsd: number | null;
   guidance: string | null;
 }>;

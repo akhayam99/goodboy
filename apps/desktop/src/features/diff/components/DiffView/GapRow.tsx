@@ -34,7 +34,13 @@ export const GapRow = ({
   };
   const isShort = gap.count !== null && gap.count <= gap.revealCount;
   return (
-    <div role="row" aria-rowindex={rowIndex} data-slot="diff-gap" className="flex h-7 bg-subtle">
+    <div
+      role="row"
+      aria-rowindex={rowIndex}
+      data-slot="diff-gap"
+      data-find-skip=""
+      className="flex h-7 bg-subtle"
+    >
       <div
         role="gridcell"
         className="flex min-w-0 flex-1 items-center justify-center gap-2 px-3 text-meta text-faint-foreground"

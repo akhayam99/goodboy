@@ -8,7 +8,7 @@ describe('toolStateOf', () => {
       toolStateOf({
         isConnected: true,
         hasKey: true,
-        keyCheck: { isPresent: false, checkedAt: 1 },
+        keyCheck: { status: 'missing', checkedAt: 1 },
       }).tone,
     ).toBe('danger');
   });

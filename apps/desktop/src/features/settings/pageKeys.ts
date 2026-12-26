@@ -5,7 +5,6 @@ export type WorkspaceSettingField =
   | 'branchPrefix'
   | 'branchTemplate'
   | 'attribution'
-  | 'parallelAgents'
   | 'verbosity'
   | 'afterMerge'
   | 'replyVoice'
@@ -23,7 +22,6 @@ export type WorkspaceSettingField =
   | 'workflowRules';
 
 export const FIELD_PAGE: Readonly<Record<WorkspaceSettingField, PlanPage>> = {
-  parallelAgents: 'general',
   verbosity: 'general',
   branchPrefix: 'branches',
   branchTemplate: 'branches',
@@ -46,13 +44,14 @@ export const FIELD_PAGE: Readonly<Record<WorkspaceSettingField, PlanPage>> = {
 
 type OverrideOwner =
   | { readonly kind: 'field'; readonly field: WorkspaceSettingField }
-  | { readonly kind: 'providers' };
+  | { readonly kind: 'providers' }
+  | { readonly kind: 'retired' };
 
 const OVERRIDE_OWNER: Readonly<Record<keyof OverrideSettings, OverrideOwner>> = {
   defaultBranchPrefix: { kind: 'field', field: 'branchPrefix' },
   defaultBranchTemplate: { kind: 'field', field: 'branchTemplate' },
   attributionFooter: { kind: 'field', field: 'attribution' },
-  parallelAgents: { kind: 'field', field: 'parallelAgents' },
+  parallelAgents: { kind: 'retired' },
   defaultVerbosity: { kind: 'field', field: 'verbosity' },
   afterMerge: { kind: 'field', field: 'afterMerge' },
   replyVoice: { kind: 'field', field: 'replyVoice' },

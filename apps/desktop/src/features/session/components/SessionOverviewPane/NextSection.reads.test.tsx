@@ -47,6 +47,7 @@ const view = ({ isReading, failedMountIds = NO_FAILED, onRetryRead = vi.fn() }: 
       hold={{
         isHeld: false,
         handlers: {
+          ref: () => undefined,
           onPointerEnter: () => undefined,
           onPointerLeave: () => undefined,
           onPointerDown: () => undefined,

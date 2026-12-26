@@ -10,6 +10,7 @@ type Params = {
     | 'auto.level'
     | 'auto.levelNotice'
     | 'overrides'
+    | 'permissionDefault'
     | 'home.layout'
     | 'session.language'
     | 'calendar.span'

@@ -9,6 +9,7 @@ export {
   type ModeSupport,
   type ModeSupportLevel,
 } from './modeSupport';
+export { stricterModeOf } from './stricterModeOf';
 export {
   actionNounOf,
   commandPrefix,

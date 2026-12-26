@@ -534,7 +534,10 @@ export const createHintEngine = ({
     const isActivation =
       event.type === 'click' ||
       (event instanceof KeyboardEvent && (event.key === 'Enter' || event.key === ' '));
-    if (isActivation && target instanceof Element && active.isBlocked?.({ target }) === true) {
+    if (!isActivation) {
+      return;
+    }
+    if (target instanceof Element && active.isBlocked?.({ target }) === true) {
       event.preventDefault();
       event.stopImmediatePropagation();
       onReport({ report: { ...envelope(), type: 'blocked', hintId: active.id } });

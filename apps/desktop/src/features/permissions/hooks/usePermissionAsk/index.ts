@@ -5,6 +5,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
 import { onceRefusalOf } from '../../../../store/slices/permissions/onceRefusalOf';
+import { shownToolModeOf } from '../../../../store/slices/permissions/shownToolModeOf';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
@@ -68,6 +69,9 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
   }, [isDocked]);
   const session = useAppStore((state) =>
     sessionId === null ? null : (sessionById(state.sessions, sessionId) ?? null),
+  );
+  const toolMode = useAppStore((state) =>
+    sessionId === null ? null : shownToolModeOf({ state, sessionId }),
   );
   const askerNoun = useAskerNoun({ sessionId, agentId });
   const workspaceName = useAppStore(
@@ -133,7 +137,7 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     allowRefusal,
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
-    modeLabel: session === null ? null : modeCopyOf({ mode: session.permissionMode }).label,
+    modeLabel: toolMode === null ? null : modeCopyOf({ mode: toolMode }).label,
     ruleLabel: rule.label,
     sessionLabel: rule.sessionLabel,
     alwaysAllowLabel: isFilePathTool({ toolName }) ? place : rule.label,

@@ -414,6 +414,20 @@ describe('the reviewers', () => {
     await waitFor(() => expect(within(reviewers).queryByRole('alert')).toBeNull());
   });
 
+  it('asks the person who wanted changes again from their row, and keeps Retry on a refusal', async () => {
+    stubs.requestReview.mockRejectedValueOnce(new Error('Resource not accessible by integration'));
+    await show();
+
+    expect(screen.queryByRole('button', { name: 'Ask priya-n again' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ask omar-t again' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Resource not accessible by integration');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(stubs.requestReview).toHaveBeenCalledTimes(2));
+    expect(stubs.requestReview.mock.calls[1]?.[2]).toEqual(['omar-t']);
+  });
+
   it('leaves out the people already in the list', async () => {
     await show();
 

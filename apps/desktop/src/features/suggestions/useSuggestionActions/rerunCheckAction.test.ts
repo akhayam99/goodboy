@@ -8,6 +8,7 @@ const { rerunFailedJobs } = vi.hoisted(() => ({
 
 vi.mock('../../integrations/github/rerunFailedJobs', () => ({ rerunFailedJobs }));
 
+import { checkReruns } from '../../integrations/github/checkReruns';
 import { rerunNotes } from '../../integrations/github/rerunNotes';
 import { rerunCheckAction } from './rerunCheckAction';
 
@@ -25,6 +26,7 @@ const projectId = brandId<ProjectId>({ value: 'project-ledger-core' });
 describe('rerunCheckAction', () => {
   beforeEach(() => {
     rerunNotes.reset();
+    checkReruns.reset();
     rerunFailedJobs.mockClear();
     rerunFailedJobs.mockResolvedValue(undefined);
   });
@@ -64,5 +66,25 @@ describe('rerunCheckAction', () => {
     expect(rerunNotes.snapshot()).toBe('');
     await action?.run();
     expect(rerunNotes.snapshot()).toBe('mount-ledger-core');
+  });
+
+  it('marks every failed row of that run, and a press on one of them asks nothing more', async () => {
+    const jobAt = (id: number, repo = 'ledger-core') =>
+      `https://github.com/acme/${repo}/actions/runs/9001/job/${id}`;
+    const checks = [42, 45].map((id) => ({
+      name: `job-${id}`,
+      conclusion: 'failure' as const,
+      detailsUrl: jobAt(id),
+      durationMs: null,
+    }));
+    const action = rerunCheckAction({ payload, workspaceId, projectId, checks });
+
+    await action?.run();
+    await action?.run();
+
+    expect(rerunFailedJobs).toHaveBeenCalledTimes(1);
+    expect(checkReruns.phaseOf({ url: jobAt(45) })).toBe('asked');
+    expect(checkReruns.phaseOf({ url: jobAt(45, 'notify-relay') })).toBe('idle');
+    expect(checkReruns.phaseOf({ url: jobAt(99) })).toBe('idle');
   });
 });

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { parseUnifiedDiff } from '@goodboy/core/github';
 import type { DiffComment } from '@goodboy/types';
-import { fileSignature, writeReviewedMap } from '../../../../../features/diff/lib/reviewedFiles';
+import { markFilesViewed } from '../markFilesViewed';
 import { useAppStore } from '../../../../../store';
 import { ShellFrame } from '../shellChrome';
 import { BRAND_PEOPLE } from './canon';
@@ -43,13 +42,13 @@ const NOTES: ReadonlyArray<DiffComment> = [
   },
 ];
 
-const markViewed = (): void => {
-  const file = parseUnifiedDiff(CTX_PATCH).find((entry) => entry.path === POST_CREDIT_PATH);
-  if (file === undefined) {
-    return;
-  }
-  writeReviewedMap(CTX_SESSION_ID, { kind: 'branch' }, { [file.path]: fileSignature(file) });
-};
+const markViewed = (): void =>
+  markFilesViewed({
+    sessionId: CTX_SESSION_ID,
+    mountId: null,
+    patch: CTX_PATCH,
+    paths: [POST_CREDIT_PATH],
+  });
 
 type Props = {
   readonly manyFiles?: boolean;

@@ -155,10 +155,13 @@ describe('BitbucketFormBody', () => {
     });
   });
 
-  it('keeps the cloud-only note behind a quiet disclosure and names the edition', () => {
+  it('says which kind of token to make and what it needs, behind a quiet disclosure', () => {
     render(<BitbucketFormBody workspaceId={WS_ID} />);
-    fireEvent.click(screen.getByRole('button', { name: /bitbucket cloud only/i }));
-    expect(screen.getByText(/app password works too/i)).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: /which token/i }));
+    screen.getByText(/Create API token with scopes/);
+    screen.getByText(/write for pull request/);
+    screen.getByText(/Bitbucket Cloud only/);
+    expect(screen.queryByText(/app password/i)).toBeNull();
     expect(screen.queryByText(/never leaves this machine/i)).toBeNull();
   });
 });

@@ -61,6 +61,11 @@ describe('nextUnviewedPath', () => {
     expect(nextUnviewedPath({ files, from: 'a', stateOf: stale, wrap: true })).toBe('b');
   });
 
+  it('passes a file whose mark is still being checked', () => {
+    const checking = (file: FileDiff): ViewedState => (file.path === 'b' ? 'checking' : 'none');
+    expect(nextUnviewedPath({ files, from: 'a', stateOf: checking, wrap: true })).toBe('c');
+  });
+
   it('wraps to the top only when asked', () => {
     const viewed = stateOf(['b', 'c', 'd']);
     expect(

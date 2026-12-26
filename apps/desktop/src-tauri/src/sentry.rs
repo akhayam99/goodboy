@@ -3,6 +3,7 @@ use tauri::State;
 use thiserror::Error;
 
 use crate::integration_credentials::{self, IntegrationCredentialError};
+use crate::integrations::failure::{self, HostFailure, HostFailureKind};
 use crate::integrations::http::{self, send_retrying, TransportFailure};
 use crate::secrets;
 use crate::util::percent_encode;
@@ -30,8 +31,8 @@ integration_credentials::token_cache!(SentryTokenCache);
 
 #[derive(Debug, Error)]
 pub enum SentryError {
-    #[error("http error: {0}")]
-    Http(String),
+    #[error("http error: {message}")]
+    Http { status: u16, message: String },
     #[error("request timed out: {0}")]
     Timeout(String),
     #[error("invalid response shape: {0}")]
@@ -45,9 +46,27 @@ pub enum SentryError {
 }
 
 impl SentryError {
+    fn failure(&self) -> Option<HostFailure> {
+        match self {
+            SentryError::Http { status, message } => {
+                Some(failure::failure_of_status(*status, None, message))
+            }
+            SentryError::Timeout(message) => {
+                Some(HostFailure::of_kind(HostFailureKind::Timeout, message))
+            }
+            SentryError::NoToken(_) => Some(HostFailure::of_kind(
+                HostFailureKind::BadCredentials,
+                &self.to_string(),
+            )),
+            SentryError::InvalidShape(_) | SentryError::Credential(_) | SentryError::Secret(_) => {
+                None
+            }
+        }
+    }
+
     fn kind(&self) -> &'static str {
         match self {
-            SentryError::Http(_) => "http",
+            SentryError::Http { .. } => "http",
             SentryError::Timeout(_) => "timeout",
             SentryError::InvalidShape(_) => "shape",
             SentryError::NoToken(_) => "no_token",
@@ -57,13 +76,20 @@ impl SentryError {
     }
 }
 
-crate::util::impl_error_serialize!(SentryError);
+crate::util::impl_error_serialize!(SentryError, failure);
+
+fn refused(status: reqwest::StatusCode, body: String) -> SentryError {
+    SentryError::Http {
+        status: status.as_u16(),
+        message: format!("status {status}: {body}"),
+    }
+}
 
 impl From<reqwest::Error> for SentryError {
     fn from(e: reqwest::Error) -> Self {
         match TransportFailure::from(&e) {
             TransportFailure::Timeout(message) => SentryError::Timeout(message),
-            TransportFailure::Network(message) => SentryError::Http(message),
+            TransportFailure::Network(message) => SentryError::Http { status: 0, message },
         }
     }
 }
@@ -321,7 +347,7 @@ pub async fn sentry_validate_connection(
     let status = res.status();
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
-        return Err(SentryError::Http(format!("status {}: {}", status, body)));
+        return Err(refused(status, body));
     }
     Ok(res.json().await?)
 }
@@ -371,7 +397,7 @@ async fn get_all_pages<T: serde::de::DeserializeOwned>(
         let status = res.status();
         if !status.is_success() {
             let body = res.text().await.unwrap_or_default();
-            return Err(SentryError::Http(format!("status {}: {}", status, body)));
+            return Err(refused(status, body));
         }
         let next = res
             .headers()
@@ -519,7 +545,7 @@ pub async fn sentry_fetch_issues(
     let status = res.status();
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
-        return Err(SentryError::Http(format!("status {}: {}", status, body)));
+        return Err(refused(status, body));
     }
     let next_cursor = res
         .headers()
@@ -560,7 +586,7 @@ pub async fn sentry_resolve_short_id(
     let status = res.status();
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
-        return Err(SentryError::Http(format!("status {}: {}", status, body)));
+        return Err(refused(status, body));
     }
     let body = res.text().await?;
     let resolved: SentryShortIdResolution = serde_json::from_str(&body)?;
@@ -580,7 +606,7 @@ pub async fn sentry_fetch_issue(
     let status = res.status();
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
-        return Err(SentryError::Http(format!("status {}: {}", status, body)));
+        return Err(refused(status, body));
     }
     let body = res.text().await?;
     let issue: SentryIssue = serde_json::from_str(&body)?;
@@ -600,7 +626,7 @@ pub async fn sentry_fetch_issue_detail(
     let status = res.status();
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
-        return Err(SentryError::Http(format!("status {}: {}", status, body)));
+        return Err(refused(status, body));
     }
     let event: serde_json::Value = res.json().await?;
     let title = event
@@ -626,6 +652,36 @@ mod wire_shape;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_status_reads_as_one_failure_kind_on_the_wire() {
+        for (status, kind) in [
+            (401u16, "bad_credentials"),
+            (403, "denied"),
+            (404, "not_found"),
+            (429, "rate_limited"),
+            (502, "failed"),
+        ] {
+            let error = refused(
+                reqwest::StatusCode::from_u16(status).unwrap(),
+                "body".into(),
+            );
+            let wire = serde_json::to_value(&error).unwrap();
+            assert_eq!(wire["failureKind"], kind, "status {status}");
+            assert!(wire["message"]
+                .as_str()
+                .unwrap()
+                .starts_with(&format!("http error: status {status}")));
+        }
+        let offline = SentryError::Http {
+            status: 0,
+            message: "offline".into(),
+        };
+        assert_eq!(
+            serde_json::to_value(offline).unwrap()["failureKind"],
+            "network"
+        );
+    }
 
     const CODE_MAPPINGS_FIXTURE: &str = r#"[{"id":"12","projectId":"4501","projectSlug":"payments-api","repoId":"77","repoName":"northwind/ledger-core","integrationId":"5","provider":{"key":"github","slug":"github","name":"GitHub"},"stackRoot":"services/payments","sourceRoot":"services/payments","defaultBranch":"main"},{"id":"13","projectSlug":"storefront-web","repoName":"northwind/storefront-web","stackRoot":"","sourceRoot":""}]"#;
     const ISSUE_WITH_PROJECT: &str = r#"{"id":"91","shortId":"PAYMENTS-API-3","title":"KeyError: amount","project":{"id":"4501","name":"payments-api","slug":"payments-api","platform":"python"}}"#;

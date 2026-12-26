@@ -8,6 +8,8 @@ import type {
 import { fetchMergeQueuePlacements } from '../github/merge-queue';
 import { classifyGhFailure } from '../github/classifyGhFailure';
 import { isGhStaleHead } from '../github/isGhStaleHead';
+import { listRepoBranches } from '../github/listRepoBranches';
+import { retargetPullRequest } from '../github/pullRequestBase';
 import { fetchPrReadStates, type PrReadStates } from '../github/details';
 import type { GhResult, GhRunOptions, GhRunner } from '../github/gh';
 import { GhCliError, GhJsonParseError, runJson } from '../github/gh';
@@ -31,6 +33,14 @@ type Params = Readonly<{
   prUrl: string | null;
   options?: GhRunOptions;
   capabilities?: ReviewSourceCapabilities;
+}>;
+
+type RepositoryParams = Readonly<{
+  repoSlug: string;
+}>;
+
+type RepositoryTask<T> = Readonly<{
+  task: (params: RepositoryParams) => Promise<T>;
 }>;
 
 const VIEW_FIELDS = [
@@ -285,6 +295,21 @@ export const githubPullRequestPort = ({
     }
   };
 
+  const onRepository = async <T>({ task }: RepositoryTask<T>): Promise<T> => {
+    requirePullRequestCapability({ capabilities, capability: 'canChangeTarget' });
+    if (slug === '') {
+      throw portError({ stderr: '', fallback: 'This pull request has no repository to write to' });
+    }
+    try {
+      return await task({ repoSlug: slug });
+    } catch (error) {
+      throw portError({
+        stderr: error instanceof GhCliError ? error.stderr : messageOf({ error }),
+        fallback: messageOf({ error }),
+      });
+    }
+  };
+
   return {
     nouns: PULL_REQUEST_NOUNS.github,
     read: async () => {
@@ -387,6 +412,16 @@ export const githubPullRequestPort = ({
       }
       await write({
         args: ['pr', 'edit', number, '--add-reviewer', clean.join(',')],
+      });
+    },
+    listTargets: () =>
+      onRepository({
+        task: ({ repoSlug }) => listRepoBranches({ runner, repoSlug, opts: options }),
+      }),
+    changeTarget: async ({ target }) => {
+      await onRepository({
+        task: ({ repoSlug }) =>
+          retargetPullRequest({ runner, repoSlug, prNumber, base: target, opts: options }),
       });
     },
     setDraft: async ({ isDraft }) => {

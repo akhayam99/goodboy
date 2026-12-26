@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DiffHunk, FileDiff } from '@goodboy/types';
 import { worktreeDiffBody } from '../../../worktree/worktreeDiffBody';
-import type { DiffBodies, DiffBodyState, DiffBodyTarget } from '../../components/DiffView/types';
+import type {
+  DiffBodies,
+  DiffBodyState,
+  DiffBodyTarget,
+  DiffPatchRead,
+} from '../../components/DiffView/types';
+import { fileContentsOf, type FileContentOf } from '../../lib/fileContentsOf';
 import { changedPathsOf } from '../../lib/changedPathsOf';
 import { parseDiffAsync } from '../../lib/parseDiffAsync';
 
@@ -12,10 +18,15 @@ type Params = {
   readonly baseBranch: string | null;
   readonly sourceKey: string;
   readonly patch: string;
+  readonly patchRead: DiffPatchRead;
 };
 
 type Body =
-  | { readonly kind: 'loaded'; readonly hunks: ReadonlyArray<DiffHunk> }
+  | {
+      readonly kind: 'loaded';
+      readonly hunks: ReadonlyArray<DiffHunk>;
+      readonly content: string | null;
+    }
   | { readonly kind: 'failed' };
 
 type Merged = {
@@ -27,6 +38,7 @@ type Merged = {
 export type DiffBodiesState = {
   readonly files: ReadonlyArray<FileDiff>;
   readonly bodies: DiffBodies | null;
+  readonly contentOf: FileContentOf;
 };
 
 const NOTHING_LOADED: ReadonlyMap<string, Body> = new Map();
@@ -38,6 +50,7 @@ export const useDiffBodies = ({
   baseBranch,
   sourceKey,
   patch,
+  patchRead,
 }: Params): DiffBodiesState => {
   const [bodyMap, setBodyMap] = useState<ReadonlyMap<string, Body>>(NOTHING_LOADED);
   const generationRef = useRef(0);
@@ -95,14 +108,18 @@ export const useDiffBodies = ({
       requestedRef.current.add(path);
       const stamp = generationRef.current;
       worktreeDiffBody({ worktreePath, baseBranch, path, oldPath: entry.oldPath ?? null })
-        .then((raw) => parseDiffAsync({ raw }))
-        .then((parsed) => {
+        .then(async (raw) => ({ raw, parsed: await parseDiffAsync({ raw }) }))
+        .then(({ raw, parsed }) => {
           if (generationRef.current !== stamp) {
             return;
           }
           const parsedFile = parsed.find((file) => file.path === path) ?? parsed[0];
           setBodyMap((previous) =>
-            new Map(previous).set(path, { kind: 'loaded', hunks: parsedFile?.hunks ?? [] }),
+            new Map(previous).set(path, {
+              kind: 'loaded',
+              hunks: parsedFile?.hunks ?? [],
+              content: fileContentsOf({ patch: raw })({ path }),
+            }),
           );
         })
         .catch(() => {
@@ -150,8 +167,22 @@ export const useDiffBodies = ({
       const body = bodyMap.get(path);
       return body === undefined ? 'pending' : body.kind;
     };
-    return { stateOf, request, retry };
-  }, [binaryPaths, bodyMap, isLazy, request, retry]);
+    return {
+      wholePatch: patchRead === 'read' ? patch : null,
+      patchRead,
+      stateOf,
+      request,
+      retry,
+    };
+  }, [binaryPaths, bodyMap, isLazy, patchRead, patch, request, retry]);
+
+  const contentOf = useCallback<FileContentOf>(
+    ({ path }) => {
+      const body = bodyMap.get(path);
+      return body?.kind === 'loaded' ? body.content : null;
+    },
+    [bodyMap],
+  );
 
   const files = useMemo(() => {
     if (!isLazy) {
@@ -172,5 +203,5 @@ export const useDiffBodies = ({
     });
   }, [baseFiles, bodyMap, isLazy]);
 
-  return { files, bodies };
+  return { files, bodies, contentOf };
 };

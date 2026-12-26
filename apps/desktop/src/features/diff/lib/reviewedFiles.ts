@@ -1,10 +1,16 @@
 import { ownValue } from '@goodboy/core/own-value';
-import type { DiffView, FileDiff, MountId, SessionId } from '@goodboy/types';
+import type { DiffView, MountId, SessionId } from '@goodboy/types';
 import { STORAGE_PREFIXES, persistedPref } from '../../../shared/lib/storage-keys';
 
-export type ViewedState = 'none' | 'viewed' | 'stale';
+export type ViewedState = 'none' | 'viewed' | 'stale' | 'checking' | 'unread';
 
-export type ReviewedMap = Readonly<Record<string, string>>;
+type ReviewedMark = {
+  readonly content: string;
+};
+
+type CountsOnlyMark = string;
+
+export type ReviewedMap = Readonly<Record<string, ReviewedMark | CountsOnlyMark>>;
 
 const viewKeyOf = (view: DiffView): string => {
   if (view.kind === 'commit') {
@@ -16,29 +22,25 @@ const viewKeyOf = (view: DiffView): string => {
   return 'branch';
 };
 
-export const fileSignature = (file: FileDiff): string =>
-  `${file.status}:${file.additions}:${file.deletions}`;
-
-type HunkSignatureParams = {
-  readonly file: FileDiff;
+type TargetParams = {
+  readonly sessionId: SessionId | null;
+  readonly view: DiffView;
+  readonly mountId: MountId | null;
 };
 
-const hunkSignature = ({ file }: HunkSignatureParams): string =>
-  `${fileSignature(file)}:${file.hunks.length}:${file.hunks.map((hunk) => hunk.header).join('§')}`;
-
-const unmountedKey = (sessionId: SessionId | null, view: DiffView): string | null =>
-  sessionId ? `${STORAGE_PREFIXES.diffReviewed}${sessionId}:${viewKeyOf(view)}` : null;
-
-const storageKey = (
-  sessionId: SessionId | null,
-  view: DiffView,
-  mountId: MountId | null,
-): string | null =>
-  sessionId && mountId
-    ? `${STORAGE_PREFIXES.diffReviewed}${sessionId}:${mountId}:${viewKeyOf(view)}`
-    : unmountedKey(sessionId, view);
+export const reviewedKeyOf = ({ sessionId, view, mountId }: TargetParams): string | null => {
+  if (sessionId === null) {
+    return null;
+  }
+  const owner = mountId === null ? sessionId : `${sessionId}:${mountId}`;
+  return `${STORAGE_PREFIXES.diffReviewed}${owner}:${viewKeyOf(view)}`;
+};
 
 const NOTHING_REVIEWED: ReviewedMap = {};
+
+type KeyParams = {
+  readonly key: string | null;
+};
 
 const reviewedPref = ({ key }: { readonly key: string }) =>
   persistedPref<ReviewedMap>({
@@ -50,37 +52,41 @@ const reviewedPref = ({ key }: { readonly key: string }) =>
     },
   });
 
-export const readReviewedMap = (
-  sessionId: SessionId | null,
-  view: DiffView,
-  mountId: MountId | null = null,
-): ReviewedMap => {
-  const key = storageKey(sessionId, view, mountId);
-  if (key === null) {
-    return NOTHING_REVIEWED;
-  }
-  return reviewedPref({ key }).read();
+export const readReviewedMap = ({ key }: KeyParams): ReviewedMap =>
+  key === null ? NOTHING_REVIEWED : reviewedPref({ key }).read();
+
+type SaveParams = {
+  readonly key: string | null;
+  readonly current: ReviewedMap;
+  readonly contents: ReadonlyMap<string, string | null>;
 };
 
-export const writeReviewedMap = (
-  sessionId: SessionId | null,
-  view: DiffView,
-  map: ReviewedMap,
-  mountId: MountId | null = null,
-): void => {
-  const key = storageKey(sessionId, view, mountId);
-  if (key === null) {
-    return;
+export const saveReviewedContents = ({ key, current, contents }: SaveParams): ReviewedMap => {
+  const before = key === null ? current : readReviewedMap({ key });
+  const kept = Object.entries(before).filter(([path]) => !contents.has(path));
+  const added = [...contents].flatMap(([path, content]) =>
+    content === null ? [] : [[path, { content }] as const],
+  );
+  const next: ReviewedMap = Object.fromEntries([...kept, ...added]);
+  if (key !== null) {
+    reviewedPref({ key }).write(next);
   }
-  reviewedPref({ key }).write(map);
+  return next;
 };
 
-export const viewedStateOf = (file: FileDiff, map: ReviewedMap): ViewedState => {
-  const saved = ownValue({ table: map, key: file.path });
-  if (!saved) {
+type StateParams = {
+  readonly path: string;
+  readonly map: ReviewedMap;
+  readonly content: string | null;
+};
+
+export const viewedStateOf = ({ path, map, content }: StateParams): ViewedState => {
+  const saved = ownValue({ table: map, key: path });
+  if (saved === undefined || typeof saved === 'string') {
     return 'none';
   }
-  const isSame = saved === fileSignature(file);
-  const isSameAsBefore = file.hunks.length > 0 && saved === hunkSignature({ file });
-  return isSame || isSameAsBefore ? 'viewed' : 'stale';
+  if (content === null) {
+    return 'checking';
+  }
+  return saved.content === content ? 'viewed' : 'stale';
 };

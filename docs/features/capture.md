@@ -21,11 +21,11 @@ The kind sits at the right of the field as a small control. Click it or press **
 
 - **Today** holds what is due today and anything overdue, which shows in amber. **Later** holds what is due after today. **No date** holds todos and the reminders that wait for CI, an agent or a call, with the trigger written out, for example "When CI is green on #412".
 - **Notes** and **Done** come last. The page shows the current workspace by name, or **All workspaces**.
-- Tick a line to mark it done. Each line has one menu, on its **⋯** and on a right click: **Snooze 1 hour**, **Snooze to tomorrow 09:00**, **Edit**, **Start a session** and **Delete**. Done, snooze, edit and delete each show **Undo** in the toast.
+- Tick a line to mark it done. Each line has one menu, on its **⋯** and on a right click: **Snooze 1 hour**, **Snooze to tomorrow 09:00**, **Edit**, **Start a session** and **Delete**. Done, snooze, edit and delete each show **Undo** in the toast. On a Friday or a Saturday the morning is **Monday 09:00**.
 
 ### Reminders
 
-A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves into Needs you, on the Board, with the name of its workspace when that isn't the one you are in. Its menu snoozes it for an hour or until tomorrow at 09:00, or marks it done.
+A reminder comes due once, at its time, in any workspace, even when you are looking at another one. It moves into Needs you, on the Board, with the name of its workspace when that isn't the one you are in. Its menu snoozes it for an hour or until the next working morning at 09:00, or marks it done. By voice, "until tomorrow" means tomorrow at 09:00, also on a Friday.
 
 Goodboy also shows one system banner for it, from the main window only, so two windows give one banner. When Goodboy is in front, the banner is a toast that leaves by itself once the reminder is done, deleted, moved or snoozed, in either window. During a call the banner waits and shows when the call ends. A reminder that came due while Goodboy was closed shows in Needs you at the next launch, with no banner. If macOS blocks banners, the reminder still lands in Needs you. A reminder can't fire while Goodboy is closed.
 

@@ -4,7 +4,7 @@ import { autoTreeOfAgent } from '../../../../../auto/autoTreeOfAgent';
 import { LevelSetting } from '../../../../../auto/level/LevelSetting';
 import { ComposerSpend } from '../../../../../auto/spend/ComposerSpend';
 import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
-import { PermissionModePicker } from '../../../../../permissions/components/PermissionModePicker';
+import { SessionModePicker } from '../../../../../permissions/components/SessionModePicker';
 import { ATTACHMENT_ACCEPT } from '../../../../attachment-kinds';
 import { ATTACHMENT_LIMIT } from '../../../../../attachments/pendingAttachment';
 import { ComposerAttachmentCount } from '../../../../../../shared/components/ComposerSurface/ComposerAttachmentCount';
@@ -76,8 +76,13 @@ export const ComposerToolbar = ({
             {autoTree?.kind === 'root' ? (
               <LevelSetting sessionId={session.id} workspaceId={session.workspaceId} />
             ) : null}
-            {autoTree === null ? (
-              <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
+            {autoTree === null || autoTree.kind === 'root' ? (
+              <SessionModePicker
+                session={session}
+                activeProvider={routing.effectiveProvider}
+                hasLead={views.length > 0}
+                isLead={autoTree !== null}
+              />
             ) : null}
             {agentId === null ? null : (
               <ComposerSpend key={agentId} session={session} agentId={agentId} tree={autoTree} />

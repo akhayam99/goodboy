@@ -1,4 +1,3 @@
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useMemo } from 'react';
 import { ErrorStrip, EmptyState, PageColumn, Skeleton } from '@goodboy/ui';
 import type { PrReviewDraft, Session, SessionId } from '@goodboy/types';
@@ -23,6 +22,7 @@ type Props = {
 };
 
 const WRITE_REVIEW_ACTIONS_LABEL = 'Review actions';
+const NO_TARGET = 'No pull request is open to hold it.';
 const NO_DRAFTS: ReadonlyArray<PrReviewDraft> = [];
 
 export const WriteReview = ({ session }: Props) => {
@@ -41,7 +41,6 @@ export const WriteReview = ({ session }: Props) => {
   const addReviewDraft = useAppStore((s) => s.addReviewDraft);
   const updateReviewDraft = useAppStore((s) => s.updateReviewDraft);
   const discardReviewDraft = useAppStore((s) => s.discardReviewDraft);
-  const reportError = useAppStore((s) => s.reportError);
   const askAgent = useAskAgent({ sessionId, preferKind: 'pr-reviewer' });
   const { files, loading, error, refresh } = useReviewDiff({ session, mountId });
   const drafts = useMemo(
@@ -65,12 +64,12 @@ export const WriteReview = ({ session }: Props) => {
       composerLabel: 'Draft',
       allowFileLevel: true,
       fileComposer: FILE_DRAFT_COMPOSER,
-      onSubmit: (filePath, anchor, body) => {
+      onSubmit: async (filePath, anchor, body) => {
         if (reviewTarget === null) {
-          return;
+          throw new Error(NO_TARGET);
         }
         const end = anchor === null ? FILE_LEVEL_LINE : (anchor.endLineNumber ?? anchor.lineNumber);
-        addReviewDraft({
+        await addReviewDraft({
           sessionId,
           target: reviewTarget,
           path: filePath,
@@ -78,14 +77,7 @@ export const WriteReview = ({ session }: Props) => {
           startLine: anchor !== null && end > anchor.lineNumber ? anchor.lineNumber : null,
           side: anchor?.side ?? 'new',
           body,
-        }).catch((err: unknown) =>
-          reportError({
-            recovery: CHECK_STATE,
-            title: "Couldn't save the review comment",
-            error: err,
-            sessionId,
-          }),
-        );
+        });
       },
       onAskAgent: askAgent,
       onEdit: (id, body) => updateReviewDraft(id, body),
@@ -96,7 +88,6 @@ export const WriteReview = ({ session }: Props) => {
       askAgent,
       discardReviewDraft,
       drafts,
-      reportError,
       reviewTarget,
       sessionId,
       updateReviewDraft,

@@ -6,6 +6,7 @@ use tauri::State;
 use thiserror::Error;
 
 use crate::integration_credentials::{self, IntegrationCredentialError};
+use crate::integrations::failure::{self, HostFailure, HostFailureKind};
 use crate::integrations::http::{self, TransportFailure};
 use crate::secrets;
 
@@ -44,9 +45,43 @@ pub enum SlackError {
     Secret(#[from] secrets::SecretError),
 }
 
-crate::util::impl_error_serialize!(SlackError);
+crate::util::impl_error_serialize!(SlackError, failure);
+
+const MISSING_SCOPE: &str = "missing_scope";
 
 impl SlackError {
+    fn failure(&self) -> Option<HostFailure> {
+        match self {
+            SlackError::Http { status, body } => {
+                Some(failure::failure_of_status(*status, None, body))
+            }
+            SlackError::Timeout(message) => {
+                Some(HostFailure::of_kind(HostFailureKind::Timeout, message))
+            }
+            SlackError::Auth(message) if message.contains(MISSING_SCOPE) => {
+                Some(HostFailure::of_kind(HostFailureKind::Denied, message))
+            }
+            SlackError::Auth(message) => Some(HostFailure::of_kind(
+                HostFailureKind::BadCredentials,
+                message,
+            )),
+            SlackError::RateLimited(message) => {
+                Some(HostFailure::of_kind(HostFailureKind::RateLimited, message))
+            }
+            SlackError::NotFound(message) => {
+                Some(HostFailure::of_kind(HostFailureKind::NotFound, message))
+            }
+            SlackError::NoToken(_) => Some(HostFailure::of_kind(
+                HostFailureKind::BadCredentials,
+                &self.to_string(),
+            )),
+            SlackError::Api(_)
+            | SlackError::InvalidShape(_)
+            | SlackError::Credential(_)
+            | SlackError::Secret(_) => None,
+        }
+    }
+
     fn kind(&self) -> &'static str {
         match self {
             SlackError::Http { .. } => "http",
@@ -1157,6 +1192,28 @@ mod tests {
         assert_eq!(SlackError::Api("x".into()).kind(), "api");
         assert_eq!(SlackError::InvalidShape("x".into()).kind(), "shape");
         assert_eq!(SlackError::NoToken("ws".into()).kind(), "no_token");
+    }
+
+    #[test]
+    fn every_failure_names_its_kind_on_the_wire() {
+        for (error, kind) in [
+            (SlackError::Auth("token_revoked".into()), "bad_credentials"),
+            (SlackError::Auth("missing_scope".into()), "denied"),
+            (
+                SlackError::Http {
+                    status: 0,
+                    body: "offline".into(),
+                },
+                "network",
+            ),
+            (SlackError::Timeout("slow".into()), "timeout"),
+            (SlackError::RateLimited("wait".into()), "rate_limited"),
+        ] {
+            let wire = serde_json::to_value(error).unwrap();
+            assert_eq!(wire["failureKind"], kind);
+        }
+        let api = serde_json::to_value(SlackError::Api("fatal_error".into())).unwrap();
+        assert!(api.get("failureKind").is_none());
     }
 
     #[test]

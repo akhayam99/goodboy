@@ -235,7 +235,7 @@ describe('connectionStateOf, a tool', () => {
 
   it('says Connected, quiet, after a good check and for a tool without a key', () => {
     expect(
-      toolState({ isConnected: true, keyCheck: { isPresent: true, checkedAt: NOW } }),
+      toolState({ isConnected: true, keyCheck: { status: 'works', checkedAt: NOW } }),
     ).toMatchObject({ word: 'Connected', tone: null });
     expect(toolState({ isConnected: true, hasKey: false, keyCheck: null })).toMatchObject({
       word: 'Connected',
@@ -245,7 +245,7 @@ describe('connectionStateOf, a tool', () => {
 
   it('says Key missing in red when the keychain lost the key', () => {
     expect(
-      toolState({ isConnected: true, keyCheck: { isPresent: false, checkedAt: NOW } }),
+      toolState({ isConnected: true, keyCheck: { status: 'missing', checkedAt: NOW } }),
     ).toMatchObject({ word: 'Key missing', tone: 'danger', reason: 'Key missing on this Mac' });
   });
 });

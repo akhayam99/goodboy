@@ -24,8 +24,14 @@ explicit act on that pairing. A pairing made before merging had its own switch
 lost it once on load (`Identity::drop_merge_once`, guarded by `permissions_rev`),
 and its row shows a notice until `bridge_dismiss_merge_notice` clears it or the
 merge switch is touched.
-A session the phone starts with the start action runs with the Edits level it
-chose, Read only, Ask first or Edits allowed, never with permissions bypassed.
+A session the phone starts with Read only or Edits allowed never does more than
+that. Read only holds the session and keeps the level you picked, which counts
+once you lift the mode. Edits allowed saves level 2 at most, because on a session
+with a Lead that mode can also come from a level, so it holds nothing by itself.
+Ask first is the value the phone form opens with, and the action doesn't say
+whether a person picked it, so it changes nothing: that session follows the
+default mode and the level of the workspace, and can run with permissions
+bypassed. The form says so under the choice.
 A session started the older way (spawn, create from an issue) runs with
 permissions bypassed, and so does any session a phone may message, so a phone
 that may send or start can end in any command the agent chooses to run. Treat a paired
@@ -184,9 +190,9 @@ Two more actions follow the same five rules, written in
   applied as the run's level). A phone that sends no Stops leaves the level to
   the Mac. The Mac no longer offers Agent · Scout; an older phone that still
   sends it starts a Lead, and a limit or Stops on it is refused as
-  `invalid-request`. The Mac sets the session's permission mode before
-  the first agent starts, so a phone-started session never runs with
-  permissions bypassed. It limits starts to 5 a minute and 10 a day across all
+  `invalid-request`. The Mac holds the session to Read only or Edits allowed
+  before the first agent starts (`holdSessionMode`, `startLevelOf`), and never
+  loosens the mode of the workspace. It limits starts to 5 a minute and 10 a day across all
   phones and a goal to 2,000 characters. Its id holds a counter of starts, so a
   retry with the same id returns the first outcome and the session it made, and
   a start that fails after the session exists deletes it. The outcome carries

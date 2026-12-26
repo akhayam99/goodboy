@@ -72,7 +72,7 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
       }
       if (name === 'u36-p19b-disconnected') {
         await screen.findByText(
-          'Connection lost. Open the record in its provider or reconnect in Settings.',
+          'Connection lost. Open the record in its provider, or reconnect in Accounts.',
         );
         screen.getByRole('button', { name: 'More actions for HBL-142' });
         expect(

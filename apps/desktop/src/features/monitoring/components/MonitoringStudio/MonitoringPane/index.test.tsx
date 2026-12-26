@@ -354,7 +354,7 @@ describe('the Monitoring pane stops', () => {
     await ready();
 
     fireEvent.click(screen.getByRole('button', { name: 'Actions for Fix refund rounding' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Stop all 1 process' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Stop 1 process' }));
 
     within(itemRow(4100)).getByText(/Stopping node in \d+ s/);
     expect(within(itemRow(4200)).queryByText(/Stopping node in/)).toBeNull();

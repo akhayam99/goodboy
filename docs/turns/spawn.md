@@ -49,7 +49,7 @@ are read-only:
 | Cursor          | Loses its bypass flags, runs `--mode plan`                                                                                                                                                                                                                                                                           |
 | Agy             | `--mode plan`                                                                                                                                                                                                                                                                                                        |
 | Gemini, Copilot | Lose their bypass flags                                                                                                                                                                                                                                                                                              |
-| opencode        | Refused before any probe (`ensure_confinement`): the `plan` agent's shell ask is unchecked                                                                                                                                                                                                                           |
+| opencode        | Loses its bypass flag, runs `--agent plan`: no edits, shell commands still run                                                                                                                                                                                                                                       |
 
 A read-only Claude or Copilot role also gets `--add-dir` for the session's project
 folders and each project's main checkout (`readRoots`, built by `buildTurnReadRoots`),
@@ -58,6 +58,11 @@ so reading inside your projects never asks. Isolated copies send none of those.
 When a turn names an attachment outside its working folder (a stored image in the
 session's scratch folder, no mount to copy it into), `attachmentReadRoots` adds that
 one attachments folder to `readRoots`, never the rest of the scratch folder.
+
+In a session on Read only the hold of
+[permission-modes.md](../providers/permission-modes.md#what-holds-read-only) comes
+on top, and a child's grants lose the checks, `git fetch` and every history command
+(`roleToolFlagsOf`, `isReadOnly`).
 
 Auto has no Bash allow rule and never calls Goodboy from inside its turn; its
 decision is the block it ends its reply with. For `implementer`, `tester` and
@@ -104,7 +109,7 @@ refused cancel for a run already gone counts as `exited`.
 
 ### Leaving everything
 
-A workspace switch, a disconnect and the window close sheet call `stopWork`
+A workspace switch, a disconnect, the window close sheet and the quit sheet call `stopWork`
 with reason `leave` and scope `all`.
 
 - It skips a `blocked` agent whose run already left `turn_list_live`: there is

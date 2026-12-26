@@ -12,7 +12,7 @@ import { PropertyField } from '../../../../shared/components/OverviewRail/Proper
 export type ReviewerRequest =
   | { readonly kind: 'hidden' }
   | { readonly kind: 'disabled'; readonly reason: string }
-  | { readonly kind: 'allowed' };
+  | { readonly kind: 'allowed'; readonly canAskAgain: boolean };
 
 type Props = {
   readonly sessionId: SessionId;
@@ -109,7 +109,14 @@ export const ReviewersProperty = ({
       ) : people.length === 0 ? (
         <EmptyLine>Nobody asked yet</EmptyLine>
       ) : (
-        <ReviewerRows people={people} />
+        <ReviewerRows
+          people={people}
+          askAgain={
+            request.kind === 'allowed' && request.canAskAgain
+              ? { isBusy: pendingLogins !== null, onAsk: ({ login }) => onAdd([login]) }
+              : null
+          }
+        />
       )}
       {request.kind === 'disabled' && (
         <p className="text-meta text-faint-foreground">{request.reason}</p>

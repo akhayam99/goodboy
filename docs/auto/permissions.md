@@ -46,6 +46,35 @@ The level also sets the agent tool mode of a session with a Lead
 edits, 2 accepts edits, 3 to 5 bypass the tool prompts. A failed read falls back
 to `FAIL_CLOSED_PERMISSION_MODE`.
 
+### The mode a person chose wins when it is stricter
+
+`readSessionReach` is the one place where a level meets a mode. It reads both
+from the database at every turn, so a second window or a child of the Lead never
+runs on an old value, and gives the level and the tool mode the run really has:
+
+- **The chosen mode** (`chosenModeOf`, `packages/core/src/auto/modeHold.ts`) is
+  the default mode of the workspace. Full access is the factory value and holds
+  nothing back, so a mode nobody chose never slows a run. The mode of the session
+  counts only when no level gives it (Read only): Start used to write the mode of
+  the level on the session, so Ask first or Edits allowed there may be nobody's
+  choice.
+- **The tool mode** is the stricter of the chosen mode and the mode of the level
+  (`stricterModeOf`, the one order of modes).
+- **The level** drops to the highest one whose mode is not looser (`levelWithin`):
+  Read only and Ask first give 1, Edits allowed gives 2. The gates of plans,
+  agents, pushes and projects read that level, so Read only also means no push
+  and no new branch without your yes.
+- The level you picked stays stored (`readAutoLevel`). Raising it in a session
+  gives nothing while the chosen mode holds, and the menu says so
+  (`modeHoldLineOf`). Loosen the mode and the picked level counts again.
+- In Read only the Lead prompt says that no agent can write, and `applyLeadEdit`
+  refuses the Lead's own small edits. What holds it on each provider is in
+  [permission-modes.md](../providers/permission-modes.md#what-holds-read-only).
+
+The Lead's composer shows the mode picker only while a chosen mode holds the run
+back (`LeadModePicker`). An agent you started beside a Lead shows the mode it
+really gets.
+
 ### Doubts
 
 A level also says where a doubt goes first (`levelGateOf` on a product choice): at 1 and 2 to
