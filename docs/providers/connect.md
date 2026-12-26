@@ -108,7 +108,7 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
 5. Click **Add n models**
 
-The key is stored in your system keychain under `provider_credential.<id>`. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
+The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
 
 A provider you add is off for Auto until you turn it on in **Provider order**.
 
@@ -121,7 +121,7 @@ A provider you add is off for Auto until you turn it on in **Provider order**.
 3. Click **Check connection**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, or it offers modes but none of them asks before changing something
 4. Click **Add agent**
 
-The database keeps the name, the command and the arguments in `acp_agents`, and the agent keeps its own sign-in. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
+The database keeps the name, the command and the arguments in `acp_agents`; no key is stored. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
 
 An agent you add is off for Auto until you turn it on in **Provider order**.
 
@@ -166,7 +166,7 @@ Not added, because no page we could read states the address or command: Qwen API
 ## API keys per workspace
 
 Claude, Cursor, Codex, Gemini, OpenRouter and Moonshot take API keys as well as
-the CLI sign-in. Keys sit in your system keychain.
+the CLI sign-in. Keys sit in your system keychain, not in Goodboy's database.
 
 - Add as many keys as you want, each with its own name
 - Under **Workspace credentials**, pick for each workspace the CLI login or one of
