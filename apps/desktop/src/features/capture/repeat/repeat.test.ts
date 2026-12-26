@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { missedRepeatsOf } from './missedRepeatsOf';
 import { nextRepeatAt } from './nextRepeatAt';
 import type { RepeatRule } from './repeatRule';
 import { repeatRuleOf } from './repeatRuleOf';
 import { repeatValueOf } from './repeatValueOf';
 import { repeatWordsOf } from './repeatWordsOf';
+
+pinTimeZone({ timeZone: 'Europe/Rome' });
 
 type DateParams = {
   readonly text: string;
@@ -120,7 +123,7 @@ describe('the next time', () => {
     [
       'an hour at night that is skipped once, and is itself again the day after',
       { value: 'day@150', from: '2027-03-27T02:30', count: 2 },
-      [shown(new Date(2027, 2, 28, 2, 30).getTime()), '2027-03-29 02:30'],
+      ['2027-03-28 03:30', '2027-03-29 02:30'],
     ],
   ])('puts %s', (_, run, expected) => {
     expect(runOf(run)).toEqual(expected);
