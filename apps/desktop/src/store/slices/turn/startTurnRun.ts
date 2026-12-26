@@ -33,6 +33,7 @@ import { turnRefusalMessage } from './refusal/turnRefusalMessage';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { releaseUnstartedTurn } from './unstartedTurn/releaseUnstartedTurn';
 import { hasOwnTurnRun } from './hasOwnTurnRun';
+import { readEarlierWorkNotice } from './earlierAttempts/readEarlierWorkNotice';
 import { resolvePhaseAgent } from './resolvePhaseAgent';
 import type { GetFn, SetFn, WithInput, TurnPhaseValue } from './types';
 import { turnDone, turnReady } from './turnPhase';
@@ -68,6 +69,16 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
     resolvedOverride,
   } = ctx;
   const runId = ctx.reservedRunId ?? ctx.input.runId ?? (crypto.randomUUID() as ProviderRunId);
+  const earlierWork =
+    retry == null
+      ? null
+      : await readEarlierWorkNotice({
+          get,
+          agentId: activeAgentId,
+          runId,
+          provider,
+          workingDir: ctx.workingDir,
+        });
   const runHistory = get().agentRunHistory[activeAgentId] ?? [];
   const isFirstTurn = runHistory.length === 0;
   const isHandoffTurn =
@@ -296,6 +307,14 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
     }
     throw error;
   }
+  const prompt = withHeldAnswers({
+    held: resolvedAsks.held,
+    prompt: deniedPromptOf({
+      asks: resolvedAsks.denied,
+      content: userTurnText,
+      prompt: ctx.resolvedPrompt,
+    }),
+  });
   return turnReady({
     value: {
       runId,
@@ -305,14 +324,7 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
       resolvedAgentId,
       agentBefore,
       resolvedAsks,
-      resolvedPrompt: withHeldAnswers({
-        held: resolvedAsks.held,
-        prompt: deniedPromptOf({
-          asks: resolvedAsks.denied,
-          content: userTurnText,
-          prompt: ctx.resolvedPrompt,
-        }),
-      }),
+      resolvedPrompt: earlierWork === null ? prompt : `${prompt}\n\n${earlierWork}`,
       input: {
         ...ctx.input,
         permissionOnceAllows: [

@@ -44,7 +44,9 @@ the session), so the head names the model the box will use.
 out it adds the context slots, the child routing menu (never for a Lead
 child), the cluster boundary,
 the goal attachments, the prior turns and the verbosity line, then places the
-guards and the kind prompt per provider.
+guards and the kind prompt per provider. A retry carries what the earlier
+attempt had done right after the request
+([failure-and-fallback.md](failure-and-fallback.md#a-retry-of-work-already-started)).
 
 ### The linked Figma frame
 
