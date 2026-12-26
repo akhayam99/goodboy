@@ -17,10 +17,16 @@ const STOP_POLL: Duration = Duration::from_millis(50);
 const MAIN_WINDOW: &str = "main";
 const APP_WINDOW_PREFIX: &str = "win-";
 
+#[derive(Debug, PartialEq, Eq)]
+struct Asked {
+    id: u64,
+    label: String,
+}
+
 #[derive(Default, Debug)]
 struct Quit {
-    asked_at: Option<Instant>,
-    is_claimed: bool,
+    last_id: u64,
+    asked: Option<Asked>,
     stopping: Option<HashSet<String>>,
 }
 
@@ -29,33 +35,47 @@ pub struct QuitState(Arc<Mutex<Quit>>);
 
 #[derive(Clone, Serialize)]
 struct QuitAsk {
+    id: u64,
     count: usize,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 enum QuitStep {
     Leave,
-    Ask,
+    Ask(u64),
 }
 
 impl QuitState {
-    fn request(&self, live: usize, at: Instant) -> QuitStep {
+    fn request(&self, live: usize, label: &str) -> QuitStep {
         let mut quit = lock_or_recover(&self.0);
         if live == 0 || quit.stopping.is_some() {
             return QuitStep::Leave;
         }
-        quit.asked_at = Some(at);
-        quit.is_claimed = false;
-        QuitStep::Ask
+        quit.last_id += 1;
+        let id = quit.last_id;
+        quit.asked = Some(Asked {
+            id,
+            label: label.to_string(),
+        });
+        QuitStep::Ask(id)
     }
 
-    fn claim(&self) {
-        lock_or_recover(&self.0).is_claimed = true;
+    fn claim(&self, id: u64, label: &str) {
+        let mut quit = lock_or_recover(&self.0);
+        let is_the_asked_page = quit
+            .asked
+            .as_ref()
+            .is_some_and(|asked| asked.id == id && asked.label == label);
+        if is_the_asked_page {
+            quit.asked = None;
+        }
     }
 
-    fn is_unclaimed(&self, at: Instant) -> bool {
-        let quit = lock_or_recover(&self.0);
-        quit.asked_at == Some(at) && !quit.is_claimed
+    fn is_unclaimed(&self, id: u64) -> bool {
+        lock_or_recover(&self.0)
+            .asked
+            .as_ref()
+            .is_some_and(|asked| asked.id == id)
     }
 
     fn start_stopping(&self, labels: HashSet<String>) -> bool {
@@ -114,19 +134,18 @@ pub fn request(app: &AppHandle) {
         .live_turns()
         .count();
     let state = app.state::<QuitState>().inner().clone();
-    let at = Instant::now();
-    if state.request(live, at) == QuitStep::Leave {
+    let Some(label) = front_window_label(app) else {
         app.exit(0);
         return;
-    }
-    let Some(label) = front_window_label(app) else {
+    };
+    let QuitStep::Ask(id) = state.request(live, &label) else {
         app.exit(0);
         return;
     };
     if label == MAIN_WINDOW {
         crate::window_close::reveal_main(app);
     }
-    let ask = QuitAsk { count: live };
+    let ask = QuitAsk { id, count: live };
     if let Err(error) = app.emit_to(
         EventTarget::webview_window(label.as_str()),
         QUIT_ASK_EVENT,
@@ -139,7 +158,7 @@ pub fn request(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(CLOSE_FALLBACK);
-        if !state.is_unclaimed(at) {
+        if !state.is_unclaimed(id) {
             return;
         }
         log::warn!("[quit] fallback label={label}");
@@ -148,8 +167,8 @@ pub fn request(app: &AppHandle) {
 }
 
 #[tauri::command]
-pub fn app_quit_claim(state: State<'_, QuitState>) {
-    state.claim();
+pub fn app_quit_claim(window: Window, state: State<'_, QuitState>, id: u64) {
+    state.claim(id, window.label());
 }
 
 #[tauri::command]
@@ -183,50 +202,68 @@ mod tests {
         names.iter().map(|name| (*name).to_string()).collect()
     }
 
+    fn asked(state: &QuitState, label: &str) -> u64 {
+        match state.request(1, label) {
+            QuitStep::Ask(id) => id,
+            QuitStep::Leave => panic!("the page is asked"),
+        }
+    }
+
     #[test]
     fn leaves_at_once_when_no_agent_works() {
         let state = QuitState::default();
 
-        assert_eq!(state.request(0, Instant::now()), QuitStep::Leave);
+        assert_eq!(state.request(0, "main"), QuitStep::Leave);
     }
 
     #[test]
     fn asks_when_an_agent_works_in_any_window() {
         let state = QuitState::default();
 
-        assert_eq!(state.request(3, Instant::now()), QuitStep::Ask);
+        assert!(matches!(state.request(3, "main"), QuitStep::Ask(_)));
     }
 
     #[test]
     fn a_page_that_never_answers_is_due_for_the_fallback() {
         let state = QuitState::default();
-        let at = Instant::now();
-        state.request(1, at);
+        let id = asked(&state, "main");
 
-        assert!(state.is_unclaimed(at));
+        assert!(state.is_unclaimed(id));
     }
 
     #[test]
     fn a_page_that_answers_keeps_the_app_open() {
         let state = QuitState::default();
-        let at = Instant::now();
-        state.request(1, at);
-        state.claim();
+        let id = asked(&state, "main");
+        state.claim(id, "main");
 
-        assert!(!state.is_unclaimed(at));
+        assert!(!state.is_unclaimed(id));
     }
 
     #[test]
     fn a_second_quit_asks_again_so_a_page_that_froze_later_is_left() {
         let state = QuitState::default();
-        let first = Instant::now();
-        state.request(1, first);
-        state.claim();
-        let second = first + Duration::from_secs(9);
+        let first = asked(&state, "main");
+        state.claim(first, "main");
+        let second = asked(&state, "main");
 
-        assert_eq!(state.request(1, second), QuitStep::Ask);
         assert!(!state.is_unclaimed(first));
         assert!(state.is_unclaimed(second));
+    }
+
+    #[test]
+    fn a_late_answer_to_the_first_quit_never_holds_the_second() {
+        let state = QuitState::default();
+        let first = asked(&state, "main");
+        let second = asked(&state, "win-harborline");
+
+        state.claim(first, "main");
+        assert!(state.is_unclaimed(second));
+        state.claim(second, "main");
+        assert!(state.is_unclaimed(second));
+        state.claim(second, "win-harborline");
+
+        assert!(!state.is_unclaimed(second));
     }
 
     #[test]
@@ -245,7 +282,7 @@ mod tests {
         let state = QuitState::default();
         state.start_stopping(labels(&["main"]));
 
-        assert_eq!(state.request(2, Instant::now()), QuitStep::Leave);
+        assert_eq!(state.request(2, "main"), QuitStep::Leave);
         assert!(!state.start_stopping(labels(&["main"])));
     }
 
@@ -257,9 +294,9 @@ mod tests {
     }
 
     #[test]
-    fn sends_the_number_of_agents_to_the_page() {
-        let payload = serde_json::to_value(QuitAsk { count: 3 }).unwrap();
+    fn sends_the_number_of_agents_and_the_id_to_the_page() {
+        let payload = serde_json::to_value(QuitAsk { id: 7, count: 3 }).unwrap();
 
-        assert_eq!(payload, serde_json::json!({ "count": 3 }));
+        assert_eq!(payload, serde_json::json!({ "id": 7, "count": 3 }));
     }
 }

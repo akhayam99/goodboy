@@ -15,7 +15,7 @@ const ACCESS_CHOICES: ReadonlyArray<StartAccessChoice> = [
   {
     access: 'askFirst',
     label: MODE_COPY.default.label,
-    promise: MODE_COPY.default.promise,
+    promise: 'Follows the mode and level of the workspace.',
   },
   {
     access: 'editsAllowed',

@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -62,6 +63,21 @@ fn learn() {
     });
 }
 
+fn all_names_in(status: McpStatus) -> Option<Vec<String>> {
+    let has_unnameable = status
+        .servers
+        .iter()
+        .any(|server| server.state != DISABLED && !is_plain(&server.name));
+    if has_unnameable {
+        return None;
+    }
+    names_in(status)
+}
+
+pub(crate) fn all_off_args(binary: &str, dir: &Path) -> Option<Vec<String>> {
+    all_names_in(crate::codex_mcp::status_in(binary, Some(dir))).map(|names| off_args(&names))
+}
+
 pub(crate) fn args_without_connectors(binary: &str) -> Vec<String> {
     if Cli::of_binary(binary) != Some(Cli::Codex) {
         return Vec::new();
@@ -107,6 +123,31 @@ mod tests {
             is_auth_needed: false,
             can_login: false,
         }
+    }
+
+    #[test]
+    fn a_read_only_run_needs_every_connector_off_or_none_of_it_holds() {
+        let listed = |servers| McpStatus {
+            servers,
+            reason: None,
+        };
+        let known = vec![server("harborline", "unsupported")];
+        assert_eq!(
+            all_names_in(listed(known)),
+            Some(vec!["harborline".to_string()])
+        );
+        let odd = vec![
+            server("harborline", "unsupported"),
+            server("odd name", "unsupported"),
+        ];
+        assert_eq!(all_names_in(listed(odd)), None);
+        let off = vec![server("odd name", DISABLED)];
+        assert_eq!(all_names_in(listed(off)), Some(Vec::new()));
+        let failed = McpStatus {
+            servers: Vec::new(),
+            reason: Some("timed_out"),
+        };
+        assert_eq!(all_names_in(failed), None);
     }
 
     #[test]

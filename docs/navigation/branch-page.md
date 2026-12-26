@@ -103,7 +103,8 @@ names the repository when the session has several.
    Under 720px the branch leaves first, then the number. Without a pull request it reads
    `Not pushed`, `Pushed` or `Rebasing` and the distance to the base. `into
 main` is a button (`BranchTarget`) on your own live request where the host can
-   move it (`canChangeTarget`: GitHub, GitLab): it lists the branches and runs
+   move it (`canChangeTarget`: GitHub, GitLab): it lists the branches of the repository
+   the request goes into, read from the host (`listTargets`), and runs
    `changePrTarget`, with an Undo that stops when the target moved since or the
    request is closed. The base the branch is compared with stays the mount's own.
    Without a request the button opens the base row (`diff.changeBase`).

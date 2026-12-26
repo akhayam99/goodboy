@@ -391,6 +391,18 @@ describe('planTurnFallback', () => {
     ).toBeNull();
   });
 
+  it('moves to another provider when one cannot hold Read only', () => {
+    const plan = planTurnFallback({
+      failure: 'read_only_unheld',
+      provider: 'opencode',
+      model: 'opencode/big-pickle',
+      connectedProviders: ['opencode', 'anthropic'],
+      attempt: 0,
+      wantsThinker: false,
+    });
+    expect(plan?.provider).toBe('anthropic');
+  });
+
   it('never returns a role fallback past the attempt cap', () => {
     expect(
       planTurnFallback({

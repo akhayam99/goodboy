@@ -244,6 +244,23 @@ describe('the capture line commands', () => {
     );
   });
 
+  it('snoozes until the day you said, also when the next working morning is later', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 25, 16) });
+    try {
+      const { step } = await runStep({
+        step: { commandId: 'reminder.snoozeTomorrow', args: { reminder: 'line-robin' } },
+      });
+
+      expect(step?.describe).toBe('Snooze until tomorrow the reminder "Call Robin Hale"');
+      expect(stepNow()?.status).toBe('done');
+      expect(dbSpies.snoozeReminder).toHaveBeenCalledWith(
+        expect.objectContaining({ snoozedUntil: new Date(2026, 11, 26, 9).getTime() }),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('snoozes the named line at once and undoes it from the history', async () => {
     const { kit } = await runStep({
       step: { commandId: 'reminder.snoozeHour', args: { reminder: 'line-robin' } },

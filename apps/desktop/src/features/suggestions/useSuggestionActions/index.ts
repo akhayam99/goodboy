@@ -473,6 +473,8 @@ export const useSuggestionActions = ({
           payload: suggestion.payload,
           workspaceId: session.workspaceId,
           projectId: mount?.projectId ?? null,
+          checks:
+            useAppStore.getState().mountGithub[suggestion.payload.mountId]?.detail?.checks ?? [],
         }),
         onDismiss: null,
       };

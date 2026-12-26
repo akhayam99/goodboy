@@ -18,6 +18,7 @@ export const providerFailureOf = ({ message }: Params): ProviderFailureClass | n
     case 'model_not_available':
     case 'cli_too_old':
     case 'timeout':
+    case 'read_only_unheld':
     case 'other':
       return null;
   }

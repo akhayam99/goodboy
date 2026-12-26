@@ -17,6 +17,7 @@ type Params = {
   readonly undo: CommandUndo;
   readonly phrases: CommandPhrases;
   readonly restoredText?: string;
+  readonly choice?: string;
 };
 
 export const reminderActionCommand = ({
@@ -26,6 +27,7 @@ export const reminderActionCommand = ({
   undo,
   phrases,
   restoredText,
+  choice,
 }: Params): AnyVoiceCommand =>
   commandFromAction<ReminderArgs>({
     actions: REMINDER_KIND.actions,
@@ -37,6 +39,7 @@ export const reminderActionCommand = ({
     undo,
     phrases,
     ...(restoredText === undefined ? {} : { restoredText }),
+    ...(choice === undefined ? {} : { choice: () => choice }),
     target: ({ args, state }) => {
       const entry = state.captureEntries.find((candidate) => candidate.id === args.reminder);
       return entry === undefined

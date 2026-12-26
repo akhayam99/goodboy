@@ -35,6 +35,7 @@ type Params = {
   readonly isChecksUnread: boolean;
   readonly checks: Pick<MergeReadinessFacts, 'checks' | 'failingChecks' | 'runningChecks'>;
   readonly reviewers: ReadonlyArray<PullRequestReviewer>;
+  readonly changesRequestedBy: ReadonlyArray<string>;
   readonly readiness: PrMergeReadiness;
   readonly hasConflicts: boolean;
   readonly mergeWord: string;
@@ -165,9 +166,19 @@ const loginsIn = ({ reviewers, states }: LoginsParams): string | null => {
   return logins.length === 0 ? null : logins.join(', ');
 };
 
-type ReviewParams = Pick<Params, 'state' | 'pr' | 'reviewers' | 'threads' | 'canRequestReview'>;
+type ReviewParams = Pick<
+  Params,
+  'state' | 'pr' | 'reviewers' | 'changesRequestedBy' | 'threads' | 'canRequestReview'
+>;
 
-const reviewPart = ({ state, pr, reviewers, threads, canRequestReview }: ReviewParams): Part => {
+const reviewPart = ({
+  state,
+  pr,
+  reviewers,
+  changesRequestedBy,
+  threads,
+  canRequestReview,
+}: ReviewParams): Part => {
   if (state === 'draft') {
     return NOTHING;
   }
@@ -176,8 +187,17 @@ const reviewPart = ({ state, pr, reviewers, threads, canRequestReview }: ReviewP
     return passOnly({ pass: by === null ? 'Approved' : `Approved by ${by}` });
   }
   if (pr.reviewDecision === 'changes_requested') {
-    const by = loginsIn({ reviewers, states: ['changes_requested'] });
-    const askedAgain = by === null ? loginsIn({ reviewers, states: ['pending'] }) : null;
+    const stillAsking = loginsIn({ reviewers, states: ['changes_requested'] });
+    const askers = new Set(changesRequestedBy.map((login) => login.toLowerCase()));
+    const askedAgain =
+      stillAsking === null
+        ? loginsIn({
+            reviewers: reviewers.filter(({ person }) => askers.has(person.login.toLowerCase())),
+            states: ['pending'],
+          })
+        : null;
+    const by =
+      stillAsking ?? (changesRequestedBy.length > 0 ? changesRequestedBy.join(', ') : null);
     if (askedAgain !== null) {
       return rowOnly({
         row: {
@@ -540,6 +560,7 @@ export const mergeBoxOf = ({
   isChecksUnread,
   checks,
   reviewers,
+  changesRequestedBy,
   readiness,
   hasConflicts,
   mergeWord,
@@ -579,7 +600,7 @@ export const mergeBoxOf = ({
     checksPart({ runs, isChecksUnread, checks }),
     conflictsPart({ pr, hasConflicts, branch }),
     unpushedPart({ unpushed }),
-    reviewPart({ state, pr, reviewers, threads, canRequestReview }),
+    reviewPart({ state, pr, reviewers, changesRequestedBy, threads, canRequestReview }),
     commentsPart({ pr, threads }),
     branchPart({ pr, branch, hasConflicts }),
   ];

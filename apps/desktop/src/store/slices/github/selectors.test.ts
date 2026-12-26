@@ -1,31 +1,23 @@
-import { renderHook } from '@testing-library/react';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type {
-  IsoDateTime,
-  MountId,
-  Session,
-  SessionId,
-  Project,
-  ProjectId,
-  Workspace,
-  WorkspaceId,
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  brandId,
+  type IsoDateTime,
+  type MountId,
+  type Session,
+  type SessionId,
+  type Project,
+  type ProjectId,
+  type Workspace,
+  type WorkspaceId,
 } from '@goodboy/types';
+import { sessionRequestFetchOf } from '../review-source/sessionRequestFetchOf';
 
 type StoreState = Record<string, unknown>;
 
-const { store } = vi.hoisted(() => {
-  const store: { state: StoreState } = { state: {} };
-  return { store };
-});
+const store: { state: StoreState } = { state: {} };
 
-vi.mock('../../store', () => ({
-  useAppStore: (selector: (state: StoreState) => unknown) => selector(store.state),
-}));
-
-import { sessionRequestFetchOf } from '../review-source/sessionRequestFetchOf';
-
-const SESSION_ID = 'session-1' as SessionId;
+const SESSION_ID = brandId<SessionId>({ value: 'session-1' });
 const WORKSPACE_ID = 'workspace-1' as WorkspaceId;
 const PROJECT_ID = 'project-1' as ProjectId;
 const MOUNT_ID = 'mount-1' as MountId;
@@ -87,9 +79,9 @@ beforeEach(() => {
     sessionRequests: {},
     sessionOpenQuestions: {},
     sessionViewPrefs: {},
-    getSessionViewPrefs: vi.fn(),
+    getSessionViewPrefs: () => undefined,
     selectedProjectIds: {},
-    getSelectedProjectIds: vi.fn(),
+    getSelectedProjectIds: () => undefined,
     sessions: [],
     workspaces: [],
     projects: [],
@@ -103,12 +95,11 @@ beforeEach(() => {
   };
 });
 
-const readFetchState = async () => {
-  const { useAppStore } = await import('../../store');
-  return renderHook(() =>
-    useAppStore((state) => sessionRequestFetchOf({ state, sessionId: SESSION_ID }).state),
-  );
-};
+const readFetchState = () =>
+  sessionRequestFetchOf({
+    state: store.state as Parameters<typeof sessionRequestFetchOf>[0]['state'],
+    sessionId: SESSION_ID,
+  }).state;
 
 describe('the fetch state of a session', () => {
   const fetchableSession = () => {
@@ -121,37 +112,37 @@ describe('the fetch state of a session', () => {
     return session;
   };
 
-  it('reports unknown while a fetchable session is still waiting on its first fetch', async () => {
+  it('reports unknown while a fetchable session is still waiting on its first fetch', () => {
     fetchableSession();
 
-    const { result } = await readFetchState();
+    const fetchState = readFetchState();
 
-    expect(result.current).toBe('unknown');
+    expect(fetchState).toBe('unknown');
   });
 
-  it('reports known once that session fetch has landed', async () => {
+  it('reports known once that session fetch has landed', () => {
     fetchableSession();
     store.state.mountGithub = {
       [MOUNT_ID]: { pr: null, fetchedAt: '2026-08-04T10:00:00.000Z', failedAt: null },
     };
 
-    const { result } = await readFetchState();
+    const fetchState = readFetchState();
 
-    expect(result.current).toBe('known');
+    expect(fetchState).toBe('known');
   });
 
-  it('reports unreachable once every attempt for that session failed', async () => {
+  it('reports unreachable once every attempt for that session failed', () => {
     fetchableSession();
     store.state.mountGithub = {
       [MOUNT_ID]: { pr: null, fetchedAt: null, failedAt: '2026-08-04T10:00:00.000Z' },
     };
 
-    const { result } = await readFetchState();
+    const fetchState = readFetchState();
 
-    expect(result.current).toBe('unreachable');
+    expect(fetchState).toBe('unreachable');
   });
 
-  it('reports known for a folder project, which never gets a pull request fetched', async () => {
+  it('reports known for a folder project, which never gets a pull request fetched', () => {
     const session = createSession(SESSION_ID);
     store.state.sessions = [session];
     setProjectScope({ kind: 'folder' });
@@ -159,18 +150,18 @@ describe('the fetch state of a session', () => {
     store.state.sessionWorktrees = { [SESSION_ID]: ['/tmp/ws-worktree'] };
     store.state.githubStatus = { available: true };
 
-    const { result } = await readFetchState();
+    const fetchState = readFetchState();
 
-    expect(result.current).toBe('known');
+    expect(fetchState).toBe('known');
   });
 
-  it('reports known for a mount with no branch, which the sweep skips', async () => {
+  it('reports known for a mount with no branch, which the sweep skips', () => {
     fetchableSession();
     setProjectScope({ kind: 'folder' });
     store.state.sessionBranches = {};
 
-    const { result } = await readFetchState();
+    const fetchState = readFetchState();
 
-    expect(result.current).toBe('known');
+    expect(fetchState).toBe('known');
   });
 });

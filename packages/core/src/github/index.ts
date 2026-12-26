@@ -47,6 +47,7 @@ export { listPrsForBranches } from './branchPullRequests';
 export { listOpenPrBranches, type OpenPrBranch } from './openPrBranches';
 
 export { readPullRequestBase, retargetPullRequest, type PullRequestBase } from './pullRequestBase';
+export { listRepoBranches, type RepoBranches } from './listRepoBranches';
 
 export {
   deleteRemoteBranch,

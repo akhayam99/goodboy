@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, type RefCallback, type RefObject } from 'react';
 import type { FileDiff } from '@goodboy/types';
 import { findSources } from '../../../../shared/lib/findSources';
-import type { FindLine, FindLookup, FindSource } from '../../../../shared/lib/findSources/types';
+import type {
+  FindLine,
+  FindLookup,
+  FindRead,
+  FindSource,
+} from '../../../../shared/lib/findSources/types';
+import type { DiffBodies } from '../../components/DiffView/types';
 import { findLinesOf } from '../../lib/findLinesOf';
 
 type Params = {
@@ -9,7 +15,7 @@ type Params = {
   readonly measureRef: RefCallback<HTMLElement>;
   readonly fileRefs: RefObject<ReadonlyMap<string, HTMLElement>>;
   readonly files: ReadonlyArray<FileDiff>;
-  readonly wholePatch: string | null | undefined;
+  readonly bodies: DiffBodies | null;
   readonly onReveal: FindSource['reveal'];
 };
 
@@ -42,7 +48,7 @@ export const useDiffFindSource = ({
   measureRef,
   fileRefs,
   files,
-  wholePatch,
+  bodies,
   onReveal,
 }: Params): RefCallback<HTMLElement> => {
   const rootRef = useRef<HTMLElement | null>(null);
@@ -53,19 +59,19 @@ export const useDiffFindSource = ({
     if (!isOn) {
       return;
     }
-    let lines: ReadonlyArray<FindLine> | null = null;
+    let found: FindRead | null = null;
     return findSources.register({
       source: {
         root: () => rootRef.current,
-        lines: () => {
-          lines ??= findLinesOf({ files, wholePatch });
-          return lines;
+        read: () => {
+          found ??= findLinesOf({ files, bodies });
+          return found;
         },
         lookup: () => lookupIn({ cards: fileRefs.current }),
         reveal: ({ line }) => onRevealRef.current({ line }),
       },
     });
-  }, [fileRefs, files, isOn, wholePatch]);
+  }, [bodies, fileRefs, files, isOn]);
 
   return useCallback(
     (node) => {

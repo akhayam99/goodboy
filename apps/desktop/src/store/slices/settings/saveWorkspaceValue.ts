@@ -3,6 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { announceWorkspaceChange } from './announceWorkspaceChange';
 import type { GetFn, SetFn } from './types';
+import { workspaceValueReads } from './workspaceValueReads';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -26,6 +27,7 @@ type Deps = {
 export const saveWorkspaceValue = ({ set, get }: Deps) => {
   return async ({ workspaceId, key, value }: Params): Promise<void> => {
     await setWorkspaceValue({ db: tauriDatabase, workspaceId, key, value });
+    workspaceValueReads.cancel({ key: `${workspaceId}:${key}` });
     set((state) => {
       const { [key]: _previous, ...rest } = state.workspaceValues[workspaceId] ?? {};
       return {

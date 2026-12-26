@@ -60,6 +60,7 @@ const boxOf = ({ comments, entries }: BoxParams) => {
     runs: [],
     isChecksUnread: false,
     checks: { checks: 'green', failingChecks: [], runningChecks: 0 },
+    changesRequestedBy: [],
     reviewers: [APPROVER],
     readiness: evaluatePrMergeReadiness({ facts }),
     hasConflicts: false,

@@ -62,6 +62,8 @@ const stubGit = ({ refunds, diff = (patch) => patch }: GitParams): void => {
   stubStoryInvoke({
     worktree_diff_files: ENTRIES,
     worktree_diff: () => diff(patch),
+    worktree_diff_file: ({ path }: { readonly path: string }) =>
+      sectionOf({ path, after: path === 'refunds.ts' ? refunds : 'posted' }),
     worktree_status: null,
     worktree_commits: [],
   });
@@ -198,6 +200,81 @@ describe('a viewed mark', () => {
     stubGit({ refunds: 'rounded' });
     const again = await openRead();
     expect(stateOf({ result: again.result, path: 'refunds.ts' })).toBe('viewed');
+  });
+});
+
+describe('a change whose whole text could not be read', () => {
+  const stubFailingDiff = (): void =>
+    stubStoryInvoke({
+      worktree_diff_files: ENTRIES,
+      worktree_diff: () => Promise.reject(new Error('git ran out of time')),
+      worktree_diff_file: ({ path }: { readonly path: string }) =>
+        sectionOf({ path, after: path === 'refunds.ts' ? 'rounded' : 'posted' }),
+      worktree_status: null,
+      worktree_commits: [],
+    });
+
+  const openFailed = async () => {
+    const opened = open();
+    await waitFor(() => expect(opened.result.current.files).toHaveLength(2));
+    await waitFor(() => expect(opened.result.current.patchError).toContain('git ran out of time'));
+    return opened;
+  };
+
+  const load = async ({ result, path }: { readonly result: Opened; readonly path: string }) => {
+    act(() => result.current.bodies?.request({ path }));
+    await waitFor(() => expect(result.current.bodies?.stateOf({ path })).toBe('loaded'));
+  };
+
+  it('keeps the list, says why, and never leaves a mark on checking', async () => {
+    const first = await openRead();
+    toggle({ result: first.result, path: 'refunds.ts', isViewed: true });
+    first.unmount();
+    stubFailingDiff();
+
+    const { result } = await openFailed();
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.bodies?.patchRead).toBe('failed');
+    expect(stateOf({ result, path: 'refunds.ts' })).toBe('unread');
+
+    await load({ result, path: 'refunds.ts' });
+    expect(stateOf({ result, path: 'refunds.ts' })).toBe('viewed');
+  });
+
+  it('marks a file from its own text, and the mark holds once the whole text is read', async () => {
+    stubFailingDiff();
+    const { result } = await openFailed();
+    await load({ result, path: 'ledger.ts' });
+
+    toggle({ result, path: 'ledger.ts', isViewed: true });
+    expect(stateOf({ result, path: 'ledger.ts' })).toBe('viewed');
+
+    stubGit({ refunds: 'rounded' });
+    act(() => result.current.refresh());
+    await waitFor(() => expect(result.current.patchError).toBeNull());
+    await waitFor(() => expect(result.current.patch).not.toBe(''));
+    expect(stateOf({ result, path: 'ledger.ts' })).toBe('viewed');
+  });
+
+  it('uses the list also when the failure came first', async () => {
+    let list = (): void => undefined;
+    stubStoryInvoke({
+      worktree_diff_files: () =>
+        new Promise((resolve) => {
+          list = () => resolve(ENTRIES);
+        }),
+      worktree_diff: () => Promise.reject(new Error('git ran out of time')),
+      worktree_status: null,
+      worktree_commits: [],
+    });
+    const { result } = open();
+    await act(async () => Promise.resolve());
+    act(() => list());
+
+    await waitFor(() => expect(result.current.files).toHaveLength(2));
+    expect(result.current.error).toBeNull();
+    expect(result.current.patchError).toContain('git ran out of time');
   });
 });
 

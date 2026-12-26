@@ -50,9 +50,10 @@ const LISTED: ReadonlyArray<FileDiff> = PARSED.map((file) => ({ ...file, hunks: 
 type Props = {
   readonly wholePatch: string | null;
   readonly collapsed?: ReadonlyArray<string>;
+  readonly isFailed?: boolean;
 };
 
-const LazyDiff = ({ wholePatch, collapsed = [] }: Props) => {
+const LazyDiff = ({ wholePatch, collapsed = [], isFailed = false }: Props) => {
   const [loaded, setLoaded] = useState<ReadonlyMap<string, ReadonlyArray<DiffHunk>>>(new Map());
   const bodies = useMemo<DiffBodies>(() => {
     const request = ({ path }: { readonly path: string }): void => {
@@ -61,11 +62,12 @@ const LazyDiff = ({ wholePatch, collapsed = [] }: Props) => {
     };
     return {
       wholePatch,
+      patchRead: isFailed ? 'failed' : wholePatch === null ? 'reading' : 'read',
       stateOf: ({ path }) => (loaded.has(path) ? 'loaded' : 'pending'),
       request,
       retry: request,
     };
-  }, [loaded, wholePatch]);
+  }, [isFailed, loaded, wholePatch]);
   const files = useMemo(
     () => LISTED.map((file) => ({ ...file, hunks: loaded.get(file.path) ?? [] })),
     [loaded],
@@ -183,6 +185,14 @@ describe('find on a change whose files are not all drawn', () => {
 
     rerender(<LazyDiff wholePatch={PATCH} />);
     await waitFor(() => expect(summary()).toBe(`1 of ${FILES}`));
+  });
+
+  it('says the count is not of all files when the change could not be read', async () => {
+    render(<LazyDiff wholePatch={null} isFailed />);
+
+    find('entry55');
+
+    await waitFor(() => expect(summary()).toBe('1 of 1, not all files read'));
   });
 
   it('still finds text of the page around the files', async () => {

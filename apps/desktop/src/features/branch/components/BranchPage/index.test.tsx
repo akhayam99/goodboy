@@ -1105,7 +1105,7 @@ describe('Branch page tab and head facts', () => {
     expect(stripCount(/^Changes/)).toBe('2');
 
     const pick = async (label: string): Promise<void> => {
-      fireEvent.click(screen.getByRole('button', { name: /^payments-api / }));
+      fireEvent.click(screen.getByRole('button', { name: /(Compared with|Working tree|Commit )/ }));
       fireEvent.click(screen.getByText(label));
       await settle();
     };

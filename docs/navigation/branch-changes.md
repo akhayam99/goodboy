@@ -91,6 +91,10 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
 - The list never waits for the content. Until the patch is read a marked file is
   `checking`: folded, its box off, no `Viewed N of M` yet. A mark made meanwhile is
   saved when the patch is there.
+- When the list came and the patch failed (`patchError`), the list stays and a strip
+  over the code says why, with Retry. A file then takes its content from its own
+  body: once that is loaded it can be marked, and the mark holds after a Retry.
+  Until then it is `unread`: open, its box off, never counted as viewed.
 - A mark saved before 0.66.12 holds the counts only. It can't say what was read, so
   the file is not viewed.
 - A mark merges one file into what is saved at that moment, and a `storage` event or

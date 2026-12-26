@@ -71,6 +71,20 @@ pub fn mcp_write_deny_rules() -> Vec<String> {
 
 pub const DENY_EVERY_MCP_TOOL: &str = "Mcp(*:*)";
 
+const READ_ONLY_DENIED: [&str; 2] = ["Shell(*)", "Write(**)"];
+
+fn hold_read_only(config: &mut serde_json::Map<String, Value>) -> Option<()> {
+    config.insert(
+        "approvalMode".to_string(),
+        Value::String("allowlist".to_string()),
+    );
+    push_rules(
+        permission_list(config, "deny")?,
+        &READ_ONLY_DENIED.map(str::to_string),
+    );
+    Some(())
+}
+
 fn restrict_mcp(config: &mut serde_json::Map<String, Value>, is_force: bool) -> Option<()> {
     let allow = permission_list(config, "allow")?;
     allow.retain(|rule| !is_mcp_rule(rule));
@@ -163,6 +177,7 @@ pub struct RunConfigParams<'a> {
     pub target: &'a Path,
     pub is_max_mode: bool,
     pub is_force: bool,
+    pub is_read_only: bool,
 }
 
 pub fn write_run_config(
@@ -171,6 +186,7 @@ pub fn write_run_config(
         target,
         is_max_mode,
         is_force,
+        is_read_only,
     }: RunConfigParams<'_>,
 ) -> io::Result<()> {
     let mut config: Value = match fs::read(source.join("cli-config.json")) {
@@ -187,12 +203,16 @@ pub fn write_run_config(
     if is_max_mode {
         config_object.insert("maxMode".to_string(), Value::Bool(true));
     }
-    restrict_mcp(config_object, is_force).ok_or_else(|| {
+    let not_lists = || {
         io::Error::new(
             io::ErrorKind::InvalidData,
             "cursor permissions are not lists",
         )
-    })?;
+    };
+    restrict_mcp(config_object, is_force).ok_or_else(not_lists)?;
+    if is_read_only {
+        hold_read_only(config_object).ok_or_else(not_lists)?;
+    }
 
     fs::create_dir_all(target)?;
     let output = serde_json::to_vec_pretty(&config).map_err(io::Error::other)?;
@@ -347,20 +367,24 @@ pub fn chat_config_dir(is_max_mode: bool) -> io::Result<PathBuf> {
 pub struct RunConfigDirParams {
     pub is_max_mode: bool,
     pub is_force: bool,
+    pub is_read_only: bool,
 }
 
 pub fn run_config_dir(
     RunConfigDirParams {
         is_max_mode,
         is_force,
+        is_read_only,
     }: RunConfigDirParams,
 ) -> Option<PathBuf> {
     let source = source_config_dir()?;
-    let name = match (is_max_mode, is_force) {
-        (true, true) => "cursor-max-mode-force",
-        (true, false) => "cursor-max-mode",
-        (false, true) => "cursor-run-force",
-        (false, false) => "cursor-run",
+    let name = match (is_max_mode, is_force, is_read_only) {
+        (true, true, _) => "cursor-max-mode-force",
+        (false, true, _) => "cursor-run-force",
+        (true, false, true) => "cursor-max-mode-read-only",
+        (false, false, true) => "cursor-run-read-only",
+        (true, false, false) => "cursor-max-mode",
+        (false, false, false) => "cursor-run",
     };
     let target = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
@@ -371,6 +395,7 @@ pub fn run_config_dir(
         target: &target,
         is_max_mode,
         is_force,
+        is_read_only,
     })
     .ok()?;
     Some(target)
@@ -402,7 +427,36 @@ mod tests {
             target,
             is_max_mode,
             is_force,
+            is_read_only: false,
         }
+    }
+
+    #[test]
+    fn a_read_only_run_denies_shell_and_writes_whatever_the_user_allowed() {
+        let source = unique_directory("read-only-source");
+        let target = unique_directory("read-only-target");
+        fs::create_dir_all(&source).unwrap();
+        fs::write(
+            source.join("cli-config.json"),
+            r#"{"approvalMode":"unrestricted","permissions":{"allow":["Shell(*)","Write(**)"],"deny":["Read(.env)"]}}"#,
+        )
+        .unwrap();
+
+        write_run_config(RunConfigParams {
+            is_read_only: true,
+            ..params(&source, &target, false, false)
+        })
+        .unwrap();
+
+        let written: Value =
+            serde_json::from_slice(&fs::read(target.join("cli-config.json")).unwrap()).unwrap();
+        let denied = written["permissions"]["deny"].as_array().unwrap();
+        for rule in ["Read(.env)", "Shell(*)", "Write(**)"] {
+            assert!(denied.contains(&serde_json::json!(rule)), "{rule}");
+        }
+        assert_eq!(written["approvalMode"], "allowlist");
+        fs::remove_dir_all(&source).unwrap();
+        fs::remove_dir_all(&target).unwrap();
     }
 
     #[test]

@@ -16,6 +16,7 @@ import {
   gitlabUpdateMr,
   gitlabUpdateMrState,
 } from './client';
+import { gitlabProjectBranches } from './gitlabProjectBranches';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -73,13 +74,17 @@ export const gitlabPullRequestTransport = ({
     readPipelineJobs: () => guarded(() => gitlabMrPipelineJobs(target)),
     updateMergeRequest: ({ title, description, reviewerIds, targetBranch }) =>
       guarded(async () => {
-        await gitlabUpdateMr({
+        const updated = await gitlabUpdateMr({
           ...target,
           ...(title === undefined ? {} : { title }),
           ...(description === undefined ? {} : { description }),
           ...(reviewerIds === undefined ? {} : { reviewerIds }),
           ...(targetBranch === undefined ? {} : { targetBranch }),
         });
+        if (targetBranch !== undefined && updated.targetBranch !== targetBranch) {
+          const message = `GitLab kept the target ${updated.targetBranch}`;
+          throw new PullRequestPortError({ kind: 'failed', message, details: message });
+        }
       }),
     setState: ({ stateEvent }) =>
       guarded(async () => {
@@ -91,6 +96,7 @@ export const gitlabPullRequestTransport = ({
       }),
     cancelAutoMerge: () => guarded(() => gitlabCancelAutoMerge(target)),
     projectMergeSettings: () => guarded(() => gitlabProjectMergeMethods(project)),
+    listBranches: () => guarded(() => gitlabProjectBranches(project)),
     searchUsers: ({ query }) => guarded(() => gitlabSearchProjectUsers({ ...project, query })),
   };
 };

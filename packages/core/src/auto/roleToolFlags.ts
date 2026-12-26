@@ -10,6 +10,7 @@ import { autoJobOf, type AutoDelegationRole } from './roles';
 type RoleParams = {
   readonly role: AutoDelegationRole;
   readonly mountRoots?: ReadonlyArray<string>;
+  readonly isReadOnly?: boolean;
 };
 
 type MountGrantsParams = {
@@ -58,6 +59,8 @@ const READ_COMMAND_GRANTS: ReadonlyArray<string> = withBash({
     'gh api:*',
   ],
 });
+
+const FETCH_GRANT = 'Bash(git fetch:*)';
 
 type VerbsByProvider = Readonly<Record<string, ReadonlyArray<string>>>;
 
@@ -303,10 +306,14 @@ const mountGrantsOf = ({ grants, mountRoots }: MountGrantsParams): ReadonlyArray
   ),
 ];
 
-export const roleToolFlagsOf = ({ role, mountRoots = [] }: RoleParams): RoleToolFlags => {
+export const roleToolFlagsOf = ({
+  role,
+  mountRoots = [],
+  isReadOnly = false,
+}: RoleParams): RoleToolFlags => {
   const set = JOBS[autoJobOf({ role })].set;
   const isGrantOnly = set !== 'write';
-  const isHistory = set === 'history';
+  const isHistory = set === 'history' && !isReadOnly;
   const isLendReader = isLendReadingRole({ role });
   const isLendActor = isLendActingRole({ role });
   return {
@@ -314,9 +321,9 @@ export const roleToolFlagsOf = ({ role, mountRoots = [] }: RoleParams): RoleTool
     allowed: isGrantOnly
       ? mountGrantsOf({
           grants: [
-            ...READ_COMMAND_GRANTS,
+            ...READ_COMMAND_GRANTS.filter((grant) => !isReadOnly || grant !== FETCH_GRANT),
             ...QUERY_READ_GRANTS,
-            ...CHECK_GRANTS,
+            ...(isReadOnly ? [] : CHECK_GRANTS),
             ...(isLendReader ? BROWSER_QUERY_GRANTS : []),
             ...(isLendActor ? BROWSER_ACT_GRANTS : []),
             ...(isHistory ? HISTORY_GRANTS : []),

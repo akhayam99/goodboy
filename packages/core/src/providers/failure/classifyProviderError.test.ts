@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { READ_ONLY_UNHELD_REASONS } from './READ_ONLY_UNHELD_REASONS';
 import { classifyProviderError } from './classifyProviderError';
 
 const BASE_NOW = new Date(2026, 6, 30, 9, 0, 0);
@@ -56,6 +57,23 @@ describe('classifyProviderError', () => {
       kind: 'model_not_available',
       model,
       action,
+    });
+  });
+
+  it.each(READ_ONLY_UNHELD_REASONS)('reads the code of a refused Read only run: %s', (reason) => {
+    expect(classifyProviderError({ message: `read_only_unheld:${reason}` })).toEqual({
+      kind: 'read_only_unheld',
+      reason,
+    });
+  });
+
+  it('never reads the words of a refused Read only run', () => {
+    expect(
+      classifyProviderError({ message: "Cursor can't hold Read only, so nothing started." }),
+    ).toEqual({ kind: 'other' });
+    expect(classifyProviderError({ message: 'read_only_unheld:harborline' })).toEqual({
+      kind: 'read_only_unheld',
+      reason: null,
     });
   });
 

@@ -15,12 +15,11 @@ export const updateWorkspaceProfile = (set: SetFn, get: GetFn) => {
       throw new Error(`workspace not found: ${workspaceId}`);
     }
     await upsertWorkspaceProfile({ db: tauriDatabase, workspaceId, profile });
-    const updated: Workspace = { ...workspace, profile };
     set((state) => ({
       workspaces: state.workspaces.map((candidate) =>
-        candidate.id === workspaceId ? updated : candidate,
+        candidate.id === workspaceId ? { ...candidate, profile } : candidate,
       ),
     }));
-    return updated;
+    return { ...workspace, profile };
   };
 };

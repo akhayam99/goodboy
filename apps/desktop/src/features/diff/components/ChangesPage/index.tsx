@@ -28,6 +28,7 @@ import { ChangesRailLayout } from './ChangesRailLayout';
 import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
 import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
+import { PatchFailureNotice } from './PatchFailureNotice';
 import { ReviewProgress } from './ReviewProgress';
 import { ResultsButton } from './ResultsButton';
 
@@ -151,6 +152,7 @@ export const ChangesPage = ({
         <div className={cn('shrink-0 pb-2 empty:hidden', !isFramed && 'pl-4 pr-6')}>{notice}</div>
       )}
       {diff.metaError === null ? null : <BranchCommitsNotice error={diff.metaError} />}
+      <PatchFailureNotice diff={diff} />
     </>
   );
   const ownToolbar = isFramed ? (

@@ -5,6 +5,7 @@ import { formatClock } from '../../../shared/utils/time/formatClock';
 import { reminderOwnerOf, type ReminderOwner } from '../../calendar/reminders/reminderOwnerOf';
 import { snoozeTimesOf, type SnoozeTimes } from '../../calendar/reminders/snoozeTimesOf';
 import type { ActionEnv, ObjectKindDefinition, ReminderActionTarget } from '../types';
+import { SPOKEN_TOMORROW } from './SPOKEN_TOMORROW';
 
 export type ReminderFacts = ReminderOwner & {
   readonly workspaceId: WorkspaceId;
@@ -66,7 +67,13 @@ export const REMINDER_KIND: ObjectKindDefinition<ReminderActionTarget, ReminderF
       icon: Clock,
       group: 'act',
       when: () => true,
-      run: ({ facts, env }) => snooze({ facts, env, until: facts.snooze.nextMorning }),
+      run: ({ facts, env, choice }) =>
+        snooze({
+          facts,
+          env,
+          until:
+            choice === SPOKEN_TOMORROW ? facts.snooze.tomorrowMorning : facts.snooze.nextMorning,
+        }),
     },
     {
       id: 'reminder.markDone',

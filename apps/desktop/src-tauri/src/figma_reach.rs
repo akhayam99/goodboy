@@ -31,10 +31,13 @@ pub(crate) fn reach_of(
                 && !crate::cursor_config::project_config_blocks_mcp_rules(working_dir)
                 && has_cursor_figma(working_dir)
         }
-        "codex" => crate::codex_mcp::status_of()
-            .servers
-            .iter()
-            .any(|server| server.name == "figma" && server.state != "disabled"),
+        "codex" => {
+            !crate::providers::read_only_hold::is_read_only(permission_mode)
+                && crate::codex_mcp::status_of()
+                    .servers
+                    .iter()
+                    .any(|server| server.name == "figma" && server.state != "disabled")
+        }
         _ => false,
     }
 }
@@ -97,6 +100,11 @@ mod tests {
         assert!(!is_figma_listed(&parse_mcp_list("linear: ready\n")));
         assert!(!is_figma_listed(&parse_mcp_list("figma: disabled\n")));
         assert!(!is_figma_listed(&parse_mcp_list("")));
+    }
+
+    #[test]
+    fn a_read_only_codex_turn_has_no_connector_to_reach() {
+        assert!(!reach_of(reach("codex", "/work/ledger-core", "plan")));
     }
 
     #[test]

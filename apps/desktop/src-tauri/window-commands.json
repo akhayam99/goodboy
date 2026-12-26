@@ -253,6 +253,7 @@
     "gitlab_mr_diff_refs",
     "gitlab_mr_for_branch",
     "gitlab_mr_pipeline_jobs",
+    "gitlab_project_branches",
     "gitlab_project_merge_methods",
     "gitlab_reply_to_issue_discussion",
     "gitlab_reply_to_mr_discussion",
