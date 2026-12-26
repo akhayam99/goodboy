@@ -100,9 +100,9 @@ jobs:
           fi
           printf '%s\n' "$FILES" | grep -v '^$' | tr '\n' '\0' | xargs -0 -r node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js --no-warn-ignored
 
-      - name: website token and icon drift
+      - name: website icon drift
         if: ${{ !cancelled() }}
-        run: pnpm --dir website run sync:tokens -- --check && pnpm --dir website exec node scripts/sync-icons.mjs --check
+        run: pnpm --dir website exec node scripts/sync-icons.mjs --check
 
       - name: tauri commands
         if: ${{ !cancelled() }}

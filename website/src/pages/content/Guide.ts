@@ -1,4 +1,4 @@
-import type { CaptureImage } from '../../lib/CaptureImage';
+import type { ShotId } from '../../pictures/SHOTS';
 export type GuideLink = {
   readonly label: string;
   readonly href: string;
@@ -20,7 +20,7 @@ export type GuideSection = {
   readonly id: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
-  readonly figure?: CaptureImage;
+  readonly figure?: ShotId;
   readonly steps?: readonly GuideStep[];
   readonly items?: readonly GuideItem[];
   readonly links?: readonly GuideLink[];

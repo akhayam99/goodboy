@@ -42,7 +42,7 @@ export const HOME_FAQ: HomeFaq = {
     {
       question: 'Do agents push code on their own?',
       answer:
-        'Goodboy pushes nothing until you say so. In a git repository each branch gets its own copy of the code, so your open checkout stays untouched.',
+        'You choose. Goodboy can ask you before every push, or push its own branch while you do something else. Merging is always up to you, and the files you have open stay untouched.',
       link: { label: 'See how worktrees work', href: `${SITE.doc('workspace')}#worktrees` },
     },
     {

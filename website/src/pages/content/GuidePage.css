@@ -3,6 +3,16 @@
   gap: 24px;
 }
 
+.prose > .shot {
+  width: 100%;
+  max-width: none;
+}
+
+.prose .shot img {
+  border: 0;
+  border-radius: 0;
+}
+
 .guideItem {
   display: grid;
   gap: 8px;
@@ -98,5 +108,32 @@
   .guideList a::after {
     opacity: 1;
     transform: none;
+  }
+}
+
+.guideCta {
+  gap: 24px;
+  margin-inline: 0;
+  padding: 32px 24px 40px;
+}
+
+.guideCta .land::after {
+  background: rgb(8 16 28 / 0.56);
+}
+
+.guideCta .prose,
+.contentPage .guideCta .refLink {
+  color: #ffffff;
+}
+
+@media (min-width: 760px) {
+  .guideCta {
+    padding: 48px 48px 56px;
+  }
+
+  .guideCta .prose h2 {
+    font-size: 38px;
+    line-height: 44px;
+    letter-spacing: -0.042em;
   }
 }

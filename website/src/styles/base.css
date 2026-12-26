@@ -9,36 +9,29 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-.fidelityView {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 32px;
-  background: var(--bg);
-}
-
 :root {
-  --bg: #0d0f11;
-  --raise: #131619;
-  --band: #111417;
-  --g-stage-a: #173239;
-  --g-stage-b: #101b1f;
-  --g-stage-c: #0b0e11;
-  --stage-line: rgb(255 255 255 / 0.04);
-  --win-edge: rgb(255 255 255 / 0.1);
-  --brand-ink: #ffffff;
-  --brand-cursor: oklch(0.7 0.16 290);
+  --bg: #0b0f14;
+  --raise: #131920;
+  --raise-high: #1c232c;
+  --glass: rgb(9 14 20 / 0.46);
+  --glass-clear: rgb(255 255 255 / 0.1);
+  --glass-blur: blur(22px) saturate(1.7);
+  --glass-edge:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  --shot-bg: #131417;
+  --shot-drop: 0 40px 90px -24px rgb(3 7 13 / 0.72), 0 12px 32px rgb(3 7 13 / 0.34);
+  --shot-shadow: 0 0 0 1px rgb(255 255 255 / 0.13), var(--shot-drop);
   --hover: rgb(255 255 255 / 0.06);
-  --line: rgb(255 255 255 / 0.08);
-  --line-soft: rgb(255 255 255 / 0.05);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --ring: 0 0 0 3px rgb(0 0 0 / 0.22);
-  --t1: #eceef1;
-  --t2: #b3bbc3;
-  --t3: #939ca6;
-  --t4: #737c86;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --t1: #f4f5f6;
+  --t2: #bfc7d0;
+  --t3: #9aa4b0;
+  --t4: #7d8895;
   --accent: oklch(0.74 0.13 210);
   --star: #e3b341;
+  --needs-you: #eab54e;
   --brand-tile: #0b0b0d;
   --tile-ring: rgb(255 255 255 / 0.12);
   --btn-bg: var(--t1);
@@ -47,14 +40,12 @@
   --sel-bg: oklch(0.38 0.07 210);
   --sel-ink: #ffffff;
 
-  --r-stage: 16px;
-  --stage-pad: 32px;
-  --stage-border-width: 1px;
-  --g-stage-gradient: linear-gradient(
-    160deg,
-    var(--g-stage-a) 0%,
-    var(--g-stage-b) 46%,
-    var(--g-stage-c) 100%
+  --g-sky-shade: linear-gradient(rgb(8 16 28 / 0.6), rgb(8 16 28 / 0.6) 34%, transparent 76%);
+  --g-hero-shade: radial-gradient(
+    130% 58% at 50% 42%,
+    rgb(8 16 28 / 0.62),
+    rgb(8 16 28 / 0.56) 52%,
+    transparent
   );
   --g-ring-shade: radial-gradient(
     closest-side,
@@ -71,10 +62,10 @@
     transparent 100%
   );
   --r-card: 12px;
-  --r-frag: 10px;
   --r-view: 8px;
-  --r-btn: 8px;
-  --r-shot: max(var(--r-view), calc(var(--r-stage) - var(--stage-pad) - var(--stage-border-width)));
+  --r-btn: 999px;
+  --r-shot: 12px;
+  --nav-height: 76px;
 
   --display:
     'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
@@ -84,12 +75,10 @@
     sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Monaco, monospace;
 
-  --t-h1: 500 64px/66px var(--display);
+  --t-h1: 560 64px/66px var(--display);
   --tr-h1: -0.024em;
   --t-h2: 500 48px/54px var(--display);
   --tr-h2: -0.022em;
-  --t-h3: 500 32px/38px var(--display);
-  --tr-h3: -0.018em;
   --t-lead: 400 20px/30px var(--sans);
   --tr-lead: -0.012em;
   --t-body: 400 16px/26px var(--sans);
@@ -100,8 +89,10 @@
   --t-eyebrow: 600 12px/16px var(--sans);
   --tr-eyebrow: 0.08em;
   --t-nav: 500 14px/20px var(--sans);
-  --t-btn: 500 15px/20px var(--sans);
+  --t-btn: 560 15px/20px var(--sans);
   --t-caption: 400 13px/20px var(--sans);
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
 }
@@ -114,9 +105,12 @@
 
 html {
   scrollbar-gutter: stable both-edges;
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: 92px;
   background: var(--bg);
+}
+
+html[data-smooth] {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -146,7 +140,7 @@ summary:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: var(--r-btn);
+  border-radius: 8px;
 }
 
 button {
@@ -174,8 +168,19 @@ code {
 }
 
 @media (min-width: 760px) {
+  :root {
+    --g-sky-shade: linear-gradient(rgb(8 16 28 / 0.56), rgb(8 16 28 / 0.5) 34%, transparent 78%);
+    --g-hero-shade: radial-gradient(
+      46% 52% at 50% 36%,
+      rgb(8 16 28 / 0.68),
+      rgb(8 16 28 / 0.58) 46%,
+      transparent
+    );
+  }
+
   .shell {
-    --shell-pad: 32px;
+    --shell-pad: 40px;
+    max-width: 1280px;
   }
 }
 
@@ -215,8 +220,8 @@ code {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 16px;
+  height: 44px;
+  padding: 0 20px;
   border-radius: var(--r-btn);
   background: var(--btn-bg);
   color: var(--btn-ink);
@@ -241,6 +246,18 @@ code {
 
 .btn.ghost:hover {
   background: var(--hover);
+}
+
+.btn.glass {
+  background: var(--glass);
+  color: #ffffff;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+}
+
+.btn.glass:hover {
+  background: rgb(9 14 20 / 0.6);
 }
 
 .ctaRow {
@@ -273,20 +290,6 @@ code {
   }
 }
 
-.textLink {
-  display: inline-flex;
-  gap: 6px;
-  margin-top: 20px;
-  font: var(--t-btn);
-  color: var(--accent);
-  transition: opacity 0.16s ease-out;
-}
-
-.textLink:hover {
-  opacity: 0.78;
-  transition: none;
-}
-
 .refLink {
   display: inline-flex;
   align-items: center;
@@ -311,7 +314,7 @@ code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-smooth] {
     scroll-behavior: auto;
   }
   *,
@@ -321,23 +324,22 @@ code {
   }
 }
 
-@media (max-width: 600px) {
-  :root {
-    --stage-pad: 16px;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .reveals [data-reveal]:not([data-shown]) {
     opacity: 0;
-    transform: translateY(14px);
   }
 
   .reveals [data-reveal][data-shown=''] {
     animation:
-      reveal-fade 900ms cubic-bezier(0.33, 0, 0.2, 1) backwards,
-      reveal-rise 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      reveal-fade 0.7s ease-out backwards,
+      reveal-rise 1s var(--ease-settle) backwards;
     animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveals .sectionTitle[data-shown=''] span {
+    animation:
+      reveal-fade 0.7s ease-out 0.14s backwards,
+      reveal-rise 1s var(--ease-settle) 0.14s backwards;
   }
 }
 
@@ -349,6 +351,12 @@ code {
 
 @keyframes reveal-rise {
   from {
-    transform: translateY(14px);
+    transform: translateY(28px);
+  }
+}
+
+@keyframes reveal-line {
+  from {
+    transform: scaleX(0);
   }
 }

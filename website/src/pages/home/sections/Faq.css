@@ -1,12 +1,7 @@
-.faq {
-  padding-top: 64px;
-  background: var(--band);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-
 .faqShell {
   display: grid;
   gap: 24px;
+  padding-block: 32px 48px;
 }
 
 .faqHead {
@@ -36,11 +31,17 @@
 
 .faqList {
   display: grid;
-  border-bottom: 1px solid var(--line);
+  gap: 4px;
 }
 
 .faqItem {
-  border-top: 1px solid var(--line);
+  border-radius: 20px;
+  background: transparent;
+  transition: background 0.24s ease-out;
+}
+
+.faqItem[open]:not([data-closing]) {
+  background: var(--raise);
 }
 
 .faqItem summary {
@@ -48,8 +49,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  min-height: 52px;
-  padding-block: 12px;
+  min-height: 60px;
+  padding: 12px 14px 12px 20px;
+  border-radius: 20px;
   color: var(--t1);
   cursor: pointer;
   list-style: none;
@@ -60,21 +62,82 @@
 }
 
 .faqItem h3 {
-  font: 500 17px/24px var(--sans);
+  font: 560 18px/26px var(--sans);
+  letter-spacing: -0.02em;
 }
 
-.faqItem summary svg {
+.faqItem h3 {
+  transition: transform 0.36s var(--ease-settle);
+}
+
+.faqMark {
+  display: grid;
   flex: none;
-  color: var(--t3);
-  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--t2);
+  transition:
+    background 0.24s ease-out,
+    color 0.24s ease-out,
+    transform 0.36s var(--ease-settle);
 }
 
-.faqItem summary:hover svg {
-  color: var(--t1);
-}
-
-.faqItem[open] summary svg {
+.faqItem[open]:not([data-closing]) .faqMark {
   transform: rotate(45deg);
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+
+@media (hover: hover) {
+  .faqItem:hover {
+    background: var(--raise);
+  }
+
+  .faqItem:hover .faqMark {
+    background: #ffffff;
+    color: var(--bg);
+  }
+
+  .faqItem:not([open]):hover h3 {
+    transform: translateX(4px);
+  }
+
+  .faqItem:not([open]):hover .faqMark {
+    transform: rotate(90deg);
+  }
+
+  .faqList:has(.faqItem:hover) .faqItem:not(:hover, [open]) h3 {
+    color: var(--t3);
+  }
+}
+
+.faqItem summary:focus-visible {
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+.faqReveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.36s var(--ease-settle),
+    opacity 0.24s ease-out;
+}
+
+.faqItem[open]:not([data-closing]) .faqReveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@starting-style {
+  .faqItem[open]:not([data-closing]) .faqReveal {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
 }
 
 .faqAnswer {
@@ -82,9 +145,15 @@
   justify-items: start;
   gap: 8px;
   max-width: 640px;
-  padding-bottom: 24px;
-  font: 400 16px/26px var(--sans);
+  min-height: 0;
+  overflow: hidden;
+  font: 400 17px/28px var(--sans);
   color: var(--t2);
+  padding-inline: 20px;
+}
+
+.faqAnswer > :last-child {
+  padding-bottom: 24px;
 }
 
 .faqAnswer .refLink {
@@ -92,12 +161,8 @@
 }
 
 @media (min-width: 760px) {
-  .faq {
-    padding-block: 96px;
-  }
-
   .faqItem summary {
-    min-height: 64px;
+    min-height: 68px;
   }
 
   .faqHead {
@@ -105,14 +170,9 @@
   }
 
   .faqShell {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 64px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .faqItem summary svg {
-    transition: none;
+    padding-block: 72px 112px;
   }
 }
