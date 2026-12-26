@@ -55,6 +55,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../storyHarness';
+import { createAskSlice } from '.';
 import { askInitialState } from './state';
 import { selectIsAskOpen } from './selectIsAskOpen';
 
@@ -166,6 +167,52 @@ describe('the Ask panel of a session', () => {
     const asked = state.askThreads[SESSION]?.find((thread) => thread.title === 'What needs me?');
     expect(asked).toBeDefined();
     expect(state.askMessages[asked?.id ?? EARLIER]?.at(-1)?.status).toBe('done');
+  });
+
+  it('asks on the thread shown at the press, also when another is picked while the code loads', async () => {
+    const fresh = createAskSlice({ set: useAppStore.setState, get: useAppStore.getState });
+    useAppStore.setState({
+      askThreadId: { [SESSION]: OLDER },
+      askMessages: { [EARLIER]: [], [OLDER]: [] },
+    });
+    const sent = fresh.sendAskQuestion({
+      sessionId: SESSION,
+      question: 'And the second one?',
+      rightNow: [],
+    });
+
+    await useAppStore.getState().showAskThread({ sessionId: SESSION, threadId: EARLIER });
+    await sent;
+
+    const state = useAppStore.getState();
+    expect(state.askMessages[OLDER]?.[0]?.content).toBe('And the second one?');
+    expect(state.askMessages[EARLIER]).toEqual([]);
+    expect(state.askThreadId[SESSION]).toBe(EARLIER);
+  });
+
+  it('answers with the model of its own thread, not of the one picked meanwhile', async () => {
+    useAppStore.setState((state) => ({
+      askThreadId: { [SESSION]: OLDER },
+      askMessages: { [EARLIER]: [], [OLDER]: [] },
+      askThreads: {
+        ...state.askThreads,
+        [SESSION]: (state.askThreads[SESSION] ?? []).map((thread) =>
+          thread.id === EARLIER ? { ...thread, model: 'model-of-the-earlier' } : thread,
+        ),
+      },
+    }));
+    const asked = useAppStore.getState().askThreads[SESSION]?.find(({ id }) => id === OLDER);
+    const fresh = createAskSlice({ set: useAppStore.setState, get: useAppStore.getState });
+    const sent = fresh.sendAskQuestion({
+      sessionId: SESSION,
+      question: 'Why twice?',
+      rightNow: [],
+    });
+
+    await useAppStore.getState().showAskThread({ sessionId: SESSION, threadId: EARLIER });
+    await sent;
+
+    expect(useAppStore.getState().askMessages[OLDER]?.at(-1)?.model).toBe(asked?.model);
   });
 
   it('drops a late load of an earlier thread once a newer pick came', async () => {
