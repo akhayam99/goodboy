@@ -20,6 +20,7 @@ type Props = {
   readonly onJoin: ((params: WeekGridJoinParams) => void) | null;
   readonly marks: ReactNode;
   readonly isNow: boolean;
+  readonly headPx: number;
 };
 
 const JOIN_CLASSES = 'absolute bottom-1 right-1 hidden h-5 @min-[176px]:inline-flex';
@@ -29,9 +30,10 @@ const JOIN_MIN_HEIGHT_PX = 42;
 const COMPACT_MAX_PX = 34;
 const TIME_LINE_MIN_PX = 44;
 const TWO_LINE_MIN_PX = 60;
+const LABEL_INSET_PX = 4;
 
 const BLOCK_CLASSES =
-  'relative h-full w-full min-w-0 overflow-hidden rounded-md py-1 pl-4 pr-2 text-left ring-1 ring-background @max-[72px]:pl-3 @max-[72px]:pr-1';
+  'relative h-full w-full min-w-0 overflow-clip rounded-[inherit] py-1 pl-4 pr-2 text-left @max-[72px]:pl-3 @max-[72px]:pr-1';
 
 export const WeekGridBlockItem = ({
   block,
@@ -42,6 +44,7 @@ export const WeekGridBlockItem = ({
   onJoin,
   marks,
   isNow,
+  headPx,
 }: Props) => {
   const itemRef = useRef<HTMLLIElement>(null);
   const top = ((block.startMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX + place.dropPx;
@@ -56,6 +59,7 @@ export const WeekGridBlockItem = ({
   const stateLabel = block.stateLabel ?? null;
   const isLive = phase === 'live' && block.reply !== 'cancelled' && block.reply !== 'declined';
   const isCompact = height <= COMPACT_MAX_PX;
+  const labelPx = Math.min(height, place.clearPx ?? height);
   const isStacked = place.lanes > 1 || place.hasMore;
   const hasFill = !isCompact || isStacked || isSelected || isNow;
   const face = cn(
@@ -65,10 +69,10 @@ export const WeekGridBlockItem = ({
   );
   const titleClasses = cn(
     'min-w-0 text-block',
-    isCompact ? 'truncate' : height >= TWO_LINE_MIN_PX ? 'line-clamp-2' : 'truncate',
+    isCompact ? 'truncate' : labelPx >= TWO_LINE_MIN_PX ? 'line-clamp-2' : 'truncate',
     look.isStruck && 'line-through decoration-faint-foreground',
   );
-  const isTimeOnOwnLine = !isCompact && height >= TIME_LINE_MIN_PX;
+  const isTimeOnOwnLine = !isCompact && labelPx >= TIME_LINE_MIN_PX;
   const timeClasses = cn(
     'shrink-0 text-meta tabular-nums',
     isQuiet ? 'text-faint-foreground' : look.timeClassName,
@@ -145,10 +149,14 @@ export const WeekGridBlockItem = ({
           {trailing}
         </>
       ) : (
-        <>
+        <span
+          data-week-block-label=""
+          className="sticky flex min-w-0 flex-col"
+          style={{ top: headPx + LABEL_INSET_PX }}
+        >
           {heading}
           {isTimeOnOwnLine ? <span className={timeClasses}>{block.timeLabel}</span> : null}
-        </>
+        </span>
       )}
     </>
   ) : null;
@@ -176,7 +184,11 @@ export const WeekGridBlockItem = ({
     zIndex: isBand ? undefined : 1 + place.lane,
     ...faceStyle,
   };
-  const itemClasses = '@container group/chip absolute rounded-md';
+  const itemClasses = cn(
+    '@container group/chip absolute rounded-md',
+    hasFill && 'ring-1 ring-background',
+    look.hasOutline && !isQuiet && 'outline outline-1 -outline-offset-1 outline-border',
+  );
   const join =
     !isBand && height >= JOIN_MIN_HEIGHT_PX && onJoin !== null && block.isJoinable === true ? (
       <Button

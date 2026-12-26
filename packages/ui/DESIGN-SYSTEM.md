@@ -525,7 +525,11 @@ A meeting block sits at its start and spans its length at 64px an hour. It has
 no border: a flat tint of its identity colour (`--cal-tint`, 30% dark and 21%
 light, `--cal-tint-past` 14% and 11%, `--cal-tint-selected` for the open one)
 over `bg-background`, a 3px bar on the left, and a 1px `bg-background` ring that
-separates stacked blocks. The title is 13/16 at weight 500 and wraps to two
+separates stacked blocks. The block is one shape: the fill, the radius, the ring and
+the outline all sit on the list item, and the label is only text on it. The label of
+a tall block sticks under the day head while the block scrolls by. Under a block
+that covers it, the label takes only the room above: one line, no cut second line.
+The day head is opaque, so no hour label shows through. The title is 13/16 at weight 500 and wraps to two
 lines when the block is tall enough; the time sits on its own `text-meta` line
 (tabular, muted) from 44px of height, and follows the title when the block is
 shorter. A block up to 34px tall is one row with no fill, and takes the fill only

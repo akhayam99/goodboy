@@ -608,7 +608,7 @@ describe('WeekGrid', () => {
     );
 
     const live = container.querySelector('[data-week-block="live"]');
-    const row = Array.from(live?.querySelectorAll('button > span') ?? []).map(
+    const row = Array.from(live?.querySelectorAll('[data-week-block-label] > span') ?? []).map(
       (node) => node.textContent,
     );
     expect(row).toContain('Harborline sync');

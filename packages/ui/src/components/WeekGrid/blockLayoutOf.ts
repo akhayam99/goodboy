@@ -26,6 +26,7 @@ export type PlacedBlock = Readonly<{
   isNarrow: boolean;
   dropPx: number;
   hasLabel: boolean;
+  clearPx: number | null;
 }>;
 
 export type MoreChip = Readonly<{
@@ -177,6 +178,22 @@ const dropOf = ({ block, under }: DropParams): number => {
   return Math.max(0, CAL_STACK_DROP_PX - gap);
 };
 
+type ClearParams = {
+  readonly block: WeekGridBlock;
+  readonly dropPx: number;
+  readonly over: ReadonlyArray<WeekGridBlock>;
+};
+
+const clearOf = ({ block, dropPx, over }: ClearParams): number | null => {
+  const starts = over
+    .filter((other) => other.startMinute < block.endMinute && other.endMinute > block.startMinute)
+    .map((other) => {
+      const gap = pxOf({ minutes: other.startMinute - block.startMinute });
+      return Math.max(gap, CAL_STACK_DROP_PX) - dropPx;
+    });
+  return starts.length === 0 ? null : Math.min(...starts);
+};
+
 export const blockLayoutOf = ({ blocks, columnWidth, lanesMax, overlap }: Params): BlockLayout => {
   const placed = new Map<string, PlacedBlock>();
   const more: Array<MoreChip> = [];
@@ -196,6 +213,7 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax, overlap }: Params
       isNarrow,
       dropPx: 0,
       hasLabel: !isOverlappedOf({ band, meetings }),
+      clearPx: null,
     });
   }
   for (const cluster of laneAssignmentOf({ blocks: meetings })) {
@@ -217,6 +235,13 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax, overlap }: Params
         continue;
       }
       const isStack = overlap === 'stack';
+      const dropPx =
+        isStack && member.lane > 0
+          ? dropOf({
+              block,
+              under: shown.filter((other) => laneOf({ cluster, other }) < member.lane),
+            })
+          : 0;
       placed.set(member.key, {
         key: member.key,
         overlap,
@@ -226,14 +251,15 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax, overlap }: Params
         lanes,
         hasMore,
         isNarrow,
-        dropPx:
-          isStack && member.lane > 0
-            ? dropOf({
-                block,
-                under: shown.filter((other) => laneOf({ cluster, other }) < member.lane),
-              })
-            : 0,
+        dropPx,
         hasLabel: true,
+        clearPx: isStack
+          ? clearOf({
+              block,
+              dropPx,
+              over: shown.filter((other) => laneOf({ cluster, other }) > member.lane),
+            })
+          : null,
       });
     }
     if (hasMore) {
