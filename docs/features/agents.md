@@ -282,13 +282,13 @@ Stop an agent without losing its work.
 - **Stop** waits until the process has exited, and the button and the line read **Stopping** and stay busy. When the exit takes more than 5 seconds, they read **Still stopping** with **Force stop**, which asks again.
 - If Goodboy can't stop the agent, the agent stays running with the error shown.
 
-**Stop** halts an agent and **Stop run** halts a run. **Pause run** sits on the run page only. **Stop run** acts at once, and its toast offers **Continue**. **Continue** picks up an agent, a step or a run, and **Continue all** picks up several.
+**Stop** halts an agent and **Stop run** halts a run. **Pause run** sits on the run page only. **Stop run** acts at once, and its toast offers **Continue**. On a Lead it stops the Lead and all its agents, from its row, its page, your voice or your phone, also when only its agents work. **Continue** picks up an agent, a step or a run, and **Continue all** picks up several.
 
 #### Stop all
 
-**Stop all running agents (N)** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included.
+**Stop all running agents (N)** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included. A Lead at work stops first, with its agents, so it starts nothing by itself. A Lead that only waits for your answer stays as it is.
 
-A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again.
+A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again. For a Lead it sends one message that names the agents the stop cut off. If you wrote to the Lead in the meantime, **Continue** in the toast leaves it alone and says so. You can still press **Continue** on each agent.
 
 #### After a restart
 

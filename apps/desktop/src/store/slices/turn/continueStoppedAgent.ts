@@ -4,6 +4,7 @@ import { READ_ONLY_RUN_MESSAGE } from '../../../features/workflows/orchestratorC
 import { autoRetryRouteOf } from './autoRetryRouteOf';
 import { resumeAfterRestart } from './resumeAfterRestart';
 import { withStepBoundary } from './kickoff';
+import { leadContinueMessageOf } from './continueLead/leadContinueMessageOf';
 import { throwIfRefused } from './refusal/throwIfRefused';
 import type { GetFn } from './types';
 
@@ -44,10 +45,21 @@ export const continueStoppedAgent = (get: GetFn) => {
         return;
       }
     }
+    const isLead = (get().autoTreeViews[sessionId] ?? []).some(
+      (view) => view.tree.rootAgentId === agentId,
+    );
+    if (isLead) {
+      await get().loadAutoTrees({ sessionId });
+    }
+    const text = leadContinueMessageOf({
+      views: get().autoTreeViews[sessionId] ?? [],
+      agentId,
+      text: CONTINUE_STOPPED_MESSAGE,
+    });
     const result = await get().sendTurn({
       sessionId,
       agentId,
-      content: withStepBoundary({ agent, text: CONTINUE_STOPPED_MESSAGE }),
+      content: withStepBoundary({ agent, text }),
       origin: 'operator',
       rowOrigin: 'continue',
     });
