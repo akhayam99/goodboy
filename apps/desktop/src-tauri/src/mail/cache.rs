@@ -79,6 +79,13 @@ impl BoxCache {
             && self.tries.get(&uid).is_none_or(|tries| *tries < MAX_TRIES)
     }
 
+    pub(crate) fn uid_of(&self, id: &str) -> Option<u32> {
+        self.mails
+            .values()
+            .find(|mail| mail.id == id)
+            .map(|mail| mail.uid)
+    }
+
     pub(crate) fn keep(&mut self, message: MailMessage) {
         self.tries.remove(&message.uid);
         self.mails.insert(message.uid, message);
@@ -95,6 +102,7 @@ struct Identity {
     address: String,
     host: String,
     port: u16,
+    mac_id: Option<String>,
 }
 
 #[derive(Default)]
@@ -136,6 +144,7 @@ impl AccountCache {
             address: account.address.clone(),
             host: account.host.clone(),
             port: account.port,
+            mac_id: account.mac_id.clone(),
         };
         if self.identity.as_ref() == Some(&identity) {
             return;

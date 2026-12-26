@@ -45,6 +45,8 @@ const BOX: MailAccount = {
   address: 'robin@harborline.example',
   host: 'imap.harborline.example',
   port: 993,
+  source: 'imap',
+  macId: null,
   createdAt: 10,
 };
 const HOUR_MS = 3_600_000;

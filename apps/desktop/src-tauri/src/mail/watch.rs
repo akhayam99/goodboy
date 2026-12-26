@@ -5,9 +5,10 @@ use std::time::Duration;
 use tokio::task::JoinHandle;
 use tokio::time::{sleep, sleep_until, timeout, Instant};
 
-use super::account::{checked_account, open, Deps};
+use super::account::{checked_account, mac_id_of, open, Deps};
 use super::error::MailError;
-use super::wire::MailAccount;
+use super::mac::news::newest_of;
+use super::wire::{MailAccount, MailSource};
 use crate::util::lock_or_recover;
 
 const MAX_WATCHED: usize = 20;
@@ -100,7 +101,23 @@ struct Watcher {
 }
 
 impl Watcher {
+    async fn mac(&mut self) -> Result<(), MailError> {
+        let mut seen: Option<String> = None;
+        loop {
+            let newest = newest_of(&self.deps, &self.account).await?;
+            let is_first = seen.is_none();
+            let has_news = newest.is_some() && newest != seen;
+            self.pace.mark(self.has_failed || (has_news && !is_first));
+            self.has_failed = false;
+            seen = newest.or(seen);
+            self.pace.rest(Instant::now() + self.timings.noop).await;
+        }
+    }
+
     async fn connection(&mut self) -> Result<(), MailError> {
+        if self.account.source == MailSource::Mac {
+            return self.mac().await;
+        }
         let host = self.account.host.clone();
         let (mut session, has_idle) = timeout(self.deps.limits.account, async {
             let mut session = open(&self.deps, &self.account).await?;
@@ -201,7 +218,10 @@ impl WatchSet {
             ));
         }
         for account in &plan.accounts {
-            checked_account(account)?;
+            match account.source {
+                MailSource::Imap => checked_account(account).map(|_| ())?,
+                MailSource::Mac => mac_id_of(account).map(|_| ())?,
+            }
         }
         let mut watched = lock_or_recover(&self.watched);
         watched.retain(|id, current| {

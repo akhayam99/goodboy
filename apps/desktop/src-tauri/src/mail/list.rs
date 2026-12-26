@@ -2,9 +2,10 @@ use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::Ordering;
 
 use tokio::task::JoinSet;
+use tokio::time::error::Elapsed;
 use tokio::time::{timeout, Instant};
 
-use super::account::{checked_account, open, Deps};
+use super::account::{checked_account, mac_id_of, open, Deps};
 use super::boxes::find_boxes;
 use super::cache::{AccountCache, LastRead};
 use super::dial::BoxStream;
@@ -13,8 +14,10 @@ use super::imap::date::search_date;
 use super::imap::fetch::search_since;
 use super::imap::session::Session;
 use super::load::{load, Chunk, Loaded};
+use super::mac::read::{Gained, Reading as MacReading};
 use super::wire::{
     MailAccount, MailAccountFailure, MailBoxName, MailList, MailListRequest, MailMessage,
+    MailSource,
 };
 
 const MAX_ACCOUNTS: usize = 20;
@@ -221,12 +224,20 @@ fn snapshot(cache: &AccountCache, last: &LastRead, since: i64) -> AccountRead {
     }
 }
 
-async fn refresh(
+struct Outcome {
+    ended: Result<Result<(), MailError>, Elapsed>,
+    gained: usize,
+    is_complete: bool,
+    trouble: Option<MailError>,
+    server: String,
+}
+
+async fn read_imap(
     deps: &Deps,
     account: &MailAccount,
     cache: &mut AccountCache,
     since: i64,
-) -> LastRead {
+) -> Outcome {
     let mut progress = Progress::default();
     let mut reading = Reading {
         link: Link {
@@ -241,21 +252,71 @@ async fn refresh(
         since,
     };
     let ended = timeout(deps.limits.account, reading.run()).await;
-    let is_nothing_read = cache.is_empty() && progress.trouble.is_some();
-    let failure = match ended {
+    Outcome {
+        ended,
+        gained: progress.gained,
+        is_complete: progress.is_complete,
+        trouble: progress.trouble,
+        server: account.host.clone(),
+    }
+}
+
+async fn read_mac(
+    deps: &Deps,
+    account: &MailAccount,
+    cache: &mut AccountCache,
+    since: i64,
+) -> Outcome {
+    let mut gained = Gained::default();
+    let mut reading = MacReading {
+        deps,
+        account,
+        cache,
+        gained: &mut gained,
+        since,
+    };
+    let ended = timeout(deps.limits.mac_account, reading.run()).await;
+    Outcome {
+        ended,
+        gained: gained.count,
+        is_complete: gained.is_complete,
+        trouble: None,
+        server: "Mail".to_string(),
+    }
+}
+
+async fn refresh(
+    deps: &Deps,
+    account: &MailAccount,
+    cache: &mut AccountCache,
+    since: i64,
+) -> LastRead {
+    let read = match account.source {
+        MailSource::Imap => read_imap(deps, account, cache, since).await,
+        MailSource::Mac => read_mac(deps, account, cache, since).await,
+    };
+    let is_nothing_read = cache.is_empty() && read.trouble.is_some();
+    let failure = match read.ended {
         Ok(Err(error)) => Some(error),
-        Ok(Ok(())) if is_nothing_read => progress.trouble.clone(),
+        Ok(Ok(())) if is_nothing_read => read.trouble.clone(),
         Ok(Ok(())) => None,
-        Err(_) if progress.gained > 0 && !is_nothing_read => None,
-        Err(_) => Some(MailError::Timeout(account.host.clone())),
+        Err(_) if read.gained > 0 && !is_nothing_read => None,
+        Err(_) => Some(MailError::Timeout(read.server)),
     };
     if is_nothing_read {
         cache.forget_tries();
     }
     LastRead {
         since,
-        is_partial: failure.is_none() && !progress.is_complete,
+        is_partial: failure.is_none() && !read.is_complete,
         failure,
+    }
+}
+
+fn check(account: &MailAccount) -> Result<(), MailError> {
+    match account.source {
+        MailSource::Imap => checked_account(account).map(|_| ()),
+        MailSource::Mac => mac_id_of(account).map(|_| ()),
     }
 }
 
@@ -264,7 +325,7 @@ async fn read_account(
     account: MailAccount,
     since: i64,
 ) -> Result<AccountRead, MailError> {
-    checked_account(&account)?;
+    check(&account)?;
     let slot = deps.cache.slot(&account.id);
     let seen = slot.finished.load(Ordering::SeqCst);
     let mut cache = slot.state.lock().await;

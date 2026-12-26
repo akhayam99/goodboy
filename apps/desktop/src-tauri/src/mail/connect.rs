@@ -4,7 +4,7 @@ use super::account::{blocking, sign_in, Deps};
 use super::endpoint::{checked_address, checked_endpoint};
 use super::error::MailError;
 use super::vault::{key_of, new_account_id, save_secret, Secret};
-use super::wire::{MailAccount, MailConnectRequest};
+use super::wire::{MailAccount, MailConnectRequest, MailSource};
 use crate::util::now_ms;
 
 const INBOX: &[u8] = b"INBOX";
@@ -40,6 +40,8 @@ pub(crate) async fn connect_with(
         host: endpoint.host,
         port: endpoint.port,
         created_at: now_ms(),
+        source: MailSource::Imap,
+        mac_id: None,
     })
 }
 

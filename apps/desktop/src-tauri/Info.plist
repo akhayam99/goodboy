@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Goodboy reads the mail in the Mail app and saves a draft there when you ask. It never sends, moves or deletes a mail. It also opens your terminal when you ask for one.</string>
   <key>NSAudioCaptureUsageDescription</key>
   <string>Goodboy listens to the sound of a call only while you record a meeting, so it can write down what the others say on this Mac. It never keeps the audio.</string>
   <key>NSCalendarsFullAccessUsageDescription</key>

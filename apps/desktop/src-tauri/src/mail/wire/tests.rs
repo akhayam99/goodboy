@@ -11,6 +11,8 @@ fn account_json() -> serde_json::Value {
         "host": "imap.acme.example",
         "port": 993,
         "createdAt": 1_766_600_000_000_i64,
+        "source": "imap",
+        "macId": null,
     })
 }
 
@@ -99,6 +101,25 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
             "isPartial": true,
         }),
     );
+}
+
+#[test]
+fn wire_shape_of_an_account_of_the_mail_app() {
+    let mut account = account_json();
+    account["source"] = json!("mac");
+    account["macId"] = json!("AAAA-1");
+    account["port"] = json!(0);
+    assert_wire_roundtrip::<MailAccount>(account);
+    assert_wire_value(
+        &MailMacAccount {
+            mac_id: "AAAA-1".to_string(),
+            address: "ana@acme.example".to_string(),
+            host: "imap.acme.example".to_string(),
+        },
+        json!({"macId": "AAAA-1", "address": "ana@acme.example", "host": "imap.acme.example"}),
+    );
+    let pane: MailMacPane = serde_json::from_value(json!("automation")).unwrap();
+    assert_eq!(pane, MailMacPane::Automation);
 }
 
 #[test]

@@ -8,6 +8,9 @@ import type {
   MailDraftRequest,
   MailList,
   MailListRequest,
+  MailMacAccount,
+  MailMacPane,
+  MailMacState,
   MailSenderLogo,
 } from '@goodboy/types';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
@@ -43,6 +46,10 @@ type DomainParams = {
   readonly domain: string;
 };
 
+type PaneParams = {
+  readonly pane: MailMacPane;
+};
+
 type ChangedParams = {
   readonly onChanged: (params: AccountParams) => void;
 };
@@ -50,6 +57,11 @@ type ChangedParams = {
 export const mailCommands = {
   connect: ({ request }: ConnectParams): Promise<MailAccount> =>
     invokeCommand<MailAccount>('mail_connect', { request }),
+  macAccounts: (): Promise<ReadonlyArray<MailMacAccount>> =>
+    invokeCommand<ReadonlyArray<MailMacAccount>>('mail_mac_accounts'),
+  macState: (): Promise<MailMacState> => invokeCommand<MailMacState>('mail_mac_state'),
+  macSettings: ({ pane }: PaneParams): Promise<void> =>
+    invokeCommand<void>('mail_mac_settings', { pane }),
   forget: ({ accountId }: AccountParams): Promise<void> =>
     invokeCommand<void>('mail_forget', { accountId }),
   forgetLogos: (): Promise<void> => invokeCommand<void>('mail_forget_logos'),

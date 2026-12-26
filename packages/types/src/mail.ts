@@ -1,12 +1,27 @@
 export type MailAccountId = string & { readonly __brand: 'MailAccountId' };
 
+export const MAIL_ACCOUNT_SOURCES = ['imap', 'mac'] as const;
+export type MailAccountSource = (typeof MAIL_ACCOUNT_SOURCES)[number];
+
 export type MailAccount = Readonly<{
   id: MailAccountId;
   address: string;
   host: string;
   port: number;
+  source: MailAccountSource;
+  macId: string | null;
   createdAt: number;
 }>;
+
+export type MailMacAccount = Readonly<{
+  macId: string;
+  address: string;
+  host: string;
+}>;
+
+export type MailMacState = 'ready' | 'closed' | 'unasked' | 'denied' | 'unsupported';
+
+export type MailMacPane = 'accounts' | 'automation';
 
 export type MailConnectRequest = Readonly<{
   address: string;
@@ -22,6 +37,8 @@ export const MAIL_FAILURE_KINDS = [
   'timeout',
   'keychain',
   'refused',
+  'mac_denied',
+  'mac_mail',
   'failed',
 ] as const;
 export type MailFailureKind = (typeof MAIL_FAILURE_KINDS)[number];

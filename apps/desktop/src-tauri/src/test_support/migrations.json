@@ -1070,5 +1070,9 @@
   {
     "version": 268,
     "sql": "\nCREATE TABLE mail_accounts (\n  id TEXT PRIMARY KEY,\n  address TEXT NOT NULL,\n  host TEXT NOT NULL,\n  port INTEGER NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n);\nCREATE UNIQUE INDEX idx_mail_accounts_address ON mail_accounts (lower(address));\nCREATE TABLE mail_workspace_accounts (\n  id TEXT PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,\n  account_id TEXT NOT NULL REFERENCES mail_accounts(id) ON DELETE CASCADE,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (workspace_id, account_id)\n);\nCREATE INDEX idx_mail_workspace_accounts_account ON mail_workspace_accounts (account_id);\nCREATE TABLE mail_marks (\n  id TEXT PRIMARY KEY,\n  row_hash TEXT NOT NULL,\n  kind TEXT NOT NULL CHECK (kind IN ('done', 'later', 'seen')),\n  last_mail_at INTEGER NOT NULL,\n  until INTEGER,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (row_hash, kind)\n);\nCREATE TABLE mail_hides (\n  id TEXT PRIMARY KEY,\n  kind TEXT NOT NULL CHECK (kind IN ('sender', 'pile', 'zone')),\n  value TEXT NOT NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (kind, value)\n);\n"
+  },
+  {
+    "version": 269,
+    "sql": "\nALTER TABLE mail_accounts ADD COLUMN source TEXT NOT NULL DEFAULT 'imap' CHECK (source IN ('imap', 'mac'));\nALTER TABLE mail_accounts ADD COLUMN mac_id TEXT;\n"
   }
 ]

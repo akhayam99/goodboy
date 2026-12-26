@@ -13,6 +13,9 @@ import { ToastProvider } from '../../../../../../shared/components/Toast';
 import { MAIL_PLACE_SCENES } from './place';
 
 const WAIT = { timeout: 15_000 };
+const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
+
+const onMac = () => vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(MAC_AGENT);
 
 beforeAll(async () => {
   await importStore();
@@ -24,6 +27,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 describe('the mail scenes', () => {
@@ -43,10 +47,28 @@ describe('the mail scenes', () => {
     await screen.findByRole('heading', { name: 'Refund rounding on two invoices' }, WAIT);
   });
 
-  it('asks to connect in the connect scene', async () => {
+  it('offers the mail of this Mac in the connect scene', async () => {
+    onMac();
     const Scene = MAIL_PLACE_SCENES['mail-connect'];
     render(<Scene />, { wrapper: ToastProvider });
 
-    await screen.findByRole('form', { name: 'Connect a mailbox' }, WAIT);
+    await screen.findByRole('button', { name: 'Use the mail of this Mac' }, WAIT);
+    expect(screen.queryByRole('form', { name: 'Connect a mailbox' })).toBeNull();
+  });
+
+  it('says Mail has no account in its scene', async () => {
+    onMac();
+    const Scene = MAIL_PLACE_SCENES['mail-connect-none'];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByRole('button', { name: 'Open Internet Accounts' }, WAIT);
+  });
+
+  it('says macOS refused in its scene', async () => {
+    onMac();
+    const Scene = MAIL_PLACE_SCENES['mail-connect-denied'];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByRole('button', { name: 'Open System Settings' }, WAIT);
   });
 });

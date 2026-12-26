@@ -557,6 +557,8 @@ live-edit-after
 live-edit-conflict
 mail-check
 mail-connect
+mail-connect-denied
+mail-connect-none
 mail-draft
 mail-empty
 mail-failed

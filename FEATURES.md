@@ -274,7 +274,7 @@ The mail that needs you, apart from the rest. Goodboy never sends, moves, flags 
 - **Reading a mail**: A mail opens beside the group it came from, as plain text, with attachments listed and never opened.
 - **The next step**: The panel at the bottom of a mail offers the one job it calls for.
 - **Check sender**: Check sender says who signed a mail, how old the domain is and where its links go.
-- **Connect a mailbox**: Connect a mailbox with its address and an app password, over IMAP.
+- **Connect a mailbox**: Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.
 
 [More on mail](docs/features/mail.md)
 

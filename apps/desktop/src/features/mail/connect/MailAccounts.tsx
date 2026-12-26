@@ -3,9 +3,12 @@ import { Button, EmptyLine, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
 import { Trash2 } from '@goodboy/ui/icons';
 import { useEffect, useState } from 'react';
 import { useAppStore } from '../../../store';
+import { useMailMacWay } from '../hooks/useMailMacWay';
 import { MailAccountRow } from './MailAccountRow';
 import { MailConnectFacts } from './MailConnectFacts';
 import { MailConnectForm } from './MailConnectForm';
+import { MailMacConnect } from './MailMacConnect';
+import { MailMacUnread } from './MailMacUnread';
 
 type Props = {
   readonly workspaceId: WorkspaceId | null;
@@ -17,6 +20,7 @@ export const MailAccounts = ({ workspaceId }: Props) => {
   const accounts = useAppStore((state) => state.mailAccounts);
   const [isAdding, setIsAdding] = useState(false);
   const [isErasing, setIsErasing] = useState(false);
+  const { way, readAgain } = useMailMacWay();
 
   useEffect(() => {
     void useAppStore.getState().loadMailAccounts();
@@ -27,6 +31,14 @@ export const MailAccounts = ({ workspaceId }: Props) => {
     return null;
   }
   const isFormOpen = isAdding || accounts.length === 0;
+  const add =
+    isFormOpen || workspaceId === null ? null : (
+      <Button variant="secondary" onClick={() => setIsAdding(true)}>
+        Add a mailbox
+      </Button>
+    );
+  const isMacOffered =
+    workspaceId !== null && way !== 'reading' && way !== 'unread' && way !== 'unsupported';
   return (
     <div className="flex min-w-0 flex-col gap-default">
       {accounts.length === 0 ? <EmptyLine>{NO_MAILBOX}</EmptyLine> : null}
@@ -43,12 +55,18 @@ export const MailAccounts = ({ workspaceId }: Props) => {
           <MailConnectFacts />
         </>
       )}
+      {way === 'unread' ? <MailMacUnread onRetry={readAgain} /> : null}
+      {isMacOffered ? (
+        <MailMacConnect
+          key={workspaceId}
+          workspaceId={workspaceId}
+          access={way}
+          emphasis="secondary"
+          beside={add}
+        />
+      ) : null}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-default">
-        {isFormOpen || workspaceId === null ? null : (
-          <Button variant="secondary" onClick={() => setIsAdding(true)}>
-            Add a mailbox
-          </Button>
-        )}
+        {isMacOffered ? null : add}
         {accounts.length === 0 ? null : (
           <Button variant="quiet" intent="destructive" onClick={() => setIsErasing(true)}>
             Erase mail data

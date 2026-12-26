@@ -26,6 +26,21 @@ export type MailConnectOutcome =
       readonly message: string;
     };
 
+export type ConnectMacMailParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly isStillWanted?: () => boolean;
+};
+
+export type MacMailOutcome =
+  | { readonly kind: 'connected'; readonly count: number }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'dropped' }
+  | {
+      readonly kind: 'failed';
+      readonly reason: MailFailureKind | 'not_saved';
+      readonly message: string;
+    };
+
 export type DisconnectMailAccountParams = {
   readonly accountId: MailAccountId;
 };

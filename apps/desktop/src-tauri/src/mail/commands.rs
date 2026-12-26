@@ -2,19 +2,53 @@ use std::sync::Arc;
 
 use tauri::{AppHandle, Emitter, State};
 
-use super::account::Deps;
+use super::account::{blocking, Deps};
 use super::connect::{connect_with, forget_with};
 use super::draft::put_draft_with;
 use super::error::MailError;
 use super::list::list_with;
+use super::mac::accounts::{access_with, mac_accounts_with};
+use super::mac::bridge::MacAccess;
 use super::text::text_with;
 use super::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
 use super::wire::{
     MailAccount, MailBoxName, MailChanged, MailConnectRequest, MailDraftRequest, MailList,
-    MailListRequest,
+    MailListRequest, MailMacAccount, MailMacPane,
 };
 
 const CHANGED_EVENT: &str = "mail://changed";
+const ACCOUNTS_PANE: &str =
+    "x-apple.systempreferences:com.apple.Internet-Accounts-Settings.extension";
+const AUTOMATION_PANE: &str =
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation";
+
+#[tauri::command]
+pub async fn mail_mac_state() -> Result<MacAccess, MailError> {
+    access_with(&Deps::native()).await
+}
+
+#[tauri::command]
+pub async fn mail_mac_accounts() -> Result<Vec<MailMacAccount>, MailError> {
+    mac_accounts_with(&Deps::native()).await
+}
+
+#[tauri::command]
+pub async fn mail_mac_settings(pane: MailMacPane) -> Result<(), MailError> {
+    if !cfg!(target_os = "macos") {
+        return Err(MailError::Refused(
+            "these settings exist on macOS only".to_string(),
+        ));
+    }
+    let target = match pane {
+        MailMacPane::Accounts => ACCOUNTS_PANE,
+        MailMacPane::Automation => AUTOMATION_PANE,
+    };
+    blocking(move || {
+        crate::proc::open::open_target(target)
+            .map_err(|_| MailError::Failed("System Settings didn't open".to_string()))
+    })
+    .await
+}
 
 #[tauri::command]
 pub async fn mail_connect(request: MailConnectRequest) -> Result<MailAccount, MailError> {
