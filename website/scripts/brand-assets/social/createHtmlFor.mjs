@@ -1,29 +1,18 @@
-import { createOgHtml } from '../og/createOgHtml.mjs';
 import { createAvatarHtml } from './createAvatarHtml.mjs';
-import { createBannerHtml } from './createBannerHtml.mjs';
+import { createCardHtml } from './createCardHtml.mjs';
+import { createCoverHtml, isCover } from './createCoverHtml.mjs';
 
-export const createHtmlFor = ({ format, accent, tileColor, mascotBase64, ogTheme }) => {
-  if (format.surface === 'og-image') {
-    return createOgHtml({
-      format,
-      theme: ogTheme,
-      tileColor,
-      mascotBase64,
-      providerBrands: ogTheme.providerBrands,
-      toolBrands: ogTheme.toolBrands,
-    });
+const CARDS = ['og-image', 'GitHub social preview'];
+
+export const createHtmlFor = ({ format, tileColor, mascotBase64 }) => {
+  if (CARDS.includes(format.surface)) {
+    return createCardHtml({ format, tileColor, mascotBase64 });
   }
   if (format.surface === 'X avatar') {
-    return createAvatarHtml({ format, accent, mascotBase64 });
+    return createAvatarHtml({ format, tileColor, mascotBase64 });
   }
-  const variants = {
-    'X header': 'x-header',
-    'LinkedIn company cover': 'linkedin-company-cover',
-    'LinkedIn profile background': 'linkedin-profile-background',
-  };
-  const variant = variants[format.surface];
-  if (variant !== undefined) {
-    return createBannerHtml({ format, accent, mascotBase64, variant });
+  if (isCover(format.surface)) {
+    return createCoverHtml({ format, tileColor, mascotBase64 });
   }
   throw new Error(`No brand asset layout exists for ${format.surface}`);
 };

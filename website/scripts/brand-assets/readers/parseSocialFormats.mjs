@@ -33,8 +33,8 @@ export const parseSocialFormats = (brandSource) => {
         keepClear,
       };
     });
-  if (rows.length === 5) {
+  if (rows.length === 6) {
     return rows;
   }
-  throw new Error(`Expected five Social formats rows, found ${rows.length}`);
+  throw new Error(`Expected six Social formats rows, found ${rows.length}`);
 };

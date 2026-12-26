@@ -6,9 +6,9 @@ import type { PageMeta } from './PageMeta';
 import { pageType } from './pageType';
 import { pageTypeScript } from './pageTypeScript';
 
-const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
+const OG_IMAGE = `${SITE.origin}/og-image.jpg?v=6`;
 const OG_IMAGE_ALT =
-  'The Goodboy card, a free desktop ADE built in public, says Stop re-explaining yourself above the coding agents and tools it works with';
+  'The Goodboy card says Hand over a task and get back a branch you can merge, above the app with agents at work in front of mountains at sunrise';
 const X_HANDLE = '@GoodboyWorks';
 
 type Params = {

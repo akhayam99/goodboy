@@ -162,14 +162,24 @@ suggests. Every one of these is generated, never cropped by hand.
 | LinkedIn company cover      | 1128x191, rendered at 2x | Bottom left, under the company logo                                                 |
 | LinkedIn profile background | 1584x396                 | The left third, under the profile photo                                             |
 | og-image                    | 1200x630                 | The bottom 100 px, where X lays the page title over the card                        |
+| GitHub social preview       | 1280x640                 | The outer 40 px, which some apps cut                                                |
 
-The og-image is the one card drawn on the website's dark theme tokens, on the
-stage gradient of the site's Stop re-explaining yourself band, so a link preview
-reads as dark on X, LinkedIn and Slack. It carries the logo, the free desktop
-ADE pill, the headline, the providers in their colours and the tools in white,
-and no domain or date. Its URL in the page heads
-(`website/src/prerender/pageHead.ts`) carries a `?v=` suffix. Bump it whenever
-the PNG changes, because scrapers cache by URL.
+Every one of them sits on the website's sunrise, the landscape drawn by
+`website/scripts/draw-landscape.mjs`, with the same headline (`HEADLINE.mjs`).
+The og-image and the GitHub social preview are one card in two sizes: the
+lockup, the headline and the app with agents at work, cut by the bottom edge.
+They carry no domain, date or logo row. The app picture is
+`website/scripts/brand-assets/source/window.avif`: retake it when the run page
+changes, and leave the account name out of the crop. The X header and the
+LinkedIn company cover have no mascot, because the avatar next to them already
+shows it. The X avatar is the white dog on the black tile.
+
+The og-image and the covers are JPEG, because some chat apps skip a preview
+over 300 KB. The URL in the page heads (`website/src/prerender/pageHead.ts`)
+carries a `?v=` suffix. Bump it whenever the file changes, because scrapers
+cache by URL. `/og-image.png`, the address before the JPEG, redirects to it. The
+GitHub preview is uploaded by hand in the repository settings, under Social
+preview.
 
 A banner shows up much smaller than it is made. 1500 px wide becomes about 600
 on desktop and 440 on mobile. Anything under about 40 px in the source can't be
@@ -179,8 +189,8 @@ logos at all.
 ## Rendering
 
 Assets are rendered with **system Chrome headless**, from an HTML card that
-uses the real tokens and the real mask. Chrome is the only renderer, so the
-project needs no image library.
+uses the real tokens and the real mask. `ffmpeg` then writes the final file, so
+the project needs no image library.
 
 ```
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -195,7 +205,7 @@ those, render at `--force-device-scale-factor=2` and let the platform scale it
 down. The LinkedIn cover needs this.
 
 `website/scripts/build-brand-assets.mjs` owns every generated surface (its modules sit in `website/scripts/brand-assets/`): the
-five social formats above, plus `favicon` and `app-icon`. To rebuild one
+six social formats above, plus `favicon` and `app-icon`. To rebuild one
 surface and leave the rest alone, pass its slug:
 
 ```
