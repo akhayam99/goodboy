@@ -19,7 +19,7 @@
   title starts on the first lane's edge. `boardLayoutOf` gives the one lane width and says
   when the four lanes scroll. A card's line about now is `cardNowOf`.
 - Repository state lives on the Projects tab of the Workspace page
-  (`RepoEntry`), and New session is the row under that selector on the places rail. The Board door works from every place, the
+  (`RepoStatusLine`), and New session is the row under that selector on the places rail. The Board door works from every place, the
   draft included.
 - **An archived session is read only until Restore.** Its Overview header holds
   Restore alone; notices, unassigned comments and Next are not drawn; the composer,
@@ -97,8 +97,8 @@ B gets no second copy.
 
 - Workspace identity is the name at the top of the places rail. Repository state is
   not part of it: a quiet count sits on the **Workspace** row while a base branch is
-  behind or diverged on origin, and **Updates to pull** on the Projects tab lists
-  them. The count comes from `repoEntryFactsOf`, each row's facts from
+  behind or diverged on origin, and each project says it on its own row of the
+  Projects tab. The count comes from `repoEntryFactsOf`, each row's facts from
   `repoRowFactsOf`; the background check is `useRepoDivergenceCheck` over
   `checkRepoDivergence`, mounted by `FolderGitWatch`.
 - Neither the column nor a studio header repeats the workspace name. A studio

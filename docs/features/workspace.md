@@ -175,16 +175,16 @@ See which repos have something to pull, on **Workspace › Projects**.
 
 Every 5 minutes Goodboy fetches origin for each repo. It compares the local base branch (the folder's base branch, else the remote default branch) with its upstream. Fetching never moves a local branch.
 
-- A repo that is behind adds to a small count on **Workspace** in the sidebar. The **Projects** card of the Overview says it too. Its row under **Updates to pull** reads **3 behind**.
+- A repo that is behind adds to a small count on **Workspace** in the sidebar. The **Projects** card of the Overview says it too. Its row reads **3 behind**.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
-Open **Workspace › Projects** to find **Updates to pull** on top. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. A pull says **Pulling** on its own button, and **Pull all** stays and says it until every pull ends. From seven repos a filter field sits under it. The repos that need attention come first.
+The line on top of **Workspace › Projects** says how many projects are behind and when origin was last checked. **Check now** checks again. **Pull all** shows once two or more can pull. It says **Pulling** until every pull ends.
 
-- A behind repo has **Pull**.
-- A diverged repo has the reason in words.
+- A behind project has **Pull** on its row.
+- A diverged one says why under its row.
 - A failed check has **Retry**.
-- The repos with nothing to pull fold into one quiet line, **18 up to date**.
+- The projects that need something come first in their group. One that is up to date shows nothing. Click its row to read its git state.
 
 A pull leaves a checkout on a feature branch where it is. A base branch with uncommitted files says so instead of offering **Pull**, and one that wouldn't fast-forward is skipped.
 

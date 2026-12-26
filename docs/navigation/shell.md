@@ -256,16 +256,17 @@ window, so words only drop under zoom.
   search field, which shows from seven workspaces up. The arrows, Home and End move
   through every row. Typing searches by name and folder path at any size. Enter opens,
   `⌘Enter` opens a new window, Escape closes and gives the focus back.
-- **Updates to pull** (`RepoEntry`, drawn by `RepoEntryPanel`) stands on the Projects
-  tab of the Workspace page, over the list of projects. The **Workspace** row of the
-  sidebar carries a quiet chip, a blue dot, a pull arrow and the number of projects
-  behind or diverged, named "N projects to pull" (`repoEntryFactsOf`,
-  `doorSignalOf`, `railMarkOf`), only when there is one, and the Projects card of the
-  Overview says the same and leads there. The section lists the repos that need
-  attention first, each with its state, **Pull** or **Retry**, plus **Pull all** once
-  two or more can pull and a **Check now** icon. The ones with nothing to pull fold
-  into one line. From 7 projects a `Filter projects` field shows, and at most 40 rows
-  are drawn. The arrows move between the filter and the rows.
+- **Projects behind** show on the Projects tab of the Workspace page, on the one list
+  of projects (`ProjectLinkList`), never as a second list. A row carries its state,
+  **Pull** or **Retry**, and the reason under it (`RepoStateMark`, `RepoStateAction`,
+  `useRepoStatus`); an up to date one carries nothing. The projects that need
+  something come first in their group (`repoAttentionRankOf`). One line on top
+  (`RepoStatusLine`) says how many are behind, when it was checked, **Pull all** once
+  two or more can pull, and **Check now**. The fold of a row holds the rest
+  (`RepoGitDetail`). The **Workspace** row of the sidebar carries a quiet chip, a blue
+  dot, a pull arrow and the same number, named "N projects are behind"
+  (`repoEntryFactsOf`, `doorSignalOf`, `railMarkOf`), and the Projects card of the
+  Overview says it and leads there.
 - Opening over running agents asks first, under the row: the primary keeps them going
   in a new window, **Stop them and switch** stops them and opens here. Escape goes back
   to the row. A search with no match says `No other workspaces match`.

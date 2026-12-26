@@ -311,7 +311,7 @@ describe('the sidebar', () => {
       });
     });
 
-    within(rail()).getByRole('button', { name: 'Workspace, 1 project to pull' });
+    within(rail()).getByRole('button', { name: 'Workspace, 1 project is behind' });
     within(rail()).getByRole('button', { name: 'Switch workspace: Harborline' });
   });
 

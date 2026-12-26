@@ -1,5 +1,5 @@
 import type { Workspace } from '@goodboy/types';
-import { repoEntryFactsOf } from '../../../../features/workspace/components/RepoEntry/repoEntryFactsOf';
+import { repoEntryFactsOf } from '../../../../features/workspace/components/RepoStatus/repoEntryFactsOf';
 import { useRepoEntries } from '../../../../features/workspace/hooks/useRepoEntries';
 import { AccountsCard } from './AccountsCard';
 import { MonthCard } from './MonthCard';
@@ -37,7 +37,7 @@ export const OverviewCards = ({ workspace }: Props) => {
       <ProjectsCard
         projects={projects}
         work={work.byProject}
-        toPull={behind.behindCount === 0 ? null : behind.name}
+        behindLine={behind.behindCount === 0 ? null : behind.name}
         onOpen={links.openProjects}
         onOpenProject={links.openProject}
       />

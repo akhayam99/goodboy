@@ -31,12 +31,12 @@ describe('railMarkOf', () => {
     ).toBeNull();
   });
 
-  it('counts the projects to pull on Workspace, quietly and with the pull arrow', () => {
-    const behind = { ...signal, count: 2, isWarning: false, fact: '2 projects to pull' };
+  it('counts the projects behind on Workspace, quietly and with the pull arrow', () => {
+    const behind = { ...signal, count: 2, isWarning: false, fact: '2 projects are behind' };
     expect(railMarkOf({ id: 'workspacePage', signal: behind })).toEqual({
       kind: 'count',
       count: 2,
-      name: '2 projects to pull',
+      name: '2 projects are behind',
       tone: 'neutral',
       icon: ArrowDownToLine,
     });

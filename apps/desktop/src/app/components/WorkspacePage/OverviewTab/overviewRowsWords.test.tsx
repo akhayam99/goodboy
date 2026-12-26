@@ -35,7 +35,7 @@ describe('the Projects card words', () => {
   it('reads a missing description and no work as quiet facts', () => {
     render(
       <ProjectsCard
-        toPull={null}
+        behindLine={null}
         projects={[EMPTY]}
         work={{}}
         onOpen={noop}
@@ -52,7 +52,7 @@ describe('the Projects card words', () => {
     const onOpenProject = vi.fn();
     render(
       <ProjectsCard
-        toPull={null}
+        behindLine={null}
         projects={[EMPTY]}
         work={{}}
         onOpen={noop}
@@ -67,7 +67,13 @@ describe('the Projects card words', () => {
 
   it('prints a long description whole, wraps it in two lines and names it for assistive tech', () => {
     render(
-      <ProjectsCard toPull={null} projects={[LONG]} work={{}} onOpen={noop} onOpenProject={noop} />,
+      <ProjectsCard
+        behindLine={null}
+        projects={[LONG]}
+        work={{}}
+        onOpen={noop}
+        onOpenProject={noop}
+      />,
     );
 
     expect(screen.getByText(LONG_DESCRIPTION).hasAttribute('data-truncated-text')).toBe(true);
@@ -78,7 +84,7 @@ describe('the Projects card words', () => {
     const onOpen = vi.fn();
     const { rerender } = render(
       <ProjectsCard
-        toPull="2 projects to pull"
+        behindLine="2 projects are behind"
         projects={[EMPTY]}
         work={{}}
         onOpen={onOpen}
@@ -86,25 +92,25 @@ describe('the Projects card words', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: '2 projects to pull' }));
+    fireEvent.click(screen.getByRole('button', { name: '2 projects are behind' }));
     expect(onOpen).toHaveBeenCalledOnce();
 
     rerender(
       <ProjectsCard
-        toPull={null}
+        behindLine={null}
         projects={[EMPTY]}
         work={{}}
         onOpen={onOpen}
         onOpenProject={noop}
       />,
     );
-    expect(screen.queryByRole('button', { name: /to pull/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /behind/ })).toBeNull();
   });
 
   it('never cuts a long name', () => {
     render(
       <ProjectsCard
-        toPull={null}
+        behindLine={null}
         projects={[EMPTY, WIDE]}
         work={{}}
         onOpen={noop}

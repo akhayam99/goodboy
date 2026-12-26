@@ -120,7 +120,6 @@
   "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatImageTile.tsx": 1,
   "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatReads.tsx": 1,
   "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatSessionsChip.tsx": 1,
-  "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryRow.tsx": 1,
   "apps/desktop/src/features/workspace/components/StageBoard/SessionSignal.tsx": 1,
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx": 1,
   "apps/desktop/src/shared/components/AnswerOptionRow/index.tsx": 1,

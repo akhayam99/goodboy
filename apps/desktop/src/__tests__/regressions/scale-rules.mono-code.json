@@ -79,7 +79,6 @@
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeProvenanceRow.tsx": "path",
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeStage.tsx": "path",
   "apps/desktop/src/features/workspace/components/ProjectGitPill/ProjectGitDetail.tsx": "path",
-  "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryRow.tsx": "branch",
   "apps/desktop/src/shared/components/Conversation/MessageRow.tsx": "identifier",
   "apps/desktop/src/shared/components/DescriptionSection/index.tsx": "code",
   "apps/desktop/src/features/integrations/components/LinkedWorkRow/index.tsx": "identifier",

@@ -128,7 +128,6 @@
     "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatHandoffNote.tsx": 1,
     "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatReads.tsx": 2,
     "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatSessionsChip.tsx": 1,
-    "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryRow.tsx": 1,
     "apps/desktop/src/features/workspace/components/SessionHoverCard/index.tsx": 1,
     "apps/desktop/src/features/workspace/components/SessionSwitcher/SwitcherPanel.tsx": 1,
     "apps/desktop/src/features/workspace/components/StageBoard/useLaneTravel/index.ts": 1,

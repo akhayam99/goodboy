@@ -53,10 +53,6 @@ const ALLOWED: Readonly<Record<string, Allowance>> = {
   },
   'apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane/index.tsx':
     { count: 1, reason: 'debt' },
-  'apps/desktop/src/features/workspace/components/ProjectGitPill/ProjectGitDetail.tsx': {
-    count: 2,
-    reason: 'debt',
-  },
   'apps/desktop/src/features/workspace/components/WorkspaceSwitcher/SwitcherFoot.tsx': {
     count: 1,
     reason: 'debt',

@@ -149,9 +149,8 @@ describe('the Workspace page', () => {
       </ToastProvider>,
     );
 
-    const updates = await screen.findByRole('region', { name: 'Updates to pull' }, WAIT);
-    within(updates).getByText('3 behind');
-    fireEvent.click(within(updates).getByRole('button', { name: 'Pull main in payments-api' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pull main in payments-api' }, WAIT));
+    screen.getByText('3 behind');
 
     await waitFor(() =>
       expect(pullRepoBases).toHaveBeenCalledWith({

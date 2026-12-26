@@ -5593,11 +5593,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/workspace/components/RepoEntry/repoGroupsOf.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/workspace/components/SessionHoverCard/SessionHoverCardBody.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1

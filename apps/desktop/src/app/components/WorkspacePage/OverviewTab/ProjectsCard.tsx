@@ -15,7 +15,7 @@ type OpenProjectParams = {
 type Props = {
   readonly projects: ReadonlyArray<Project>;
   readonly work: OverviewWork['byProject'];
-  readonly toPull: string | null;
+  readonly behindLine: string | null;
   readonly onOpen: () => void;
   readonly onOpenProject: (params: OpenProjectParams) => void;
 };
@@ -45,7 +45,7 @@ const workLineOf = ({ project, work }: WorkParams): string => {
 export const ProjectsCard = ({
   projects,
   work: byProject,
-  toPull,
+  behindLine,
   onOpen,
   onOpenProject,
 }: Props) => {
@@ -72,10 +72,10 @@ export const ProjectsCard = ({
                 ],
               })}
             </p>
-            {toPull === null ? null : (
+            {behindLine === null ? null : (
               <Button variant="quiet" size="xs" isFlush onClick={onOpen}>
                 <ArrowDownToLine size={ICON_SIZE.row} aria-hidden />
-                {toPull}
+                {behindLine}
               </Button>
             )}
           </div>

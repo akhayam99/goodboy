@@ -6,7 +6,7 @@ import { useToolChecks } from '../../../../features/connections/hooks/useToolChe
 import { connectionsAttentionOf } from '../../../../features/connections/model/connectionsAttentionOf';
 import type { ColumnDoorId } from '../../../../shared/navigation/columnPlace';
 import { useRepoEntries } from '../../../../features/workspace/hooks/useRepoEntries';
-import { repoEntryFactsOf } from '../../../../features/workspace/components/RepoEntry/repoEntryFactsOf';
+import { repoEntryFactsOf } from '../../../../features/workspace/components/RepoStatus/repoEntryFactsOf';
 import { doorSignalOf, type DoorSignal } from '../doorSignal';
 
 type Params = Record<never, never>;

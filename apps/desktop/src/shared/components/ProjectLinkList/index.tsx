@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import { Plus } from '@goodboy/ui/icons';
-import { Button, ICON_SIZE, SearchField } from '@goodboy/ui';
+import { Button, EmptyLine, ICON_SIZE, SearchField } from '@goodboy/ui';
 import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useProjectLinking } from '../../hooks/useProjectLinking';
 import { NAMES } from '../../utils/names';
 
 import { LazyNewWorkspaceForm } from '../NewWorkspaceForm/LazyNewWorkspaceForm';
+import type { ProjectRankOf } from './groupProjects';
 import { ProjectGroups } from './ProjectGroups';
+import type { ProjectRowState } from './projectRowState';
 
 const FILTER_VISIBLE_FROM = 10;
 
@@ -24,6 +26,9 @@ type Props = {
   readonly focusedProjectId?: ProjectId | null;
   readonly heading?: (params: { readonly count: number }) => ReactNode;
   readonly hint?: string;
+  readonly statusLine?: ReactNode;
+  readonly rankOf?: ProjectRankOf;
+  readonly rowState?: (params: ProjectParams) => ProjectRowState | null;
 };
 
 export const ProjectLinkList = ({
@@ -36,11 +41,18 @@ export const ProjectLinkList = ({
   focusedProjectId = null,
   heading,
   hint,
+  statusLine = null,
+  rankOf,
+  rowState,
 }: Props) => {
   const linking = useProjectLinking({ workspaceId });
   const [query, setQuery] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const trimmedQuery = query.trim().toLowerCase();
+  const shown =
+    trimmedQuery === ''
+      ? linking.linked
+      : linking.linked.filter((project) => project.name.toLowerCase().includes(trimmedQuery));
 
   return (
     <div className="flex flex-col gap-2">
@@ -58,6 +70,7 @@ export const ProjectLinkList = ({
           {NAMES.addProject}
         </Button>
       </div>
+      {statusLine}
       {linking.linked.length >= FILTER_VISIBLE_FROM ? (
         <SearchField
           value={query}
@@ -83,16 +96,13 @@ export const ProjectLinkList = ({
       {linking.linked.length === 0 && emptyHint !== undefined && (
         <p className="text-body text-muted-foreground">{emptyHint}</p>
       )}
-      {linking.linked.length > 0 ? (
+      {linking.linked.length > 0 && shown.length === 0 ? (
+        <EmptyLine>No project matches</EmptyLine>
+      ) : null}
+      {shown.length > 0 ? (
         <ProjectGroups
           workspaceId={workspaceId}
-          projects={
-            trimmedQuery === ''
-              ? linking.linked
-              : linking.linked.filter((project) =>
-                  project.name.toLowerCase().includes(trimmedQuery),
-                )
-          }
+          projects={shown}
           busy={linking.busy}
           query={query}
           onUnlink={linking.unlink}
@@ -101,6 +111,8 @@ export const ProjectLinkList = ({
           editorScripts={editorScripts}
           isRowInitiallyOpen={isRowInitiallyOpen}
           focusedProjectId={focusedProjectId}
+          rankOf={rankOf}
+          rowState={rowState}
         />
       ) : null}
       {linking.error !== null && (
