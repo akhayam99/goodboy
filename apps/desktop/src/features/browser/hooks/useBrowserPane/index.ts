@@ -296,6 +296,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const shownTabId = shown?.tab.id;
   useEffect(() => {
     setNotice(null);
+    setError(null);
   }, [shownTabId]);
 
   const isVisitLost =

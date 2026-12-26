@@ -141,12 +141,12 @@ describe('dock.open, dock.close and dock.maximize', () => {
     expect(selectGridTool({ state: store.getState(), kind: 'monitoring' })).toBeNull();
   });
 
-  it("closes an open tool and says so when the tool isn't open", async () => {
+  it('closes an open tool, and a tool already closed stops nothing after it', async () => {
     const closed = await runStep({
       step: { commandId: 'dock.close', args: { tool: 'monitoring' } },
     });
 
-    expect(closed?.reason).toBe("The monitoring panel isn't open.");
+    expect(closed?.status).toBe('done');
 
     store.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
     const step = await runStep({ step: { commandId: 'dock.close', args: { tool: 'monitoring' } } });
