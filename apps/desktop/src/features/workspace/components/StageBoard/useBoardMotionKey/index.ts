@@ -7,12 +7,12 @@ type Params = {
   readonly workspaceId: WorkspaceId;
 };
 
-export const useBoardMotionKey = ({ workspaceId }: Params): string => {
+export const useBoardMotionKey = ({ workspaceId }: Params): string | null => {
   const viewPrefs = useSessionViewPrefs(workspaceId);
   const selectedProjectIds = useSelectedProjectIds({ workspaceId });
   const isShown = useAppStore((state) => selectIsBoardShown({ state }));
   return useMemo(
-    () => JSON.stringify([workspaceId, viewPrefs, selectedProjectIds, isShown]),
+    () => (isShown ? JSON.stringify([workspaceId, viewPrefs, selectedProjectIds]) : null),
     [isShown, selectedProjectIds, viewPrefs, workspaceId],
   );
 };

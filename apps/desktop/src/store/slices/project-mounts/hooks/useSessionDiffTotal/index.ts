@@ -24,6 +24,10 @@ export const useSessionDiffTotal = ({ sessionId }: Params): MountDiff | null => 
           return;
         }
         const read = diffs.filter((diff) => diff !== null);
+        if (read.length < diffs.length) {
+          setTotal(null);
+          return;
+        }
         const additions = read.reduce((sum, diff) => sum + diff.additions, 0);
         const deletions = read.reduce((sum, diff) => sum + diff.deletions, 0);
         setTotal(additions + deletions === 0 ? null : { additions, deletions });
