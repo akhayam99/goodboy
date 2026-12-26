@@ -39,3 +39,12 @@
     border-radius: calc(var(--r-shot) + 10px);
   }
 }
+
+@media (max-width: 759px) {
+  .heroShot .shot,
+  .scape .shot {
+    background: rgb(150 172 200 / 0.24);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

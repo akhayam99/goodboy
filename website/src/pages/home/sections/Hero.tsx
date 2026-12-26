@@ -7,6 +7,9 @@ import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
 
+const PRIVACY_NOTE =
+  'Your code stays on your computer, except for what goes to the providers you connect.';
+
 export const Hero = () => {
   const { platform, urls, versions, primary } = useDownloads();
 
@@ -48,7 +51,10 @@ export const Hero = () => {
           <div className="ctaRow onlyCoarse heroCtas">
             <StarButton location="hero" variant="touch" />
           </div>
-          <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
+          <div className="heroNotes">
+            <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
+            <CtaNote text={PRIVACY_NOTE} />
+          </div>
         </div>
         <div className="heroShot" data-hero-capture="">
           <Shot id="hero" sizes="(min-width: 1360px) 1280px, 94vw" isPriority />

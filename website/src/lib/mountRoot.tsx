@@ -2,6 +2,7 @@ import { StrictMode, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { loadConsent } from './consent/loadConsent';
+import { startSmoothScroll } from './startSmoothScroll';
 import { startTracking } from './startTracking';
 import { syncDemoLinks } from './syncDemoLinks';
 
@@ -16,6 +17,7 @@ export const mountRoot = ({ container = document.getElementById('root'), childre
   }
   syncDemoLinks();
   startTracking();
+  startSmoothScroll();
   const element = <StrictMode>{children}</StrictMode>;
   if (import.meta.env.DEV || container.firstElementChild === null) {
     container.replaceChildren();

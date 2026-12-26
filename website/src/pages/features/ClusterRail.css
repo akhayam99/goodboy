@@ -1,10 +1,11 @@
 .ftRail {
   position: sticky;
   top: 12px;
-  z-index: 51;
-  width: min(640px, 100% - 24px - 120px * var(--rail-dock, 0));
+  z-index: 49;
+  width: calc(100% - 40px);
   height: 48px;
   margin-inline: auto;
+  padding-inline: calc(44px * var(--rail-dock, 0));
   border-radius: 999px;
   background: rgb(18 25 34 / 0.62);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -79,9 +80,16 @@
   outline-offset: -2px;
 }
 
+@media (min-width: 760px) {
+  .ftRail {
+    width: calc(100% - 80px);
+  }
+}
+
 @media (min-width: 861px) {
   .ftRail {
-    width: min(640px, 100% - 24px);
+    width: min(640px, 100% - 420px);
+    padding-inline: 0;
   }
 }
 

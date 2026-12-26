@@ -45,7 +45,14 @@
   font: 560 16px/20px var(--sans);
 }
 
+.heroNotes {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
 .hero .ctaNote {
+  text-wrap: balance;
   color: rgb(255 255 255 / 0.86);
 }
 
@@ -55,7 +62,7 @@
 
 @media (min-width: 760px) {
   .heroShell {
-    gap: 72px;
+    gap: 40px;
     padding-top: 80px;
   }
 

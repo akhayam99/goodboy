@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { inlineStyles } from './lib/inlineStyles.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
@@ -17,7 +18,7 @@ const readTemplates = () =>
   Object.fromEntries(
     Object.entries(TEMPLATES).map(([key, file]) => [
       key,
-      readFileSync(resolve(DIST, file), 'utf8'),
+      inlineStyles({ html: readFileSync(resolve(DIST, file), 'utf8'), dist: DIST }),
     ]),
   );
 

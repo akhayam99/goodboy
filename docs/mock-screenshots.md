@@ -808,8 +808,8 @@ The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also
 
 ## Pictures for feature-area guides
 
-Every figure in a feature-area guide sits in a stage frame: the teal-to-dark gradient
-card in dark, the pale gray one in light, with the app clip inside it. `scripts/feature-shots.mjs` captures a scene in both themes,
+Every figure in a feature-area guide sits in a stage frame: a thin slate border
+in dark, a pale blue-gray one in light, with the app clip inside it. `scripts/feature-shots.mjs` captures a scene in both themes,
 clips it, draws the frame around it and writes
 `<name>-{dark,light}.webp` into `features/` of a goodboy-media checkout,
 `../goodboy-media` next to this repo or the folder `GOODBOY_MEDIA_DIR` names:
@@ -833,10 +833,8 @@ pnpm features:shots --scene 'board-shell&brand=1' --out board-stage --selector '
   `width="<that width>"` on its `<img>`, or GitHub enlarges it.
 - `GOODBOY_SHOT_URL` or `--base` points at the dev server
   (default `http://localhost:5230`).
-- With several captures running against one dev server, a cold scene can take
-  more than the default 5 seconds and the file shows the "starting up" screen
-  (about 40 KB). Pass `--wait 30000`, capture one theme per run with
-  `--themes dark`, and look at every file before keeping it.
+- The script waits for the app to start before it counts `--wait`, and stops when
+  the app does not start in 40 seconds. Look at every file before keeping it.
 - Put `%20` for spaces inside `--scene`, or Chrome never loads the page.
 - `--click "Commits,Sort"` clicks, in order, the buttons, tabs, links or `role="button"` rows whose text starts with each name, after the scene loads and before the capture. It shoots a state a scene does not open by itself, such as a second tab or an open picker. A name that matches nothing stops the run.
 - `--hover "<css selector>"` moves the pointer to the center of the first match, after the clicks and before the capture. It shoots a tooltip or a hover card the scene does not open by itself, such as the label of the Now pill in the top bar (`--hover '[data-now-limit]'`).

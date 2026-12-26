@@ -4,24 +4,7 @@
   z-index: 50;
   height: var(--nav-height);
   padding-top: 12px;
-}
-
-.nav::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 -20px;
-  background: rgb(11 15 20 / 0.62);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(#000 44%, transparent);
-  mask-image: linear-gradient(#000 44%, transparent);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease-out;
-}
-
-.nav.scrolled::before {
-  opacity: 1;
 }
 
 .navInner {
@@ -42,7 +25,10 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
-  transition: background 0.3s ease-out;
+  pointer-events: auto;
+  transition:
+    background 0.3s ease-out,
+    box-shadow 0.3s ease-out;
 }
 
 .nav.scrolled .navPill {
@@ -173,7 +159,9 @@
   .navActions {
     display: none;
   }
+}
 
+@media (max-width: 860px) {
   .navBrand .logoWord {
     max-width: 120px;
     overflow: clip;
@@ -186,19 +174,29 @@
   .navBrand .logo {
     transition:
       padding 0.4s var(--ease-settle),
-      gap 0.4s var(--ease-settle);
+      gap 0.4s var(--ease-settle),
+      background 0.3s ease-out,
+      box-shadow 0.3s ease-out;
   }
 
-  :root[data-rail-docked] .navBrand {
+  :root[data-rail-near] .navBrand {
     padding-inline: 10px;
   }
 
-  :root[data-rail-docked] .navBrand .logo {
+  :root[data-rail-near] .navBrand .logo {
     gap: 0;
   }
 
-  :root[data-rail-docked] .navBrand .logoWord {
+  :root[data-rail-near] .navBrand .logoWord {
     max-width: 0;
     opacity: 0;
+  }
+
+  :root[data-rail-docked] .nav .navBrand,
+  :root[data-rail-docked] .nav .navMenuButton {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
 }

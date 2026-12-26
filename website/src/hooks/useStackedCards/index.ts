@@ -12,9 +12,12 @@ export const useStackedCards = () => {
       return;
     }
     const cards = [...list.children].filter((node) => node instanceof HTMLElement);
-    const observer = new ResizeObserver(() => {
-      cards.forEach((card) => {
-        card.style.setProperty(HEIGHT_PROPERTY, `${card.offsetHeight}px`);
+    const observer = new ResizeObserver((entries) => {
+      entries.forEach(({ target, borderBoxSize }) => {
+        const height = borderBoxSize[0]?.blockSize;
+        if (height !== undefined && target instanceof HTMLElement) {
+          target.style.setProperty(HEIGHT_PROPERTY, `${Math.round(height)}px`);
+        }
       });
     });
     cards.forEach((card) => observer.observe(card));

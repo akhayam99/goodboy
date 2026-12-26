@@ -36,7 +36,7 @@ export const SHOTS = {
   },
   fix: {
     width: 2080,
-    height: 1260,
+    height: 1310,
     phone: { width: 800, height: 734 },
     alt: 'A comment on a line of the change, with the fix ready to apply under it',
   },

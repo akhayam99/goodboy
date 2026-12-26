@@ -3,6 +3,7 @@ import { BrandMark } from '../../../components/BrandIcons';
 import { Logo } from '../../../components/Logo';
 import { NavDownload } from '../../../components/NavDownload';
 import { NavMenu, type NavMenuLink } from '../../../components/NavMenu';
+import { NavVeil } from '../../../components/NavVeil';
 import { useIsPast } from '../../../hooks/useIsPast';
 import { useScrolled } from '../../../hooks/useScrolled';
 import { SITE } from '../../../lib/site';
@@ -38,30 +39,33 @@ export const Nav = ({ current }: Props) => {
   }));
 
   return (
-    <header className={isScrolled ? 'nav scrolled' : 'nav'} id="top">
-      <div className="shell navInner">
-        <div className="navPill navBrand">
-          <Logo />
-        </div>
-        <nav className="navPill navLinks" aria-label="Primary">
-          {menuLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              aria-current={link.isCurrent === true ? 'page' : undefined}
-            >
-              {link.label}
+    <>
+      <NavVeil isShown={isScrolled} />
+      <header className={isScrolled ? 'nav scrolled' : 'nav'} id="top">
+        <div className="shell navInner">
+          <div className="navPill navBrand">
+            <Logo />
+          </div>
+          <nav className="navPill navLinks" aria-label="Primary">
+            {menuLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={link.isCurrent === true ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <div className="navPill navActions">
+            <a className="iconButton navGithub" href={SITE.repo} aria-label="Goodboy on GitHub">
+              <BrandMark brand="github" size={18} />
             </a>
-          ))}
-        </nav>
-        <div className="navPill navActions">
-          <a className="iconButton navGithub" href={SITE.repo} aria-label="Goodboy on GitHub">
-            <BrandMark brand="github" size={18} />
-          </a>
-          <NavDownload isHidden={current === 'home' && !isPastHero} />
+            <NavDownload isHidden={current === 'home' && !isPastHero} />
+          </div>
+          <NavMenu links={menuLinks} />
         </div>
-        <NavMenu links={menuLinks} />
-      </div>
-    </header>
+      </header>
+    </>
   );
 };

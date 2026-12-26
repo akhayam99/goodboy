@@ -105,9 +105,12 @@
 
 html {
   scrollbar-gutter: stable both-edges;
-  scroll-behavior: smooth;
   scroll-padding-top: 92px;
   background: var(--bg);
+}
+
+html[data-smooth] {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -311,7 +314,7 @@ code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-smooth] {
     scroll-behavior: auto;
   }
   *,
