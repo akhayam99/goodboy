@@ -11,5 +11,5 @@ export const spendLimitDoubtOf = ({ draft }: Params): string | null => {
     return null;
   }
   const [, whole = '', rest = ''] = match;
-  return `${text} can mean ${whole}${rest} or ${Number(`${whole}.${rest}`)}. Write one of the two.`;
+  return `${text} can mean ${whole}${rest} or ${Number(Number(`${whole}.${rest}`).toFixed(2))}. Write one of the two.`;
 };
