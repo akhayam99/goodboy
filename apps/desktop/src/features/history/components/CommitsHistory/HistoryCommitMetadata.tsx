@@ -1,5 +1,7 @@
-import { cn, Tooltip } from '@goodboy/ui';
+import { Cloud } from '@goodboy/ui/icons';
+import { cn, ICON_SIZE, tintClasses, Tooltip } from '@goodboy/ui';
 import type { BranchCommit } from '@goodboy/types';
+import { NAMES } from '../../../../shared/utils/names';
 import type { HistoryRowView } from './historyRowLine';
 
 type Props = {
@@ -11,6 +13,7 @@ type Props = {
   readonly isNew: boolean;
   readonly canShowUnpushed: boolean;
   readonly view: HistoryRowView;
+  readonly remote: 'current' | 'old' | null;
 };
 
 export const HistoryCommitMetadata = ({
@@ -22,6 +25,7 @@ export const HistoryCommitMetadata = ({
   isNew,
   canShowUnpushed,
   view,
+  remote,
 }: Props) => (
   <span
     className={cn(
@@ -29,7 +33,9 @@ export const HistoryCommitMetadata = ({
       isRemoved && 'opacity-70',
     )}
   >
-    {commit.author === configuredAuthor ? null : (
+    {commit.author === configuredAuthor ? (
+      <span aria-hidden className="size-5 shrink-0" />
+    ) : (
       <Tooltip content={commit.author}>
         <span
           role="img"
@@ -46,16 +52,29 @@ export const HistoryCommitMetadata = ({
     )}
     <span
       className={cn(
-        'shrink-0 tabular-nums',
+        'w-14 shrink-0 tabular-nums',
         shaClassName,
         isNew ? 'text-primary' : 'text-muted-foreground',
       )}
     >
       {commit.shortSha}
     </span>
-    <span className="shrink-0">{age}</span>
-    {!commit.pushed && canShowUnpushed && view !== 'done' ? (
-      <span className="shrink-0 text-faint-foreground">Not pushed</span>
-    ) : null}
+    <span className="w-14 shrink-0 tabular-nums">{age}</span>
+    <span className="flex min-w-20 shrink-0 items-center gap-1">
+      {remote === null ? null : (
+        <span
+          className={cn(
+            'inline-flex items-center gap-1',
+            remote === 'old' && tintClasses('warning').text,
+          )}
+        >
+          <Cloud size={ICON_SIZE.row} aria-hidden />
+          {remote === 'old' ? `${NAMES.onOrigin}: old version` : NAMES.onOrigin}
+        </span>
+      )}
+      {remote === null && !commit.pushed && canShowUnpushed && view !== 'done' ? (
+        <span>Not pushed</span>
+      ) : null}
+    </span>
   </span>
 );

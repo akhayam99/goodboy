@@ -38,9 +38,9 @@ The Providers band lists only the providers the Lead can run on, in order. One
 fold follows with a count: **Not connected**, which holds **Open Connections**.
 `useProviderPolicy` takes the provider ids to list.
 
-The page has no priority rule, room list, guards list or last-hours list. The
-order is the rule: the Lead takes the first provider with room, and one past 80%
-of its limit goes after the others.
+The order is the priority rule for the work the Lead hands out. The first provider
+with room runs it, and one that has used 80% of its limit or more goes after the
+others.
 
 ## Models by weight
 
@@ -53,9 +53,10 @@ by provider and then by line, newest first.
   **Older versions** in each column, off, and are turned on one by one. Off is the
   hidden models setting the pickers read, so a model off here is off there
   (`parseHiddenModels` starts from `defaultHiddenModels`)
-- **Move to Heavy, Standard or Light** in a row menu, or Alt and an arrow, stores
-  the weight in the workspace (`modelWeights`, `useModelWeights`). **Back to
-  shipped weight** drops it, and **Reset to shipped weights** drops every move
+- The arrow buttons on a row move a model to the next weight, and so do Alt and the
+  left arrow (heavier) or Alt and the right arrow (lighter). The move is stored in the workspace (`modelWeights`, `useModelWeights`). A
+  moved row gets a button that puts it back to its shipped weight, and **Reset to
+  shipped weights** drops every move
 - A provider filter shows **All** or the providers you choose
 - Only connected providers that run the Lead show models. No effort range is
   printed

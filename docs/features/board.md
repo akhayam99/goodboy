@@ -13,8 +13,8 @@ Home is where a workspace opens, and it shows only while nothing else is open: o
 - **Running now** lists the sessions that run, with how long each has run. It starts hidden: the **Now** pill in the top bar says the same.
 - **Usage** starts hidden. It shows each window of your connected providers with its meter, its percent and when it resets. Without a connected provider it says so and offers **Connect**.
 - **Spend** starts hidden. **Open Impact** opens the report. It shows today with its change from yesterday, the week, a chart of the seven days and the sessions that cost the most. Without spend it says it fills as agents run.
-- **New tasks** lists the newest tasks with their tracker and id, and has an **Errors** filter for the new Sentry errors. A row opens the task. Without a tracker it says so and offers **Connect a tracker**.
-- **Next meetings** lists the next three meetings with their time, and the day when it is not today. **Join call** shows when the meeting has a call link Goodboy knows. A row opens that day in Calendar. Without a calendar it offers **Connect a calendar**. With no meeting in the next days it says so.
+- **New tasks** lists the newest tasks with their tracker and id, and has an **Errors** filter for the new Sentry errors. A row opens the task.
+- **Next meetings** lists the next three meetings with their time, and the day when it is not today. **Join call** shows when the meeting has a call link Goodboy knows. A row opens that day in Calendar. With no meeting in the next days it says so.
 - **Transcripts to finish** lists the recorded meetings that have no report, or whose transcription failed. A row opens the meeting, with **Write the report** or **Open the transcript**.
 - **Space used** shows what the worktrees of the workspace weigh and how much you can free. **Review storage** opens Storage.
 - **Branches you can clean** counts the branches that are safe to delete and the ones that need a look. **Review branches** opens Storage.
@@ -32,13 +32,13 @@ Goodboy saves the layout per workspace right after each change. If saving fails,
 
 With Customize on, a short tip sits above the cards, one at a time. Close it once and it doesn't return. If the close fails, the tip stays and says so.
 
-A card with nothing to say isn't drawn, and the cards below move up. A list that is cut ends with **+N more**, which opens the Board. The cards sit on a grid of four columns in a wide window, two in a medium one and one in a narrow one. Every row of cards ends on one line.
+A card is as tall as what it says, and with **Customize** on it takes the size you gave it. A card with nothing to say isn't drawn, and the cards below move up. **Next meetings** without a calendar and **New tasks** without a tracker fold into one line under the cards, **Not connected**, with **Connect a calendar** and **Connect a tracker**. A list that is cut ends with **+N more**, which opens the Board. The cards sit on a grid of four columns in a wide window, two in a medium one and one in a narrow one. Every row of cards ends on one line.
 
 ### Needs you
 
-See what waits on you at the top of the **Running** lane. A session that needs you sits there, whatever stage it was in, the oldest wait first. Its card has a yellow line at the left edge. The sessions that only run follow below it, with a blue line: blue means working, yellow means it needs you.
+See what waits on you at the top of the **Running** lane. A session that needs you sits there, whatever stage it was in, the oldest wait first. Its card has a yellow dot next to what it waits for, or a red one when something failed. The sessions that only run follow below it, with a blue dot: blue means working.
 
-Each card reads like a lane card: the repository and branch, the title, then how long it waited and why, such as "Waiting 5h · Which currency rounds first?". The reason is the question itself, or the words of the state, such as "An agent failed". It wraps to two lines at most. A session with two open questions is one card that says "2 questions".
+Each card reads like a lane card: the title, the repository, then how long it waited and why, such as "Waiting 5h. Which currency rounds first?". The reason is the question itself, or the words of the state, such as "An agent failed". It wraps to four lines at most. A session with two open questions is one card that says "2 questions". Hover it, or focus it with the keyboard, for its branches.
 
 A reminder that is due sits there too, after the sessions, with how long it waited. Its menu snoozes it or marks it done ([calendar.md](calendar.md#reminders)).
 
@@ -65,21 +65,20 @@ Nothing merges until you start the train, and it stops when you say so.
 
 ### Stage board
 
-See where each task stands without moving cards around. Five lanes always sit in this order, and each session sits in the lane that matches what is happening in it:
+See where each task stands without moving cards around. Four lanes always sit in this order, and each session sits in the lane that matches what is happening in it:
 
 - **Open**
 - **Running**
 - **In review**
-- **Done**
-- **Archive**
+- **Done**, with **Archive** as one row under it
 
-A session that waits on you shows once, as a yellow card at the top of **Running**, and in no other lane. One that only waits for a quiet look, such as an approved pull request or an unread reply, stays in **In review** or **Open**.
+A session that waits on you shows once, at the top of **Running**, and in no other lane. One that only waits for a quiet look, such as an approved pull request or an unread reply, stays in **In review** or **Open**.
 
-Each lane is a quiet panel with a dot in its stage color beside its name and count. An empty lane shows one dashed slot. **Filter** sits at the end of the **Board** title row, next to the **?** guide button. A badge on it counts the filters in use, and **Clear filters** inside it shows the hidden sessions again.
+A lane is its name, its count and its cards, with no box around them. An empty lane says so in one quiet line. When the window is too narrow for four lanes, they scroll sideways and start at **Open**. **Filter** sits at the end of the **Board** title row, next to the **?** guide button. A badge on it counts the filters in use, and **Clear filters** inside it shows the hidden sessions again.
 
 **⌥⌘↓** goes to the next session that needs you. If the read of the sessions fails, one line says so above the lanes, with **Retry**.
 
-With no session yet, **No sessions yet** says a session is one goal, its agents and its branch. Its one button is **New session**.
+With no session yet, **No sessions yet** says a session is one goal, its agents and its branch. Its one button is **New session**, and there is no **Filter** yet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">
@@ -90,9 +89,9 @@ With no session yet, **No sessions yet** says a session is one goal, its agents 
 
 ### Done and Archived lanes
 
-Finished work stays in view. The sidebar lists them under the others, newest activity first, so a merged session is one click from reopening.
+Finished work stays in view. The sidebar folds it into one row, such as **2 finished**. Click it to see those sessions.
 
-A pull request that was deleted or closed on the host leaves **In review** at the next check and reads "closed" on its card, never "draft". A failed check, such as no network, keeps what the card showed and tries again.
+A pull request that was deleted or closed on the host leaves **In review** at the next check and reads "closed" on its hover card, never "draft". A failed check, such as no network, keeps what the card showed and tries again.
 
 A session whose pull request merged or closed moves to **Done** at once, unless you wrote after the merge. A merged session stays in **Done** after you delete its branch, also after a restart. New work moves it out: a new run goes to **Running**, and a new branch goes to **Open**.
 
@@ -106,32 +105,28 @@ A session that never opens a pull request reaches **Done** too, once its reply i
 
 - The **Done** lane header carries a **⋯** menu with **Archive all in Done** and **Archive done older than 7 days**, by the session's last activity.
 - Each archives at once with **Undo**, or asks first when an agent there is still live.
-- **Done** and **Archive** draw each session as one compact row: its title and its pull request.
-- **Archive** folds to its count. **Show all** opens it and **Hide** folds it again.
+- **Done** and **Archive** draw each session as one compact row: its title and its pull request number.
+- **Archive** is one row with its count. Click it to open the list and again to close it. With nothing archived there is no row.
 - **Restore** on an archived row puts the session back where it belongs.
-
-On a narrow window the two lanes share the last lane.
 
 ### Session card
 
-Read a task at a glance: repository and branch, a two-line title, then its state, last move and one signal. The repository and branch sit in gray above the title, and the state, the time and the signal share the line under it. A card is as tall as what it says, and a session with no repository skips the gray line. The meta line never cuts a word: a long state wraps to a second line.
+Read a task at a glance: its title in full, its repository and pull request, and one line about what happens now. A card is as tall as what it says. The gray line under the title names the repository, or "payments-api and 2 more", then the pull request numbers. It says when the session last moved only while nothing else happens.
 
-A click on a card, or Enter on its title, always opens the session on its Overview. Only the signal with its arrow, the pull request chip and a quick action open a specific place. A modifier click selects the card.
+A click on a card, or Enter on its title, always opens the session on its Overview. Only the line about now, a pull request number and a quick action open a specific place. A modifier click selects the card.
 
-The signal is the first of these that applies:
+The line about now is the first of these that applies:
 
 - the reason a quiet card waits, such as "Approved, ready to merge"
-- a failed check or an open question
-- the pull request in its state color, which opens the pull request on a click
-- a running dot, with the number of agents at work from two on
+- an open question or a failed check
+- what the agent does, such as "Running pnpm test in payments-api", or how many agents run
+- a plain fact, such as "Draft" or "Checks running"
 
-While an agent works, a line says what it does, such as "Running pnpm test in payments-api". The hover card and the Now chip say the same line. When the signal already names the action that waits on you, such as "1 question for you", the signal itself is the button.
+Its dot is the one color on a card: yellow waits for you, blue works, red failed, green is ready. A plain fact has no dot. The hover card and the Now chip say the same words. When the line names something you can act on, such as "1 question for you", the line itself is the button.
 
-Hover a card, or focus its title with the keyboard, to open the hover card with age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
+Hover a card, or focus its title with the keyboard, to open the hover card with every branch, age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
 
 **Mark as read** covers only what you have looked at. A reply that lands after the log you saw stays unread. A save that fails keeps the row unread and says so. A second window, or an answer from your phone, shows the same unread rows, questions and Slack drafts without a reload.
-
-A thin colored line at the card's left edge tells its stage: gray while open, blue while running, yellow when it needs you, green in review, purple when done, and gray again once in the archive.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-card-dark.webp">
@@ -153,7 +148,7 @@ Tidy many sessions at once. A card has no checkbox. Pick cards with:
 
 Then **Archive**, **Restore** or **Delete** them from the bar at the bottom. Archive stops live agents first and asks once, **Stop 2 agents and archive**. With nothing live it archives at once. Delete asks first, then stops live agents too, and a session whose agents do not stop stays. Archive and Restore can be undone, and when some sessions couldn't be archived the bar names them with **Retry**.
 
-**↑** and **↓** move between the cards of a lane. With **Shift** they extend the pick one card at a time.
+**↑** and **↓** move between the cards of a lane, the ones that need you included. With **Shift** they extend the pick one card at a time.
 
 **Rename** in the same menu edits the title on the card. **Enter** saves and **Esc** leaves the name as it was. When the write fails the card keeps its old name, and the field stays open, says why and offers **Retry**.
 
@@ -166,37 +161,36 @@ This part is for contributors and agents who change the feature.
 - Home tips: `HOME_TIPS` lists them; `useHomeTip` reads `home.tip.<id>` and writes it with `saveSetting`, so the tip hides only after the write landed. Each tip has its own key, so two windows keep both closes.
 - Home reads: `dailySpendOf` reads today through `spendFigures`, the one function every spend number uses. `mergedSinceOf`, `longRunningOf`, and `tasksFactsOf` are pure and tested on fixed records; the Tasks card counts `taskNewKeys`, lists `taskNewRows`, waits on `taskFeedLoading` and calls no host. `TrackerFeed` in `app/components`, mounted by `ShellBridges`, runs `useInboxRecords` for the current workspace whenever a tracker is connected, whatever page shows, so voice answers and their Refresh read the same feed. Home never imports the inbox hook.
 - Home reads for the cards: `nextMeetingsOf` (the next meetings and their trusted join link), `taskRowsOf` (the new task records and the Sentry errors among them), `transcriptsToFinishOf` (meetings with a transcript and no report, and failed captures from `listMeetingIdsWithFailedCapture`), `spaceFactsOf` (the workspace's worktree bytes through `summarizeStorage`) and `branchesToCleanOf` (the safe and the needs-a-look branches of the workspace projects through `classifyBranchScan`). A Sentry error counts as a new task through `isNewTaskCandidate`, which `useInboxRecords` hands to `noteTaskRecords` with the row `newTaskRowOf` builds.
-- Home: `HomePage` (`features/home/`) reads `useHomeFacts`, which takes needs you and running from `useNowSessions`, the source of the badge and the Now chip, and the stage groups from `useStageGroupedSessions`. `placeWidgets` puts the cards on the grid and `completeRows` is its closing pass; `holesOf` is what `placeWidgets.test.ts` checks for every layout. `visibleWidgetsOf` leaves out an empty card. `AllowVerb` calls `usePermissionAsk`, the write path of the session page. `usageWindowFactsOf` gives Usage and the provider page one label, tone, percent and reset line.
+- Home: `HomePage` (`features/home/`) reads `useHomeFacts`, which takes needs you and running from `useNowSessions`, the source of the badge and the Now chip, and the stage groups from `useStageGroupedSessions`. `placeWidgets` puts the cards on the grid and `completeRows` is its closing pass; `holesOf` is what `placeWidgets.test.ts` checks for every layout. `visibleWidgetsOf` leaves out an empty card, and `useHomeConnects` holds back the cards that only offer a connection, which `ConnectLine` names. `AllowVerb` calls `usePermissionAsk`, the write path of the session page. `usageWindowFactsOf` gives Usage and the provider page one label, tone, percent and reset line.
 - Next meetings: `NextUp` (`features/home/widgets/NextUp/`) reads the events of the next three days itself through `useNextUpEvents`. It keeps only the latest answer, reads again every five minutes and never writes the Calendar page's `calendarDay`. `nextMeetingsOf` picks the meetings through `calendarRowsOf` and `callsOf`. `openCalendarDay` names the day it opens. `HomePage` shows the card with or without a calendar and `useHomeRead` keeps the latest answer for the three new cards.
 - Home Customize: `HomePage` holds `isCustomizing` in local state. `editing` for `HomeGrid`, `HomeTipBar` and `HiddenTray` read it, and the tray also shows while a layout save has failed, so the error and **Retry** never hide.
 - Deleted branch: `sessionStageRequestOf` reads the request of every branch (`branchRequestsOf`, the live one or the stored one from `mountPrLinks`), so `deriveSessionStage` derives Done from a merged request with nothing live. A detached branch counts only once merged. `loadWorkspaceMountHistory` reads the detached mounts, any disk state, and the links of every branch for every session on open or reload, so a cold board sees each branch's request.
 - Several branches: `sessionStageRequestOf` also returns `requests`, live first, then merged, then closed, and drops a detached branch unless it merged. `deriveSessionStage` owns the share: `mergedRequests` over `countedRequests` (merged plus live, closed left out) and `shareWords` from `mergedShareWordsOf`.
-- Share mark: `sessionNodeOf` and `sessionMarkOf` turn the share into the `share` mark that `StatusMark` draws as `ShareDisc`. The companion gets it as a count mark (`companionMarkOf`). The card draws the requests as chips (`boardSignalOf`). Tested in `halfMergedStage.test.ts`, `sessionMarkOf.test.ts`, the `StatusMark` test and the `half-merged` scene. `mountHistoryPatchOf` seeds `sessionMounts` with them. `loadMountHistory` does the same when `loadSessionMounts` hydrates one session. `sessionSettleOf` (`session-view/settle/`) reads every mount, removed ones too, through `mountRequestOf` and `mountPrLinks`. It hands them, with the thread states, to `isSettledOf` and `settledAtOf` in `@goodboy/core/attention`, which also holds `isFailureSettled`. Tested in `removedMountStage.test.ts`, `mergedBranchHistory.sqlite.test.ts` and `sessionStageRequest.test.ts`.
+- Share mark: `sessionNodeOf` and `sessionMarkOf` turn the share into the `share` mark that `StatusMark` draws as `ShareDisc`. The companion gets it as a count mark (`companionMarkOf`). The card writes their numbers (`cardRequestsOf`), each with the prefix of its host. Tested in `halfMergedStage.test.ts`, `sessionMarkOf.test.ts`, the `StatusMark` test and the `half-merged` scene. `mountHistoryPatchOf` seeds `sessionMounts` with them. `loadMountHistory` does the same when `loadSessionMounts` hydrates one session. `sessionSettleOf` (`session-view/settle/`) reads every mount, removed ones too, through `mountRequestOf` and `mountPrLinks`. It hands them, with the thread states, to `isSettledOf` and `settledAtOf` in `@goodboy/core/attention`, which also holds `isFailureSettled`. Tested in `removedMountStage.test.ts`, `mergedBranchHistory.sqlite.test.ts` and `sessionStageRequest.test.ts`.
 - Live threads: `liveThreadsOf` (`store/slices/resolve/liveThreads/`) is the one filter that drops a review thread whose pull request is known to be merged or closed, or held only by a removed branch. A thread whose request is unknown, a thread with no request number and a diff note stay. `stageInfoOf`, `sessionSettleOf`, `attentionPlace` and the fix-run owner (`useResolveActivity`) read threads through it. `attention.rs` mirrors it in `LIVE_THREAD_SQL`; `attention/parity.json` (`liveThreads`) feeds `liveThreadsOf.test.ts` and the Rust test, and `staleThreadsStage.test.ts` pins a session of closed and merged requests with failed threads.
-- Board Lead mounts: `boardInputsOf` gives each Lead `mountIds` from `runMountIdsOf`, never `primaryMountId`. `branchBoardOf` puts the Lead card on every row in that list. Its own spend and time sit on a row only when the list holds one known branch (`leadOwnMountIdOf`), else on the line without a branch.
+- Board Lead mounts: `boardInputsOf` gives each Lead `mountIds` from `runMountIdsOf`, never `primaryMountId`. `branchBoardOf` puts the Lead card on every row in that list.
 - Board failures: `useBranchBoard` takes `endedAgentIds` from `failureStandingOf`, the same call `stageInfoOf` makes, and `boardInputsOf` marks an agent failed only when it failed and did not end.
 - Done lane menu: `DoneLaneMenu`, the `doneLane` object kind and `doneLaneArchivesOf` give the **Archive all in Done** and **Archive done older than 7 days** actions.
 - Lane window: `StageColumn` draws 50 cards of the `done` and `archived` lanes (`LANE_WINDOW`); selection reads the whole list, so Select all keeps selecting every session. `loadArchivedSessions({ workspaceId, isForced })` serves its cache, joins an in-flight read and re-reads only when forced on window focus (`useArchivedSessionsLoad`). A read that overlapped an archive, restore or delete is dropped (`archivedCacheVersion`), so the action's cache write is never overwritten by the older read.
-- Card landing: `useBoardNavigation.selectCard` navigates with `lensPlace`. The signal, the pull request chip and the quick actions navigate to their own place. `useBoardNavigation/index.test.ts` and `StageBoardCard/index.test.tsx` cover each case.
-- Card keys: `useBoardArrowKeys` walks the `[data-select-id]` cards of the lane (`role="group"`) the key came from and extends through `BoardSelection.onToggle`.
+- Card landing: `useBoardNavigation.selectCard` navigates with `lensPlace`. The line about now, the pull request numbers and the quick actions navigate to their own place. `useBoardNavigation/index.test.ts` and `StageBoardCard/index.test.tsx` cover each case.
+- Card keys: `useBoardArrowKeys` walks the `[data-select-id]` and `[data-board-card]` cards of the lane (`role="group"`) the key came from and extends through `BoardSelection.onToggle`.
 - Card rename: `CardRenameField` draws `TitleField` (`density="row"`) over `useSessionTitleRename`. `renameTask` writes first. A failure keeps the old title, leaves the field open and shows `RenameStatus` with Retry.
 - Main region: `App` gives the board (`WorkspaceBoard`, which reads its own sessions), the session frame and the draft to one `PaneSwap`. The layer that leaves stays mounted, inert, for 120 ms while the new one is live, then sits under `Activity`, so the board comes back with the same scroll and selected cards and no new read. `PaneSwap` keeps each scroller's offset, because a hidden layer is `display: none`. `Activity` keeps state but runs effect cleanups, so `useRestHover` drops its target there. `SessionHoverCard` hides on a detached anchor and closes through `useCloseOnOutsidePointer` and `useCloseOnRouteChange` (`SessionHoverCard/closes.test.tsx`).
 - Card motion: `StageColumn` draws its cards through `useListMotion` and `ListItemMotion` (`packages/ui`). An arrival fades in with a 4px rise while its height opens over 200 ms, a leaver fades out over 120 ms and then collapses over 200 ms. A change of more than 20 cards, a change of the view prefs or project filter (`motionResetKey`) and reduced motion update in place. A card that changes lane with fewer than 12 cards on the board slides from its old place to its new one over 200 ms (`useLaneTravel`, a FLIP on `data-select-id`); it skips the fade in the lane it leaves and the one it enters, and travels only when both places are inside the board. At 12 cards or more, after a reset and with reduced motion it enters the new lane as before. The slide is clipped by the destination lane.
-- Load gate: `setCurrentWorkspace` sets `boardReady` with the rows, never the PR sweep; `StageBoardCard` reserves the signal width (`card-signal-reserve`).
+- Load gate: `setCurrentWorkspace` sets `boardReady` with the rows, never the PR sweep. While a host has not answered, `deriveSessionStage` gives an empty `shortReason` and the card adds no line, so it doesn't grow and shrink on load.
 - Facts before the board: `loadWorkspaceFacts` reads the open questions and the Not now choices of every session, one query each. It reads the trees that are not at rest in one query (`listAutoTreesToRecover`), and full views only of the sessions with an Auto agent that hold one. All of it lands with `boardReady`, so no card moves after the first paint. Each fact keeps its own failure: a bad tree drops only that session's views. A failed read sets `workspaceFactsError`, and `BoardFactsFrame` shows it above the lanes with **Retry** (`retryWorkspaceFacts`).
 - Fresh facts: `markAllAgentsSeen({ sessionId, seenUpTo })` stamps the agents finished by `seenUpTo`, the newest finish the log rows show (`renderedUpToOf`). The button waits until the rows are drawn. It writes first, then sets the saved rows and announces `agent-seen`. On a failure it reads the stored rows back with `refreshAgentsSeen` and throws the first error. The loaders of open, answered and dismissed questions, `loadSessionSlackDrafts` and `refreshAgentsSeen` drop a late answer through `createLatestOnly()`. A local write reloads its own list, and a seen or unseen write cancels `seenReads`. `markAgentViewed` in `packages/db` only moves the stored time forward. The kinds and the listener are in `docs/event-bus.md`. `setCurrentSession` calls `loadSessionOpenQuestions` and holds no load of its own.
-- Card signal: `boardSignalOf` reads `attentionWordsOf`, so a new reason needs no second table.
+- Line about now: `cardNowOf` reads `attentionWordsOf` and the tone of `ATTENTION_REASON_META`, so a new reason needs no second table. `cardLineOf` decides which action its words press and which one stays beside them. Tested in `cardNowOf.test.ts` and `cardLineOf.test.ts`.
 - Live line: `useFleetPhrase` reads `live_work` for every session in one call that all its readers share. A `work-changed` event or the poll (`FLEET_EVERY_MS`, 15 s) asks for a read while the window shows. `fleetPhraseOf` keeps the newest run's phrase. A phrase stays `FLEET_MIN_MS` (5 s) after it changed, and only the newest waiting one follows. A failed read keeps the last line, and a late answer is dropped. `StageBoardCard`, `SessionHoverCardBody`, and the Now chip rows read it.
-- Waiting run: `waitingRunOf` names the run `attentionPlace` opens for the same reason, and `leadWaitWordsOf` gives a Lead its words and its button.
-- Lanes: `boardByStageOf` drops every session `attentionCountOf` counts from the lanes and files a quiet attention session under `review` when it has a pull request, else `building` (shown as **Open**). `boardLanesOf` gives five lanes, four with Done over Archived, or four that scroll. `laneColumnsOf` picks the `PANE_RHYTHM` lane tracks for `BoardLanes` and `BoardSkeleton`, and `laneWidthOf` gives the same width in rem to the scrolling tracks (`laneWidthOf.test.ts`). `needsYouPlacement.test.ts` checks that every loud attention reason lands as one Running card and in no other lane, and every quiet one stays a plain card in its own lane.
+- Lanes: `boardByStageOf` drops every session `attentionCountOf` counts from the lanes and files a quiet attention session under `review` when it has a pull request, else `building` (shown as **Open**). `boardLayoutOf` gives four lanes and their width, or four that scroll when one would fall under `BOARD_LANE_MIN_REM` (`boardLayoutOf.test.ts`). `laneColumnsOf` picks the `PANE_RHYTHM` lane tracks for `BoardLanes` and `BoardSkeleton`. `needsYouPlacement.test.ts` checks that every loud attention reason lands as one Running card and in no other lane, and every quiet one stays a plain card in its own lane.
 - Needs you count: `needsYouOf` counts the sessions with `attentionCountOf`, the count the places rail uses, and turns each loud reason into moves, one per open question. Each session then gets one card with its question count. `pr-approved` stays out and lands in `readyToMergeOf`. It also needs `requestChecksOf` to read `success` (`readyToMergeOf.test.ts`). Tested in `needsYouOf.test.ts`.
 - One number: `useWorkspaceAttention` reads `attentionCountOf`, so the rail badge, the Now chip, the Home hero and rows and the board strip give one count (`needs-you-one-count.test.tsx`). The Overview Needs you drops a failure card (`agent-error`, `run-stopped`, `auto-needs-you`) when the board holds none of those reasons (`cardsOnBoardOf`). The away banner list is the reasons whose `ATTENTION_REASON_META` entry has `isBlocking` (`blockingReasonsOf.test.ts`).
 - One event: `settleAttention({ sessionId })` runs on agent end, merge and archive. It writes `state_kind` back from `error` when `failureStandingOf` says every failure ended, then runs the bell sweep, so the card and the bell clear together. A failed write keeps the old state and shows the error (`settleAttention.sqlite.test.ts`).
 - Two numbers, named apart: the rail and the dock say "N sessions need you", the bell says "N notices".
-- Needs you in Running: `NeedsYouCards` reads `useNeedsYou` and draws one `NeedsYouCard`, an `InteractiveRow` with the `warning` `ToneBar`, per card. `BoardLanes` hands them to the `running` `StageColumn` as its `lead`, above its own cards, and adds their count to the lane head. A click calls `openAttentionTarget` with no reason, so the landing is the session's Overview and another workspace goes through `attentionTargetChannel` (`runTitleOverview.app.test.tsx`). Tested in `NeedsYouCards/index.test.tsx`, `lanes.test.tsx`, `needs-you.rows.tsx` and the u52 board scenes. `ReminderNeedsYouCards` follows with the due reminders from `dueCapturesOf`, and `StageBoard` adds their count to the lead count; the rail keeps `attentionCountOf`, sessions only.
-- Card grammar: `cardContextOf` gives the gray line (`projectLineOf` and the first branch), and `cardFactsOf` the state and age of the meta line. `CardFactsLine` draws them in a wrapping row whose separator hides at a line start, beside the signal. `StageColumn` passes `density="row"` to the `done` and `archived` lanes. Tested in `cardContextOf.test.ts`, `cardFactsOf.test.ts` and `StageBoardCard/index.test.tsx`.
-- Archived fold: `StageColumn` keeps the fold in local state, folded on mount and never while the list loads or is empty. Selection still reads the whole list, so Select all picks a folded session too (`lanes.test.tsx`, the `board-lanes` flow row).
-- Held run: `waitingRunOf` words a held Lead "Stopped on a check" with the verb "Switch to <workflow>" (`holdWaitWords`). `attentionPlace` opens the held Lead first when two wait, and `AutoDockHold` puts focus on its first button when nothing else holds focus (`AutoDock.hold.test.tsx`, `waitingRunOf.test.ts`).
+- Needs you in Running: `NeedsYouCards` reads `useNeedsYou` and draws one `NeedsYouCard`, an `InteractiveRow` with the tone of its reason on `CardNowLine`, per card. `BoardLanes` hands them to the `running` `StageColumn` as its `lead`, above its own cards, and adds their count to the lane head. A click calls `openAttentionTarget` with no reason, so the landing is the session's Overview and another workspace goes through `attentionTargetChannel` (`runTitleOverview.app.test.tsx`). Tested in `NeedsYouCards/index.test.tsx`, `lanes.test.tsx`, `needs-you.rows.tsx` and the u52 board scenes. `ReminderNeedsYouCards` follows with the due reminders from `dueCapturesOf`, and `StageBoard` adds their count to the lead count; the rail keeps `attentionCountOf`, sessions only.
+- Card grammar (`shared/components/BoardCard`): `BoardCardLines` stacks the title, `CardMetaLine` and `CardNowLine` for the session card and for `WaitingCard`, which draws the needs-you and reminder cards. `useCardStory` reads what a session card says. `CardMetaLine` wraps, and its separator hides at a line start. `HoverCardBranches` names the branches in the hover card. `StageColumn` passes `density="row"` to the `done` and `archived` lanes. Tested in `cardRequestsOf.test.ts` and `StageBoardCard/index.test.tsx`. The `board-load-none`, `board-load-one` and `board-load-crowd` scenes show no session, one and sixty.
+- Archive row: `StageColumn` draws `ArchiveRow` as the head of the `archived` lane and keeps the fold in local state, folded on mount. While the list loads the row has no count. Selection still reads the whole list, so Select all picks a folded session too (`lanes.test.tsx`, the `board-lanes` flow row).
+- Held run: `attentionPlace` opens the held Lead first when two wait, and `LeadHold` asks at the end of its chat (`leadChat.hold.test.tsx`).
 - Old entries: a history entry saved with the retired `board.layout` and `board.move` rows opens the stages (`needs-you.rows.tsx`).
 - Merge order: `mergeOrderOf` proposes the order and its reason from `readyCarsOf`. It reads the mount, the base branch and the file count of a cached view. `MergeInOrder` in the In review lane head reads `useReadyToMerge` and `useMergeTrain`, which merges every ready car in that order (u50 merge train scenes).
 - Merge train: `startMergeTrain` keeps one `mergeTrain` in the store, so the line survives leaving the Board. A second start while one runs answers `busy`. The train lives in the window that started it.

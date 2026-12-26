@@ -49,9 +49,9 @@ saw an image and did nothing leave it as it was.
   that remain (`attachmentsOutlineOf`, the `attachments` delivery part). It never
   gets image bytes again: the Lead reads a message's images once, in the turn that
   delivers it, and a resolved image is never listed.
-- The user: the dock line "N of M images still in play" opens a list with
-  **Mark image done** and **Reopen image** (`AutoDockAttachments`,
-  `setAttachmentResolved`). With no image in play the line reads Show images and still opens the list, so a done image can be reopened; with no image at all it is hidden. The Lead
+- The user: **Images in this chat** in the plus menu says "2 of 3 in use" and opens a list
+  with **Mark image done** and **Reopen image** (`LeadImageList`,
+  `setAttachmentResolved`). With no image at all the row is hidden. The Lead
   cannot mark an image done.
 
 ## Tests
@@ -60,4 +60,4 @@ saw an image and did nothing leave it as it was.
 `attachments.sqlite.test.ts` runs each transition (explicit pass, open only, a plan
 step, resolved on addressed plus success, unchanged after a failed or stopped run,
 a reading role, `not_relevant`, silence, reopen, reload);
-`AutoDockAttachments/index.test.tsx` and `AutoChildBrief/index.test.tsx` hold the screen.
+`LeadImageList/index.test.tsx` and `AutoChildBrief/index.test.tsx` hold the screen.

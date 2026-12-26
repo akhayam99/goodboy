@@ -298,7 +298,7 @@ const mountOf = () => {
   return mount;
 };
 
-const REMOVE_NOTE = 'Delete local branch';
+const REMOVE_NOTE = 'Delete 1 merged branch';
 
 const nextCardOf = (view: RenderResult): HTMLElement | null =>
   view.container.querySelector<HTMLElement>('[data-central-column]');
@@ -466,7 +466,7 @@ describe('journey: from a task to a merged pull request', () => {
     await act(async () => {
       await useAppStore.getState().refreshSessionPr(sessionId, { force: true });
     });
-    await vi.waitFor(() => expect(showNext(view)).toContain('PR #418 · Merged'));
+    await vi.waitFor(() => expect(showNext(view)).toContain('#418 · Merged'));
 
     expect(showNext(view)).not.toContain('Move HBL-412');
     expect(linearWrites).toEqual([]);

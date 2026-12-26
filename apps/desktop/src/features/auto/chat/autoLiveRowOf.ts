@@ -1,11 +1,11 @@
-import type { Agent, IsoDateTime, TurnState } from '@goodboy/types';
+import type { Agent, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { lastToolOf } from '../../chat/utils/lastToolOf';
 import { livePhraseOf } from '../../chat/utils/livePhraseOf';
 import type { TranscriptItem } from '../../chat/utils/transcript-items';
 import { autoTreeLive } from '../../live-state/adapters/autoTreeLive';
 import type { TailState } from '../../live-state/tailFacts';
-import { leadClockStartOf } from './leadClockStartOf';
+import { areAgentRowsLiveOf } from './areAgentRowsLiveOf';
 import { waitingTextOf } from './waitingTextOf';
 
 type Params = {
@@ -19,7 +19,6 @@ type Params = {
 export type AutoLiveRowFacts = Readonly<{
   state: Extract<TailState, 'working' | 'waiting'>;
   phrase: string;
-  startedAt: IsoDateTime;
 }>;
 
 export const autoLiveRowOf = ({
@@ -43,15 +42,10 @@ export const autoLiveRowOf = ({
     return null;
   }
   if (rootTurn?.kind === 'running') {
-    return {
-      state: 'working',
-      phrase: livePhraseOf({ lastItem, project }),
-      startedAt: leadClockStartOf({ view, rootTurn }),
-    };
+    return { state: 'working', phrase: livePhraseOf({ lastItem, project }) };
   }
-  return {
-    state: facts.state,
-    phrase: waitingTextOf({ view }) ?? facts.phrase,
-    startedAt: leadClockStartOf({ view, rootTurn }),
-  };
+  if (view.tree.phase !== 'deciding' && areAgentRowsLiveOf({ view })) {
+    return null;
+  }
+  return { state: facts.state, phrase: waitingTextOf({ view }) ?? facts.phrase };
 };

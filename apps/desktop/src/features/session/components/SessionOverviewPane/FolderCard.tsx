@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { SessionId } from '@goodboy/types';
-import { Button, Chip, ICON_SIZE } from '@goodboy/ui';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { Button, SectionLabel } from '@goodboy/ui';
 import { FolderGitNotice } from '../../../../shared/components/FolderGitNotice';
 import { tildePath } from '../../../../shared/components/NewWorkspaceForm/tildePath';
+import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import { homeFolder } from '../../../../shared/lib/homeFolder';
 import { useAppStore } from '../../../../store';
 import { inPlaceFoldersOf } from '../../../../store/slices/project-mounts/inPlaceFoldersOf';
@@ -14,9 +14,12 @@ import { MountProjectAction } from './ProjectMountRows/MountProjectAction';
 
 type Props = {
   readonly sessionId: SessionId;
+  readonly hold: PointerHold;
 };
 
-export const FolderCard = ({ sessionId }: Props) => {
+const HEADING = 'Folder';
+
+export const FolderCard = ({ sessionId, hold }: Props) => {
   const folders = useAppStore(useShallow((state) => inPlaceFoldersOf({ state, sessionId })));
   const purposes = useAppStore(
     useShallow((state) => folders.map((folder) => state.folderPurpose[folder.id] ?? null)),
@@ -54,7 +57,22 @@ export const FolderCard = ({ sessionId }: Props) => {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-default">
+    <section
+      aria-label={HEADING}
+      data-overview-section="folders"
+      {...hold.handlers}
+      className="flex min-w-0 flex-col gap-1"
+    >
+      <div className="flex h-7 min-w-0 items-center justify-between gap-tight">
+        <SectionLabel label={HEADING} headingLevel={2} />
+        {workspaceId === null ? null : (
+          <MountProjectAction
+            sessionId={sessionId}
+            workspaceId={workspaceId}
+            presentation="button"
+          />
+        )}
+      </div>
       {folders.map((folder, index) => {
         const copy = folderCardCopyOf({ purpose: purposes[index] ?? null, counts });
         const notice = notices[index] ?? null;
@@ -62,62 +80,31 @@ export const FolderCard = ({ sessionId }: Props) => {
           <section
             key={folder.id}
             aria-label={`${folder.name}, where agents write`}
-            className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
+            className="flex min-w-0 flex-col gap-tight"
           >
             {notice === null ? null : <FolderGitNotice project={folder} notice={notice} />}
-            <div className="flex min-w-0 items-center gap-tight">
-              <CONCEPT_ICONS.projectFolder
-                size={ICON_SIZE.hero}
-                aria-hidden
-                className="shrink-0 text-muted-foreground"
-              />
+            <div className="flex min-h-10 min-w-0 items-center gap-default">
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-ui text-foreground">{folder.name}</span>
-                <span className="truncate text-code text-faint-foreground">
+                <span className="truncate text-code text-muted-foreground">
                   {tildePath({ path: folder.rootPath, home })}
                 </span>
               </span>
-              {copy.face === null ? null : (
-                <Chip tone="neutral" kind="state" emphasis="subtle" label={copy.face} />
-              )}
+              <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
+                {copy.changes}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => openLens({ sessionId, lens: 'files' })}
+              >
+                Open in Changes
+              </Button>
             </div>
-            <dl className="grid min-w-0 grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-default gap-y-tight text-ui">
-              <dt className="text-muted-foreground">Where agents write</dt>
-              <dd className="text-foreground">In the folder itself, one session at a time</dd>
-              <dt className="text-muted-foreground">Before each reply</dt>
-              <dd className="text-foreground">
-                Files that may change are saved first, so any turn can be restored
-              </dd>
-              <dt className="text-muted-foreground">Changes so far</dt>
-              <dd className="flex min-w-0 flex-wrap items-center gap-tight text-foreground">
-                <span>{copy.changes}</span>
-                <Button
-                  variant="quiet"
-                  size="xs"
-                  onClick={() => openLens({ sessionId, lens: 'files' })}
-                >
-                  Open in Changes
-                </Button>
-              </dd>
-              {copy.readOnly === null ? null : (
-                <>
-                  <dt className="text-muted-foreground">Read only</dt>
-                  <dd className="text-foreground">{copy.readOnly}</dd>
-                </>
-              )}
-            </dl>
+            <p className="text-meta text-muted-foreground">{copy.how}</p>
           </section>
         );
       })}
-      {workspaceId === null ? null : (
-        <div className="flex">
-          <MountProjectAction
-            sessionId={sessionId}
-            workspaceId={workspaceId}
-            presentation="button"
-          />
-        </div>
-      )}
-    </div>
+    </section>
   );
 };

@@ -5,9 +5,9 @@
 > **Not for** what the Usage group shows ([provider-page.md](provider-page.md))
 > or how routing uses the room ([routing.md](routing.md)).
 
-Goodboy asks each provider's own CLI for your usage, the way you would. It never
-reads your sign-in: the CLI uses its own stored credentials, and Goodboy only
-spawns it and reads what it prints. Antigravity, Copilot and Cursor report nothing
+Goodboy gets your usage from each provider's own CLI, without reading your
+sign-in. It starts the CLI, which uses its own stored credentials, and reads what
+it prints. For Codex it reads the session files the CLI already wrote first. Antigravity, Copilot and Cursor report nothing
 Goodboy can read.
 
 ## Claude
@@ -100,7 +100,7 @@ API, not what you pay.
 
 ## Room, load and strikes
 
-Facts for routing, never guards.
+Routing uses these numbers to order providers.
 
 - **Room**: `providerRoom` gives a used share, measured from a fresh reading or a
   capped budget, else estimated. The estimate starts at 50%, loses 2 points per

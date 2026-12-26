@@ -1,7 +1,7 @@
 # Messages to the Lead
 
 > **Read this when** you change what happens to a message typed to the Lead:
-> how it is queued and delivered, the one queue above the composer, Edit,
+> how it is queued and delivered, the one queue at the end of the chat, Edit,
 > Remove, Send now, Send to Lead, the files a message carries, or the reminder
 > a helper gets when it did not close its work. **Not for** a message to a child
 > of the tree ([children.md](children.md#talking-to-a-child)) or the Lead's
@@ -83,8 +83,8 @@ A row written before 0.43.1 has no origin and shows no note.
 
 ## One queue
 
-The chat holds only what Auto has read. Everything not delivered sits above the
-composer in one list in send order (`QueuedMessages`, rows from `queuedRowsOf`):
+The transcript holds only what Auto has read. Everything not delivered sits at the end of
+the chat as grey bubbles in send order (`QueuedBubbles`, rows from `queuedRowsOf`):
 the tree's `user` outbox rows (`pendingMessages`, with images), then the agent
 queue (`store/slices/agentQueue`, used while the root's turn runs).
 
@@ -115,7 +115,7 @@ linked task.
 
 A row reads one status word: "Waits for this reply", "Waits for <task of the
 child>" or "Waits for 2 agents" (`pendingMessageLineOf`, `waitingForOf`), or
-"Not delivered" with the reason in its tooltip.
+"Not delivered" with the reason after it.
 
 **Send now** (`runtime.sendNow`, `registerSendNowPort`, the window bridge)
 delivers one row at once as its own Auto turn and leaves the children running.
@@ -165,11 +165,10 @@ an answer or a message of origin `continue`, `permission`, `answers` or `system`
 never held. The row stays in the database, so the card survives a restart.
 
 `readAutoTreeViews` reads every held row of the current generation, oldest first,
-as `mergedHold`, and `AutoDockMerged` draws "This branch is merged." (or "This
-pull request is closed.") and "Your message is waiting. Choose where it goes."
-with two buttons. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
+as `mergedHold`, and `LeadMerged` asks "This branch is merged. Where should the work
+go?" (or "This pull request is closed.") with two rows. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
 `autoTreeWordOf` passes it to `leadStopOf` as held, so the session reads **Needs you**
-with the same title as its reason (`MERGED_HOLD_WORDS`, `mergedHoldWaitWords`,
+with the same title as its reason (`MERGED_HOLD_WORDS`,
 `autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
 `routeAutoUserTurn` returns `isBranchHeld` and writes no echo, `deliverToLead` marks
 the entry `waiting` instead of `sent` (it reads "Your message is waiting. Choose where
@@ -182,7 +181,7 @@ while it waits, and the phone answer says the message waits.
   pending rows and sends nothing more. Later messages of the tree find a row with
   `isMergedWaived` and are not held, and the delivery states the choice instead of
   "This branch is finished" (see `docs/auto/blocks.md`).
-- **Start a new Lead** first takes each held message without a picture off this
+- **A new run, on a new branch** first takes each held message without a picture off this
   branch through the withdraw port (which takes `branch_merged` rows like `stopped`
   ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens
   the new task. A message that already went to the Lead is not carried. If a withdraw

@@ -1,4 +1,3 @@
-import { Folder } from '@goodboy/ui/icons';
 import { gitlabSessionOf } from '../../../../store/slices/mount-request/requestOf';
 import {
   Chip,
@@ -22,6 +21,7 @@ import { pullRequestStateToneOf } from '../../../branch/pullRequestStateToneOf';
 import { requestChipLabel } from './requestChipLabel';
 import { stageWord } from './stageWord';
 import { CountsSkeleton } from './CountsSkeleton';
+import { HoverCardBranches } from './HoverCardBranches';
 
 type Props = {
   readonly session: Session;
@@ -42,9 +42,6 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
   );
   const draftCount = useReviewDraftCount({ sessionId });
   const phrase = useFleetPhrase({ sessionId });
-  const projectMounts = mounts.filter(
-    (mount, index) => mounts.findIndex((other) => other.projectId === mount.projectId) === index,
-  );
   const linked = getLinkedRequest({ pullRequest, mergeRequest });
   const request = linked.state === 'none' ? null : pullRequestStateToneOf({ state: linked.state });
   const RequestIcon = request?.icon;
@@ -101,7 +98,7 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
           </span>
         )}
       </div>
-      {request !== null || summary.tasks.length > 0 || projectMounts.length > 0 ? (
+      {request !== null || summary.tasks.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {request !== null && RequestIcon !== undefined ? (
             <Chip
@@ -118,17 +115,9 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
               variant="compact"
             />
           ))}
-          {projectMounts.map((mount) => (
-            <Chip
-              kind="state"
-              key={mount.mountId}
-              tone="neutral"
-              icon={<Folder size={ICON_SIZE.row} aria-hidden />}
-              label={mount.mountName}
-            />
-          ))}
         </div>
       ) : null}
+      <HoverCardBranches mounts={mounts} />
       <div className="flex min-w-0 items-center gap-2">
         <FactCardFootnote text={facts.join(' · ')} />
         {summary.isCountsLoading ? <CountsSkeleton /> : null}

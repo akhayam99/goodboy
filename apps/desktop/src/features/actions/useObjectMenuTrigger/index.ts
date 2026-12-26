@@ -2,6 +2,7 @@ import { useCallback, useContext, type KeyboardEvent, type MouseEvent } from 're
 import { isMenuKey } from '../../../shared/keyboard/isMenuKey';
 import { keepsNativeMenu } from '../../../shared/utils/keepsNativeMenu';
 import { ObjectMenuContext } from '../components/ObjectMenuProvider/objectMenuContext';
+import type { RelatedMenu } from '../relatedMenu';
 import type { ActionViewing, ObjectMenuTrigger, ObjectTarget } from '../types';
 
 type Params = {
@@ -9,6 +10,7 @@ type Params = {
   readonly anchorKey?: string | null;
   readonly onBeforeOpen?: () => ObjectTarget | null;
   readonly viewing?: ActionViewing | null;
+  readonly related?: RelatedMenu | null;
 };
 
 const KEYBOARD_INSET = 8;
@@ -18,6 +20,7 @@ export const useObjectMenuTrigger = ({
   anchorKey = null,
   onBeforeOpen,
   viewing = null,
+  related = null,
 }: Params): ObjectMenuTrigger => {
   const context = useContext(ObjectMenuContext);
 
@@ -36,10 +39,10 @@ export const useObjectMenuTrigger = ({
       if (resolved === null) {
         return false;
       }
-      context.open({ target: resolved, point, anchorKey, opener, viewing });
+      context.open({ target: resolved, point, anchorKey, opener, viewing, related });
       return true;
     },
-    [anchorKey, context, onBeforeOpen, target, viewing],
+    [anchorKey, context, onBeforeOpen, related, target, viewing],
   );
 
   const onContextMenu = useCallback(

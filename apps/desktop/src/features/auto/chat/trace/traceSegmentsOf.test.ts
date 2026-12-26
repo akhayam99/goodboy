@@ -258,13 +258,28 @@ describe('traceSegmentsOf', () => {
       ],
       askTimes: askTimesFrom({
         times: [],
-        rows: ['system', 'continue', 'answers'].map((origin, index) =>
+        rows: ['system', 'continue'].map((origin, index) =>
           userRowOf({ id: `app${index}`, createdAt: 5_000_000 + index, origin }),
         ),
       }),
     });
 
     expect(traceSegmentsOf({ view }).length).toBe(1);
+  });
+
+  it('cuts on your answer to the Lead, because the question stands between the two agents', () => {
+    const view = aView({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000 }),
+        aStep({ key: 'b', step: '2', at: 9_000_000 }),
+      ],
+      askTimes: askTimesFrom({
+        times: [],
+        rows: [userRowOf({ id: 'answer', createdAt: 5_000_000, origin: 'answers' })],
+      }),
+    });
+
+    expect(traceSegmentsOf({ view })).toEqual([]);
   });
 
   it('keeps a continue of a continue in its chain', () => {

@@ -6,7 +6,7 @@ type Props = {
   readonly meta: string;
   readonly actions: ReactNode;
   readonly below: ReactNode;
-  readonly moveId: string;
+  readonly moveId: string | null;
   readonly sentKey: string | null;
   readonly isPrimary: boolean;
 };
@@ -21,14 +21,14 @@ export const NeedsYouTile = ({
   isPrimary,
 }: Props) => (
   <div
-    data-move={moveId}
+    data-move={moveId ?? undefined}
     data-sent-key={sentKey ?? undefined}
-    data-move-density="row"
+    data-move-density={moveId === null ? undefined : 'row'}
     data-move-primary={isPrimary ? '' : undefined}
-    className="flex min-w-0 flex-col gap-1 rounded-md bg-nested px-3 py-2"
+    className="flex min-w-0 flex-col gap-tight"
   >
-    <div className="flex min-h-10 min-w-0 items-center gap-tight">
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div className="flex min-h-9 min-w-0 items-center gap-default">
+      <span className="flex min-w-0 flex-1 flex-col">
         <TruncatedText lines={2} isFocusable className="min-w-0 text-ui text-foreground">
           {title}
         </TruncatedText>

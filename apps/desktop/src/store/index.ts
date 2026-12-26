@@ -13,7 +13,7 @@ export {
   useSessionDismissedQuestions,
 } from './slices/open-questions/selectors';
 export { useSessionPlans } from './slices/plans/selectors';
-export { useSessionPrFetchState, useSessionRequestHost } from './slices/github/selectors';
+export { useSessionRequestHost } from './slices/github/selectors';
 export { useMountDiffStats, type MountDiffStat } from './slices/project-mounts/useMountDiffStats';
 export { useProjectMountsForSessions } from './slices/project-mounts/useProjectMountsForSessions';
 export {

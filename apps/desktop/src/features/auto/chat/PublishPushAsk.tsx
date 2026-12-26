@@ -1,6 +1,7 @@
-import { Button } from '@goodboy/ui';
-import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
+import { DecisionAsk } from '../../decisions/decisionSurfaces';
+import { joinNouns } from '../joinNouns';
 import type { PublishAct } from '../publishPort';
+import { pushDecisionIdOf } from './pushDecisionIdOf';
 import type { PublishRow } from './publishRowsOf';
 
 type ActParams = {
@@ -13,6 +14,7 @@ type Props = {
   readonly rows: ReadonlyArray<PublishRow>;
   readonly busyIds: ReadonlyArray<string>;
   readonly isForce: boolean;
+  readonly look?: 'page' | 'row';
   readonly onAct: (params: ActParams) => void;
 };
 
@@ -52,7 +54,14 @@ const endLineOf = ({ rows, isForce }: AskParams): string => {
     : 'Each earlier version is kept as a backup.';
 };
 
-export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
+const askerOf = ({ rows }: LineParams): string => {
+  const projects = [...new Set(rows.flatMap((row) => row.project ?? []))];
+  return projects.length === 0
+    ? 'The Lead asks'
+    : `The Lead asks, in ${joinNouns({ nouns: projects })}`;
+};
+
+export const PublishPushAsk = ({ rows, busyIds, isForce, look = 'row', onAct }: Props) => {
   const ids = rows.map((row) => row.delegationId);
   const isBusy = ids.some((id) => busyIds.includes(id));
   const [only] = rows;
@@ -61,49 +70,40 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const details = [factsLineOf({ rows }), endLineOf({ rows, isForce })]
     .filter((line) => line !== null)
     .join(' ');
+  const label = isForce ? 'Force push' : 'Push';
   return (
-    <div
-      role="group"
-      aria-label={isForce ? 'Confirm the force push' : 'Confirm the push'}
-      data-push-ask={isForce ? 'force' : 'push'}
-      className="flex min-w-0 flex-col gap-tight"
-    >
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-heading break-words text-foreground">
-          {pushAskTitleOf({ rows, isForce })}
-        </p>
-        <p className="break-words text-meta text-muted-foreground">{details}</p>
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={isBusy}
-          onClick={() => onAct({ act: 'decline', delegationIds: ids })}
-        >
-          Don&apos;t push
-        </Button>
-        {isRememberable && (
-          <Button
-            size="sm"
-            {...actionButtonLookOf({ verb: 'force push', variant: 'secondary' })}
-            title={`Also covers the next force pushes of ${only.branch} in this session`}
-            disabled={isBusy}
-            onClick={() => onAct({ act: 'confirm', delegationIds: ids, isRemembered: true })}
-          >
-            Force push, don&apos;t ask again
-          </Button>
-        )}
-        <Button
-          size="sm"
-          {...actionButtonLookOf({ verb: isForce ? 'force push' : 'push', variant: 'primary' })}
-          isBusy={isBusy}
-          busyLabel="Pushing"
-          onClick={() => onAct({ act: 'confirm', delegationIds: ids })}
-        >
-          {isForce ? 'Force push' : 'Push'}
-        </Button>
-      </div>
+    <div data-push-ask={isForce ? 'force' : 'push'} className="min-w-0">
+      <DecisionAsk
+        id={pushDecisionIdOf({ delegationIds: ids })}
+        asker={askerOf({ rows })}
+        question={pushAskTitleOf({ rows, isForce })}
+        short={isForce ? 'A force push waits for you' : 'A push waits for you'}
+        detail={details}
+        look={look}
+        isKeyAllowed={false}
+        hasOwnFold
+        main={{ label, busyLabel: 'Pushing', isBusy, isDisabled: false }}
+        quiet={[
+          {
+            label: "Don't push",
+            isNo: true,
+            isDisabled: isBusy,
+            onSelect: () => onAct({ act: 'decline', delegationIds: ids }),
+          },
+          ...(isRememberable
+            ? [
+                {
+                  label: "Force push, don't ask again",
+                  verb: 'force push',
+                  hint: `Also covers the next force pushes of ${only.branch} in this session`,
+                  isDisabled: isBusy,
+                  onSelect: () => onAct({ act: 'confirm', delegationIds: ids, isRemembered: true }),
+                },
+              ]
+            : []),
+        ]}
+        onAnswer={() => onAct({ act: 'confirm', delegationIds: ids })}
+      />
     </div>
   );
 };

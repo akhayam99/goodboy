@@ -262,10 +262,8 @@ describe('a session whose only requests are closed or merged', () => {
         agents,
         questions: [],
         views: [],
-        rootTurns: {},
-        ownSpendByAgentId: new Map(),
+        runTurns: {},
         endedAgentIds,
-        now: 0,
       });
 
     const standing = failureStandingOf({ agents, settledAt });

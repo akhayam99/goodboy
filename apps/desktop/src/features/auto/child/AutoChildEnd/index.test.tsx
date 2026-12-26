@@ -133,11 +133,11 @@ describe('the end of an Auto child page', () => {
     screen.getByRole('button', { name: 'Stop' });
   });
 
-  it('leaves Stop to the dock while the child runs, so the page has one Stop', () => {
+  it('leaves the word and Stop to the live row and the box while the child runs', () => {
     const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
     show({ delegation, status: 'running' });
 
-    screen.getByText('Running');
+    expect(screen.queryByText('Running')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
   });
 

@@ -24,6 +24,7 @@ export type StartPlanParams = {
   readonly focus?: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId?: WorkspaceId | null;
   readonly origin?: VoiceTurnOrigin;
+  readonly isOpenMic?: boolean;
 };
 
 export type SubmitUtteranceParams = {
@@ -51,6 +52,7 @@ export type LoopParams = CoordinateParams & {
   readonly focus: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId: WorkspaceId | null;
   readonly isMemoryTainted: boolean;
+  readonly isOpenMic: boolean;
 };
 
 export type VoiceThreadTargetParams = {

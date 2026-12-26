@@ -105,7 +105,7 @@ describe('DiffViewSelector', () => {
     fireEvent.click(screen.getByRole('button', { expanded: false }));
 
     expect(screen.getByText('branch vs release/2026.10')).toBeDefined();
-    expect(screen.getByText(/everything this branch changes vs release\/2026.10/)).toBeDefined();
+    screen.getByText('Uncommitted edits included');
   });
 
   it('shows the commit, not a comparison, for a single commit view', () => {
@@ -167,7 +167,7 @@ describe('DiffViewSelector', () => {
     );
     fireEvent.click(screen.getByRole('button', { expanded: false }));
 
-    const labels = ['branch', 'currently editing', 'ready to push', 'on origin'].map(
+    const labels = ['compare', 'currently editing', 'ready to push', 'on origin'].map(
       (label) => screen.getByText(label) as HTMLElement,
     );
     for (let index = 1; index < labels.length; index += 1) {
@@ -207,5 +207,42 @@ describe('DiffViewSelector', () => {
     expect(screen.getByText('origin change')).toBeDefined();
     expect(screen.queryByText('ready to push')).toBeNull();
     expect(screen.queryByText('no commits match')).toBeNull();
+  });
+
+  it('picks the branch and the compare choice from one menu', () => {
+    const onSelect = vi.fn();
+    const onChange = vi.fn();
+    render(
+      <DiffViewSelector
+        place={{
+          project: 'payments-api',
+          branches: [
+            {
+              id: 'notify-relay',
+              label: 'notify-relay',
+              rows: [
+                {
+                  id: '/w/relay',
+                  label: 'hl/surface-retry-state',
+                  isCurrent: false,
+                  onSelect,
+                },
+              ],
+            },
+          ],
+        }}
+        view={{ kind: 'branch' }}
+        onChange={onChange}
+        commits={[]}
+        status={null}
+        baseBranch="main"
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /payments-api.*Compared with main/ }));
+    screen.getByText('branches in notify-relay');
+    fireEvent.click(screen.getByText('hl/surface-retry-state'));
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

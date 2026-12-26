@@ -104,14 +104,13 @@ holds the item, then the same branch, session and project, then the most recent.
 - The **Overview** is a session's page. A tool opened from the right rail opens in
   the dock beside it and stays open from one place to the next; a session
   remembers how you laid the tools out.
-- **Changes** is not a session tab: a pull request's changes open from its row in
-  the Overview's Projects block.
+- A pull request's changes open from the row of its branch on the Overview.
 - A **move** takes a session forward, with its reason and verb. **Needs you**
   holds the moves only you can make, **Next** the ones after, and `needsYouOf`
   counts the first, the same number on the Board and in Sessions
   ([next-steps.md](next-steps.md)).
-- The Board puts sessions in lanes by stage (open, running, in review, done,
-  archive), with a row of cards for sessions that need you above them.
+- The Board puts sessions in lanes (open, running, in review, done, archive). A
+  session that needs you is a card at the top of **Running**.
 
 The files behind stages and live work are in
 [identifiers.md](identifiers.md#where-things-live), and

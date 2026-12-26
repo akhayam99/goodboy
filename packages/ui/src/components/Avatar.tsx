@@ -128,7 +128,7 @@ export const Avatar = ({
             tinted.bg,
             tinted.text,
             dimension,
-            FALLBACK_TEXT_CLASS[size],
+            initials.length > 1 ? 'text-chip' : FALLBACK_TEXT_CLASS[size],
           )}
         >
           {initials === '' ? <UserRound size={GLYPH_SIZE[size]} aria-hidden /> : initials}

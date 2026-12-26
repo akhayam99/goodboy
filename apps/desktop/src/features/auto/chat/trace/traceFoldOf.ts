@@ -1,96 +1,80 @@
 import { traceFoldLabelOf } from './traceFoldLabelOf';
 import { traceIsSettledOkOf } from './traceIsSettledOkOf';
-import type { TraceFoldKind, TraceFoldRow, TraceRow } from './traceFoldTypes';
-import type { TraceItem, TraceNode } from './traceTypes';
+import type { TraceFoldKind, TraceRow } from './traceFoldTypes';
+import type { TraceItem, TraceNode, TraceNodeItem } from './traceTypes';
 
 const TRACE_OPEN_LIMIT = 5;
+const WAITING_OPEN_LIMIT = 3;
 
 type Params = {
   readonly items: ReadonlyArray<TraceItem>;
-  readonly openFolds: ReadonlySet<string>;
-  readonly isFinished: boolean;
+  readonly keptOpenIds?: ReadonlySet<string>;
 };
 
-type ItemParams = {
-  readonly item: TraceItem;
+type KindParams = {
+  readonly node: TraceNode;
   readonly all: ReadonlyArray<TraceNode>;
   readonly firstWaiting: number;
+  readonly keptOpenIds: ReadonlySet<string>;
 };
 
-const foldKindOf = ({ item, all, firstWaiting }: ItemParams): TraceFoldKind | null => {
-  if (item.kind === 'lead') {
+type RunParams = {
+  readonly foldKind: TraceFoldKind;
+  readonly items: ReadonlyArray<TraceNodeItem>;
+  readonly all: ReadonlyArray<TraceNode>;
+};
+
+const NO_IDS: ReadonlySet<string> = new Set();
+
+const foldKindOf = ({ node, all, firstWaiting, keptOpenIds }: KindParams): TraceFoldKind | null => {
+  if (keptOpenIds.has(node.key)) {
     return null;
   }
-  if (traceIsSettledOkOf({ node: item.node, all })) {
+  if (all.length > TRACE_OPEN_LIMIT && traceIsSettledOkOf({ node, all })) {
     return 'done';
   }
-  const isLaterWaiting = item.node.state === 'waiting' && item.node.step.number !== firstWaiting;
-  return isLaterWaiting ? 'waiting' : null;
+  return node.state === 'waiting' && node.step.number > firstWaiting ? 'waiting' : null;
 };
 
-const traceRowsOfItems = ({ items }: Pick<Params, 'items'>): ReadonlyArray<TraceRow> =>
-  items.map((item): TraceRow => ({ kind: 'item', item }));
+const rowsOfRun = ({ foldKind, items, all }: RunParams): ReadonlyArray<TraceRow> => {
+  const [first] = items;
+  if (first === undefined || items.length === 1) {
+    return items.map((item): TraceRow => ({ kind: 'item', item }));
+  }
+  const nodes = items.map((item) => item.node);
+  const label = traceFoldLabelOf({ foldKind, nodes, all });
+  return [{ kind: 'fold', key: `${foldKind}-${first.key}`, foldKind, label, items }];
+};
 
-export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyArray<TraceRow> => {
+export const traceFoldOf = ({ items, keptOpenIds = NO_IDS }: Params): ReadonlyArray<TraceRow> => {
   const all = items.flatMap((item) => (item.kind === 'node' ? [item.node] : []));
-  const isWaitingForApproval = all.every((node) => node.delegation === null);
-  if (all.length <= TRACE_OPEN_LIMIT || isWaitingForApproval) {
-    return traceRowsOfItems({ items });
+  if (all.every((node) => node.delegation === null)) {
+    return items.map((item): TraceRow => ({ kind: 'item', item }));
   }
-  const leadCount = items.filter((item) => item.kind === 'lead').length;
-  if (isFinished && all.every((node) => traceIsSettledOkOf({ node, all }))) {
-    const isOpen = openFolds.has('all');
-    const fold: TraceFoldRow = {
-      kind: 'fold',
-      key: 'all',
-      foldKind: 'all',
-      label: traceFoldLabelOf({ foldKind: 'all', nodes: all, all, leadCount }),
-      isOpen,
-    };
-    return isOpen ? [...traceRowsOfItems({ items }), fold] : [fold];
-  }
-  const firstWaiting = Math.min(
-    ...all.filter((node) => node.state === 'waiting').map((node) => node.step.number),
-  );
+  const waiting = all.filter((node) => node.state === 'waiting').map((node) => node.step.number);
+  const firstWaiting =
+    waiting.length > WAITING_OPEN_LIMIT ? Math.min(...waiting) : Number.POSITIVE_INFINITY;
   const rows: TraceRow[] = [];
-  let run: TraceItem[] = [];
+  let run: TraceNodeItem[] = [];
   let runKind: TraceFoldKind | null = null;
-  let everything: TraceItem[] = [];
-  let deferred: TraceItem[] = [];
+  let changes: TraceItem[] = [];
   const flush = () => {
-    if (runKind === null) {
-      return;
+    if (runKind !== null) {
+      rows.push(...rowsOfRun({ foldKind: runKind, items: run, all }));
     }
-    const nodes = run.flatMap((item) => (item.kind === 'node' ? [item.node] : []));
-    const key = `${runKind}-${run[0]?.key ?? rows.length}`;
-    const isOpen = openFolds.has(key);
-    const fold: TraceFoldRow = {
-      kind: 'fold',
-      key,
-      foldKind: runKind,
-      label: traceFoldLabelOf({ foldKind: runKind, nodes, all, leadCount: 0 }),
-      isOpen,
-    };
-    rows.push(
-      ...(isOpen
-        ? [...traceRowsOfItems({ items: everything }), fold]
-        : [fold, ...traceRowsOfItems({ items: deferred })]),
-    );
+    rows.push(...changes.map((item): TraceRow => ({ kind: 'item', item })));
     run = [];
-    everything = [];
     runKind = null;
-    deferred = [];
+    changes = [];
   };
   for (const item of items) {
-    const kind = foldKindOf({ item, all, firstWaiting });
-    if (kind === null && item.kind === 'lead' && runKind !== null) {
-      deferred.push(item);
-      everything.push(item);
+    if (item.kind === 'lead') {
+      changes.push(item);
       continue;
     }
+    const kind = foldKindOf({ node: item.node, all, firstWaiting, keptOpenIds });
     if (kind !== null && kind === runKind) {
       run.push(item);
-      everything.push(item);
       continue;
     }
     flush();
@@ -99,7 +83,6 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
       continue;
     }
     run = [item];
-    everything = [item];
     runKind = kind;
   }
   flush();

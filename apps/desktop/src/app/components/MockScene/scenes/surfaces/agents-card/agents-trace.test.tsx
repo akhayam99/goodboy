@@ -79,19 +79,19 @@ describe('the agents trace scenes', () => {
   it.each([
     ['agents-trace-1-running-dark', 1],
     ['agents-trace-3-running-light', 3],
-    ['agents-trace-10-running-dark', 5],
+    ['agents-trace-10-running-dark', 6],
     ['agents-trace-3-finished-dark', 3],
   ] as const)('draws %s as one block with %i agent rows', async (id, count) => {
     const { container } = mount({ id });
 
-    await screen.findByRole('region', { name: /Chain|Plan v1/ }, WAIT);
+    await screen.findByRole('group', { name: 'Build' }, WAIT);
     expect(rowsOf({ container })).toHaveLength(count);
   });
 
   it('draws the owner case as one card, with no handoff line repeating the result', async () => {
     const { container } = mount({ id: 'agents-trace-owner-dark' });
 
-    await screen.findByRole('region', { name: 'Plan v1' }, WAIT);
+    await screen.findByRole('group', { name: 'Build' }, WAIT);
     const scout = container.querySelector('[data-agents-row][data-state="done"]');
     const implementer = container.querySelector('[data-agents-row][data-state="running"]');
     expect(scout?.textContent).toContain(
@@ -101,8 +101,7 @@ describe('the agents trace scenes', () => {
     expect(container.querySelector('[data-trace-planned="21"]')).not.toBeNull();
     expect(container.querySelector('[data-trace-incoming]')).toBeNull();
     screen.getByRole('button', { name: /Open report Rounding map/ });
-    const artifact = container.querySelector('[data-artifact-row]');
-    expect(artifact?.querySelector('p')).toBeNull();
+    expect(container.querySelector('[data-artifact-row]')?.textContent).toBe('Report');
     expect(
       container.querySelectorAll('[data-agent-frame] [data-agent-fact]').length,
     ).toBeGreaterThan(0);
@@ -116,15 +115,14 @@ describe('the agents trace scenes', () => {
     'lead-transcript-wide-dark',
     'lead-transcript-wide-light',
   ] as const)(
-    'draws %s as a Lead chat with trace, sent work, edit row, tool rows and the strip',
+    'draws %s as a Lead chat with its agents, the new work on its row, the edit row and the tool rows',
     async (id) => {
       const { container } = mount({ id });
 
-      await screen.findByRole('region', { name: /Chain|Plan v1/ }, WAIT);
-      screen.getByText('Sent more work to');
+      await screen.findByRole('group', { name: 'Build' }, WAIT);
+      expect(screen.queryByText(/^New work: /)).not.toBeNull();
       expect(container.querySelector('[data-lead-edit]')).not.toBeNull();
-      expect(container.querySelector('[data-sent-work]')).not.toBeNull();
-      expect(container.querySelector('[data-auto-live-row]')?.textContent).toMatch(/^Waiting for /);
+      expect(container.querySelector('[data-auto-live-row]')).toBeNull();
       expect(container.querySelector('[data-dock-live]')?.textContent ?? '').not.toMatch(
         /Waiting for/,
       );
@@ -140,8 +138,11 @@ describe('the agents trace scenes', () => {
   ] as const)('draws %s with a %s node and its state in words', async (id, state) => {
     const { container } = mount({ id });
 
-    await screen.findByRole('region', { name: /Chain|Plan v1/ }, WAIT);
+    await screen.findByRole('group', { name: 'Build' }, WAIT);
     expect(container.querySelector(`[data-agent-node="${state}"]`)).not.toBeNull();
-    expect(container.querySelector(`[data-agents-state="${state}"]`)?.textContent).not.toBe('');
+    expect(
+      container.querySelector(`[data-agents-row][data-state="${state}"] [data-agent-fact]`)
+        ?.textContent,
+    ).toMatch(state === 'failed' ? /^Failed: / : /^Needs you$/);
   });
 });

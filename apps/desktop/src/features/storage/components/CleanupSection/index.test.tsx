@@ -13,6 +13,8 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
+import { brandId, type MountId } from '@goodboy/types';
+import type { StorageFolder } from '../../../../store/slices/storage/types';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -50,6 +52,52 @@ const devCopy = {
   modifiedAt: 0,
   reason: 'dev-copy',
 };
+
+const MERGED_MOUNT_ID = brandId<MountId>({ value: 'mount-merged' });
+
+type FolderParams = Pick<StorageFolder, 'origin' | 'why'> & Partial<StorageFolder>;
+
+const folderOf = ({ origin, why, ...rest }: FolderParams): StorageFolder => {
+  const path = `/data/worktrees/${origin}`;
+  return {
+    path,
+    repoRoot: '/repos/ledger-core',
+    branch: `hl/${origin}`,
+    origin,
+    why,
+    sessionId: null,
+    sessionGoal: null,
+    mountId: null,
+    revision: null,
+    ledgerId: null,
+    workspaceId: HARBORLINE.id,
+    sessionActivityAt: null,
+    sizeBytes: 4 * MB,
+    sizedAt: 0,
+    facts: {
+      path,
+      exists: true,
+      isRegistered: true,
+      branch: `hl/${origin}`,
+      lastCommitAt: 0,
+      localOnlyCommits: 0,
+      changedFiles: 0,
+      changedSample: null,
+      reasons: [],
+      verdict: 'safe',
+    },
+    keptAt: null,
+    keptUntil: null,
+    ...rest,
+  };
+};
+
+const ARCHIVED_FOLDER = folderOf({ origin: 'archived', why: 'archived-session' });
+const MERGED_FOLDER = folderOf({
+  origin: 'in-use',
+  why: 'active-session',
+  mountId: MERGED_MOUNT_ID,
+});
 
 let useAppStore: StoryStore;
 
@@ -245,10 +293,25 @@ describe('CleanupSection', () => {
     await screen.findByText('Put 1 item back.');
   });
 
-  it('says so when nothing is left to clean', async () => {
-    stub({ offered: [] });
+  it('draws nothing when there is nothing else to clean', async () => {
+    stubStoryInvoke({ cleanup_scan: { offered: [], kept: [] } });
+    const { container } = render(<CleanupSection />);
+
+    await waitFor(() => expect(useAppStore.getState().cleanupStatus).not.toBe('idle'));
+    expect(container.textContent).toBe('');
+  });
+
+  it('leaves the folders the Worktrees list offers to that list', async () => {
+    stub({ offered: [snapshot] });
+    useAppStore.setState({ storageFolders: [ARCHIVED_FOLDER, MERGED_FOLDER] });
+    useAppStore.setState({
+      cleanupMergedMountIds: [MERGED_MOUNT_ID],
+      loadCleanup: async () => undefined,
+    });
     render(<CleanupSection />);
 
-    await screen.findByText(/Nothing to clean/);
+    const folders = await screen.findByRole('group', { name: 'Session folders' });
+    within(folders).getByText('Its pull request is merged');
+    expect(within(folders).queryByText(/Its session is archived/)).toBeNull();
   });
 });

@@ -16,6 +16,8 @@ import { DemoCoachMark, type CoachMark } from './DemoCoachMark';
 import { DemoDock } from './DemoDock';
 import type { FrameCommand, FrameReportParams, StageFrame } from './useBeatPlayer';
 import type { HintReportParams, HintReveal, HintTrack, OffscreenHint } from './useDemoHints';
+import type { StepLine } from './hints/stepLineOf';
+import type { StepNumber } from './hints/stepNumberOf';
 
 const SILENT_LIMIT_MS = 20000;
 const FADE_MS = 320;
@@ -55,8 +57,8 @@ type Props = {
   readonly onHintReport: (params: HintReportParams) => void;
   readonly onHideHint: () => void;
   readonly onRevealHint: () => void;
-  readonly working: string | undefined;
-  readonly instruction: string | undefined;
+  readonly line: StepLine | null;
+  readonly step: StepNumber | null;
 };
 
 type FocusTargetParams = {
@@ -112,8 +114,8 @@ export const DemoStage = ({
   onHintReport,
   onHideHint,
   onRevealHint,
-  working,
-  instruction,
+  line,
+  step,
 }: Props) => {
   const { ref, box, hasRoom } = useStageBox();
   const activeFit = stageFitOf({ box });
@@ -297,6 +299,7 @@ export const DemoStage = ({
         chapterId: hintTrack.chapterId,
         settledIds: hintTrack.settledIds,
         isGuarding: hintTrack.isGuarding,
+        isFocusing: hintTrack.isFocusing,
       },
     });
   }, [hintTrack, mountedKeys, currentKey, command, loadEpoch]);
@@ -460,10 +463,10 @@ export const DemoStage = ({
         ) : null}
       </div>
       <DemoDock
-        coach={landedCoach}
-        offscreen={isLanded ? offscreen : undefined}
-        working={isLanded && coach === undefined ? working : undefined}
-        instruction={isLanded ? instruction : undefined}
+        line={isLanded ? line : null}
+        step={step}
+        isOutlined={landedCoach !== undefined}
+        isOffscreen={isLanded && offscreen !== undefined}
         onHide={onHideHint}
         onReveal={onRevealHint}
       />

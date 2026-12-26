@@ -7,14 +7,16 @@ import { autoTreeOfAgent, type AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { useAutoTrees } from '../../useAutoTrees';
 import { useAutoChildChat } from '../../hooks/useAutoChildChat';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
-import { levelGateOf } from '@goodboy/core/auto';
 import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
+import type { ConversationDecision } from '../../../decisions/conversationDecision';
+import { planInsertionsOf } from '../../decisions/planInsertionsOf';
+import { useLeadDecisions } from '../../decisions/hooks/useLeadDecisions';
 import { AutoDelegationLines } from '../AutoDelegationLines';
 import { autoDockStopOf } from '../autoDockStopOf';
 import { isAutoTreeAtRestOf } from '../isAutoTreeAtRestOf';
 import { isRecoveryLeadLine } from '../isRecoveryLeadLine';
 import { isFoldableLeadText } from '../isFoldableLeadText';
-import { AutoDock } from '../AutoDock';
+import { AutoDockLive } from '../AutoDockLive';
 import { AutoTurnCard } from '../AutoTurnCard';
 import { AutoWorkTime } from '../AutoWorkTime';
 import { mountedLineOf } from '../mountedLineOf';
@@ -25,11 +27,6 @@ import { useAutoTreeActions, type AutoTreeActions } from '../useAutoTreeActions'
 import type { RunGraphModel } from '../../graph/runGraphTypes';
 import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
-import { SentWorkLine } from '../SentWorkLine';
-import { sentWorkOf } from '../sentWorkOf';
-import { dockPlanOf } from '../../dockPlanOf';
-import { isLeadNotesUpdated } from '../isLeadNotesUpdated';
-import type { ConversationShow } from '../../../../shared/types/conversationStop';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
 
@@ -41,6 +38,7 @@ type Params = {
 export type AutoChat = Readonly<{
   tree: AutoTreeOfAgent | null;
   insertions: ReadonlyArray<TranscriptInsertion> | undefined;
+  decisions: ReadonlyArray<ConversationDecision>;
   dock: ReactNode | undefined;
   composerPlaceholder: string | undefined;
   childTask: string | null;
@@ -79,6 +77,15 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         delegations: turn.delegations.filter((delegation) => !traced.has(delegation.id)),
       }))
       .filter((turn) => turn.delegations.length > 0);
+    const segmentTurns = segments.map((segment) => ({
+      segment,
+      beforeMs:
+        turns.find((turn) => [...segment.delegationIds].some((id) => turn.spawnedIds.has(id)))
+          ?.beforeMs ?? null,
+    }));
+    const latestMs = Math.max(
+      ...[...cardTurns, ...segmentTurns].map((group) => group.beforeMs ?? Number.POSITIVE_INFINITY),
+    );
     const cards = cardTurns.map((batch): TranscriptInsertion => ({
       key: batch.key,
       beforeMs: batch.beforeMs,
@@ -86,14 +93,14 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       claimsLead: ({ text }) => isFoldableLeadText({ text }),
       claimsRecovery: ({ text, atMs, prevAtMs, nextAtMs }) =>
         isRecoveryLeadLine({ view, text, atMs, prevAtMs, nextAtMs }),
-      node: ({ replies, leadLines }) => (
+      node: ({ leadLines }) => (
         <AutoWorkTime session={session}>
           <AutoTurnCard
             sessionId={session.id}
             view={view}
             delegations={batch.delegations}
             agents={agents}
-            replies={replies}
+            isLatest={batch.beforeMs === latestMs}
             leadLines={leadLines}
           >
             <AutoDelegationLines
@@ -108,28 +115,23 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         </AutoWorkTime>
       ),
     }));
-    const traces = segments.map((segment) =>
+    const traces = segmentTurns.map(({ segment, beforeMs }) =>
       traceInsertionOf({
         session,
         view,
         segment,
-        beforeMs:
-          turns.find((turn) => [...segment.delegationIds].some((id) => turn.spawnedIds.has(id)))
-            ?.beforeMs ?? null,
+        beforeMs,
+        isLatest: (beforeMs ?? Number.POSITIVE_INFINITY) === latestMs,
         onOpenChild: openChild,
         onOpenArtifact: openArtifact,
       }),
     );
-    const sent = sentWorkOf({ view, agents }).map((work): TranscriptInsertion => ({
-      key: work.key,
-      beforeMs: work.beforeMs,
-      node: <SentWorkLine sessionId={session.id} work={work} onOpen={openChild} />,
-    }));
-    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards, ...sent];
+    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,
       keptEchoIds: view.droppedMessageIds,
+      claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
       node: null,
     };
     const mounted = mountedLineOf({ view });
@@ -147,7 +149,12 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
               ),
             },
           ];
-    return [...lines, ...mountedLine, tail];
+    const plans = planInsertionsOf({
+      sessionId: session.id,
+      view,
+      onOpenArtifact: openArtifact,
+    });
+    return [...lines, ...plans, ...mountedLine, tail];
   }, [view, segments, agents, openChild, openArtifact, session, commentQuote]);
 
   const runGraph = useRunGraph({
@@ -156,40 +163,14 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     view: tree === null ? null : tree.view,
   });
 
+  const decisions = useLeadDecisions({ sessionId: session.id, view, rootAgent: agent, actions });
+
   const liveRow = useAutoLiveRow({ agent, view });
   const shownInsertions = useMemo(
     () => (insertions === undefined || liveRow === null ? insertions : [...insertions, liveRow]),
     [insertions, liveRow],
   );
 
-  const summarizerRound = useAppStore((state) => state.summarizerRounds[session.id] ?? null);
-  const hasNotes = isLeadNotesUpdated({ round: summarizerRound });
-  const plan = view === null ? null : dockPlanOf({ view });
-  const isConsumed =
-    view?.level !== undefined &&
-    levelGateOf({ level: view.level, decision: { kind: 'permission', action: 'approvePlan' } }) ===
-      'free';
-  const extras: ReadonlyArray<ConversationShow> = [
-    ...(plan?.kind === 'settled' && !isConsumed
-      ? [
-          {
-            label: 'Open plan',
-            run: () => openArtifact(plan.row.artifact.artifactId),
-          },
-        ]
-      : []),
-    ...(hasNotes
-      ? [
-          {
-            label: 'See notes',
-            run: () =>
-              useAppStore
-                .getState()
-                .openDrawer({ kind: 'lead-notes', sessionId: session.id, payload: null }),
-          },
-        ]
-      : []),
-  ];
   const stop =
     view === null
       ? null
@@ -199,24 +180,17 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           rootAgent: agent,
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
-          extras,
         });
 
   const dock =
     view === null ? undefined : (
-      <AutoDock
-        sessionId={session.id}
-        view={view}
-        rootAgent={agent}
-        onOpenArtifact={openArtifact}
-        actions={actions}
-        isInStrip={stop !== null}
-      />
+      <AutoDockLive sessionId={session.id} view={view} rootAgent={agent} actions={actions} />
     );
 
   return {
     tree,
     insertions: shownInsertions ?? child.insertions,
+    decisions,
     dock,
     composerPlaceholder:
       view === null ? child.composerPlaceholder : composerPlaceholderOf({ view }),

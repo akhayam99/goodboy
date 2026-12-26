@@ -15,6 +15,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { paneDragStore } from '@goodboy/ui';
 import { aProject, aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
 import {
   brandId,
@@ -168,6 +169,11 @@ const ROUTING_WORDS = ['Balanced', 'In order', 'most room', 'Send new steps to']
 
 const FOLLOWING = Node.DOCUMENT_POSITION_FOLLOWING;
 
+type ToneParams = { readonly card: HTMLElement };
+
+const toneOf = ({ card }: ToneParams): string | undefined =>
+  card.querySelector<HTMLElement>('[data-slot="card-now"]')?.dataset.tone;
+
 describe('NeedsYouCards', () => {
   it('draws no Needs you strip above the stages, only cards inside the Running lane', () => {
     const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
@@ -221,17 +227,32 @@ describe('NeedsYouCards', () => {
       throw new Error('the running session has no card in Running');
     }
     expect(waiting.compareDocumentPosition(running) & FOLLOWING).toBe(FOLLOWING);
-    expect(within(frameAt({ index: 0 })).getByTestId('tone-bar').dataset.tone).toBe('warning');
-    expect(within(running).getByTestId('tone-bar').dataset.tone).toBe('info');
+    expect(toneOf({ card: frameAt({ index: 0 }) })).toBe('warning');
+    expect(toneOf({ card: running })).toBe('info');
     within(lane).getByText('2');
   });
 
-  it('keeps a failing session yellow, since yellow means it needs you', () => {
+  it('drags a waiting card into a split like any other card', () => {
+    const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
+    seed({
+      sessions: [asking],
+      questions: [questionOf({ session: asking, text: 'Round each line?', minute: 1 })],
+    });
+    mountBoard([asking]);
+
+    const from = { button: 0, buttons: 1, pointerId: 1, clientX: 20, clientY: 20 };
+    fireEvent.pointerDown(cardAt({ index: 0 }), from);
+    fireEvent.pointerMove(window, { ...from, clientX: 80, clientY: 60 });
+    expect(paneDragStore.get()?.title).toBe(asking.goal);
+    fireEvent.pointerCancel(window, from);
+  });
+
+  it('marks a failing session red, since yellow means it waits for an answer', () => {
     const failing = sessionOf({ goal: 'Retry webhook delivery with backoff', isFailed: true });
     seed({ sessions: [failing] });
     mountBoard([failing]);
 
-    expect(within(frameAt({ index: 0 })).getByTestId('tone-bar').dataset.tone).toBe('warning');
+    expect(toneOf({ card: frameAt({ index: 0 }) })).toBe('danger');
   });
 
   it('gives a session with two open questions one card that says 2 questions', () => {
@@ -252,7 +273,7 @@ describe('NeedsYouCards', () => {
     within(frameAt({ index: 0 })).getByText(/2 questions/);
   });
 
-  it('reads like a lane card: repository and branch, title, then the wait and the question on one meta line', () => {
+  it('reads like a lane card: title, repository, then the wait and the question on one line', () => {
     const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
     seed({
       sessions: [asking],
@@ -266,15 +287,15 @@ describe('NeedsYouCards', () => {
     mountBoard([asking]);
 
     const frame = frameAt({ index: 0 });
-    const context = within(frame).getByText(`ledger-core · goodboy/${asking.id}`);
-    expect(context.getAttribute('data-slot')).toBe('card-context');
+    const context = within(frame).getByText('ledger-core');
+    expect(within(frame).queryByText(new RegExp(`goodboy/${asking.id}`))).toBeNull();
     const title = within(frame).getByText(asking.goal);
     const facts = within(frame).getByText(
-      /^Waiting \d+[a-z]+ · Keep the retry window at five minutes\?$/,
+      /^Waiting \d+[a-z]+\. Keep the retry window at five minutes\?$/,
     );
-    expect(facts.getAttribute('data-slot')).toBe('card-facts');
-    expect(context.compareDocumentPosition(title) & FOLLOWING).toBe(FOLLOWING);
-    expect(title.compareDocumentPosition(facts) & FOLLOWING).toBe(FOLLOWING);
+    expect(facts.closest('[data-slot="card-now"]')).not.toBeNull();
+    expect(title.compareDocumentPosition(context) & FOLLOWING).toBe(FOLLOWING);
+    expect(context.compareDocumentPosition(facts) & FOLLOWING).toBe(FOLLOWING);
   });
 
   it('draws no yellow card and leaves Running empty when nothing needs you', () => {

@@ -1,16 +1,31 @@
-import { Button, Notice, StatusDot } from '@goodboy/ui';
+import { Button, FoldLine, Notice } from '@goodboy/ui';
 import { NAMES } from '../../../shared/utils/names';
+import { DecisionMark, type DecisionMarkKind } from '../../decisions/decisionSurfaces';
+import type { PublishLine } from './publishLineOf';
 import type { PublishRow } from './publishRowsOf';
 
 type Props = {
   readonly row: PublishRow;
+  readonly look?: 'page' | 'row';
   readonly isBusy: boolean;
   readonly onRetry: () => void;
   readonly onPutBack: () => void;
   readonly onPushNow: () => void;
 };
 
-export const PublishResultLine = ({ row, isBusy, onRetry, onPutBack, onPushNow }: Props) => {
+const RESULT_MARK: Readonly<Partial<Record<PublishLine['state'], DecisionMarkKind>>> = {
+  pushing: 'reading',
+  declined: 'declined',
+};
+
+export const PublishResultLine = ({
+  row,
+  look = 'row',
+  isBusy,
+  onRetry,
+  onPutBack,
+  onPushNow,
+}: Props) => {
   const { line } = row;
   const { failure } = line;
   if (failure !== null) {
@@ -38,31 +53,45 @@ export const PublishResultLine = ({ row, isBusy, onRetry, onPutBack, onPushNow }
       />
     );
   }
-  const isPushing = line.state === 'pushing';
+  const kind = RESULT_MARK[line.state] ?? 'done';
+  const isDeclinedPush = line.state === 'declined' && !row.isForce;
   return (
-    <div className="flex min-w-0 items-center gap-3 text-meta text-foreground">
-      <p role="status" className="flex min-w-0 flex-1 items-center gap-2">
-        <span data-publish-mark="" className="inline-flex shrink-0 items-center">
-          <StatusDot tone={line.tone} size="sm" pulsing={isPushing} />
+    <FoldLine
+      look={look}
+      glyph={
+        <span data-publish-mark={kind} className="inline-flex">
+          <DecisionMark kind={kind} />
         </span>
-        <span className="min-w-0 truncate">{line.text}</span>
-      </p>
-      {line.state === 'declined' && !row.isForce ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          isBusy={isBusy}
-          busyLabel="Pushing"
-          onClick={onPushNow}
-        >
-          Push now
-        </Button>
-      ) : null}
-      {line.canPutBack ? (
-        <Button variant="ghost" size="sm" isBusy={isBusy} busyLabel="Undoing" onClick={onPutBack}>
-          Undo force push
-        </Button>
-      ) : null}
-    </div>
+      }
+      actions={
+        isDeclinedPush ? (
+          <Button
+            variant="quiet"
+            size="xs"
+            isFlush
+            isBusy={isBusy}
+            busyLabel="Pushing"
+            onClick={onPushNow}
+          >
+            Push now
+          </Button>
+        ) : line.canPutBack ? (
+          <Button
+            variant="quiet"
+            size="xs"
+            isFlush
+            isBusy={isBusy}
+            busyLabel="Undoing"
+            onClick={onPutBack}
+          >
+            Undo force push
+          </Button>
+        ) : null
+      }
+    >
+      <span role="status" className="text-foreground">
+        {line.text}
+      </span>
+    </FoldLine>
   );
 };

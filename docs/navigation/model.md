@@ -12,13 +12,12 @@
   landed on; every capability stays one step away.
 - **The Board frame.** The Board is the one list across sessions: no List view, no
   switch, no stored page view. Its title row, its **Filter** (`SessionFilterPopover`,
-  "N hidden · Clear"), the five lanes and the cards are in
+  "N hidden · Clear"), the four lanes and the cards are in
   [features/board.md](../features/board.md). The filter writes the one
   `SessionViewPrefs` record; a view menu never changes data.
 - **Board geometry.** Header and lanes share one frame centred in the pane, so the
-  title starts on the first lane's edge. `boardLanesOf` picks how many lanes fit, and
-  `laneWidthOf` is the one lane width, which the Needs you cards read too. A card's
-  stage track is `stageTrackOf`, its one signal `boardSignalOf`.
+  title starts on the first lane's edge. `boardLayoutOf` gives the one lane width and says
+  when the four lanes scroll. A card's line about now is `cardNowOf`.
 - Repository state lives in the Projects section of the workspace selector
   (`RepoEntry`), and New session is the row under that selector on the places rail. The Board door works from every place, the
   draft included.
@@ -151,13 +150,14 @@ B gets no second copy.
 
 ### One selected sign
 
-Every page lights exactly one control, with `bg-selected`, `cursor-default` and
+Every page lights exactly one row of the column, the light pill with
 `aria-current="page"`: the open studio's door; New session while the draft is open;
-Board on the board; the bell for Notifications; inside a session no door, since the
-session row is the column's sign and the current page tab the tabs' sign.
+Board on the board; the session row inside a session, and the current page tab is
+the tabs' sign; the workspace row on Home and on a page with no row of its own.
 
-- Help lights no rail control (its band names it); New workspace is a flow and
-  lights nothing.
+- Help, Impact, Notifications and New workspace have no row, so they light the
+  workspace row (`railRowOf`). It stands in for them, so it takes
+  `aria-current="true"` and keeps `page` for Home. The bell also shows its page is open.
 - Every control reads the sign from one place (`columnPlaceOf`, through
   `selectColumnPlace` and `useColumnPlace`), so no page leaves two lit. Under any
   page the session row is remembered, never current.

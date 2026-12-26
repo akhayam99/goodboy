@@ -1,7 +1,6 @@
 import {
   cloneElement,
   isValidElement,
-  useContext,
   useId,
   type ElementType,
   type ReactElement,
@@ -9,7 +8,6 @@ import {
   type Ref,
 } from 'react';
 import { cn } from '../cn';
-import { BandDepthContext } from './Band/bandDepth';
 import { Checkbox } from './Checkbox';
 import { Input } from './Input';
 import { Listbox } from './Listbox';
@@ -42,6 +40,8 @@ export type FieldRowProps = {
   readonly isHighlighted?: boolean;
 };
 
+const ROW =
+  'w-full max-w-[var(--form)] py-2 first:pt-0 last:pb-0 [[data-band]>&]:py-1 [[data-band]>&]:first:pt-0 [[data-band]>&]:last:pb-0';
 const HIGHLIGHT = 'rounded-sm transition-colors duration-500';
 const TRAILING_CELL = 'flex w-8 shrink-0 items-center justify-center';
 
@@ -58,8 +58,6 @@ export const FieldRow = ({
   isHighlighted = false,
 }: FieldRowProps) => {
   const controlId = useId();
-  const isInsideBand = useContext(BandDepthContext);
-  const rhythm = isInsideBand ? 'py-1' : 'py-2 first:pt-0 last:pb-0';
   const labelable = isLabelableControl(children);
   const associate = labelable && children.props.id === undefined;
   const hasHelp = help != null && help !== false && help !== '';
@@ -73,11 +71,11 @@ export const FieldRow = ({
   );
 
   const labelBlock = (
-    <div className="flex min-w-40 shrink flex-col gap-tight">
+    <div className="flex min-w-40 shrink flex-col gap-0.5">
       {marker == null ? (
         labelText
       ) : (
-        <span className="flex min-w-0 items-center gap-tight">
+        <span className="flex h-5 min-w-0 items-center gap-tight">
           {labelText}
           {marker}
         </span>
@@ -96,8 +94,8 @@ export const FieldRow = ({
         data-anchor={anchor}
         data-highlighted={isHighlighted ? '' : undefined}
         className={cn(
+          ROW,
           'flex flex-col gap-tight',
-          rhythm,
           anchor !== undefined && HIGHLIGHT,
           isHighlighted && 'bg-selected',
           className,
@@ -122,8 +120,8 @@ export const FieldRow = ({
       data-anchor={anchor}
       data-highlighted={isHighlighted ? '' : undefined}
       className={cn(
-        'flex flex-col gap-tight sm:flex-row sm:items-center sm:justify-between sm:gap-default',
-        rhythm,
+        ROW,
+        'flex min-h-9 flex-col gap-tight sm:flex-row sm:items-center sm:justify-between sm:gap-default',
         anchor !== undefined && HIGHLIGHT,
         isHighlighted && 'bg-selected',
         className,

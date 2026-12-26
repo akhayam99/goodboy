@@ -75,7 +75,7 @@ export const RebaseStoppedNotice = ({
   return (
     <Notice
       tone="warning"
-      placement="inline"
+      placement="row"
       role="status"
       title="Rebase stopped"
       body={rebaseStoppedBody({ status })}
@@ -83,6 +83,7 @@ export const RebaseStoppedNotice = ({
         <>
           <Button
             size="sm"
+            variant="secondary"
             disabled={(!rebase.canResume && !rebase.isStarting) || isAborting}
             isBusy={rebase.isStarting}
             onClick={() => void rebase.resume({ mountId })}

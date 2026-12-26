@@ -86,7 +86,7 @@ describe('the composer and a linked Figma design', () => {
         .getState()
         .navigate({ to: agentPlace({ sessionId: AUTO_SESSION.id, agentId: AUTO_ROOT_ID }) });
     });
-    await screen.findByPlaceholderText('Message Lead', undefined, WAIT);
+    await screen.findByPlaceholderText('Message the Lead', undefined, WAIT);
     fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
     screen.getByRole('menuitem', { name: 'Add Figma design' });
   });

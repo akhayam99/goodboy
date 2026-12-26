@@ -15,6 +15,7 @@ import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
 import { useObjectRun } from '../../hooks/useObjectRun';
+import type { RelatedMenu } from '../../relatedMenu';
 import { ObjectOverflowList } from './ObjectOverflowList';
 
 const NO_OMISSIONS: ReadonlyArray<string> = [];
@@ -48,6 +49,7 @@ export type ObjectOverflowTriggerProps = ActionMenuBehavior & {
   readonly footer?: ReadonlyArray<MenuEntry>;
   readonly onOpen?: () => void;
   readonly onArm?: OnArm;
+  readonly related?: RelatedMenu | null;
 };
 
 export const ObjectOverflowTrigger = ({
@@ -75,6 +77,7 @@ export const ObjectOverflowTrigger = ({
   onPreview,
   track,
   isHeld,
+  related = null,
 }: ObjectOverflowTriggerProps) => {
   const panelEntries = useDockPanelMenuClaim();
   const isRunning = useObjectRun({ target }) !== null;
@@ -135,6 +138,7 @@ export const ObjectOverflowTrigger = ({
         onPreview={onPreview}
         track={track}
         isHeld={isHeld}
+        related={related}
         leading={leading}
         trailing={[...footer, ...panelEntries.filter((entry) => !omitPanel.has(entry.key))]}
       />

@@ -362,15 +362,13 @@ describe('PermissionRequestCard', () => {
   });
 
   describe('in the dock', () => {
-    const renderDocked = ({ isMessageTyped = false }: { readonly isMessageTyped?: boolean } = {}) =>
+    const renderDocked = () =>
       render(
         <PermissionRequestCard
           item={makeItem()}
           sessionId={SESSION_ID}
           agentId={AGENT_ID}
           isDocked
-          isMessageTyped={isMessageTyped}
-          pager="1 of 2"
         />,
       );
 
@@ -388,15 +386,16 @@ describe('PermissionRequestCard', () => {
       vi.useRealTimers();
     });
 
-    it('names the asker and the pager, with one filled button on the right', () => {
+    it('asks in the shape of every decision: who, what, the command and one filled verb', () => {
       renderDocked();
-      screen.getByText('Implementer wants to run a command');
-      screen.getByText('1 of 2');
+      const card = screen.getByRole('group', { name: 'Run this command?' });
+      expect(card.getAttribute('data-decision')).toMatch(/^permission:/);
+      expect(card.textContent).toContain('The Implementer asks');
+      expect(card.querySelector('[data-decision-command]')?.textContent).toContain('pnpm test');
       expect(screen.getByRole('button', { name: 'Allow and continue' }).dataset.variant).toBe(
         'primary',
       );
-      expect(screen.getByRole('button', { name: 'Deny' }).dataset.variant).toBe('ghost-danger');
-      expect(screen.queryByText(/is on$/)).toBeNull();
+      expect(screen.getByRole('button', { name: 'Deny' }).dataset.variant).toBe('quiet');
     });
 
     it('shows the buttons disabled in the first 400ms after the ask changes, then allows', async () => {
@@ -427,15 +426,6 @@ describe('PermissionRequestCard', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Deny' }));
       });
       expect(denyWithReasonMock).toHaveBeenCalledWith(expect.objectContaining({ reason: '' }));
-    });
-
-    it('says the message denies before it is sent, and keeps Allow quiet', () => {
-      renderDocked({ isMessageTyped: true });
-      screen.getByText('Your message will deny this, with your text as the reason.');
-      expect(screen.getByRole('button', { name: 'Allow and continue' }).dataset.variant).toBe(
-        'quiet',
-      );
-      expect(screen.queryByRole('button', { name: 'Deny' })).toBeNull();
     });
   });
 

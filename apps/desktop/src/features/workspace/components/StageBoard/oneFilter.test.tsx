@@ -45,6 +45,7 @@ const mountHeader = () =>
     <ToastProvider>
       <SessionsHeader
         isShown
+        hasFilter
         workspaceId={harborline.id}
         filterSessions={[]}
         hiddenCount={0}

@@ -81,11 +81,12 @@ describe('the u44 branch runs linked scene', () => {
     );
   });
 
-  it('counts the run of the Lead on the branch tile, as the Runs tab does', async () => {
+  it('counts the run of the Lead on the branch row, as the Runs tab does', async () => {
     await mount();
 
-    const facts = document.querySelector('[data-board-row] [data-board-facts]');
-    expect(facts?.textContent).toBe('Running · 1 run');
+    const row = document.querySelector('[data-branch-row]');
+    expect(row?.textContent).toContain('1 run');
+    expect(row?.textContent).not.toContain('Running');
     expect(document.querySelector('[data-slot="branch-work"]')).toBeNull();
   });
 });

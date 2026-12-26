@@ -13,13 +13,14 @@ import { DetailsSection, type DetailsSectionAnchor } from './DetailsSection';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly nameAnchor?: DetailsSectionAnchor;
+  readonly onClose: () => void;
 };
 
 const NAME_ID = 'workspace-details-name';
 const DESCRIPTION_ID = 'workspace-details-description';
 const NAME_MAX_LENGTH = 60;
 
-export const WorkspaceDetailsForm = ({ workspaceId, nameAnchor }: Props) => {
+export const WorkspaceDetailsForm = ({ workspaceId, nameAnchor, onClose }: Props) => {
   const workspace = useAppStore((s) => s.workspaces.find((w) => w.id === workspaceId) ?? null);
   const updateWorkspaceDetails = useAppStore((s) => s.updateWorkspaceDetails);
   const reportError = useAppStore((s) => s.reportError);
@@ -59,6 +60,7 @@ export const WorkspaceDetailsForm = ({ workspaceId, nameAnchor }: Props) => {
     setError(null);
     try {
       await updateWorkspaceDetails({ workspaceId, name, description, audience });
+      onClose();
     } catch (err) {
       setError(formatError(err));
       void reportError({
@@ -135,6 +137,9 @@ export const WorkspaceDetailsForm = ({ workspaceId, nameAnchor }: Props) => {
         />
       </DetailsSection>
       <FormActions error={error}>
+        <Button variant="ghost" disabled={isSaving} onClick={onClose}>
+          Cancel
+        </Button>
         <Button type="submit" disabled={!isSavable} isBusy={isSaving} busyLabel="Saving">
           {error === null ? 'Save details' : 'Retry'}
         </Button>

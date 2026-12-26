@@ -42,7 +42,7 @@ beforeEach(async () => {
 });
 
 describe('a question that comes with no choices', () => {
-  it('ends in the no match line with the nearest commands and nothing in the thread', async () => {
+  it('is asked in its own words and runs nothing', async () => {
     model.say({ text: BARE });
 
     await expect(
@@ -56,7 +56,8 @@ describe('a question that comes with no choices', () => {
 
     const heard = store.getState().voiceHeard;
     expect(heard?.verdict).toBe('notUnderstood');
-    expect(heard?.nearest).toBeDefined();
+    expect(heard?.question).toBe('Which should I do again?');
+    expect(heard?.nearest).toBeUndefined();
     expect(store.getState().voiceLoop).toBeNull();
     expect(kit.log).toEqual([]);
   });

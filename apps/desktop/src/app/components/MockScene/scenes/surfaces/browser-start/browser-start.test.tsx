@@ -37,12 +37,12 @@ const STATES = [
 ] as const;
 
 describe('the browser start scenes', () => {
-  it.each(STATES)('%s shows one card with its way on and Decline', async (name, label) => {
+  it.each(STATES)('%s shows one card with its way on and Not now', async (name, label) => {
     const Scene = BROWSER_START_SCENES[name];
     render(<Scene />);
 
     await screen.findByRole('button', { name: label });
-    screen.getByRole('button', { name: 'Decline' });
+    screen.getByRole('button', { name: 'Not now' });
     expect(MOCK_SCENES[name]).toBe(Scene);
   });
 

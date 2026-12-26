@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { cn } from '@goodboy/ui';
 import { HOME_WIDGETS, type HomeWidgetId, type WidgetSize } from './homeWidgets';
 import type { GridEditing } from './gridEditingTypes';
 import { placeWidgets, type WidgetRequest } from './placeWidgets';
@@ -55,7 +56,11 @@ export const HomeGrid = ({ ids, sizes = {}, editing, render }: Props) => {
         data-home-grid=""
         data-columns={columns}
         data-gesture={isGesture ? '' : undefined}
-        className="relative grid min-w-0 gap-default [grid-auto-rows:minmax(56px,auto)] [&[data-gesture]_[data-widget-controls]]:opacity-0! [&[data-gesture]_[data-widget-resize-cell]]:opacity-0! [&[data-gesture]_[data-active]_[data-widget-controls]]:opacity-100! [&[data-gesture]_[data-active]_[data-widget-resize-cell]]:opacity-100!"
+        className={cn(
+          'relative grid min-w-0 gap-default',
+          editing === undefined ? '[grid-auto-rows:auto]' : '[grid-auto-rows:minmax(56px,auto)]',
+          '[&[data-gesture]_[data-widget-controls]]:opacity-0! [&[data-gesture]_[data-widget-resize-cell]]:opacity-0! [&[data-gesture]_[data-active]_[data-widget-controls]]:opacity-100! [&[data-gesture]_[data-active]_[data-widget-resize-cell]]:opacity-100!',
+        )}
         style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
       >
         {placed.map((widget, index) => {

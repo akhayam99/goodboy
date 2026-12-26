@@ -128,7 +128,7 @@ reads `modeSupport` ([permission-modes.md](permission-modes.md)).
 
 The rail row carries a dot only when the provider needs you, with the reason as
 tooltip and accessible name: warning from 80% of a window and when out, danger on
-an error. A working provider shows no dot, never a green one.
+an error. A working provider shows no dot.
 
 ## Availability notice
 

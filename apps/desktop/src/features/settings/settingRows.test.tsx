@@ -56,6 +56,7 @@ const UNANCHORED: ReadonlySet<string> = new Set([
 const BEHIND_DISCLOSURE: ReadonlySet<string> = new Set([
   'reply-template-fixed',
   'reply-template-no-change',
+  'workspace-name',
 ]);
 
 let useAppStore: StoryStore;
