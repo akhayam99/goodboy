@@ -197,6 +197,7 @@ export const storyDbStubs = () => ({
   findUndecidedPermissionAsk: vi.fn(async () => null),
   insertTurnEvent: vi.fn(async () => undefined),
   insertTurnEventsBatch: vi.fn(async () => undefined),
+  listDeletedAgentIds: vi.fn(async () => []),
   listAgentsForSessions: vi.fn(async () => new Map()),
   listAgentSummariesForSessions: vi.fn(async () => []),
   listAgentOutputSummaries: vi.fn(async () => []),

@@ -7,6 +7,12 @@ import { DATABASE_RETENTION } from './retention';
 const NOW = Date.UTC(2026, 7, 22, 12, 0, 0);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const archiveLongAgo = async ({ db }: { readonly db: Database }): Promise<void> => {
+  await db.execute('UPDATE sessions SET archived_at = ?', [
+    NOW - (DATABASE_RETENTION.turnEvents.maxAgeDays + 1) * DAY_MS,
+  ]);
+};
+
 const seedSession = async ({ db }: { readonly db: Database }): Promise<void> => {
   await db.execute(
     `INSERT INTO workspaces (id, name, slug, created_at, updated_at)
@@ -123,9 +129,18 @@ describe('runDatabaseHygiene', () => {
       [NOW - 31 * DAY_MS, NOW - 31 * DAY_MS, NOW, NOW],
     );
     await db.execute(
+      `INSERT INTO sessions (id, workspace_id, goal, state_kind, created_at, updated_at, archived_at)
+       VALUES ('session-2', 'workspace-1', 'goal', 'idle', ?, ?, ?)`,
+      [NOW - 91 * DAY_MS, NOW - 91 * DAY_MS, NOW - 91 * DAY_MS],
+    );
+    await db.execute(
+      `INSERT INTO agents (id, session_id, ordinal, name, status)
+       VALUES ('agent-2', 'session-2', 0, 'agent', 'pending')`,
+    );
+    await db.execute(
       `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at)
        VALUES
-         ('old-event', 'session-1', 'agent-1', '{}', ?),
+         ('old-event', 'session-2', 'agent-2', '{}', ?),
          ('new-event', 'session-1', 'agent-1', '{}', ?)`,
       [NOW - 91 * DAY_MS, NOW],
     );
@@ -160,6 +175,7 @@ describe('runDatabaseHygiene', () => {
   it('caps audit and turn event tables to their newest rows', async () => {
     const db = await makeMigratedTestDatabase();
     await seedSession({ db });
+    await archiveLongAgo({ db });
     await db.execute(
       `WITH RECURSIVE sequence(value) AS (
          SELECT 1
@@ -211,6 +227,7 @@ describe('runDatabaseHygiene', () => {
   it('deletes old turn events in bounded batches and keeps the recent ones', async () => {
     const db = await makeMigratedTestDatabase();
     await seedSession({ db });
+    await archiveLongAgo({ db });
     await db.execute(
       `WITH RECURSIVE sequence(value) AS (
          SELECT 1
@@ -253,6 +270,7 @@ describe('runDatabaseHygiene', () => {
   it('stops after an empty batch when the rows are an exact multiple of the batch', async () => {
     const db = await makeMigratedTestDatabase();
     await seedSession({ db });
+    await archiveLongAgo({ db });
     await db.execute(
       `WITH RECURSIVE sequence(value) AS (
          SELECT 1
@@ -275,7 +293,7 @@ describe('runDatabaseHygiene', () => {
   it('names its limits in one table', () => {
     expect(DATABASE_RETENTION).toEqual({
       permissionAuditLog: { maxAgeDays: 30, maxRows: 5000 },
-      turnEvents: { maxAgeDays: 90, maxRows: 200_000 },
+      turnEvents: { maxAgeDays: 90, maxRows: 200_000, keepClosedDays: 30 },
       providerRuns: { maxAgeDays: 90 },
       inFlightProviderRuns: { cancelAfterDays: 1 },
       telemetryRecords: { maxAgeDays: 35 },

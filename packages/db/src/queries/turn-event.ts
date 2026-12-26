@@ -208,7 +208,8 @@ export const insertTurnEvent = async (
   }
   await db.execute(
     `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at)
-     VALUES (?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO NOTHING`,
     [args.id, args.sessionId, args.agentId, payload, eventTimestamp(args.event)],
   );
 };
@@ -245,7 +246,8 @@ export const insertTurnEventsBatch = async (
     values.push(insert.id, insert.sessionId, insert.agentId, payload, eventTimestamp(insert.event));
   }
   await db.execute(
-    `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at) VALUES ${placeholders}`,
+    `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at) VALUES ${placeholders}
+     ON CONFLICT(id) DO NOTHING`,
     values,
   );
 };

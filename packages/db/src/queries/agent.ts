@@ -127,6 +127,25 @@ export const getAgentById = async (db: Database, id: AgentId): Promise<Agent | n
   return row ? toAgent({ row }) : null;
 };
 
+type ListDeletedAgentIdsParams = {
+  readonly db: Database;
+  readonly agentIds: ReadonlyArray<AgentId>;
+};
+
+export const listDeletedAgentIds = async ({
+  db,
+  agentIds,
+}: ListDeletedAgentIdsParams): Promise<ReadonlyArray<AgentId>> => {
+  const placeholders = agentIds.map(() => '?').join(', ');
+  const rows = await db.select<{ readonly id: AgentId }>(
+    `SELECT a.id FROM live_agents a JOIN sessions s ON s.id = a.session_id
+     WHERE a.id IN (${placeholders}) AND s.deleted_at IS NULL`,
+    agentIds,
+  );
+  const live = new Set(rows.map((row) => row.id));
+  return agentIds.filter((id) => !live.has(id));
+};
+
 export const updateAgentDomains = async ({
   db,
   id,
