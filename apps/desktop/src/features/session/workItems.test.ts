@@ -56,6 +56,7 @@ describe('buildWorkItems', () => {
 
     const { current, history } = buildWorkItems({
       tasks: [task],
+      currentProjectId: null,
       currentBranch: 'ak/current',
       branchPrs: [makePr({})],
     });
@@ -72,6 +73,7 @@ describe('buildWorkItems', () => {
 
     const { current, history } = buildWorkItems({
       tasks: [outgoing],
+      currentProjectId: null,
       currentBranch: 'ak/current',
       branchPrs: [makePr({})],
     });
@@ -87,6 +89,7 @@ describe('buildWorkItems', () => {
 
     const { current, history } = buildWorkItems({
       tasks: [task],
+      currentProjectId: null,
       currentBranch: 'ak/current',
       branchPrs: [makePr({ overrides: { state: 'merged' } })],
     });
@@ -100,6 +103,7 @@ describe('buildWorkItems', () => {
 
     const { current, history } = buildWorkItems({
       tasks: [onOtherMount],
+      currentProjectId: null,
       currentBranch: 'ak/current',
       branchPrs: [makePr({})],
       mountBranches: [
@@ -118,6 +122,7 @@ describe('buildWorkItems', () => {
 
     const { current, history } = buildWorkItems({
       tasks: [onOtherMount],
+      currentProjectId: null,
       currentBranch: 'ak/current',
       branchPrs: [makePr({})],
       mountBranches: [
@@ -135,6 +140,7 @@ describe('buildWorkItems', () => {
 
     const { current, history } = buildWorkItems({
       tasks: [onLedger],
+      currentProjectId: null,
       currentBranch: 'ak/current',
       branchPrs: [],
       mountBranches: [{ branch: 'hl/retry', projectId: NOTIFY, state: 'merged' }],
@@ -148,11 +154,28 @@ describe('buildWorkItems', () => {
   it('keeps an unstamped link on the current branch instead of hiding it', () => {
     const { current, history } = buildWorkItems({
       tasks: [makeTask({})],
+      currentProjectId: null,
       currentBranch: 'ak/current',
       branchPrs: [],
     });
 
     expect(history).toEqual([]);
     expect(current[0]?.branch).toBeNull();
+  });
+
+  it('gives no pull request of this project to a task on the same branch name of another', () => {
+    const { current } = buildWorkItems({
+      tasks: [makeTask({ overrides: { branch: 'ak/current', projectId: NOTIFY } })],
+      currentProjectId: LEDGER,
+      currentBranch: 'ak/current',
+      branchPrs: [makePr({ overrides: { state: 'merged' } })],
+      mountBranches: [
+        { branch: 'ak/current', projectId: LEDGER, state: 'merged' },
+        { branch: 'ak/current', projectId: NOTIFY, state: 'open' },
+      ],
+    });
+
+    expect(current[0]?.prs).toEqual([]);
+    expect(current[0]?.isCompleted).toBe(false);
   });
 });

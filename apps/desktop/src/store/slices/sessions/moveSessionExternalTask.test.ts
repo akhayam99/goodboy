@@ -163,6 +163,28 @@ describe('moveSessionExternalTask', () => {
     ]);
   });
 
+  it('moves the row of its own project when two projects share the branch name', async () => {
+    const { linkSessionExternalTask, moveSessionExternalTask } = useAppStore.getState();
+    const other: SessionExternalTask = { ...BRANCH_A, projectId: LEDGER };
+    await linkSessionExternalTask(SESSION_ID, BRANCH_A);
+    await linkSessionExternalTask(SESSION_ID, other);
+
+    await moveSessionExternalTask({
+      sessionId: SESSION_ID,
+      task: other,
+      to: { kind: 'branch', projectId: LEDGER, branch: 'hl/fix-duplicate-credit' },
+    });
+
+    expect(
+      await rowsOf<{ project_id: string; branch: string }>({
+        sql: 'SELECT project_id, branch FROM session_external_tasks ORDER BY branch',
+      }),
+    ).toEqual([
+      { project_id: LEDGER, branch: 'hl/fix-duplicate-credit' },
+      { project_id: PAYMENTS, branch: 'hl/ledger-rounding' },
+    ]);
+  });
+
   it('restores the exact rows on Undo', async () => {
     const { linkSessionExternalTask, moveSessionExternalTask } = useAppStore.getState();
     await linkSessionExternalTask(SESSION_ID, SESSION_ROW);

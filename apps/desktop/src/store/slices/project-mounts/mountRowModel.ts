@@ -283,6 +283,7 @@ const withObservedBranchHolder = ({ row, rows }: HolderParams): MountRowView => 
     (candidate) =>
       candidate.mountId !== row.mountId &&
       candidate.worktreePath !== null &&
+      candidate.repoRoot === row.repoRoot &&
       candidate.branch === observed,
   );
   if (holder === undefined) {

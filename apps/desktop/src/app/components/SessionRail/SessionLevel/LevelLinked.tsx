@@ -56,7 +56,8 @@ export const LevelLinked = ({ session, isActive }: Props) => {
   const isLinkedLoaded = useAppStore((s) => s.sessionExternalTasks[sessionId] !== undefined);
   const groups = useMountRows({ sessionId });
   const [isHistoryShown, setIsHistoryShown] = useState(false);
-  const currentBranch = useSessionRepo({ sessionId })?.branch ?? null;
+  const currentRepo = useSessionRepo({ sessionId });
+  const currentBranch = currentRepo?.branch ?? null;
   const branchPrs = useAppStore((state) => selectActiveProjectPrs({ state, sessionId }));
   const mr = useAppStore((state) => gitlabSessionOf({ state, sessionId })?.mr ?? null);
   const ownedRefs = useMemo(
@@ -99,6 +100,7 @@ export const LevelLinked = ({ session, isActive }: Props) => {
   );
   const workItems = buildWorkItems({
     tasks: externalTasks,
+    currentProjectId: currentRepo?.projectId ?? null,
     currentBranch,
     branchPrs: branchRequests({ prs: branchPrs, mr, branch: currentBranch }),
     mountBranches,
