@@ -100,19 +100,22 @@ Press **Edit details** in the head of **Workspace › Overview** or **Projects**
 
 ### Workspace switcher and Reconnect
 
-Jump between workspaces and folders from one search. The current workspace sits on top with its folder count, **Add project**, **Manage folders** and **Open Workspace**. **Open Workspace** opens the page on **Overview**, and **Manage folders** opens it on **Projects**. Impact sits below it. Workflows is a tab of the page, not a row here.
+Press the name of the workspace at the top of the sidebar, or **⌘O**, to see your workspaces. The one you are in has a tick. The others follow, the last one you used first. When the sidebar is hidden, the tile of the workspace is in the top bar.
 
-- **Add project** opens the folder picker for a repository or a plain folder, then shows an undo toast.
-- **Move it here** moves a folder into the open workspace, or merges it, and adds the moved sessions without stopping any running agent. It is refused, with the number of agents running in the source, until you stop them.
-- The other workspaces follow in one list. A click opens the new workspace at once and its sessions fill in right after. A failed load stays there with **Retry**. The window icon opens one in a new window.
+- A click or **Enter** opens a workspace, and its sessions fill in right after. A failed load stays there with **Retry**.
+- **⌘Enter**, or the window icon of a row, opens it in a new window.
+- The arrows move through the list. Start typing to search by name or folder. From seven workspaces up a search field shows. **Esc** closes the list.
+- When agents are at work here, choosing another workspace asks first. **Open in a new window** keeps them going, **Stop them and switch** stops them.
 - A disconnected workspace keeps its place with **Reconnect**. Disconnecting keeps its history, and adding its folder again offers **Reconnect** too.
-- **New workspace** closes the list and opens the one form.
+- **New workspace** opens the one form. **Workspace settings** opens the [Workspace page](#the-workspace-page), where you add and manage projects.
+
+**Move it here** moves a folder into the open workspace, or merges it, and adds the moved sessions without stopping any running agent. It is refused, with the number of agents running in the source, until you stop them.
 
 #### Workspaces that need you
 
-A workspace you aren't looking at can still need you. Its row in the list says **2 need you** in amber, or red when one of them is broken, with the reasons in place of the folder line.
+A workspace you aren't looking at can still need you. A yellow dot shows on the name at the top of the sidebar. In the list, the row of that workspace says what waits, such as **Question for you**.
 
-The same count shows on the workspace mark at the top of the left rail, and the bell can widen to **All workspaces**. It counts an open question, a fix run waiting for your answer, a failed push, failing checks and an errored session.
+It counts an open question, a fix run waiting for your answer, a failed push, failing checks and an errored session. The bell can widen to **All workspaces**.
 
 ### Sessions in the bar
 
@@ -319,7 +322,7 @@ This part is for contributors and agents who change the feature.
 - Projects tab: `ProjectsTab` renders `WorkspaceProjectsSection`, with `WorkspaceDetailsForm` above it on the `details` section, and `WorkspaceDisconnectBand`. The `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`. `WorkspaceActions` opens the all-pages copy and restore, on the Rules tab only. `WorkspaceTabs` puts `openFindingsCountOf` and `missingFoldersCountOf` (`workspaceTabBadges.ts`) on the Rules and Projects tabs. Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
 - Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_GROUPS` (`rulesSection.ts`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each workspace row its tab and, on Rules, its section. `workspaceAddressOf` (`features/workspace/`) is the one mapper from an old section id to a tab and section, and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walks every id and row. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
 
-- Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
+- Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens under the name; `CompactWorkspace` puts the same mark in the top bar while the sidebar is hidden. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 
 - Attention count of an open workspace: the window that shows it sends its count to the other windows on `goodboy:attention`.
 - Attention count of another workspace: `loadOtherWorkspaceScope` loads each live session's mounts (removed ones too), their stored pull request links and its review threads. So `stageInfoOf` settles a merged branch there as it does in the open workspace (`loadOtherWorkspaceScope.sqlite.test.ts`).

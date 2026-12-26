@@ -116,6 +116,7 @@ export const ShellRailItem = ({
         />
         <span
           data-slot="rail-mark"
+          data-dot={mark?.kind === 'dot' ? (mark.tone ?? 'unread') : undefined}
           className="pointer-events-none absolute left-1/2 top-1/2 size-4.5 -translate-x-1/2 -translate-y-1/2"
         >
           {mark?.kind === 'count' ? (
@@ -131,7 +132,7 @@ export const ShellRailItem = ({
           ) : null}
           {mark?.kind === 'dot' ? (
             <StatusDot
-              tone="unread"
+              tone={mark.tone ?? 'unread'}
               size="sm"
               className="absolute -right-0.5 -top-0.5 ring-2 ring-chrome"
             />

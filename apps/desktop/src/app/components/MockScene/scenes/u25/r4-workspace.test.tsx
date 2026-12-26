@@ -91,14 +91,14 @@ describe('the round 4 workspace scenes', () => {
     await mount({ name: 'r4-workspace-switcher' });
 
     const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
-    expect(
-      within(dialog).getByRole('region', { name: 'Current workspace: Harborline' }),
-    ).toBeDefined();
+    within(dialog).getByRole('button', { name: 'Harborline, the workspace you are in' });
     const rows = Array.from(dialog.querySelectorAll('[data-workspace-row]')).map((row) =>
       row.getAttribute('data-workspace-row'),
     );
     expect(rows).toEqual(['Northwind', 'Acme', 'Cascadia']);
-    expect(within(dialog).getByRole('button', { name: 'Add project' })).toBeDefined();
+    within(dialog).getByRole('button', {
+      name: 'Switch to Northwind, 1 session needs you: Question for you',
+    });
     expect(within(dialog).getByRole('button', { name: 'Reconnect Cascadia' })).toBeDefined();
   });
 

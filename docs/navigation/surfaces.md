@@ -96,8 +96,8 @@ every screen with a workspace, the same shape everywhere; before a workspace exi
 it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
 
 1. **The workspace head** (`WorkspaceIdentityRow`): the tile with the name beside
-   it. ⌘O or a click opens a dialog right of the sidebar (`SHELL_RAIL_POPOVER`)
-   with Impact, then the switcher; ⌘1 to ⌘9 switch without it.
+   it. ⌘O or a click opens the popover with the workspaces under it, and that is
+   all it does; ⌘1 to ⌘9 switch without it.
 2. **The places** (the Places group, with no label on screen): Home (⌃1), Board (⌘⇧H), Tasks, Chat, Calendar and Accounts,
    one row each, the same gap, never a line. Each place declares its `group` and its
    `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
@@ -126,9 +126,9 @@ Each row is an icon and its name. Its tooltip is the name and the one-sentence
 `meaning` of the place ("Chat. Ask about the workspace without starting a session.").
 Ports has no row (`home: 'menu'` in `destinations.ts`).
 
-- **The mark's count** is the number of sessions that need you in other
-  workspaces, amber, or red when one is broken; a dot says another workspace had
-  activity. While a switch loads the word names the target and the mark is busy; a
+- **The dot on the name** is yellow when a session needs you in another connected
+  workspace, and blue when one only had activity. Its label says how many. No number
+  shows. While a switch loads the word names the target and the mark is busy; a
   failed switch stays on the target and says `Couldn't open {name}.` with **Retry**.
 - **One lit row, always one**, from the column place through `railRowOf`. A session
   lights its own row, New session lights while the draft is open, Home lights Home, and the

@@ -3,6 +3,7 @@ import type { RunningScript } from '../../../features/scripts/hooks/useRunningSc
 import { useColumnPlace } from '../../hooks/useColumnPlace';
 import { CommandCenter } from './CommandCenter';
 import { CompactNewSession } from './CompactNewSession';
+import { CompactWorkspace } from './CompactWorkspace';
 import { HostReachabilityLine } from './HostReachabilityLine';
 import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
@@ -33,6 +34,7 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
           className="flex min-w-0 items-center gap-tight self-stretch pl-(--titlebar-inset)"
         >
           <SidebarToggle />
+          <CompactWorkspace />
           <CompactNewSession />
         </div>
 

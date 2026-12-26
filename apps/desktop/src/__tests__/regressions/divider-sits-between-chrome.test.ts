@@ -57,7 +57,7 @@ const ALLOWED: Readonly<Record<string, Allowance>> = {
     count: 2,
     reason: 'debt',
   },
-  'apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.tsx': {
+  'apps/desktop/src/features/workspace/components/WorkspaceSwitcher/SwitcherFoot.tsx': {
     count: 1,
     reason: 'debt',
   },

@@ -67,7 +67,6 @@ const actionsOf = (): ColumnActions => ({
   openConnections: vi.fn(),
   openCalendar: vi.fn(),
   openWorkspacePage: vi.fn(),
-  openImpact: vi.fn(),
   openSettings: vi.fn(),
   openChangelog: vi.fn(),
 });
@@ -286,8 +285,8 @@ describe('the sidebar', () => {
 
     fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
 
-    screen.getByRole('dialog', { name: 'Switch or open a workspace' });
-    expect(screen.queryByTestId('workspace-door-home')).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
+    expect(within(dialog).queryByRole('button', { name: 'Home' })).toBeNull();
     expect(actions.openHome).not.toHaveBeenCalled();
   });
 
@@ -314,16 +313,6 @@ describe('the sidebar', () => {
 
     within(rail()).getByRole('button', { name: 'Workspace, 1 project to pull' });
     within(rail()).getByRole('button', { name: 'Switch workspace: Harborline' });
-  });
-
-  it('reaches Impact from the workspace head', () => {
-    const actions = mount({});
-
-    fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
-    expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
-    fireEvent.click(screen.getByTestId('workspace-door-impact'));
-
-    expect(actions.openImpact).toHaveBeenCalledOnce();
   });
 
   it('shows only the foot outside a workspace', () => {

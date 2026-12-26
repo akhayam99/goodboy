@@ -102,7 +102,6 @@ export const App = () => {
     openSettings,
     openShortcutHelp,
     openNewChat,
-    openImpact,
     studio,
     layers,
   } = useAppOverlays({
@@ -116,7 +115,6 @@ export const App = () => {
     openInbox,
     openChat,
     openNewChat,
-    openImpact,
     openSettings,
     openChangelog,
   });

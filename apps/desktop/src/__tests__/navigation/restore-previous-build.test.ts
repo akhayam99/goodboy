@@ -455,7 +455,6 @@ describe('the sidebar a 0.39 build saved', () => {
             openConnections: noop,
             openCalendar: noop,
             openWorkspacePage: noop,
-            openImpact: noop,
             openSettings: noop,
             openChangelog: noop,
           },

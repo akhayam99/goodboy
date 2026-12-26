@@ -19,7 +19,6 @@ export const useColumnActions = ({
   openInbox,
   openChat,
   openNewChat,
-  openImpact,
   openSettings,
   openChangelog,
 }: Params): ColumnActions =>
@@ -33,9 +32,8 @@ export const useColumnActions = ({
       openCalendar,
       openWorkspacePage,
       openConnections,
-      openImpact,
       openSettings,
       openChangelog,
     }),
-    [openBoard, openInbox, openChat, openNewChat, openImpact, openSettings, openChangelog],
+    [openBoard, openInbox, openChat, openNewChat, openSettings, openChangelog],
   );

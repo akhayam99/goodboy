@@ -5737,19 +5737,9 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/OtherWorkspaceRow.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/WorkspaceTile.tsx": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 13
     }
   },
   "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/useWorkspaceWindowState/index.test.ts": {

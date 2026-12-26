@@ -54,7 +54,6 @@ export type ColumnActions = {
   readonly openCalendar: () => void;
   readonly openWorkspacePage: () => void;
   readonly openConnections: () => void;
-  readonly openImpact: () => void;
   readonly openSettings: () => void;
   readonly openChangelog: () => void;
 };

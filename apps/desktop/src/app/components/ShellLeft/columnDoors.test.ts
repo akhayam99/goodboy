@@ -77,7 +77,6 @@ describe('the column doors', () => {
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
-      openImpact: vi.fn(),
       openSettings: vi.fn(),
       openChangelog: vi.fn(),
     };
@@ -107,7 +106,6 @@ describe('the column doors', () => {
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
-      openImpact: vi.fn(),
       openSettings: vi.fn(),
       openChangelog: vi.fn(),
     };

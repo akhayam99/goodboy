@@ -123,7 +123,6 @@
   "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryRow.tsx": 1,
   "apps/desktop/src/features/workspace/components/StageBoard/SessionSignal.tsx": 1,
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx": 1,
-  "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/OtherWorkspaceRow.tsx": 1,
   "apps/desktop/src/shared/components/AnswerOptionRow/index.tsx": 1,
   "apps/desktop/src/shared/components/ClampedText/index.tsx": 1,
   "apps/desktop/src/shared/components/Conversation/MessageAction.tsx": 1,

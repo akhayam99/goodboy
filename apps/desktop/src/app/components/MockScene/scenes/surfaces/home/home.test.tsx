@@ -166,7 +166,7 @@ describe('the Home place scenes', () => {
     expect(document.querySelectorAll('[data-widget-resize]').length).toBeGreaterThan(0);
   });
 
-  it('opens the name menu on the busy Home with the Impact door and no Home or Workflows row', async () => {
+  it('opens the name menu on the busy Home with workspaces only', async () => {
     const Scene = HOME_PLACE_SCENES['home-busy'];
 
     render(
@@ -176,9 +176,11 @@ describe('the Home place scenes', () => {
     );
 
     fireEvent.click(await screen.findByRole('button', { name: /Switch workspace/ }, WAIT));
-    await screen.findByLabelText('Open Workspace', undefined, WAIT);
-    expect(screen.queryByTestId('workspace-door-home')).toBeNull();
-    screen.getByTestId('workspace-door-impact');
-    expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
+    const dialog = await screen.findByRole('dialog', { name: 'Switch or open a workspace' }, WAIT);
+    const names = within(dialog)
+      .getAllByRole('button')
+      .map((button) => button.textContent);
+    expect(names.slice(-2)).toEqual(['New workspace', 'Workspace settings']);
+    expect(within(dialog).queryByRole('button', { name: /^(Home|Impact|Workflows)$/ })).toBeNull();
   });
 });

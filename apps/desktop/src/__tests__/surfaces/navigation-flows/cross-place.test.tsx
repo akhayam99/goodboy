@@ -54,25 +54,7 @@ beforeAll(async () => {
   await import('../../../features/session/components/SessionWorkspace/parts/FilesPane');
 });
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['impact'];
-
-const workspaceDoorIn = (id: string): HTMLElement => {
-  const existing = screen.queryByTestId(`workspace-door-${id}`);
-  if (existing !== null) {
-    return existing;
-  }
-  const head = document.querySelector<HTMLElement>(
-    '[data-shell-rail] [data-shell-rail-item="workspace"]',
-  );
-  expect(head, 'no workspace head on the sidebar').not.toBeNull();
-  fireEvent.click(requireValue({ value: head }));
-  return screen.getByTestId(`workspace-door-${id}`);
-};
-
 const door = (id: string): HTMLElement => {
-  if (WORKSPACE_DOORS.includes(id)) {
-    return workspaceDoorIn(id);
-  }
   const found = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${id}"]`,
   );
@@ -550,7 +532,6 @@ describe('moving across every place keeps one frame', () => {
       [() => door('inbox'), 'inbox'],
       [() => door('chat'), 'chat'],
       [() => door('workspacePage'), 'workspace'],
-      [() => door('impact'), 'impact'],
     ];
     for (const [control, kind] of doors) {
       await click(control());

@@ -1183,5 +1183,11 @@ workspace-page-models
 workspace-projects
 workspace-rules
 workspace-states
+workspace-switcher-bar
+workspace-switcher-busy
+workspace-switcher-long
+workspace-switcher-many
+workspace-switcher-one
+workspace-switcher-two
 your-list
 your-list-pen

@@ -1,39 +1,43 @@
-import { Button } from '@goodboy/ui';
+import { Button, TruncatedText, cn } from '@goodboy/ui';
 import type { Workspace } from '@goodboy/types';
-import { formatAdaptiveAge } from '../../../../shared/utils/time/formatAdaptiveAge';
-import { useNow } from '../../../../shared/hooks/useNow';
+import { SWITCHER_ROW } from './switcherRowClass';
 import { WorkspaceTile } from './WorkspaceTile';
 
 type Props = {
   readonly workspace: Workspace;
+  readonly isActive: boolean;
+  readonly isReconnecting: boolean;
+  readonly onFocus: () => void;
   readonly onReconnect: () => void;
 };
 
-export const DisconnectedWorkspaceRow = ({ workspace, onReconnect }: Props) => {
-  const now = useNow(30_000);
-  const since =
-    workspace.disconnectedAt === undefined || workspace.disconnectedAt === null
-      ? ''
-      : ` ${formatAdaptiveAge({ at: workspace.disconnectedAt, now })}`;
-  return (
-    <div
-      data-workspace-row={workspace.name}
-      data-disconnected=""
-      className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1"
+export const DisconnectedWorkspaceRow = ({
+  workspace,
+  isActive,
+  isReconnecting,
+  onFocus,
+  onReconnect,
+}: Props) => (
+  <div
+    data-workspace-row={workspace.name}
+    data-disconnected=""
+    className={cn('flex rounded-md pr-1', SWITCHER_ROW, isActive && 'bg-hover')}
+  >
+    <WorkspaceTile workspace={workspace} isDimmed />
+    <TruncatedText className="min-w-0 flex-1 text-muted-foreground">{workspace.name}</TruncatedText>
+    <Button
+      variant="secondary"
+      size="xs"
+      className="shrink-0"
+      isBusy={isReconnecting}
+      busyLabel="Reconnecting"
+      aria-label={`Reconnect ${workspace.name}`}
+      data-switcher-target={workspace.id}
+      tabIndex={isActive ? 0 : -1}
+      onFocus={onFocus}
+      onClick={onReconnect}
     >
-      <WorkspaceTile workspace={workspace} isDimmed />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-ui text-muted-foreground">{workspace.name}</span>
-        <span className="truncate text-meta text-faint-foreground">Disconnected{since}</span>
-      </span>
-      <Button
-        variant="secondary"
-        size="xs"
-        aria-label={`Reconnect ${workspace.name}`}
-        onClick={onReconnect}
-      >
-        Reconnect
-      </Button>
-    </div>
-  );
-};
+      Reconnect
+    </Button>
+  </div>
+);
