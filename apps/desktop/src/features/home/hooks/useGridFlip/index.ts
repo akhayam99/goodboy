@@ -7,6 +7,7 @@ import { STEP_DELAY_MS } from '../../reorder/stepDelay';
 type Params = {
   readonly gridRef: RefObject<HTMLDivElement | null>;
   readonly skipId: HomeWidgetId | null;
+  readonly isEnabled: boolean;
 };
 
 type Box = {
@@ -57,7 +58,7 @@ const inFlightOffsetOf = ({ grid, cell, now }: InFlightParams): { dx: number; dy
   return { dx: rect.left - origin.left - now.left, dy: rect.top - origin.top - now.top };
 };
 
-export const useGridFlip = ({ gridRef, skipId }: Params): void => {
+export const useGridFlip = ({ gridRef, skipId, isEnabled }: Params): void => {
   const boxesRef = useRef(new Map<string, Box>());
   useLayoutEffect(() => {
     const grid = gridRef.current;
@@ -65,6 +66,11 @@ export const useGridFlip = ({ gridRef, skipId }: Params): void => {
       return;
     }
     const cells = measure({ grid });
+    if (!isEnabled) {
+      cells.forEach((cell) => cell.getAnimations?.().forEach((animation) => animation.cancel()));
+      boxesRef.current = new Map();
+      return;
+    }
     const next = new Map<string, Box>();
     const isMotionOn = canAnimate({ element: grid }) && typeof grid.animate === 'function';
     const easing = isMotionOn ? motionEaseOf({ token: '--ease-enter' }) : '';
@@ -121,7 +127,7 @@ export const useGridFlip = ({ gridRef, skipId }: Params): void => {
   });
   useEffect(() => {
     const grid = gridRef.current;
-    if (grid === null || typeof ResizeObserver === 'undefined') {
+    if (grid === null || !isEnabled || typeof ResizeObserver === 'undefined') {
       return;
     }
     const observer = new ResizeObserver(() => {
@@ -131,5 +137,5 @@ export const useGridFlip = ({ gridRef, skipId }: Params): void => {
     });
     observer.observe(grid);
     return () => observer.disconnect();
-  }, [gridRef]);
+  }, [gridRef, isEnabled]);
 };

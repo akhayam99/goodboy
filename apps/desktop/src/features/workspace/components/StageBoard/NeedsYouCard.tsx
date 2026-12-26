@@ -2,6 +2,8 @@ import { isKeyboardFocus, type Tone } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
 import { WaitingCard } from '../../../../shared/components/BoardCard/WaitingCard';
+import { CardFactsLine } from './CardFactsLine';
+import { useCardFacts } from './useCardFacts';
 import { useCardHover, type CardHover } from './StageBoardCard/useCardHover';
 import { useCardPaneDrag } from './StageBoardCard/useCardPaneDrag';
 
@@ -12,6 +14,7 @@ type Props = {
   readonly reason: string;
   readonly words: string;
   readonly tone: Tone;
+  readonly isAboutChecks: boolean;
   readonly onOpen: () => void;
   readonly onHoverEnter?: ((target: CardHover) => void) | undefined;
   readonly onHoverLeave?: (() => void) | undefined;
@@ -24,11 +27,13 @@ export const NeedsYouCard = ({
   reason,
   words,
   tone,
+  isAboutChecks,
   onOpen,
   onHoverEnter,
   onHoverLeave,
 }: Props) => {
   const { enterCard, leaveCard } = useCardHover({ sessionId, onHoverEnter, onHoverLeave });
+  const facts = useCardFacts({ sessionId, isShown: true, isFailureSaid: isAboutChecks });
   const startDrag = useCardPaneDrag({ id: sessionId, title, isArchived: false });
   return (
     <ObjectMenuTrigger target={{ kind: 'session', sessionId }} anchorKey={`needs-you:${sessionId}`}>
@@ -55,6 +60,7 @@ export const NeedsYouCard = ({
             projects={projects}
             words={words}
             tone={tone}
+            facts={<CardFactsLine facts={facts} />}
           />
         </div>
       )}

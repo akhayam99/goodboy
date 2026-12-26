@@ -394,7 +394,8 @@ about its effect is a worse defect than one that reads badly.
   spinner placed beside it. On a Board card it is the info dot on the line that
   says what happens now, and it breathes. A Board card has one dot and no bar:
   yellow waits for you, blue works, red failed, green is ready, and a card where
-  nothing happens has none. A card never gets a tinted box around it.
+  nothing happens has none. Its pull request icon, its checks and its line counts
+  carry their own state. A card never gets a tinted box around it.
 - **One filled primary per surface.** A page header, a drawer, a card and a
   confirm each hold at most one filled button. While a header's own confirm is
   open, the header primary steps down to secondary and the confirm holds the

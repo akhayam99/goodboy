@@ -127,7 +127,7 @@ export const HomeWidgetSlot = ({
       data-leaving={isLeaving ? '' : undefined}
       data-arriving={isArriving ? '' : undefined}
       className={cn(
-        'group/row relative flex h-full min-h-0 min-w-0 flex-col rounded-lg',
+        'group/row relative flex min-w-0 shrink-0 grow flex-col rounded-lg',
         'motion-safe:transition-[scale,box-shadow,opacity] motion-safe:duration-(--duration-quick)',
         isLeaving ? 'opacity-0 motion-safe:ease-(--ease-exit)' : 'motion-safe:ease-(--ease-enter)',
         isArriving && 'motion-safe:animate-text-swap',

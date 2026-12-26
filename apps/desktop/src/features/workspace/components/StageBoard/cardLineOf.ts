@@ -10,6 +10,7 @@ export type CardLine = Readonly<{
   isLive: boolean;
   press: DynamicAction | null;
   side: DynamicAction | null;
+  isAboutChecks: boolean;
 }>;
 
 type Params = {
@@ -39,6 +40,7 @@ export const cardLineOf = ({ now, attention, actions }: Params): CardLine | null
           isLive: false,
           press: action,
           side,
+          isAboutChecks: false,
         };
   }
   const { words, tone, reason, isLive } = now;
@@ -48,6 +50,7 @@ export const cardLineOf = ({ now, attention, actions }: Params): CardLine | null
     tone,
     isLive,
     press: candidates.find((action) => isForReason({ action, reason })) ?? null,
+    isAboutChecks: reason === 'ci-failed',
     side: actions.find((action) => !isForReason({ action, reason })) ?? null,
   };
 };

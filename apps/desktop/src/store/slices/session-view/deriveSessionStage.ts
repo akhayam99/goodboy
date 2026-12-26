@@ -1,4 +1,5 @@
 import { PULL_REQUEST_NOUNS, REVIEW_SOURCE_LABEL } from '@goodboy/core/review-source';
+import { pullRequestKindOf } from '../../../shared/utils/pullRequestKind';
 import type {
   PullRequestHost,
   SessionAttentionReason,
@@ -274,13 +275,13 @@ const deriveStage = (params: Params): StageWithoutRequest => {
     return { stage: 'review', reason: tally, attention: null };
   }
   if (pr.isDraft) {
-    return { stage: 'review', reason: `draft ${label}`, shortReason: 'draft', attention: null };
+    return { stage: 'review', reason: `draft ${label}`, shortReason: '', attention: null };
   }
   if (pr.checks === 'pending') {
     return {
       stage: 'review',
       reason: `${label}: checks running`,
-      shortReason: 'checks running',
+      shortReason: '',
       attention: null,
     };
   }
@@ -298,7 +299,10 @@ export const deriveSessionStage = (params: Params): SessionStageInfo => {
   return {
     ...stage,
     addsFact: !isStageDefault,
-    prState: params.pr?.state ?? null,
+    prState:
+      params.pr == null
+        ? null
+        : pullRequestKindOf({ state: params.pr.state, isDraft: params.pr.isDraft }),
     isRunning,
     otherReasons: internReasons({
       reasons: attentionFactsOf(params).filter((reason) => reason !== stage.attention),

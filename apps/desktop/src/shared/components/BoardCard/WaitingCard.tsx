@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { InteractiveRow, type InteractiveRowProps, type Tone } from '@goodboy/ui';
 import { BoardCardLines } from './BoardCardLines';
 import { BOARD_CARD_TITLE_CLASS } from './boardCardTitleClass';
@@ -11,6 +12,7 @@ type Props = Pick<InteractiveRowProps, 'label' | 'onOpen' | 'dataAttributes' | '
   readonly projects: string;
   readonly words: string;
   readonly tone: Tone;
+  readonly facts?: ReactNode;
 };
 
 export const WaitingCard = ({
@@ -22,6 +24,7 @@ export const WaitingCard = ({
   projects,
   words,
   tone,
+  facts = null,
 }: Props) => (
   <InteractiveRow
     label={label}
@@ -36,6 +39,7 @@ export const WaitingCard = ({
     <BoardCardLines
       title={<span className={BOARD_CARD_TITLE_CLASS}>{title}</span>}
       meta={<CardMetaLine projects={projects} />}
+      facts={facts}
       now={
         <CardNowLine tone={tone}>
           <CardNowWords words={words} />
