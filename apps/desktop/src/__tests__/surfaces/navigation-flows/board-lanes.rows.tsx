@@ -47,7 +47,7 @@ const shelveOneSession = ({ sessionId }: Ctx): void => {
 
 export const BOARD_LANES_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'Board: Archive folds to its count, Show all opens it and Restore sends its first card to its stage',
+    name: 'Board: the Archive row opens its list and Restore sends its first card to its stage',
     covers: ['navigate', 'board-lanes:archived-restore'],
     open: async (ctx) => {
       shelveOneSession(ctx);
@@ -58,7 +58,7 @@ export const BOARD_LANES_ROWS: ReadonlyArray<Row> = [
       await heading('Board');
       const archived = await lane('archive');
       expect(within(archived).queryByRole('button', { name: ARCHIVED_GOAL })).toBeNull();
-      await click(within(archived).getByRole('button', { name: 'Show all' }));
+      await click(within(archived).getByRole('button', { name: /^Archive \d+$/ }));
       within(archived).getByRole('button', { name: ARCHIVED_GOAL });
       expect(await lane('done')).toBeDefined();
 
@@ -68,7 +68,7 @@ export const BOARD_LANES_ROWS: ReadonlyArray<Row> = [
       expect(
         await within(building).findByRole('button', { name: ARCHIVED_GOAL }, WAIT),
       ).toBeDefined();
-      expect(within(await lane('archive')).getByText('Nothing archived')).toBeDefined();
+      expect(screen.queryByRole('group', { name: 'archive' })).toBeNull();
     },
   },
   {
@@ -82,7 +82,7 @@ export const BOARD_LANES_ROWS: ReadonlyArray<Row> = [
     },
     lands: async () => {
       await heading('Board');
-      expect(await lane('archive')).toBeDefined();
+      expect(await lane('done')).toBeDefined();
       expect(await lane('done')).toBeDefined();
       expect(screen.queryByRole('heading', { name: 'New session' })).toBeNull();
       expect(useAppStore.getState().openSessionDraftWorkspaceId).toBeNull();

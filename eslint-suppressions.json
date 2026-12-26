@@ -2453,9 +2453,6 @@
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
-    },
-    "react-hooks/exhaustive-deps": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/diff/components/SyntaxText.tsx": {
@@ -3547,9 +3544,6 @@
     }
   },
   "apps/desktop/src/features/notifications/facets.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
     "@typescript-eslint/naming-convention": {
       "count": 1
     }
@@ -4792,11 +4786,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/session/components/sessionCardShell.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/features/session/followUpMoves.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -5843,11 +5832,6 @@
     },
     "@typescript-eslint/naming-convention": {
       "count": 6
-    }
-  },
-  "apps/desktop/src/features/workspace/components/StageBoard/boardLanesOf.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
     }
   },
   "apps/desktop/src/features/workspace/components/StageBoard/boardStages.ts": {

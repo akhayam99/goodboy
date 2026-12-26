@@ -119,7 +119,7 @@ describe('the Workspace page', () => {
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
   });
 
-  it('opens the Projects tab from Edit details', async () => {
+  it('opens the form on the Projects tab from Edit details', async () => {
     open({ tab: 'overview' });
     render(<Harness />);
 
@@ -129,8 +129,21 @@ describe('the Workspace page', () => {
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'workspace',
       tab: 'projects',
-      section: null,
+      section: 'details',
     });
+  });
+
+  it('closes the form on Cancel and leaves the projects', async () => {
+    open({ tab: 'projects' });
+    render(<Harness />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit details' }, WAIT));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }, WAIT));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull(),
+    );
+    screen.getByRole('button', { name: 'Edit details' });
   });
 
   it('highlights the Name field and clears the row focus when search opens it', async () => {
@@ -147,13 +160,13 @@ describe('the Workspace page', () => {
     });
   });
 
-  it('shows Projects when its tab is picked', async () => {
+  it('starts Projects with the projects, the form one press away', async () => {
     open({ tab: 'projects' });
     render(<Harness />);
 
-    expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
+    await screen.findByRole('button', { name: 'Edit details' }, WAIT);
     expect(tabOf({ name: 'Projects' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.queryByRole('button', { name: 'Edit details' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
   });
 
   it('shows the Models body on the Models tab', async () => {

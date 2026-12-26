@@ -70,7 +70,7 @@ describe('HomePage', () => {
     screen.getByRole('heading', { name: 'Home' });
   });
 
-  it('shows the start card and the cards that teach what will fill them on an empty workspace', () => {
+  it('shows the start card and folds what is not connected into one line on an empty workspace', async () => {
     mount();
 
     within(screen.getByRole('region', { name: 'Start your first session' })).getByRole('button', {
@@ -81,9 +81,9 @@ describe('HomePage', () => {
     expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
     expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
     expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
-    within(
-      document.querySelector<HTMLElement>('[data-home-widget="tasksInbox"]') ?? document.body,
-    ).getByText('No tracker connected.');
+    expect(document.querySelector('[data-home-widget="tasksInbox"]')).toBeNull();
+    const line = await screen.findByRole('region', { name: 'Not connected' });
+    within(line).getByRole('button', { name: 'Connect a tracker' });
   });
 
   it('keeps the grid controls, the Hidden list and the tip behind Customize', async () => {
@@ -103,10 +103,19 @@ describe('HomePage', () => {
     expect(screen.queryByRole('button', { name: /^Hide / })).toBeNull();
   });
 
-  it('asks to connect a calendar on Next meetings when none is connected', async () => {
+  it('asks to connect a calendar under the cards, and on the card while you customize', async () => {
     store.setState({ calendarSources: [] });
     mount();
 
+    await within(await screen.findByRole('region', { name: 'Not connected' })).findByRole(
+      'button',
+      { name: 'Connect a calendar' },
+    );
+    expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
+
+    expect(screen.queryByRole('region', { name: 'Not connected' })).toBeNull();
     await within(
       document.querySelector<HTMLElement>('[data-home-widget="nextUp"]') ?? document.body,
     ).findByRole('button', { name: 'Connect a calendar' });

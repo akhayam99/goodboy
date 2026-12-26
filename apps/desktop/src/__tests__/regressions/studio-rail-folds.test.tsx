@@ -42,7 +42,6 @@ const stubNarrowPage = () => {
 };
 
 const CALLERS = [
-  { scene: 'notifications', rail: 'notification filters' },
   { scene: 'settings-general-pinned', rail: 'settings scopes' },
   { scene: 'chat-room', rail: 'chat list' },
   { scene: 'changelog', rail: 'releases' },

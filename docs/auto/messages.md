@@ -168,7 +168,7 @@ never held. The row stays in the database, so the card survives a restart.
 as `mergedHold`, and `LeadMerged` asks "This branch is merged. Where should the work
 go?" (or "This pull request is closed.") with two rows. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
 `autoTreeWordOf` passes it to `leadStopOf` as held, so the session reads **Needs you**
-with the same title as its reason (`MERGED_HOLD_WORDS`, `mergedHoldWaitWords`,
+with the same title as its reason (`MERGED_HOLD_WORDS`,
 `autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
 `routeAutoUserTurn` returns `isBranchHeld` and writes no echo, `deliverToLead` marks
 the entry `waiting` instead of `sent` (it reads "Your message is waiting. Choose where

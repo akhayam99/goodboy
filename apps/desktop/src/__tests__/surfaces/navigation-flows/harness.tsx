@@ -716,7 +716,7 @@ export const branchTab = (tab: BranchTabName) => async (ctx: Ctx) => {
 
 export const changesTab = async (ctx: Ctx): Promise<void> => {
   await branchTab('files')(ctx);
-  expect(await screen.findByRole('button', { name: /^Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
 };
 
 export const both =

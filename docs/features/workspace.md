@@ -96,7 +96,7 @@ Work on several branches of one repo in the same session, each in its own worktr
 
 A workspace has a name and two optional facts. **What it is** is one plain line of up to 80 characters, such as "Payments platform: ledger, public API and merchant notices". **Who it is for** is **A client**, **A team** or **Just you**. Both start empty.
 
-Edit them at the top of **Workspace › Projects**, then press **Save details**. A failed save keeps what was there and shows the error with **Retry**.
+Press **Edit details** in the head of **Workspace › Overview** or **Projects**, then **Save details**. The form closes once it is saved. A failed save keeps what was there and shows the error with **Retry**.
 
 ### Workspace switcher and Reconnect
 
@@ -267,7 +267,7 @@ Click a workspace and it opens at once. The top bar names it with a soft pulse w
 
 ### The Workspace page
 
-Open **Workspace** in **Places**, after Calendar, to see the workspace you are in. The head shows its tile and name. Under the name sits a line with who it is for (**A client**, **A team** or **Just you**) and what it is. A field you left empty is left out of the line. **Edit details** opens **Projects** at the form.
+Open **Workspace** in **Places**, after Calendar, to see the workspace you are in. The head shows its tile and name. Under the name sits a line with who it is for (**A client**, **A team** or **Just you**) and what it is. A field you left empty is left out of the line. **Edit details**, on **Overview** and **Projects**, opens the form above the projects. Without it **Projects** starts with the projects.
 
 - **Overview** answers six questions on one screen: what is in it, what it costs, what is waiting, how it behaves, who is connected and who works here.
 - **Projects** holds the name, the folders of the workspace and the way to disconnect it.
@@ -316,7 +316,7 @@ This part is for contributors and agents who change the feature.
 - Overview rows have no right-click menu: `PROJECT_KIND` needs a session id.
 - Overview row tests: `apps/desktop/src/app/components/WorkspacePage/projectRowFromOverview.test.tsx` and `apps/desktop/src/app/components/WorkspacePage/OverviewTab/overviewCardsInvite.test.tsx`, which fails on an inviting text outside a button or link.
 - Overview links: pull requests come from `sessionPullRequestOf`, which carries no reviewer. `RULES_LINK_TARGET` (`rulesLinkTarget.ts`) is the one place that says where **Open rules** goes. The head line is `workspaceDetailsLineOf`.
-- Projects tab: `ProjectsTab` renders `WorkspaceDetailsForm`, `WorkspaceProjectsSection` and `WorkspaceDisconnectBand`. The `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`. `WorkspaceActions` opens the all-pages copy and restore, on the Rules tab only. `WorkspaceTabs` puts `openFindingsCountOf` and `missingFoldersCountOf` (`workspaceTabBadges.ts`) on the Rules and Projects tabs. Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
+- Projects tab: `ProjectsTab` renders `WorkspaceProjectsSection`, with `WorkspaceDetailsForm` above it on the `details` section, and `WorkspaceDisconnectBand`. The `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`. `WorkspaceActions` opens the all-pages copy and restore, on the Rules tab only. `WorkspaceTabs` puts `openFindingsCountOf` and `missingFoldersCountOf` (`workspaceTabBadges.ts`) on the Rules and Projects tabs. Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
 - Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_GROUPS` (`rulesSection.ts`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each workspace row its tab and, on Rules, its section. `workspaceAddressOf` (`features/workspace/`) is the one mapper from an old section id to a tab and section, and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walks every id and row. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
 
 - Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).

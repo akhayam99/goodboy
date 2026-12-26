@@ -1,18 +1,15 @@
 import { memo, useId } from 'react';
-import { cn, isKeyboardFocus, Tooltip, InlineMarkdown, ToneBar, TruncatedText } from '@goodboy/ui';
+import { cn, InlineMarkdown, isKeyboardFocus } from '@goodboy/ui';
 import type { Session, SessionId } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { FOCUS_RING } from '@goodboy/ui';
-import { CardFactsLine } from './CardFactsLine';
 import { CardQuickActions } from './CardQuickActions';
 import { useCardPaneDrag } from './useCardPaneDrag';
 import { useCardHover, type CardHover } from './useCardHover';
-import { sessionCardShell } from '../../../../session/components/sessionCardShell';
-import { stageTrackOf } from '../../../../session/stageTrackOf';
+import {
+  boardCardShell,
+  type BoardCardDensity,
+} from '../../../../../shared/components/BoardCard/boardCardShell';
 import type { BoardNavigation } from '../useBoardNavigation';
-import { useCardSignal } from './useCardSignal';
-import { WaitingRunLine } from '../WaitingRunLine';
-import { useDynamicActions } from './useDynamicActions';
 import { useObjectMenuTrigger } from '../../../../actions/useObjectMenuTrigger';
 import { useRenameRequest } from '../../../../../shared/hooks/useRenameRequest';
 import { useSelectRequest } from '../../../../actions/useSelectRequest';
@@ -21,22 +18,22 @@ import { sessionObjectKey } from '../../../../actions/kinds/session';
 import { sessionSelectionTarget } from '../../../../actions/sessionSelectionTarget';
 import { useSessionTitleRename } from '../../../../session/hooks/useSessionTitleRename';
 import { CardRenameField } from './CardRenameField';
-import { CardSignal } from './CardSignal';
-import { signalActionOf } from './signalActionOf';
-import { cardContextOf } from '../cardContextOf';
-import { cardFactsOf } from '../cardFactsOf';
-import { useFleetPhrase } from '../../../hooks/useFleetPhrase';
+import { BoardCardLines } from '../../../../../shared/components/BoardCard/BoardCardLines';
+import { BOARD_CARD_TITLE_CLASS } from '../../../../../shared/components/BoardCard/boardCardTitleClass';
+import { CardMetaLine } from '../../../../../shared/components/BoardCard/CardMetaLine';
+import { CardNowLine } from '../../../../../shared/components/BoardCard/CardNowLine';
+import { CardNowWords } from '../../../../../shared/components/BoardCard/CardNowWords';
+import { SessionSignal } from '../SessionSignal';
+import { useCardStory } from '../useCardStory';
 
 type CardSelectionEvent = Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey' | 'altKey'>;
-
-export type StageBoardCardDensity = 'card' | 'row';
 
 type StageBoardCardProps = {
   readonly session: Session;
   readonly nav: BoardNavigation;
   readonly archived?: boolean;
   readonly selected?: boolean;
-  readonly density?: StageBoardCardDensity;
+  readonly density?: BoardCardDensity;
   readonly getSelectedIds?: () => ReadonlyArray<SessionId>;
   readonly onClearSelection?: () => void;
   readonly onModifierClick?: (id: SessionId, event: CardSelectionEvent) => void;
@@ -48,9 +45,9 @@ type StageBoardCardProps = {
 const NO_SELECTION: ReadonlyArray<SessionId> = [];
 const noSelectedIds = (): ReadonlyArray<SessionId> => NO_SELECTION;
 
-const TITLE_CLASS: Record<StageBoardCardDensity, string> = {
-  card: 'line-clamp-2 text-ui text-foreground',
-  row: 'line-clamp-1 text-ui text-foreground',
+const TITLE_CLASS: Record<BoardCardDensity, string> = {
+  card: BOARD_CARD_TITLE_CLASS,
+  row: 'line-clamp-1 break-all text-ui',
 };
 
 export const StageBoardCard = memo(function StageBoardCard({
@@ -75,24 +72,13 @@ export const StageBoardCard = memo(function StageBoardCard({
     isArchived,
   });
   const paneDragStart = useCardPaneDrag({ id, title: plainTitle, isArchived });
-  const { stage, info } = summary;
-  const { signal, waitingRun, attentionAction } = useCardSignal({ session, info, isArchived });
-  const track = stageTrackOf({ stage, isArchived });
-  const mounts = useAppStore((s) => s.sessionProjectMounts?.[id] ?? EMPTY_ARRAY);
-  const context = cardContextOf({ mounts });
-  const facts = cardFactsOf({
-    reason: summary.reason,
-    hasFact: summary.addsFact,
-    age: summary.age,
-    signal,
+  const { projects, requests, line } = useCardStory({
+    session,
+    info: summary.info,
     isArchived,
+    nav,
   });
-  const phrase = useFleetPhrase({ sessionId: id });
-  const livePhrase = isArchived ? null : phrase;
-  const dynamicActions = useDynamicActions(session, nav);
-
-  const [visibleAction = attentionAction ?? undefined] = waitingRun === null ? dynamicActions : [];
-  const signalAction = signalActionOf({ signal, action: visibleAction, isArchived, waitingRun });
+  const isHappening = line !== null && line.tone !== null;
   const anchorKey = `board:${id}`;
   const rename = useSessionTitleRename({ sessionId: id, goal: session.goal, ...rowTitle });
   useRenameRequest({
@@ -117,10 +103,12 @@ export const StageBoardCard = memo(function StageBoardCard({
         clearSelection: () => onClearSelection?.(),
       }),
   });
-  const handlePrClick = (event: React.MouseEvent) => {
-    event.stopPropagation();
-    nav.openPullRequest(session);
-  };
+  const requestsNode =
+    requests === null ? null : (
+      <SessionSignal label={requests.label} onPress={() => nav.openPullRequest(session)}>
+        {requests.numbers}
+      </SessionSignal>
+    );
 
   const selectFromEvent = (event: CardSelectionEvent): boolean => {
     if (onModifierClick && (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey)) {
@@ -139,53 +127,36 @@ export const StageBoardCard = memo(function StageBoardCard({
   const titleNode = rename.editing ? (
     <CardRenameField rename={rename} keys={keys} />
   ) : (
-    <Tooltip content={plainTitle}>
-      <button
-        type="button"
-        aria-pressed={selected === true}
-        aria-describedby={stateWordId}
-        aria-keyshortcuts="Alt+Enter Shift+Enter Shift+F10"
-        onFocus={(event) => {
-          if (!isKeyboardFocus({ target: event.currentTarget })) {
-            return;
-          }
-          enterCard({
-            anchor: event.currentTarget.closest('article') ?? event.currentTarget,
-          });
-        }}
-        onBlur={leaveCard}
-        onKeyDown={(event) => {
-          menu.onKeyDown(event);
-          if (event.key !== 'Enter' && event.key !== ' ') {
-            return;
-          }
-          event.preventDefault();
-          event.stopPropagation();
-          if (
-            (event.altKey || (event.shiftKey && event.key === 'Enter')) &&
-            selectFromEvent(event)
-          ) {
-            return;
-          }
-          nav.selectCard(session);
-        }}
-        className={cn('min-w-0 cursor-pointer self-start rounded-sm text-left', FOCUS_RING)}
-      >
-        <InlineMarkdown text={title} className={TITLE_CLASS[density]} />
-      </button>
-    </Tooltip>
-  );
-
-  const signalNode = (
-    <span className="flex min-w-0 max-w-[55%] shrink overflow-hidden">
-      <CardSignal
-        signal={signal}
-        action={signalAction}
-        onOpenRequest={handlePrClick}
-        onGlyphEnter={leaveCard}
-        onGlyphLeave={resumeCard}
-      />
-    </span>
+    <button
+      type="button"
+      aria-pressed={selected === true}
+      aria-describedby={stateWordId}
+      aria-keyshortcuts="Alt+Enter Shift+Enter Shift+F10"
+      onFocus={(event) => {
+        if (!isKeyboardFocus({ target: event.currentTarget })) {
+          return;
+        }
+        enterCard({
+          anchor: event.currentTarget.closest('article') ?? event.currentTarget,
+        });
+      }}
+      onBlur={leaveCard}
+      onKeyDown={(event) => {
+        menu.onKeyDown(event);
+        if (event.key !== 'Enter' && event.key !== ' ') {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if ((event.altKey || (event.shiftKey && event.key === 'Enter')) && selectFromEvent(event)) {
+          return;
+        }
+        nav.selectCard(session);
+      }}
+      className={cn('min-w-0 cursor-pointer self-start rounded-sm text-left', FOCUS_RING)}
+    >
+      <InlineMarkdown text={title} className={TITLE_CLASS[density]} />
+    </button>
   );
 
   const actionNode = (
@@ -193,7 +164,7 @@ export const StageBoardCard = memo(function StageBoardCard({
       session={session}
       sessionId={id}
       isArchived={isArchived}
-      action={visibleAction !== undefined && signalAction === null ? visibleAction : null}
+      action={line?.side ?? null}
       onRestore={onRestore}
       onPointerEnter={leaveCard}
       onPointerLeave={resumeCard}
@@ -217,41 +188,54 @@ export const StageBoardCard = memo(function StageBoardCard({
       }}
       className={cn(
         'group/session-card flex shrink-0 cursor-pointer text-left select-none [content-visibility:auto]',
-        isRow ? 'min-h-9 items-center gap-tight py-2 pr-2 pl-4' : 'flex-col gap-tight p-default',
-        sessionCardShell({ selected }),
+        isRow ? 'min-h-8 items-center gap-2 px-3' : 'flex-col gap-tight p-default',
+        boardCardShell({ density, isSelected: selected === true }),
       )}
     >
-      <ToneBar tone={track.tone} density={density} isBreathing={track.isBreathing} />
       <span id={stateWordId} className="sr-only">
         {node.label}
       </span>
       {isRow ? (
         <>
           <span className="flex min-w-0 flex-1">{titleNode}</span>
-          {signalNode}
-          {actionNode}
-        </>
-      ) : (
-        <>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            {context === '' ? null : (
-              <TruncatedText data-slot="card-context" className="text-meta text-muted-foreground">
-                {context}
-              </TruncatedText>
-            )}
-            <div className="flex min-w-0 items-start gap-2">
-              <span className="flex min-w-0 flex-1">{titleNode}</span>
-              {actionNode}
-            </div>
-          </div>
-          {waitingRun === null ? null : <WaitingRunLine run={waitingRun} />}
-          {livePhrase === null ? null : (
-            <span data-fleet-phrase="" className="min-w-0 truncate text-meta text-muted-foreground">
-              {livePhrase}
+          {requestsNode === null ? null : (
+            <span
+              data-slot="card-meta"
+              className="shrink-0 text-meta tabular-nums text-faint-foreground"
+            >
+              {requestsNode}
             </span>
           )}
-          <CardFactsLine facts={facts} signal={signalNode} />
+          {isArchived ? actionNode : null}
         </>
+      ) : (
+        <BoardCardLines
+          title={titleNode}
+          meta={
+            <CardMetaLine
+              projects={projects}
+              requests={requestsNode}
+              age={isHappening ? '' : summary.age}
+            />
+          }
+          now={
+            line === null ? null : (
+              <CardNowLine
+                tone={line.tone}
+                isLive={line.isLive}
+                side={line.side === null ? null : actionNode}
+              >
+                {line.press === null ? (
+                  <CardNowWords words={line.words} isLive={line.isLive} />
+                ) : (
+                  <SessionSignal label={line.words} onPress={line.press.onClick}>
+                    <CardNowWords words={line.words} />
+                  </SessionSignal>
+                )}
+              </CardNowLine>
+            )
+          }
+        />
       )}
     </article>
   );
