@@ -127,10 +127,8 @@ Documents copy free of git words.
   (`SessionOverviewPane/FolderCard.tsx`, changes from `turnChanges`), and ends
   each writing turn in a card with Open in Changes and Undo changes from this
   reply (`features/chat/components/TurnChangesCard/`).
-- The git verbs are not registered for a session without a branch: Comments
-  (`session.review`) and Files (`session.diff`) leave the menus and Search or
-  run, and **Changes**
-  (`session.changes`) takes their place.
+- A session without a branch drops **Review** (`session.review`) from the menus
+  and Search or run, and keeps **Changes** (`session.diff`).
 
 ## Stars and descriptions
 

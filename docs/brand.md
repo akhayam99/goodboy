@@ -6,8 +6,8 @@
 > or the words on any of it (see [writing.md](./writing.md)).
 
 This file covers the identity: the mascot, the lockup, and how both hold up on
-screens nobody here controls. It is how people recognise Goodboy before they
-have used it; `DESIGN.md` covers how the product looks while you use it.
+screens nobody here controls. `DESIGN.md` covers how the product looks while you
+use it.
 
 ## The mascot
 
@@ -19,8 +19,7 @@ two places:
 
 It is never drawn as a coloured image. It is a **mask**: the surface
 underneath fills it with colour. `DogMascot` does this with a CSS mask, and
-every rendered card uses the same mask in CSS. So everything comes from one
-asset and one fill.
+every rendered card uses the same mask in CSS.
 
 The drawing inside that PNG sits in the exact middle of its canvas. In the
 512px square, the visible part leaves 25px on the left and right, and 92px at
@@ -36,7 +35,6 @@ never a new file.
   where it shows up most often, the mask has no room for any of that.
 - **Never place the glyph beside the wordmark when the mascot is already
   present** in the same frame, as a watermark or as the avatar next to it.
-  Once is identity, twice is clip art.
 
 ## The lockup
 
@@ -44,17 +42,16 @@ never a new file.
 tile, then the word `Goodboy`. It has no tagline, no registered mark and no
 second line.
 
-The app draws the mark as the same black tile in four places, all through
+The app draws the mark as the same black tile in three places, all through
 `BrandTile` (`shared/components/BrandTile.tsx`) with the shared ratios and
 `--color-brand`:
 
-- the rail signature, 32px at the foot of the places rail;
 - the boot splash, 84px, drawn by `BootBrand`;
 - the launcher on Workspaces, 40px;
 - the setup header, 24px.
 
-It never turns into a bare glyph. Empty states inside a workspace and agent
-kinds draw no dog: they use a concept tile (`ConceptTile`), the stage chips or
+It is always the whole tile. Empty states inside a workspace and agent kinds
+use a concept tile (`ConceptTile`), the stage chips or
 the kind chip. `dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot`
 inside `BrandTile` alone and pins the importers of `BrandTile` to
 `BootBrand.tsx`, `WizardHeader.tsx` and
@@ -101,17 +98,10 @@ value on the site, in the favicon and in the app icon: `--brand-tile` in
 `website/src/styles/base.css` and `--color-brand` in `apps/desktop/src/styles.css`.
 The generator refuses to run when those two disagree.
 
-**The rail signature is the one place the working chrome shows the tile.** It
-is the same `#0b0b0d` tile with the white dog, identical in the dark and the
-light theme: no ring, plate, border, glow or gradient, never inverted, and no
-teal accent. On the dark theme the black tile sits close to the charcoal rail
-(1.09:1) and the white dog carries the mark, on purpose: no lighter variant and
-no outline to rescue it. The top bar and the sidebar draw no mark. Where it
-sits and what it opens (the Help panel) is
-[navigation/shell.md → The sidebar foot](./navigation/shell.md#the-sidebar-foot).
-
-The setup header and Workspaces are not working chrome: they sit alone on the
-background, where the tile reads as the app icon, and they keep the same tile.
+The tile is the same `#0b0b0d` square with the white dog in the dark and the
+light theme, drawn flat on the background. The boot splash, Workspaces and the
+setup header show it alone, where it reads as the app icon. The working chrome
+(top bar, sidebar) draws no mark.
 On the site, the favicon and the dock the tile stands alone.
 `brand-mark-is-centered-in-its-tile.test.ts` checks the centring and the tile
 ratios.
@@ -150,8 +140,9 @@ both themes.
 
 Two rules stop a row of logos from looking like a partner page:
 
-- **Show a category completely or not at all.** Showing four of seven
-  providers claims that those four are the ones that matter.
+- **Show a category completely or not at all.** Showing four providers out of
+  all of them claims that those four are the ones
+  that matter.
 - **Label the rows.** With `Agents` and `Your work` as labels, a grid of logos
   reads like a sentence. Without labels, the same logos look like integrations
   we got permission to display.
@@ -188,8 +179,8 @@ logos at all.
 ## Rendering
 
 Assets are rendered with **system Chrome headless**, from an HTML card that
-uses the real tokens and the real mask. This project has no puppeteer,
-imagemagick or rsvg, and none will be added for this.
+uses the real tokens and the real mask. Chrome is the only renderer, so the
+project needs no image library.
 
 ```
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
