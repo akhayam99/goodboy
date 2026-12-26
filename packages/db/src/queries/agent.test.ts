@@ -1,17 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type {
-  AgentId,
-  OpenQuestionId,
-  PlanConsumptionId,
-  PlanId,
-  SessionId,
-  WorkspaceId,
+import {
+  brandId,
+  type AgentId,
+  type OpenQuestionId,
+  type PlanConsumptionId,
+  type PlanId,
+  type SessionId,
+  type WorkspaceId,
 } from '@goodboy/types';
 import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
   getAgentById,
   listAgentsForSessions,
+  listDeletedAgentIds,
   listProviderSessionIds,
   purgeAgentForDelete,
 } from './agent';
@@ -74,6 +76,20 @@ describe('agent queries', () => {
     }>('SELECT deleted_at, output_summary FROM agents WHERE id = ?', [agentId]);
     expect(rows[0]?.deleted_at).toEqual(expect.any(Number));
     expect(rows[0]?.output_summary).toBeNull();
+  });
+
+  it('listDeletedAgentIds names a deleted agent and every agent of a deleted session', async () => {
+    const otherId = brandId<AgentId>({ value: 'agent-2' });
+    const agentIds = [agentId, otherId];
+    await seedAgent(agentId, 0);
+    await seedAgent(otherId, 1);
+    expect(await listDeletedAgentIds({ db, agentIds })).toEqual([]);
+
+    await purgeAgentForDelete({ db, id: agentId });
+    expect(await listDeletedAgentIds({ db, agentIds })).toEqual([agentId]);
+
+    await db.execute('UPDATE sessions SET deleted_at = 1 WHERE id = ?', [sessionId]);
+    expect([...(await listDeletedAgentIds({ db, agentIds }))].sort()).toEqual(agentIds);
   });
 
   it('purgeAgentForDelete keeps the plan the agent authored and its consumptions', async () => {

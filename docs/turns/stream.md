@@ -82,6 +82,23 @@ CLI, a failed probe and every other provider keep whole text blocks.
   because each write copies the agent's array. Other kinds flush at once. The
   budgets are in `store/slices/transcripts/streamBudgets.ts`
   ([../testing.md](../testing.md) → No stopwatch in the gate).
+- **A failed save is tried again.** `store/slices/transcripts/queue.ts` writes
+  one batch at a time, and events that arrive meanwhile wait behind it, so the
+  stored order holds. `saveTurnEvents` tries a batch four times over about two
+  seconds, then splits it so one refused row costs only itself. The split
+  starts no new write after five seconds, so `turnEventsSaved` always answers
+  once the database does.
+  - `insertTurnEventsBatch` skips an id already stored, so a write that landed
+    before its error adds no second row.
+  - Each retry, and each batch that waited behind another, leaves out agents and
+    sessions deleted since (`listDeletedAgentIds`), because the delete already
+    dropped their rows.
+  - Stop and quit waits for `turnEventsSaved` before it answers the shell, which
+    leaves after five seconds anyway. A restart for an update does not wait.
+  - Lost events are reported on their session (`turnEventLosses`). When the
+    database refused everything, the notice could not be saved either, so it is
+    sent again after the next write that works.
+  - Test: `store/store.sqlite-turn-event-retry.test.ts`.
 - **Opening an agent reads twice and merges by id.** `selectAgent` shows the
   last 50 stored events (`STREAM_BUDGETS.initialTranscriptRows`), then the whole
   history. Every event through `appendTurnEvent` carries the id of the
