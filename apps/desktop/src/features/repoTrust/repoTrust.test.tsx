@@ -9,6 +9,7 @@ import {
   renderHook,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { aWorkspace } from '@goodboy/types/testing';
@@ -269,6 +270,19 @@ describe('Trusted repositories', () => {
     expect(applied.at(-1)).toEqual([
       { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
     ]);
+  });
+
+  it('keeps the ones you refused, the new ones and forks out of the trusted list', async () => {
+    inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
+    inspections.set('/mock/notify-relay', { ...ask('notify-relay'), state: 'declined' });
+    open();
+
+    const trusted = await screen.findByRole('region', { name: 'Trusted repositories' });
+    await within(trusted).findByText('ledger-core');
+    expect(within(trusted).queryByText('notify-relay')).toBeNull();
+    const others = screen.getByRole('region', { name: 'Not trusted' });
+    expect(within(others).queryByText('ledger-core')).toBeNull();
+    within(others).getByRole('button', { name: 'Look and trust' });
   });
 
   it('keeps the old state and offers a retry when the decision fails', async () => {

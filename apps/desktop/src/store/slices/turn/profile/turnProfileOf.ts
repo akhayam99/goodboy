@@ -2,6 +2,7 @@ import type { Database } from '@goodboy/db';
 import type { AgentId, WorkspaceId, WorkspaceProfile } from '@goodboy/types';
 import { normalizeWorkspaceProfile } from '../../../../shared/utils/normalizeWorkspaceProfile';
 import { workspaceInstructionsOf } from '../../../../shared/utils/workspaceInstructionsOf';
+import { hasRunGuidanceEntry } from '../../../runtime/runGuidance/hasRunGuidanceEntry';
 import { readRunGuidance } from '../../../runtime/runGuidance/readRunGuidance';
 import type { AppState } from '../../../types';
 
@@ -10,7 +11,6 @@ type Params = {
   readonly state: Pick<AppState, 'workspaceOverrides' | 'workspaces'>;
   readonly workspaceId: WorkspaceId;
   readonly guidedAgentId: AgentId | null;
-  readonly isInRun: boolean;
 };
 
 export const turnProfileOf = async ({
@@ -18,19 +18,23 @@ export const turnProfileOf = async ({
   state,
   workspaceId,
   guidedAgentId,
-  isInRun,
 }: Params): Promise<WorkspaceProfile> => {
   const profile = normalizeWorkspaceProfile({
     profile: state.workspaces.find((workspace) => workspace.id === workspaceId)?.profile,
   });
-  const held =
+  const entry =
     guidedAgentId === null
-      ? null
-      : await readRunGuidance({ db, workspaceId, agentId: guidedAgentId });
-  const instructions =
-    isInRun || held !== null
-      ? (profile.workingRules ?? '')
-      : workspaceInstructionsOf({ state, workspaceId });
-  const isHeld = instructions === '' || held?.includes(instructions) === true;
+      ? { text: null, hasEntry: false }
+      : {
+          text: await readRunGuidance({ db, workspaceId, agentId: guidedAgentId }),
+          hasEntry: await hasRunGuidanceEntry({ db, workspaceId, agentId: guidedAgentId }),
+        };
+  if (entry.hasEntry && entry.text === null) {
+    return { ...profile, workingRules: null };
+  }
+  const instructions = entry.hasEntry
+    ? (profile.workingRules ?? '')
+    : workspaceInstructionsOf({ state, workspaceId });
+  const isHeld = instructions === '' || entry.text?.includes(instructions) === true;
   return { ...profile, workingRules: isHeld ? null : instructions };
 };

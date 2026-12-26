@@ -19,7 +19,9 @@ export const OffModels = ({ view, handlers }: Props) => {
   const rows: ReadonlyArray<WeightRow> = isOlderShown ? [...view.off, ...view.olderOff] : view.off;
   return (
     <SettingsFold label="Off" note={String(count)}>
-      <p className="text-meta text-muted-foreground">Off in every workspace and in every picker.</p>
+      <p className="text-meta text-muted-foreground">
+        Out of every picker. A model you picked by hand still runs.
+      </p>
       <ul aria-label="Models that are off" className="flex min-w-0 flex-col">
         {rows.map((row) => (
           <OffModelRow key={`${row.provider}:${row.key}`} row={row} handlers={handlers} />

@@ -58,6 +58,10 @@ fn startup_file(name: &str) -> String {
     text
 }
 
+pub(crate) fn is_on(setting: Option<&str>) -> bool {
+    setting.map(str::trim) != Some("false")
+}
+
 fn is_zsh(shell: &str) -> bool {
     Path::new(shell)
         .file_name()
@@ -183,6 +187,13 @@ mod tests {
             })
             .collect();
         assert_eq!(names.len(), STARTUP_FILES.len(), "got {names:?}");
+    }
+
+    #[test]
+    fn the_hook_is_on_unless_the_setting_turns_it_off() {
+        assert!(is_on(None));
+        assert!(is_on(Some("true")));
+        assert!(!is_on(Some("false")));
     }
 
     #[test]

@@ -1,6 +1,8 @@
 import { DEFAULT_WORKFLOW_RULES, type WorkspaceId } from '@goodboy/types';
 import { normalizeWorkspaceProfile } from '../../../shared/utils/normalizeWorkspaceProfile';
+import { tauriDatabase } from '../../../shared/lib/db';
 import { useAppStore } from '../../../store';
+import { addRulesToOpenRuns } from '../../../store/runtime/runGuidance/addRulesToOpenRuns';
 import { DEFAULT_RUN_LIMIT_USD } from '../../../store/slices/workflows/runLimit/DEFAULT_RUN_LIMIT_USD';
 
 type Params = {
@@ -23,6 +25,7 @@ export const saveWorkspaceInstructions = async ({ workspaceId, text }: Params): 
     return;
   }
   try {
+    await addRulesToOpenRuns({ db: tauriDatabase, workspaceId, rules: profile.workingRules });
     await state.updateWorkspaceProfile({
       workspaceId,
       profile: { ...profile, workingRules: null },

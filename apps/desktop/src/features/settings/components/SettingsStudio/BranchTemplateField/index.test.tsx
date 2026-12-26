@@ -172,4 +172,22 @@ describe('BranchTemplateField', () => {
     ).toBe('{task-id}/{slug}');
     expect(preview().getByText('har-212/feat-retry-failed-payments').tagName).toBe('SPAN');
   });
+
+  it('keeps the prefix in reach while your pattern uses it', async () => {
+    seed({ defaultBranchPrefix: 'hl', defaultBranchTemplate: '{prefix}/{user}/{slug}' });
+    field();
+
+    const prefix = screen.getByRole('textbox', { name: 'Branch prefix' });
+    fireEvent.change(prefix, { target: { value: 'pay' } });
+    fireEvent.blur(prefix);
+
+    await waitFor(() =>
+      expect(useAppStore.getState().workspaceOverrides[HARBORLINE.id]?.defaultBranchPrefix).toBe(
+        'pay',
+      ),
+    );
+    expect(useAppStore.getState().workspaceOverrides[HARBORLINE.id]?.defaultBranchTemplate).toBe(
+      '{prefix}/{user}/{slug}',
+    );
+  });
 });

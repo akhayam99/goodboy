@@ -133,7 +133,7 @@ describe('PermissionsSettings', () => {
   it('warns that a deny rule only stops Claude when another provider runs here', async () => {
     renderSettings();
 
-    expect(await screen.findByText('Deny rules only stop Claude')).toBeDefined();
+    expect(await screen.findByText('A Never rule only stops Claude')).toBeDefined();
     screen.getByText(/Pick Claude, or set the default to Read only\./);
   });
 
@@ -144,7 +144,7 @@ describe('PermissionsSettings', () => {
     renderSettings();
 
     await screen.findByText('Commands starting with "git push"');
-    expect(screen.queryByText('Deny rules only stop Claude')).toBeNull();
+    expect(screen.queryByText('A Never rule only stops Claude')).toBeNull();
   });
 
   it('removes a rule at once and Undo puts it back', async () => {

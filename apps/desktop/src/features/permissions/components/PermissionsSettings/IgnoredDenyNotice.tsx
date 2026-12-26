@@ -18,7 +18,7 @@ export const IgnoredDenyNotice = ({ activeProviders }: Props) => {
     <Notice
       tone="warning"
       placement="inline"
-      title="Deny rules only stop Claude"
+      title="A Never rule only stops Claude"
       body={`${joined} also ${names.length === 1 ? 'runs' : 'run'} agents. Pick Claude, or set the default to Read only.`}
     />
   );

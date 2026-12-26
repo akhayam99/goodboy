@@ -15,7 +15,7 @@ const spendRuleText = ({ rules }: RulesParams): string =>
   rules.spendLimitUsd === null ? 'No limit' : `${capAmount({ usd: rules.spendLimitUsd })} limit`;
 
 const guidanceRuleText = ({ rules }: RulesParams): string =>
-  rules.standingGuidance.trim() === '' ? 'No guidance' : 'Guidance set';
+  rules.standingGuidance.trim() === '' ? 'No instructions' : 'Instructions set';
 
 export const workflowRulesSummary = ({ rules }: RulesParams): string =>
   [spendRuleText({ rules }), guidanceRuleText({ rules })].join(' · ');

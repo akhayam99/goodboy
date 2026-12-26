@@ -1,10 +1,13 @@
-import { roleModelSetPreference } from '@goodboy/core/providers';
+import { isModelHidden, roleModelSetPreference } from '@goodboy/core/providers';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { RoutingPicker } from '../../../../../shared/components/RoutingPicker';
 import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { SettingRow } from '../../../../settings/settingRow';
+import { chatModelKey } from '../../../../conversation/chatRouting';
+import { useHiddenModels } from '../../../hooks/useHiddenModels';
 import { useResolution } from '../../../hooks/useResolution';
+import { OffModelHelp } from '../DefaultsPanel/OffModelHelp';
 import { useDefaultsPersistence } from '../DefaultsPanel/useDefaultsPersistence';
 
 type Props = {
@@ -22,13 +25,30 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
     workspaceId,
     isAutoOnly: true,
   });
+  const hidden = useHiddenModels();
+  const isOff =
+    preference !== null &&
+    isModelHidden({
+      provider: preference.providerId,
+      hidden,
+      key: chatModelKey({ provider: preference.providerId, modelId: preference.model }),
+    });
   const { busy: isBusy, persistRoleModel } = useDefaultsPersistence({ workspaceId });
 
   return (
     <SettingRow
       label={`The ${NAMES.lead}`}
       rowKey="lead-model"
-      help="Plans, and hands work to agents."
+      help={
+        isOff ? (
+          <OffModelHelp
+            isBusy={isBusy}
+            onReset={() => persistRoleModel({ role: 'auto', preference: null })}
+          />
+        ) : (
+          'Plans, and hands work to agents.'
+        )
+      }
     >
       <RoutingPicker
         availability="setup"

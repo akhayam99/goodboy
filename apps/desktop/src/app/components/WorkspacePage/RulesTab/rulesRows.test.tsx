@@ -50,8 +50,8 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('the most an agent may do, in Rules and Initiative', () => {
-  it('shows the mode every agent keeps to, and saves another one', async () => {
+describe('the default for new sessions, in Rules and Initiative', () => {
+  it('shows the mode a new session starts with, and saves another one', async () => {
     render(<WorkspacePageScene tab="rules" section="initiative" />);
 
     const list = await screen.findByRole('combobox', { name: DEFAULT_MODE_COPY.label }, WAIT);

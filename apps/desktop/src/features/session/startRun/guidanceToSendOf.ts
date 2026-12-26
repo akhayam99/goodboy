@@ -3,9 +3,9 @@ type Params = {
   readonly workspace: string;
 };
 
-export const guidanceToSendOf = ({ picked, workspace }: Params): string | null => {
+export const guidanceToSendOf = ({ picked, workspace }: Params): string | undefined => {
   if (picked !== null) {
     return picked;
   }
-  return workspace.trim() === '' ? null : workspace;
+  return workspace.trim() === '' ? undefined : workspace;
 };

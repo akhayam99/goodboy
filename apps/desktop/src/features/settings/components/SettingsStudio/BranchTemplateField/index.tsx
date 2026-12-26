@@ -211,6 +211,12 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
           />
         ),
       )}
+      {isPattern && draft.includes('{prefix}') ? (
+        <div className="flex items-center gap-tight">
+          <span className="font-mono text-code text-muted-foreground">{'{prefix}'}</span>
+          <BranchPrefixInput workspaceId={workspaceId} save={prefixSave} />
+        </div>
+      ) : null}
       {isPattern ? (
         <>
           <div role="group" aria-label="Placeholders" className="flex flex-wrap items-center gap-2">

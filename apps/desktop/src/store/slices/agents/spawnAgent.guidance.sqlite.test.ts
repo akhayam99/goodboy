@@ -12,8 +12,8 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
-import { brandId, type AgentId, type WorkspaceId } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { brandId, DEFAULT_WORKFLOW_RULES, type AgentId, type WorkspaceId } from '@goodboy/types';
+import { aSession, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -22,6 +22,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../storyHarness';
+import { hasRunGuidanceEntry } from '../../runtime/runGuidance/hasRunGuidanceEntry';
 import { readRunGuidance } from '../../runtime/runGuidance/readRunGuidance';
 import { invokeAgentList } from '../../../features/workflows/workflows';
 
@@ -204,5 +205,29 @@ describe('spawnAgent with the guidance of one run', () => {
     expect(
       await readRunGuidance({ db: storySqlite(), workspaceId: WORKSPACE, agentId: plain }),
     ).toBeNull();
+  });
+
+  it('hands the workspace instructions to a Lead started without any, as from a mail', async () => {
+    useAppStore.setState({
+      workspaceOverrides: {
+        [WORKSPACE]: {
+          ...EMPTY_OVERRIDES,
+          workflowRules: { ...DEFAULT_WORKFLOW_RULES, standingGuidance: 'Ask first.' },
+        },
+      },
+    });
+
+    const lead = await spawn({ kind: 'auto' });
+    const cleared = await spawn({ kind: 'auto', guidance: '' });
+
+    expect(
+      await readRunGuidance({ db: storySqlite(), workspaceId: WORKSPACE, agentId: lead }),
+    ).toBe('Ask first.');
+    expect(
+      await readRunGuidance({ db: storySqlite(), workspaceId: WORKSPACE, agentId: cleared }),
+    ).toBeNull();
+    expect(
+      await hasRunGuidanceEntry({ db: storySqlite(), workspaceId: WORKSPACE, agentId: cleared }),
+    ).toBe(true);
   });
 });

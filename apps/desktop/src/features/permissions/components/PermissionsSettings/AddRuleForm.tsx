@@ -24,7 +24,7 @@ const SUGGESTIONS: ReadonlyArray<Suggestion> = [
 
 const DECISIONS = [
   { value: 'allow', label: 'Allow' },
-  { value: 'deny', label: 'Deny' },
+  { value: 'deny', label: 'Never' },
 ] as const satisfies ReadonlyArray<{ readonly value: Decision; readonly label: string }>;
 
 const WHERE = [

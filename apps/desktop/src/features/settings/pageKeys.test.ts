@@ -189,8 +189,8 @@ describe('workspace settings plans', () => {
     expect(copy.map((page) => page.page)).toEqual(['general']);
     expect(copy[0]?.items.map((item) => [item.from, item.to, item.write])).toEqual([
       [
-        'No limit · No guidance',
-        '$25 limit · No guidance',
+        'No limit · No instructions',
+        '$25 limit · No instructions',
         { overrides: { workflowRules: rules } },
       ],
     ]);

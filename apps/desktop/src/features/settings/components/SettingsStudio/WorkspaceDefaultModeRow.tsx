@@ -41,7 +41,7 @@ export const WorkspaceDefaultModeRow = ({ workspaceId }: Props) => {
     saved,
     write,
     display: ({ value }) => MODE_COPY[value].label,
-    failureTitle: "Couldn't save the most an agent may do",
+    failureTitle: "Couldn't save the default for new sessions",
     workspaceId,
   });
   return (

@@ -405,7 +405,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     field: 'permissionMode',
     help: DEFAULT_MODE_COPY.rule,
     band: DEFAULT_MODE_COPY.band,
-    formerNames: ['Default for new sessions', 'Permission mode', 'Agents without a Lead'],
+    formerNames: ['Permission mode', 'Agents without a Lead'],
   }),
   row({
     key: 'merging',

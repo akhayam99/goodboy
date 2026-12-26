@@ -292,7 +292,6 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     state: get(),
     workspaceId: session.workspaceId,
     guidedAgentId: tree?.rootAgentId ?? agentRowEarly?.id ?? null,
-    isInRun: isAutoChild || turnRole === 'auto',
   });
   const profileAudience =
     agentRowEarly !== null && isQuestionDelegate({ agent: agentRowEarly })

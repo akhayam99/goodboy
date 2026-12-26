@@ -100,11 +100,15 @@ the page. An empty text adds nothing.
 
 - It is one text with two old homes: `standingGuidance` of the rules and `workingRules`
   of the profile. `workspaceInstructionsOf` joins them for every reader. The first save
-  (`saveWorkspaceInstructions`) writes the whole text to `standingGuidance`, then clears
-  `workingRules`; when the second write fails the first is put back, so both stay
+  (`saveWorkspaceInstructions`) writes the whole text to `standingGuidance`, adds the old
+  `workingRules` to every open run that holds a text (`addRulesToOpenRuns`), then clears
+  them; when a later write fails the first is put back, so both stay
 - An agent gets the text once (`turnProfileOf`): a run carries it as its guidance, and an
-  agent or a chat outside a run reads it with the profile, for the roles that read
-  working rules (`PROFILE_ACCESS`)
+  agent outside a run reads it with the profile, for the roles that read working rules
+  (`PROFILE_ACCESS`). A workspace chat gets it in `buildChatSystemPrompt`
+- `spawnAgent` gives the text to a Lead started without any (a mail, Start new Lead),
+  and `moveToAuto` to one that takes over an agent. An empty entry means the person
+  cleared it for that run, and nothing is added. A Lead with no entry reads it live
 
 - A run started before the Lead ran every start keeps the roles of its own copy
   of the rules (`guidanceRoles`).
