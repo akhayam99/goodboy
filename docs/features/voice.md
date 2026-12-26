@@ -128,7 +128,7 @@ Goodboy remembers what you are talking about, so a follow-up can say "it" or "th
 - The **New topic** icon in the head of the chat starts over, and so does **New topic** in the **…** menu. Both show only while a topic is open. A thin line that says **New topic** marks where it starts, and the older phrases stay above it.
 - Say **new topic**, **forget that** or **nuovo argomento** to start over.
 - Say **try again** or **the same thing** to run the failed step again. With nothing failed, the phrase goes to the model like any other.
-- Spoken and typed phrases share one conversation per workspace. Goodboy keeps the last six phrases and a short summary of the ones before, with the day and hour of each and what is still open. The **Voice commands** model writes it in the background when a topic ends or after twelve phrases.
+- Spoken and typed phrases share one conversation per workspace. Goodboy keeps the last six phrases, 6,000 characters at most, and a short summary of the ones before, with the day and hour of each and what is still open. The **Voice commands** model writes it in the background when a topic ends or after twelve phrases.
 - When speech gets a word wrong, such as a verb form or a project name split in two, your bubble shows the sentence as it was meant. Hover it to read **Heard as** with the raw words. Typed text is never changed, and a fix never adds a request or skips a yes.
 - The conversation stays on this Mac, with the 20 newest topics of each workspace. It goes only to the providers in your order, with your next phrase.
 
