@@ -1,143 +1,154 @@
 <div align="center">
 
+<br>
+
+<img src="./docs/readme/readme-logo.svg" width="88" alt="Goodboy">
+
 # Goodboy
 
-**The agentic development environment for your coding agents.**<br>
-Run them side by side and let Goodboy pick the right model and effort for every step.
+### Hand a task to your coding agents<br>and get back a branch you can merge
 
-**Download for** [**macOS**](https://github.com/akhayam99/goodboy/releases/latest) &nbsp;&bull;&nbsp; [**Linux**](https://github.com/akhayam99/goodboy/releases/latest)
+Goodboy is an agentic development environment (ADE): a desktop app<br>that runs the coding agents you already use as one team.
 
-One goal in, a reviewed branch out. Free, with no account.<br>
-Goodboy pushes nothing until you say so. The app has no servers of ours.
+<br>
 
-<a href="https://getgoodboy.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session: the Lead runs three agents on one task, tests run below and the changes sit on the right"></a>
+<a href="https://github.com/akhayam99/goodboy/releases/latest"><img src="./docs/readme/readme-download-macos.svg" height="44" alt="Download for macOS"></a>&nbsp;&nbsp;&nbsp;<a href="https://github.com/akhayam99/goodboy/releases/latest"><img src="./docs/readme/readme-download-linux.svg" height="44" alt="Download for Linux"></a>
 
-[Live demo](https://demo.getgoodboy.dev) &nbsp;&bull;&nbsp; [Features](#what-it-does) &nbsp;&bull;&nbsp; [Documentation](#documentation) &nbsp;&bull;&nbsp; [Changelog](./CHANGELOG.md)
+<sub>Free and open source, no account &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://demo.getgoodboy.dev">Try it in your browser</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://getgoodboy.dev/docs">Docs</a></sub>
 
-[![Stars](https://img.shields.io/github/stars/akhayam99/goodboy?style=flat&logo=github&label=stars&color=0e9aa4)](https://github.com/akhayam99/goodboy/stargazers)
-[![Release](https://img.shields.io/github/v/release/akhayam99/goodboy?style=flat&label=release&color=0e9aa4)](https://github.com/akhayam99/goodboy/releases/latest)
+<br>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-logos-dark.svg"><img src="./docs/readme/readme-logos-light.svg" height="26" alt="Works with Claude Code, Codex, Cursor, Gemini, Copilot, OpenCode, OpenRouter, Moonshot, GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack"></picture></p>
+
+<br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-hero-dark.webp"><img src="./docs/readme/readme-hero-light.webp" width="100%" alt="The app page by page: agents, a plan, the changes, a pull request, the board, tasks, the browser, voice and the calendar"></picture>
 
 </div>
 
 <br>
 
-## What it does
+## How it works
 
-Goodboy runs the coding agents you already pay for, Claude Code, Codex, Cursor, Gemini and more, on your own plans or on local models. GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack sit beside them. [Docs →](./docs/providers.md)
+You talk to the **Lead**. It reads your code, plans the work with you, and asks Goodboy to start an agent for each job.
 
-### The Lead
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-run-dark.svg"><img src="./docs/readme/readme-run-light.svg" width="100%" alt="You give the Lead a goal, the Lead asks for a step, Goodboy checks it, starts an agent and reports back what changed"></picture></p>
 
-The Lead splits the task and runs a team of agents, each in its own worktree. One builds, one tests and one reviews. [Docs →](./docs/features/agents.md#lead)
+1. You give a goal: an issue, a failing check, or a sentence.
+2. The Lead picks the next step, such as sending a Scout to find the cause.
+3. Goodboy checks that the step is allowed, picks the model, and starts the agent with a short brief.
+4. The agent does its job on the branch of the task, so your own files don't change.
+5. Goodboy reads which files changed, runs your checks, and reports to the Lead.
+6. When the goal is done, the branch goes online if you say so, or if your level allows it.
 
-<p align="center"><img src="./docs/readme/readme-team-dark.webp" width="640" alt="The Lead chat after a Tester, an Implementer and a Reviewer finished the payout export"></p>
+Steps 2 to 5 repeat until the work is done. If a provider reaches its limit halfway, the next one in your order takes over the job.
 
-### Models by weight
+<br>
 
-Each step goes to the model that fits it, heavy for hard design and light for small edits, so your plan lasts longer. [Docs →](./docs/features/providers.md#models-by-weight)
+### The tools agents get
 
-<img src="./docs/readme/readme-weight-dark.webp" width="100%" alt="Models by weight: heavy, standard and light, each with its Claude, Codex, Cursor and Gemini models">
+An agent asks Goodboy for what it needs, and Goodboy makes the call with your connection. You connect a tool once, and agents on any provider can use it.
 
-### One page per workspace
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-tools-dark.svg"><img src="./docs/readme/readme-tools-light.svg" width="100%" alt="An agent asks Goodboy, which calls the tool: issues, pull requests, errors, messages, the browser or the repositories"></picture></p>
 
-The Workspace page holds a workspace's projects, workflows, rules and models in one place. It opens on the Overview: its repos, open pull requests, spend and rules at a glance. [Docs →](./docs/features/workspace.md#the-workspace-page)
-
-<img src="./docs/readme/readme-workspace-overview-dark.webp" width="100%" alt="The Harborline Workspace page on its Overview: four projects, Claude and Codex spend, four open pull requests, rules and accounts">
-
-### One session, several repos
-
-A session mounts every repo its task needs, and each one gets its own branch and pull request. [Docs →](./docs/features/overview.md#projects)
-
-<p align="center"><img src="./docs/readme/readme-workspace-dark.webp" width="560" alt="A session with two projects mounted: payments-api with pull request 318 in review and 311 merged, and notify-relay with 57 running its checks"></p>
-
-### Review
-
-The agents answer every review comment with a fix in the same pull request. [Docs →](./docs/features/review.md#resolve)
-
-<p align="center"><img src="./docs/readme/readme-review-dark.webp" width="360" alt="One review comment open in a drawer: the reviewer asks to cap the retries, and the proposed change sits below"></p>
-
-### Session report
-
-When the agents finish, the report says what was done, why, and what changed. [Docs →](./docs/features/artifacts.md#report-as-a-document)
-
-<p align="center"><img src="./docs/readme/readme-report-dark.webp" width="480" alt="A session report: what was wrong with retried webhooks and where it came from"></p>
-
-### Meetings
-
-Every call in your calendar keeps its transcript and the report you ask for. [Docs →](./docs/features/meetings.md#the-meetings-page)
-
-<img src="./docs/readme/readme-meetings-dark.webp" width="100%" alt="The calendar week with the Northwind sync open beside it: report summary, decisions and actions">
-
-The [feature guide](./FEATURES.md) covers the rest: browser, terminal, workflows, usage limits, worktrees and more.
+Agents started by the Lead can read, comment and reply. They can't push or merge: Goodboy does that itself, after its checks. Before a Scout sends, buys or deletes anything in the browser, it asks you.
 
 <br>
 
 <a id="where-your-work-lives"></a>
 
-## Privacy
+### What runs on your computer
 
-Your work stays on your computer, in `~/.goodboy`. Goodboy has no server, no account and no telemetry. Your prompts go only to the provider you chose, and your keys stay in your system credential store. [What leaves your machine](./SECURITY.md#your-data) lists every request.
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-parts-dark.svg"><img src="./docs/readme/readme-parts-light.svg" width="100%" alt="Goodboy runs on your computer: interface, engine, system layer and database. Prompts go to your agents, pushes and replies to your tools"></picture></p>
+
+[Every request the app can make](./SECURITY.md#your-data) is listed on one page. To read the code, start from the [architecture](./docs/architecture.md).
+
+<br>
+
+## The agents
+
+| Agent            | Job                                                        | Can change               |
+| :--------------- | :--------------------------------------------------------- | :----------------------- |
+| **Scout**        | Finds where something is and tries your app in the browser | Nothing                  |
+| **Investigator** | Finds why something breaks                                 | Nothing                  |
+| **Planner**      | Writes the plan you approve                                | Nothing                  |
+| **Reviewer**     | Reads the result and says what is wrong                    | Nothing                  |
+| **Implementer**  | Writes the code                                            | Files                    |
+| **Tester**       | Writes and runs the tests                                  | Files                    |
+| **CI fixer**     | Repairs a failing check                                    | Files                    |
+| **Docs**         | Updates the documentation                                  | Files                    |
+| **Scribe**       | Writes the pull request and answers reviewers              | Text on the pull request |
+| **Git**          | Rebases, squashes and renames                              | Commit history           |
+
+Up to four agents work at the same time. Small jobs go to light models and hard ones to the strongest you have.
+
+<br>
+
+## How much it asks you
+
+| Level | Name                        | When it stops for you                                   |
+| :---: | :-------------------------- | :------------------------------------------------------ |
+|   1   | **Asks often**              | Before the plan, each agent and each push               |
+|   2   | **Asks before risky steps** | The same, but agents that only read start by themselves |
+|   3   | **Works on its own**        | For the plan, then it builds and pushes its branch      |
+|   4   | **Asks only when unclear**  | When it needs a decision from you                       |
+|   5   | **Free to act**             | Rarely, and it closes the work too                      |
+
+You pick a level for each task. You can also set a spending limit, and the work pauses when it gets there. No level releases or deploys anything.
+
+<br>
+
+## What's in the app
+
+<table>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-plan-dark.webp"><img src="./docs/readme/readme-plan-light.webp" width="100%" alt="A plan with four steps and the button Approve and build"></picture><br><br><b><a href="./docs/features/artifacts.md">Plans</a></b><br>The Lead writes the steps, and you approve them or ask for a change.<br><br></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-changes-dark.webp"><img src="./docs/readme/readme-changes-light.webp" width="100%" alt="A comment on a changed line with the fix ready below it"></picture><br><br><b><a href="./docs/features/review.md#read-the-code">Changes</a></b><br>Comment on a line, and an agent prepares the fix right under your comment.<br><br></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-pr-dark.webp"><img src="./docs/readme/readme-pr-light.webp" width="100%" alt="A pull request waiting for its checks"></picture><br><br><b><a href="./docs/features/review.md#pull-request-on-the-branch-page">Pull requests</a></b><br>Checks, reviewers and comments are on one page. Goodboy can merge when the checks pass.<br><br></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-voice-dark.webp"><img src="./docs/readme/readme-voice-light.webp" width="100%" alt="Three spoken steps: one done, one running, one waiting"></picture><br><br><b><a href="./docs/features/voice.md">Voice control</a></b><br>Say what you want done, and Goodboy answers in your language. It asks before it merges or deletes.<br><br></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-browser-dark.webp"><img src="./docs/readme/readme-browser-light.webp" width="100%" alt="A Scout types in a checkout page inside Goodboy"></picture><br><br><b><a href="./docs/features/keyboard.md#browser">Browser</a></b><br>Open your app beside the work, and lend the tab to an agent that has to try it.<br><br></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-tasks-dark.webp"><img src="./docs/readme/readme-tasks-light.webp" width="100%" alt="Issues from Linear and GitHub in one list"></picture><br><br><b><a href="./docs/features/inbox.md">Tasks</a></b><br>Issues, errors and threads from your tools are in one list. Start from any of them.<br><br></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-board-dark.webp"><img src="./docs/readme/readme-board-light.webp" width="100%" alt="The board with sessions by stage"></picture><br><br><b><a href="./docs/features/board.md">Board</a></b><br>See every task by stage, and find the ones that wait for you.<br><br></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-calendar-dark.webp"><img src="./docs/readme/readme-calendar-light.webp" width="100%" alt="A week of meetings"></picture><br><br><b><a href="./docs/features/calendar.md">Calendar and meetings</a></b><br>See your week next to your tasks, with notes, a transcript and a report for each call.<br><br></td>
+</tr>
+</table>
+
+There is also a terminal, saved workflows, a budget for each provider, and tasks that span several repositories. [See every feature](./FEATURES.md)
 
 <br>
 
 ## Install
 
-On **macOS**, with Homebrew:
-
 ```bash
 brew install --cask akhayam99/tap/goodboy
 ```
 
-Or pick a package from the [latest release](https://github.com/akhayam99/goodboy/releases/latest):
+You can also download the [macOS app or the Linux package](https://github.com/akhayam99/goodboy/releases/latest). One coding agent is enough to start, and [your first task](./docs/first-session.md) explains the rest, from sign in to a merged pull request.
 
-- **macOS**: the `.dmg`, then drop Goodboy in Applications
-- **Linux**: `AppImage`, `.deb` or `.rpm`
-
-Sign in to each coding agent from the app, or paste its key.
+<details>
+<summary><b>Build from source</b></summary>
 
 <br>
 
-## Documentation
-
-- [Your first task](./docs/first-session.md): from install to a merged pull request
-- [Concepts](./docs/concepts.md): sessions, workspaces and projects
-- [Providers](./docs/providers.md): install and sign in to each agent
-- [Keyboard shortcuts](./docs/features/keyboard.md)
-
-<br>
-
-## Run from source
-
-Goodboy is built with **Tauri 2**, **React 19**, **TypeScript** and **SQLite**. You need **Node 22** or newer, **pnpm 10.33.4** and a **Rust** toolchain.
+You need Node 22, pnpm 10.33.4, a Rust toolchain and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
 pnpm install
 pnpm tauri:dev
 ```
 
-`pnpm tauri:build` makes a production build, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) list the platform packages. Working on Goodboy? Start at the [contributor map](./docs/README.md).
+</details>
 
 <br>
 
-## Contributors
+## Contribute
 
-[<img src=".github/contributor-akhayam99.png" width="56" height="56" alt="Amin Khayam">](https://github.com/akhayam99)
-&nbsp;
-[<img src=".github/contributor-teckperry.png" width="56" height="56" alt="Luca Laudiero">](https://github.com/teckperry)
-&nbsp;
-[<img src=".github/contributor-lucapav01.png" width="56" height="56" alt="LucaPav01">](https://github.com/LucaPav01)
-&nbsp;
-[<img src=".github/contributor-samux01.png" width="56" height="56" alt="Samuele">](https://github.com/Samux01)
-&nbsp;
-[<img src=".github/contributor-stefanozanini.png" width="56" height="56" alt="Stefano Zanini">](https://github.com/stefanozanini)
-
-<br>
-
-## License
+Try Goodboy on your own work and [open an issue](https://github.com/akhayam99/goodboy/issues) when something feels off. If you want to send a pull request, start from the [contributor map](./docs/README.md).
 
 Goodboy is open source under the [MIT license](./LICENSE.md).
-
-<br>
-
-## Support Goodboy
-
-Run it on your real work and tell us what you find. Report a bug from the app, open an [issue](https://github.com/akhayam99/goodboy/issues) or send a pull request. A star helps too.
