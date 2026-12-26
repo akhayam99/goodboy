@@ -23,6 +23,7 @@ import {
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
+import { sinceOf } from '../model/sinceOf';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { formatDayMonth } from '../../../shared/utils/time/formatDayMonth';
 import { installFakeResizeObserver } from '../../../test/fakeResizeObserver';
@@ -653,8 +654,9 @@ describe('HomePage', () => {
     storySpies.listWorkspaceTrace.mockResolvedValue([mergedOf({ number: 7 })]);
     mount();
 
+    const since = sinceOf({ now: Date.now(), lastDayMs: null }).words;
     await waitFor(
-      () => expect(restOf()).toBe('One session is at work. One was merged today.'),
+      () => expect(restOf()).toBe(`One session is at work. One was merged ${since}.`),
       WAIT,
     );
     heightOf.mockRestore();

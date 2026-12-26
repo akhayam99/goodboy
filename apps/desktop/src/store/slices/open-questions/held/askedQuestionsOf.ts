@@ -16,6 +16,9 @@ const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
 export const askedQuestionsOf = ({ state, sessionId }: Params): ReadonlyArray<OpenQuestion> => {
   const questions = state.sessionOpenQuestions?.[sessionId] ?? NO_QUESTIONS;
+  if (questions.length === 0) {
+    return questions;
+  }
   const held = state.heldAnswers ?? [];
   return held.some((entry) => entry.sessionId === sessionId)
     ? questions.filter((question) => !held.some((entry) => entry.questionId === question.id))

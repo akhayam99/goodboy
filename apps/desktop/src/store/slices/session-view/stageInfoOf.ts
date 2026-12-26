@@ -97,13 +97,14 @@ export const stageInfoOf = (
   const { staged, request, work, requestFetch, outside } =
     branch ?? branchFactsOf({ state, sessionId });
   const live = liveWorkOfSession({ state, session });
+  const threads = liveThreadsOf({
+    state,
+    sessionId,
+    threads: state.sessionResolveThreads?.[sessionId] ?? [],
+  });
   const attention = resolveAttentionOf({
-    threads: liveThreadsOf({
-      state,
-      sessionId,
-      threads: state.sessionResolveThreads?.[sessionId] ?? [],
-    }),
-    attempts: state.sessionResolveAttempts?.[sessionId] ?? [],
+    threads,
+    attempts: threads.length === 0 ? [] : (state.sessionResolveAttempts?.[sessionId] ?? []),
   });
   const agents = state.sessionPhaseRuns[sessionId] ?? NO_AGENTS;
   let knownSettle: SessionSettle | null = null;
@@ -163,7 +164,7 @@ export const stageInfoOf = (
         isRunLive: live.isRunning || live.isBlocked,
       }),
     deferredReasons: deferredReasonsOf({
-      dismissed: state.sessionDismissedNextSteps?.[sessionId],
+      dismissed: request.pr === null ? undefined : state.sessionDismissedNextSteps?.[sessionId],
       pr: request.pr,
     }),
   });

@@ -2241,11 +2241,14 @@ WHERE q.status = 'answered'
     q.answer_failed_at IS NOT NULL
     OR q.answer_waited_at IS NOT NULL
     OR q.answer_claimed_at IS NOT NULL
-    OR NOT EXISTS (
-      SELECT 1 FROM live_agents n
-      WHERE n.session_id = q.session_id
-        AND n.id IS NOT q.created_by_agent_id
-        AND n.started_at > q.answered_at
+    OR (
+      q.answered_at > CAST(unixepoch('subsec') * 1000 AS INTEGER) - 604800000
+      AND NOT EXISTS (
+        SELECT 1 FROM live_agents n
+        WHERE n.session_id = q.session_id
+          AND n.id IS NOT q.created_by_agent_id
+          AND n.started_at > q.answered_at
+      )
     )
   )
   AND NOT EXISTS (

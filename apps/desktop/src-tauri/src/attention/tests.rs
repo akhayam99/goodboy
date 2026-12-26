@@ -347,6 +347,7 @@ fn a_session_with_several_questions_is_counted_once() {
 }
 
 fn unsent_answers_of(
+    answered_at: i64,
     claimed_at: Option<i64>,
     delivered_at: Option<i64>,
     last_finished_at: Option<i64>,
@@ -371,29 +372,47 @@ fn unsent_answers_of(
     conn.execute(
         "INSERT INTO open_questions (id, session_id, text, status, created_at, user_answer,
            answered_at, created_by_agent_id, answer_claimed_at, answer_delivered_at)
-         VALUES ('q-saved', 's-1', 'Round it?', 'answered', 1, 'Yes', 10, 'agent-asker', ?1, ?2)",
-        rusqlite::params![claimed_at, delivered_at],
+         VALUES ('q-saved', 's-1', 'Round it?', 'answered', 1, 'Yes', ?3, 'agent-asker', ?1, ?2)",
+        rusqlite::params![claimed_at, delivered_at, answered_at],
     )
     .unwrap();
     rows_of(&conn).len()
 }
 
+const DAY_MS: i64 = 86_400_000;
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64
+}
+
 #[test]
 fn an_answer_that_never_reached_its_agent_still_waits() {
-    assert_eq!(unsent_answers_of(None, None, None), 1);
-    assert_eq!(unsent_answers_of(Some(11), None, Some(5)), 1);
+    assert_eq!(unsent_answers_of(now_ms() - 1_000, None, None, None), 1);
+    assert_eq!(unsent_answers_of(10, Some(11), None, Some(5)), 1);
+}
+
+#[test]
+fn an_old_answer_with_no_mark_waits_for_seven_days_only() {
+    let now = now_ms();
+
+    assert_eq!(unsent_answers_of(now - 6 * DAY_MS, None, None, None), 1);
+    assert_eq!(unsent_answers_of(now - 8 * DAY_MS, None, None, None), 0);
+    assert_eq!(
+        unsent_answers_of(now - 8 * DAY_MS, Some(now - 8 * DAY_MS), None, None),
+        1
+    );
 }
 
 #[test]
 fn an_answer_on_its_way_or_delivered_waits_no_more() {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_millis() as i64;
+    let now = now_ms();
 
-    assert_eq!(unsent_answers_of(Some(now), None, None), 0);
-    assert_eq!(unsent_answers_of(Some(now), Some(now), None), 0);
-    assert_eq!(unsent_answers_of(None, None, Some(20)), 0);
+    assert_eq!(unsent_answers_of(now - 10, Some(now), None, None), 0);
+    assert_eq!(unsent_answers_of(now - 10, Some(now), Some(now), None), 0);
+    assert_eq!(unsent_answers_of(now - 10, None, None, Some(now)), 0);
 }
 
 #[test]
