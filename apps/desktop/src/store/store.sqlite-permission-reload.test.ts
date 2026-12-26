@@ -396,11 +396,15 @@ describe('store on sqlite: a waiting permission across a reload', () => {
 
       const turn = JSON.stringify(storySpies.runTurn.mock.calls.at(-1));
       expect(turn).toContain('Permission for Bash is granted for this one call.');
-      expect(turn).toContain('Permission for Edit is granted for this one call.');
+      expect(turn).toContain('Permission for exactly that Edit is granted.');
       expect(storySpies.runTurn.mock.calls.at(-1)?.[0]).toMatchObject({
         onceAllows: [
           'Bash(pnpm db:migrate)',
-          'exact:{"tool":"Edit","field":"file_path","value":"ledger-core/seed.sql"}',
+          `exact:${JSON.stringify({
+            tool: 'Edit',
+            field: '*',
+            value: JSON.stringify({ file_path: 'ledger-core/seed.sql' }),
+          })}`,
         ],
       });
 
