@@ -101,17 +101,12 @@ export type WorktreeWriterParams = {
   readonly holder: string;
 };
 
-const freeLease = ({ path }: { readonly path: string }): WorktreeWriterLease => ({
-  path,
-  holder: null,
-  token: null,
-  runId: null,
-  isGranted: false,
-  hasExited: false,
-  waiting: [],
-});
+type LeaseParams = {
+  readonly path: string;
+  readonly holder?: string | null;
+};
 
-const deniedLease = ({ path, holder }: WorktreeWriterParams): WorktreeWriterLease => ({
+const ungrantedLease = ({ path, holder = null }: LeaseParams): WorktreeWriterLease => ({
   path,
   holder,
   token: null,
@@ -143,7 +138,7 @@ export const acquireWorktreeWriter = async ({
     holder,
     token: grantedTokens.get(key) ?? null,
     ...(isInLine && { isInLine }),
-  }).catch(() => deniedLease({ path, holder }));
+  }).catch(() => ungrantedLease({ path, holder }));
   if (lease.isGranted && lease.token !== null) {
     grantedTokens.set(key, lease.token);
   } else {
@@ -159,14 +154,14 @@ export const releaseWorktreeWriter = async ({
   const key = tokenKey({ path, holder });
   const token = grantedTokens.get(key);
   if (token === undefined) {
-    return freeLease({ path });
+    return ungrantedLease({ path });
   }
   grantedTokens.delete(key);
   return invokeCommand<WorktreeWriterLease>('worktree_writer_release', {
     path,
     holder,
     token,
-  }).catch(() => freeLease({ path }));
+  }).catch(() => ungrantedLease({ path }));
 };
 
 export const cancelWorktreeWriter = async ({
@@ -175,7 +170,7 @@ export const cancelWorktreeWriter = async ({
 }: WorktreeWriterParams): Promise<WorktreeWriterLease> => {
   grantedTokens.delete(tokenKey({ path, holder }));
   return invokeCommand<WorktreeWriterLease>('worktree_writer_cancel', { path, holder }).catch(() =>
-    freeLease({ path }),
+    ungrantedLease({ path }),
   );
 };
 
@@ -185,7 +180,7 @@ export const abandonWorktreeWriter = async ({
 }: WorktreeWriterParams): Promise<WorktreeWriterLease> => {
   grantedTokens.delete(tokenKey({ path, holder }));
   return invokeCommand<WorktreeWriterLease>('worktree_writer_abandon', { path, holder }).catch(() =>
-    freeLease({ path }),
+    ungrantedLease({ path }),
   );
 };
 
@@ -229,7 +224,7 @@ export const worktreeWriterStatus = async ({
   readonly path: string;
 }): Promise<WorktreeWriterLease> => {
   return invokeCommand<WorktreeWriterLease>('worktree_writer_status', { path }).catch(() =>
-    freeLease({ path }),
+    ungrantedLease({ path }),
   );
 };
 

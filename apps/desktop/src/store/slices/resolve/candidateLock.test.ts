@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const invoke = vi.fn();
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: (...args: ReadonlyArray<unknown>) => invoke(...args),
-}));
-
+import { invoke } from '@tauri-apps/api/core';
+import { stubStoryInvoke } from '../../storyHarness';
 import { withCandidateLock } from './candidateLock';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../storyHarness')).tauriCoreModuleMock(),
+);
 
 const HELD = {
   path: '/repo/payments-api',
@@ -18,8 +18,8 @@ const HELD = {
 };
 
 beforeEach(() => {
-  invoke.mockReset();
-  invoke.mockResolvedValue(HELD);
+  vi.mocked(invoke).mockClear();
+  stubStoryInvoke({ worktree_writer_acquire: HELD });
 });
 
 describe('applying a fix while a commit runs in the folder', () => {
@@ -31,7 +31,7 @@ describe('applying a fix while a commit runs in the folder', () => {
     ).rejects.toThrow('Another writer holds this worktree');
 
     expect(run).not.toHaveBeenCalled();
-    expect(invoke.mock.calls).toEqual([
+    expect(vi.mocked(invoke).mock.calls).toEqual([
       [
         'worktree_writer_acquire',
         { path: '/repo/payments-api', holder: 'accept:candidate-1', token: null },

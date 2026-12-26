@@ -814,7 +814,7 @@
     "apps/desktop/src/features/worktree/commitBaseBranch.ts": 1,
     "apps/desktop/src/features/worktree/goodboyIgnore.ts": 2,
     "apps/desktop/src/features/worktree/useBranchChoices/index.ts": 1,
-    "apps/desktop/src/features/worktree/worktree.ts": 20,
+    "apps/desktop/src/features/worktree/worktree.ts": 19,
     "apps/desktop/src/features/workTreeModel/estimateBasis.ts": 2,
     "apps/desktop/src/features/workTreeModel/rowState.ts": 2,
     "apps/desktop/src/features/workTreeModel/statePresentation.ts": 2,
