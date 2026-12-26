@@ -278,8 +278,6 @@ describe('runDatabaseHygiene', () => {
       turnEvents: { maxAgeDays: 90, maxRows: 200_000 },
       providerRuns: { maxAgeDays: 90 },
       inFlightProviderRuns: { cancelAfterDays: 1 },
-      telemetryRecords: { maxAgeDays: 35 },
-      agentTurnSpans: { maxAgeDays: 30 },
       settledAutoRows: { maxAgeDays: 30 },
     });
   });

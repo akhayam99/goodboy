@@ -29,8 +29,6 @@ export type DatabaseHygieneResult = {
   readonly mergedPullRequestEventsWritten: number;
   readonly providerRunsCancelled: number;
   readonly providerRunsDeleted: number;
-  readonly telemetryRecordsDeleted: number;
-  readonly agentTurnSpansDeleted: number;
   readonly settledAutoRowsDeleted: number;
   readonly handoffPromptsDeleted: number;
   readonly orphanedWorkflowAgentsDeleted: number;
@@ -46,15 +44,8 @@ export const runDatabaseHygiene = async ({
   now,
   batchRows = PRUNE_BATCH_ROWS,
 }: Params): Promise<DatabaseHygieneResult> => {
-  const {
-    permissionAuditLog,
-    turnEvents,
-    providerRuns,
-    inFlightProviderRuns,
-    telemetryRecords,
-    agentTurnSpans,
-    settledAutoRows,
-  } = DATABASE_RETENTION;
+  const { permissionAuditLog, turnEvents, providerRuns, inFlightProviderRuns, settledAutoRows } =
+    DATABASE_RETENTION;
   const oldPermissionRows = await pruneInBatches({
     db,
     table: 'permission_audit_log',
@@ -91,20 +82,6 @@ export const runDatabaseHygiene = async ({
     offsetRows: turnEvents.maxRows,
   });
 
-  const oldTelemetryRecords = await pruneInBatches({
-    db,
-    table: 'telemetry_records',
-    selectRowids: 'SELECT rowid FROM telemetry_records WHERE recorded_at < ? LIMIT ?',
-    params: [now - telemetryRecords.maxAgeDays * DAY_MS],
-    batchRows,
-  });
-  const oldAgentTurnSpans = await pruneInBatches({
-    db,
-    table: 'agent_turn_spans',
-    selectRowids: 'SELECT rowid FROM agent_turn_spans WHERE ended_at < ? LIMIT ?',
-    params: [now - agentTurnSpans.maxAgeDays * DAY_MS],
-    batchRows,
-  });
   const settledCutoff = now - settledAutoRows.maxAgeDays * DAY_MS;
   const settledOutboxRows = await pruneInBatches({
     db,
@@ -117,11 +94,11 @@ export const runDatabaseHygiene = async ({
     params: [settledCutoff],
     batchRows,
   });
-  const settledReservationRows = await pruneInBatches({
+  const releasedReservationRows = await pruneInBatches({
     db,
     table: 'auto_reservations',
     selectRowids: `SELECT rowid FROM auto_reservations
-       WHERE state IN ('reconciled', 'released')
+       WHERE state = 'released'
          AND updated_at < ?
          AND tree_id IN (SELECT id FROM auto_trees WHERE phase IN ('finished', 'stopped'))
        LIMIT ?`,
@@ -190,9 +167,7 @@ export const runDatabaseHygiene = async ({
     mergedPullRequestEventsWritten: mergedPullRequestEvents,
     providerRunsCancelled,
     providerRunsDeleted: orphanProviderRuns,
-    telemetryRecordsDeleted: oldTelemetryRecords,
-    agentTurnSpansDeleted: oldAgentTurnSpans,
-    settledAutoRowsDeleted: settledOutboxRows + settledReservationRows,
+    settledAutoRowsDeleted: settledOutboxRows + releasedReservationRows,
     handoffPromptsDeleted: unusedHandoffPrompts,
     orphanedWorkflowAgentsDeleted: orphanedWorkflowAgents.agentsDeleted,
     orphanedWorkflowQuestions: orphanedWorkflowAgents.removedQuestions,

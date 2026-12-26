@@ -45,7 +45,7 @@ A session delete is soft: `purgeSessionForDelete` frees the transcript, file ver
 
 ### Boot hygiene prunes by age only what nobody reads back
 
-`runDatabaseHygiene` deletes `telemetry_records` older than 35 days (a 31-day month has to stay whole for the provider budgets), `agent_turn_spans` older than 30 days, and settled `auto_outbox` and `auto_reservations` rows older than 30 days of a tree that is `finished` or `stopped`; a live tree keeps them because settled reservations are what its cap counts. `messages`, `session_decisions` and `agent_handoffs` never go by age: they go with their session and the tombstone sweep. A new prune on a table that a total reads (`summarizeSessionTelemetry`, `budget.rs`) changes that total, so check the readers first.
+`runDatabaseHygiene` never deletes a row that holds spend (`spendHistory.test.ts`). Impact **All time** and the session limit in `budget.rs` sum `telemetry_records` with no window, and agent, model and coverage rows read them one by one. `agent_turn_spans` say which role and workflow run a cost belongs to, so `mergeWorkspaces` moves them before it deletes the source workspace. `reconciled` `auto_reservations` are what a Lead run spent and what its cap counts, also after it stops. It deletes accepted or dropped `auto_outbox` rows and `released` `auto_reservations` older than 30 days, only of a tree that is `finished` or `stopped`. `messages`, `session_decisions` and `agent_handoffs` never go by age: they go with their session and the tombstone sweep. A new prune on a table that a total reads (`summarizeSessionTelemetry`, `budget.rs`) changes that total, so check the readers first.
 
 ### Impact never reads `github_pr_cache`
 

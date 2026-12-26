@@ -7,11 +7,13 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import type { QueryResult } from '../../../../shared/types/queryResult';
 import type { WorkspaceTurn } from './lib';
+import { HistoryStartNote } from './HistoryStartNote';
 import { SessionBudgetContent } from './SessionBudgetContent';
 
 type Props = {
   readonly onBack: () => void;
   readonly windowPicker: ReactNode;
+  readonly historyStartMs: number | null;
   readonly sessionId: SessionId;
   readonly goal: string;
   readonly isCurrent: boolean;
@@ -28,6 +30,7 @@ type Props = {
 export const SessionPanel = ({
   onBack,
   windowPicker,
+  historyStartMs,
   sessionId,
   goal,
   isCurrent,
@@ -64,6 +67,7 @@ export const SessionPanel = ({
       actions={<OpenSessionButton sessionId={sessionId} onOpened={onOpened} variant="secondary" />}
     >
       <div className="flex min-w-0">{windowPicker}</div>
+      <HistoryStartNote startMs={historyStartMs} kept="spend" />
       <ErrorStrip labels={failed.labels} error={failed.error} onRetry={retryFailed} />
       {isLoading && <StatCardsSkeleton label="Loading budget data" />}
       <SessionBudgetContent turns={turns} sessionId={sessionId} onOpenSession={onOpenSession} />
