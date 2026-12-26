@@ -48,7 +48,7 @@ export const Install = () => {
       <div className="shell installShell">
         <div className="installHead">
           <h2 id="install-title" className="sectionTitle" data-reveal="">
-            Try it on your next task
+            Try Goodboy on your next task
           </h2>
           <p className="homeLead" data-reveal="">
             Goodboy is a free agentic development environment for macOS and Linux. Sign in with the

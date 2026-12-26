@@ -9,6 +9,12 @@
   color: rgb(255 255 255 / 0.72);
 }
 
+.localFoot {
+  display: grid;
+  justify-items: start;
+  gap: 32px;
+}
+
 .localFacts {
   display: grid;
   gap: 20px;
@@ -33,6 +39,10 @@
 }
 
 @media (min-width: 760px) {
+  .localFoot {
+    gap: 48px;
+  }
+
   .localShell {
     min-height: 680px;
     padding-block: 80px 56px;

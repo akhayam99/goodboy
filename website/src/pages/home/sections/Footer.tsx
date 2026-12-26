@@ -2,6 +2,7 @@ import './Footer.css';
 import { BrandMark } from '../../../components/BrandIcons';
 import { Logo } from '../../../components/Logo';
 import { LATEST_VERSION } from '../../../data/latestVersion';
+import { AUTHOR } from '../../../lib/AUTHOR';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { TrackAttributes } from '../../../lib/trackAttributes';
@@ -125,7 +126,8 @@ export const Footer = () => (
         <div className="footerLegal">
           <div className="footerCopy">
             <span>
-              © {new Date().getFullYear()} Goodboy · <a href={SITE.license}>Open source</a>
+              © {new Date().getFullYear()} Goodboy · Made by <a href={AUTHOR.url}>{AUTHOR.name}</a>{' '}
+              · <a href={SITE.license}>Open source</a>
             </span>
           </div>
           <nav className="footerLegalLinks" aria-label="Legal">

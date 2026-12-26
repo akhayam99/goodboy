@@ -7,8 +7,7 @@ import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { TOUCH_DOWNLOAD_NOTE } from '../../../lib/TOUCH_DOWNLOAD_NOTE';
 
-const PRIVACY_NOTE =
-  'Your code stays on your computer, except for what goes to the providers you connect.';
+const TRUST_NOTE = 'Open source, no account, no telemetry.';
 
 export const Hero = () => {
   const { platform, urls, versions, primary } = useDownloads();
@@ -53,7 +52,7 @@ export const Hero = () => {
           </div>
           <div className="heroNotes">
             <CtaNote text={TOUCH_DOWNLOAD_NOTE} isTouchOnly />
-            <CtaNote text={PRIVACY_NOTE} />
+            <CtaNote text={TRUST_NOTE} />
           </div>
         </div>
         <div className="heroShot" data-hero-capture="">
