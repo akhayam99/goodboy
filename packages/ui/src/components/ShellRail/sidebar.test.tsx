@@ -60,12 +60,13 @@ describe('the sidebar form of the shell rail', () => {
     expect(within(group).getAllByRole('button')).toHaveLength(2);
   });
 
-  it('draws a pinned row as a mark and a readable title, and opens it on a click', () => {
+  it('draws a pinned row as a readable title with its mark at the end, and opens it on a click', () => {
     const onPinned = vi.fn();
     renderSidebar({ onPinned });
 
     const row = screen.getByRole('button', { name: /Fix webhook retries/ });
-    expect(row.querySelector('[data-status-mark="state"]')).not.toBeNull();
+    expect(row.lastElementChild?.getAttribute('data-status-mark')).toBe('state');
+    expect(row.firstElementChild?.textContent).toBe('Fix webhook retries');
     fireEvent.click(row);
     expect(onPinned).toHaveBeenCalledOnce();
   });
@@ -76,6 +77,8 @@ describe('the sidebar form of the shell rail', () => {
     const open = screen.getByRole('button', { name: /Open now/ });
     expect(open.getAttribute('data-session-row')).toBe('open');
     expect(open.getAttribute('data-selected')).toBe('true');
+    expect(open.className).toContain('place-pill');
+    expect(open.querySelector('[data-status-mark]')).toBeNull();
     expect(
       screen.getByRole('button', { name: /Fix webhook retries/ }).getAttribute('data-session-row'),
     ).toBe('pinned');

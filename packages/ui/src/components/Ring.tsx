@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '../cn';
 import { prefersReducedMotion } from '../prefersReducedMotion';
 
-export type RingTone = 'neutral' | 'warning' | 'danger';
+export type RingTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 export type RingProps = {
   readonly fraction: number | null;
@@ -28,6 +28,8 @@ const INDETERMINATE_SHARE = 0.25;
 
 const ARC_TONE = {
   neutral: 'stroke-muted-foreground',
+  info: 'stroke-info',
+  success: 'stroke-success',
   warning: 'stroke-warning',
   danger: 'stroke-danger',
 } as const satisfies Record<RingTone, string>;

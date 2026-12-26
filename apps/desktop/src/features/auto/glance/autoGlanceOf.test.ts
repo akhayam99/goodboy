@@ -9,7 +9,7 @@ import { aLeadPlanRow, aStep } from '../testing/traceFixtures';
 import { autoGlanceOf } from './autoGlanceOf';
 
 const glanceOf = (phase: AutoPhase) =>
-  autoGlanceOf({ view: aView({ phase }), rootTurn: null, isEnded: false });
+  autoGlanceOf({ view: aView({ phase }), rootTurn: null, isEnded: false, isRunAsking: false });
 
 describe('autoGlanceOf', () => {
   it('says what a Lead at rest waits for when an ask is open', () => {
@@ -20,6 +20,7 @@ describe('autoGlanceOf', () => {
       }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({ state: 'waiting', sentence: 'The Lead asks' });
@@ -34,6 +35,7 @@ describe('autoGlanceOf', () => {
       view: aView({ phase: 'waiting', artifacts: [aPlanRow()] }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({
@@ -55,6 +57,7 @@ describe('autoGlanceOf', () => {
       view: aView({ phase: 'waiting', artifacts: [used, waiting] }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance.sentence).toBe('Plan v2 needs approval');
@@ -68,6 +71,7 @@ describe('autoGlanceOf', () => {
       }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({
@@ -89,6 +93,7 @@ describe('autoGlanceOf', () => {
       }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({
@@ -110,6 +115,7 @@ describe('autoGlanceOf', () => {
       }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({
@@ -137,6 +143,7 @@ describe('autoGlanceOf', () => {
       },
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({
@@ -160,6 +167,7 @@ describe('autoGlanceOf', () => {
       view: { ...view, tree: { ...view.tree, blockedReason } },
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({
@@ -175,6 +183,7 @@ describe('autoGlanceOf', () => {
       view: aView({ phase: 'waiting', capUsd: 10, spentUsd: 10 }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance).toMatchObject({ state: 'paused', word: 'Paused', sentence: 'At the limit' });
@@ -200,12 +209,13 @@ describe('autoGlanceOf', () => {
       }),
       rootTurn: null,
       isEnded: false,
+      isRunAsking: false,
     });
 
     expect(glance.sentence).toBe('2 of 2 steps');
   });
 
-  it('prints the same step count as the plan card head for one plan', () => {
+  it('counts the same steps as the head of the plan in the chat', () => {
     const view = aView({
       phase: 'finished',
       artifacts: [
@@ -229,9 +239,9 @@ describe('autoGlanceOf', () => {
     }
 
     const head = traceHeadOf({ trace: plan.model, isPlanStarted: true });
-    const glance = autoGlanceOf({ view, rootTurn: null, isEnded: false });
+    const glance = autoGlanceOf({ view, rootTurn: null, isEnded: false, isRunAsking: false });
 
     expect(glance.sentence).toBe('2 of 3 steps');
-    expect(head.counts).toBe(`${glance.sentence} done`);
+    expect(head.counts).toBe('2 of 3 done');
   });
 });

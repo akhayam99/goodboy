@@ -1,5 +1,7 @@
 import type { InvokeArgs } from '@tauri-apps/api/core';
 import { demoIpcRejection } from '../../demo/director/demoIpcRejection';
+import { AUTO_PLAN_ID } from '../u24/autoSceneSeed';
+import { storyPlanVersionRowOf } from './storyPlanVersionRowOf';
 import {
   STORY_EXAMPLE_KEY,
   STORY_SLACK_CHANNELS,
@@ -15,6 +17,7 @@ import {
   storySlackHeads,
   storySlackThread,
 } from './storyTasks';
+import { STORY_WORKTREES } from './storyWorktrees';
 
 type AnswerParams = {
   readonly command: string;
@@ -74,6 +77,19 @@ const isAcceptedKey = ({ payload }: PayloadParams): boolean => {
   return token === STORY_EXAMPLE_KEY || token === null || token === undefined;
 };
 
+const PLAN_VERSION = /FROM artifact_revisions WHERE artifact_id = \? AND revision = \?/;
+
+const planVersionOf = ({ payload }: PayloadParams): unknown => {
+  const sql = fieldOf({ payload, key: 'sql' });
+  const params = fieldOf({ payload, key: 'params' });
+  if (typeof sql !== 'string' || !PLAN_VERSION.test(sql.replace(/\s+/g, ' '))) {
+    return undefined;
+  }
+  return Array.isArray(params) && params[0] === AUTO_PLAN_ID && params[1] === 1
+    ? [storyPlanVersionRowOf({ revision: 1 })]
+    : [];
+};
+
 export const storyIpcAnswer = ({ command, payload }: AnswerParams): unknown => {
   switch (command) {
     case 'linear_validate_connection':
@@ -81,6 +97,12 @@ export const storyIpcAnswer = ({ command, payload }: AnswerParams): unknown => {
         throw demoIpcRejection({ message: 'Linear did not accept that API key' });
       }
       return STORY_VIEWER;
+    case 'db_select':
+      return planVersionOf({ payload });
+    case 'worktree_status': {
+      const worktreePath = fieldOf({ payload, key: 'worktreePath' });
+      return typeof worktreePath === 'string' ? STORY_WORKTREES.get(worktreePath) : undefined;
+    }
     case 'linear_connect':
       return null;
     case 'linear_fetch_assigned_issues':

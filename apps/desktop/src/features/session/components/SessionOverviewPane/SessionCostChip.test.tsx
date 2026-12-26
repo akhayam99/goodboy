@@ -110,16 +110,15 @@ describe('SessionCostChip', () => {
     expect(store.loadSessionBudget).toHaveBeenCalledWith(SID);
   });
 
-  it('reads spend over limit in the compact form with a small bar once a limit exists', () => {
+  it('reads the spend of the limit in words once a limit exists', () => {
     store.sessionTelemetry = { [SID]: [record({ estimatedCostUsd: 2.77 })] };
     store.sessionBudgets = { [SID]: limit(10) };
     render(<SessionCostChip sessionId={SID} />);
 
-    expect(spendChip().textContent).toBe('$2.77 / $10');
+    expect(spendChip().textContent).toBe('$2.77 of $10.00');
     expect(spendChip().getAttribute('aria-label')).toBe('Spend $2.77 of $10.00 limit');
     expect(spendChip().getAttribute('data-level')).toBe('clear');
     expect(spendChip().getAttribute('data-tone')).toBe('neutral');
-    expect(document.querySelector('[data-slot="spend-bar"]')).not.toBeNull();
   });
 
   it('reads the spend alone while no limit is set', () => {
@@ -128,7 +127,6 @@ describe('SessionCostChip', () => {
 
     expect(spendChip().textContent).toBe('$3.47');
     expect(spendChip().getAttribute('aria-label')).toBe('Spend $3.47');
-    expect(document.querySelector('[data-slot="spend-bar"]')).toBeNull();
   });
 
   it('turns to a warning from 80 percent', () => {
@@ -144,7 +142,7 @@ describe('SessionCostChip', () => {
     store.sessionTelemetry = { [SID]: [record({ estimatedCostUsd: 10.2 })] };
     store.sessionBudgets = { [SID]: limit(10) };
     const { unmount } = render(<SessionCostChip sessionId={SID} />);
-    expect(spendChip().textContent).toBe('$10.20 / $10');
+    expect(spendChip().textContent).toBe('Paused · $10.20 of $10.00');
     expect(spendChip().getAttribute('aria-label')).toBe('Spend Paused · $10.20 of $10.00 limit');
     unmount();
 

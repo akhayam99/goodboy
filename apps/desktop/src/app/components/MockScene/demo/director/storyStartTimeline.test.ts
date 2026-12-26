@@ -18,12 +18,8 @@ import {
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_QUESTION } from '../../scenes/story/storyContent';
-import {
-  STORY_PLANNER_ID,
-  STORY_ROOT_ID,
-  STORY_SESSION_ID,
-  seedStoryWorld,
-} from '../../scenes/story/storyWorld';
+import { STORY_ROOT_ID, seedStoryWorld } from '../../scenes/story/storyWorld';
+import { STORY_SESSION_ID } from '../../scenes/story/storySessionId';
 import { turnAgentsOf } from '../../../../../features/auto/chat/turnAgentsOf';
 import { DEMO_REPLIES } from './demoReplies';
 import { WAIT_CAP_MS } from './capCues';
@@ -101,13 +97,13 @@ const answerTheQuestion = async (): Promise<void> => {
     .answerOpenQuestions(
       STORY_SESSION_ID,
       [{ id: question.id, text: question.text, answer: STORY_QUESTION.recommended }],
-      STORY_PLANNER_ID,
+      STORY_ROOT_ID,
     );
 };
 
 const plans = () => store.getState().sessionPlans[STORY_SESSION_ID] ?? [];
 
-describe('the story-start frame that the direction chapter carries on', () => {
+describe('the story-start frame that the run carries on', () => {
   it('still writes the plan after the director replaced the answer backend', async () => {
     installGenericBackends();
     DEMO_TIMELINES.get('story-start')?.({ state: store.getState() })?.setup?.({ store });
@@ -123,7 +119,7 @@ describe('the story-start frame that the direction chapter carries on', () => {
     expect(plans()).toHaveLength(0);
   });
 
-  it('puts the planner card after the Lead brief, so a handoff never lands above what is read', async () => {
+  it('puts the Scout after the Lead brief, so a handoff never lands above what is read', async () => {
     const workspaceId = store.getState().currentWorkspaceId;
     if (workspaceId === null) {
       throw new Error('no workspace');

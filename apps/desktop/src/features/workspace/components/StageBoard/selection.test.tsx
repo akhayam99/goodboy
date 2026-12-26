@@ -139,16 +139,15 @@ describe('StageBoard selection bar', () => {
     }
   });
 
-  it('draws no checkbox and keeps the card padding and the rail where they are at rest', () => {
+  it('draws no checkbox and keeps the card padding as it is at rest', () => {
     mountBoard(sessionsOf(GOALS));
     expect(screen.queryByRole('checkbox')).toBeNull();
     tick(GOALS[0] ?? '');
 
     for (const goal of GOALS) {
       const card = titleOf(goal).closest('article');
-      const rail = card?.querySelector('[data-testid="tone-bar"]');
-      if (card == null || rail == null) {
-        throw new Error(`card parts missing for ${goal}`);
+      if (card == null) {
+        throw new Error(`no card for ${goal}`);
       }
       const border = borderOf({ element: card });
       expect(border + spacingOf({ element: card, property: 'pl' })).toBeLessThanOrEqual(24);
@@ -157,8 +156,8 @@ describe('StageBoard selection bar', () => {
         new Set(['group-focus-within/select-row']),
         new Set(['group-data-[selecting=true]/select-list']),
       ]) {
-        expect(spacingOf({ element: rail, property: 'top', states })).toBe(
-          spacingOf({ element: rail, property: 'top' }),
+        expect(spacingOf({ element: card, property: 'pl', states })).toBe(
+          spacingOf({ element: card, property: 'pl' }),
         );
       }
     }

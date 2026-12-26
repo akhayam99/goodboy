@@ -21,5 +21,8 @@ export const isLeadStillOpen = async ({ get, sessionId, treeId }: Params): Promi
   await get().loadWorkLeads({ workspaceId });
   const leads = get().workLeads.filter((lead) => lead.treeId === treeId);
   const endedAgentIds: ReadonlySet<AgentId> = new Set(endedLeadIdsOf({ state: get(), leads }));
-  return workRowsOf({ leads, rootTurns: NO_TURNS, endedAgentIds, filter: 'open' }).rows.length > 0;
+  return (
+    workRowsOf({ leads, runTurns: NO_TURNS, questions: [], endedAgentIds, filter: 'open' }).rows
+      .length > 0
+  );
 };

@@ -36,6 +36,13 @@ A command that depends on the state it finds can also ask at run time
 `afterMerge` or `resolveOnGithub` always asks, and its undo does not
 (`canUndoUnasked`).
 
+One command can skip the question it would ask: `canRunWhenSaid`, on
+`session.start` and `session.startRun` only. `saidStepOf` confirms the step by
+the phrase itself when the phrase was held or typed (`isOpenMic` is false) and
+`isSaid` finds the goal in the words of the person. A goal with words nobody
+said, an open microphone or a plan with no phrase asks as before. Never set it
+on a command that merges, pushes, sends, deletes or allows.
+
 A command can hand its step to another command once the arguments are resolved
 (`movesTo`, applied by `settledCommandOf` before `pre`). `record.launch` on an
 issue that has a session becomes `record.openSession`, which opens at once.
@@ -330,11 +337,15 @@ keeps them stable.
 The look tools are pure readers of the store snapshot they are given, one file
 each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
 `lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings`,
-`lookWatches`, `lookTerminals`, `lookProjects` and `lookGuide`. Before a look that needs a
+`lookWatches`, `lookTerminals`, `lookProjects`, `lookWorkflows`, `lookUsage`,
+`lookStorage` and `lookGuide`. Before a look that needs a
 fresh fact, `warmLooks` reads it once, bounded in time: the terminal facts for
 `look.terminal` and `look.terminals`, the base divergence for `look.projects`
 when the last check is older than a minute (`loadRepoFacts`), and the guide index for
-`look.guide` (`loadGuideIndex`, a lazy chunk). `look.guide` is the only source for a
+`look.guide` (`loadGuideIndex`, a lazy chunk). `look.workflows` loads the saved workflows and
+`look.storage` a measure older than ten minutes. `warmNamedLook` loads what a handle
+names: the page of a pull request, the chat of an agent, the changes of a session.
+`look.guide` is the only source for a
 question on how the app works: the guide chapters and the body of the feature pages,
 never their contributor part. Its handle has the kind `guide`, which `say` shows as a
 row that opens the chapter and which never joins the focus. A guide that did not

@@ -5,6 +5,8 @@ import { NAMES } from '../../../shared/utils/names';
 import { PageGuideButton } from '../../../features/help/PageGuideButton';
 import { HomeGrid } from '../grid/HomeGrid';
 import { visibleWidgetsOf } from '../grid/visibleWidgetsOf';
+import { ConnectLine } from '../ConnectLine';
+import { useHomeConnects } from '../hooks/useHomeConnects';
 import { useHomeFacts } from '../hooks/useHomeFacts';
 import { useLongRunning } from '../hooks/useLongRunning';
 import { useMergedWeek } from '../hooks/useMergedWeek';
@@ -44,12 +46,16 @@ export const HomePage = ({ workspaceId }: Props) => {
   const long = useLongRunning({ facts });
   const merged = useMergedWeek();
   const longIds = useMemo(() => new Set<string>(long.map((row) => row.session.id)), [long]);
-  const ids = visibleWidgetsOf({
+  const connects = useHomeConnects({ workspaceId });
+  const visibleIds = visibleWidgetsOf({
     facts,
     layout: layoutIds,
     mergedCount: merged.rows.length,
     longRunningCount: long.length,
   });
+  const canFold = !isCustomizing && !facts.isLoading;
+  const heldIds = canFold ? visibleIds.filter((id) => connects.heldIds.includes(id)) : [];
+  const ids = visibleIds.filter((id) => !heldIds.includes(id));
   const isLongShown = ids.includes('longRunning');
   const isEmpty = !facts.isLoading && !facts.hasSessions;
   const { editing, hide, show } = useHomeEditing({ layout, ids, focusAfter });
@@ -70,7 +76,7 @@ export const HomePage = ({ workspaceId }: Props) => {
         {isCustomizing && tip !== null ? (
           <HomeTipBar tip={tip} isFailed={failedTipId === tip.id} onDismiss={dismiss} />
         ) : null}
-        {layout.isLoaded && ids.length === 0 ? (
+        {layout.isLoaded && visibleIds.length === 0 ? (
           <EmptyLine>Every card is hidden. Customize brings one back.</EmptyLine>
         ) : null}
         <HomeGrid
@@ -117,6 +123,12 @@ export const HomePage = ({ workspaceId }: Props) => {
             }
           }}
         />
+        {layout.isLoaded && heldIds.length > 0 ? (
+          <ConnectLine
+            canConnectCalendar={heldIds.includes('nextUp') && connects.isCalendarMissing}
+            canConnectTracker={heldIds.includes('tasksInbox')}
+          />
+        ) : null}
         {layout.isLoaded && (isCustomizing || layout.isSaveFailed) ? (
           <HiddenTray
             tray={layout.tray}

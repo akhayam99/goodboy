@@ -68,7 +68,7 @@ describe('the u34 t26 scenes', () => {
     expect(lane.querySelectorAll('article[data-select-id]')).toHaveLength(50);
     const archivedLane = screen.getByRole('group', { name: 'archive' });
     expect(archivedLane.querySelectorAll('article[data-select-id]')).toHaveLength(0);
-    fireEvent.click(within(archivedLane).getByRole('button', { name: 'Show all' }));
+    fireEvent.click(within(archivedLane).getByRole('button', { name: /^Archive \d+$/ }));
     expect(archivedLane.querySelectorAll('article[data-select-id]')).toHaveLength(50);
     expect(screen.getAllByRole('button', { name: /Show \d+ more/ })).toHaveLength(2);
     expect(useAppStore.getState().archivedSessions[WORKSPACE_ID]).toHaveLength(

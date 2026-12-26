@@ -59,7 +59,7 @@ describe('Button', () => {
     expect(classes).toContain('border-0');
   });
 
-  it('raises a secondary on its own fill and shadow, and drops the shadow when disabled', () => {
+  it('draws a secondary as one flat fill, with no shadow and an edge only More contrast paints', () => {
     render(
       <Button variant="secondary" size="sm">
         Copy branch
@@ -68,9 +68,8 @@ describe('Button', () => {
     const classes = screen.getByRole('button', { name: 'Copy branch' }).className.split(/\s+/);
 
     expect(classes).toContain('bg-button-secondary');
-    expect(classes).toContain('shadow-button-secondary');
-    expect(classes).toContain('border-border');
-    expect(classes).toContain('disabled:shadow-none');
+    expect(classes).toContain('border-button-edge');
+    expect(classes.filter((name) => /^(?:shadow|material)-/.test(name))).toEqual([]);
   });
 
   it('draws busy as a ring on its own edge, with no dot and no spinner', () => {

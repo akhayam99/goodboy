@@ -183,7 +183,7 @@ describe('a project row of the Overview', () => {
     });
     render(<Harness />);
 
-    expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
+    await screen.findByRole('button', { name: 'Edit details' }, WAIT);
     expect(screen.queryByRole('textbox', { name: /^Description of/ })).toBeNull();
   });
 });

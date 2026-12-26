@@ -1,7 +1,8 @@
 import type { LeadStopState } from '@goodboy/core/auto';
 import type { RunState } from '@goodboy/core/run-state';
-import type { AgentId, AutoTreeId, SessionId, TurnState } from '@goodboy/types';
+import type { AgentId, AutoTreeId, SessionId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { WorkFilter, WorkLead } from '../../store/slices/work/state';
+import { isRunAskingOf } from '../auto/isRunAskingOf';
 import { autoTreeWordOf } from '../auto/autoTreeWordOf';
 
 export type WorkRow = Readonly<{
@@ -30,25 +31,28 @@ export type WorkRows = Readonly<{
 
 type Params = {
   readonly leads: ReadonlyArray<WorkLead>;
-  readonly rootTurns: Readonly<Record<string, TurnState | undefined>>;
+  readonly runTurns: Readonly<Record<string, TurnState | undefined>>;
+  readonly questions: ReadonlyArray<OpenQuestion>;
   readonly endedAgentIds: ReadonlySet<AgentId>;
   readonly filter: WorkFilter;
 };
 
 type RowParams = {
   readonly lead: WorkLead;
-  readonly rootTurns: Params['rootTurns'];
+  readonly runTurns: Params['runTurns'];
+  readonly questions: Params['questions'];
   readonly endedAgentIds: Params['endedAgentIds'];
 };
 
 const RUNNING_DELEGATION_STATES: ReadonlySet<string> = new Set(['starting', 'running']);
 
-const workRowOf = ({ lead, rootTurns, endedAgentIds }: RowParams): WorkRow => {
+const workRowOf = ({ lead, runTurns, questions, endedAgentIds }: RowParams): WorkRow => {
   const { view } = lead;
   const word = autoTreeWordOf({
     view,
-    rootTurn: rootTurns[view.tree.rootAgentId] ?? null,
+    rootTurn: runTurns[view.tree.rootAgentId] ?? null,
     isEnded: endedAgentIds.has(view.tree.rootAgentId),
+    isRunAsking: isRunAskingOf({ view, turnOf: ({ agentId }) => runTurns[agentId], questions }),
   });
   const rootAsk = view.rootAsk?.trim() ?? '';
   return {
@@ -97,9 +101,15 @@ type CountParams = {
 const rowCountOf = ({ rows, filter }: CountParams): number =>
   rows.filter((row) => MATCHES[filter]({ row })).length;
 
-export const workRowsOf = ({ leads, rootTurns, endedAgentIds, filter }: Params): WorkRows => {
+export const workRowsOf = ({
+  leads,
+  runTurns,
+  questions,
+  endedAgentIds,
+  filter,
+}: Params): WorkRows => {
   const all = leads
-    .map((lead) => workRowOf({ lead, rootTurns, endedAgentIds }))
+    .map((lead) => workRowOf({ lead, runTurns, questions, endedAgentIds }))
     .sort((a, b) => {
       const byUpdate = b.updatedAt - a.updatedAt;
       return byUpdate !== 0 ? byUpdate : a.treeId.localeCompare(b.treeId);

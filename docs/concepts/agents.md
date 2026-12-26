@@ -26,9 +26,9 @@ A workflow starts one agent per step, next to any you added yourself.
 
 ## The queue
 
-Writing while a turn runs offers **Queue** (Enter), which waits for the turn to
-end, and **Send now** (⌘Enter), which stops the turn, keeps what it wrote and
-continues with your message. Queued messages sit above the composer, reading
+While a turn runs, Enter queues your message until the turn
+ends, and ⌘Enter sends it now, which stops the turn, keeps what it wrote and
+continues with your message. Queued messages sit at the end of the chat, reading
 **Waits for this turn** or **Sending now**, and can be edited, removed or sent
 now. The Lead shows its unread messages in the same list
 ([../auto.md](../auto.md) **One queue**).

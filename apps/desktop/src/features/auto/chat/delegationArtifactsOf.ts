@@ -1,14 +1,20 @@
+import { levelGateOf } from '@goodboy/core/auto';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import { dockPlanOf } from '../dockPlanOf';
 import { artifactLinksOf, type ArtifactLinkModel } from './artifactLinksOf';
-import { isAwaitingApproval } from './isAwaitingApproval';
 
 type Params = {
   readonly view: AutoTreeView;
   readonly delegationId: string;
 };
 
+type ViewParams = Pick<Params, 'view'>;
+
 const NONE: ReadonlyArray<ArtifactLinkModel> = [];
+
+const isPlanFreeOf = ({ view }: ViewParams): boolean =>
+  view.level !== undefined &&
+  levelGateOf({ level: view.level, decision: { kind: 'permission', action: 'approvePlan' } }) ===
+    'free';
 
 export const delegationArtifactsOf = ({
   view,
@@ -19,8 +25,8 @@ export const delegationArtifactsOf = ({
   if (latest === undefined || latest.artifacts.length === 0) {
     return NONE;
   }
-  const docked = view.hold == null ? (dockPlanOf({ view })?.row.artifact.artifactId ?? null) : null;
+  const isPlanLinked = isPlanFreeOf({ view });
   return artifactLinksOf({ view, artifacts: latest.artifacts }).filter(
-    (link) => !(isAwaitingApproval({ link }) && link.artifactId === docked),
+    (link) => link.kind !== 'plan' || isPlanLinked,
   );
 };

@@ -26,19 +26,19 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
 
 export const BUTTON_VARIANT_CLASSES = {
   primary:
-    'material-lens bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+    'bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
   secondary:
-    'material-lens bg-button-secondary text-foreground shadow-button-secondary hover:bg-hover border-border disabled:bg-fill disabled:text-disabled-foreground disabled:shadow-none',
+    'bg-button-secondary text-foreground hover:bg-hover border-button-edge disabled:bg-fill disabled:text-disabled-foreground',
   ghost:
-    'material-lens-quiet border-0 text-foreground hover:bg-hover disabled:bg-transparent disabled:text-disabled-foreground',
+    'border-0 text-foreground hover:bg-hover disabled:bg-transparent disabled:text-disabled-foreground',
   quiet:
-    'material-lens-quiet border-0 text-muted-foreground hover:bg-hover hover:text-foreground disabled:bg-transparent disabled:text-disabled-foreground',
+    'border-0 text-muted-foreground hover:bg-hover hover:text-foreground disabled:bg-transparent disabled:text-disabled-foreground',
   danger:
-    'material-lens bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+    'bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
   'ghost-danger':
     'border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   setting:
-    'material-lens-quiet font-normal text-foreground hover:border-border hover:bg-hover focus-visible:border-border disabled:text-disabled-foreground',
+    'font-normal text-foreground hover:border-border hover:bg-hover focus-visible:border-border disabled:text-disabled-foreground',
   fact: 'border-0 font-normal text-muted-foreground underline decoration-faint-foreground decoration-dotted underline-offset-4 hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground disabled:text-disabled-foreground disabled:no-underline',
 } as const satisfies Record<ButtonVariant, string>;
 
@@ -49,24 +49,24 @@ export const BUTTON_SIZE_CLASSES = {
 } as const satisfies Record<ButtonSize, string>;
 
 export const BUTTON_FLUSH_CLASS =
-  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md in-data-[material=glass]:before:rounded-full hover:bg-none hover:bg-transparent hover:before:bg-hover';
+  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-full hover:bg-none hover:bg-transparent hover:before:bg-hover';
 
 export const BUTTON_INTENT_CLASSES = {
   caution: {
     filled:
-      'material-lens bg-warning-solid text-on-warning hover:bg-warning-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+      'bg-warning-solid text-on-warning hover:bg-warning-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
     outline:
-      'material-lens material-tint bg-transparent text-warning border-warning-edge hover:bg-warning-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'bg-transparent text-warning border-warning-edge hover:bg-warning-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
     quiet:
-      'material-lens-quiet border-0 text-warning hover:bg-warning-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'border-0 text-warning hover:bg-warning-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   },
   destructive: {
     filled:
-      'material-lens bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+      'bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
     outline:
-      'material-lens material-tint bg-transparent text-danger border-danger-edge hover:bg-danger-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'bg-transparent text-danger border-danger-edge hover:bg-danger-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
     quiet:
-      'material-lens-quiet border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   },
 } as const satisfies Record<ToneIntent, Record<ToneLook, string>>;
 

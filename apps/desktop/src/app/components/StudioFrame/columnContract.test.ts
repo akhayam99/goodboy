@@ -191,7 +191,6 @@ const SPLIT_DETAIL_FILES: Readonly<Partial<Record<StudioKind, ReadonlyArray<stri
   chat: ['features/workspace-chat/components/ChatStudio.tsx'],
   inbox: ['features/inbox/components/InboxStudio/InboxStudioLayout.tsx'],
   mail: ['features/mail/components/MailPage/index.tsx'],
-  notifications: ['features/notifications/components/NotificationsStudio/index.tsx'],
   settings: ['features/settings/components/SettingsStudio/index.tsx'],
 };
 

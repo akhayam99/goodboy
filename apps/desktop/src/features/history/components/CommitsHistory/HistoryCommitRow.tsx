@@ -13,12 +13,13 @@ import {
 } from '../../historyRowMarks';
 import type { HistoryAbsorbed } from '../../../../store/slices/history/types';
 import { HistoryCommitMetadata } from './HistoryCommitMetadata';
+import { HistoryCommitTitle } from './HistoryCommitTitle';
 import { HistoryTakenInList } from './HistoryTakenInList';
 import { HistoryAbsorbedList } from './HistoryAbsorbedList';
 import { HistoryModeSwitch } from './HistoryModeSwitch';
 import { HistoryRowActions } from './HistoryRowActions';
 import { HistoryRowMarkList } from './HistoryRowMarkList';
-import { HistoryRowPills, type HistoryRowPillState } from './HistoryRowPills';
+import type { HistoryRowPillState } from './HistoryRowPills';
 import { HistoryRowPlanLine } from './HistoryRowPlanLine';
 import { historyRowLine, type HistoryRowView } from './historyRowLine';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
@@ -207,22 +208,13 @@ const HistoryCommitRowView = ({
               <span
                 className={cn('flex min-h-7 min-w-0 items-center gap-tight', isTall && 'flex-wrap')}
               >
-                <span
-                  className={cn('flex min-h-7 min-w-0 flex-1 items-center', isTall && 'basis-full')}
-                >
-                  <span
-                    className={cn(
-                      'min-w-0 flex-1 truncate text-ui',
-                      isRemoved
-                        ? 'text-faint-foreground line-through decoration-danger'
-                        : isFolded && view === 'now'
-                          ? 'text-muted-foreground'
-                          : 'text-foreground',
-                    )}
-                  >
-                    {title}
-                  </span>
-                </span>
+                <HistoryCommitTitle
+                  title={title}
+                  isRemoved={isRemoved}
+                  isQuiet={isFolded && view === 'now'}
+                  isTall={isTall}
+                  pills={pills}
+                />
                 <HistoryCommitMetadata
                   commit={commit}
                   configuredAuthor={configuredAuthor}
@@ -232,6 +224,7 @@ const HistoryCommitRowView = ({
                   shaClassName="font-mono"
                   canShowUnpushed={canShowUnpushed}
                   view={view}
+                  remote={pills.remote}
                 />
                 {mark === null ? null : (
                   <span className="flex shrink-0 items-center gap-1">
@@ -244,7 +237,6 @@ const HistoryCommitRowView = ({
                     />
                   </span>
                 )}
-                <HistoryRowPills {...pills} />
                 {isFolded && view === 'now' && isInteractive && mark?.into != null ? (
                   <HistoryModeSwitch
                     mode={mark.into.mode}

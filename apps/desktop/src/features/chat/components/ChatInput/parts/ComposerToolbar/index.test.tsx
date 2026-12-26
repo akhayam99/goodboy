@@ -67,7 +67,7 @@ describe('the footer of the chat box', () => {
           <AutoChatScene state="working" />
         </ToastProvider>,
       );
-      const toolbar = await toolbarOf({ placeholder: 'Message Lead' });
+      const toolbar = await toolbarOf({ placeholder: 'Message the Lead' });
 
       const labels = labelsOf(toolbar);
       const initiative = labels.findIndex((label) => label.startsWith('Initiative level'));

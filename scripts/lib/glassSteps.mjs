@@ -35,7 +35,7 @@ export const hideSettingsChrome = () =>
     fn: async () => {
       const style = document.createElement('style');
       style.textContent =
-        "aside[aria-label='Settings scopes'], header[aria-label='Settings'] { display: none !important; } .material-sheet { padding-top: 18px; }";
+        "aside[aria-label='Settings scopes'], header[aria-label='Settings'] { display: none !important; } [data-sheet] { padding-top: 18px; }";
       document.head.appendChild(style);
       await new Promise((resolve) => setTimeout(resolve, 900));
       return 1;
@@ -46,7 +46,7 @@ export const hideSettingsChrome = () =>
 export const sheetRegion = ({ indexes }) =>
   invoke({
     fn: (wanted) => {
-      const sheets = [...document.querySelectorAll('.material-sheet')];
+      const sheets = [...document.querySelectorAll('[data-sheet], [data-container="detail"], [data-pane-cell]')];
       const picked = wanted.map((index) => sheets.at(index)).filter((node) => node !== undefined);
       if (picked.length === 0) {
         return null;

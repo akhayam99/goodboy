@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AutoNextAction } from '../../../../../../features/auto/chat/AutoNextAction';
+import { LeadNextStep } from '../../../../../../features/auto/decisions/LeadNextStep';
 import { dockNextStepOf } from '../../../../../../features/auto/chat/dockNextStepOf';
 import { useAppStore } from '../../../../../../store';
 import { AUTO_SESSION } from '../../u24/autoSceneSeed';
@@ -26,7 +26,8 @@ export const NextStepScene = () => {
   return (
     <div data-shot style={{ width: FRAME_WIDTH }} className="bg-background text-foreground">
       <div className="p-6">
-        <AutoNextAction
+        <LeadNextStep
+          id="next"
           sessionId={AUTO_SESSION.id}
           rootAgentId={view.tree.rootAgentId}
           action={nextStep}

@@ -10,7 +10,7 @@ import type { SessionFact, SessionFields, SessionLine } from '../contract/projec
 import { agentMarkOf } from './agentMarkOf';
 import { ARTIFACT_LIMIT, artifactRowsOf } from './artifactRowsOf';
 import { agentRoleOf } from './agentRoleOf';
-import { agentStateOf } from './agentStateOf';
+import { scopeAgentStateOf } from './scopeAgentStateOf';
 import { isLeadAgentOf } from './isLeadAgentOf';
 import { needsYouFieldsOf } from './needsYouFieldsOf';
 import { nextLinesOf } from './nextLinesOf';
@@ -43,12 +43,7 @@ type LineParams = {
 };
 
 const lineOf = ({ scope, sessionId, agent }: LineParams): SessionLine => {
-  const state = agentStateOf({
-    agent,
-    turn: scope.turnStates[agent.id],
-    view: scope.trees[sessionId]?.find((tree) => tree.tree.rootAgentId === agent.id),
-    isEnded: scope.endedAgentIds?.includes(agent.id) === true,
-  });
+  const { state } = scopeAgentStateOf({ scope, sessionId, agent });
   const isLead = isLeadAgentOf({ scope, sessionId, agent });
   const summary = stripControlMarkers(agent.outputSummary ?? '');
   return {
@@ -70,12 +65,7 @@ type OpenParams = {
 };
 
 const isOpenAgent = ({ scope, sessionId, agent }: OpenParams): boolean => {
-  const state = agentStateOf({
-    agent,
-    turn: scope.turnStates[agent.id],
-    view: scope.trees[sessionId]?.find((tree) => tree.tree.rootAgentId === agent.id),
-    isEnded: scope.endedAgentIds?.includes(agent.id) === true,
-  });
+  const { state } = scopeAgentStateOf({ scope, sessionId, agent });
   return state === 'running' || state === 'waiting';
 };
 

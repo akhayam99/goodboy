@@ -30,7 +30,7 @@ describe('AppShell', () => {
     expect(container.querySelectorAll('.bg-backdrop')).toHaveLength(1);
     expect(screen.getByText('places').closest('aside')?.className).not.toMatch(/\bbg-/);
     const page = screen.getByText('main').closest('[data-container="page"]');
-    expect(page?.className).toContain('bg-sheet');
+    expect(page?.className).toContain('bg-background');
     expect(page?.className).not.toContain('bg-backdrop');
   });
 

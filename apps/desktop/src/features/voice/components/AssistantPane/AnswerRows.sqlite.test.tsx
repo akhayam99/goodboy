@@ -230,7 +230,7 @@ describe('a question of a plan', () => {
     }
     expect(message.closest('[data-testid="ask-thread"]')).not.toBeNull();
     within(message).getByText('Which session?');
-    expect(within(message).getAllByRole('option')).toHaveLength(2);
+    expect(within(message).getAllByRole('option')).toHaveLength(3);
 
     fireEvent.click(within(message).getAllByRole('option')[1] ?? message);
 

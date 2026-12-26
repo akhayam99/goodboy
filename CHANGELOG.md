@@ -12,6 +12,37 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.67.1
+
+This release makes Goodboy calmer: questions wait in the chat where they came up, and the Board and the session page say one thing once.
+
+### New
+
+#### Ask Goodboy six more things
+<!-- gb area=app pr=2957 -->
+
+Ask what a pull request says, which workflows you have, how much of your limit is left or how much disk space Goodboy uses. Say "create the pull request as a draft", or give a project a new description. When you hold the key and your goal is clear, the Lead starts at once. Merge, push and delete still ask.
+
+### Improved
+
+#### Answer in the chat of a run
+<!-- gb area=agents image=run-chat pr=2957 -->
+
+A plan, a question, a permission or a push is now a card in the chat, at the point where it came up. For most of them a number and Enter are enough; a push wants a click. When it is out of view, one line above the message box says what waits and takes you there. Each agent is two lines: who works, and what is new.
+
+#### A calmer look
+<!-- gb area=app image=board pr=2957 -->
+
+Buttons and rows are plain, and one light mark says where you are. The Board has four lanes with titles you can read in full. The session page has one block for what needs you, and plain rows for the rest. Theme and glass are in Settings, under Look and alerts.
+
+### Fixed
+- Fixed an answer in Italian that was read by the English voice. <!-- gb area=app pr=2957 -->
+- Fixed a spoken question that blocked every other command until you picked an answer: say "none of these". <!-- gb area=app pr=2957 -->
+- Fixed a branch that kept saying it could not be read after a late answer from GitHub. <!-- gb area=review pr=2957 -->
+- Fixed a run that said Running while it waited for you. <!-- gb area=agents pr=2957 -->
+- Fixed a menu opened from the keyboard, where the arrows moved the row behind it. <!-- gb area=app pr=2957 -->
+- Fixed old worktrees that Storage offered to remove twice. <!-- gb area=storage pr=2957 -->
+
 ## Goodboy v0.67.0
 
 This release adds Mail: a page that shows the mail that needs you, apart from the rest, with the next step ready.

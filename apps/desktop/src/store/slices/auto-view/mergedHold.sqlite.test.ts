@@ -79,15 +79,15 @@ describe('the message held for a merged branch', () => {
     const { world } = await heldWorld();
     const view = await viewOf(world);
 
-    const word = autoTreeWordOf({ view, rootTurn: null, isEnded: false });
+    const word = autoTreeWordOf({ view, rootTurn: null, isEnded: false, isRunAsking: false });
 
     expect(word.lead).toEqual({ stop: 'waitsForYou', reason: 'ask' });
     expect(word.state).toBe('asking');
     expect(word.run).toBe('needsYou');
     expect(leadAsksOf({ view }).map((ask) => ask.kind)).toEqual(['branch_ended']);
-    expect(autoGlanceOf({ view, rootTurn: null, isEnded: false }).sentence).toBe(
-      MERGED_HOLD_WORDS.merged,
-    );
+    expect(
+      autoGlanceOf({ view, rootTurn: null, isEnded: false, isRunAsking: false }).sentence,
+    ).toBe(MERGED_HOLD_WORDS.merged);
   });
 
   it('reads as Done again once the message went to the Lead', async () => {
@@ -97,8 +97,8 @@ describe('the message held for a merged branch', () => {
     const view = await viewOf(world);
 
     expect(leadAsksOf({ view })).toEqual([]);
-    expect(autoTreeWordOf({ view, rootTurn: null, isEnded: false }).lead.stop).not.toBe(
-      'waitsForYou',
-    );
+    expect(
+      autoTreeWordOf({ view, rootTurn: null, isEnded: false, isRunAsking: false }).lead.stop,
+    ).not.toBe('waitsForYou');
   });
 });

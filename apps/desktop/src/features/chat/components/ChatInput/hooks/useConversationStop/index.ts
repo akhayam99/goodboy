@@ -4,14 +4,14 @@ import type { ConversationStop } from '../../../../../../shared/types/conversati
 import { useAppStore } from '../../../../../../store';
 import { useConversationAsks } from '../../../../../../store/hooks/useConversationAsks';
 import { useStoppedAnswer } from '../../../../../../store/hooks/useStoppedAnswer';
-import type { ConversationDockSlots } from '../../../ConversationDock/conversationDockSlots';
-import { conversationStopOf } from '../../../ConversationDock/conversationStopOf';
+import type { ConversationTailSlots } from '../../../ConversationTail/conversationTailSlots';
+import { conversationStopOf } from '../../../ConversationTail/conversationStopOf';
 import { useEscapeStop } from '../useEscapeStop';
 
 type Params = {
   readonly sessionId: SessionId;
   readonly agentId: AgentId | null;
-  readonly dock: ConversationDockSlots | undefined;
+  readonly dock: ConversationTailSlots | undefined;
   readonly isRunning: boolean;
 };
 

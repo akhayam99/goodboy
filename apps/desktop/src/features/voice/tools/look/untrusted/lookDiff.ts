@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { selectDisplayedMount } from '../../../../../store/slices/project-mounts/selectors';
 import type { AppStore } from '../../../../../store/store';
+import { diffKeyOf } from './diffKeyOf';
 import { notAvailableOf } from './notAvailableOf';
 import { untrustedCache } from './untrustedCache';
 import type { UntrustedRead } from './untrustedRead';
@@ -24,7 +25,7 @@ export const lookDiff = ({ state, sessionId, file, now }: Params): UntrustedRead
     return notAvailableOf({ source: SOURCE, reason: 'That session has no folder with changes.' });
   }
   const wanted = file?.trim() ?? '';
-  const key = `diff:${sessionId}:${wanted.toLowerCase()}`;
+  const key = diffKeyOf({ sessionId, file });
   const cached = untrustedCache.get({ key, stamp: mount.worktreePath, now });
   if (cached !== null) {
     return cached;

@@ -23,8 +23,9 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import type { ActionCardActions } from '../../../central/next/useActionCardActions';
-import type { PointerHold } from '../../../../../shared/hooks/usePointerHold';
+import { IDLE_HOLD } from '../../../testing/idleHold';
 import { NeedsYouSection } from '../NeedsYouSection';
+import { needsYouItemsOf } from '../needsYouItemsOf';
 import { useSessionPermissionAsk } from '../useSessionPermissionAsk';
 
 const session = aSession();
@@ -66,25 +67,20 @@ const actionsFor: ActionCardActions['actionsFor'] = () => ({
   foldedTarget: null,
 });
 
-const IDLE_HOLD: PointerHold = {
-  isHeld: false,
-  handlers: {
-    ref: () => undefined,
-    onPointerEnter: () => undefined,
-    onPointerLeave: () => undefined,
-    onPointerDown: () => undefined,
-  },
-};
-
 const Probe = () => {
   const permission = useSessionPermissionAsk({ sessionId: SESSION_ID, isEnabled: true });
   return (
     <NeedsYouSection
       sessionId={SESSION_ID}
-      slots={[]}
-      questions={[]}
-      permission={permission}
-      browserAsk={null}
+      slots={needsYouItemsOf({
+        moves: [],
+        questions: [],
+        permission,
+        leadWaits: [],
+        browserAsk: null,
+      }).map((item) => ({ item, isGone: false }))}
+      mode="free"
+      noteById={new Map()}
       actionsFor={actionsFor}
       kickerById={new Map()}
       isMovePrimary

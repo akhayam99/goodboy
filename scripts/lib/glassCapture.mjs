@@ -14,7 +14,7 @@ const AFTER_LOAD = `
   root.style.setProperty('--titlebar-inset', '72px');
   root.setAttribute('data-vibrancy', '');
   const style = document.createElement('style');
-  style.textContent = "html, html[data-material='glass'], body, #root { background: transparent !important; } html[data-material='glass'] { --material-canvas: color-mix(in oklab, var(--color-chrome) 38%, transparent) !important; --material-sheet-fill: color-mix(in oklab, var(--color-background) 84%, transparent) !important; }";
+  style.textContent = "html, html[data-material='glass'], body, #root { background: transparent !important; }";
   document.head.appendChild(style);
   for (const wrapper of document.querySelectorAll('#root .bg-background')) {
     const box = wrapper.getBoundingClientRect();

@@ -2,15 +2,11 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ConversationStop } from '../../../../../shared/types/conversationStop';
 import { SendControl } from './SendControl';
-
-const { platform } = vi.hoisted(() => ({ platform: { current: 'darwin' as 'darwin' | 'linux' } }));
-
-vi.mock('../../../../../shared/platform', () => ({ currentPlatform: () => platform.current }));
 
 afterEach(() => {
   cleanup();
-  platform.current = 'darwin';
 });
 
 const base = {
@@ -18,8 +14,17 @@ const base = {
   isRunning: false,
   canSend: true,
   onSend: vi.fn(),
-  onSendNow: vi.fn(),
+  stop: null,
+  isStopArmed: false,
 };
+
+const stopOf = (over: Partial<ConversationStop>): ConversationStop => ({
+  label: 'Stop run',
+  phase: 'idle',
+  sentence: '',
+  stop: vi.fn(),
+  ...over,
+});
 
 describe('SendControl', () => {
   it('holds its slot, with no Send and no Stop, until the turn is read', () => {
@@ -28,17 +33,42 @@ describe('SendControl', () => {
     expect(container.querySelectorAll('button')).toHaveLength(0);
   });
 
-  it('shows no send control while a turn runs and the box is empty', () => {
-    const { container } = render(<SendControl {...base} isRunning canSend={false} />);
-    expect(container.querySelectorAll('button')).toHaveLength(0);
+  it('is Stop while the run is live and the box is empty, and Send as soon as there is text', () => {
+    const stop = stopOf({});
+    const { rerender } = render(<SendControl {...base} isRunning canSend={false} stop={stop} />);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop run' }));
+    expect(stop.stop).toHaveBeenCalledOnce();
+
+    const onSend = vi.fn();
+    rerender(<SendControl {...base} isRunning stop={stop} onSend={onSend} />);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSend).toHaveBeenCalledOnce();
+    expect(stop.stop).toHaveBeenCalledOnce();
   });
 
-  it('sends now with a draft while the turn runs', () => {
-    const onSendNow = vi.fn();
-    render(<SendControl {...base} isRunning onSendNow={onSendNow} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Send now/ }));
-    expect(onSendNow).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: /^Queue/ })).toBeTruthy();
+  it('reads Stopping, then Force stop once the exit takes too long, in the same place', () => {
+    const { rerender } = render(
+      <SendControl {...base} canSend={false} stop={stopOf({ phase: 'stopping' })} />,
+    );
+    expect(screen.getByRole('button', { name: 'Stopping' }).getAttribute('aria-busy')).toBe('true');
+    const stalled = stopOf({ phase: 'stalled' });
+    rerender(<SendControl {...base} canSend={false} stop={stalled} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Force stop' }));
+    expect(stalled.stop).toHaveBeenCalledOnce();
+  });
+
+  it('says Esc again to stop only while the first Esc is armed', () => {
+    const { rerender } = render(<SendControl {...base} canSend={false} stop={stopOf({})} />);
+    expect(screen.queryByText('Esc again to stop')).toBeNull();
+    rerender(<SendControl {...base} canSend={false} stop={stopOf({})} isStopArmed />);
+    screen.getByText('Esc again to stop');
+  });
+
+  it('names what a message does while a permission waits', () => {
+    render(<SendControl {...base} isDenying />);
+    screen.getByRole('button', { name: 'Send and deny' });
   });
 
   it('sends on click while idle with a draft', () => {
@@ -51,25 +81,5 @@ describe('SendControl', () => {
   it('disables send when there is nothing to send', () => {
     render(<SendControl {...base} canSend={false} />);
     expect(screen.getByRole('button', { name: 'Send' }).hasAttribute('disabled')).toBe(true);
-  });
-
-  it('labels the delivery keys with the platform glyphs', () => {
-    render(<SendControl {...base} isRunning />);
-    expect(screen.getByRole('button', { name: /^Queue/ }).textContent).toContain('↵');
-    expect(screen.getByRole('button', { name: /^Send now/ }).textContent).toContain('⌘↵');
-    cleanup();
-    platform.current = 'linux';
-    render(<SendControl {...base} isRunning />);
-    expect(screen.getByRole('button', { name: /^Queue/ }).textContent).toContain('Enter');
-    expect(screen.getByRole('button', { name: /^Send now/ }).textContent).toContain('Ctrl+Enter');
-  });
-
-  it('makes Queue the primary and Send now the quiet button, in that order', () => {
-    render(<SendControl {...base} isRunning />);
-    const queue = screen.getByRole('button', { name: /^Queue/ });
-    const sendNow = screen.getByRole('button', { name: /^Send now/ });
-    expect(queue.getAttribute('data-variant')).toBe('primary');
-    expect(sendNow.getAttribute('data-variant')).toBe('quiet');
-    expect(sendNow.compareDocumentPosition(queue) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

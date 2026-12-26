@@ -25,7 +25,8 @@ import { U25_C07_AUTO_SCENES } from './c07-auto';
 import type { StoryStore } from '../../../../../store/storyHarness';
 
 const WAIT = { timeout: 15_000 };
-const APPROVE = 'Approve and start Build';
+const APPROVE = 'Approve and build';
+const FAILED = 'Plan 2 failed. Try again?';
 
 let store: StoryStore;
 
@@ -58,57 +59,40 @@ const mount = ({ id }: MountParams): void => {
   );
 };
 
-type DockParams = {
-  readonly state: string;
-};
-
-const dockOf = async ({ state }: DockParams): Promise<HTMLElement> => {
-  const found = await screen.findByText(
-    (_, element) => element?.getAttribute('data-dock-plan') === state,
-    undefined,
-    WAIT,
-  );
-  return found;
-};
-
-describe('the plan dock follows what happens to the plan', () => {
-  it('says plan v1 is updating to v2 while a new Planner runs, with no Approve for the old plan', async () => {
+describe('the plan in the chat follows what happens to it', () => {
+  it('puts plan 1 on hold while a new Planner runs, with no Approve for the old plan', async () => {
     mount({ id: 'c07-auto-plan-replanning' });
 
-    const dock = within(await dockOf({ state: 'updating' }));
-    dock.getByText('Updating plan v1 to v2');
-    dock.getByText('Planner running');
-    expect(dock.queryByRole('button', { name: APPROVE })).toBeNull();
-    expect(dock.getByRole('button', { name: 'Ask for changes' }).hasAttribute('disabled')).toBe(
-      true,
+    await screen.findByText(/The Planner works on plan 2/, undefined, WAIT);
+    expect(document.querySelector('[data-decision-line^="plan:"]')?.textContent).toContain(
+      'Plan 1 is on hold. The Planner works on plan 2',
     );
-    expect(screen.queryByText('Plan v1 needs approval')).toBeNull();
-    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message Lead');
+    expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
+    expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe('Message the Lead');
   });
 
-  it('says plan v2 failed with the reason, Retry and Keep plan v1', async () => {
+  it('says plan 2 failed with the reason, Retry and Keep plan 1', async () => {
     mount({ id: 'c07-auto-plan-failed' });
 
-    const dock = within(await dockOf({ state: 'failed' }));
-    dock.getByText('Plan v2 failed');
-    dock.getByText('Its new version lost the structure of the plan.');
-    expect(dock.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Open plan',
-      'Keep plan v1',
-      'Retry plan v2',
+    const card = within(await screen.findByRole('group', { name: FAILED }, WAIT));
+    card.getByText('Its new version lost the structure of the plan.');
+    expect(card.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      expect.stringContaining('Retry plan 2'),
+      'Keep plan 1',
+      'Read the plan',
     ]);
     expect(screen.queryByRole('button', { name: APPROVE })).toBeNull();
   });
 
-  it('Retry plan v2 continues the Planner that failed', async () => {
+  it('Retry plan 2 continues the Planner that failed', async () => {
     mount({ id: 'c07-auto-plan-failed' });
-    const dock = within(await dockOf({ state: 'failed' }));
+    const card = within(await screen.findByRole('group', { name: FAILED }, WAIT));
     const continueStoppedAgent = vi.fn(async () => undefined);
     act(() => {
       store.setState({ continueStoppedAgent });
     });
 
-    fireEvent.click(dock.getByRole('button', { name: 'Retry plan v2' }));
+    fireEvent.click(card.getByRole('button', { name: 'Retry plan 2' }));
 
     await waitFor(() =>
       expect(continueStoppedAgent).toHaveBeenCalledWith({
@@ -121,11 +105,10 @@ describe('the plan dock follows what happens to the plan', () => {
   it('asks for plan v2 once it is written, and marks v1 superseded in every window', async () => {
     mount({ id: 'c07-auto-plan-v2' });
 
-    const dock = within(await dockOf({ state: 'needs_approval' }));
-    dock.getByText('Plan v2 needs approval');
-    expect(dock.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(false);
+    const card = within(await screen.findByRole('group', { name: 'Approve plan 2?' }, WAIT));
+    expect(card.getByRole('button', { name: APPROVE }).hasAttribute('disabled')).toBe(false);
     expect(screen.getByRole('textbox').getAttribute('placeholder')).toBe(
-      'Message Lead, or describe changes to plan v2',
+      'Message the Lead, or say what to change',
     );
 
     const view = store.getState().autoTreeViews[AUTO_SESSION.id]?.[0];

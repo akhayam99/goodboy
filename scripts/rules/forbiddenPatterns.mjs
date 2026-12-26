@@ -21,7 +21,7 @@ export const BASELINE_FILES = {
 };
 
 const IGNORED_SEGMENTS = new Set(['node_modules', 'dist', 'target', 'gen']);
-const TEST_SEGMENTS = new Set(['__tests__', 'testing']);
+const TEST_SEGMENTS = new Set(['__tests__', 'testing', 'e2e']);
 const TEST_NAME = /\.test\.(?:ts|tsx|mjs)$/;
 const PACKAGE_SOURCE = /^packages[/]([^/]+)[/]src[/]/;
 const CONFIG_EXTENSIONS = new Set(['.yml', '.yaml', '.toml']);
@@ -35,7 +35,7 @@ const areaOf = ({ path }) => {
   ) {
     return 'tauri';
   }
-  if (path.startsWith('apps/desktop/src/')) {
+  if (/^apps[/]desktop[/](?:src|e2e)[/]/.test(path)) {
     return 'desktop';
   }
   if (path.startsWith('website/src/')) {
@@ -128,7 +128,7 @@ export const collectSources = () => {
     join(REPO_ROOT, 'packages', name, 'src'),
   );
   const directories = [
-    join(REPO_ROOT, 'apps', 'desktop', 'src'),
+    ...['src', 'e2e'].map((name) => join(REPO_ROOT, 'apps', 'desktop', name)),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'src'),
     join(REPO_ROOT, 'apps', 'desktop', 'src-tauri', 'examples'),
     join(REPO_ROOT, 'website', 'src'),

@@ -67,9 +67,9 @@ export const MANAGE_SESSIONS_GUIDE = {
       items: [
         {
           id: 'board-lanes',
-          title: 'A board with five lanes',
+          title: 'A board with four lanes',
           paragraphs: [
-            "Sessions sit in Open, Running, In review, Done and Archive, grouped by what they're doing and not by agent. Claude Code, Codex and Cursor sessions share the same lanes.",
+            "Sessions sit in Open, Running, In review and Done, with the archive under Done, grouped by what they're doing and not by agent. Claude Code, Codex and Cursor sessions share the same lanes.",
           ],
           links: [{ label: 'Stage board', href: `${SITE.doc('board')}#stage-board` }],
         },
@@ -77,7 +77,7 @@ export const MANAGE_SESSIONS_GUIDE = {
           id: 'needs-you',
           title: 'Sessions that wait come first',
           paragraphs: [
-            'A session that needs you shows at the top of Running with a yellow line, oldest first, with the question and how long it has waited. ⌥⌘↓ jumps to the next one, and while Goodboy is in the background the app icon counts them.',
+            'A session that needs you shows at the top of Running with a yellow dot, oldest first, with the question and how long it has waited. ⌥⌘↓ jumps to the next one, and while Goodboy is in the background the app icon counts them.',
           ],
           links: [
             { label: 'Needs you', href: `${SITE.doc('board')}#needs-you` },

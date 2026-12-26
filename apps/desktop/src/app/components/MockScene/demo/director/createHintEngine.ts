@@ -29,6 +29,7 @@ type SetTrackParams = {
   readonly chapterId: string;
   readonly settledIds: ReadonlyArray<string>;
   readonly isGuarding?: boolean;
+  readonly isFocusing?: boolean;
 };
 
 export type HintEngine = {
@@ -66,6 +67,11 @@ type StateParams = {
   readonly state: AppStore;
 };
 
+type FocusParams = {
+  readonly hintId: string;
+  readonly element: Element;
+};
+
 type ElementParams = {
   readonly element: Element | null;
   readonly isRecovering: boolean;
@@ -100,6 +106,20 @@ const isTextField = ({ element }: FieldParams): boolean => element.matches(TEXT_
 
 const isOnControl = ({ target }: ControlParams): boolean =>
   target instanceof Element && target.closest(CONTROL) !== null;
+
+const isEnterElsewhere = ({ event }: GuardParams): boolean =>
+  event instanceof KeyboardEvent &&
+  event.key === 'Enter' &&
+  event.target instanceof Node &&
+  !isOnControl({ target: event.target });
+
+const isTyping = ({ event }: GuardParams): boolean =>
+  event instanceof KeyboardEvent &&
+  event.target instanceof Element &&
+  isTextField({ element: event.target }) &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete');
 
 type MovingParams = {
   readonly root: Document;
@@ -236,6 +256,8 @@ export const createHintEngine = ({
   let pending: number | null = null;
   let isDisposed = false;
   let isGuarding = false;
+  let isFocusing = false;
+  let hasActedSinceShown = false;
   let dwellUntil = 0;
   let dwellStart = 0;
   let dwellTimer: number | null = null;
@@ -341,6 +363,28 @@ export const createHintEngine = ({
     return undefined;
   };
 
+  const workingIndexOf = ({ hint, state }: ProbeParams): number | null => {
+    if (!clicked.has(hint.id)) {
+      return null;
+    }
+    const probe = probeOf({ hint, state });
+    const held = (hint.working ?? []).flatMap((line, index) => (line.when(probe) ? [index] : []));
+    return held.at(-1) ?? null;
+  };
+
+  const focusControl = ({ hintId, element }: FocusParams): void => {
+    if (!isFocusing || hasActedSinceShown || clicked.has(hintId)) {
+      return;
+    }
+    const control = element.matches(CONTROL) ? element : element.querySelector(CONTROL);
+    if (!(control instanceof HTMLElement)) {
+      return;
+    }
+    if (root.activeElement !== control) {
+      control.focus({ preventScroll: true });
+    }
+  };
+
   const startDwell = ({ hint }: DwellParams): void => {
     dwellStart = Date.now();
     dwellUntil = dwellStart + dwellOf({ hint });
@@ -441,6 +485,8 @@ export const createHintEngine = ({
       stableFrames = 0;
       arrivingId = null;
     }
+    const active = activeOf();
+    const workingIndex = active === undefined ? null : workingIndexOf({ hint: active, state });
     const signature = JSON.stringify({
       hintId,
       rect,
@@ -448,9 +494,12 @@ export const createHintEngine = ({
       isClicked,
       isPressed,
       isRecovering,
-      isChaining,
+      workingIndex,
     });
     if (signature === lastSignature) {
+      if (hintId !== null && element !== null && rect !== null && !isRecovering) {
+        focusControl({ hintId, element });
+      }
       return;
     }
     const isArriving =
@@ -476,6 +525,9 @@ export const createHintEngine = ({
     candidate = '';
     stableFrames = 0;
     arrivingId = null;
+    if (shownId !== hintId) {
+      hasActedSinceShown = false;
+    }
     shownId = hintId;
     isShownPlaced = rect !== null;
     isShownRecovering = isRecovering;
@@ -490,9 +542,10 @@ export const createHintEngine = ({
         isClicked,
         isPressed,
         isRecovering,
-        isChaining,
+        workingIndex,
       },
     });
+    schedule();
   };
 
   const schedule = (): void => {
@@ -531,6 +584,22 @@ export const createHintEngine = ({
       return;
     }
     const { target } = event;
+    if (isEnterElsewhere({ event }) && active.isEnterPress === true && own !== null) {
+      clicked.add(active.id);
+      clickedElements.set(active.id, own);
+      schedule();
+      return;
+    }
+    if (
+      isTyping({ event }) &&
+      target instanceof Element &&
+      active.isBlocked?.({ target }) === true
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      onReport({ report: { ...envelope(), type: 'blocked', hintId: active.id } });
+      return;
+    }
     const isActivation =
       event.type === 'click' ||
       (event instanceof KeyboardEvent && (event.key === 'Enter' || event.key === ' '));
@@ -570,6 +639,16 @@ export const createHintEngine = ({
     });
   }
 
+  for (const type of ['pointerdown', 'keydown'] as const) {
+    view.addEventListener(
+      type,
+      (event) => {
+        hasActedSinceShown = hasActedSinceShown || event.isTrusted;
+      },
+      { capture: true, signal: clickListener.signal },
+    );
+  }
+
   const unsubscribe = store.subscribe(schedule);
   const mutations = new MutationObserver(schedule);
   mutations.observe(root.documentElement, { subtree: true, childList: true, attributes: true });
@@ -603,12 +682,18 @@ export const createHintEngine = ({
   );
 
   return {
-    setTrack: ({ chapterId: track, settledIds, isGuarding: isGuardOn = false }) => {
+    setTrack: ({
+      chapterId: track,
+      settledIds,
+      isGuarding: isGuardOn = false,
+      isFocusing: isFocusOn = false,
+    }) => {
       if (trackedId !== track) {
         scrolled.clear();
       }
       trackedId = track;
       isGuarding = isGuardOn;
+      isFocusing = isFocusOn;
       hints = hintsOf({ chapterId: track });
       settled = new Set(settledIds);
       lastSignature = '';
@@ -636,6 +721,7 @@ export const createHintEngine = ({
       clickedElements.clear();
       spent.clear();
       chained.clear();
+      hasActedSinceShown = false;
       if (chainTimer !== null) {
         view.clearTimeout(chainTimer);
         chainTimer = null;

@@ -1,5 +1,6 @@
 export const TYPE_ROLES = [
   'display',
+  'page',
   'title',
   'heading',
   'prose',

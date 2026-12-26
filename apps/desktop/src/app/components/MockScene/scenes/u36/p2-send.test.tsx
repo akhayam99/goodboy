@@ -74,7 +74,7 @@ describe('the durable send scenes', () => {
   it('shows a refused message as Not delivered with Retry', async () => {
     const { row, status } = await mount({ name: 'u36-p2-send-held' });
 
-    expect(status).toBe('Not delivered');
+    expect(status).toMatch(/^Not delivered\. /);
     expect(row.getAttribute('data-status')).toBe('notDelivered');
     expect(within(row).getByRole('button', { name: 'Retry' }).hasAttribute('disabled')).toBe(false);
   });
