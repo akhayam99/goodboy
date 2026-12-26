@@ -188,7 +188,7 @@ prompt sends.
 
 - A row shows two lines of text and who settled it (`Implementer, 1h ago`). `New` or
   `Changed` (`decisionMarkOf`) marks a row changed since you last read
-  (`selectContextBaseline`). Eight rows show; the rest open under a button.
+  (`selectContextBaseline`). Twelve rows show; the rest open under a button.
 - Clicking a row opens it with its reason, its number, its earlier wording and **Edit**
   (a reword of yours), **Versions** and **Withdraw**.
 - **Withdraw** acts at once, no confirm; the row stays struck through with a per-row

@@ -27,8 +27,10 @@ import {
   updateAgentDomains,
   upsertContextSlot,
 } from '@goodboy/db';
+import { personLanguageOf } from './summarizerQueue/personLanguageOf';
 import { recordStanding } from './summarizerQueue/recordStanding';
 import { slotChangesOf } from './summarizerQueue/slotChangesOf';
+import { summarizerRoundOf } from './summarizerQueue/summarizerRoundOf';
 import type {
   AgentId,
   ContextSlot,
@@ -435,6 +437,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
       slots: prevSlots,
       leadSource: entry.leadSource,
     });
+    const personLanguage = await personLanguageOf({ get, sessionId });
     const chain = await runHelperTask({
       set,
       get,
@@ -455,6 +458,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             turnOutput,
             mode: isConsolidation ? 'consolidate' : 'turn',
             ...lead.input,
+            personLanguage,
           });
         } catch (err) {
           if (import.meta.env.DEV) {
@@ -646,22 +650,13 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
       },
       summarizerRounds: {
         ...state.summarizerRounds,
-        [sessionId]: {
+        [sessionId]: summarizerRoundOf({
+          turnCount: isConsolidation ? null : (entry.turnCount ?? 1),
+          model: usedModel,
+          result,
+          changedSlots,
           finishedAt: now(),
-          mode: isConsolidation ? 'consolidate' : 'turn',
-          turns: isConsolidation ? 0 : (entry.turnCount ?? 1),
-          provider: usedModel.providerId,
-          model: result.model,
-          effort: usedModel.effort ?? null,
-          inputTokens: result.usage.inputTokens,
-          outputTokens: result.usage.outputTokens,
-          costUsd: result.usage.estimatedCostUsd,
-          changed: {
-            goal: changedSlots.has('goal'),
-            decisions: result.delta.decisionOps.length,
-            summary: changedSlots.has('last_output_summary'),
-          },
-        },
+        }),
       },
       providerSpendBreakdown: buildProviderSpendBreakdown(providerSummaries),
       providerBudgetStatus,

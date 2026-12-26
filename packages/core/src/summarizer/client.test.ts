@@ -93,6 +93,28 @@ describe('the sentence for the person', () => {
     },
   );
 
+  it.each([
+    { mode: 'turn', personLanguage: 'Italian', named: 'Italian' },
+    { mode: 'consolidate', personLanguage: 'Italian', named: 'Italian' },
+    { mode: 'turn', personLanguage: null, named: 'English' },
+  ] as const)(
+    'names $named for the line alone in a $mode pass',
+    async ({ mode, personLanguage, named }) => {
+      const invokeFn = vi
+        .fn()
+        .mockResolvedValue({ stdout: '{"upserts":[]}', stderr: '', exitCode: 0 });
+      await new Summarizer({ providerId: 'cursor', invokeFn }).summarize({
+        prevSlots: [],
+        turnInput: 'q',
+        turnOutput: 'a',
+        mode,
+        personLanguage,
+      });
+
+      expect(JSON.stringify(invokeFn.mock.calls)).toContain(`in ${named}, every word of it.`);
+    },
+  );
+
   it('is asked for in every pass, a Lead one included', () => {
     expect(SUMMARIZER_SYSTEM_PROMPT).toContain('at most 90 characters together');
   });

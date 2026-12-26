@@ -35,7 +35,7 @@
   "apps/desktop/src/shared/components/RoutingPicker/RoutingPickerBody.tsx": 430,
   "apps/desktop/src/shared/keyboard/registry.ts": 640,
   "apps/desktop/src/store/slices/artifacts/artifactScoutRun.ts": 852,
-  "apps/desktop/src/store/slices/turn/turnHelpers.ts": 1044,
+  "apps/desktop/src/store/slices/turn/turnHelpers.ts": 1039,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 659,
   "packages/core/src/artifacts/wireframe/validateWireframeDocument.ts": 1928,
   "packages/core/src/context/marker-parsing.ts": 1127,

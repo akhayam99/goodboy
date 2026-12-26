@@ -281,13 +281,33 @@ describe('the Context page', () => {
     );
     const count = Number(/\d+/.exec(note.textContent ?? '')?.[0]);
     expect(count).toBeGreaterThan(0);
-    expect(document.querySelectorAll('[data-decision]')).toHaveLength(8);
+    expect(document.querySelectorAll('[data-decision]')).toHaveLength(12);
 
-    fireEvent.click(decisions.getByRole('button', { name: '32 more' }));
+    fireEvent.click(decisions.getByRole('button', { name: '28 more' }));
     const cut = document.querySelector('[data-context-cut]');
     expect(
       cut?.parentElement?.querySelector('[data-decision]')?.getAttribute('data-decision'),
     ).toBe(String(count));
+  });
+
+  it('folds a long list of questions, and answers only the ones still open', () => {
+    store.setState({
+      sessionSlots: {
+        [SESSION_ID]: [
+          {
+            key: 'open_questions',
+            value: Array.from({ length: 9 }, (_, index) => `- Question ${index + 1}?`).join('\n'),
+            enabled: true,
+          },
+        ],
+      },
+    });
+    mount();
+    const questions = within(partOf({ part: 'questions' }));
+    expect(questions.getAllByRole('listitem')).toHaveLength(5);
+    expect(questions.queryByRole('button', { name: /^Answer/ })).toBeNull();
+    fireEvent.click(questions.getByRole('button', { name: '4 more' }));
+    expect(questions.getAllByRole('listitem')).toHaveLength(9);
   });
 
   it('says nothing is left out while there is room', () => {
@@ -418,7 +438,7 @@ describe('the decisions of the page', () => {
   });
 
   it('opens the one a search asked for, also past the fold', () => {
-    setLedger({ ledger: longLedger({ count: 12 }) });
+    setLedger({ ledger: longLedger({ count: 20 }) });
     mount({ section: 'decisions', highlight: [2] });
 
     screen.getByRole('button', { name: 'Close decision 2' });
