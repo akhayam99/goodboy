@@ -69,7 +69,7 @@ Disconnecting your calendars never deletes a meeting.
 
 ### Settings
 
-Settings has a Meetings group. It holds **Call prompt** (see [the call chip](calendar.md#the-call-chip)), the speech model and the transcription language (see [transcription](transcription.md)). The last row counts the transcripts and their minutes, or says there are none yet. **Delete all** removes every transcript after a confirm that names what stays. It has no Undo. A meeting that is still recording keeps its transcript.
+Settings has a Meetings group for the call prompt, the speech model, the transcription language and your transcripts. [The call chip](calendar.md#the-call-chip) and [transcription](transcription.md) describe the first three. The last row counts the transcripts and their minutes, or says there are none yet. **Delete all** removes every transcript after a confirm that names what stays. It has no Undo. A meeting that is still recording keeps its transcript.
 
 ## Under the hood
 
