@@ -195,7 +195,7 @@ export const storyDbStubs = () => ({
   listOpenQuestionsForSession: vi.fn(async () => []),
   listOpenQuestionsForSessions: vi.fn(async () => []),
   listDecidedNudgeEventsForSessions: vi.fn(async () => []),
-  listWorkspaceTrace: vi.fn(async () => []),
+  listWorkspaceTrace: storySpies.listWorkspaceTrace,
   findUndecidedPermissionAsk: vi.fn(async () => null),
   insertTurnEvent: vi.fn(async () => undefined),
   insertTurnEventsBatch: vi.fn(async () => undefined),

@@ -127,8 +127,8 @@ export const listWorkspaceTrace = async ({
      SELECT 'stopped', agent.id, own.id, own.goal, agent.last_finished_at, agent.name,
             NULL, NULL, 0
        FROM own
-       CROSS JOIN agents agent ON agent.session_id = own.id AND agent.last_finished_at >= ?
-      WHERE agent.status = 'failed' AND agent.deleted_at IS NULL
+       CROSS JOIN live_agents agent ON agent.session_id = own.id AND agent.last_finished_at >= ?
+      WHERE agent.status = 'failed'
         AND agent.parent_agent_id IS NULL
      UNION ALL
      SELECT 'report', artifact.id, own.id, own.goal, artifact.created_at, artifact.title,

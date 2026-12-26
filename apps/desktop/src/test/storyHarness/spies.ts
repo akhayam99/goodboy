@@ -14,7 +14,7 @@ import type { worktreeBranchHolder } from '../../features/worktree/worktree';
 import { createResolveQueryMocks } from '../../store/slices/resolve/testing/createResolveQueryMocks';
 import { resetWorkflowTurnBreaker } from '../../store/slices/turn/workflowTurnBreaker';
 import { TEST_NOW } from '@goodboy/types/testing';
-import type { Notification, ThreadRead } from '@goodboy/db';
+import type { Notification, ThreadRead, listWorkspaceTrace } from '@goodboy/db';
 import type {
   Agent,
   BranchCommit,
@@ -260,6 +260,7 @@ export const storySpies = {
   deleteFileVersionsForSession: vi.fn(async () => undefined),
   updateSessionMountLifecycle: vi.fn(async () => true),
   insertNotification: vi.fn(async () => undefined),
+  listWorkspaceTrace: vi.fn<typeof listWorkspaceTrace>(async () => []),
   listNotifications: vi.fn(async () => [] as ReadonlyArray<Notification>),
   countNotifications,
   markNotificationRead: vi.fn(async () => undefined),

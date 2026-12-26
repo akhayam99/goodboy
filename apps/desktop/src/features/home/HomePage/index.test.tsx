@@ -14,13 +14,21 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Session } from '@goodboy/types';
+import type { WorkspaceTraceEntry } from '@goodboy/db';
+import {
+  brandId,
+  type ArtifactId,
+  type Session,
+  type SessionId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../../test/fakeResizeObserver';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  storySpies,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
@@ -36,6 +44,22 @@ import {
 import { worktreeStatusOf } from '../../../test/worktreeStatusOf';
 import { useOpenQuestions } from '../../context/components/QuestionsTab/useOpenQuestions';
 import { HomePage } from './index';
+
+const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
+
+type ReportParams = {
+  readonly title: string;
+};
+
+const reportOf = ({ title }: ReportParams): WorkspaceTraceEntry => ({
+  kind: 'report',
+  id: `report:${title}`,
+  sessionId: brandId<SessionId>({ value: 'session-reports' }),
+  goal: '',
+  title,
+  artifactId: brandId<ArtifactId>({ value: 'report-1' }),
+  atMs: Date.now() - 60_000,
+});
 
 const WAIT = { timeout: 5_000 };
 
@@ -225,5 +249,44 @@ describe('HomePage', () => {
 
     screen.getByRole('status', { name: 'Reading what waits for you' });
     expect(screen.queryByText(/Nothing needs/)).toBeNull();
+  });
+
+  it('says what could not be read with a Retry, and shows it once it can', async () => {
+    seed();
+    storySpies.listWorkspaceTrace.mockRejectedValueOnce(new Error('the database is locked'));
+    storySpies.listWorkspaceTrace.mockResolvedValue([
+      reportOf({ title: 'Why webhooks were slow' }),
+    ]);
+    mount();
+
+    await screen.findByText("What happened can't be read.", undefined, WAIT);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByRole('button', { name: 'Open the report Why webhooks were slow' }, WAIT);
+    expect(screen.queryByText("What happened can't be read.")).toBeNull();
+  });
+
+  it('drops the late answer of the workspace you left', async () => {
+    seed();
+    let answerLate = (_: ReadonlyArray<WorkspaceTraceEntry>): void => undefined;
+    const lateAnswer = new Promise<ReadonlyArray<WorkspaceTraceEntry>>((resolve) => {
+      answerLate = resolve;
+    });
+    storySpies.listWorkspaceTrace.mockImplementation(({ workspaceId }) =>
+      workspaceId === harborline.id
+        ? lateAnswer
+        : Promise.resolve([reportOf({ title: 'Report of Northwind' })]),
+    );
+    const { rerender } = mount();
+    rerender(
+      <ToastProvider>
+        <HomePage workspaceId={NORTHWIND} />
+      </ToastProvider>,
+    );
+    await screen.findByRole('button', { name: 'Open the report Report of Northwind' }, WAIT);
+
+    await act(async () => answerLate([reportOf({ title: 'Report of Harborline' })]));
+
+    expect(screen.queryByText(/Report of Harborline/)).toBeNull();
   });
 });
