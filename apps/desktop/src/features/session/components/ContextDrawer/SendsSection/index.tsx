@@ -38,7 +38,7 @@ export const SendsSection = ({ sessionId }: Props) => {
       <Band variant="card" className="min-w-0">
         <ContextCardHead label={NAMES.whatGoodboySends} />
         <div className={CONTEXT_CARD_BODY.rows}>
-          <p className={cn('px-2 py-1', TEXT_ROLE.hint)}>
+          <p data-sends-limit="" className={cn('px-2 py-1', TEXT_ROLE.hint)}>
             {`Up to ${formatInteger(model.limitChars)} characters are added to each turn. The chat, files and tools come on top.`}
           </p>
           <div className="px-2 py-1">

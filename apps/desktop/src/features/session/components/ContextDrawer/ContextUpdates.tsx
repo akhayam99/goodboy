@@ -4,6 +4,7 @@ import { Button, EmptyLine, ICON_SIZE, Notice, Reveal, FOCUS_RING, cn } from '@g
 import type { SessionId } from '@goodboy/types';
 import {
   useAppStore,
+  useContextUpdatedAt,
   useSummarizerPending,
   useSummarizerRound,
   useSummarizerStatus,
@@ -41,7 +42,8 @@ const VALUE = 'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta tex
 export const ContextUpdates = ({ sessionId, action }: Props) => {
   const panelId = useId();
   const now = useNow(30_000);
-  const { status, lastUpdate, lastAttempt, error } = useSummarizerStatus(sessionId);
+  const { status, lastAttempt, error } = useSummarizerStatus(sessionId);
+  const lastUpdate = useContextUpdatedAt({ sessionId });
   const round = useSummarizerRound(sessionId);
   const pending = useSummarizerPending(sessionId);
   const requestContextUpdate = useAppStore((state) => state.requestContextUpdate);
@@ -173,7 +175,10 @@ export const ContextUpdates = ({ sessionId, action }: Props) => {
               variant="primary"
               size="sm"
               disabled={
-                phase === 'queued' || phase === 'running' || phase === 'done' || !hasContext
+                phase === 'queued' ||
+                phase === 'running' ||
+                phase === 'done' ||
+                (phase === 'idle' && !hasContext)
               }
               onClick={onUpdate}
             >

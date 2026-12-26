@@ -176,6 +176,7 @@ export const storyDbStubs = () => ({
   insertContextSlotHistory: vi.fn(async () => undefined),
   listContextSlotHistory: vi.fn(async () => []),
   countContextSlotHistoryForSession: vi.fn(async () => ({})),
+  lastContextUpdateAt: vi.fn(async () => null),
   listMessagesForSession: vi.fn(async () => []),
   listMessagesForAgent: vi.fn(async () => []),
   insertOpenQuestion: vi.fn(async (_db: unknown, input: InsertOpenQuestionInput) => ({
