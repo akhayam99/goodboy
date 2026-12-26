@@ -222,11 +222,11 @@ describe('saving turn events when a write fails', () => {
 
   it('keeps the loss until its own notice is stored, however many events are saved before', async () => {
     const execute = storySqlite().execute.bind(storySqlite());
-    let areEventsRefused = true;
+    let isRefusingEvents = true;
     vi.spyOn(storySqlite(), 'execute').mockImplementation(async (sql, params) => {
       const isRefused =
         sql.includes('INSERT INTO notifications') ||
-        (areEventsRefused && sql.includes('INSERT INTO turn_events'));
+        (isRefusingEvents && sql.includes('INSERT INTO turn_events'));
       if (isRefused) {
         throw new Error('database is locked');
       }
@@ -234,7 +234,7 @@ describe('saving turn events when a write fails', () => {
     });
     append({ labels: ['one'] });
     await vi.advanceTimersByTimeAsync(ALL_RETRIES_MS);
-    areEventsRefused = false;
+    isRefusingEvents = false;
     append({ labels: ['two'] });
     await vi.advanceTimersByTimeAsync(0);
     expect(await storedLabels()).toEqual(['two']);

@@ -1,4 +1,4 @@
-import { formatDate } from '../../../../shared/utils/time/formatDate';
+import { formatDate } from '../utils/time/formatDate';
 
 type Props = {
   readonly startMs: number | null;

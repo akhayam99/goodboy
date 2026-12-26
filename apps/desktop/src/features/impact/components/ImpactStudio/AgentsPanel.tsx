@@ -9,7 +9,7 @@ import {
   StudioWidget,
   formatUsd,
 } from '@goodboy/ui';
-import { HistoryStartNote } from '../../../budget/components/spend/HistoryStartNote';
+import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import type { PaneFrame } from '../../../../shared/types/paneFrame';
 import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
