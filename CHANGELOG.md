@@ -19,53 +19,53 @@ This release makes the pull request page say what is left to do, and lets you co
 ### New
 
 #### Commit and restore files from Changes
-<!-- gb area=review -->
+<!-- gb area=review pr=2973 -->
 
 **Commit 1 file** opens your open files with a tick each and a message. Only what you tick is committed, and your hooks run. A file goes back to your base from its own menu. Both have an Undo.
 
 #### The conversation of a pull request
-<!-- gb area=review -->
+<!-- gb area=review pr=2973 -->
 
 Read what people wrote in full, answer them and write a comment without leaving Goodboy, on GitHub, GitLab and Bitbucket. You can also hand a comment to an agent.
 
 ### Improved
 
 #### What is left before you merge
-<!-- gb area=review image=pull-request -->
+<!-- gb area=review image=pull-request pr=2973 -->
 
 The line under the title says if the pull request can merge. A short list says what is left, the next step first, and each row has its button. After the merge, the page lists what to clean up: the folder and branch, the ticket and the session.
 
 #### Comments and fixes on the line
-<!-- gb area=review image=changes -->
+<!-- gb area=review image=changes pr=2973 -->
 
 Press a line number to comment, or let an agent fix it there and then. The fix comes back on that line, with Apply, Reply and Discard. A file you viewed comes back with only its new lines, and a big change shows the code that matters first.
 
 #### One button to push
-<!-- gb area=review -->
+<!-- gb area=review pr=2973 -->
 
 The button is always **Push**, also after a squash. Goodboy asks only when somebody else would lose a commit.
 
 #### Nothing touches a folder where an agent works
-<!-- gb area=review -->
+<!-- gb area=review pr=2973 -->
 
 While an agent works in a folder, Goodboy doesn't apply, commit, restore or undo anything there. The line names the agent and offers Stop.
 
 ### Fixed
-- Fixed a folder delete that could lose commits that were on no branch. The folder stays and says why. <!-- gb area=storage -->
-- Fixed a Lead that went on by itself after you stopped its session, switched workspace or quit. <!-- gb area=agents -->
-- Fixed a Lead that didn't start in a second window. <!-- gb area=agents -->
-- Fixed old folders that were never cleaned up because of the files a build tool leaves there. <!-- gb area=storage -->
-- Fixed rows in Context that only said there was no explanation. <!-- gb area=sessions -->
-- Fixed History in Context, which opened above its button. It opens below now. <!-- gb area=sessions -->
-- Fixed the size of the shared context, which read as the size of a whole turn. <!-- gb area=sessions -->
-- Fixed the date of the last summary, which was lost when you restarted Goodboy. <!-- gb area=sessions -->
-- Fixed menu rows that delete or remove something and were not red. <!-- gb area=app -->
-- Fixed cards that changed lane while the Board opened. <!-- gb area=sessions -->
-- Fixed agent time, which kept counting after an agent stopped. <!-- gb area=sessions -->
-- Fixed a spending limit typed as 1,000 that was saved as one dollar. <!-- gb area=providers -->
-- Fixed reading the chat of an agent by voice, which always came back empty. In a long chat it now reads the latest part. <!-- gb area=app -->
-- Fixed voice asking for a yes before it changed the theme, the glass or the zoom. <!-- gb area=app -->
-- Fixed a reminder said with a date, such as 4 February, that was set for tomorrow. <!-- gb area=app -->
+- Fixed a folder delete that could lose commits that were on no branch. The folder stays and says why. <!-- gb area=storage pr=2973 -->
+- Fixed a Lead that went on by itself after you stopped its session, switched workspace or quit. <!-- gb area=agents pr=2973 -->
+- Fixed a Lead that didn't start in a second window. <!-- gb area=agents pr=2973 -->
+- Fixed old folders that were never cleaned up because of the files a build tool leaves there. <!-- gb area=storage pr=2973 -->
+- Fixed rows in Context that only said there was no explanation. <!-- gb area=sessions pr=2973 -->
+- Fixed History in Context, which opened above its button. It opens below now. <!-- gb area=sessions pr=2973 -->
+- Fixed the size of the shared context, which read as the size of a whole turn. <!-- gb area=sessions pr=2973 -->
+- Fixed the date of the last summary, which was lost when you restarted Goodboy. <!-- gb area=sessions pr=2973 -->
+- Fixed menu rows that delete or remove something and were not red. <!-- gb area=app pr=2973 -->
+- Fixed cards that changed lane while the Board opened. <!-- gb area=sessions pr=2973 -->
+- Fixed agent time, which kept counting after an agent stopped. <!-- gb area=sessions pr=2973 -->
+- Fixed a spending limit typed as 1,000 that was saved as one dollar. <!-- gb area=providers pr=2973 -->
+- Fixed reading the chat of an agent by voice, which always came back empty. In a long chat it now reads the latest part. <!-- gb area=app pr=2973 -->
+- Fixed voice asking for a yes before it changed the theme, the glass or the zoom. <!-- gb area=app pr=2973 -->
+- Fixed a reminder said with a date, such as 4 February, that was set for tomorrow. <!-- gb area=app pr=2973 -->
 
 ## Goodboy v0.67.3
 
