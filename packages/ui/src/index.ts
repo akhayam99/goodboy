@@ -381,6 +381,7 @@ export { Ring, type RingProps, type RingTone } from './components/Ring';
 export { Meter, type MeterProps, type MeterSize } from './components/Meter';
 export { HeardText } from './components/HeardText';
 export { METER_TRACK } from './meterTrack';
+export { SentenceWord } from './components/SentenceWord';
 export { SelectableRow, type SelectableRowProps } from './components/SelectableRow';
 export { ActionSlotSkeleton } from './components/ActionSlotSkeleton';
 export { Skeleton } from './components/Skeleton';

@@ -7,8 +7,16 @@ import { busyClickOf } from '../busyClickOf';
 import { busyKeyDownOf } from '../busyKeyDownOf';
 
 export type ButtonVariant =
-  'primary' | 'secondary' | 'ghost' | 'danger' | 'quiet' | 'ghost-danger' | 'setting' | 'fact';
-export type ButtonSize = 'xs' | 'sm' | 'md';
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'quiet'
+  | 'ghost-danger'
+  | 'setting'
+  | 'fact'
+  | 'word';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'word';
 export type ButtonIntent = 'primary' | 'neutral' | 'caution' | 'destructive';
 
 type ToneIntent = 'caution' | 'destructive';
@@ -40,12 +48,14 @@ export const BUTTON_VARIANT_CLASSES = {
   setting:
     'font-normal text-foreground hover:border-border hover:bg-hover focus-visible:border-border disabled:text-disabled-foreground',
   fact: 'border-0 font-normal text-muted-foreground underline decoration-faint-foreground decoration-dotted underline-offset-4 hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground disabled:text-disabled-foreground disabled:no-underline',
+  word: 'border-0 underline decoration-current/40 decoration-2 underline-offset-4 hover:decoration-current aria-expanded:decoration-current',
 } as const satisfies Record<ButtonVariant, string>;
 
 export const BUTTON_SIZE_CLASSES = {
   xs: 'h-6 gap-1 px-2 text-meta',
   sm: 'h-7 gap-2 px-3 text-meta',
   md: 'h-8 gap-2 px-3 text-body',
+  word: 'inline p-0 whitespace-normal',
 } as const satisfies Record<ButtonSize, string>;
 
 export const BUTTON_FLUSH_CLASS =
@@ -134,7 +144,8 @@ export const buttonClasses = ({
   hasOwnShape = false,
 }: ButtonClassParams): string =>
   cn(
-    'relative inline-flex items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium disabled:pointer-events-none',
+    'relative inline-flex items-center justify-center whitespace-nowrap rounded-md border border-transparent disabled:pointer-events-none',
+    size !== 'word' && 'font-medium',
     FOCUS_RING,
     PRESS_MOTION,
     variantClassesOf({ variant, intent }),
