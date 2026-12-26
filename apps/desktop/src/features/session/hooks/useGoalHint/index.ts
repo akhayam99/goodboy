@@ -37,7 +37,7 @@ export const useGoalHint = ({ sessionId }: Params) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
-      setIds(next);
+      return;
     }
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
   };
