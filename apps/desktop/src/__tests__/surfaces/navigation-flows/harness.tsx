@@ -817,6 +817,8 @@ export const installNavigationHooks = (): void => {
       import('../../../features/notifications/components/NotificationsStudio'),
       import('../../../features/workspace-chat/components/ChatStudio'),
       import('../../../store/runtime/auto/startAutoRuntime'),
+      import('../../../features/companion/commandExecutor'),
+      import('../../../features/companion/projections/startCompanionProjections'),
     ]);
   }, STORE_IMPORT_TIMEOUT_MS);
   beforeEach(async () => {
