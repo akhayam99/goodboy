@@ -3,6 +3,7 @@ import { formatError } from '@goodboy/ui';
 import { controlOf } from '../../../features/commands/controlOf';
 import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf';
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
+import type { VoiceControl } from '../../../features/commands/voiceControl';
 import { waitingWordOf } from '../../../features/commands/waitingWordOf';
 import { waitingYesOf } from '../../../features/commands/waitingYesOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
@@ -10,11 +11,13 @@ import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
 import { openReplyOf } from '../../../features/voice/openReplyOf';
+import { refusedChoiceOf } from '../../../features/voice/refusedChoiceOf';
 import { focusWithRowsOf } from '../../../features/voice/thread/focusWithRowsOf';
 import { isMemoryTainted } from '../../../features/voice/thread/isMemoryTainted';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
+import { REPLACED_BY_NEWER } from './replacedByNewer';
 import type {
   CoordinateParams,
   GetFn,
@@ -42,6 +45,8 @@ type UnplannedParams = {
   readonly workspaceId: WorkspaceId | null;
   readonly outcome: string;
 };
+
+const ANSWERS: ReadonlySet<VoiceControl['kind']> = new Set(['confirm', 'pick', 'retry']);
 
 type UnderstandModule = typeof import('./understandUtterance');
 
@@ -94,12 +99,15 @@ export const submitUtterance =
     joinsHeardId,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
-    const said = text.trim();
-    if (said === '') {
+    const heardText = text.trim();
+    if (heardText === '') {
       return 'empty';
     }
     const joined = joinsHeardId === undefined ? undefined : get().voiceTurns[joinsHeardId];
     const heardId = joined?.id ?? crypto.randomUUID();
+    const refused = isPicked || isLate ? null : refusedChoiceOf({ text: heardText });
+    const isRefused = refused !== null && (await get().refuseChoice());
+    const said = isRefused && refused.rest !== '' ? refused.rest : heardText;
     if (joined !== undefined) {
       void writeTurn({ set, get, entry: { ...joined, said, items: [], outcome: '' } });
     }
@@ -118,6 +126,10 @@ export const submitUtterance =
         error: null,
       },
     });
+    if (isRefused && refused.rest === '') {
+      patchHeard({ set, heardId, patch: { verdict: 'planned' } });
+      return 'planned';
+    }
     const waiting = planHereOf({ state: get() });
     const controlSaid = waitingWordOf({ text: said, plan: waiting });
     const control = isPicked
@@ -138,7 +150,9 @@ export const submitUtterance =
             ports,
           });
     if (verdict !== 'none') {
-      patchHeard({ set, heardId, patch: { verdict: 'planned' } });
+      const isAnswer = verdict === 'ran' && ANSWERS.has(control?.kind ?? 'undo');
+      const answered = waiting !== null && isAnswer ? { answersTurnId: waiting.id } : {};
+      patchHeard({ set, heardId, patch: { verdict: 'planned', ...answered } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';
     }
     if (workspaceId !== null && get().voiceThread?.workspaceId !== workspaceId) {
@@ -151,6 +165,15 @@ export const submitUtterance =
     }
     if (replied !== null) {
       const isPickedNow = await get().pickTurnChoice({ ...replied, source, ports });
+      const picked = get().voicePlan;
+      patchHeard({
+        set,
+        heardId,
+        patch: {
+          verdict: 'planned',
+          ...(isPickedNow && picked !== null ? { answersTurnId: picked.id } : {}),
+        },
+      });
       return isPickedNow ? 'planned' : 'notUnderstood';
     }
     const understand = await loadUnderstand();
@@ -181,20 +204,33 @@ export const submitUtterance =
           workspaceId,
           focus,
           isMemoryTainted: isMemoryTainted({ thread: live }),
+          isOpenMic,
         }),
       ...(live === null
         ? {}
         : { context: voiceContextOf({ thread: live, now: Date.now() }), focus }),
     });
+    const stale = planHereOf({ state: get() });
+    const isOldQuestion =
+      stale !== null &&
+      stale.id === waiting?.id &&
+      stale.steps.some((step) => step.pending?.kind === 'clarify');
+    if (isOldQuestion && route.kind !== 'notForMe' && route.kind !== 'stale') {
+      await get().cancelPlan({ planId: stale.id, reason: REPLACED_BY_NEWER });
+    }
     if (route.kind === 'looped') {
       return 'planned';
     }
     if (route.kind === 'stale' || get().voiceHeard?.id !== heardId) {
       return 'empty';
     }
+    if (route.kind === 'notForMe' && isOpenMic) {
+      patchHeard({ set, heardId, patch: { verdict: 'notForMe' } });
+      return 'notUnderstood';
+    }
     const open = get().voicePlan;
     if (open !== null && (open.status === 'running' || open.status === 'needs')) {
-      await get().cancelPlan({ planId: open.id });
+      await get().cancelPlan({ planId: open.id, reason: REPLACED_BY_NEWER });
     }
     if (route.kind === 'unloaded') {
       get().voiceMarkUnloaded({ heardId, said, language });
@@ -231,10 +267,6 @@ export const submitUtterance =
       }
       return 'notUnderstood';
     }
-    if (route.kind === 'notForMe' && isOpenMic) {
-      patchHeard({ set, heardId, patch: { verdict: 'notForMe' } });
-      return 'notUnderstood';
-    }
     if (route.kind === 'notUnderstood' || route.kind === 'notForMe') {
       await writeUnplanned({ ...unplanned, outcome: NOT_UNDERSTOOD });
       const nearest = nearestCommandsOf({ text: said, commands: ports.commands });
@@ -251,6 +283,7 @@ export const submitUtterance =
       ports,
       focus,
       workspaceId,
+      isOpenMic,
     });
     return 'planned';
   };

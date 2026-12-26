@@ -1,5 +1,7 @@
 import type { KeyboardEventHandler } from 'react';
 import { cn } from '../cn';
+import { ICON_SIZE } from '../iconSize';
+import { X } from '../icons';
 import { Kbd } from './Kbd';
 import { SelectableRow } from './SelectableRow';
 
@@ -7,7 +9,7 @@ export type ChoiceRowKind = 'mark' | 'pick' | 'act';
 
 export type ChoiceRowProps = {
   readonly kind: ChoiceRowKind;
-  readonly index: number;
+  readonly index: number | null;
   readonly label: string;
   readonly detail?: string | null;
   readonly hint?: string | null;
@@ -55,12 +57,25 @@ export const ChoiceRow = ({
     {...(onKeyDown !== undefined && { onKeyDown })}
     className={cn(FLUSH_CLASSES, isShort ? 'h-8' : 'min-h-9 py-2')}
   >
-    {index < MAX_NUMBERED ? (
+    {index === null ? (
+      <span aria-hidden className="flex w-5 shrink-0 justify-center text-muted-foreground">
+        <X size={ICON_SIZE.row} />
+      </span>
+    ) : null}
+    {index !== null && index < MAX_NUMBERED ? (
       <Kbd aria-hidden look="cap" isMarked={isMarked}>
         {index + 1}
       </Kbd>
     ) : null}
-    <span className={cn('min-w-0 flex-1', isShort ? 'truncate' : 'wrap-anywhere')}>{label}</span>
+    <span
+      className={cn(
+        'min-w-0 flex-1',
+        isShort ? 'truncate' : 'wrap-anywhere',
+        index === null && 'text-muted-foreground',
+      )}
+    >
+      {label}
+    </span>
     {detail === null ? null : (
       <span className="max-w-2/5 shrink-0 truncate text-meta text-muted-foreground">{detail}</span>
     )}
