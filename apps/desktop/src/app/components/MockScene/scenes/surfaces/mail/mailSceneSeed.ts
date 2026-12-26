@@ -30,6 +30,8 @@ export type MailSceneVariant =
   | 'folded'
   | 'empty'
   | 'connect'
+  | 'connect-none'
+  | 'connect-denied'
   | 'failed';
 
 const HOUR_MS = 3_600_000;
@@ -347,6 +349,12 @@ const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
 
 export const installMailScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
+    if (command === 'mail_mac_state') {
+      return variant === 'connect-denied' ? 'denied' : 'unasked';
+    }
+    if (command === 'mail_mac_accounts') {
+      return [];
+    }
     if (command === 'mail_sender_logo') {
       const domain = payloadString({ payload, key: 'domain' }) ?? '';
       return { domain, logo: logoOf({ domain }) };
@@ -373,7 +381,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
           { kind: 'zone', value: 'away', createdAt: NOW },
         ]
       : [];
-  const isConnected = variant !== 'connect';
+  const isConnected = !variant.startsWith('connect');
   useAppStore.setState((state) => ({
     settings: { ...state.settings, [SETTING_PROFILE_NAME]: 'Robin Hale' },
     projects: state.projects.map((project) =>

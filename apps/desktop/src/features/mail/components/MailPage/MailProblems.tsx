@@ -16,6 +16,8 @@ const REASONS: Readonly<Partial<Record<MailFailureKind, string>>> = {
   network: 'You look offline, or the server is unreachable.',
   timeout: 'The server took too long to answer.',
   refused: 'The server refused the request.',
+  mac_denied: "macOS didn't let Goodboy use Mail. Allow it in System Settings.",
+  mac_mail: "Mail didn't answer. Open Mail on this Mac and retry.",
 };
 
 export const MailProblems = ({ workspaceId, now, onRetry }: Props) => {
