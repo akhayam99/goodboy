@@ -12,6 +12,37 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.67.3
+
+This release makes connecting your tools a matter of three steps, and keeps more of your chats and of your spend history.
+
+### New
+
+#### Connect a tool in three steps
+<!-- gb area=integrations image=accounts pr=0000 -->
+
+Every tool now connects the same way. If this Mac already has the account, one button is enough. GitHub asks for no token, and for the others Goodboy opens the right page with the rights already filled in. When an agent needs a tool you have not connected, the chat says so, and the agent goes on by itself after you connect it.
+
+Accounts is one list: a word says how each account stands, and one button repairs it.
+
+#### Open what is on the page with your voice
+<!-- gb area=app pr=0000 -->
+
+With a page open in the browser, say "play the second video" or "open the link about pricing". Say "sign me out of GitHub in the browser" and Goodboy clears that one site, after your yes. A phrase about a page no longer starts a Lead in another session.
+
+### Improved
+
+#### A chat that follows you to another provider
+<!-- gb area=agents pr=0000 -->
+
+When an agent changes provider, or Goodboy restarts, the next message carries the conversation so far. A turn that is tried again also knows what was already done.
+
+### Fixed
+- Fixed the spend history, which was deleted after 35 days. <!-- gb area=providers pr=2968 -->
+- Fixed the size of a change on a card when one of its folders could not be read. <!-- gb area=sessions pr=0000 -->
+- Fixed a card that stayed in its old lane for a moment when you came back to the Board. <!-- gb area=sessions pr=0000 -->
+- Fixed the last words of an agent that could be lost when you quit. <!-- gb area=sessions pr=0000 -->
+
 ## Goodboy v0.67.2
 
 This release brings back the colours that say how your work stands, and the trace of what was done in a session.
