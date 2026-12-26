@@ -10,6 +10,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
   (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
+import type { ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId, type IsoDateTime } from '@goodboy/types';
@@ -21,6 +22,8 @@ import {
   type PrPageVariant,
 } from '../../../../../app/components/MockScene/scenes/u23/prPageSeed';
 import { ToastProvider } from '../../../../../shared/components/Toast';
+import { Trash2 } from '@goodboy/ui/icons';
+import { FolderRow } from './FolderRow';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -200,6 +203,46 @@ describe('what is left after a merge', () => {
       expectedBranch: shownMount().branch,
       isRequested: true,
     });
+  });
+
+  it('never shows the size of another folder of the session', async () => {
+    stubStoryInvoke({
+      worktree_directory_size: (args: unknown) => {
+        const isFirst = JSON.stringify(args).includes('/w/ledger-core');
+        return {
+          path: '/w',
+          sizeBytes: isFirst ? 412 * 1024 * 1024 : 7,
+          isPartial: !isFirst,
+          exists: true,
+        };
+      },
+    });
+    const onSize = vi.fn();
+    const row = {
+      action: {
+        source: 'diff',
+        actionId: 'diff.removeWorktree',
+        icon: Trash2,
+        label: 'Delete',
+        blockedReason: null,
+        pendingLabel: null,
+        isBusy: false,
+        note: null,
+        isExpanded: null,
+      },
+      controls: { press: () => undefined, controlsOf: () => null, rebaseWork: null },
+      isOriginGoing: false,
+      onSize,
+    } satisfies Omit<ComponentProps<typeof FolderRow>, 'worktreePath'>;
+    const { rerender } = render(<FolderRow {...row} worktreePath="/w/ledger-core" />);
+    await screen.findByText(/412 MB/);
+    rerender(<FolderRow {...row} worktreePath="/w/notify-relay" />);
+
+    expect(screen.queryByText(/412 MB/)).toBeNull();
+    await act(async () => undefined);
+    expect(screen.queryByText(/412 MB/)).toBeNull();
+    expect(onSize).toHaveBeenCalledTimes(1);
+    expect(onSize).toHaveBeenCalledWith({ path: '/w/ledger-core', bytes: 412 * 1024 * 1024 });
   });
 
   it('keeps everything and says why when an agent works there', async () => {

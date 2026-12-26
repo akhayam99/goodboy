@@ -10,8 +10,9 @@ import { branchVerbStateOf } from '../../../branchVerbStateOf';
 import type { StepVerbControls } from '../MergeBox/StepVerb';
 import { LeftRow } from './LeftRow';
 
-type SizeParams = {
-  readonly bytes: number | null;
+export type FolderSize = {
+  readonly path: string;
+  readonly bytes: number;
 };
 
 type Props = {
@@ -19,23 +20,24 @@ type Props = {
   readonly controls: StepVerbControls;
   readonly worktreePath: string;
   readonly isOriginGoing: boolean;
-  readonly onSize: (params: SizeParams) => void;
+  readonly onSize: (params: FolderSize) => void;
 };
 
 export const FolderRow = ({ action, controls, worktreePath, isOriginGoing, onSize }: Props) => {
-  const [bytes, setBytes] = useState<number | null>(null);
+  const [measured, setMeasured] = useState<FolderSize | null>(null);
   useEffect(() => {
     let isCurrent = true;
     worktreeDirectorySize({ path: worktreePath })
       .then((size) => {
-        if (isCurrent && !size.isPartial) {
-          setBytes(size.sizeBytes);
-          onSize({ bytes: size.sizeBytes });
+        if (isCurrent && !size.isPartial && size.sizeBytes !== null) {
+          const next = { path: worktreePath, bytes: size.sizeBytes };
+          setMeasured(next);
+          onSize(next);
         }
       })
       .catch(() => {
         if (isCurrent) {
-          setBytes(null);
+          setMeasured(null);
         }
       });
     return () => {
@@ -44,7 +46,7 @@ export const FolderRow = ({ action, controls, worktreePath, isOriginGoing, onSiz
   }, [onSize, worktreePath]);
   const state = branchVerbStateOf({ action, controls });
   const look = actionButtonLookOf({ verb: action.actionId, variant: 'primary' });
-  const size = bytes === null ? null : formatBytes({ bytes });
+  const size = measured?.path === worktreePath ? formatBytes({ bytes: measured.bytes }) : null;
   const goes = [
     size,
     'Installed packages and build output go too',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@goodboy/ui';
 import { Archive, GitBranch } from '@goodboy/ui/icons';
 import { PULL_REQUEST_NOUNS } from '@goodboy/core/review-source';
@@ -13,7 +13,7 @@ import { useTrackerMoveCheck } from '../../../../../shared/hooks/useTrackerMoveC
 import type { BranchControls } from '../../../hooks/useBranchControls';
 import { MergeBoxPassing } from '../MergeBox/MergeBoxPassing';
 import { DeletedLine } from './DeletedLine';
-import { FolderRow } from './FolderRow';
+import { FolderRow, type FolderSize } from './FolderRow';
 import { LeftRow } from './LeftRow';
 import { TicketRow } from './TicketRow';
 import { deletedBranchOf } from './deletedBranchOf';
@@ -24,10 +24,6 @@ type Props = {
   readonly session: Session;
   readonly mount: SessionProjectMount | null;
   readonly controls: BranchControls;
-};
-
-type FreedParams = {
-  readonly bytes: number | null;
 };
 
 const LABEL = 'What is left';
@@ -59,8 +55,7 @@ export const WhatIsLeft = ({ session, mount, controls }: Props) => {
     }),
   );
   const strips = useSeriesStrips({ sessionId });
-  const [freed, setFreed] = useState<FreedParams | null>(null);
-  const onSize = useCallback(({ bytes }: FreedParams) => setFreed({ bytes }), []);
+  const [freed, setFreed] = useState<FolderSize | null>(null);
   useEffect(() => {
     if (isDeletedUnread) {
       loadDeletedBranches({ workspaceId: session.workspaceId }).catch((error: unknown) =>
@@ -105,7 +100,7 @@ export const WhatIsLeft = ({ session, mount, controls }: Props) => {
                 controls={controls}
                 worktreePath={mount.worktreePath}
                 isOriginGoing={rule === 'local-and-origin'}
-                onSize={onSize}
+                onSize={setFreed}
               />
             )}
             {moves.map((move) => (
@@ -148,7 +143,7 @@ export const WhatIsLeft = ({ session, mount, controls }: Props) => {
           sessionId={sessionId}
           mountId={mountId}
           deleted={deleted}
-          freedBytes={freed?.bytes ?? null}
+          freedBytes={freed?.path === mount?.worktreePath ? (freed?.bytes ?? null) : null}
           isAutomatic={rule !== 'ask'}
         />
       )}
