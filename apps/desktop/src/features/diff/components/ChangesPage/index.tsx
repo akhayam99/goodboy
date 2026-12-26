@@ -12,7 +12,7 @@ import { useReviewState } from '../../hooks/useReviewState';
 import type { SessionDiff } from '../../hooks/useSessionDiff';
 import { useTreeFocus } from '../../hooks/useTreeFocus';
 import { useNextUnviewed } from '../../hooks/useNextUnviewed';
-import { viewedCountOf } from '../../lib/viewedCountOf';
+import { checkedViewedCountOf } from '../../lib/checkedViewedCountOf';
 import { TreeLoading } from '../ChangeTree/TreeLoading';
 import { FileReader } from '../FileReader';
 import { DiffView } from '../DiffView';
@@ -28,6 +28,7 @@ import type { BranchRailSlot } from '../../../branch/branchRailSlotContext';
 import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
 import { ChangesScopePill } from './ChangesScopePill';
+import { PatchFailureNotice } from './PatchFailureNotice';
 import { ReviewProgress } from './ReviewProgress';
 import { ResultsButton } from './ResultsButton';
 
@@ -117,7 +118,7 @@ export const ChangesPage = ({
   };
   const filesTotal = filesHead.count ?? review.allFiles.length;
   const viewedCount = useMemo(
-    () => viewedCountOf({ files: review.allFiles, stateOf: review.viewed.stateOf }),
+    () => checkedViewedCountOf({ files: review.allFiles, stateOf: review.viewed.stateOf }),
     [review.allFiles, review.viewed.stateOf],
   );
 
@@ -152,6 +153,7 @@ export const ChangesPage = ({
         <div className={cn('shrink-0 pb-2 empty:hidden', !isFramed && 'pl-4 pr-6')}>{notice}</div>
       )}
       {diff.metaError === null ? null : <BranchCommitsNotice error={diff.metaError} />}
+      <PatchFailureNotice diff={diff} />
     </>
   );
   const ownToolbar = isFramed ? (

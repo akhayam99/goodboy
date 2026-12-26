@@ -7,7 +7,7 @@ const COMMENTS: DiffComments = {
   submitLabel: 'Add note',
   composerLabel: 'Note',
   allowFileLevel: true,
-  onSubmit: () => undefined,
+  onSubmit: () => Promise.resolve(),
 };
 
 type Props = Record<never, never>;

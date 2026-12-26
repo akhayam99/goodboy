@@ -97,6 +97,19 @@ pub(crate) fn offers_asking_mode(modes: &Value) -> Option<bool> {
     }))
 }
 
+pub(crate) fn can_hold_read_only(modes: &Value) -> bool {
+    modes
+        .get("availableModes")
+        .and_then(Value::as_array)
+        .is_some_and(|available| {
+            available.iter().any(|mode| {
+                mode.get("id")
+                    .and_then(Value::as_str)
+                    .is_some_and(|id| READ_ONLY_MODES.contains(&id) || ASKING_MODES.contains(&id))
+            })
+        })
+}
+
 pub(crate) fn mode_wanted(permission_mode: &str, modes: &Value) -> Option<String> {
     let order: Vec<&[&str]> = match permission_mode {
         "bypassPermissions" => return None,

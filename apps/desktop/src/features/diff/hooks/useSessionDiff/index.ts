@@ -27,13 +27,7 @@ import { keepUnchangedFiles } from '../../lib/keepUnchangedFiles';
 import { fileOfEntry } from '../../lib/fileOfEntry';
 import { parseDiffAsync } from '../../lib/parseDiffAsync';
 import { useDiffBodies } from '../useDiffBodies';
-import {
-  fileSignature,
-  readReviewedMap,
-  viewedStateOf,
-  writeReviewedMap,
-  type ReviewedMap,
-} from '../../lib/reviewedFiles';
+import { useViewedMarks } from '../useViewedMarks';
 import type { DiffBodies, DiffViewed } from '../../components/DiffView/types';
 
 const DEFAULT_VIEW: DiffView = { kind: 'branch' };
@@ -50,6 +44,11 @@ type MetaRead = {
 
 type MetaFailure = {
   readonly key: string;
+  readonly message: string;
+};
+
+type PatchFailure = {
+  readonly source: string;
   readonly message: string;
 };
 
@@ -132,6 +131,7 @@ export type SessionDiff = {
   readonly isRefreshing: boolean;
   readonly bodies: DiffBodies | null;
   readonly error: string | null;
+  readonly patchError: string | null;
   readonly view: DiffView;
   readonly setView: (view: DiffView) => void;
   readonly alternate: DiffAlternate | null;
@@ -157,6 +157,8 @@ export const useSessionDiff = ({
   const [entryFiles, setEntryFiles] = useState<ReadonlyArray<FileDiff>>([]);
   const [isLazy, setIsLazy] = useState(false);
   const [patch, setPatch] = useState('');
+  const [patchSource, setPatchSource] = useState<string | null>(null);
+  const [patchFailure, setPatchFailure] = useState<PatchFailure | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const loadedSource = useRef<string | null>(null);
@@ -180,9 +182,6 @@ export const useSessionDiff = ({
     sessionId === null
       ? null
       : (selectMountForPath({ state: s, sessionId, path: worktreePath })?.mountId ?? null),
-  );
-  const [reviewedMap, setReviewedMap] = useState<ReviewedMap>(() =>
-    readReviewedMap(sessionId, DEFAULT_VIEW, mountId),
   );
   const loadDiffComments = useAppStore((s) => s.loadDiffComments);
   const summarizer = useSummarizerStatus(sessionId);
@@ -306,6 +305,22 @@ export const useSessionDiff = ({
     const canList = worktreePath !== null && view.kind === 'branch' && loader === null;
     let hasFullDiff = false;
     let isListed = false;
+    let isListPending = canList;
+    let failure: string | null = null;
+    const showFailure = () => {
+      if (failure === null || isListPending) {
+        return;
+      }
+      if (isListed) {
+        setPatchFailure({ source, message: failure });
+        flushDirty();
+        return;
+      }
+      setError(failure);
+      setLoadedPath(worktreePath);
+      setLoading(false);
+      setIsRefreshing(false);
+    };
     const flushDirty = () => {
       if (isDirtyRef.current) {
         isDirtyRef.current = false;
@@ -321,7 +336,12 @@ export const useSessionDiff = ({
     if (canList) {
       worktreeDiffFiles({ worktreePath, baseBranch })
         .then((entries) => {
-          if (cancelled || hasFullDiff || !Array.isArray(entries) || entries.length === 0) {
+          isListPending = false;
+          if (cancelled || hasFullDiff) {
+            return;
+          }
+          if (!Array.isArray(entries) || entries.length === 0) {
+            showFailure();
             return;
           }
           isListed = true;
@@ -331,9 +351,13 @@ export const useSessionDiff = ({
           setLoadedPath(worktreePath);
           setLoading(false);
           setIsRefreshing(false);
+          showFailure();
         })
         .catch(() => {
-          isListed = false;
+          isListPending = false;
+          if (!cancelled) {
+            showFailure();
+          }
         });
     }
     fetcher()
@@ -344,6 +368,8 @@ export const useSessionDiff = ({
         hasFullDiff = true;
         patchRef.current = raw;
         setPatch(raw);
+        setPatchSource(source);
+        setPatchFailure(null);
         if (isListed) {
           flushDirty();
           return;
@@ -365,14 +391,8 @@ export const useSessionDiff = ({
         if (cancelled) {
           return;
         }
-        hasFullDiff = true;
-        if (isListed) {
-          return;
-        }
-        setError(formatError(err));
-        setLoadedPath(worktreePath);
-        setLoading(false);
-        setIsRefreshing(false);
+        failure = formatError(err);
+        showFailure();
       });
     return () => {
       cancelled = true;
@@ -461,6 +481,8 @@ export const useSessionDiff = ({
         const entries = listed.status === 'fulfilled' ? listed.value : null;
         nextPollAtRef.current =
           Date.now() + Math.max(POLL_FLOOR_MS, POLL_COST_FACTOR * (Date.now() - startedAt));
+        setPatchSource(source);
+        setPatchFailure(null);
         if (raw === patchRef.current) {
           return;
         }
@@ -511,13 +533,18 @@ export const useSessionDiff = ({
     () => JSON.stringify([worktreePath, baseBranch, view]),
     [worktreePath, baseBranch, view],
   );
-  const { files, bodies } = useDiffBodies({
+  const isPatchRead = patchSource === sourceKey;
+  const patchError =
+    patchFailure !== null && patchFailure.source === sourceKey ? patchFailure.message : null;
+  const patchRead = patchError !== null ? 'failed' : isPatchRead ? 'read' : 'reading';
+  const { files, bodies, contentOf } = useDiffBodies({
     baseFiles,
     isLazy,
     worktreePath,
     baseBranch,
     sourceKey,
     patch,
+    patchRead,
   });
   const isEmptyView = !loading && error === null && files.length === 0;
 
@@ -547,31 +574,18 @@ export const useSessionDiff = ({
   }, [isEmptyView, view, status, worktreePath, baseBranch]);
 
   useEffect(() => {
-    setReviewedMap(readReviewedMap(sessionId, view, mountId));
-  }, [sessionId, view, mountId, baseFiles]);
-
-  useEffect(() => {
     if (sessionId !== null) {
       void loadDiffComments(sessionId);
     }
   }, [loadDiffComments, sessionId]);
 
-  const onToggle = useCallback(
-    (file: FileDiff, next: boolean) => {
-      setReviewedMap((previous) => {
-        const { [file.path]: _dropped, ...others } = previous;
-        const updated = next ? { ...others, [file.path]: fileSignature(file) } : others;
-        writeReviewedMap(sessionId, view, updated, mountId);
-        return updated;
-      });
-    },
-    [sessionId, view, mountId],
-  );
-
-  const viewed = useMemo<DiffViewed>(
-    () => ({ stateOf: (file) => viewedStateOf(file, reviewedMap), onToggle }),
-    [onToggle, reviewedMap],
-  );
+  const viewed = useViewedMarks({
+    sessionId,
+    view,
+    mountId,
+    patch: patchRead === 'read' ? patch : null,
+    bodyContentOf: patchRead === 'failed' ? contentOf : null,
+  });
 
   return {
     files,
@@ -580,6 +594,7 @@ export const useSessionDiff = ({
     isRefreshing,
     bodies,
     error,
+    patchError,
     view,
     setView,
     alternate,

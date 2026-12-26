@@ -57,6 +57,7 @@ beforeEach(async () => {
   stubStoryInvoke({
     gh_run: () => '',
     integration_credential_has_secret: () => true,
+    linear_validate_connection: { id: 'user-mara', name: 'Mara Quint' },
   });
 });
 

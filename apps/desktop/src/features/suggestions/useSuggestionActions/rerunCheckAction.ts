@@ -1,7 +1,6 @@
-import type { ProjectId, WorkspaceId } from '@goodboy/types';
+import type { PrCheckRun, ProjectId, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
-import { rerunNotes } from '../../integrations/github/rerunNotes';
-import { rerunFailedJobs } from '../../integrations/github/rerunFailedJobs';
+import { checkReruns } from '../../integrations/github/checkReruns';
 import type { SessionSuggestion } from '../types';
 import type { SuggestionActions } from '.';
 
@@ -11,12 +10,14 @@ type Params = {
   readonly payload: Payload;
   readonly workspaceId: WorkspaceId;
   readonly projectId: ProjectId | null;
+  readonly checks?: ReadonlyArray<PrCheckRun>;
 };
 
 export const rerunCheckAction = ({
   payload,
   workspaceId,
   projectId,
+  checks = [],
 }: Params): SuggestionActions['primary'] => ({
   label: NAMES.rerunCheck,
   isDisabled: projectId === null,
@@ -25,7 +26,13 @@ export const rerunCheckAction = ({
     if (projectId === null) {
       return;
     }
-    await rerunFailedJobs({ runId: payload.runId, cwd: payload.cwd, workspaceId, projectId });
-    rerunNotes.note({ mountId: payload.mountId, at: Date.now() });
+    await checkReruns.ask({
+      url: payload.detailsUrl,
+      checks,
+      mountId: payload.mountId,
+      cwd: payload.cwd,
+      workspaceId,
+      projectId,
+    });
   },
 });

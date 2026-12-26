@@ -116,6 +116,9 @@ const toolConnectionOf = ({ subject }: ToolParams): ConnectionState => {
   if (tool.kind === 'keyMissing') {
     return { ...BASE, word: tool.word, tone: 'danger', reason: 'Key missing on this Mac' };
   }
+  if (tool.kind === 'keyRefused') {
+    return { ...BASE, word: tool.word, tone: 'danger', reason: 'Key no longer accepted' };
+  }
   return { ...BASE, word: tool.word, tone: null };
 };
 

@@ -78,7 +78,7 @@ export const FocusedTaskBody = ({
         onClick={(event) => openLink({ url: task.url, event })}
       />
       <p className="text-meta text-muted-foreground">
-        Connection lost. Open the record in its provider or reconnect in Settings.
+        Connection lost. Open the record in its provider, or reconnect in Accounts.
       </p>
     </PaneShell>
   );

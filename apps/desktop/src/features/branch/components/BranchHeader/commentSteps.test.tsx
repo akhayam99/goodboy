@@ -133,6 +133,7 @@ const diffOf = ({ status }: Pick<HarnessProps, 'status'>): SessionDiff => ({
   isRefreshing: false,
   bodies: null,
   error: null,
+  patchError: null,
   view: { kind: 'branch' },
   setView: vi.fn(),
   alternate: null,
@@ -275,10 +276,10 @@ describe('the branch menu keeps the push the header does not show', () => {
     expect(pushCommands).toEqual([]);
   });
 
-  it('holds five rows at most on the fullest pull request', () => {
+  it('holds the seven fixed rows and that push on the fullest pull request', () => {
     renderHeader({ comments: ONE_FIXABLE, status: UNPUSHED });
 
-    expect(menuLabels().length).toBeLessThanOrEqual(5);
+    expect(menuLabels()).toHaveLength(8);
   });
 });
 

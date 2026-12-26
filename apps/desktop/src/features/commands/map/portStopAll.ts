@@ -1,3 +1,4 @@
+import { stopProcessesLabelOf } from '../../actions/stopProcessesLabelOf';
 import { PORT_KIND } from '../../actions/kinds/port';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromAction } from '../wrap/commandFromAction';
@@ -27,7 +28,7 @@ const base: AnyVoiceCommand = commandFromAction<SessionArg>({
   describe: ({ args, state }) => {
     const count =
       portGroupTargetOf({ state, sessionId: args.session }).facts.group?.members.length ?? 0;
-    return `Stop all ${count} ${count === 1 ? 'process' : 'processes'} of ${sessionLabelOf({ state, sessionId: args.session })}`;
+    return `${stopProcessesLabelOf({ count })} of ${sessionLabelOf({ state, sessionId: args.session })}`;
   },
   touched: ({ args }) => [{ kind: 'session', id: args.session }],
 });

@@ -190,7 +190,7 @@ What goes in a menu:
   says the bare verb; the palette always names the object. A label ends in
   `…` only when an input follows the click.
 - **Shape.** At most five rows under a `⋯`, from an explicit list per state,
-  never what a cut left over; a session, an agent and a port may hold six. An
+  never what a cut left over; a session, an agent and a port may hold six, the branch menu holds seven. An
   object kind has one list: the right click and the `⋯` draw the same rows,
   with no submenu. Dividers appear from five rows up. An
   icon sits on every row or on none.

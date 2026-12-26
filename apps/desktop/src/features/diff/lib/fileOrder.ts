@@ -31,7 +31,8 @@ type UnviewedParams = {
 
 export const nextUnviewedPath = ({ files, from, stateOf, wrap }: UnviewedParams): string | null => {
   const start = from === null ? -1 : files.findIndex((file) => file.path === from);
-  const pending = (file: FileDiff): boolean => file.path !== from && stateOf(file) !== 'viewed';
+  const pending = (file: FileDiff): boolean =>
+    file.path !== from && stateOf(file) !== 'viewed' && stateOf(file) !== 'checking';
   const after = files.slice(start + 1).find(pending);
   if (after !== undefined || !wrap) {
     return after?.path ?? null;

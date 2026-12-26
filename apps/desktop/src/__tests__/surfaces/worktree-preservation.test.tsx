@@ -166,7 +166,7 @@ describe('Branch page capabilities from the branch tree', () => {
     await mount('c04-worktree-pr-behind');
 
     const labels = await branchMenu();
-    expect(labels.filter((label) => /^Rebase on main/.test(label))).toHaveLength(1);
+    expect(labels.filter((label) => /^Rebase/.test(label))).toHaveLength(1);
     expect(
       within(screen.getByRole('group', { name: 'Properties' })).queryByRole('button', {
         name: /Rebase/,

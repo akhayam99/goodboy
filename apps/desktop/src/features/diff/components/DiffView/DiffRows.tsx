@@ -2,11 +2,11 @@ import { Fragment, useMemo, type ReactNode } from 'react';
 import { cn } from '@goodboy/ui';
 import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
 import type { DiffCommentSide, DiffHunkLine, FileDiff } from '@goodboy/types';
-import { pairDiffLines } from '../../lib/diffLinePairs';
 import { windowRows } from '../../lib/windowRows';
+import { wordMarksOf } from '../../lib/wordMarksOf';
 import { GapRow } from './GapRow';
 import type { useFileSides } from '../../hooks/useFileSides';
-import { tokensForLine, type DiffTokenMap } from '../../hooks/useDiffTokens';
+import type { DiffTokenMap } from '../../hooks/useDiffTokens';
 import { LINE_PREFIX } from '../../lib/fileStatus';
 import {
   EMPTY_SIDE_FILL,
@@ -15,10 +15,8 @@ import {
   SELECTED_FILL,
   SELECTED_RAIL,
   SIGN_TEXT,
-  WORD_FILL,
 } from '../../lib/lineTone';
-import { changedRanges, type CharRange } from '../../lib/intraLineRange';
-import { SyntaxText } from '../SyntaxText';
+import { CodeText } from './CodeText';
 import { DiffBlockRow } from './DiffBlockRow';
 import { HunkHeader } from './HunkHeader';
 import { LineGutter } from './LineGutter';
@@ -51,6 +49,12 @@ type Props = {
   readonly onActivate: (side: DiffCommentSide, line: number) => void;
 };
 
+type TextParams = {
+  readonly line: DiffHunkLine;
+  readonly hunkIndex: number;
+  readonly isCopy?: boolean;
+};
+
 const UNIFIED_COLUMNS = 'grid-cols-[48px_48px_16px_minmax(0,1fr)]';
 const SPLIT_COLUMNS = 'grid-cols-[44px_minmax(0,1fr)_44px_minmax(0,1fr)]';
 
@@ -67,24 +71,6 @@ const oldSpot = (line: DiffHunkLine | null): number | null =>
 
 const newSpot = (line: DiffHunkLine | null): number | null =>
   line !== null && line.kind !== 'del' ? line.newLine : null;
-
-const buildWordMarks = (file: FileDiff): ReadonlyMap<DiffHunkLine, CharRange> => {
-  const marks = new Map<DiffHunkLine, CharRange>();
-  for (const hunk of file.hunks) {
-    for (const pair of pairDiffLines({ lines: hunk.lines })) {
-      if (pair.old?.kind !== 'del' || pair.new?.kind !== 'add') {
-        continue;
-      }
-      const ranges = changedRanges(pair.old.text, pair.new.text);
-      if (ranges === null) {
-        continue;
-      }
-      marks.set(pair.old, ranges.old);
-      marks.set(pair.new, ranges.new);
-    }
-  }
-  return marks;
-};
 
 export const DiffRows = ({
   file,
@@ -108,7 +94,7 @@ export const DiffRows = ({
     () => windowRows({ hunks: file.hunks, gaps: context.gaps, isSplit, visibleLines }),
     [file.hunks, context.gaps, isSplit, visibleLines],
   );
-  const marks = useMemo(() => buildWordMarks(file), [file]);
+  const marks = useMemo(() => wordMarksOf({ file }), [file]);
 
   const isSelected = (side: DiffCommentSide, line: number | null): boolean =>
     line !== null &&
@@ -136,12 +122,13 @@ export const DiffRows = ({
     />
   );
 
-  const text = (line: DiffHunkLine) => (
-    <SyntaxText
-      text={line.text}
-      tokens={tokensForLine(tokens, line)}
+  const text = ({ line, hunkIndex, isCopy = false }: TextParams) => (
+    <CodeText
+      line={line}
+      tokens={tokens}
       mark={marks.get(line) ?? null}
-      markClassName={WORD_FILL[line.kind]}
+      isOfChange={hunkIndex >= 0}
+      isCopy={isCopy}
     />
   );
 
@@ -193,7 +180,11 @@ export const DiffRows = ({
           );
         }
         if (row.type === 'header') {
-          return <HunkHeader key={`h${row.hunkIndex}`} label={row.header} rowIndex={nextIndex()} />;
+          const { hunkIndex } = row;
+          const index = nextIndex();
+          return (
+            <HunkHeader key={index} label={row.header} hunkIndex={hunkIndex} rowIndex={index} />
+          );
         }
         if (row.type === 'line') {
           const { line } = row;
@@ -227,7 +218,7 @@ export const DiffRows = ({
                   {LINE_PREFIX[line.kind]}
                 </div>
                 <div role="gridcell" className={codeClass(effectiveWrap)}>
-                  {text(line)}
+                  {text({ line, hunkIndex: row.hunkIndex })}
                 </div>
               </div>
               {blockRow(`o${row.hunkIndex}-${row.rowIndex}`, oldBlocks, 'old')}
@@ -269,7 +260,13 @@ export const DiffRows = ({
                     >
                       {LINE_PREFIX[line.kind]}
                     </span>
-                    <span className="min-w-0 flex-1">{text(line)}</span>
+                    <span className="min-w-0 flex-1">
+                      {text({
+                        line,
+                        hunkIndex: row.hunkIndex,
+                        isCopy: side === 'old' && line.kind === 'context',
+                      })}
+                    </span>
                   </>
                 )}
               </div>

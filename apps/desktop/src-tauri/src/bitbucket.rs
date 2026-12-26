@@ -21,7 +21,7 @@ const API_BASE: &str = "https://api.bitbucket.org/2.0";
 use crate::util::limits::MAX_PAGES;
 const PAGE_LEN: u32 = 50;
 
-const AUTH_HINT: &str = "bitbucket rejected the credentials. every call is signed with http basic auth, your atlassian account email in the username slot and a secret in the password slot. that secret is either an atlassian api token or a legacy bitbucket app password. check which of the two you pasted, and that it grants the account, repository and pullrequest scopes";
+const AUTH_HINT: &str = "bitbucket rejected the credentials. every call is signed with http basic auth, your atlassian account email in the username slot and an atlassian api token with scopes in the password slot. check that you pasted that kind of token, not one without scopes, and that it grants the account, workspace, repository and pull request scopes";
 
 #[derive(Debug, Error)]
 pub enum BitbucketError {
@@ -1735,7 +1735,7 @@ mod tests {
             panic!("expected an auth error");
         };
         assert!(detail.contains("api token"));
-        assert!(detail.contains("app password"));
+        assert!(detail.contains("api token with scopes"));
         assert!(detail.contains("Access token expired."));
     }
 

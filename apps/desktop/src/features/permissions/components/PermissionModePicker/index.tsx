@@ -10,7 +10,7 @@ import {
   useDropdown,
 } from '@goodboy/ui';
 import type { ClaudePermissionMode, ProviderId, Session } from '@goodboy/types';
-import { modeSupportFor } from '@goodboy/core/permissions';
+import { modeSupportFor, stricterModeOf } from '@goodboy/core/permissions';
 import { useAppStore } from '../../../../store';
 
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
@@ -27,16 +27,33 @@ import { FactButton } from '../../../../shared/components/SettingChip/FactButton
 import { FactDot } from '../../../../shared/components/SettingChip/FactDot';
 import { useIsSettingFact } from '../../../../shared/components/SettingChip/settingLookContext';
 
+type ReasonParams = {
+  readonly mode: ClaudePermissionMode;
+};
+
+type LeadModes = Readonly<{
+  mode: ClaudePermissionMode;
+  base: ClaudePermissionMode;
+  rules: ClaudePermissionMode;
+}>;
+
 type Props = {
   readonly session: Session;
   readonly activeProvider: ProviderId;
+  readonly hasShortcut?: boolean;
+  readonly lead?: LeadModes | null;
 };
 
-export const PermissionModePicker = ({ session, activeProvider }: Props) => {
+export const PermissionModePicker = ({
+  session,
+  activeProvider,
+  hasShortcut = true,
+  lead = null,
+}: Props) => {
   const dropdown = useDropdown({
     width: 'w-80',
     expectedHeight: 300,
-    openEvent: 'goodboy:open-permission-picker',
+    ...(hasShortcut && { openEvent: 'goodboy:open-permission-picker' }),
   });
   const { open, close, toggle } = dropdown;
   const setSessionPermissionMode = useAppStore((s) => s.setSessionPermissionMode);
@@ -45,8 +62,17 @@ export const PermissionModePicker = ({ session, activeProvider }: Props) => {
       s.workspaces.find((workspace) => workspace.id === session.workspaceId)
         ?.defaultPermissionMode ?? DEFAULT_PERMISSION_MODE,
   );
-  const current = modeCopyOf({ mode: session.permissionMode });
+  const shownMode = lead?.mode ?? session.permissionMode;
+  const current = modeCopyOf({ mode: shownMode });
   const defaultCopy = modeCopyOf({ mode: workspaceDefault });
+  const leadReasonOf = ({ mode }: ReasonParams): string | null => {
+    if (lead === null || mode === lead.base || mode === 'plan') {
+      return null;
+    }
+    return stricterModeOf({ modes: [mode, lead.rules] }) === mode
+      ? "The Lead's level sets this"
+      : `Rules say ${modeCopyOf({ mode: lead.rules }).label}`;
+  };
   const unavailableReason = (mode: ClaudePermissionMode): string | null => {
     const support = modeSupportFor({ provider: activeProvider, mode });
     if (support.support !== 'fallback' || support.reason === null) {
@@ -54,8 +80,8 @@ export const PermissionModePicker = ({ session, activeProvider }: Props) => {
     }
     return `Not available on ${PROVIDER_LABEL[activeProvider]}: ${support.reason}`;
   };
-  const currentUnavailable = unavailableReason(session.permissionMode);
-  const runsAs = modeSupportFor({ provider: activeProvider, mode: session.permissionMode }).runsAs;
+  const currentUnavailable = unavailableReason(shownMode);
+  const runsAs = modeSupportFor({ provider: activeProvider, mode: shownMode }).runsAs;
   const triggerLabel =
     currentUnavailable === null
       ? current.promise
@@ -70,7 +96,11 @@ export const PermissionModePicker = ({ session, activeProvider }: Props) => {
   };
 
   const fact = (
-    <Tooltip content={triggerLabel} shortcut="session.permissions" isSuppressed={open}>
+    <Tooltip
+      content={triggerLabel}
+      {...(hasShortcut && { shortcut: 'session.permissions' as const })}
+      isSuppressed={open}
+    >
       <FactButton
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -83,7 +113,11 @@ export const PermissionModePicker = ({ session, activeProvider }: Props) => {
   );
 
   const chip = (
-    <Tooltip content={tooltipLabel} shortcut="session.permissions" isSuppressed={open}>
+    <Tooltip
+      content={tooltipLabel}
+      {...(hasShortcut && { shortcut: 'session.permissions' as const })}
+      isSuppressed={open}
+    >
       <Chip
         kind="reference"
         tone="neutral"
@@ -134,8 +168,8 @@ export const PermissionModePicker = ({ session, activeProvider }: Props) => {
         {PICKER_MODES.map((mode) => {
           const copy = MODE_COPY[mode];
           const Icon = copy.icon;
-          const isActive = pickerModeOf({ mode: session.permissionMode }) === mode;
-          const reason = unavailableReason(mode);
+          const isActive = pickerModeOf({ mode: shownMode }) === mode;
+          const reason = leadReasonOf({ mode }) ?? unavailableReason(mode);
           const isUnavailable = reason !== null;
           return (
             <button

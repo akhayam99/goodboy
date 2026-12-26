@@ -81,6 +81,7 @@ export const FileRow = ({
       aria-selected={isCursor}
       aria-current={isActive ? 'true' : undefined}
       data-tree-row={row.id}
+      data-find-file=""
       onContextMenu={menu.onContextMenu}
       className={cn(
         'relative list-none rounded-md',

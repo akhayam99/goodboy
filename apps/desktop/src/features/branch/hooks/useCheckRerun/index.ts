@@ -1,0 +1,65 @@
+import { useCallback, useState, useSyncExternalStore } from 'react';
+import { formatError } from '@goodboy/ui';
+import type { MountId, PrCheckRun, PullRequestState, SessionId } from '@goodboy/types';
+import { useAppStore } from '../../../../store';
+import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
+import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { getSessionRepo } from '../../../../store/slices/worktrees/getSessionRepo';
+import { checkReruns, type CheckRerunPhase } from '../../../integrations/github/checkReruns';
+import { actionsJobOf } from '../../../suggestions/signals/actionsJobOf';
+
+type Params = {
+  readonly sessionId: SessionId;
+  readonly mountId: MountId;
+  readonly check: PrCheckRun;
+  readonly pullRequest: { readonly state: PullRequestState['state'] };
+};
+
+export type CheckRerun = {
+  readonly canRun: boolean;
+  readonly phase: CheckRerunPhase;
+  readonly failure: string | null;
+  readonly run: () => void;
+};
+
+const FAILED: ReadonlySet<PrCheckRun['conclusion']> = new Set<PrCheckRun['conclusion']>([
+  'failure',
+  'timed_out',
+]);
+
+export const useCheckRerun = ({ sessionId, mountId, check, pullRequest }: Params): CheckRerun => {
+  const { detailsUrl } = check;
+  const job = actionsJobOf({ detailsUrl });
+  const isLive = pullRequest.state !== 'merged' && pullRequest.state !== 'closed';
+  const canRun = isLive && job !== null && FAILED.has(check.conclusion);
+  const listen = useCallback((onChange: () => void) => checkReruns.listen({ onChange }), []);
+  const phase = useSyncExternalStore(listen, () => checkReruns.phaseOf({ url: detailsUrl ?? '' }));
+  const [failure, setFailure] = useState<string | null>(null);
+
+  const run = (): void => {
+    const state = useAppStore.getState();
+    const repo = getSessionRepo({ get: useAppStore.getState, sessionId, mountId });
+    const workspaceId = sessionById(state.sessions, sessionId)?.workspaceId;
+    if (detailsUrl === null) {
+      return;
+    }
+    if (repo === null || workspaceId === undefined) {
+      setFailure("This branch's project isn't in the session any more.");
+      return;
+    }
+    const checks = branchGithubOf({ state, sessionId, mountId })?.detail?.checks ?? [];
+    setFailure(null);
+    checkReruns
+      .ask({
+        url: detailsUrl,
+        checks,
+        mountId,
+        cwd: repo.repoRoot,
+        workspaceId,
+        projectId: repo.projectId,
+      })
+      .catch((error: unknown) => setFailure(formatError(error)));
+  };
+
+  return { canRun, phase, failure, run };
+};

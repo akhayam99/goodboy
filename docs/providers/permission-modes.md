@@ -11,18 +11,49 @@ Every turn sends the session's mode to its CLI, not only to Claude.
 `sendTurn` sends its `runsAs` value, and `providers/cli_args.rs` turns it into
 flags. A mode a CLI can't honor runs as the next stricter one, never a looser one.
 
-| Mode                              | Claude              | Codex                                                       | Antigravity                      | Copilot                                                        | Cursor                      | opencode family                            |
-| --------------------------------- | ------------------- | ----------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------- | --------------------------- | ------------------------------------------ |
-| Read only (`plan`)                | `plan`              | `-s read-only`                                              | `--mode plan --sandbox`          | `--deny-tool=write`, `--deny-tool=shell`, `--deny-tool=memory` | `--mode plan`, no `--force` | `--agent plan`: no edits, shell still runs |
-| Don't ask (`dontAsk`)             | `dontAsk`           | runs Read only                                              | runs Read only                   | runs Read only                                                 | runs Read only              | runs Read only                             |
-| Ask first (`default`)             | `default`           | runs Read only                                              | runs Read only                   | runs Read only                                                 | runs Read only              | runs Read only                             |
-| Edits allowed (`acceptEdits`)     | `acceptEdits`       | `-s workspace-write`: commands run too, inside the projects | `--mode accept-edits --sandbox`  | `--deny-tool=shell`: edits run, commands do not                | runs Read only              | runs Read only                             |
-| Full access (`bypassPermissions`) | `bypassPermissions` | `-s workspace-write`                                        | `--dangerously-skip-permissions` | `--allow-all-urls`, files stay inside the projects             | `--force`                   | `--dangerously-skip-permissions`           |
+| Mode                              | Claude              | Codex                                                       | Antigravity                                           | Copilot                                            | Cursor                                  | opencode family                                 |
+| --------------------------------- | ------------------- | ----------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
+| Read only (`plan`)                | `plan`              | `-s read-only`, connectors off                              | `--mode plan --sandbox`, `--settings` with deny rules | the deny flags, no `--allow-all-tools`             | `--mode plan`, deny rules in its config | `--agent goodboy-read-only`: reads and searches |
+| Don't ask (`dontAsk`)             | `dontAsk`           | runs Read only                                              | runs Read only                                        | runs Read only                                     | runs Read only                          | runs Read only                                  |
+| Ask first (`default`)             | `default`           | runs Read only                                              | runs Read only                                        | runs Read only                                     | runs Read only                          | runs Read only                                  |
+| Edits allowed (`acceptEdits`)     | `acceptEdits`       | `-s workspace-write`: commands run too, inside the projects | `--mode accept-edits --sandbox`                       | `--deny-tool=shell`: edits run, commands do not    | runs Read only                          | runs Read only                                  |
+| Full access (`bypassPermissions`) | `bypassPermissions` | `-s workspace-write`                                        | `--dangerously-skip-permissions`                      | `--allow-all-urls`, files stay inside the projects | `--force`                               | `--dangerously-skip-permissions`                |
+
+## What holds Read only
+
+A session in Read only sends `plan`, and so does a mode that falls back to it.
+`providers/read_only_hold.rs` adds what the CLI needs to hold it. A CLI that can't
+prove it does not start: the turn fails with `read_only_unheld:<reason>`, and the
+page writes the line (`readOnlyUnheldLineOf`). The turn then moves to another
+provider (`classifyProviderError` reads the code, `planTurnFallback` picks). For an agent of a Lead it counts as a failed
+start, so the Lead's next pick for that role leaves the provider out.
+
+| Provider                               | What enforces it                                                                                                                                                                                       | When it does not start                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Claude                                 | `--permission-mode plan` blocks the edit tools. A command outside Claude's own list of reads needs an allow rule, and Goodboy sends no saved rule that runs or writes. A Lead's child gets reads alone | Never                                                                               |
+| Codex                                  | The OS sandbox (`-s read-only`), sub agents too. Connectors run outside it, so each one is off for the run                                                                                             | `codex mcp list` fails, or a connector has a name a flag can't carry                |
+| Antigravity                            | `--settings` denies `command`, `write_file`, `mcp` and `execute_url`. A deny wins over every allow. Plan mode alone is only a prefix on the prompt                                                     | Its help does not list `--settings`                                                 |
+| Cursor                                 | A config of its own denies `Shell(*)` and `Write(**)`, next to plan mode                                                                                                                               | The repository's `.cursor/cli.json` has permissions, because they replace the rules |
+| Copilot                                | Deny flags for write, shell and memory. Without `--allow-all-tools` a headless run refuses what it would ask, a connector's tool included                                                              | Never                                                                               |
+| OpenCode, OpenRouter, Moonshot, custom | An agent of its own that denies every tool and allows the ones that read. No shell, no edit, no sub agent, no plugin or connector tool                                                                 | `opencode debug agent` does not show that every other tool is off                   |
+| ACP agents                             | The agent's own read only or asking mode, taken before the prompt. Every ask gets a no, and a change made without asking stops the turn                                                                | The agent offers no such mode, or refuses it                                        |
+
+Three limits stay:
+
+- A command you allowed in your own Claude settings still runs, because the CLI
+  reads those settings itself.
+- An ACP agent keeps its own word. Goodboy sees a change that was not asked for
+  only after it began.
+- OpenCode's own `read` deny rules do not count in Read only, because the agent's
+  rules come last. `.env` files stay denied.
+
+A reading role (`confinedRole`) in a session with a looser mode keeps the shape in
+[turns/spawn.md](../turns/spawn.md#confined-roles). There OpenCode's `plan` agent
+still runs shell commands.
 
 ## Per CLI
 
-- **Copilot**: Read only is deny rules over `--allow-all-tools`. The CLI says a
-  deny rule wins, but no real turn has exercised it, so `modeSupport.ts` marks the
+- **Copilot**: no real turn has exercised its rules, so `modeSupport.ts` marks the
   cells Partly. The Auto role runs on Copilot like on Cursor, on that basis
 - **Claude**: 2.1.282 lists `manual` in place of `default` but still accepts
   `default` as a hidden alias. Goodboy keeps sending `default`, because `manual`
@@ -35,21 +66,31 @@ flags. A mode a CLI can't honor runs as the next stricter one, never a looser on
 ### opencode
 
 opencode follows the level: only Full access (`bypassPermissions`) carries
-`--dangerously-skip-permissions`, and a confined read-only role never does. Every
-other mode runs the `plan` agent without the flag.
+`--dangerously-skip-permissions`, and a confined read-only role never does. Read
+only runs `goodboy-read-only`, an agent Goodboy defines in
+`OPENCODE_CONFIG_CONTENT`. A confined role in a looser session runs `plan`.
+
+Checked on `opencode` 1.19.0 with `opencode debug agent <name> --tool <tool>`:
+
+- The built in `plan` agent runs shell commands and custom tools without asking
+- The rules sit on an agent of its own, not on `plan`. OpenCode merges the rules
+  of an agent by key and the last match wins, so an allow for one tool in the
+  user's or the repository's `plan` agent would come after our deny
+- `--pure` turns plugins off but not the tools in `.opencode/tool`, so it is not used
+- `opencode run` with an agent it does not know falls back to its default agent,
+  which writes. That is why the proof runs before every Read only turn (about a
+  second)
 
 `opencode run` 1.19.0 answers an ask it was not allowed to approve by rejecting it
 ("The user rejected permission to use this specific tool call"), checked with a
-write outside the folder. It does not wait. The `plan` agent's shell ask has not
-been checked, so a reading role on an opencode binary runs on its brief alone, and the
-scope check sets aside any edit.
+write outside the folder. It does not wait.
 The app's own summarizer runs do not pass the flag.
 
 ### Cursor read-only jobs
 
 - `--mode plan` is read-only planning with no edits, passed without `--force`.
-  Whether read-only shell commands still run is unchecked on a real turn, so
-  Cursor's Read only stays Partly
+  A Read only turn also runs on the config `cursor-run-read-only`, which denies
+  shell and writes. No real turn has exercised it, so it stays Partly
 - The summarizer never passes `--force` and asks for `--mode plan`. Only a Full
   access turn passes `--force`
 - `providers/cli_args.rs` holds one read-only policy per provider and job, and
@@ -99,7 +140,8 @@ tools). The choice never reads the model or the provider weight.
   every mode and Figma reads work in the default mode. Side jobs, summaries and
   side chats get no config and keep `mcp__*` denied
 - **Cursor**: per-run `Mcp(<server>:<tool>)` rules, below
-- **Codex**: no gate from Goodboy. Codex has `enabled_tools` and
+- **Codex**: no gate from Goodboy, except that a Read only turn turns every
+  connector off. Codex has `enabled_tools` and
   `disabled_tools` on a server already defined in `config.toml`, but no per-run
   allowlist for MCP tools across servers, and a `-c` override for a server that
   is not defined would leave a table with no command or url. Goodboy sends no
@@ -251,7 +293,9 @@ public hooks and permissions pages of the CLI. No real turn has exercised it.
   never to Full access
 - The SQL column default of `sessions` and `workspaces` is still
   `bypassPermissions` for a row inserted without the column
-- A new session takes its workspace's default. No settings row changes it: the
-  level of initiative replaced that row, and a Lead's tool mode follows its level
-  (`toolModeOfLevel`, [auto/permissions.md](../auto/permissions.md)). A running
-  session keeps its mode
+- A new session takes its workspace's default, set on **Workspace › Rules ›
+  Permissions**. A session with a Lead runs in the stricter of that default and
+  the mode of its level ([auto/permissions.md](../auto/permissions.md#the-mode-a-person-chose-wins-when-it-is-stricter))
+- `stricterModeOf` in `packages/core/src/permissions/` holds the one order of
+  modes, strict to loose: Read only, Don't ask, Ask first, Edits allowed, Full
+  access

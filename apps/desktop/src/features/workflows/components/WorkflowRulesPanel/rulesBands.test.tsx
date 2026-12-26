@@ -289,7 +289,7 @@ describe('the rules bands', () => {
     });
   });
 
-  it('applies the spend limit on Enter and the behaviour at the limit on click', async () => {
+  it('applies the spend limit on Enter and offers no choice a run ignores', async () => {
     panel();
 
     const amount = spendingBand().getByLabelText('Limit in dollars');
@@ -297,15 +297,7 @@ describe('the rules bands', () => {
     fireEvent.change(amount, { target: { value: '40' } });
     fireEvent.submit(spendingBand().getByRole('form', { name: 'Limit for new runs' }));
     await waitFor(() => expect(savedRules().at(-1)).toMatchObject({ spendLimitUsd: 40 }));
-    fireEvent.click(
-      within(spendingBand().getByRole('tablist', { name: 'At the limit' })).getByRole('tab', {
-        name: 'Warn only',
-      }),
-    );
-
-    await waitFor(() =>
-      expect(savedRules().at(-1)).toMatchObject({ spendLimitUsd: 40, spendLimitMode: 'notify' }),
-    );
+    expect(screen.queryByText('Warn only')).toBeNull();
   });
 
   it('keeps the old spend limit and says why under the row when the save fails', async () => {
@@ -349,9 +341,7 @@ describe('the rules bands', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Polish guidance' }));
 
     await waitFor(() => expect(savedRules().at(-1)?.standingGuidance).toBe(polished));
-    expect(screen.getByText('Implementer, Docs').parentElement?.textContent).toBe(
-      'Sent to the planner and Implementer, Docs',
-    );
+    screen.getByText('The Lead and every agent it starts read this.');
     fireEvent.click(screen.getByRole('button', { name: 'Undo guidance change' }));
     await waitFor(() =>
       expect(savedRules().at(-1)?.standingGuidance).toBe(
@@ -360,27 +350,9 @@ describe('the rules bands', () => {
     );
   });
 
-  it('shows no routing line while guidance is empty', () => {
+  it('says who reads the guidance only once there is some', () => {
     panel();
 
-    expect(screen.queryByText(/Sent to the planner/)).toBeNull();
-    expect(screen.queryByText(/Nothing to send yet/)).toBeNull();
-  });
-
-  it('adds the tester to the roles only when you pick it', async () => {
-    withRules({ standingGuidance: '- Open the PR as a draft.' });
-    panel();
-
-    const guidance = screen.getByRole('region', { name: 'Guidance' });
-    expect(
-      within(guidance).queryByRole('group', { name: 'Roles that get the guidance' }),
-    ).toBeNull();
-    fireEvent.click(within(guidance).getByRole('button', { name: 'Edit', expanded: false }));
-    within(guidance).getByRole('group', { name: 'Roles that get the guidance' });
-    fireEvent.click(screen.getByRole('button', { name: 'Tester' }));
-
-    await waitFor(() =>
-      expect(savedRules().at(-1)?.guidanceRoles).toEqual(['implementer', 'docs', 'tester']),
-    );
+    expect(screen.queryByText(/every agent it starts/)).toBeNull();
   });
 });

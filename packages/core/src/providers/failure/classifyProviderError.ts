@@ -1,3 +1,4 @@
+import { READ_ONLY_UNHELD_REASONS } from './READ_ONLY_UNHELD_REASONS';
 import { parseUsageLimitResetAt } from './parseUsageLimitResetAt';
 import type { ModelUnavailableAction, ProviderErrorClassification } from './types';
 import { withoutCliNoise } from './withoutCliNoise';
@@ -62,6 +63,8 @@ const MODEL_NOT_AVAILABLE_PATTERNS = [
   },
 ] satisfies ReadonlyArray<ModelUnavailablePattern>;
 
+const READ_ONLY_UNHELD_PATTERN = /\bread_only_unheld:([a-z_]+)/;
+
 const CLI_TOO_OLD_PATTERN =
   /(\d+(?:\.\d+)+) does not support this model; version (\d+(?:\.\d+)+) or newer is required/i;
 
@@ -115,6 +118,13 @@ const UNREACHABLE_PATTERNS = [
 
 export const classifyProviderError = ({ message: said }: Params): ProviderErrorClassification => {
   const message = withoutCliNoise({ text: said });
+  const unheld = READ_ONLY_UNHELD_PATTERN.exec(message)?.[1];
+  if (unheld !== undefined) {
+    return {
+      kind: 'read_only_unheld',
+      reason: READ_ONLY_UNHELD_REASONS.find((reason) => reason === unheld) ?? null,
+    };
+  }
   if (AUTH_ERROR_PATTERNS.some((pattern) => pattern.test(message))) {
     return { kind: 'authentication' };
   }

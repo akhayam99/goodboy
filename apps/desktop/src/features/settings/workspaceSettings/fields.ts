@@ -16,7 +16,7 @@ import {
   REPLY_TEMPLATE_FIXED_DEFAULT,
   REPLY_TEMPLATE_NO_CHANGE_DEFAULT,
 } from '../../resolve/replySettings';
-import { COMMIT_STYLE_LABEL, VOICE_LABEL } from '../../resolve/replySettingsCopy';
+import { COMMIT_STYLE_LABEL, REPLY_TONE_LABEL, VOICE_LABEL } from '../../resolve/replySettingsCopy';
 import { NAMES } from '../../../shared/utils/names';
 import { AFTER_MERGE_SHORT_LABEL } from '../../../shared/utils/afterMergeCopy';
 import { canonicalWorkflowRules, workflowRulesSummary } from '../../workflows/workflowRulesCopy';
@@ -138,15 +138,6 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     write: (value) => override('attributionFooter', value),
   }),
   erase({
-    id: 'parallelAgents',
-    label: 'Parallel agents',
-    fallback: false,
-    parse: asFlag,
-    stored: ({ overrides }) => overrides?.parallelAgents ?? null,
-    display: onOff,
-    write: (value) => override('parallelAgents', value),
-  }),
-  erase({
     id: 'verbosity',
     label: NAMES.replyLength,
     fallback: 'normal',
@@ -168,7 +159,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'replyVoice',
-    label: NAMES.replyVoice,
+    label: REPLY_TONE_LABEL,
     fallback: REPLY_SETTINGS_DEFAULT.voice,
     options: REPLY_VOICES,
     parse: oneOf(REPLY_VOICES),

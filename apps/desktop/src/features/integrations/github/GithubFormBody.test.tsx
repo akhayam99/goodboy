@@ -51,6 +51,20 @@ import { useAppStore } from '../../../store';
 import { GithubFormBody } from './GithubFormBody';
 
 describe('GithubFormBody', () => {
+  it('says gh is missing before it asks for a token', async () => {
+    ghStatusMock.mockResolvedValue({ mode: 'absent', available: false, user: null });
+    render(<GithubFormBody workspaceId={WS_ID} />);
+
+    await screen.findByText(/this Mac has none/);
+    screen.getByRole('link', { name: /Install gh/ });
+    expect(screen.queryByLabelText(/personal access token/i)).toBeNull();
+
+    ghStatusMock.mockResolvedValue({ mode: 'absent', available: true, user: null });
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+
+    await screen.findByLabelText(/personal access token/i);
+  });
+
   it('puts the get-a-token link in the help of the token field', async () => {
     render(<GithubFormBody workspaceId={WS_ID} />);
 

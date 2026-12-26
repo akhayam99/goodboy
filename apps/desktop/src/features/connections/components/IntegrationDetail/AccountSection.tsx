@@ -1,6 +1,7 @@
 import { Band, Button } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
-import type { KeyBinding } from '../../../../store/slices/integrations/verifyReplacementKey';
+import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey';
+import { hasKeyProblemOf } from '../../model/hasKeyProblemOf';
 import { toolAccountOf } from '../../model/toolAccountOf';
 import type { ToolState } from '../../model/toolStateOf';
 import { AccountRow } from './AccountRow';
@@ -27,8 +28,8 @@ export const AccountSection = ({
   onReplaceDone,
 }: Props) => {
   const account = toolAccountOf({ binding });
-  const isKeyMissing = toolState.kind === 'keyMissing';
-  const isFormHere = isReplacing && !isKeyMissing;
+  const hasKeyProblem = hasKeyProblemOf({ toolState });
+  const isFormHere = isReplacing && !hasKeyProblem;
 
   return (
     <ToolSection label="Account">
@@ -38,7 +39,7 @@ export const AccountSection = ({
           label="Key"
           primary={account.keyKind}
           action={
-            isReplacing || isKeyMissing ? null : (
+            isReplacing || hasKeyProblem ? null : (
               <Button size="sm" variant="quiet" onClick={onReplace}>
                 Replace key
               </Button>

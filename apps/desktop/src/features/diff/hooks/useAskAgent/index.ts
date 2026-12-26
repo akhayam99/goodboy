@@ -21,7 +21,7 @@ export const useAskAgent = ({ sessionId, preferKind }: Params) => {
   const { showToast } = useToast();
 
   return useCallback(
-    (target: DiffLineTarget) => {
+    (target: DiffLineTarget): boolean => {
       const agent = askTargetOf({
         agents: phaseRuns,
         rootAgentIds: treeViews.map((view) => view.tree.rootAgentId),
@@ -33,12 +33,13 @@ export const useAskAgent = ({ sessionId, preferKind }: Params) => {
           kind: 'warning',
           message: 'No agent here yet. Press Start a run, then ask again.',
         });
-        return;
+        return false;
       }
       const prompt = askAgentPrompt(target);
       const existing = useAppStore.getState().agentDraft[agent.id] ?? '';
       setAgentDraft(agent.id, existing === '' ? prompt : `${existing}\n${prompt}`);
       openDrawer({ kind: 'transcript', sessionId, payload: { agentId: agent.id } });
+      return true;
     },
     [
       phaseRuns,

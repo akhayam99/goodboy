@@ -25,7 +25,7 @@ import {
 } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
 import { delegationClosedOf } from '../../../features/auto/delegationClosedOf';
-import { readAutoLevel } from '../../runtime/auto/level/readAutoLevel';
+import { readSessionReach } from '../../runtime/auto/level/readSessionReach';
 import { readRunGuide } from '../../runtime/runGuide/readRunGuide';
 import { readAttachmentLedger } from '../../runtime/auto/attachments/readAttachmentLedger';
 import { userImagesOf } from '../../runtime/auto/userImagesOf';
@@ -174,7 +174,7 @@ export const readAutoTreeViews = async ({
   if (trees.length === 0) {
     return [];
   }
-  const level = await readAutoLevel({ db, target: { sessionId } });
+  const { level } = await readSessionReach({ db, sessionId });
   return Promise.all(
     trees.map(async (tree): Promise<AutoTreeView> => {
       const [

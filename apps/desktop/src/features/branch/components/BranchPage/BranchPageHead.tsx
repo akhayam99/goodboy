@@ -2,10 +2,11 @@ import type { ComponentProps } from 'react';
 import { PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState } from '@goodboy/types';
 import { branchFocusOf } from '../../branchFocusOf';
-import { pullRequestLineOf } from '../../pullRequestLineOf';
 import { BranchHeader } from '../BranchHeader';
 import { BranchStartLine } from '../BranchStartLine';
 import { BranchTabStrip } from '../BranchTabStrip';
+import { BranchTarget } from './BranchTarget';
+import { ownPlaceOf } from './BranchTarget/ownPlaceOf';
 import { BranchTabActionsSlot } from './BranchTabActionsSlot';
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   readonly onSlot: ComponentProps<typeof BranchTabActionsSlot>['onSlot'];
 };
 
+const CHANGE_BASE_ID = 'diff.changeBase';
+
 export const BranchPageHead = ({
   names,
   focused,
@@ -30,8 +33,21 @@ export const BranchPageHead = ({
   onSlot,
 }: Props) => {
   const branchName = names.find((name) => name != null && name !== '') ?? '';
-  const branchLine =
-    pr === null ? <BranchStartLine start={start} /> : pullRequestLineOf({ pr, host });
+  const { diffControls } = header.controls;
+  const branchLine = (
+    <BranchTarget
+      pr={pr}
+      host={host}
+      base={start.configuredBase ?? 'main'}
+      startLine={<BranchStartLine start={start} />}
+      ownPlace={ownPlaceOf(header.controls)}
+      onChangeBase={
+        diffControls.actions.some((action) => action.id === CHANGE_BASE_ID)
+          ? () => diffControls.trigger({ actionId: CHANGE_BASE_ID })
+          : null
+      }
+    />
+  );
   return (
     <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows)}>
       <BranchHeader

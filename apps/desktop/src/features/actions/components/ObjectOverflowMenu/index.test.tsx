@@ -211,7 +211,7 @@ describe('ObjectOverflowMenu', () => {
 
     expect(onArm).toHaveBeenCalledTimes(1);
     expect(onArm.mock.calls[0]?.[0].action.id).toBe('agent.delete');
-    expect(screen.queryByRole('group', { name: 'Delete agent?' })).toBeNull();
+    expect(screen.queryByRole('group', { name: /^Delete the / })).toBeNull();
   });
 
   it('caps a menu of long rebase stops at the menu width and clamps their detail', () => {

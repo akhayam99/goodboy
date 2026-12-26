@@ -12,6 +12,15 @@ export type MergeWhenGreenParams = Readonly<{
   expectedHeadSha: string;
 }>;
 
+export type RequestTargets = Readonly<{
+  names: ReadonlyArray<string>;
+  isCut: boolean;
+}>;
+
+type ChangeTargetParams = Readonly<{
+  target: string;
+}>;
+
 export type PullRequestPort = Readonly<{
   nouns: PullRequestNouns;
   read: () => Promise<PullRequestView>;
@@ -21,6 +30,8 @@ export type PullRequestPort = Readonly<{
     readonly query: string;
   }) => Promise<ReadonlyArray<PullRequestPerson>>;
   requestReviewers: (params: { readonly logins: ReadonlyArray<string> }) => Promise<void>;
+  listTargets: () => Promise<RequestTargets>;
+  changeTarget: (params: ChangeTargetParams) => Promise<void>;
   setDraft: (params: { readonly isDraft: boolean }) => Promise<void>;
   merge: (params: {
     readonly method: PrMergeMethod;
@@ -102,6 +113,8 @@ export const PULL_REQUEST_CAPABILITY_METHODS = {
   canEditTitle: 'updateTitle',
   canEditBody: 'updateBody',
   canRequestReviewers: 'requestReviewers',
+  canAskAgain: 'requestReviewers',
+  canChangeTarget: 'changeTarget',
   canSetDraft: 'setDraft',
   canReadChecks: 'read',
   canChooseMergeMethod: 'merge',

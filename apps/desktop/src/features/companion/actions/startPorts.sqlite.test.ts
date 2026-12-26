@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSessionById } from '@goodboy/db';
+import { getSessionById, updateSessionPermissionMode } from '@goodboy/db';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
 import {
   brandId,
@@ -21,6 +21,7 @@ import {
   type Workflow,
   type WorkflowId,
   type WorkspaceId,
+  type ClaudePermissionMode,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -33,6 +34,7 @@ import {
 } from '../../../store/storyHarness';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { readAutoLevel } from '../../../store/runtime/auto/level/readAutoLevel';
+import { readSessionReach } from '../../../store/runtime/auto/level/readSessionReach';
 import { writeAutoLevel } from '../../../store/runtime/auto/level/writeAutoLevel';
 import type { StartKind } from '../contract/vocabulary';
 import { startPortsOf } from './startPorts';
@@ -87,21 +89,41 @@ beforeEach(async () => {
 
 type LaunchParams = {
   readonly startKind: StartKind;
+  readonly mode?: ClaudePermissionMode | null;
 };
 
-const launch = ({ startKind }: LaunchParams): Promise<void> =>
+const launch = ({ startKind, mode = null }: LaunchParams): Promise<void> =>
   startPortsOf({
     resolveTask: async () => {
       throw new Error('No task backs this start');
     },
   }).launch({
     sessionId: AUTO_SEED_SESSION,
-    mode: 'default',
+    mode,
     startKind,
     preset: startKind === 'leadPlan' ? LAYOUT : null,
     ask: 'Fix the totals table on the ledger-core page',
     limit: null,
     level: 2,
+  });
+
+type AccessParams = {
+  readonly mode: ClaudePermissionMode;
+};
+
+const launchAtSavedLevel = ({ mode }: AccessParams): Promise<void> =>
+  startPortsOf({
+    resolveTask: async () => {
+      throw new Error('No task backs this start');
+    },
+  }).launch({
+    sessionId: AUTO_SEED_SESSION,
+    mode,
+    startKind: 'lead',
+    preset: null,
+    ask: 'Fix the totals table on the ledger-core page',
+    limit: null,
+    level: null,
   });
 
 const sessionLevel = (): Promise<number> =>
@@ -125,6 +147,61 @@ describe('the initiative a phone start hands the Mac', () => {
     await launch({ startKind: 'agentScout' });
 
     expect(await sessionLevel()).toBe(4);
+  });
+});
+
+describe('the access a phone start hands the Mac', () => {
+  it('holds the session on Read only', async () => {
+    await launch({ startKind: 'lead', mode: 'plan' });
+
+    expect(useAppStore.getState().setSessionPermissionMode).toHaveBeenCalledWith(
+      AUTO_SEED_SESSION,
+      'plan',
+    );
+  });
+
+  it('keeps the initiative the phone picked, so it counts once Read only is lifted', async () => {
+    const db = storySqlite();
+    useAppStore.setState({
+      setSessionPermissionMode: vi.fn<StoryState['setSessionPermissionMode']>(
+        async (sessionId, permissionMode) => {
+          await updateSessionPermissionMode(db, sessionId, permissionMode, NOW);
+        },
+      ),
+    });
+    await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level: 5 });
+
+    await launchAtSavedLevel({ mode: 'plan' });
+
+    expect(await sessionLevel()).toBe(5);
+    expect(await readSessionReach({ db, sessionId: AUTO_SEED_SESSION })).toEqual({
+      level: 1,
+      mode: 'plan',
+    });
+  });
+
+  it('lowers the initiative so a run on Edits allowed never gets full access', async () => {
+    await writeAutoLevel({
+      db: storySqlite(),
+      target: { sessionId: AUTO_SEED_SESSION },
+      level: 5,
+    });
+
+    await launchAtSavedLevel({ mode: 'acceptEdits' });
+
+    expect(await sessionLevel()).toBe(2);
+  });
+
+  it('never loosens the mode the session already holds', async () => {
+    useAppStore.setState({
+      sessions: [
+        aSession({ id: AUTO_SEED_SESSION, workspaceId: WORKSPACE, permissionMode: 'plan' }),
+      ],
+    });
+
+    await launch({ startKind: 'lead', mode: 'acceptEdits' });
+
+    expect(useAppStore.getState().setSessionPermissionMode).not.toHaveBeenCalled();
   });
 });
 
@@ -156,7 +233,7 @@ describe('a start said yes to after the screen moved to another workspace', () =
 
     await ports().launch({
       sessionId: session.id,
-      mode: 'default',
+      mode: null,
       startKind: 'lead',
       preset: null,
       ask: 'Fix the totals table on the ledger-core page',
@@ -187,7 +264,7 @@ describe('a start said yes to after the screen moved to another workspace', () =
     await expect(
       start.launch({
         sessionId: session.id,
-        mode: 'default',
+        mode: null,
         startKind: 'lead',
         preset: null,
         ask: 'Fix the totals table on the ledger-core page',

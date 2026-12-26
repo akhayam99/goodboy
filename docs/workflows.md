@@ -46,8 +46,8 @@ step can split into several agents.
 ## Workflow rules
 
 Rules are the workspace defaults every new run copies, on the **Every run** tab
-of the Workflows studio: when a run stops for your OK, the limit, guidance,
-roles and parallel agents ([workflows/rules.md](workflows/rules.md)).
+of the Workflows studio: when a run stops for your OK, the limit and guidance
+([workflows/rules.md](workflows/rules.md)).
 
 ### Provider priority for steps
 

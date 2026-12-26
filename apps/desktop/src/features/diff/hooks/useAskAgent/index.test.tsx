@@ -104,7 +104,7 @@ describe('useAskAgent', () => {
     it('writes the quote in the composer of the Lead, not the agent on screen', () => {
       const { result } = renderHook(() => useAskAgent({ sessionId: SESSION_ID }), { wrapper });
 
-      result.current(TARGET);
+      expect(result.current(TARGET)).toBe(true);
 
       const state = useAppStore.getState();
       expect(state.agentDraft[LEAD]).toContain('src/webhooks/retry.ts:42');
@@ -151,7 +151,7 @@ describe('useAskAgent', () => {
     const { result } = renderHook(() => useAskAgent({ sessionId: SESSION_ID }), { wrapper });
 
     act(() => {
-      result.current(TARGET);
+      expect(result.current(TARGET)).toBe(false);
     });
 
     expect(await screen.findByText(/Press Start a run/)).toBeDefined();

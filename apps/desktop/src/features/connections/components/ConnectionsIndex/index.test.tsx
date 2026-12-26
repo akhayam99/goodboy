@@ -90,6 +90,7 @@ const seed = ({ hasKey, keyAnswer = () => hasKey, isCalendarRead = false }: KeyP
   stubStoryInvoke({
     ...(isCalendarRead && { db_select: [] }),
     integration_credential_has_secret: keyAnswer,
+    linear_validate_connection: { id: 'u-1', name: 'Mara Quint' },
     gh_status: GITHUB,
     refresh_provider_status: () => cliStatus({ id: 'anthropic' }),
     refresh_cursor_status: () => cliStatus({ id: 'cursor' }),

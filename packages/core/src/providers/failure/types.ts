@@ -1,6 +1,9 @@
 import type { ProviderId } from '@goodboy/types';
+import type { READ_ONLY_UNHELD_REASONS } from './READ_ONLY_UNHELD_REASONS';
 
 export type ModelUnavailableAction = 'enable_max_mode' | 'choose_supported_model';
+
+export type ReadOnlyUnheldReason = (typeof READ_ONLY_UNHELD_REASONS)[number];
 
 export type ProviderErrorClassification =
   | { readonly kind: 'authentication' }
@@ -23,6 +26,7 @@ export type ProviderErrorClassification =
     }
   | { readonly kind: 'unreachable' }
   | { readonly kind: 'timeout' }
+  | { readonly kind: 'read_only_unheld'; readonly reason: ReadOnlyUnheldReason | null }
   | { readonly kind: 'other' };
 
 export type ProviderFailure = Readonly<{

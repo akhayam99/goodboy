@@ -40,9 +40,17 @@ in ⌘K. It is the one home of providers and integrations.
 
 - Each key check lives in memory in the store, one entry per key with its time
   (`integrationKeyChecks`, written by `checkIntegrationKey`, latest only).
+- A check asks the host with the saved key, through the same validate command
+  Connect uses (`verifyKey` with no typed key). The host's no
+  (`failureKind` `bad_credentials`) reads Key refused in red, like Key missing,
+  and the page offers a new key in place.
+- Nothing else blames the key. No network, a timeout, a rate limit or an error
+  of the host keeps the last answer. A key no host has answered for reads Not
+  checked, never Connected.
+- Replace key names the reason of a failure through `keyFailureLineOf`.
 - The index checks every key of the workspace at most once a minute unless its
   refresh forces it (`checkTools`).
-- A failed read keeps the last answer and shows the error on the refresh
+- A failed check keeps the last answer and shows the error on the refresh
   button. That error is the newest check of the workspace it names
   (`toolCheckErrors`, latest only per workspace): Refresh clears it once the
   check answers, and a late check of another workspace never shows.

@@ -7,8 +7,10 @@ import type {
 } from '@goodboy/types';
 import type { ToolUseCounts } from './toolUses';
 
+export type IntegrationKeyStatus = 'works' | 'missing' | 'refused' | 'unanswered';
+
 export type IntegrationKeyCheck = {
-  readonly isPresent: boolean;
+  readonly status: IntegrationKeyStatus;
   readonly checkedAt: number;
 };
 

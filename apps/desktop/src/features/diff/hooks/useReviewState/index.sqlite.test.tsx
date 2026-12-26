@@ -59,6 +59,7 @@ const diffOf = (): SessionDiff => ({
   isRefreshing: false,
   bodies: null,
   error: null,
+  patchError: null,
   view: { kind: 'branch' },
   setView: vi.fn(),
   alternate: null,
@@ -110,7 +111,7 @@ describe('useReviewState on sqlite, with a pull request open', () => {
     expect(result.current.comments.fileComposer).toBeUndefined();
 
     await act(async () => {
-      result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file');
+      await result.current.comments.onSubmit('src/ledger/ledger.ts', null, 'Split this file');
     });
 
     await waitFor(async () => {

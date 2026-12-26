@@ -7,6 +7,7 @@ import {
   type AutoRefusalCode,
 } from '@goodboy/core/auto';
 import type { AutoTree } from '@goodboy/db';
+import { readSessionReach } from '../level/readSessionReach';
 import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
 import { writeRefusal } from '../mount/writeRefusal';
 import type { AutoTurnEnded } from '../ports';
@@ -31,6 +32,9 @@ type RefuseParams = {
 
 const BUSY_TEXT =
   'An agent is changing files in that folder right now. Nothing was written. Hand the change to that agent, or wait for it to finish.';
+
+const READ_ONLY_TEXT =
+  'The user keeps this session on Read only. Nothing was written. Tell the user what you would change.';
 
 type HolderParams = Readonly<{ runId: string }>;
 
@@ -58,6 +62,10 @@ export const applyLeadEdit = async ({
   const bounds = leadEditBoundsOf({ edits: block.edits });
   if (bounds.kind === 'refused') {
     return refuse({ code: bounds.code, text: bounds.text });
+  }
+  const { mode } = await readSessionReach({ db: ctx.db, sessionId: tree.sessionId });
+  if (mode === 'plan') {
+    return refuse({ code: 'edit_refused', text: READ_ONLY_TEXT });
   }
   const guide = await ensureRunGuide({ db: ctx.db, treeId: tree.id });
   const gate = guideGateOf({ guide, roles: ['implementer'] });
