@@ -17,6 +17,7 @@ import {
 } from '../testing/runtimeWorld';
 import { createAskAnswerer } from './createAskAnswerer';
 import { leadAsksOf, type LeadAsk } from './leadAsksOf';
+import { AUTO_MERGE_ON } from './mergeHold/mergeMessageOf';
 import { checkMergeHolds } from './mergeHold/checkMergeHolds';
 import { treesWithMergeOf } from './mergeHold/treesWithMergeOf';
 import { withMergeHeld, type PushPlace } from './mergeHold/withMergeHeld';
@@ -166,10 +167,15 @@ type ChooseParams = {
 
 type PushedFromParams = {
   readonly world: RuntimeWorld;
-  readonly place: Partial<PushPlace>;
+  readonly place?: Partial<PushPlace>;
+  readonly push?: () => Promise<string>;
 };
 
-const pushedFrom = ({ world, place }: PushedFromParams): Promise<string> =>
+const pushedFrom = ({
+  world,
+  place = {},
+  push = async () => 'pushed',
+}: PushedFromParams): Promise<string> =>
   withMergeHeld({
     ctx: world.state.ctx,
     place: {
@@ -180,7 +186,7 @@ const pushedFrom = ({ world, place }: PushedFromParams): Promise<string> =>
       ...place,
     },
     sha: NEXT,
-    push: async () => 'pushed',
+    push,
     isOnline: () => true,
     refused: ({ reason }) => reason,
   });
@@ -517,4 +523,70 @@ describe('what GitHub really has', () => {
     await expect(answerIt({ world, answer: 'allow' })).rejects.toThrow('merged or closed already');
     expect(await mergeAsksOf(world)).toEqual([]);
   });
+});
+
+describe('a push by hand or a repair, outside the queue of the run', () => {
+  it('takes back a yes that came while it was on its way, and asks about its commit', async () => {
+    const world = await worldOf();
+    await runScribe({ world });
+    const [first] = await mergeAsksOf(world);
+    await pushedFrom({
+      world,
+      push: async () => {
+        await answerIt({ world, answer: 'allow', askId: first?.id ?? '' });
+        return 'pushed';
+      },
+    });
+
+    expect(world.state.ports.autoMerges).toHaveLength(1);
+    expect(world.state.ports.autoMergeNow().isOn).toBe(false);
+    expect((await mergeAsksOf(world))[0]?.id).toContain(NEXT);
+  });
+});
+
+describe('a push while GitHub does not answer', () => {
+  it('says you said yes, and the way out', async () => {
+    const world = await worldOf();
+    await runScribe({ world });
+    await answerIt({ world, answer: 'allow' });
+    world.state.ports.setAutoMergeReadFailure(new Error('gh is signed out'));
+
+    const said = await pushedFrom({ world });
+    expect(said).toContain('You said yes to merge an older commit of #421');
+    expect(said).toContain('sign in, then push again');
+    expect(said).toContain('gh is signed out');
+  });
+
+  it('never says you said yes after a No', async () => {
+    const world = await worldOf();
+    await runScribe({ world });
+    world.state.ports.setAutoMergeReadFailure(new Error('gh is signed out'));
+    await answerIt({ world, answer: 'decline' }).catch(() => undefined);
+
+    const said = await pushedFrom({ world });
+    expect(said).toContain('gh is signed out');
+    expect(said).not.toContain('You said yes');
+  });
+});
+
+describe('a yes that never reached GitHub', () => {
+  it.each(['check', 'push'] as const)(
+    'is only called on when it is, after Merge when checks pass and a %s',
+    async (step) => {
+      const world = await worldOf();
+      await runScribe({ world });
+      world.state.ports.setAutoMergeOutcome(new Error('the network is down'));
+      world.state.ports.setAutoMergeReadFailure(new Error('the network is down'));
+      await answerIt({ world, answer: 'allow' }).catch(() => undefined);
+      world.state.ports.setAutoMergeOutcome({ kind: 'on' });
+      world.state.ports.setAutoMergeReadFailure(null);
+      await choose({ world, merging: 'green' });
+      world.state.world.clock.advance({ ms: 180_000 });
+      await (step === 'check' ? check(world) : pushedFrom({ world }));
+
+      expect((await recordsOf(world))[0]?.message).toBe(AUTO_MERGE_ON);
+      expect(world.state.ports.autoMergeNow().isOn).toBe(true);
+      expect(await mergeAsksOf(world)).toEqual([]);
+    },
+  );
 });

@@ -84,7 +84,13 @@ beforeEach(async () => {
   });
 });
 
-const target = { sessionId: SESSION.id, mountId: MOUNT, number: 318 };
+const target = {
+  sessionId: SESSION.id,
+  mountId: MOUNT,
+  number: 318,
+  projectId: PROJECT.id,
+  url: 'https://github.com/harborline/payments-api/pull/318',
+};
 
 const ports = () => runAutoMergePorts({ getState: store.getState });
 
@@ -104,6 +110,15 @@ describe('the auto-merge of a pull request on its host', () => {
     stubHost({ isAutoMerge: true, isMerged: true });
 
     expect(await ports().readAutoMerge(target)).toMatchObject({ isOpen: false, isOn: false });
+  });
+
+  it('still reaches the pull request of an archived session, through its project', async () => {
+    const calls = stubHost({ isAutoMerge: true });
+    store.setState({ sessions: [], sessionProjectMounts: {} });
+
+    expect((await ports().readAutoMerge(target)).isOn).toBe(true);
+    await ports().cancelAutoMerge(target);
+    expect(calls.at(-1)).toBe('pr merge 318 --disable-auto');
   });
 
   it('cancels it on the host, and fails with the reason of the host', async () => {

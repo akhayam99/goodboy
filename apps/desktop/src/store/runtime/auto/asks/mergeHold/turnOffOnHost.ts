@@ -1,5 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import type { AgentVerbContext } from '../../verbContext';
+import { hostTargetOf } from './hostTargetOf';
 import type { MergeHold } from './mergeHoldsOf';
 import { isTurnedOnLater } from './isTurnedOnLater';
 
@@ -9,7 +10,7 @@ type Via = Readonly<{ sessionId: SessionId; mountId: string }>;
 
 type Params = {
   readonly ctx: AgentVerbContext;
-  readonly hold: Pick<MergeHold, 'sessionId' | 'mountId' | 'number' | 'merge'>;
+  readonly hold: MergeHold;
   readonly via?: Via;
   readonly isAnyones?: boolean;
 };
@@ -17,11 +18,11 @@ type Params = {
 export const turnOffOnHost = async ({
   ctx,
   hold,
-  via = hold,
+  via,
   isAnyones = false,
 }: Params): Promise<TurnedOff> => {
-  const { number, merge } = hold;
-  const target = { sessionId: via.sessionId, mountId: via.mountId, number };
+  const { merge } = hold;
+  const target = hostTargetOf({ hold, ...(via !== undefined && { via }) });
   const now = await ctx.ports.readAutoMerge(target);
   if (!now.isOpen) {
     return 'ended';

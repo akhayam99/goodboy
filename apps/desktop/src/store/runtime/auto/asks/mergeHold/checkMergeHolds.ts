@@ -3,6 +3,8 @@ import { knownLaunchStartMs } from '../../../../../shared/lib/knownLaunchStartMs
 import { publishQueue } from '../../publishQueue';
 import type { AgentVerbContext } from '../../verbContext';
 import { AUTO_MERGE_REFUSED } from '../runMergeOf';
+import { askMergeAt } from './askMergeAt';
+import { hostTargetOf } from './hostTargetOf';
 import { isTurnedOnLater } from './isTurnedOnLater';
 import { mergeChoiceNowOf } from './mergeChoiceNowOf';
 import { isMergeUnanswered } from './isMergeUnanswered';
@@ -31,9 +33,9 @@ const isAnswering = ({ ctx, hold }: HoldParams): boolean => {
 };
 
 const checkYes = async ({ ctx, hold }: HoldParams): Promise<void> => {
-  const { merge, sessionId, mountId, number, isLive } = hold;
+  const { merge, sessionId, mountId, isLive } = hold;
   const { method, sha } = merge;
-  const now = await ctx.ports.readAutoMerge({ sessionId, mountId, number });
+  const now = await ctx.ports.readAutoMerge(hostTargetOf({ hold }));
   if (!now.isOpen) {
     await writeMerge({ ctx, hold, next: { state: 'ended', method, sha } });
     return;
@@ -84,6 +86,12 @@ const checkHold = async ({ ctx, hold }: HoldParams): Promise<void> => {
     return;
   }
   const choice = await mergeChoiceNowOf({ ctx, delegation });
+  if (choice === 'on' && isLive && merge.state !== 'on') {
+    const isOn =
+      merge.state === 'turning_on' && (await ctx.ports.readAutoMerge(hostTargetOf({ hold }))).isOn;
+    await (isOn ? takeMergeBack({ ctx, hold }) : askMergeAt({ ctx, hold, sha, via: hold }));
+    return;
+  }
   if (merge.state === 'asked') {
     if (choice === 'off' && isLive) {
       await writeMerge({

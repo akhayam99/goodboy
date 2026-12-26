@@ -329,7 +329,7 @@ export const startAutoRuntime = async ({
   });
   const checkMerges = createMergeCheck({
     ctx: runtime.ctx,
-    isTreeHere: ({ sessionId }) => isSessionHere({ sessionId }),
+    isTreeHere: ({ sessionId }) => isMain || isSessionHere({ sessionId }),
   });
   const tick = async (): Promise<void> => {
     void checkMerges().catch((error: unknown) => {

@@ -149,11 +149,13 @@ needs a migration. `leadAsksOf` lists it as `merge:<delegation>:<commit>`.
   and the store's `pushBranch` for all the others, a repair and your own push included
   (`mergeGuardPort`). It finds the yes by branch, in every session. Before the push it
   turns an older yes off and leaves the ask on the commit that is online; after a push
-  that landed it moves the ask. If it can't turn it off, nothing is pushed.
+  that landed it looks once more, for a yes given meanwhile, and moves the ask. If it
+  can't turn it off, nothing is pushed.
   `every-push-holds-the-merge.test.ts` lists the paths.
 - An agent that pushed by itself is seen when its turn ends (`attributionOf`).
 - `checkMergeHolds` compares the records with the host at the start, after a stop and
-  every minute. It takes back a yes when another commit is online, finishes a lost yes
+  every minute, in the main window for an archived session too (its project stands in
+  for the mount). It takes back a yes when another commit is online, finishes a lost yes
   or no, and closes the ask of a pull request that merged or closed.
 - The merging choice is read again at each ask, yes, push and check. Never merge turns
   a yes off and closes the ask. A choice that merges by itself keeps auto-merge on and
