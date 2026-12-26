@@ -14511,7 +14511,7 @@
       "id": "lead-shown-model-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "switch this lead to a cheaper model",
+      "said": "switch this lead to Sonnet 5.6",
       "plan": [
         {
           "cmd": "agent.model",
@@ -14520,7 +14520,7 @@
               "spoken": "this lead"
             },
             "model": {
-              "spoken": "cheaper"
+              "spoken": "Sonnet 5.6"
             }
           }
         }
