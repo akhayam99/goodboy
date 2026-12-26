@@ -19,7 +19,7 @@ lines and links to the page in [concepts/](concepts/) that holds the detail. The
 - **Run**: one go at a goal inside a session, started as a workflow, an agent or the Lead
 - **Plan**: the steps an agent writes before it builds, kept as an artifact you approve or revise
 - **Lead**: the agent that picks how a run goes and starts helpers, under your limit (`auto` in code; on screen, Auto means only an automatic pick of a model or a folder)
-- **Scout**: a role that reads the code and answers, and changes nothing
+- **Scout**: a role that reads the code, can try your app in the browser, answers and changes nothing
 - **Artifact**: a plan, report or wireframe an agent saves as its own page
 - **Lens**: one view of a session, such as its plans, questions or diff
 - **Turn**: one message from you and one answer from the agent
@@ -49,13 +49,12 @@ A few rules are always true:
 - A single repository is a workspace with one project
 - A session belongs to the workspace, never to a project
 - Every session starts with one agent, and always has at least one
-- Git state is created or rewritten only when you ask: creating a project and
-  its first commit, publishing it, moving the first lap into bootstrap, amend,
-  squash, a resolve attempt. Never by a mount or a turn, and nothing is pushed
-  without a publish
-
-The app follows the life of a task: first the task, then the tools it comes
-from and goes back to, then the code it produces, and the chat last.
+- Goodboy creates or rewrites git history of its own only when you ask: creating
+  a project and its first commit, publishing it, moving the first lap into
+  bootstrap, amend, squash, a fix run. Mounting a project leaves history as it
+  is
+- A branch goes online when you say so, or when the level of the session allows
+  it
 
 ## Map
 
@@ -96,9 +95,9 @@ from and goes back to, then the code it produces, and the chat last.
 
 ## Sessions
 
-A **session** holds one goal. Goodboy derives its stage on every read, and the
-stages are the columns of the board: **open**, **running**, **needs you**,
-**in review** and **done**. "Running" means an agent turn starting or running,
+A **session** holds one goal. Goodboy derives its stage on every read. The stages are **open**, **running**,
+**needs you**, **in review** and **done**, and the board has a lane for each one
+except **needs you**, whose cards sit at the top of **Running**. "Running" means an agent turn starting or running,
 an agent waiting for a permission, or a workflow run deciding its next step.
 
 Each state word means what this table says. The regression guard checks its own
