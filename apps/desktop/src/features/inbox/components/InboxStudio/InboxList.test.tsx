@@ -1,6 +1,27 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+);
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type WorkspaceId } from '@goodboy/types';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+} from '../../../../store/storyHarness';
 import { InboxList } from './InboxList';
+
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'harborline' });
 
 type RenderParams = {
   readonly totalCount?: number;
@@ -8,7 +29,6 @@ type RenderParams = {
   readonly connectedCount?: number;
   readonly failureCount?: number;
   readonly isLoading?: boolean;
-  readonly onOpenSettings?: () => void;
   readonly onClearFilters?: () => void;
 };
 
@@ -18,7 +38,6 @@ const renderList = ({
   connectedCount = 1,
   failureCount = 0,
   isLoading = false,
-  onOpenSettings = vi.fn(),
   onClearFilters = vi.fn(),
 }: RenderParams = {}) =>
   render(
@@ -29,12 +48,20 @@ const renderList = ({
       failureCount={failureCount}
       isLoading={isLoading}
       hasFiltersActive
-      onOpenSettings={onOpenSettings}
+      workspaceId={WORKSPACE_ID}
       onClearFilters={onClearFilters}
     >
       <li>rows</li>
     </InboxList>,
   );
+
+beforeAll(async () => {
+  await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+});
 
 afterEach(cleanup);
 
@@ -52,18 +79,25 @@ describe('InboxList', () => {
     expect(screen.getByRole('status', { name: 'Loading tasks' })).toBeDefined();
   });
 
-  it('asks to connect a tool when none is connected', () => {
-    const onOpenSettings = vi.fn();
-    renderList({ totalCount: 0, visibleCount: 0, connectedCount: 0, onOpenSettings });
+  it('asks where the tasks live when no tool is connected, and connects one under its row', async () => {
+    renderList({ totalCount: 0, visibleCount: 0, connectedCount: 0 });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Connect a tool' }));
-    expect(onOpenSettings).toHaveBeenCalledOnce();
+    screen.getByRole('heading', { name: 'Where do your tasks live?' });
+    const rows = ['GitHub', 'GitLab', 'Jira', 'Linear', 'Sentry'];
+    for (const name of rows) {
+      screen.getByRole('button', { name: new RegExp(`^${name}`) });
+    }
+    fireEvent.click(screen.getByRole('button', { name: /^Linear/ }));
+    await screen.findByRole('region', { name: 'Connect Linear' });
+    fireEvent.click(screen.getByRole('button', { name: 'Close Linear' }));
+    screen.getByRole('button', { name: /^Linear/ });
   });
 
   it('says what will be here the first time, when connected tools return nothing', () => {
     renderList({ totalCount: 0, visibleCount: 0 });
 
     expect(screen.getByText('No tasks yet')).toBeDefined();
+    screen.getByRole('button', { name: 'New session' });
   });
 
   it('offers to clear filters when they hide every item', () => {

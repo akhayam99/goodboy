@@ -16,7 +16,7 @@ import { ObjectSelectionBar } from '../../../../shared/components/ObjectSelectio
 import type { ObjectTarget } from '../../../actions/types';
 import { useSessionArchive } from '../../../session/hooks/useSessionArchive';
 import { LazyNewWorkspaceForm } from '../../../../shared/components/NewWorkspaceForm/LazyNewWorkspaceForm';
-import { SetupCard } from '../../../onboarding/SetupCard';
+import { SetupLine } from '../../../onboarding/SetupLine';
 import { useIsMainWindow } from '../../useIsMainWindow';
 import { BlockedBoard } from './BlockedBoard';
 import { BoardFactsFrame } from './BoardFactsFrame';
@@ -171,7 +171,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
           hiddenCount={pending || empty ? 0 : hiddenCount}
           onClearFilters={clearFilters}
         >
-          {!pending && hasProjects && empty && <SetupCard isMainWindow={isMainWindow} />}
+          {!pending && hasProjects && empty && <SetupLine isMainWindow={isMainWindow} />}
 
           {pending && <BoardSkeleton layout={layout} />}
 
@@ -186,7 +186,9 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
             </ScrollFade>
           )}
 
-          {!pending && hasProjects && empty && hasUsableProject && <BoardEmpty />}
+          {!pending && hasProjects && empty && hasUsableProject && (
+            <BoardEmpty workspaceId={workspaceId} />
+          )}
 
           {!pending && hasProjects && empty && !hasUsableProject && !statusesPending && (
             <BlockedBoard

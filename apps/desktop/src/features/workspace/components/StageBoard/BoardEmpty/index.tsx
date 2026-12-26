@@ -1,22 +1,33 @@
-import { Plus } from '@goodboy/ui/icons';
-import { Button, EmptyState, ICON_SIZE } from '@goodboy/ui';
-import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
-import { dispatchWindowEvent } from '../../../../../shared/lib/dispatchWindowEvent';
+import { ScrollFade } from '@goodboy/ui';
+import type { WorkspaceId } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
+import { firstFolderOf } from '../../../../../store/slices/projects/firstFolderOf';
+import { FirstTask } from '../../../../onboarding/FirstTask';
 
-export const BoardEmpty = () => (
-  <div data-slot="board-empty" className="flex min-h-0 min-w-0 flex-1 flex-col">
-    <EmptyState
-      icon={CONCEPT_ICONS.board}
-      title="No sessions yet"
-      description="One goal, its agents and its branch."
-      size="page"
-      headingLevel={2}
-      action={
-        <Button onClick={() => dispatchWindowEvent({ name: 'goodboy:new-session' })}>
-          <Plus size={ICON_SIZE.control} aria-hidden />
-          New session
-        </Button>
-      }
-    />
-  </div>
-);
+type Props = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const TITLE = 'What should get done first?';
+
+export const BoardEmpty = ({ workspaceId }: Props) => {
+  const folder = useAppStore((state) => firstFolderOf({ state, workspaceId }));
+  const agentId = useAppStore(
+    (state) => state.workspaceOverrides[workspaceId]?.defaultProviderId ?? null,
+  );
+  if (folder === null) {
+    return null;
+  }
+  return (
+    <ScrollFade className="min-h-0 flex-1">
+      <section
+        data-slot="board-empty"
+        aria-label={TITLE}
+        className="flex w-full max-w-160 flex-col gap-tight py-section"
+      >
+        <h2 className="text-heading text-foreground">{TITLE}</h2>
+        <FirstTask workspaceId={workspaceId} folder={folder} agentId={agentId} label={TITLE} />
+      </section>
+    </ScrollFade>
+  );
+};
