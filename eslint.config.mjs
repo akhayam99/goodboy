@@ -62,6 +62,7 @@ export default [
   ...lintTsConfig({
     files: [
       'apps/desktop/src/**/*.{ts,tsx}',
+      'apps/desktop/e2e/**/*.ts',
       'packages/*/src/**/*.{ts,tsx}',
       'website/src/**/*.{ts,tsx}',
     ],

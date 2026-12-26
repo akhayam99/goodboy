@@ -37,8 +37,6 @@ export type TraceSegment = Readonly<{
   delegationIds: ReadonlySet<string>;
 }>;
 
-export type TraceItem =
-  | Readonly<{ kind: 'node'; key: string; node: TraceNode }>
-  | Readonly<{ kind: 'lead'; key: string; text: string }>;
+export type TraceNodeItem = Readonly<{ kind: 'node'; key: string; node: TraceNode }>;
 
-export type TraceRailPosition = 'first' | 'middle' | 'last' | 'only';
+export type TraceItem = TraceNodeItem | Readonly<{ kind: 'lead'; key: string; text: string }>;

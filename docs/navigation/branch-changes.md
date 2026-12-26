@@ -135,13 +135,13 @@ against main` offers `All files`.
 
 ## The toolbar
 
-One line above the code (`ToolbarRow`, 40 high, its own inset, so the scope pill,
+One line above the code (`ToolbarRow`, 40 high, its own inset, so the view menu,
 the file headers and the Branch title start on one x):
 
-- **The scope pill** (`ChangesScopePill`, project and branch) picks the branch on the
-  session's Changes page and is a label on a pull request page.
-- **`Compared with <base> · All N commits ⌄`**: the mount's own base, never a fixed
-  `main`. A commit view reads `Commit abc1234`; the working tree `Working tree`,
+- **`<project> Compared with <base> · All N commits ⌄`** (`DiffViewSelector`): one menu
+  for the branch and the compare choice. On the session's Changes page, with two
+  branches or more, it starts with the branches of each project (`useChangesPlace`).
+  The base is the mount's own, never a fixed `main`. A commit view reads `Commit abc1234`; the working tree `Working tree`,
   `Staged only` or `Unstaged only`.
 - **`Display ⌄`** on the right, since the view decides which files you see:
   `Unified | Split` and `Wrap long lines` (on by default, `goodboy:diff-wrap`; split

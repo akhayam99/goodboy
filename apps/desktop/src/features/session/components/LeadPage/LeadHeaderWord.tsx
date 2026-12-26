@@ -3,6 +3,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { autoDotOf } from '../../../auto/autoDotOf';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
+import { isAgentAskingOf } from '../../../auto/isAgentAskingOf';
 import { leadClockStartOf } from '../../../auto/chat/leadClockStartOf';
 import { useEndedRunIds } from '../../../../shared/hooks/useEndedRunIds';
 import { HeadClock } from '../AgentDetailPane/HeadClock';
@@ -17,11 +18,21 @@ export const LeadHeaderWord = ({ sessionId, rootAgentId }: Props) => {
     state.autoTreeViews[sessionId]?.find((candidate) => candidate.tree.rootAgentId === rootAgentId),
   );
   const rootTurn = useAppStore((state) => state.agentTurnState[rootAgentId] ?? null);
+  const isAgentAsking = useAppStore(
+    (state) =>
+      view !== undefined &&
+      isAgentAskingOf({ view, turnOf: ({ agentId }) => state.agentTurnState[agentId] }),
+  );
   const endedAgentIds = useEndedRunIds({ sessionId });
   if (view === undefined) {
     return null;
   }
-  const tree = autoTreeWordOf({ view, rootTurn, isEnded: endedAgentIds.has(rootAgentId) });
+  const tree = autoTreeWordOf({
+    view,
+    rootTurn,
+    isEnded: endedAgentIds.has(rootAgentId),
+    isAgentAsking,
+  });
   return (
     <>
       <span

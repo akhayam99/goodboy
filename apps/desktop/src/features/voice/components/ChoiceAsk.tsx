@@ -1,12 +1,10 @@
-import { ICON_SIZE, Kbd, SelectableRow, cn } from '@goodboy/ui';
-import { X } from '@goodboy/ui/icons';
+import { ChoiceRow } from '@goodboy/ui';
 import type { VoicePorts } from '../../commands/voicePorts';
 import { useAppStore } from '../../../store';
 import { isSpokenControlOn } from '../isSpokenControlOn';
 import { NONE_OF_THESE } from '../noneOfThese';
 import { ordinalWordOf } from '../ordinalWordOf';
 import { phraseLanguageOf } from '../phraseLanguageOf';
-import { FLUSH_ROW } from './flushRow';
 import { SpokenWord } from './SpokenWord';
 
 export type ChoiceOption = {
@@ -62,35 +60,23 @@ export const ChoiceAsk = ({
         className="flex min-w-0 flex-col"
       >
         {options.map((option, index) => (
-          <SelectableRow
+          <ChoiceRow
             key={`${option.label}-${index}`}
-            selected={false}
-            {...(isFloating ? {} : { role: 'option' as const, ariaSelected: false })}
-            onClick={() => onPick({ index })}
-            className={cn(FLUSH_ROW, 'h-8 min-w-0 items-center gap-tight')}
-          >
-            <Kbd look="cap">{index + 1}</Kbd>
-            <span className="min-w-0 flex-1 truncate text-ui text-foreground">{option.label}</span>
-            {option.detail === null ? null : (
-              <span className="max-w-2/5 shrink-0 truncate text-meta text-muted-foreground">
-                {option.detail}
-              </span>
-            )}
-          </SelectableRow>
+            index={index}
+            label={option.label}
+            detail={option.detail}
+            isShort
+            kind={isFloating ? 'act' : 'pick'}
+            onSelect={() => onPick({ index })}
+          />
         ))}
-        <SelectableRow
-          selected={false}
-          {...(isFloating ? {} : { role: 'option' as const, ariaSelected: false })}
-          onClick={onRefuse}
-          className={cn(FLUSH_ROW, 'h-8 min-w-0 items-center gap-tight')}
-        >
-          <span className="flex w-5 shrink-0 justify-center text-muted-foreground">
-            <X size={ICON_SIZE.row} aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">
-            {NONE_OF_THESE}
-          </span>
-        </SelectableRow>
+        <ChoiceRow
+          index={null}
+          label={NONE_OF_THESE}
+          isShort
+          kind={isFloating ? 'act' : 'pick'}
+          onSelect={onRefuse}
+        />
       </div>
       {more > 0 ? (
         <p className="text-meta text-faint-foreground">{`${more} more in Search or run`}</p>

@@ -30,6 +30,7 @@ afterEach(cleanup);
 type RenderParams = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly phase?: 'waiting' | 'done';
+  readonly isLatest?: boolean;
   readonly onOpenChild?: () => void;
   readonly planSteps?: ReadonlyArray<Readonly<{ id: string; title: string }>>;
 };
@@ -37,6 +38,7 @@ type RenderParams = {
 const renderTrace = ({
   delegations,
   phase = 'waiting',
+  isLatest = true,
   onOpenChild = vi.fn(),
   planSteps,
 }: RenderParams) => {
@@ -56,6 +58,7 @@ const renderTrace = ({
       view={view}
       trace={segment.model}
       segmentKey={segment.key}
+      isLatest={isLatest}
       onOpenChild={onOpenChild}
       onOpenArtifact={vi.fn()}
     />,
@@ -95,15 +98,14 @@ describe('AutoTrace', () => {
       ],
     });
 
-    const block = screen.getByRole('region', { name: 'Chain' });
-    within(block).getByText('3 agents');
+    const block = screen.getByRole('group', { name: 'Build' });
     within(block).getByText('1 of 3 done');
     expect(stateOf({ container, key: 'a' })).toBe('done');
     expect(stateOf({ container, key: 'b' })).toBe('running');
     expect(stateOf({ container, key: 'c' })).toBe('queued');
   });
 
-  it('says who a waiting agent waits for from the stored step order, and only Waiting when none is stored', () => {
+  it('says who a waiting agent waits for from the stored step order, on its one line', () => {
     const { container } = renderTrace({
       delegations: [
         aStep({ key: 'a', step: '1', at: 1_000, state: 'running' }),
@@ -112,12 +114,11 @@ describe('AutoTrace', () => {
     });
 
     const waiting = container.querySelector('[data-agent-frame="delegation-b"]');
-    expect(waiting?.querySelector('[data-agents-state]')?.textContent).toMatch(/^Waits for \w+/);
+    expect(waiting?.querySelector('[data-agent-time]')?.textContent).toBe('After the Implementer');
+    expect(waiting?.querySelector('[data-agent-fact]')).toBeNull();
     expect(
-      container
-        .querySelector('[data-agent-frame="delegation-a"]')
-        ?.querySelector('[data-agents-state]')?.textContent,
-    ).not.toMatch(/^Waits for/);
+      container.querySelector('[data-agent-frame="delegation-a"] [data-agent-fact]')?.textContent,
+    ).toBe('Working');
   });
 
   it('shows two agents of the same step both running and never invents an order between them', () => {
@@ -149,9 +150,8 @@ describe('AutoTrace', () => {
     screen.getByText('1 of 2 done, 1 failed');
     expect(stateOf({ container, key: 'bad' })).toBe('failed');
     expect(
-      container.querySelector('[data-agent-frame="delegation-bad"] [data-agents-state]')
-        ?.textContent,
-    ).toContain('Not ok');
+      container.querySelector('[data-agent-frame="delegation-bad"] [data-agent-fact]')?.textContent,
+    ).toMatch(/^Not ok: /);
   });
 
   it('shows a planned step with no agent yet as a dashed node with its wait text', () => {
@@ -168,21 +168,19 @@ describe('AutoTrace', () => {
       'queued',
     );
     expect(planned?.textContent).toContain('Second part');
-    expect(planned?.textContent).toMatch(/Wait/);
+    expect(planned?.textContent).toContain('After the Implementer');
   });
 
-  it('folds done steps past five agents and opens them with Show', () => {
+  it('folds done steps past five agents into one line that opens in place', () => {
     const { container } = renderTrace({ delegations: FIFTEEN });
 
-    expect(nodesOf({ container })).toBe(3);
-    const [show] = screen.getAllByRole('button', { name: 'Show' });
-    if (show === undefined) {
-      throw new Error('a Show button was expected');
-    }
-    fireEvent.click(show);
-    expect(nodesOf({ container })).toBe(9);
-    fireEvent.click(screen.getByRole('button', { name: 'Fold' }));
-    expect(nodesOf({ container })).toBe(3);
+    expect(nodesOf({ container })).toBe(4);
+    const fold = screen.getByRole('button', { name: /^6 agents done/ });
+    fireEvent.click(fold);
+    expect(nodesOf({ container })).toBe(10);
+    expect(fold.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(fold);
+    expect(nodesOf({ container })).toBe(4);
   });
 
   it('opens the agent from its node by keyboard-reachable button', () => {
@@ -203,18 +201,33 @@ describe('AutoTrace', () => {
     expect(onOpenChild).toHaveBeenCalledWith('agent-a');
   });
 
-  it('folds a finished run into one row and opens it with Show steps', () => {
+  it('folds a finished run into one line once another group came after it', () => {
     const { container } = renderTrace({
       phase: 'done',
-      delegations: Array.from({ length: 7 }, (_, i) =>
+      isLatest: false,
+      delegations: Array.from({ length: 4 }, (_, i) =>
         aStep({ key: `d${i}`, step: String(i + 1), at: (i + 1) * 1_000 }),
       ),
     });
 
-    screen.getByText('7 of 7 done');
     expect(nodesOf({ container })).toBe(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Show steps' }));
-    expect(nodesOf({ container })).toBe(7);
+    fireEvent.click(screen.getByRole('button', { name: /^Built it 4 agents/ }));
+    expect(nodesOf({ container })).toBe(4);
+  });
+
+  it('keeps a plan with a step that never ran whole', () => {
+    const { container } = renderTrace({
+      phase: 'done',
+      isLatest: false,
+      planSteps: [
+        { id: '1', title: 'First part' },
+        { id: '2', title: 'Second part' },
+      ],
+      delegations: [aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 })],
+    });
+
+    expect(nodesOf({ container })).toBe(1);
+    expect(container.querySelector('[data-trace-planned="2"]')).not.toBeNull();
   });
 
   it('counts a plan in steps only, with a step that has no agent never called an agent or Waiting', () => {
@@ -230,11 +243,10 @@ describe('AutoTrace', () => {
       ],
     });
 
-    screen.getByText('Plan');
-    screen.getByText('1 of 3 steps done');
+    screen.getByText('1 of 3 done');
     expect(screen.queryByText(/\d+ agents/)).toBeNull();
     expect(screen.queryByText('Waiting')).toBeNull();
-    expect(screen.queryByText(/Waits for|Starts after|Not started/)).not.toBeNull();
+    expect(screen.queryByText('After the Implementer')).not.toBeNull();
   });
 
   it('says waiting for approval, not 0 agents, for a plan with no agent', () => {

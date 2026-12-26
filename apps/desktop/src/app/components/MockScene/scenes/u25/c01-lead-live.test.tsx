@@ -26,7 +26,7 @@ describe('lead live row scenes', () => {
     }
   });
 
-  it('shows each state with its own words and a clock', () => {
+  it('shows each state with its own words and no clock, which the head has', () => {
     const Scene = U25_C01_LEAD_LIVE_SCENES['lead-live-rows'];
     const { container } = render(<Scene />);
 
@@ -36,7 +36,7 @@ describe('lead live row scenes', () => {
     screen.getByText('Running pnpm test');
     screen.getByText('Waiting for Implementer and Reviewer');
     expect(container.querySelectorAll('[data-auto-live-row]')).toHaveLength(5);
-    expect(screen.getAllByText(/^\d+[hms]( \d+[ms])?$/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^\d+[hms]( \d+[ms])?$/)).toBeNull();
   });
 
   it('announces each change politely', () => {

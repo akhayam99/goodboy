@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react';
 import { PANE_RHYTHM } from '@goodboy/ui';
-import type { BoardLanes } from './boardLanesOf';
+import { BOARD_LANE_COUNT, type BoardLayout } from './boardLayoutOf';
 
 type Params = {
-  readonly layout: BoardLanes;
-  readonly laneRem: number;
+  readonly layout: BoardLayout;
 };
 
 type LaneColumns = Readonly<{
@@ -12,15 +11,10 @@ type LaneColumns = Readonly<{
   style: CSSProperties | undefined;
 }>;
 
-export const laneColumnsOf = ({ layout, laneRem }: Params): LaneColumns => {
-  if (layout.scrolls) {
-    return {
-      className: PANE_RHYTHM.board.lanesScroll,
-      style: { gridTemplateColumns: `repeat(${layout.lanes},${laneRem}rem)` },
-    };
-  }
-  return {
-    className: layout.stacked ? PANE_RHYTHM.board.lanesFour : PANE_RHYTHM.board.lanesFive,
-    style: undefined,
-  };
-};
+export const laneColumnsOf = ({ layout }: Params): LaneColumns =>
+  layout.isScrolling
+    ? {
+        className: PANE_RHYTHM.board.lanesScroll,
+        style: { gridTemplateColumns: `repeat(${BOARD_LANE_COUNT},${layout.laneRem}rem)` },
+      }
+    : { className: PANE_RHYTHM.board.lanes, style: undefined };

@@ -3,7 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { usePoll } from '../../../../shared/lib/usePoll';
 import { useEndedLeadIds } from '../../../../shared/hooks/useEndedLeadIds';
-import { useRootTurns } from '../../../../shared/hooks/useRootTurns';
+import { useRunTurns } from '../../../../store/hooks/useRunTurns';
 import { workRowsOf, type WorkRow } from '../../../work/workRowsOf';
 
 const POLL_MS = 30_000;
@@ -17,7 +17,7 @@ type Params = {
 export const useOpenLeadRows = ({ workspaceId }: Params): ReadonlyArray<WorkRow> => {
   const leads = useAppStore((state) => state.workLeads);
   const loadedFor = useAppStore((state) => state.workWorkspaceId);
-  const rootTurns = useRootTurns({ leads });
+  const runTurns = useRunTurns({ leads });
   const endedAgentIds = useEndedLeadIds({ leads });
   const loadWorkLeads = useAppStore((state) => state.loadWorkLeads);
   const isOn = workspaceId !== null;
@@ -37,8 +37,8 @@ export const useOpenLeadRows = ({ workspaceId }: Params): ReadonlyArray<WorkRow>
   return useMemo(
     () =>
       isOn && loadedFor === workspaceId
-        ? workRowsOf({ leads, rootTurns, endedAgentIds, filter: 'open' }).rows
+        ? workRowsOf({ leads, runTurns, endedAgentIds, filter: 'open' }).rows
         : NONE,
-    [isOn, loadedFor, workspaceId, leads, rootTurns, endedAgentIds],
+    [isOn, loadedFor, workspaceId, leads, runTurns, endedAgentIds],
   );
 };

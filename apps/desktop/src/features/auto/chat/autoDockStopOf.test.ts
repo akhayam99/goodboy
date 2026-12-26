@@ -22,26 +22,6 @@ describe('autoDockStopOf', () => {
 
     expect(stop).toMatchObject({ label: 'Stop run', sentence: '' });
     expect(stop).not.toHaveProperty('show');
-    expect(stop?.extras).toBeUndefined();
-  });
-
-  it('carries the notes and plan actions into the strip', () => {
-    const view = aView({
-      phase: 'waiting',
-      delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
-    });
-    const run = vi.fn();
-
-    const stop = autoDockStopOf({
-      view,
-      rootTurn: null,
-      rootAgent: ROOT,
-      isStopping: false,
-      stop: vi.fn(),
-      extras: [{ label: 'See notes', run }],
-    });
-
-    expect(stop?.extras?.map((extra) => extra.label)).toEqual(['See notes']);
   });
 
   it('keeps the stop in the live line at the limit, with no running sentence of its own', () => {

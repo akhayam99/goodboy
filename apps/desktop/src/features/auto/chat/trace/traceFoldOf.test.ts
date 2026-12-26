@@ -10,8 +10,7 @@ import { traceSegmentsOf } from './traceSegmentsOf';
 
 type RowsParams = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
-  readonly openFolds?: ReadonlySet<string>;
-  readonly isFinished?: boolean;
+  readonly keptOpenIds?: ReadonlySet<string>;
   readonly planSteps?: ReadonlyArray<Readonly<{ id: string; title: string }>>;
 };
 
@@ -26,12 +25,7 @@ type ChainParams = {
   readonly running: number;
 };
 
-const rowsOf = ({
-  delegations,
-  openFolds = new Set(),
-  isFinished = false,
-  planSteps,
-}: RowsParams): ReadonlyArray<TraceRow> => {
+const rowsOf = ({ delegations, keptOpenIds, planSteps }: RowsParams): ReadonlyArray<TraceRow> => {
   const segment = traceSegmentsOf({
     view: aView({
       delegations,
@@ -43,8 +37,7 @@ const rowsOf = ({
   }
   return traceFoldOf({
     items: traceItemsOf({ nodes: segment.model.nodes }),
-    openFolds,
-    isFinished,
+    ...(keptOpenIds !== undefined && { keptOpenIds }),
   });
 };
 
@@ -135,16 +128,17 @@ describe('traceFoldOf', () => {
     const rows = rowsOf({ delegations, planSteps });
 
     expect(shownOf({ rows })).toEqual([
-      'fold:10 agents done · 1 not ok, fixed by a later agent',
+      'fold:10 agents done, 1 not ok, fixed by a later agent',
       'lead:Plan v2: added 6b and 6c',
       'node:7a',
       'node:7b',
       'node:8',
-      'fold:2 more waiting: work for 9, work for 10',
+      'node:9',
+      'node:10',
     ]);
   });
 
-  it('holds a not ok open until the fix after it is done, and a finished run is one row', () => {
+  it('holds a not ok open until the fix after it is done', () => {
     const base = [
       ...Array.from({ length: 5 }, (_, i) =>
         aStep({ key: `d${i}`, step: String(i + 1), at: (i + 1) * 1_000 }),
@@ -154,32 +148,36 @@ describe('traceFoldOf', () => {
     const fixing = [...base, aStep({ key: 'f', step: '6b', at: 7_000, state: 'running' })];
     const fixed = [...base, aStep({ key: 'f', step: '6b', at: 7_000 })];
 
-    const open = shownOf({ rows: rowsOf({ delegations: fixing }) });
-    const unfinished = shownOf({ rows: rowsOf({ delegations: fixed }) });
-    const finished = shownOf({ rows: rowsOf({ delegations: fixed, isFinished: true }) });
-
-    expect(open).toContain('node:6');
-    expect(open).toContain('node:6b');
-    expect(unfinished.join('|')).not.toContain('All ');
-    expect(finished).toEqual(['fold:All 7 agents done · 1 not ok, fixed by a later agent']);
+    expect(shownOf({ rows: rowsOf({ delegations: fixing }) })).toEqual([
+      'fold:5 agents done',
+      'node:6',
+      'node:6b',
+    ]);
+    expect(shownOf({ rows: rowsOf({ delegations: fixed }) })).toEqual([
+      'fold:7 agents done, 1 not ok, fixed by a later agent',
+    ]);
   });
 
-  it('does not fold the whole block between steps while the run is not finished', () => {
-    const rows = rowsOf({ delegations: chainOf({ count: 8, running: 9 }) });
+  it('keeps an agent that still asks something out of the fold', () => {
+    const rows = rowsOf({
+      delegations: chainOf({ count: 7, running: 7 }),
+      keptOpenIds: new Set(['delegation-s3']),
+    });
 
-    expect(shownOf({ rows }).join('|')).not.toContain('All ');
+    expect(shownOf({ rows })).toEqual([
+      'fold:2 agents done',
+      'node:3',
+      'fold:3 agents done',
+      'node:7',
+    ]);
   });
 
-  it('opens a row in place, plan change line included, and the whole done block is one row', () => {
-    const delegations = chainOf({ count: 8, running: 9 });
+  it('shows up to three waiting steps, and past that the next one and a count', () => {
+    const three = rowsOf({ delegations: chainOf({ count: 4, running: 1 }) });
+    const five = rowsOf({ delegations: chainOf({ count: 6, running: 1 }) });
 
-    const closed = rowsOf({ delegations, isFinished: true });
-    const key = closed[0]?.kind === 'fold' ? closed[0].key : '';
-    const open = rowsOf({ delegations, isFinished: true, openFolds: new Set([key]) });
-
-    expect(shownOf({ rows: closed })).toEqual(['fold:All 8 agents done']);
-    expect(open.length).toBe(8 + 1);
-    expect(open[open.length - 1]).toMatchObject({ kind: 'fold', isOpen: true });
+    expect(shownOf({ rows: three })).toEqual(['node:1', 'node:2', 'node:3', 'node:4']);
+    expect(shownOf({ rows: five })).toEqual(['node:1', 'node:2', 'fold:4 more steps']);
   });
 
   it('folds 40 agents to a few rows', () => {
@@ -198,7 +196,7 @@ describe('traceFoldOf', () => {
       'node:37',
       'node:37b',
       'node:38',
-      'fold:1 more waiting: work for w2',
+      'node:39',
     ]);
   });
 
@@ -214,7 +212,7 @@ describe('traceFoldOf', () => {
     expect(hasFold({ rows })).toBe(false);
   });
 
-  it('draws the plan change line once when a done fold is opened', () => {
+  it('keeps the plan change line once, after the fold of the steps around it', () => {
     const delegations = Array.from({ length: 7 }, (_, i) =>
       aStep({
         key: `d${i}`,
@@ -226,12 +224,9 @@ describe('traceFoldOf', () => {
     );
     const planSteps = delegations.map((_, i) => ({ id: String(i + 1), title: `work ${i + 1}` }));
 
-    const closed = rowsOf({ delegations, planSteps });
-    const key = closed[0]?.kind === 'fold' ? closed[0].key : '';
-    const open = rowsOf({ delegations, planSteps, openFolds: new Set([key]) });
-    const keys = open.map((row) => (row.kind === 'fold' ? row.key : row.item.key));
-
-    expect(shownOf({ rows: open }).filter((line) => line.startsWith('lead:')).length).toBe(1);
-    expect(new Set(keys).size).toBe(keys.length);
+    expect(shownOf({ rows: rowsOf({ delegations, planSteps }) })).toEqual([
+      'fold:7 agents done',
+      'lead:Plan v2: added 6b',
+    ]);
   });
 });

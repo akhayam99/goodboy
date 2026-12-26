@@ -20,8 +20,12 @@ const isAskingLead = ({ state, agent }: AskParams): boolean => {
   return (state.autoTreeViews[agent.sessionId] ?? []).some(
     (view) =>
       view.tree.rootAgentId === agent.id &&
-      autoTreeWordOf({ view, rootTurn: state.agentTurnState[agent.id] ?? null, isEnded }).state ===
-        'asking',
+      autoTreeWordOf({
+        view,
+        rootTurn: state.agentTurnState[agent.id] ?? null,
+        isEnded,
+        isAgentAsking: false,
+      }).state === 'asking',
   );
 };
 

@@ -152,8 +152,7 @@ listed topic. `context.learnings` set to `false` stops new passes.
 ## Under the hood
 
 - `leadNotes.test.ts` (context and summarizer) and `digest.test.ts` prove the
-  notes, the Lead prompt and the grouped agents; `isLeadNotesUpdated.test.ts`
-  proves the dock line.
+  notes, the Lead prompt and the grouped agents.
 - `packages/core/src/summarizer/decisions-eval.test.ts` is the fixed eval:
   rewording, merge, contradiction, state dressed as a decision, an Italian
   marker, a list over budget.

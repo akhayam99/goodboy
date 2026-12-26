@@ -65,7 +65,7 @@ const boxOf = async ({ placeholder }: { readonly placeholder: string }) => {
 
 const childBox = () => boxOf({ placeholder: 'Message Implementer' });
 
-const autoBox = () => boxOf({ placeholder: 'Message Lead' });
+const autoBox = () => boxOf({ placeholder: 'Message the Lead' });
 
 const openAgent = ({ agentId }: { readonly agentId: AgentId }) => {
   act(() => {
@@ -136,7 +136,7 @@ describe('the child page composer names its agent', () => {
     await mountScene();
 
     expect(screen.getAllByRole('textbox')).toHaveLength(1);
-    expect(screen.queryByPlaceholderText('Message Lead')).toBeNull();
+    expect(screen.queryByPlaceholderText('Message the Lead')).toBeNull();
   });
 
   it('types in the Lead box without touching the child draft', async () => {
@@ -187,7 +187,7 @@ describe('the child page composer names its agent', () => {
     const { queued, now } = spyOnActions();
     await mountScene();
 
-    await userEvent.click(await screen.findByRole('button', { name: /^Queue/ }));
+    await userEvent.click(await enabledSend());
 
     await waitFor(() => expect(queued).toHaveBeenCalledTimes(1));
     expect(queued).toHaveBeenCalledWith({
@@ -200,7 +200,7 @@ describe('the child page composer names its agent', () => {
     const { queued, now } = spyOnActions();
     await mountScene();
 
-    await userEvent.click(await screen.findByRole('button', { name: /^Send now/ }));
+    await userEvent.type(await childBox(), '{Meta>}{Enter}{/Meta}');
 
     await waitFor(() => expect(now).toHaveBeenCalledTimes(1));
     expect(now).toHaveBeenCalledWith({

@@ -70,7 +70,7 @@ describe('the model of an agent page', () => {
           <AutoChatScene state="working" />
         </ToastProvider>,
       );
-      const box = await screen.findByPlaceholderText('Message Lead', undefined, WAIT);
+      const box = await screen.findByPlaceholderText('Message the Lead', undefined, WAIT);
       const composer = box.closest<HTMLElement>('[data-drop-composer]');
       if (composer === null) {
         throw new Error('the Lead page has no composer box');

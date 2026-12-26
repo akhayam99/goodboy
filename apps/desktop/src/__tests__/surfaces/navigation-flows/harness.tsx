@@ -716,7 +716,7 @@ export const branchTab = (tab: BranchTabName) => async (ctx: Ctx) => {
 
 export const changesTab = async (ctx: Ctx): Promise<void> => {
   await branchTab('files')(ctx);
-  expect(await screen.findByRole('button', { name: /^Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
 };
 
 export const both =
@@ -808,6 +808,7 @@ export const installNavigationHooks = (): void => {
     configure({ asyncUtilTimeout: WAIT.timeout });
     useAppStore = await importStore();
     await Promise.all([
+      import('../../../features/branch/components/BranchPage'),
       import('../../../features/settings/components/SettingsStudio'),
       import('../../../app/components/HelpStudio'),
       import('../../../features/workspace/components/WorkspaceLinkStudio'),

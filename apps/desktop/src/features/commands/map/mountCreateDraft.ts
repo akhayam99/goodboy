@@ -12,7 +12,7 @@ import { SEEN_CHANGED } from './seenChanged';
 import { seenTextOf } from './seenTextOf';
 
 const GONE = 'That branch is no longer in the session.';
-const ONLY_GITHUB = 'Goodboy makes a draft by voice only on GitHub.';
+const ONLY_GITHUB = 'A draft by voice works on GitHub only.';
 
 const FORM = mountActionCommand({
   actionId: 'mount.createPullRequest',

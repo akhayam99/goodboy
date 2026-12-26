@@ -20,6 +20,7 @@ type Params = {
   readonly view: AutoTreeView;
   readonly rootTurn: TurnState | null;
   readonly isEnded: boolean;
+  readonly isAgentAsking: boolean;
 };
 
 type ViewParams = {
@@ -33,9 +34,9 @@ const stepsSentenceOf = ({ view }: ViewParams): string => {
   return stepsCountTextOf(autoStepCountsOf({ view }));
 };
 
-export const autoGlanceOf = ({ view, rootTurn, isEnded }: Params): Glance => {
+export const autoGlanceOf = ({ view, rootTurn, isEnded, isAgentAsking }: Params): Glance => {
   const phase = view.tree.phase;
-  const { lead, run } = autoTreeWordOf({ view, rootTurn, isEnded });
+  const { lead, run } = autoTreeWordOf({ view, rootTurn, isEnded, isAgentAsking });
   if (run === 'over' && lead.stop !== 'resting') {
     return glanceOf({ state: 'done', sentence: stepsSentenceOf({ view }) });
   }
@@ -63,6 +64,9 @@ export const autoGlanceOf = ({ view, rootTurn, isEnded }: Params): Glance => {
       sentence:
         view.mergedHold.endedAs === 'closed' ? MERGED_HOLD_WORDS.closed : MERGED_HOLD_WORDS.merged,
     });
+  }
+  if (isAgentAsking && lead.stop === 'waitsForYou' && lead.reason === 'ask') {
+    return glanceOf({ state: 'waiting', sentence: 'An agent asks you' });
   }
   if (phase === 'done' || phase === 'answering') {
     return lead.stop === 'working'

@@ -14593,6 +14593,25 @@
       "isHeld": true,
       "outcomes": ["waiting", "done", "failed"],
       "why": "A pull request asked for in draft is one step, never a form and then a change to draft."
+    },
+    {
+      "id": "project-describe-it",
+      "lang": "it",
+      "on": "board",
+      "said": "cambia la descrizione di ledger-core in motore dei pagamenti",
+      "plan": [
+        {
+          "cmd": "project.describe",
+          "args": {
+            "project": {
+              "spoken": "ledger-core"
+            },
+            "text": "motore dei pagamenti"
+          }
+        }
+      ],
+      "isHeld": true,
+      "why": "The description of a project is written with the words said, and undo restores the old one."
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore is a pause before the turn: the conversation goes on after it. Question turns (expect answer) need U13.",

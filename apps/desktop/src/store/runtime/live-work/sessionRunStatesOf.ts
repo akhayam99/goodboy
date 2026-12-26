@@ -1,6 +1,7 @@
 import type { RunState } from '@goodboy/core/run-state';
 import type { Agent, AgentId, OpenQuestion, SessionId } from '@goodboy/types';
 import { autoTreeWordOf } from '../../../features/auto/autoTreeWordOf';
+import { isAgentAskingOf } from '../../../features/auto/isAgentAskingOf';
 import { liveAutoViewsOf } from '../../../features/auto/liveAutoViewsOf';
 import { agentStateOf } from '../../../features/workTreeModel/agentStateOf';
 import type { AppState } from '../../types';
@@ -55,7 +56,12 @@ export const sessionRunStatesOf = ({
     if (view !== undefined) {
       return {
         agentId: agent.id,
-        run: autoTreeWordOf({ view, rootTurn: turn ?? null, isEnded }).run,
+        run: autoTreeWordOf({
+          view,
+          rootTurn: turn ?? null,
+          isEnded,
+          isAgentAsking: isAgentAskingOf({ view, turnOf: ({ agentId }) => turns[agentId] }),
+        }).run,
       };
     }
     return {

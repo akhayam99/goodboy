@@ -69,8 +69,8 @@
     "suggestions -> session": 3,
     "workflows -> providers": 1,
     "workflows -> session": 1,
-    "workspace -> integrations": 2,
-    "workspace -> session": 4,
+    "workspace -> integrations": 1,
+    "workspace -> session": 3,
     "workspace -> updater": 1
   },
   "shellImportsByFile": {

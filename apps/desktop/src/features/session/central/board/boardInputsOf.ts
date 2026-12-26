@@ -1,5 +1,6 @@
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
+import { isAgentAskingOf } from '../../../auto/isAgentAskingOf';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
 import { runMountIdsOf } from '../../runMountIdsOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from '../../touchedMountIdsOf';
@@ -10,7 +11,7 @@ type Params = {
   readonly agents: ReadonlyArray<Agent>;
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly views: ReadonlyArray<AutoTreeView>;
-  readonly rootTurns: Readonly<Record<string, TurnState | undefined>>;
+  readonly runTurns: Readonly<Record<string, TurnState | undefined>>;
   readonly ownSpendByAgentId: ReadonlyMap<AgentId, number>;
   readonly endedAgentIds: ReadonlySet<AgentId>;
   readonly now: number;
@@ -46,7 +47,7 @@ export const boardInputsOf = ({
   agents,
   questions,
   views,
-  rootTurns,
+  runTurns,
   ownSpendByAgentId,
   endedAgentIds,
   now,
@@ -96,8 +97,9 @@ export const boardInputsOf = ({
     }
     const { lead, run } = autoTreeWordOf({
       view,
-      rootTurn: rootTurns[root.id] ?? null,
+      rootTurn: runTurns[root.id] ?? null,
       isEnded: endedAgentIds.has(root.id),
+      isAgentAsking: isAgentAskingOf({ view, turnOf: ({ agentId }) => runTurns[agentId] }),
     });
     const isFailed = lead.reason === 'failed' && run === 'needsYou';
     return [

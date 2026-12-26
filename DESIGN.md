@@ -182,10 +182,16 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   wireframe) draws its title in the page head only. The document below starts
   with its kind and date, and never repeats the title, a footer line or a raw id.
   The exported file has no head, so it carries the title once at the top.
-- **One left edge and one centred column per page.** The head, the
-  page header and the content share one left edge and sit in one centred column.
-  A page picks its width from the four tiers (measure, reading, column, full),
-  never its own.
+- **The title leads.** The page title is 22px, clearly the biggest text on the
+  page, on the same line height as before, so no head grows. In a narrow pane it
+  is 18px.
+- **One left edge and one centred column per page.** The title, the tab labels,
+  the headings and the rows start on one left edge, and a hover or tab fill grows
+  outward from it. All of it sits in one centred column. A page picks its width
+  from the tiers (form, measure, reading, column, full), never its own.
+- **A setting is one group.** The help sits right under its label, more space
+  separates it from the next one, and the control stays near its name, in a
+  column of 600px.
 - **Side rails on the left drive the centre.** A list that changes what the
   centre shows (the Files of a pull request) is a rail on
   the left of the content, with its own first row, scroll and remembered width.
@@ -321,6 +327,15 @@ about its effect is a worse defect than one that reads badly.
   that follows the OS. The choice is saved in **Settings › This Mac › Look and
   alerts**, and Search or run offers **Theme: dark**, **Theme: light** and
   **Theme: system** ([docs/navigation/shell.md](docs/navigation/shell.md)).
+- **Glass is the frame, never a control.** With Glass on, the desktop shows
+  through the left column and the bars, and what floats is frosted. The page is
+  solid and flat: a button, a tab, a row, a field and a card look the same with
+  glass on and off. This turns around the choice of 14 December 2026 on
+  purpose. Theme and glass are preferences, so they live in Settings and in
+  Search or run, not in the top bar.
+- **You are here is one light pill.** One row of the left column is a solid light
+  pill with dark ink, on every page, Home included. Never two, and nothing else
+  in the app uses that look.
 - **More contrast is one switch, not a slider.** `data-contrast="more"` on the
   root, set by `prefers-contrast: more` or by the More contrast switch on the
   same Settings page, moves the soft border to the control border value, lifts the hover and
@@ -369,10 +384,10 @@ about its effect is a worse defect than one that reads badly.
   [packages/ui/design/feedback.md](packages/ui/design/feedback.md) → Notices.
 
 - **The element is the signal.** A running session shows a moving signal, not a
-  spinner placed beside it. On a board card, its `ToneBar`
-  breathes the info tone, because that is where a card keeps its tone: every
-  stage carries the bar, running is the one that breathes. A card never gets a
-  tinted box around it.
+  spinner placed beside it. On a Board card it is the info dot on the line that
+  says what happens now, and it breathes. A Board card has one dot and no bar:
+  yellow waits for you, blue works, red failed, green is ready, and a card where
+  nothing happens has none. A card never gets a tinted box around it.
 - **One filled primary per surface.** A page header, a drawer, a card and a
   confirm each hold at most one filled button. While a header's own confirm is
   open, the header primary steps down to secondary and the confirm holds the
@@ -523,9 +538,8 @@ second home for them.
   tile sits on the boot splash's tile.
 - **Empty states teach the board model.** They say what the thing is, why it
   matters, and offer one action to create it. Teach the board, not the chat.
-  Never a dead end, never a "start chatting" prompt. An empty board draws the
-  five lanes muted at their normal size, one sentence each, with the single New
-  session button in the first lane. An empty Activity shows the shape work will
+  Never a dead end, never a "start chatting" prompt. An empty board says
+  what a session is, with the single New session button. An empty Activity shows the shape work will
   take: a ghost run of three queued steps (Scout, Planner, Implementer), no
   model and no estimate, because nothing is chosen yet. No tour and no
   onboarding popup: an empty state teaches every time it is needed and leaves

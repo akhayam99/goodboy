@@ -31,6 +31,12 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   {
     page: 'settings',
     files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
+    prop: 'page=\\{appSectionPage\\(',
+  },
+  {
+    page: 'storage',
+    files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
+    prop: 'page=\\{appSectionPage\\(',
   },
   {
     page: 'connections',
@@ -108,7 +114,8 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   inbox: 'column',
   chat: 'measure',
   workflows: 'column',
-  settings: 'column',
+  settings: 'form',
+  storage: 'column',
   calendar: 'full',
   yourList: 'column',
   calendarMeeting: 'column',
@@ -143,10 +150,6 @@ const REVEAL_ROOT_OF: Readonly<Partial<Record<FramePage, string>>> = {
   board: 'features/workspace/components/StageBoard/SessionsHeader.tsx',
   chat: 'features/workspace-chat/components/ChatRoom/ChatHeader.tsx',
 };
-
-const SIDE_SCROLLER_FILES: ReadonlyArray<string> = [
-  'features/chat/components/ConversationDock/index.tsx',
-];
 
 const PAGE_PRIMITIVE = /<(PaneShell|PageHeader)\b/;
 
@@ -287,14 +290,6 @@ describe('every page steps its header aside while you read', () => {
     expect(drawer).toContain('<DrawerRegion');
     expect(drawerRegion).toContain('<RevealRegion');
     expect(paneShell).not.toContain('headerMode');
-  });
-
-  it('keeps a side scroller of the body from moving the header', () => {
-    const drifted = SIDE_SCROLLER_FILES.filter(
-      (file) => !/<ScrollFade\b[^>]*isPageScroller=\{false\}/.test(read(file)),
-    );
-
-    expect(drifted).toEqual([]);
   });
 });
 

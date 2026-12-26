@@ -1,9 +1,9 @@
 import { cn } from '../../cn';
 import { ICON_SIZE } from '../../iconSize';
-import { selectedIconClass } from '../../selectedIcon';
 import { tintClasses } from '../../tint';
 import { SelectableRow } from '../SelectableRow';
 import { SidebarMark } from './SidebarMark';
+import { SIDEBAR_ROW_CLASS } from './sidebarRowClass';
 import type { ShellRailItemProps } from './shellRailItemProps';
 
 const isMarkShown = ({ mark }: Pick<ShellRailItemProps, 'mark'>): boolean =>
@@ -22,6 +22,7 @@ export const SidebarRow = ({
   isExpanded,
   hasPopup,
   isCurrent = false,
+  isStandIn = false,
   canReselect = false,
   isPressed,
   isQuiet = false,
@@ -32,20 +33,22 @@ export const SidebarRow = ({
 }: ShellRailItemProps) => {
   const isLit = isCurrent || isPressed === true;
   const isInert = isCurrent && !canReselect;
+  const currentSign = isStandIn ? 'true' : 'page';
   const tinted = tint === undefined ? null : tintClasses(tint);
   const name = mark !== null && isMarkShown({ mark }) ? `${label}, ${mark.name}` : label;
   return (
     <SelectableRow
       selected={isLit}
+      selectedLook={isCurrent ? 'place' : 'row'}
       ariaLabel={name}
-      ariaCurrent={isCurrent ? 'page' : undefined}
+      ariaCurrent={isCurrent ? currentSign : undefined}
       isPressed={isPressed}
       isExpanded={isExpanded}
       ariaHasPopup={hasPopup}
       title={tooltip}
       shortcut={shortcut}
       tooltipSide="right"
-      selectedIconTone={tone}
+      {...(!isCurrent && { selectedIconTone: tone })}
       dataAttributes={{
         'data-shell-rail-item': id,
         'data-tint': tint,
@@ -53,12 +56,11 @@ export const SidebarRow = ({
       }}
       {...(!isInert && { onClick: onSelect })}
       className={cn(
-        'h-8 shrink-0 items-center gap-tight px-2 text-ui',
+        SIDEBAR_ROW_CLASS,
         isInert && 'cursor-default',
         isQuiet && !isLit && 'text-faint-foreground',
         tinted !== null && !isLit && [tinted.bg, tinted.text],
         tinted !== null && isEdged && ['ring-1', tinted.ring],
-        isLit && tone !== undefined && selectedIconClass({ tone }),
         isBreathing && 'motion-safe:animate-arrival-breath',
       )}
     >

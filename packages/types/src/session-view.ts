@@ -1,4 +1,5 @@
 import type { PullRequestStateKind } from './github';
+import type { PullRequestHost } from './pull-request';
 
 export type SessionSortKey = 'needsYou' | 'updatedAt' | 'goal' | 'createdAt';
 
@@ -42,11 +43,13 @@ export type SessionRequestMark = Readonly<{
   key: string;
   number: number;
   state: PullRequestStateKind;
+  host?: PullRequestHost;
 }>;
 
 export type SessionStageInfo = Readonly<{
   stage: SessionStage;
   reason: string;
+  shortReason?: string;
   addsFact: boolean;
   attention: SessionAttentionReason | null;
   attentionSince?: number | null;

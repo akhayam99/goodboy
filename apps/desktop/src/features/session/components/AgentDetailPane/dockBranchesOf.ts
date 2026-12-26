@@ -1,5 +1,5 @@
 import type { MountId, SessionProjectMount, WorktreeStatus } from '@goodboy/types';
-import { dockChangesOf } from './dockChangesOf';
+import { dockChangesOf, type DockChangeKind } from './dockChangesOf';
 
 type Params = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
@@ -10,8 +10,9 @@ export type DockBranch = {
   readonly mountId: MountId;
   readonly worktreePath: string;
   readonly branch: string;
+  readonly kind: DockChangeKind;
+  readonly count: number;
   readonly sentence: string;
-  readonly hasConflicts: boolean;
 };
 
 export const dockBranchesOf = ({ mounts, statuses }: Params): ReadonlyArray<DockBranch> =>
@@ -26,8 +27,7 @@ export const dockBranchesOf = ({ mounts, statuses }: Params): ReadonlyArray<Dock
         mountId: mount.mountId,
         worktreePath,
         branch: mount.branch,
-        sentence: changes.sentence,
-        hasConflicts: changes.hasConflicts,
+        ...changes,
       },
     ];
   });

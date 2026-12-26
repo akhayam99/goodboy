@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
-import type { Session, SessionId } from '@goodboy/types';
+import type { Session, SessionId, SessionStage } from '@goodboy/types';
 import type { BoardNavigation } from '../useBoardNavigation';
 
 vi.mock('../StageBoardCard', () => ({
@@ -30,7 +30,7 @@ vi.mock('../StageBoardCard', () => ({
 }));
 
 import { StageColumn } from './index';
-import { EMPTY_COPY, type ColumnKey } from './emptyCopy';
+import { EMPTY_COPY } from './emptyCopy';
 
 type StageColumnProps = Parameters<typeof StageColumn>[0];
 type ColumnSelection = StageColumnProps['selection'];
@@ -56,7 +56,6 @@ type RenderParams = {
   readonly sessions?: ReadonlyArray<Session>;
   readonly selection?: ColumnSelection;
   readonly spec?: StageColumnProps['spec'];
-  readonly placement?: StageColumnProps['placement'];
   readonly isLoading?: boolean;
   readonly action?: ReactNode;
 };
@@ -65,7 +64,6 @@ const renderColumn = ({
   sessions = [],
   selection = makeSelection(),
   spec = { kind: 'stage', stage: 'building' },
-  placement,
   isLoading,
   action,
 }: RenderParams = {}) =>
@@ -79,7 +77,6 @@ const renderColumn = ({
         selection={selection}
         onClearSelection={noop}
         onRestore={noop}
-        placement={placement}
         isLoading={isLoading}
       />
     </ToastProvider>,
@@ -173,13 +170,12 @@ describe('StageColumn', () => {
     expect(within(lane).queryByText('0')).toBeNull();
   });
 
-  it.each<[ColumnKey, string, StageColumnProps['spec']]>([
+  it.each<[SessionStage, string, StageColumnProps['spec']]>([
     ['building', 'open', { kind: 'stage', stage: 'building' }],
     ['running', 'running', { kind: 'stage', stage: 'running' }],
     ['attention', 'needs you', { kind: 'stage', stage: 'attention' }],
     ['review', 'in review', { kind: 'stage', stage: 'review' }],
     ['done', 'done', { kind: 'stage', stage: 'done' }],
-    ['archived', 'archive', { kind: 'archived' }],
   ])('keeps the %s lane and its own empty line when it holds no card', (key, label, spec) => {
     renderColumn({ spec });
     const lane = screen.getByRole('group', { name: label });
@@ -214,42 +210,19 @@ describe('StageColumn', () => {
     within(lane).getByRole('button', { name: 'Merge 2 in order' });
   });
 
-  it('shows a muted Loading line instead of the empty line while its list is unknown', () => {
+  it('names Archive without a count or a zero while its list is unknown', () => {
     renderColumn({ spec: { kind: 'archived' }, isLoading: true });
     const lane = screen.getByRole('group', { name: 'archive' });
+    const row = within(lane).getByRole('status', { name: 'Loading the archive' });
 
-    within(lane).getByRole('status', { name: 'Loading sessions' });
-    expect(within(lane).queryByText('Nothing archived')).toBeNull();
+    expect(row.textContent).toBe('Archive');
     expect(lane.getAttribute('aria-busy')).toBe('true');
   });
 
-  it('turns the Loading line into the empty line once the list answers empty', () => {
+  it('draws no Archive row when nothing is archived', () => {
     renderColumn({ spec: { kind: 'archived' }, isLoading: false });
-    const lane = screen.getByRole('group', { name: 'archive' });
 
-    expect(within(lane).queryByRole('status', { name: 'Loading sessions' })).toBeNull();
-    within(lane).getByText('Nothing archived');
-    expect(lane.getAttribute('aria-busy')).toBe('false');
-  });
-
-  it('keeps its header, count and empty line when it is half of the stacked lane', () => {
-    renderColumn({
-      spec: { kind: 'stage', stage: 'done' },
-      placement: 'half',
-    });
-    const half = screen.getByRole('group', { name: 'done' });
-
-    within(half).getByText('Nothing done yet');
-
-    cleanup();
-    renderColumn({
-      sessions: [makeSession('s-1', 'one'), makeSession('s-2', 'two')],
-      spec: { kind: 'stage', stage: 'done' },
-      placement: 'half',
-    });
-    const filled = screen.getByRole('group', { name: 'done' });
-    within(filled).getByText('2');
-    expect(within(filled).getAllByRole('button', { name: /^card / })).toHaveLength(2);
+    expect(screen.queryByRole('group', { name: 'archive' })).toBeNull();
   });
 
   it('marks the cards the board selection owns', () => {
@@ -295,34 +268,22 @@ describe('StageColumn', () => {
 });
 
 describe('StageColumn finished lanes', () => {
-  it('folds Archived to its count, opens it with Show all and closes it with Hide', () => {
+  it('folds Archive to one row with its count, opens it on a press and closes it again', () => {
     renderColumn({ spec: { kind: 'archived' }, sessions: [makeSession('s-1', 'one')] });
     const lane = screen.getByRole('group', { name: 'archive' });
-    const toggle = within(lane).getByRole('button', { name: 'Show all' });
+    const row = within(lane).getByRole('button', { name: 'Archive 1' });
 
     expect(within(lane).queryByRole('button', { name: 'card one' })).toBeNull();
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    within(lane).getByText('1');
+    expect(row.getAttribute('aria-expanded')).toBe('false');
 
-    fireEvent.click(toggle);
+    fireEvent.click(row);
 
     within(lane).getByRole('button', { name: 'card one' });
-    expect(within(lane).getByRole('button', { name: 'Hide' }).getAttribute('aria-expanded')).toBe(
-      'true',
-    );
+    expect(row.getAttribute('aria-expanded')).toBe('true');
 
-    fireEvent.click(within(lane).getByRole('button', { name: 'Hide' }));
+    fireEvent.click(row);
 
     expect(within(lane).queryByRole('button', { name: 'card one' })).toBeNull();
-  });
-
-  it('offers no Show all while Archived is empty or loading', () => {
-    renderColumn({ spec: { kind: 'archived' } });
-    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
-
-    cleanup();
-    renderColumn({ spec: { kind: 'archived' }, isLoading: true });
-    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
   });
 
   it('draws Done and Archived as compact rows and the live lanes as cards', () => {
@@ -333,7 +294,7 @@ describe('StageColumn finished lanes', () => {
 
     cleanup();
     renderColumn({ spec: { kind: 'archived' }, sessions: [makeSession('a', 'shelved')] });
-    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archive 1' }));
     expect(screen.getByRole('button', { name: 'card shelved' }).getAttribute('data-density')).toBe(
       'row',
     );
@@ -345,11 +306,12 @@ describe('StageColumn finished lanes', () => {
     );
   });
 
-  it('draws an empty lane as one dashed slot with its line', () => {
+  it('draws an empty lane as one quiet line and no dot', () => {
     renderColumn({ spec: { kind: 'stage', stage: 'running' } });
-    const slot = screen.getByText('Nothing running');
+    const lane = screen.getByRole('group', { name: 'running' });
 
-    expect(slot.getAttribute('data-slot')).toBe('lane-empty');
+    expect(within(lane).getByText('Nothing running').getAttribute('data-slot')).toBe('lane-empty');
+    expect(lane.querySelector('[role="presentation"]')).toBeNull();
   });
 });
 
@@ -364,7 +326,7 @@ describe('StageColumn window', () => {
     expect(within(lane).queryAllByRole('button', { name: /^card / })).toHaveLength(0);
     expect(within(lane).getByText('237').textContent).toBe('237');
 
-    fireEvent.click(within(lane).getByRole('button', { name: 'Show all' }));
+    fireEvent.click(within(lane).getByRole('button', { name: 'Archive 237' }));
 
     expect(within(lane).getAllByRole('button', { name: /^card / })).toHaveLength(50);
 

@@ -50,4 +50,13 @@ describe('delegationArtifactsOf', () => {
     expect(delegationArtifactsOf({ view, delegationId: 'delegation-reviewer' })).toEqual([]);
     expect(delegationArtifactsOf({ view, delegationId: 'delegation-other' })).toEqual([]);
   });
+
+  it('leaves a plan to its own line in the chat, and links it when no plan is asked', () => {
+    const plan = { artifactId: 'plan-1', kind: 'plan', title: 'Credit once', revision: 1 };
+    const view = aView({ deliveredResults: [delivered({ artifacts: [plan] })] });
+    const delegationId = 'delegation-reviewer';
+
+    expect(delegationArtifactsOf({ view, delegationId })).toEqual([]);
+    expect(delegationArtifactsOf({ view: { ...view, level: 5 }, delegationId })).toHaveLength(1);
+  });
 });

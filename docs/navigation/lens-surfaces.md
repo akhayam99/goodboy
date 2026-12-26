@@ -249,10 +249,8 @@ header row: role chip, title, provider mark, overflow.
 Explore has no pane of its own: **All files** on Changes browses one project at a
 time as a tree (`role="tree"`).
 
-- The project chip (`ExploreProjectChip`) names the folder, `ledger-core ·
-hl/ledger-rounding`, and with two or more mounts opens a menu grouped by project.
-  A first-lap session reads `ledger-core, project folder`, a session without a
-  project `Session scratch folder`.
+- The view menu (`DiffViewSelector`) names the project and, with two or more
+  mounts, lists their branches grouped by project.
 - **A pick is view only.** It sets `exploreMountPath` in the session-view slice,
   never calls `switchBranchMount` or `setSessionActiveMount`, and no agent run moves
   it. Until you pick, the tree follows the write destination (`selectExploreMount`

@@ -23,6 +23,7 @@ import {
 } from '../../../store/storyHarness';
 import {
   harborline,
+  mergedGithub,
   seedColumn,
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
@@ -198,10 +199,10 @@ describe('the sidebar', () => {
     expect(actions.openSettings).toHaveBeenCalledOnce();
   });
 
-  it('keeps the Board lit while a session is open, and a click on it goes to the Board', () => {
+  it('lights the session alone while it is open, and a click on the Board goes there', () => {
     const actions = mount({ currentSessionId: OPEN_ID });
 
-    expect(current()).toEqual(['board']);
+    expect(current()).toEqual([`session-${OPEN_ID}`]);
     fireEvent.click(within(rail()).getByRole('button', { name: 'Board' }));
     expect(actions.openBoard).toHaveBeenCalledOnce();
   });
@@ -220,14 +221,48 @@ describe('the sidebar', () => {
     expect(current()).toEqual(['chat']);
   });
 
-  it('follows the session out: closing it leaves Home, so no place is lit', () => {
+  it.each<readonly [ColumnPlace, string]>([
+    ['home', 'workspace'],
+    ['impact', 'workspace'],
+    ['help', 'workspace'],
+    ['notifications', 'workspace'],
+    ['addWorkspace', 'workspace'],
+    ['board', 'board'],
+    ['inbox', 'inbox'],
+    ['chat', 'chat'],
+    ['calendar', 'calendar'],
+    ['yourList', 'calendar'],
+    ['calendarMeeting', 'calendar'],
+    ['workspacePage', 'workspacePage'],
+    ['connections', 'connections'],
+    ['settings', 'settings'],
+    [null, `session-${OPEN_ID}`],
+  ])('lights exactly one row on %s: %s', (placeOverride, row) => {
+    mount({ currentSessionId: OPEN_ID, placeOverride });
+
+    const lit = Array.from(rail().querySelectorAll('[data-selected="true"]'));
+    expect(lit.map((item) => item.getAttribute('data-shell-rail-item'))).toEqual([row]);
+    expect(lit[0]?.getAttribute('aria-current')).toBe(
+      row === 'workspace' && placeOverride !== 'home' ? 'true' : 'page',
+    );
+  });
+
+  it('lights New session while the draft is open, and nothing else', () => {
+    mount({ placeOverride: 'new' });
+
+    const lit = Array.from(rail().querySelectorAll('[aria-current="page"]'));
+    expect(lit).toHaveLength(1);
+    expect(lit[0]?.hasAttribute('data-new-session')).toBe(true);
+  });
+
+  it('follows the session out: closing it leaves Home, so the workspace row is lit', () => {
     mount({ currentSessionId: OPEN_ID });
 
     act(() => {
       useAppStore.setState({ currentSessionId: null });
     });
 
-    expect(current()).toEqual([]);
+    expect(current()).toEqual(['workspace']);
   });
 
   it('reaches Home and Impact from the workspace head', () => {
@@ -396,6 +431,56 @@ describe('the pinned and the open sessions', () => {
 
     expect(document.activeElement).toBe(first);
     expect(ids.indexOf(first)).toBe(ids.indexOf(pinnedRow) + 1);
+  });
+});
+
+describe('the finished sessions', () => {
+  const merged = sessionOf({
+    goal: 'Paginate the payments list',
+    updatedAt: '2026-10-08T09:00:00.000Z',
+  });
+
+  const MERGED_ID = brandId<SessionId>({ value: merged.id });
+
+  const settle = () =>
+    act(() => {
+      useAppStore.setState({ sessionGithub: { [MERGED_ID]: mergedGithub() } });
+    });
+
+  const fold = () => within(rail()).getByRole('button', { name: '1 finished' });
+
+  it('fold into one row after the open ones, and open in place', () => {
+    mount({ sessions: [open, merged, newer] });
+    settle();
+
+    expect(titlesIn(sectionOf('Sessions'))).toEqual([
+      'Rotate the processor signing secret',
+      'Fix webhook retries',
+    ]);
+    expect(fold().getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(fold());
+
+    expect(fold().getAttribute('aria-expanded')).toBe('true');
+    expect(titlesIn(sectionOf('Sessions')).at(-1)).toBe('Paginate the payments list');
+  });
+
+  it('never hide the session you have open: its row stays, lit, with no fold beside it', () => {
+    mount({ sessions: [open, merged], currentSessionId: MERGED_ID });
+    settle();
+
+    expect(within(rail()).queryByRole('button', { name: /finished/ })).toBeNull();
+    expect(current()).toEqual([`session-${MERGED_ID}`]);
+  });
+
+  it('take their place in the walk of the arrow keys', () => {
+    mount({ sessions: [open, merged] });
+    settle();
+    const row = sectionOf('Sessions').querySelector<HTMLElement>('[data-session-row]');
+    row?.focus();
+    fireEvent.keyDown(row ?? document.body, { key: 'ArrowDown' });
+
+    expect(document.activeElement).toBe(fold());
   });
 });
 

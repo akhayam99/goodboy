@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { cn } from '@goodboy/ui';
 import type { OpenQuestion } from '@goodboy/types';
 
@@ -10,12 +10,13 @@ import { deriveSuggestions } from '../deriveSuggestions';
 import { orderSuggestions } from '../../../orderSuggestions';
 import { questionParts } from '../questionParts';
 import { isDraftReady, type QuestionDraft } from '../useOpenQuestions';
+import { QuestionAsk } from './QuestionAsk';
 import { QuestionAnswerDone } from './QuestionAnswerDone';
 import { QuestionAnswerInput } from './QuestionAnswerInput';
-import type { AgentKind } from '../../../../session/agent-kind';
 import { QuestionCardHead } from './QuestionCardHead';
 import { inputModeOf } from './inputModeOf';
 import type { QuestionPagerModel } from './QuestionPager';
+import { questionCardKeyDownOf } from './questionCardKeyDownOf';
 import { questionDoneLabel } from './questionDoneLabel';
 import { questionMenuOf } from './questionMenuOf';
 import { RESOLVED_BY_AGENT } from './resolvedByAgent';
@@ -26,10 +27,11 @@ type Props = {
   readonly question: OpenQuestion;
   readonly variant: 'full' | 'compact';
   readonly isDocked?: boolean;
+  readonly look?: 'page' | 'row';
+  readonly askerLine?: string;
   readonly isFramed?: boolean;
   readonly state: QuestionCardState;
   readonly askerName: string | null;
-  readonly askerKind?: AgentKind | null;
   readonly age: string;
   readonly draft: QuestionDraft | undefined;
   readonly pager: QuestionPagerModel | null;
@@ -38,6 +40,7 @@ type Props = {
   readonly autoFocus?: boolean;
   readonly onToggleSuggestion: (suggestion: string) => void;
   readonly onToggleCustomField: () => void;
+  readonly onClear?: () => void;
   readonly onSetCustomAnswer: (text: string) => void;
   readonly onAnswer: () => void;
   readonly onSkip: (() => void) | null;
@@ -52,10 +55,11 @@ export const QuestionCard = ({
   question,
   variant,
   isDocked = false,
+  look = 'page',
+  askerLine = 'The agent asks',
   isFramed = true,
   state,
   askerName,
-  askerKind = null,
   age,
   draft,
   pager,
@@ -64,6 +68,7 @@ export const QuestionCard = ({
   autoFocus = false,
   onToggleSuggestion,
   onToggleCustomField,
+  onClear = () => undefined,
   onSetCustomAnswer,
   onAnswer,
   onSkip,
@@ -140,41 +145,59 @@ export const QuestionCard = ({
     onAnswer();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (!isOpen || isWaiting || event.metaKey || event.ctrlKey || event.altKey) {
-      return;
-    }
-    const target = event.target;
-    if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) {
-      return;
-    }
-    if (/^[1-9]$/.test(event.key) && inputMode !== 'text' && !isHandedOff) {
-      const index = Number(event.key) - 1;
-      if (index < suggestions.length) {
-        event.preventDefault();
-        onToggleSuggestion(suggestions[index]!);
-        return;
-      }
-      if (index === suggestions.length) {
-        event.preventDefault();
-        onToggleCustomField();
-      }
-      return;
-    }
-    if (event.key !== 'Enter') {
-      return;
-    }
-    const role = target instanceof HTMLElement ? target.getAttribute('role') : null;
-    const isOptionButton = role === 'radio' || role === 'checkbox';
-    if (target instanceof HTMLButtonElement && !isOptionButton) {
-      return;
-    }
-    event.preventDefault();
-    if (event.repeat) {
-      return;
-    }
-    submit();
-  };
+  const handleKeyDown = questionCardKeyDownOf({
+    isActive: isOpen && !isWaiting,
+    suggestions: inputMode === 'text' || isHandedOff ? null : suggestions,
+    onToggleSuggestion,
+    onToggleCustomField,
+    onSubmit: submit,
+  });
+
+  const answerInput = (
+    <QuestionAnswerInput
+      questionId={question.id}
+      inputMode={isDocked && inputMode === 'one' ? 'text' : inputMode}
+      suggestions={suggestions}
+      recommended={recommended}
+      selectedSuggestions={draft?.selectedSuggestions ?? []}
+      customAnswer={draft?.customAnswer ?? ''}
+      showCustomField={draft?.showCustomField ?? false}
+      askerName={askerName}
+      isSettled={state === 'staged'}
+      isHandedOff={isHandedOff}
+      isCompact={isCompact}
+      onToggleSuggestion={onToggleSuggestion}
+      onToggleCustomField={onToggleCustomField}
+      onSetCustomAnswer={onSetCustomAnswer}
+      onSubmit={submit}
+      onEscape={focusCard}
+    />
+  );
+
+  if (isDocked && isLive) {
+    return (
+      <QuestionAsk
+        question={question}
+        parts={parts}
+        asker={askerLine}
+        look={look}
+        inputMode={inputMode}
+        suggestions={suggestions}
+        recommended={recommended}
+        draft={draft}
+        delegate={delegate}
+        isStaged={state === 'staged'}
+        canAnswer={canAnswer}
+        input={answerInput}
+        onToggleSuggestion={onToggleSuggestion}
+        onToggleCustomField={onToggleCustomField}
+        onClear={onClear}
+        onAnswer={submit}
+        onSendAsMessage={onSendAsMessage}
+        onUndo={onUndo}
+      />
+    );
+  }
 
   return (
     <article
@@ -188,16 +211,14 @@ export const QuestionCard = ({
       style={{ outline: 'none' }}
       className={cn(
         '@container flex min-w-0 flex-col outline-none motion-safe:animate-fade-in',
-        isCompact && !isDocked && isFramed && 'rounded-lg bg-subtle p-default',
+        isCompact && isFramed && 'rounded-lg bg-subtle p-default',
         isCompact ? 'gap-2' : 'gap-4',
       )}
     >
       <QuestionCardHead
         parts={parts}
         isCompact={isCompact}
-        isDocked={isDocked}
         isBlocking={isBlockingNow}
-        askerKind={askerKind}
         age={age}
         pager={pager}
         menu={hasMenu ? menuEntries : null}
@@ -209,26 +230,7 @@ export const QuestionCard = ({
           onTakeBack={delegate.onTakeBackDelegate}
         />
       )}
-      {isLive && !isWaiting && (
-        <QuestionAnswerInput
-          questionId={question.id}
-          inputMode={inputMode}
-          suggestions={suggestions}
-          recommended={recommended}
-          selectedSuggestions={draft?.selectedSuggestions ?? []}
-          customAnswer={draft?.customAnswer ?? ''}
-          showCustomField={draft?.showCustomField ?? false}
-          askerName={askerName}
-          isSettled={state === 'staged'}
-          isHandedOff={isHandedOff}
-          isCompact={isCompact}
-          onToggleSuggestion={onToggleSuggestion}
-          onToggleCustomField={onToggleCustomField}
-          onSetCustomAnswer={onSetCustomAnswer}
-          onSubmit={submit}
-          onEscape={focusCard}
-        />
-      )}
+      {isLive && !isWaiting && answerInput}
       {isOpen && !isWaiting && (
         <>
           {isDelegateInFooter || !isDelegateRowShown ? null : delegateRow}

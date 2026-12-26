@@ -1,23 +1,20 @@
 import { useMemo } from 'react';
 import { useElementWidth } from '../../../../../shared/hooks/useElementWidth';
-import { boardLanesOf, rootRemPx, type BoardLanes } from '../boardLanesOf';
-import { laneWidthOf } from '../laneWidthOf';
+import { boardLayoutOf, type BoardLayout } from '../boardLayoutOf';
+import { rootRemPx } from '../rootRemPx';
 
 const WIDTH_BEFORE_MEASURE = Number.POSITIVE_INFINITY;
 
-type BoardLayout = {
+type BoardFrame = {
   readonly ref: (node: HTMLElement | null) => void;
-  readonly layout: BoardLanes;
-  readonly laneRem: number;
+  readonly layout: BoardLayout;
 };
 
-export const useBoardLayout = (): BoardLayout => {
+export const useBoardLayout = (): BoardFrame => {
   const frame = useElementWidth();
   const remPx = useMemo(() => rootRemPx(), []);
-  const width = frame.width ?? WIDTH_BEFORE_MEASURE;
   return {
     ref: frame.ref,
-    layout: boardLanesOf({ width, remPx }),
-    laneRem: laneWidthOf({ width, remPx }),
+    layout: boardLayoutOf({ width: frame.width ?? WIDTH_BEFORE_MEASURE, remPx }),
   };
 };

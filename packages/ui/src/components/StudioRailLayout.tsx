@@ -219,7 +219,7 @@ export const StudioRailLayout = ({
         <div
           {...(!isPage && { 'data-sheet': 'wrapped', 'data-left-resize': activity })}
           className={cn(
-            'min-h-0 min-w-0 flex-1 overflow-hidden bg-sheet',
+            'min-h-0 min-w-0 flex-1 overflow-hidden bg-background',
             !isPage && SHEET_CLASSES.wrapped,
             detailClassName,
           )}

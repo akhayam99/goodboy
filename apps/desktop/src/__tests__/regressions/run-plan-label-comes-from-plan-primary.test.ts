@@ -9,9 +9,9 @@ const PRODUCERS = new Set(['shared/utils/names.ts', 'features/plans/planPrimaryO
 
 const RUN_PLAN_NAME = /NAMES\.runPlan|['"`]Run plan['"`]/;
 
-const APPROVE_LABEL = /['"`]Approve and (?:start|continue)/;
+const APPROVE_LABEL = /['"`]Approve and (?:start|continue|build)/;
 
-const APPROVE_PRODUCER = 'features/plans/planApproveLabelOf.ts';
+const APPROVE_PRODUCER = 'features/auto/plan/autoPlanApproveLabel.ts';
 
 const NAMES_FILE = 'shared/utils/names.ts';
 
@@ -55,7 +55,7 @@ describe('the Run plan label', () => {
     ).toEqual([]);
   });
 
-  it('says what the approval starts from planApproveLabelOf and nowhere else', () => {
+  it('says what the approval starts in one place and nowhere else', () => {
     const offenders: string[] = [];
     for (const file of listSourceFiles(DESKTOP_SRC)) {
       const name = relative(DESKTOP_SRC, file);
@@ -72,7 +72,7 @@ describe('the Run plan label', () => {
     }
     expect(
       offenders,
-      `The approve button says what it starts. Ask planApproveLabelOf:\n${offenders.join('\n')}`,
+      `The approve button says what it starts. Use AUTO_PLAN_APPROVE_LABEL:\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
 
@@ -82,6 +82,7 @@ describe('the Run plan label', () => {
     expect(RUN_PLAN_NAME.test('label: planPrimaryOf({ plan }).label')).toBe(false);
     expect(APPROVE_LABEL.test("label: 'Approve and start'")).toBe(true);
     expect(APPROVE_LABEL.test("label: 'Approve and continue'")).toBe(true);
+    expect(APPROVE_LABEL.test("label: 'Approve and build'")).toBe(true);
     expect(APPROVE_LABEL.test("label: 'Approve'")).toBe(false);
   });
 });

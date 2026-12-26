@@ -13,6 +13,8 @@ import { RoutingLabel } from '../../../shared/components/RoutingLabel';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { AttachmentStrip } from '../../attachments/AttachmentStrip';
 import type { PendingMessageAction } from '../../auto/chat/pendingMessageOf';
+import { QUEUED_ACTION_LABEL } from './queuedActionLabels';
+import { queuedPreviewOf } from './queuedPreviewOf';
 import type { QueuedRow, QueuedRowStatus } from './queuedRow';
 
 type Failure = Readonly<{
@@ -46,22 +48,8 @@ const STATUS_CLASSES: Record<QueuedRowStatus, string> = {
   notDelivered: 'text-danger',
 };
 
-const ACTION_LABEL: Readonly<Record<PendingMessageAction, string>> = {
-  sendNow: 'Send now',
-  raiseLimit: 'Change limit',
-  retry: 'Retry',
-};
-
 type PreviewParams = {
   readonly item: QueuedRow;
-};
-
-const previewOf = ({ item }: PreviewParams): string => {
-  const trimmed = item.content.trim();
-  if (trimmed.length > 0) {
-    return trimmed;
-  }
-  return countNoun({ count: item.imageCount, one: 'attachment' });
 };
 
 const isCountBesideText = ({ item }: PreviewParams): boolean =>
@@ -87,7 +75,7 @@ export const QueuedMessages = ({
   onRemove,
   onSendNow,
   onRetry,
-  retryLabel = ACTION_LABEL.retry,
+  retryLabel = QUEUED_ACTION_LABEL.retry,
   onRaiseLimit,
 }: Props) => {
   if (items.length === 0) {
@@ -139,7 +127,7 @@ export const QueuedMessages = ({
                   onClick={() => onEdit(item.id)}
                   className="min-w-0 flex-1 truncate text-left text-meta leading-relaxed text-foreground disabled:cursor-default"
                 >
-                  {previewOf({ item })}
+                  {queuedPreviewOf({ item })}
                 </button>
               </Tooltip>
               {item.override != null && (
@@ -183,7 +171,7 @@ export const QueuedMessages = ({
                   disabled={action === 'sendNow' && isHandingOff}
                   onClick={() => act({ id: item.id, action })}
                 >
-                  {action === 'retry' ? retryLabel : ACTION_LABEL[action]}
+                  {action === 'retry' ? retryLabel : QUEUED_ACTION_LABEL[action]}
                 </Button>
               )}
               <IconButton

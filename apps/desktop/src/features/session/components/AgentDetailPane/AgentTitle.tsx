@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Tooltip, TruncatedText, cn } from '@goodboy/ui';
+import { PAGE_TITLE_CLASS, Tooltip, TruncatedText, cn } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useInlineRename } from '../../../../shared/hooks/useInlineRename';
@@ -57,7 +57,8 @@ export const AgentTitle = ({ agent, sessionId, brief = null }: Props) => {
           onBlur={rename.onBlur}
           aria-invalid={rename.error !== null}
           className={cn(
-            'w-full min-w-0 rounded-md bg-background px-2 py-0.5 text-title text-foreground outline-none ring-1',
+            PAGE_TITLE_CLASS,
+            'w-full min-w-0 rounded-md bg-background px-2 py-0.5 text-foreground outline-none ring-1',
             rename.error !== null ? 'ring-danger' : 'ring-primary',
           )}
         />

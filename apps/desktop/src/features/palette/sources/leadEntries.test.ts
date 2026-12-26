@@ -27,7 +27,7 @@ const leadOf = ({ key }: { readonly key: string }): WorkLead => {
 describe('the Lead entries of the palette', () => {
   it('lists each open Lead once, even when it worked on two branches', () => {
     const leads = [leadOf({ key: 'a' }), leadOf({ key: 'b' })];
-    const { rows } = workRowsOf({ leads, rootTurns: {}, endedAgentIds: new Set(), filter: 'open' });
+    const { rows } = workRowsOf({ leads, runTurns: {}, endedAgentIds: new Set(), filter: 'open' });
 
     const entries = leadEntries({ rows: [...rows, ...rows], open: vi.fn() });
 
@@ -38,7 +38,7 @@ describe('the Lead entries of the palette', () => {
   it('reads Run · Lead, never Work', () => {
     const { rows } = workRowsOf({
       leads: [leadOf({ key: 'a' })],
-      rootTurns: {},
+      runTurns: {},
       endedAgentIds: new Set(),
       filter: 'open',
     });
@@ -52,7 +52,7 @@ describe('the Lead entries of the palette', () => {
     const open = vi.fn();
     const { rows } = workRowsOf({
       leads: [leadOf({ key: 'a' })],
-      rootTurns: {},
+      runTurns: {},
       endedAgentIds: new Set(),
       filter: 'open',
     });

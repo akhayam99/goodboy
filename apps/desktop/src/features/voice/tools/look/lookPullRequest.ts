@@ -37,9 +37,9 @@ export const lookPullRequest = ({ state, handles, now, pullRequest }: Params) =>
       checksRollup: read.checksState,
       description:
         body === null
-          ? 'not read'
+          ? 'Not read'
           : body === ''
-            ? 'empty'
+            ? 'Empty'
             : untrustedBlock({
                 source: 'a pull request description',
                 text: body.slice(0, MAX_DESCRIPTION_CHARS),

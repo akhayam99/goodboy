@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { ICON_SIZE, cn } from '@goodboy/ui';
+import { ICON_SIZE, PAGE_TITLE_CLASS, cn } from '@goodboy/ui';
 import { LimitRing } from '../LimitRing';
 import { RenameStatus } from '../RenameStatus';
 
@@ -95,7 +95,7 @@ export const TitleField = ({
         onBlur={onBlur}
         className={cn(
           'min-w-0 flex-1 bg-transparent p-0 text-foreground outline-none',
-          isTitle ? 'text-title' : 'text-ui',
+          isTitle ? PAGE_TITLE_CLASS : 'text-ui',
         )}
       />
       {isTitle ? status : null}

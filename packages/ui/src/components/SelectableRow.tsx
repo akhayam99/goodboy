@@ -9,13 +9,15 @@ import type {
   ReactNode,
 } from 'react';
 import { cn } from '../cn';
+import { DISABLED } from '../disabledStyle';
 import { ROW_INTERACTIVE } from '../rowInteractive';
-import { SELECTED_ROW_CLASSES } from '../selectedRow';
+import { PLACE_ROW_CLASSES, SELECTED_ROW_CLASSES } from '../selectedRow';
 import { selectedIconClass } from '../selectedIcon';
 import type { Tone } from '../tint';
 
 export type SelectableRowProps = {
   readonly selected: boolean;
+  readonly selectedLook?: 'row' | 'place';
   readonly children: ReactNode;
   readonly onClick?: () => void;
   readonly onClickEvent?: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -28,8 +30,10 @@ export type SelectableRowProps = {
   readonly isPressed?: boolean;
   readonly testId?: string;
   readonly id?: string;
-  readonly role?: 'option';
+  readonly role?: 'option' | 'radio';
   readonly ariaSelected?: boolean;
+  readonly isChecked?: boolean;
+  readonly isDisabled?: boolean;
   readonly isExpanded?: boolean;
   readonly ariaControls?: string;
   readonly onFocus?: () => void;
@@ -48,11 +52,16 @@ export type SelectableRowProps = {
 const ROW_CLASSES = cn(
   'flex w-full rounded-md text-left text-muted-foreground hover:text-foreground',
   ROW_INTERACTIVE,
-  SELECTED_ROW_CLASSES,
 );
+
+const SELECTED_LOOK = {
+  row: SELECTED_ROW_CLASSES,
+  place: PLACE_ROW_CLASSES,
+} as const satisfies Record<NonNullable<SelectableRowProps['selectedLook']>, string>;
 
 export const SelectableRow = ({
   selected,
+  selectedLook = 'row',
   children,
   onClick,
   onClickEvent,
@@ -67,6 +76,8 @@ export const SelectableRow = ({
   id,
   role,
   ariaSelected,
+  isChecked,
+  isDisabled = false,
   isExpanded,
   ariaControls,
   onFocus,
@@ -90,6 +101,8 @@ export const SelectableRow = ({
         aria-label={ariaLabel}
         role={role}
         aria-selected={ariaSelected}
+        aria-checked={isChecked}
+        disabled={isDisabled}
         aria-expanded={isExpanded}
         aria-controls={ariaControls}
         onFocus={onFocus}
@@ -108,6 +121,8 @@ export const SelectableRow = ({
         }}
         className={cn(
           ROW_CLASSES,
+          SELECTED_LOOK[selectedLook],
+          isDisabled && DISABLED,
           selected &&
             selectedIconTone !== undefined &&
             selectedIconClass({ tone: selectedIconTone }),

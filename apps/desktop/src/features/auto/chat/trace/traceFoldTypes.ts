@@ -1,17 +1,13 @@
-import type { TraceItem } from './traceTypes';
+import type { TraceItem, TraceNodeItem } from './traceTypes';
 
-export type TraceFoldKind = 'done' | 'waiting' | 'all';
+export type TraceFoldKind = 'done' | 'waiting';
 
 export type TraceFoldRow = Readonly<{
   kind: 'fold';
   key: string;
   foldKind: TraceFoldKind;
   label: string;
-  isOpen: boolean;
+  items: ReadonlyArray<TraceNodeItem>;
 }>;
 
 export type TraceRow = TraceFoldRow | Readonly<{ kind: 'item'; item: TraceItem }>;
-
-export type TraceToggleParams = {
-  readonly key: string;
-};

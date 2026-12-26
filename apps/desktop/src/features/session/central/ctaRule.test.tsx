@@ -199,11 +199,11 @@ describe('the CTA rule of the central column', () => {
   it('leaves the one primary of the Auto chat to the next step that revises the plan', async () => {
     show({ scenes: U24_AUTO_CHAT_SCENES, name: 'auto-chat-confirm' });
 
-    await screen.findByRole('region', { name: 'Next step' }, { timeout: 15_000 });
-    const dock = document.querySelector<HTMLElement>('[data-auto-dock]') ?? document.body;
+    await screen.findByRole('group', { name: 'What comes next?' }, { timeout: 15_000 });
+    const chat = document.querySelector<HTMLElement>('[data-scroll-content]') ?? document.body;
 
-    expect(dock.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
-    expect(within(dock).getByRole('button', { name: 'Continue' }).dataset.variant).toBe('primary');
-    expect(within(dock).queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    expect(chat.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+    expect(within(chat).getByRole('button', { name: 'Continue' }).dataset.variant).toBe('primary');
+    expect(within(chat).queryByRole('button', { name: 'Approve and build' })).toBeNull();
   });
 });

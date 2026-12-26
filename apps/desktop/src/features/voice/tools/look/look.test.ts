@@ -366,7 +366,7 @@ describe('look.pullRequest', () => {
     expect(loadPullRequestView).toHaveBeenCalledWith(
       expect.objectContaining({ sessionId: fx.s2.id }),
     );
-    expect(look()?.description).toBe('not read');
+    expect(look()?.description).toBe('Not read');
 
     const found = pullRequestAtOf({ state: store.getState(), pullRequest });
     const view: PullRequestView = {
