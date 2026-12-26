@@ -1,5 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../../../store';
 import { mailMacPhaseOf, type MailMacPhase } from '../../connect/mailMacPhaseOf';
 
@@ -13,11 +13,23 @@ const ASK_AGAIN_MS = 3_000;
 export const useMailMacConnect = ({ workspaceId, isRefused }: Params) => {
   const [phase, setPhase] = useState<MailMacPhase>({ kind: isRefused ? 'denied' : 'idle' });
   const isAwaitingAccount = phase.kind === 'none';
+  const isHere = useRef(true);
+
+  useEffect(() => {
+    isHere.current = true;
+    return () => {
+      isHere.current = false;
+    };
+  }, []);
 
   const connect = async (): Promise<void> => {
     setPhase({ kind: 'waiting' });
-    const outcome = await useAppStore.getState().connectMacMail({ workspaceId });
-    setPhase(mailMacPhaseOf({ outcome }));
+    const outcome = await useAppStore
+      .getState()
+      .connectMacMail({ workspaceId, isStillWanted: () => isHere.current });
+    if (isHere.current) {
+      setPhase(mailMacPhaseOf({ outcome }));
+    }
   };
 
   useEffect(() => {

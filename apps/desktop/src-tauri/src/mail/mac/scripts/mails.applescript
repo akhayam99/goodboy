@@ -1,11 +1,12 @@
 on run argv
 	set mark to item 1 of argv
 	set most to (item 4 of argv) as integer
+	set textMost to (item 5 of argv) as integer
 	set out to {}
 	with timeout of 25 seconds
 		tell application "Mail"
 			set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
-			repeat with place from 5 to count of argv
+			repeat with place from 6 to count of argv
 				set wanted to item place of argv
 				try
 					set m to «class mssg» id (wanted as integer) of box
@@ -16,6 +17,7 @@ on run argv
 						set body to ""
 						try
 							set body to (content of m) as text
+							if (length of body) > textMost then set body to text 1 thru textMost of body
 						end try
 						set files to ""
 						try

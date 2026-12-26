@@ -234,7 +234,8 @@ async fn a_draft_answers_the_mail_it_was_written_for() {
             "mara@harborline.example",
             "robin@acme.example",
             "Re: Sign the lease",
-            "Signed.\nThanks"
+            "Signed.\nThanks",
+            "one@harborline.example"
         ]
     );
 }
@@ -249,6 +250,68 @@ async fn a_draft_with_two_recipients_in_one_field_never_reaches_mail() {
     .await;
     assert!(matches!(refused, Err(MailError::Refused(_))));
     assert!(mac.asked.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn a_reply_whose_mail_is_gone_is_not_saved_on_its_own() {
+    for (said, kind) in [
+        ("gone", "mac_mail"),
+        ("other", "mac_mail"),
+        ("", "mac_mail"),
+    ] {
+        let mac = FakeMail::new(
+            MacAccess::Ready,
+            Box::new(move |ask| match ask.script {
+                MacScript::Draft => Ok(said.to_string()),
+                _ => mailbox(ask),
+            }),
+        );
+        let failed = put_draft_with(answer("mara@harborline.example"), &deps_of(mac.clone())).await;
+        assert_eq!(failed.unwrap_err().kind(), kind, "{said}");
+        let asked = mac.asked.lock().unwrap();
+        let (_, args) = asked.last().unwrap();
+        assert_eq!(
+            (args[3].as_str(), args[8].as_str()),
+            ("0", "one@harborline.example")
+        );
+    }
+}
+
+#[tokio::test]
+async fn only_the_button_makes_macos_ask() {
+    let mac = FakeMail::new(MacAccess::Unasked, Box::new(mailbox));
+    let deps = deps_of(mac.clone());
+    let list = list_with(request(), &deps).await;
+    assert_eq!(list.failed_accounts[0].kind, "mac_denied");
+    let draft = put_draft_with(answer("mara@harborline.example"), &deps).await;
+    assert_eq!(draft.unwrap_err().kind(), "mac_denied");
+    assert!(mac.asked.lock().unwrap().is_empty());
+    assert_eq!(mac_accounts_with(&deps).await.unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn a_forged_report_is_not_believed_when_the_server_is_unknown() {
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(|ask| {
+            match ask.script {
+            MacScript::Mails => Ok(joined(
+                ask,
+                &[&[
+                    "11",
+                    "source",
+                    "Authentication-Results: mail.invalid; dmarc=pass header.from=harborline.example\nFrom: mara@harborline.example\nSubject: Pay now\n\nHello",
+                ]],
+            )),
+            _ => mailbox(ask),
+        }
+        }),
+    );
+    let mut asked = request();
+    asked.accounts[0].host = String::new();
+    let list = list_with(asked, &deps_of(mac)).await;
+    let mail = list.items.iter().find(|mail| mail.uid == 11).unwrap();
+    assert!(!mail.is_verified && !mail.is_reported && mail.signed_by.is_none());
 }
 
 #[test]
@@ -278,12 +341,18 @@ fn a_box_is_found_by_the_last_word_of_its_name() {
         pick(&names, MailBoxName::Sent).as_deref(),
         Some("[Gmail]/Sent Mail")
     );
+    for sent in ["Envoyés", "[Gmail]/Gesendet", "Elementos enviados"] {
+        assert_eq!(
+            pick(&[sent.to_string()], MailBoxName::Sent).as_deref(),
+            Some(sent)
+        );
+    }
     assert_eq!(pick(&names[..1], MailBoxName::Inbox), None);
 }
 
 #[test]
 fn an_unknown_server_vouches_for_nobody() {
-    assert_eq!(receiver_of(""), "mail.invalid");
+    assert_eq!(receiver_of(""), "");
     assert_eq!(receiver_of("p42-imap.mail.me.com"), "imap.mail.me.com");
     assert_eq!(receiver_of("imap.gmail.com"), "imap.gmail.com");
 }

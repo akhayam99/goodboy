@@ -464,11 +464,8 @@ describe('connecting the mail of this Mac', () => {
       { address: MAC_WORK.address, macId: 'mail-account-9' },
     ]);
     expect(
-      useAppStore
-        .getState()
-        .mailWorkspaceAccounts.map((row) => row.workspaceId)
-        .toSorted(),
-    ).toEqual([harborline, northwind].toSorted());
+      new Set(useAppStore.getState().mailWorkspaceAccounts.map((row) => row.workspaceId)),
+    ).toEqual(new Set([harborline, northwind]));
   });
 
   it('saves nothing when Mail has no account that is on', async () => {

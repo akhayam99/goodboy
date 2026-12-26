@@ -8,6 +8,7 @@ import { MailAccountRow } from './MailAccountRow';
 import { MailConnectFacts } from './MailConnectFacts';
 import { MailConnectForm } from './MailConnectForm';
 import { MailMacConnect } from './MailMacConnect';
+import { MailMacUnread } from './MailMacUnread';
 
 type Props = {
   readonly workspaceId: WorkspaceId | null;
@@ -19,7 +20,7 @@ export const MailAccounts = ({ workspaceId }: Props) => {
   const accounts = useAppStore((state) => state.mailAccounts);
   const [isAdding, setIsAdding] = useState(false);
   const [isErasing, setIsErasing] = useState(false);
-  const way = useMailMacWay();
+  const { way, readAgain } = useMailMacWay();
 
   useEffect(() => {
     void useAppStore.getState().loadMailAccounts();
@@ -36,7 +37,8 @@ export const MailAccounts = ({ workspaceId }: Props) => {
         Add a mailbox
       </Button>
     );
-  const isMacOffered = workspaceId !== null && way !== 'reading' && way !== 'unsupported';
+  const isMacOffered =
+    workspaceId !== null && way !== 'reading' && way !== 'unread' && way !== 'unsupported';
   return (
     <div className="flex min-w-0 flex-col gap-default">
       {accounts.length === 0 ? <EmptyLine>{NO_MAILBOX}</EmptyLine> : null}
@@ -53,6 +55,7 @@ export const MailAccounts = ({ workspaceId }: Props) => {
           <MailConnectFacts />
         </>
       )}
+      {way === 'unread' ? <MailMacUnread onRetry={readAgain} /> : null}
       {isMacOffered ? (
         <MailMacConnect
           key={workspaceId}

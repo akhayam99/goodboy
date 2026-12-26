@@ -217,6 +217,42 @@ describe('the first run of Mail on a Mac', () => {
     expect(await savedAccounts()).toEqual([]);
   });
 
+  it('connects nothing when the page is left while macOS asks', async () => {
+    let answer: (accounts: ReadonlyArray<unknown>) => void = () => undefined;
+    stubMac({
+      handlers: { mail_mac_accounts: () => new Promise((resolve) => (answer = resolve)) },
+    });
+    const page = render(<MailFirstRun workspaceId={harborline} />);
+    fireEvent.click(await screen.findByRole('button', USE));
+
+    page.unmount();
+    await act(async () => {
+      answer([WORK]);
+      await Promise.resolve();
+    });
+
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+  });
+
+  it('says it could not check the Mac, and checks again on request', async () => {
+    let reads = 0;
+    stubMac({
+      handlers: {
+        mail_mac_state: () => {
+          reads += 1;
+          return reads === 1 ? Promise.reject(new Error('no answer')) : 'unasked';
+        },
+      },
+    });
+    render(<MailFirstRun workspaceId={harborline} />);
+
+    await screen.findByText("Couldn't check the Mail app of this Mac.");
+    expect(screen.queryByRole('button', USE)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByRole('button', USE);
+  });
+
   it('shows a refusal macOS already has, and opens the Automation settings', async () => {
     stubMac({ handlers: { mail_mac_state: 'denied' } });
     firstRun();

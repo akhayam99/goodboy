@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use tokio::time::timeout;
@@ -8,7 +8,7 @@ use super::dial::{BoxStream, Dialer, TlsDialer};
 use super::endpoint::{checked_endpoint, Endpoint};
 use super::error::MailError;
 use super::imap::session::Session;
-use super::mac::bridge::{MacAsk, MacMail};
+use super::mac::bridge::{denied, MacAccess, MacAsk, MacMail, MacScript};
 use super::mac::native::NativeMail;
 use super::vault::{key_of, read_secret, Keychain, PasswordVault};
 use super::wire::{MailAccount, MailSource};
@@ -18,6 +18,8 @@ const ACCOUNT: Duration = Duration::from_secs(30);
 const MAC_ACCOUNT: Duration = Duration::from_secs(60);
 const SLICE: Duration = Duration::from_millis(2_000);
 const CACHE_BYTES: usize = 48 * 1024 * 1024;
+
+static MAC_TURN: LazyLock<Arc<tokio::sync::Mutex<()>>> = LazyLock::new(Arc::default);
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Limits {
@@ -72,8 +74,19 @@ where
 }
 
 pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailError> {
+    let turn = timeout(ask.limit, MAC_TURN.clone().lock_owned())
+        .await
+        .map_err(|_| MailError::Timeout("Mail".to_string()))?;
     let mac = deps.mac.clone();
-    blocking(move || mac.run(&ask)).await
+    blocking(move || {
+        let _turn = turn;
+        let is_asking = ask.script == MacScript::Accounts;
+        if !is_asking && mac.access() == MacAccess::Unasked {
+            return Err(denied());
+        }
+        mac.run(&ask)
+    })
+    .await
 }
 
 pub(crate) fn mac_id_of(account: &MailAccount) -> Result<&str, MailError> {

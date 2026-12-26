@@ -1,17 +1,13 @@
 use std::process::Command;
-use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use super::access::mail_access;
 use super::bridge::{fault_of, silent, MacAccess, MacAsk, MacMail};
 use crate::mail::error::MailError;
 use crate::proc::probe;
-use crate::util::lock_or_recover;
 
 const OPEN_WAIT: Duration = Duration::from_secs(15);
 const OPEN_POLL: Duration = Duration::from_millis(200);
-
-static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
 pub(crate) struct NativeMail;
 
@@ -51,7 +47,6 @@ impl MacMail for NativeMail {
     }
 
     fn run(&self, ask: &MacAsk) -> Result<String, MailError> {
-        let _turn = lock_or_recover(&ONE_AT_A_TIME);
         match mail_access() {
             MacAccess::Closed => {
                 return Err(MailError::MacMail("Mail is closed".to_string()));

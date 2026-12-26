@@ -5,16 +5,18 @@ import { useMailMacWay } from '../hooks/useMailMacWay';
 import { MailConnectFacts } from './MailConnectFacts';
 import { MailConnectForm } from './MailConnectForm';
 import { MailMacConnect } from './MailMacConnect';
+import { MailMacUnread } from './MailMacUnread';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
 export const MailFirstRun = ({ workspaceId }: Props) => {
-  const way = useMailMacWay();
+  const { way, readAgain } = useMailMacWay();
   const [isOtherOpen, setIsOtherOpen] = useState(false);
-  const isMacOffered = way !== 'reading' && way !== 'unsupported';
-  const isFormShown = way === 'unsupported' || (isMacOffered && isOtherOpen);
+  const isMacOffered = way !== 'reading' && way !== 'unread' && way !== 'unsupported';
+  const isOtherOffered = isMacOffered || way === 'unread';
+  const isFormShown = way === 'unsupported' || (isOtherOffered && isOtherOpen);
 
   return (
     <div className="flex min-w-0 max-w-120 flex-col gap-section">
@@ -33,7 +35,8 @@ export const MailFirstRun = ({ workspaceId }: Props) => {
           hasHint
         />
       ) : null}
-      {isMacOffered ? (
+      {way === 'unread' ? <MailMacUnread onRetry={readAgain} /> : null}
+      {isOtherOffered ? (
         <div className="flex">
           <Button
             variant="quiet"
@@ -48,7 +51,7 @@ export const MailFirstRun = ({ workspaceId }: Props) => {
         <>
           <MailConnectForm
             workspaceId={workspaceId}
-            submitVariant={isMacOffered ? 'secondary' : 'primary'}
+            submitVariant={isOtherOffered ? 'secondary' : 'primary'}
           />
           <MailConnectFacts />
         </>

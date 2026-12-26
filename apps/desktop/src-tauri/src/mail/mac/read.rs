@@ -21,7 +21,7 @@ const MAX_PER_BOX: usize = 500;
 const BATCH: usize = 10;
 const SOURCE_BYTES: usize = 400 * 1000;
 const PART_BYTES: usize = 16 * 1024;
-const UNKNOWN_HOST: &str = "mail.invalid";
+const LISTED_CHARS: usize = 20 * 1000;
 
 #[derive(Default)]
 pub(crate) struct Gained {
@@ -49,9 +49,6 @@ fn local_ms(moment: &str) -> Option<i64> {
 }
 
 pub(crate) fn receiver_of(host: &str) -> &str {
-    if host.is_empty() {
-        return UNKNOWN_HOST;
-    }
     if host.ends_with(".mail.me.com") || host.ends_with("-imap.mail.me.com") {
         return "imap.mail.me.com";
     }
@@ -191,6 +188,7 @@ pub(crate) async fn mails_ask(
     deps: &Deps,
     place: &Place<'_>,
     uids: &[u32],
+    text_chars: usize,
 ) -> Result<(Mark, String), MailError> {
     let mark = Mark::fresh();
     let mut args = vec![
@@ -198,6 +196,7 @@ pub(crate) async fn mails_ask(
         place.mac_id.to_string(),
         place.name.to_string(),
         SOURCE_BYTES.to_string(),
+        text_chars.to_string(),
     ];
     args.extend(uids.iter().map(u32::to_string));
     let ask = MacAsk {
@@ -267,7 +266,7 @@ impl Reading<'_> {
             mac_id,
             name: &plan.name,
         };
-        let (mark, answer) = mails_ask(self.deps, &place, uids).await?;
+        let (mark, answer) = mails_ask(self.deps, &place, uids, LISTED_CHARS).await?;
         let mut missing: HashSet<u32> = uids.iter().copied().collect();
         for fields in mark.records(&answer) {
             let uid = fields.first().and_then(|uid| uid.trim().parse().ok());

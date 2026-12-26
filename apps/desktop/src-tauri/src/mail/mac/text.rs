@@ -26,7 +26,7 @@ pub(crate) async fn mac_text(
         mac_id,
         name: &name,
     };
-    let (mark, answer) = mails_ask(deps, &place, &[uid]).await?;
+    let (mark, answer) = mails_ask(deps, &place, &[uid], max_bytes).await?;
     let records = mark.records(&answer);
     let (_, parts) = records
         .first()

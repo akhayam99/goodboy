@@ -3,11 +3,14 @@ import { useEffect, useState } from 'react';
 import { currentPlatform } from '../../../../shared/platform';
 import { mailCommands } from '../../mailCommands';
 
-type ShowParams = { readonly next: MailMacState };
+export type MailMacWay = MailMacState | 'reading' | 'unread';
 
-export const useMailMacWay = (): MailMacState | 'reading' => {
+type ShowParams = { readonly next: MailMacWay };
+
+export const useMailMacWay = () => {
   const isMac = currentPlatform() === 'darwin';
-  const [way, setWay] = useState<MailMacState | 'reading'>(isMac ? 'reading' : 'unsupported');
+  const [way, setWay] = useState<MailMacWay>(isMac ? 'reading' : 'unsupported');
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!isMac) {
@@ -21,12 +24,17 @@ export const useMailMacWay = (): MailMacState | 'reading' => {
     };
     void mailCommands.macState().then(
       (next) => show({ next }),
-      () => show({ next: 'unasked' }),
+      () => show({ next: 'unread' }),
     );
     return () => {
       isLive = false;
     };
-  }, [isMac]);
+  }, [isMac, tries]);
 
-  return way;
+  const readAgain = (): void => {
+    setWay('reading');
+    setTries((count) => count + 1);
+  };
+
+  return { way, readAgain };
 };

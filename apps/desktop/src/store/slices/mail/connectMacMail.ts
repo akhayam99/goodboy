@@ -103,6 +103,9 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
         } catch (error) {
           return { kind: 'failed', reason: 'not_saved', message: formatError(error) };
         }
+        if (!isStillWanted()) {
+          return { kind: 'dropped' };
+        }
         const saved = await commitAfterConfirm({
           get,
           failureTitle: "Couldn't save the mail of this Mac",

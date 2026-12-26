@@ -8,6 +8,7 @@ export const MAIL_MAC_COPY = {
   noneTurnOn: 'Turn on Mail next to your account, and come back.',
   noneGoesOn: 'Goodboy goes on by itself.',
   denied: "macOS didn't let Goodboy use Mail.",
+  unread: "Couldn't check the Mail app of this Mac.",
   server: 'Mail on this Mac',
   kept: 'Your account stays in Mail.',
 } as const;

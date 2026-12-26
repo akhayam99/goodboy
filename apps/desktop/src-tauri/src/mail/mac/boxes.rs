@@ -8,16 +8,21 @@ use crate::mail::error::MailError;
 use crate::mail::wire::MailBoxName;
 
 const LIMIT: Duration = Duration::from_secs(30);
-const INBOX_NAMES: [&str; 9] = [
+const INBOX_NAMES: [&str; 14] = [
     "inbox",
     "posta in arrivo",
     "in arrivo",
     "posteingang",
     "boîte de réception",
     "bandeja de entrada",
+    "entrada",
     "caixa de entrada",
     "postvak in",
+    "inkorg",
     "inkorgen",
+    "indbakke",
+    "innboks",
+    "odebrane",
 ];
 
 fn leaf_of(name: &str) -> String {

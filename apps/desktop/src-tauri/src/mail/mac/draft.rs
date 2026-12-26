@@ -2,13 +2,17 @@ use std::time::Duration;
 
 use super::accounts::wake_with;
 use super::boxes::{mailboxes, pick};
-use super::bridge::{MacAsk, MacScript};
+use super::bridge::{silent, MacAsk, MacScript};
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
 use crate::mail::error::MailError;
 use crate::mail::wire::{MailBoxName, MailDraftRequest};
 
 const LIMIT: Duration = Duration::from_secs(30);
+
+fn gone() -> MailError {
+    MailError::MacMail("the mail this answers is no longer in Mail".to_string())
+}
 
 async fn answered_uid(deps: &Deps, request: &MailDraftRequest) -> u32 {
     let Some(id) = request.in_reply_to.as_deref() else {
@@ -24,10 +28,15 @@ pub(crate) async fn put_draft(deps: &Deps, request: &MailDraftRequest) -> Result
     let mac_id = mac_id_of(&request.account)?;
     let names = mailboxes(deps, mac_id).await?;
     let inbox = pick(&names, MailBoxName::Inbox).unwrap_or_default();
-    let uid = match inbox.is_empty() {
-        true => 0,
-        false => answered_uid(deps, request).await,
-    };
+    let answered = request
+        .in_reply_to
+        .clone()
+        .filter(|id| !id.starts_with("uid:"))
+        .unwrap_or_default();
+    if inbox.is_empty() && !answered.is_empty() {
+        return Err(gone());
+    }
+    let uid = answered_uid(deps, request).await;
     let ask = MacAsk {
         script: MacScript::Draft,
         args: vec![
@@ -39,8 +48,16 @@ pub(crate) async fn put_draft(deps: &Deps, request: &MailDraftRequest) -> Result
             request.account.address.clone(),
             request.subject.clone(),
             request.text.replace("\r\n", "\n"),
+            answered,
         ],
         limit: LIMIT,
     };
-    mac_run(deps, ask).await.map(|_| ())
+    match mac_run(deps, ask).await?.as_str() {
+        "saved" => Ok(()),
+        "gone" => Err(gone()),
+        "other" => Err(MailError::MacMail(
+            "Mail addresses this reply to someone else".to_string(),
+        )),
+        _ => Err(silent()),
+    }
 }
