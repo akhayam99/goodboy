@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
-import { Checkbox, InteractiveRow, cn } from '@goodboy/ui';
+import { Checkbox, ICON_SIZE, InteractiveRow, cn } from '@goodboy/ui';
+import { RefreshCw } from '@goodboy/ui/icons';
 import type { ReminderEntry } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
 import { isCaptureOverdue } from '../../isCaptureOverdue';
 import { noteTitleOf } from '../../noteTitleOf';
+import { isRepeatAhead } from '../../repeat/isRepeatAhead';
+import { repeatWordsOf } from '../../repeat/repeatWordsOf';
 import { noteWhenOf } from '../../noteWhenOf';
 
 type Props = {
@@ -16,7 +19,9 @@ type Props = {
 
 export const NoteRow = ({ entry, now, title, place = null }: Props) => {
   const isDone = entry.doneAt !== null;
+  const isSkip = isRepeatAhead({ entry, now });
   const words = noteTitleOf({ words: entry });
+  const repeat = entry.repeatRule === null ? '' : repeatWordsOf({ value: entry.repeatRule });
   const when = isDone ? 'Done' : noteWhenOf({ entry, now });
   const target = { workspaceId: entry.workspaceId, entryId: entry.id };
   const tick = (): void => {
@@ -28,7 +33,9 @@ export const NoteRow = ({ entry, now, title, place = null }: Props) => {
       {(menu) => (
         <li data-note-line={entry.id} className="h-9 min-w-0">
           <InteractiveRow
-            label={[words, place, when].filter((part) => part !== null && part !== '').join(', ')}
+            label={[words, place, repeat, when]
+              .filter((part) => part !== null && part !== '')
+              .join(', ')}
             isSelected={false}
             onOpen={() => useAppStore.getState().openNotes({ entryId: entry.id })}
             dataAttributes={{ 'data-note-row': entry.id }}
@@ -39,7 +46,7 @@ export const NoteRow = ({ entry, now, title, place = null }: Props) => {
             <Checkbox
               look="round"
               checked={isDone}
-              ariaLabel={isDone ? `Open again: ${words}` : `Done: ${words}`}
+              ariaLabel={`${isDone ? 'Open again' : isSkip ? 'Skip this time' : 'Done'}: ${words}`}
               onChange={tick}
               className="pointer-events-auto"
             />
@@ -57,6 +64,13 @@ export const NoteRow = ({ entry, now, title, place = null }: Props) => {
               <span className="max-w-32 shrink-0 truncate text-meta text-faint-foreground">
                 {place}
               </span>
+            )}
+            {entry.repeatRule === null || isDone ? null : (
+              <RefreshCw
+                size={ICON_SIZE.mark}
+                aria-label={repeatWordsOf({ value: entry.repeatRule })}
+                className="shrink-0 text-faint-foreground"
+              />
             )}
             {when === '' ? null : (
               <span

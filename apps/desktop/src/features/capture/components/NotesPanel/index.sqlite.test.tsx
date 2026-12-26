@@ -349,6 +349,33 @@ describe('an open note', () => {
     expect((await rows())[0]).toMatchObject({ kind: 'note', trigger: 'none', dueAt: null });
   });
 
+  it('ends one time of a note that repeats, skips the next, and stops it', async () => {
+    const monday = new Date(2026, 11, 21, 9).getTime();
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 26, 16, 40) });
+    await seed({
+      entries: [
+        { id: 'one', text: 'Backups', dueAt: monday, trigger: 'time', repeatRule: 'week:1@540' },
+      ],
+    });
+    await open();
+    await openRow('Backups');
+    fireEvent.click(screen.getByRole('button', { name: 'Done for this time' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Backups, Every Monday, Monday 09:00/ }),
+    );
+
+    const skip = await screen.findByRole('button', { name: 'Skip this time' });
+    expect(skip.dataset['variant']).toBe('secondary');
+    fireEvent.click(screen.getByRole('button', { name: 'Stop repeating' }));
+    await screen.findByRole('button', { name: 'Done' });
+    expect((await rows())[0]).toMatchObject({
+      dueAt: new Date(2026, 11, 28, 9).getTime(),
+      repeatRule: null,
+      doneAt: null,
+    });
+    vi.useRealTimers();
+  });
+
   it('starts a session with the whole note as its goal', async () => {
     await seed({ entries: [{ id: 'one', text: 'Goal', body: 'with every line' }] });
     await open();

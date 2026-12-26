@@ -213,7 +213,7 @@ describe('leaving a note', () => {
 describe('the text in the box', () => {
   const draft = {
     text: 'half a thought',
-    choice: { day: 5, minutes: 540, isOff: false },
+    choice: { day: 5, minutes: 540, isRepeatOff: true, isOff: false },
     savedAt: 5,
   };
 

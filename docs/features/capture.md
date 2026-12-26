@@ -22,7 +22,18 @@ The words that make the date are lit in the text, and the day and the hour show 
 - "At 5" can be two hours, so the other one is a press away. From 1 to 7 on another day it takes the afternoon.
 - An hour that has passed today becomes tomorrow, and a line says so.
 - Words that only look like a date stay words: "version 2.5", "the friday demo", "last friday". When two days are named, it picks none.
-- Only the first line is read. "Every Monday" reminds you once, on the next Monday.
+- Only the first line is read.
+
+### It repeats
+
+Say it in the note: "every Monday at 9 check the backups", "ogni primo del mese fattura". The repeat shows beside the hour, and its **×** makes it one time.
+
+- In English and Italian it knows every day, every weekday, a day of the week and every two weeks or more. It knows a day of the month and of the year too.
+- It stays one line. **Done for this time** moves it to the next date. Before its date the button says **Skip this time**.
+- Missed ones don't pile up. After three weeks away you see "Mon Dec 21, missed 3", and one press goes to the next date from today.
+- **Later** moves only this time. **Stop repeating** keeps the note and one last reminder. Each has **Undo**.
+- The 31st is the last day of a short month, and 29 February is the 28th when there is no 29th. 09:00 stays 09:00 when the clocks change.
+- "Every three days" and two days in one line aren't read, so nothing is guessed.
 
 ### Find a note
 
@@ -71,6 +82,7 @@ This part is for contributors and agents who change the feature.
 - Storage: every note is a row of `reminders`, written by TypeScript only. The first line is `text` and the rest is `body`, split by `noteWordsOf`. The slice is `apps/desktop/src/store/slices/capture/`, mounted by `createCalendarSlice` so `store.ts` stays under its ceiling. `captureEntries` is one flat list across workspaces. Every action names its workspace, applies state after the write and has an undo.
 - Kinds: a new note is a `todo` with no date and a `reminder` with one. Older rows of kind `note` and the notes of a meeting stay as they are and look the same. `captureAtOf` gives the time a row waits for, whatever its kind: the later of `due_at` and `snoozed_until`, where a stored `0` means not moved.
 - An edit by voice: `editCapture` writes the text, and the date said with it, in one write. A new date clears the snooze, and the undo restores all of it.
+- It repeats: `repeat_rule` holds the pattern and the minute of the day, such as `week:1@540` or `month:31@540`, read by `repeatRuleOf`. A word it does not know is kept, shown as "Repeats" and never moved. `due_at` is the date it waits for, and nothing is written when a date passes: `missedRepeatsOf` counts from it. `finishRepeat` and `stopCaptureRepeat` write the next schedule only over the one they read, so two windows move a date once, and the undo needs the date it wrote.
 - Two windows: each write is announced through `announceCaptureChange`, and the other window loads that workspace again. `saveCaptureWords` writes only when the stored words are still the ones the edit started from (`replaceReminderWords`).
 - What is typed: `apps/desktop/src/store/slices/notes/` holds the panel, the draft of the box and the open edits. Both are also kept in local storage, a draft per workspace and window. `loadNoteDraft` takes over the draft of a window that is no longer open.
 - The words: `parseCapture` in `apps/desktop/src/features/capture/parse/` reads the first line with the `now` of the last key. It gives the time and the places of the words it read, so `NoteMirror` lights the words that are cut from the saved text. `scanCapture` holds what is not a date. `noteDueOf` puts what you pressed over what you wrote, `captureDraftOf` builds what is saved, voice included, and `captureLinksOf` matches `@` and `#` words to today's events and the workspace repos.

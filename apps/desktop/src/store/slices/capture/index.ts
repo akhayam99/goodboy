@@ -10,6 +10,7 @@ import { saveCaptureWords } from './saveCaptureWords';
 import { scheduleCapture } from './scheduleCapture';
 import { snoozeCapture } from './snoozeCapture';
 import { snoozeCaptures } from './snoozeCaptures';
+import { stopCaptureRepeat } from './stopCaptureRepeat';
 
 export const createCaptureSlice = ({ set, get }: SliceDeps) => ({
   loadCaptureEntries: loadCaptureEntries({ set, get }),
@@ -17,6 +18,7 @@ export const createCaptureSlice = ({ set, get }: SliceDeps) => ({
   markCaptureDone: markCaptureDone({ set, get }),
   snoozeCapture: snoozeCapture({ set, get }),
   snoozeCaptures: snoozeCaptures({ set, get }),
+  stopCaptureRepeat: stopCaptureRepeat({ set, get }),
   scheduleCapture: scheduleCapture({ set, get }),
   reopenCapture: reopenCapture({ set, get }),
   saveCaptureWords: saveCaptureWords({ set, get }),

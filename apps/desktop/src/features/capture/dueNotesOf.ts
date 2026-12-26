@@ -18,6 +18,6 @@ export const dueNotesOf = ({ entries, now }: Params): DueNotes => {
   const dueTonight = dueCapturesOf({ entries, now: dayStartOf({ at: now, dayOffset: 1 }) - 1 });
   return {
     late: [...late].reverse(),
-    today: dueTonight.filter((entry) => (captureAtOf({ entry }) ?? 0) > now),
+    today: dueTonight.filter((entry) => (captureAtOf({ entry, now }) ?? 0) > now),
   };
 };

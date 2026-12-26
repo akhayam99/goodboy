@@ -44,6 +44,7 @@ export const addMeetingActionTodo = ({ set, get }: SliceDeps) => {
       repoPath: null,
       snoozedUntil: null,
       doneAt: null,
+      repeatRule: null,
       createdAt: now,
     };
     return commitAfterConfirm({

@@ -251,6 +251,9 @@ export const REMIND_FILLERS: ReadonlySet<string> = new Set(['to', 'that', 'di', 
 export const NOTE_PREFIXES: ReadonlyArray<string> = ['note:', 'nota:'];
 
 export const NOT_MEANT_AFTER: ReadonlySet<string> = new Set([
+  'every',
+  'each',
+  'ogni',
   'the',
   'a',
   'an',
@@ -287,12 +290,42 @@ export const NOT_MEANT_AFTER: ReadonlySet<string> = new Set([
 
 export const PAST_WORDS: ReadonlySet<string> = new Set(['ago', 'fa', 'scorso', 'scorsa']);
 
-export const REPEAT_WORDS: ReadonlySet<string> = new Set([
-  'every',
-  'each',
-  'ogni',
-  'tutti',
-  'tutte',
+export const TIME_UNITS: ReadonlySet<string> = new Set([
+  'minute',
+  'minutes',
+  'hour',
+  'hours',
+  'days',
+  'weeks',
+  'months',
+  'years',
+  'quarter',
+  'semester',
+  'minuto',
+  'minuti',
+  'ora',
+  'ore',
+  'giorni',
+  'settimane',
+  'mesi',
+  'anni',
+  'trimestre',
+  'semestre',
+]);
+
+export const EVERY_WORDS: ReadonlySet<string> = new Set(['every', 'each', 'ogni']);
+
+export const NOT_REPEATED_AFTER: ReadonlySet<string> = new Set([
+  'not',
+  'non',
+  'almost',
+  'quasi',
+  'nearly',
+]);
+
+export const WEEKDAY_PLURALS: ReadonlyMap<string, number> = new Map<string, number>([
+  ['sabati', 6],
+  ['domeniche', 0],
 ]);
 
 export const JOINING_WORDS: ReadonlySet<string> = new Set([

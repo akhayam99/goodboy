@@ -164,10 +164,4 @@ describe('what is lit is what goes', () => {
     expect(result.lit).toEqual(lit);
     expect(result.fullText).toBe(text);
   });
-
-  it('keeps the words of a line that comes back, since it reminds once', () => {
-    const result = parse({ text: 'check the backups every friday at 10' });
-    expect(result.dueAt).toBe(at({ day: 4, hour: 10 }));
-    expect(result.text).toBe('check the backups every friday');
-  });
 });

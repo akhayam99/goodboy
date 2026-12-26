@@ -1,3 +1,5 @@
+import type { RepeatPattern } from '../repeat/repeatRule';
+
 export type CaptureKind = 'todo' | 'reminder' | 'note';
 
 export type CaptureToken = {
@@ -46,6 +48,15 @@ export type DayMatch =
       readonly part: DayPart | null;
     };
 
+export type RepeatMention = {
+  readonly kind: RepeatPattern['kind'];
+  readonly weekday?: number;
+  readonly every?: number;
+  readonly month?: number;
+  readonly date?: number;
+  readonly part?: DayPart;
+};
+
 export type RelativeUnit = 'minutes' | 'hours' | 'days';
 
 export type Relative = {
@@ -84,5 +95,6 @@ export type ParsedCapture = {
   readonly isDueDefaulted: boolean;
   readonly clockAmbiguity: ClockAmbiguity | null;
   readonly spans: ReadonlyArray<TextSpan>;
+  readonly repeat: RepeatPattern | null;
   readonly links: CaptureLinks;
 };

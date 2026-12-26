@@ -45,10 +45,43 @@ describe('calendarLinesOf', () => {
         minute: 17 * 60 + 5,
         tooltip: 'Call Robin, 17:05',
         ariaLabel: '17:05 Reminder: Call Robin',
+        isRepeated: false,
       },
     ]);
     expect(lines({ entries, day: 29 }).map(({ key }) => key)).toEqual(['moved']);
     expect(lines({ entries, day: 27 })).toEqual([]);
+  });
+
+  it('stands on each day it comes back, from the next one on', () => {
+    const entries = [
+      noteEntryOf({
+        id: 'weekdays',
+        trigger: 'time',
+        dueAt: at({ day: 25, hour: 9 }),
+        repeatRule: 'weekday@540',
+      }),
+    ];
+    const days = [27, 28, 29, 30, 31].map((day) => lines({ entries, day }).length);
+
+    expect(days).toEqual([0, 0, 1, 1, 1]);
+    expect(lines({ entries, day: 29 })[0]?.isRepeated).toBe(true);
+  });
+
+  it('stands on the day it was moved to, and on its next days', () => {
+    const entries = [
+      noteEntryOf({
+        id: 'daily',
+        trigger: 'time',
+        dueAt: at({ day: 28, hour: 9 }),
+        snoozedUntil: at({ day: 29, hour: 14 }),
+        repeatRule: 'day@540',
+      }),
+    ];
+
+    expect([29, 30].map((day) => lines({ entries, day }).map(({ minute }) => minute))).toEqual([
+      [840],
+      [540],
+    ]);
   });
 
   it('makes one line of ten that stand on the same hour, and names the first three', () => {
@@ -68,6 +101,7 @@ describe('calendarLinesOf', () => {
         minute: 540,
         tooltip: '09:00 Note 0, Note 1, Note 2, and 7 more',
         ariaLabel: '09:00 10 reminders: Note 0, Note 1, Note 2, and 7 more',
+        isRepeated: false,
       },
     ]);
   });

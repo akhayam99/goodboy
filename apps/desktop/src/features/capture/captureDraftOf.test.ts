@@ -9,10 +9,13 @@ describe('captureDraftOf', () => {
   it('takes the date words out of a reminder', () => {
     const parsed = parseCapture({ text: TEXT, now: NOW });
 
-    expect(captureDraftOf({ parsed, dueAt: parsed.dueAt })).toMatchObject({
+    expect(
+      captureDraftOf({ parsed, due: { at: parsed.dueAt ?? 0, repeatRule: 'day@540' } }),
+    ).toMatchObject({
       kind: 'reminder',
       text: 'Merge ledger-core',
       dueAt: parsed.dueAt,
+      repeatRule: 'day@540',
       spans: [{ start: 18, end: 28 }],
     });
   });
@@ -20,10 +23,11 @@ describe('captureDraftOf', () => {
   it('keeps the whole text when it is not a date', () => {
     const parsed = parseCapture({ text: TEXT, now: NOW });
 
-    expect(captureDraftOf({ parsed, dueAt: null })).toMatchObject({
+    expect(captureDraftOf({ parsed, due: null })).toMatchObject({
       kind: 'todo',
       text: TEXT,
       dueAt: null,
+      repeatRule: null,
       spans: [],
     });
   });

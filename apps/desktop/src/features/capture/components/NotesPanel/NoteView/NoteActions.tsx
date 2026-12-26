@@ -6,6 +6,8 @@ import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
 import { useAppStore } from '../../../../../store';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import { captureAtOf } from '../../../captureAtOf';
+import { isRepeatAhead } from '../../../repeat/isRepeatAhead';
+import { repeatRuleOf } from '../../../repeat/repeatRuleOf';
 import { startSessionFromCapture } from '../../../startSessionFromCapture';
 import { NoteLater } from './NoteLater';
 
@@ -25,6 +27,10 @@ export const NoteActions = ({ entry, now, onSave, onLeave }: Props) => {
   const isWaitingLine =
     entry.dueAt === null && entry.trigger !== 'none' && entry.trigger !== 'time';
   const { pendingKeys, run } = usePendingAction({ workspaceId: entry.workspaceId });
+  const isSkip = !isDone && isRepeatAhead({ entry, now });
+  const repeatedWord = isSkip ? 'Skip this time' : 'Done for this time';
+  const openWord = repeatRuleOf({ value: entry.repeatRule }) === null ? 'Done' : repeatedWord;
+  const finishWord = isDone ? 'Not done' : openWord;
   const target = { workspaceId: entry.workspaceId, entryId: entry.id };
 
   const finish = async (): Promise<void> => {
@@ -54,11 +60,11 @@ export const NoteActions = ({ entry, now, onSave, onLeave }: Props) => {
     <div className="flex min-w-0 flex-col gap-default">
       <div className="flex min-w-0 items-center gap-tight">
         <Button
-          variant={isDone ? 'secondary' : 'primary'}
+          variant={isDone || isSkip ? 'secondary' : 'primary'}
           isBusy={pendingKeys.has('finish')}
           onClick={() => void run({ key: 'finish', failureTitle: FAILED, task: finish })}
         >
-          {isDone ? 'Not done' : 'Done'}
+          {finishWord}
         </Button>
         {isDone || isWaitingLine ? null : (
           <Button
@@ -66,7 +72,7 @@ export const NoteActions = ({ entry, now, onSave, onLeave }: Props) => {
             aria-expanded={isLaterOpen}
             onClick={() => setIsLaterOpen((isOpen) => !isOpen)}
           >
-            {captureAtOf({ entry }) === null ? 'Remind me' : 'Later'}
+            {captureAtOf({ entry, now }) === null ? 'Remind me' : 'Later'}
             <ChevronRight
               size={ICON_SIZE.mark}
               aria-hidden

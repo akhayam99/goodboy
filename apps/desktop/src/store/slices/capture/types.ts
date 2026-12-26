@@ -31,6 +31,7 @@ export type AddCaptureEntryParams = {
   readonly body?: string;
   readonly trigger: ReminderStoredTrigger;
   readonly dueAt: number | null;
+  readonly repeatRule?: string | null;
   readonly target: ReminderTarget | null;
   readonly meeting: CaptureMeeting | null;
   readonly repoPath: string | null;
@@ -68,6 +69,7 @@ export type SavedCaptureWords =
 export type EditCaptureParams = CaptureEntryParams & {
   readonly text: string;
   readonly dueAt?: number;
+  readonly repeatRule?: string | null;
 };
 
 export type FireCaptureParams = CaptureEntryParams & {
@@ -75,5 +77,8 @@ export type FireCaptureParams = CaptureEntryParams & {
 };
 
 export type CapturePatch = Partial<
-  Pick<ReminderEntry, 'kind' | 'trigger' | 'doneAt' | 'snoozedUntil' | 'dueAt' | 'text' | 'body'>
+  Pick<
+    ReminderEntry,
+    'kind' | 'trigger' | 'doneAt' | 'snoozedUntil' | 'dueAt' | 'text' | 'body' | 'repeatRule'
+  >
 >;

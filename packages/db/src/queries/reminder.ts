@@ -227,10 +227,12 @@ type EntryRow = ReminderRow & {
   readonly offset_ms: number | null;
   readonly meeting_id: string | null;
   readonly repo_path: string | null;
+  readonly repeat_rule: string | null;
 };
 
 const ENTRY_COLUMNS = `id, workspace_id, kind, text, body, trigger_kind, due_at, offset_ms,
-       target_kind, target_id, meeting_id, repo_path, snoozed_until, done_at, created_at`;
+       target_kind, target_id, meeting_id, repo_path, snoozed_until, done_at, repeat_rule,
+       created_at`;
 
 const reminderKindOf = ({ value }: ValueParams): ReminderKind | null =>
   REMINDER_KINDS.find((kind) => kind === value) ?? null;
@@ -262,6 +264,7 @@ const reminderEntryOf = ({ row }: EntryRowParams): ReminderEntry | null => {
     repoPath: row.repo_path,
     snoozedUntil: row.snoozed_until,
     doneAt: row.done_at,
+    repeatRule: row.repeat_rule ?? null,
     createdAt: row.created_at,
   };
 };
@@ -347,8 +350,9 @@ export const insertReminderEntry = async ({ db, entry }: InsertEntryParams): Pro
   await db.execute(
     `INSERT INTO reminders
        (id, workspace_id, kind, text, body, trigger_kind, due_at, offset_ms, target_kind,
-        target_id, meeting_id, repo_path, snoozed_until, done_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        target_id, meeting_id, repo_path, snoozed_until, done_at, repeat_rule, created_at,
+        updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       entry.id,
       entry.workspaceId,
@@ -364,6 +368,7 @@ export const insertReminderEntry = async ({ db, entry }: InsertEntryParams): Pro
       entry.repoPath,
       entry.snoozedUntil,
       entry.doneAt,
+      entry.repeatRule,
       entry.createdAt,
       entry.createdAt,
     ],
@@ -392,7 +397,7 @@ export const editReminderText = async ({
   if (schedule !== undefined) {
     const moved = await db.execute(
       `UPDATE reminders SET text = ?, body = ?, kind = ?, trigger_kind = ?, due_at = ?,
-       snoozed_until = ?, updated_at = ?
+       snoozed_until = ?, repeat_rule = ?, updated_at = ?
      WHERE id = ? AND workspace_id = ? AND trigger_kind IN ('time', 'none') AND done_at IS NULL`,
       [
         text,
@@ -401,6 +406,7 @@ export const editReminderText = async ({
         schedule.trigger,
         schedule.dueAt,
         schedule.snoozedUntil,
+        schedule.repeatRule,
         updatedAt,
         reminderId,
         workspaceId,
@@ -436,7 +442,10 @@ export const deleteReminder = async ({
 
 export type ReminderWords = Pick<ReminderEntry, 'text' | 'body'>;
 
-export type ReminderSchedule = Pick<ReminderEntry, 'kind' | 'trigger' | 'dueAt' | 'snoozedUntil'>;
+export type ReminderSchedule = Pick<
+  ReminderEntry,
+  'kind' | 'trigger' | 'dueAt' | 'snoozedUntil' | 'repeatRule'
+>;
 
 type LineParams = {
   readonly db: Database;
@@ -480,14 +489,16 @@ export const replaceReminderSchedule = async ({
   next,
 }: ScheduleParams): Promise<boolean> => {
   const result = await db.execute(
-    `UPDATE reminders SET kind = ?, trigger_kind = ?, due_at = ?, snoozed_until = ?, updated_at = ?
+    `UPDATE reminders SET kind = ?, trigger_kind = ?, due_at = ?, snoozed_until = ?,
+       repeat_rule = ?, updated_at = ?
      WHERE id = ? AND workspace_id = ? AND done_at IS NULL AND kind = ? AND trigger_kind = ?
-       AND due_at IS ? AND COALESCE(snoozed_until, 0) = COALESCE(?, 0)`,
+       AND due_at IS ? AND COALESCE(snoozed_until, 0) = COALESCE(?, 0) AND repeat_rule IS ?`,
     [
       next.kind,
       next.trigger,
       next.dueAt,
       next.snoozedUntil,
+      next.repeatRule,
       updatedAt,
       reminderId,
       workspaceId,
@@ -495,6 +506,7 @@ export const replaceReminderSchedule = async ({
       expected.trigger,
       expected.dueAt,
       expected.snoozedUntil,
+      expected.repeatRule,
     ],
   );
   return result.rowsAffected > 0;

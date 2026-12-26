@@ -1,5 +1,4 @@
 import { replaceReminderSchedule, type ReminderSchedule } from '@goodboy/db';
-import type { ReminderEntry } from '@goodboy/types';
 import { captureWhenOf } from '../../../features/capture/captureWhenOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {
@@ -11,20 +10,10 @@ import { CAPTURE_CHANGED } from './CAPTURE_CHANGED';
 import { captureNoticeOf } from './captureNoticeOf';
 import { captureWrites } from './captureWrites';
 import { replaceCaptureEntry } from './replaceCaptureEntry';
+import { reminderScheduleOf } from './reminderScheduleOf';
 import type { ScheduleCaptureParams } from './types';
 
 const GONE = 'This note is done or gone.';
-
-type EntryParams = {
-  readonly entry: ReminderEntry;
-};
-
-const scheduleOf = ({ entry }: EntryParams): ReminderSchedule => ({
-  kind: entry.kind,
-  trigger: entry.trigger,
-  dueAt: entry.dueAt,
-  snoozedUntil: entry.snoozedUntil,
-});
 
 export const scheduleCapture = ({ set, get }: SliceDeps) => {
   return ({
@@ -37,8 +26,8 @@ export const scheduleCapture = ({ set, get }: SliceDeps) => {
     );
     const next: ReminderSchedule =
       dueAt === null
-        ? { kind: 'todo', trigger: 'none', dueAt: null, snoozedUntil: null }
-        : { kind: 'reminder', trigger: 'time', dueAt, snoozedUntil: null };
+        ? { kind: 'todo', trigger: 'none', dueAt: null, snoozedUntil: null, repeatRule: null }
+        : { kind: 'reminder', trigger: 'time', dueAt, snoozedUntil: null, repeatRule: null };
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     return commitAfterConfirm({
       get,
@@ -52,7 +41,7 @@ export const scheduleCapture = ({ set, get }: SliceDeps) => {
             workspaceId,
             reminderId: entryId,
             updatedAt: Date.now(),
-            expected: scheduleOf({ entry }),
+            expected: reminderScheduleOf({ entry }),
             next,
           }));
         if (!isChanged) {
@@ -64,7 +53,7 @@ export const scheduleCapture = ({ set, get }: SliceDeps) => {
         if (entry === undefined) {
           return;
         }
-        const before = scheduleOf({ entry });
+        const before = reminderScheduleOf({ entry });
         replaceCaptureEntry({ set, workspaceId, entryId, patch: next });
         get().undoable({
           ...captureNoticeOf({

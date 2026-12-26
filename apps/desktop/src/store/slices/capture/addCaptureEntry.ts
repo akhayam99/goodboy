@@ -22,6 +22,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
     body = '',
     trigger,
     dueAt,
+    repeatRule = null,
     target,
     meeting,
     repoPath,
@@ -46,6 +47,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
       repoPath,
       snoozedUntil: null,
       doneAt: null,
+      repeatRule,
       createdAt,
     };
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });

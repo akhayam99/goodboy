@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, ICON_SIZE } from '@goodboy/ui';
-import { Bell } from '@goodboy/ui/icons';
+import { Button, Chip, ICON_SIZE } from '@goodboy/ui';
+import { Bell, RefreshCw } from '@goodboy/ui/icons';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { formatWeekday } from '../../../../shared/utils/time/formatWeekday';
 import { dayStartOf } from '../../../calendar/dayStartOf';
@@ -8,6 +8,8 @@ import { captureDayOf } from '../../captureDayOf';
 import { captureWhenOf } from '../../captureWhenOf';
 import { dayMinutesOf } from '../../dayMinutesOf';
 import { noteDayOptionsOf } from '../../noteDayOptionsOf';
+import { repeatInSentenceOf } from '../../repeat/repeatInSentenceOf';
+import { repeatWordsOf } from '../../repeat/repeatWordsOf';
 import { MomentField } from './MomentField';
 import type { NoteBoxModel } from './useNoteBox';
 
@@ -43,7 +45,7 @@ export const NoteUnderstood = ({ box }: Props) => {
   if (due === null) {
     return null;
   }
-  const { at, other, isMoved } = due;
+  const { at, other, isMoved, repeatRule } = due;
   const minutes = dayMinutesOf({ at });
   const day = captureDayOf({ at, now });
   const isNight = new Date(now).getHours() < NIGHT_ENDS_AT;
@@ -67,11 +69,15 @@ export const NoteUnderstood = ({ box }: Props) => {
   return (
     <div data-note-understood="" className="flex min-w-0 items-start gap-default">
       <span className="flex h-7 shrink-0 items-center text-info">
-        <Bell size={ICON_SIZE.control} aria-hidden />
+        {repeatRule === null ? (
+          <Bell size={ICON_SIZE.control} aria-hidden />
+        ) : (
+          <RefreshCw size={ICON_SIZE.control} aria-hidden />
+        )}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-tight">
         <p id="note-understood" role="status" className="sr-only">
-          {`Reminds you ${captureWhenOf({ at, now, isInSentence: true })}`}
+          {`Reminds you ${captureWhenOf({ at, now, isInSentence: true })}${repeatRule === null ? '' : `, then ${repeatInSentenceOf({ value: repeatRule })}`}`}
         </p>
         <div className="flex min-w-0 items-center gap-tight">
           <Button
@@ -93,6 +99,16 @@ export const NoteUnderstood = ({ box }: Props) => {
           >
             {formatClock({ at })}
           </Button>
+          {repeatRule === null ? null : (
+            <Chip
+              tone="neutral"
+              emphasis="subtle"
+              bordered={false}
+              label={repeatWordsOf({ value: repeatRule })}
+              removeLabel="Remind me once"
+              onRemove={box.onlyOnce}
+            />
+          )}
           <span className="min-w-0 flex-1" />
           <Button variant="quiet" size="sm" isFlush onClick={box.notADate}>
             Not a date

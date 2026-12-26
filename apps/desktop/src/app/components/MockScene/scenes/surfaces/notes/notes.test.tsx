@@ -68,7 +68,7 @@ describe('the notes scenes', () => {
     const panel = within(await mount({ id: 'notes-life' }));
 
     const late = within(await panel.findByRole('region', { name: 'Late' }, WAIT));
-    late.getByRole('button', { name: 'Show 7 more late' });
+    late.getByRole('button', { name: 'Show 8 more late' });
     late.getByRole('button', { name: 'All to tomorrow' });
   });
 

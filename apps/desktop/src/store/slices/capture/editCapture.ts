@@ -7,6 +7,7 @@ import {
 import type { SliceDeps } from '../../slice-types';
 import { captureWrites } from './captureWrites';
 import { replaceCaptureEntry } from './replaceCaptureEntry';
+import { reminderScheduleOf } from './reminderScheduleOf';
 import type { EditCaptureParams } from './types';
 
 const EMPTY_TEXT = 'Write something to save.';
@@ -18,6 +19,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
     entryId,
     text,
     dueAt,
+    repeatRule = null,
   }: EditCaptureParams): Promise<CommitResult<string>> => {
     const trimmed = text.trim();
     if (trimmed === '') {
@@ -28,7 +30,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
     );
     const isMoved = dueAt !== undefined;
     const moved = isMoved
-      ? ({ kind: 'reminder', trigger: 'time', dueAt, snoozedUntil: null } as const)
+      ? ({ kind: 'reminder', trigger: 'time', dueAt, snoozedUntil: null, repeatRule } as const)
       : null;
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     return commitAfterConfirm({
@@ -55,12 +57,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
         if (before === undefined) {
           return;
         }
-        const earlier = {
-          kind: before.kind,
-          trigger: before.trigger,
-          dueAt: before.dueAt,
-          snoozedUntil: before.snoozedUntil,
-        };
+        const earlier = reminderScheduleOf({ entry: before });
         get().undoable({
           isSilent: true,
           message: 'Line edited',

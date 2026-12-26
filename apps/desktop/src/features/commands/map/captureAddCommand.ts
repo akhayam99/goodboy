@@ -3,6 +3,8 @@ import { captureDayTextOf } from '../../capture/captureDayTextOf';
 import { captureDraftOf, type CaptureDraft } from '../../capture/captureDraftOf';
 import { captureLinksOf } from '../../capture/captureLinksOf';
 import { captureSaveOf } from '../../capture/captureSaveOf';
+import { NO_NOTE_CHOICE } from '../../capture/noteChoice';
+import { noteDueOf } from '../../capture/noteDueOf';
 import { parseCapture } from '../../capture/parse/parseCapture';
 import type { CommandPhrases } from '../commandPhrases';
 import type { AnyVoiceCommand } from '../voiceCommand';
@@ -30,7 +32,7 @@ const NO_WORKSPACE = 'Open a workspace first.';
 
 const draftOf = ({ text, isReminder, now }: DraftParams): CaptureDraft => {
   const parsed = parseCapture({ text, now, isReminder });
-  return captureDraftOf({ parsed, dueAt: parsed.dueAt });
+  return captureDraftOf({ parsed, due: noteDueOf({ parsed, choice: NO_NOTE_CHOICE, now }) });
 };
 
 export const captureAddCommand = ({

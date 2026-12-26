@@ -36,6 +36,7 @@ const storedChoiceOf = ({ value }: ValueParams): NoteChoice =>
     ? {
         day: numberOrNull({ value: value['day'] }),
         minutes: numberOrNull({ value: value['minutes'] }),
+        isRepeatOff: value['isRepeatOff'] === true,
         isOff: value['isOff'] === true,
       }
     : NO_NOTE_CHOICE;

@@ -37,6 +37,7 @@ const entry = ({
   repoPath: null,
   snoozedUntil,
   doneAt,
+  repeatRule: null,
   createdAt: 1,
 });
 

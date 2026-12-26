@@ -632,7 +632,9 @@ notes-empty
 notes-find
 notes-life
 notes-long
+notes-missed
 notes-open
+notes-repeat
 notes-write
 notifications
 notifications-light

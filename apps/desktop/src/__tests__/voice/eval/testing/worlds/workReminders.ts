@@ -24,6 +24,7 @@ const reminderOf = ({ workspaceId, id, text, day }: Params): ReminderEntry => ({
   repoPath: null,
   snoozedUntil: null,
   doneAt: null,
+  repeatRule: null,
   createdAt: Date.UTC(2026, 11, 15, 9, 0),
 });
 

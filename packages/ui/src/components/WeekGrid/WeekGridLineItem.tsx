@@ -1,6 +1,6 @@
 import { cn } from '../../cn';
 import { CAL_HOUR_PX, CAL_LINE_BESIDE_PX, CAL_LINE_HEIGHT_PX } from '../../calendarGeometry';
-import { Bell } from '../../icons';
+import { Bell, RefreshCw } from '../../icons';
 import { ICON_SIZE } from '../../iconSize';
 import { SelectableRow } from '../SelectableRow';
 import type { PlacedLine } from './blockLayoutOf';
@@ -17,6 +17,7 @@ const EDGE_PX = 2;
 
 export const WeekGridLineItem = ({ place, fromMinute, onSelect }: Props) => {
   const { line, widthPx, dropPx } = place;
+  const Icon = line.isRepeated === true ? RefreshCw : Bell;
   const isIconOnly = widthPx === CAL_LINE_BESIDE_PX;
   return (
     <li
@@ -39,7 +40,7 @@ export const WeekGridLineItem = ({ place, fromMinute, onSelect }: Props) => {
         )}
         onClick={() => onSelect({ key: line.key })}
       >
-        <Bell size={ICON_SIZE.mark} aria-hidden className="shrink-0 text-info" />
+        <Icon size={ICON_SIZE.mark} aria-hidden className="shrink-0 text-info" />
         {isIconOnly ? null : <span className="min-w-0 truncate text-block">{line.title}</span>}
       </SelectableRow>
     </li>

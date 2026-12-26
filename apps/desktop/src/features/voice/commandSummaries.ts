@@ -258,6 +258,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'captureLine.edit': 'Rewrite the text of a captured reminder or note line.',
   'captureLine.startSession':
     'Start a session from a captured reminder; not for notes, and only in the current workspace.',
+  'captureLine.stopRepeat': 'Stop a reminder from repeating. The note and one last reminder stay.',
   'captureLine.delete': 'Delete a captured reminder or note line after confirmation.',
   'doneLane.archiveAll': 'Archive every session in the Done lane of the board after confirmation.',
   'doneLane.archiveOlder':

@@ -31,6 +31,7 @@ export type NoteBoxModel = Readonly<{
   setText: (next: string) => void;
   chooseDay: (params: DayParams) => void;
   chooseMinutes: (params: MinutesParams) => void;
+  onlyOnce: () => void;
   notADate: () => void;
   unlinkCall: () => void;
   save: () => Promise<void>;
@@ -76,7 +77,7 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
   const words = useMemo(() => noteWordsOf({ full: text }), [text]);
   const parsed = useMemo(() => parseCapture({ text: words.text, now }), [words.text, now]);
   const due = useMemo(() => noteDueOf({ parsed, choice, now }), [parsed, choice, now]);
-  const draft = useMemo(() => captureDraftOf({ parsed, dueAt: due?.at ?? null }), [parsed, due]);
+  const draft = useMemo(() => captureDraftOf({ parsed, due }), [parsed, due]);
   const links = useMemo(
     () =>
       captureLinksOf({
@@ -118,13 +119,18 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
       const hasPassed =
         due !== null && isToday && dayMinutesOf({ at: due.at }) <= dayMinutesOf({ at });
       const minutes = hasPassed ? (new Date(at).getHours() + 1) * HOUR_MINUTES : choice.minutes;
-      keep({ text, choice: { day, minutes, isOff: false } });
+      keep({ text, choice: { ...choice, day, minutes, isOff: false } });
     },
     [keep, text, choice, due],
   );
 
   const chooseMinutes = useCallback(
     ({ minutes }: MinutesParams) => keep({ text, choice: { ...choice, minutes, isOff: false } }),
+    [keep, text, choice],
+  );
+
+  const onlyOnce = useCallback(
+    () => keep({ text, choice: { ...choice, isRepeatOff: true } }),
     [keep, text, choice],
   );
 
@@ -168,6 +174,7 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
     setText,
     chooseDay,
     chooseMinutes,
+    onlyOnce,
     notADate,
     unlinkCall: () => setCallLinked(false),
     save,

@@ -181,6 +181,29 @@ describe('what the box understood', () => {
     screen.getByRole('button', { name: 'Hour: 17:00' });
   });
 
+  it('says what comes back, saves the rule, and remembers "once" when I take it off', async () => {
+    write({ text: 'every Monday at 9:30 check the backups' });
+    expect(lit()).toEqual(['every Monday', 'at 9:30']);
+    screen.getByText('Every Monday');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Reminds you on Monday at 09:30, then every Monday',
+    );
+    press('Day: Monday');
+    press('Tomorrow');
+    screen.getByText('Every Sunday');
+
+    expect(await saved()).toMatchObject({
+      text: 'check the backups',
+      dueAt: new Date(2026, 11, 27, 9, 30).getTime(),
+      repeatRule: 'week:0@570',
+    });
+    write({ text: 'every Monday call Robin' });
+    press('Remind me once');
+    expect(screen.queryByText('Every Monday')).toBeNull();
+    write({ text: 'every Monday call Robin Hale' });
+    expect(screen.queryByText('Every Monday')).toBeNull();
+  });
+
   it('names the weekday of tomorrow in the small hours', () => {
     cleanup();
     vi.setSystemTime(new Date(2026, 11, 26, 0, 30));

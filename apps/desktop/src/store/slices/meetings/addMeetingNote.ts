@@ -48,6 +48,7 @@ export const addMeetingNote = ({ set, get }: SliceDeps) => {
       repoPath: null,
       snoozedUntil: null,
       doneAt: null,
+      repeatRule: null,
       createdAt: now,
     };
     const result = await commitAfterConfirm({

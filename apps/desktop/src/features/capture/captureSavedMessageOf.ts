@@ -1,5 +1,6 @@
 import type { ReminderEntry } from '@goodboy/types';
 import { captureWhenOf } from './captureWhenOf';
+import { repeatInSentenceOf } from './repeat/repeatInSentenceOf';
 
 type Params = {
   readonly entry: ReminderEntry;
@@ -11,10 +12,12 @@ export type CaptureSavedMessage = Readonly<{
   message: string;
 }>;
 
-export const captureSavedMessageOf = ({ entry, now }: Params): CaptureSavedMessage => ({
-  title:
-    entry.dueAt === null
-      ? 'Saved in Notes'
-      : `Reminds you ${captureWhenOf({ at: entry.dueAt, now, isInSentence: true })}`,
-  message: entry.text,
-});
+export const captureSavedMessageOf = ({ entry, now }: Params): CaptureSavedMessage => {
+  const { dueAt, repeatRule, text } = entry;
+  if (dueAt === null) {
+    return { title: 'Saved in Notes', message: text };
+  }
+  const when = captureWhenOf({ at: dueAt, now, isInSentence: true });
+  const repeat = repeatRule === null ? '' : `, then ${repeatInSentenceOf({ value: repeatRule })}`;
+  return { title: `Reminds you ${when}${repeat}`, message: text };
+};

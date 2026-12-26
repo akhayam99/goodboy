@@ -3,6 +3,9 @@ import type { ReminderEntry } from '@goodboy/types';
 import { formatClock } from '../../shared/utils/time/formatClock';
 import { captureAtOf } from '../capture/captureAtOf';
 import { noteTitleOf } from '../capture/noteTitleOf';
+import { clockOnDay } from '../capture/repeat/clockOnDay';
+import { isRepeatDay } from '../capture/repeat/isRepeatDay';
+import { repeatStateOf } from '../capture/repeat/repeatStateOf';
 import { dayStartOf } from './dayStartOf';
 
 type Params = {
@@ -15,6 +18,12 @@ type Timed = {
   readonly entry: ReminderEntry;
   readonly at: number;
   readonly minute: number;
+};
+
+type EntryTimesParams = {
+  readonly entry: ReminderEntry;
+  readonly dayStart: number;
+  readonly now: number;
 };
 
 type GroupParams = {
@@ -44,6 +53,22 @@ const minuteOf = ({ at }: TimeParams): number => {
 const shortTitleOf = ({ text }: TextParams): string =>
   text.length > SHOWN_LETTERS ? `${text.slice(0, SHOWN_LETTERS).trimEnd()}...` : text;
 
+const timesOf = ({ entry, dayStart, now }: EntryTimesParams): ReadonlyArray<number> => {
+  if (entry.doneAt !== null) {
+    return [];
+  }
+  const at = captureAtOf({ entry, now });
+  const state = repeatStateOf({ entry, now });
+  if (at === null || state === null || entry.dueAt === null) {
+    return at === null ? [] : [at];
+  }
+  const day = new Date(dayStart);
+  const { rule } = state;
+  const again = clockOnDay({ day, minutes: rule.minutes });
+  const isAgain = again > at && isRepeatDay({ pattern: rule, anchor: new Date(entry.dueAt), day });
+  return isAgain ? [at, again] : [at];
+};
+
 const weekLineOf = ({ group }: GroupParams): ReadonlyArray<WeekGridLine> => {
   const [first] = group;
   if (first === undefined) {
@@ -60,6 +85,7 @@ const weekLineOf = ({ group }: GroupParams): ReadonlyArray<WeekGridLine> => {
         minute: first.minute,
         tooltip: `${title}, ${clock}`,
         ariaLabel: `${clock} Reminder: ${title}`,
+        isRepeated: first.entry.repeatRule !== null,
       },
     ];
   }
@@ -75,6 +101,7 @@ const weekLineOf = ({ group }: GroupParams): ReadonlyArray<WeekGridLine> => {
       minute: first.minute,
       tooltip: `${clock} ${names}`,
       ariaLabel: `${clock} ${title}: ${names}`,
+      isRepeated: false,
     },
   ];
 };
@@ -86,12 +113,11 @@ export const calendarLinesOf = ({
 }: Params): ReadonlyArray<WeekGridLine> => {
   const dayEnd = dayStartOf({ at: dayStart, dayOffset: 1 });
   const timed = entries
-    .flatMap((entry): ReadonlyArray<Timed> => {
-      const at = entry.doneAt === null ? captureAtOf({ entry }) : null;
-      return at === null || at <= now || at < dayStart || at >= dayEnd
-        ? []
-        : [{ entry, at, minute: minuteOf({ at }) }];
-    })
+    .flatMap((entry): ReadonlyArray<Timed> =>
+      timesOf({ entry, dayStart, now })
+        .filter((at) => at > now && at >= dayStart && at < dayEnd)
+        .map((at) => ({ entry, at, minute: minuteOf({ at }) })),
+    )
     .sort((one, two) =>
       one.at === two.at ? one.entry.createdAt - two.entry.createdAt : one.at - two.at,
     );

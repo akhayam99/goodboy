@@ -6,6 +6,7 @@ import { captureDefaultDueOf } from '../../../captureDefaultDueOf';
 import { captureAtOf } from '../../../captureAtOf';
 import { laterTimesOf } from '../../../laterTimesOf';
 import { moveNote } from '../../../moveNote';
+import { isRepeatAhead } from '../../../repeat/isRepeatAhead';
 import { MomentField } from '../MomentField';
 
 type Props = {
@@ -23,7 +24,8 @@ const PICKED = 'picked';
 
 export const NoteLater = ({ entry, now, onMoved }: Props) => {
   const [isPicking, setIsPicking] = useState(false);
-  const at = captureAtOf({ entry });
+  const at = captureAtOf({ entry, now });
+  const isAhead = isRepeatAhead({ entry, now });
   const { pendingKeys, run } = usePendingAction({ workspaceId: entry.workspaceId });
   const move = ({ to, key }: MoveParams): Promise<boolean> =>
     run({
@@ -43,17 +45,19 @@ export const NoteLater = ({ entry, now, onMoved }: Props) => {
       className="flex min-w-0 flex-col gap-tight"
     >
       <div className="flex min-w-0 flex-wrap gap-tight">
-        {laterTimesOf({ now }).map((time) => (
-          <Button
-            key={time.label}
-            variant="secondary"
-            size="sm"
-            isBusy={pendingKeys.has(time.label)}
-            onClick={() => void move({ to: time.at, key: time.label })}
-          >
-            {time.label}
-          </Button>
-        ))}
+        {laterTimesOf({ now })
+          .filter((time) => !isAhead || time.at > (at ?? 0))
+          .map((time) => (
+            <Button
+              key={time.label}
+              variant="secondary"
+              size="sm"
+              isBusy={pendingKeys.has(time.label)}
+              onClick={() => void move({ to: time.at, key: time.label })}
+            >
+              {time.label}
+            </Button>
+          ))}
         <Button
           variant="secondary"
           size="sm"

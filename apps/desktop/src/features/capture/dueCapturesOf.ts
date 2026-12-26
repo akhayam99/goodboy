@@ -12,7 +12,7 @@ type EntryParams = {
 };
 
 const isDue = ({ entry, now }: EntryParams): boolean => {
-  const at = captureAtOf({ entry });
+  const at = captureAtOf({ entry, now });
   return entry.doneAt === null && at !== null && at <= now;
 };
 
@@ -20,6 +20,7 @@ export const dueCapturesOf = ({ entries, now }: Params): ReadonlyArray<ReminderE
   entries
     .filter((entry) => isDue({ entry, now }))
     .sort((left, right) => {
-      const gap = (captureAtOf({ entry: left }) ?? 0) - (captureAtOf({ entry: right }) ?? 0);
+      const gap =
+        (captureAtOf({ entry: left, now }) ?? 0) - (captureAtOf({ entry: right, now }) ?? 0);
       return gap === 0 ? left.id.localeCompare(right.id) : gap;
     });

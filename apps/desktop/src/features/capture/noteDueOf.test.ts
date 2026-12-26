@@ -30,6 +30,7 @@ describe('what I press goes before what I wrote', () => {
       at: at({ day: 26, hour: 17 }),
       isMoved: false,
       other: 5 * 60,
+      repeatRule: null,
     });
   });
 
@@ -38,6 +39,7 @@ describe('what I press goes before what I wrote', () => {
       at: at({ day: 27, hour: 5 }),
       isMoved: true,
       other: null,
+      repeatRule: null,
     });
   });
 
@@ -66,6 +68,58 @@ describe('what I press goes before what I wrote', () => {
     expect(due({ text: 'today at 18:00 x', choice: { day: change }, now })?.at).toBe(
       new Date(2026, 9, 25, 18).getTime(),
     );
+  });
+});
+
+describe('a note that repeats', () => {
+  const text = 'every Monday at 5 check the backups';
+
+  it('starts on the first date, and keeps the rule with its hour', () => {
+    expect(due({ text })).toEqual({
+      at: at({ day: 28, hour: 17 }),
+      isMoved: false,
+      other: 5 * 60,
+      repeatRule: 'week:1@1020',
+    });
+  });
+
+  it('changes the hour of every time, also when it is ahead today', () => {
+    expect(due({ text, choice: { minutes: 300 } })).toMatchObject({
+      at: at({ day: 28, hour: 5 }),
+      repeatRule: 'week:1@300',
+    });
+    expect(due({ text: 'every day at 9 stretch', choice: { minutes: 1080 } })).toMatchObject({
+      at: at({ day: 26, hour: 18 }),
+      repeatRule: 'day@1080',
+    });
+  });
+
+  it.each([
+    [text, 'week:3@1020'],
+    ['every first of the month rent', 'month:30@540'],
+    ['every year on 4 February renew', 'year:12-30@540'],
+    ['every two weeks retro', 'weeks:2@540'],
+    ['every day stretch', 'day@540'],
+  ])('moves "%s" to the day I press', (said, repeatRule) => {
+    const result = due({ text: said, choice: { day: at({ day: 30 }) } });
+
+    expect(result?.repeatRule).toBe(repeatRule);
+    expect(new Date(result?.at ?? 0).getDate()).toBe(30);
+  });
+
+  it('keeps the 31st when only the hour changes in a short month', () => {
+    const now = new Date(2027, 1, 3, 12).getTime();
+
+    expect(
+      due({ text: 'last day of every month invoices', choice: { minutes: 600 }, now }),
+    ).toMatchObject({ at: new Date(2027, 1, 28, 10).getTime(), repeatRule: 'month:31@600' });
+  });
+
+  it('is one reminder on the first date after the repeat is taken off', () => {
+    expect(due({ text, choice: { isRepeatOff: true } })).toMatchObject({
+      at: at({ day: 28, hour: 17 }),
+      repeatRule: null,
+    });
   });
 });
 

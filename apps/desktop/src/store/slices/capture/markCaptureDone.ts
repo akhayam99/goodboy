@@ -5,7 +5,9 @@ import {
   type CommitResult,
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
+import { repeatStateOf } from '../../../features/capture/repeat/repeatStateOf';
 import { captureWrites } from './captureWrites';
+import { finishRepeat } from './finishRepeat';
 import { CAPTURE_CHANGED } from './CAPTURE_CHANGED';
 import { captureNoticeOf } from './captureNoticeOf';
 import { replaceCaptureEntry } from './replaceCaptureEntry';
@@ -18,6 +20,10 @@ export const markCaptureDone = ({ set, get }: SliceDeps) => {
     const before = get().captureEntries.find(
       (entry) => entry.id === entryId && entry.workspaceId === workspaceId,
     );
+    const state = before === undefined ? null : repeatStateOf({ entry: before, now: Date.now() });
+    if (before !== undefined && state !== null && before.doneAt === null) {
+      return finishRepeat({ set, get, entry: before, state });
+    }
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     const result = await commitAfterConfirm({
       get,

@@ -35,6 +35,7 @@ const lineOf = ({ id, patch = {} }: LineParams): ReminderEntry => ({
   repoPath: null,
   snoozedUntil: null,
   doneAt: null,
+  repeatRule: null,
   createdAt: 10,
   ...patch,
 });
@@ -95,7 +96,13 @@ describe('replaceReminderWords', () => {
 });
 
 describe('replaceReminderSchedule', () => {
-  const next = { kind: 'reminder', trigger: 'time', dueAt: 900, snoozedUntil: null } as const;
+  const next = {
+    kind: 'reminder',
+    trigger: 'time',
+    dueAt: 900,
+    snoozedUntil: null,
+    repeatRule: null,
+  } as const;
 
   it('gives a line with no date a date, and takes it away again', async () => {
     const params = { db, workspaceId: WORKSPACE, reminderId: FIRST.id, updatedAt: 20 };
@@ -104,6 +111,16 @@ describe('replaceReminderSchedule', () => {
     expect(await stored(FIRST)).toMatchObject(next);
     expect(await replaceReminderSchedule({ ...params, expected: next, next: FIRST })).toBe(true);
     expect(await stored(FIRST)).toEqual(FIRST);
+  });
+
+  it('writes the rule of a line that repeats, and refuses a rule that changed since', async () => {
+    const params = { db, workspaceId: WORKSPACE, reminderId: FIRST.id, updatedAt: 20 };
+    const weekly = { ...next, repeatRule: 'week:1@540' };
+
+    expect(await replaceReminderSchedule({ ...params, expected: FIRST, next: weekly })).toBe(true);
+    expect(await stored(FIRST)).toMatchObject(weekly);
+    expect(await replaceReminderSchedule({ ...params, expected: next, next: FIRST })).toBe(false);
+    expect(await stored(FIRST)).toMatchObject(weekly);
   });
 
   it('reads a stored 0 as not snoozed, and refuses a line that is done or moved', async () => {

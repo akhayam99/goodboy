@@ -141,6 +141,7 @@ const reminder: ReminderEntry = {
   repoPath: null,
   snoozedUntil: null,
   doneAt: null,
+  repeatRule: null,
   createdAt: 1_000,
 };
 

@@ -18,6 +18,7 @@ type RowParams = {
   readonly dueAt?: number;
   readonly trigger?: string;
   readonly doneAt?: number;
+  readonly repeat?: string;
   readonly createdAt?: number;
 };
 
@@ -30,6 +31,8 @@ const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const NOW = Date.now();
 const TONIGHT = dayStartOf({ at: NOW, dayOffset: 1 }) - MINUTE_MS;
+
+export const MISSED_NOTE_ID = 'scene-note-missed';
 
 export const LONG_NOTE_ID = 'scene-note-long';
 
@@ -44,6 +47,7 @@ const rowOf = ({
   dueAt,
   trigger = dueAt === undefined ? 'none' : 'time',
   doneAt,
+  repeat,
   createdAt = NOW - 3 * HOUR_MS,
 }: RowParams) => ({
   id,
@@ -60,6 +64,7 @@ const rowOf = ({
   repo_path: null,
   snoozed_until: null,
   done_at: doneAt ?? null,
+  repeat_rule: repeat ?? null,
   created_at: createdAt,
 });
 
@@ -83,6 +88,7 @@ const DAY_ROWS: ReadonlyArray<Row> = [
     kind: 'reminder',
     text: 'Check that the backup ran',
     dueAt: at({ days: 2 }),
+    repeat: `week:${new Date(at({ days: 2 })).getDay()}@540`,
   }),
   rowOf({
     id: 'scene-note-domain',
@@ -175,6 +181,13 @@ const THINGS: ReadonlyArray<string> = [
 ];
 
 const LIFE_ROWS: ReadonlyArray<Row> = [
+  rowOf({
+    id: MISSED_NOTE_ID,
+    kind: 'reminder',
+    text: 'Send the invoice to Northwind',
+    dueAt: at({ days: -22 }),
+    repeat: `week:${new Date(at({ days: -22 })).getDay()}@540`,
+  }),
   ...Array.from({ length: 10 }, (_, index) =>
     rowOf({
       id: `scene-note-late-${index}`,

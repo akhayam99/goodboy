@@ -7,6 +7,6 @@ type Params = {
 };
 
 export const isCaptureOverdue = ({ entry, now }: Params): boolean => {
-  const at = captureAtOf({ entry });
+  const at = captureAtOf({ entry, now });
   return entry.doneAt === null && at !== null && at <= now;
 };

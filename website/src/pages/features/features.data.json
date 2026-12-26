@@ -460,6 +460,12 @@
           "also": "reminder date"
         },
         {
+          "title": "It repeats",
+          "text": "Write every Monday at 9 and the reminder comes back, one line that never piles up.",
+          "group": "Notes and reminders",
+          "also": "recurring reminder"
+        },
+        {
           "title": "Find a note",
           "text": "Type in the same box, and what you already wrote about it shows below.",
           "group": "Notes and reminders",

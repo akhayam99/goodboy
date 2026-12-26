@@ -34,6 +34,7 @@ export type WeekGridLine = {
   readonly key: string;
   readonly title: string;
   readonly minute: number;
+  readonly isRepeated?: boolean;
   readonly tooltip: string;
   readonly ariaLabel: string;
 };

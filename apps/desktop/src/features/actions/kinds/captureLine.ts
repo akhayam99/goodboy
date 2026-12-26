@@ -1,8 +1,10 @@
-import { CircleCheck, Clock, Pencil, Play, Trash2 } from '@goodboy/ui/icons';
+import { CircleCheck, Clock, Pencil, Play, RefreshCw, Trash2 } from '@goodboy/ui/icons';
 import type { ReminderEntry } from '@goodboy/types';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { snoozeTimesOf, type SnoozeTimes } from '../../calendar/reminders/snoozeTimesOf';
 import { moveNote } from '../../capture/moveNote';
+import { isRepeatAhead } from '../../capture/repeat/isRepeatAhead';
+import { repeatRuleOf } from '../../capture/repeat/repeatRuleOf';
 import { startSessionFromCapture } from '../../capture/startSessionFromCapture';
 import type { CaptureLineActionTarget, ObjectKindDefinition } from '../types';
 
@@ -28,7 +30,20 @@ const snooze = async ({ facts, until }: SnoozeParams): Promise<'unchanged' | und
 
 const isSnoozable = ({ facts }: FactsParams): boolean =>
   facts.entry.doneAt === null &&
+  !isRepeatAhead({ entry: facts.entry, now: Date.now() }) &&
   (facts.entry.dueAt !== null || facts.entry.trigger === 'none' || facts.entry.trigger === 'time');
+
+const doneLabelOf = ({ facts }: FactsParams): string => {
+  if (facts.entry.doneAt !== null) {
+    return 'Not done';
+  }
+  if (repeatRuleOf({ value: facts.entry.repeatRule }) === null) {
+    return 'Done';
+  }
+  return isRepeatAhead({ entry: facts.entry, now: Date.now() })
+    ? 'Skip this time'
+    : 'Done for this time';
+};
 
 export const CAPTURE_LINE_KIND: ObjectKindDefinition<CaptureLineActionTarget, CaptureLineFacts> = {
   noun: 'note',
@@ -76,7 +91,7 @@ export const CAPTURE_LINE_KIND: ObjectKindDefinition<CaptureLineActionTarget, Ca
     },
     {
       id: 'captureLine.done',
-      label: ({ facts }) => (facts.entry.doneAt === null ? 'Done' : 'Not done'),
+      label: ({ facts }) => doneLabelOf({ facts }),
       icon: CircleCheck,
       group: 'act',
       isUndoable: true,
@@ -87,6 +102,23 @@ export const CAPTURE_LINE_KIND: ObjectKindDefinition<CaptureLineActionTarget, Ca
           facts.entry.doneAt === null
             ? await env.getState().markCaptureDone(target)
             : await env.getState().reopenCapture(target);
+        return result.isOk ? undefined : 'unchanged';
+      },
+    },
+    {
+      id: 'captureLine.stopRepeat',
+      label: 'Stop repeating',
+      pendingLabel: () => 'Stopping',
+      doneLabel: () => 'Stopped repeating',
+      icon: RefreshCw,
+      group: 'act',
+      isUndoable: true,
+      when: ({ facts }) => facts.entry.doneAt === null && facts.entry.repeatRule !== null,
+      run: async ({ facts, env }) => {
+        const result = await env.getState().stopCaptureRepeat({
+          workspaceId: facts.entry.workspaceId,
+          entryId: facts.entry.id,
+        });
         return result.isOk ? undefined : 'unchanged';
       },
     },

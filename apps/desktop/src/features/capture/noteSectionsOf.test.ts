@@ -3,6 +3,7 @@ import type { ReminderEntry, ReminderKind } from '@goodboy/types';
 import { dueCapturesOf } from './dueCapturesOf';
 import { dueNotesOf } from './dueNotesOf';
 import { noteSectionsOf } from './noteSectionsOf';
+import { noteWhenOf } from './noteWhenOf';
 import { noteEntryOf } from './testing/noteEntryOf';
 
 const NOW = new Date(2026, 11, 26, 16, 40).getTime();
@@ -79,6 +80,36 @@ describe('the order inside a section', () => {
     expect(idsOf({ entries: sections.later })).toEqual(['later-soon', 'later-far', 'waits']);
     expect(idsOf({ entries: sections.notes })).toEqual(['note-new', 'note-old']);
     expect(idsOf({ entries: sections.done })).toEqual(['done-new', 'done-old']);
+  });
+});
+
+describe('a note that repeats', () => {
+  const WEEK = 7 * DAY;
+  const weekly = noteEntryOf({
+    id: 'weekly',
+    trigger: 'time',
+    dueAt: new Date(2026, 11, 7, 9).getTime(),
+    repeatRule: 'week:1@540',
+  });
+
+  it('is one late line that says how many it missed, not a pile', () => {
+    expect(sectionOf({ entry: weekly })).toBe('late');
+    expect(noteWhenOf({ entry: weekly, now: NOW })).toBe('Mon Dec 21, missed 3');
+    expect(noteWhenOf({ entry: weekly, now: NOW - WEEK })).toBe('Mon Dec 14, missed 2');
+  });
+
+  it('is late or later once, never both, when it also comes back today', () => {
+    const daily = { ...weekly, id: weekly.id, repeatRule: 'day@1080' };
+    const { late, today } = dueNotesOf({ entries: [daily], now: NOW });
+
+    expect([late.length, today.length]).toEqual([1, 0]);
+  });
+
+  it('waits under Later with its next date', () => {
+    const entry = { ...weekly, dueAt: new Date(2026, 11, 28, 9).getTime() };
+
+    expect(sectionOf({ entry })).toBe('later');
+    expect(noteWhenOf({ entry, now: NOW })).toBe('Monday 09:00');
   });
 });
 

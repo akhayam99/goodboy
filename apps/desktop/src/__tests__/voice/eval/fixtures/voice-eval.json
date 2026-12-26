@@ -8882,6 +8882,40 @@
       "risk": "act"
     },
     {
+      "id": "para-captureLine.stopRepeat-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "questo promemoria non ripeterlo più",
+      "plan": [
+        {
+          "cmd": "captureLine.stopRepeat",
+          "args": {
+            "line": {
+              "spoken": "questo promemoria"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.stopRepeat-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "make this reminder stop coming back",
+      "plan": [
+        {
+          "cmd": "captureLine.stopRepeat",
+          "args": {
+            "line": {
+              "spoken": "this reminder"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
       "id": "para-captureLine.delete-it",
       "lang": "it",
       "on": "calendar",

@@ -5,7 +5,7 @@ import { useNow } from '../../../../shared/hooks/useNow';
 import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import type { ReminderActionTarget } from '../../../actions/types';
-import { dueSinceOf } from '../../../capture/dueSinceOf';
+import { captureAtOf } from '../../../capture/captureAtOf';
 import { openReminderOwner } from '../openReminderOwner';
 import { reminderOwnerOf } from '../reminderOwnerOf';
 import { ReminderNeedsYouCard } from './ReminderNeedsYouCard';
@@ -22,7 +22,7 @@ type WaitParams = {
 const AGE_MS = 30_000;
 
 const waitLineOf = ({ reminder, now }: WaitParams): string => {
-  const age = formatSpan({ from: dueSinceOf({ entry: reminder }), to: now });
+  const age = formatSpan({ from: captureAtOf({ entry: reminder, now }) ?? now, to: now });
   return age === '' ? 'Reminder' : `Waiting ${age}. Reminder`;
 };
 

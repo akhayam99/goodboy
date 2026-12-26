@@ -30,6 +30,7 @@ const factsOf = ({
     repoPath: null,
     snoozedUntil: null,
     doneAt,
+    repeatRule: null,
     createdAt: 1,
   },
   isCurrentWorkspace,
@@ -77,6 +78,7 @@ describe('the menu of a note', () => {
       'captureLine.snoozeHour',
       'captureLine.snoozeTomorrow',
       'captureLine.done',
+      'captureLine.stopRepeat',
       'captureLine.delete',
     ]);
   });
