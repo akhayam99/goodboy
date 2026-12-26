@@ -12,6 +12,70 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.0
+
+This release opens your workspace on a Home that says what waits for you, and keeps every note and reminder under the pen.
+
+This version updates your data in one direction. To go back to 0.67, restore the backup Goodboy made before updating.
+
+### New
+
+#### Home: what waits for you, and what happened
+<!-- gb area=app image=home -->
+
+Your workspace opens on **Home**, the first place in the sidebar. It says how many things wait for you, shows the first one whole and takes your answer right there. For five seconds **Undo** brings the answer back.
+
+One more sentence says what works now, what is ready to merge, what happened and when your next meeting is. Press a coloured word to see what is behind it.
+
+We wanted the first page to tell you what to do next, not how much there is.
+
+#### Notes and reminders under the pen
+<!-- gb area=app image=notes -->
+
+Press the pen, write and press Enter. The same box finds a note, opens it whole and lets you change it. Your list and the reminder cards of the Board moved here, and the Calendar shows a reminder at its hour.
+
+The words that make a date light up, and one press corrects them. Write "every Monday at 9 check the backups" and the reminder comes back each week, always on one line.
+
+#### Fido, the assistant that runs the app
+<!-- gb area=app -->
+
+We gave the assistant you talk to a name of its own. Goodboy is the app, and **Fido** listens, answers and does what you ask in it. On Home, hold the talk key and say one of the answers to send it, with the same Undo.
+
+### Improved
+
+#### Context on one page, the one your agents read
+<!-- gb area=sessions image=context -->
+
+The goal, where the work stands, the decisions, the files and the open questions are on one page, and it shows what your agents get. Pick a role, such as Scout, and what it doesn't get turns pale.
+
+#### Linked tasks on the Overview
+<!-- gb area=sessions -->
+
+The line under the title holds the linked task, and a plus to link another. Press the count to see them all, open one or unlink it with Undo. You can drag a task from there onto a branch.
+
+#### Where a session stands, in your language
+<!-- gb area=sessions -->
+
+The Overview opens with one line that says what is done and what is missing, in the language you write in or the one you set for the workspace. The goal is right under it, and a press opens it.
+
+#### One list of projects, with Pull on the row
+<!-- gb area=settings screen=settings/workspace/projects -->
+
+**Projects** in Workspace shows each project once. The ones behind come first in their group, with **Pull** on their row, and **Pull all** updates them together.
+
+#### A workspace menu with only workspaces
+<!-- gb area=app -->
+
+Press the name of the workspace to change it. Each row says what waits there, such as a question for you, and a yellow dot on the name tells you when another workspace needs you.
+
+### Fixed
+- Fixed older decisions that didn't reach your agents, or the Lead, in a long session. <!-- gb area=agents -->
+- Fixed late reminders of your other workspaces, which the pen didn't show. <!-- gb area=app -->
+- Fixed an answer that was saved while its agent didn't start, and nothing said so. The session waits for you again, with **Send again**. <!-- gb area=agents -->
+- Fixed **Link a task** in the menu of a branch, which did nothing on the Overview. <!-- gb area=sessions -->
+- Fixed the hour of a reminder changed by voice, which stayed as it was. <!-- gb area=app -->
+- Fixed holding the talk key in the start box, which wrote nothing. <!-- gb area=app -->
+
 ## Goodboy v0.67.6
 
 This release puts the settings in fewer pages and plain words, and opens the same menu on everything in the app.
