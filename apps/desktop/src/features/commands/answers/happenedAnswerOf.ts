@@ -26,14 +26,14 @@ const STEP_WORD = {
   closed: 'closed',
 } as const satisfies Record<Extract<TraceRow, { readonly kind: 'request' }>['step'], string>;
 
-const detailOf = ({ row }: Pick<RowParams, 'row'>): string => {
+const happenedDetailOf = ({ row }: Pick<RowParams, 'row'>): string => {
   if (row.kind === 'request') {
     return `${row.number} ${STEP_WORD[row.step]}`;
   }
   return row.kind === 'stopped' ? 'A run stopped' : 'A report was written';
 };
 
-const itemsOf = ({ state, row }: RowParams): ReadonlyArray<AnswerItem> => {
+const happenedItemsOf = ({ state, row }: RowParams): ReadonlyArray<AnswerItem> => {
   if (row.kind === 'meeting') {
     return [];
   }
@@ -44,7 +44,7 @@ const itemsOf = ({ state, row }: RowParams): ReadonlyArray<AnswerItem> => {
         {
           key: row.id,
           label: session.goal,
-          detail: detailOf({ row }),
+          detail: happenedDetailOf({ row }),
           target: { kind: 'session', sessionId: session.id },
         },
       ];
@@ -65,6 +65,6 @@ export const happenedAnswerOf = ({ state, rows, since, now }: Params): Answer =>
   return answerOf({
     headline: headline === '' ? `Nothing was finished ${since.words}.` : headline,
     now,
-    items: rows.flatMap((row) => itemsOf({ state, row })),
+    items: rows.flatMap((row) => happenedItemsOf({ state, row })),
   });
 };

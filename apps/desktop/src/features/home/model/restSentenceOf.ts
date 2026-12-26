@@ -5,6 +5,8 @@ import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import type { BriefPart } from './briefPart';
 import { countWordOf } from './countWordOf';
 import type { DayFact } from './dayFactOf';
+import type { NoteCounts } from '../homeNotes';
+import { notesSentenceOf } from './notesSentenceOf';
 import type { DoneCounts } from './doneCountsOf';
 import type { Since } from './sinceOf';
 
@@ -17,8 +19,11 @@ type Params = {
   readonly done: Read<DoneCounts>;
   readonly since: Since['words'];
   readonly day: Read<DayFact | null>;
+  readonly notes?: NoteCounts;
   readonly room?: SentenceRoom;
 };
+
+const NO_NOTES: NoteCounts = { late: 0, today: 0 };
 
 export type SentenceRoom = 'full' | 'short' | 'no-merged' | 'least';
 
@@ -122,6 +127,7 @@ export const restSentenceOf = ({
   done,
   since,
   day,
+  notes = NO_NOTES,
   room = 'full',
 }: Params): ReadonlyArray<BriefPart> => {
   const isFull = room === 'full';
@@ -197,7 +203,11 @@ export const restSentenceOf = ({
   return [
     ...now,
     ...past,
-    ...(day.status === 'reading' || day.value === null || room === 'least'
+    ...notesSentenceOf({ notes, isTodayShown: room !== 'least' }),
+    ...(day.status === 'reading' ||
+    day.value === null ||
+    room === 'least' ||
+    (day.value.kind === 'reminder' && notes.today > 0)
       ? []
       : daySentenceOf({ fact: day.value, isJoinShown: isFull })),
   ];

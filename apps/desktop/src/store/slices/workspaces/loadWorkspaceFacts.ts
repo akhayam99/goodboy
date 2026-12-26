@@ -3,6 +3,7 @@ import {
   listAutoTreesToRecover,
   listDecidedNudgeEventsForSessions,
   listOpenQuestionsForSessions,
+  listUndeliveredAnswersForSessions,
   type Database,
 } from '@goodboy/db';
 import { formatError } from '@goodboy/ui';
@@ -14,6 +15,7 @@ import type { AutoTreeView } from '../auto-view/state';
 
 export type WorkspaceFacts = Readonly<{
   sessionOpenQuestions: Readonly<Record<SessionId, ReadonlyArray<OpenQuestion>>> | null;
+  undeliveredAnswers: ReadonlyArray<OpenQuestion> | null;
   sessionDismissedNextSteps: Readonly<Record<SessionId, ReadonlySet<string>>> | null;
   autoTreeViews: Readonly<Record<SessionId, ReadonlyArray<AutoTreeView>>> | null;
   error: string | null;
@@ -78,15 +80,17 @@ export const loadWorkspaceFacts = async ({
     (sessionId) =>
       autoRootsOf({ agents: sessionPhaseRuns[sessionId] ?? [], kindOverride }).length > 0,
   );
-  const [questions, nudges, autoViews] = await Promise.allSettled([
+  const [questions, nudges, autoViews, undelivered] = await Promise.allSettled([
     listOpenQuestionsForSessions({ db, sessionIds }),
     listDecidedNudgeEventsForSessions({ db, sessionIds }),
     readMovingAutoViews({ db, sessionIds: autoSessionIds }),
+    listUndeliveredAnswersForSessions({ db, sessionIds }),
   ]);
   const failures = [
     questions.status === 'rejected' ? questions.reason : null,
     nudges.status === 'rejected' ? nudges.reason : null,
     autoViews.status === 'rejected' ? autoViews.reason : autoViews.value.failure,
+    undelivered.status === 'rejected' ? undelivered.reason : null,
   ].filter((failure) => failure != null);
   return {
     sessionOpenQuestions:
@@ -98,6 +102,7 @@ export const loadWorkspaceFacts = async ({
               questions.value.filter((question) => question.sessionId === sessionId),
             ]),
           ),
+    undeliveredAnswers: undelivered.status === 'rejected' ? null : undelivered.value,
     sessionDismissedNextSteps:
       nudges.status === 'rejected'
         ? null

@@ -1,9 +1,11 @@
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { answerDraft } from '../../../../features/context/answerDraft';
+import { agentPlace, sessionPlace } from '../../navigation/place';
 import { currentWindowLabel } from '../../../../features/workspace/window';
 import type { SliceDeps } from '../../../slice-types';
 import type { HeldAnswer } from './heldAnswer';
 import { HOLD_MS, holdTimers } from './holdTimers';
+import { undoIdOf } from './undoIdOf';
 import { writtenAnswers } from './writtenAnswers';
 
 export type HoldAnswerParams = {
@@ -14,7 +16,7 @@ export type HoldAnswerParams = {
 
 const SHOWN_LETTERS = 60;
 
-const TOO_LATE = 'The agent already started on your answer';
+const TOO_LATE = 'The agent already has it.';
 
 export const holdAnswer = ({ set, get }: SliceDeps) => {
   return ({ sessionId, question, answer: chosen }: HoldAnswerParams): boolean => {
@@ -47,10 +49,20 @@ export const holdAnswer = ({ set, get }: SliceDeps) => {
     holdTimers.start({ questionId, run: () => void get().sendHeldAnswer({ questionId }) });
     const shown = answer.replace(/\s+/g, ' ');
     get().undoable({
-      id: `answer:${questionId}:${entry.heldAtMs}`,
+      id: undoIdOf({ entry }),
       message: `Answered: ${shown.length > SHOWN_LETTERS ? `${shown.slice(0, SHOWN_LETTERS).trimEnd()}...` : shown}`,
       durationMs: HOLD_MS,
       conflictMessage: TOO_LATE,
+      conflictAction: {
+        label: 'Write to the agent',
+        onClick: () =>
+          get().navigate({
+            to:
+              entry.askerId === null
+                ? sessionPlace({ sessionId })
+                : agentPlace({ sessionId, agentId: entry.askerId }),
+          }),
+      },
       undo: () => get().undoHeldAnswer({ entry }),
     });
     return true;

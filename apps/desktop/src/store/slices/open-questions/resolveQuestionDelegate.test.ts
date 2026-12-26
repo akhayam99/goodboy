@@ -54,6 +54,8 @@ vi.mock('@goodboy/db', async () =>
     getOpenQuestionById: h.getOpenQuestionById,
     markOpenQuestionAnswered: h.markOpenQuestionAnswered,
     markOpenQuestionAnswersDelivered: h.markOpenQuestionAnswersDelivered,
+    claimAnswersForDelivery: vi.fn(async ({ ids }: { ids: ReadonlyArray<string> }) => ids),
+    releaseClaimedAnswers: vi.fn(async () => undefined),
   }),
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
@@ -100,6 +102,7 @@ const toQuestion = (row: Row): OpenQuestion =>
 type Harness = {
   readonly state: Record<string, unknown> & {
     sessionOpenQuestions: Record<string, ReadonlyArray<OpenQuestion>>;
+    sessionQuestionsLoadError: {};
     sessionAnsweredQuestions: Record<string, ReadonlyArray<OpenQuestion>>;
     sendTurn: ReturnType<typeof vi.fn>;
     emitNotification: ReturnType<typeof vi.fn>;
@@ -112,6 +115,7 @@ const createHarness = (): Harness => {
     sessionPhaseRuns: { [SESSION_ID]: [child] as ReadonlyArray<Agent> },
     sessionOpenQuestions: {} as Record<string, ReadonlyArray<OpenQuestion>>,
     sessionAnsweredQuestions: {} as Record<string, ReadonlyArray<OpenQuestion>>,
+    sessionQuestionsLoadError: {},
     loadSessionOpenQuestions: vi.fn(async () => {
       state.sessionOpenQuestions = {
         [SESSION_ID]: h.rows.filter((row) => row.status === 'open').map(toQuestion),

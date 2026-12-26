@@ -67,6 +67,26 @@ describe('waitingSentenceOf', () => {
 });
 
 describe('restSentenceOf', () => {
+  it('says which reminders are late and which are for today, and drops today last', () => {
+    const saidOf = (params: Partial<RestParams>): string =>
+      textOf({ parts: restSentenceOf({ ...REST, ...params }) }).trim();
+
+    expect(saidOf({ notes: { late: 10, today: 2 } })).toBe(
+      'Ten reminders are late, two more for today.',
+    );
+    expect(saidOf({ notes: { late: 1, today: 0 } })).toBe('One reminder is late.');
+    expect(saidOf({ notes: { late: 0, today: 1 } })).toBe('One reminder is for today.');
+    expect(saidOf({ notes: { late: 10, today: 2 }, room: 'least' })).toBe(
+      'Ten reminders are late.',
+    );
+    expect(
+      saidOf({
+        notes: { late: 0, today: 1 },
+        day: { status: 'known', value: { kind: 'reminder', atMs: Date.now() } },
+      }),
+    ).toBe('One reminder is for today.');
+  });
+
   it('tells what works, what can merge, what happened and the day, in this order', () => {
     const parts = restSentenceOf({
       ...REST,

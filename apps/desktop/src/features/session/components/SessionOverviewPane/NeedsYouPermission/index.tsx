@@ -56,7 +56,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary, look = 
       sentKey={null}
       isPrimary={isPrimary}
       title={permission.title}
-      meta={PERMISSION}
+      meta={look === 'open' ? '' : PERMISSION}
       actions={null}
       below={
         <div className="flex min-w-0 flex-col gap-tight">

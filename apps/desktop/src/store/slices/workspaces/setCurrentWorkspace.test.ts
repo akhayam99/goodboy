@@ -43,6 +43,7 @@ vi.mock('@goodboy/db', async () =>
     listAgentOutputSummaries: vi.fn(async () => []),
     listDecidedNudgeEventsForSessions: vi.fn(async () => []),
     listOpenQuestionsForSessions: vi.fn(async () => []),
+    listUndeliveredAnswersForSessions: vi.fn(async () => []),
     listSessionBranchMarks: vi.fn(async () => []),
     listExternalTasksForWorkspace: vi.fn(async () => []),
     listMountPullRequestLinks: vi.fn(async () => []),

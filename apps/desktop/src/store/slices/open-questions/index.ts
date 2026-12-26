@@ -5,6 +5,7 @@ import { clearQuestionFocus } from './clearQuestionFocus';
 import { delegateDoubts } from './delegateDoubts';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
 import { flagUndeliveredAnswers } from './flagUndeliveredAnswers';
+import { answerNotAsked } from './held/answerNotAsked';
 import { holdAnswer } from './held/holdAnswer';
 import { sendHeldAnswer } from './held/sendHeldAnswer';
 import { sendWrittenAnswers } from './held/sendWrittenAnswers';
@@ -23,6 +24,10 @@ import { spawnQuestionDelegates } from './spawnQuestionDelegates';
 import { takeAnswerBack } from './takeAnswerBack';
 import { takeQuestionBack } from './takeQuestionBack';
 import type { SliceDeps } from '../../slice-types';
+
+type NoteAnswerLostParams = {
+  readonly ownText: string;
+};
 
 export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
   return {
@@ -45,6 +50,8 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     resolveQuestionDelegate: resolveQuestionDelegate(set, get),
     takeAnswerBack: takeAnswerBack({ set, get }),
     takeQuestionBack: takeQuestionBack(set, get),
+    noteAnswerLost: ({ ownText }: NoteAnswerLostParams): void =>
+      answerNotAsked({ set, get, ownText }),
     holdAnswer: holdAnswer({ set, get }),
     undoHeldAnswer: undoHeldAnswer({ set, get }),
     sendHeldAnswer: sendHeldAnswer({ set, get }),

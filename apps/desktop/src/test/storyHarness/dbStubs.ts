@@ -6,6 +6,10 @@ import { countNotifications, getSetting, storyResolveQueries, storySpies } from 
 const { resetResolveQueryMocks: _resetResolveQueryMocks, ...storyResolveDbQueries } =
   storyResolveQueries;
 
+type TakeAnswersParams = {
+  readonly ids: ReadonlyArray<string>;
+};
+
 export const storyDbStubs = () => ({
   ...storyResolveDbQueries,
   listAutoTreesToRecover: vi.fn(async () => []),
@@ -195,6 +199,9 @@ export const storyDbStubs = () => ({
   listResolvedQuestionTextsForSession: vi.fn(async () => []),
   listOpenQuestionsForSession: vi.fn(async () => []),
   listOpenQuestionsForSessions: vi.fn(async () => []),
+  listUndeliveredAnswersForSessions: vi.fn(async () => []),
+  releaseClaimedAnswers: vi.fn(async () => undefined),
+  claimAnswersForDelivery: vi.fn(async ({ ids }: TakeAnswersParams) => ids),
   listSessionBranchMarks: vi.fn(async () => []),
   listDecidedNudgeEventsForSessions: vi.fn(async () => []),
   listWorkspaceTrace: storySpies.listWorkspaceTrace,

@@ -102,7 +102,7 @@ describe('loadWorkspaceFacts', () => {
       kindOverride: {},
     });
 
-    expect(selects).toHaveBeenCalledTimes(2);
+    expect(selects).toHaveBeenCalledTimes(3);
     expect(Object.keys(facts.sessionOpenQuestions ?? {})).toHaveLength(SESSION_COUNT);
     expect(facts.sessionOpenQuestions?.[sessionIdOf(7)]?.map((question) => question.text)).toEqual([
       'Should the retries back off?',
@@ -129,7 +129,7 @@ describe('loadWorkspaceFacts', () => {
 
     expect(facts.autoTreeViews).toEqual({ [sessionIdOf(3)]: [] });
     expect(facts.error).toBeNull();
-    expect(selects).toHaveBeenCalledTimes(3);
+    expect(selects).toHaveBeenCalledTimes(4);
   });
 
   it('reads full views only of the trees that move, and nothing more for 150 at rest', async () => {

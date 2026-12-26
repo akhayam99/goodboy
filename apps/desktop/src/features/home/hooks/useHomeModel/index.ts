@@ -19,6 +19,7 @@ import { restSentenceOf } from '../../model/restSentenceOf';
 import { sinceOf } from '../../model/sinceOf';
 import { openedDayOf } from '../../model/openedDayOf';
 import { homeDays } from '../../homeDays';
+import { homeNotes } from '../../homeNotes';
 import { TRANSCRIPT_LIMIT } from '../../model/transcriptLimit';
 import { traceOf } from '../../model/traceOf';
 import { waitingHeadlineOf } from '../../model/waitingHeadlineOf';
@@ -199,6 +200,10 @@ export const useHomeModel = ({ workspaceId }: Params) => {
         ? { status: 'reading' }
         : { status: 'known', value: doneCountsOf({ rows: trace }) },
     since: since.words,
+    notes: homeNotes.countsOf({
+      entries: reminders.filter((entry) => entry.workspaceId === workspaceId),
+      now,
+    }),
     day: !hasSessions
       ? { status: 'known', value: null }
       : isDayReading

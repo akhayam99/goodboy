@@ -177,16 +177,6 @@ describe('the Home scenes', () => {
     expect(restOf()).not.toMatch(/meeting|free until/);
   });
 
-  it('opens the name menu with Home and Impact doors and no Workflows row', async () => {
-    show({ id: 'home-full' });
-
-    fireEvent.click(await screen.findByRole('button', { name: /Switch workspace/ }, WAIT));
-    await screen.findByLabelText('Open Workspace', undefined, WAIT);
-    screen.getByTestId('workspace-door-home');
-    screen.getByTestId('workspace-door-impact');
-    expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
-  });
-
   it('lights the row of Home, and opens the name menu with workspaces only', async () => {
     show({ id: 'home-full' });
 

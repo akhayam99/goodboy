@@ -13,6 +13,7 @@ type Props = {
   readonly onDoor: (params: DoorParams) => void;
   readonly isJoining?: boolean;
   readonly onJoin?: () => void;
+  readonly onNotes?: () => void;
 };
 
 const NO_DOORS: ReadonlyArray<HomeDoor> = [];
@@ -25,6 +26,7 @@ export const BriefSentence = ({
   onDoor,
   isJoining = false,
   onJoin = () => undefined,
+  onNotes = () => undefined,
 }: Props) =>
   parts.map((part, index) => {
     const key = `${index}:${part.kind}`;
@@ -38,6 +40,13 @@ export const BriefSentence = ({
     if (part.kind === 'join') {
       return (
         <SentenceWord key={key} isBusy={isJoining} onPress={onJoin}>
+          {part.text}
+        </SentenceWord>
+      );
+    }
+    if (part.kind === 'notes') {
+      return (
+        <SentenceWord key={key} tone={part.tone} onPress={onNotes}>
           {part.text}
         </SentenceWord>
       );

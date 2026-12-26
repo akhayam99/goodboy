@@ -50,8 +50,13 @@ export type RemoveNotificationIdsParams = {
   readonly ids: ReadonlySet<string>;
 };
 
+export type RemoveToastParams = {
+  readonly dedupeKey: string;
+};
+
 export type ToastContextValue = {
   showToast: ShowToast;
+  removeToast: (params: RemoveToastParams) => void;
   previewNotification: (params: PreviewNotificationParams) => void;
   removeNotificationIds: (params: RemoveNotificationIdsParams) => void;
   showCalendarNotice: (params: ShowCalendarNoticeParams) => void;

@@ -3,6 +3,7 @@ import { markOpenQuestionAnswered } from '@goodboy/db';
 import { removeQuestionsFromSlot } from '@goodboy/core/context';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { announceSessionFact } from '../../../shared/lib/dataChanged/announceSessionFact';
+import { CHECK_STATE } from '../notifications/errorRecovery';
 import { QuestionNotAskedError } from './questionNotAskedError';
 import type { GetFn } from './types';
 
@@ -22,11 +23,35 @@ type IndexParams = {
   readonly index: number;
 };
 
-export const persistOpenQuestionAnswers = async ({
+const clearFromSlot = async ({
   get,
   sessionId,
   pairs,
 }: PersistOpenQuestionAnswersParams): Promise<void> => {
+  try {
+    const isSlotChanged = await removeQuestionsFromSlot(
+      tauriDatabase,
+      sessionId,
+      pairs.map((pair) => pair.text),
+    );
+    if (isSlotChanged) {
+      await get().loadSessionSlots(sessionId);
+    }
+  } catch (error) {
+    void get().reportError({
+      recovery: CHECK_STATE,
+      title: "Couldn't take the answered question off the context",
+      error,
+      sessionId,
+    });
+  }
+};
+
+export const persistOpenQuestionAnswers = async ({
+  get,
+  sessionId,
+  pairs,
+}: PersistOpenQuestionAnswersParams): Promise<ReadonlyArray<OpenQuestionAnswerPair>> => {
   const outcomes = await Promise.allSettled(
     pairs.map((pair) => markOpenQuestionAnswered(tauriDatabase, pair.id, pair.answer)),
   );
@@ -37,16 +62,9 @@ export const persistOpenQuestionAnswers = async ({
   const answered = pairs.filter((_, index) => wasAsked({ index }));
   if (answered.length > 0) {
     announceSessionFact({ kind: 'open-question', sessionId });
-    const isSlotChanged = await removeQuestionsFromSlot(
-      tauriDatabase,
-      sessionId,
-      answered.map((pair) => pair.text),
-    );
     await get().loadSessionOpenQuestions(sessionId);
     await get().loadSessionAnsweredQuestions(sessionId);
-    if (isSlotChanged) {
-      await get().loadSessionSlots(sessionId);
-    }
+    await clearFromSlot({ get, sessionId, pairs: answered });
   }
   const failure = outcomes.find(
     (outcome): outcome is PromiseRejectedResult => outcome.status === 'rejected',
@@ -58,4 +76,5 @@ export const persistOpenQuestionAnswers = async ({
     await get().loadSessionOpenQuestions(sessionId);
     throw new QuestionNotAskedError();
   }
+  return answered;
 };

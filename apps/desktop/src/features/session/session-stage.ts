@@ -148,6 +148,7 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
 type AttentionCounts = Pick<
   SessionStageInfo,
   | 'openQuestionCount'
+  | 'unsentAnswerCount'
   | 'fixNeedsYouCount'
   | 'fixCouldntFixCount'
   | 'pushFailedCount'
@@ -176,7 +177,11 @@ const fixCountsOf = ({
 
 export const attentionWordsOf = ({ reason, counts = {} }: WordsParams): string => {
   if (reason === 'open-question') {
-    const count = countOf({ count: counts.openQuestionCount });
+    const unsent = counts.unsentAnswerCount ?? 0;
+    if (unsent > 0 && unsent >= (counts.openQuestionCount ?? 0)) {
+      return "Your answer isn't sent yet";
+    }
+    const count = countOf({ count: (counts.openQuestionCount ?? 1) - unsent });
     return count === 1 ? '1 question for you' : `${count} questions for you`;
   }
   if (reason === 'fix-needs-you') {

@@ -429,7 +429,7 @@ CREATE TABLE "open_questions" (
   select_mode TEXT CHECK (select_mode IS NULL OR select_mode IN ('one', 'many')), is_blocking INTEGER NOT NULL DEFAULT 0
   CHECK (is_blocking IN (0, 1)), answer_source TEXT
   CHECK (answer_source IS NULL OR answer_source IN ('user', 'agent')), answered_by_agent_id TEXT
-  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER,
+  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER, answer_claimed_at INTEGER, answer_claimed_by TEXT,
   FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
   FOREIGN KEY (created_by_agent_id) REFERENCES agents(id) ON DELETE SET NULL,
   FOREIGN KEY (workflow_run_id) REFERENCES session_workflows(workflow_run_id) ON DELETE SET NULL

@@ -250,6 +250,7 @@ export const NON_SESSION_STATE_KEYS = [
   'workspaceDetailError',
   'unplacedSessions',
   'heldAnswers',
+  'hiddenUndoIds',
   'failedAnswers',
   'undoneAnswer',
   'windowPresence',

@@ -4,6 +4,7 @@ import {
   clearPendingOpenQuestionDelivery,
   failPendingOpenQuestionDelivery,
 } from './pendingOpenQuestionDelivery';
+import { answersInFlight } from './answersInFlight';
 import { sendAnswersToSettledAgents } from './sendAnswersToSettledAgents';
 import type { GetFn, SetFn } from './types';
 
@@ -20,7 +21,11 @@ type FactoryParams = {
 export const retryOpenQuestionDelivery = ({ set, get }: FactoryParams) => {
   return async ({ sessionId, attemptId }: RetryParams): Promise<void> => {
     const pending = get().pendingOpenQuestionDeliveries[sessionId];
-    if (pending === undefined || pending.attemptId !== attemptId) {
+    if (
+      pending === undefined ||
+      pending.attemptId !== attemptId ||
+      answersInFlight.has({ sessionId })
+    ) {
       return;
     }
     try {
@@ -28,6 +33,7 @@ export const retryOpenQuestionDelivery = ({ set, get }: FactoryParams) => {
         get,
         sessionId,
         askingAgentIds: new Set(pending.askingAgentIds),
+        canTakeOver: true,
       });
       clearPendingOpenQuestionDelivery({ set, sessionId, attemptId });
     } catch (cause) {

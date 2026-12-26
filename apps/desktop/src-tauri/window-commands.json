@@ -5,6 +5,7 @@
     "app_platform",
     "app_quit_claim",
     "app_quit_confirm",
+    "app_quit_held",
     "app_quit_stopped",
     "artifact_mirror_locate",
     "artifact_mirror_measure",

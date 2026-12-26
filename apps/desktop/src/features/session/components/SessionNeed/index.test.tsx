@@ -72,6 +72,12 @@ const show = ({ reason }: ShowParams) =>
     </ToastProvider>,
   );
 
+const untilArmed = (): Promise<void> =>
+  waitFor(
+    () => expect(document.querySelector('[data-session-need][data-armed]')).not.toBeNull(),
+    WAIT,
+  );
+
 beforeAll(async () => {
   store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -100,10 +106,12 @@ describe('SessionNeed', () => {
     });
     show({ reason: 'needs-approval' });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Allow and continue' }, WAIT));
+    await screen.findByRole('button', { name: /^Allow/ }, WAIT);
+    await untilArmed();
+    fireEvent.click(await screen.findByRole('button', { name: /^Allow/ }, WAIT));
 
     await waitFor(() => expect(allowAndContinue).toHaveBeenCalledTimes(1), WAIT);
-    await screen.findByRole('button', { name: 'Allow and continue' }, WAIT);
+    await screen.findByRole('button', { name: /^Allow/ }, WAIT);
     expect(store.getState().currentSessionId).toBeNull();
   });
 
@@ -140,6 +148,8 @@ describe('SessionNeed', () => {
     });
     show({ reason: 'browser-ask' });
 
+    await screen.findByRole('button', { name: 'Open the tab' }, WAIT);
+    await untilArmed();
     fireEvent.click(await screen.findByRole('button', { name: 'Open the tab' }, WAIT));
 
     expect(store.getState().browserActiveTab[session.id]).toBe('invoices');
@@ -148,6 +158,8 @@ describe('SessionNeed', () => {
   it('keeps a door to the session when the reason has no card of its own', async () => {
     show({ reason: 'unread-reply' });
 
+    await screen.findByRole('button', { name: 'Open the session' }, WAIT);
+    await untilArmed();
     fireEvent.click(await screen.findByRole('button', { name: 'Open the session' }, WAIT));
     screen.getByText('Weekly dependency sweep');
 

@@ -146,7 +146,11 @@ const mount = () =>
 
 const sentence = (): string => screen.getByRole('heading', { level: 1 }).textContent ?? '';
 
-const openCard = (name: string) => screen.findByRole('group', { name }, WAIT);
+const openCard = async (name: string): Promise<HTMLElement> => {
+  const card = await screen.findByRole('group', { name }, WAIT);
+  await waitFor(() => expect(card.hasAttribute('data-armed')).toBe(true), WAIT);
+  return card;
+};
 
 const nextRequest = (): HTMLElement => screen.getByRole('button', { name: 'Next request' });
 
@@ -466,8 +470,24 @@ describe('HomePage', () => {
     within(card).getByText(ROUND);
     expect(within(card).queryByRole('button', { name: 'Only the total' })).toBeNull();
     expect(sentence()).toBe('Home. One thing waits for you.');
+    await waitFor(() => expect(card.hasAttribute('data-armed')).toBe(true), WAIT);
     fireEvent.click(within(card).getByRole('button', { name: 'Next one' }));
     await openCard(KEEP);
+  });
+
+  it('keeps the room of the open list when a request arrives, so the card stays put', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(72);
+    seed();
+    mount();
+    await openCard(ROUND);
+    fireEvent.click(door('wait for you'));
+    const list = document.querySelector<HTMLElement>('[data-home-list="waiting"]');
+    expect(list?.style.height).toBe('72px');
+
+    act(() => ask({ session: late, text: 'Release them all?', createdAt: '2026-10-04' }));
+
+    expect(waitingRows()).toHaveLength(3);
+    expect(list?.style.height).toBe('72px');
   });
 
   it('brings a request back in its place, in words and with the text, when the send fails', async () => {

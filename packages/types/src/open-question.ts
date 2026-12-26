@@ -32,5 +32,6 @@ export type OpenQuestion = Readonly<{
   createdAt: IsoDateTime;
   answeredAt?: IsoDateTime;
   answerDeliveredAt?: IsoDateTime;
+  answerClaim?: Readonly<{ atMs: number; by: string }>;
   dismissedAt?: IsoDateTime;
 }>;

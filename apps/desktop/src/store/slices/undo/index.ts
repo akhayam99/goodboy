@@ -1,5 +1,6 @@
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { ShowToast, ShowToastParams } from '../../../shared/components/Toast/toastContext';
+import type { ToastAction } from '../../../shared/components/Toast/types';
 import type { SliceDeps } from '../../slice-types';
 import type { UndoOperation } from './state';
 
@@ -9,6 +10,7 @@ type UndoableParams = {
   readonly title?: string;
   readonly undo: UndoOperation['undo'];
   readonly conflictMessage?: string;
+  readonly conflictAction?: ToastAction;
   readonly actionHint?: string;
   readonly actionLabel?: string;
   readonly doneMessage?: string;
@@ -21,6 +23,10 @@ type UndoableParams = {
 type UndoParams = {
   readonly id?: string;
   readonly shouldAnnounce?: boolean;
+};
+
+type HideParams = {
+  readonly id: string;
 };
 
 type ClearParams = {
@@ -44,6 +50,7 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
       title,
       undo,
       conflictMessage,
+      conflictAction,
       actionHint,
       actionLabel = 'Undo',
       doneMessage,
@@ -60,6 +67,7 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
             undo,
             conflictMessage:
               conflictMessage ?? 'Nothing changed. This operation can no longer be undone.',
+            ...(conflictAction === undefined ? {} : { conflictAction }),
             ...(doneMessage === undefined ? {} : { doneMessage }),
             ...(isCurrent === undefined ? {} : { isCurrent }),
           },
@@ -121,7 +129,15 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
         }));
         if (result === false || result === 0) {
           if (shouldAnnounce) {
-            announce({ toast: { kind: 'info', message: operation.conflictMessage } });
+            announce({
+              toast: {
+                kind: 'info',
+                message: operation.conflictMessage,
+                ...(operation.conflictAction !== undefined && {
+                  action: operation.conflictAction,
+                }),
+              },
+            });
           }
           return false;
         }
@@ -140,6 +156,13 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
         set({ pendingUndoId: null });
       }
     },
+    hideUndoToast: ({ id }: HideParams): void => {
+      set((state) => ({
+        undoNotices: state.undoNotices.filter((notice) => notice.toast.dedupeKey !== id),
+        hiddenUndoIds: [...state.hiddenUndoIds, id],
+      }));
+    },
+    clearHiddenUndos: (): void => set({ hiddenUndoIds: [] }),
     clearUndoNotices: ({ ids }: ClearParams): void => {
       set((state) => ({
         undoNotices: state.undoNotices.filter((notice) => !ids.includes(notice.id)),

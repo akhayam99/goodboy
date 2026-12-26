@@ -58,6 +58,7 @@ export type SessionStageInfo = Readonly<{
   runningCount?: number;
   otherReasons?: ReadonlyArray<SessionAttentionReason>;
   openQuestionCount?: number;
+  unsentAnswerCount?: number;
   fixNeedsYouCount?: number;
   fixCouldntFixCount?: number;
   pushFailedCount?: number;

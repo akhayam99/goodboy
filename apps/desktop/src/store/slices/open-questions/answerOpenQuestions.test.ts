@@ -57,6 +57,10 @@ vi.mock('@goodboy/db', async () =>
     markOpenQuestionAnswered,
     markOpenQuestionAnswersDelivered,
     markOpenQuestionDismissed,
+    claimAnswersForDelivery: vi.fn(async ({ ids }: { ids: ReadonlyArray<string> }) =>
+      ids.filter((id) => rows.some((row) => row.id === id && row.answerDeliveredAt === undefined)),
+    ),
+    releaseClaimedAnswers: vi.fn(async () => undefined),
   }),
 );
 vi.mock('@goodboy/core/context', () => ({
@@ -97,6 +101,8 @@ const deps = {
   sessionOpenQuestions: {} as Record<string, ReadonlyArray<OpenQuestion>>,
   sessionAnsweredQuestions: {} as Record<string, ReadonlyArray<OpenQuestion>>,
   pendingOpenQuestionDeliveries: emptyPending(),
+  sessionQuestionsLoadError: {},
+  reportError: vi.fn(async () => undefined),
   loadSessionOpenQuestions: vi.fn(async () => {
     deps.sessionOpenQuestions = {
       [sessionId]: rows.filter((r) => r.status === 'open').map(toQuestion),

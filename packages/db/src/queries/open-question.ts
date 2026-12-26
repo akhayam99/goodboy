@@ -33,6 +33,8 @@ type OpenQuestionRow = {
   created_at: number;
   answered_at: number | null;
   answer_delivered_at: number | null;
+  answer_claimed_at: number | null;
+  answer_claimed_by: string | null;
   dismissed_at: number | null;
 };
 
@@ -74,6 +76,10 @@ const toOpenQuestion = (row: OpenQuestionRow): OpenQuestion => {
     answerDeliveredAt: row.answer_delivered_at
       ? (new Date(row.answer_delivered_at).toISOString() as IsoDateTime)
       : undefined,
+    ...(row.answer_claimed_at !== null &&
+      row.answer_claimed_by !== null && {
+        answerClaim: { atMs: row.answer_claimed_at, by: row.answer_claimed_by },
+      }),
     dismissedAt: row.dismissed_at
       ? (new Date(row.dismissed_at).toISOString() as IsoDateTime)
       : undefined,
@@ -253,6 +259,83 @@ export const markOpenQuestionAnswersDelivered = async ({
   );
 };
 
+type ClaimAnswersParams = {
+  readonly db: Database;
+  readonly ids: ReadonlyArray<OpenQuestionId>;
+  readonly by: string;
+  readonly now: number;
+  readonly staleBefore: number;
+};
+
+export const claimAnswersForDelivery = async ({
+  db,
+  ids,
+  by,
+  now,
+  staleBefore,
+}: ClaimAnswersParams): Promise<ReadonlyArray<OpenQuestionId>> => {
+  const claimed: OpenQuestionId[] = [];
+  for (const id of ids) {
+    const { rowsAffected } = await db.execute(
+      `UPDATE open_questions SET answer_claimed_at = ?, answer_claimed_by = ?
+       WHERE id = ? AND status = 'answered' AND answer_delivered_at IS NULL
+         AND (answer_claimed_at IS NULL OR answer_claimed_at < ?)`,
+      [now, by, id, staleBefore],
+    );
+    if (rowsAffected > 0) {
+      claimed.push(id);
+    }
+  }
+  return claimed;
+};
+
+type ReleaseAnswersParams = Pick<ClaimAnswersParams, 'db' | 'ids' | 'by'> & {
+  readonly claimedAt: number;
+};
+
+export const releaseClaimedAnswers = async ({
+  db,
+  ids,
+  by,
+  claimedAt,
+}: ReleaseAnswersParams): Promise<void> => {
+  await db.execute(
+    `UPDATE open_questions SET answer_claimed_at = NULL, answer_claimed_by = NULL
+     WHERE id IN (${ids.map(() => '?').join(', ')})
+       AND answer_delivered_at IS NULL AND answer_claimed_at = ? AND answer_claimed_by = ?`,
+    [...ids, claimedAt, by],
+  );
+};
+
+type UndeliveredParams = {
+  readonly db: Database;
+  readonly sessionIds: ReadonlyArray<SessionId>;
+};
+
+export const listUndeliveredAnswersForSessions = async ({
+  db,
+  sessionIds,
+}: UndeliveredParams): Promise<ReadonlyArray<OpenQuestion>> => {
+  if (sessionIds.length === 0) {
+    return [];
+  }
+  const rows = await db.select<OpenQuestionRow>(
+    `SELECT q.* FROM open_questions q
+     JOIN live_agents a ON a.id = q.created_by_agent_id
+     WHERE q.session_id IN (${sessionIds.map(() => '?').join(', ')})
+       AND q.status = 'answered' AND q.user_answer IS NOT NULL
+       AND q.answer_delivered_at IS NULL
+       AND COALESCE(a.last_finished_at, 0) < q.answered_at
+       AND NOT EXISTS (
+         SELECT 1 FROM open_questions o
+         WHERE o.created_by_agent_id = q.created_by_agent_id AND o.status = 'open'
+       )
+     ORDER BY q.answered_at ASC`,
+    sessionIds,
+  );
+  return rows.map(toOpenQuestion);
+};
+
 export const markOpenQuestionDismissed = async (
   db: Database,
   id: OpenQuestionId,
@@ -325,7 +408,8 @@ export const reopenUndeliveredAnswer = async ({
     `UPDATE open_questions
      SET status = 'open', user_answer = NULL, answered_at = NULL, answer_source = NULL,
          answered_by_agent_id = NULL
-     WHERE id = ? AND status = 'answered' AND answer_delivered_at IS NULL`,
+     WHERE id = ? AND status = 'answered' AND answer_delivered_at IS NULL
+       AND answer_claimed_at IS NULL`,
     [id],
   );
   return rowsAffected > 0;

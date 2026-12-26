@@ -21,6 +21,7 @@ const setup = ({ writeText }: { readonly writeText: (text: string) => Promise<vo
       value={{
         showToast,
         previewNotification: vi.fn(),
+        removeToast: vi.fn(),
         removeNotificationIds: vi.fn(),
         showCalendarNotice: vi.fn(),
         removeCalendarNotice: vi.fn(),

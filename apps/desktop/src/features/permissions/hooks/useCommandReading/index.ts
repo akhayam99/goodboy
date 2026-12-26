@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useSettledKey } from '../../../../shared/hooks/useSettledKey';
 import type { DrawnLine } from '../../commandText/commandLine';
 import { drawnChangesOf } from '../../commandText/drawnChangesOf';
 import { drawnLinesOf } from '../../commandText/drawnLinesOf';
@@ -17,8 +18,6 @@ const FIRST = 5;
 const LAST = 4;
 
 const COLUMNS_BEFORE_MEASURE = 80;
-
-const SETTLE_MS = 400;
 
 type ColumnsParams = {
   readonly columns: number;
@@ -109,7 +108,6 @@ export const useCommandReading = ({
   const [shownKey, setShownKey] = useState<string | null>(null);
   const [endKey, setEndKey] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(false);
-  const [settledKey, setSettledKey] = useState<string | null>(null);
   const key = `${id}\n${runNote ?? ''}\n${isOutsideSandbox}\n${text ?? ''}`;
   const lines = useMemo(() => {
     if (edit !== null) {
@@ -141,14 +139,7 @@ export const useCommandReading = ({
   const isEndUnread = isScrolling && endKey !== key;
   const isWhole = !shouldReadAll || (!isHidden && !isEndUnread);
   const drawnKey = isInView && isWhole ? key : null;
-  useEffect(() => {
-    if (drawnKey === null) {
-      setSettledKey(null);
-      return;
-    }
-    const timer = setTimeout(() => setSettledKey(drawnKey), SETTLE_MS);
-    return () => clearTimeout(timer);
-  }, [drawnKey]);
+  const isSettled = useSettledKey({ key: drawnKey });
   const setInView = useCallback(
     ({ isInView: isNowInView }: InViewParams): void => setIsInView(isNowInView),
     [],
@@ -169,7 +160,7 @@ export const useCommandReading = ({
     isScrolling,
     isWhole,
     isAllRead: !isHidden && !isEndUnread && isInView,
-    isSettling: drawnKey === null || settledKey !== drawnKey,
+    isSettling: !isSettled,
     isKeyAllowed: !isLong && !hasUnseen && !isOutsideSandbox,
     isRevealed,
     hasUnseen,

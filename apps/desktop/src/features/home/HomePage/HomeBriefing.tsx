@@ -12,6 +12,7 @@ import { Behind } from '../Behind';
 import { BriefSentence } from '../BriefSentence';
 import { HomeSkeleton } from '../HomeSkeleton';
 import { HomeStart } from '../HomeStart';
+import { homeNotes } from '../homeNotes';
 import { useHomeModel } from '../hooks/useHomeModel';
 import { useJoinMeeting } from '../hooks/useJoinMeeting';
 import { useRequestPager } from '../hooks/useRequestPager';
@@ -188,6 +189,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                         }
                       }}
                       isJoining={now?.kind === 'meeting' && isJoining({ meeting: now.meeting })}
+                      onNotes={homeNotes.open}
                       onJoin={() => {
                         if (now?.kind === 'meeting') {
                           join({ meeting: now.meeting });

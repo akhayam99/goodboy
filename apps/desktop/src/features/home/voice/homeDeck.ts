@@ -8,7 +8,7 @@ type StepParams = {
 
 export type HomeCard = Readonly<{
   sessionId: SessionId;
-  kind: 'question' | 'permission' | 'move' | 'lead' | 'browser' | 'none';
+  kind: 'question' | 'permission' | 'move' | 'lead' | 'browser' | 'unsent' | 'none';
   headline: string;
   question: OpenQuestion | null;
   inViewSinceMs: () => number | null;

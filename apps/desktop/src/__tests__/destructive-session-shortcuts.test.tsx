@@ -28,6 +28,8 @@ const { state } = vi.hoisted(() => {
       sessionBranches: {} as Record<string, string>,
       openWorkspace: vi.fn(),
       currentWorkspaceId: 'workspace-1' as string | null,
+      windowPresence: {},
+      heldAnswers: [],
       currentSessionId: 'session-1' as string | null,
       activeLens: {} as Record<string, string | null>,
       selectedAgentId: {} as Record<string, string | null>,

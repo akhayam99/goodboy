@@ -25,6 +25,7 @@ export const firstNeedOf = ({ items, stagedIds, reason, isRead }: Params): Needs
   });
   const fit =
     open.find((item) => item.kind === KIND_OF[reason]) ??
+    (reason === 'open-question' ? open.find((item) => item.kind === 'unsent') : undefined) ??
     open.find((item) => item.kind === 'move' && item.card === move);
   return fit ?? (isRead ? (open[0] ?? null) : null);
 };

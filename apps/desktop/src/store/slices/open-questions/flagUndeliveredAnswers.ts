@@ -3,12 +3,11 @@ import type { SliceDeps } from '../../slice-types';
 import { answersInFlight } from './answersInFlight';
 import { recordPendingOpenQuestionDelivery } from './pendingOpenQuestionDelivery';
 import type { AskingAgentId } from './sendAnswersToSettledAgents';
+import { unsentAnswersOf } from './unsentAnswersOf';
 
 type Params = Readonly<{
   sessionId: SessionId;
 }>;
-
-const NOT_DELIVERED_ON_LOAD = 'These answers were saved but never reached the agent.';
 
 export const flagUndeliveredAnswers = ({ set, get }: SliceDeps) => {
   return ({ sessionId }: Params): void => {
@@ -35,24 +34,9 @@ export const flagUndeliveredAnswers = ({ set, get }: SliceDeps) => {
         liveAgents.has(question.createdByAgentId) &&
         !waitingAgents.has(question.createdByAgentId),
     );
-    if (undelivered.length === 0) {
-      return;
+    const pending = unsentAnswersOf({ sessionId, undelivered, state, now: Date.now() });
+    if (pending !== null) {
+      recordPendingOpenQuestionDelivery({ set, sessionId, pending });
     }
-    recordPendingOpenQuestionDelivery({
-      set,
-      sessionId,
-      pending: {
-        attemptId: `load:${sessionId}`,
-        pairs: undelivered.map((question) => ({
-          id: question.id,
-          text: question.text,
-          answer: question.userAnswer ?? '',
-        })),
-        askingAgentIds: [
-          ...new Set(undelivered.map((question) => question.createdByAgentId ?? null)),
-        ],
-        error: NOT_DELIVERED_ON_LOAD,
-      },
-    });
   };
 };

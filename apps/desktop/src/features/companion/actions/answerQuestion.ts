@@ -4,6 +4,7 @@ import { doneResult, failedResult, refusedResult } from './handlerResults';
 import { questionVersionOf } from './versions';
 import { sessionIdOf } from './ids';
 import type { SessionId } from '@goodboy/types';
+import { QuestionNotAskedError } from '../../../store/slices/open-questions/questionNotAskedError';
 import type { AppStore } from '../../../store/store';
 
 type RedeliverParams = {
@@ -68,6 +69,9 @@ export const answerQuestion = async ({
       open.createdByAgentId ?? null,
     );
   } catch (error) {
+    if (error instanceof QuestionNotAskedError) {
+      return refusedResult({ code: 'already-decided', message: 'Another answer came first.' });
+    }
     console.error('[bridge] answerQuestion failed', error);
     return failedResult({ error: "Couldn't send your answer." });
   }

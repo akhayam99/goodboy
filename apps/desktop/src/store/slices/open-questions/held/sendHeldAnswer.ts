@@ -11,7 +11,10 @@ import { answerNotAsked } from './answerNotAsked';
 import type { HeldAnswer } from './heldAnswer';
 import { claimHeldAnswer } from './claimHeldAnswer';
 import { removeHeldAnswer } from './removeHeldAnswer';
+import { releaseFromCount } from './releaseFromCount';
 import { sentAnswers } from './sentAnswers';
+import { undoIdOf } from './undoIdOf';
+import { writtenAnswers } from './writtenAnswers';
 
 export type SendHeldAnswerParams = {
   readonly questionId: OpenQuestionId;
@@ -23,11 +26,20 @@ type EntryParams = {
 
 const saving = new Map<OpenQuestionId, Promise<void>>();
 
+const underway = new Set<OpenQuestionId>();
+
+export const underwayAnswers = (): ReadonlySet<OpenQuestionId> => underway;
+
 export const savingAnswers = (): ReadonlyArray<Promise<void>> => [...saving.values()];
 
 export const sendHeldAnswer = ({ set, get }: SliceDeps) => {
   const deliver = async ({ entry }: EntryParams): Promise<void> => {
     const { questionId, sessionId, askerId, questionText, answer, ownText } = entry;
+    if (!get().sessions.some((session) => session.id === sessionId)) {
+      removeHeldAnswer({ set, questionId });
+      return;
+    }
+    underway.add(questionId);
     let markSaved = (): void => undefined;
     saving.set(
       questionId,
@@ -38,7 +50,7 @@ export const sendHeldAnswer = ({ set, get }: SliceDeps) => {
     const onSaved = (): void => {
       sentAnswers.add({ entry });
       answerDraft.settle({ questionId });
-      removeHeldAnswer({ set, questionId });
+      releaseFromCount({ set, questionId });
       markSaved();
     };
     try {
@@ -52,8 +64,10 @@ export const sendHeldAnswer = ({ set, get }: SliceDeps) => {
         askerId,
         onSaved,
       );
+      writtenAnswers.drop({ questionId });
     } catch (cause) {
       if (cause instanceof OpenQuestionDeliveryError) {
+        writtenAnswers.drop({ questionId });
         void get().emitNotification({
           kind: 'error',
           severity: 'warning',
@@ -83,11 +97,13 @@ export const sendHeldAnswer = ({ set, get }: SliceDeps) => {
     } finally {
       markSaved();
       saving.delete(questionId);
+      underway.delete(questionId);
     }
   };
   return async ({ questionId }: SendHeldAnswerParams): Promise<void> => {
     const entry = claimHeldAnswer({ set, get, questionId });
     if (entry !== null) {
+      get().hideUndoToast({ id: undoIdOf({ entry }) });
       await deliver({ entry });
     }
   };

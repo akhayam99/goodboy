@@ -14,7 +14,9 @@ import {
   markOpenQuestionAnswered,
   markOpenQuestionAnswersDelivered,
   markOpenQuestionsResolvedByText,
+  releaseClaimedAnswers,
   reopenUndeliveredAnswer,
+  claimAnswersForDelivery,
 } from './open-question';
 
 const workspaceId = 'w1' as WorkspaceId;
@@ -151,6 +153,28 @@ describe('open_questions queries', () => {
 
     const [answered] = await listOpenQuestionsForSession(db, sessionId, 'answered');
     expect(answered?.userAnswer).toBe('the first window');
+  });
+
+  it('lets one sender claim an answer, and closes the way back from then on', async () => {
+    const db = await seed();
+    const id = brandId<OpenQuestionId>({ value: 'oq_claimed' });
+    await insertOpenQuestion(db, { id, sessionId, text: 'claim me', suggestedAnswers: [] });
+    await markOpenQuestionAnswered(db, id, 'yes');
+    const claim = (by: string, now: number, staleBefore: number) =>
+      claimAnswersForDelivery({ db, ids: [id], by, now, staleBefore });
+
+    expect(await claim('main:a', 1_000, 0)).toEqual([id]);
+    expect(await claim('win-1:b', 2_000, 500)).toEqual([]);
+    expect(await reopenUndeliveredAnswer({ db, id })).toBe(false);
+    const [claimed] = await listOpenQuestionsForSession(db, sessionId, 'answered');
+    expect(claimed?.answerDeliveredAt).toBeUndefined();
+    expect(claimed?.answerClaim).toEqual({ atMs: 1_000, by: 'main:a' });
+
+    expect(await claim('win-1:b', 3_000, 1_500)).toEqual([id]);
+    await releaseClaimedAnswers({ db, ids: [id], by: 'main:a', claimedAt: 1_000 });
+    expect(await claim('main:a', 4_000, 0)).toEqual([]);
+    await releaseClaimedAnswers({ db, ids: [id], by: 'win-1:b', claimedAt: 3_000 });
+    expect(await reopenUndeliveredAnswer({ db, id })).toBe(true);
   });
 
   it('stores agent answer provenance with the agent id', async () => {

@@ -7834,6 +7834,124 @@
       ]
     },
     {
+      "id": "gen-ask.happened-it",
+      "lang": "it",
+      "on": "board",
+      "said": "che è successo mentre non c'ero",
+      "plan": [
+        {
+          "cmd": "ask.happened"
+        }
+      ]
+    },
+    {
+      "id": "gen-ask.happened-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what did I miss since yesterday",
+      "plan": [
+        {
+          "cmd": "ask.happened"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.next-it",
+      "lang": "it",
+      "on": "home",
+      "said": "mostrami la richiesta dopo",
+      "plan": [
+        {
+          "cmd": "home.next"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.next-en",
+      "lang": "en",
+      "on": "home",
+      "said": "go to the request after this",
+      "plan": [
+        {
+          "cmd": "home.next"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.previous-it",
+      "lang": "it",
+      "on": "home",
+      "said": "torna alla richiesta di prima",
+      "plan": [
+        {
+          "cmd": "home.previous"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.previous-en",
+      "lang": "en",
+      "on": "home",
+      "said": "go back to the request before",
+      "plan": [
+        {
+          "cmd": "home.previous"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.read-it",
+      "lang": "it",
+      "on": "home",
+      "said": "leggimi cosa mi chiede",
+      "plan": [
+        {
+          "cmd": "home.read"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.read-en",
+      "lang": "en",
+      "on": "home",
+      "said": "read out what it asks me",
+      "plan": [
+        {
+          "cmd": "home.read"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.answer-it",
+      "lang": "it",
+      "on": "home",
+      "said": "rispondi con la seconda opzione",
+      "plan": [
+        {
+          "cmd": "home.answer",
+          "args": {
+            "number": 2
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "gen-home.answer-en",
+      "lang": "en",
+      "on": "home",
+      "said": "answer it with option one",
+      "plan": [
+        {
+          "cmd": "home.answer",
+          "args": {
+            "number": 1
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
       "id": "gen-ask.today-en",
       "lang": "en",
       "on": "board",

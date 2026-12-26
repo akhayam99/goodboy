@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Button, SkeletonRow } from '@goodboy/ui';
 import type { Session, SessionAttentionReason } from '@goodboy/types';
-import { PlainQuestion, useStagedQuestionIds } from '../../../context/questionCardSurfaces';
+import { useStagedQuestionIds } from '../../../context/questionCardSurfaces';
 import { useAppStore } from '../../../../store';
 import type { DecisionList } from '../../../decisions/decisionListContext';
 import {
@@ -9,16 +9,14 @@ import {
   useDecisionDesk,
   useDecisionOffscreen,
 } from '../../../decisions/decisionSurfaces';
+import { usePressGuard } from '../../hooks/usePressGuard';
 import { useSessionEntryReads } from '../../hooks/useSessionEntryReads';
-import { MoveCard } from '../MoveCard';
 import { NeedsYouTile } from '../MoveCard/NeedsYouTile';
-import { NeedsYouBrowserAsk } from '../SessionOverviewPane/NeedsYouBrowserAsk';
-import { NeedsYouLead } from '../SessionOverviewPane/NeedsYouLead';
 import type { NeedsYouItem } from '../SessionOverviewPane/needsYouItemsOf';
-import { NeedsYouPermission } from '../SessionOverviewPane/NeedsYouPermission';
 import { useOverviewModel } from '../SessionOverviewPane/useOverviewModel';
 import { firstNeedOf } from './firstNeedOf';
 import { heldNeedOf } from './heldNeedOf';
+import { NeedNode } from './NeedNode';
 import { needsOfReason } from './needsOfReason';
 import type { ShownNeed } from './shownNeed';
 import { undoneNeedOf } from './undoneNeedOf';
@@ -34,10 +32,6 @@ type Props = {
   readonly onOpen: () => void;
   readonly onLeave: () => void;
   readonly onShown: (params: ShownNeed) => () => void;
-};
-
-type NodeParams = {
-  readonly item: NeedsYouItem;
 };
 
 const SCROLLER = '[data-scroll-viewport]';
@@ -107,6 +101,7 @@ export const SessionNeed = ({
   const { item, state } = need;
   const itemId = item?.id ?? null;
   const isSent = state === 'sent';
+  const guard = usePressGuard({ shownKey: itemId === null ? state : `${itemId}:${state}` });
   const leaveRef = useRef(onLeave);
   leaveRef.current = onLeave;
   useEffect(() => {
@@ -139,51 +134,6 @@ export const SessionNeed = ({
   );
   const list = useMemo((): DecisionList => ({ openId: null, count: 1, choose: stayOpen }), []);
 
-  const nodeOf = ({ item: shown }: NodeParams) => {
-    switch (shown.kind) {
-      case 'question':
-        return (
-          <PlainQuestion
-            sessionId={sessionId}
-            question={shown.question}
-            isGone={state === 'gone'}
-            onSent={() => setActedId(shown.id)}
-            onLeave={() => frameRef.current?.focus({ preventScroll: true })}
-          />
-        );
-      case 'permission':
-        return (
-          <NeedsYouPermission
-            look="open"
-            sessionId={sessionId}
-            agentId={shown.permission.agentId}
-            ask={shown.permission.ask}
-            isPrimary
-          />
-        );
-      case 'move':
-        return (
-          <MoveCard
-            look="open"
-            sessionId={sessionId}
-            card={shown.card}
-            isGone={state === 'gone'}
-            actionsFor={actionsFor}
-            density="needs"
-            isPrimary
-            project={kickerById.get(shown.id) ?? null}
-          />
-        );
-      case 'lead':
-        return <NeedsYouLead look="open" sessionId={sessionId} wait={shown.wait} isPrimary />;
-      case 'browser':
-        return <NeedsYouBrowserAsk look="open" lend={shown.lend} isPrimary />;
-      default: {
-        const exhaustive: never = shown;
-        return exhaustive;
-      }
-    }
-  };
   return (
     <DecisionScope desk={desk} list={list}>
       <div
@@ -192,7 +142,13 @@ export const SessionNeed = ({
         role="group"
         aria-label={headline}
         tabIndex={-1}
+        data-armed={guard.isArmed ? '' : undefined}
+        onPointerDownCapture={guard.noteDown}
+        onKeyDownCapture={(event) => guard.noteKey({ event })}
         onClickCapture={(event) => {
+          if (guard.isEarly({ event })) {
+            return;
+          }
           if (event.target instanceof Element && event.target.closest(ACT) !== null) {
             setActedId(itemId);
           }
@@ -201,7 +157,15 @@ export const SessionNeed = ({
       >
         {item !== null ? (
           <div inert={state === 'gone'} className="min-w-0">
-            {nodeOf({ item })}
+            <NeedNode
+              sessionId={sessionId}
+              item={item}
+              isGone={state === 'gone'}
+              actionsFor={actionsFor}
+              project={kickerById.get(item.id) ?? null}
+              onSent={() => setActedId(item.id)}
+              onLeave={() => frameRef.current?.focus({ preventScroll: true })}
+            />
           </div>
         ) : isSent ? (
           <p className="text-ui text-muted-foreground">

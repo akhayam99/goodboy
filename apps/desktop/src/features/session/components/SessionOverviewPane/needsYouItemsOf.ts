@@ -1,5 +1,6 @@
 import type { OpenQuestion } from '@goodboy/types';
 import type { BrowserLend } from '../../../../store/slices/browser-lend/types';
+import type { PendingOpenQuestionDelivery } from '../../../../store/slices/open-questions/state';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { LeadWait } from './leadWaitsOf';
 import type { SessionPermissionAsk } from './useSessionPermissionAsk';
@@ -13,7 +14,12 @@ export type NeedsYouItem =
       readonly permission: SessionPermissionAsk;
     }
   | { readonly kind: 'lead'; readonly id: string; readonly wait: LeadWait }
-  | { readonly kind: 'browser'; readonly id: string; readonly lend: BrowserLend };
+  | { readonly kind: 'browser'; readonly id: string; readonly lend: BrowserLend }
+  | {
+      readonly kind: 'unsent';
+      readonly id: string;
+      readonly delivery: PendingOpenQuestionDelivery;
+    };
 
 type Params = {
   readonly moves: ReadonlyArray<ActionCardModel>;
@@ -21,6 +27,7 @@ type Params = {
   readonly permission: SessionPermissionAsk | null;
   readonly leadWaits: ReadonlyArray<LeadWait>;
   readonly browserAsk: BrowserLend | null;
+  readonly unsent?: PendingOpenQuestionDelivery | null;
 };
 
 type TwinParams = {
@@ -39,6 +46,7 @@ export const needsYouItemsOf = ({
   permission,
   leadWaits,
   browserAsk,
+  unsent = null,
 }: Params): ReadonlyArray<NeedsYouItem> => [
   ...moves
     .filter((card) => permission === null || !isSamePermission({ card, permission }))
@@ -48,6 +56,9 @@ export const needsYouItemsOf = ({
     id: `question:${question.id}`,
     question,
   })),
+  ...(unsent === null
+    ? []
+    : [{ kind: 'unsent' as const, id: `unsent:${unsent.attemptId}`, delivery: unsent }]),
   ...(permission === null
     ? []
     : [

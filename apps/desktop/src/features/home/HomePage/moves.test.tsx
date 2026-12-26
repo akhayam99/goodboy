@@ -70,6 +70,12 @@ const requestOf = async ({ sessionId }: RequestParams): Promise<HTMLElement> =>
     return card;
   }, WAIT);
 
+const untilArmed = (): Promise<void> =>
+  waitFor(
+    () => expect(document.querySelector('[data-session-need][data-armed]')).not.toBeNull(),
+    WAIT,
+  );
+
 beforeAll(async () => {
   store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -114,6 +120,7 @@ describe('the moves of Home', () => {
 
     const card = await requestOf({ sessionId: session.id });
     await within(card).findByText('Fix failing checks on #57', undefined, WAIT);
+    await untilArmed();
     fireEvent.click(within(card).getByRole('button', { name: /^Analyze/ }));
 
     await waitFor(() => expect(refreshSessionPrDetail).toHaveBeenCalledTimes(1), WAIT);
@@ -142,6 +149,7 @@ describe('the moves of Home', () => {
 
     const card = await requestOf({ sessionId: session.id });
     await within(card).findByText(/Rotate the secret in two steps/, undefined, WAIT);
+    await untilArmed();
     fireEvent.click(within(card).getByRole('button', { name: /^Review/ }));
 
     await waitFor(() => expect(store.getState().currentSessionId).toBe(session.id), WAIT);
@@ -170,6 +178,7 @@ describe('the moves of Home', () => {
     const card = await requestOf({ sessionId: session.id });
     await within(card).findByText('Sign in to Codex', undefined, WAIT);
     within(card).getByText('Generalist, a sign in');
+    await untilArmed();
     fireEvent.click(within(card).getByRole('button', { name: /^Sign in/ }));
 
     await waitFor(

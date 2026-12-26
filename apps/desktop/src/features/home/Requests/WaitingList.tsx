@@ -1,4 +1,5 @@
-import { Button } from '@goodboy/ui';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Button, ScrollFade } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import type { WaitingItem } from '../model/waitingOf';
 import { openBoard } from '../openBoard';
@@ -20,33 +21,46 @@ const LIST_LIMIT = 9;
 
 export const WaitingList = ({ id, items, openId, onPick }: Props) => {
   const hidden = items.length - LIST_LIMIT;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState<number | null>(null);
+  useLayoutEffect(() => setRoom(boxRef.current?.offsetHeight ?? null), []);
   return (
     <div
+      ref={boxRef}
       id={id}
       data-home-list="waiting"
-      className="relative -left-3 flex w-[calc(100%+24px)] min-w-0 flex-col"
+      style={room === null ? undefined : { height: room }}
+      className="relative -left-3 w-[calc(100%+24px)] min-w-0"
     >
-      <ul
-        aria-label="What waits for you"
-        onKeyDown={(event) => listKeyDownOf({ event })}
-        className="flex min-w-0 flex-col"
+      <ScrollFade
+        className={room === null ? undefined : 'h-full'}
+        isPageScroller={false}
+        fadeSize="h-6"
       >
-        {items.slice(0, LIST_LIMIT).map((item) => (
-          <WaitingRow
-            key={item.sessionId}
-            item={item}
-            isOpen={item.sessionId === openId}
-            onPick={onPick}
-          />
-        ))}
-      </ul>
-      {hidden > 0 ? (
-        <span className="flex px-3">
-          <Button size="sm" variant="quiet" isFlush onClick={openBoard}>
-            {`${hidden} more on the Board`}
-          </Button>
-        </span>
-      ) : null}
+        <div className="flex min-w-0 flex-col">
+          <ul
+            aria-label="What waits for you"
+            onKeyDown={(event) => listKeyDownOf({ event })}
+            className="flex min-w-0 flex-col"
+          >
+            {items.slice(0, LIST_LIMIT).map((item) => (
+              <WaitingRow
+                key={item.sessionId}
+                item={item}
+                isOpen={item.sessionId === openId}
+                onPick={onPick}
+              />
+            ))}
+          </ul>
+          {hidden > 0 ? (
+            <span className="flex px-3">
+              <Button size="sm" variant="quiet" isFlush onClick={openBoard}>
+                {`${hidden} more on the Board`}
+              </Button>
+            </span>
+          ) : null}
+        </div>
+      </ScrollFade>
     </div>
   );
 };

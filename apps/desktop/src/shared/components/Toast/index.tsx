@@ -12,6 +12,7 @@ import {
   type PreviewNotificationParams,
   type RemoveCalendarNoticeParams,
   type RemoveNotificationIdsParams,
+  type RemoveToastParams,
   type ShowCalendarNoticeParams,
   type ShowToastParams,
   type ToastContextValue,
@@ -142,6 +143,16 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     setToasts((prev) => prev.filter((toast) => !ids.has(toast.id)));
   }, []);
 
+  const removeToast = useCallback(
+    ({ dedupeKey }: RemoveToastParams) =>
+      setToasts((prev) =>
+        prev.some((toast) => toast.dedupeKey === dedupeKey)
+          ? prev.filter((toast) => toast.dedupeKey !== dedupeKey)
+          : prev,
+      ),
+    [],
+  );
+
   const removeNotificationIds = useCallback(({ ids }: RemoveNotificationIdsParams) => {
     const dropped = toastsRef.current.filter((toast) => {
       const held = toast.notificationIds;
@@ -184,6 +195,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   const value = useMemo(
     () => ({
       showToast,
+      removeToast,
       previewNotification,
       removeNotificationIds,
       showCalendarNotice,
@@ -191,6 +203,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     }),
     [
       showToast,
+      removeToast,
       previewNotification,
       removeNotificationIds,
       showCalendarNotice,
