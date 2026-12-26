@@ -58,7 +58,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Add a project',
-        desc: `${NAMES.addProject}, in the workspace switcher or on Settings, Workspace, ${NAMES.projects}, adds a repository or a plain folder. A star and a one line description on a project go into every agent brief.`,
+        desc: `${NAMES.addProject}, in the workspace switcher or on Workspace, ${NAMES.projects}, adds a repository or a plain folder. A star and a one line description on a project go into every agent brief.`,
       },
       {
         term: 'Start from scratch',
@@ -66,7 +66,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'A branch only when needed',
-        desc: 'A folder gets a worktree and branch only when an agent edits it, so your checkout stays as it is. New sessions, in workspace settings, names the branches.',
+        desc: 'A folder gets a worktree and branch only when an agent edits it, so your checkout stays as it is. Rules, Branches in Workspace says how branches are named.',
       },
       {
         term: 'Repositories',

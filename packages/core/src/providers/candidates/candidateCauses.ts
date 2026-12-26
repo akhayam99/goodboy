@@ -26,7 +26,7 @@ type CauseCopy = Readonly<{
 }>;
 
 export const CANDIDATE_CAUSES = {
-  off: { text: 'turned off in Settings', adjustment: 'disconnected' },
+  off: { text: 'turned off in Models', adjustment: 'disconnected' },
   'not-connected': { text: 'not connected', adjustment: 'disconnected' },
   'signed-out': { text: 'signed out', adjustment: 'disconnected' },
   'backup-idle': {
@@ -43,7 +43,7 @@ export const CANDIDATE_CAUSES = {
     adjustment: 'disconnected',
   },
   'no-model': { text: 'no model here fits this step', adjustment: 'unknown_model' },
-  hidden: { text: 'hidden in Settings', adjustment: 'hidden' },
+  hidden: { text: 'hidden in Models', adjustment: 'hidden' },
   'no-access': { text: 'not on your account', adjustment: 'hidden' },
   'cli-too-old': { text: 'its CLI is too old for this model', adjustment: 'unknown_model' },
   'off-pin': { text: 'this role is pinned to other models', adjustment: 'hidden' },

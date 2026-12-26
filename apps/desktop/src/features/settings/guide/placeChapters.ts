@@ -343,7 +343,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Its rail lists this Mac, then the workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
+        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Its rail lists the pages of this Mac. Rules and models are in Workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
       },
       {
         term: 'Copy and restore',
@@ -393,7 +393,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Check for Updates',
-        desc: `In the Goodboy menu of the macOS menu bar, or on Settings, ${NAMES.lookAndAlerts}.`,
+        desc: `In the Goodboy menu of the macOS menu bar, or on Settings, ${NAMES.backupAndReset}.`,
       },
       {
         term: NAMES.whatsNew,

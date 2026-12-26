@@ -105,8 +105,8 @@ The rules carry a markdown text every new run starts with, called **Instructions
 the page. An empty text adds nothing.
 
 - It is one text with two old homes: `standingGuidance` of the rules and `workingRules`
-  of the profile. `workspaceInstructionsOf` joins them for every reader, and drops a line of the second
-  only when the first has the same line (`linesNotIn`). The first save
+  of the profile. `workspaceInstructionsOf` joins them for every reader, and keeps the longer one
+  when it holds the other whole (`holdsWholeText`). Nothing else is dropped. The first save
   (`saveWorkspaceInstructions`) writes the whole text to `standingGuidance`, adds the old
   `workingRules` to every open run that holds a text (`addRulesToOpenRuns`), then clears
   them; when a later write fails the first is put back, so both stay. Copy settings and

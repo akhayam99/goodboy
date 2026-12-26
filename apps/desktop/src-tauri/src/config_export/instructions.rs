@@ -1,35 +1,35 @@
 use crate::config_export::bundle::WorkspaceBundle;
 use rusqlite::{Connection, OptionalExtension};
-use std::collections::HashSet;
 
 const GUIDANCE_KEY: &str = "standingGuidance";
 
-fn missing_lines(text: &str, held: &str) -> String {
-    let known: HashSet<&str> = held
-        .lines()
+fn paragraphs_of(text: &str) -> Vec<String> {
+    text.lines()
         .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .collect();
-    let trimmed = text.trim();
-    if !trimmed.lines().any(|line| known.contains(line.trim())) {
-        return trimmed.to_string();
-    }
-    let mut rest = trimmed
-        .lines()
-        .filter(|line| !known.contains(line.trim()))
         .collect::<Vec<_>>()
-        .join("\n");
-    while rest.contains("\n\n\n") {
-        rest = rest.replace("\n\n\n", "\n\n");
-    }
-    rest.trim().to_string()
+        .join("\n")
+        .split("\n\n")
+        .map(|paragraph| paragraph.trim().to_string())
+        .filter(|paragraph| !paragraph.is_empty())
+        .collect()
+}
+
+fn holds_whole_text(text: &str, part: &str) -> bool {
+    let wanted = paragraphs_of(part);
+    wanted.is_empty()
+        || paragraphs_of(text)
+            .windows(wanted.len())
+            .any(|run| run == wanted)
 }
 
 fn joined(guidance: &str, working_rules: &str) -> String {
     let first = guidance.trim();
-    let second = missing_lines(working_rules, first);
-    if first.is_empty() || second.is_empty() {
-        return format!("{first}{second}");
+    let second = working_rules.trim();
+    if holds_whole_text(first, second) {
+        return first.to_string();
+    }
+    if holds_whole_text(second, first) {
+        return second.to_string();
     }
     format!("{first}\n\n{second}")
 }

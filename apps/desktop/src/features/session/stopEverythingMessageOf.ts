@@ -1,15 +1,18 @@
 import { countNoun } from '../../shared/utils/countNoun';
+import { leadsText } from './leadsText';
 
 type Params = {
   readonly stopped: number;
   readonly stillRunning: number;
+  readonly leads: number;
 };
 
-export const stopEverythingMessageOf = ({ stopped, stillRunning }: Params): string => {
+export const stopEverythingMessageOf = ({ stopped, stillRunning, leads }: Params): string => {
   if (stillRunning === 0) {
-    return stopped === 0
-      ? 'No agent was at work'
-      : `Stopped ${countNoun({ count: stopped, one: 'agent' })}`;
+    if (stopped > 0) {
+      return `Stopped ${countNoun({ count: stopped, one: 'agent' })}`;
+    }
+    return leads > 0 ? `Stopped ${leadsText({ count: leads })}` : 'No agent was at work';
   }
   const rest = stillRunning === 1 ? '1 is still running.' : `${stillRunning} are still running.`;
   return stopped === 0

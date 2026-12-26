@@ -233,6 +233,7 @@ describe('PaletteOverlay, the commands mode', () => {
       deleteTask,
       sessionPhaseRuns: { [PAYOUT]: [] },
       sessionArtifacts: { [PAYOUT]: [] },
+      sessionPlans: { [PAYOUT]: [] },
       sessionProjectMounts: { [PAYOUT]: [] },
       sessionBranches: {},
     } as never);

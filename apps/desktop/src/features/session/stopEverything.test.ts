@@ -51,6 +51,7 @@ const world = () => {
       return 'undo-1';
     },
     continueStoppedAgent,
+    loadAutoTrees: async () => undefined,
     agentTurnState: {},
   });
   return { offered, continueStoppedAgent, getState: () => useAppStore.getState() };

@@ -67,6 +67,8 @@ beforeEach(async () => {
     currentSessionId: session.id,
     sessionPhaseRuns: { [other.id]: [] },
     sessionArtifacts: { [other.id]: [] },
+    sessionPlans: { [other.id]: [] },
+    sessionProjectMounts: { [other.id]: [] },
   });
 });
 
