@@ -9,5 +9,8 @@ type Params = {
 
 export const drawnChangesOf = ({ lines, columns }: Params): ReadonlyArray<DrawnLine> =>
   lines.flatMap((line) =>
-    drawnLinesOf({ text: line.text, columns }).map((row) => ({ ...row, change: line.kind })),
+    (line.kind === 'note'
+      ? [{ parts: [{ kind: 'text' as const, text: line.text }], isWrapped: false }]
+      : drawnLinesOf({ text: line.text, columns })
+    ).map((row) => ({ ...row, change: line.kind })),
   );

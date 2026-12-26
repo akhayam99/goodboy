@@ -4,6 +4,7 @@ import { FOCUS_RING, ICON_SIZE, ScrollFade, cn, tintClasses, useBoxWidth } from 
 import type { CommandReading } from '../../hooks/useCommandReading';
 import { wholeOnPage } from '../../commandText/wholeOnPage';
 import { CommandRows } from './CommandRows';
+import { useIsTextInView } from './useIsTextInView';
 
 type Props = {
   readonly reading: CommandReading;
@@ -13,25 +14,18 @@ const PROBE = '0'.repeat(50);
 
 const END_SLACK_PX = 4;
 
-type ElementParams = {
-  readonly element: HTMLElement;
-};
-
-const isOnScreen = ({ element }: ElementParams): boolean => {
-  const { top, bottom } = element.getBoundingClientRect();
-  return bottom >= 0 && top <= window.innerHeight;
-};
-
 const UNSEEN = "It holds characters you can't normally see. They are marked.";
 
 const warningIcon = tintClasses('warning').icon;
 
 export const CommandToAllow = ({ reading }: Props) => {
-  const { id, text, place, lineCount, isAllRead, isRevealed, measure, setInView } = reading;
+  const { id, text, place, lineCount, isAllRead, isRevealed, isScrolling, measure, setInView } =
+    reading;
   const hasText = text !== null;
   const box = useBoxWidth();
   const probeRef = useRef<HTMLSpanElement>(null);
   const blockRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLSpanElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef(measure);
   useLayoutEffect(() => {
@@ -49,26 +43,13 @@ export const CommandToAllow = ({ reading }: Props) => {
     () => (isAllRead && text !== null ? wholeOnPage.tell({ id, text }) : undefined),
     [id, isAllRead, text],
   );
-  useEffect(() => {
-    const block = blockRef.current;
-    setInView({ isInView: block === null || isOnScreen({ element: block }) });
-    if (block === null || typeof IntersectionObserver === 'undefined') {
-      return () => setInView({ isInView: false });
-    }
-    const observer = new IntersectionObserver((entries) => {
-      setInView({ isInView: entries.at(-1)?.isIntersecting === true });
-    });
-    observer.observe(block);
-    return () => {
-      observer.disconnect();
-      setInView({ isInView: false });
-    };
-  }, [hasText, setInView]);
+  useIsTextInView({ blockRef, endRef, hasText, onChange: setInView });
   useEffect(() => {
     if (isRevealed) {
-      blockRef.current?.focus({ preventScroll: true });
+      const place = isScrolling ? viewportRef.current : blockRef.current;
+      place?.focus({ preventScroll: true });
     }
-  }, [isRevealed]);
+  }, [isRevealed, isScrolling]);
   if (text === null) {
     return null;
   }
@@ -124,12 +105,13 @@ export const CommandToAllow = ({ reading }: Props) => {
           </div>
         </div>
         {reading.path.length === 0 ? null : <CommandRows lines={reading.path} />}
-        {reading.isScrolling ? (
+        {isScrolling ? (
           <ScrollFade
             className="max-h-96"
             viewportRef={viewportRef}
             onViewportScroll={readEnd}
             isPageScroller={false}
+            isKeyScrolled
             fadeSize="h-6"
           >
             {rows}
@@ -147,6 +129,7 @@ export const CommandToAllow = ({ reading }: Props) => {
             {reading.runNote}
           </p>
         )}
+        <span ref={endRef} aria-hidden className="block h-px" />
       </div>
       {reading.hasUnseen ? (
         <p className="flex min-w-0 items-center gap-tight text-ui text-foreground">

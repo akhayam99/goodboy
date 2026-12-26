@@ -1,11 +1,13 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useRef, useState } from 'react';
-import { isFilePathTool, onceReachOf, prefixRuleFor, toolClassOf } from '@goodboy/core/permissions';
+import { useShallow } from 'zustand/react/shallow';
+import { isFilePathTool, onceWordsOf, prefixRuleFor } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
 import { isCutInput } from '../../../../store/slices/permissions/isCutInput';
-import { onceRefusalOf } from '../../../../store/slices/permissions/onceRefusalOf';
+import { onceLimitsOf } from '../../../../store/slices/permissions/onceLimitsOf';
+import { READS_ONLY, onceRefusalOf } from '../../../../store/slices/permissions/onceRefusalOf';
 import { shownToolModeOf } from '../../../../store/slices/permissions/shownToolModeOf';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
@@ -46,8 +48,6 @@ type ResolvedLineParams = {
   readonly kind: AskAction;
   readonly subject: string;
 };
-
-const ALLOW = 'Allow and continue';
 
 const RESOLVED_VERB: Readonly<Record<AskAction, string>> = {
   allow: 'Allowed',
@@ -90,6 +90,10 @@ export const usePermissionAsk = ({
     onceRefusalOf({ state, sessionId, agentId, toolName: item.toolName, input: item.input }),
   );
 
+  const limits = useAppStore(
+    useShallow((state) => onceLimitsOf({ state, sessionId, agentId, runId: item.runId })),
+  );
+
   const rule = prefixRuleFor({ toolName: item.toolName, input: item.input });
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
@@ -121,11 +125,9 @@ export const usePermissionAsk = ({
     }
   };
 
-  const canSaveRule = isWhole && !isCutInput({ input: item.input });
+  const canSaveRule = isWhole && !isCutInput({ input: item.input }) && allowRefusal !== READS_ONLY;
 
-  const isForTurn =
-    onceReachOf({ toolName, input: item.input, isReadOnly: toolMode === 'plan' }) === 'turn';
-  const turnSubject = toolClassOf({ toolName }) === 'read' ? rule.subject : toolName;
+  const { allowLabel } = onceWordsOf({ toolName, input: item.input, limits });
 
   const target =
     sessionId === null || agentId === null
@@ -148,7 +150,7 @@ export const usePermissionAsk = ({
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
     modeLabel: toolMode === null ? null : modeCopyOf({ mode: toolMode }).label,
-    allowLabel: isForTurn ? `Allow ${turnSubject} until this turn ends` : ALLOW,
+    allowLabel,
     ruleLabel: rule.label,
     sessionLabel: rule.sessionLabel,
     alwaysAllowLabel: isFilePathTool({ toolName }) ? place : rule.label,

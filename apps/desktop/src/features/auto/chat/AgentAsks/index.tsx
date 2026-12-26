@@ -51,6 +51,7 @@ export const AgentAsks = ({ sessionId, agentId, asks, isAnswerShown }: Props) =>
       {isAnswerShown && gone.permission !== null ? (
         <AnsweredPermission
           key={gone.permission.item.toolUseId}
+          sessionId={sessionId}
           agentId={gone.permission.agentId}
           item={gone.permission.item}
         />

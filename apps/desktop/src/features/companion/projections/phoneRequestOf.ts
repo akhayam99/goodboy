@@ -1,4 +1,4 @@
-import { onceReachOf, toolClassOf } from '@goodboy/core/permissions';
+import { onceWordsOf, toolClassOf, type OnceLimits } from '@goodboy/core/permissions';
 import { hasUnknownBashField } from '../../permissions/commandText/hasUnknownBashField';
 import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
 import { isOutsideSandbox } from '../../permissions/commandText/isOutsideSandbox';
@@ -11,6 +11,10 @@ type Params = {
   readonly toolName: string;
   readonly input: unknown;
   readonly folder: RunFolder | null;
+};
+
+type RequestParams = Params & {
+  readonly limits: OnceLimits;
 };
 
 type Sent = Readonly<{
@@ -94,18 +98,32 @@ const sentOf = ({ toolName, input, folder }: Params): Sent => {
   return sentWordsOf({ text: input == null ? '' : (JSON.stringify(input) ?? ''), folder });
 };
 
-export const phoneRequestOf = ({ toolName, input, folder }: Params): PhoneRequest => {
+export const phoneRequestOf = ({
+  toolName,
+  input,
+  folder,
+  limits,
+}: RequestParams): PhoneRequest => {
   const sent = sentOf({ toolName, input, folder });
-  const text = safeTextOf({ text: sent.text, max: MAX, isSystemKept: true });
-  const isForTurn = onceReachOf({ toolName, input, isReadOnly: false }) === 'turn';
+  const { isForTurn, allowLabel } = onceWordsOf({ toolName, input, limits });
   const notes = [
     ...(sent.hasLabel && folder !== null
       ? [`${folderLabelOf({ name: folder.name })} is the folder it runs in.`]
       : []),
-    ...(isForTurn ? [`Allowing it covers ${toolName} until this turn ends.`] : []),
+    ...(isForTurn ? [`Your yes means: ${allowLabel}.`] : []),
   ];
+  const foot = notes.length === 0 ? '' : `\n\n${notes.join('\n')}`;
+  const text = safeTextOf({
+    text: sent.text,
+    max: Math.max(1, MAX - foot.length),
+    isSystemKept: true,
+  });
   return {
-    text: notes.length === 0 ? text : `${text}\n\n${notes.join('\n')}`,
-    isWhole: sent.isExact && text === sent.text && !hasUnseenCharacters({ text: sent.text }),
+    text: `${text}${foot}`,
+    isWhole:
+      sent.isExact &&
+      text === sent.text &&
+      foot.length < MAX &&
+      !hasUnseenCharacters({ text: `${sent.text}${foot}` }),
   };
 };
