@@ -5,6 +5,7 @@ import { connectedToolsOf } from '../../integrations/connectedToolsOf';
 import { TOOL_ORDER } from '../../integrations/toolOrder';
 import { orderProviders } from '../../providers/orderProviders';
 import { connectionStateOf } from './connectionStateOf';
+import { toolEndsAtOf } from './toolEndsAtOf';
 import { workspaceBindingsOf } from './workspaceBindingsOf';
 
 type Params = {
@@ -36,7 +37,7 @@ const providerReasons = ({ state, nowMs }: Params): ReadonlyArray<string> =>
       : [`${provider.label}: ${connection.word}`];
   });
 
-const toolReasons = ({ state }: Params): ReadonlyArray<string> => {
+const toolReasons = ({ state, nowMs }: Params): ReadonlyArray<string> => {
   const workspaceId = state.currentWorkspaceId;
   if (workspaceId === null) {
     return [];
@@ -54,6 +55,12 @@ const toolReasons = ({ state }: Params): ReadonlyArray<string> => {
         isConnected: connected[tool],
         hasKey: tool !== 'github',
         keyCheck: selectToolKeyCheck({ state, workspaceId, tool }),
+        endsAt: toolEndsAtOf({
+          binding: workspaceBindingsOf({
+            integrations: state.workspaceIntegrations[workspaceId] ?? [],
+          }).find((binding) => binding.provider === tool),
+        }),
+        nowMs,
       },
     });
     return connection.tone === null

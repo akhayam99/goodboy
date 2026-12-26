@@ -255,4 +255,30 @@ describe('a site said by its name', () => {
     expect(plan()?.steps[0]?.status).toBe('done');
     expect(urlsInFront()).toEqual([YOUTUBE]);
   });
+
+  it('searches the site on screen without its name and without a question', async () => {
+    await hear({ text: 'open YouTube in the browser', language: 'en' });
+    model.say({
+      text: round({
+        calls: [{ tool: 'browser.open', args: { url: 'YouTube', search: 'webhook retries' } }],
+        isFinal: true,
+      }),
+    });
+
+    await hear({ text: 'look for webhook retries', language: 'en' });
+
+    expect(plan()?.steps.map((step) => step.status)).toEqual(['done']);
+    expect(urlsInFront()[0]).toContain('webhook');
+  });
+
+  it('offers the model the link command and names the site while a page is shown', async () => {
+    await hear({ text: 'open YouTube in the browser', language: 'en' });
+    model.say({ text: round({ calls: [{ tool: 'say', args: { text: 'Ok.' } }] }) });
+
+    await hear({ text: 'open the second result', language: 'en' });
+
+    const prompt = JSON.stringify(model.prompts.at(-1));
+    expect(prompt).toContain('browser.openLink');
+    expect(prompt).toContain('Browser panel shows a page of www.youtube.com');
+  });
 });

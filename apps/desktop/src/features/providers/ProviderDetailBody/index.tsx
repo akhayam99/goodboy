@@ -11,6 +11,7 @@ import {
 import type { FramePage, PageBack } from '@goodboy/ui';
 import type { ProviderDisplayInfo } from '../providers';
 import { useAppStore } from '../../../store';
+import { MonthlyLimit } from '../../budget/MonthlyLimit';
 import { ProviderMenu } from '../../actions/ProviderMenu';
 import { useProviderTarget } from '../hooks/useProviderTarget';
 import { ProviderConnect } from '../components/ProviderConnect';
@@ -126,6 +127,7 @@ export const ProviderDetailBody = ({
       ) : null}
       {hasDetectedCli && !isReady ? <CliGroup info={info} autoUpdate={shouldAutoUpdate} /> : null}
       {isReady ? <UsageGroup providerId={id} billing={isApi ? 'token' : 'plan'} /> : null}
+      {isReady ? <MonthlyLimit providerId={id} /> : null}
       {isReady ? <ModelsGroup providerId={id} isFocused={isModelsFocused} /> : null}
       {isReady || isApi ? (
         <AccountGroup

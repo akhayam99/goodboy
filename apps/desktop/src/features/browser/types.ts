@@ -227,6 +227,13 @@ export type BrowserTabFavicon = {
   readonly src: string | null;
 };
 
+export type BrowserPageLink = {
+  readonly title: string;
+  readonly url: string;
+  readonly isHeading: boolean;
+  readonly isInView: boolean;
+};
+
 export type BrowserDataScope = 'site' | 'everything';
 
 export type BrowserDataCleared = {

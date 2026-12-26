@@ -1,5 +1,5 @@
 import { expect, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { DEFAULT_WORKFLOW_RULES, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { seedPolicyScene } from '../../../app/components/MockScene/scenes/providerPolicySeed';
 import { STORY_NOW } from '../../../store/storyHarness';
@@ -86,8 +86,6 @@ const startFirstLap = ({ sessionId }: Ctx): ProjectId => {
   return project.id;
 };
 
-const INSTALL_COMMAND = 'brew install gh';
-
 export const POLICY_ROWS: ReadonlyArray<Row> = [
   {
     name: 'policy: the provider order lives in Models and Every run holds no second policy control',
@@ -100,14 +98,15 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
     lands: everyRunLeavesThePolicyToModels,
   },
   {
-    name: 'first lap: gh missing, copy the install command, press Check again, then the signed-in form',
+    name: 'first lap: gh missing, press Install, then the signed-in form',
     covers: ['firstLap:publish', 'firstLap:gh-missing'],
     open: async (ctx) => {
-      const writeText = vi.fn(async () => undefined);
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Mac OS X)');
       startFirstLap(ctx);
+      let hasTool = false;
       const refresh = vi.fn(async () => {
+        if (!hasTool) {
+          return;
+        }
         useAppStore.setState({
           githubStatus: {
             available: true,
@@ -118,7 +117,7 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
           },
         });
       });
-      useAppStore.setState({ refreshGithubStatus: refresh });
+      useAppStore.setState({ refreshGithubConnection: refresh });
 
       await clickButton('Publish');
       const panel = await screen.findByRole('region', { name: 'Publish this folder' });
@@ -129,10 +128,9 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
       ).toBe('true');
       await click(within(panel).getByRole('tab', { name: 'Create on GitHub' }));
       expect(within(panel).queryByRole('button', { name: /^Publish/ })).toBeNull();
-      await click(within(panel).getByRole('button', { name: 'Copy text' }));
-      await waitFor(() => expect(writeText).toHaveBeenCalledExactlyOnceWith(INSTALL_COMMAND), WAIT);
-      await click(within(panel).getByRole('button', { name: 'Check again' }));
-      expect(refresh).toHaveBeenCalledOnce();
+      await within(panel).findByText('brew install gh', undefined, WAIT);
+      hasTool = true;
+      await click(within(panel).getByRole('button', { name: 'Install' }));
     },
     lands: async () => {
       const panel = await screen.findByRole('region', { name: 'Publish this folder' });
@@ -140,7 +138,7 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
         await within(panel).findByText('Connected as dana-reyes', undefined, WAIT),
       ).toBeDefined();
       expect(within(panel).getByLabelText('Repository name')).toBeDefined();
-      expect(within(panel).queryByText("GitHub's command line tool isn't installed")).toBeNull();
+      expect(within(panel).queryByText('Install the GitHub CLI')).toBeNull();
       expect(within(panel).queryByRole('button', { name: /^Publish/ })).toBeNull();
       expect(within(panel).getByRole('button', { name: 'Cancel' })).toBeDefined();
     },

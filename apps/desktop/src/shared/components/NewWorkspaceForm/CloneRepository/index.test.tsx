@@ -25,6 +25,7 @@ import {
   storySpies,
   stubStoryInvoke,
 } from '../../../../store/storyHarness';
+import { GithubDoorContext } from '../../githubDoorContext';
 import { NewWorkspaceForm } from '../index';
 
 const LEDGER = '/mock/Developer/ledger-core';
@@ -264,6 +265,54 @@ describe('cloning a repository on the Workspace step', () => {
       expect(callsOf({ command: 'clone_repository' })).toHaveLength(0);
     },
   );
+
+  it('signs in to GitHub under the line, and the clone goes on by itself', async () => {
+    let isSignedIn = false;
+    stubStoryInvoke({
+      ...FOLDER_ANSWERS,
+      clone_probe: () =>
+        isSignedIn
+          ? { route: 'gh', host: 'github', name: 'ledger-core' }
+          : rejection({ kind: 'auth_refused', message: 'no login' }),
+      clone_repository: { path: LEDGER },
+    });
+    const asked: Array<string | null> = [];
+    render(
+      <GithubDoorContext.Provider
+        value={({ repo, onDone }) => {
+          asked.push(repo);
+          return (
+            <button
+              type="button"
+              onClick={() => {
+                isSignedIn = true;
+                onDone();
+              }}
+            >
+              Allow
+            </button>
+          );
+        }}
+      >
+        <NewWorkspaceForm mode="first-run" />
+      </GithubDoorContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Clone it' }));
+    typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
+    await pressClone();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain("Northwind/ledger-core is private, or it isn't there.");
+    expect(alert.textContent).not.toContain('gh auth login');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to GitHub' }));
+    expect(asked[0]).toBe('Northwind/ledger-core');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
+    });
+
+    await screen.findByRole('list', { name: 'Projects' });
+    expect(callsOf({ command: 'clone_repository' })).toHaveLength(1);
+  });
 
   it('offers another name when the destination holds files and never overwrites', async () => {
     stubStoryInvoke({

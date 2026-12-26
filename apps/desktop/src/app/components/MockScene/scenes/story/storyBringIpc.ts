@@ -37,7 +37,7 @@ const afterKeyCheck = ({ read }: AfterParams): Promise<unknown> =>
   });
 
 export const storyBringAnswer = ({ command, payload, isLanded }: Params): unknown => {
-  if (command === 'linear_validate_connection') {
+  if (command === 'linear_validate_connection' || command === 'linear_key_proof') {
     return afterKeyCheck({ read: () => storyIpcAnswer({ command, payload }) });
   }
   const story = storyIpcAnswer({ command, payload });

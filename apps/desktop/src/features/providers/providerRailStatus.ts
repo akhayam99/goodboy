@@ -10,6 +10,7 @@ import type { ProviderDisplayInfo } from './providers';
 export type ProviderRailStatus = {
   readonly subtitle: string | undefined;
   readonly tone: Tone | undefined;
+  readonly repair?: 'update' | 'signIn';
 };
 
 type Params = {
@@ -27,7 +28,11 @@ const QUIET: ProviderRailStatus = { subtitle: undefined, tone: undefined };
 const NOT_CONFIRMED: ProviderRailStatus = { subtitle: 'Not confirmed', tone: 'neutral' };
 const CANNOT_CHECK: ProviderRailStatus = { subtitle: "Can't check", tone: 'neutral' };
 const REFUSED: ProviderRailStatus = { subtitle: 'Refused your runs', tone: 'warning' };
-const SIGNED_OUT: ProviderRailStatus = { subtitle: 'Signed out', tone: 'warning' };
+const SIGNED_OUT: ProviderRailStatus = {
+  subtitle: 'Signed out',
+  tone: 'warning',
+  repair: 'signIn',
+};
 
 const limitStatus = ({ provider, state, nowMs = Date.now() }: Params): ProviderRailStatus => {
   const providerId = provider.id as ProviderId;
@@ -83,7 +88,7 @@ export const providerRailStatus = ({
       learned: state.cliRequirements,
     }).length > 0;
   if (isOutdated) {
-    return { subtitle: 'Update needed', tone: 'warning' };
+    return { subtitle: 'Update needed', tone: 'warning', repair: 'update' };
   }
   if (provider.isBreakerOpen === true) {
     return REFUSED;

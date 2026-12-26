@@ -757,4 +757,26 @@ describe('a turn from the tool loop', () => {
     expect(row?.items.map((item) => item.kind)).toEqual(['read', 'answer']);
     expect(store.getState().voiceTurns[row?.id ?? '']?.items).toEqual(row?.items);
   });
+
+  it('keeps the workspace of a turn whose first round already acts', async () => {
+    const model = scriptedVoiceModel();
+    stubStoryInvoke({ summarize_session: model.summarize, summarize_cancel: null });
+    model.say({
+      text: JSON.stringify({
+        calls: [{ tool: 'theme.set', args: { theme: 'light' } }],
+        final: true,
+      }),
+    });
+
+    await store.getState().submitUtterance({
+      text: 'everything is too dim for me here',
+      language: 'en',
+      source: 'typed',
+      ports: kit.ports,
+    });
+
+    const [row] = await savedRows();
+    expect(row).toMatchObject({ status: 'done', workspaceId: kit.ports.readWorkspace() });
+    expect(row?.threadId).not.toBeNull();
+  });
 });

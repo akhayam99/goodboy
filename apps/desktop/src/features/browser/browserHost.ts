@@ -7,6 +7,7 @@ import type {
   BrowserFindOutcome,
   BrowserHistoryState,
   BrowserIsolation,
+  BrowserPageLink,
   BrowserPageText,
   BrowserPasskey,
   BrowserPickOp,
@@ -148,6 +149,10 @@ export const browserHost = {
     invokeCommand<BrowserFindOutcome>('browser_find', { args: { tabId, needle, isBackwards } }),
   pageText: ({ tabId, sessionId, host }: PageTextParams) =>
     invokeCommand<BrowserPageText>('browser_page_text', { args: { tabId, sessionId, host } }),
+  pageLinks: ({ tabId, sessionId }: TabParams & SessionParams) =>
+    invokeCommand<ReadonlyArray<BrowserPageLink>>('browser_page_links', {
+      args: { tabId, sessionId },
+    }),
   consoleRead: ({ tabId, sessionId, doc, after }: ConsoleReadParams) =>
     invokeCommand<BrowserConsoleRead>('browser_console_read', {
       args: { tabId, sessionId, doc, after },

@@ -1,14 +1,15 @@
+import type { WorkspaceId } from '@goodboy/types';
 import { ListGridGroup, ListGridLine } from '@goodboy/ui';
 import type { WorkspaceIssueLookup } from '../../../integrations/hooks/useWorkspaceIssueLookup';
 import type { LookupHit } from '../../../integrations/issueCode/lookupIssueByCode';
 import { lookingUpText, lookupStatuses } from '../../../integrations/issueCode/lookupCopy';
-import { openIntegration } from '../../../integrations/openIntegration';
 import { InboxRow, inboxOptionId } from './InboxRow';
 import type { InboxRecord } from '../../types';
 import { LookupStatusRow } from './LookupStatusRow';
 
 type Props = {
   readonly lookup: WorkspaceIssueLookup;
+  readonly workspaceId: WorkspaceId;
   readonly workspaceName: string;
   readonly selectedKey: string | null;
   readonly cursorKey?: string | null;
@@ -20,6 +21,7 @@ type Props = {
 
 export const InboxLookupGroup = ({
   lookup,
+  workspaceId,
   workspaceName,
   selectedKey,
   cursorKey,
@@ -60,15 +62,8 @@ export const InboxLookupGroup = ({
                 key={status.key}
                 status={status}
                 retryAt={status.key.endsWith(':rate-limited') ? lookup.retryAt : null}
-                onAction={(chosen) => {
-                  if (chosen.action?.kind === 'retry') {
-                    lookup.retry();
-                    return;
-                  }
-                  if (chosen.action?.kind === 'open-integrations') {
-                    openIntegration({ tool: chosen.action.provider });
-                  }
-                }}
+                workspaceId={workspaceId}
+                onRetry={lookup.retry}
               />
             ))
       }

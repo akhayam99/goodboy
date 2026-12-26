@@ -95,6 +95,8 @@ export const setBranchPushed = ({ isPushed }: UpstreamParams): void => {
 };
 
 const BRIDGE: Readonly<Record<string, unknown>> = {
+  gh_install_way: 'homebrew',
+  gh_install: true,
   worktree_commits: COMMITS,
   worktree_diff: '',
   browser_session_close: { closed: 0, failed: [] },

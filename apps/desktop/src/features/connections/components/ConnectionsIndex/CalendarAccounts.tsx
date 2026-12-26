@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { EmptyLine } from '@goodboy/ui';
 import { currentPlatform } from '../../../../shared/platform';
-import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { CalendarConnectActions } from '../../../calendar/connect/CalendarConnectActions';
-import { ConnectedCalendarSource } from '../../../calendar/connect/ConnectedCalendarSource';
+import { AccountsSection } from './AccountsSection';
+import { CalendarRow } from './CalendarRow';
 
 const NO_CALENDAR = 'See your meetings next to your agents. Your calendar is read, never changed.';
 
@@ -29,16 +29,17 @@ export const CalendarAccounts = () => {
   }, []);
 
   return (
-    <section
-      aria-label={NAMES.calendar}
-      data-connections-group="calendar"
-      className="flex flex-col gap-tight"
+    <AccountsSection
+      id="calendars"
+      label="Calendars"
+      rows={
+        sources.length === 0
+          ? null
+          : sources.map((source) => <CalendarRow key={source.id} source={source} />)
+      }
     >
       {isLoaded && sources.length === 0 ? <EmptyLine>{NO_CALENDAR}</EmptyLine> : null}
-      {sources.map((source) => (
-        <ConnectedCalendarSource key={source.id} source={source} />
-      ))}
       <CalendarConnectActions isMacOffered={currentPlatform() === 'darwin' && !hasMacSource} />
-    </section>
+    </AccountsSection>
   );
 };

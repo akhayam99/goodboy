@@ -10,6 +10,7 @@ pub mod mount;
 pub mod project;
 pub mod protocol;
 mod series;
+pub mod tool_need;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

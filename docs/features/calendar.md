@@ -10,7 +10,7 @@ Calendar in the places rail shows your meetings from today onward on an hour axi
 
 With no calendar connected, the page asks you to connect one. On a Mac, **Use this Mac's calendars** asks macOS once. **Add a link** takes a calendar link over https and works on every system. If macOS says no, **Open System Settings** opens the right pane. A link that can't be read says why, keeps nothing and offers **Retry**.
 
-Once connected, the Calendars icon in the page head lists your calendars. For each one you choose whether it shows, shows as busy only or hides. Each source has **Disconnect**, and **Accounts**, **Calendar** shows the same list.
+Once connected, the Calendars icon in the page head lists your calendars. For each one you choose whether it shows, shows as busy only or hides. Each source has **Disconnect**, and **Accounts** shows the same list under **Calendars**.
 
 #### Read the grid
 

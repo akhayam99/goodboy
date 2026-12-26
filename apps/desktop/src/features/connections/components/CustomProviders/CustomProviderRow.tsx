@@ -31,16 +31,13 @@ export const CustomProviderRow = ({ provider }: Props) => {
   };
 
   return (
-    <li className="flex items-center gap-default rounded-lg border border-border-soft bg-elevated p-tight">
-      <span
-        aria-hidden
-        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-fill text-ui text-muted-foreground"
-      >
+    <li className="flex min-h-12 min-w-0 items-center gap-default px-2 py-1">
+      <span aria-hidden className="flex w-4 shrink-0 justify-center text-ui text-muted-foreground">
         {customProviderMark({ name: provider.name })}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-ui text-foreground">{provider.name}</span>
-        <span className="truncate text-meta text-faint-foreground">
+        <span className="truncate text-meta text-muted-foreground">
           {count} models · {endpointHostOf({ baseUrl: provider.baseUrl })}
         </span>
         {error === null ? null : <span className="text-meta text-danger">{error}</span>}

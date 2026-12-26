@@ -14460,6 +14460,128 @@
       "why": "A search on a website runs on that site, never in the app."
     },
     {
+      "id": "here-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "qui come siamo messi?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "tools": ["look.session"]
+      },
+      "isSpoken": true,
+      "why": "Here is the session on screen: the answer is about it, never about the whole board."
+    },
+    {
+      "id": "here-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "how are we doing here?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "tools": ["look.session"]
+      },
+      "isSpoken": true,
+      "why": "Here is the session on screen: the answer is about it, never about the whole board."
+    },
+    {
+      "id": "page-link-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "play the second video on that page",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "position": 2
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "page-link-run-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "run the first one in the browser pane",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "position": 1
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "page-link-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "apri il terzo risultato della pagina nel browser",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "position": 3
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "page-link-words-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open the link about retry limits on that page",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "words": "retry limits"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "site-clear-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "wipe the cookies of this site so I can sign in again",
+      "plan": [
+        {
+          "cmd": "browser.clearSite",
+          "args": {}
+        }
+      ],
+      "isSpoken": true,
+      "why": "Clearing one site is a command of the browser, and it always asks."
+    },
+    {
+      "id": "site-clear-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi uscire da questo sito nel browser",
+      "plan": [
+        {
+          "cmd": "browser.clearSite",
+          "args": {}
+        }
+      ],
+      "isSpoken": true,
+      "why": "Clearing one site is a command of the browser, and it always asks."
+    },
+    {
       "id": "read-workflows-en",
       "lang": "en",
       "on": "board",

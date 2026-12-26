@@ -18,7 +18,6 @@ import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
-import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
 import { rowsShownOf } from '../../../features/voice/thread/rowsShownOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
@@ -182,9 +181,10 @@ export const runVoiceLoop =
 
     const topicId = workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId });
     const meta = {
-      threadId: liveThreadIdOf({ thread: get().voiceThread, workspaceId }),
+      threadId: topicId,
       workspaceId,
       place: turnPlaceOf({ state: get() }),
+      origin: 'user' as const,
     };
 
     const save = async ({ status, outcome }: SaveParams): Promise<void> => {
@@ -437,7 +437,7 @@ export const runVoiceLoop =
           stepIndex: firstIndex + offset,
         })),
       });
-      await syncPlanHistory({ set, get, planId: runningPlanId });
+      await syncPlanHistory({ set, get, planId: runningPlanId, meta });
       await runVoicePlan({ set, get, planId: runningPlanId, fromIndex: firstIndex, run });
       return 'wait';
     };

@@ -23,17 +23,11 @@ export const DOCK_CLOSE: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
       it: ['chiudi il pannello del browser', 'chiudi il pannello', 'chiudi il terminale'],
       en: ['close the browser panel', 'close the panel', 'close the terminal'],
     },
-    pre: ({ args, state }) =>
-      selectGridTool({ state, kind: args.tool }) === null
-        ? { reason: `The ${dockToolLabelOf({ tool: args.tool })} panel isn't open.` }
-        : null,
+    pre: () => null,
     describe: ({ args }) => `Close the ${dockToolLabelOf({ tool: args.tool })} panel`,
     run: async ({ args, env }) => {
       if (selectGridTool({ state: env.getState(), kind: args.tool }) === null) {
-        return {
-          isOk: false,
-          reason: `The ${dockToolLabelOf({ tool: args.tool })} panel isn't open.`,
-        };
+        return { isOk: true, touched: [] };
       }
       closeShellPanel({ key: args.tool });
       return {
