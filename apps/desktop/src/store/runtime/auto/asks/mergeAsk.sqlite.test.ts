@@ -247,6 +247,20 @@ describe('a goal that asks for a merge in a workspace that never chose', () => {
     expect(world.state.ports.autoMerges.at(-1)?.sha).toBe(NEXT);
   });
 
+  it('moves an unanswered ask to the commit the run pushes, so a yes names what is online', async () => {
+    const world = await worldOf();
+    await runScribe({ world });
+    const [first] = await mergeAsksOf(world);
+    await pushNextCommit({ world });
+
+    const [moved] = await mergeAsksOf(world);
+    expect(moved?.id).toContain(NEXT);
+    expect(world.state.ports.autoMergesOff).toEqual([]);
+    expect(await answerIt({ world, answer: 'allow', askId: first?.id ?? '' })).toBe('settled');
+    expect(await answerIt({ world, answer: 'allow', askId: moved?.id ?? '' })).toBe('allowed');
+    expect(world.state.ports.autoMerges.map(({ sha }) => sha)).toEqual([NEXT]);
+  });
+
   it('pushes nothing when the older yes cannot be taken back', async () => {
     const world = await worldOf();
     await runScribe({ world });

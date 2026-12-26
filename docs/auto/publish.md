@@ -150,8 +150,9 @@ needs a migration. `leadAsksOf` lists it as `merge:<delegation>:<commit>`.
 - A push you make by hand is yours: auto-merge stays as you see it on the pull request.
   The next Scribe that finds a newer commit turns it off and asks.
 - `runMergeResultOf` reads the last answer for the same number (`latestMergeOf`), so one
-  commit is asked once. An ask nobody answered moves to the newer commit, and the old id
-  is settled.
+  commit is asked once. An ask nobody answered moves to the newer commit, at the push or at the
+  next Scribe, and the old id is settled. Answers wait in `publishQueue` with the pushes
+  of the worktree, so a yes never crosses one.
 - It asks nothing for a draft or on a host with no auto-merge (`autoMergeRefusalOf`).
   The Lead gets the reason.
 - `finishTree` refuses while the answer is missing. A stop drops the ask.

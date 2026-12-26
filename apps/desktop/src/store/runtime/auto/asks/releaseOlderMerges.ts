@@ -1,5 +1,10 @@
 import { pullRequestOfResult } from '@goodboy/core/auto';
-import { listAutoDelegations, listAutoTreesOfSession, type AutoTree } from '@goodboy/db';
+import {
+  listAutoDelegations,
+  listAutoTreesOfSession,
+  type AutoDelegation,
+  type AutoTree,
+} from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { TurnOffAutoMergeOutcome } from '../ports';
@@ -21,6 +26,25 @@ type Params = {
 
 type OlderMerge = Readonly<{ tree: AutoTree; number: number; latest: LatestMerge }>;
 
+type LiveParams = {
+  readonly tree: AutoTree;
+  readonly delegation: AutoDelegation;
+};
+
+const isLive = ({ tree, delegation }: LiveParams): boolean =>
+  tree.stopState === 'none' &&
+  !CLOSED_PHASES.has(tree.phase) &&
+  delegation.generation === tree.generation;
+
+type HeldParams = {
+  readonly tree: AutoTree;
+  readonly latest: LatestMerge;
+};
+
+const isHeldByAPush = ({ tree, latest }: HeldParams): boolean =>
+  latest.merge.state === 'on' ||
+  (latest.merge.state === 'asked' && isLive({ tree, delegation: latest.delegation }));
+
 const olderMergesOf = async ({
   ctx,
   sessionId,
@@ -39,7 +63,7 @@ const olderMergesOf = async ({
       );
       return [...numbers].flatMap((number): ReadonlyArray<OlderMerge> => {
         const latest = latestMergeOf({ delegations, mountId, number });
-        return latest !== null && latest.merge.state === 'on' && latest.merge.sha !== sha
+        return latest !== null && isHeldByAPush({ tree, latest }) && latest.merge.sha !== sha
           ? [{ tree, number, latest }]
           : [];
       });
@@ -62,11 +86,7 @@ const saveReleased = async ({ ctx, older, sha, outcome }: SaveParams): Promise<v
   if (record === null) {
     return;
   }
-  const isAskedAgain =
-    outcome === 'cancelled' &&
-    tree.stopState === 'none' &&
-    !CLOSED_PHASES.has(tree.phase) &&
-    delegation.generation === tree.generation;
+  const isAskedAgain = outcome === 'cancelled' && isLive({ tree, delegation });
   await isStatementsWritten({
     ctx,
     statements: [
@@ -78,7 +98,7 @@ const saveReleased = async ({ ctx, older, sha, outcome }: SaveParams): Promise<v
           merge: isAskedAgain ? { ...merge, state: 'asked', sha } : { ...merge, state: 'off' },
         },
         fromState: 'opened',
-        fromMerge: 'on',
+        fromMerge: merge.state,
       }),
       bumpTreeStatement({ delegation, nowMs: ctx.now() }),
     ],
@@ -100,11 +120,10 @@ export const releaseOlderMerges = async ({
 }: Params): Promise<string | null> => {
   try {
     for (const older of await olderMergesOf({ ctx, sessionId, mountId, sha })) {
-      const outcome = await ctx.ports.turnOffAutoMerge({
-        sessionId,
-        mountId,
-        number: older.number,
-      });
+      const outcome =
+        older.latest.merge.state === 'asked'
+          ? 'cancelled'
+          : await ctx.ports.turnOffAutoMerge({ sessionId, mountId, number: older.number });
       await saveReleased({ ctx, older, sha, outcome });
     }
     return null;

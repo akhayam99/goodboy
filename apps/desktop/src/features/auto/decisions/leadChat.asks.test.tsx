@@ -147,6 +147,7 @@ describe('the asks of the Lead in the chat', () => {
     renderDock({ view: workLeadMergeView(), port });
 
     screen.getByRole('group', { name: 'Your goal asks to merge #57 when its checks pass' });
+    screen.getByText('Only commit abc1234. GitHub merges it once reviews and checks pass.');
     screen.getByRole('button', { name: 'Yes, merge #57' });
     fireEvent.click(screen.getByRole('button', { name: "No, don't merge" }));
 

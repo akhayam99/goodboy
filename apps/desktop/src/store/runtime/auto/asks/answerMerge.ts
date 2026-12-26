@@ -9,6 +9,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoDelegationId, type SessionId } from '@goodboy/types';
 import type { AskAnswer, AskAnswerResult } from '../../../../features/auto/askAnswerPort';
+import { publishQueue } from '../publishQueue';
 import type { AgentVerbContext } from '../verbContext';
 import { bumpTreeStatement } from './bumpTreeStatement';
 import { isStatementsWritten } from './isStatementsWritten';
@@ -44,7 +45,7 @@ const liveTreeGuard = ({ ctx, delegation }: LiveParams): GuardedStatement => ({
   abortCode: ABORT_TREE,
 });
 
-export const answerMerge = async ({
+const settleMerge = async ({
   ctx,
   delegationId,
   sha,
@@ -112,4 +113,18 @@ export const answerMerge = async ({
     );
   }
   return 'settled';
+};
+
+export const answerMerge = async ({
+  ctx,
+  delegationId,
+  sha,
+  answer,
+}: Params): Promise<AskAnswerResult> => {
+  const delegation = await getAutoDelegation({ db: ctx.db, delegationId });
+  const worktreePath = delegation?.target['worktreePath'];
+  return publishQueue.run({
+    key: typeof worktreePath === 'string' ? worktreePath : delegationId,
+    task: () => settleMerge({ ctx, delegationId, sha, answer }),
+  });
 };

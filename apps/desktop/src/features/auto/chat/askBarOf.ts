@@ -73,7 +73,8 @@ const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => 
 
 const mergeBarOf = ({ ask, delegation }: AskParams): AskBar => {
   const record = delegation === null ? null : pullRequestOfResult({ result: delegation.result });
-  const commit = record?.merge?.sha.slice(0, 7) ?? 'you see now';
+  const sha = record?.merge?.sha ?? null;
+  const when = 'GitHub merges it once reviews and checks pass.';
   return {
     askId: ask.id,
     kind: 'merge',
@@ -81,13 +82,14 @@ const mergeBarOf = ({ ask, delegation }: AskParams): AskBar => {
     title: `Your goal asks to merge ${ask.subject} when its checks pass`,
     short: 'A merge waits',
     code: null,
-    detail: `Only commit ${commit}. GitHub merges it once reviews and checks pass.`,
+    detail: sha === null ? when : `Only commit ${sha.slice(0, 7)}. ${when}`,
     allowLabel: `Yes, merge ${ask.subject}`,
     declineLabel: "No, don't merge",
     verb: 'merge when checks pass',
     isKeyAllowed: false,
     askedAtMs: delegation?.settledAt ?? null,
     ownerId: ask.delegationId,
+    agentId: delegation?.childAgentId ?? null,
     changesMountId: record === null ? null : brandId<MountId>({ value: record.mountId }),
   };
 };
