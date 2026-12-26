@@ -1,5 +1,6 @@
 import type { ProviderName, SessionId } from '@goodboy/types';
 import { SectionHeader, PaneShell } from '@goodboy/ui';
+import { HistoryStartNote } from '../../../budget/components/spend/HistoryStartNote';
 import { SpendSection } from '../../../budget/components/spend/SpendSection';
 import type { WorkspaceSpend } from '../../../budget/hooks/useWorkspaceSpend';
 import type { ImpactMetrics } from '../../hooks/useImpactMetrics';
@@ -11,12 +12,21 @@ type Props = {
   readonly frame: PaneFrame;
   readonly spend: WorkspaceSpend;
   readonly metrics: ImpactMetrics;
+  readonly historyStartMs: number | null;
   readonly onSelectProvider: (provider: ProviderName) => void;
   readonly onSelectSession: (sessionId: SessionId) => void;
 };
 
-export const SpendPanel = ({ frame, spend, metrics, onSelectProvider, onSelectSession }: Props) => (
+export const SpendPanel = ({
+  frame,
+  spend,
+  metrics,
+  historyStartMs,
+  onSelectProvider,
+  onSelectSession,
+}: Props) => (
   <PaneShell scroll="body" page="impact" {...frame}>
+    <HistoryStartNote startMs={historyStartMs} kept="spend" />
     <SpendSection
       providers={spend.providers}
       alerts={spend.alerts}

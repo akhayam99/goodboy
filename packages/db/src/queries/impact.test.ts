@@ -153,6 +153,7 @@ describe('impact overview', () => {
     expect(result.medianSessionHours).toBe(2);
     expect(result.sessions[0]?.sessionId).toBe('recent');
     expect(result.spendUsd).toBeCloseTo(4, 4);
+    expect(result.firstSpendAtMs).toBe(RECENT);
     expect(result.spendSessions[0]).toMatchObject({ sessionId: 'recent', value: 2.5 });
   });
 
@@ -180,6 +181,7 @@ describe('impact overview', () => {
 
     expect(result.spendUsd).toBeNull();
     expect(result.spendSessions).toEqual([]);
+    expect(result.firstSpendAtMs).toBeNull();
   });
 
   it('reports spend as absent when every telemetry row priced the work at zero', async () => {

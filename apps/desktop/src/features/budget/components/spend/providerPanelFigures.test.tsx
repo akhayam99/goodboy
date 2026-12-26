@@ -20,6 +20,7 @@ const renderPanel = ({ spentUsd, capUsd }: RenderParams) =>
     <ProviderPanel
       onBack={onBack}
       windowPicker={<span>30 days</span>}
+      historyStartMs={null}
       rangeLabel="30 days"
       provider="anthropic"
       entry={{

@@ -58,6 +58,7 @@ export const OVERVIEW: ImpactOverview = {
     { sessionId: CRON, goal: goalOf(CRON), value: 0.9, isDeleted: false },
   ],
   spendUsd: 250.77,
+  firstSpendAtMs: null,
   spendSessions: [],
 };
 
