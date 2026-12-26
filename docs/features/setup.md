@@ -41,7 +41,7 @@ Your tasks live somewhere else? **Linear**, **Jira** and **GitLab** connect righ
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-agents-light.webp" alt="The first launch asks who works first: Claude, Codex and Cursor, each with its account, plan and how much of the week is left">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.3</sub>
+<sub>Screenshot from Goodboy 0.67.5</sub>
 
 ### Your first workspace
 
@@ -88,7 +88,7 @@ The first launch only says the line. You can change the mode later in **Workspac
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-light.webp" alt="The first launch asks where to work: Harborline is marked, with Acme web and Cascadia below, and the button Use Harborline">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.3</sub>
+<sub>Screenshot from Goodboy 0.67.5</sub>
 
 ### Workspaces
 
