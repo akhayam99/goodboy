@@ -3,6 +3,7 @@ import type { TokenShape } from './tokenShapes';
 
 export type ConnectFailure =
   | { readonly kind: 'foreign'; readonly shape: TokenShape }
+  | { readonly kind: 'notAKey' }
   | { readonly kind: 'refused' }
   | { readonly kind: 'denied' }
   | { readonly kind: 'notFound' }

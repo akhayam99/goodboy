@@ -107,6 +107,10 @@ const paste = ({ tool, text = KEY }: PasteParams): void => {
   );
 };
 
+const press = (): void => {
+  fireEvent.click(screen.getByRole('button', { name: /^Check with / }));
+};
+
 const callsOf = (command: string) =>
   storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command);
 
@@ -178,7 +182,7 @@ describe('the tools on the connect frame', () => {
     vi.useRealTimers();
     expect(callsOf('jira_validate_connection')).toHaveLength(0);
     fireEvent.change(screen.getByLabelText('Site'), { target: { value: 'harborline.example' } });
-    fireEvent.blur(screen.getByLabelText('Site'));
+    press();
 
     await screen.findByText('Which project?', undefined, { timeout: 2500 });
     expect(callsOf('jira_connect')).toHaveLength(0);
@@ -200,8 +204,8 @@ describe('the tools on the connect frame', () => {
     fireEvent.change(await screen.findByLabelText('Site'), {
       target: { value: 'harborline.example' },
     });
-    fireEvent.blur(screen.getByLabelText('Site'));
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'robin@harborline.dev' } });
+    press();
 
     await screen.findByText('Robin Hale sees no project in Jira', undefined, { timeout: 2500 });
     expect(screen.queryByRole('combobox')).toBeNull();
@@ -222,6 +226,7 @@ describe('the tools on the connect frame', () => {
     fireEvent.change(await screen.findByLabelText('Workspace'), {
       target: { value: 'https://bitbucket.org/harborline/payments-api' },
     });
+    press();
 
     await screen.findByText('12 repositories', undefined, { timeout: 2500 });
     expect(callsOf('bitbucket_token_proof')[0]?.[1]).toMatchObject({
@@ -247,6 +252,7 @@ describe('the tools on the connect frame', () => {
     fireEvent.change(await screen.findByLabelText('Workspace'), {
       target: { value: 'harborline' },
     });
+    press();
 
     await screen.findByText('Checked and saved', undefined, { timeout: 2500 });
     expect(callsOf('bitbucket_token_proof')[0]?.[1]).toMatchObject({
@@ -266,6 +272,7 @@ describe('the tools on the connect frame', () => {
     fireEvent.change(await screen.findByLabelText('Workspace'), {
       target: { value: 'harborline' },
     });
+    press();
 
     await screen.findByText("This token can't read from Bitbucket", undefined, { timeout: 2500 });
     expect(callsOf('bitbucket_connect')).toHaveLength(0);

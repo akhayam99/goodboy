@@ -15,10 +15,13 @@ import { CONNECT_SOURCES } from '../connectSources';
 import { hostNameOf } from '../hostNameOf';
 import { useHostField } from '../hooks/useHostField';
 import { useToolConnect } from '../hooks/useToolConnect';
+import { savedJiraPlaceOf } from '../savedJiraPlaceOf';
 import { TokenConnect } from '../TokenConnect';
 import type { ToolConnectProps } from '../toolConnectProps';
 
 type JiraProof = ConnectProof & {
+  readonly site: string;
+  readonly email: string;
   readonly user: JiraUser;
   readonly projects: ReadonlyArray<JiraProject>;
   readonly projectKey: string | null;
@@ -51,6 +54,7 @@ export const JiraConnect = ({
   const connect = useToolConnect({ workspaceId, tool: 'jira', label: LABEL, noun: 'token' });
   const held = connect.held?.provider === 'jira' ? connect.held : null;
   const siteField = useHostField({ initial: held?.config.siteUrl ?? '' });
+  const [isSiteKnown, setIsSiteKnown] = useState(false);
   const [emailText, setEmailText] = useState(held?.config.email ?? '');
   const site = siteField.host ?? '';
   const email = emailText.trim();
@@ -59,7 +63,7 @@ export const JiraConnect = ({
   return (
     <TokenConnect<JiraProof>
       tool="jira"
-      owner={null}
+      owner="atlassian"
       words={{
         label: LABEL,
         noun: 'token',
@@ -95,19 +99,25 @@ export const JiraConnect = ({
       shouldTakeFocus={shouldTakeFocus}
       isElsewhere={connect.isElsewhere}
       fieldsKey={`${site} ${email}`}
-      hasFields={siteField.isSettled && email.includes('@')}
-      onPickSaved={(credential) => setEmailText(credential.account)}
-      fieldsOf={({ isLocked }) => (
+      hasFields={site !== '' && email.includes('@')}
+      hasSettledFields={siteField.isSettled && email.includes('@')}
+      onSettleFields={siteField.settle}
+      onPickSaved={async (credential) => {
+        const place = await savedJiraPlaceOf({ credential });
+        siteField.fill({ text: place.site });
+        setIsSiteKnown(place.site !== '');
+        setEmailText(place.email);
+      }}
+      fieldsOf={({ isLocked, isSaved, onEnter }) => (
         <>
           <ConnectTextField
             label="Site"
             placeholder="acme.atlassian.net"
             value={siteField.text}
-            isLocked={isLocked}
+            isLocked={isLocked || (isSaved && isSiteKnown)}
             shouldFocus={site === ''}
-            hint={site !== '' && !siteField.isSettled ? 'Press Enter to use it.' : null}
             onType={siteField.type}
-            onSettle={siteField.settle}
+            onEnter={onEnter}
           />
           <ConnectTextField
             label="Email"
@@ -116,6 +126,7 @@ export const JiraConnect = ({
             value={emailText}
             isLocked={isLocked}
             onType={setEmailText}
+            onEnter={onEnter}
           />
         </>
       )}
@@ -135,7 +146,7 @@ export const JiraConnect = ({
               proof: {
                 ...proof,
                 projectKey,
-                where: `${hostNameOf({ url: site })} · ${projectKey}`,
+                where: `${hostNameOf({ url: proof.site })} · ${projectKey}`,
               },
             })
           }
@@ -161,6 +172,8 @@ export const JiraConnect = ({
           endsAt: null,
           isEnough: true,
           canRead: true,
+          site,
+          email,
           user,
           projects,
           projectKey,
@@ -175,8 +188,13 @@ export const JiraConnect = ({
           key,
           isSameAccount: held?.config.accountId === user.accountId,
           label: user.displayName,
-          account: email,
-          config: { ...configFromJiraUser({ user }), siteUrl: site, email, projectKey },
+          account: proof.email,
+          config: {
+            ...configFromJiraUser({ user }),
+            siteUrl: proof.site,
+            email: proof.email,
+            projectKey,
+          },
         });
       }}
       onDone={onDone}

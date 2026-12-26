@@ -20,12 +20,12 @@ export const ToolNeedRow = ({ sessionId, need }: Props) => {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isConnected = useAppStore((state) => isToolConnected({ state, workspaceId, tool }));
-  const openToolNeed = useAppStore((state) => state.openToolNeed);
+  const markToolNeedOpen = useAppStore((state) => state.markToolNeedOpen);
   const declineToolNeed = useAppStore((state) => state.declineToolNeed);
   const meetToolNeeds = useAppStore((state) => state.meetToolNeeds);
   const label = integrationLabel({ provider: tool });
-  const open = () => openToolNeed({ sessionId, tool, isOpen: true });
-  const close = () => openToolNeed({ sessionId, tool, isOpen: false });
+  const open = () => markToolNeedOpen({ sessionId, tool, isOpen: true });
+  const close = () => markToolNeedOpen({ sessionId, tool, isOpen: false });
 
   const shouldAnswer = isConnected && !isOpen && failure === null && ids.length > 0;
   useEffect(() => {

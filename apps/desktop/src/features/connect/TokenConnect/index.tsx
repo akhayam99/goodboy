@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type {
   IntegrationCredential,
   IntegrationCredentialId,
@@ -7,7 +7,6 @@ import type {
 import { IntegrationGlyph } from '../../../shared/components/IntegrationGlyph';
 import { openLink } from '../../open/openLink';
 import { ConnectFrame } from '../ConnectFrame';
-import { ConnectSecretField } from '../ConnectFrame/ConnectSecretField';
 import type { ConnectKey } from '../connectKey';
 import type { ConnectPhase } from '../connectPhase';
 import type { ConnectProof } from '../connectProof';
@@ -17,6 +16,7 @@ import { useTokenConnect } from '../hooks/useTokenConnect';
 import type { TokenOwner } from '../tokenShapes';
 import { bringStepOf } from './bringStepOf';
 import { getStepOf } from './getStepOf';
+import { KeyField } from './KeyField';
 import { proofStepOf } from './proofStepOf';
 import { SavedAccounts } from './SavedAccounts';
 import type { TokenWords } from './tokenWords';
@@ -29,8 +29,14 @@ type SaveParams<P extends ConnectProof> = CheckParams & {
   readonly proof: P;
 };
 
+type PickParams = {
+  readonly credential: IntegrationCredential;
+};
+
 type FieldsParams = {
   readonly isLocked: boolean;
+  readonly isSaved: boolean;
+  readonly onEnter: () => void;
 };
 
 type ProofParams<P extends ConnectProof> = {
@@ -49,7 +55,7 @@ type PreviousAccount = {
 
 type Props<P extends ConnectProof> = {
   readonly tool: IntegrationBindingProvider;
-  readonly owner: TokenOwner | null;
+  readonly owner: TokenOwner;
   readonly words: TokenWords;
   readonly rights: ReadonlyArray<ConnectRight>;
   readonly canCopyRights?: boolean;
@@ -63,6 +69,8 @@ type Props<P extends ConnectProof> = {
   readonly address?: ReactNode;
   readonly fieldsKey?: string;
   readonly hasFields?: boolean;
+  readonly hasSettledFields?: boolean;
+  readonly onSettleFields?: () => void;
   readonly fieldsOf?: (params: FieldsParams) => ReactNode;
   readonly isEmpty?: (params: ProofParams<P>) => boolean;
   readonly isChoiceOpen?: (params: ProofParams<P>) => boolean;
@@ -73,16 +81,10 @@ type Props<P extends ConnectProof> = {
   readonly isElsewhere: boolean;
   readonly check: (params: CheckParams) => Promise<P>;
   readonly save: (params: SaveParams<P>) => Promise<void>;
-  readonly onPickSaved?: (credential: IntegrationCredential) => void;
+  readonly onPickSaved?: (credential: IntegrationCredential) => Promise<void>;
   readonly onDone: () => void;
   readonly onClose: (() => void) | null;
 };
-
-const FIELD_FOCUS: ReadonlySet<ConnectPhase<ConnectProof>['kind']> = new Set([
-  'paste',
-  'foreign',
-  'refused',
-]);
 
 const IDLE: ReadonlySet<ConnectPhase<ConnectProof>['kind']> = new Set(['open', 'paste']);
 
@@ -102,6 +104,8 @@ export const TokenConnect = <P extends ConnectProof>({
   address = null,
   fieldsKey = '',
   hasFields = true,
+  hasSettledFields = hasFields,
+  onSettleFields,
   fieldsOf,
   isEmpty,
   isChoiceOpen,
@@ -120,6 +124,7 @@ export const TokenConnect = <P extends ConnectProof>({
     owner,
     fieldsKey,
     hasFields,
+    hasSettledFields,
     previousAccount: previous?.key ?? null,
     isEmpty: ({ proof }) => isEmpty?.({ proof }) ?? false,
     shouldChoose: ({ proof }) => isChoiceOpen?.({ proof }) ?? false,
@@ -129,6 +134,7 @@ export const TokenConnect = <P extends ConnectProof>({
   });
   const { phase, secret, isLocked } = connect;
   const accounts = useSavedAccounts({ provider: tool, heldId: previous?.credentialId ?? null });
+  const isPicking = useRef(false);
   const [isMakingNew, setIsMakingNew] = useState(false);
   const hasSaved = accounts.length > 0 && !isMakingNew;
   const isIdle = IDLE.has(phase.kind) && secret === '';
@@ -145,26 +151,43 @@ export const TokenConnect = <P extends ConnectProof>({
       return;
     }
     openLink({ url: pageUrl, sessionId: null, place: 'outside' });
+    onSettleFields?.();
     connect.restart();
   };
 
+  const submit = (): void => {
+    if (hasFields) {
+      onSettleFields?.();
+      connect.submit();
+    }
+  };
+
+  const pick = async ({ credential }: PickParams): Promise<void> => {
+    if (isPicking.current) {
+      return;
+    }
+    isPicking.current = true;
+    await onPickSaved?.(credential);
+    isPicking.current = false;
+    connect.pickSaved({ credentialId: credential.id });
+  };
+
+  const isSaved = connect.savedId !== null;
   const field = (
-    <div className="flex min-w-0 flex-col gap-tight">
-      {fieldsOf?.({ isLocked }) ?? null}
-      {connect.savedId === null ? (
-        <ConnectSecretField
-          {...(fieldId === undefined ? {} : { fieldId })}
-          label={words.noun}
-          value={secret}
-          isChecking={isLocked}
-          isInvalid={phase.kind === 'foreign' || phase.kind === 'refused'}
-          canPaste={phase.kind === 'paste' || phase.kind === 'foreign'}
-          shouldFocus={FIELD_FOCUS.has(phase.kind) && hasFields}
-          onType={(value) => connect.type({ value })}
-          onPaste={(value) => connect.paste({ value })}
-        />
-      ) : null}
-    </div>
+    <KeyField
+      words={words}
+      phase={phase.kind}
+      {...(fieldId === undefined ? {} : { fieldId })}
+      fields={fieldsOf?.({ isLocked, isSaved, onEnter: submit }) ?? null}
+      secret={secret}
+      hasKey={connect.hasKey}
+      hasFields={hasFields}
+      isSaved={isSaved}
+      isLocked={isLocked}
+      onType={(value) => connect.type({ value })}
+      onPaste={(value) => connect.paste({ value })}
+      onSubmit={submit}
+    />
   );
 
   return (
@@ -197,12 +220,11 @@ export const TokenConnect = <P extends ConnectProof>({
               noun={words.noun}
               onMakeNew={() => setIsMakingNew(true)}
               onUse={(credential) => {
-                onPickSaved?.(credential);
-                connect.pickSaved({ credentialId: credential.id });
+                void pick({ credential });
               }}
             />
           ) : null,
-          isSaved: connect.savedId !== null,
+          isSaved,
           canOpen: pageUrl !== null,
           onOpen: openPage,
           onHave: connect.restart,
@@ -211,7 +233,7 @@ export const TokenConnect = <P extends ConnectProof>({
           phase,
           words,
           field,
-          isSaved: connect.savedId !== null,
+          isSaved,
           onOpen: openPage,
           onRetry: connect.retry,
         }),

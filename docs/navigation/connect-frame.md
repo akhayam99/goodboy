@@ -135,14 +135,22 @@ button comes back and the person presses it.
 | A push that GitHub refuses for `workflow`           | `PushRightNotice`, `missingPushRightOf`                              | the person pushes again                                     |
 | A Slack reply without `chat:write`                  | `SlackDraftCard`                                                     | the person sends again                                      |
 
-A key goes only to a host the person has finished writing. An address that is empty,
-broken or still being typed blocks the page and the check (`useHostField`). A saved
-GitLab account that doesn't say its server asks for it.
+A key leaves this Mac only after a press: a paste, **Check with** the address, Enter, or
+**Use** on a saved account. Typing, leaving a field, or coming back to the window sends
+nothing. A paste waits for the button when the address was edited and not confirmed
+(`useHostField`). An edit cancels the check that runs and any wait. The one thing that
+goes again by itself is a check the host asked to delay, with the same key and address.
+
+A saved account brings its own address: the site, the email or the server of the binding
+that uses it (`savedBindingOf`). When nothing uses it, the frame asks. Rust checks the
+address too, see [hosts.md](../hosts.md).
+
+A key of another service is refused before any request (`tokenShapes.ts`), and so is text
+with spaces or line breaks (`keyRefusalOf`), which isn't kept.
 
 A save names the account it replaces (`expectedId`). When the workspace points to
 another account by then, nothing is written and the frame says so
-(`AccountChangedError`). A Bitbucket account saved with an email keeps signing with
-it. Only a pasted token goes alone.
+(`AccountChangedError`).
 
 When the answer to an agent doesn't arrive, the card stays with **Retry**. It sends the
 answer again, never the key.
