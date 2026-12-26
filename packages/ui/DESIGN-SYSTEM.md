@@ -1396,19 +1396,20 @@ and the state word arrives as text.
   `write`): the lane tints with that role token, and the caller gives the same
   tone to every child of one lane. Do not use it for a flat list with no parent
   and child, or for a list that does not open a story: that is a `ListGrid`.
-- **`SpineRing`** is the one mark of an agent state, an icon only with no number
+- **`SpineRing`** is the mark of a state in Activity, an icon only with no number
   inside: done, failed, needs you, running, queued, refused, stopped, blocked,
   needs approval, skipped, paused, timed out. The two states that ask you are a
   bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
   ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
   progress (that is `Ring`).
-- **`SpineRow`** is the row grid: gutter, number, role glyph, title, model with
-  its provider mark, one state word cell, time, and a trailing action cell
-  outside the row button. The button carries `aria-expanded`, `aria-controls`
-  for the story and a name that ends in the state word. The current row takes
-  the neutral selected fill; a row that asks you adds a warning rail, never a
-  warm fill. Do not put a second control inside the button: the action goes in
-  the trailing cell.
+- **`SpineRow`** is one grid of two cells, `28px` for the mark and the rest for
+  the text, the same as a row of the chat. The caller gives the `mark`, the
+  `head` (line one) and the `news` (line two); the spine passes through the
+  center of the marks, and a helper sits one step in (`RUN_LANE_X_PX`). A
+  message is a small dot on the same line. The button carries `aria-expanded`,
+  `aria-controls` for the story and a name that ends in the state word. The
+  state sits on the ring and on its word, never on a fill or a side bar. Do not
+  put a second control inside the button: the action goes under the text.
 
 Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
 Home and End jump to the first and last, Enter or Space opens the story, Escape

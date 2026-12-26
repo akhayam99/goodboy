@@ -8,6 +8,7 @@ type Props = {
   readonly model?: ReactNode;
   readonly time: ReactNode;
   readonly isWaiting?: boolean;
+  readonly isTaskFocusable?: boolean;
 };
 
 export const AgentRowHead = ({
@@ -17,6 +18,7 @@ export const AgentRowHead = ({
   model = null,
   time,
   isWaiting = false,
+  isTaskFocusable = true,
 }: Props) => (
   <span
     className={cn(
@@ -40,7 +42,7 @@ export const AgentRowHead = ({
       <span className="flex-1 @max-[480px]/agents:hidden" />
     ) : (
       <TruncatedText
-        isFocusable
+        isFocusable={isTaskFocusable}
         tooltip={task}
         data-agent-task=""
         className={cn(

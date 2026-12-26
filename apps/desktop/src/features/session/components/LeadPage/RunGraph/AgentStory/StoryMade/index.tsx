@@ -21,8 +21,9 @@ export const StoryMade = ({ sessionId, made }: Props) => {
         <li data-made="files">
           {countWordOf({ count: changedFileCount, noun: 'file' })}
           {changedTotals === null ? null : (
-            <span className="tabular-nums text-faint-foreground">
-              {` +${changedTotals.added} -${changedTotals.removed}`}
+            <span className="tabular-nums">
+              <span className="text-success">{` +${changedTotals.added}`}</span>
+              <span className="text-danger">{` -${changedTotals.removed}`}</span>
             </span>
           )}
         </li>

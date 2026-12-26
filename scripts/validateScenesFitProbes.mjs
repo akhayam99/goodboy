@@ -7,6 +7,7 @@ import { runReadingHold } from './validateScenesReadingHold.mjs';
 import { runReleaseImageShape } from './validateScenesReleaseImageShape.mjs';
 import { runQuestionCard } from './validateScenesQuestionCard.mjs';
 import { runRowAlign } from './validateScenesRowAlign.mjs';
+import { runRunGraph } from './validateScenesRunGraph.mjs';
 import { runRunTailFit } from './validateScenesRunTailFit.mjs';
 import { runPageColumn } from './validateScenesPageColumn.mjs';
 import { runRowStart } from './validateScenesRowStart.mjs';
@@ -25,6 +26,7 @@ export const runFitProbes = async (context) => {
   await runReadingHold(context);
   await runReleaseImageShape(context);
   await runRowAlign(context);
+  await runRunGraph(context);
   await runRunTailFit(context);
   await runPageColumn(context);
   await runTerminalFoot(context);
