@@ -2,6 +2,7 @@ import type { AppStore } from '../../../../../store/store';
 import { APPROVAL_PREFIX } from '../director/approvalPrefix';
 import { IMPLEMENTER_ID } from '../../scenes/u24/autoSceneSeed';
 import { STORY_ROOT_ID, STORY_SESSION_ID } from '../../scenes/story/storyWorld';
+import { always } from './always';
 import type { BlockParams, DemoHint } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isOtherControl } from './isOtherControl';
@@ -59,7 +60,6 @@ const anchorOrRecovery = ({ root, own }: OwnParams): string | null =>
   hasElement({ root, selector: own }) ? own : reopenOf({ root });
 
 const PLAN_RECOVERY = {
-  copy: 'Reopen the plan',
   instruction:
     "Press the plan's title, or **Review plan** in **Needs you**, to open it again and go on.",
 } as const satisfies DemoHint['recovery'];
@@ -70,10 +70,8 @@ const isOtherThanPlanRow = ({ target }: BlockParams): boolean =>
 export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'plan-open',
-    label: 'View plan',
-    copy: 'Open the plan',
     instruction: 'Press **Review plan** in **Needs you** to read what it will change.',
-    result: 'The plan is open: a fix in payments-api, checked against ledger-core.',
+    limitMs: 8000,
     beat: 0,
     isBlocked: isOtherControl,
     anchor: ({ root }) => reviewPlanAnchorOf({ root }),
@@ -83,12 +81,9 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'plan-send',
-    label: 'Send to planner',
-    copy: 'Send your comment',
-    progressCopy: 'Codex is revising the plan',
     instruction: 'Press **Send to planner** to send the comment on the test line to Codex.',
-    progress: 'Codex is updating the plan with the simultaneous-retry test.',
-    result: 'Your comment is in plan v2, marked **Addressed**.',
+    working: [{ text: 'Codex is revising the plan', when: always }],
+    limitMs: 8000,
     beat: 0,
     isBlocked: isOtherThanPlanRow,
     press: SEND,
@@ -103,12 +98,9 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'plan-approve',
-    label: 'Approve revised plan',
-    copy: 'Approve the revised plan',
-    progressCopy: 'Auto is coordinating',
     instruction: 'Press **Approve and build** to run the plan you have reviewed.',
-    progress: 'Auto starts a Codex implementer in payments-api and a tester against ledger-core.',
-    result: 'Plan approved. One agent wrote the fix, another ran the checks, and they passed.',
+    working: [{ text: 'Two agents build the plan', when: always }],
+    limitMs: 8000,
     beat: 0,
     isBlocked: isOtherThanPlanRow,
     press: APPROVE,

@@ -32,7 +32,7 @@ describe('demoStepProblemOf', () => {
   it('fails a step whose result never showed', () => {
     assert.equal(
       demoStepProblemOf({ entry: { ...STEP, resultMs: -1, headerAfter: 'Remove the cache' } }),
-      'result never showed; header: Remove the cache',
+      'the guide never went on; dock: Remove the cache',
     );
   });
 

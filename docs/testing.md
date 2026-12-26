@@ -283,9 +283,10 @@ outside `apps/desktop`: a dev server that sees them reloads the page.
   1440x900 by mouse and by keyboard, 1000x628 in light, and with reduced motion. It
   reads its steps from `demoChapters.ts` (`e2e/support/loadDemoSteps.ts`), so a new
   step is walked with no change to the test. A step fails with its id when it has
-  no hint, when its control is covered, disabled, moving or off the screen,
-  when the bold word of its instruction is not the control in the outline,
-  when Tab does not reach it, or when its result takes more than 8 seconds.
+  no number and no instruction in the dock, when its control is covered, disabled, moving
+  or off the screen, when the bold word of its instruction is not the control in the
+  outline, when its control does not have the focus (Tab reaches the first one), or when
+  the next number takes longer than its `limitMs`.
   `e2e/demo/moves.spec.ts` goes Back, refreshes and changes the theme.
 - **The core flows** (`e2e/flows/`) are short tests over the mock scenes, in the
   words of a person.

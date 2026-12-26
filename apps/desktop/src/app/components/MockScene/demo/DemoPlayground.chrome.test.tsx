@@ -144,18 +144,15 @@ describe('demo playground chrome', () => {
     expect(document.querySelector('header')?.querySelector('a[target="_blank"]')).toBeNull();
   });
 
-  it('closes on a Get Goodboy screen with a recap of the four groups, the download, the star and a replay', () => {
+  it('closes on a Get Goodboy screen with one sentence, the download, the star and a replay', () => {
     seedDone({ ids: ALL_IDS });
     visitOn({ userAgent: MAC_AGENT });
     window.history.replaceState(null, '', '/?scene=demo#get');
     render(<DemoPlayground />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Get Goodboy');
     const closing = screen.getByTestId('demo-closing');
-    const recap = within(closing).getByRole('list', { name: 'What you did' });
-    expect(Array.from(recap.querySelectorAll('li')).map((row) => row.textContent)).toEqual(
-      DEMO_CHAPTERS.map((chapter) => chapter.outro),
-    );
-    expect(recap.querySelectorAll('[data-node-state="done"]')).toHaveLength(DEMO_CHAPTERS.length);
+    expect(within(closing).queryByRole('list')).toBeNull();
+    expect(closing.querySelectorAll('p')).toHaveLength(1);
     within(closing).getByRole('button', { name: 'Replay the demo' });
     expect(
       within(closing)
@@ -166,7 +163,6 @@ describe('demo playground chrome', () => {
       'https://github.com/akhayam99/goodboy',
     );
     expect(within(closing).getAllByRole('link')).toHaveLength(2);
-    expect(within(closing).queryAllByRole('heading')).toHaveLength(0);
     expect(screen.getAllByRole('heading', { name: 'Get Goodboy' })).toHaveLength(1);
     expect(document.querySelector('iframe')).toBeNull();
   });

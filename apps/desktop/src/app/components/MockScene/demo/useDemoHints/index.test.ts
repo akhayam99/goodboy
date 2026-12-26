@@ -5,6 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { DEMO_CHAPTERS } from '../demoChapters';
 import { DEMO_PROTOCOL } from '../director/demoProtocol';
 import type { HintProgress } from '../hints/hintProgressTypes';
+import { always } from '../hints/always';
 import { useDemoHints, type DemoHints } from '.';
 
 const guideOf = () => {
@@ -58,23 +59,21 @@ describe('the demo hints on a way back', () => {
     };
     report({ isRecovering: true });
     expect(result.current.isRecovering).toBe(true);
-    expect(result.current.coach).toMatchObject({
-      hintId: 'plan-send',
-      copy: 'Reopen the plan',
-    });
+    expect(result.current.coach).toMatchObject({ hintId: 'plan-send' });
     report({ isRecovering: false });
     expect(result.current.isRecovering).toBe(false);
-    expect(result.current.coach).toMatchObject({ copy: 'Send your comment' });
+    expect(result.current.coach).toMatchObject({ hintId: 'plan-send' });
   });
 });
 
-type ChainReportParams = {
+type WorkReportParams = {
   readonly result: { readonly current: DemoHints };
-  readonly isChaining: boolean;
+  readonly workingIndex: number | null;
+  readonly isClicked: boolean;
 };
 
-describe('the demo hints on a step that chains a second press', () => {
-  const report = ({ result, isChaining }: ChainReportParams) =>
+describe('the demo hints while a step works', () => {
+  const report = ({ result, workingIndex, isClicked }: WorkReportParams) =>
     act(() => {
       result.current.onHintReport({
         key: 'bring',
@@ -86,13 +85,13 @@ describe('the demo hints on a step that chains a second press', () => {
           hintId: 'chained',
           rect: { x: 10, y: 20, width: 40, height: 24 },
           isOffscreen: false,
-          isClicked: true,
-          isChaining,
+          isClicked,
+          workingIndex,
         },
       });
     });
 
-  it('narrates the chained press, then the work, and never claims work before the press', () => {
+  it('claims no work before the press, then says each line the frame reports', () => {
     const first = DEMO_CHAPTERS[0];
     const base = first?.hints[0];
     if (first === undefined || base === undefined) {
@@ -101,8 +100,10 @@ describe('the demo hints on a step that chains a second press', () => {
     const chained = {
       ...base,
       id: 'chained',
-      progressCopy: 'The Lead is handing it over',
-      chain: { selector: '#draft', copy: 'Goodboy fills the brief', delayMs: 800 },
+      working: [
+        { text: 'Goodboy fills the brief', when: always },
+        { text: 'The Lead is handing it over', when: always },
+      ],
     };
     const chapter = { ...first, hints: [chained] };
     const progress: HintProgress = {};
@@ -119,19 +120,19 @@ describe('the demo hints on a step that chains a second press', () => {
       }),
     );
 
-    report({ result, isChaining: true });
+    report({ result, workingIndex: null, isClicked: false });
+    expect(result.current.working).toBeUndefined();
 
-    expect(result.current.coach?.copy).toBe('Goodboy fills the brief');
+    report({ result, workingIndex: 0, isClicked: true });
     expect(result.current.working).toBe('Goodboy fills the brief');
 
-    report({ result, isChaining: false });
-
+    report({ result, workingIndex: 1, isClicked: true });
     expect(result.current.working).toBe('The Lead is handing it over');
   });
 });
 
-describe('the demo hints on the result of a step whose next control is already on screen', () => {
-  it('shows the result line instead of a coach until the result has been read', () => {
+describe('the demo hints between two steps', () => {
+  it('draws no outline for a finished step', () => {
     const chapter = guideOf();
     const progress: HintProgress = {
       [chapter.id]: { tried: ['plan-open'], epoch: 0 },
@@ -165,7 +166,7 @@ describe('the demo hints on the result of a step whose next control is already o
         },
       });
     });
-    expect(result.current.coach).toMatchObject({ copy: 'Send your comment' });
+    expect(result.current.coach).toMatchObject({ hintId: 'plan-send' });
     act(() => {
       result.current.onHintReport({
         key: 'guide',

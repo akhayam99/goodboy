@@ -1,5 +1,6 @@
 import type { AppStore } from '../../../../../store/store';
 import { STORY_SESSION_ID } from '../../scenes/story/storyWorld';
+import { always } from './always';
 import type { DemoHint } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isOtherControl } from './isOtherControl';
@@ -22,12 +23,9 @@ const hasPlan = ({ state }: StateParams): boolean =>
 export const DIRECTION_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'story-answer',
-    label: 'Answer the agent',
-    copy: 'Send your answer',
-    progressCopy: 'Codex is taking over',
     instruction: 'Press **Answer** to send the recommended decision to the planner.',
-    progress: 'Claude hit its limit. Codex is carrying on with the same task and writing the plan.',
-    result: 'Claude hit its limit, so Codex picked up the same task and wrote the plan.',
+    working: [{ text: 'Codex is taking over', when: always }],
+    limitMs: 8000,
     beat: 0,
     isBlocked: isOtherControl,
     anchor: ANSWER,

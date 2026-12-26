@@ -255,9 +255,6 @@ describe('closing the plan drawer in the middle of the steer moment', () => {
       (hint) => hint.id,
     );
     expect(recovering).toEqual(['plan-send', 'plan-approve']);
-    for (const hint of GUIDE_HINTS.filter((entry) => entry.recovery !== undefined)) {
-      expect(hint.recovery?.copy).toBe('Reopen the plan');
-    }
   });
 });
 

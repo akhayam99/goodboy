@@ -11,7 +11,8 @@ type Params = {
   readonly pressWith: PressWith;
 };
 
-const MAX_TABS = 80;
+const FIRST_STEP_TABS = 80;
+const FOCUS_LIMIT_MS = 2_000;
 
 export const pressControl = async ({ page, step, control, pressWith }: Params): Promise<void> => {
   if (pressWith === 'mouse') {
@@ -20,14 +21,19 @@ export const pressControl = async ({ page, step, control, pressWith }: Params): 
     return;
   }
   let tabs = 0;
-  while (tabs < MAX_TABS && (await outlinedControl({ page }))?.isFocused !== true) {
+  while (
+    step.number === 1 &&
+    tabs < FIRST_STEP_TABS &&
+    (await outlinedControl({ page }))?.isFocused !== true
+  ) {
     await page.keyboard.press('Tab');
     tabs += 1;
   }
-  const reached = await outlinedControl({ page });
-  expect(
-    reached?.isFocused,
-    `step ${step.id}: "${control.name}" is not reached in ${MAX_TABS} presses of Tab`,
-  ).toBe(true);
+  await expect
+    .poll(async () => (await outlinedControl({ page }))?.isFocused, {
+      message: `step ${step.id}: "${control.name}" does not have the focus`,
+      timeout: FOCUS_LIMIT_MS,
+    })
+    .toBe(true);
   await page.keyboard.press('Enter');
 };

@@ -48,10 +48,8 @@ afterEach(() => {
 const HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'connect',
-    label: 'Connect',
-    copy: 'Connect the tool',
     instruction: 'Connect the tool first.',
-    result: 'The tool is connected.',
+    limitMs: 8000,
     beat: 0,
     anchor: '#connect',
     revealWhen: () => true,
@@ -59,10 +57,8 @@ const HINTS: ReadonlyArray<DemoHint> = [
   },
   {
     id: 'continue',
-    label: 'Continue',
-    copy: 'Keep the tools',
     instruction: 'Continue once the tool is connected.',
-    result: 'The tools are kept.',
+    limitMs: 8000,
     beat: 0,
     anchor: '#continue',
     revealWhen: () => true,

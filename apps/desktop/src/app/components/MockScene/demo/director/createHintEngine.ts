@@ -29,6 +29,7 @@ type SetTrackParams = {
   readonly chapterId: string;
   readonly settledIds: ReadonlyArray<string>;
   readonly isGuarding?: boolean;
+  readonly isFocusing?: boolean;
 };
 
 export type HintEngine = {
@@ -64,6 +65,11 @@ type DwellParams = {
 
 type StateParams = {
   readonly state: AppStore;
+};
+
+type FocusParams = {
+  readonly hintId: string;
+  readonly element: Element;
 };
 
 type ElementParams = {
@@ -236,6 +242,8 @@ export const createHintEngine = ({
   let pending: number | null = null;
   let isDisposed = false;
   let isGuarding = false;
+  let isFocusing = false;
+  const focused = new Set<string>();
   let dwellUntil = 0;
   let dwellStart = 0;
   let dwellTimer: number | null = null;
@@ -341,6 +349,29 @@ export const createHintEngine = ({
     return undefined;
   };
 
+  const workingIndexOf = ({ hint, state }: ProbeParams): number | null => {
+    if (!clicked.has(hint.id)) {
+      return null;
+    }
+    const probe = probeOf({ hint, state });
+    const held = (hint.working ?? []).flatMap((line, index) => (line.when(probe) ? [index] : []));
+    return held.at(-1) ?? null;
+  };
+
+  const focusControl = ({ hintId, element }: FocusParams): void => {
+    if (!isFocusing || focused.has(hintId) || clicked.has(hintId)) {
+      return;
+    }
+    const control = element.matches(CONTROL) ? element : element.querySelector(CONTROL);
+    if (!(control instanceof HTMLElement)) {
+      return;
+    }
+    control.focus({ preventScroll: true });
+    if (root.activeElement === control) {
+      focused.add(hintId);
+    }
+  };
+
   const startDwell = ({ hint }: DwellParams): void => {
     dwellStart = Date.now();
     dwellUntil = dwellStart + dwellOf({ hint });
@@ -441,6 +472,8 @@ export const createHintEngine = ({
       stableFrames = 0;
       arrivingId = null;
     }
+    const active = activeOf();
+    const workingIndex = active === undefined ? null : workingIndexOf({ hint: active, state });
     const signature = JSON.stringify({
       hintId,
       rect,
@@ -448,9 +481,12 @@ export const createHintEngine = ({
       isClicked,
       isPressed,
       isRecovering,
-      isChaining,
+      workingIndex,
     });
     if (signature === lastSignature) {
+      if (hintId !== null && element !== null && rect !== null && !isRecovering) {
+        focusControl({ hintId, element });
+      }
       return;
     }
     const isArriving =
@@ -490,9 +526,10 @@ export const createHintEngine = ({
         isClicked,
         isPressed,
         isRecovering,
-        isChaining,
+        workingIndex,
       },
     });
+    schedule();
   };
 
   const schedule = (): void => {
@@ -603,12 +640,18 @@ export const createHintEngine = ({
   );
 
   return {
-    setTrack: ({ chapterId: track, settledIds, isGuarding: isGuardOn = false }) => {
+    setTrack: ({
+      chapterId: track,
+      settledIds,
+      isGuarding: isGuardOn = false,
+      isFocusing: isFocusOn = false,
+    }) => {
       if (trackedId !== track) {
         scrolled.clear();
       }
       trackedId = track;
       isGuarding = isGuardOn;
+      isFocusing = isFocusOn;
       hints = hintsOf({ chapterId: track });
       settled = new Set(settledIds);
       lastSignature = '';
@@ -636,6 +679,7 @@ export const createHintEngine = ({
       clickedElements.clear();
       spent.clear();
       chained.clear();
+      focused.clear();
       if (chainTimer !== null) {
         view.clearTimeout(chainTimer);
         chainTimer = null;
