@@ -350,6 +350,11 @@ export type PerformHostActionParams = Readonly<{
   isConfirmed?: boolean;
 }>;
 
+export type AutoMergeRefusalParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+}>;
+
 export type TurnOnAutoMergeParams = Readonly<{
   sessionId: SessionId;
   mountId: string;
@@ -360,6 +365,14 @@ export type TurnOnAutoMergeParams = Readonly<{
 
 export type TurnOnAutoMergeOutcome =
   Readonly<{ kind: 'on' }> | Readonly<{ kind: 'off'; message: string }>;
+
+export type TurnOffAutoMergeParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+  number: number;
+}>;
+
+export type TurnOffAutoMergeOutcome = 'cancelled' | 'was_off';
 
 export type ScribePublication =
   | Readonly<{
@@ -578,7 +591,9 @@ export type AutoPorts = Readonly<{
   readRunOutcome: (params: ReadRunOutcomeParams) => Promise<RunOutcome | null>;
   publishScribePullRequest: (params: PublishScribeParams) => Promise<ScribePublication>;
   performHostAction: (params: PerformHostActionParams) => Promise<HostActionOutcome>;
+  autoMergeRefusalOf: (params: AutoMergeRefusalParams) => string | null;
   turnOnAutoMerge: (params: TurnOnAutoMergeParams) => Promise<TurnOnAutoMergeOutcome>;
+  turnOffAutoMerge: (params: TurnOffAutoMergeParams) => Promise<TurnOffAutoMergeOutcome>;
   pushBranch: (params: PushBranchParams) => Promise<PushBranchOutcome>;
   createBackup: (params: CreateBackupParams) => Promise<string>;
   restoreBackup: (params: RestoreBackupParams) => Promise<RestoreBackupOutcome>;

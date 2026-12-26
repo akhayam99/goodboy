@@ -22,6 +22,7 @@ import { aMountView } from '../../session/testing/aMountView';
 import { aProjectMountOf } from '../../session/testing/aProjectMountOf';
 import { LeadChatUnderTest } from '../testing/LeadChatUnderTest';
 import { FIXTURE_SESSION } from '../testing/autoViewFixtures';
+import { workLeadMergeView } from '../testing/workLeadMergeView';
 import { workLeadDependencyView } from '../testing/workLeadDependencyView';
 import { workLeadPushView } from '../testing/workLeadPushView';
 import { CONFIRM_REFUSED_REASON } from '../CONFIRM_REFUSED_REASON';
@@ -139,6 +140,23 @@ describe('the asks of the Lead in the chat', () => {
       to: branchTabPlaceOf({ sessionId: FIXTURE_SESSION, mountId: view.id, tab: 'files' }),
     });
     expect(port).not.toHaveBeenCalled();
+  });
+
+  it('asks whether the pull request merges, with a yes and a no', async () => {
+    const port = vi.fn<AskAnswerPort>(async () => 'declined');
+    renderDock({ view: workLeadMergeView(), port });
+
+    screen.getByRole('group', { name: 'Your goal asks to merge #57 when its checks pass' });
+    screen.getByText('Only commit abc1234. GitHub merges it once reviews and checks pass.');
+    screen.getByRole('button', { name: 'Yes, merge #57' });
+    fireEvent.click(screen.getByRole('button', { name: "No, don't merge" }));
+
+    await waitFor(() =>
+      expect(port).toHaveBeenCalledWith({
+        askId: 'merge:delegation-scribe:abc1234def5678',
+        answer: 'decline',
+      }),
+    );
   });
 
   it('answers by ask id once and drops a second answer to the same ask', async () => {

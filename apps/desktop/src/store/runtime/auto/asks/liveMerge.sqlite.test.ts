@@ -14,6 +14,7 @@ import {
 } from '../testing/runtimeWorld';
 import { AUTO_MERGE_ON } from './runAutoMergeNoteOf';
 import { AUTO_MERGE_REFUSED } from './runMergeOf';
+import { MERGE_ASKED } from './runMergeResultOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const URL = 'https://github.com/harborline/ledger-core/pull/421';
@@ -96,7 +97,18 @@ describe('a scribe that updates a pull request which is already open', () => {
     expect(lastLeadText(world)).toContain(AUTO_MERGE_REFUSED);
   });
 
-  it('turns on the host auto merge against the head the host reported', async () => {
+  it('asks about the open pull request when no merging choice was saved', async () => {
+    const world = await worldOf({ reach: null });
+    world.state.ports.setPublications([
+      { kind: 'opened', number: 421, url: URL, headSha: 'head-from-host', isKept: false },
+    ]);
+    await runScribe({ world, isMergeAsked: true });
+
+    expect(world.state.ports.autoMerges).toEqual([]);
+    expect(lastLeadText(world)).toContain(MERGE_ASKED);
+  });
+
+  it('turns on the host auto-merge against the head the host reported', async () => {
     const world = await worldOf({ reach: { merging: 'goal', method: 'rebase' } });
     world.state.ports.setPublications([
       { kind: 'opened', number: 421, url: URL, headSha: 'head-from-host', isKept: false },
@@ -109,7 +121,7 @@ describe('a scribe that updates a pull request which is already open', () => {
     expect(lastLeadText(world)).toContain(AUTO_MERGE_ON);
   });
 
-  it('refuses to turn on auto merge when the host did not report the head', async () => {
+  it('refuses to turn on auto-merge when the host did not report the head', async () => {
     const world = await worldOf({ reach: { merging: 'goal', method: 'rebase' } });
     world.state.ports.setPublications([{ kind: 'opened', number: 421, url: URL, headSha: null }]);
     await runScribe({ world, isMergeAsked: true });

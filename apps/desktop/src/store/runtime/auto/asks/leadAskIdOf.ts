@@ -4,6 +4,7 @@ import type { AutoDelegationId } from '@goodboy/types';
 export type LeadAskRef =
   | Readonly<{ kind: 'start'; delegationId: AutoDelegationId }>
   | Readonly<{ kind: 'push'; delegationId: AutoDelegationId; sha: string }>
+  | Readonly<{ kind: 'merge'; delegationId: AutoDelegationId; sha: string }>
   | Readonly<{ kind: 'grant'; grantId: AutoGrantId }>;
 
 type Params = {
@@ -15,7 +16,8 @@ export const leadAskIdOf = ({ ref }: Params): string => {
     case 'start':
       return `start:${ref.delegationId}`;
     case 'push':
-      return `push:${ref.delegationId}:${ref.sha}`;
+    case 'merge':
+      return `${ref.kind}:${ref.delegationId}:${ref.sha}`;
     case 'grant':
       return `grant:${ref.grantId}`;
     default: {

@@ -132,7 +132,6 @@
     "features/settings/components/SettingsStudio/WorkspaceBranchNamingBand.tsx": 1,
     "features/settings/components/SettingsStudio/WorkspaceDisconnectBand.tsx": 1,
     "features/settings/components/SettingsStudio/WorkspaceReviewRepliesSection.tsx": 1,
-    "features/settings/mergeReachCopy.ts": 1,
     "features/settings/pullRequestFromCopy.ts": 1,
     "features/settings/settingRows.ts": 4,
     "features/wireframes/capturedWireframeFidelity.ts": 1,

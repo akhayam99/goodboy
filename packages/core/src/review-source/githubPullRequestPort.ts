@@ -80,6 +80,11 @@ type ReadJsonParams = {
   readonly fields: string;
 };
 
+type RawAutoMerge = {
+  readonly state: string;
+  readonly autoMergeRequest?: unknown;
+};
+
 type RawMergeState = {
   readonly mergeStateStatus?: string | null;
 };
@@ -500,6 +505,10 @@ export const githubPullRequestPort = ({
           return { id };
         },
       }),
+    readIsAutoMerge: async () => {
+      const raw = await readJson<RawAutoMerge>({ fields: 'state,autoMergeRequest' });
+      return raw.state === 'OPEN' && raw.autoMergeRequest != null;
+    },
     cancelAutoMerge: async () => {
       requirePullRequestCapability({ capabilities, capability: 'canCancelAutoMerge' });
       await write({ args: ['pr', 'merge', number, '--disable-auto'] });

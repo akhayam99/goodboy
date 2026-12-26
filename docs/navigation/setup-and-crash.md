@@ -99,7 +99,8 @@ Change, one step is open, a later one is its name.
    its sign in can be opened again.
 2. **The code** (`CodeStep`) is the body of `NewWorkspaceForm` in first-run mode
    ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There
-   is no permissions question: every workspace starts on Full access. Change makes the
+   is no permissions question: one line says that new sessions start with Full access
+   (`PermissionLine`). Change makes the
    new workspace first, takes over folders the old one held, then disconnects the old
    one if the database holds no session of it (`hasWorkspaceSessions`). The task already
    written goes along (`carryTask`), but not the explain task, which names the old folder.

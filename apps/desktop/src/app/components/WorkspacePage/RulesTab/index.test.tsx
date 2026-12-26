@@ -26,7 +26,7 @@ import {
   type RulesSection,
 } from '../../../../features/workspace/rulesSection';
 import { PROVIDER_LIMITS_COPY } from '../../../../features/budget/providerLimitsCopy';
-import { DEFAULT_MODE_COPY } from '../../../../features/permissions/defaultModeCopy';
+import { DEFAULT_MODE_COPY } from '../../../../shared/copy/defaultModeCopy';
 import { NAMES } from '../../../../shared/utils/names';
 import { WorkspacePageScene } from '../../MockScene/scenes/surfaces/workspace-page/WorkspacePageScene';
 

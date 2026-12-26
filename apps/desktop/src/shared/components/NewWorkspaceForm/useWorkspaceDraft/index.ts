@@ -1,10 +1,17 @@
 import { CHECK_STATE, READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { brandId, type FolderPurpose, type ProjectId, type WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  NEW_WORKSPACE_PERMISSION_MODE,
+  type FolderPurpose,
+  type ProjectId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import type { ReconnectCandidate } from '../../../../store/slices/workspaces/checkReconnectCandidate';
+import type { PickerMode } from '../../../copy/modeCopy';
 import { usePickFolder } from '../../../hooks/usePickFolder';
 import { useNewProject, type NewProjectModel } from '../../../hooks/useNewProject';
 import { SETTING_NEW_PROJECT_PARENT } from '../../../../features/settings/settings';
@@ -16,6 +23,7 @@ import { createBlock } from '../createBlock';
 import { createRequest } from '../createRequest';
 import { draftFolders } from '../draftFolders';
 import type { FolderEntry, FoundSummary, MoveChoice, RepositoryScope } from '../folderEntry';
+import { mergeFolders } from '../mergeFolders';
 import type { NewWorkspaceMode } from '../newWorkspaceMode';
 import { readFolder } from '../readFolder';
 
@@ -108,6 +116,8 @@ export type WorkspaceDraft = {
   readonly sourceName: string | null;
   readonly name: string;
   readonly setName: (name: string) => void;
+  readonly permissionMode: PickerMode;
+  readonly setPermissionMode: (mode: PickerMode) => void;
   readonly folderCount: number;
   readonly block: string | null;
   readonly readingPath: string | null;
@@ -144,21 +154,6 @@ const EMPTY: DraftState = {
 };
 
 const newWorkspaceId = (): WorkspaceId => brandId<WorkspaceId>({ value: crypto.randomUUID() });
-
-type MergeParams = {
-  readonly current: ReadonlyArray<FolderEntry>;
-  readonly incoming: ReadonlyArray<FolderEntry>;
-  readonly replaces: number | 'all' | null;
-};
-
-const mergeFolders = ({ current, incoming, replaces }: MergeParams): ReadonlyArray<FolderEntry> => {
-  if (replaces === 'all') {
-    return incoming;
-  }
-  const kept = current.filter((folder) => folder.pick !== replaces);
-  const known = new Set(kept.map((folder) => folder.path));
-  return [...kept, ...incoming.filter((folder) => !known.has(folder.path))];
-};
 
 type UpdateParams = {
   readonly folders: ReadonlyArray<FolderEntry>;
@@ -212,6 +207,7 @@ export const useWorkspaceDraft = ({
     start === 'scratch' ? { ...EMPTY, stage: 'scratch' } : EMPTY,
   );
   const [editedName, setEditedName] = useState<string | null>(null);
+  const [permissionMode, setPermissionMode] = useState<PickerMode>(NEW_WORKSPACE_PERMISSION_MODE);
   const [readingPath, setReadingPath] = useState<string | null>(null);
   const [isPicking, setIsPicking] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -490,6 +486,7 @@ export const useWorkspaceDraft = ({
         workspaceId,
         name: workspaceName,
         ...request,
+        ...(!hasTarget && { defaultPermissionMode: permissionMode }),
       });
       if (isScratch && scratch.parent !== null) {
         await saveSetting(SETTING_NEW_PROJECT_PARENT, scratch.parent);
@@ -590,7 +587,7 @@ export const useWorkspaceDraft = ({
       const { rootPath, candidate } = found;
       const workspace =
         candidate.moved === null
-          ? await addWorkspace({ rootPath })
+          ? await addWorkspace({ rootPath, defaultPermissionMode: permissionMode })
           : await reconnectMovedProject({
               workspaceId: candidate.workspaceId,
               projectId: candidate.moved.projectId,
@@ -623,6 +620,8 @@ export const useWorkspaceDraft = ({
     sourceName: folderName({ path: namingPath }),
     name,
     setName: setEditedName,
+    permissionMode,
+    setPermissionMode,
     folderCount,
     block,
     readingPath,

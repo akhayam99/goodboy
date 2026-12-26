@@ -36,6 +36,8 @@ import type {
   ListChecksParams,
   PerformHostActionParams,
   PublishScribeParams,
+  TurnOffAutoMergeOutcome,
+  TurnOffAutoMergeParams,
   TurnOnAutoMergeOutcome,
   TurnOnAutoMergeParams,
   PushBranchOutcome,
@@ -248,6 +250,9 @@ export type FakePorts = AutoPorts &
     setHostActionOutcome: (next: (params: PerformHostActionParams) => HostActionOutcome) => void;
     autoMerges: Array<TurnOnAutoMergeParams>;
     setAutoMergeOutcome: (next: TurnOnAutoMergeOutcome | Error) => void;
+    setAutoMergeRefusal: (next: string | null) => void;
+    autoMergesOff: Array<TurnOffAutoMergeParams>;
+    setAutoMergeOffOutcome: (next: TurnOffAutoMergeOutcome | Error) => void;
     setPublications: (next: ReadonlyArray<ScribePublication>) => void;
     pushes: Array<PushBranchParams>;
     setPushOutcomes: (next: ReadonlyArray<PushBranchOutcome | Error>) => void;
@@ -349,6 +354,9 @@ export const makeFakePorts = ({
     line: `Did ${action.kind}`,
   });
   const autoMerges: Array<TurnOnAutoMergeParams> = [];
+  const autoMergesOff: Array<TurnOffAutoMergeParams> = [];
+  let autoMergeOffOutcome: TurnOffAutoMergeOutcome | Error = 'cancelled';
+  let autoMergeRefusal: string | null = null;
   let autoMergeOutcome: TurnOnAutoMergeOutcome | Error = { kind: 'on' };
   const publicationQueue: Array<ScribePublication> = [];
   const pushes: Array<PushBranchParams> = [];
@@ -730,12 +738,27 @@ export const makeFakePorts = ({
     setAutoMergeOutcome: (next) => {
       autoMergeOutcome = next;
     },
+    setAutoMergeRefusal: (next) => {
+      autoMergeRefusal = next;
+    },
+    autoMergeRefusalOf: () => autoMergeRefusal,
     turnOnAutoMerge: async (params) => {
       autoMerges.push(params);
       if (autoMergeOutcome instanceof Error) {
         throw autoMergeOutcome;
       }
       return autoMergeOutcome;
+    },
+    autoMergesOff,
+    setAutoMergeOffOutcome: (next) => {
+      autoMergeOffOutcome = next;
+    },
+    turnOffAutoMerge: async (params) => {
+      autoMergesOff.push(params);
+      if (autoMergeOffOutcome instanceof Error) {
+        throw autoMergeOffOutcome;
+      }
+      return autoMergeOffOutcome;
     },
     pushes,
     setPushOutcomes: (next) => {
