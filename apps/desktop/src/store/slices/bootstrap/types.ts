@@ -1,4 +1,10 @@
-import type { BootstrapPhase, ProjectId, RemoteProbe, Session } from '@goodboy/types';
+import type {
+  BootstrapPhase,
+  ClaudePermissionMode,
+  ProjectId,
+  RemoteProbe,
+  Session,
+} from '@goodboy/types';
 import type { MoveToBootstrapResult } from './moveToBootstrap';
 import type { PublishFirstLapResult, PublishRemote } from './publishFirstLap';
 import type { NewProject } from './createNewProject';
@@ -7,6 +13,7 @@ import type { BootstrapState } from './state';
 type CreateNewProjectParams = {
   readonly parentPath: string;
   readonly name: string;
+  readonly defaultPermissionMode?: ClaudePermissionMode;
 };
 
 type SetBootstrapPhaseParams = {

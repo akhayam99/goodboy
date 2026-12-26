@@ -1,6 +1,6 @@
 import { heldModeOf, type AutoLevel } from '@goodboy/core/auto';
 import type { ModeHold } from '../../shared/hooks/useModeHold';
-import { pickerModeOf, modeCopyOf, type PickerMode } from './modeCopy';
+import { pickerModeOf, modeCopyOf, type PickerMode } from '../../shared/copy/modeCopy';
 
 type Params = {
   readonly level: AutoLevel;
