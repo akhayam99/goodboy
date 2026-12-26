@@ -298,7 +298,7 @@ export const DecisionsSection = ({
                   mark={decisionMarkOf({ row, changes })}
                   cutLine={
                     row.number === firstUnread ? (
-                      <ContextCutLine count={unread.size} noun="decision" />
+                      <ContextCutLine count={unread.size} noun="decision" end="oldest" />
                     ) : null
                   }
                   isLeftOut={unread.has(row.number)}
@@ -328,7 +328,7 @@ export const DecisionsSection = ({
               onToggle={() => setIsAllShown(!isAllShown)}
             />
           ) : null}
-          {isCutHidden ? <ContextCutLine count={unread.size} noun="decision" /> : null}
+          {isCutHidden ? <ContextCutLine count={unread.size} noun="decision" end="oldest" /> : null}
         </div>
       )}
       {closed.length === 0 ? null : (

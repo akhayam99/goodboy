@@ -14,7 +14,7 @@ type Props = {
 
 const SECTION_OF: Readonly<Partial<Record<ContextPartKey, string>>> = { where: 'summary' };
 
-const PALE = 'opacity-40';
+const PALE = '[&_*]:text-faint-foreground!';
 
 export const ContextPart = ({
   part,

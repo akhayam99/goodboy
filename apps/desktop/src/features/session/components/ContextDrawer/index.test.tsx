@@ -277,7 +277,7 @@ describe('the Context page', () => {
 
     const decisions = within(partOf({ part: 'decisions' }));
     const note = decisions.getByText(
-      /^The last \d+ decisions don't reach the agents, this part is full$/,
+      /^The oldest \d+ decisions don't reach the agents, this part is full$/,
     );
     const count = Number(/\d+/.exec(note.textContent ?? '')?.[0]);
     expect(count).toBeGreaterThan(0);

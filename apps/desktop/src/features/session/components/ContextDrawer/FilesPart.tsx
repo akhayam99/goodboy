@@ -40,7 +40,7 @@ export const FilesPart = ({ files, leftOut }: Props) => {
           onToggle={() => setIsOpen(!isOpen)}
         />
       ) : null}
-      {cut === 0 ? null : <ContextCutLine count={cut} noun="file" />}
+      {cut === 0 ? null : <ContextCutLine count={cut} noun="file" end="oldest" />}
     </>
   );
 };
