@@ -105,8 +105,10 @@ value on the site, in the favicon and in the app icon: `--brand-tile` in
 The generator refuses to run when those two disagree.
 
 The tile is the same `#0b0b0d` square with the white dog in the dark and the
-light theme, drawn flat on the background. Only the social pictures and the README
-logo give it a glass top ([Social formats](#social-formats)). The boot splash, Workspaces and the
+light theme, drawn flat on the background. Glass shows in two places only: the
+social pictures and the README logo have a glass top
+([Social formats](#social-formats)), and the circle in the site's bar is all
+glass, like the shapes around it. The boot splash, Workspaces and the
 setup header show it alone, where it reads as the app icon. The working chrome
 (top bar, sidebar) draws no mark.
 On the favicon and the dock the tile stands alone.
