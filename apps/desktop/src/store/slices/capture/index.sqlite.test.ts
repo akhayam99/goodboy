@@ -237,6 +237,21 @@ describe('the capture slice', () => {
     expect(lines()).toEqual([{ text: 'Ping Teo about notify-relay', isDone: true }]);
   });
 
+  it('opens a done line again, and its undo marks it done as it was', async () => {
+    const entry = await add({});
+    const target = { workspaceId, entryId: entry.id };
+    await useAppStore.getState().markCaptureDone(target);
+    const doneAt = useAppStore.getState().captureEntries[0]?.doneAt;
+
+    expect((await useAppStore.getState().reopenCapture(target)).isOk).toBe(true);
+    expect(useAppStore.getState().captureEntries[0]?.doneAt).toBeNull();
+    expect((await useAppStore.getState().reopenCapture(target)).isOk).toBe(false);
+
+    expect(await useAppStore.getState().undoLastOperation()).toBe(true);
+    await useAppStore.getState().loadCaptureEntries({ workspaceId, doneSince: 0 });
+    expect(useAppStore.getState().captureEntries[0]?.doneAt).toBe(doneAt);
+  });
+
   it('snoozes an open line, undoes the snooze and refuses a line that is gone', async () => {
     const entry = await add({});
 
