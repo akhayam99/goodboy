@@ -86,6 +86,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       currentSessionId: null,
       appStudio: null,
       notesPanel: { isOpen: false, entryId: null },
+      captureEntries: [],
       sessionDrafts: {},
       settings: {} as Record<string, string>,
       saveSetting: vi.fn(async () => undefined),

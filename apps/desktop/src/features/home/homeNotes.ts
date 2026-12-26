@@ -1,6 +1,6 @@
 import type { ReminderEntry } from '@goodboy/types';
 import { useAppStore } from '../../store';
-import { dueNotesOf } from '../capture/dueNotesOf';
+import { dueEverywhereOf } from '../capture/dueEverywhereOf';
 
 export type NoteCounts = Readonly<{
   late: number;
@@ -19,7 +19,7 @@ type HomeNotes = Readonly<{
 
 export const homeNotes: HomeNotes = {
   countsOf: ({ entries, now }) => {
-    const { late, today } = dueNotesOf({ entries, now });
+    const { late, today } = dueEverywhereOf({ entries, workspaceId: null, now });
     return { late: late.length, today: today.length };
   },
   open: () => useAppStore.getState().openNotes({ entryId: null }),

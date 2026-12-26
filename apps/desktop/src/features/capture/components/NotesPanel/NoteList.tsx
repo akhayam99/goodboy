@@ -1,10 +1,12 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, EmptyLine, ICON_SIZE } from '@goodboy/ui';
 import { ChevronRight } from '@goodboy/ui/icons';
 import type { ReminderEntry, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { snoozeTimesOf } from '../../../calendar/reminders/snoozeTimesOf';
 import { noteSectionsOf } from '../../noteSectionsOf';
+import type { DueNotes } from '../../dueNotesOf';
+import { NoteElsewhere } from './NoteElsewhere';
 import { NoteMore } from './NoteMore';
 import { NoteRows } from './NoteRows';
 import { NoteSection } from './NoteSection';
@@ -14,7 +16,7 @@ type Props = {
   readonly entries: ReadonlyArray<ReminderEntry>;
   readonly now: number;
   readonly isLoaded: boolean;
-  readonly elsewhere: ReactNode;
+  readonly elsewhere: DueNotes;
 };
 
 type Opened = Readonly<{
@@ -34,13 +36,17 @@ export const NoteList = ({ workspaceId, entries, now, isLoaded, elsewhere }: Pro
   const lateShown = opened.isLate ? late : late.slice(0, LATE_SHOWN);
   const notesShown = opened.isNotes ? notes : notes.slice(0, NOTES_SHOWN);
 
+  const lateElsewhere = <NoteElsewhere when="late" entries={elsewhere.late} now={now} />;
+  const todayElsewhere = <NoteElsewhere when="today" entries={elsewhere.today} now={now} />;
+
   if (entries.length === 0) {
     return isLoaded ? (
       <div className="flex min-w-0 flex-col gap-tight">
         <EmptyLine className="px-default">
           Write anything. A date in it becomes a reminder.
         </EmptyLine>
-        {elsewhere}
+        {lateElsewhere}
+        {todayElsewhere}
       </div>
     ) : null;
   }
@@ -80,12 +86,13 @@ export const NoteList = ({ workspaceId, entries, now, isLoaded, elsewhere }: Pro
           )}
         </NoteSection>
       )}
-      {elsewhere}
+      {lateElsewhere}
       {today.length === 0 ? null : (
         <NoteSection id="today" label="Today">
           <NoteRows entries={today} now={now} label="Today" />
         </NoteSection>
       )}
+      {todayElsewhere}
       {later.length === 0 ? null : (
         <NoteSection id="later" label="Later">
           <NoteRows entries={later} now={now} label="Later" />

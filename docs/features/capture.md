@@ -6,6 +6,8 @@ Write a note from the top bar, and find it again in the same box.
 
 The pen sits right of the search in the top bar and opens your notes, with one box to write and to find.
 
+A yellow dot on the pen says something is late, in any workspace. It goes when you finish the note or put it off.
+
 Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS). Type and press **Enter**: the note is saved and the box closes. A toast says what was saved, with **Undo**.
 
 - **⇧↵** adds a line, and a paste keeps its lines. The first line is the title.
@@ -47,7 +49,7 @@ Type in the same box, and what you already wrote about it shows below, also from
 With the box empty you see your notes: **Late**, **Today**, **Later**, **Notes** and what is done.
 
 - **Late** shows three, then the rest. **All to tomorrow** moves all of them to 09:00, with one **Undo**.
-- **Late in other workspaces** shows what came due elsewhere, each with the name of its workspace.
+- **Late in other workspaces** and **Today in other workspaces** show what is due elsewhere, each with the name of its workspace.
 - **Later** also holds what waits for checks, an agent or the end of a call, in words.
 - Press the circle when a note is done. It moves to the foot of the list, and the circle there opens it again.
 - A right click shows the same steps as the open note.
@@ -90,5 +92,5 @@ This part is for contributors and agents who change the feature.
 - The words: `parseCapture` in `apps/desktop/src/features/capture/parse/` reads the first line with the `now` of the last key. It gives the time and the places of the words it read, so `NoteMirror` lights the words that are cut from the saved text. `scanCapture` holds what is not a date. `noteDueOf` puts what you pressed over what you wrote, `captureDraftOf` builds what is saved, voice included, and `captureLinksOf` matches `@` and `#` words to today's events and the workspace repos.
 - The panel: `PenButton` in `apps/desktop/src/app/components/AppTopBar/` loads `NotesPanel` on first open. `noteSectionsOf` makes the sections, `noteHitsOf` the search, and `NoteRows` draws only the rows in view. The row menu is `CAPTURE_LINE_KIND` in `apps/desktop/src/features/actions/kinds/captureLine.ts`. The shortcut is `capture.open`, see [Keyboard](keyboard.md).
 - In the Calendar: `calendarLinesOf` makes the lines of a day from the notes of the workspace, and `blockLayoutOf` in `packages/ui` makes room for them.
-- One count: `dueCapturesOf` is the only list of due reminders, and `dueNotesOf` splits it into late and due today.
+- One count: `dueCapturesOf` is the only list of due reminders, and `dueNotesOf` splits it into late and due today. `dueEverywhereOf` gives both for every workspace, with the part that is not here, so the panel and any other page say the same number. The dot on the pen reads `useLateNotes`.
 - One owner: `useReminderTriggers` loads every workspace's lines every 30 seconds in each window, and fires the held triggers of its own workspace. `useReminderBanners` shows banners in the main window only. It holds them while `callQuietStore` has a call running, skips what was due before launch, and dedupes by `reminderBannerKeyOf`, the id and the due time. `reminderBannersOf` is the pure part. Tested in `reminderBannersOf.test.ts`, `useReminderBanners/index.test.tsx` and `reminders.sqlite.test.tsx`.

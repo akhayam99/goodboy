@@ -636,8 +636,10 @@ new-drawer-write
 new-drawer-write-wireframe
 notes
 notes-correct
+notes-elsewhere
 notes-empty
 notes-find
+notes-late-dot
 notes-life
 notes-long
 notes-missed

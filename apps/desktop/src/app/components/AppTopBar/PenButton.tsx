@@ -1,8 +1,10 @@
 import { lazy, Suspense, useMemo } from 'react';
+import { useLateNotes } from '../../../features/capture/hooks/useLateNotes';
 import { Pencil } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
   IconButton,
+  StatusDot,
   POPOVER_WIDTH_CLASS,
   POPOVER_WIDTH_PX,
   TOP_BAR_CONTROL,
@@ -26,6 +28,7 @@ const NotesPanel = lazy(async () => ({ default: (await loadPanel()).NotesPanel }
 export const PenButton = () => {
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const isOpen = useAppStore((state) => state.notesPanel.isOpen);
+  const { isLate, words } = useLateNotes({});
   const control = useMemo(
     () => ({
       isOpen: isOpen && workspaceId !== null,
@@ -59,24 +62,33 @@ export const PenButton = () => {
       role="dialog"
       ariaLabel={NAMES.notes}
       trigger={
-        <IconButton
-          icon={Pencil}
-          label={`${NAMES.notes} (${shortcutGlyphs('capture.open')})`}
-          shortcut="capture.open"
-          tooltipSide="bottom"
-          size="sm"
-          variant="ghost"
-          aria-expanded={dropdown.open}
-          data-pen-button=""
-          className={cn(
-            TOP_BAR_CONTROL.square,
-            TOP_BAR_CONTROL.radius,
-            'shrink-0',
-            dropdown.open && 'bg-hover text-foreground',
-          )}
-          onPointerEnter={() => void loadPanel()}
-          onClick={dropdown.toggle}
-        />
+        <span data-late-notes={isLate ? '' : undefined} className="relative flex shrink-0">
+          <IconButton
+            icon={Pencil}
+            label={`${NAMES.notes} (${shortcutGlyphs('capture.open')})${isLate ? `, ${words}` : ''}`}
+            shortcut="capture.open"
+            tooltipSide="bottom"
+            size="sm"
+            variant="ghost"
+            aria-expanded={dropdown.open}
+            data-pen-button=""
+            className={cn(
+              TOP_BAR_CONTROL.square,
+              TOP_BAR_CONTROL.radius,
+              'shrink-0',
+              dropdown.open && 'bg-hover text-foreground',
+            )}
+            onPointerEnter={() => void loadPanel()}
+            onClick={dropdown.toggle}
+          />
+          {isLate ? (
+            <StatusDot
+              tone="warning"
+              size="sm"
+              className="pointer-events-none absolute right-1 top-1"
+            />
+          ) : null}
+        </span>
       }
     >
       <Suspense fallback={<PlaceSkeleton shape="panel" label="Loading your notes" />}>
