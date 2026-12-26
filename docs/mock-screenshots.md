@@ -798,7 +798,8 @@ ledger-core only read), and `scenes/brand/canon.ts` holds the names and numbers
 every picture shares. Add `&brand=1` to skip onboarding and hide the toasts a
 browser tab raises. The README images live in `docs/readme/`, each as a dark and a light
 file: a hero that moves through nine pages, eight tiles cropped to one detail, and three diagrams
-(`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. The
+(`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. All of
+them sit on the website's landscape (`website/scripts/draw-landscape.mjs`), one hour of the day each. The
 feature-area guide images live in the public
 [goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
 light `.webp` pairs. The website holds its own photos of
