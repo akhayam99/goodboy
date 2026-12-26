@@ -171,7 +171,7 @@ exactly one window or load. `planRestartResume` picks how:
 | ----------------------------------------- | -------------------------------------------------------------------- |
 | Claude, the opencode family               | Its own session, with a short "check before you run it again" prompt |
 | Codex, Cursor, Gemini                     | The same prompt plus the prior turns block                           |
-| A turn cut before Claude opened a session | Sent again as it was                                                 |
+| A turn cut before Claude opened a session | Sent again as it was, plus any earlier turns                         |
 
 A `decision_note` goes first ("Resumed after Goodboy restarted." or
 "updated."), naming any tool call that had started and not ended. The turn goes

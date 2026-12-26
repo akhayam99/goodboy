@@ -47,6 +47,9 @@ import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { activePlanOf } from './activePlanOf';
 import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
 import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
+import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
+import { isHistoryReplayed } from './priorTurns/isHistoryReplayed';
+import { replayedEventsOf } from './priorTurns/replayedEventsOf';
 
 type Params = Readonly<{
   get: GetFn;
@@ -239,9 +242,20 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     .filter((block) => block !== '')
     .join('\n\n');
 
-  const priorTurns = providerFlags({ id: provider }).shouldReplayHistoryAsText
+  const { origin } = ctx.input;
+  const resumeSessionId = resumeSessionIdOf({
+    origin,
+    agent: agentRowEarly,
+    kind: earlyAgentKind,
+    provider,
+    isLeadResume,
+  });
+  const priorTurns = isHistoryReplayed({ provider, origin, kind: earlyAgentKind, resumeSessionId })
     ? buildPriorTurnsBlock({
-        transcripts: get().transcripts[activeAgentId] ?? [],
+        transcripts: replayedEventsOf({
+          provider,
+          events: get().transcripts[activeAgentId] ?? [],
+        }),
         maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
       })
     : null;
