@@ -221,7 +221,7 @@ describe('mount, labels by state', () => {
     expect(close?.confirm?.altActionId).toBeUndefined();
   });
 
-  it('blocks Unmount while an agent still runs there', () => {
+  it('blocks the removal while an agent still runs there', () => {
     const forget = resolveActions({
       definitions,
       facts: facts({

@@ -294,10 +294,10 @@ describe('the shell chapter', () => {
     expect(rail).toContain('links another');
   });
 
-  it('names Mount a project and Unmount and puts Archive and Delete in the session menu', () => {
+  it('names Mount a project and Remove from session and puts Archive and Delete in the session menu', () => {
     const actions = pointOf('shell', 'Session actions');
     expect(actions).toContain('Mount a project');
-    expect(actions).toContain(NAMES.unmount);
+    expect(actions).toContain(NAMES.removeFromSession);
     expect(actions).toContain('More session actions');
     expect(actions).toContain('Archive and Delete');
   });

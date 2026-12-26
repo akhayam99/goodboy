@@ -98,6 +98,6 @@ workspace or a failure says why and offers Open workspace projects.
 menu of the projects with more. It is also in the menu of a branch, under its project,
 with **Worktrees** and **Close branch and remove from session** (`project.closeAndDetach`). That
 act asks first, removes a clean folder and keeps every folder with work in it. Once the
-branches are closed the menu says **Unmount**. `ProjectPopovers` hosts the forms, one
+branches are closed the menu says **Remove from session**. `ProjectPopovers` hosts the forms, one
 set per project of the session, so the registry verb (`project.newBranch`) opens the
 same form from Search or run and by voice.

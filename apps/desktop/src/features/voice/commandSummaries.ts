@@ -331,8 +331,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Close a mounted branch but leave its folder on disk, after confirmation.',
   'mount.cleanUp':
     'Delete the local branch and worktree of a mounted branch whose pull request merged.',
-  'mount.forget': 'Unmount a closed branch from the session, after confirmation.',
-  'mount.removeGone': 'Unmount a branch that was deleted on the remote, after confirmation.',
+  'mount.forget': 'Remove a closed branch from the session, after confirmation.',
+  'mount.removeGone':
+    'Remove a branch that was deleted on the remote from the session, after confirmation.',
   'mount.reopen': 'Reopen a branch that was closed.',
   'mount.restoreBranch':
     'Bring back a closed or deleted branch: recreate this branch. Needs no look.',

@@ -294,7 +294,7 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
   (`inline-confirm-placement.baseline.json` is empty).
 - **A verb that loses work confirms on its button**: Delete, Delete permanently,
   Discard, Close run, Merge ("Merge #318 into main?"), Close pull request ("Close
-  #318 without merging?"), Close branch, Unmount, Abort rebase,
+  #318 without merging?"), Close branch, Remove from session, Abort rebase,
   Restore a backup, and a pull request review draft. A storage worktree's Remove
   keeps its detailed confirm in its own menu. Remove from session asks only when a kept
   folder goes too, because Undo does not bring that folder back.

@@ -187,7 +187,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Session actions',
-        desc: 'Mount a project, in Branches, adds a project, and Unmount in the menu of a branch takes it out. More session actions, next to New, holds Pin, Link a task, Copy, Archive and Delete.',
+        desc: 'Mount a project, in Branches, adds a project, and Remove from session in the menu of a branch takes it out. More session actions, next to New, holds Pin, Link a task, Copy, Archive and Delete.',
       },
       {
         term: 'Run agents',

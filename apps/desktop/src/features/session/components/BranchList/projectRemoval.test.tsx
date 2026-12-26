@@ -91,7 +91,7 @@ const WORKTREE = {
   reused: false,
 };
 
-const QUESTION = 'Unmount ledger-core?';
+const QUESTION = 'Remove ledger-core from the session?';
 
 let useAppStore: StoryStore;
 let sessionId: SessionId;
@@ -188,7 +188,7 @@ const requestDetach = ({ projectId }: { readonly projectId: ProjectId }) => {
 
 const confirmRemoval = async () => {
   const dialog = await screen.findByRole('dialog', { name: QUESTION });
-  const remove = await within(dialog).findByRole('button', { name: 'Unmount and remove worktree' });
+  const remove = await within(dialog).findByRole('button', { name: 'Remove and delete worktree' });
   await act(async () => {
     fireEvent.click(remove);
     await Promise.resolve();
@@ -196,7 +196,7 @@ const confirmRemoval = async () => {
 };
 
 describe('the project block on the Overview', () => {
-  it('opens the removal question when Unmount runs from a command, and the project leaves', async () => {
+  it('opens the removal question when a command removes a project, and the project leaves', async () => {
     expect(projectMounts()).toHaveLength(1);
     await show();
 
@@ -222,7 +222,7 @@ describe('the project block on the Overview', () => {
     await vi.waitFor(() =>
       expect(useAppStore.getState().notifications).toContainEqual(
         expect.objectContaining({
-          title: "Couldn't unmount ledger-core",
+          title: "Couldn't remove ledger-core from the session",
           body: expect.stringContaining('git worktree remove failed'),
         }),
       ),

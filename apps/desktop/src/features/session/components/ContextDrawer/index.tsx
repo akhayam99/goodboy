@@ -159,7 +159,7 @@ export const ContextDrawer = ({ sessionId, section, view, highlight = EMPTY_ARRA
     <div
       ref={frameRef}
       className={cn(
-        '@container/context flex min-w-0 scroll-mt-default flex-col',
+        '@container/context flex min-w-0 scroll-mt-default flex-col pt-default',
         PANE_RHYTHM.contextFrame,
       )}
     >

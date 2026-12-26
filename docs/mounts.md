@@ -334,7 +334,7 @@ before projecting it as writable. Disk states:
   uses keeps the older close, which detaches even when the folder stays.
 - **Remove** removes the worktree of a mount whose work is complete, from its
   row or, for archived sessions, from storage settings, and keeps the row.
-- **Unmount** (`detachProject`) takes a project out of the session: every mount
+- **Remove from session** on a project (`detachProject`) takes a project out of the session: every mount
   of that project is cleaned up per the chosen disposition and its row deleted,
   unless the mount has a pull request (a stored `mount_pr_links` row or live
   host data). That row is the record of the work: it stays, detached, with its
@@ -342,8 +342,8 @@ before projecting it as writable. Disk states:
   link. Undo then attaches that same mount (`attachMount`) instead of creating
   a second one. Each mount is its own removal; one that fails is reported with its reason, the
   rest still go, and the write destination is always handed over afterwards.
-  The confirm offers Unmount and keep files, Unmount and remove worktree, or
-  Unmount and delete files for unsaved work. When the project had one mount, the
+  The confirm asks "Remove ledger-core from the session?" and offers Remove and keep
+  files, Remove and delete worktree, or Remove and delete files for unsaved work. When the project had one mount, the
   toast carries Undo (`announceUnmount`): `remountAfterUnmount` mounts the
   project again, on the kept folder when the files stayed, otherwise on the
   same branch in a new worktree. A failed Undo leaves the project unmounted and
@@ -367,8 +367,8 @@ before projecting it as writable. Disk states:
   only when a kept folder goes too: `restoreMountRow`
   puts the deleted row back as it was. A deleted branch whose kept folder was
   removed comes back without it, and the toast says so.
-- **Unmount** on an idle folder (the next step) offers Undo, which attaches the
-  same mount again at the revision the unmount left (`attachMount`).
+- **Remove from session** on an idle folder (the next step) offers Undo, which attaches
+  the same mount again at the revision the removal left (`attachMount`).
 
 Removal always goes through the checked Rust removal boundary: safe mode
 refuses dirty work, locks and open users, and local branches are preserved.
@@ -492,7 +492,7 @@ only talked holds nothing. The primary mount is never read. The hold is read
 again from the database right before a folder moves or goes, after a merge too
 (`leadHoldBlockOf`, `readHeldMountIds`); state that cannot be read keeps the
 folder. A worktree in use
-is offered only once its pull request is merged. Unmount keeps its own removal,
+is offered only once its pull request is merged. Remove from session keeps its own removal,
 since it is the act itself. `Not now` hides the row with Undo
 (the proposal stays pending, keyed by its request ids). Paths that
 outlive their row move to `retained_worktree_paths` and are probed later;
