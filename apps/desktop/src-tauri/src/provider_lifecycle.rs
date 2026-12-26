@@ -151,9 +151,7 @@ pub async fn provider_lifecycle_run(
     cols: u16,
     rows: u16,
     env: Option<HashMap<String, String>>,
-) -> Result<(), LifecycleError> {
-    let command = crate::provider_commands::shell_command(&provider_id, &action)
-        .map_err(|e| LifecycleError::Refused(e.to_string()))?;
+) -> Result<String, LifecycleError> {
     let env = crate::provider_commands::checked_env(env)
         .map_err(|e| LifecycleError::Refused(e.to_string()))?;
     let registry_arc = Arc::clone(&registry.runs);
@@ -165,6 +163,9 @@ pub async fn provider_lifecycle_run(
         {
             return Err(LifecycleError::Refused(refusal));
         }
+        let shown = crate::provider_commands::lifecycle_command(&provider_id, &action)
+            .map_err(|e| LifecycleError::Refused(e.to_string()))?;
+        let command = crate::provider_commands::as_script(shown);
         if !reserve_provider(&active_arc, &provider_id, &run_id) {
             return Err(LifecycleError::Busy(provider_id));
         }
@@ -183,7 +184,7 @@ pub async fn provider_lifecycle_run(
         if started.is_err() {
             release_provider(&active_arc, &run_id);
         }
-        started
+        started.map(|()| shown.to_string())
     })
     .await
     .map_err(|e| LifecycleError::Io(e.to_string()))?

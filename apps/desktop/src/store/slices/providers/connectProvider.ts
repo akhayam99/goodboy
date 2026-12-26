@@ -1,4 +1,4 @@
-import { PROVIDER_CONNECT_CAPABILITIES } from '@goodboy/core/providers';
+import { PROVIDER_CONNECT_CAPABILITIES, isApiProvider } from '@goodboy/core/providers';
 import {
   type ProviderConnectCapability,
   type ProviderId,
@@ -462,6 +462,12 @@ export const connectProvider = (set: SetFn, get: GetFn) => {
         return;
       }
       if (!isOwnedRun({ providerId, run })) {
+        return;
+      }
+      if (isApiProvider({ id: providerId })) {
+        disposeConnectRun({ providerId });
+        patchConnect({ set, providerId, patch: IDLE_CONNECT });
+        await get().refreshProviders({ isFresh: true });
         return;
       }
     }

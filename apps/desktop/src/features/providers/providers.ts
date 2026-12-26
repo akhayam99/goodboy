@@ -33,6 +33,7 @@ export type AuthState = {
   readonly state: AuthStateKind;
   readonly identity: string | null;
   readonly plan?: string | null;
+  readonly endsAt?: string | null;
   readonly verified?: boolean;
   readonly reason?: AuthReason | null;
 };

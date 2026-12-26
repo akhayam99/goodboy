@@ -116,7 +116,7 @@ More source files:
   reducer, fed by `applyProviderProbe.ts` and `recordProviderRun.ts`
 - `apps/desktop/src-tauri/src/provider_standing_log.rs`: the log line for a
   standing change
-- `apps/desktop/src/features/providers/components/ProviderConnect/guides.ts`: the
-  guide text shown in the app
+- `apps/desktop/src/features/providers/components/ProviderConnect/`: the three steps
+  of an agent in the connect frame
 - `packages/core/src/providers/copilot/`: the Copilot catalog, accepted ids and
   stream parser

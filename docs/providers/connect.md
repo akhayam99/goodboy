@@ -5,32 +5,36 @@
 > **Not for** how Connect works inside ([sign-in-checks.md](sign-in-checks.md))
 > or what the provider page shows ([provider-page.md](provider-page.md)).
 
-Every provider has a page in **Connections**: open it with **Go to Connections**
-in ⌘K, then pick the provider's tile. Most providers connect the same way:
+Every provider has a page in **Accounts**: open it with **Go to Accounts** in ⌘K,
+then pick the provider's tile. An agent connects in three steps, in the same frame as a
+tool, on its page, in setup and under a run that needs it:
 
-1. Click **Connect**
-2. If the CLI is missing, Goodboy installs it first
-3. Sign in in the browser and approve the request
-4. Back in Goodboy, the card shows your account
+1. **Install it.** The official command is visible, and runs only when you press
+   **Install**. A step that is already true starts as done
+2. **Sign in with your browser.** Goodboy waits, and offers the page again after four
+   seconds and a terminal after two minutes
+3. **The proof**: your account, your plan and how much of the week is left
+
+No installer needs Node on a Mac or on Linux. Each command, with the official page it was
+read on, is in `PROVIDER_LIFECYCLE_COMMANDS`.
 
 **Disconnect** sits in the page menu and asks you to **Confirm**. It removes the
 sign-in from your machine only; your account with the vendor stays as it is.
 
 ## Claude
 
-**What you need:** a Claude Pro or Max plan on claude.ai, or an Anthropic API key
-under **API keys**.
+**What you need:** a paid Claude plan or a Console account, or an Anthropic API key under
+**API keys**. The free plan has no Claude Code: the third step says so and offers another
+account.
 
-- The install of `claude` takes 5 to 30 seconds, then your browser opens on
-  claude.ai
-- If the install asks for your password, click the terminal on the card and type
-  it. A global npm install can need `sudo` when nvm doesn't manage your Node
+- Claude Code 2.1.318 and later tells the last day of a sign-in, and the proof shows it
 
 ## Cursor
 
 **What you need:** a Cursor Pro plan on cursor.com, or a Cursor API key.
 
-- Goodboy installs `cursor-agent` into `~/.local/bin` and opens a tab on cursor.com
+- Goodboy installs `cursor-agent` into `~/.local/bin` and opens a tab on cursor.com.
+  Cursor's own pages now send people to another product, but its installer still answers
 - You stay signed in until you sign out. If Goodboy doesn't find `cursor-agent`
   after the install, restart Goodboy so it sees the new `PATH`
 
@@ -47,17 +51,11 @@ under **API keys**.
 
 ## Gemini
 
-**What you need:** a Google AI Pro plan, or a Gemini API key (the free tier works).
-Gemini runs through Antigravity (`agy`), the app that replaces the Gemini CLI.
+**What you need:** a Google account. Gemini runs through Antigravity (`agy`), the app that
+replaces the Gemini CLI.
 
-1. Install `agy` from a terminal:
-   `curl -fsSL https://antigravity.google/cli/install.sh | bash`
-2. Sign in to the Antigravity app with your Google account
-3. In Goodboy, open the Gemini page menu and choose **Check again**
-
-The card has no **Connect** button, because you sign in inside the Antigravity
-app. A Gemini API key works instead. **Disconnect** deletes
-`~/.gemini/antigravity-cli/`.
+It connects like the others. `agy` signs in from 1.5.28 on; an older one asks for an
+update first. A `GEMINI_API_KEY` alone has no effect on `agy`, so sign in.
 
 ## Copilot
 
@@ -81,8 +79,9 @@ app. A Gemini API key works instead. **Disconnect** deletes
 **What you need:** nothing. OpenCode comes with some models that need no key;
 sign in to your OpenCode account to get more.
 
-After **Connect**, a terminal with a menu appears on the card: pick the provider
-and sign in. When the login ends, Goodboy checks your sign-in again.
+After **Sign in**, a terminal with a menu appears in the frame: pick the provider
+and sign in. Goodboy installs OpenCode 1, whose commands it speaks: version 2 is another
+tool under the same name. When the login ends, Goodboy checks your sign-in again.
 **Disconnect** asks which account to remove.
 
 ## OpenRouter and Moonshot

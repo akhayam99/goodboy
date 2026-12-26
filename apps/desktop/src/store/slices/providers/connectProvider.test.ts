@@ -249,7 +249,7 @@ describe('connectProvider', () => {
 
   it('never runs a login command for a manual-tier provider', async () => {
     const h = harness();
-    await h.connect('gemini');
+    await h.connect('custom');
     expect(mocks.invokeProviderLifecycleRun).not.toHaveBeenCalled();
   });
 

@@ -1,57 +1,55 @@
+import { useEffect, useRef, useState } from 'react';
 import { PROVIDER_CONNECT_CAPABILITIES } from '@goodboy/core/providers';
-import { useEffect, useRef } from 'react';
-import { Button, cn, Collapsible, ICON_SIZE } from '@goodboy/ui';
-import { CircleCheck } from '@goodboy/ui/icons';
-import { type ProviderId } from '@goodboy/types';
+import { Button, ICON_SIZE } from '@goodboy/ui';
+import type { ProviderId } from '@goodboy/types';
+import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { useAppStore } from '../../../../store';
+import { ConnectFrame } from '../../../connect/ConnectFrame';
 import { openLink } from '../../../open/openLink';
 import { PROVIDER_LABEL } from '../../providerLabel';
-import { PROVIDER_BRAND } from '../provider-brand';
-import { guideFor } from './guides';
-import { ConnectDetails } from './ConnectDetails';
+import { InlineTerminal } from '../InlineTerminal';
 import { EscapeHatch } from './EscapeHatch';
-import { ManualNote } from './ManualNote';
-import { TrustNote } from './TrustNote';
-import { connectView, type ProviderConnectChrome } from './connectView';
-import { useConnectDetails } from './useConnectDetails';
+import { installStepOf } from './installStepOf';
+import { readyStepOf } from './readyStepOf';
+import { signInStepOf } from './signInStepOf';
+import { useAgentFacts } from './useAgentFacts';
 import { AUTH_LINK_REVEAL_MS, useDelayedReveal } from './useDelayedReveal';
+
+const PROOF_SHOWN_MS = 1_500;
 
 type Props = {
   readonly providerId: ProviderId;
-  readonly chrome: ProviderConnectChrome;
   readonly autoStart?: boolean;
+  readonly hasHead?: boolean;
+  readonly isFlat?: boolean;
   readonly onDone: () => void;
+  readonly onClose?: (() => void) | null;
 };
 
-export const ProviderConnect = ({ providerId, chrome, autoStart = false, onDone }: Props) => {
-  const connect = useAppStore((s) => s.providerConnect[providerId]);
-  const connectProvider = useAppStore((s) => s.connectProvider);
-  const cancelProviderConnect = useAppStore((s) => s.cancelProviderConnect);
-  const dismissProviderConnect = useAppStore((s) => s.dismissProviderConnect);
-
-  const startedRef = useRef<ProviderId | null>(null);
-
+export const ProviderConnect = ({
+  providerId,
+  autoStart = false,
+  hasHead = true,
+  isFlat = false,
+  onDone,
+  onClose = null,
+}: Props) => {
+  const connectProvider = useAppStore((state) => state.connectProvider);
+  const cancelProviderConnect = useAppStore((state) => state.cancelProviderConnect);
+  const dismissProviderConnect = useAppStore((state) => state.dismissProviderConnect);
+  const updateProviderCli = useAppStore((state) => state.updateProviderCli);
+  const refreshProviders = useAppStore((state) => state.refreshProviders);
+  const [isTerminalOpen, setIsTerminalOpen] = useState(false);
+  const facts = useAgentFacts({ providerId });
+  const { connect, proof } = facts;
   const capability = PROVIDER_CONNECT_CAPABILITIES[providerId];
-  const label = PROVIDER_LABEL[providerId];
-  const guide = guideFor(providerId, connect.step ?? 'login');
-  const view = connectView({
-    phase: connect.phase,
-    step: connect.step,
-    providerLabel: label,
-    identity: connect.identity,
-    chrome,
-  });
-  const details = useConnectDetails({ autoOpenPhase: view.autoDetails ? connect.phase : null });
-  const isAuthLinkRevealed = useDelayedReveal({
-    isActive: view.showAuthLink && connect.authUrl !== null,
-    delayMs: AUTH_LINK_REVEAL_MS,
-  });
+  const isManual = capability.tier === 'manual';
+  const startedRef = useRef<ProviderId | null>(null);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   useEffect(() => {
-    if (!autoStart || startedRef.current === providerId) {
-      return;
-    }
-    if (capability.tier === 'manual') {
+    if (!autoStart || isManual || startedRef.current === providerId) {
       return;
     }
     if (connect.phase !== 'idle' && connect.phase !== 'cancelled') {
@@ -59,125 +57,99 @@ export const ProviderConnect = ({ providerId, chrome, autoStart = false, onDone 
     }
     startedRef.current = providerId;
     void connectProvider(providerId);
-  }, [autoStart, capability.tier, connect.phase, connectProvider, providerId]);
+  }, [autoStart, connect.phase, connectProvider, isManual, providerId]);
 
-  if (capability.tier === 'manual') {
-    return (
-      <section aria-label={`Connect ${label}`} className="flex flex-col gap-4">
-        <ManualNote
-          reason={capability.manualReason ?? guide.headline}
-          docsUrl={guide.docsUrl}
-          docsLabel={guide.docsLabel}
-        />
-        <TrustNote />
-      </section>
-    );
+  const isProven = connect.phase === 'success' && proof.canWork;
+  useEffect(() => {
+    if (!isProven) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      dismissProviderConnect(providerId);
+      onDoneRef.current();
+    }, PROOF_SHOWN_MS);
+    return () => window.clearTimeout(timer);
+  }, [dismissProviderConnect, isProven, providerId]);
+
+  const { authUrl, runId, command, step } = connect;
+  const isPageButtonShown = useDelayedReveal({
+    isActive:
+      authUrl !== null &&
+      (connect.phase === 'handoff' ||
+        connect.phase === 'waiting-long' ||
+        connect.phase === 'fallback-offered'),
+    delayMs: AUTH_LINK_REVEAL_MS,
+  });
+
+  if (isManual) {
+    return <p className="max-w-prose text-meta text-muted-foreground">{capability.manualReason}</p>;
   }
 
-  const showDetails = view.hasDetails || (details.engaged && details.open);
-  const Mark = PROVIDER_BRAND[providerId].icon;
-  const { authUrl } = connect;
-
-  const onPrimary = () => {
-    if (view.primary === 'cancel') {
-      void cancelProviderConnect(providerId);
-      return;
-    }
-    if (view.primary === 'done') {
-      dismissProviderConnect(providerId);
-      onDone();
-      return;
-    }
-    void connectProvider(providerId);
-  };
+  const start = () => void connectProvider(providerId);
+  const cancel = () => void cancelProviderConnect(providerId);
+  const check = () => void refreshProviders({ isFresh: true });
+  const isInstalled =
+    facts.install.kind === 'ready' &&
+    (step !== 'install' || connect.phase === 'idle' || connect.phase === 'cancelled');
+  const isSignInStarted = step === 'login';
+  const signIn = signInStepOf({
+    facts,
+    isInstalled: isInstalled || isSignInStarted,
+    isPageButtonShown,
+    terminal: runId === null ? null : <InlineTerminal runId={runId} isActive heightClass="h-44" />,
+    escape: (
+      <div className="flex min-w-0 flex-col gap-tight">
+        {command === null || step === null ? null : (
+          <EscapeHatch command={command} providerId={providerId} action={step} />
+        )}
+        {runId === null ? null : (
+          <Button
+            size="xs"
+            variant="quiet"
+            className="self-start"
+            aria-expanded={isTerminalOpen}
+            onClick={() => setIsTerminalOpen((isOpen) => !isOpen)}
+          >
+            {isTerminalOpen ? 'Hide output' : 'Show output'}
+          </Button>
+        )}
+        {isTerminalOpen && runId !== null ? (
+          <InlineTerminal runId={runId} isActive heightClass="h-44" />
+        ) : null}
+      </div>
+    ),
+    onSignIn: start,
+    onCancel: cancel,
+    onOpenPage: () => {
+      if (authUrl !== null) {
+        openLink({ url: authUrl, sessionId: null, place: 'outside' });
+      }
+    },
+  });
 
   return (
-    <section aria-label={`Connect ${label}`} className="flex flex-col gap-4">
-      <div
-        className={cn(
-          'flex items-start gap-default rounded-lg bg-fill p-4',
-          view.isRunning && 'spin-border spin-border-info',
-        )}
-      >
-        {view.isSuccess ? (
-          <CircleCheck size={ICON_SIZE.hero} aria-hidden className="mt-0.5 shrink-0 text-success" />
-        ) : (
-          <Mark
-            size={ICON_SIZE.hero}
-            aria-hidden
-            className="mt-0.5 shrink-0"
-            style={{ color: `var(${PROVIDER_BRAND[providerId].cssVar})` }}
-          />
-        )}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-ui text-foreground">{`Sign in to ${label}`}</span>
-          {view.status !== null && (
-            <span className="max-w-prose text-meta text-muted-foreground">{view.status}</span>
-          )}
-          {view.note !== null && (
-            <span className="max-w-prose text-meta text-muted-foreground">{view.note}</span>
-          )}
-          {view.showErrorTail && (
-            <span className="max-w-prose break-words text-meta text-danger">
-              {connect.errorTail ?? 'It stopped without printing a reason.'}
-            </span>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {isAuthLinkRevealed && authUrl !== null && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => openLink({ url: authUrl, sessionId: null, place: 'outside' })}
-            >
-              Open the sign-in page again
-            </Button>
-          )}
-          {view.primaryLabel !== null && (
-            <Button
-              variant={view.primary === 'cancel' ? 'secondary' : 'primary'}
-              size="sm"
-              onClick={onPrimary}
-            >
-              {view.primaryLabel}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {view.showTerminalHint && connect.command !== null && (
-        <div className="flex max-w-prose flex-col gap-2">
-          <p className="text-meta text-muted-foreground">
-            Still failing? Run <span className="font-mono text-foreground">{connect.command}</span>{' '}
-            in a terminal.
-          </p>
-          {connect.step !== null && (
-            <EscapeHatch command={connect.command} providerId={providerId} action={connect.step} />
-          )}
-        </div>
-      )}
-
-      {showDetails && (
-        <Collapsible
-          open={details.open}
-          onOpenChange={details.setOpen}
-          trigger={
-            <span className="text-meta">{details.open ? 'Hide details' : 'Show details'}</span>
-          }
-        >
-          <div ref={details.regionRef} onFocus={details.onFocus} onBlur={details.onBlur}>
-            <ConnectDetails
-              providerId={providerId}
-              runId={connect.runId}
-              command={connect.command}
-              action={connect.step}
-              guide={guide}
-            />
-          </div>
-        </Collapsible>
-      )}
-
-      <TrustNote />
-    </section>
+    <ConnectFrame
+      label={PROVIDER_LABEL[providerId]}
+      glyph={<ProviderGlyph id={providerId} size={ICON_SIZE.hero} />}
+      hasHead={hasHead}
+      isFlat={isFlat}
+      onClose={onClose}
+      steps={[
+        installStepOf({
+          facts: isSignInStarted ? { ...facts, install: { kind: 'ready' } } : facts,
+          onRun: start,
+          onCancel: cancel,
+          onUpdate: () => void updateProviderCli(providerId),
+          onCheck: check,
+        }),
+        signIn,
+        readyStepOf({
+          facts,
+          isReached: signIn.status === 'done',
+          onSignIn: start,
+          onCheck: check,
+        }),
+      ]}
+    />
   );
 };

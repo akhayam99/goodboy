@@ -1,0 +1,112 @@
+import { Button } from '@goodboy/ui';
+import type { ConnectStep } from '../../../connect/connectStep';
+import { ACTIVE_CONNECT_PHASES } from '../../../../store/slices/providers/types';
+import type { AgentFacts } from './agentFacts';
+import { InstallCommand } from './InstallCommand';
+
+type Params = {
+  readonly facts: AgentFacts;
+  readonly why?: string;
+  readonly onRun: () => void;
+  readonly onCancel: () => void;
+  readonly onUpdate: () => void;
+  readonly onCheck: () => void;
+};
+
+const ID = 'install';
+const NO_REASON = 'It stopped without printing a reason.';
+const OFFICIAL = 'The official command, run when you press Install.';
+
+export const installStepOf = ({
+  facts,
+  why = OFFICIAL,
+  onRun,
+  onCancel,
+  onUpdate,
+  onCheck,
+}: Params): ConnectStep => {
+  const { label, product, install, installCommand, connect } = facts;
+  const isInstallRun = connect.step === 'install';
+  if (isInstallRun && ACTIVE_CONNECT_PHASES.has(connect.phase)) {
+    return {
+      id: ID,
+      status: 'working',
+      title: `Installing ${label}`,
+      help: 'This can take a minute.',
+      end: (
+        <Button size="xs" variant="quiet" aria-label={`Cancel ${label}`} onClick={onCancel}>
+          Cancel
+        </Button>
+      ),
+    };
+  }
+  if (isInstallRun && connect.phase === 'failed') {
+    return {
+      id: ID,
+      status: 'broken',
+      title: `${label} didn't install`,
+      help: connect.errorTail ?? NO_REASON,
+      body:
+        installCommand === null ? null : (
+          <InstallCommand
+            command={installCommand}
+            label={label}
+            actionLabel="Retry"
+            onRun={onRun}
+          />
+        ),
+    };
+  }
+  switch (install.kind) {
+    case 'ready':
+      return { id: ID, status: 'done', title: `${product} is on this Mac` };
+    case 'broken':
+      return {
+        id: ID,
+        status: 'broken',
+        title: `${product} is here, but it doesn't start`,
+        help: install.detail ?? NO_REASON,
+        body: (
+          <div className="flex min-w-0 flex-wrap gap-tight">
+            <Button size="sm" onClick={onCheck}>
+              Check again
+            </Button>
+          </div>
+        ),
+      };
+    case 'too-old':
+      return {
+        id: ID,
+        status: install.isUpdating ? 'working' : 'broken',
+        title: install.isUpdating ? `Updating ${label}` : `${product} is too old`,
+        help: install.failure ?? `Version ${install.minimum} or later is needed.`,
+        body: install.isUpdating ? null : (
+          <div className="flex min-w-0 flex-wrap gap-tight">
+            <Button size="sm" aria-label={`Update ${label}`} onClick={onUpdate}>
+              {install.failure === null ? 'Update' : 'Retry'}
+            </Button>
+          </div>
+        ),
+      };
+    case 'missing':
+      return {
+        id: ID,
+        status: 'current',
+        title: `Install ${label}`,
+        help: why,
+        body:
+          installCommand === null ? null : (
+            <InstallCommand
+              command={installCommand}
+              label={label}
+              actionLabel="Install"
+              onRun={onRun}
+            />
+          ),
+      };
+    default: {
+      const unreachable: never = install;
+      return unreachable;
+    }
+  }
+};
