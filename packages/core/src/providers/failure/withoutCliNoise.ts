@@ -13,6 +13,8 @@ const NOISE_PATTERNS: ReadonlyArray<RegExp> = [
   /\brmcp\b/i,
   /\bmcp (?:server|client|startup|connector|tool)s?\b/i,
   /^mcp:/i,
+  /mcp\w{0,40}::/i,
+  /\bcodex_core::tools::/,
   /\bupdate available\b/i,
   /\bnew (?:version|release)\b.{0,80}\bavailable\b/i,
   /^npm (?:notice|warn)\b/i,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Summarizer, type SummarizerDeps } from './client';
+import { Summarizer, SummarizerParseError, type SummarizerDeps } from './client';
 import { ProviderRunError } from '../providers/failure/ProviderRunError';
 import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
 
@@ -237,6 +237,19 @@ describe('Summarizer client failed exit', () => {
 
     expect(error.message).toContain('The model "composer-2.5" is not available for this account');
     expect(error.message).not.toContain('noise');
+  });
+
+  it('keeps the words of the model out of an unreadable reply', async () => {
+    const stdout = JSON.stringify({ result: 'Rate limit handling was added to the API.' });
+    const error = await new Summarizer({
+      providerId: 'anthropic',
+      invokeFn: invokeFailing({ stdout, stderr: '', exitCode: 0 }),
+    })
+      .summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' })
+      .catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(SummarizerParseError);
+    expect(error).toHaveProperty('message', 'summarizer response was not valid JSON');
   });
 
   it('says that the cli gave no reason when it said nothing', async () => {

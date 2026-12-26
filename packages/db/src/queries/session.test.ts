@@ -1,12 +1,13 @@
-import type {
-  IsoDateTime,
-  WorkflowId,
-  WorkflowRunId,
-  MountId,
-  Session,
-  SessionId,
-  SessionProviderPreference,
-  WorkspaceId,
+import {
+  brandId,
+  type IsoDateTime,
+  type WorkflowId,
+  type WorkflowRunId,
+  type MountId,
+  type Session,
+  type SessionId,
+  type SessionProviderPreference,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Database } from '../client';
@@ -14,6 +15,7 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
   getSessionById,
   insertSession,
+  isSessionDeleted,
   listArchivedSessionsForWorkspace,
   listLiveSessionIds,
   listSessionsForWorkspace,
@@ -155,6 +157,24 @@ describe('purgeSessionForDelete', () => {
        VALUES ('comment-1', ?, 'file', 'body', 'open', 1)`,
       [sessionId],
     );
+  });
+
+  it('is no longer found by its id, though its row stays', async () => {
+    await purgeSessionForDelete({ db, id: sessionId });
+
+    await expect(getSessionById(db, sessionId)).resolves.toBeNull();
+    await expect(getSessionById(db, otherSessionId)).resolves.toMatchObject({ goal: 'Keep me' });
+  });
+
+  it('reads as deleted only once it is, and a missing row is not a deleted one', async () => {
+    await expect(isSessionDeleted({ db, id: sessionId })).resolves.toBe(false);
+
+    await purgeSessionForDelete({ db, id: sessionId });
+
+    await expect(isSessionDeleted({ db, id: sessionId })).resolves.toBe(true);
+    await expect(isSessionDeleted({ db, id: otherSessionId })).resolves.toBe(false);
+    const missing = brandId<SessionId>({ value: 'session-missing' });
+    await expect(isSessionDeleted({ db, id: missing })).resolves.toBe(false);
   });
 
   it('purges heavy rows, preserves metrics and links, and hides the session', async () => {

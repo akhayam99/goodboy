@@ -104,13 +104,10 @@ export {
   deleteIntegrationBindingsForProvider,
 } from './queries/integration-binding';
 export * from './queries/integration-credential';
-export {
-  upsertSessionExternalTask,
-  listExternalTasksForWorkspace,
-  deleteSessionExternalTask,
-} from './queries/session-external-task';
+export * from './queries/session-external-task';
 export {
   insertSession,
+  isSessionDeleted,
   updateSessionState,
   updateSessionPermissionMode,
   updateSessionAutoRun,
