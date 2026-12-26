@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 
 export const DEMO_WALK_USAGE = `usage: node scripts/demo-walk.mjs --out-dir <folder>
-  [--window 1440x900] [--theme dark|light] [--only fix-start,fix-push]
+  [--window 1440x900] [--theme dark|light] [--only fix-line,fix-push]
   [--stop-after fix-push] [--clip 8,64,1420,824] [--base http://localhost:5230]`;
 
 const clipOf = ({ value }) => {

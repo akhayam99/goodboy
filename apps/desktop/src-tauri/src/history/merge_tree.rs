@@ -53,7 +53,7 @@ pub(super) fn merge_in_memory(
     }
 }
 
-pub(super) fn commit_tree(
+fn commit_tree(
     cwd: &Path,
     tree: &str,
     parent: &str,

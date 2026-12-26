@@ -1,5 +1,6 @@
 import { pullRequestOfResult } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
+import { brandId, type MountId } from '@goodboy/types';
 import { leadAskIdOf } from '../../../store/runtime/auto/asks/leadAskIdOf';
 import { leadAsksOf, type LeadAsk } from '../../../store/runtime/auto/asks/leadAsksOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -20,6 +21,7 @@ export type AskBar = Readonly<{
   isKeyAllowed: boolean;
   askedAtMs: number | null;
   ownerId: string | null;
+  changesMountId: MountId | null;
 }>;
 
 type Params = {
@@ -62,6 +64,7 @@ const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => 
     isKeyAllowed: false,
     askedAtMs,
     ownerId: ask.delegationId,
+    changesMountId: pullRequest === null ? null : brandId<MountId>({ value: pullRequest.mountId }),
   };
 };
 
@@ -83,6 +86,7 @@ const grantBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => {
     isKeyAllowed: true,
     askedAtMs,
     ownerId: ask.delegationId,
+    changesMountId: null,
   };
 };
 
@@ -100,6 +104,7 @@ const branchDeleteBarOf = ({ ask, askedAtMs }: AskParams): AskBar => ({
   isKeyAllowed: false,
   askedAtMs,
   ownerId: ask.delegationId,
+  changesMountId: null,
 });
 
 const barOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar | null => {

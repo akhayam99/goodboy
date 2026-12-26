@@ -40,3 +40,4 @@ export {
   type LearningExtractionResult,
   type LearningExtractorDeps,
 } from './learning-extractor';
+export { isEmptyExplanation } from './isEmptyExplanation';

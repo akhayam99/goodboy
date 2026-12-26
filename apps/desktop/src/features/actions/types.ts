@@ -16,6 +16,7 @@ import type {
 import type { ArtifactGeneration } from '../artifacts/artifactCollection';
 import type { Place } from '../../store/slices/navigation/types';
 import type { FactReads } from '../../shared/lib/factRead';
+import type { OnlineCommit } from '../../store/runtime/worktreeStatuses/onlyOnline';
 import type { RecordFacts } from './kinds/record';
 import type { CommitFacts } from './kinds/commit';
 import type { DiffFileFacts } from './kinds/diffFile';
@@ -357,6 +358,8 @@ export type DiffActionTarget = {
   readonly remoteKind: RemoteHostKind | null;
   readonly patch: string;
   readonly rebaseConflicts: number;
+  readonly hasHostConflict?: boolean;
+  readonly onlyOnline?: ReadonlyArray<OnlineCommit> | null;
 };
 
 export type CommitActionTarget = {

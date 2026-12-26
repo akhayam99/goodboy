@@ -64,9 +64,9 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     await openBranchFiles();
 
     expect(sectionLabels()).toEqual([
-      'Conversation',
+      'Pull request',
       'Changes',
-      'Review',
+      'Comments',
       'Checks',
       'Commits',
       'Runs',

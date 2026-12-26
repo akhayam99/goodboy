@@ -164,3 +164,47 @@ fn a_failed_listing_is_unknown_and_never_reads_as_none() {
 
     assert!(found.is_none());
 }
+
+#[test]
+fn a_tool_folder_git_lists_file_by_file_is_no_risk() {
+    let (_, worktree) = repo_with_worktree("file-by-file");
+    write(
+        &worktree,
+        ".gitignore",
+        &format!("{IGNORES}*.log\n.turbo/*\n.next/*\n.vite/*\n"),
+    );
+    write(&worktree, ".husky/_/.gitignore", "*\n");
+    for relative in [
+        ".turbo/turbo-build.log",
+        "packages/api/.turbo/turbo-lint$colon$css.log",
+        "packages/api/.turbo/preferences/tui.json",
+        "apps/web/.next/trace",
+        "apps/web/.next/server/app.js",
+        "apps/web/.vite/deps/react.js",
+        ".husky/_/pre-commit",
+        "apps/web/.husky/_/husky.sh",
+    ] {
+        write(&worktree, relative, "x");
+    }
+
+    assert_eq!(at_risk(&worktree), Vec::<String>::new());
+}
+
+#[test]
+fn a_file_of_the_user_next_to_a_tool_folder_is_still_a_risk() {
+    let (_, worktree) = repo_with_worktree("beside-tools");
+    write(
+        &worktree,
+        ".gitignore",
+        &format!("{IGNORES}*.log\n.turbo/*\n_/\n"),
+    );
+    write(&worktree, ".turbo/turbo-build.log", "x");
+    write(&worktree, ".turbo/.env.local", "TOKEN=1\n");
+    write(&worktree, "notes.log", "x");
+    write(&worktree, "scripts/_/rates.json", "{}");
+
+    assert_eq!(
+        at_risk(&worktree),
+        vec!["notes.log", "scripts/_/", ".turbo/.env.local"]
+    );
+}

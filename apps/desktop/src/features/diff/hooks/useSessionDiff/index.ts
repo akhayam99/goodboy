@@ -585,6 +585,7 @@ export const useSessionDiff = ({
     mountId,
     patch: patchRead === 'read' ? patch : null,
     bodyContentOf: patchRead === 'failed' ? contentOf : null,
+    worktreePath,
   });
 
   return {

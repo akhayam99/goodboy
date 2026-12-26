@@ -10,17 +10,11 @@ const FILTER_FILES = [
   { ...FILE, path: 'src/notify/relay/route.ts' },
 ];
 
-const NO_FILTER = {
-  query: 'rout',
-  onQuery: () => undefined,
-  unviewedOnly: false,
-  onUnviewedOnly: () => undefined,
-  commentedOnly: false,
-  onCommentedOnly: () => undefined,
-  group: 'folders' as const,
-  onGroup: () => undefined,
-  isFiltering: true,
-  onClear: () => undefined,
+const FIND = {
+  isShown: true,
+  isByHand: false,
+  open: () => undefined,
+  close: () => undefined,
 };
 
 type Props = Record<never, never>;
@@ -37,14 +31,21 @@ export const FilterScene = ({}: Props) => {
       <ChangeTree
         tree={tree}
         allFiles={FILTER_FILES}
-        filter={{ ...NO_FILTER, query: 'rout' }}
-        filterRef={filterRef}
+        head={{
+          shown: 'changed',
+          onShown: () => undefined,
+          left: FILTER_FILES.length,
+          find: FIND,
+          query: 'rout',
+          onQuery: () => undefined,
+          filterRef,
+        }}
+        onClear={() => undefined}
         activePath={activePath}
         collapsed={new Set()}
         onToggleFolder={() => undefined}
         onPick={setActivePath}
         stateOf={() => 'none'}
-        commentCountOf={() => 0}
         kindsOf={() => NO_KINDS}
         isReadOnly={false}
         onToggleViewed={() => undefined}

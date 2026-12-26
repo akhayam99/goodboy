@@ -6,15 +6,16 @@ import { COMMENT_RESULT_COPY } from '../../commentOutcomeCopy';
 import { firstChangedLineOf, type ChangedLine } from '../../firstChangedLineOf';
 import { useResolveCandidateDiff } from '../../hooks/useResolveCandidateDiff';
 import { holdsReadyNoteFix } from '../../holdsReadyNoteFix';
-import { replyBlockerOf } from '../../replyBlockerOf';
 import { ResolverQuestionCard } from '../../ResolverQuestionCard';
 import { ResolverQuestionFrame } from '../../ResolverQuestionFrame';
+import { candidateHeadSha } from '../../selectResolveCandidate';
+import { threadLocationOf } from '../../threadLocationOf';
 import { sharedCandidateThreadIds } from '../../sharedCandidateThreadIds';
 import { useCommentRow } from '../ReviewFlow/useCommentRow';
 import type { ReviewEntry } from '../ReviewFlow/useReviewEntries';
 import { CommentResultActions } from './CommentResultActions';
 import { CommentResultAnswer } from './CommentResultAnswer';
-import { CommentResultChange, type CommentTarget } from './CommentResultChange';
+import { CommentResultChange, type ChangeOnDiff, type CommentTarget } from './CommentResultChange';
 import { CommentResultReply } from './CommentResultReply';
 
 type Props = {
@@ -26,6 +27,7 @@ type Props = {
   readonly onGoToComment?: ((target: CommentTarget) => void) | undefined;
   readonly onShowInDiff?: ((place: ChangedLine) => void) | undefined;
   readonly canShowInDiff?: ((place: ChangedLine) => boolean) | undefined;
+  readonly isOnDiff?: boolean;
 };
 
 const NO_CANDIDATES: ReadonlyArray<ResolveCandidateWithItems> = [];
@@ -40,6 +42,7 @@ export const CommentResult = ({
   onGoToComment,
   onShowInDiff,
   canShowInDiff,
+  isOnDiff = false,
 }: Props) => {
   const row = useCommentRow({ sessionId, entry });
   const candidates = useAppStore((s) => s.sessionResolveCandidates[sessionId] ?? NO_CANDIDATES);
@@ -47,6 +50,7 @@ export const CommentResult = ({
   const pendingReply = useAppStore(
     (s) => s.resolveItemDrafts[sessionId]?.[entry.threadId]?.instruction ?? '',
   );
+  const openDrawer = useAppStore((s) => s.openDrawer);
   const [isReplyOpen, setIsReplyOpen] = useState(pendingReply !== '');
   const itemId = entry.row.item.id;
   const diff = useResolveCandidateDiff({ candidate: row.candidate, row: entry.row });
@@ -65,11 +69,12 @@ export const CommentResult = ({
       <ResolverQuestionFrame
         threadId={entry.threadId}
         question={entry.row.thread.question ?? null}
+        isPlain={isOnDiff}
       />
     );
   }
   if (entry.state === 'needs') {
-    return <ResolverQuestionCard sessionId={sessionId} row={entry.row} />;
+    return <ResolverQuestionCard sessionId={sessionId} row={entry.row} isPlain={isOnDiff} />;
   }
   const { result } = row;
   if (result === null) {
@@ -82,13 +87,29 @@ export const CommentResult = ({
   const hasChange = row.candidate !== null && kind !== 'answered' && kind !== 'failed';
   const target = firstChangedLineOf({ files: diff.files });
   const place = target !== null && canShowInDiff?.(target) !== false ? target : null;
-  const blockerItemId = replyBlockerOf({
-    attempt: entry.row.attempt,
-    itemId,
-    candidates,
-    attempts,
-  });
-
+  const { candidate } = row;
+  const path = threadLocationOf({ row: entry.row })?.path ?? null;
+  const onDiff: ChangeOnDiff | null =
+    !isOnDiff || path === null || candidate === null
+      ? null
+      : {
+          path,
+          onOpenFile: ({ file }) =>
+            openDrawer({
+              kind: 'file-diff',
+              sessionId,
+              payload: {
+                source: { kind: 'worktree', worktreePath: candidate.worktreePath },
+                path: file.path,
+                whole: {
+                  file,
+                  oldRev: candidate.baseSha,
+                  newRev: candidateHeadSha({ candidate }),
+                  baseBranch: null,
+                },
+              },
+            }),
+        };
   return (
     <div
       role="group"
@@ -102,12 +123,18 @@ export const CommentResult = ({
       {kind === 'notApplied' && result.detail !== null && (
         <p className="text-meta text-muted-foreground">{result.detail}</p>
       )}
-      <CommentResultAnswer sessionId={sessionId} entry={entry} isEditable={isEditable} />
+      <CommentResultAnswer
+        sessionId={sessionId}
+        entry={entry}
+        isEditable={isEditable}
+        isPlain={isOnDiff}
+      />
       {hasChange && (
         <CommentResultChange
           diff={diff}
           isFolded={kind === 'applied'}
           members={members}
+          onDiff={onDiff}
           onGoToComment={onGoToComment}
         />
       )}
@@ -120,9 +147,12 @@ export const CommentResult = ({
           applyCount={members.length + 1}
           isReplyOpen={isReplyOpen}
           onToggleReply={() => setIsReplyOpen((isOpen) => !isOpen)}
-          isOnDiff={onShowInDiff !== undefined}
+          isOnDiff={isOnDiff || onShowInDiff !== undefined}
+          isInCode={isOnDiff}
           onShowInDiff={
-            onShowInDiff === undefined || place === null ? null : () => onShowInDiff(place)
+            isOnDiff || onShowInDiff === undefined || place === null
+              ? null
+              : () => onShowInDiff(place)
           }
         />
       )}
@@ -131,7 +161,6 @@ export const CommentResult = ({
           sessionId={sessionId}
           entry={entry}
           entries={entries}
-          blockerItemId={blockerItemId}
           isOnReadyFix={holdsReadyNoteFix({ attempt: entry.row.attempt, itemId, candidates })}
           onClose={() => setIsReplyOpen(false)}
         />

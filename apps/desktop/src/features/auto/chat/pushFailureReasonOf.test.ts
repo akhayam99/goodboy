@@ -62,9 +62,7 @@ describe('pushFailureReasonOf', () => {
   });
 
   it('words a lost lease and keeps no raw line when the app wrote the message', () => {
-    expect(
-      pushFailureReasonOf({ text: 'Origin changed. Check again before force pushing.' }),
-    ).toEqual({
+    expect(pushFailureReasonOf({ text: 'Origin changed. Check it again, then push.' })).toEqual({
       reason: 'Origin changed since the checks. Push again to read it fresh.',
       detail: null,
     });

@@ -27,7 +27,7 @@ const noopAsync = async (): Promise<void> => undefined;
 
 const overviewOf = ({ mode }: Props) =>
   mode === 'empty'
-    ? { ...OVERVIEW, sessionCount: 0, sessions: [], spendUsd: 0 }
+    ? { ...OVERVIEW, sessionCount: 0, sessions: [] }
     : { ...OVERVIEW, sessionCount: SESSIONS_DONE };
 
 export const ImpactSceneBody = ({ mode }: Props) => {

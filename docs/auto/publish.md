@@ -106,7 +106,7 @@ permissions page, `MergeReachSection`) decides when: `isRunMergeOn`
 | ------------------------------------- | ------------------------------------------ |
 | When the goal or the workflow says so | only when the Lead set `"merge":true`      |
 | Never merge                           | never; a `"merge"` ask gets a refusal note |
-| Merge when green                      | on every pull request the run opens        |
+| Merge when checks pass                | on every pull request the run opens        |
 
 - The scribe row of the Lead's capability table (`JOBS`) says when to
   add `"merge":true`, and only a scribe may carry it (`resolveDelegateChild`).

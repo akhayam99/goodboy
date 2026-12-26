@@ -202,6 +202,7 @@ fn wire_shape_integrated_candidate() {
         &IntegratedCandidate {
             sha: "abc".to_string(),
             landing: IntegrationLanding::Commits,
+            not_signed: None,
         },
         json!({ "sha": "abc", "landing": "commits" }),
     );
@@ -209,8 +210,9 @@ fn wire_shape_integrated_candidate() {
         &IntegratedCandidate {
             sha: "abc".to_string(),
             landing: IntegrationLanding::WorkingTree,
+            not_signed: Some("no key".to_string()),
         },
-        json!({ "sha": "abc", "landing": "workingTree" }),
+        json!({ "sha": "abc", "landing": "workingTree", "notSigned": "no key" }),
     );
 }
 

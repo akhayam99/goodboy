@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { AUTO_BRIEF_VERSION, joinDeliveryParts } from '@goodboy/core/auto';
-import { SLOT_BUDGETS, SLOT_KEYS } from '@goodboy/core/context';
+import { PREAMBLE_SLOT_TOTAL_BUDGET, SLOT_BUDGETS, SLOT_KEYS } from '@goodboy/core/context';
 import type { ContextSlot } from '@goodboy/types';
 import { briefSlotsOf } from '../../../../store/slices/turn/briefSlotsOf';
 import { contextPreambleParts } from '../../../../store/slices/turn/preamble';
@@ -120,7 +120,17 @@ describe('sendRowsOf', () => {
     expect(rows.every((row) => row.tokens === 0)).toBe(true);
   });
 
-  it('states the preamble budget in tokens', () => {
-    expect(sendRowsOf({ slots: FULL_SLOTS }).budgetTokens).toBe(1_525);
+  it('states the limit a turn cuts the block at', () => {
+    const { limitChars } = sendRowsOf({ slots: FULL_SLOTS });
+    const long = FULL_SLOTS.map((slot) => ({ ...slot, value: `${slot.value}\n`.repeat(400) }));
+    const shared = contextPreambleParts({ sharedSlots: long }).find(
+      ({ name }) => name === 'shared',
+    );
+    const [header = '', ...body] = (shared?.text ?? '').split('\n');
+
+    expect(limitChars).toBe(PREAMBLE_SLOT_TOTAL_BUDGET);
+    expect(header).toContain('## shared context');
+    expect(body.join('\n').length).toBeLessThanOrEqual(limitChars);
+    expect(body.join('\n').length).toBeGreaterThan(limitChars / 2);
   });
 });

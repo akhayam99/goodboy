@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { IsoDateTime, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import type { SummarizerPending, SummarizerRound, SummarizerSessionStatus } from './state';
 
@@ -11,6 +11,15 @@ const IDLE_STATUS: SummarizerSessionStatus = {
 
 export const useSummarizerStatus = (sessionId: SessionId | null): SummarizerSessionStatus =>
   useAppStore((s) => (sessionId ? (s.summarizerStatus[sessionId] ?? IDLE_STATUS) : IDLE_STATUS));
+
+type SessionParams = {
+  readonly sessionId: SessionId;
+};
+
+export const useContextUpdatedAt = ({ sessionId }: SessionParams): IsoDateTime | null =>
+  useAppStore(
+    (s) => s.summarizerStatus[sessionId]?.lastUpdate ?? s.contextUpdatedAt[sessionId] ?? null,
+  );
 
 const NO_PENDING: SummarizerPending = { turns: 0, isUpdateQueued: false };
 

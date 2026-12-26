@@ -38,7 +38,7 @@ export const BranchTabStrip = ({ tabs, facts, live = NO_LIVE, value, onSelect }:
             )}
           >
             {fact.text}
-            {fact.diff === null ? null : <DiffStatText diff={fact.diff} />}
+            {fact.diff === null || entry.id === value ? null : <DiffStatText diff={fact.diff} />}
             {phrase === null ? null : (
               <span data-tab-live={entry.id} className="flex">
                 <StatusDot tone="info" size="sm" pulsing />

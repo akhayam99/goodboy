@@ -83,11 +83,11 @@ Compare `auto_*` money columns through `autoRemainingUsdSql` and `AUTO_USD_EPSIL
 
 ### A message to an Auto agent goes through the door
 
-While the runtime runs, `spawnAgent` (first message) and `sendTurn` (later operator messages) call `currentAutoUserTurnPort`, which queues a `user` outbox row. The door exists only in the main window while delegation is on. Elsewhere the plain turn answers and an `<<auto>>` block in its reply is never applied: only `settleAutoTurn` applies one. Never send a root a turn with `origin: 'operator'` expecting the plain path; a delivery uses `origin: 'delegation'`.
+While the runtime runs, `spawnAgent` (first message) and `sendTurn` (later operator messages) call `currentAutoUserTurnPort`, which queues a `user` outbox row. The door exists in every window while delegation is on. Without it the plain turn answers and an `<<auto>>` block in its reply is never applied: only `settleAutoTurn` applies one. Never send a root a turn with `origin: 'operator'` expecting the plain path; a delivery uses `origin: 'delegation'`.
 
 ### An operator message to a child is a continue
 
-`routeAutoChildTurn` hands it to the main window, which admits a continue (`continueChild`). That runs outside Auto's turn, so `autoContinueTreeStatement` repeats the admission's open and money checks; a new check goes into both. A queued Auto message is known only by its prefix (`AUTO_MESSAGE_QUEUE_PREFIX` in the `queue:` delivery id); renaming either breaks `autoMessageCountOf`, the Lead's message count.
+`routeAutoChildTurn` hands it to the runtime of its window, which admits a continue (`continueChild`). That runs outside Auto's turn, so `autoContinueTreeStatement` repeats the admission's open and money checks; a new check goes into both. A queued Auto message is known only by its prefix (`AUTO_MESSAGE_QUEUE_PREFIX` in the `queue:` delivery id); renaming either breaks `autoMessageCountOf`, the Lead's message count.
 
 ### A child is found by its delegation row
 
@@ -130,7 +130,7 @@ They are the status snapshot diff plus the tree diff from start head to end head
 
 ### A check verdict is green only on a clean, unmoved tree
 
-`runAutoChecks` is green only when every ticked script exited 0 on a clean tree whose head did not move; `unknown`, `timed_out`, a dirty tree and a moved head read `not_checked`. A rerun refused for a moved head or dirty tree keeps the old verdict rather than swap a real result for one about newer code. It waits 30 minutes on the bridge (`longTimeoutMs`), not the 30 seconds of Stop and Retry. Scripts run in the main window's Scripts runner and stay in its list, and a new check path goes through `runAutoChecks` so the per worktree queue serializes it.
+`runAutoChecks` is green only when every ticked script exited 0 on a clean tree whose head did not move; `unknown`, `timed_out`, a dirty tree and a moved head read `not_checked`. A rerun refused for a moved head or dirty tree keeps the old verdict rather than swap a real result for one about newer code. Scripts run in the Scripts runner of the window that shows the session and stay in its list, and a new check path goes through `runAutoChecks` so the per worktree queue serializes it.
 
 ### A card that reads a new result field adds it to the signature
 

@@ -5,6 +5,7 @@ import type {
   PullRequestResolve,
   PullRequestView,
 } from '@goodboy/types';
+import { createIssueComment, listIssueComments } from '../github/issues';
 import { fetchMergeQueuePlacements } from '../github/merge-queue';
 import { classifyGhFailure } from '../github/classifyGhFailure';
 import { isGhStaleHead } from '../github/isGhStaleHead';
@@ -19,6 +20,7 @@ import {
   PullRequestPortError,
   STALE_HEAD_MESSAGE,
   requirePullRequestCapability,
+  type PullRequestCapability,
   type PullRequestFailureKind,
   type PullRequestPort,
 } from './pullRequestPort';
@@ -40,6 +42,7 @@ type RepositoryParams = Readonly<{
 }>;
 
 type RepositoryTask<T> = Readonly<{
+  capability: PullRequestCapability;
   task: (params: RepositoryParams) => Promise<T>;
 }>;
 
@@ -58,6 +61,7 @@ const VIEW_FIELDS = [
   'updatedAt',
   'mergedAt',
   'mergeable',
+  'mergeStateStatus',
   'reviewDecision',
   'autoMergeRequest',
   'closingIssuesReferences',
@@ -92,31 +96,39 @@ const MERGE_FLAG: Readonly<Record<PrMergeMethod, string>> = {
 
 const MERGE_METHOD_ORDER: ReadonlyArray<PrMergeMethod> = HOST_CAPABILITIES.github.mergeMethods;
 
-type RawView = RawPullRequest & {
-  readonly createdAt?: string | null;
-  readonly author?: {
-    readonly login?: string | null;
-    readonly name?: string | null;
-  } | null;
-  readonly closingIssuesReferences?: ReadonlyArray<{
-    readonly number: number;
-    readonly url?: string | null;
-  }> | null;
-  readonly commits?: ReadonlyArray<{
-    readonly oid: string;
-    readonly messageHeadline?: string | null;
-    readonly committedDate?: string | null;
-    readonly authors?: ReadonlyArray<{
+type MergeStateParams = {
+  readonly raw: RawMergeState;
+};
+
+const canMergeAtOnceOf = ({ raw }: MergeStateParams): boolean =>
+  raw.mergeStateStatus != null && MERGES_AT_ONCE.has(raw.mergeStateStatus);
+
+type RawView = RawPullRequest &
+  RawMergeState & {
+    readonly createdAt?: string | null;
+    readonly author?: {
       readonly login?: string | null;
       readonly name?: string | null;
+    } | null;
+    readonly closingIssuesReferences?: ReadonlyArray<{
+      readonly number: number;
+      readonly url?: string | null;
     }> | null;
-  }> | null;
-  readonly files?: ReadonlyArray<{
-    readonly path: string;
-    readonly additions?: number | null;
-    readonly deletions?: number | null;
-  }> | null;
-};
+    readonly commits?: ReadonlyArray<{
+      readonly oid: string;
+      readonly messageHeadline?: string | null;
+      readonly committedDate?: string | null;
+      readonly authors?: ReadonlyArray<{
+        readonly login?: string | null;
+        readonly name?: string | null;
+      }> | null;
+    }> | null;
+    readonly files?: ReadonlyArray<{
+      readonly path: string;
+      readonly additions?: number | null;
+      readonly deletions?: number | null;
+    }> | null;
+  };
 
 type RawRepoMethods = {
   readonly squashMergeAllowed?: boolean | null;
@@ -310,8 +322,8 @@ export const githubPullRequestPort = ({
     }
   };
 
-  const onRepository = async <T>({ task }: RepositoryTask<T>): Promise<T> => {
-    requirePullRequestCapability({ capabilities, capability: 'canChangeTarget' });
+  const onRepository = async <T>({ task, capability }: RepositoryTask<T>): Promise<T> => {
+    requirePullRequestCapability({ capabilities, capability });
     if (slug === '') {
       throw portError({ stderr: '', fallback: 'This pull request has no repository to write to' });
     }
@@ -361,6 +373,7 @@ export const githubPullRequestPort = ({
         updatedAt: raw.updatedAt,
         mergedAt: raw.mergedAt ?? null,
         mergeable: state.mergeable,
+        canMergeAtOnce: canMergeAtOnceOf({ raw }),
         reviewDecision: state.reviewDecision,
         reviewers: pullRequestReviewersOf({ reviews: read.reviews, requests: read.reviewRequests }),
         resolves: resolvesOf({ raw }),
@@ -431,10 +444,12 @@ export const githubPullRequestPort = ({
     },
     listTargets: () =>
       onRepository({
+        capability: 'canChangeTarget',
         task: ({ repoSlug }) => listRepoBranches({ runner, repoSlug, opts: options }),
       }),
     changeTarget: async ({ target }) => {
       await onRepository({
+        capability: 'canChangeTarget',
         task: ({ repoSlug }) =>
           retargetPullRequest({ runner, repoSlug, prNumber, base: target, opts: options }),
       });
@@ -456,18 +471,47 @@ export const githubPullRequestPort = ({
         ],
       });
     },
+    listComments: () =>
+      onRepository({
+        capability: 'canComment',
+        task: async ({ repoSlug }) => {
+          const comments = await listIssueComments({
+            ...{ runner, repoSlug, issueNumber: prNumber },
+            opts: options,
+          });
+          return comments.map((comment) => ({
+            id: comment.id,
+            replyTo: comment.id,
+            author: personOf({ login: comment.author, avatarUrl: comment.authorAvatarUrl }),
+            body: comment.body,
+            createdAt: comment.createdAt,
+            url: comment.url,
+          }));
+        },
+      }),
+    comment: ({ body }) =>
+      onRepository({
+        capability: 'canComment',
+        task: async ({ repoSlug }) => {
+          const { id } = await createIssueComment({
+            ...{ runner, repoSlug, issueNumber: prNumber, body },
+            opts: options,
+          });
+          return { id };
+        },
+      }),
     cancelAutoMerge: async () => {
       requirePullRequestCapability({ capabilities, capability: 'canCancelAutoMerge' });
       await write({ args: ['pr', 'merge', number, '--disable-auto'] });
     },
     mergeWhenGreen: async ({ method, expectedHeadSha }) => {
       requirePullRequestCapability({ capabilities, capability: 'canMergeWhenGreen' });
-      const { mergeStateStatus } = await readJson<RawMergeState>({ fields: 'mergeStateStatus' });
-      if (mergeStateStatus != null && MERGES_AT_ONCE.has(mergeStateStatus)) {
+      const raw = await readJson<RawMergeState>({ fields: 'mergeStateStatus' });
+      if (canMergeAtOnceOf({ raw })) {
         throw new PullRequestPortError({
           kind: 'failed',
           message: NOTHING_TO_WAIT_FOR,
-          details: mergeStateStatus,
+          details: raw.mergeStateStatus ?? '',
         });
       }
       await write({

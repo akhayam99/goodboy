@@ -118,15 +118,13 @@ const sessionLimitSpend = async ({ db }: DbParams): Promise<number | undefined> 
 };
 
 const spendTotals = async ({ db }: DbParams) => {
-  const [overview, session, workspace, providers, limit] = await Promise.all([
-    getImpactOverview({ db, workspaceId: WORKSPACE, sinceMs: null }),
+  const [session, workspace, providers, limit] = await Promise.all([
     summarizeSessionTelemetry(db, SESSION),
     summarizeWorkspaceTelemetry(db, WORKSPACE),
     summarizeWorkspaceProviderTelemetry(db, WORKSPACE),
     sessionLimitSpend({ db }),
   ]);
   return {
-    impact: overview.spendUsd,
     session: session.estimatedCostUsd,
     workspace: workspace.estimatedCostUsd,
     providers: providers.map((row) => row.estimatedCostUsd),
@@ -134,7 +132,7 @@ const spendTotals = async ({ db }: DbParams) => {
   };
 };
 
-const COMPLETE = { impact: 18.5, session: 18.5, workspace: 18.5, providers: [18.5], limit: 18.5 };
+const COMPLETE = { session: 18.5, workspace: 18.5, providers: [18.5], limit: 18.5 };
 
 type FailingParams = DbParams & {
   readonly writesBeforeFailure: number;
@@ -218,9 +216,7 @@ describe('spend history after the boot cleanup', () => {
 
     const overview = await getImpactOverview({ db, workspaceId: WORKSPACE, sinceMs: null });
     const dormant = await listDormantSessionTelemetry({ db, workspaceId: WORKSPACE });
-    expect(overview.spendUsd).toBe(18.5);
     expect(overview.firstSpendAtMs).toBe(OLD);
-    expect(overview.spendSessions[0]).toMatchObject({ sessionId: SESSION, isDeleted: true });
     expect(dormant.map((entry) => entry.record.estimatedCostUsd)).toEqual([18, 0.5]);
   });
 
@@ -260,8 +256,8 @@ describe('spend history after the boot cleanup', () => {
       workspaceId: WORKSPACE,
       sinceMs: localMidnight - 1,
     });
-    expect(sinceMidnight.spendUsd).toBe(20.5);
-    expect(sinceBefore.spendUsd).toBe(21.5);
+    expect(sinceMidnight.firstSpendAtMs).toBe(localMidnight);
+    expect(sinceBefore.firstSpendAtMs).toBe(localMidnight - 1);
   });
 
   it('keeps what an old workflow run, an old Lead run and each role cost', async () => {

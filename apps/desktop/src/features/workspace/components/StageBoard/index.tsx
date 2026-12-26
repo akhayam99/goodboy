@@ -74,8 +74,12 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
   );
   useArchivedSessionsLoad({ workspaceId, isReady: boardReady });
 
-  const { byStage, infos } = useBoardByStage({ workspaceId, groups, sessions });
-  const { cards: needsYouCards } = useNeedsYou({ sessions, infos });
+  const { byStage, infos, unplaced } = useBoardByStage({ workspaceId, groups, sessions });
+  const placed = useMemo(
+    () => sessions.filter((session) => !unplaced.has(session.id)),
+    [sessions, unplaced],
+  );
+  const { cards: needsYouCards } = useNeedsYou({ sessions: placed, infos });
   const dueReminders = useDueReminders({});
   const stripIds = useMemo(
     () => new Set<string>(needsYouCards.map((card) => card.sessionId)),
@@ -84,10 +88,12 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
 
   const boardSessions = useMemo(
     () => [
-      ...BOARD_STAGES.flatMap((stage) => [...(byStage.get(stage) ?? EMPTY_ARRAY)]),
+      ...BOARD_STAGES.flatMap((stage) =>
+        (byStage.get(stage) ?? EMPTY_ARRAY).filter((session) => !unplaced.has(session.id)),
+      ),
       ...projectArchived,
     ],
-    [byStage, projectArchived],
+    [byStage, projectArchived, unplaced],
   );
   const selection = useBoardSelection({ sessions: boardSessions });
   const { selectedIds } = selection;
@@ -201,6 +207,7 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
               <BoardLanes
                 layout={layout}
                 byStage={byStage}
+                unplaced={unplaced}
                 archived={projectArchived}
                 needsYou={
                   <>

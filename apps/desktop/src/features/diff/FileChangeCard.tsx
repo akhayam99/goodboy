@@ -25,7 +25,6 @@ export const FileChangeCard = ({ file, isInitiallyCollapsed = false }: Props) =>
         file={file}
         isCollapsed={isCollapsed}
         onToggleCollapsed={() => setIsCollapsed((isShut) => !isShut)}
-        commentCount={0}
         viewed={null}
         onToggleViewed={null}
         onOpenInEditor={null}

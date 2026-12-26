@@ -278,9 +278,9 @@ describe('rerun-check', () => {
     checkLogs: [log({ testFile: null, isTimeout: true })],
   };
 
-  it('offers Rerun when the log says the job timed out', () => {
+  it('offers Run again when the log says the job timed out', () => {
     const move = moveOfKind({ signals, kind: 'rerun-check' });
-    expect(move?.title).toBe('Rerun integration-tests');
+    expect(move?.title).toBe('Run integration-tests again');
     expect(move?.reason).toBe('integration-tests timed out on #418, as the job log says');
     expect(move?.kind === 'rerun-check' ? move.payload.runId : null).toBe('9001');
     expect(move?.place).toEqual({ tool: 'checks', mountId: LEDGER_MOUNT, agentId: null });

@@ -90,7 +90,8 @@ describe('useDiffNotes', () => {
 
     const working = result.current.threads.find((thread) => thread.id === NOTE_IDS.working);
     expect(working?.canEdit).toBe(false);
-    expect(working?.lockReason).not.toBeNull();
+    expect(working?.canDelete).toBe(false);
+    expect(working?.work).not.toBeNull();
   });
 
   it('leaves a done note without Edit', () => {

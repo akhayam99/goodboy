@@ -7,6 +7,7 @@ type Params = {
   readonly groups: ReadonlyArray<GroupedSessions>;
   readonly infos: Readonly<Record<string, SessionStageInfo>>;
   readonly prefs: SessionViewPrefs;
+  readonly unplaced?: ReadonlyMap<string, SessionStage>;
 };
 
 type LaneParams = {
@@ -35,12 +36,19 @@ const mergedLaneOf = ({ quiet, sessions, prefs }: MergeParams): ReadonlyArray<Se
   return sorted?.sessions ?? lane;
 };
 
+const NONE_UNPLACED: ReadonlyMap<string, SessionStage> = new Map();
+
 export const boardByStageOf = ({
-  groups,
+  groups: allGroups,
   infos,
   prefs,
+  unplaced = NONE_UNPLACED,
 }: Params): ReadonlyMap<string, ReadonlyArray<Session>> => {
   const lanes = new Map<string, ReadonlyArray<Session>>();
+  const groups = allGroups.map((group) => ({
+    ...group,
+    sessions: group.sessions.filter((session) => !unplaced.has(session.id)),
+  }));
   const waiting = groups.find((group) => group.key === 'attention')?.sessions ?? [];
   const { countedIds } = attentionCountOf({
     items: waiting.flatMap((session) => {
@@ -57,6 +65,12 @@ export const boardByStageOf = ({
     }
     const lane = quietLaneOf({ info });
     quiet.set(lane, [...(quiet.get(lane) ?? []), session]);
+  }
+  for (const session of allGroups.flatMap((group) => group.sessions)) {
+    const lane = unplaced.get(session.id);
+    if (lane !== undefined) {
+      quiet.set(lane, [...(quiet.get(lane) ?? []), session]);
+    }
   }
   for (const group of groups) {
     if (group.key === 'attention') {

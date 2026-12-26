@@ -6,7 +6,7 @@ import { NAMES } from '../../shared/utils/names';
 export const LENS_LABEL: Record<LensKind, string> = {
   workflows: NAMES.runs,
   orchestrated: NAMES.orchestrated,
-  review: NAMES.review,
+  review: NAMES.comments,
   plans: NAMES.artifacts,
   pr: NAMES.pullRequest,
   branch: NAMES.branch,

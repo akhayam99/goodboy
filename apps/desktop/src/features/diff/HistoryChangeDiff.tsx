@@ -5,6 +5,7 @@ import { openFileInWorkspace } from '../../shared/lib/editor';
 import { resolveEditorBinary } from '../../shared/lib/editorSettings';
 import { useAppStore } from '../../store';
 import { DiffView } from './components/DiffView';
+import type { DiffPlace } from './components/DiffView/types';
 
 type Props = {
   readonly files: ReadonlyArray<FileDiff>;
@@ -17,7 +18,7 @@ export const HistoryChangeDiff = ({ files, sessionId, copyPath }: Props) => {
   const { run } = usePendingAction({ sessionId });
   const fileActions = useMemo(
     () => ({
-      onOpenInEditor: (filePath: string) => {
+      onOpenInEditor: ({ path: filePath }: DiffPlace) => {
         void run({
           key: `open-editor:${filePath}`,
           failureTitle: "Couldn't open the copied file.",

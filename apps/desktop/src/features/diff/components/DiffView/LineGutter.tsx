@@ -12,7 +12,6 @@ type Props = {
   readonly isSelected: boolean;
   readonly onPress: (side: DiffCommentSide, lineNumber: number, extend: boolean) => void;
   readonly onHover: (side: DiffCommentSide, lineNumber: number) => void;
-  readonly onActivate: (side: DiffCommentSide, lineNumber: number) => void;
 };
 
 export const LineGutter = ({
@@ -24,7 +23,6 @@ export const LineGutter = ({
   isSelected,
   onPress,
   onHover,
-  onActivate,
 }: Props) => {
   const base =
     'relative select-none px-2 text-right font-mono text-meta tabular-nums leading-5 text-faint-foreground';
@@ -56,20 +54,14 @@ export const LineGutter = ({
     >
       <button
         type="button"
+        tabIndex={-1}
         aria-label={`Comment on ${side} line ${lineNumber}`}
         data-gutter={`${side}:${lineNumber}`}
         onPointerDown={handlePointerDown}
         onPointerEnter={() => onHover(side, lineNumber)}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' && event.key !== ' ') {
-            return;
-          }
-          event.preventDefault();
-          onActivate(side, lineNumber);
-        }}
         className={cn(
           base,
-          'block h-full w-full cursor-pointer transition-colors hover:text-foreground',
+          'flex h-full w-full cursor-pointer items-start justify-end transition-colors hover:text-foreground',
           FOCUS_RING,
           'focus-visible:ring-inset',
           isSelected && 'text-primary',

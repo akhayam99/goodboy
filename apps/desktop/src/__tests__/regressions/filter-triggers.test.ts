@@ -19,10 +19,7 @@ const FILTER_GLYPHS: ReadonlySet<string> = new Set([
   'ListFilterPlus',
 ]);
 
-const ALLOWED: Readonly<Record<string, string>> = {
-  'features/diff/components/ChangeTree/FilterMenu.tsx':
-    'icon-only xs trigger in the file tree header, with a corner count while a filter is on',
-};
+const ALLOWED: Readonly<Record<string, string>> = {};
 
 const isSource = (path: string): boolean =>
   /\.(ts|tsx)$/.test(path) &&

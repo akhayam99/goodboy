@@ -18,6 +18,7 @@ import {
   getReviewOutcomes,
 } from './impact';
 import { deleteSession, purgeSessionForDelete } from './session';
+import { summarizeWorkspaceTelemetry } from './telemetry';
 import { deleteSessionMount } from './session-worktree';
 import { disconnectWorkspace } from './workspace';
 
@@ -98,7 +99,7 @@ describe('impact after a session is deleted', () => {
 
     expect(overview.sessionCount).toBe(2);
     expect(overview.deletedSessionCount).toBe(1);
-    expect(overview.spendUsd).toBeCloseTo(7.5, 4);
+    expect((await summarizeWorkspaceTelemetry(db, WORKSPACE)).estimatedCostUsd).toBeCloseTo(7.5, 4);
     expect(overview.sessions.find((row) => row.sessionId === GONE)).toMatchObject({
       value: 3,
       isDeleted: true,
@@ -113,7 +114,6 @@ describe('impact after a session is deleted', () => {
 
     expect(week.sessionCount).toBe(1);
     expect(week.deletedSessionCount).toBe(0);
-    expect(week.spendUsd).toBeCloseTo(1.5, 4);
   });
 
   it('keeps reviews, answered questions and agent durations of a deleted session', async () => {
@@ -171,7 +171,7 @@ describe('what impact keeps when something goes away', () => {
 
     expect(prs.merged).toBe(1);
     expect(overview.sessionCount).toBe(2);
-    expect(overview.spendUsd).toBeCloseTo(7.5, 4);
+    expect((await summarizeWorkspaceTelemetry(db, WORKSPACE)).estimatedCostUsd).toBeCloseTo(7.5, 4);
   });
 
   it('keeps the merged pull request of a detached project through its merge event', async () => {

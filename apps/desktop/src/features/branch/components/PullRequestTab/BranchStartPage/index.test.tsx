@@ -41,8 +41,6 @@ const STEP: BranchNextStep = {
   unpushed: 0,
   isPushed: false,
   diverged: null,
-  header: null,
-  submit: null,
 };
 
 type ShowParams = {

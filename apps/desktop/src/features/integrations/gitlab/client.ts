@@ -161,14 +161,11 @@ export type GitlabMergeRequest = {
   reviewers?: ReadonlyArray<GitlabMrAuthor> | null;
   createdAt?: string | null;
   detailedMergeStatus?: string | null;
+  hasResolvedBlockingDiscussions?: boolean | null;
   headPipeline?: GitlabHeadPipeline | null;
 };
 
-type GitlabHeadPipeline = {
-  id: number;
-  status: string;
-  webUrl?: string | null;
-};
+type GitlabHeadPipeline = { id: number; status: string; webUrl?: string | null };
 
 export const gitlabFetchAssignedMrs = async (
   workspaceId: WorkspaceId,

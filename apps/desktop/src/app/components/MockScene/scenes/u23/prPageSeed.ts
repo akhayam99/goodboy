@@ -292,6 +292,7 @@ type Shape = {
   readonly extraComments?: ReadonlyArray<PrComment>;
   readonly requests: ReadonlyArray<PrReviewRequest>;
   readonly checks: ReadonlyArray<PrCheckRun>;
+  readonly isAnswered?: boolean;
   readonly behind: number;
   readonly mergeable: boolean;
   readonly isMerged: boolean;
@@ -377,6 +378,7 @@ const shapeOf = ({ variant }: { readonly variant: PrPageVariant }): Shape => {
         reviews: REVIEWS_APPROVED,
         requests: [],
         checks: PASSING,
+        isAnswered: true,
         behind: 0,
         mergeable: true,
         isMerged: false,
@@ -394,6 +396,7 @@ const shapeOf = ({ variant }: { readonly variant: PrPageVariant }): Shape => {
         reviews: REVIEWS_APPROVED,
         requests: [],
         checks: PASSING,
+        isAnswered: true,
         behind: 0,
         mergeable: true,
         isMerged: true,
@@ -492,7 +495,11 @@ const detailOf = ({
   }
   return {
     prNumber: pr.number,
-    comments: [...(base?.comments ?? []), ...(shape.extraComments ?? [])],
+    comments: [...(base?.comments ?? []), ...(shape.extraComments ?? [])].map((comment) =>
+      shape.isAnswered === true && comment.resolved === false
+        ? { ...comment, resolved: true }
+        : comment,
+    ),
     reviews: shape.reviews,
     reviewRequests: shape.requests,
     checks: shape.checks,
@@ -581,6 +588,16 @@ const ghArgsOf = ({ payload }: { readonly payload: unknown }): ReadonlyArray<str
 
 const BASE_BRANCHES = ['main', 'release/2026-q3'];
 
+const PLAIN_COMMENTS = [
+  {
+    id: 9001,
+    user: { login: 'dana-r', avatar_url: null },
+    body: 'Support asked: does this also cover refunds? If not, one line in the description would help them.',
+    created_at: isoAgo({ minutes: 20 }),
+    html_url: 'https://github.com/harborline/payments-api/pull/318#issuecomment-9001',
+  },
+];
+
 export const prPageGhStdout = ({ payload }: { readonly payload: unknown }): string => {
   const args = ghArgsOf({ payload });
   if (args.includes('graphql')) {
@@ -591,6 +608,9 @@ export const prPageGhStdout = ({ payload }: { readonly payload: unknown }): stri
   }
   if (args.some((arg) => arg.includes('/branches'))) {
     return BASE_BRANCHES.join('\n');
+  }
+  if (args.some((arg) => arg.endsWith('/issues/318/comments')) && !args.includes('POST')) {
+    return JSON.stringify(PLAIN_COMMENTS);
   }
   return '[]';
 };
@@ -735,9 +755,9 @@ export const applyPrPageSeed = ({ variant }: { readonly variant: PrPageVariant }
               },
             },
           },
-    ...(variant === 'activity'
-      ? { sessionResolveThreads: { [SESSION_ID]: ACTIVITY_QUEUE.map((entry) => entry.thread) } }
-      : {}),
+    sessionResolveThreads: {
+      [SESSION_ID]: variant === 'activity' ? ACTIVITY_QUEUE.map((entry) => entry.thread) : [],
+    },
     sessionResolveQueueItems: { [SESSION_ID]: variant === 'activity' ? ACTIVITY_QUEUE : [] },
     sessionResolveAttempts: { [SESSION_ID]: [] },
     loadPullRequestView: noop,

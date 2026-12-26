@@ -2,10 +2,11 @@ import type { AutoArtifactLedgerRow } from '@goodboy/db';
 import { Button } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
-import { agentPlace, sessionPlace } from '../../../../../../store/slices/navigation/place';
+import { agentPlace } from '../../../../../../store/slices/navigation/place';
 import { NAMES } from '../../../../../../shared/utils/names';
 import { spendTextOf } from '../../../../../../shared/utils/spendTextOf';
 import { actionIntentOf } from '../../../../../actions/actionIntentOf';
+import { mountChangesPlaceOf } from '../../../../../branch/mountChangesPlaceOf';
 import type { AgentEvent } from '../../../../../auto/graph/agentEventTypes';
 import type { RunGraph, RunGraphRow } from '../../../../../auto/graph/runGraphTypes';
 import { DelegationClock } from '../../../../../auto/chat/DelegationClock';
@@ -55,6 +56,11 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
   const did = events.filter((event) => event.subjectKey === row.key);
   const reportId = reportIdOf({ row, artifacts });
   const agentId = row.agentId;
+  const mountId = useAppStore(
+    (state) =>
+      (state.sessionPhaseRuns[sessionId] ?? []).find((agent) => agent.id === agentId)?.mountId ??
+      null,
+  );
   const { made } = story;
   const isMadeEmpty =
     made.changedFileCount === 0 &&
@@ -145,11 +151,7 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
               intent={actionIntentOf({ verb: 'open' })}
               onClick={() =>
                 navigate({
-                  to: sessionPlace({
-                    sessionId,
-                    lens: 'files',
-                    target: { kind: 'diff', mountPath: null, focus: null },
-                  }),
+                  to: mountChangesPlaceOf({ state: useAppStore.getState(), sessionId, mountId }),
                 })
               }
             >

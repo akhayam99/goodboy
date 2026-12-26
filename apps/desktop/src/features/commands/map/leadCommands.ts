@@ -44,8 +44,8 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     effect: 'navigate',
     undo: 'none',
     phrases: {
-      it: ["apri il transcript dell'implementer", 'apri il reviewer'],
-      en: ['open the implementer transcript', 'open the reviewer'],
+      it: ["apri il transcript dell'implementer", 'apri il reviewer', "mostrami l'altro Lead"],
+      en: ['open the implementer transcript', 'open the reviewer', 'show me the other lead'],
     },
   }),
   agentActionCommand({

@@ -157,7 +157,7 @@ const threadOf = ({ key }: KeyParams): DiffThread => ({
   isResolved: false,
   canEdit: true,
   canReopen: false,
-  hasResult: true,
+  hasResult: key !== 'open',
   fixTarget: { sessionId: CTX_SESSION_ID, threadId: threadIdOf({ key }) },
 });
 

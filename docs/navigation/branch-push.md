@@ -35,6 +35,22 @@ cancelled. Nothing changed.`
 - The `Push` row of `Branch actions` takes the header's route (`pushFromMenu`): with
   an accepted fix waiting it is the review push, so the replies go with the commit.
 
+## A push that replaces the copy online
+
+It is `Push` like any other (`pushLabel`). After a squash or a rebase the old commits are
+only online, so the push goes with a lease (`pushMount`, `forcePushSessionBranch`).
+
+1. `useOnlyOnline` asks Rust which commits a replace would lose
+   (`history_origin_ahead`, `only_online`). A commit counts unless you wrote it (the
+   `user.email` of git) and a backup ref of this branch holds it.
+2. Nothing counts: no question (`pushConfirm` is null), and the tooltip says that a backup
+   is kept. One counts, or origin could not be read: the red question, with the list.
+3. Right before the push origin is read again. A commit the answer did not name, or
+   another sha, stops it with nothing sent. The lease holds the sha that was read.
+
+A commit of somebody else leads the header instead: `Add it under yours` runs
+`bringOriginInAndPush`, and `Replace it` is the push with its question.
+
 ## The banners
 
 **The push banner** (`PushBanner`, the only push one) sits in the page's `lead`,
@@ -76,16 +92,16 @@ After a rebase a failed push offers:
 While the agent works the panel stays (`fixing-push` is a stop panel state) with the
 push fix line, Stop and Open transcript, and no Retry push.
 
-The same two actions sit beside Retry on the header Push and Force push failure line
+The same two actions sit beside Retry on the header Push failure line
 (`PushFailureActions`, when the error is a push failure, `pushFailedError`):
 
 - the agent is `fixBranchPushWithAgent`; its finish runs `settleBranchPushFix` (a
-  plain push, or a force push with the lease read before the agent started and the
+  plain push, or a push that replaces with the lease read before the agent started and the
   commits the confirm named);
 - the terminal is `prefillBranchPushTerminal` (`git push`, or `--force-with-lease`
   pinned to the remote sha the confirm showed, `PushFailedError.confirmedRemoteSha`;
   when origin moved since, nothing is typed and the header says `Origin changed.
-Check again before force pushing.`), always in a new tab;
+Check it again, then push.`), always in a new tab;
 - a retry that pushed clears the failure line (`settledBranchPushes`).
 
 **The cause is kept.** `git_push` returns stdout and stderr with credentials and home

@@ -17,6 +17,7 @@ export const ZOOM_SET: AnyVoiceCommand = commandFromStoreWrite<ZoomArgs>({
     args: { percent: { kind: 'number' } },
     effect: 'write',
     risk: 'reversible',
+    canRunAfterOutsideText: true,
     undo: { inverse: 'zoom.set' },
     restoredText: 'Zoom restored',
     phrases: {

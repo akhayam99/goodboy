@@ -7,6 +7,11 @@ export type CommentComposerBody = {
   readonly body: string;
 };
 
+type ComposerNow = {
+  readonly label: string;
+  readonly onSend: (params: CommentComposerBody) => void | Promise<void>;
+};
+
 type Props = {
   readonly label: string;
   readonly submitLabel: string;
@@ -14,7 +19,10 @@ type Props = {
   readonly onChange: (next: string) => void;
   readonly onSubmit: (params: CommentComposerBody) => void | Promise<void>;
   readonly onCancel: () => void;
-  readonly onAskAgent?: (params: CommentComposerBody) => void;
+  readonly onEscape?: () => void;
+  readonly now?: ComposerNow;
+  readonly hasPreview?: boolean;
+  readonly hint?: string;
   readonly onKeep?: (params: CommentComposerBody) => void | Promise<void>;
   readonly lead?: ReactNode;
   readonly placeholder?: string;
@@ -41,7 +49,10 @@ export const CommentComposer = ({
   onChange,
   onSubmit,
   onCancel,
-  onAskAgent,
+  onEscape,
+  now,
+  hasPreview = true,
+  hint,
   onKeep,
   lead,
   placeholder,
@@ -53,6 +64,7 @@ export const CommentComposer = ({
   className,
 }: Props) => {
   const [isPending, setIsPending] = useState(false);
+  const [isSendingNow, setIsSendingNow] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const isPressingInside = useRef(false);
   const body = value.trim();
@@ -73,7 +85,16 @@ export const CommentComposer = ({
     if (isBlocked || isWorking) {
       return;
     }
+    setIsSendingNow(false);
     run({ send: onSubmit });
+  };
+
+  const sendNow = (): void => {
+    if (now === undefined || body === '' || isWorking) {
+      return;
+    }
+    setIsSendingNow(true);
+    run({ send: now.onSend });
   };
 
   const keep = (): void => {
@@ -95,7 +116,7 @@ export const CommentComposer = ({
     };
   }, []);
 
-  useEscapeLayer(isKeeping ? keep : onCancel);
+  useEscapeLayer(onEscape ?? (isKeeping ? keep : onCancel));
   useFocusReturn({ rootRef });
 
   const leave = ({ relatedTarget: next }: FocusEvent<HTMLDivElement>): void => {
@@ -127,7 +148,8 @@ export const CommentComposer = ({
       <PromptField
         kind="document"
         autoFocus
-        hasPreview
+        hasPreview={hasPreview}
+        variant={hasPreview ? 'card' : 'bare'}
         label={label}
         placeholder={placeholder}
         value={value}
@@ -135,7 +157,7 @@ export const CommentComposer = ({
         onSubmit={submit}
         keyLabels={{ send: submitLabel.toLowerCase() }}
         isSubmitBlocked={isBlocked}
-        minRows={2}
+        minRows={hasPreview ? 2 : 1}
         maxRows={12}
       />
       {error === null ? null : (
@@ -145,21 +167,28 @@ export const CommentComposer = ({
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <span className="min-w-0 flex-1 text-meta text-faint-foreground">
-          {onKeep === undefined ? ESCAPE_HINT : KEEP_HINT}
+          {hint ?? (onKeep === undefined ? ESCAPE_HINT : KEEP_HINT)}
         </span>
         <Button variant="ghost" size="sm" disabled={isWorking} onClick={onCancel}>
           {cancelLabel}
         </Button>
-        {onAskAgent === undefined ? null : (
-          <Button variant="secondary" size="sm" onClick={() => onAskAgent({ body })}>
-            Ask agent
+        {now === undefined ? null : (
+          <Button
+            variant="secondary"
+            size="sm"
+            data-comment-now=""
+            disabled={isBlocked}
+            isBusy={isWorking && isSendingNow}
+            onClick={sendNow}
+          >
+            {now.label}
           </Button>
         )}
         <Button
           variant="primary"
           size="sm"
           disabled={isBlocked}
-          isBusy={isWorking}
+          isBusy={isWorking && !isSendingNow}
           onClick={submit}
         >
           {submitLabel}

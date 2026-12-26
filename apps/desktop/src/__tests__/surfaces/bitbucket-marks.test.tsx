@@ -176,6 +176,6 @@ describe('a Bitbucket approval next to a failed status', () => {
         line.getAttribute('data-attention-line'),
       ),
     ).toEqual(['pr-approved']);
-    expect(within(container).getAllByText('Checks failing')).toHaveLength(1);
+    expect(within(container).getAllByText('Checks failed')).toHaveLength(1);
   });
 });

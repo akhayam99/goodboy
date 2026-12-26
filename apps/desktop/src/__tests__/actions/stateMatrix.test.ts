@@ -1169,7 +1169,7 @@ const DIFF_STATES: ReadonlyArray<
     'diverged',
     'open',
     gitStatus({ unpushed: 1, originAhead: 1 }),
-    [...DIFF_HEAD, 'diff.push menu', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
+    [...DIFF_HEAD, 'diff.push primary', 'diff.rewriteHistory secondary', ...DIFF_TAIL_WITH_PR],
   ],
   [
     'rebase stopped',
@@ -1377,30 +1377,6 @@ const GIT_STATES: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyArray<st
       'commit.copySha',
       'commit.copySubject',
     ],
-  ],
-  [
-    'diff file in the Diff lens',
-    {
-      kind: 'diffFile',
-      facts: {
-        path: 'src/importer.ts',
-        onOpenInEditor: noop,
-        onShowWhole: noop,
-      },
-    },
-    ['diffFile.openInEditor', 'diffFile.showWhole', 'diffFile.copyPath'],
-  ],
-  [
-    'diff file in the drawer',
-    {
-      kind: 'diffFile',
-      facts: {
-        path: 'src/importer.ts',
-        onOpenInEditor: null,
-        onShowWhole: null,
-      },
-    },
-    ['diffFile.copyPath'],
   ],
   [
     'worktree clean, idle',

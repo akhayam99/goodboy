@@ -2,7 +2,7 @@ import type { Agent, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { NAMES } from '../../../shared/utils/names';
 import type { ConversationStop } from '../../../shared/types/conversationStop';
-import { autoTreeLive } from '../../live-state/adapters/autoTreeLive';
+import { isLeadRunStoppable } from '../isLeadRunStoppable';
 
 type Params = {
   readonly view: AutoTreeView;
@@ -19,9 +19,8 @@ export const autoDockStopOf = ({
   isStopping,
   stop,
 }: Params): ConversationStop | null => {
-  const facts = autoTreeLive({ view, rootTurn, rootAgent, lastTool: null, project: null });
   const isTreeStopping = isStopping || view.tree.phase === 'stopping';
-  if (!isTreeStopping && facts?.actions.some((action) => action.id === 'stopAuto') !== true) {
+  if (!isTreeStopping && !isLeadRunStoppable({ view, rootTurn, rootAgent })) {
     return null;
   }
   return {

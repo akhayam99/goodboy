@@ -207,6 +207,7 @@ describe('bitbucketPullRequestPort writes', () => {
         canReopen: false,
         canCancelAutoMerge: false,
         canMergeWhenGreen: false,
+        canComment: true,
       },
     });
     expect((await port.read()).checks).toEqual({ read: 'unsupported', error: null, runs: [] });

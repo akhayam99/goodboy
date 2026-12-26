@@ -4,6 +4,7 @@ import { Button, Chip, ClampedProse, cn, ICON_SIZE, Markdown, FOCUS_RING } from 
 import { useFreshLanding } from '../../../chat/reveal/useFreshLanding';
 import { BlockEditor } from '../../../../shared/components/BlockEditor';
 import { DecisionNumber } from './DecisionNumber';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 const CHARS_PER_LINE = 72;
 
@@ -202,6 +203,7 @@ export const DecisionRowItem = ({
                 Edit
               </Button>
               <Button
+                intent={actionIntentOf({ verb: 'remove' })}
                 variant="ghost"
                 size="sm"
                 aria-label={`Remove ${label.toLowerCase()}`}

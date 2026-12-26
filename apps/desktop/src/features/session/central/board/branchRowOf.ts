@@ -22,6 +22,7 @@ export type BranchRow = Readonly<{
   rung: BranchRowRung;
   word: BranchRowWord;
   fact: BranchState | null;
+  behind: string | null;
   hoverFacts: ReadonlyArray<string>;
 }>;
 
@@ -86,9 +87,6 @@ const stateWordOf = ({ entry, failingChecks }: WordParams): BranchRowWord => {
       tone,
     };
   }
-  if (state === 'open' && behindOf({ entry }) > 0) {
-    return { word: behindTextOf({ entry }), tone: 'neutral' };
-  }
   const ahead = entry.fact.status?.ahead ?? 0;
   if (NO_REQUEST_STATES.has(state) && ahead > 0) {
     return { word: `${countNoun({ count: ahead, one: 'commit' })} ahead`, tone };
@@ -103,13 +101,11 @@ const rungOf = ({ row, entry, isRebaseStopped }: Omit<Params, 'overlap'>): Branc
   if (isRebaseStopped) {
     return 'stopped';
   }
-  const { state } = entry.story;
-  return state === 'open' && behindOf({ entry }) > 0 ? 'your-move' : RUNG_OF_STATE[state];
+  return RUNG_OF_STATE[entry.story.state];
 };
 
 type HoverParams = Params & {
   readonly rung: BranchRowRung;
-  readonly word: BranchRowWord;
 };
 
 const hoverFactsOf = ({
@@ -117,15 +113,12 @@ const hoverFactsOf = ({
   failingChecks,
   overlap,
   rung,
-  word,
 }: HoverParams): ReadonlyArray<string> => {
   if (rung === 'settled') {
     return [];
   }
-  const behind = behindTextOf({ entry });
   return [
     ...(rung === 'blocked' ? failingChecks : []),
-    ...(behindOf({ entry }) > 0 && word.word !== behind ? [behind] : []),
     ...(overlap !== null && rung === 'ready'
       ? [
           `${countNoun({ count: overlap.fileCount, one: 'shared file' })}. Merge ${overlap.otherName} first.`,
@@ -144,6 +137,7 @@ export const branchRowOf = ({ ...params }: Params): BranchRow => {
         ? { word: 'Closed', tone: WORK_STATE_TONE.closed }
         : { word: 'Merged', tone: WORK_STATE_TONE.merged },
       fact: null,
+      behind: null,
       hoverFacts: [],
     };
   }
@@ -157,6 +151,7 @@ export const branchRowOf = ({ ...params }: Params): BranchRow => {
     rung,
     word,
     fact: rung === 'stopped' ? 'rebasing' : isDoor ? state : null,
-    hoverFacts: hoverFactsOf({ ...params, rung, word }),
+    behind: behindOf({ entry }) > 0 ? behindTextOf({ entry }) : null,
+    hoverFacts: hoverFactsOf({ ...params, rung }),
   };
 };

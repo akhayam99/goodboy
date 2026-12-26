@@ -221,16 +221,9 @@ const durationRows = () =>
       duration_hours: session.hours,
     }));
 
-const spendRows = () =>
-  [...SESSIONS]
-    .sort((left, right) => right.spendUsd - left.spendUsd)
-    .map((session) => ({
-      session_id: session.id,
-      goal: session.goal,
-      is_deleted: isDeletedFlag({ session }),
-      spend_usd: session.spendUsd,
-      first_recorded_at: NOW - (SESSIONS.indexOf(session) * 5 + TURNS_PER_SESSION - 1) * DAY_MS,
-    }));
+const FIRST_SPEND_ROW = {
+  first_spend_at: NOW - (SESSIONS.length * 5 + TURNS_PER_SESSION - 6) * DAY_MS,
+};
 
 const PR_TITLES = [
   'Credit once per event id',
@@ -287,8 +280,8 @@ export const impactDeletedSelect = ({ sql }: SelectParams): ReadonlyArray<unknow
   if (sql.includes('FROM diff_comments d')) {
     return reviewRows();
   }
-  if (sql.includes('AS spend_usd') && sql.includes('GROUP BY s.id')) {
-    return spendRows();
+  if (sql.includes('AS first_spend_at')) {
+    return [FIRST_SPEND_ROW];
   }
   if (sql.includes('AS duration_hours') && sql.includes('FROM sessions s')) {
     return durationRows();

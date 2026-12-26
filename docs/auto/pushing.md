@@ -242,7 +242,7 @@ online sha, never the branch name or HEAD, so a commit made after the checks is
 not pushed.
 
 - An unclassified failure reads the online sha back before writing anything. A
-  lost lease reads "Origin changed. Check again before force pushing."
+  lost lease reads "Origin changed. Check it again, then push."
 - A failure whose output is the project's pre-push hook (`isPrePushHookFailureOf`:
   "failed to push some refs" with no rejected ref, no `fatal:`) is not retryable
   and is titled "The project's pre-push hook failed", the hook lines under it.
@@ -284,7 +284,7 @@ is that moment `!== null`. Then:
 A force push ask on an adopted branch has a second button, "Force push, don't ask
 again", whose tooltip names the branch and the session. It shows for one branch
 whose ask has no fact (no differing files, no commits on origin the run never saw).
-`confirm` then carries `isRemembered` through the port and the bridge.
+`confirm` then carries `isRemembered` through the port.
 `publishAct` keeps the answer after the confirm is accepted, in `workspace_values`
 under `push.forceAllowed`, a JSON list of `{ sessionId, projectId, branch,
 allowedAt }` (`packages/db/src/queries/force-allowed.ts`, no migration).
@@ -309,8 +309,8 @@ allowedAt }` (`packages/db/src/queries/force-allowed.ts`, no migration).
 
 ### publishAct and Undo force push
 
-`publishAct` (`confirm`, `decline`, `retry`, `put_back`) runs in the main window
-in one keyed queue per worktree, writes guarded by generation and answers one
+`publishAct` (`confirm`, `decline`, `retry`, `put_back`) runs in one keyed
+queue per worktree, writes guarded by generation and answers one
 row per branch, so two of four branches can succeed.
 
 **Undo force push** pushes the backed up sha (`leaseSha`) with the lease on the

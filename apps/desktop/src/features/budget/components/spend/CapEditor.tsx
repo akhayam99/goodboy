@@ -1,8 +1,10 @@
 import { NAMES } from '../../../../shared/utils/names';
 import { useEffect, useRef, useState } from 'react';
 import { Button, FormActions, formatError, formatUsd, Input, SectionHeader } from '@goodboy/ui';
-import { parseSpendLimit } from '../../parseSpendLimit';
+import { parseSpendLimit } from '../../../../shared/utils/spendLimit/parseSpendLimit';
+import { spendLimitDoubtOf } from '../../../../shared/utils/spendLimit/spendLimitDoubtOf';
 import { undoable } from '../../../../shared/utils/undoable';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 export type SaveLimitParams = {
   readonly capUsd: number;
@@ -69,7 +71,8 @@ export const CapEditor = ({
   useFollowedDraft({ current: currentCapUsd, setDraft: setCapDraft });
   useFollowedDraft({ current: effectiveThresholdPct, setDraft: setThresholdDraft });
 
-  const parsedCap = parseSpendLimit(capDraft);
+  const parsedCap = parseSpendLimit({ draft: capDraft });
+  const capDoubt = spendLimitDoubtOf({ draft: capDraft });
   const parsedThreshold = parseThresholdPct(thresholdDraft);
   const isThresholdInvalid = thresholdDraft.trim().length > 0 && parsedThreshold === null;
   const isChanged = parsedCap !== currentCapUsd || parsedThreshold !== effectiveThresholdPct;
@@ -122,7 +125,7 @@ export const CapEditor = ({
       <SectionHeader label={label} hint={hint} headingLevel={2} />
       <div className="rounded-lg bg-fill p-default">
         <FormActions
-          error={error}
+          error={capDoubt ?? error}
           leading={
             <>
               <span className="text-meta text-muted-foreground">{NAMES.spendCap}</span>
@@ -134,6 +137,7 @@ export const CapEditor = ({
                   value={capDraft}
                   placeholder="50"
                   disabled={isBusy}
+                  aria-invalid={capDoubt !== null}
                   onChange={(event) => edit(() => setCapDraft(event.target.value))}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' && canSave) {
@@ -169,10 +173,10 @@ export const CapEditor = ({
         >
           {currentCapUsd === null ? null : (
             <Button
+              intent={actionIntentOf({ verb: 'remove limit' })}
               variant="ghost"
               size="sm"
               isBusy={isBusy}
-              className="text-muted-foreground"
               onClick={() => void remove()}
             >
               Remove limit

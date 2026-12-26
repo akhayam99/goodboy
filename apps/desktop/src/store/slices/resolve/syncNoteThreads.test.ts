@@ -54,7 +54,7 @@ beforeEach(async () => {
 });
 
 describe('syncNoteThreads', () => {
-  it('opens one conversation per note, with no pull request, and lists it in Review', async () => {
+  it('opens one conversation per note, with no pull request, and lists it in Comments', async () => {
     const { actions, get } = createHarness();
     await insertDiffComment(db, 'rounding', sessionId, 'src/ledger.ts', 'Round half even', {
       side: 'new',

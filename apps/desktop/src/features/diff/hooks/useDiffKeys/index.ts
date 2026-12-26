@@ -1,18 +1,17 @@
 import { useCallback, useMemo } from 'react';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
-import { ancestorIds } from '../../lib/changeTree';
-import { nextUnviewedPath, stepPath } from '../../lib/fileOrder';
-import type { ReviewState } from '../useReviewState';
+import { nextFileOf } from '../../lib/nextFileOf';
+import { stepPath } from '../../lib/fileOrder';
+import type { FileReview } from '../useFileReview';
 
-type DiffKeysReview = Pick<
-  ReviewState,
-  'tree' | 'activePath' | 'collapsed' | 'toggleFolder' | 'jumpTo' | 'stepTo' | 'viewed'
->;
+type DiffKeysReview = Pick<FileReview, 'steps' | 'activePath' | 'jumpTo' | 'stepTo' | 'viewed'>;
 
 type Params = {
   readonly enabled: boolean;
   readonly isReading: boolean;
+  readonly isReadOnly: boolean;
   readonly review: DiffKeysReview;
+  readonly onNext: () => void;
   readonly onFocusTree: () => void;
   readonly onFocusFilter: () => void;
 };
@@ -20,12 +19,14 @@ type Params = {
 export const useDiffKeys = ({
   enabled,
   isReading,
+  isReadOnly,
   review,
+  onNext,
   onFocusTree,
   onFocusFilter,
 }: Params): void => {
-  const { tree, activePath, collapsed, toggleFolder, jumpTo, stepTo, viewed } = review;
-  const order = useMemo(() => tree.files.map((file) => file.path), [tree.files]);
+  const { steps, activePath, jumpTo, stepTo, viewed } = review;
+  const order = useMemo(() => steps.map((file) => file.path), [steps]);
 
   const move = useCallback(
     (delta: 1 | -1) => {
@@ -42,59 +43,27 @@ export const useDiffKeys = ({
     [activePath, order, stepTo],
   );
 
-  const goToUnviewed = useCallback(() => {
-    const target = nextUnviewedPath({
-      files: tree.files,
-      from: activePath,
-      stateOf: viewed.stateOf,
-      wrap: true,
-    });
-    if (target !== null) {
-      jumpTo(target);
-    }
-  }, [activePath, jumpTo, tree.files, viewed.stateOf]);
-
   const markViewed = useCallback(() => {
     if (isReading) {
       return;
     }
-    const current = tree.files.find((file) => file.path === activePath);
-    if (current !== undefined && viewed.stateOf(current) !== 'viewed') {
+    const current = steps.find((file) => file.path === activePath);
+    if (current !== undefined && !isReadOnly && viewed.stateOf(current) !== 'viewed') {
       viewed.onToggle(current, true);
     }
-    goToUnviewed();
-  }, [activePath, goToUnviewed, isReading, tree.files, viewed]);
-
-  const closeFolder = useCallback(() => {
-    if (activePath === null) {
-      return;
+    const target = nextFileOf({ files: steps, stateOf: viewed.stateOf, active: activePath });
+    if (target !== null) {
+      jumpTo(target);
     }
-    const [parent] = ancestorIds({ rows: tree.rows, path: activePath });
-    if (parent !== undefined && !collapsed.has(parent)) {
-      toggleFolder(parent);
-    }
-  }, [activePath, collapsed, toggleFolder, tree.rows]);
-
-  const openFolder = useCallback(() => {
-    if (activePath === null) {
-      return;
-    }
-    for (const id of ancestorIds({ rows: tree.rows, path: activePath })) {
-      if (collapsed.has(id)) {
-        toggleFolder(id);
-      }
-    }
-  }, [activePath, collapsed, toggleFolder, tree.rows]);
+  }, [activePath, isReadOnly, isReading, jumpTo, steps, viewed]);
 
   const down = useCallback(() => move(1), [move]);
   const up = useCallback(() => move(-1), [move]);
 
   useShortcut('diff.fileDown', down, enabled);
   useShortcut('diff.fileUp', up, enabled);
-  useShortcut('diff.closeFolder', closeFolder, enabled);
-  useShortcut('diff.openFolder', openFolder, enabled);
   useShortcut('diff.markViewed', markViewed, enabled);
-  useShortcut('diff.nextUnviewed', goToUnviewed, enabled);
+  useShortcut('diff.nextUnviewed', onNext, enabled);
   useShortcut('diff.focusTree', onFocusTree, enabled);
   useShortcut('diff.focusFilter', onFocusFilter, enabled);
 };

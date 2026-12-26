@@ -2,7 +2,8 @@ import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
-import { parseSpendLimit } from '../../../features/budget/parseSpendLimit';
+import { parseSpendLimit } from '../../utils/spendLimit/parseSpendLimit';
+import { spendLimitDoubtOf } from '../../utils/spendLimit/spendLimitDoubtOf';
 
 type ApplyParams = {
   readonly usd: number | null;
@@ -51,11 +52,11 @@ export const useLimitAmountDraft = ({
   const [failure, setFailure] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const wasOpen = useRef(false);
-  const isInvalid = amount.trim() !== '' && parseSpendLimit(amount) === null;
+  const isInvalid = amount.trim() !== '' && parseSpendLimit({ draft: amount }) === null;
   const isDirty = amount.trim() !== textOf({ usd: currentUsd });
 
   const commit = async ({ amount: next, isClosing }: CommitParams): Promise<void> => {
-    const usd = next.trim() === '' ? null : parseSpendLimit(next);
+    const usd = next.trim() === '' ? null : parseSpendLimit({ draft: next });
     if (isBusy || (next.trim() !== '' && usd === null)) {
       return;
     }
@@ -99,7 +100,7 @@ export const useLimitAmountDraft = ({
     amount,
     isBusy,
     isInvalid,
-    error: isInvalid ? INVALID : failure,
+    error: isInvalid ? (spendLimitDoubtOf({ draft: amount }) ?? INVALID) : failure,
     setAmount: ({ amount: next }: AmountParams) => setAmountState(next),
     clear: () => {
       setAmountState('');

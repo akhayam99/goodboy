@@ -111,9 +111,9 @@ describe('the merge confirm choice', () => {
   it('lists the three methods with their effect sentences', () => {
     const choice = choiceOf(facts());
     expect(choice?.options.map((option) => [option.id, option.label, option.detail])).toEqual([
-      ['squash', 'Squash and merge', 'One commit on main'],
-      ['merge', 'Merge commit', 'All 5 commits and a merge commit'],
-      ['rebase', 'Rebase and merge', '5 commits on top of main'],
+      ['squash', 'Squash and merge', '5 commits become one commit on main'],
+      ['merge', 'Merge with a merge commit', '5 commits stay, and one more joins'],
+      ['rebase', 'Rebase and merge', '5 commits go on top of main'],
     ]);
     expect(choice?.options.every((option) => option.disabledReason === null)).toBe(true);
   });

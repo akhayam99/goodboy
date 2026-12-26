@@ -21,24 +21,22 @@ const PATHS = ['api/a.ts', 'api/b.ts', 'web/c.ts', 'web/d.ts', 'root.ts'];
 
 type Setup = {
   readonly activePath: string | null;
-  readonly collapsed?: ReadonlyArray<string>;
   readonly viewedPaths?: ReadonlyArray<string>;
   readonly isReading?: boolean;
+  readonly isReadOnly?: boolean;
 };
 
-const mount = ({ activePath, collapsed = [], viewedPaths = [], isReading = false }: Setup) => {
+const mount = ({ activePath, viewedPaths = [], isReading = false, isReadOnly = false }: Setup) => {
   const jumpTo = vi.fn();
   const stepTo = vi.fn();
-  const toggleFolder = vi.fn();
+  const onNext = vi.fn();
   const onToggle = vi.fn();
   const onFocusTree = vi.fn();
   const onFocusFilter = vi.fn();
   const tree = buildChangeTree({ files: PATHS.map(fileAt) });
   const review = {
-    tree,
+    steps: tree.files,
     activePath,
-    collapsed: new Set(collapsed),
-    toggleFolder,
     jumpTo,
     stepTo,
     viewed: {
@@ -47,8 +45,18 @@ const mount = ({ activePath, collapsed = [], viewedPaths = [], isReading = false
       onToggle,
     },
   } satisfies Parameters<typeof useDiffKeys>[0]['review'];
-  renderHook(() => useDiffKeys({ enabled: true, isReading, review, onFocusTree, onFocusFilter }));
-  return { jumpTo, stepTo, toggleFolder, onToggle, onFocusTree, onFocusFilter };
+  renderHook(() =>
+    useDiffKeys({
+      enabled: true,
+      isReading,
+      isReadOnly,
+      review,
+      onNext,
+      onFocusTree,
+      onFocusFilter,
+    }),
+  );
+  return { jumpTo, stepTo, onNext, onToggle, onFocusTree, onFocusFilter };
 };
 
 afterEach(() => {
@@ -74,13 +82,13 @@ describe('useDiffKeys', () => {
     expect(jumpTo).not.toHaveBeenCalled();
   });
 
-  it('visits the files of a closed folder, going down and going up', () => {
-    const down = mount({ activePath: 'api/b.ts', collapsed: ['dir:web'] });
+  it('visits every file, going down and going up', () => {
+    const down = mount({ activePath: 'api/b.ts' });
     pressShortcut({ id: 'diff.fileDown' });
     expect(down.stepTo).toHaveBeenCalledWith('web/c.ts');
     cleanup();
 
-    const up = mount({ activePath: 'root.ts', collapsed: ['dir:web'] });
+    const up = mount({ activePath: 'root.ts' });
     pressShortcut({ id: 'diff.fileUp' });
     expect(up.stepTo).toHaveBeenCalledWith('web/d.ts');
   });
@@ -104,37 +112,16 @@ describe('useDiffKeys', () => {
     expect(jumpTo).toHaveBeenCalledWith('web/c.ts');
   });
 
-  it('wraps to the first unviewed file after the last', () => {
-    const { jumpTo } = mount({ activePath: 'root.ts', viewedPaths: ['api/a.ts'] });
+  it('marks nothing on a merged or closed branch', () => {
+    const { onToggle } = mount({ activePath: 'api/a.ts', isReadOnly: true });
+    pressShortcut({ id: 'diff.markViewed' });
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+
+  it('hands N to Next', () => {
+    const { onNext } = mount({ activePath: 'root.ts' });
     pressShortcut({ id: 'diff.nextUnviewed' });
-    expect(jumpTo).toHaveBeenCalledWith('api/b.ts');
-  });
-
-  it('does nothing when every other file is viewed', () => {
-    const { jumpTo } = mount({
-      activePath: 'root.ts',
-      viewedPaths: ['api/a.ts', 'api/b.ts', 'web/c.ts', 'web/d.ts'],
-    });
-    pressShortcut({ id: 'diff.nextUnviewed' });
-    expect(jumpTo).not.toHaveBeenCalled();
-  });
-
-  it('closes the folder of the file in view', () => {
-    const { toggleFolder } = mount({ activePath: 'web/c.ts' });
-    pressShortcut({ id: 'diff.closeFolder' });
-    expect(toggleFolder).toHaveBeenCalledWith('dir:web');
-  });
-
-  it('opens the folder of the file in view', () => {
-    const { toggleFolder } = mount({ activePath: 'web/c.ts', collapsed: ['dir:web'] });
-    pressShortcut({ id: 'diff.openFolder' });
-    expect(toggleFolder).toHaveBeenCalledWith('dir:web');
-  });
-
-  it('leaves a root file without a folder to close', () => {
-    const { toggleFolder } = mount({ activePath: 'root.ts' });
-    pressShortcut({ id: 'diff.closeFolder' });
-    expect(toggleFolder).not.toHaveBeenCalled();
+    expect(onNext).toHaveBeenCalledTimes(1);
   });
 
   it('asks for the tree focus and the filter focus', () => {

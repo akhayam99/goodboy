@@ -126,6 +126,7 @@ describe('branchRowOf', () => {
       rung: 'settled',
       word: { word: 'Merged', tone: 'merged' },
       fact: null,
+      behind: null,
       hoverFacts: [],
     });
     expect(rowFor({ branch: branchOf({ state: 'closed' }) }).word).toEqual({
@@ -151,6 +152,7 @@ describe('branchRowOf', () => {
       rung: 'blocked',
       word: { word: '2 checks failed', tone: 'danger' },
       fact: 'checks-failing',
+      behind: null,
       hoverFacts: ['lint', 'integration'],
     });
     expect(
@@ -158,8 +160,8 @@ describe('branchRowOf', () => {
     ).toBe('1 check failed');
   });
 
-  it('says Checks failing while the checks are not read one by one', () => {
-    expect(rowFor({ branch: branchOf({ checks: 'failure' }) }).word.word).toBe('Checks failing');
+  it('says Checks failed while the checks are not read one by one', () => {
+    expect(rowFor({ branch: branchOf({ checks: 'failure' }) }).word.word).toBe('Checks failed');
   });
 
   it.each([
@@ -170,11 +172,11 @@ describe('branchRowOf', () => {
       'warning',
       'changes-requested',
     ],
-    [{ checks: 'pending' }, 'Checks running', 'info', 'checks-running'],
+    [{ checks: 'pending' }, 'Checks run', 'info', 'checks-running'],
     [{ checks: 'success' }, 'Ready to merge', 'success', null],
     [{ isDraft: true }, 'Draft', 'draft', null],
-    [{ reviewDecision: 'review_required' }, 'In review', 'success', null],
-    [{}, 'Open', 'success', null],
+    [{ reviewDecision: 'review_required' }, 'Waits for a review', 'success', null],
+    [{}, 'No review yet', 'success', null],
     [{ state: 'queued' }, 'In merge queue', 'warning', null],
     [{ noun: '!', checks: 'success' }, 'Ready to merge', 'success', null],
     [{ hasRequest: false }, '2 commits ahead', 'neutral', null],
@@ -187,19 +189,20 @@ describe('branchRowOf', () => {
     },
   );
 
-  it('says how far an open branch fell behind, once', () => {
+  it('asks nothing of an open branch that only fell behind, and says so beside the word', () => {
     expect(rowFor({ branch: branchOf({ behind: 4 }) })).toMatchObject({
-      rung: 'your-move',
-      word: { word: '4 behind main' },
+      rung: 'waiting',
+      word: { word: 'No review yet' },
+      behind: '4 behind main',
       hoverFacts: [],
     });
   });
 
-  it('keeps how far it fell behind for the hover when another word wins', () => {
+  it('says how far it fell behind beside the failed checks too, never once it is settled', () => {
     expect(
-      rowFor({ branch: branchOf({ checks: 'failure', behind: 2 }), failingChecks: ['lint'] })
-        .hoverFacts,
-    ).toEqual(['lint', '2 behind main']);
+      rowFor({ branch: branchOf({ checks: 'failure', behind: 2 }), failingChecks: ['lint'] }),
+    ).toMatchObject({ behind: '2 behind main', hoverFacts: ['lint'] });
+    expect(rowFor({ branch: branchOf({ state: 'merged', behind: 2 }) }).behind).toBeNull();
   });
 
   it('warns about shared files on a branch that can merge, and only there', () => {

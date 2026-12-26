@@ -2,7 +2,7 @@ import type { WorktreeStatus } from '@goodboy/types';
 import { branchPushFactsOf } from '../../shared/lib/branchPushState';
 import { distanceAhead, mainBehindOf } from '../../shared/lib/gitStatus';
 
-type BranchStartState = 'unknown' | 'empty' | 'unpushed' | 'pushed' | 'behind' | 'conflict';
+type BranchStartState = 'unknown' | 'empty' | 'unpushed' | 'pushed' | 'conflict';
 
 export type BranchNextStep = {
   readonly state: BranchStartState;
@@ -12,8 +12,6 @@ export type BranchNextStep = {
   readonly originOnly?: number;
   readonly isPushed: boolean;
   readonly diverged: { readonly yours: number; readonly online: number } | null;
-  readonly header: 'push' | 'rebase' | null;
-  readonly submit: 'primary' | 'secondary' | null;
 };
 
 type Params = {
@@ -22,37 +20,22 @@ type Params = {
   readonly isDone?: boolean;
 };
 
-type StepParams = {
+type BranchStartHeader = 'openRequest' | null;
+
+type HeaderParams = {
   readonly state: BranchStartState;
 };
 
-const stepOf = ({ state }: StepParams): Pick<BranchNextStep, 'header' | 'submit'> => {
-  switch (state) {
-    case 'unknown':
-    case 'pushed':
-      return { header: null, submit: 'primary' };
-    case 'unpushed':
-      return { header: 'push', submit: 'primary' };
-    case 'behind':
-      return { header: 'rebase', submit: 'secondary' };
-    case 'empty':
-    case 'conflict':
-      return { header: null, submit: null };
-    default: {
-      const unexpected: never = state;
-      return unexpected;
-    }
-  }
-};
+export const branchStartHeaderOf = ({ state }: HeaderParams): BranchStartHeader =>
+  state === 'unpushed' || state === 'pushed' ? 'openRequest' : null;
 
 type StateParams = {
   readonly ahead: number | null;
-  readonly behind: number | null;
   readonly unpushed: number;
   readonly isConflict: boolean;
 };
 
-const stateOf = ({ ahead, behind, unpushed, isConflict }: StateParams): BranchStartState => {
+const stateOf = ({ ahead, unpushed, isConflict }: StateParams): BranchStartState => {
   if (isConflict) {
     return 'conflict';
   }
@@ -61,9 +44,6 @@ const stateOf = ({ ahead, behind, unpushed, isConflict }: StateParams): BranchSt
   }
   if (ahead === 0) {
     return 'empty';
-  }
-  if (behind !== null && behind > 0) {
-    return 'behind';
   }
   return unpushed > 0 ? 'unpushed' : 'pushed';
 };
@@ -90,9 +70,8 @@ export const branchNextStepOf = ({
     push.state.kind === 'diverged' ? { yours: push.state.ahead, online: push.state.behind } : null;
   const state = stateOf({
     ahead,
-    behind,
     unpushed,
     isConflict: !isDone && (hasConflictStop || status?.inProgress === 'rebase'),
   });
-  return { state, ahead, behind, unpushed, originOnly, isPushed, diverged, ...stepOf({ state }) };
+  return { state, ahead, behind, unpushed, originOnly, isPushed, diverged };
 };

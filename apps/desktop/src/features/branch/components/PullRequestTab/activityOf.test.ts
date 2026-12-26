@@ -498,21 +498,21 @@ describe('pullRequestActivityOf', () => {
       }).find((item) => item.kind === 'checks');
 
     expect(line([run('success'), run('success')])).toMatchObject({
-      text: 'Checks 2 passed',
+      text: '2 checks passed',
       isSkipped: false,
     });
     expect(line([run('skipped'), run('neutral')])).toMatchObject({
-      text: 'Checks 2 skipped',
+      text: '2 checks skipped',
       isRunning: false,
       isFailing: false,
       isSkipped: true,
     });
     expect(line([run('success'), run('pending')])).toMatchObject({
-      text: 'Checks 1 running',
+      text: '1 check running',
       isRunning: true,
     });
     expect(line([run('success'), run('failure')])).toMatchObject({
-      text: 'Checks 1 failing',
+      text: '1 check failing',
       isFailing: true,
     });
     expect(line([])).toBeUndefined();

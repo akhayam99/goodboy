@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { PullRequestFailureKind } from '@goodboy/core/review-source';
 import type {
   BranchCommit,
@@ -8,14 +7,16 @@ import type {
   PullRequestState,
   PullRequestView,
   Session,
+  SessionProjectMount,
 } from '@goodboy/types';
 import type { PullRequestEdit } from '../../../../store/slices/pull-request-view/state';
 import type { BranchTab } from '../../../../store/slices/navigation/types';
 import type { ThreadEntry } from '../../../resolve/commentGroupsView';
-import type { BranchDueStep } from '../../branchStepOf';
+import type { BranchControls } from '../../hooks/useBranchControls';
+import type { BranchLiveWork } from '../../hooks/useBranchWorkStop';
+import type { RequestVerdictFacts } from '../../requestVerdictOf';
 import type { BranchStart } from '../../hooks/useBranchStart';
 import type { PullRequestReadiness } from '../../hooks/usePullRequestReadiness';
-import type { PullRequestBranchFacts } from './MergeBox/mergeBoxOf';
 import { BitbucketNoPullRequest } from './BitbucketNoPullRequest';
 import { BranchStartPage } from './BranchStartPage';
 import { PullRequestPage } from './PullRequestPage';
@@ -25,7 +26,6 @@ type Props = {
   readonly session: Session;
   readonly host: PullRequestHost;
   readonly pr: PullRequestState | null;
-  readonly heading: ReactNode;
   readonly isBitbucketRemote: boolean;
   readonly isBitbucketConnected: boolean;
   readonly newPullRequestUrl: string | null;
@@ -37,11 +37,13 @@ type Props = {
   readonly mountPath: string | null;
   readonly branch: string | null;
   readonly start: BranchStart;
+  readonly hasHeadStep: boolean;
   readonly mountId: MountId | null;
   readonly readiness: PullRequestReadiness;
-  readonly branchFacts: PullRequestBranchFacts;
-  readonly steps: ReadonlyArray<BranchDueStep>;
-  readonly mergeWord: string;
+  readonly mount: SessionProjectMount | null;
+  readonly controls: BranchControls;
+  readonly facts: RequestVerdictFacts | null;
+  readonly work: BranchLiveWork;
   readonly entries: ReadonlyArray<ThreadEntry>;
   readonly commits: ReadonlyArray<BranchCommit>;
   readonly canEdit: boolean;
@@ -58,7 +60,6 @@ export const PullRequestTab = ({
   session,
   host,
   pr,
-  heading,
   isBitbucketRemote,
   isBitbucketConnected,
   newPullRequestUrl,
@@ -70,11 +71,13 @@ export const PullRequestTab = ({
   mountPath,
   branch,
   start,
+  hasHeadStep,
   mountId,
   readiness,
-  branchFacts,
-  steps,
-  mergeWord,
+  mount,
+  controls,
+  facts,
+  work,
   entries,
   commits,
   canEdit,
@@ -99,6 +102,7 @@ export const PullRequestTab = ({
         mountPath={mountPath}
         branch={branch}
         step={start.step}
+        hasHeadStep={hasHeadStep}
         configuredBase={start.configuredBase}
         commits={commits}
         conflictFiles={start.conflictFiles}
@@ -113,12 +117,12 @@ export const PullRequestTab = ({
       session={session}
       host={host}
       pr={pr}
-      heading={heading}
       mountId={mountId}
       readiness={readiness}
-      branch={branchFacts}
-      steps={steps}
-      mergeWord={mergeWord}
+      mount={mount}
+      controls={controls}
+      facts={facts}
+      work={work}
       entries={entries}
       detail={detail}
       view={view}

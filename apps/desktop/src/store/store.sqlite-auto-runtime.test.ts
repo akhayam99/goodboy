@@ -94,6 +94,14 @@ const seedSessionWithAutoAgent = async ({ kind }: SeedParams): Promise<StoryDb> 
     'INSERT INTO agents (id, session_id, ordinal, name, status, kind) VALUES (?, ?, 0, ?, ?, ?)',
     [AUTO_SEED_ROOT, AUTO_SEED_SESSION, 'Auto', 'pending', kind],
   );
+  useAppStore.setState({
+    sessions: [
+      buildStorySession({
+        id: AUTO_SEED_SESSION,
+        workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
+      }),
+    ],
+  });
   return db;
 };
 

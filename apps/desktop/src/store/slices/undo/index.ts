@@ -104,7 +104,10 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
           ? state.undoStack.at(-1)
           : state.undoStack.find((candidate) => candidate.id === id);
       if (operation === undefined) {
-        announce({ toast: { kind: 'info', message: 'Nothing to undo.' } });
+        const passed = stale.find((candidate) => candidate.id === id);
+        announce({
+          toast: { kind: 'info', message: passed?.conflictMessage ?? 'Nothing to undo.' },
+        });
         return false;
       }
       set({ pendingUndoId: operation.id });

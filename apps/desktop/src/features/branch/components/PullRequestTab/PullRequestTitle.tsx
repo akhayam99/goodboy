@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react';
-import { FOCUS_RING, Tooltip, cn } from '@goodboy/ui';
+import { FOCUS_RING, Tooltip, TruncatedText, cn } from '@goodboy/ui';
 import type { PullRequestTitleEdit } from '../../hooks/usePullRequestTitleEdit';
 
 type Props = {
@@ -29,7 +29,7 @@ export const PullRequestTitle = ({ title, edit, noun = 'Pull request' }: Props) 
         onKeyDown={onKeyDown}
         onFocus={(event) => event.currentTarget.select()}
         className={cn(
-          'h-8 w-full min-w-0 rounded-md border border-border bg-background px-2 text-title text-foreground',
+          'h-8 w-full min-w-0 rounded-md border border-border bg-background px-2 text-foreground',
           'disabled:text-disabled-foreground',
           FOCUS_RING,
         )}
@@ -38,14 +38,17 @@ export const PullRequestTitle = ({ title, edit, noun = 'Pull request' }: Props) 
   }
 
   if (!edit.canEdit) {
-    return <span className="min-w-0 break-words">{title}</span>;
+    return <TruncatedText as="span">{title}</TruncatedText>;
   }
 
   return (
-    <Tooltip content="Edit title (E)">
+    <Tooltip
+      content={edit.hasKey ? `${title}. Edit title (E)` : `${title}. Edit title`}
+      anchorClassName="min-w-0"
+    >
       <button
         type="button"
-        aria-keyshortcuts="E"
+        aria-keyshortcuts={edit.hasKey ? 'E' : undefined}
         onClick={edit.start}
         className={cn(
           'flex min-h-8 max-w-full min-w-0 cursor-text items-center rounded-md text-left',
@@ -53,7 +56,7 @@ export const PullRequestTitle = ({ title, edit, noun = 'Pull request' }: Props) 
           FOCUS_RING,
         )}
       >
-        <span className="min-w-0 break-words">{title}</span>
+        <span className="min-w-0 truncate">{title}</span>
       </button>
     </Tooltip>
   );

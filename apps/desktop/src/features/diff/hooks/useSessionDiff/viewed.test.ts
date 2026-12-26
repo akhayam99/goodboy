@@ -18,6 +18,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  storySpies,
   stubStoryInvoke,
 } from '../../../../store/storyHarness';
 import { useSessionDiff } from '.';
@@ -55,9 +56,10 @@ const ENTRIES = [entryOf('ledger.ts'), entryOf('refunds.ts')];
 type GitParams = {
   readonly refunds: string;
   readonly diff?: (patch: string) => unknown;
+  readonly saved?: Readonly<Record<string, string>>;
 };
 
-const stubGit = ({ refunds, diff = (patch) => patch }: GitParams): void => {
+const stubGit = ({ refunds, diff = (patch) => patch, saved = {} }: GitParams): void => {
   const patch = `${sectionOf({ path: 'ledger.ts', after: 'posted' })}${sectionOf({ path: 'refunds.ts', after: refunds })}`;
   stubStoryInvoke({
     worktree_diff_files: ENTRIES,
@@ -66,6 +68,8 @@ const stubGit = ({ refunds, diff = (patch) => patch }: GitParams): void => {
       sectionOf({ path, after: path === 'refunds.ts' ? refunds : 'posted' }),
     worktree_status: null,
     worktree_commits: [],
+    worktree_save_viewed: saved,
+    worktree_diff_since_viewed: sectionOf({ path: 'refunds.ts', after: 'only this is new' }),
   });
 };
 
@@ -121,6 +125,61 @@ const openRead = async () => {
   await waitFor(() => expect(opened.result.current.files).toHaveLength(2));
   return opened;
 };
+
+const SEEN = '2222222'.padEnd(40, '0');
+
+const sinceOf = async ({ result }: { readonly result: Opened }): Promise<ReadonlyArray<string>> => {
+  const file = result.current.files.find((candidate) => candidate.path === 'refunds.ts');
+  const since = file === undefined ? null : (result.current.viewed.sinceOf?.(file) ?? null);
+  const fresh = file === undefined || since === null ? null : await since.read({ file });
+  return (fresh?.hunks ?? []).flatMap((hunk) => hunk.lines.map((line) => line.text));
+};
+
+describe('what is new since a file was viewed', () => {
+  it('keeps the version you saw with the mark, and reads only what came after it', async () => {
+    stubGit({ refunds: 'rounded', saved: { 'refunds.ts': SEEN } });
+    const first = await openRead();
+    toggle({ result: first.result, path: 'refunds.ts', isViewed: true });
+    await waitFor(() => expect(localStorage.getItem(REVIEWED_KEY)).toContain(SEEN));
+    first.unmount();
+
+    stubGit({ refunds: 'rounded down' });
+    const { result } = await openRead();
+
+    expect(stateOf({ result, path: 'refunds.ts' })).toBe('stale');
+    expect(await sinceOf({ result })).toContain('only this is new');
+  });
+
+  it('keeps no version when an agent wrote the file between the read and the mark', async () => {
+    stubGit({ refunds: 'rounded', saved: { 'refunds.ts': '9999999'.padEnd(40, '0') } });
+    const { result } = await openRead();
+    toggle({ result, path: 'refunds.ts', isViewed: true });
+    await waitFor(() =>
+      expect(storySpies.tauriInvoke).toHaveBeenCalledWith(
+        'worktree_save_viewed',
+        expect.anything(),
+      ),
+    );
+    await act(async () => undefined);
+
+    expect(localStorage.getItem(REVIEWED_KEY)).not.toContain('9999999');
+    expect(await sinceOf({ result })).toEqual([]);
+  });
+
+  it('marks a group of files with one save', async () => {
+    stubGit({ refunds: 'rounded', saved: { 'refunds.ts': SEEN, 'ledger.ts': SEEN } });
+    const { result } = await openRead();
+    act(() => result.current.viewed.onToggleAll?.({ files: result.current.files, isViewed: true }));
+
+    expect(stateOf({ result, path: 'refunds.ts' })).toBe('viewed');
+    expect(stateOf({ result, path: 'ledger.ts' })).toBe('viewed');
+    await waitFor(() =>
+      expect(
+        storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'worktree_save_viewed'),
+      ).toHaveLength(1),
+    );
+  });
+});
 
 describe('a viewed mark', () => {
   it('goes stale when the content changed and both counts stayed the same', async () => {

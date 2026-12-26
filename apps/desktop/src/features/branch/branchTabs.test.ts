@@ -149,7 +149,7 @@ describe('the Branch sections by state', () => {
   it('labels the first section Conversation in every state', () => {
     for (const { pr, hasNote } of CASES) {
       const scope = { state: pr ?? 'none', hasComments: hasNote } as const;
-      expect(branchTabsOf(scope)[0]?.label).toBe('Conversation');
+      expect(branchTabsOf(scope)[0]?.label).toBe('Pull request');
     }
   });
 

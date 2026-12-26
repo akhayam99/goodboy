@@ -199,12 +199,4 @@ describe('useFoldState', () => {
       Storage.prototype.setItem = original;
     }
   });
-
-  it('closes a kind group by its own id', () => {
-    const { result } = mount();
-
-    act(() => result.current.toggleFolder('group:source'));
-
-    expect(result.current.collapsed.has('group:source')).toBe(true);
-  });
 });

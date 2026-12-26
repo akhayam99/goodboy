@@ -11,12 +11,12 @@ type Params = {
   readonly pr: PullRequestState | null;
   readonly canEdit: boolean;
   readonly isKeyActive: boolean;
-  readonly onStart: () => void;
   readonly onSaved: () => void;
 };
 
 export type PullRequestTitleEdit = {
   readonly canEdit: boolean;
+  readonly hasKey: boolean;
   readonly isEditing: boolean;
   readonly isBusy: boolean;
   readonly draft: string;
@@ -31,7 +31,6 @@ export const usePullRequestTitleEdit = ({
   pr,
   canEdit,
   isKeyActive,
-  onStart,
   onSaved,
 }: Params): PullRequestTitleEdit => {
   const editPr = useAppStore((state) => state.editPr);
@@ -52,8 +51,7 @@ export const usePullRequestTitleEdit = ({
     setDraft(title);
     setError(null);
     setIsEditing(true);
-    onStart();
-  }, [isAllowed, onStart, title]);
+  }, [isAllowed, title]);
 
   const cancel = useCallback(() => {
     if (isBusy) {
@@ -115,5 +113,15 @@ export const usePullRequestTitleEdit = ({
   useShortcut('pullRequest.edit', start, isKeyActive && isAllowed && !isEditing);
   useEscapeLayer(cancel, isEditing);
 
-  return { canEdit: isAllowed, isEditing, isBusy, draft, error, setDraft, start, save };
+  return {
+    canEdit: isAllowed,
+    hasKey: isKeyActive,
+    isEditing,
+    isBusy,
+    draft,
+    error,
+    setDraft,
+    start,
+    save,
+  };
 };

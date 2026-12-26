@@ -8,6 +8,7 @@ import { cancelledRunIds } from '../../slices/sessions/sessionMutators';
 import type { CancelTurnReason } from '../../slices/turn/cancelCurrentTurn';
 import { cancelTurnStartWindow } from '../../slices/turn/turnStartWindow';
 import { NO_KEPT_RUNS, endedWaitingRunsOf } from './endedWaitingRunsOf';
+import { NO_LEADS, stopLeadsAtWork } from './stopLeadsAtWork';
 import { stopPlanOf, type StopWorkScope } from './stopPlanOf';
 
 export type StopWorkResult = Readonly<{
@@ -52,12 +53,16 @@ export const stopWork = async ({ getState, scope, reason }: Params): Promise<Sto
   const keptRuns = isLeavingEverything
     ? await endedWaitingRunsOf({ state: getState() })
     : NO_KEPT_RUNS;
-  const state = getState();
-  const { targets, orphanRunIds, startingAgentIds } = stopPlanOf({ state, scope, keptRuns });
+  const isReported = reason === 'user' || reason === 'leave';
+  const leads = isReported
+    ? await stopLeadsAtWork({ getState, scope, isLeaving: reason === 'leave' })
+    : NO_LEADS;
+  const plan = stopPlanOf({ state: getState(), scope, keptRuns });
+  const { orphanRunIds, startingAgentIds } = plan;
+  const targets = plan.targets.filter((target) => !leads.memberIds.has(target.agent.id));
   for (const agentId of startingAgentIds) {
     cancelTurnStartWindow({ agentId });
   }
-  const isReported = reason === 'user' || reason === 'leave';
   const [settled, orphanOutcomes] = await Promise.all([
     Promise.allSettled(
       targets.map((target) =>
@@ -70,9 +75,10 @@ export const stopWork = async ({ getState, scope, reason }: Params): Promise<Sto
     ),
     Promise.all(orphanRunIds.map((runId) => cancelOrphanRun({ runId }))),
   ]);
-  let stopped = 0;
-  const stoppedAgentIds: AgentId[] = [];
-  let stillRunning = orphanOutcomes.filter((isCancelled) => !isCancelled).length;
+  let stopped = leads.stopped;
+  const stoppedAgentIds: AgentId[] = [...leads.stoppedLeadIds];
+  let stillRunning =
+    leads.stillRunning + orphanOutcomes.filter((isCancelled) => !isCancelled).length;
   for (const [index, outcome] of settled.entries()) {
     const target = targets[index];
     if (outcome.status === 'rejected') {

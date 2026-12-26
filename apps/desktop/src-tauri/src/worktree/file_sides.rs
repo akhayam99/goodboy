@@ -28,7 +28,7 @@ pub async fn worktree_file_sides(
     .map_err(|error| WorktreeError::Io(std::io::Error::other(error.to_string())))?
 }
 
-fn confined_path(root: &Path, path: &str) -> Result<String, WorktreeError> {
+pub(super) fn confined_path(root: &Path, path: &str) -> Result<String, WorktreeError> {
     let relative = Path::new(path);
     if path.is_empty()
         || relative.is_absolute()
@@ -51,7 +51,11 @@ fn confined_path(root: &Path, path: &str) -> Result<String, WorktreeError> {
                     });
                 }
             }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+                ) => {}
             Err(error) => return Err(error.into()),
         }
     }

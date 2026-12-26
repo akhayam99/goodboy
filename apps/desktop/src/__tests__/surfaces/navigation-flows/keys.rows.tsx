@@ -668,7 +668,9 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'pullRequest.edit',
     open: async () => {
       await press('lens.pr')();
-      expect((await findSection(/^Conversation/)).getAttribute('aria-selected')).toBe('true');
+      expect((await findSection(/^(?:Pull|Merge) request/)).getAttribute('aria-selected')).toBe(
+        'true',
+      );
       await pressed('pullRequest.edit', document.body);
     },
     lands: async () =>
@@ -1456,7 +1458,7 @@ const openReview = async (): Promise<void> => {
     );
   });
   await waitFor(
-    () => expect(document.querySelector('nav[aria-label="Review"]')).not.toBeNull(),
+    () => expect(document.querySelector('nav[aria-label="Comments"]')).not.toBeNull(),
     WAIT,
   );
 };
@@ -1470,7 +1472,7 @@ const neighbourOf = (threadId: string, step: 1 | -1): string | null => {
 
 const focusThread = async (threadId: string): Promise<HTMLElement> => {
   for (const toggle of document.querySelectorAll<HTMLElement>(
-    'nav[aria-label="Review"] button[aria-expanded="false"]',
+    'nav[aria-label="Comments"] button[aria-expanded="false"]',
   )) {
     if (document.querySelector(`[data-thread-id="${threadId}"]`) !== null) {
       break;
@@ -1586,11 +1588,22 @@ export const WORLD_ROWS: ReadonlyArray<WorldRow> = [
   worldRow({
     id: 'review.fix',
     world: 'resolve',
+    note: 'starts the fix with no window in between',
     open: reviewKey('review.fix', THREADS.constant),
     lands: async () => {
       await waitFor(() =>
-        expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('fix-comments'),
+        expect(
+          vi.mocked(invoke).mock.calls.some(([command, args]) => {
+            const sent = JSON.stringify(args ?? null);
+            return (
+              command === 'db_execute' &&
+              sent.includes('INSERT INTO resolve_batches') &&
+              sent.includes(THREADS.constant)
+            );
+          }),
+        ).toBe(true),
       );
+      expect(selectOpenDrawer(useAppStore.getState())?.kind).not.toBe('fix-comments');
     },
   }),
   worldRow({
@@ -1806,7 +1819,7 @@ const startFind = async (text: string): Promise<void> => {
 
 const openDiff = async (): Promise<void> => {
   await press('lens.files')();
-  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /^Against / })).toBeDefined();
 };
 
 const activeTreeFile = async (): Promise<string> =>
@@ -2047,32 +2060,14 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     },
   }),
   keyRow({
-    id: 'diff.closeFolder',
+    id: 'diff.comment',
     open: async () => {
       await openDiff();
-      await pressed('diff.fileDown', document.body);
-      await pressed('diff.closeFolder', document.body);
+      const [grid] = await screen.findAllByRole('grid', { name: /^Changes in/ });
+      act(() => grid?.focus());
+      await pressed('diff.comment', document.activeElement ?? document.body);
     },
-    lands: async () =>
-      waitFor(() =>
-        expect(
-          within(screen.getByRole('navigation', { name: 'Changed files' })).queryByText(
-            'ledger.ts',
-          ),
-        ).toBeNull(),
-      ),
-  }),
-  keyRow({
-    id: 'diff.openFolder',
-    open: async () => {
-      await openDiff();
-      await pressed('diff.fileDown', document.body);
-      await pressed('diff.closeFolder', document.body);
-      await pressed('diff.openFolder', document.body);
-    },
-    lands: async () => {
-      within(screen.getByRole('navigation', { name: 'Changed files' })).getByText('ledger.ts');
-    },
+    lands: async () => visible('textbox', /^Comment on line/),
   }),
   keyRow({
     id: 'diff.focusTree',

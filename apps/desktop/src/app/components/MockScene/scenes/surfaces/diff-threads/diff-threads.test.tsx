@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -56,6 +56,18 @@ const threadCard = ({ id }: { readonly id: string }): HTMLElement => {
   return card;
 };
 
+type TextParams = {
+  readonly text: RegExp;
+};
+
+const showLost = async ({ text }: TextParams): Promise<void> => {
+  await screen.findAllByText(/on lines that are gone/, undefined, WAIT);
+  for (const button of screen.getAllByRole('button', { name: 'Show' })) {
+    fireEvent.click(button);
+  }
+  screen.getByText(text);
+};
+
 describe('the diff threads scene', () => {
   it('registers the scene for the capture', () => {
     expect(Object.keys(DIFF_THREADS_SCENES)).toEqual(['diff-threads']);
@@ -69,33 +81,31 @@ describe('the diff threads scene', () => {
     await screen.findByText(/Return the existing credit here/, undefined, WAIT);
 
     const open = threadCard({ id: HOST_THREAD_IDS.open });
-    within(open).getByText('Open');
-    within(open).getByText('1 reply');
+    within(open).getByText(/ on GitHub$/);
+    expect(within(open).getAllByRole('listitem')).toHaveLength(1);
     const resolved = threadCard({ id: HOST_THREAD_IDS.resolved });
     expect(resolved.getAttribute('data-thread-state')).toBe('resolved');
     within(resolved).getByText('Resolved');
   });
 
-  it('shows a thread whose line left the diff as outdated at the top of its file', async () => {
+  it('folds a thread whose line left the diff at the end of its file, one press away', async () => {
     const Scene = DIFF_THREADS_SCENES['diff-threads'];
     render(<Scene />);
 
-    await screen.findByText(/Can this helper live next to the ledger client/, undefined, WAIT);
+    await showLost({ text: /Can this helper live next to the ledger client/ });
 
     const gone = threadCard({ id: HOST_THREAD_IDS.gone });
-    within(gone).getByText('Outdated');
-    expect(gone.closest('[data-slot="diff-file-body"]')?.firstElementChild?.contains(gone)).toBe(
+    expect(gone.closest('[data-slot="diff-file-body"]')?.lastElementChild?.contains(gone)).toBe(
       true,
     );
   });
 
-  it('shows a thread the host marks outdated above the first line of its file', async () => {
+  it('folds a thread the host marks outdated with the lost ones', async () => {
     const Scene = DIFF_THREADS_SCENES['diff-threads'];
     render(<Scene />);
 
-    await screen.findByText(/This branch of the guard reads the old counter/, undefined, WAIT);
+    await showLost({ text: /This branch of the guard reads the old counter/ });
 
-    const outdated = threadCard({ id: HOST_THREAD_IDS.outdated });
-    within(outdated).getByText('Outdated');
+    within(threadCard({ id: HOST_THREAD_IDS.outdated })).getByRole('button', { name: 'Reply' });
   });
 });

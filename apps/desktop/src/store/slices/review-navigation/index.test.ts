@@ -239,7 +239,7 @@ describe('the review navigation target', () => {
     expect(live.get().reviewTargets[SESSION_ID] ?? null).toBeNull();
   });
 
-  it('opens the comments of a pull request in Review, with that pull request selected', async () => {
+  it('opens the comments of a pull request in Comments, with that pull request selected', async () => {
     const live = createHarness();
     live.seePr({ [SESSION_ID]: githubWithPr(248) });
 

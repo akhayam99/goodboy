@@ -278,7 +278,7 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 Each section of **Rules** opens with the question it answers. It shows the bands of Settings, moved and not rewritten.
 
 - **About you** and **Guidance** are what agents know. About you also holds **How agents answer you**. Guidance points at the starred projects and sets nothing.
-- **Initiative**, **Permissions**, **Spend** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when green**.
+- **Initiative**, **Permissions**, **Spend** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when checks pass**.
 - **Branches** and **Replies and commits** are what their work follows.
 
 Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings has no workspace pages. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows, or Saved steps, opens the **Workflows** tab.

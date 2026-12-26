@@ -1,3 +1,4 @@
+import { countNoun } from '../../../shared/utils/countNoun';
 import type { PrCheckConclusion, PrCheckRun, PrDetail, PullRequestState } from '@goodboy/types';
 import type { ChecksSummary } from '../../../shared/components/OverviewRail/ChecksProperty';
 
@@ -108,21 +109,29 @@ type WordParams = {
   readonly runs: ReadonlyArray<PrCheckRun> | null;
 };
 
+type ChecksHeadline = {
+  readonly count: number;
+  readonly state: 'failing' | 'running' | 'passed' | 'skipped';
+};
+
+const checksHeadlineOf = ({ runs }: WordParams): ChecksHeadline | null => {
+  const counts = checksCountsOf({ checks: runs ?? [] });
+  const state = (['failing', 'running', 'passed', 'skipped'] as const).find(
+    (candidate) => counts[candidate] > 0,
+  );
+  return state === undefined ? null : { count: counts[state], state };
+};
+
 export const checksWordOf = ({ runs }: WordParams): string | null => {
-  if (runs === null || runs.length === 0) {
-    return null;
-  }
-  const counts = checksCountsOf({ checks: runs });
-  if (counts.failing > 0) {
-    return `${counts.failing} failing`;
-  }
-  if (counts.running > 0) {
-    return `${counts.running} running`;
-  }
-  if (counts.passed > 0) {
-    return `${counts.passed} passed`;
-  }
-  return counts.skipped > 0 ? `${counts.skipped} skipped` : null;
+  const headline = checksHeadlineOf({ runs });
+  return headline === null ? null : `${headline.count} ${headline.state}`;
+};
+
+export const checksLineOf = ({ runs }: WordParams): string | null => {
+  const headline = checksHeadlineOf({ runs });
+  return headline === null
+    ? null
+    : `${countNoun({ count: headline.count, one: 'check' })} ${headline.state}`;
 };
 
 export const checksSummaryOf = ({ runs }: WordParams): ChecksSummary | null => {

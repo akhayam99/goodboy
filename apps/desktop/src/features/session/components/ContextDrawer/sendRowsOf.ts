@@ -32,7 +32,7 @@ export type SendRow = {
 export type SendModel = {
   readonly rows: ReadonlyArray<SendRow>;
   readonly leadChild: SendRow;
-  readonly budgetTokens: number;
+  readonly limitChars: number;
 };
 
 type Params = {
@@ -70,8 +70,6 @@ const PART_LABEL: Readonly<Record<SlotKey, string>> = {
 };
 
 const EMPTY_RENDERED = serializeSlotsBudgeted({ slots: [] });
-
-const BUDGET_TOKENS = estimateTokens(' '.repeat(PREAMBLE_SLOT_TOTAL_BUDGET));
 
 const LEAD_CHILD_KEYS: ReadonlyArray<SlotKey> =
   briefSlotsOf({
@@ -132,5 +130,5 @@ export const sendRowsOf = ({ slots }: Params): SendModel => {
     keys: LEAD_CHILD_KEYS,
     sent,
   });
-  return { rows, leadChild, budgetTokens: BUDGET_TOKENS };
+  return { rows, leadChild, limitChars: PREAMBLE_SLOT_TOTAL_BUDGET };
 };

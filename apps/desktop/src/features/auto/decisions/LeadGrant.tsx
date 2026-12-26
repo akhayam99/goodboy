@@ -1,4 +1,6 @@
 import type { SessionId } from '@goodboy/types';
+import { useAppStore } from '../../../store';
+import { mountChangesPlaceOf } from '../../branch/mountChangesPlaceOf';
 import { DecisionAsk, DecisionCommand } from '../../decisions/decisionSurfaces';
 import type { AskBar } from '../chat/askBarOf';
 import { useAnswerAsk } from '../chat/hooks/useAnswerAsk';
@@ -9,8 +11,12 @@ type Props = {
   readonly bar: AskBar;
 };
 
+const READ_THE_CHANGES = 'Read the changes';
+
 export const LeadGrant = ({ id, sessionId, bar }: Props) => {
   const model = useAnswerAsk({ sessionId });
+  const navigate = useAppStore((state) => state.navigate);
+  const { changesMountId } = bar;
   const isBusy = model.busyId === bar.askId;
   return (
     <DecisionAsk
@@ -33,6 +39,22 @@ export const LeadGrant = ({ id, sessionId, bar }: Props) => {
           isDisabled: model.busyId !== null,
           onSelect: () => void model.answer({ askId: bar.askId, answer: 'decline' }),
         },
+        ...(changesMountId === null
+          ? []
+          : [
+              {
+                label: READ_THE_CHANGES,
+                verb: 'open',
+                onSelect: () =>
+                  navigate({
+                    to: mountChangesPlaceOf({
+                      state: useAppStore.getState(),
+                      sessionId,
+                      mountId: changesMountId,
+                    }),
+                  }),
+              },
+            ]),
       ]}
       isKeyAllowed={bar.isKeyAllowed}
       error={model.failure?.askId === bar.askId ? model.failure.message : null}

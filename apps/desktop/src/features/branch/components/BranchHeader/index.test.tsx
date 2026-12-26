@@ -22,6 +22,7 @@ vi.mock('../../../worktree/useMountRemoteHostKind', () => ({
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { invoke } from '@tauri-apps/api/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId } from '@goodboy/types';
 import type {
@@ -366,20 +367,20 @@ describe('BranchHeader actions by state', () => {
     expect(primaries()[0]?.textContent).toBe('Squash and merge');
   });
 
-  it('offers Reopen as the one primary of a closed pull request and no Merge', () => {
+  it('offers Reopen in grey on a closed pull request and no Merge', () => {
     const closed: PullRequestState = { ...PR, isDraft: false, state: 'closed' };
     withRequest(closed);
     status = statusOf({});
     renderHeader({ pr: closed, nextStep: 'reopen' });
 
-    expect(primaries()).toHaveLength(1);
-    expect(primaries()[0]?.textContent).toBe('Reopen');
+    expect(primaries()).toHaveLength(0);
+    expect(secondaries().map((node) => node.textContent)).toEqual(['Reopen']);
     expect(screen.queryByRole('button', { name: /Merge/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     expect(screen.queryByRole('menuitem', { name: /Reopen/ })).toBeNull();
   });
 
-  it('draws Remove worktree and no push for a merged pull request', () => {
+  it('has no button on a merged pull request, whose rest waits on the page', () => {
     const merged: PullRequestState = { ...PR, isDraft: false, state: 'merged' };
     withRequest(merged);
     status = statusOf({});
@@ -388,50 +389,24 @@ describe('BranchHeader actions by state', () => {
       review: { accepted: 2, replies: 0, failed: 0, isPushing: false, push: IDLE_PUSH },
     });
 
-    expect(primaries().map((button) => button.textContent)).toEqual(['Remove worktree']);
+    expect(primaries().map((button) => button.textContent)).toEqual([]);
     expect(secondaries()).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /^Push/ })).toBeNull();
   });
 
-  it('asks before it removes the worktree and says what stays', () => {
+  it('keeps Archive session in the menu of a merged pull request', async () => {
     const merged: PullRequestState = { ...PR, isDraft: false, state: 'merged' };
-    withRequest(merged);
-    status = statusOf({});
-    renderHeader({ pr: merged });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Remove worktree' }));
-
-    const confirm = screen.getByText('Remove the worktree?').closest('[role]');
-    expect(confirm?.textContent ?? '').toContain('Its folder and the local branch feat/export');
-    expect(confirm?.textContent ?? '').toContain('unless your after-merge setting removes it');
-  });
-
-  it('keeps Remove and offers Archive session in the menu when Remove refuses', async () => {
-    const merged: PullRequestState = { ...PR, isDraft: false, state: 'merged' };
-    const runAfterMergeCleanup = vi.fn<StoreState['runAfterMergeCleanup']>(async () => ({
-      kind: 'ask',
-      keptBecause: "Kept feat/export: it isn't one of the branches a session made here.",
-    }));
     const bulkArchiveTask = vi.fn<StoreState['bulkArchiveTask']>(async () => ({
       succeeded: [SESSION_ID],
       failed: [],
     }));
     act(() => {
-      useAppStore.setState({ runAfterMergeCleanup, bulkArchiveTask });
+      useAppStore.setState({ bulkArchiveTask });
     });
     withRequest(merged);
     status = statusOf({});
     renderHeader({ pr: merged });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove worktree' }));
-    const confirm = screen.getByText('Remove the worktree?').closest('[role]');
-    if (!(confirm instanceof HTMLElement)) {
-      throw new Error('the confirm panel is missing');
-    }
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Remove worktree' }));
-
-    await screen.findByText(/it isn't one of the branches a session made here/);
-    expect(primaries().map((button) => button.textContent)).toEqual(['Remove worktree']);
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: /Archive session/ }));
 
@@ -620,11 +595,11 @@ describe('BranchHeader while a rebase runs', () => {
     });
   };
 
-  it('draws the Rebase verb busy with the word and the step of the run', () => {
+  it('draws the Resolve verb busy with the word and the step of the run', () => {
     withMountPr();
     status = statusOf({ behind: 4 });
     seedRun();
-    renderHeader({ pr: PR, nextStep: 'rebase', hasConflicts: true });
+    renderHeader({ pr: PR, nextStep: 'resolve', hasConflicts: true });
 
     const verb = primaries()[0];
     expect(verb?.getAttribute('aria-busy')).toBe('true');
@@ -706,7 +681,7 @@ describe('BranchHeader blocked reason', () => {
     expect(screen.queryByRole('button', { name: /Push 2 commits/ })).toBeNull();
   });
 
-  it('keeps Force push out of the header while the online copy moved, in the menu behind its confirm', () => {
+  it('keeps Push in the header while the online copy moved, and asks while origin is not read', () => {
     const open: PullRequestState = { ...PR, isDraft: false };
     withRequest(open);
     status = {
@@ -715,9 +690,9 @@ describe('BranchHeader blocked reason', () => {
     };
     renderHeader({ pr: open });
 
-    expect(screen.queryByRole('button', { name: /Force push/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
-    screen.getByRole('menuitem', { name: /Force push 3 commits/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Push 3 commits' }));
+    screen.getByText('Replace the branch on origin?');
+    screen.getByRole('button', { name: 'Replace it' });
   });
 });
 
@@ -770,7 +745,7 @@ describe('BranchHeader overflow', () => {
   });
 });
 
-describe('Merge when green, in the header', () => {
+describe('Merge when checks pass, in the header', () => {
   const waiting: PullRequestState = {
     ...PR,
     isDraft: false,
@@ -778,7 +753,7 @@ describe('Merge when green, in the header', () => {
     reviewDecision: 'approved',
     headSha: 'a41c9e2b7d3',
   };
-  const button = () => screen.queryByRole('button', { name: 'Merge when green' });
+  const button = () => screen.queryByRole('button', { name: 'Merge when checks pass' });
 
   it('is the second button while the checks are all that is missing', async () => {
     withRequest(waiting);
@@ -786,24 +761,35 @@ describe('Merge when green, in the header', () => {
     renderHeader({ pr: waiting });
 
     expect(primaries()).toHaveLength(0);
-    expect(secondaries().map((node) => node.textContent)).toEqual(['Merge when green']);
+    expect(secondaries().map((node) => node.textContent)).toEqual(['Merge when checks pass']);
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     expect(screen.queryByRole('menuitem', { name: /Merge when/ })).toBeNull();
   });
 
-  it('asks first and says who merges', async () => {
+  it('asks nothing: one press sends it once, with the way to merge and this commit', async () => {
     withRequest(waiting);
     status = statusOf({});
     renderHeader({ pr: waiting });
+    vi.mocked(invoke).mockClear();
+    vi.mocked(invoke).mockResolvedValueOnce({
+      stdout: JSON.stringify({ mergeStateStatus: 'BLOCKED' }),
+      stderr: '',
+      exitCode: 0,
+    });
 
-    const press = button();
-    if (press === null) {
-      throw new Error('no button');
-    }
+    const press = screen.getByRole('button', { name: 'Merge when checks pass' });
+    fireEvent.click(press);
     fireEvent.click(press);
 
-    screen.getByText('Merge #318 when its checks pass?');
-    screen.getByText(/GitHub merges once checks pass/);
+    const sent = () =>
+      vi
+        .mocked(invoke)
+        .mock.calls.map(([, args]) => JSON.stringify(args ?? null))
+        .filter((args) => args.includes('--auto'));
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(sent()[0]).toContain('--squash');
+    expect(sent()[0]).toContain('a41c9e2b7d3');
+    expect(screen.queryByText(/when its checks pass\?/)).toBeNull();
   });
 
   it.each([
@@ -850,12 +836,12 @@ describe('the menu of an own open pull request', () => {
       step: null,
       at: statusOf({}),
     },
-    { name: 'behind main', pr: open, step: 'rebase' as const, at: statusOf({ behind: 4 }) },
+    { name: 'behind main', pr: open, step: null, at: statusOf({ behind: 4 }) },
     { name: 'work not committed', pr: open, step: null, at: statusOf({ changed: 2 }) },
     {
       name: 'conflicts',
       pr: { ...open, mergeable: false },
-      step: 'rebase' as const,
+      step: 'resolve' as const,
       at: statusOf({ behind: 2 }),
     },
     {
@@ -873,18 +859,17 @@ describe('the menu of an own open pull request', () => {
     expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual(SAME_ROWS);
   });
 
-  it('adds the push while the header does not draw it: main moved and commits wait', () => {
+  it('keeps the push in the header when main moved, so the menu stays the same', () => {
     withRequest(open);
     status = {
       ...statusOf({ behind: 2 }),
       upstreamDistance: { kind: 'known', ahead: 2, behind: 0 },
     };
     renderHeader({ pr: open });
-    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
 
-    const rows = screen.getAllByRole('menuitem').map((row) => row.textContent ?? '');
-    expect(rows.filter((row) => !SAME_ROWS.includes(row))).toEqual(['Push 2 commits']);
-    expect(rows.filter((row) => SAME_ROWS.includes(row))).toEqual(SAME_ROWS);
+    expect(primaries().map((button) => button.textContent)).toEqual(['Push 2 commits']);
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+    expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual(SAME_ROWS);
   });
 });
 

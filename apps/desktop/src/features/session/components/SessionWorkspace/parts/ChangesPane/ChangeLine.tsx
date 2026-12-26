@@ -17,7 +17,7 @@ const TONE_OF = {
 const SIGN_OF = {
   same: '',
   add: '+',
-  del: '-',
+  del: '−',
 } as const satisfies Record<TextChangeLine['kind'], string>;
 
 const SPOKEN_OF = {

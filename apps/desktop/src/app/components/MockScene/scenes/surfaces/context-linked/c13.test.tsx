@@ -85,7 +85,10 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
       const history = screen.getByRole('button', { name: 'History 1' });
       expect(history.getAttribute('aria-expanded')).toBe('false');
       fireEvent.click(history);
-      screen.getByText('Confirm the earlier retry rollout');
+      const opened = screen.getByRole('list', { name: 'Linked history' });
+      within(opened).getByText('Confirm the earlier retry rollout');
+      expect(history.compareDocumentPosition(opened)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(within(linked).queryByText('Confirm the earlier retry rollout')).toBeNull();
       expect(history.getAttribute('aria-expanded')).toBe('true');
       fireEvent.click(history);
       expect(screen.queryByText('Confirm the earlier retry rollout')).toBeNull();

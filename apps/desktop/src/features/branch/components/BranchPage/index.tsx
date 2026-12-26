@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { REVIEW_SOURCE_CAPABILITIES } from '@goodboy/core/review-source';
 import { PageColumn, PaneShell } from '@goodboy/ui';
 import type { PullRequestHost, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { branchRequestTextOf } from '../../../../store/slices/github/openBranchRequest/branchRequestTextOf';
 import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
-import { pullRequestViewOf } from '../../../../store/slices/pull-request-view/pullRequestViewOf';
 import { refreshActiveRequest } from '../../../../store/slices/review-source/refreshActiveRequest';
 import { useSessionRepo } from '../../../../store/slices/worktrees/useSessionRepo';
 import { useSessionDiff } from '../../../diff/hooks/useSessionDiff';
@@ -15,16 +15,20 @@ import { PushBanner } from '../../../resolve/components/ReviewFlow/PushBanner';
 import { ReviewFlowVisit } from '../../../resolve/components/ReviewFlow/ReviewFlowVisit';
 import { useActiveReviewSource } from '../../../resolve/hooks/useActiveReviewSource';
 import { useBranchReview } from '../../../resolve/hooks/useBranchReview';
+import { useFirstTabAfterMerge } from '../../hooks/useFirstTabAfterMerge';
 import { usePushRequest } from '../../hooks/usePushRequest';
 import { useBranchControls } from '../../hooks/useBranchControls';
 import { useBitbucketRemote } from '../../hooks/useBitbucketRemote';
 import { useBranchIdentity } from '../../hooks/useBranchIdentity';
 import { useBranchStart } from '../../hooks/useBranchStart';
 import { usePullRequestReadiness } from '../../hooks/usePullRequestReadiness';
+import { useRequestVerdict } from '../../hooks/useRequestVerdict';
+import { lostHostOf } from '../../lostHostOf';
+import { branchStartHeaderOf } from '../../branchNextStepOf';
 import { pullRequestNextStepOf } from '../../pullRequestNextStepOf';
 import { pushPhaseYieldsOf } from '../../pushPhaseYieldsOf';
 import { hasOpenRebaseStopOf } from '../../hasOpenRebaseStopOf';
-import { MERGE_METHOD_LABEL } from '../../../actions/kinds/pullRequest';
+import { MERGE_METHOD_LABEL, defaultMergeMethod } from '../../../actions/kinds/mergeMethods';
 import { useBranchTab } from '../../hooks/useBranchTab';
 import { useSelectBranchTab } from '../../hooks/useSelectBranchTab';
 import { useBranchTabFacts } from '../../hooks/useBranchTabFacts';
@@ -36,14 +40,12 @@ import { branchTabsOf, isBranchReadOnly, resolveBranchTab } from '../../branchTa
 import { branchTabLiveOf } from '../../branchTabLiveOf';
 import { branchScopeOf } from '../../../../store/slices/session-view/branchScopeOf';
 import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
-import { branchFocusOf } from '../../branchFocusOf';
 import { loadedBranchFilesOf } from '../../loadedBranchFilesOf';
 import { BranchChecks } from '../BranchChecks';
 import { BranchCommits } from '../BranchCommits';
 import { BranchFiles } from '../BranchFiles';
 import { NoPullRequest } from '../PullRequestTab/NoPullRequest';
 import { PullRequestTab } from '../PullRequestTab';
-import { PullRequestHeading } from '../PullRequestTab/PullRequestHeading';
 import type { ReviewerRequest } from '../PullRequestTab/ReviewersProperty';
 import { BranchBaseRow } from './BranchBaseRow';
 import { BranchBodyTop } from './BranchBodyTop';
@@ -74,6 +76,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   );
   const refreshSessionPrDetail = useAppStore((s) => s.refreshSessionPrDetail);
   const [tabActionsSlot, setTabActionsSlot] = useState<HTMLElement | null>(null);
+  const [tabEndSlot, setTabEndSlot] = useState<HTMLElement | null>(null);
   const historyCommits = useAppStore((s) =>
     historyMountId === null ? null : (s.historyDrafts[historyMountId]?.commits ?? null),
   );
@@ -120,7 +123,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const scope = {
     state:
       pr === null ? ('none' as const) : pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft }),
-    hasComments,
+    ...{ hasComments, host },
   };
   const tabs = branchTabsOf(scope);
   const tab = resolveBranchTab({ tab: useBranchTab({ sessionId }), scope });
@@ -149,33 +152,14 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     isRebaseStopOpen: hasOpenRebaseStop,
     unpushed: start.step.unpushed,
   });
-  const mergeMethod = useAppStore(
-    (s) =>
-      pullRequestViewOf({
-        state: s,
-        sessionId,
-        mountId: historyMountId,
-        prNumber: pr?.number ?? null,
-      })?.view?.mergeMethods[0],
-  );
-  const mergeWord = MERGE_METHOD_LABEL[mergeMethod ?? 'squash'];
-  const branchFacts = useMemo(
-    () => ({
-      ahead: start.step.ahead ?? 0,
-      behind: start.step.behind,
-      onlineAhead: start.step.originOnly ?? 0,
-      isRebasing: start.step.state === 'conflict',
-    }),
-    [start.step.originOnly, start.step.ahead, start.step.behind, start.step.state],
-  );
+  const mergeWord = MERGE_METHOD_LABEL[defaultMergeMethod({ facts: prReadiness.facts })];
   const nextStep = isBranchStart
-    ? start.step.header
+    ? branchStartHeaderOf({ state: start.step.state })
     : pullRequestNextStepOf({
         state: scope.state,
         facts: prReadiness.facts,
         readiness: prReadiness.readiness,
         hasReviewer: prReadiness.reviewers.people.length > 0,
-        behind: start.step.behind ?? 0,
         isStopOpen: hasOpenRebaseStop,
       });
 
@@ -207,6 +191,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     [sessionId, setPullRequestMode],
   );
 
+  useFirstTabAfterMerge({ controls, onSelectTab: selectTab });
   usePushRequest({ sessionId, push: branchReview.push, hasPushFailure });
 
   const pullRequestView = usePullRequestView({
@@ -233,18 +218,24 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     onMutated();
   }, [onMutated, sessionId, setPullRequestMode]);
 
+  const hasRequestText = useAppStore(
+    (state) =>
+      historyMountId !== null &&
+      branchRequestTextOf({ state, sessionId, mountId: historyMountId }) !== null,
+  );
   const isGithubConnected = !githubConnection.isResolved || githubConnection.isAuthenticated;
   const capabilities = sources.source?.capabilities ?? REVIEW_SOURCE_CAPABILITIES[host];
   const isFormLeading =
     isBranchStart &&
     tab === 'pr' &&
-    start.step.state === 'unpushed' &&
+    controls.primary?.actionId === 'diff.createPullRequest' &&
+    !hasRequestText &&
     !bitbucketRemote.isBitbucket &&
     (sources.entries.length > 0 || repo !== null);
-  const isStepHidden = isFormLeading && controls.step === 'push';
   const isPrimaryYielding =
     isFormLeading ||
     pushPhaseYieldsOf({ kind: branchReview.push.phase.kind }) ||
+    (tab === 'files' && controls.isCommitting) ||
     (tab === 'comments' && branchReview.isSelecting);
 
   const hasEditAction = controls.pullRequestControls.actions.some(
@@ -254,13 +245,11 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     (action) => action.id === 'pullRequest.requestReview',
   );
   const canEditTitle = hasEditAction && capabilities.canEditTitle;
-  const openConversation = useCallback(() => selectTab('pr'), [selectTab]);
   const titleEdit = usePullRequestTitleEdit({
     sessionId,
     pr,
     canEdit: canEditTitle,
     isKeyActive: isActive && tab === 'pr',
-    onStart: openConversation,
     onSaved: onMutated,
   });
   const canEditBody = hasEditAction && capabilities.canEditBody;
@@ -293,11 +282,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               session={session}
               host={host}
               pr={pr}
-              heading={
-                pr === null ? null : (
-                  <PullRequestHeading title={pr.title} host={host} edit={titleEdit} />
-                )
-              }
               isBitbucketRemote={bitbucketRemote.isBitbucket}
               isBitbucketConnected={bitbucketRemote.isConnected}
               newPullRequestUrl={bitbucketRemote.newPullRequestUrl}
@@ -309,11 +293,13 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
               mountPath={identity.mountPath}
               branch={identity.mount?.branch ?? null}
               start={start}
+              hasHeadStep={controls.primary !== null && !isFormLeading}
               mountId={historyMountId}
               readiness={prReadiness}
-              branchFacts={branchFacts}
-              steps={controls.steps}
-              mergeWord={mergeWord}
+              mount={identity.mount}
+              controls={controls}
+              facts={verdictFacts}
+              work={{ run, lane }}
               entries={branchReview.branchEntries}
               commits={diff.commits}
               canEdit={canEditBody}
@@ -338,7 +324,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
           diff={diff}
           hasPullRequest={pr !== null && pr.state === 'open'}
           isReadOnly={isReadOnly}
-          commitTotal={entryFacts.commits.count}
         />
       );
     }
@@ -393,47 +378,26 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const isWritingReview = isReviewWriting && pr !== null && pr.state === 'open';
   const isChanges = tab === 'files' && identity.mountPath !== null && !isWritingReview;
 
-  const focused = isChanges
-    ? branchFocusOf({ focus: diffFocus, diff: { ...diff, isLoading: diff.loading } })
-    : null;
+  const { verdict, facts: verdictFacts } = useRequestVerdict({
+    ...{ pr, host, controls, review, run, github, readiness: prReadiness },
+    read: pullRequestView,
+    comments: branchReview.comments.facts,
+  });
+  const isRetrying = github?.loading === true || pullRequestView.isLoading;
+  const lostHost = lostHostOf({ verdict, isRetrying, onRetry: onMutated });
   const head = (
     <BranchPageHead
       names={[identity.mount?.branch, pr?.headBranch, identity.label]}
-      focused={focused}
       pr={pr}
       host={host}
+      verdict={verdict}
+      titleEdit={titleEdit}
       start={start}
-      header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden }}
+      header={{ controls, isPushBusy, isPrimaryYielding, isStepHidden: isFormLeading, lostHost }}
       strip={{ tabs, facts: entryFacts, live: tabLive, value: tab, onSelect: selectTab }}
       onSlot={setTabActionsSlot}
+      onEndSlot={setTabEndSlot}
     />
-  );
-
-  const detail = (
-    <BranchDetail>
-      <PaneShell
-        page={isChanges ? 'branchChanges' : 'branch'}
-        scroll="self"
-        revealKey={tab}
-        lead={
-          <PushBanner sessionId={sessionId} mountId={historyMountId} push={branchReview.push} />
-        }
-        {...(isFramed ? {} : { header: head, headerRhythm: 'section' as const })}
-      >
-        <PageHeadFill>{head}</PageHeadFill>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <BranchBodyTop
-            session={session}
-            worktreePath={identity.mountPath}
-            controls={controls}
-            isStepHidden={isStepHidden}
-            isSetupOfferShown={!isChanges}
-            baseRow={baseRow}
-          />
-          {body()}
-        </div>
-      </PaneShell>
-    </BranchDetail>
   );
 
   return (
@@ -441,8 +405,32 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
       isActive={isActive}
       diff={identity.mountPath === null ? null : diff}
       tabActionsSlot={tabActionsSlot}
+      tabEndSlot={tabEndSlot}
     >
-      {detail}
+      <BranchDetail>
+        <PaneShell
+          page={isChanges ? 'branchChanges' : 'branch'}
+          scroll="self"
+          revealKey={tab}
+          lead={
+            <PushBanner sessionId={sessionId} mountId={historyMountId} push={branchReview.push} />
+          }
+          {...(isFramed ? {} : { header: head, headerRhythm: 'section' as const })}
+        >
+          <PageHeadFill>{head}</PageHeadFill>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <BranchBodyTop
+              session={session}
+              worktreePath={identity.mountPath}
+              controls={controls}
+              isStepHidden={isFormLeading}
+              isSetupOfferShown={!isChanges}
+              baseRow={baseRow}
+            />
+            {body()}
+          </div>
+        </PaneShell>
+      </BranchDetail>
     </BranchPaneRoot>
   );
 };

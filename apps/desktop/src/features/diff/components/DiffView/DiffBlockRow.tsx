@@ -7,14 +7,10 @@ type Props = {
   readonly side: DiffCommentSide;
   readonly rowIndex: number;
   readonly isSplit: boolean;
-  readonly isPinned: boolean;
   readonly columns: string;
 };
 
-const PINNED_CELL =
-  'col-start-4 min-w-0 sticky left-[112px] w-[calc(100cqw-112px)] pr-3 [contain:inline-size] overflow-x-clip';
-
-export const DiffBlockRow = ({ node, side, rowIndex, isSplit, isPinned, columns }: Props) => (
+export const DiffBlockRow = ({ node, side, rowIndex, isSplit, columns }: Props) => (
   <div
     role="row"
     aria-rowindex={rowIndex}
@@ -25,11 +21,9 @@ export const DiffBlockRow = ({ node, side, rowIndex, isSplit, isPinned, columns 
       role="gridcell"
       data-slot="diff-line-block"
       data-span={isSplit ? 'both' : 'code'}
-      data-pinned={isPinned}
-      data-text-wrap="always"
       className={cn(
-        '[overflow-wrap:anywhere]',
-        isPinned ? PINNED_CELL : cn('min-w-0 pr-3', isSplit ? 'col-[2/-1]' : 'col-start-4'),
+        'min-w-0 pr-3 [overflow-wrap:anywhere]',
+        isSplit ? 'col-[2/-1]' : 'col-start-4',
       )}
     >
       {node}

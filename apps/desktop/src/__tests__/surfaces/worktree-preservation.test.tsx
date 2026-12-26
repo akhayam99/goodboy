@@ -95,7 +95,7 @@ describe('Branch page capabilities from the branch tree', () => {
   it('section keys stay on the entries: Pull request, Comments and Files carry their shortcut', async () => {
     await mount('c04-worktree-pr-behind');
 
-    for (const name of [/^Conversation/, /^Review/, /^Changes/]) {
+    for (const name of [/^(?:Pull|Merge) request/, /^Comments/, /^Changes/]) {
       expect(stripTab({ name })).toBeDefined();
     }
     expect(BRANCH_TAB_REGISTRY.pr.shortcut).toBe('lens.pr');
@@ -111,12 +111,10 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(document.querySelector('[data-testid="branch-switcher"]')).toBeNull();
   });
 
-  it('the pull request title edits in place at the top of the Conversation', async () => {
+  it('the pull request title edits in place in the title of the branch', async () => {
     await mount('c04-worktree-pr-draft');
 
-    const trigger = document.querySelector<HTMLElement>(
-      '[data-pr-heading] button[aria-keyshortcuts="E"]',
-    );
+    const trigger = document.querySelector<HTMLElement>('h1 button[aria-keyshortcuts="E"]');
     expect(trigger).not.toBeNull();
     if (trigger !== null) {
       fireEvent.click(trigger);
@@ -132,12 +130,10 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(document.querySelector('[data-branch-primary="pullRequest.markReady"]')).toBeNull();
   });
 
-  it('merge readiness reads in words in the verdict of the merge box', async () => {
+  it('merge readiness reads in words in the line under the title', async () => {
     await mount('c04-worktree-pr-behind');
 
-    expect(document.querySelector('[data-merge-box] [data-verdict]')?.textContent).toMatch(
-      /[A-Za-z]/,
-    );
+    expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toMatch(/[A-Za-z]/);
   });
 
   it('the Branch actions menu keeps Close pull request, the worktree menu the branch actions', async () => {
@@ -194,10 +190,8 @@ describe('Branch page capabilities from the branch tree', () => {
 
     const rail = within(screen.getByRole('complementary', { name: 'Files' }));
     expect(rail.getByRole('navigation', { name: 'Changed files' })).toBeDefined();
-    expect(rail.getByRole('searchbox', { name: 'Search files' })).toBeDefined();
-    expect(rail.getByRole('button', { name: 'Filter and group files' })).toBeDefined();
-    expect(rail.queryByRole('button', { name: /^Next unviewed/ })).toBeNull();
-    screen.getByRole('button', { name: /^Next unviewed/ });
+    rail.getByRole('tab', { name: /left$/ });
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
     expect(document.querySelector('[data-level-layer="session"]')).toBeNull();
   });
 

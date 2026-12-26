@@ -65,13 +65,14 @@ const rowAt = ({
 };
 
 describe('hostThreadStatusOf', () => {
-  it('reads Open for a thread nobody has worked on', () => {
+  it('says nothing for a thread nobody has worked on', () => {
     expect(hostThreadStatusOf({ row: null, isResolved: false, isOutdated: false })).toEqual({
-      label: 'Open',
+      label: '',
       tone: 'neutral',
       isDone: false,
       hasResult: false,
       waiting: null,
+      work: null,
     });
     expect(
       hostThreadStatusOf({
@@ -79,7 +80,7 @@ describe('hostThreadStatusOf', () => {
         isResolved: false,
         isOutdated: false,
       }).label,
-    ).toBe('Open');
+    ).toBe('');
   });
 
   it('reads Resolved when the host closed it, whatever a fix says', () => {

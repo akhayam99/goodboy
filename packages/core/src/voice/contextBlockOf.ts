@@ -1,6 +1,9 @@
 import { untrustedBlock } from '../untrustedBlock';
+import { cutText } from './cutText';
+import { newestLinesOf } from './newestLinesOf';
 import { stampOf } from './stampOf';
 import { turnLineOf } from './turnLineOf';
+import { VOICE_MEMORY_LIMITS } from './voiceMemoryLimits';
 import type { VoiceContext } from './voiceTypes';
 
 type Params = {
@@ -17,12 +20,18 @@ export const contextBlockOf = ({ context }: Params): ReadonlyArray<string> => {
       ? []
       : [
           `Talking about, newest first: ${context.focus
-            .map((ref) => `${ref.label} (${ref.kind})`)
+            .map(
+              (ref) =>
+                `${cutText({ text: ref.label, max: VOICE_MEMORY_LIMITS.focusChars })} (${ref.kind})`,
+            )
             .join('; ')}`,
         ]),
-    ...context.turns.map((turn, index) =>
-      turnLineOf({ turn, isNewest: index === context.turns.length - 1, isForSummary: false }),
-    ),
+    ...newestLinesOf({
+      lines: context.turns.map((turn, index) =>
+        turnLineOf({ turn, isNewest: index === context.turns.length - 1, isForSummary: false }),
+      ),
+      max: VOICE_MEMORY_LIMITS.turnsChars,
+    }),
   ];
   if (lines.length === 0) {
     return [];

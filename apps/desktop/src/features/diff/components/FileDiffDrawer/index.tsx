@@ -14,6 +14,7 @@ import { worktreeDiff, worktreeDiffCommit, worktreeFileSides } from '../../../wo
 import { useSessionDiff } from '../../hooks/useSessionDiff';
 import { splitPath } from '../../lib/fileStatus';
 import { DiffView } from '../DiffView';
+import type { DiffPlace } from '../DiffView/types';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -43,7 +44,7 @@ export const FileDiffDrawer = ({ sessionId, source, path, onClose, back }: Props
       editorRoot === null
         ? null
         : {
-            onOpenInEditor: (filePath: string) => {
+            onOpenInEditor: ({ path: filePath }: DiffPlace) => {
               void openFileInWorkspace({
                 workspacePath: editorRoot,
                 filePath: `${editorRoot}/${filePath}`,

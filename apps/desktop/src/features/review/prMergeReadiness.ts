@@ -1,6 +1,7 @@
 import { countNoun } from '../../shared/utils/countNoun';
 import type { ReviewSourceKind } from '@goodboy/core/review-source';
 import type { PullRequestState } from '@goodboy/types';
+import type { FactRead } from '../../shared/lib/factRead';
 
 type PrMergeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 
@@ -16,7 +17,7 @@ export type PrMergeReadiness = {
 };
 
 export type MergeReadinessFacts = {
-  readonly pr: Pick<PullRequestState, 'baseBranch' | 'mergeable'> | null;
+  readonly pr: Pick<PullRequestState, 'baseBranch' | 'mergeable' | 'isHeldByThreads'> | null;
   readonly phase: 'none' | 'draft' | 'open' | 'queued' | 'merged' | 'closed';
   readonly checks: 'none' | 'pending' | 'failing' | 'green' | 'unknown';
   readonly failingChecks: ReadonlyArray<string>;
@@ -31,12 +32,18 @@ export type MergeReadinessFacts = {
   readonly host?: ReviewSourceKind;
   readonly isRebaseStopOpen?: boolean;
   readonly unpushed?: number;
+  readonly commentsRead?: FactRead;
+  readonly canMergeAtOnce?: boolean;
 };
 
 const MERGE_CHECKED_BY_HOST = 'Bitbucket checks this when you merge';
 
 const UNKNOWN_REASON = 'GitHub has not finished checking whether this branch merges.';
 const FIX_RUN_LIVE = 'A run is live on this branch';
+export const MERGE_NOW_WORD = "The checks still run, and GitHub doesn't wait for them";
+const HELD_BY_THREADS = 'GitLab wants every comment resolved';
+const COMMENTS_UNREAD = 'Comments not read yet';
+const COMMENTS_FAILED = "Couldn't read the comments";
 
 const baseOf = ({ facts }: { readonly facts: MergeReadinessFacts }): string =>
   facts.pr?.baseBranch ?? 'the base branch';
@@ -71,7 +78,7 @@ const checksBlocker = ({ facts }: { readonly facts: MergeReadinessFacts }): stri
   if (facts.checks === 'failing') {
     return `${failingWord({ facts })}.`;
   }
-  if (facts.checks === 'pending') {
+  if (facts.checks === 'pending' && facts.canMergeAtOnce !== true) {
     return facts.runningChecks > 0
       ? `${countNoun({ count: facts.runningChecks, one: 'check', many: 'checks' })} still running.`
       : 'Checks are still running.';
@@ -135,6 +142,7 @@ const blockersOf = ({ facts }: { readonly facts: MergeReadinessFacts }): Readonl
     conflictBlocker({ facts, base }),
     checksBlocker({ facts }),
     reviewBlocker({ facts }),
+    facts.pr?.isHeldByThreads === true ? `${HELD_BY_THREADS}.` : null,
   ];
   return found.filter((blocker): blocker is string => blocker !== null);
 };
@@ -144,13 +152,29 @@ const commentsCaveat = ({ facts }: { readonly facts: MergeReadinessFacts }): str
     ? `${countNoun({ count: facts.commentsNeedYou, one: 'comment needs', many: 'comments need' })} you`
     : null;
 
+const unreadCaveat = ({ facts }: FactsParams): string | null => {
+  if (facts.commentsRead === undefined || facts.commentsRead === 'read') {
+    return null;
+  }
+  return facts.commentsRead === 'failed' ? COMMENTS_FAILED : COMMENTS_UNREAD;
+};
+
+const canMergeEarly = ({ facts }: FactsParams): boolean =>
+  facts.checks === 'pending' && facts.canMergeAtOnce === true;
+
 const caveatsOf = ({ facts }: { readonly facts: MergeReadinessFacts }): ReadonlyArray<string> => {
   const comments = commentsCaveat({ facts });
-  return [...(comments === null ? [] : [comments]), ...(facts.isFixRunLive ? [FIX_RUN_LIVE] : [])];
+  const unread = unreadCaveat({ facts });
+  return [
+    ...(comments === null ? [] : [comments]),
+    ...(facts.isFixRunLive ? [FIX_RUN_LIVE] : []),
+    ...(unread === null ? [] : [unread]),
+    ...(canMergeEarly({ facts }) ? [MERGE_NOW_WORD] : []),
+  ];
 };
 
 const waitingWord = ({ facts }: { readonly facts: MergeReadinessFacts }): string | null => {
-  const isWaitingOnChecks = facts.checks === 'pending';
+  const isWaitingOnChecks = facts.checks === 'pending' && !canMergeEarly({ facts });
   const isWaitingOnReview = facts.review === 'review_required';
   if (isWaitingOnChecks && isWaitingOnReview) {
     return 'Waiting on checks and review';
@@ -193,7 +217,7 @@ const blockedWord = ({ facts }: { readonly facts: MergeReadinessFacts }): string
   if (facts.review === 'changes_requested') {
     return 'Changes requested';
   }
-  return waitingWord({ facts });
+  return waitingWord({ facts }) ?? (facts.pr?.isHeldByThreads === true ? HELD_BY_THREADS : null);
 };
 
 const wordOf = ({ facts }: { readonly facts: MergeReadinessFacts }): string => {
@@ -205,7 +229,14 @@ const wordOf = ({ facts }: { readonly facts: MergeReadinessFacts }): string => {
   if (comments !== null) {
     return facts.isFixRunLive ? `${comments}, a run is live` : comments;
   }
-  return facts.isFixRunLive ? FIX_RUN_LIVE : 'Ready to merge';
+  if (facts.isFixRunLive) {
+    return FIX_RUN_LIVE;
+  }
+  const unread = unreadCaveat({ facts });
+  if (unread !== null) {
+    return unread;
+  }
+  return canMergeEarly({ facts }) ? MERGE_NOW_WORD : 'Ready to merge';
 };
 
 const toneOf = ({

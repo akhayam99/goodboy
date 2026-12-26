@@ -48,6 +48,7 @@ export type PullRequestState = {
   url: string;
   state: PullRequestStateKind;
   mergeable: boolean | null;
+  isHeldByThreads?: boolean;
   checks: PullRequestChecks;
   baseBranch: string;
   headBranch: string;

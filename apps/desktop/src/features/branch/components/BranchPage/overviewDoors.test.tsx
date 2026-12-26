@@ -77,14 +77,14 @@ const mount = async ({ tab }: TabParams): Promise<void> => {
 };
 
 describe('the branch page keeps what the Overview tile dropped', () => {
-  it('holds Conversation, Changes and Runs, the tabs behind the facts of the tile', async () => {
+  it('holds Pull request, Changes and Runs, the tabs behind the facts of the tile', async () => {
     await mount({ tab: 'work' });
 
     const strip = screen.getByRole('tablist', { name: 'Branch pages' });
     const names = [...strip.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent ?? '');
     expect(names.some((text) => text.startsWith('Changes'))).toBe(true);
     expect(names.some((text) => text.startsWith('Runs'))).toBe(true);
-    expect(names.some((text) => text.startsWith('Conversation'))).toBe(true);
+    expect(names.some((text) => text.startsWith('Pull request'))).toBe(true);
   });
 
   it('draws no Start a run, terminal or browser button in the header', async () => {

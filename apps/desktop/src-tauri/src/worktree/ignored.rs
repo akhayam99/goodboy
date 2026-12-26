@@ -2,7 +2,9 @@ use super::error::WorktreeError;
 use super::git::{git, RunGit};
 use super::inspect::{canonical_path, common_git_dir_with};
 use crate::folder_git::is_secret_name;
-use crate::reproducible_dirs::{is_rebuilt_at_any_depth, is_rebuilt_dir, is_rebuilt_file};
+use crate::reproducible_dirs::{
+    is_rebuilt_at_any_depth, is_rebuilt_dir, is_rebuilt_file, is_rebuilt_inside,
+};
 use std::path::{Path, PathBuf};
 
 const MAX_COMPARED_ENTRIES: usize = 500;
@@ -39,8 +41,11 @@ fn is_rebuilt_path(relative: &str) -> bool {
         .split('/')
         .filter(|part| !part.is_empty())
         .collect();
+    let is_in_known_pair = folders
+        .windows(2)
+        .any(|pair| is_rebuilt_inside(pair[0], pair[1]));
     let name = folders.pop().unwrap_or_default();
-    let is_inside_rebuilt = folders.into_iter().any(is_rebuilt_at_any_depth);
+    let is_inside_rebuilt = is_in_known_pair || folders.into_iter().any(is_rebuilt_at_any_depth);
     if is_dir {
         return is_inside_rebuilt || is_rebuilt_dir(name);
     }

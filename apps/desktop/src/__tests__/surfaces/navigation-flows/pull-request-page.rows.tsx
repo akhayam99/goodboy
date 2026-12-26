@@ -71,6 +71,7 @@ const approveAndTurnGreen = ({ sessionId }: Ctx): void => {
         }),
     sessionProjectPrs: { ...state.sessionProjectPrs, [sessionId]: {} },
     sessionResolveQueueItems: { ...state.sessionResolveQueueItems, [sessionId]: [] },
+    sessionResolveThreads: { ...state.sessionResolveThreads, [sessionId]: [] },
     sessionResolveAttempts: { ...state.sessionResolveAttempts, [sessionId]: [] },
   });
 };
@@ -82,11 +83,11 @@ const openPrPage = async (ctx: Ctx): Promise<void> => {
 };
 
 const activity = (): Promise<HTMLElement> =>
-  screen.findByRole('region', { name: 'Activity' }, WAIT);
+  screen.findByRole('region', { name: 'Conversation' }, WAIT);
 
 export const PULL_REQUEST_PAGE_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'pull request page: a branch with a pull request lands on the Conversation, first of the six sections',
+    name: 'pull request page: a branch with a pull request lands on the pull request, first of the six sections',
     covers: ['tab:pr'],
     open: async () => {
       stopSyncs();
@@ -96,7 +97,7 @@ export const PULL_REQUEST_PAGE_ROWS: ReadonlyArray<Row> = [
       branchTab('pr'),
       () => heading(/Stop retried webhooks/),
       async () => {
-        expect(sectionLabels()[0]).toBe('Conversation');
+        expect(sectionLabels()[0]).toBe('Pull request');
         expect(sectionLabels()).toHaveLength(6);
       },
     ),
@@ -159,7 +160,7 @@ export const PULL_REQUEST_PAGE_ROWS: ReadonlyArray<Row> = [
       const methods = await screen.findByRole('tablist', { name: 'Merge method' }, WAIT);
       expect(
         within(methods)
-          .getByRole('tab', { name: /Merge commit/ })
+          .getByRole('tab', { name: /Merge with a merge commit/ })
           .hasAttribute('disabled'),
       ).toBe(true);
       await click(within(methods).getByRole('tab', { name: /Rebase and merge/ }));

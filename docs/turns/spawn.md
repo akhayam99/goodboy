@@ -107,6 +107,16 @@ refused cancel for a run already gone counts as `exited`.
   `stalled` after 5 s (**Still stopping** with **Force stop**, the same call
   again). A request for an earlier run never counts.
 
+### A stop with a Lead
+
+`stopWork` stops each Lead at work first (`stopLeadsAtWork`, `isTreeAtWork`), then the other agents:
+the Leads of one session, or of every session this window has loaded with scope `all`. An agent of a Lead cancelled alone comes back as a result and wakes the Lead
+for a new paid turn. `stopLeadRun` is the one stop of a Lead: its page, its row (`agent.stop`) and
+`stopWork` call it. The phone and the voice call the same tree port. A Lead
+that only waits for the person stays. A stopped tree holds no lease (`isStoppedAndQuiet`), so
+**Continue** goes out at once after a relaunch.
+`continueStoppedAgent` on a stopped Lead names the agents of the last stop (`leadContinueMessageOf`).
+
 ### Leaving everything
 
 A workspace switch, a disconnect, the window close sheet and the quit sheet call `stopWork`
@@ -116,6 +126,10 @@ with reason `leave` and scope `all`.
   no process, and marking it stopped would kill an ask the next load can
   still show. A wait whose process is alive is stopped, and archiving a
   session (scope `session`) stops the ask too.
+- A window stops only the Leads it runs. A Lead of another window is neither stopped nor
+  a reason to stay, and one whose launch is gone goes on when its workspace opens
+  again. A quit asks every window, so each stops its own. Archiving a session still
+  refuses while its Lead has a live run elsewhere (`hasLiveRun`).
 - `endedWaitingRunsOf` is the one read: a failed live list keeps nothing, so
   Stop never leaves a live agent.
 - `stopPlanOf` is the one list of what a stop reaches (agents, runs without an
