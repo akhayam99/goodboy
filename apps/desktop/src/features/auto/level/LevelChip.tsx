@@ -32,6 +32,7 @@ type Props = {
   readonly isChanged?: boolean;
   readonly isNameShown?: boolean;
   readonly notice?: ReactNode;
+  readonly footer?: ReactNode;
   readonly onPick: (params: PickParams) => void;
 };
 
@@ -47,6 +48,7 @@ export const LevelChip = ({
   isChanged = false,
   isNameShown = false,
   notice,
+  footer,
   onPick,
 }: Props) => {
   const dropdown = useDropdown({
@@ -69,6 +71,7 @@ export const LevelChip = ({
       isDisabled={isDisabled}
       hasShortcut={hasShortcut}
       notice={notice}
+      footer={footer}
       onPick={({ next }) => {
         dropdown.close();
         if (next !== value) {

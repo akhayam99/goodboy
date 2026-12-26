@@ -141,6 +141,32 @@ describe('the level chip on the Lead', () => {
     expect(menu().queryByRole('checkbox')).toBeNull();
   });
 
+  it('makes the level of this session the default of the workspace', async () => {
+    useAppStore.setState((state) => ({
+      workspaceValues: {
+        ...state.workspaceValues,
+        [workspace.id]: {
+          'auto.level': JSON.stringify({ defaultLevel: 3, sessions: { [session.id]: 2 } }),
+        },
+      },
+    }));
+    render(<Harness />);
+    openMenu();
+
+    await act(async () => {
+      fireEvent.click(menu().getByRole('button', { name: 'Make it the default in Harborline' }));
+    });
+
+    expect(stopsWrites).toHaveBeenCalledWith({ workspaceId: workspace.id, level: 2 });
+  });
+
+  it('offers no default while the session follows the workspace', () => {
+    render(<Harness />);
+    openMenu();
+
+    expect(menu().queryByRole('button', { name: /^Make it the default/ })).toBeNull();
+  });
+
   it('lists what the update changed once, and hides the note on request', async () => {
     storeNotice({ isFourOffered: false });
     render(<Harness />);

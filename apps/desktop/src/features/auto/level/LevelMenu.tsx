@@ -25,6 +25,7 @@ type Props = {
   readonly isDisabled: boolean;
   readonly hasShortcut: boolean;
   readonly notice?: ReactNode;
+  readonly footer?: ReactNode;
   readonly onPick: (params: PickParams) => void;
 };
 
@@ -36,6 +37,7 @@ export const LevelMenu = ({
   isDisabled,
   hasShortcut,
   notice,
+  footer = null,
   onPick,
 }: Props) => {
   const [hovered, setHovered] = useState<AutoLevel | null>(null);
@@ -107,6 +109,7 @@ export const LevelMenu = ({
           {reach}
         </p>
       )}
+      {footer}
     </div>
   );
 };

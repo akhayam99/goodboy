@@ -1,7 +1,6 @@
 import { Check, ChevronDown, X } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
-  Button,
   Chip,
   cn,
   ICON_SIZE,
@@ -21,7 +20,7 @@ import {
   modeCopyOf,
   pickerModeOf,
 } from '../../modeCopy';
-import { openPermissionSettings } from '../../openPermissionSettings';
+import { MakeDefaultLine } from '../../../../shared/components/MakeDefaultLine';
 import { NAMES } from '../../../../shared/utils/names';
 import { FactButton } from '../../../../shared/components/SettingChip/FactButton';
 import { FactDot } from '../../../../shared/components/SettingChip/FactDot';
@@ -61,6 +60,12 @@ export const PermissionModePicker = ({
     (s) =>
       s.workspaces.find((workspace) => workspace.id === session.workspaceId)
         ?.defaultPermissionMode ?? DEFAULT_PERMISSION_MODE,
+  );
+  const setWorkspacePermissionDefault = useAppStore((s) => s.setWorkspacePermissionDefault);
+  const place = useAppStore(
+    (s) =>
+      s.workspaces.find((workspace) => workspace.id === session.workspaceId)?.name ??
+      'this workspace',
   );
   const shownMode = lead?.mode ?? session.permissionMode;
   const current = modeCopyOf({ mode: shownMode });
@@ -231,21 +236,22 @@ export const PermissionModePicker = ({
             </button>
           );
         })}
-        <div className="flex items-center gap-2 px-3 pt-2">
-          <span className="min-w-0 flex-1 truncate text-meta text-faint-foreground">
-            Workspace default: {defaultCopy.label}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              close();
-              openPermissionSettings({ part: 'rules' });
-            }}
-          >
-            Rules
-          </Button>
-        </div>
+        {lead !== null ? null : (
+          <div className="px-1 pt-1">
+            <MakeDefaultLine
+              picked={pickerModeOf({ mode: session.permissionMode })}
+              saved={workspaceDefault}
+              place={place}
+              labelOf={({ value }) => modeCopyOf({ mode: value }).label}
+              onSave={async ({ value }) => {
+                await setWorkspacePermissionDefault({
+                  workspaceId: session.workspaceId,
+                  mode: value,
+                });
+              }}
+            />
+          </div>
+        )}
       </AnchoredPopover>
     </>
   );
