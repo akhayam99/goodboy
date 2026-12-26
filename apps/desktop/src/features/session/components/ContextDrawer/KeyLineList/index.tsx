@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Markdown } from '@goodboy/ui';
-import { ContextExpander } from './ContextExpander';
+import { ContextExpander } from '../ContextExpander';
 
 type Props = {
   readonly items: ReadonlyArray<string>;
@@ -17,12 +17,18 @@ export const KeyLineList = ({ items, label }: Props) => {
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-tight">
       <div className="text-body text-foreground [overflow-wrap:anywhere] [&_pre]:whitespace-pre-wrap">
         <Markdown text={first} />
       </div>
       {rest.length === 0 ? null : (
         <>
+          <ContextExpander
+            label={isOpen ? 'Show less' : `Show ${rest.length} more`}
+            isOpen={isOpen}
+            controlsId={listId}
+            onToggle={() => setIsOpen(!isOpen)}
+          />
           {isOpen ? (
             <ul
               id={listId}
@@ -39,12 +45,6 @@ export const KeyLineList = ({ items, label }: Props) => {
               ))}
             </ul>
           ) : null}
-          <ContextExpander
-            label={isOpen ? 'Show less' : `Show ${rest.length} more`}
-            isOpen={isOpen}
-            controlsId={listId}
-            onToggle={() => setIsOpen(!isOpen)}
-          />
         </>
       )}
     </div>
