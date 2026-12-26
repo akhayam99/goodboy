@@ -193,7 +193,8 @@ export const runLoopCase = async ({
     voiceTurnIds: [],
     ...world.state,
     ...(order === undefined ? {} : orderStateOf({ order, workspaceId: fx.workspace.id })),
-    currentSessionId: sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id,
+    currentSessionId:
+      evalCase.on === 'home' ? null : (sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id),
     currentWorkspaceId: fx.workspace.id,
     runControl: async (params) => {
       const verdict = await clean.runControl(params);

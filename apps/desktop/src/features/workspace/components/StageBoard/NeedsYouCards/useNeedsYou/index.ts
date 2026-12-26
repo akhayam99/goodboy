@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Agent, OpenQuestion, Session, SessionStageInfo } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../../store';
+import { askedQuestionsBySession } from '../../../../../../store/slices/open-questions/held/askedQuestionsOf';
 import { waitingQuestionsOf } from '../../../../../session/waitingQuestionsOf';
 import { needsYouOf, type NeedsYou } from '../../../../../board/needsYou/needsYouOf';
 
@@ -23,6 +24,7 @@ export const useNeedsYou = ({ sessions, infos }: Params): NeedsYou => {
       return picked;
     }),
   );
+  const heldAnswers = useAppStore((state) => state.heldAnswers);
   const agents = useAppStore(
     useShallow((state) => {
       const picked: Record<string, ReadonlyArray<Agent>> = {};
@@ -36,12 +38,15 @@ export const useNeedsYou = ({ sessions, infos }: Params): NeedsYou => {
   );
   return useMemo(() => {
     const waiting: Record<string, ReadonlyArray<OpenQuestion>> = {};
-    for (const [sessionId, questions] of Object.entries(openQuestions)) {
+    const asked = askedQuestionsBySession({
+      state: { sessionOpenQuestions: openQuestions, heldAnswers },
+    });
+    for (const [sessionId, questions] of Object.entries(asked)) {
       waiting[sessionId] = waitingQuestionsOf({
         questions,
         agents: agents[sessionId] ?? EMPTY_ARRAY,
       });
     }
     return needsYouOf({ sessions, infos, openQuestions: waiting });
-  }, [agents, infos, openQuestions, sessions]);
+  }, [agents, heldAnswers, infos, openQuestions, sessions]);
 };

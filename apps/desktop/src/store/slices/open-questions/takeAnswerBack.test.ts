@@ -60,6 +60,10 @@ vi.mock('@goodboy/db', async () =>
   (await import('../../storyHarness')).dbModuleMock({
     reopenUndeliveredAnswer,
     markOpenQuestionAnswersDelivered,
+    moveAnswer: vi.fn(async ({ id, move }: { id: string; move: { to: string } }) => {
+      const row = rows.find((candidate) => candidate.id === id);
+      return row?.status === 'answered' && !row.isDelivered && move.to === 'claimed';
+    }),
     listOpenQuestionsForSession: listOpenQuestions,
   }),
 );

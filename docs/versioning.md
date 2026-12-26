@@ -79,8 +79,8 @@ Gone already, listed because their rows or keys stay behind:
 - A saved window layout whose studio is `terminal`, `browser` or `monitoring` (a page of a tool,
   written until 0.57.x) is not read since 0.58.0, and neither is one whose studio is `workflow`
   (the old Workflows page). Open the tool as a panel, and find the Lead and workflows page in Settings.
-- The Home layout card ids `workspaceSetup` and `workflowRules` (two cards that are gone, written
-  until 0.57.x) are not read since 0.58.0. A saved Home still drops any id it does not know.
+- The Home layout of a workspace (`home.layout`) and the closed Home tips (`home.tip.<id>`, both
+  written until 0.67.x) are not read any more: Home has no cards to arrange. The rows stay in the database.
 - A stored session dock grid of version 2 (no bottom region, written until 0.50.x) is
   not read since 0.53.0. That session opens with the default layout, and the row
   stays in the database.

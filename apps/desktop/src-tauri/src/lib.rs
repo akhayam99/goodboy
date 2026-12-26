@@ -735,6 +735,7 @@ pub fn run() {
             window_close::window_close_claim,
             app_quit::app_quit_claim,
             app_quit::app_quit_confirm,
+            app_quit::app_quit_held,
             app_quit::app_quit_stopped,
             window_heartbeat::window_heartbeat,
             turn::turn_delivery_lookup,

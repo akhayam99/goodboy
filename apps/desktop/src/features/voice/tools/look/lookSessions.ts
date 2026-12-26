@@ -1,3 +1,4 @@
+import { askedQuestionsBySession } from '../../../../store/slices/open-questions/held/askedQuestionsOf';
 import { needsYouOf } from '../../../board/needsYou/needsYouOf';
 import { openSessionsOf } from '../../../commands/answers/openSessionsOf';
 import { SESSION_STAGE_META } from '../../../session/session-stage';
@@ -22,9 +23,11 @@ export const lookSessions = ({ state, handles, now, stage, project }: Params) =>
   const open = openSessionsOf({ state });
   const infos = stageInfosOf({ state, sessions: open });
   const needs = new Set<string>(
-    needsYouOf({ sessions: open, infos, openQuestions: state.sessionOpenQuestions }).moves.map(
-      (move) => move.sessionId,
-    ),
+    needsYouOf({
+      sessions: open,
+      infos,
+      openQuestions: askedQuestionsBySession({ state }),
+    }).moves.map((move) => move.sessionId),
   );
   const wanted = (project ?? '').trim().toLowerCase();
   const matching = open

@@ -19,6 +19,7 @@ import { MoveCard } from '../MoveCard';
 import { NeedsYouBrowserAsk } from './NeedsYouBrowserAsk';
 import { NeedsYouLead } from './NeedsYouLead';
 import { NeedsYouPermission } from './NeedsYouPermission';
+import { NeedsYouUnsent } from './NeedsYouUnsent';
 import { NeedsYouQuestion } from './NeedsYouQuestion';
 import type { NeedsYouItem } from './needsYouItemsOf';
 import { useActedSlots } from './useActedSlots';
@@ -149,6 +150,10 @@ export const NeedsYouSection = ({
         return <NeedsYouLead sessionId={sessionId} wait={item.wait} isPrimary={index === 0} />;
       case 'browser':
         return <NeedsYouBrowserAsk lend={item.lend} isPrimary={index === 0} />;
+      case 'unsent':
+        return (
+          <NeedsYouUnsent sessionId={sessionId} delivery={item.delivery} isPrimary={index === 0} />
+        );
       default: {
         const exhaustive: never = item;
         return exhaustive;

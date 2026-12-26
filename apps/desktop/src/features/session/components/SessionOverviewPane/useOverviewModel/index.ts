@@ -71,6 +71,9 @@ export const useOverviewModel = ({ session }: Params) => {
   const browserAsk = useAppStore((state) =>
     isArchived ? null : (waitingLendsOf({ lends: state.browserLends[sessionId] })[0] ?? null),
   );
+  const unsent = useAppStore((state) =>
+    isArchived ? null : (state.pendingOpenQuestionDeliveries[sessionId] ?? null),
+  );
   const { facts } = useBranchFacts({ sessionId, groups });
   const detailByMountId = useBranchDetails({ sessionId, facts });
   const branches = useMemo(
@@ -105,8 +108,9 @@ export const useOverviewModel = ({ session }: Params) => {
         permission,
         leadWaits,
         browserAsk,
+        unsent,
       }),
-    [browserAsk, leadWaits, looseQuestions, moves.needsYou, permission],
+    [browserAsk, leadWaits, looseQuestions, moves.needsYou, permission, unsent],
   );
   const nowModel = useNowModel({ sessionId, groups });
   const now = useMemo(() => nowItemsOf({ model: nowModel }), [nowModel]);

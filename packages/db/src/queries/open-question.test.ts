@@ -11,10 +11,14 @@ import {
   getOpenQuestionById,
   insertOpenQuestion,
   listOpenQuestionsForSession,
+  listUndeliveredAnswersForSessions,
   markOpenQuestionAnswered,
   markOpenQuestionAnswersDelivered,
+  markOpenQuestionDismissed,
   markOpenQuestionsResolvedByText,
+  moveAnswer,
   reopenUndeliveredAnswer,
+  restoreOpenQuestion,
 } from './open-question';
 
 const workspaceId = 'w1' as WorkspaceId;
@@ -139,6 +143,117 @@ describe('open_questions queries', () => {
     expect(answered[0]!.userAnswer).toBe('yes');
     expect(answered[0]!.answerSource).toBe('user');
     expect(answered[0]!.answeredByAgentId).toBeUndefined();
+  });
+
+  it('answers a question once: a second answer changes nothing and says so', async () => {
+    const db = await seed();
+    const id = brandId<OpenQuestionId>({ value: 'oq_once' });
+    await insertOpenQuestion(db, { id, sessionId, text: 'one answer', suggestedAnswers: [] });
+
+    expect(await markOpenQuestionAnswered(db, id, 'the first window')).toBe(true);
+    expect(await markOpenQuestionAnswered(db, id, 'the second window')).toBe(false);
+
+    const [answered] = await listOpenQuestionsForSession(db, sessionId, 'answered');
+    expect(answered?.userAnswer).toBe('the first window');
+  });
+
+  it('keeps an answer in one state: claimed, not sent, delivered or open again', async () => {
+    const db = await seed();
+    const id = brandId<OpenQuestionId>({ value: 'oq_moves' });
+    const mine = { atMs: 1_000, by: 'main:a:1' };
+    const other = { atMs: 2_000, by: 'win-1:b:1' };
+    const unsent = async () =>
+      (await listUndeliveredAnswersForSessions({ db, sessionIds: [sessionId] })).map(
+        (question) => ({
+          claim: question.answerClaim,
+          error: question.answerError,
+        }),
+      );
+    await insertOpenQuestion(db, { id, sessionId, text: 'move me', suggestedAnswers: [] });
+    await markOpenQuestionAnswered(db, id, 'yes', { source: 'user', claim: mine });
+
+    expect(await unsent()).toEqual([{ claim: mine, error: undefined }]);
+    expect(await reopenUndeliveredAnswer({ db, id })).toBe(false);
+    expect(await moveAnswer({ db, id, move: { to: 'claimed', claim: other, over: null } })).toBe(
+      false,
+    );
+    expect(await moveAnswer({ db, id, move: { to: 'claimed', claim: other, over: other } })).toBe(
+      false,
+    );
+    expect(await moveAnswer({ db, id, move: { to: 'claimed', claim: other, over: mine } })).toBe(
+      true,
+    );
+    expect(await moveAnswer({ db, id, move: { to: 'not-sent', claim: mine, error: 'late' } })).toBe(
+      false,
+    );
+    expect(
+      await moveAnswer({ db, id, move: { to: 'not-sent', claim: other, error: 'full' } }),
+    ).toBe(true);
+    expect(await unsent()).toEqual([{ claim: undefined, error: 'full' }]);
+
+    expect(await moveAnswer({ db, id, move: { to: 'claimed', claim: mine, over: null } })).toBe(
+      true,
+    );
+    expect(await unsent()).toEqual([{ claim: mine, error: undefined }]);
+    expect(await moveAnswer({ db, id, move: { to: 'delivered' } })).toBe(true);
+    expect(await unsent()).toEqual([]);
+    expect(await reopenUndeliveredAnswer({ db, id })).toBe(false);
+  });
+
+  it('hides an answer another agent followed only when the row has no mark at all', async () => {
+    const db = await seed();
+    const claim = { atMs: 1_000, by: 'main:a:1' };
+    const waited = brandId<OpenQuestionId>({ value: 'oq_waited' });
+    const byAgent = brandId<OpenQuestionId>({ value: 'oq_by_agent' });
+    const old = brandId<OpenQuestionId>({ value: 'oq_old' });
+    for (const id of [waited, byAgent, old]) {
+      await insertOpenQuestion(db, { id, sessionId, text: id, suggestedAnswers: [] });
+    }
+    await markOpenQuestionAnswered(db, waited, 'yes', { source: 'user', claim });
+    await moveAnswer({ db, id: waited, move: { to: 'waiting', claim } });
+    await markOpenQuestionAnswered(db, byAgent, 'yes', { source: 'agent' });
+    await markOpenQuestionAnswered(db, old, 'yes');
+    await db.execute('UPDATE open_questions SET answer_waited_at = NULL WHERE id = ?', [old]);
+    await db.execute(
+      `INSERT INTO agents (id, session_id, ordinal, name, status, started_at) VALUES (?, ?, ?, ?, ?, ?)`,
+      ['agent-next', sessionId, 0, 'Next', 'running', Date.now() + 1_000],
+    );
+
+    const unsent = await listUndeliveredAnswersForSessions({ db, sessionIds: [sessionId] });
+
+    expect(unsent.map(({ id }) => id).sort()).toEqual([byAgent, waited].sort());
+  });
+
+  it('dismisses only an open question, and restores only a dismissed one', async () => {
+    const db = await seed();
+    const id = brandId<OpenQuestionId>({ value: 'oq_late' });
+    await insertOpenQuestion(db, { id, sessionId, text: 'too late', suggestedAnswers: [] });
+
+    expect(await markOpenQuestionDismissed(db, id)).toBe(true);
+    await restoreOpenQuestion(db, id);
+    await markOpenQuestionAnswered(db, id, 'yes');
+    expect(await markOpenQuestionDismissed(db, id)).toBe(false);
+    await restoreOpenQuestion(db, id);
+
+    expect(await getOpenQuestionById({ db, id })).toMatchObject({
+      status: 'answered',
+      userAnswer: 'yes',
+    });
+  });
+
+  it('opens an answer that did not go out again, with no trace of the failure', async () => {
+    const db = await seed();
+    const id = brandId<OpenQuestionId>({ value: 'oq_back' });
+    const claim = { atMs: 1_000, by: 'main:a:1' };
+    await insertOpenQuestion(db, { id, sessionId, text: 'take me back', suggestedAnswers: [] });
+    await markOpenQuestionAnswered(db, id, 'yes', { source: 'user', claim });
+    await moveAnswer({ db, id, move: { to: 'not-sent', claim, error: 'full' } });
+
+    expect(await reopenUndeliveredAnswer({ db, id })).toBe(true);
+
+    const [open] = await listOpenQuestionsForSession(db, sessionId, 'open');
+    expect(open?.answerError).toBeUndefined();
+    expect(await listUndeliveredAnswersForSessions({ db, sessionIds: [sessionId] })).toEqual([]);
   });
 
   it('stores agent answer provenance with the agent id', async () => {

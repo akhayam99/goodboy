@@ -58,6 +58,7 @@ export const START_KIND_COPY = {
   },
   goal: NAMES.goal,
   goalPlaceholder: 'Describe the goal, or pick one from Tasks',
+  goalSpoken: 'Describe the goal',
   pickTask: 'Pick from Tasks',
   where: {
     label: 'Projects',

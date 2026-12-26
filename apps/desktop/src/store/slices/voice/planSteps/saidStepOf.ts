@@ -16,6 +16,9 @@ export const saidStepOf = ({ step, command, args, run, state }: Params): PlanSte
   if (step.isConfirmed || command.canRunWhenSaid !== true || run.isOpenMic !== false) {
     return step;
   }
+  if (command.isHeldKeyOnly === true && run.isHeldKey !== true) {
+    return step;
+  }
   const isSaid =
     run.said !== undefined && command.isSaid?.({ args, state, said: run.said }) === true;
   return isSaid ? { ...step, isConfirmed: true } : step;

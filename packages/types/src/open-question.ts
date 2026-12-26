@@ -9,6 +9,11 @@ import type {
 
 export type OpenQuestionStatus = 'open' | 'answered' | 'dismissed';
 
+export type AnswerClaim = Readonly<{
+  atMs: number;
+  by: string;
+}>;
+
 export type OpenQuestionSelectMode = 'one' | 'many';
 
 export type OpenQuestion = Readonly<{
@@ -32,5 +37,7 @@ export type OpenQuestion = Readonly<{
   createdAt: IsoDateTime;
   answeredAt?: IsoDateTime;
   answerDeliveredAt?: IsoDateTime;
+  answerClaim?: AnswerClaim;
+  answerError?: string;
   dismissedAt?: IsoDateTime;
 }>;

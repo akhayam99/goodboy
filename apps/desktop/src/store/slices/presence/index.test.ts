@@ -34,6 +34,7 @@ type FakeState = {
   agentTurnState: Record<string, TurnState>;
   orchestratingWorkflowRuns: Record<string, boolean>;
   setCurrentWorkspace: (params: { id: WorkspaceId | null }) => Promise<void>;
+  settleHeldAnswers: () => Promise<void>;
   switchWorkspaceHere: (params: { id: WorkspaceId; title: string }) => Promise<void>;
 };
 
@@ -46,6 +47,7 @@ function harness(initial: Partial<FakeState>) {
     agentTurnState: {},
     orchestratingWorkflowRuns: {},
     setCurrentWorkspace: vi.fn(async () => undefined),
+    settleHeldAnswers: vi.fn(async () => undefined),
     ...initial,
   } as FakeState;
   const set = (p: unknown) => {

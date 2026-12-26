@@ -306,6 +306,7 @@ export { exitSnapshotOf, mountExitSnapshot, type ExitSnapshot } from './exitSnap
 export { PaneShell } from './components/PaneShell';
 export { PaneTitleRow } from './components/PaneShell/PaneTitleRow';
 export { PageTitle } from './components/PaneShell/PageTitle';
+export { PageSentence } from './components/PaneShell/PageSentence';
 export { PageHeadSlotContext } from './components/PaneShell/pageHeadSlotContext';
 export { PageHeader, type PageHeaderProps } from './components/PaneShell/PageHeader';
 export { PageSkeleton } from './components/PaneShell/PageSkeleton';
@@ -383,6 +384,7 @@ export { Ring, type RingProps, type RingTone } from './components/Ring';
 export { Meter, type MeterProps, type MeterSize } from './components/Meter';
 export { HeardText } from './components/HeardText';
 export { METER_TRACK } from './meterTrack';
+export { SentenceWord } from './components/SentenceWord';
 export { SelectableRow, type SelectableRowProps } from './components/SelectableRow';
 export { ActionSlotSkeleton } from './components/ActionSlotSkeleton';
 export { Skeleton } from './components/Skeleton';

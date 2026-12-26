@@ -1,3 +1,4 @@
+import { askedQuestionsBySession } from '../../../store/slices/open-questions/held/askedQuestionsOf';
 import type { SessionAttentionReason } from '@goodboy/types';
 import { needsYouOf } from '../../board/needsYou/needsYouOf';
 import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
@@ -41,7 +42,7 @@ export const needsMeAnswerOf = ({ state, now }: Params): Answer => {
   const needs = needsYouOf({
     sessions,
     infos: stageInfosOf({ state, sessions }),
-    openQuestions: state.sessionOpenQuestions,
+    openQuestions: askedQuestionsBySession({ state }),
   });
   const reviews = trackerItemsOf({ state })
     .filter(({ record }) => isReviewAsk({ record }))

@@ -24,6 +24,7 @@ import type { EvalCase } from '../voiceEvalTypes';
 import type { evalFixture } from './evalWorld';
 import { leadViewsOf } from './leadViewsOf';
 import type { CaseWorld, WorldBuilder } from './worlds/caseWorld';
+import { homeWorld } from './worlds/homeWorld';
 import { mountWorld } from './worlds/mountWorld';
 import { nextMoveWorld } from './worlds/nextMoveWorld';
 import { reviewWorld } from './worlds/reviewWorld';
@@ -39,6 +40,7 @@ type Params = {
 };
 
 const BUILDERS: ReadonlyArray<WorldBuilder> = [
+  homeWorld,
   nextMoveWorld,
   reviewWorld,
   mountWorld,

@@ -250,6 +250,12 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'ask.running': 'Answer: which agents and runs are running now.',
   'ask.today': 'Answer: what is on the schedule today.',
   'ask.budget': 'Answer: how much was spent and how much budget is left.',
+  'ask.happened': 'Answer: what was merged, stopped or done since the last day the user was here.',
+  'home.next': 'On Home, show the next request that waits: next request.',
+  'home.previous': 'On Home, show the request before this one: previous request.',
+  'home.read': 'On Home, read the open request aloud: read me the request.',
+  'home.answer':
+    'On Home, answer the open question with one of the answers on its card, by its number from 1.',
   'ask.lastChange': 'Answer: what changed most recently, or what an agent changed last.',
   'captureLine.edit': 'Rewrite the text of a captured reminder or note line.',
   'captureLine.startSession':

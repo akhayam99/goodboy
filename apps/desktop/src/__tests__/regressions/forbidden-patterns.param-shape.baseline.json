@@ -1202,7 +1202,6 @@
     "apps/desktop/src/store/slices/open-questions/dismissOpenQuestion.ts": 1,
     "apps/desktop/src/store/slices/open-questions/loadSessionAnsweredQuestions.ts": 1,
     "apps/desktop/src/store/slices/open-questions/loadSessionDismissedQuestions.ts": 1,
-    "apps/desktop/src/store/slices/open-questions/loadSessionOpenQuestions.ts": 1,
     "apps/desktop/src/store/slices/open-questions/requestOpenQuestionScroll.ts": 2,
     "apps/desktop/src/store/slices/open-questions/resolveQuestionDelegate.ts": 2,
     "apps/desktop/src/store/slices/open-questions/restoreDismissedOpenQuestion.ts": 1,

@@ -4,10 +4,16 @@ import { clearOpenQuestionScroll } from './clearOpenQuestionScroll';
 import { clearQuestionFocus } from './clearQuestionFocus';
 import { delegateDoubts } from './delegateDoubts';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
-import { flagUndeliveredAnswers } from './flagUndeliveredAnswers';
+import { answerNotAsked } from './held/answerNotAsked';
+import { holdAnswer } from './held/holdAnswer';
+import { sendHeldAnswer } from './held/sendHeldAnswer';
+import { sendWrittenAnswers } from './held/sendWrittenAnswers';
+import { settleHeldAnswers } from './held/settleHeldAnswers';
+import { undoHeldAnswer } from './held/undoHeldAnswer';
 import { loadSessionAnsweredQuestions } from './loadSessionAnsweredQuestions';
 import { loadSessionDismissedQuestions } from './loadSessionDismissedQuestions';
 import { loadSessionOpenQuestions } from './loadSessionOpenQuestions';
+import { loadUnsentAnswers } from './loadUnsentAnswers';
 import { requestOpenQuestionScroll } from './requestOpenQuestionScroll';
 import { requestQuestionFocus } from './requestQuestionFocus';
 import { resolveQuestionDelegate } from './resolveQuestionDelegate';
@@ -19,9 +25,13 @@ import { takeAnswerBack } from './takeAnswerBack';
 import { takeQuestionBack } from './takeQuestionBack';
 import type { SliceDeps } from '../../slice-types';
 
+type NoteAnswerLostParams = {
+  readonly ownText: string;
+};
+
 export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
   return {
-    loadSessionOpenQuestions: loadSessionOpenQuestions(set),
+    loadSessionOpenQuestions: loadSessionOpenQuestions({ set, get }),
     loadSessionAnsweredQuestions: loadSessionAnsweredQuestions(set),
     loadSessionDismissedQuestions: loadSessionDismissedQuestions(set),
     requestOpenQuestionScroll: requestOpenQuestionScroll(set),
@@ -29,8 +39,8 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     requestQuestionFocus: requestQuestionFocus({ set }),
     clearQuestionFocus: clearQuestionFocus({ set }),
     answerOpenQuestions: answerOpenQuestions(set, get),
-    retryOpenQuestionDelivery: retryOpenQuestionDelivery({ set, get }),
-    flagUndeliveredAnswers: flagUndeliveredAnswers({ set, get }),
+    retryOpenQuestionDelivery: retryOpenQuestionDelivery({ get }),
+    loadUnsentAnswers: loadUnsentAnswers({ set, get }),
     dismissOpenQuestion: dismissOpenQuestion(set, get),
     sendQuestionAsMessage: sendQuestionAsMessage(set, get),
     restoreDismissedOpenQuestion: restoreDismissedOpenQuestion(set, get),
@@ -40,5 +50,12 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     resolveQuestionDelegate: resolveQuestionDelegate(set, get),
     takeAnswerBack: takeAnswerBack({ set, get }),
     takeQuestionBack: takeQuestionBack(set, get),
+    noteAnswerLost: ({ ownText }: NoteAnswerLostParams): void =>
+      answerNotAsked({ set, get, ownText }),
+    holdAnswer: holdAnswer({ set, get }),
+    undoHeldAnswer: undoHeldAnswer({ set, get }),
+    sendHeldAnswer: sendHeldAnswer({ set, get }),
+    settleHeldAnswers: settleHeldAnswers({ get }),
+    sendWrittenAnswers: sendWrittenAnswers({ set, get }),
   };
 };

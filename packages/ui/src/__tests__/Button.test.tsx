@@ -160,8 +160,8 @@ describe('Button', () => {
     expect(BUTTON_SIZE_CLASSES.md.split(' ')).toContain('gap-2');
   });
 
-  it('offers exactly the ladder of variants, with quiet and ghost danger in it', () => {
-    expect(Object.keys(BUTTON_VARIANT_CLASSES).sort()).toEqual([...VARIANTS].sort());
+  it('offers exactly the ladder of variants, and the word that only a sentence uses', () => {
+    expect(Object.keys(BUTTON_VARIANT_CLASSES).sort()).toEqual([...VARIANTS, 'word'].sort());
     expect(BUTTON_VARIANT_CLASSES.quiet).toContain('text-muted-foreground');
     expect(BUTTON_VARIANT_CLASSES['ghost-danger']).toContain('text-danger');
     expect(BUTTON_VARIANT_CLASSES['ghost-danger']).not.toContain('bg-danger ');

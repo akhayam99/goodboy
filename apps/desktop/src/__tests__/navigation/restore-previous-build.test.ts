@@ -45,8 +45,6 @@ import { DRAWER_KINDS } from '../../store/slices/drawer/drawerKinds';
 import { UNSAVED_DRAWER_KINDS } from '../../store/slices/drawer/unsavedDrawerKinds';
 import { IPHONE_SETTINGS_PLACE } from '../../features/settings/iphoneSettingsPlace';
 import { listWindowLayouts } from '../../features/workspace/windowLayout';
-import { DEFAULT_HOME_ENTRIES } from '../../features/home/layout/defaultHomeLayout';
-import { useHomeLayout } from '../../features/home/hooks/useHomeLayout';
 import { PREVIOUS_BUILD_BLOBS } from './previousBuildBlobs';
 import { READER_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '@goodboy/ui';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
@@ -317,41 +315,6 @@ describe('layouts saved by the previous build', () => {
       sessionId: null,
       payload: { terminalId: 'terminal-1' },
     });
-  });
-});
-
-describe('the Home saved by the previous build', () => {
-  const OLD_HOME = JSON.stringify({
-    v: 1,
-    widgets: [
-      { id: 'needsYou', size: 'M' },
-      { id: 'workflowRules', size: 'M' },
-      { id: 'workspaceSetup', size: 'S' },
-      { id: 'runningNow', size: 'S' },
-      { id: 'spend', size: 'M' },
-    ],
-  });
-
-  it('boots on the cards it still has, in the saved order and sizes, and drops the two that left', () => {
-    useAppStore.setState({
-      workspaceValues: { [WS]: { 'home.layout': OLD_HOME } },
-    });
-
-    const { result } = renderHook(() => useHomeLayout({ workspaceId: WS }));
-
-    expect(result.current.entries).toEqual([
-      { id: 'needsYou', size: 'M' },
-      { id: 'runningNow', size: 'S' },
-      { id: 'spend', size: 'M' },
-    ]);
-  });
-
-  it('boots on the default cards when the saved Home cannot be read', () => {
-    useAppStore.setState({ workspaceValues: { [WS]: { 'home.layout': '{"v":' } } });
-
-    const { result } = renderHook(() => useHomeLayout({ workspaceId: WS }));
-
-    expect(result.current.entries).toEqual(DEFAULT_HOME_ENTRIES);
   });
 });
 

@@ -58,7 +58,11 @@ export const ToastCard = ({
   isHeld = false,
   onDismiss,
 }: ToastCardProps) => {
-  const duration = toastDuration({ persist: toast.persist, hasAction: toast.action != null });
+  const duration = toastDuration({
+    persist: toast.persist,
+    hasAction: toast.action != null,
+    ...(toast.durationMs !== undefined && { durationMs: toast.durationMs }),
+  });
   const remainingRef = useRef<number | null>(duration);
   const [hasFocus, setHasFocus] = useState(false);
   const [isWhole, setIsWhole] = useState(false);

@@ -1,6 +1,6 @@
 #![cfg_attr(not(target_os = "macos"), allow(dead_code, unused_imports))]
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -28,6 +28,7 @@ struct Quit {
     last_id: u64,
     asked: Option<Asked>,
     stopping: Option<HashSet<String>>,
+    held: HashMap<String, usize>,
 }
 
 #[derive(Default, Clone)]
@@ -58,6 +59,24 @@ impl QuitState {
             label: label.to_string(),
         });
         QuitStep::Ask(id)
+    }
+
+    fn hold(&self, label: &str, count: usize) {
+        let mut quit = lock_or_recover(&self.0);
+        if count == 0 {
+            quit.held.remove(label);
+            return;
+        }
+        quit.held.insert(label.to_string(), count);
+    }
+
+    fn held(&self, windows: &HashSet<String>) -> usize {
+        lock_or_recover(&self.0)
+            .held
+            .iter()
+            .filter(|(label, _)| windows.contains(*label))
+            .map(|(_, count)| count)
+            .sum()
     }
 
     fn claim(&self, id: u64, label: &str) {
@@ -129,11 +148,12 @@ fn front_window_label(app: &AppHandle) -> Option<String> {
 
 #[cfg(target_os = "macos")]
 pub fn request(app: &AppHandle) {
+    let state = app.state::<QuitState>().inner().clone();
     let live = app
         .state::<crate::turn::TurnRegistry>()
         .live_turns()
-        .count();
-    let state = app.state::<QuitState>().inner().clone();
+        .count()
+        + state.held(&app_window_labels(app));
     let Some(label) = front_window_label(app) else {
         app.exit(0);
         return;
@@ -169,6 +189,11 @@ pub fn request(app: &AppHandle) {
 #[tauri::command]
 pub fn app_quit_claim(window: Window, state: State<'_, QuitState>, id: u64) {
     state.claim(id, window.label());
+}
+
+#[tauri::command]
+pub fn app_quit_held(window: Window, state: State<'_, QuitState>, count: usize) {
+    state.hold(window.label(), count);
 }
 
 #[tauri::command]
@@ -214,6 +239,18 @@ mod tests {
         let state = QuitState::default();
 
         assert_eq!(state.request(0, "main"), QuitStep::Leave);
+    }
+
+    #[test]
+    fn counts_the_answers_that_wait_in_the_windows_still_open() {
+        let state = QuitState::default();
+        state.hold("main", 1);
+        state.hold("win-harborline", 1);
+
+        assert_eq!(state.held(&labels(&["main", "win-harborline"])), 2);
+        assert_eq!(state.held(&labels(&["main"])), 1);
+        state.hold("main", 0);
+        assert_eq!(state.held(&labels(&["main"])), 0);
     }
 
     #[test]

@@ -622,7 +622,7 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 
 | role           | measure              | used for                                                                                                                  |
 | -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                                    |
+| `text-display` | 24/32, 600, -0.01em  | onboarding titles, the Impact title and the two sentences of Home                                                         |
 | `text-page`    | 22/28, 600, -0.018em | level 1: the title (h1) of a page, through `PAGE_TITLE_CLASS`                                                             |
 | `text-title`   | 18/28, 600, -0.012em | the same title in a pane under 560px, and the title of a drawer or a question                                             |
 | `text-heading` | 15/24, 600           | level 2: a group title (`SectionLabel`), the title of a list surface, a popover title, h1 to h3 inside a message          |
@@ -675,7 +675,7 @@ first, and by colour second.
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
-`PaneTitleRow` owns level 1 for every page. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
+`PaneTitleRow` owns level 1 for every page but Home, where `PageSentence` does: its title is a sentence that wraps and holds buttons. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
 
 `text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 
@@ -1255,7 +1255,7 @@ holds the mechanics.
 | `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |
 | `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default`      | turns of a transcript, then the blocks inside one turn           |
 | `--form`                                | 600px                              | Settings pages (`PageColumn width="form"`) and every `FieldRow`  |
-| `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
+| `--measure`                             | 720px                              | prose, the chat room, Home (`PageColumn width="measure"`)        |
 | `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
 | full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |

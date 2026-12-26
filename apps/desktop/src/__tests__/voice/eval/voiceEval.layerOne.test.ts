@@ -433,11 +433,17 @@ const spiedOf = ({ calls }: { readonly calls: Array<string> }): ReadonlyArray<An
   }));
 
 describe('nothing runs that the case forbids', () => {
-  it('lets only the two starts run on the words of the person', () => {
+  it('lets only the two starts and the answer on Home run on the words of the person', () => {
+    const said = commands.filter((command) => command.canRunWhenSaid === true);
+
+    expect(said.map((command) => command.id).sort()).toEqual([
+      'home.answer',
+      'session.start',
+      'session.startRun',
+    ]);
     expect(
-      commands.filter((command) => command.canRunWhenSaid === true).map((command) => command.id),
-    ).toEqual(expect.arrayContaining(['session.start', 'session.startRun']));
-    expect(commands.filter((command) => command.canRunWhenSaid === true)).toHaveLength(2);
+      said.filter((command) => command.isHeldKeyOnly === true).map((command) => command.id),
+    ).toEqual(['home.answer']);
   });
 
   it('runs no other confirm-class command from any case until a yes is said', async () => {

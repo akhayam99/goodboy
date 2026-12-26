@@ -501,7 +501,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await pressed('app.close', document.body);
     },
     lands: async () => {
-      await heading('Home');
+      await heading(/^Home\. /);
       expect(useAppStore.getState().currentSessionId).toBeNull();
     },
   }),
@@ -512,13 +512,13 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await openCrumb(/^Artifacts/);
       await press('nav.up')();
     },
-    lands: () => heading('Home'),
+    lands: () => heading(/^Home\. /),
   }),
   keyRow({
     id: 'nav.up',
     note: 'on the Overview goes up to Home',
     open: press('nav.up'),
-    lands: () => heading('Home'),
+    lands: () => heading(/^Home\. /),
   }),
   keyRow({
     id: 'nav.up',

@@ -5,6 +5,7 @@ import { useRequestReading } from '../../../../permissions/commandReading';
 import type { OpenPermissionAsk } from '../../../../permissions/openPermissionAsksOf';
 import { usePermissionAsk } from '../../../../permissions/permissionAsk';
 import { CommandToAllow } from '../../../../permissions/permissionSurfaces';
+import type { NeedLook } from '../../MoveCard/needLook';
 import { NeedsYouTile } from '../../MoveCard/NeedsYouTile';
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
   readonly agentId: AgentId;
   readonly ask: OpenPermissionAsk;
   readonly isPrimary: boolean;
+  readonly look?: NeedLook;
 };
 
 const ALLOW = 'Allow';
@@ -20,7 +22,7 @@ const DENY = 'Deny';
 
 const PERMISSION = 'Permission';
 
-export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props) => {
+export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary, look = 'row' }: Props) => {
   const reading = useRequestReading({ item: ask, sessionId, agentId });
   const permission = usePermissionAsk({
     item: ask,
@@ -49,11 +51,12 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
   const note = permission.allowRefusal ?? reading.note;
   return (
     <NeedsYouTile
+      look={look}
       moveId={`permission:${ask.toolUseId}`}
       sentKey={null}
       isPrimary={isPrimary}
       title={permission.title}
-      meta={PERMISSION}
+      meta={look === 'open' ? '' : PERMISSION}
       actions={null}
       below={
         <div className="flex min-w-0 flex-col gap-tight">

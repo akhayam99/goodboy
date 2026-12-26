@@ -66,7 +66,7 @@ Open a session to see what it is for, what needs you and what happened so far.
 
 The board shows every session of a workspace in lanes by stage, with what waits on you at the top of Running, so you see where each task stands and which ones need you. Sessions move between lanes by themselves as their work changes.
 
-- **Home**: Home is the first page of a workspace: what needs you, what runs and how much is left, with the usage of your providers.
+- **Home**: Home is the first page of a workspace: what waits for you, what works now, what comes today and what happened since yesterday.
 - **Needs you**: See what waits on you at the top of the Running lane.
 - **Merge train**: Merge several pull requests, across sessions and repositories, with one gesture.
 - **Stage board**: See where each task stands without moving cards around.

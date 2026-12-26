@@ -1074,5 +1074,9 @@
   {
     "version": 269,
     "sql": "\nALTER TABLE reminders ADD COLUMN repeat_rule TEXT;\n"
+  },
+  {
+    "version": 270,
+    "sql": "\nALTER TABLE open_questions ADD COLUMN answer_waited_at INTEGER;\nALTER TABLE open_questions ADD COLUMN answer_claimed_at INTEGER;\nALTER TABLE open_questions ADD COLUMN answer_claimed_by TEXT;\nALTER TABLE open_questions ADD COLUMN answer_failed_at INTEGER;\nALTER TABLE open_questions ADD COLUMN answer_error TEXT;\n\nCREATE VIEW unsent_answers AS\nSELECT q.id, q.session_id, q.answer_claimed_at\nFROM open_questions q\nLEFT JOIN live_agents a ON a.id = q.created_by_agent_id\nWHERE q.status = 'answered'\n  AND q.user_answer IS NOT NULL\n  AND q.answer_delivered_at IS NULL\n  AND (\n    q.created_by_agent_id IS NULL\n    OR (\n      a.id IS NOT NULL\n      AND a.done_at IS NULL\n      AND COALESCE(a.last_finished_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)\n      AND (\n        q.answer_claimed_at IS NOT NULL\n        OR COALESCE(a.started_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)\n      )\n    )\n  )\n  AND (\n    q.answer_failed_at IS NOT NULL\n    OR q.answer_waited_at IS NOT NULL\n    OR q.answer_claimed_at IS NOT NULL\n    OR NOT EXISTS (\n      SELECT 1 FROM live_agents n\n      WHERE n.session_id = q.session_id\n        AND n.id IS NOT q.created_by_agent_id\n        AND n.started_at > q.answered_at\n    )\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM open_questions o\n    WHERE o.session_id = q.session_id\n      AND o.created_by_agent_id IS q.created_by_agent_id\n      AND o.status = 'open'\n  );\n"
   }
 ]

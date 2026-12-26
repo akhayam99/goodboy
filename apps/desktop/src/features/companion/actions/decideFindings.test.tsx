@@ -372,10 +372,8 @@ describe('delivery that failed after the decision was saved', () => {
       askingAgentIds: [AGENT],
       error: 'agent unreachable',
     };
-    const retry = vi.fn(async ({ sessionId }: { sessionId: string }) => {
-      useAppStore.setState({
-        pendingOpenQuestionDeliveries: { [sessionId]: undefined },
-      });
+    const retry = vi.fn(async () => {
+      useAppStore.setState({ pendingOpenQuestionDeliveries: {} });
     });
     useAppStore.setState({
       sessionOpenQuestions: { [SESSION]: [] },

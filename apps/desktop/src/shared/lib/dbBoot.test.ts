@@ -236,7 +236,7 @@ describe('database boot', () => {
     const backend = backendFor({ db });
     const failure = { isOn: true };
     invokeMock.mockImplementation(async (command: string, args: Record<string, unknown>) => {
-      if (failure.isOn && command === 'db_exec' && String(args.sql).includes('CREATE TABLE')) {
+      if (failure.isOn && command === 'db_exec' && /(CREATE|ALTER) TABLE/.test(String(args.sql))) {
         throw new Error('sqlite error: disk I/O error');
       }
       return backend(command, args);

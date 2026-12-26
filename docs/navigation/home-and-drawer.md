@@ -10,7 +10,7 @@ is open and no tool is open (`selectIsHomeShown`, from `selectIsMainEmpty` and
 holds `openBoardWorkspaceId` (`selectIsBoardShown`), and `captureLocation` prints the empty
 cell as `{ at: 'home' }` and the Board as `{ at: 'board' }`. **Reopen the last workspace**
 restores the saved place instead. `HomePage` is the page (`features/home/`); its
-`MainRegion` layer mounts only while Home is shown. What the cards show and where each
+`MainRegion` layer mounts only while Home is shown. What it shows and where each
 number comes from is in [features/board.md](../features/board.md#home).
 
 - **A tool takes the place of Home.** Open Terminal, Browser, Scripts, Ports or Ask on Home and

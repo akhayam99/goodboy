@@ -29,7 +29,7 @@ const WORKSPACE_VALUE_REPLACE_IF_UNCHANGED =
   /UPDATE workspace_values SET value = \?, updated_at = \? WHERE workspace_id = \? AND key = \? AND value = \?/;
 const SETTINGS_BY_PREFIX = /FROM settings WHERE substr\(key, 1, \?\) = \?/;
 const LIVE_AUTO_TREES = /FROM auto_trees WHERE phase IN/;
-const LIVE_SESSIONS = /FROM sessions WHERE workspace_id = \? AND deleted_at IS NULL/;
+const LIVE_SESSIONS = /^SELECT .*FROM sessions WHERE workspace_id = \? AND deleted_at IS NULL/;
 const INSERT_IF_ABSENT = /INSERT INTO settings[\s\S]*ON CONFLICT\(key\) DO NOTHING/;
 const UPSERT = /INSERT INTO settings[\s\S]*DO UPDATE/;
 const REPLACE_IF_UNCHANGED =

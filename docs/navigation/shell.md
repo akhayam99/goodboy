@@ -210,7 +210,7 @@ session hover card after the pointer rests.
   `monitoringAttentionOf` ("1 process is running hot"). Both are absent until the first scan.
 - The iPhone row (`IphoneEntry`) shows the link state from `useCompanionLink`, and
   opens the iPhone settings. The switch on the iPhone page hides it.
-- Spend is not here: it lives in Impact and in the optional Home card.
+- Spend is not here: it lives in Impact.
 
 Sessions that need you are not in the Now pill or its panel: the Board door
 carries the count, and the Sessions section has no count of its own. Needs you counts three
@@ -503,8 +503,7 @@ Auto is described in [auto.md](../auto.md); this is where it sits.
   Workspace page: its row in the sidebar, or **Workspace settings** in the workspace
   popover.
 - **Impact** is a quiet place of the reference group (`group: 'reference'`)
-  opened from **This month** on the Workspace page, ⌃7, the palette and the **Spend**
-  card on Home. It opens its Overview tab; Spend opens from the spend figure and
+  opened from **This month** on the Workspace page, ⌃7 and the palette. It opens its Overview tab; Spend opens from the spend figure and
   from Impact. **Workflows** is no door: it is the **Workflows** tab of the
   Workspace page (`WORKFLOWS_TAB_PLACE`), reached by ⌃6, the
   palette and the **Workflow** chip of the new session field.

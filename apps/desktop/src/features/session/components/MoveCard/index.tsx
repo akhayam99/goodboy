@@ -11,6 +11,7 @@ import { moveMarkOf } from '../../central/next/moveMarkOf';
 import { needsYouLinesOf } from '../../central/next/needsYouLinesOf';
 import { MoveEvidenceChips } from './MoveEvidenceChips';
 import { MoveVerb } from './MoveVerb';
+import type { NeedLook } from './needLook';
 import { NeedsYouTile } from './NeedsYouTile';
 import { SentToLeadRow } from '../../../work/sendToLead/SentToLeadRow';
 import { sentViewOf } from './sentViewOf';
@@ -25,6 +26,7 @@ type Props = {
   readonly isPrimary: boolean;
   readonly isGone: boolean;
   readonly project: string | null;
+  readonly look?: NeedLook;
 };
 
 export const MoveCard = ({
@@ -35,6 +37,7 @@ export const MoveCard = ({
   isPrimary,
   isGone,
   project,
+  look = 'row',
 }: Props) => {
   const acts = actionsFor({ card });
   const { failure, stop: cardStop = null } = acts;
@@ -153,6 +156,7 @@ export const MoveCard = ({
   const lines = needsYouLinesOf({ card, project, now });
   return (
     <NeedsYouTile
+      look={look}
       moveId={card.id}
       sentKey={sentKey}
       isPrimary={isPrimary}

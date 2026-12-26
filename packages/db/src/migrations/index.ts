@@ -125,6 +125,7 @@ import { m266OneLevel } from './m266-one-level';
 import { m267VoiceTurns } from './m267-voice-turns';
 import { m268Mail } from './m268-mail';
 import { m269ReminderRepeat } from './m269-reminder-repeat';
+import { m270AnswerClaim } from './m270-answer-claim';
 import { m001Initial } from './m001-initial';
 import { m002TelemetryKind } from './m002-telemetry-kind';
 import { m003SessionProvider } from './m003-session-provider';
@@ -543,4 +544,5 @@ export const migrations: ReadonlyArray<Migration> = [
   { version: 267, sql: m267VoiceTurns },
   { version: 268, sql: m268Mail },
   { version: 269, sql: m269ReminderRepeat },
+  { version: 270, sql: m270AnswerClaim },
 ];

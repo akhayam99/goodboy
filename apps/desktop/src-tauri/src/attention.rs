@@ -112,7 +112,11 @@ fn session_facts_sql() -> String {
         WHERE a.session_id = s.id AND a.status = 'running'
       ),
       (SELECT COUNT(*) FROM open_questions q
-        WHERE q.session_id = s.id AND q.status = 'open'),
+        WHERE q.session_id = s.id AND q.status = 'open')
+      + (SELECT COUNT(*) FROM unsent_answers u
+        WHERE u.session_id = s.id
+          AND (u.answer_claimed_at IS NULL
+            OR u.answer_claimed_at < CAST(unixepoch('subsec') * 1000 AS INTEGER) - 300000)),
       (SELECT COUNT(*) FROM resolve_threads t
         WHERE t.session_id = s.id AND t.state = 'needs_answer' AND {LIVE_THREAD_SQL}),
       (SELECT COUNT(*) FROM resolve_threads t

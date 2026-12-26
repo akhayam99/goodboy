@@ -1,15 +1,11 @@
 import { beatResolvePublication, claimResolvePublication } from '@goodboy/db';
 import type { ResolvePublication } from '@goodboy/types';
-import { currentWindowLabel } from '../../../../features/workspace/window';
+import { windowHolder } from '../../../runtime/windowHolder';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
 
 const PUBLICATION_HEARTBEAT_MS = 10_000;
 const PUBLICATION_STALE_MS = 60_000;
-
-const LAUNCH_ID = crypto.randomUUID();
-
-const publicationHolder = (): string => `${currentWindowLabel()}:${LAUNCH_ID}`;
 
 type StaleParams = {
   readonly publication: ResolvePublication;
@@ -28,7 +24,7 @@ type StartParams = {
 export const startPublicationHeartbeat = async ({
   publicationId,
 }: StartParams): Promise<(() => void) | null> => {
-  const holder = publicationHolder();
+  const holder = windowHolder();
   const now = Date.now();
   const isClaimed = await claimResolvePublication({
     db: tauriDatabase,
