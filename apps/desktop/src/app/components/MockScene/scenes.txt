@@ -401,6 +401,7 @@ confirm-session-delete
 confirm-signout
 confirm-worktree-remove
 confirmpopover
+connect-bitbucket-open
 connect-github-code
 connect-github-done
 connect-github-install
@@ -416,6 +417,11 @@ connect-gitlab-paste
 connect-gitlab-refused
 connect-gitlab-weak
 connect-gitlab-wrong
+connect-jira-choose
+connect-linear-done
+connect-linear-open
+connect-sentry-open
+connect-slack-weak
 context-drawer
 context-mark-read
 conversation

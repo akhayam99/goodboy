@@ -49,8 +49,6 @@
   "apps/desktop/src/features/impact/components/ImpactStudio/TrendStatCard/index.tsx": 1,
   "apps/desktop/src/features/inbox/components/InboxStudio/InboxProjectFacets.tsx": 1,
   "apps/desktop/src/features/integrations/components/ExternalTaskChip/index.tsx": 1,
-  "apps/desktop/src/features/integrations/components/IntegrationCredentialPicker/CredentialRow.tsx": 1,
-  "apps/desktop/src/features/integrations/components/IntegrationCredentialPicker/index.tsx": 1,
   "apps/desktop/src/features/integrations/components/LinkedWorkRow/index.tsx": 1,
   "apps/desktop/src/features/integrations/github/components/PullRequest/CheckRunRow.tsx": 1,
   "apps/desktop/src/features/integrations/github/components/PullRequest/ThreadPathChip.tsx": 1,

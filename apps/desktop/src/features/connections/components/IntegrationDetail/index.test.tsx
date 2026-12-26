@@ -105,7 +105,7 @@ describe('IntegrationDetail', () => {
     within(uses).getByRole('button', { name: 'Issues in Tasks, 2' });
     await screen.findByText('Connected');
     const account = screen.getByRole('region', { name: 'Account' });
-    within(account).getByText('Platform Lead');
+    await within(account).findByText('platform-lead');
     within(account).getByText('gitlab.northwind.dev');
   });
 

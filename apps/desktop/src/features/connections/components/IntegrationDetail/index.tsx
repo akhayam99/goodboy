@@ -4,14 +4,15 @@ import {
   IntegrationGlyph,
   type IntegrationGlyphProvider,
 } from '../../../../shared/components/IntegrationGlyph';
+import { useHeldConnect } from '../../../../shared/hooks/useHeldConnect';
 import { useStudioBack } from '../../../../shared/hooks/useStudioBack';
 import { NAMES } from '../../../../shared/utils/names';
 import { IntegrationMenu } from '../../../actions/IntegrationMenu';
+import { ConnectTool } from '../../../connect/ConnectTool';
 import { useToolPage } from '../../hooks/useToolPage';
 import { GithubBody } from './GithubBody';
 import { StateWord } from './StateWord';
 import { ToolBody } from './ToolBody';
-import { ToolSetupSection } from './ToolSetupSection';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -24,6 +25,7 @@ export const IntegrationDetail = ({ workspaceId, workspaceName, tool, onUp }: Pr
   const back = useStudioBack({ word: NAMES.accounts, onBack: onUp });
   const page = useToolPage({ workspaceId, tool });
   const { label, binding, toolState } = page;
+  const { isConnecting, release } = useHeldConnect({ isConnected: binding !== null });
 
   return (
     <PaneShell
@@ -54,7 +56,7 @@ export const IntegrationDetail = ({ workspaceId, workspaceName, tool, onUp }: Pr
       }
     >
       <ScrollFade viewportClassName="flex flex-col gap-section pb-section">
-        {binding !== null ? (
+        {binding !== null && !isConnecting ? (
           <ToolBody
             workspaceId={workspaceId}
             workspaceName={workspaceName}
@@ -71,8 +73,8 @@ export const IntegrationDetail = ({ workspaceId, workspaceName, tool, onUp }: Pr
             connection={page.github}
           />
         ) : null}
-        {binding === null && tool !== 'github' ? (
-          <ToolSetupSection workspaceId={workspaceId} tool={tool} label={label} />
+        {tool !== 'github' && (binding === null || isConnecting) ? (
+          <ConnectTool workspaceId={workspaceId} tool={tool} onDone={release} />
         ) : null}
       </ScrollFade>
     </PaneShell>

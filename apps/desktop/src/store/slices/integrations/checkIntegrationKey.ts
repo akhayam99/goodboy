@@ -78,6 +78,7 @@ export const checkIntegrationKey = ({ set, get }: SliceDeps) => {
     }
     if (claim.isCurrent()) {
       markIntegrationKey({ set, credentialId, status: 'works' });
+      void get().refreshViewerIdentity({ workspaceId });
     }
   };
 };

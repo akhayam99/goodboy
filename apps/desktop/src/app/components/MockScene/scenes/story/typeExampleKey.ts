@@ -8,12 +8,24 @@ type Params = {
 const TYPE_STEP_MS = 42;
 const TYPE_CHUNK = 2;
 
+const HAVE_KEY = 'I have a key';
+const FRAME_BUTTONS = 'section[aria-label="Connect Linear"] button';
+
+const haveKeyButtonOf = ({ root }: Params): HTMLElement | undefined =>
+  [...root.querySelectorAll<HTMLElement>(FRAME_BUTTONS)].find(
+    (button) => button.textContent === HAVE_KEY,
+  );
+
 const typing = new WeakSet<HTMLInputElement>();
 
 export const typeExampleKey = ({ root }: Params): boolean => {
   const input = root.querySelector<HTMLInputElement>(STORY_KEY_FIELD);
   const view = root.defaultView;
-  if (input === null || view === null) {
+  if (input === null) {
+    haveKeyButtonOf({ root })?.click();
+    return false;
+  }
+  if (view === null) {
     return false;
   }
   if (typing.has(input)) {

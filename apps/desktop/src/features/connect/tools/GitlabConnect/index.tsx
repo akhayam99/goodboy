@@ -1,19 +1,17 @@
 import { useState } from 'react';
-import { Button, Input } from '@goodboy/ui';
+import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { gitlabTokenProof } from '../../../integrations/gitlab/gitlabTokenProof';
 import { normalizeHostUrl } from '../../../integrations/shared/normalizeHostUrl';
 import { checkKeyOf } from '../../checkKeyOf';
+import { ConnectTextField } from '../../ConnectFrame/ConnectTextField';
 import { CONNECT_SOURCES } from '../../connectSources';
-import { endedTitleOf } from '../../endedTitleOf';
 import { gitlabProofOf, type GitlabProof } from '../../gitlabProofOf';
 import { gitlabTokenPageOf } from '../../gitlabTokenPageOf';
-import { useConnectedElsewhere } from '../../hooks/useConnectedElsewhere';
-import { useToolBinding } from '../../hooks/useToolBinding';
+import { useToolConnect } from '../../hooks/useToolConnect';
 import { hostNameOf } from '../../hostNameOf';
 import { TokenConnect } from '../../TokenConnect';
 import type { ToolConnectProps } from '../../toolConnectProps';
-import { toolKeyOf } from '../../toolKeyOf';
 import { workspaceRepoPathOf } from '../../workspaceRepoPathOf';
 
 const DEFAULT_HOST = 'https://gitlab.com';
@@ -29,22 +27,11 @@ export const GitlabConnect = ({
   onDone,
   onClose,
 }: ToolConnectProps) => {
-  const { binding, status } = useToolBinding({ workspaceId, tool: 'gitlab' });
-  const [held] = useState(binding?.provider === 'gitlab' ? binding : null);
-  const isElsewhere = useConnectedElsewhere({ binding, status });
-  const saveToolConnection = useAppStore((state) => state.saveToolConnection);
+  const connect = useToolConnect({ workspaceId, tool: 'gitlab', label: LABEL, noun: 'token' });
+  const held = connect.held?.provider === 'gitlab' ? connect.held : null;
   const [need, setNeed] = useState(firstNeed);
   const [hostText, setHostText] = useState(held?.config.host ?? DEFAULT_HOST);
   const [isOwnServer, setIsOwnServer] = useState(false);
-  const [endedTitle] = useState(() =>
-    endedTitleOf({
-      label: LABEL,
-      noun: 'token',
-      status,
-      endsAt: held?.config.endsAt ?? null,
-      nowMs: Date.now(),
-    }),
-  );
   const host = normalizeHostUrl({ input: hostText, fallback: DEFAULT_HOST });
 
   return (
@@ -69,7 +56,7 @@ export const GitlabConnect = ({
       }}
       rights={CONNECT_SOURCES.gitlab[need].rights}
       pageUrl={gitlabTokenPageOf({ host, need })}
-      endedTitle={endedTitle}
+      endedTitle={connect.endedTitle}
       previous={
         held === null
           ? null
@@ -83,7 +70,7 @@ export const GitlabConnect = ({
       hasHead={hasHead}
       isFlat={isFlat}
       shouldTakeFocus={shouldTakeFocus}
-      isElsewhere={isElsewhere}
+      isElsewhere={connect.isElsewhere}
       fieldsKey={host}
       onPickSaved={(credential) => {
         if (credential.account !== '') {
@@ -99,19 +86,13 @@ export const GitlabConnect = ({
       }
       address={
         isOwnServer ? (
-          <label className="flex min-w-0 max-w-[var(--form)] flex-col gap-1">
-            <span className="text-ui text-foreground">Address of your server</span>
-            <Input
-              size="md"
-              autoFocus
-              placeholder="gitlab.example.com"
-              value={hostText === DEFAULT_HOST ? '' : hostText}
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              onChange={(event) => setHostText(event.target.value)}
-            />
-          </label>
+          <ConnectTextField
+            label="Address of your server"
+            placeholder="gitlab.example.com"
+            value={hostText === DEFAULT_HOST ? '' : hostText}
+            shouldFocus
+            onType={setHostText}
+          />
         ) : null
       }
       more={
@@ -133,15 +114,11 @@ export const GitlabConnect = ({
       }}
       save={({ key, proof }) => {
         const { user, scopes, expiresAt } = proof.found;
-        return saveToolConnection({
-          workspaceId,
-          provider: 'gitlab',
-          key: toolKeyOf({
-            key,
-            isSameAccount: held !== null && held.config.userId === String(user.id),
-            label: user.name,
-            account: host,
-          }),
+        return connect.save({
+          key,
+          isSameAccount: held?.config.userId === String(user.id),
+          label: user.name,
+          account: host,
           config: {
             userName: user.name,
             userId: String(user.id),

@@ -11,6 +11,7 @@ type Params<P extends ConnectProof> = {
   readonly phase: ConnectPhase<P>;
   readonly words: TokenWords;
   readonly field: ReactNode;
+  readonly isSaved: boolean;
   readonly onOpen: () => void;
   readonly onRetry: () => void;
 };
@@ -32,6 +33,7 @@ export const bringStepOf = <P extends ConnectProof>({
   phase,
   words,
   field,
+  isSaved,
   onOpen,
   onRetry,
 }: Params<P>): ConnectStep => {
@@ -55,7 +57,7 @@ export const bringStepOf = <P extends ConnectProof>({
       return {
         id: ID,
         status: 'current',
-        title: 'Paste it here',
+        title: isSaved ? 'Fill in the rest' : 'Paste it here',
         help: KEY_STORAGE_NOTE,
         body: withField({ action: null }),
       };
@@ -70,8 +72,10 @@ export const bringStepOf = <P extends ConnectProof>({
       return {
         id: ID,
         status: 'broken',
-        title: `This isn't a ${label} ${noun}`,
-        help: `It starts with ${phase.shape.start}, so it is from ${phase.shape.from}.`,
+        title: phase.shape.refusal?.title ?? `This isn't a ${label} ${noun}`,
+        help:
+          phase.shape.refusal?.help ??
+          `It starts with ${phase.shape.start}, so it is from ${phase.shape.from}.`,
         body: withField({ action: null }),
       };
     case 'refused':

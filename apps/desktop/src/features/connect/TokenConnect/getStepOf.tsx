@@ -12,6 +12,7 @@ type Params<P extends ConnectProof> = {
   readonly phase: ConnectPhase<P>;
   readonly words: TokenWords;
   readonly rights: ReadonlyArray<ConnectRight>;
+  readonly canCopyRights: boolean;
   readonly endedTitle: string | null;
   readonly more: ReactNode;
   readonly address: ReactNode;
@@ -25,6 +26,7 @@ export const getStepOf = <P extends ConnectProof>({
   phase,
   words,
   rights,
+  canCopyRights,
   endedTitle,
   more,
   address,
@@ -60,7 +62,7 @@ export const getStepOf = <P extends ConnectProof>({
     body: (
       <>
         {address}
-        {rights.length === 0 ? null : <ConnectRights rights={rights} />}
+        {rights.length === 0 ? null : <ConnectRights rights={rights} canCopy={canCopyRights} />}
         <div className="flex min-w-0 flex-wrap items-center gap-tight">
           <OpenPageButton label={words.openLabel} onOpen={onOpen} />
           <Button size="sm" variant="quiet" onClick={onHave}>

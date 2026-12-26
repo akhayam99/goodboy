@@ -1,11 +1,17 @@
 export type TokenOwner = 'github' | 'gitlab' | 'linear' | 'sentry' | 'slack' | 'openrouter';
 
+type TokenRefusal = {
+  readonly title: string;
+  readonly help: string;
+};
+
 export type TokenShape = {
   readonly prefix: string;
   readonly start: string;
   readonly owner: TokenOwner;
   readonly from: string;
   readonly sourceUrl: string;
+  readonly refusal?: TokenRefusal;
 };
 
 const GITHUB_FORMATS =
@@ -36,10 +42,34 @@ export const TOKEN_SHAPES: ReadonlyArray<TokenShape> = [
   { ...linear, prefix: 'lin_api_', start: 'lin_api' },
   { ...linear, prefix: 'lin_oauth_', start: 'lin_oauth' },
   { ...sentry, prefix: 'sntryu_', start: 'sntryu' },
-  { ...sentry, prefix: 'sntrys_', start: 'sntrys' },
+  {
+    ...sentry,
+    prefix: 'sntrys_',
+    start: 'sntrys',
+    refusal: {
+      title: 'This token belongs to an organization',
+      help: 'Make a personal one instead.',
+    },
+  },
   { ...slack, prefix: 'xoxp-', start: 'xoxp' },
-  { ...slack, prefix: 'xoxb-', start: 'xoxb' },
-  { ...slack, prefix: 'xapp-', start: 'xapp' },
+  {
+    ...slack,
+    prefix: 'xoxb-',
+    start: 'xoxb',
+    refusal: {
+      title: 'This is the token of a bot',
+      help: 'Copy the User OAuth Token, it starts with xoxp.',
+    },
+  },
+  {
+    ...slack,
+    prefix: 'xapp-',
+    start: 'xapp',
+    refusal: {
+      title: 'This is the token of an app',
+      help: 'Copy the User OAuth Token, it starts with xoxp.',
+    },
+  },
   {
     prefix: 'sk-or-v1-',
     start: 'sk-or-v1',

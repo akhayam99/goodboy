@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eyebrow, RefreshIconButton, SkeletonRow } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
+import { useHeldConnect } from '../../../../shared/hooks/useHeldConnect';
 import { useAppStore } from '../../../../store';
 import type { GithubConnection } from '../useGithubConnection';
 import { GithubConnect } from '../../../connect/tools/GithubConnect';
@@ -19,11 +20,9 @@ export const GithubAccountRows = ({ workspaceId, workspaceName, connection }: Pr
   const refreshGithubStatus = useAppStore((state) => state.refreshGithubStatus);
   const [isChecking, setIsChecking] = useState(false);
   const isConnected = isGithubConnected({ statuses: [status, connection.status] });
-  const [isConnecting, setIsConnecting] = useState(false);
-
-  if (status !== null && connection.isResolved && !isConnected && !isConnecting) {
-    setIsConnecting(true);
-  }
+  const { isConnecting, release } = useHeldConnect({
+    isConnected: isConnected || status === null || !connection.isResolved,
+  });
 
   useEffect(() => {
     if (status !== null) {
@@ -56,7 +55,7 @@ export const GithubAccountRows = ({ workspaceId, workspaceName, connection }: Pr
         isFlat={false}
         shouldTakeFocus={false}
         shouldAskAtOnce={false}
-        onDone={() => setIsConnecting(false)}
+        onDone={release}
         onClose={null}
       />
     );

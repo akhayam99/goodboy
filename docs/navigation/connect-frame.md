@@ -64,9 +64,28 @@ row without one. What no official page says stays out.
 A first connection asks to read. The rights to write come when a door needs them
 (`need: 'write'`), or when the person asks for both at once.
 
-GitLab says what a token may do and when it ends
-([`GET /personal_access_tokens/self`](https://docs.gitlab.com/api/personal_access_tokens/),
-in `gitlab_token_proof`). When it doesn't say, the proof says so.
+What each host says about a key:
+
+| Tool      | Rights                                                                                                                 | End | Read by                                             |
+| --------- | ---------------------------------------------------------------------------------------------------------------------- | --- | --------------------------------------------------- |
+| GitHub    | `X-OAuth-Scopes` header ([page](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)) | no  | `gh_account_proof`                                  |
+| GitLab    | [`GET /personal_access_tokens/self`](https://docs.gitlab.com/api/personal_access_tokens/)                              | yes | `gitlab_token_proof`                                |
+| Slack     | `x-oauth-scopes` header ([page](https://docs.slack.dev/authentication/installing-with-oauth))                          | no  | `slack_token_proof`                                 |
+| Bitbucket | the repositories answer or a 403                                                                                       | no  | `bitbucket_token_proof`                             |
+| Sentry    | the organizations and projects answer                                                                                  | no  | `sentry_list_organizations`, `sentry_list_projects` |
+| Jira      | none to choose: the token does what the person can do                                                                  | no  | `jira_validate_connection`, `jira_list_projects`    |
+| Linear    | no way found                                                                                                           | no  | `linear_key_proof`                                  |
+
+What a host doesn't say, the proof says as unknown, never as allowed.
+
+Bitbucket takes the token alone, as a
+[Bearer header](https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/),
+so the frame asks for the workspace only. An account saved with an email keeps
+signing with it (`Credentials::sign`). Slack opens a page that creates the app with
+the rights already in it (`buildSlackManifestUrl`).
+
+Jira and Sentry ask for a project after the check, and only when there is more than
+one and none is kept from before.
 
 ## GitHub signs in by itself
 
@@ -104,4 +123,6 @@ Bitbucket clones still name the command to run.
 
 `?scene=connect-gitlab-open`, `-paste`, `-wrong`, `-refused`, `-offline`, `-weak`,
 `-ended`, `-other` and `-done`. `?scene=connect-github-install`, `-code`, `-waiting`,
-`-right`, `-unseen` and `-done`.
+`-right`, `-unseen` and `-done`. `?scene=connect-linear-open`, `connect-linear-done`,
+`connect-bitbucket-open`, `connect-jira-choose`, `connect-sentry-open` and
+`connect-slack-weak`.

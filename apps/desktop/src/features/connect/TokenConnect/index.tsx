@@ -52,6 +52,7 @@ type Props<P extends ConnectProof> = {
   readonly owner: TokenOwner | null;
   readonly words: TokenWords;
   readonly rights: ReadonlyArray<ConnectRight>;
+  readonly canCopyRights?: boolean;
   readonly pageUrl: string;
   readonly endedTitle: string | null;
   readonly previous: PreviousAccount | null;
@@ -63,6 +64,7 @@ type Props<P extends ConnectProof> = {
   readonly fieldsKey?: string;
   readonly hasFields?: boolean;
   readonly fieldsOf?: (params: FieldsParams) => ReactNode;
+  readonly isChoiceOpen?: (params: ProofParams<P>) => boolean;
   readonly choiceOf?: (params: ChoiceParams<P>) => ReactNode;
   readonly hasHead: boolean;
   readonly isFlat: boolean;
@@ -88,6 +90,7 @@ export const TokenConnect = <P extends ConnectProof>({
   owner,
   words,
   rights,
+  canCopyRights = false,
   pageUrl,
   endedTitle,
   previous,
@@ -99,6 +102,7 @@ export const TokenConnect = <P extends ConnectProof>({
   fieldsKey = '',
   hasFields = true,
   fieldsOf,
+  isChoiceOpen,
   choiceOf,
   hasHead,
   isFlat,
@@ -115,7 +119,7 @@ export const TokenConnect = <P extends ConnectProof>({
     fieldsKey,
     hasFields,
     previousAccount: previous?.key ?? null,
-    shouldChoose: choiceOf !== undefined,
+    shouldChoose: ({ proof }) => isChoiceOpen?.({ proof }) ?? false,
     check,
     save,
     onDone,
@@ -141,17 +145,19 @@ export const TokenConnect = <P extends ConnectProof>({
   const field = (
     <div className="flex min-w-0 flex-col gap-tight">
       {fieldsOf?.({ isLocked }) ?? null}
-      <ConnectSecretField
-        {...(fieldId === undefined ? {} : { fieldId })}
-        label={words.noun}
-        value={secret}
-        isChecking={isLocked}
-        isInvalid={phase.kind === 'foreign' || phase.kind === 'refused'}
-        canPaste={phase.kind === 'paste' || phase.kind === 'foreign'}
-        shouldFocus={FIELD_FOCUS.has(phase.kind) && hasFields}
-        onType={(value) => connect.type({ value })}
-        onPaste={(value) => connect.paste({ value })}
-      />
+      {connect.savedId === null ? (
+        <ConnectSecretField
+          {...(fieldId === undefined ? {} : { fieldId })}
+          label={words.noun}
+          value={secret}
+          isChecking={isLocked}
+          isInvalid={phase.kind === 'foreign' || phase.kind === 'refused'}
+          canPaste={phase.kind === 'paste' || phase.kind === 'foreign'}
+          shouldFocus={FIELD_FOCUS.has(phase.kind) && hasFields}
+          onType={(value) => connect.type({ value })}
+          onPaste={(value) => connect.paste({ value })}
+        />
+      ) : null}
     </div>
   );
 
@@ -175,6 +181,7 @@ export const TokenConnect = <P extends ConnectProof>({
           phase,
           words,
           rights,
+          canCopyRights,
           endedTitle,
           more,
           address,
@@ -197,6 +204,7 @@ export const TokenConnect = <P extends ConnectProof>({
           phase,
           words,
           field,
+          isSaved: connect.savedId !== null,
           onOpen: openPage,
           onRetry: connect.retry,
         }),

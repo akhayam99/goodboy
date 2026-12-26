@@ -7,6 +7,8 @@ use crate::integrations::failure::{self, HostFailure, HostFailureKind};
 use crate::integrations::http::{self, TransportFailure};
 use crate::secrets;
 
+pub(crate) mod key_proof;
+
 const PROVIDER: &str = "linear";
 
 integration_credentials::token_cache!(LinearTokenCache);

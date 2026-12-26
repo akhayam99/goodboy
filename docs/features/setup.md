@@ -131,9 +131,7 @@ Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from **Account
 
 Goodboy asks each tool whether your key still works. A key that ended or was removed reads **Key refused** in red, and its page takes a new one. With no network the last answer stays. **Renew** takes a new key and says what went wrong: the key, a missing right or no answer.
 
-GitLab connects in three steps: a page with the name and the right filled in, a paste, and the proof with your name and your open issues. It asks to read first. **Let it open merge requests too** asks for both.
-
-The other forms name what the token needs. Bitbucket needs an API token with scopes. GitHub needs no token: you give a short code to github.com and come back signed in. A Mac without the GitHub CLI installs it in the same place.
+Every tool connects in three steps: the page where the key is made, a paste, and the proof with your name and what the key can do. An account this Mac already has comes first, in one button. The page asks to read. Another button asks to write too. GitHub needs no token: you give a short code to github.com and come back signed in. A Mac without the GitHub CLI installs it in the same place.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">

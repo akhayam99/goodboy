@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { appScrollIntoView } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey';
+import { ConnectTool } from '../../../connect/ConnectTool';
 import { hasKeyProblemOf } from '../../model/hasKeyProblemOf';
 import type { ToolState } from '../../model/toolStateOf';
 import { ToolUsesSection } from '../ToolUsesSection';
 import { AccountSection } from './AccountSection';
 import { CHANNELS_SECTION_ID } from './channelsSectionId';
 import { KeyProblemNotice } from './KeyProblemNotice';
-import { RenewAccount } from './RenewAccount';
 import { ToolOwnSections } from './ToolOwnSections';
 
 type Props = {
@@ -27,15 +27,16 @@ export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState
   const [isRenewing, setIsRenewing] = useState(false);
   const hasKeyProblem = hasKeyProblemOf({ toolState });
   const renew = () => setIsRenewing(true);
+  const stopRenewing = () => setIsRenewing(false);
 
   return (
     <>
       {isRenewing ? (
-        <RenewAccount
+        <ConnectTool
           workspaceId={workspaceId}
-          binding={binding}
-          label={label}
-          onDone={() => setIsRenewing(false)}
+          tool={binding.provider}
+          onDone={stopRenewing}
+          onClose={stopRenewing}
         />
       ) : null}
       {hasKeyProblem && !isRenewing ? (

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { IntegrationGlyph } from '../../../shared/components/IntegrationGlyph';
+import { useHeldConnect } from '../../../shared/hooks/useHeldConnect';
 import { useAppStore } from '../../../store';
 import { GithubConnect } from '../../connect/tools/GithubConnect';
 import { GithubTokenConnect } from '../../connect/tools/GithubTokenConnect';
@@ -20,15 +21,11 @@ export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = fal
   const globalStatus = useAppStore((state) => state.githubStatus);
   const clearGithubToken = useAppStore((state) => state.clearGithubToken);
   const isConnected = isGithubConnected({ statuses: [status, globalStatus] });
-  const [isConnecting, setIsConnecting] = useState(!isConnected);
+  const { isConnecting, release } = useHeldConnect({ isConnected });
   const [isOther, setIsOther] = useState(false);
 
-  if (!isConnected && !isConnecting) {
-    setIsConnecting(true);
-  }
-
   const done = () => {
-    setIsConnecting(false);
+    release();
     setIsOther(false);
     onConnected?.();
   };

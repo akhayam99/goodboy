@@ -11,6 +11,10 @@ const TYPING_DELAY_MS = 500;
 const DONE_REST_MS = 1500;
 const SECOND_MS = 1000;
 
+type ProofParams<P extends ConnectProof> = {
+  readonly proof: P;
+};
+
 type CheckParams = {
   readonly key: ConnectKey;
 };
@@ -25,7 +29,7 @@ type Params<P extends ConnectProof> = {
   readonly fieldsKey: string;
   readonly hasFields: boolean;
   readonly previousAccount: string | null;
-  readonly shouldChoose: boolean;
+  readonly shouldChoose: (params: ProofParams<P>) => boolean;
   readonly check: (params: CheckParams) => Promise<P>;
   readonly save: (params: SaveParams<P>) => Promise<void>;
   readonly onDone: () => void;
@@ -40,10 +44,6 @@ type SettleParams<P extends ConnectProof> = {
   readonly proof: P;
   readonly isKept: boolean;
   readonly isOtherFine: boolean;
-};
-
-type ProofParams<P extends ConnectProof> = {
-  readonly proof: P;
 };
 
 type EnterParams = {
@@ -130,7 +130,7 @@ export const useTokenConnect = <P extends ConnectProof>({
         setPhase({ kind: 'otherAccount', proof });
         return;
       }
-      if (shouldChoose) {
+      if (shouldChoose({ proof })) {
         setPhase({ kind: 'choosing', proof });
         return;
       }
@@ -144,7 +144,9 @@ export const useTokenConnect = <P extends ConnectProof>({
       attempt.current += 1;
       const mine = attempt.current;
       const shape = key.kind === 'typed' ? tokenShapeOf({ secret: key.secret }) : null;
-      if (shape !== null && shape.owner !== live.current.owner) {
+      const isWrong =
+        shape !== null && (shape.owner !== live.current.owner || shape.refusal !== undefined);
+      if (shape !== null && isWrong) {
         usedKey.current = null;
         setPhase({ kind: 'foreign', shape });
         return;

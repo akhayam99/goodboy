@@ -43,7 +43,12 @@ const gitlabOf = ({ workspaceId }: KeyParams): IntegrationBinding => ({
   workspaceId,
   projectId: null,
   provider: 'gitlab',
-  config: { userName: 'Platform Lead', userId: '7', host: `https://${workspaceId}.test` },
+  config: {
+    userName: 'Platform Lead',
+    userId: '7',
+    username: 'platform-lead',
+    host: `https://${workspaceId}.test`,
+  },
   credentialId: keyOf({ workspaceId }),
   createdAt: AT,
   updatedAt: AT,

@@ -25,9 +25,7 @@ in ⌘K. It is the one home of providers and integrations.
 - The tile word and the word in a provider page's head both come from
   `connectionStateOf`, which takes a tool's word from `toolStateOf`, the same
   word the tool page's head shows.
-- A tool connects through [the connect frame](connect-frame.md). The tools that
-  don't use it yet keep `ConnectForm`, which says in its footer that the key is
-  kept in the keychain.
+- A tool connects through [the connect frame](connect-frame.md).
 - Only workspace bindings count as connected tools, on the index, the door and
   the tool page alike (`workspaceBindingsOf`).
 - GitHub signs in through its own tool ([the connect frame](connect-frame.md#github-signs-in-by-itself)). It has no key: whether it is connected comes from `isGithubConnected`
@@ -48,7 +46,6 @@ in ⌘K. It is the one home of providers and integrations.
 - Nothing else blames the key. No network, a timeout, a rate limit or an error
   of the host keeps the last answer. A key no host has answered for reads Not
   checked, never Connected.
-- Replace key names the reason of a failure through `keyFailureLineOf`.
 - The index checks every key of the workspace at most once a minute unless its
   refresh forces it (`checkTools`).
 - A failed check keeps the last answer and shows the error on the refresh
@@ -71,13 +68,14 @@ its count and a link to Tasks. The counts are the open records Tasks last
 loaded (`toolUseCountsOf`, read through `selectToolUseCount`); nothing shows
 before Tasks loaded them. A tool whose key is missing reads Paused.
 
-A missing or bad key is renewed in place, with **Renew**. GitLab opens [the
-connect frame](connect-frame.md). The other tools ask for the new key
-(`replaceIntegrationKey`):
+A missing or bad key is renewed in place: **Renew** opens
+[the connect frame](connect-frame.md) at the top of the page. The new key takes the
+keychain slot of the binding and the binding is kept (`saveToolConnection`). A key
+check asked before the save is dropped. A key of somebody else gets its own slot,
+after the person picks it.
 
-1. The host checks the new key first.
-2. The keychain slot of the binding is rewritten, and the binding is kept.
-3. A key check asked while the new key was checked is dropped once it is saved.
+A GitLab or Bitbucket account saved before its username was stored fills it in with
+the next check (`refreshViewerIdentity`).
 
 ## Links into Connections
 

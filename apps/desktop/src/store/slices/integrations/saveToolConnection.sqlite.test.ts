@@ -144,6 +144,39 @@ describe('saveToolConnection', () => {
     expect(JSON.stringify(rows)).toContain('read_api');
   });
 
+  it('keeps the row of the database when this window did not know it', async () => {
+    await save();
+    useAppStore.setState({ workspaceIntegrations: {} });
+    stubStoryInvoke({
+      gitlab_connect: () => {
+        throw new Error('keychain locked');
+      },
+    });
+
+    await expect(save({ config: { ...CONFIG, scopes: ['api'] } })).rejects.toThrow(
+      'keychain locked',
+    );
+
+    const rows = await rowsOf({ sql: 'SELECT * FROM integration_bindings' });
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows)).toContain('read_api');
+  });
+
+  it('leaves the other tools of the workspace alone', async () => {
+    await save();
+    stubStoryInvoke({ linear_connect: null });
+    await save({
+      provider: 'linear',
+      config: { workspaceUrlKey: 'harborline', viewerUserId: 'u1', viewerName: 'Robin Hale' },
+    });
+
+    expect(
+      (useAppStore.getState().workspaceIntegrations[WORKSPACE_ID] ?? [])
+        .map(({ provider }) => provider)
+        .sort(),
+    ).toEqual(['gitlab', 'linear']);
+  });
+
   it('refuses to renew an account that was disconnected in the meantime', async () => {
     await expect(save({ key: { kind: 'renew', secret: 'stand-in-two' } })).rejects.toThrow(
       'disconnected in the meantime',
