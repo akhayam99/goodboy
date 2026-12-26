@@ -125,7 +125,12 @@ const buildErrorMessage = ({ payload, result }: BuildErrorMessageParams): string
     findErrorText({ value: result?.['error'] }) ??
     findErrorText({ value: result?.['error_message'] }) ??
     findErrorText({ value: result?.['message'] });
-  const detail = errorText ?? JSON.stringify(payload);
+  const detail =
+    errorText ??
+    JSON.stringify({
+      ...payload,
+      ...(result !== undefined && { result: { ...result, response: undefined } }),
+    });
   if (typeof status !== 'string' || status.length === 0) {
     return detail;
   }

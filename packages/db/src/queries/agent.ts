@@ -121,6 +121,12 @@ export const listProviderSessionIds = async ({
   return rows.map((row) => row.provider_session_id);
 };
 
+export const getAgentById = async (db: Database, id: AgentId): Promise<Agent | null> => {
+  const rows = await db.select<AgentRow>('SELECT * FROM agents WHERE id = ?', [id]);
+  const row = rows[0];
+  return row ? toAgent({ row }) : null;
+};
+
 type ListDeletedAgentIdsParams = {
   readonly db: Database;
   readonly agentIds: ReadonlyArray<AgentId>;
@@ -132,17 +138,12 @@ export const listDeletedAgentIds = async ({
 }: ListDeletedAgentIdsParams): Promise<ReadonlyArray<AgentId>> => {
   const placeholders = agentIds.map(() => '?').join(', ');
   const rows = await db.select<{ readonly id: AgentId }>(
-    `SELECT a.id FROM agents a JOIN sessions s ON s.id = a.session_id
-     WHERE a.id IN (${placeholders}) AND (a.deleted_at IS NOT NULL OR s.deleted_at IS NOT NULL)`,
+    `SELECT a.id FROM live_agents a JOIN sessions s ON s.id = a.session_id
+     WHERE a.id IN (${placeholders}) AND s.deleted_at IS NULL`,
     agentIds,
   );
-  return rows.map((row) => row.id);
-};
-
-export const getAgentById = async (db: Database, id: AgentId): Promise<Agent | null> => {
-  const rows = await db.select<AgentRow>('SELECT * FROM agents WHERE id = ?', [id]);
-  const row = rows[0];
-  return row ? toAgent({ row }) : null;
+  const live = new Set(rows.map((row) => row.id));
+  return agentIds.filter((id) => !live.has(id));
 };
 
 export const updateAgentDomains = async ({
