@@ -16,7 +16,7 @@ import {
   markResolveQueueItemDelivered,
 } from './resolve-queue-item';
 import { insertDiffComment, listDiffCommentsForSession, resolveDiffComment } from './diff-comment';
-import { undoResolveLanding } from './resolve-undo-landing';
+import { undoResolveFix } from './resolve-undo-landing';
 
 const sessionId = brandId<SessionId>({ value: 'session' });
 const thread: ResolveThread = {
@@ -132,7 +132,7 @@ type UndoParams = {
 };
 
 const undo = ({ closed, expectedRevision }: UndoParams): Promise<boolean> =>
-  undoResolveLanding({
+  undoResolveFix({
     db,
     candidates: [
       {

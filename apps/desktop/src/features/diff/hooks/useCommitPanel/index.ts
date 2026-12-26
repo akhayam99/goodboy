@@ -50,7 +50,6 @@ export type CommitPanelState = {
   readonly toggle: (params: PathParams) => void;
   readonly toggleAll: (params: AllParams) => void;
   readonly commit: () => void;
-  readonly readAgain: () => void;
 };
 
 type NoteParams = {
@@ -59,9 +58,9 @@ type NoteParams = {
   readonly isNew: boolean;
 };
 
-const CHANGED_NOTE = 'Something changed these files. The list is new. Nothing was committed.';
+const CHANGED_NOTE = 'Nothing was committed: a file changed meanwhile.';
 
-const noteOf = ({ file, base, isNew }: NoteParams): string | null => {
+const fileNoteOf = ({ file, base, isNew }: NoteParams): string | null => {
   if (base !== null) {
     return `back to the version of ${base}`;
   }
@@ -79,13 +78,11 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
   const restored = useAppStore((s) => s.mountRestoredFiles[mountId] ?? EMPTY_ARRAY);
   const writer = useAppStore((s) => folderWriterOf({ state: s, sessionId, mountId }));
   const [list, setList] = useState<UncommittedFiles | null>(null);
-  const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
-  const [late, setLate] = useState<ReadonlySet<string>>(new Set());
-  const [typed, setTyped] = useState<string | null>(null);
+  const draft = useAppStore((s) => s.commitDraft);
+  const amendCommitDraft = useAppStore((s) => s.amendCommitDraft);
   const [isCommitting, setIsCommitting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const listRef = useRef<UncommittedFiles | null>(null);
   const latestRead = useRef(0);
 
   const read = useCallback(async (): Promise<void> => {
@@ -96,23 +93,23 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
       if (own !== latestRead.current) {
         return;
       }
-      const before = listRef.current;
-      if (before !== null) {
-        const known = new Set(before.files.map((file) => file.path));
-        const arrived = next.files.map((file) => file.path).filter((path) => !known.has(path));
-        if (arrived.length > 0) {
-          setUnticked((paths) => new Set([...paths, ...arrived]));
-          setLate((paths) => new Set([...paths, ...arrived]));
-        }
-      }
-      listRef.current = next;
+      const paths = next.files.map((file) => file.path);
+      const { knownPaths, unticked, late } = useAppStore.getState().commitDraft;
+      const arrived = knownPaths === null ? [] : paths.filter((path) => !knownPaths.includes(path));
+      amendCommitDraft({
+        knownPaths: [...new Set([...(knownPaths ?? []), ...paths])],
+        ...(arrived.length > 0 && {
+          unticked: [...unticked, ...arrived],
+          late: [...late, ...arrived],
+        }),
+      });
       setList(next);
     } catch (error: unknown) {
       if (own === latestRead.current) {
         setProblem(formatError(error));
       }
     }
-  }, [worktreePath]);
+  }, [amendCommitDraft, worktreePath]);
 
   useEffect(() => {
     void read();
@@ -120,8 +117,9 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
   }, [read, worktreePath]);
 
   const files = list?.files ?? EMPTY_ARRAY;
+  const unticked = new Set(draft.unticked);
   const ticked = files.filter((file) => !unticked.has(file.path));
-  const message = typed ?? commitMessageOf({ files: ticked, restored });
+  const message = draft.message ?? commitMessageOf({ files: ticked, restored });
   const canCommit =
     list !== null &&
     list.branch !== null &&
@@ -162,10 +160,10 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
     rows: files.map((file) => ({
       path: file.path,
       isTicked: !unticked.has(file.path),
-      note: noteOf({
+      note: fileNoteOf({
         file,
         base: restoredFromOf({ file, restored }),
-        isNew: late.has(file.path),
+        isNew: draft.late.includes(file.path),
       }),
     })),
     tickedCount: ticked.length,
@@ -176,19 +174,15 @@ export const useCommitPanel = ({ sessionId, mountId, worktreePath }: Params): Co
     canCommit,
     problem,
     refusal,
-    setMessage: ({ text }) => setTyped(text),
+    setMessage: ({ text }) => amendCommitDraft({ message: text }),
     toggle: ({ path }) =>
-      setUnticked((paths) =>
-        paths.has(path)
-          ? new Set([...paths].filter((entry) => entry !== path))
-          : new Set([...paths, path]),
-      ),
+      amendCommitDraft({
+        unticked: unticked.has(path)
+          ? draft.unticked.filter((entry) => entry !== path)
+          : [...draft.unticked, path],
+      }),
     toggleAll: ({ isTicked }) =>
-      setUnticked(isTicked ? new Set() : new Set(files.map((file) => file.path))),
+      amendCommitDraft({ unticked: isTicked ? [] : files.map((file) => file.path) }),
     commit,
-    readAgain: () => {
-      setProblem(null);
-      void read();
-    },
   };
 };

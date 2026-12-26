@@ -3,7 +3,6 @@ import { createBootstrapSlice, bootstrapInitialState } from './slices/bootstrap'
 import { createFolderPurposeSlice, folderPurposeInitialState } from './slices/folder-purpose';
 import { createResolveSlice, resolveInitialState } from './slices/resolve';
 import { createReviewNavigationSlice } from './slices/review-navigation';
-import { createFolderWritesSlice, folderWritesInitialState } from './slices/folder-writes';
 import { createReviewBulkSlice, reviewBulkInitialState } from './slices/review-bulk';
 import { createReviewLaunchSlice, reviewLaunchInitialState } from './slices/review-launch';
 import { createCommentRunStartSlice } from './slices/comment-run-start';
@@ -235,7 +234,6 @@ export type AppStore = AppState &
   ReturnType<typeof createResolveSlice> &
   ReturnType<typeof createReviewNavigationSlice> &
   ReturnType<typeof createReviewBulkSlice> &
-  ReturnType<typeof createFolderWritesSlice> &
   ReturnType<typeof createReviewLaunchSlice> &
   ReturnType<typeof createCommentRunStartSlice> &
   ReturnType<typeof createOutputHandoffsSlice> &
@@ -445,7 +443,6 @@ const initialState: AppState = {
   ...resolveInitialState,
   ...reviewNavigationInitialState,
   ...reviewBulkInitialState,
-  ...folderWritesInitialState,
   ...reviewLaunchInitialState,
   ...commentRunStartInitialState,
   ...outputHandoffsInitialState,
@@ -540,7 +537,6 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createResolveSlice({ set, get }),
   ...createReviewNavigationSlice({ set, get }),
   ...createReviewBulkSlice({ set, get }),
-  ...createFolderWritesSlice({ set, get }),
   ...createReviewLaunchSlice({ set, get }),
   ...createCommentRunStartSlice({ set, get }),
   ...createOutputHandoffsSlice({ set, get }),

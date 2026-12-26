@@ -1,6 +1,7 @@
 import type { MountId, SessionId } from '@goodboy/types';
 import type { UncommittedFile } from '../../../features/worktree/uncommittedFiles';
-import type { FolderWritesState } from './state';
+
+import type { CommitDraft } from './state';
 
 export type FolderTarget = {
   readonly sessionId: SessionId;
@@ -35,9 +36,10 @@ export type FixCommitParams = Pick<FolderTarget, 'sessionId' | 'mountId'> & {
   readonly output: string;
 };
 
-export type FolderWritesSlice = FolderWritesState & {
+export type FolderWritesSlice = {
   openCommitPanel(params: PanelParams): void;
   closeCommitPanel(): void;
+  amendCommitDraft(params: Partial<CommitDraft>): void;
   commitMountFiles(params: CommitMountFilesParams): Promise<CommitMountResult>;
   fixCommitWithAgent(params: FixCommitParams): Promise<void>;
   restoreMountFile(params: RestoreMountFileParams): Promise<boolean>;

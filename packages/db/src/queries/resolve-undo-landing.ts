@@ -85,7 +85,7 @@ const candidateStatementsOf = ({
   ...threads.flatMap((thread) => threadStatementsOf({ ...thread, candidateId, now })),
 ];
 
-export const undoResolveLanding = async ({ db, candidates }: Params): Promise<boolean> => {
+export const undoResolveFix = async ({ db, candidates }: Params): Promise<boolean> => {
   const now = Date.now();
   const outcome = await db.transaction({
     statements: candidates.flatMap((candidate) => candidateStatementsOf({ ...candidate, now })),

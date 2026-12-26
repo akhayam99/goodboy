@@ -248,11 +248,13 @@ describe('useReviewState', () => {
       notes: 1,
       host: 1,
       hostLabel: 'GitHub',
+      tone: null,
     });
     expect(result.current.kindsOf('src/ledger/export/page.tsx')).toEqual({
       notes: 0,
       host: 0,
       hostLabel: null,
+      tone: null,
     });
   });
 

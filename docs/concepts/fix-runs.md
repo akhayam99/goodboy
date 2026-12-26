@@ -29,9 +29,11 @@ follows a moved branch only while the working copy is on the same branch and
 that branch still holds the head the fix was made on. A comment is marked fixed
 with a commit only after that commit is reachable from the local branch head;
 it is on the remote after you push, so push first and post the reply after. A
-run that carries a note lands in your working tree instead, uncommitted: every
-thread of that run reads **Applied to your working tree, not committed yet**,
-names no commit and posts no reply until you commit. Before the apply, a ready
+run that carries a note starts from your files as they are. With nothing open in the
+folder it lands as commits, each with the subject and the author of the fix. With
+something open it lands in your files, uncommitted: every thread of that run reads
+**Applied to your working tree, not committed yet**, names no commit and posts no
+reply until you commit. Before the apply, a ready
 fix still reads Fixed in with the sha of the fix you are reviewing, which opens
 in Changes. If the fix no longer applies, the pick is aborted and the branch
 stays as it was. The thread stays open, the fix stays ready, and the row says in
@@ -133,6 +135,12 @@ answers` calls `answerQuestions` once for the launch, on the same agent.
   accept. It registers one undo operation, so `N accepted · Undo` and Cmd+Z
   (`app.undo`) revert the whole batch while the comments are approved and not
   pushed.
+- **Undo of one applied fix** (`undoAppliedFix`) takes the lines back in git first, then
+  makes the fix ready again and its comment open in one transaction
+  (`undoResolveFix`). Fixes that landed together go back together
+  (`landingRecord`). It refuses, with the reason, once you changed those lines, committed
+  them or pushed them. A comment fix picked onto the branch has no such undo: its Undo
+  reopens the comment and leaves the commit.
 
 Push stays the only push.
 

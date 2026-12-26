@@ -377,6 +377,7 @@ changes-300-files-dark
 changes-300-files-mixed
 changes-commit-refused
 changes-files-all
+changes-folder-writes
 changes-not-committed
 chat-empty-stage
 chat-first-run

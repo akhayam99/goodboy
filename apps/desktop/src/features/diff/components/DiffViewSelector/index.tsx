@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   AnchoredPopover,
   Button,
   cn,
+  EmptyLine,
   ICON_SIZE,
   PopoverPin,
   SearchField,
@@ -15,7 +16,9 @@ import { NAMES } from '../../../../shared/utils/names';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import type { ExploreGroup } from '../../FilesMode/exploreGroupsOf';
 import { baseWordOf } from './baseWordOf';
+import { CompareLists } from './CompareLists';
 import { compareEntriesOf } from './compareEntriesOf';
+import { compareListsOf } from './compareListsOf';
 
 type Props = {
   readonly view: DiffView;
@@ -62,28 +65,23 @@ export const DiffViewSelector = ({
     width: 'w-80 max-w-[calc(100vw-2rem)]',
   });
   const hasSearch = commits.length >= SEARCH_FROM_COMMITS;
-  const entries = useMemo(
-    () =>
-      compareEntriesOf({
-        view,
-        commits,
-        query,
-        baseBranch,
-        status,
-        fileCount,
-        branches,
-        now,
-        onView: onChange,
-        onCopyPatch,
-      }),
-    [baseBranch, branches, commits, fileCount, now, onChange, onCopyPatch, query, status, view],
-  );
+  const isSearching = query.trim() !== '';
+  const entries = compareEntriesOf({
+    view,
+    baseBranch,
+    status,
+    fileCount,
+    onView: onChange,
+    onCopyPatch,
+  });
+  const lists = compareListsOf({ view, commits, query, branches, now, onView: onChange });
   const toList = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key !== 'ArrowDown' && event.key !== 'Enter') {
       return;
     }
     event.preventDefault();
-    const first = bodyRef.current?.querySelector<HTMLElement>('[role^="menuitem"]') ?? null;
+    const first =
+      bodyRef.current?.querySelector<HTMLElement>('[data-compare-lists] button') ?? null;
     if (event.key === 'Enter') {
       first?.click();
       return;
@@ -129,12 +127,19 @@ export const DiffViewSelector = ({
         </PopoverPin>
       ) : null}
       <div ref={bodyRef} className="flex flex-col">
-        <AppMenuList
-          label={MENU_LABEL}
-          entries={entries}
-          onClose={dropdown.close}
-          isAutoFocus={!hasSearch}
-        />
+        {isSearching ? null : (
+          <AppMenuList
+            label={MENU_LABEL}
+            entries={entries}
+            onClose={dropdown.close}
+            isAutoFocus={!hasSearch}
+          />
+        )}
+        {lists.length === 0 && isSearching ? (
+          <EmptyLine className="px-3">No commit matches</EmptyLine>
+        ) : (
+          <CompareLists lists={lists} onClose={dropdown.close} />
+        )}
       </div>
     </AnchoredPopover>
   );

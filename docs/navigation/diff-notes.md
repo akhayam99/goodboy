@@ -51,18 +51,18 @@ Rows are a CSS grid with `role="grid"`, never a table.
 A comment is one block on its line: who, when, the text, then what happens with it.
 There is no kind chip, no colour bar and no `Open` word (`CommentThread`).
 
-| State                | Under the text                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------- |
-| Open                 | `Fix`, `Edit`, `Delete`                                                                            |
-| Waits for its turn   | `Goes next, after the fix that runs now`, `Take back`                                              |
-| Waits for a decision | `Goes next, after you decide on the fix before it`, `Show that fix`, `Take back`                   |
-| At work              | the role, what it does now, the time, `Stop`; a press opens the transcript (`ThreadWorkLine`)      |
-| Question             | the question with its choices or a field                                                           |
-| Answered             | the answer, `Reply`, `Close comment`                                                               |
-| Fix ready            | the answer, the changed lines only (`ChangedLines`), `Apply`, `Reply`, `Discard`                   |
-| Not applied          | the reason, the same lines, `Apply again`, `Reply`, `Discard`                                      |
-| Failed               | the reason, `Retry`, `Reply`, `Open transcript`                                                    |
-| Applied or closed    | one line with the first words of the comment; a press opens it when it has a result (`ThreadFold`) |
+| State                | Under the text                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open                 | `Fix`, `Edit`, `Delete`                                                                                                                         |
+| Waits for its turn   | `Goes next, after the fix that runs now`, `Take back`                                                                                           |
+| Waits for a decision | `Goes next, after you decide on the fix before it`, `Show that fix`, `Take back`                                                                |
+| At work              | the role, what it does now, the time, `Stop`; a press opens the transcript (`ThreadWorkLine`)                                                   |
+| Question             | the question with its choices or a field                                                                                                        |
+| Answered             | the answer, `Reply`, `Close comment`                                                                                                            |
+| Fix ready            | the answer, the changed lines only (`ChangedLines`), `Apply`, `Reply`, `Discard`                                                                |
+| Not applied          | the reason, the same lines, `Apply again`, `Reply`, `Discard`                                                                                   |
+| Failed               | the reason, `Retry`, `Reply`, `Open transcript`                                                                                                 |
+| Applied or closed    | one line with the first words of the comment and, while the fix can be taken back, `Undo` (`ThreadFold`); a press opens it when it has a result |
 
 - `ChangedLines` shows the first 12 changed lines of the commented file, then `Show
 all N lines`. Another file of the same fix is one row that opens in the side panel.
@@ -70,7 +70,10 @@ all N lines`. Another file of the same fix is one row that opens in the side pan
   reason (`fix`, `answer`, `question`, `failed`). Its file stays open even when it is
   marked viewed, `Next` goes to it first, and a screen reader hears it once
   (`useAnnounceWaiting`).
-- On a focused comment A applies, F fixes or retries and R replies (`useThreadKeys`
+- An applied fix whose lines are not in a commit yet reads `Applied, not committed`. Undo
+  goes away once the fix is committed with other work or pushed (`useFixLandings`), and a
+  refusal says why on the line.
+- On a focused comment A applies, F fixes or retries, R replies and U undoes (`useThreadKeys`
   presses the button on screen, so a key never does what no button offers).
 - `Edit` rewrites the text through `updateDiffCommentBody`. `Delete` acts at once and
   offers Undo, which posts the same comment again.

@@ -178,7 +178,7 @@ pub(super) fn restore_file(args: &RestoreFileArgs) -> Result<FileRestoreOutcome,
     let root = root_of(&args.worktree_path)?;
     let rel = confined_path(&root, &args.path)?;
     let (_, base) = resolve_base(&root, normalized_base(args.base_branch.as_deref()))
-        .ok_or_else(|| refused("cannot resolve base branch merge-base"))?;
+        .ok_or_else(|| refused("no merge base with the base branch"))?;
     let after = version_at(&root, &base, &rel)?;
     replace(&root, &rel, version_on_disk(&root, &rel)?, after)
 }

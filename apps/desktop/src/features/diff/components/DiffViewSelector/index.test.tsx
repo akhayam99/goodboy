@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { BranchCommit, WorktreeStatus } from '@goodboy/types';
 import { DiffViewSelector } from './index';
 
@@ -55,10 +55,12 @@ const openMenu = (): void => {
   fireEvent.click(screen.getByRole('button', { expanded: false }));
 };
 
-const rows = (): ReadonlyArray<string | null> =>
-  screen
-    .getAllByRole('menuitemradio')
-    .map((row) => row.getAttribute('data-menu-label') ?? row.textContent);
+type ListParams = {
+  readonly name: string;
+};
+
+const rowsOf = ({ name }: ListParams): ReadonlyArray<HTMLElement> =>
+  within(screen.getByRole('group', { name })).getAllByRole('button');
 
 describe('what the changes are compared with', () => {
   it.each([
@@ -85,7 +87,7 @@ describe('what the changes are compared with', () => {
     expect(screen.getByRole('menuitemradio', { name: /^Not committed/ }).textContent).toContain(
       '2 files',
     );
-    screen.getByRole('menuitemradio', { name: /change number 2/ });
+    expect(rowsOf({ name: 'One commit' })).toHaveLength(2);
     expect(screen.queryByText(/staged/i)).toBeNull();
     expect(screen.queryByRole('searchbox')).toBeNull();
   });
@@ -93,12 +95,29 @@ describe('what the changes are compared with', () => {
   it.each([
     [/^Everything/, { kind: 'branch' }],
     [/^Not committed/, { kind: 'working', scope: 'all' }],
-    [/change number 1/, { kind: 'commit', sha: '1bc123456789' }],
   ] as const)('picks %s', (name, view) => {
     const { onChange } = draw({ view: { kind: 'commit', sha: 'other' } });
     openMenu();
     fireEvent.click(screen.getByRole('menuitemradio', { name }));
     expect(onChange).toHaveBeenCalledWith(view);
+  });
+
+  it('picks one commit and marks the one it shows', () => {
+    const { onChange } = draw({ view: { kind: 'commit', sha: '2bc123456789' } });
+    openMenu();
+
+    screen.getByRole('button', { name: /change number 2/, pressed: true });
+    fireEvent.click(screen.getByRole('button', { name: /change number 1/ }));
+    expect(onChange).toHaveBeenCalledWith({ kind: 'commit', sha: '1bc123456789' });
+  });
+
+  it('moves through the commits with the arrows', () => {
+    draw();
+    openMenu();
+    const [first, second] = rowsOf({ name: 'One commit' });
+    first?.focus();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(second);
   });
 
   it('searches the commits from ten up, and gives the arrows to the list', () => {
@@ -109,7 +128,8 @@ describe('what the changes are compared with', () => {
     const field = screen.getByRole('searchbox');
 
     fireEvent.change(field, { target: { value: 'number 7' } });
-    expect(rows()).toEqual(['change number 7']);
+    expect(rowsOf({ name: 'One commit' })).toHaveLength(1);
+    expect(screen.queryByRole('menuitemradio')).toBeNull();
     fireEvent.keyDown(field, { key: 'ArrowDown' });
     expect(document.activeElement?.textContent).toContain('change number 7');
     fireEvent.change(field, { target: { value: 'nothing like it' } });
@@ -119,7 +139,7 @@ describe('what the changes are compared with', () => {
     expect(onChange).toHaveBeenCalledWith({ kind: 'commit', sha: '3bc123456789' });
   });
 
-  it('puts the branches of the session first, by repository', () => {
+  it('lists the branches of the session before the commits, by repository', () => {
     const onSelect = vi.fn();
     draw({
       branches: [
@@ -132,9 +152,10 @@ describe('what the changes are compared with', () => {
     });
     openMenu();
 
-    expect(rows()[0]).toBe('hl/round-cents');
-    screen.getByRole('group', { name: 'Branch in ledger-core' });
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'hl/round-cents' }));
+    expect(screen.getAllByRole('group').map((list) => list.getAttribute('aria-label'))).toEqual(
+      expect.arrayContaining(['Branch in ledger-core', 'One commit']),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'hl/round-cents' }));
     expect(onSelect).toHaveBeenCalled();
   });
 

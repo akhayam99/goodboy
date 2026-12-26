@@ -17,7 +17,7 @@ export const UndoFixButton = ({ thread, comments }: Props) => {
         </Button>
       )}
       {error === null ? null : (
-        <p role="alert" className="w-full text-meta text-danger">
+        <p role="alert" className="w-full text-meta text-foreground">
           {error}
         </p>
       )}

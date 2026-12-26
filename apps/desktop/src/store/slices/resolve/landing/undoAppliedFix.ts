@@ -6,7 +6,7 @@ import {
   listResolveQueueItems,
   listResolveThreads,
   listDiffCommentsForSession,
-  undoResolveLanding,
+  undoResolveFix,
 } from '@goodboy/db';
 import type { ResolveCandidate, ResolveThread } from '@goodboy/types';
 import { noteIdOfThread } from '../../../../features/resolve/notes/noteThread';
@@ -112,7 +112,7 @@ export const undoAppliedFix = async ({ set, get, sessionId, threadId }: Params):
     throw new Error(REFUSED[write.outcome.kind]);
   }
   const now = Date.now();
-  const isReopened = await undoResolveLanding({
+  const isReopened = await undoResolveFix({
     db,
     candidates: together.map(({ candidate, record, itemIds }) => ({
       candidateId: candidate.id,

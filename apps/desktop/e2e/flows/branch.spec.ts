@@ -91,3 +91,72 @@ test('merge a pull request that is ready, and be asked first', async ({ page }) 
   const confirm = page.getByRole('dialog', { name: /merge #318/i });
   await expect(confirm.getByRole('button', { name: /merge/i })).toBeEnabled();
 });
+
+test('restore a file, commit it from the page and take the commit back', async ({ page }) => {
+  await openScene({ page, scene: 'changes-folder-writes' });
+  const lock = page.getByRole('region', { name: 'pnpm-lock.yaml' });
+  await page.getByRole('treeitem', { name: /Generated/ }).click();
+  await page.getByRole('treeitem', { name: /pnpm-lock/ }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Restore from main' }).click();
+
+  await expect(page.getByText('pnpm-lock.yaml is back to main')).toBeVisible();
+  await expect(lock).toHaveCount(0);
+  await page.getByRole('button', { name: 'Commit 1 file' }).click();
+
+  const panel = page.getByRole('region', { name: 'Commit' });
+  await expect(panel.getByRole('checkbox', { name: /pnpm-lock.yaml/ })).toBeChecked();
+  await expect(panel.getByRole('textbox', { name: 'Commit message' })).toHaveValue(
+    'Restore pnpm-lock.yaml from main',
+  );
+  await panel.getByRole('button', { name: 'Commit', exact: true }).click();
+
+  await expect(page.getByText('Committed 1 file')).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Commit 1 file' })).toHaveCount(0);
+  await page
+    .getByRole('status')
+    .filter({ hasText: 'Committed 1 file' })
+    .getByRole('button', { name: 'Undo' })
+    .click();
+  await expect(page.getByRole('button', { name: 'Commit 1 file' })).toBeVisible();
+});
+
+test('restore a file and bring its text back with Undo', async ({ page }) => {
+  await openScene({ page, scene: 'changes-folder-writes' });
+  const lock = page.getByRole('region', { name: 'pnpm-lock.yaml' });
+  await page.getByRole('treeitem', { name: /Generated/ }).click();
+  await page.getByRole('treeitem', { name: /pnpm-lock/ }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Restore from main' }).click();
+  await expect(lock).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(lock).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Commit 1 file' })).toHaveCount(0);
+});
+
+test('keep the message and see why when a hook refuses the commit', async ({ page }) => {
+  await openScene({ page, scene: 'changes-commit-refused' });
+  const panel = page.getByRole('region', { name: 'Commit' });
+  await page.getByRole('button', { name: 'Next', exact: true }).waitFor();
+  await panel.getByRole('textbox', { name: 'Commit message' }).fill('Put the lock file back');
+  await page.keyboard.press('ControlOrMeta+Enter');
+
+  await expect(panel.getByRole('alert')).toContainText('Nothing was committed');
+  await expect(panel.getByRole('textbox', { name: 'Commit message' })).toHaveValue(
+    'Put the lock file back',
+  );
+  await expect(panel.getByRole('button', { name: 'Fix with an agent' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+});
+
+test('take an applied fix back from its line', async ({ page }) => {
+  await openScene({ page, scene: 'diff-comment-applied' });
+  const line = page.getByRole('article', { name: /^Comment from You, applied/ });
+  await line.scrollIntoViewIfNeeded();
+  await expect(line).toContainText('Applied, not committed');
+  await line.getByRole('button', { name: 'Undo' }).click();
+
+  const comment = page.getByRole('article', { name: 'Comment from You', exact: true });
+  await expect(comment.getByRole('button', { name: 'Apply' })).toBeVisible();
+});

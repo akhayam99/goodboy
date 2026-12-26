@@ -1379,40 +1379,6 @@ const GIT_STATES: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyArray<st
     ],
   ],
   [
-    'diff file in the Diff lens',
-    {
-      kind: 'diffFile',
-      facts: {
-        path: 'src/importer.ts',
-        onOpenInEditor: noop,
-        onShowWhole: noop,
-        onComment: noop,
-        restore: { base: 'main', run: noop },
-      },
-    },
-    [
-      'diffFile.openInEditor',
-      'diffFile.showWhole',
-      'diffFile.comment',
-      'diffFile.restore',
-      'diffFile.copyPath',
-    ],
-  ],
-  [
-    'diff file in the drawer',
-    {
-      kind: 'diffFile',
-      facts: {
-        path: 'src/importer.ts',
-        onOpenInEditor: null,
-        onShowWhole: null,
-        onComment: null,
-        restore: null,
-      },
-    },
-    ['diffFile.copyPath'],
-  ],
-  [
     'worktree clean, idle',
     worktreeTarget({ isInUse: false, isKept: false, removeIntent: null }),
     [

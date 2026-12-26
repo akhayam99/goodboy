@@ -16,6 +16,7 @@ import { useFileFind } from '../../hooks/useFileFind';
 import { useFilesReading } from '../../hooks/useFilesReading';
 import { useIdentifierPeek } from '../../hooks/useIdentifierPeek';
 import { useNextStop } from '../../hooks/useNextStop';
+import { useRefreshLandings } from '../../hooks/useRefreshLandings';
 import { useResultJump } from '../../hooks/useResultJump';
 import { useReviewState } from '../../hooks/useReviewState';
 import type { SessionDiff } from '../../hooks/useSessionDiff';
@@ -64,6 +65,7 @@ export const ChangesPage = ({
   const baseBranch = useAppStore((s) =>
     selectMountBaseBranch({ state: s, sessionId, path: worktreePath }),
   );
+  useRefreshLandings({ sessionId, status: diff.status });
   useAnnounceWaiting({ threads: review.comments.threads });
   const isFramed = railSlot !== null;
   const { isCollapsed, setFolded, canDock } = useStudioRailFold({

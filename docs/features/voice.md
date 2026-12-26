@@ -240,7 +240,7 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 - Other starts always ask first: work on a tracker issue, the card of **Next step**, or a message to the workspace chat.
 - "Start a session for ACME-12" starts the Lead from that issue. You don't have to name a project: Goodboy picks the folders from the task, as a start from Tasks does. An issue that already has a session opens that session.
 - "Think more in this session" sets the effort, and Undo puts the old one back. "Mark all sessions as read" runs at once.
-- Goodboy never commits. "Commit these changes" asks the Lead of the session, after your yes.
+- A spoken word never commits. "Commit these changes" asks the Lead of the session, after your yes.
 - Voice never makes or switches a branch. "Switch to branch fix-retry" opens the session that works on it, or tells you to start a new session on the project.
 - Some changes cost too much when misheard, so voice never makes them: the permission mode of a session and a force push. A history rewrite goes to the agent as a message.
 - **Continue** on a session runs without asking, the same as the button: it resumes what you already started.

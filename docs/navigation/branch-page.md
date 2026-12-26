@@ -167,14 +167,17 @@ match wins:
 7. `Push fix` for a check fix not yet on origin;
 8. `Add it under yours` when origin holds a commit of somebody else (`diff.bringOriginIn`),
    with `Replace it` as the second button;
-9. `Push N commits`;
-10. `Publish N replies`;
-11. `Resolve N conflicts` when the host says the request conflicts
+9. `Commit N files` while files are not committed, which opens the panel over Changes
+   ([branch-changes.md](branch-changes.md#commit-and-restore)). Not while an agent writes
+   in the folder or a rebase is open (`uncommittedCountOf`);
+10. `Push N commits`;
+11. `Publish N replies`;
+12. `Resolve N conflicts` when the host says the request conflicts
     (`diff.resolveConflicts`);
-12. `Apply fix` once the Debugger proposed one;
-13. `Fix checks` while a check fails, but not while a pushed fix waits for its run
+13. `Apply fix` once the Debugger proposed one;
+14. `Fix checks` while a check fails, but not while a pushed fix waits for its run
     (`isAwaitingRun`);
-14. the pull request's own step.
+15. the pull request's own step. A branch without one commits before it opens it.
 
 Comments come before the push so the branch is pushed once; a conflict is rebased
 before the checks, since a host may not re-run a conflicting request.

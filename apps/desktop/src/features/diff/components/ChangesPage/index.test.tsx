@@ -306,14 +306,16 @@ describe('ChangesPage as two columns', () => {
     expect(screen.getByTestId('diff-view').contains(treeOf())).toBe(false);
   });
 
-  it('heads the rail with what it compares with and the totals', () => {
+  it('heads the rail with what it compares with, and the code with the size of the change', () => {
     const fact: FilesFact = { text: '2', diff: { additions: 6, deletions: 2 }, count: 2 };
     renderPage({ diff: diffOf(FILES), filesFact: fact });
 
     const railRow = railOf().querySelector('[data-grid-row="1"]');
     expect(railRow?.contains(screen.getByRole('button', { name: /^Against/ }))).toBe(true);
-    expect(railRow?.textContent).toContain('+6');
-    expect(railRow?.textContent).toContain('-2');
+    const size = document.querySelector<HTMLElement>('[data-change-size]');
+    expect(size?.textContent).toBe('2 files+6−2');
+    expect(size?.querySelector('.text-success')?.textContent).toBe('+6');
+    expect(size?.querySelector('.text-danger')?.textContent).toBe('−2');
   });
 
   it('counts once what is left, over the tree', () => {

@@ -73,9 +73,9 @@ export const commitMountFiles = async ({
         message: message.split('\n')[0] ?? message,
         undo: () => undoOf({ set, get, ...target, branch, sha: outcome.sha }),
       });
-      set((state) => ({
-        commitPanelMountId: state.commitPanelMountId === mountId ? null : state.commitPanelMountId,
-      }));
+      if (get().commitPanelMountId === mountId) {
+        get().closeCommitPanel();
+      }
       await refreshAfter({ set, get, ...target });
       return { kind: 'committed' };
     }

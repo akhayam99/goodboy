@@ -13,6 +13,7 @@ import { publishConversations } from './publication/publishConversations';
 import { retryCouldntFix } from './retryCouldntFix';
 import { retryPublication } from './publication/retryPublication';
 import { drainResolveWorktree } from './drainResolveWorktree';
+import { loadResolveCandidatesInto } from './loadResolveCandidatesInto';
 import { loadResolveSession } from './loadResolveSession';
 import { persistResolveTurn } from './persistResolveTurn';
 import { recordResolveAttempt } from './recordResolveAttempt';
@@ -219,6 +220,8 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
       });
       await rebuildTakenUpFix({ set, get, ...params }).catch(() => undefined);
     },
+    refreshFixLandings: ({ sessionId }: SessionParams) =>
+      loadResolveCandidatesInto({ set, sessionId }),
     undoAppliedFix: ({ sessionId, threadId }: ThreadParams) =>
       serialize({
         sessionId,

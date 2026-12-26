@@ -1032,7 +1032,7 @@ describe('Branch page tab and head facts', () => {
     });
     await settle();
 
-    expect(stripCount(/^Changes/)).toBe('2+2 -0');
+    expect(stripCount(/^Changes/)).toBe('2');
     expect(stripCount(/^Commits/)).toBe('3');
 
     const rail = document.querySelector<HTMLElement>(
@@ -1041,7 +1041,7 @@ describe('Branch page tab and head facts', () => {
     expect(rail).not.toBeNull();
     screen.getByRole('tab', { name: '2 left' });
     screen.getByRole('button', { name: /^Against/ });
-    expect(stripCount(/^Changes/)).toBe('2+2 -0');
+    expect(stripCount(/^Changes/)).toBe('2');
     expect(document.querySelector('[data-change-size]')?.textContent).toBe('2 files+2−0');
   });
 
@@ -1063,7 +1063,7 @@ describe('Branch page tab and head facts', () => {
     });
     await settle();
 
-    expect(stripCount(/^Changes/)).toBe('5+5 -0');
+    expect(stripCount(/^Changes/)).toBe('5');
     expect(
       document.querySelector<HTMLElement>('[data-changes-rail] aside[aria-label="Files"]'),
     ).not.toBeNull();
@@ -1105,7 +1105,10 @@ describe('Branch page tab and head facts', () => {
       fireEvent.click(
         screen.getByRole('button', { name: /^(Against|Not committed|Commit \w{7})/ }),
       );
-      fireEvent.click(screen.getByRole('menuitemradio', { name: label }));
+      const row =
+        screen.queryByRole('menuitemradio', { name: label }) ??
+        screen.getByRole('button', { name: label, pressed: false });
+      fireEvent.click(row);
       await settle();
     };
     await pick(/^Commit 1/);

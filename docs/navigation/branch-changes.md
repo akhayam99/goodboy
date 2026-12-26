@@ -24,8 +24,11 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
 - The rail, a page `StudioRailLayout` (`surface` `changes-files`), is portaled there
   only while the page is on screen (`HeadSlotsGate` gives a hidden layer no slot),
   with a border on its right.
-- Its first row (`RailHead`) sits on the session title line: Hide files, the compare
-  menu ([What it compares with](#what-it-compares-with)) and the totals `+N -N`.
+- Its first row sits on the session title line: Hide files and the compare menu
+  ([What it compares with](#what-it-compares-with)).
+- The size of the change, `6 files +53 −24`, is the first line over the code
+  (`ChangeSize`), and it follows the compare menu. On the other tabs of the branch the
+  Changes tab carries it.
 - Under it `Changed | N left | All files` (`ModeControl`) and the button Find a file
   (`/`). `N left` counts the files you did not view, once on the page, and a click
   keeps only those. The find field opens on that button, and by itself from 13
@@ -46,19 +49,20 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
   of single-child folders is one row (`src/ledger/export`). Folder ids start with
   `dir:`, so a folder and a file of the same path never share a key.
 - **A folder row**: a progress ring (empty, partial, or a check once every file is
-  viewed; tooltip `3 of 5 viewed`), the path and, only while collapsed, its file
-  count and `+N −N` in one muted tone.
+  viewed; tooltip `3 of 5 viewed`), the path and its `+N −N`, open or closed.
 - **A file row** (28 high, 8 per level with a 1px guide): the viewed toggle (a
   checkbox button, `Viewed: <name>`; an amber dot when the file changed after it was
   viewed; none on a merged or closed pull request), the name (a rename shows `from
 <old path>`, a deletion is struck through), a comment count chip whose tooltip
   names the kinds (`2 notes, 1 on GitHub`), `+N −N` only at a rail of 280 or more,
-  and the status letter.
-- `+N` and `−N` sit in two fixed right-aligned columns (`Delta`), and a closed folder
-  keeps the status slot empty, so counts line up.
-- **The status letter** is one mark (`FileStatusMark`) in the tree, All files (which
-  leaves M out) and the file header: one letter in a 12px slot, A in success, D in
-  danger, M and R muted, so amber stays for what needs you and blue for what runs.
+  and the status mark. The count is amber when a comment waits for you and blue while
+  an agent works on one (`commentToneOf`).
+- `+N` and `−N` sit in two fixed right-aligned columns (`Delta`), green and red on every
+  row, and a folder keeps the status slot empty, so counts line up.
+- **The status mark** (`FileStatusMark`) is one icon in a 12px slot, in the tree, All
+  files (which leaves out the pencil) and the file header: a green plus for a new file, a
+  red minus for a deleted one, a purple arrow for a renamed one, a gray pencil for a
+  changed one. Amber stays for what needs you and blue for what runs.
 - **A long name** keeps its first six characters and its last six with the
   extension chain (`Statem…ceCard.test.tsx`, `cutFileName`); a shorter one keeps its
   first three (`ind…dule.css`). A name is cut in the middle, never at its start; a
@@ -183,18 +187,38 @@ come back. A change shorter than about half a page keeps them.
 
 ### What it compares with
 
-`DiffViewSelector` in the rail head, one menu (`compareEntriesOf`):
+`DiffViewSelector` in the rail head opens a menu of three rows (`compareEntriesOf`) with
+the lists under it (`compareListsOf`):
 
-- With two branches or more in the session, the branches by repository come first. A
-  pick opens Changes of that branch.
 - `Everything against <base>` with its file count and `Not committed` with its own.
   The base is the mount's own, never a fixed `main`. Goodboy has no staging, so an old
   address with a staged or unstaged scope reads `Not committed`.
-- One commit, by subject and age. A search field stands over the list from ten
-  commits.
 - `Copy as patch` copies what the page shows.
+- With two branches or more in the session, the branches by repository. A pick opens
+  Changes of that branch.
+- One commit, by subject and age. A search field stands over all of it from ten
+  commits.
 
 With no change there is no rail, and the menu stands over the empty page.
+
+### Commit and Restore
+
+- `Commit N files` in the header opens `CommitPanel` over the code, never a dialog: the
+  files with a tick, the message, the branch it goes to, `Cancel` and `Commit`. ⌘Enter
+  commits, Esc closes.
+- The message is written for you only when every ticked file came back with Restore
+  (`commitMessageOf`). Else `Commit` waits for your words.
+- The list follows the files. One that changed after you opened the panel comes in
+  without a tick. When a file changed at the moment of the commit, nothing is committed
+  and the list reads again.
+- A hook that says no keeps the panel open with its output, `Retry` and `Fix with an
+agent`. That agent fixes the files and never commits.
+- `Restore from <base>` is in the menu of a file: it puts the version of the base back, or
+  takes away a file the branch added. Undo in the toast brings the text back. A renamed
+  file and one commit on screen have no Restore.
+- While an agent writes in the folder none of them runs, and the page names who writes
+  ([git.md](../architecture/git.md#what-a-person-writes-in-their-folder)).
+- A merged or closed branch is read only: no Commit, no Restore, no Undo.
 
 ### Diff keys
 
@@ -280,7 +304,7 @@ until you scroll, so `J` and `K` start from it.
 Files sit 16 apart on the 960 column (never the pane's width), each with a sticky
 36px header and its code under it, with no frame around them:
 
-- the fold chevron, the status letter, the path (folders faint, the name whole, cut
+- the fold chevron, the status mark, the path (folders faint, the name whole, cut
   from the left, with a fact card that names the old path of a rename), `+N −N`;
 - `Viewed`, a checkbox with the word: checked folds the file, tooltip `Changed since
 you viewed it` when stale. Unmarking reopens it from anywhere; generated and binary

@@ -14,6 +14,7 @@ import {
   Undo2,
 } from '@goodboy/ui/icons';
 import type { AgentId, ResolveVerdict, SessionId } from '@goodboy/types';
+import { undoReviewComment } from './undoReviewComment';
 import { isRechecking } from './isRechecking';
 import { startCommentFix } from './startCommentFix';
 import { reviewCommentLaneFactsOf } from './reviewCommentLaneFacts';
@@ -38,7 +39,6 @@ import { openWebAction } from '../openWebAction';
 import { fixRunTranscript } from '../../../store/slices/navigation/place';
 import { activeReviewSourceOf } from '../../../store/slices/review-source/activeReviewSource';
 import { commentDiffPlaceOf } from '../../review/commentDiffPlaceOf';
-import { takeBackAcceptedFix } from '../../resolve/takeBackAcceptedFix';
 import { acceptReviewItem } from '../../resolve/acceptReviewItem';
 import { acceptUpToLabel } from '../../resolve/laneCopy';
 import { FAILED_RUN_COPY } from '../../resolve/failedRunCopy';
@@ -134,21 +134,6 @@ const accept = async ({ facts, env }: RunParams): Promise<void> => {
     sessionId: facts.sessionId,
     threadId: facts.threadId,
   });
-};
-
-const undo = async ({ facts, env }: RunParams): Promise<void> => {
-  const state = env.getState();
-  if (facts.approval === 'accepted') {
-    await takeBackAcceptedFix({
-      state,
-      sessionId: facts.sessionId,
-      threadId: facts.threadId,
-      itemId: facts.itemId,
-      revision: facts.revision,
-    });
-    return;
-  }
-  await state.takeUpResolveQueueItem({ sessionId: facts.sessionId, itemId: facts.itemId });
 };
 
 export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
@@ -473,7 +458,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
         facts.state === 'ready' || facts.state === 'edited' ? 'secondary' : 'hover',
       run: async ({ facts, env }) => {
         if (facts.state === 'replied') {
-          await undo({ facts, env });
+          await undoReviewComment({ facts, env });
         }
         requestReview({
           getState: env.getState,
@@ -582,7 +567,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
       shortcut: 'review.undo',
       when: ({ facts }) => DECIDED.has(facts.state),
       slot: () => 'secondary',
-      run: undo,
+      run: undoReviewComment,
     },
     REVIEW_COMMENT_STOP_ACTION,
     {

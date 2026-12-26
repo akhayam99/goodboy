@@ -4,16 +4,10 @@ import { restoreFile, type FileVersion } from '../../../features/worktree/restor
 import type { SliceDeps } from '../../slice-types';
 import { busyFolderLineOf } from './busyFolderLineOf';
 import { refreshFolder } from './refreshFolder';
-import type { RestoredFile } from './state';
-import type { FolderTarget, RestoreMountFileParams } from './types';
+import { noteRestored } from './noteRestored';
+import type { RestoreMountFileParams } from './types';
 
 type Params = SliceDeps & RestoreMountFileParams;
-
-type NoteParams = Pick<SliceDeps, 'set'> &
-  Pick<FolderTarget, 'mountId'> & {
-    readonly path: string;
-    readonly restored: RestoredFile | null;
-  };
 
 type VersionParams = {
   readonly version: FileVersion | null;
@@ -24,17 +18,6 @@ const CHANGED_AFTER = 'You changed this file after the restore, so Undo would lo
 
 const contentOf = ({ version }: VersionParams): string | null =>
   version === null ? null : `${version.mode}:${version.oid}`;
-
-const noteRestored = ({ set, mountId, path, restored }: NoteParams): void =>
-  set((state) => ({
-    mountRestoredFiles: {
-      ...state.mountRestoredFiles,
-      [mountId]: [
-        ...(state.mountRestoredFiles[mountId] ?? []).filter((file) => file.path !== path),
-        ...(restored === null ? [] : [restored]),
-      ],
-    },
-  }));
 
 export const restoreMountFile = async ({
   set,
@@ -61,12 +44,6 @@ export const restoreMountFile = async ({
     return false;
   }
   const { before, after } = outcome;
-  noteRestored({
-    set,
-    mountId,
-    path,
-    restored: { path, base, content: contentOf({ version: after }) },
-  });
   get().undoable({
     title: `${baseNameOf({ path })} is back to ${base}`,
     message: 'Not committed yet.',
@@ -80,11 +57,17 @@ export const restoreMountFile = async ({
       if (back.outcome.kind !== 'restored') {
         throw new Error(CHANGED_AFTER);
       }
-      noteRestored({ set, mountId, path, restored: null });
       await refreshFolder({ get, ...target });
+      noteRestored({ set, mountId, path, restored: null });
       return true;
     },
   });
   await refreshFolder({ get, ...target });
+  noteRestored({
+    set,
+    mountId,
+    path,
+    restored: { path, base, content: contentOf({ version: after }) },
+  });
   return true;
 };

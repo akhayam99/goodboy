@@ -204,71 +204,76 @@ const candidateOf = ({ state, itemIds }: CandidateParams): ResolveCandidateWithI
   };
 };
 
+const seedComments = ({ variant }: Props): void => {
+  const shape = SHAPES[variant];
+  const wanted = new Set(shape.keys.map((key) => NOTE_IDS[key]));
+  const { story } = shape;
+  const places =
+    story === null
+      ? PLACES
+      : {
+          ...PLACES,
+          ...Object.fromEntries(
+            shape.keys.map((key) => [key, { filePath: APPLY_WEBHOOK_PATH, line: story.line }]),
+          ),
+        };
+  const seeded = resolveNotesFor({ sessionId: CTX_SESSION_ID, places, isStarted: false });
+  const entries = seeded.entries
+    .filter((entry) => wanted.has(entry.thread.diffCommentId ?? ''))
+    .map((entry) => ({ item: entry.item, thread: { ...entry.thread, ...shape.patch } }));
+  const threadIds = new Set(entries.map((entry) => entry.thread.threadId));
+  const attempts = seeded.attempts
+    .filter((attempt) => attempt.threadIds.some((threadId) => threadIds.has(threadId)))
+    .map((attempt) =>
+      variant === 'waits' ? { ...attempt, phase: 'queued' as const, startedAt: null } : attempt,
+    );
+  useAppStore.setState({
+    diffComments: {
+      [CTX_SESSION_ID]: seeded.notes
+        .filter((note) => wanted.has(note.id))
+        .map((note) => ({
+          ...note,
+          body: story?.body ?? note.body,
+          projectId: CTX_PAYMENTS_ID,
+          branch: BRAND_SESSION.branch,
+        })),
+    },
+    sessionResolveQueueItems: { [CTX_SESSION_ID]: entries },
+    sessionResolveAttempts: {
+      [CTX_SESSION_ID]: attempts,
+    },
+    sessionResolveCandidates: {
+      [CTX_SESSION_ID]:
+        shape.candidate === null
+          ? []
+          : [
+              candidateOf({
+                state: shape.candidate,
+                itemIds: entries.map((entry) => entry.item.id),
+              }),
+            ],
+    },
+    sessionPhaseRuns: {
+      [CTX_SESSION_ID]:
+        variant === 'at-work' ? attempts.map((attempt) => resolverOf({ attempt })) : [],
+    },
+    transcripts: Object.fromEntries(attempts.map((attempt) => [attempt.agentId, WRITING])),
+    diffFocus: {},
+    branchTab: { [CTX_SESSION_ID]: 'files' },
+    branchThreadId: {},
+    loadDiffComments: async () => undefined,
+    undoAppliedFix: async () => seedComments({ variant: 'fix-ready' }),
+    loadResolveSession: async () => undefined,
+    drawer: null,
+  });
+};
+
 export const CommentResultsScene = ({ variant }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     seedContextBase({ lens: 'branch' });
-    const shape = SHAPES[variant];
-    const wanted = new Set(shape.keys.map((key) => NOTE_IDS[key]));
-    const { story } = shape;
-    const places =
-      story === null
-        ? PLACES
-        : {
-            ...PLACES,
-            ...Object.fromEntries(
-              shape.keys.map((key) => [key, { filePath: APPLY_WEBHOOK_PATH, line: story.line }]),
-            ),
-          };
-    const seeded = resolveNotesFor({ sessionId: CTX_SESSION_ID, places, isStarted: false });
-    const entries = seeded.entries
-      .filter((entry) => wanted.has(entry.thread.diffCommentId ?? ''))
-      .map((entry) => ({ item: entry.item, thread: { ...entry.thread, ...shape.patch } }));
-    const threadIds = new Set(entries.map((entry) => entry.thread.threadId));
-    const attempts = seeded.attempts
-      .filter((attempt) => attempt.threadIds.some((threadId) => threadIds.has(threadId)))
-      .map((attempt) =>
-        variant === 'waits' ? { ...attempt, phase: 'queued' as const, startedAt: null } : attempt,
-      );
-    useAppStore.setState({
-      diffComments: {
-        [CTX_SESSION_ID]: seeded.notes
-          .filter((note) => wanted.has(note.id))
-          .map((note) => ({
-            ...note,
-            body: story?.body ?? note.body,
-            projectId: CTX_PAYMENTS_ID,
-            branch: BRAND_SESSION.branch,
-          })),
-      },
-      sessionResolveQueueItems: { [CTX_SESSION_ID]: entries },
-      sessionResolveAttempts: {
-        [CTX_SESSION_ID]: attempts,
-      },
-      sessionResolveCandidates: {
-        [CTX_SESSION_ID]:
-          shape.candidate === null
-            ? []
-            : [
-                candidateOf({
-                  state: shape.candidate,
-                  itemIds: entries.map((entry) => entry.item.id),
-                }),
-              ],
-      },
-      sessionPhaseRuns: {
-        [CTX_SESSION_ID]:
-          variant === 'at-work' ? attempts.map((attempt) => resolverOf({ attempt })) : [],
-      },
-      transcripts: Object.fromEntries(attempts.map((attempt) => [attempt.agentId, WRITING])),
-      diffFocus: {},
-      branchTab: { [CTX_SESSION_ID]: 'files' },
-      branchThreadId: {},
-      loadDiffComments: async () => undefined,
-      loadResolveSession: async () => undefined,
-      drawer: null,
-    });
+    seedComments({ variant });
     setIsReady(true);
   }, [variant]);
 

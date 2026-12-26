@@ -161,6 +161,39 @@ rules this layer adds:
 - The diff goes from the saved object to the file on disk. An object git has cleaned
   away gives no answer, never an error.
 
+## What a person writes in their folder
+
+Four presses write to a worktree without an agent: Undo of an applied fix, Commit and
+its Undo, Restore a file and its Undo. The commands live in
+`apps/desktop/src-tauri/src/worktree/` and share one door, `write_alone`
+(`person_write.rs`).
+
+- `write_alone` takes the writer lease of the folder for the whole act. When somebody
+  holds it, an agent or a second window, nothing runs and the answer names the holder.
+  It never waits in line.
+- The caller names the folder, the branch and the commit it saw. Each act checks them
+  again right before it writes, and a merge or a rebase in progress stops it.
+- `worktree_uncommitted_files` lists the files with the hash of their text.
+  `worktree_commit_files` (`person_commit.rs`) takes only the files it is given and
+  only when each still has that hash. It runs `git commit --only` with the hooks and
+  the identity of the repository, so what is staged for another file stays staged. A
+  hook that says no leaves HEAD and the index as they were, with its output.
+- `worktree_undo_commit` moves the branch back one commit and leaves the files as they
+  are. It refuses when the commit is not the last one or is on a remote.
+- `worktree_restore_file` (`file_restore.rs`) keeps the text of the file as a git object
+  first, untracked text too, then writes the version of the merge base or deletes the
+  file. `worktree_put_back_file` writes the kept text back, only while the file is still
+  what the restore wrote.
+- `worktree_undo_candidate` (`candidates/undo_landing.rs`) takes an applied fix back. A
+  fix in the files goes back from the tree after it to the tree before it, on the paths
+  of the fix only, and only while they are what the fix wrote. A fix that landed as
+  commits moves the branch back. The two trees are kept 30 days
+  (`refs/goodboy/recovery`).
+- `worktree_candidate_landings` says which fixes can still be taken back.
+
+Tests on real repositories sit beside each file, with a second window and an agent at
+work in `person_write/tests.rs`.
+
 ## Diff file sides
 
 `worktree_file_sides` reads local file contents for unchanged context

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { MountId, SessionId } from '@goodboy/types';
-import { Button, FormActions, Textarea } from '@goodboy/ui';
+import { Button, EmptyLine, FormActions, Textarea, useEscapeLayer } from '@goodboy/ui';
+import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { useCommitPanel } from '../../hooks/useCommitPanel';
@@ -19,24 +20,21 @@ type KeyParams = {
 
 export const CommitPanel = ({ sessionId, mountId, worktreePath }: Props) => {
   const closeCommitPanel = useAppStore((s) => s.closeCommitPanel);
+  useEscapeLayer(closeCommitPanel, true);
   const panel = useCommitPanel({ sessionId, mountId, worktreePath });
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const { branch, rows, isReading, writer, refusal } = panel;
   const problem = writer === null ? panel.problem : `${writer} writes here. Wait or stop it.`;
-  const isEmpty = !isReading && rows.length === 0;
+  const isLoaded = !isReading;
 
   useEffect(() => {
-    messageRef.current?.focus();
+    const field = messageRef.current;
+    field?.focus();
+    field?.setSelectionRange(field.value.length, field.value.length);
   }, [isReading]);
 
   const onKeyDown = ({ event }: KeyParams): void => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      closeCommitPanel();
-      return;
-    }
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+    if (isSubmitChord(event)) {
       event.preventDefault();
       panel.commit();
     }
@@ -49,14 +47,14 @@ export const CommitPanel = ({ sessionId, mountId, worktreePath }: Props) => {
       onKeyDown={(event) => onKeyDown({ event })}
       className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default"
     >
-      {isEmpty ? (
-        <p className="text-meta text-muted-foreground">Everything is committed.</p>
+      {isLoaded && rows.length === 0 ? (
+        <EmptyLine>Everything is committed.</EmptyLine>
       ) : (
         <>
-          {isReading ? (
-            <p className="text-meta text-muted-foreground">Reading the files</p>
-          ) : (
+          {isLoaded ? (
             <CommitFileList panel={panel} />
+          ) : (
+            <p className="text-meta text-muted-foreground">Reading the files</p>
           )}
           <Textarea
             ref={messageRef}

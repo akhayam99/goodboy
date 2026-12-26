@@ -216,11 +216,11 @@ describe('ChangeTree', () => {
     expect(screen.queryByRole('button', { name: 'Keyboard shortcuts' })).toBeNull();
   });
 
-  it('shows files with their status letter and rename source', () => {
+  it('shows files with their status mark and rename source', () => {
     renderTree();
 
-    expect(screen.getByLabelText('Renamed').textContent).toBe('R');
-    expect(screen.getByLabelText('Deleted').textContent).toBe('D');
+    screen.getByRole('img', { name: 'Renamed' });
+    screen.getByRole('img', { name: 'Deleted' });
     expect(screen.getByText('from src/ledger/csv.ts')).toBeDefined();
   });
 
@@ -490,7 +490,7 @@ describe('ChangeTree', () => {
       renderTree({
         kindsOf: (path) =>
           path === 'src/ledger/export/page.tsx'
-            ? { notes: 2, host: 1, hostLabel: 'GitHub' }
+            ? { notes: 2, host: 1, hostLabel: 'GitHub', tone: null }
             : NO_KINDS,
       });
 
@@ -509,7 +509,7 @@ describe('ChangeTree', () => {
   it('names a file with only pull request threads by the host', () => {
     renderTree({
       kindsOf: (path) =>
-        path === 'package.json' ? { notes: 0, host: 1, hostLabel: 'GitLab' } : NO_KINDS,
+        path === 'package.json' ? { notes: 0, host: 1, hostLabel: 'GitLab', tone: null } : NO_KINDS,
     });
 
     expect(screen.getByRole('img', { name: '1 on GitLab' })).toBeDefined();
