@@ -1,10 +1,10 @@
 import { useCallback, type MouseEvent } from 'react';
-import { Button, cn, Markdown } from '@goodboy/ui';
+import { Button, cn, ICON_SIZE, Markdown } from '@goodboy/ui';
+import { CircleAlert } from '@goodboy/ui/icons';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
 import { AnswerOptionRow } from '../../../../../shared/components/AnswerOptionRow';
 import { useDeskDecision } from '../../../../decisions/decisionSurfaces';
-import { useAnswerQuestion } from '../../../hooks/useAnswerQuestion';
-import { useOfferAnswerUndo } from '../../../hooks/useOfferAnswerUndo';
 import { useQuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
 import { questionParts } from '../../../questionParts';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
@@ -39,8 +39,8 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
   const toggleCustomField = useOpenQuestions((state) => state.toggleCustomField);
   const setCustomAnswer = useOpenQuestions((state) => state.setCustomAnswer);
   const setAnswerIntent = useOpenQuestions((state) => state.setAnswerIntent);
-  const offerAnswerUndo = useOfferAnswerUndo({ sessionId });
-  const { answer } = useAnswerQuestion({ sessionId, onPersisted: offerAnswerUndo });
+  const holdAnswer = useAppStore((state) => state.holdAnswer);
+  const failure = useAppStore((state) => state.failedAnswers[question.id] ?? null);
   const delegate = useQuestionDelegateControls({ sessionId, question });
   const { title, context } = questionParts({ text: question.text });
   const recommended = question.recommendedAnswer?.trim() ?? '';
@@ -54,12 +54,10 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
 
   const send = useCallback((): void => {
     setAnswerIntent(question.id, PERSON_ANSWERS);
-    if (!isDraftReady(useOpenQuestions.getState().drafts[question.id])) {
-      return;
+    if (holdAnswer({ sessionId, question })) {
+      onSent();
     }
-    void answer(question);
-    onSent();
-  }, [answer, onSent, question, setAnswerIntent]);
+  }, [holdAnswer, onSent, question, sessionId, setAnswerIntent]);
   const pick = ({ answer: picked }: AnswerParams): void => {
     toggleSuggestion(question.id, picked, mode === 'many' ? 'many' : 'one');
     if (mode !== 'many') {
@@ -119,6 +117,12 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
         </h2>
         {context === '' ? null : <Markdown text={context} className="break-words" />}
       </div>
+      {failure === null || isGone ? null : (
+        <p role="alert" className="flex min-w-0 items-start gap-tight text-ui text-foreground">
+          <CircleAlert size={ICON_SIZE.notice} aria-hidden className="shrink-0 text-danger" />
+          <span className="min-w-0 wrap-anywhere">{`Your answer didn't go out: ${failure}`}</span>
+        </p>
+      )}
       {isDelegated && !isGone ? (
         <DelegateWaitingRow
           onOpen={delegate.onOpenDelegate}

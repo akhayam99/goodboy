@@ -15,6 +15,7 @@ type UndoableParams = {
   readonly isCurrent?: () => boolean;
   readonly showToast?: ShowToast;
   readonly isSilent?: boolean;
+  readonly durationMs?: number;
 };
 
 type UndoParams = {
@@ -49,6 +50,7 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
       isCurrent,
       showToast,
       isSilent = false,
+      durationMs,
     }: UndoableParams): string => {
       set((state) => ({
         undoStack: [
@@ -72,6 +74,7 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
         kind: 'info',
         message,
         ...(title === undefined ? {} : { title }),
+        ...(durationMs === undefined ? {} : { durationMs }),
         action: {
           label: actionLabel,
           ...(actionHint === undefined ? {} : { hint: actionHint }),

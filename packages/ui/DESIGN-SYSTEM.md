@@ -670,7 +670,7 @@ first, and by colour second.
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
-`PaneTitleRow` owns level 1 for every page. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
+`PaneTitleRow` owns level 1 for every page but Home, where `PageSentence` does: its title is a sentence that wraps and holds buttons. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
 
 `text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 

@@ -3,11 +3,12 @@ import { listOpenQuestionsForSession } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { clearQuestionsLoadError, recordQuestionsLoadError } from './questionsLoadError';
-import type { SetFn } from './types';
+import type { SliceDeps } from '../../slice-types';
+import { dropAnswersNotAsked } from './held/dropAnswersNotAsked';
 
 const latest = createLatestOnly();
 
-export const loadSessionOpenQuestions = (set: SetFn) => {
+export const loadSessionOpenQuestions = ({ set, get }: SliceDeps) => {
   return async (sessionId: SessionId) => {
     const claim = latest.claim({ key: sessionId });
     try {
@@ -19,6 +20,7 @@ export const loadSessionOpenQuestions = (set: SetFn) => {
       set((state) => ({
         sessionOpenQuestions: { ...state.sessionOpenQuestions, [sessionId]: questions },
       }));
+      dropAnswersNotAsked({ set, get, sessionId, questions });
     } catch (error) {
       if (!claim.isCurrent()) {
         return;

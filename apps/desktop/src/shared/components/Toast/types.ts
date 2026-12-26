@@ -21,6 +21,7 @@ export type ToastItem = {
   readonly title?: string;
   readonly context?: string;
   readonly persist: boolean;
+  readonly durationMs?: number;
   readonly action?: ToastAction;
   readonly secondaryAction?: ToastAction;
   readonly isCalendar: boolean;

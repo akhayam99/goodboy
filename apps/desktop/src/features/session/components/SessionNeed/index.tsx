@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject }
 import { Button, SkeletonRow } from '@goodboy/ui';
 import type { Session, SessionAttentionReason } from '@goodboy/types';
 import { PlainQuestion, useStagedQuestionIds } from '../../../context/questionCardSurfaces';
+import { useAppStore } from '../../../../store';
 import type { DecisionList } from '../../../decisions/decisionListContext';
 import {
   DecisionScope,
@@ -19,6 +20,7 @@ import { useOverviewModel } from '../SessionOverviewPane/useOverviewModel';
 import { firstNeedOf } from './firstNeedOf';
 import { heldNeedOf } from './heldNeedOf';
 import { needsOfReason } from './needsOfReason';
+import { undoneNeedOf } from './undoneNeedOf';
 import type { PressNeedKey } from './pressNeedKey';
 
 type Props = {
@@ -55,12 +57,21 @@ export const SessionNeed = ({
   const sessionId = session.id;
   const { entryRead } = useSessionEntryReads({ sessionId });
   const { needsYou, moves, actionsFor, kickerById, isReading } = useOverviewModel({ session });
-  const stagedIds = useStagedQuestionIds({});
+  const staged = useStagedQuestionIds({});
+  const heldAnswers = useAppStore((state) => state.heldAnswers);
+  const undone = useAppStore((state) =>
+    state.undoneAnswer?.sessionId === sessionId ? state.undoneAnswer : null,
+  );
+  const stagedIds = useMemo(
+    () => [...staged, ...heldAnswers.map((entry) => entry.questionId)],
+    [heldAnswers, staged],
+  );
   const desk = useDecisionDesk({ scope: `home:${sessionId}` });
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLElement | null>(null);
   const [held, setHeld] = useState<NeedsYouItem | null>(null);
   const [actedId, setActedId] = useState<string | null>(null);
+  const [backAtMs, setBackAtMs] = useState(0);
   useLayoutEffect(() => {
     scrollerRef.current = frameRef.current?.closest<HTMLElement>(SCROLLER) ?? null;
   });
@@ -70,15 +81,20 @@ export const SessionNeed = ({
     () => needsOfReason({ needsYou, moves, reason }),
     [moves, needsYou, reason],
   );
+  const back = undoneNeedOf({ items, undone, shownAtMs: backAtMs });
+  if (back !== null && undone !== null) {
+    setBackAtMs(undone.atMs);
+    setHeld(back);
+  }
   const need = heldNeedOf({
-    held,
+    held: back ?? held,
     first: firstNeedOf({ items, stagedIds, reason, isRead }),
     items,
     stagedIds,
     actedId,
     isAway,
   });
-  if (need.held !== held) {
+  if (back === null && need.held !== held) {
     setHeld(need.held);
   }
   const { item, state } = need;

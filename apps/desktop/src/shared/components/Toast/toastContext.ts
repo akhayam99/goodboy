@@ -10,6 +10,7 @@ export type ShowToastParams = {
   readonly title?: string;
   readonly context?: string;
   readonly persist?: boolean;
+  readonly durationMs?: number;
   readonly action?: ToastAction;
   readonly onDismiss?: () => void;
 };

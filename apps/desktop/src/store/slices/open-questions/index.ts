@@ -5,6 +5,11 @@ import { clearQuestionFocus } from './clearQuestionFocus';
 import { delegateDoubts } from './delegateDoubts';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
 import { flagUndeliveredAnswers } from './flagUndeliveredAnswers';
+import { holdAnswer } from './held/holdAnswer';
+import { sendHeldAnswer } from './held/sendHeldAnswer';
+import { sendWrittenAnswers } from './held/sendWrittenAnswers';
+import { settleHeldAnswers } from './held/settleHeldAnswers';
+import { undoHeldAnswer } from './held/undoHeldAnswer';
 import { loadSessionAnsweredQuestions } from './loadSessionAnsweredQuestions';
 import { loadSessionDismissedQuestions } from './loadSessionDismissedQuestions';
 import { loadSessionOpenQuestions } from './loadSessionOpenQuestions';
@@ -21,7 +26,7 @@ import type { SliceDeps } from '../../slice-types';
 
 export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
   return {
-    loadSessionOpenQuestions: loadSessionOpenQuestions(set),
+    loadSessionOpenQuestions: loadSessionOpenQuestions({ set, get }),
     loadSessionAnsweredQuestions: loadSessionAnsweredQuestions(set),
     loadSessionDismissedQuestions: loadSessionDismissedQuestions(set),
     requestOpenQuestionScroll: requestOpenQuestionScroll(set),
@@ -40,5 +45,10 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     resolveQuestionDelegate: resolveQuestionDelegate(set, get),
     takeAnswerBack: takeAnswerBack({ set, get }),
     takeQuestionBack: takeQuestionBack(set, get),
+    holdAnswer: holdAnswer({ set, get }),
+    undoHeldAnswer: undoHeldAnswer({ set, get }),
+    sendHeldAnswer: sendHeldAnswer({ set, get }),
+    settleHeldAnswers: settleHeldAnswers({ get }),
+    sendWrittenAnswers: sendWrittenAnswers({ set, get }),
   };
 };

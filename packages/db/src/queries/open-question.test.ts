@@ -141,6 +141,18 @@ describe('open_questions queries', () => {
     expect(answered[0]!.answeredByAgentId).toBeUndefined();
   });
 
+  it('answers a question once: a second answer changes nothing and says so', async () => {
+    const db = await seed();
+    const id = brandId<OpenQuestionId>({ value: 'oq_once' });
+    await insertOpenQuestion(db, { id, sessionId, text: 'one answer', suggestedAnswers: [] });
+
+    expect(await markOpenQuestionAnswered(db, id, 'the first window')).toBe(true);
+    expect(await markOpenQuestionAnswered(db, id, 'the second window')).toBe(false);
+
+    const [answered] = await listOpenQuestionsForSession(db, sessionId, 'answered');
+    expect(answered?.userAnswer).toBe('the first window');
+  });
+
   it('stores agent answer provenance with the agent id', async () => {
     const db = await seed();
     const agentId = 'agent_answerer' as AgentId;

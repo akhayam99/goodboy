@@ -198,6 +198,7 @@ const harness = (initial: Partial<AppStore> = {}): Harness => {
     sessions: [],
     sessionPhaseRuns: {},
     sessionOpenQuestions: {},
+    heldAnswers: [],
     sessionDismissedNextSteps: {},
     autoTreeViews: {},
     agentTurnState: {},

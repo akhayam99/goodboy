@@ -18,6 +18,7 @@ import type { WorkspaceTraceEntry } from '@goodboy/db';
 import {
   brandId,
   type ArtifactId,
+  type OpenQuestionId,
   type Session,
   type SessionId,
   type WorkspaceId,
@@ -175,6 +176,8 @@ const letCardStand = (): void => {
   vi.spyOn(performance, 'now').mockReturnValue(shownAt + 900);
 };
 
+const sendNow = (): Promise<void> => act(() => store.getState().settleHeldAnswers());
+
 const press = (key: string): void => {
   fireEvent.keyDown(document.activeElement ?? document.body, { key });
 };
@@ -198,8 +201,9 @@ beforeEach(async () => {
   });
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await store.getState().settleHeldAnswers();
   localStorage.clear();
   vi.restoreAllMocks();
 });
@@ -340,7 +344,10 @@ describe('HomePage', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Only the total' }));
 
     const next = await openCard(KEEP);
-    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
+    expect(sentence()).toBe('Home. One thing waits for you.');
+    expect(answerOpenQuestions).not.toHaveBeenCalled();
+    await sendNow();
+    expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
     expect(answerOpenQuestions).toHaveBeenCalledWith(
       older.id,
       [expect.objectContaining({ answer: 'Only the total' })],
@@ -364,6 +371,7 @@ describe('HomePage', () => {
     fireEvent.click(within(next).getByRole('button', { name: 'Only the total' }), { detail: 2 });
 
     await openCard(KEEP);
+    await sendNow();
     expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
   });
 
@@ -376,12 +384,13 @@ describe('HomePage', () => {
     await waitFor(() => expect(document.activeElement).toBe(card), WAIT);
 
     press('2');
-    expect(answerOpenQuestions).not.toHaveBeenCalled();
+    expect(store.getState().heldAnswers).toEqual([]);
     letCardStand();
     press('2');
 
-    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
     await openCard(KEEP);
+    await sendNow();
+    expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
   });
 
   it('sends two ticked answers and your own words together', async () => {
@@ -409,8 +418,9 @@ describe('HomePage', () => {
     });
     expect(answerOpenQuestions).not.toHaveBeenCalled();
     fireEvent.click(send);
+    await sendNow();
 
-    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
+    expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
     expect(answerOpenQuestions).toHaveBeenCalledWith(
       older.id,
       [expect.objectContaining({ answer: 'Only the total, Each line, and say why' })],
@@ -434,8 +444,9 @@ describe('HomePage', () => {
     fireEvent.change(box, { target: { value: 'Neither, ask Northwind' } });
 
     fireEvent.keyDown(box, { key: 'Enter' });
+    await sendNow();
 
-    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
+    expect(answerOpenQuestions).toHaveBeenCalledTimes(1);
     expect(answerOpenQuestions).toHaveBeenCalledWith(
       older.id,
       [expect.objectContaining({ answer: 'Neither, ask Northwind' })],
@@ -459,7 +470,7 @@ describe('HomePage', () => {
     await openCard(KEEP);
   });
 
-  it('keeps the question in line when the answer could not be saved', async () => {
+  it('brings a request back in its place, in words and with the text, when the send fails', async () => {
     seed();
     store.setState({
       answerOpenQuestions: vi.fn(async () => {
@@ -468,13 +479,94 @@ describe('HomePage', () => {
     });
     mount();
     const card = await openCard(ROUND);
+    const box = within(card).getByRole('textbox', { name: 'Your own answer' });
+    fireEvent.change(box, { target: { value: 'Neither, ask Northwind' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await openCard(KEEP);
 
-    fireEvent.click(within(card).getByRole('button', { name: 'Only the total' }));
+    await sendNow();
 
     await openCard(KEEP);
+    expect(sentence()).toBe('Home. Two things wait for you.');
+    fireEvent.click(door('wait for you'));
+    expect(waitingRows()[0]).toBe(`An agent asks, ${older.goal}, Not sent`);
     fireEvent.click(screen.getByRole('button', { name: 'Previous request' }));
     const again = await openCard(ROUND);
-    await within(again).findByRole('button', { name: 'Only the total' }, WAIT);
+    expect(within(again).getByRole('alert').textContent).toBe(
+      "Your answer didn't go out: the database is locked",
+    );
+    expect(within(again).getByRole<HTMLTextAreaElement>('textbox').value).toBe(
+      'Neither, ask Northwind',
+    );
+  });
+
+  it('undoes an answer: nothing is sent, the request opens again with your text', async () => {
+    seed();
+    const answerOpenQuestions = vi.fn(async () => undefined);
+    store.setState({ answerOpenQuestions });
+    mount();
+    const card = await openCard(ROUND);
+    const box = within(card).getByRole('textbox', { name: 'Your own answer' });
+    fireEvent.change(box, { target: { value: 'Neither, ask Northwind' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await openCard(KEEP);
+    expect(store.getState().undoNotices.at(-1)?.toast.message).toBe(
+      'Answered: Neither, ask Northwind',
+    );
+
+    await act(async () => {
+      await store.getState().undoLastOperation({});
+    });
+
+    const again = await openCard(ROUND);
+    expect(within(again).getByRole<HTMLTextAreaElement>('textbox').value).toBe(
+      'Neither, ask Northwind',
+    );
+    expect(sentence()).toBe('Home. Two things wait for you.');
+    screen.getByRole('button', { name: '1 of 2, show all requests' });
+    await sendNow();
+    expect(answerOpenQuestions).not.toHaveBeenCalled();
+  });
+
+  it('sends a held answer when you leave Home', async () => {
+    seed();
+    const answerOpenQuestions = settleAnswer(older);
+    store.setState({ answerOpenQuestions });
+    const { unmount } = mount();
+    const card = await openCard(ROUND);
+    fireEvent.click(within(card).getByRole('button', { name: 'Each line' }));
+
+    unmount();
+
+    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalledTimes(1), WAIT);
+  });
+
+  it('goes back to a question of the same session with Undo', async () => {
+    seed();
+    const [first] = store.getState().sessionOpenQuestions[older.id] ?? [];
+    if (first === undefined) {
+      throw new Error('the seed holds no question');
+    }
+    const second = {
+      ...first,
+      id: brandId<OpenQuestionId>({ value: 'question-second' }),
+      text: 'And from which month?',
+    };
+    store.setState((state) => ({
+      sessionOpenQuestions: { ...state.sessionOpenQuestions, [older.id]: [first, second] },
+    }));
+    mount();
+    const card = await openCard(ROUND);
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Each line' }));
+    await screen.findByText('And from which month?', undefined, WAIT);
+    expect(sentence()).toBe('Home. Two things wait for you.');
+    await act(async () => {
+      await store.getState().undoLastOperation({});
+    });
+
+    await screen.findByText(ROUND, undefined, WAIT);
+    expect(screen.queryByText('And from which month?')).toBeNull();
   });
 
   it('walks from the sentence to the pager, the card and the box', async () => {

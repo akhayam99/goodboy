@@ -220,17 +220,18 @@ export const markOpenQuestionAnswered = async (
   id: OpenQuestionId,
   userAnswer: string,
   provenance?: OpenQuestionAnswerProvenance,
-): Promise<void> => {
+): Promise<boolean> => {
   const now = Date.now();
   const source = provenance?.source ?? 'user';
   const answeredByAgentId = source === 'agent' ? (provenance?.agentId ?? null) : null;
-  await db.execute(
+  const { rowsAffected } = await db.execute(
     `UPDATE open_questions
      SET status = 'answered', user_answer = ?, answered_at = ?, answer_source = ?,
          answered_by_agent_id = ?
-     WHERE id = ?`,
+     WHERE id = ? AND status = 'open'`,
     [userAnswer, now, source, answeredByAgentId, id],
   );
+  return rowsAffected > 0;
 };
 
 export type MarkOpenQuestionAnswersDeliveredParams = {

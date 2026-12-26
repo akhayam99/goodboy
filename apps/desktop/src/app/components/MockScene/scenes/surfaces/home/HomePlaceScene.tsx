@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { mockWindows } from '@tauri-apps/api/mocks';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
 import { MainRegion } from '../../../../MainRegion';
@@ -30,6 +31,7 @@ export const HomePlaceScene = ({ theme, day }: Props) => {
       fallback: ({ command, payload }) =>
         homeSceneAnswerOf({ day, command, payload }) ?? calendar?.(command, payload),
     });
+    mockWindows('main');
     seedBoardScene();
     seedPolicyScene({ workspaceId: WORKSPACE_ID });
     seedStudioChrome();

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { PaneShell, appScrollIntoView, useEscapeLayer } from '@goodboy/ui';
+import { useShallow } from 'zustand/react/shallow';
+import { PageSentence, PaneShell, appScrollIntoView, useEscapeLayer } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
@@ -42,8 +43,23 @@ const SHUT_ALONE: ReadonlyArray<HomeDoor> = ['waiting'];
 export const HomeBriefing = ({ workspaceId }: Props) => {
   const model = useHomeModel({ workspaceId });
   const { waiting, isLoading, ahead } = model;
-  const pager = useRequestPager({ items: waiting });
-  const { open } = pager;
+  const keptIds = useAppStore(
+    useShallow((state) => state.heldAnswers.map((entry) => entry.sessionId)),
+  );
+  const pager = useRequestPager({ items: waiting, keptIds });
+  const { open, go } = pager;
+  const undone = useAppStore((state) => state.undoneAnswer);
+  const shownUndoAt = useRef(undone?.atMs ?? 0);
+  useEffect(() => {
+    if (undone !== null && undone.atMs > shownUndoAt.current) {
+      const isBack = waiting.some((item) => item.sessionId === undone.sessionId);
+      if (isBack) {
+        shownUndoAt.current = undone.atMs;
+        go({ sessionId: undone.sessionId });
+      }
+    }
+  }, [go, undone, waiting]);
+  useEffect(() => () => void useAppStore.getState().settleHeldAnswers(), []);
   const session = useAppStore((state) =>
     open === null ? null : (sessionById(state.sessions, open.sessionId) ?? null),
   );
@@ -110,8 +126,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
             >
               <div className="flex min-w-0 flex-col gap-default">
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-tight">
-                  <h1 data-home-sentence="" className="min-w-0 text-display text-muted-foreground">
-                    <span className="sr-only">{`${NAMES.home}. `}</span>
+                  <PageSentence name={NAMES.home}>
                     <BriefSentence
                       parts={model.sentence}
                       openDoor={isListShown ? 'waiting' : null}
@@ -119,7 +134,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                       listId={listId}
                       onDoor={() => setIsListOpen((wasOpen) => !wasOpen)}
                     />
-                  </h1>
+                  </PageSentence>
                   {hasList && !pager.isAway ? (
                     <RequestPager
                       index={pager.index}

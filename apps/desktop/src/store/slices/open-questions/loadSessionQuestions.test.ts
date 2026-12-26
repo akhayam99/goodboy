@@ -23,6 +23,7 @@ const makeSet = () => {
     sessionOpenQuestions: {},
     sessionAnsweredQuestions: {},
     sessionQuestionsLoadError: {},
+    heldAnswers: [],
   } as unknown as AppStore;
   const set: SetFn = (patch) => {
     const next = typeof patch === 'function' ? patch(state) : patch;
@@ -40,7 +41,7 @@ describe('question loaders', () => {
     listOpenQuestionsForSession.mockRejectedValueOnce(new Error('database is locked'));
     const { set, read } = makeSet();
 
-    await expect(loadSessionOpenQuestions(set)(sessionId)).resolves.toBeUndefined();
+    await expect(loadSessionOpenQuestions({ set, get: read })(sessionId)).resolves.toBeUndefined();
 
     expect(read().sessionQuestionsLoadError[sessionId]).toContain('database is locked');
     expect(read().sessionOpenQuestions[sessionId]).toBeUndefined();

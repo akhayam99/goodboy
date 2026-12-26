@@ -84,7 +84,17 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   }, []);
 
   const showToast = useCallback(
-    ({ dedupeKey, kind, message, title, context, persist, action, onDismiss }: ShowToastParams) => {
+    ({
+      dedupeKey,
+      kind,
+      message,
+      title,
+      context,
+      persist,
+      durationMs,
+      action,
+      onDismiss,
+    }: ShowToastParams) => {
       pushToast({
         dedupeKey,
         kind,
@@ -92,6 +102,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
         title,
         context,
         persist: persist === true,
+        ...(durationMs !== undefined && { durationMs }),
         action,
         onDismiss,
       });

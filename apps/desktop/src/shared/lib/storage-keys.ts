@@ -20,6 +20,7 @@ export const STORAGE_KEYS = {
   changelogCache: `${PREFIX}changelog-cache:v1`,
   paletteFrecency: `${PREFIX}palette-frecency:v1`,
   chatUnread: `${PREFIX}chat-unread:v1`,
+  heldAnswers: `${PREFIX}held-answers:v1`,
   zoom: `${PREFIX}zoom`,
   windowReloadIntent: `${PREFIX}window-reload-intent`,
   rowActionsCue: `${PREFIX}row-actions-cue:v1`,

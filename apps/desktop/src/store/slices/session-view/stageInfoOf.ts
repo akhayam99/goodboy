@@ -1,3 +1,4 @@
+import { askedQuestionsOf } from '../open-questions/held/askedQuestionsOf';
 import type { Agent, Session, SessionId, SessionStageInfo } from '@goodboy/types';
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import type { AppState } from '../../types';
@@ -46,6 +47,7 @@ export type StageInfoState = Pick<
   Partial<
     Pick<
       AppState,
+      | 'heldAnswers'
       | 'sessionResolveThreads'
       | 'sessionResolveAttempts'
       | 'phaseTemplates'
@@ -63,11 +65,8 @@ export type StageInfoState = Pick<
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 
 function countOpenQuestions(state: StageInfoState, sessionId: SessionId): number {
-  const questions = state.sessionOpenQuestions[sessionId];
-  if (!questions) {
-    return 0;
-  }
-  return questions.filter((q) => q.status === 'open').length;
+  return askedQuestionsOf({ state, sessionId }).filter((question) => question.status === 'open')
+    .length;
 }
 
 function sessionHasRunIn(state: StageInfoState, sessionId: SessionId): boolean {

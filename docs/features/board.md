@@ -17,7 +17,11 @@ Home is where a workspace opens, and it shows only while nothing else is open: o
 - Press an answer to send it. Short answers stand on one line, long ones are numbered rows. **1** to **9** send one too, once the card was in view for a moment.
 - The box for your own answer is always there, under the answers. **Enter** sends it. When a question takes more than one answer, tick them and press **Answer**.
 - What you wrote stays with its request when you go to another one, leave Home or restart the app. The list says **Draft** on it.
-- After an answer the next request opens and takes the focus.
+- After an answer the next request opens and takes the focus. The answer waits five seconds before it goes out: **Undo** or ⌘Z brings the request back with your text. Leaving Home, changing workspace or giving the next answer sends it at once.
+- While it waits, the request is out of every count: Home, **Board**, the sidebar and the Dock badge. If it can't go out, it comes back in its place with the reason, and the list says **Not sent**.
+- If the question ends elsewhere in those seconds, your answer is not sent. Goodboy says so and offers **Copy your answer**.
+- If the app closes in those seconds, the answer goes out when it opens again.
+- **Allow**, a merge and a plan act at once and have no Undo.
 
 #### Go through the requests
 
@@ -165,6 +169,10 @@ This part is for contributors and agents who change the feature.
 - Home, the request: `SessionNeed` (`features/session/components/SessionNeed`) mounts the reads of that one session (`useSessionEntryReads`) and takes what waits from `useOverviewModel`. `heldNeedOf` keeps what it shows until you act or go on. `PlainQuestion` draws a question; the other kinds use the card of the Overview with `look="open"`. A press with `event.detail` above 1 sends nothing, so a double click never answers the next card.
 - Home, the move: `needsOfReason` puts the move that fits the reason first (`movesOfReason`), also when the Overview files it under Next, such as failed checks. `HomePage/moves.test.tsx` presses failed checks, a plan and a sign in.
 - Home, the ceiling: `useSentenceRoom` measures the second sentence and takes the next of `SENTENCE_ROOMS` while it passes four lines.
+- Home, the hold: `store/slices/open-questions/held/` is the one owner. `holdAnswer` puts the answer in `heldAnswers`, starts the timer (`HOLD_MS`), writes it down (`writtenAnswers`, local storage) and adds an operation to the undo stack. `sendHeldAnswer` marks it as sending before the first await, so the timer, a second answer and `settleHeldAnswers` can't send it twice.
+- Home, the counts: `askedQuestionsOf` leaves a held question out. `stageInfoOf` counts with it, so the lanes, the badge, the sidebar, the Dock badge and the banners agree. What decides about agents, such as `holdForUserQuestion`, still reads `sessionOpenQuestions`.
+- Home, two windows: `markOpenQuestionAnswered` writes only while the question is open and says whether it did. The window that comes second gets `QuestionNotAskedError` and delivers nothing. A read that no longer holds the question drops the held answer (`dropAnswersNotAsked`).
+- Home, closing: `HeldAnswerBridge` settles on close and calls `sendWrittenAnswers` once the board is ready. A window takes its own written answers, and the main window takes those older than 15 seconds. Tested in `heldAnswers.test.ts`.
 - Home, drafts: `useOpenQuestions` keeps a draft for each question and `storedQuestionDrafts` writes it to local storage.
 - Home, what happened: `listWorkspaceTrace` (`packages/db`) reads the pull request events, the merged links, the failed runs and the reports of a workspace since a time, 200 at most. Its plan is tested with 500 sessions. `traceOf` keeps the last step of each pull request and leaves out a failed run that waits for you. `sinceOf` picks the start from the last day before today: `homeDays` keeps it in local storage for each workspace, and `openedDayOf` adds the last day a session was opened.
 - Home, the day: `aheadOf` joins `nextMeetingsOf`, the reminders and `providerReturnsOf`. `useNextUpEvents` reads the events of the next three days, keeps only the latest answer and never writes the Calendar page's `calendarDay`. `useProviderOutages` asks `providerOutageOf` for every connected account.

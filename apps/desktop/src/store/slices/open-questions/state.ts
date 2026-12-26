@@ -1,4 +1,5 @@
 import type { SessionId, OpenQuestion, AgentId, OpenQuestionId } from '@goodboy/types';
+import type { HeldAnswer, UndoneAnswer } from './held/heldAnswer';
 import type { OpenQuestionAnswerPair } from './persistOpenQuestionAnswers';
 import type { AskingAgentId } from './sendAnswersToSettledAgents';
 
@@ -22,6 +23,9 @@ export type OpenQuestionsState = {
     readonly questionId: OpenQuestionId;
   } | null;
   readonly questionFocusTarget: OpenQuestionId | null;
+  readonly heldAnswers: ReadonlyArray<HeldAnswer>;
+  readonly failedAnswers: Readonly<Record<OpenQuestionId, string>>;
+  readonly undoneAnswer: UndoneAnswer | null;
 };
 
 export const openQuestionsInitialState: OpenQuestionsState = {
@@ -32,4 +36,7 @@ export const openQuestionsInitialState: OpenQuestionsState = {
   pendingOpenQuestionDeliveries: {},
   openQuestionScrollTarget: null,
   questionFocusTarget: null,
+  heldAnswers: [],
+  failedAnswers: {},
+  undoneAnswer: null,
 };

@@ -41,7 +41,7 @@ const show = ({ id }: ShowParams) => {
 const says = (sentence: string): Promise<void> =>
   waitFor(
     () =>
-      expect(document.querySelector('[data-home-sentence]')?.textContent).toBe(`Home. ${sentence}`),
+      expect(document.querySelector('[data-page-sentence]')?.textContent).toBe(`Home. ${sentence}`),
     WAIT,
   );
 

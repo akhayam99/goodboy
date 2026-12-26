@@ -5,6 +5,7 @@ import type { WaitingItem } from '../../model/waitingOf';
 
 type Params = {
   readonly items: ReadonlyArray<WaitingItem>;
+  readonly keptIds: ReadonlyArray<SessionId>;
 };
 
 type OpenParams = {
@@ -34,18 +35,23 @@ type RequestPager = Readonly<{
 
 const EMPTY: State = { held: [], open: null, settled: [] };
 
-export const useRequestPager = ({ items }: Params): RequestPager => {
+export const useRequestPager = ({ items, keptIds }: Params): RequestPager => {
   const [state, setState] = useState(EMPTY);
   const byId = useMemo(
     () => new Map(items.map((item): [string, WaitingItem] => [item.sessionId, item])),
     [items],
   );
   const ids = items.map((item) => item.sessionId);
+  const keptPlaces = keptIds.filter((id) => state.held.includes(id) && !byId.has(id));
   const isStaying = state.open !== null && !state.settled.includes(state.open.sessionId);
   const isHeldAway = state.open !== null && isStaying && !byId.has(state.open.sessionId);
   const held = heldOrderOf({
     held: state.held,
-    ids: isHeldAway && state.open !== null ? [...ids, state.open.sessionId] : ids,
+    ids: [
+      ...ids,
+      ...keptPlaces,
+      ...(isHeldAway && state.open !== null ? [state.open.sessionId] : []),
+    ],
   });
   const known =
     state.open === null
@@ -73,9 +79,10 @@ export const useRequestPager = ({ items }: Params): RequestPager => {
     },
     [byId],
   );
-  const index = open === null ? -1 : held.indexOf(open.sessionId);
+  const shown = held.filter((id) => byId.has(id) || id === open?.sessionId);
+  const index = open === null ? -1 : shown.indexOf(open.sessionId);
   const step = ({ by }: StepParams): boolean => {
-    const next = byId.get(held[index + by] ?? '');
+    const next = byId.get(shown[index + by] ?? '');
     if (next === undefined) {
       return false;
     }
@@ -86,7 +93,7 @@ export const useRequestPager = ({ items }: Params): RequestPager => {
     if (open === null) {
       return;
     }
-    const after = [...held.slice(index + 1), ...held.slice(0, index)];
+    const after = [...shown.slice(index + 1), ...shown.slice(0, index)];
     const nextId = after.find((id) => byId.has(id) && !settled.includes(id));
     setState({
       held,

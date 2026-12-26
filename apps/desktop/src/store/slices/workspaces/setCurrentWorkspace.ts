@@ -453,6 +453,12 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
     const claimed = latest.claim({ key: SWITCH_KEY });
     switchEpoch.value += 1;
     const isOpeningAnother = id != null && id !== get().currentWorkspaceId;
+    if (get().heldAnswers.length > 0 && (isOpeningAnother || id == null)) {
+      await get().settleHeldAnswers();
+      if (!claimed.isCurrent()) {
+        return;
+      }
+    }
     const isSwitchShown =
       get().switchingToWorkspaceId !== null || get().workspaceSwitchError !== null;
     if (isOpeningAnother || isSwitchShown) {

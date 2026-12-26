@@ -1,4 +1,5 @@
 import { SelectableRow, StatusMark, TruncatedText } from '@goodboy/ui';
+import { useAppStore } from '../../../store';
 import { useHasAnswerDraft } from '../../context/questionCardSurfaces';
 import { attentionMarkOf } from '../../session/attentionMarkOf';
 import { useWaitingWho } from '../hooks/useWaitingWho';
@@ -17,7 +18,10 @@ type Props = {
 export const WaitingRow = ({ item, isOpen, onPick }: Props) => {
   const who = useWaitingWho({ item });
   const hasDraft = useHasAnswerDraft({ questionId: item.questionId });
-  const state = hasDraft ? 'Draft' : isOpen ? 'Open' : null;
+  const hasFailed = useAppStore(
+    (store) => item.questionId !== null && store.failedAnswers[item.questionId] !== undefined,
+  );
+  const state = hasFailed ? 'Not sent' : hasDraft ? 'Draft' : isOpen ? 'Open' : null;
   return (
     <li className="flex min-w-0">
       <SelectableRow
