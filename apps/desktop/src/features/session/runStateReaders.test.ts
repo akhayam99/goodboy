@@ -266,9 +266,7 @@ describe('one run state, every reader', () => {
       questions: [],
       views: scene.view === null ? [] : [scene.view],
       runTurns: {},
-      ownSpendByAgentId: new Map(),
       endedAgentIds: endedOf({ scene }),
-      now: 0,
     });
     const boardRun = [...board.leads, ...board.agents].find(
       (candidate) => candidate.id === scene.agent.id,
@@ -281,9 +279,11 @@ describe('one run state, every reader', () => {
     expect(counts.runningRuns).toBe(scene.run === 'running' ? 1 : 0);
     expect(counts.waitingRuns).toBe(scene.run === 'needsYou' ? 1 : 0);
     expect(boardRun?.isRunning).toBe(scene.run === 'running');
-    expect(boardRun?.isBlocked === true || boardRun?.isFailed === true).toBe(
-      scene.run === 'needsYou',
-    );
+    expect(
+      boardRun?.isBlocked === true ||
+        (boardRun !== undefined && 'isPlanWaiting' in boardRun && boardRun.isPlanWaiting) ||
+        boardRun?.isFailed === true,
+    ).toBe(scene.run === 'needsYou');
   });
 
   it.each(SCENES)('$name reads $run on the phone, the glance and the Work page', (scene) => {

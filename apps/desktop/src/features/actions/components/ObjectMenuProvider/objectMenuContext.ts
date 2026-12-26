@@ -1,5 +1,6 @@
 import { createContext } from 'react';
 import type { MenuPoint } from '@goodboy/ui';
+import type { RelatedMenu } from '../../relatedMenu';
 import type { ActionViewing, ObjectTarget } from '../../types';
 
 export type ObjectMenuRequest = {
@@ -8,6 +9,7 @@ export type ObjectMenuRequest = {
   readonly anchorKey: string | null;
   readonly opener: HTMLElement | null;
   readonly viewing?: ActionViewing | null;
+  readonly related?: RelatedMenu | null;
 };
 
 export type ObjectMenuContextValue = {

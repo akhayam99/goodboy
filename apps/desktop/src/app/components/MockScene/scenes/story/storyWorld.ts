@@ -22,6 +22,8 @@ import { writeTaskListView } from '../../../../../features/inbox/taskListViewSto
 import { storyBindingsOf } from './storyBindings';
 import { storyKnownTaskKeys } from './storyTasks';
 import { storyMountIdOf } from './storyMountIdOf';
+import { storyWorktreePathOf } from './storyWorktreePathOf';
+import { LEDGER_ROOT } from './storyWorktrees';
 import { seedActivityRunScene } from '../activityRunSeed';
 import { AUTO_PLAN_ID, AUTO_ROOT_ID, PLANNER_ID, autoSceneOf } from '../u24/autoSceneSeed';
 import { STORY_ISSUE, STORY_LEAD, STORY_QUESTION } from './storyContent';
@@ -64,7 +66,7 @@ const projectsOf = ({ projects }: ProjectsParams): ReadonlyArray<Project> => {
     ...relay,
     id: brandId<ProjectId>({ value: 'demo-story-project-ledger-core' }),
     name: 'ledger-core',
-    rootPath: '~/code/harborline/ledger-core',
+    rootPath: LEDGER_ROOT,
   };
   return [payments, ledger, relay];
 };
@@ -78,7 +80,7 @@ const mountOf = ({ project, branch }: MountParams): SessionProjectMount => ({
   mountId: storyMountIdOf({ name: project.name }),
   projectId: project.id,
   mountName: project.name,
-  worktreePath: `${project.rootPath}-${branch.split('/').at(-1) ?? 'work'}`,
+  worktreePath: storyWorktreePathOf({ rootPath: project.rootPath, branch }),
   lastWorktreePath: null,
   repoRoot: project.rootPath,
   branch,
@@ -253,6 +255,7 @@ const seedSession = ({
     to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: selectedId }),
     drawer: null,
   });
+  void useAppStore.getState().refreshSessionPr(STORY_SESSION_ID);
   return session;
 };
 

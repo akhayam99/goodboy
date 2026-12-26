@@ -25,6 +25,7 @@ type Props = {
   readonly isDocked?: boolean;
   readonly look?: 'page' | 'row';
   readonly isFramed?: boolean;
+  readonly note?: string | null;
   readonly pager?: QuestionPagerModel | null;
   readonly autoFocus?: boolean;
   readonly onAnswered?: (question: OpenQuestion) => void;
@@ -41,6 +42,7 @@ export const LiveQuestionCard = ({
   isDocked = false,
   look = 'page',
   isFramed = true,
+  note = null,
   pager = null,
   autoFocus = false,
   onAnswered,
@@ -138,7 +140,7 @@ export const LiveQuestionCard = ({
         variant={variant}
         isDocked={isDocked}
         look={look}
-        askerLine={askerLine}
+        askerLine={note ?? askerLine}
         onClear={() => clearDraft(question.id)}
         isFramed={isFramed}
         state={state}

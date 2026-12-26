@@ -8,7 +8,7 @@ import { SEND_AS_MESSAGE_HINT } from '../AnswerSubmitButton';
 import type { AnswerInputMode } from '../AnswerSubmitButton/answerInputMode';
 import { DelegateAnswerRow } from '../DelegateAnswerRow';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
-import type { QuestionParts } from '../questionParts';
+import type { QuestionParts } from '../../../questionParts';
 import { deriveDraftAnswer, type QuestionDraft } from '../useOpenQuestions';
 
 type Props = {
@@ -16,6 +16,7 @@ type Props = {
   readonly parts: QuestionParts;
   readonly asker: string;
   readonly look: 'page' | 'row';
+  readonly isFramed: boolean;
   readonly inputMode: AnswerInputMode;
   readonly suggestions: ReadonlyArray<string>;
   readonly recommended: string;
@@ -30,6 +31,7 @@ type Props = {
   readonly onAnswer: () => void;
   readonly onSendAsMessage: (() => void) | null;
   readonly onUndo: (() => void) | null;
+  readonly onDismiss: (() => void) | null;
 };
 
 type MarkParams = {
@@ -48,6 +50,7 @@ export const QuestionAsk = ({
   parts,
   asker,
   look,
+  isFramed,
   inputMode,
   suggestions,
   recommended,
@@ -62,6 +65,7 @@ export const QuestionAsk = ({
   onAnswer,
   onSendAsMessage,
   onUndo,
+  onDismiss,
 }: Props) => {
   const id = `question:${question.id}`;
   const isWaiting = delegate.delegateState === 'running';
@@ -98,6 +102,7 @@ export const QuestionAsk = ({
       question={parts.title}
       short={SHORT}
       look={look}
+      isFramed={isFramed}
       detail={
         parts.context === '' ? null : <Markdown text={parts.context} className="break-words" />
       }
@@ -149,6 +154,7 @@ export const QuestionAsk = ({
         ...(onSendAsMessage === null || isHandedOff || isWaiting || !canAnswer
           ? []
           : [{ label: 'Send as message', hint: SEND_AS_MESSAGE_HINT, onSelect: onSendAsMessage }]),
+        ...(onDismiss === null ? [] : [{ label: 'Dismiss question', onSelect: onDismiss }]),
       ]}
       isKeyAllowed
       hasOwnFold

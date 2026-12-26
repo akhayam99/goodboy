@@ -6,14 +6,13 @@ import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegat
 import { AnswerSubmitButton } from '../AnswerSubmitButton';
 import { DelegateAnswerRow } from '../DelegateAnswerRow';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
-import { deriveSuggestions } from '../deriveSuggestions';
-import { orderSuggestions } from '../../../orderSuggestions';
-import { questionParts } from '../questionParts';
+import { questionParts } from '../../../questionParts';
 import { isDraftReady, type QuestionDraft } from '../useOpenQuestions';
 import { QuestionAsk } from './QuestionAsk';
 import { QuestionAnswerDone } from './QuestionAnswerDone';
 import { QuestionAnswerInput } from './QuestionAnswerInput';
 import { QuestionCardHead } from './QuestionCardHead';
+import { suggestionsOf } from './suggestionsOf';
 import { inputModeOf } from './inputModeOf';
 import type { QuestionPagerModel } from './QuestionPager';
 import { questionCardKeyDownOf } from './questionCardKeyDownOf';
@@ -89,13 +88,7 @@ export const QuestionCard = ({
 
   const parts = questionParts({ text: question.text });
   const recommended = question.recommendedAnswer?.trim() ?? '';
-  const suggestions = orderSuggestions({
-    suggestions:
-      question.suggestedAnswers.length > 0
-        ? question.suggestedAnswers
-        : deriveSuggestions(question.text),
-    recommendedAnswer: recommended,
-  });
+  const suggestions = suggestionsOf({ question, recommended });
   const inputMode = inputModeOf({ question, suggestions });
   const isOpen = state === 'open';
   const isWaiting = delegate.delegateState === 'running';
@@ -181,6 +174,7 @@ export const QuestionCard = ({
         parts={parts}
         asker={askerLine}
         look={look}
+        isFramed={isFramed}
         inputMode={inputMode}
         suggestions={suggestions}
         recommended={recommended}
@@ -195,6 +189,7 @@ export const QuestionCard = ({
         onAnswer={submit}
         onSendAsMessage={onSendAsMessage}
         onUndo={onUndo}
+        onDismiss={dismiss}
       />
     );
   }

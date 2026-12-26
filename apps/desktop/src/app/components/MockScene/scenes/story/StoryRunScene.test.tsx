@@ -22,6 +22,7 @@ import { demoRuns } from '../../demo/director/demoRunRegistry';
 import { RUN_HINTS } from '../../demo/hints/runHints';
 import { STORY_QUESTION } from './storyContent';
 import { StoryRunScene } from './StoryRunScene';
+import { MOUNT_READ_DEADLINE_MS } from '../../../../../shared/hooks/useMountReads';
 
 const WAIT = { timeout: 15_000 };
 
@@ -40,6 +41,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   demoRuns.cancelAll();
   cleanup();
   clearSceneInvoke();
@@ -71,5 +73,21 @@ describe('the story run scene as the guide sees it', () => {
     expect(card?.textContent).toContain(STORY_QUESTION.text);
     expect(document.querySelector(anchor)?.textContent).toContain('Answer');
     expect(document.querySelector(anchor)?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('reads its branches, also after the deadline of a read', async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout'],
+      shouldAdvanceTime: true,
+    });
+    await mount({ Scene: StoryRunScene });
+    await waitFor(() => expect(document.querySelector('[data-decision]')).not.toBeNull(), WAIT);
+    const { mountGithub, sessionProjectMounts } = store.getState();
+    const mounts = Object.values(sessionProjectMounts).flat();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(MOUNT_READ_DEADLINE_MS + 500);
+    });
+    expect(document.body.textContent).not.toContain("Couldn't read");
+    expect(Object.keys(mountGithub)).toEqual(mounts.map((mount) => mount.mountId));
   });
 });

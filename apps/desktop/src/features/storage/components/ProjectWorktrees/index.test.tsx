@@ -11,6 +11,7 @@ import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvid
 import { WorkTimeProvider } from '../../../workTreeModel/WorkTimeProvider';
 import { CentralColumn } from '../../../session/components/SessionOverviewPane/CentralColumn';
 import type { WorktreeFolderFacts } from '../../../worktree/worktree';
+import { projectWorktreesEventOf } from '../../projectWorktreesEventOf';
 import { worktreesChannel } from '../../worktreesChannel';
 import {
   buildStoryAgent,
@@ -205,15 +206,19 @@ const show = async () => {
       </ObjectMenuProvider>
     </ToastProvider>,
   );
-  await screen.findByRole('region', { name: 'Projects' });
+  await screen.findByRole('region', { name: 'Branches' });
+};
+
+const toggleSheet = () => {
+  act(() => {
+    window.dispatchEvent(
+      new CustomEvent(projectWorktreesEventOf({ sessionId, projectId: PROJECT_ID })),
+    );
+  });
 };
 
 const openSheet = async () => {
-  const door = await screen.findByRole('button', { name: /^Worktrees in ledger-core/ });
-  await act(async () => {
-    fireEvent.click(door);
-    await Promise.resolve();
-  });
+  toggleSheet();
   return screen.findByRole('dialog', { name: 'Worktrees in ledger-core' });
 };
 
@@ -231,7 +236,7 @@ const addSecondWorktree = async () => {
 };
 
 describe('the worktrees of a project', () => {
-  it('opens from the project block and measures every worktree when the sheet opens', async () => {
+  it('opens and measures every worktree when the sheet opens', async () => {
     await show();
 
     const sheet = await openSheet();
@@ -311,7 +316,7 @@ describe('the worktrees of a project', () => {
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
   });
 
-  it('keeps only the list and the cleanup in the sheet, with New branch on the project head', async () => {
+  it('keeps only the list and the cleanup in the sheet', async () => {
     await show();
     const sheet = await openSheet();
 
@@ -334,8 +339,10 @@ describe('the worktrees of a project', () => {
     });
     await show();
     await openSheet();
-    const door = screen.getByRole('button', { name: /^Worktrees in ledger-core/ });
-    fireEvent.click(door);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Worktrees in ledger-core' })).toBeNull(),
+    );
     const sheet = await openSheet();
     await within(sheet).findByText('Clean');
 
@@ -354,19 +361,17 @@ describe('the worktrees of a project', () => {
     expect(within(sheet).queryByText('Unsaved changes')).toBeNull();
   });
 
-  it('keeps the closed block count current when a branch control adds a worktree', async () => {
+  it('reads nothing while the sheet is closed, even when a worktree is added', async () => {
     const announce = vi.spyOn(worktreesChannel, 'announce');
     await show();
-    await screen.findByRole('button', { name: /^Worktrees in ledger-core/ });
-    const sized = directorySize.mock.calls.length;
+    const reads = worktreeReads();
 
     await act(async () => {
       await addSecondWorktree();
     });
 
     expect(announce).toHaveBeenCalledWith({ repoRoots: [ROOT] });
-    await screen.findByRole('button', { name: /^Worktrees in ledger-core: 2 worktrees/ });
-    expect(directorySize.mock.calls.length).toBe(sized);
+    expect(worktreeReads()).toBe(reads);
     announce.mockRestore();
   });
 

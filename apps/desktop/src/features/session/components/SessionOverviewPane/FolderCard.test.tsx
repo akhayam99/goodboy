@@ -21,6 +21,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { testTurn } from '../../../file-versions/testing/testTurn';
+import { IDLE_HOLD } from '../../testing/idleHold';
 import { FolderCard } from './FolderCard';
 
 const workspace = aWorkspace({ name: 'Acme notes', slug: 'acme-notes' });
@@ -67,13 +68,15 @@ afterEach(cleanup);
 
 describe('FolderCard', () => {
   it('says where agents write, what is saved, the changes so far and what stays read only', async () => {
-    render(<FolderCard sessionId={session.id} />);
+    render(<FolderCard sessionId={session.id} hold={IDLE_HOLD} />);
 
     const card = within(screen.getByRole('region', { name: 'acme-notes, where agents write' }));
-    expect(card.getByText('Documents')).toBeDefined();
-    expect(card.getByText('In the folder itself, one session at a time')).toBeDefined();
     expect(await card.findByText('2 files over 2 replies')).toBeDefined();
-    expect(card.getByText('Word, PDF, Pages, Keynote, Numbers and Excel files')).toBeDefined();
+    expect(
+      card.getByText(
+        'Agents write in the folder itself, one session at a time. Files are saved before each reply, so any turn can be restored. Word, PDF, Pages, Keynote, Numbers and Excel files are read only.',
+      ),
+    ).toBeDefined();
     expect(card.getByText(notes.rootPath)).toBeDefined();
     expect(card.getByRole('button', { name: 'Open in Changes' })).toBeDefined();
   });
@@ -96,7 +99,7 @@ describe('FolderCard', () => {
         });
       },
     });
-    render(<FolderCard sessionId={session.id} />);
+    render(<FolderCard sessionId={session.id} hold={IDLE_HOLD} />);
 
     const card = within(screen.getByRole('region', { name: 'acme-notes, where agents write' }));
     expect(card.getByText('Git found in acme-notes.')).toBeDefined();
@@ -108,7 +111,7 @@ describe('FolderCard', () => {
   it('stays out of a session that works on a branch', () => {
     useAppStore.setState({ projects: [] });
 
-    const { container } = render(<FolderCard sessionId={session.id} />);
+    const { container } = render(<FolderCard sessionId={session.id} hold={IDLE_HOLD} />);
 
     expect(container.textContent).toBe('');
   });

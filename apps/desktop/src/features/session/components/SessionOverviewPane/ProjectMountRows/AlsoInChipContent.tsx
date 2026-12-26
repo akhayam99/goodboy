@@ -1,4 +1,4 @@
-import { Chip, StatusDot, Tooltip } from '@goodboy/ui';
+import { Button, StatusDot, Tooltip } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useAppStore, useSessionStageInfo } from '../../../../../store';
 import { sessionPlace } from '../../../../../store/slices/navigation/place';
@@ -20,23 +20,20 @@ export const AlsoInChipContent = ({ session, projectNames }: Props) => {
 
   return (
     <Tooltip content={projects === null ? `Also in ${title}` : `Also in ${title}: ${projects}`}>
-      <Chip
-        as="button"
-        tone="neutral"
-        kind="reference"
+      <Button
+        variant="quiet"
+        size="sm"
+        isFlush
         onClick={() => navigate({ to: sessionPlace({ sessionId: session.id }) })}
-        className="min-w-0 shrink gap-tight hover:bg-hover hover:text-foreground"
-        label={
-          <span className="flex min-w-0 items-center gap-tight">
-            <span className="shrink-0 text-faint-foreground">Also in</span>
-            <StatusDot tone={presentation.tone} size="sm" />
-            <span className="min-w-0 truncate">{title}</span>
-            {projects === null ? null : (
-              <span className="min-w-0 shrink-[2] truncate text-faint-foreground">{projects}</span>
-            )}
-          </span>
-        }
-      />
+        className="min-w-0 max-w-full self-start font-normal"
+      >
+        <span className="shrink-0 text-faint-foreground">Also in</span>
+        <StatusDot tone={presentation.tone} size="sm" />
+        <span className="min-w-0 truncate">{title}</span>
+        {projects === null ? null : (
+          <span className="min-w-0 shrink-[2] truncate text-faint-foreground">{projects}</span>
+        )}
+      </Button>
     </Tooltip>
   );
 };

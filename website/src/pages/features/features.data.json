@@ -252,7 +252,7 @@
         },
         {
           "title": "Cards",
-          "text": "See where each branch of each project stands, and what finished, under Projects.",
+          "text": "See where each branch of the session stands, and what finished, under Branches.",
           "group": "Overview and activity",
           "main": true
         },

@@ -17,6 +17,7 @@ import {
   storySlackHeads,
   storySlackThread,
 } from './storyTasks';
+import { STORY_WORKTREES } from './storyWorktrees';
 
 type AnswerParams = {
   readonly command: string;
@@ -98,6 +99,10 @@ export const storyIpcAnswer = ({ command, payload }: AnswerParams): unknown => {
       return STORY_VIEWER;
     case 'db_select':
       return planVersionOf({ payload });
+    case 'worktree_status': {
+      const worktreePath = fieldOf({ payload, key: 'worktreePath' });
+      return typeof worktreePath === 'string' ? STORY_WORKTREES.get(worktreePath) : undefined;
+    }
     case 'linear_connect':
       return null;
     case 'linear_fetch_assigned_issues':

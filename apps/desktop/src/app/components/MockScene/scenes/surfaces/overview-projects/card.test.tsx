@@ -52,7 +52,7 @@ type Params = { readonly name: string };
 const show = async ({ name }: Params) => {
   const Scene = OVERVIEW_PROJECTS_CARD_SCENES[name];
   if (Scene === undefined) {
-    throw new Error('Unknown projects card scene');
+    throw new Error('Unknown branches scene');
   }
   render(
     <ToastProvider>
@@ -61,10 +61,10 @@ const show = async ({ name }: Params) => {
       </ObjectMenuProvider>
     </ToastProvider>,
   );
-  await screen.findByRole('region', { name: 'Projects' });
+  await screen.findByRole('region', { name: 'Branches' });
 };
 
-describe('the projects card scenes', () => {
+describe('the branches scenes', () => {
   it('registers each scene in both themes', () => {
     const ids = Object.keys(OVERVIEW_PROJECTS_CARD_SCENES);
 
@@ -78,19 +78,15 @@ describe('the projects card scenes', () => {
   });
 
   it.each(['overview-projects-head-light', 'overview-projects-head-dark'])(
-    '%s draws New branch in the head and a disabled Unmount',
+    '%s draws each branch with its project and no project head',
     async (name) => {
       await show({ name });
-      const head = document.querySelector<HTMLElement>('[data-board-project-head]');
-      if (head === null) {
-        throw new Error('the project head must draw');
-      }
+      const branches = within(screen.getByRole('region', { name: 'Branches' }));
 
-      within(head).getByRole('button', { name: /^New branch in / });
-      const unmount = within(head).getByRole('button', { name: /^Unmount / });
-      expect(unmount.hasAttribute('disabled')).toBe(true);
-      expect(screen.queryByRole('button', { name: /dev details/ })).toBeNull();
-      screen.getByRole('button', { name: 'Mount a project' });
+      branches.getByRole('button', { name: /^hl\/tenant-limits, payments-api, / });
+      branches.getByRole('button', { name: /^hl\/ledger-limits, ledger-core, / });
+      branches.getByRole('button', { name: 'Mount a project' });
+      expect(branches.queryByRole('button', { name: /^(New branch|Unmount)/ })).toBeNull();
     },
   );
 

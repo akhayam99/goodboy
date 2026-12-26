@@ -34,7 +34,7 @@ export const ForeignCommitsNotice = ({ sessionId, row, status, state }: Props) =
   return (
     <Notice
       tone="warning"
-      placement="inline"
+      placement="row"
       role="status"
       title="This worktree isn't on the PR's commits"
       body={
@@ -47,7 +47,13 @@ export const ForeignCommitsNotice = ({ sessionId, row, status, state }: Props) =
           : error
       }
       actions={
-        <Button size="sm" isBusy={isBusy} disabled={!isClean} onClick={() => void move()}>
+        <Button
+          size="sm"
+          variant="secondary"
+          isBusy={isBusy}
+          disabled={!isClean}
+          onClick={() => void move()}
+        >
           <span className={isBusy ? 'text-shimmer' : undefined}>Use the PR&apos;s commits</span>
         </Button>
       }

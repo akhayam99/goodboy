@@ -5,6 +5,7 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 import { cn } from '../../cn';
@@ -45,7 +46,7 @@ export type ListGridRowProps = {
   readonly isSelected?: boolean;
   readonly ariaLabel?: string;
   readonly tooltip?: ReactNode;
-  readonly rowHeight?: 28 | 32 | 'stack';
+  readonly rowHeight?: 28 | 32 | 40 | 'stack';
   readonly isOption?: boolean;
   readonly isCursor?: boolean;
   readonly optionId?: string;
@@ -53,6 +54,9 @@ export type ListGridRowProps = {
   readonly overlays?: ReadonlyArray<ListGridOverlay>;
   readonly onContextMenu?: (event: MouseEvent<HTMLElement>) => void;
   readonly onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+  readonly onPointerDown?: (event: PointerEvent<HTMLElement>) => void;
+  readonly keyShortcuts?: string;
+  readonly dataAttributes?: Readonly<Record<`data-${string}`, string | undefined>>;
 };
 
 type ToneParams = {
@@ -85,7 +89,7 @@ const cellClass = ({ column, cell, isFirst }: CellParams) =>
     toneClass({ column }),
   );
 
-const HEIGHT_CLASS = { 28: 'h-7', 32: 'h-8', stack: 'min-h-12 py-1' } as const;
+const HEIGHT_CLASS = { 28: 'h-7', 32: 'h-8', 40: 'h-10', stack: 'min-h-12 py-1' } as const;
 
 export const ListGridRow = ({
   cells: given,
@@ -102,6 +106,9 @@ export const ListGridRow = ({
   overlays,
   onContextMenu,
   onKeyDown,
+  onPointerDown,
+  keyShortcuts,
+  dataAttributes,
 }: ListGridRowProps) => {
   const { columns, hiddenKeys, hasHideable, reportFilled } = useContext(ListGridColumnsContext);
   const settled = useContext(ListGridSettledContext);
@@ -179,9 +186,10 @@ export const ListGridRow = ({
     <li
       role={itemRole}
       data-row=""
+      {...dataAttributes}
       data-select-id={selection?.id}
       className={cn(
-        'group/grid-row col-span-full grid grid-cols-subgrid',
+        'group/grid-row group/row col-span-full grid grid-cols-subgrid',
         selection !== undefined && 'group/select-row',
         arrivalClass,
       )}
@@ -206,6 +214,9 @@ export const ListGridRow = ({
           }
           onContextMenu={onContextMenu}
           onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          data-card-handle={onPointerDown === undefined ? undefined : ''}
+          aria-keyshortcuts={keyShortcuts}
           className={cn(
             rowClass,
             'select-none',

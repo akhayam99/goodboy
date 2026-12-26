@@ -1,29 +1,26 @@
 import type { MountId, SessionId, WorktreeStatus } from '@goodboy/types';
 import type { HistoryRun } from '../../../../../store/slices/history/types';
 import { STORY_BRANCH } from '../../scenes/story/storyBranch';
+import { storyStatusOf } from '../../scenes/story/storyStatusOf';
 
 export type StoryGitPhase = 'behind' | 'rebased' | 'pushed';
+
+const REBASED_HEAD = 'c7d20f4e915';
+const HEAD = 'a41c9e2b7d3';
+const BACKUP_REF = 'refs/goodboy/backup/hl-fix-duplicate-credit/1';
 
 type StatusParams = {
   readonly phase: StoryGitPhase;
 };
 
-const HEAD = 'a41c9e2b7d3';
-const REBASED_HEAD = 'c7d20f4e915';
-const BACKUP_REF = 'refs/goodboy/backup/hl-fix-duplicate-credit/1';
-
-export const storyStatusOf = ({ phase }: StatusParams): WorktreeStatus => ({
-  branch: STORY_BRANCH,
-  head: phase === 'behind' ? HEAD : REBASED_HEAD,
+export const storyReviewStatusOf = ({ phase }: StatusParams): WorktreeStatus => ({
+  ...storyStatusOf({ branch: STORY_BRANCH, head: phase === 'behind' ? HEAD : REBASED_HEAD }),
   headSubject: 'Return the original credit for a repeated webhook',
-  upstream: `origin/${STORY_BRANCH}`,
   upstreamDistance:
     phase === 'rebased'
       ? { kind: 'known', ahead: 2, behind: 2 }
       : { kind: 'known', ahead: 0, behind: 0 },
   mainDistance: { kind: 'known', ahead: 2, behind: phase === 'behind' ? 3 : 0 },
-  workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
-  inProgress: null,
 });
 
 type RunParams = {

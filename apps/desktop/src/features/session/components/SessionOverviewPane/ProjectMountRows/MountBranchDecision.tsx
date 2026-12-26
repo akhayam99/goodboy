@@ -112,7 +112,7 @@ export const MountBranchDecision = ({
   return (
     <Notice
       tone="warning"
-      placement="inline"
+      placement="row"
       role="alert"
       title={decision.title}
       body={

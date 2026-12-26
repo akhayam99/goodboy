@@ -346,7 +346,8 @@ state is a `StateDot` or a glyph in a 16px column.
 - A row with `onSelect` is one button: the row is the action, it carries no
   buttons of its own and nothing appears on hover. `isSelected` sets
   `data-selected` and `aria-current`. Up and Down move focus between rows.
-- `rowHeight` is 32 by default and 28 in the sidebar.
+- `rowHeight` is 32 by default, 28 in the sidebar and 40 for the branches of the
+  session Overview.
 - `isShrinkable` on a fixed column makes its width a cap (`minmax(0,232px)`):
   in a column too narrow for every width, the `fill` column gives way first,
   then the shrinkable columns, so the grid never scrolls sideways. A track or a
@@ -498,7 +499,7 @@ that counts something no row shows (spend, time) has no `onClick` and stays a
 plain tile. `unit` is the quiet word after the number ("of 4 merged"), and
 `valueTone` colors the number (`warning` for what waits, `danger` for what
 fails, `success` for done). A count its tab already shows gets no tile, and
-the session Overview draws none: its spend and time sit in one facts line.
+the session Overview draws none: its spend and time sit in the details line of the session head.
 
 ### Week grid
 

@@ -40,6 +40,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
       size="sm"
       variant={look.variant}
       intent={look.intent}
+      isFlush={!isPrimary}
       data-move-verb=""
       className="shrink-0"
       disabled={permission.isBusy || !permission.canAct}
@@ -76,6 +77,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
             <Button
               size="sm"
               variant="quiet"
+              isFlush
               className="self-start"
               aria-expanded={isOpen}
               onClick={() => setIsOpen((isShown) => !isShown)}
@@ -84,7 +86,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
             </Button>
             {isOpen ? (
               <ScrollFade
-                className="max-h-40 min-w-0 rounded-sm bg-subtle"
+                className="max-h-40 min-w-0 rounded-sm bg-nested"
                 viewportClassName="max-h-40"
               >
                 <pre className="min-w-0 p-2 text-meta whitespace-pre-wrap text-muted-foreground">
