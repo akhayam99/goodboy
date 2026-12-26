@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Check } from '../../icons';
 import { cn } from '../../cn';
 import { FLOATING_SURFACE } from '../../floatingSurface';
+import { placeFloating, type FloatingCoords } from '../../placeFloating';
 import { ScrollFade } from '../ScrollFade';
 import { focusFirstMenuItem, isMenuNavigationKey, moveMenuFocus } from './menuKeys';
 import type { MenuChoice } from './menuTypes';
@@ -22,27 +23,27 @@ type Props = {
   readonly onClose: () => void;
 };
 
-type Position = {
-  readonly left: number;
-  readonly top: number;
-};
-
 export const MenuChoicePanel = ({ label, choices, anchor, onChoose, onBack, onClose }: Props) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
-  const [position, setPosition] = useState<Position | null>(null);
+  const [position, setPosition] = useState<FloatingCoords | null>(null);
   const isDescribed = choices.some(
     (choice) => (choice.description ?? '') !== '' || (choice.hint ?? '') !== '',
   );
   const width = isDescribed ? DESCRIBED_PANEL_WIDTH : PANEL_WIDTH;
 
   useLayoutEffect(() => {
-    const rect = anchor.getBoundingClientRect();
-    const height = panelRef.current?.offsetHeight ?? 0;
-    const fitsRight = rect.right + GAP + width <= window.innerWidth - EDGE;
-    const left = fitsRight ? rect.right + GAP : Math.max(EDGE, rect.left - GAP - width);
-    const top = Math.max(EDGE, Math.min(rect.top - GAP, window.innerHeight - EDGE - height));
-    setPosition({ left, top });
+    setPosition(
+      placeFloating({
+        anchor: anchor.getBoundingClientRect(),
+        tip: { width, height: panelRef.current?.offsetHeight ?? 0 },
+        side: 'right',
+        gap: GAP,
+        edge: EDGE,
+        alignment: 'start',
+        crossInset: GAP,
+      }),
+    );
   }, [anchor, width]);
 
   useLayoutEffect(() => {

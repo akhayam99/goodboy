@@ -23,6 +23,7 @@ export const VoiceCardHost = () => {
   return (
     <div
       data-voice-card-host=""
+      data-floating-layer=""
       style={{ right: place.right, bottom: place.bottom }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

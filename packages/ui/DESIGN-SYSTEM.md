@@ -922,6 +922,11 @@ change the border colour (`border-danger`) and a pill may change the radius
 fails on any tsx file that writes `bg-floating` without importing it, bar a
 fixed list that only falls: the inline rename
 field, the `Dialog` surface table and the mock scenes.
+A box that floats carries `data-floating-layer`, a role of a menu, dialog or
+tooltip, or the dropdown portal, so a Browser page under it hides, and
+`placeFloating` first looks for a place beside the page
+([placement.md](../../docs/browser/placement.md#overlays)).
+`floating-surfaces-cover-the-page` fails on one with no mark.
 
 **Drop marks.** One component, `DropMarks` (`dropRoom/`), draws every drop in the stage and the dock with four marks and no words. The **edge bar** is a line on the edge a panel can go to: 2px at 56% of the text colour (`drop-edge`) while quiet, 3px primary (`drop-edge-armed`) when the pointer is in its hit area, a 1px halo of the background colour on both sides, 12px short of each end and 4px inside the cell (`dropEdgeBarOf`). The **landing** (`drop-landing`) is the exact rectangle the commit produces, from the same function the drop runs: a 2px primary stroke inside, an opaque `landing-wash` fill (14% primary over the background, so it reads in light as in dark), the `--radius-frame` radius, a 1px background ring. The **insert line** (`drop-insert`) is 2 by 24px in a tab strip, with the head under it washed (`drop-wash`, primary at 14% over the head, so the tabs stay readable through it; none under forced colors). A **replace** is the landing inset 4px inside the target cell, with the radius reduced by 4px. Only a target the layout model can honour is drawn (`paneMarksOf` asks the judge), only the ones near the pointer (`paneNearMarksOf`), and the edges that face each other across a gap are one bar in the gap, and every mark is at least 3:1 on the background, the drawer and the shell in both themes (`drop-marks.test.ts`). Under forced colors the bars and the line are `Highlight` (the quiet bar `CanvasText`) and the landing is a 2px `Highlight` border on `Canvas`. Marks fade in by opacity in `--duration-quick`, quiet to armed is a colour change, and nothing animates `left`, `top`, `width` or `height`; under reduced motion they appear in place. Dashed borders stay for files dragged from the system (`drop-zone`).
 
