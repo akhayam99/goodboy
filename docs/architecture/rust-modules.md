@@ -84,6 +84,6 @@ single files or subfolders inside it, only a `Dependency` folder or a tool cache
 (`is_rebuilt_at_any_depth`) makes them rebuilt: a `build` folder with a local
 database in it can be the project's own. Tool caches (`TOOL_CACHE_DIRS`),
 generated code folders (`GENERATED_DIRS`) and rebuilt files (`is_rebuilt_file`,
-such as `next-env.d.ts`) are known to this check only. A file with a
+such as the types file Next.js writes) are known to this check only. A file with a
 secret name listed on its own never counts as rebuilt. A copy identical to the main checkout is no loss, up to 500 entries
 and 10 MiB compared.
