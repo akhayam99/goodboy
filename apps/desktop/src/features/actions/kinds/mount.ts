@@ -67,7 +67,7 @@ export const mountEventName = ({
   readonly mountId: MountId;
 }): string => `${name}:${mountId}`;
 
-const REMOVE_FROM_SESSION = 'Remove from session';
+const REMOVE_FROM_SESSION = NAMES.removeFromSession;
 
 const isOpen = ({ facts }: FactsOnly): boolean => !facts.isClosed && facts.worktreePath !== null;
 

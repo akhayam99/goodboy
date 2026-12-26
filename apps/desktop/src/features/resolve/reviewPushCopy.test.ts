@@ -70,7 +70,7 @@ describe('the push confirm', () => {
     );
     expect(pushStyleNote({ commitStyle: 'fixup' }).text).toContain('fixups');
     expect(pushStyleNote({ commitStyle: 'new' }).text).toContain('its own new commit');
-    expect(pushStyleNote({ commitStyle: 'new' }).linkLabel).toBe('Replies and commits');
+    expect(pushStyleNote({ commitStyle: 'new' }).linkLabel).toBe('Review replies');
   });
 
   it('names the repository when the session has more than one', () => {

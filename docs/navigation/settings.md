@@ -76,15 +76,16 @@ the reading width.
 These pages sit under their heading whatever scope is active, so switching scope
 never moves a row under the pointer (`appSections.ts`).
 
-| Page                  | Id         | Holds                                                                                                  |
-| --------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
-| Look and alerts       | `general`  | Appearance, Notifications, the Updates band (version, What's new, background download), the update dot |
-| Editor, terminal, git | `devtools` | Open with, Built-in terminal, Git; `advanced` is its alias                                             |
-| Keyboard shortcuts    |            | the shortcut groups                                                                                    |
-| Storage and search    | `storage`  | Storage, ending with the Search band                                                                   |
-| Backup and reset      |            | ends with Delete all data                                                                              |
+| Page                  | Id         | Holds                                                                        |
+| --------------------- | ---------- | ---------------------------------------------------------------------------- |
+| Look and alerts       | `general`  | Look, When an agent needs you, When the app opens                            |
+| Voice and meetings    | `voice`    | Talking to Goodboy, Meetings                                                 |
+| Editor, terminal, git | `devtools` | Open with, Git, Terminal in Goodboy; `advanced` is its alias                 |
+| Keyboard shortcuts    |            | the shortcut groups                                                          |
+| Storage               | `storage`  | Storage, ending with the Search band                                         |
+| Updates and backup    | `backup`   | the Updates band, the update dot, Backup, Start over; `updates` is its alias |
 
-- The old `updates` id opens Look and alerts at its Updates band; a remembered
+- The old `updates` id opens Updates and backup at its Updates band; a remembered
   `updates` page reopens it plain.
 - Old names stay search aliases (General, Advanced, Git, Search index), and every
   band keeps its name.

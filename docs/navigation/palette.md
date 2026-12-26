@@ -82,7 +82,7 @@ an agent runs **Message {agent}** and **Interrupt {agent}** join.
 - Pair an iPhone (and its former names) and one **Guide: {chapter}** per
   `GUIDE_CHAPTERS` row (through `openGuideChapter`, also with the Guide open) are
   typed only.
-- Check for updates opens the Updates band of Settings > Look and alerts and runs the
+- Check for updates opens the Updates band of Settings > Updates and backup and runs the
   check only in a status the menu item checks too; both share `checkForUpdatesNow`
   (`features/updater`).
 - Your list, Notifications and Ports, the panel moves, the repo pulls and the

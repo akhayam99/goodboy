@@ -73,7 +73,7 @@ the pin.
 
 ## Moving an agent to Auto
 
-**Send to Lead, read only** hands an agent you started to Auto. It shows
+**Give to the Lead** hands an agent you started to Auto. It shows
 on old rows only: an agent started from **Start a run** keeps a route and never offers
 it. It is on Implementer, Tester, Scout, Planner, Reviewer, Debugger, docs and
 old Generalist agents, through the registry verbs `agent.moveToAuto` and

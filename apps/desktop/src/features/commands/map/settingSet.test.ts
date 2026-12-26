@@ -257,15 +257,15 @@ describe('setting.set on an app setting', () => {
     store.setState({ saveSetting });
 
     await runStep({
-      step: { commandId: 'setting.set', args: { setting: 'commandStatus', value: 'off' } },
+      step: { commandId: 'setting.set', args: { setting: 'plainTerminal', value: 'on' } },
     });
 
-    expect(saveSetting).toHaveBeenCalledWith('terminal.exitStatus', 'false');
+    expect(saveSetting).toHaveBeenCalledWith('terminal.plainRenderer', 'true');
 
     const isUndone = await undoLatest();
 
     expect(isUndone).toBe(true);
-    expect(saveSetting).toHaveBeenLastCalledWith('terminal.exitStatus', 'true');
+    expect(saveSetting).toHaveBeenLastCalledWith('terminal.plainRenderer', 'false');
   });
 });
 

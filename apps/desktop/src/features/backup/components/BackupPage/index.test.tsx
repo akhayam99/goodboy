@@ -93,6 +93,7 @@ describe('BackupPage', () => {
   it('lists the export groups and folds the never-included list', () => {
     render(<BackupPage />);
 
+    fireEvent.click(screen.getByRole('button', { name: /^Choose what's inside/ }));
     screen.getByText('Workspaces');
     screen.getByText('Folder paths');
     fireEvent.click(screen.getByRole('button', { name: 'Never included' }));
@@ -102,8 +103,8 @@ describe('BackupPage', () => {
   it('says what an export leaves out before the click', async () => {
     render(<BackupPage />);
 
-    screen.getByText(/No keys, tokens or folder paths inside/);
-    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    screen.getByText(/never your keys/);
+    fireEvent.click(screen.getByRole('button', { name: 'Save a file' }));
 
     await waitFor(() => expect(state.writeBackupExport).toHaveBeenCalledOnce());
   });
@@ -168,19 +169,18 @@ describe('BackupPage', () => {
     });
   });
 
-  it('calls the file a backup file on both sides', () => {
+  it('calls the file a backup on both sides', () => {
     render(<BackupPage />);
 
-    screen.getByText('Export backup');
-    screen.getByText('Import a backup');
-    expect(screen.getAllByText(/backup file/)).toHaveLength(2);
+    screen.getByText('Save a backup');
+    screen.getByText('Bring one back');
     expect(screen.queryByText(/setup file/i)).toBeNull();
   });
 
   it('offers to choose a backup file to import', async () => {
     render(<BackupPage />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a file' }));
 
     await waitFor(() => expect(state.chooseBackupImportFile).toHaveBeenCalledOnce());
   });

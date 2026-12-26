@@ -10,10 +10,10 @@ test('open Search or run with the keys and reach a place', async ({ page }) => {
   await page.keyboard.press(isControl ? 'Control+k' : 'Meta+k');
   await page.getByRole('combobox', { name: 'Search or run' }).fill('storage and search');
   await page
-    .getByRole('option', { name: /Storage and search/ })
+    .getByRole('option', { name: /Storage/ })
     .first()
     .click();
-  await expect(page.getByRole('heading', { name: 'Storage and search', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Storage', level: 1 })).toBeVisible();
 
   await page.getByRole('button', { name: 'Back to app' }).click();
   await expect(page.getByRole('heading', { name: 'Board' })).toBeVisible();

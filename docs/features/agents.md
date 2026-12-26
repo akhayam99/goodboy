@@ -80,7 +80,7 @@ An agent that you stopped, or a restart stopped, stays under **Idle** as **Stopp
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu starts with **Continue** when the agent stopped or failed. Then come **Change model**, **Rename** and **Mark done**, and under a line **Stop** and **Delete agent**. When its account is signed out, the first row reads **Connect Claude**, with the name of that agent's account. Right click on the agent lists the same rows. The other verbs are in Search or run: **Open agent**, **Message this agent**, **Open in Changes**, **Send to Lead, read only** and **Take back from the Lead**.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu starts with **Continue** when the agent stopped or failed. Then come **Change model**, **Rename** and **Mark done**, and under a line **Stop** and **Delete agent**. When its account is signed out, the first row reads **Connect Claude**, with the name of that agent's account. Right click on the agent lists the same rows. The other verbs are in Search or run: **Open agent**, **Message this agent**, **Open in Changes**, **Give to the Lead** and **Take back from the Lead**.
 
 Delete asks first and says what goes. The chat can't be brought back, and commits stay. On a Lead it reads "Delete this run?" and counts the agents that stop with it.
 
@@ -482,7 +482,7 @@ When the work rests, the Lead reads **Done**. **Mark done** in its menu closes i
 
 #### Hand an agent to a Lead
 
-Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
+Use **Give to the Lead** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
 A finished agent offers no **Continue with** card for a next role. Say what should happen next to the Lead, or leave the field empty and the Lead decides from the chat.
 

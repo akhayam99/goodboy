@@ -288,8 +288,8 @@ of the Workspace page.
 | Look and alerts       | `appearance` | `Palette`        |
 | Editor, terminal, git | `terminal`   | `SquareTerminal` |
 | Keyboard shortcuts    | `shortcuts`  | `Keyboard`       |
-| Storage and search    | `storage`    | `Database`       |
-| Backup and reset      | `backup`     | `DatabaseBackup` |
+| Storage               | `storage`    | `Database`       |
+| Updates and backup    | `backup`     | `DatabaseBackup` |
 | iPhone                | `iphone`     | `Smartphone`     |
 
 A danger zone takes `danger` (`TriangleAlert`).

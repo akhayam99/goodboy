@@ -78,7 +78,7 @@ so the agent's Activity row names every worktree it changed.
 
 ## Storage
 
-**Settings › This Mac › Storage and search** shows every worktree folder Goodboy
+**Settings › This Mac › Storage** shows every worktree folder Goodboy
 made as **In use** (an open session; never touched from here), **To review** (an
 archived or deleted session, or none) or **Kept** (kept for good or for 30
 days).

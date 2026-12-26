@@ -33,8 +33,8 @@ const openFromRail = async (): Promise<void> => {
 
 const goToBackup = async (): Promise<void> => {
   const nav = await screen.findByRole('navigation', { name: 'Settings scopes' });
-  await click(within(nav).getByRole('button', { name: 'Backup and reset' }));
-  await heading('Backup and reset');
+  await click(within(nav).getByRole('button', { name: 'Updates and backup' }));
+  await heading('Updates and backup');
 };
 
 const goToClaude = async (): Promise<void> => {
@@ -94,7 +94,7 @@ const sessionKeyRow = ({
 
 export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'settings frame: session, Settings, Backup and reset, then Back to app',
+    name: 'settings frame: session, Settings, Updates and backup, then Back to app',
     covers: ['openSettings', 'scope:app'],
     open: async () => {
       await openFromRail();
@@ -105,7 +105,7 @@ export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
     lands: railAndSessionBack,
   },
   {
-    name: 'settings frame: session, Settings, Backup and reset, then Esc',
+    name: 'settings frame: session, Settings, Updates and backup, then Esc',
     covers: ['openSettings', 'scope:app'],
     open: async () => {
       await openFromRail();
@@ -153,7 +153,7 @@ export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
       await settingsPage();
     },
     lands: async () => {
-      await heading('Appearance');
+      await heading('Look');
       expect(document.querySelector('[data-studio-band]')).not.toBeNull();
       expect(document.querySelector('[data-studio-rail="page"]')).not.toBeNull();
       expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();

@@ -45,11 +45,11 @@ describe('pageKeys', () => {
   });
 
   it('keeps the replies page id and names the page after what it holds', () => {
-    expect(planPageLabel({ page: 'review-replies' })).toBe('Replies and commits');
+    expect(planPageLabel({ page: 'review-replies' })).toBe('Review replies');
     expect(pageKeys({ page: 'review-replies' })).toEqual(
       expect.arrayContaining(['replyVoice', 'resolveCommitStyle', 'resolveOnGithub']),
     );
-    expect(PLAN_PAGES.map((page) => planPageLabel({ page }))).not.toContain('Review replies');
+    expect(PLAN_PAGES.map((page) => planPageLabel({ page }))).not.toContain('Replies and commits');
   });
 
   it('puts each field on the page that holds its row', () => {

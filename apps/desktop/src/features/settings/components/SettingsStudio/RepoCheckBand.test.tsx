@@ -34,20 +34,36 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('how often the repositories are checked', () => {
-  it('reads five minutes by default and saves the chosen interval', async () => {
-    render(<RepoCheckBand />);
-    expect(screen.getByRole('tab', { name: '5 min' }).getAttribute('aria-selected')).toBe('true');
+const toggle = () => screen.getByRole('switch', { name: 'Look for new commits' });
 
-    fireEvent.click(screen.getByRole('tab', { name: '15 min' }));
+describe('how often the repositories are checked', () => {
+  it('looks every five minutes by default, and Off stops it', async () => {
+    render(<RepoCheckBand />);
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+    screen.getByText('Every 5 minutes. Your files stay as they are.');
+
+    fireEvent.click(toggle());
 
     await waitFor(() =>
-      expect(useAppStore.getState().settings[SETTING_REPO_CHECK_MINUTES]).toBe('15'),
+      expect(useAppStore.getState().settings[SETTING_REPO_CHECK_MINUTES]).toBe('0'),
     );
-    expect(screen.getByRole('tab', { name: '15 min' }).getAttribute('aria-selected')).toBe('true');
+    screen.getByText('Only when you ask for it.');
+
+    fireEvent.click(toggle());
+    await waitFor(() =>
+      expect(useAppStore.getState().settings[SETTING_REPO_CHECK_MINUTES]).toBe('5'),
+    );
   });
 
-  it('keeps the old interval when the save fails and says so under the row', async () => {
+  it('keeps an interval you stored before, and names it', () => {
+    useAppStore.setState({ settings: { [SETTING_REPO_CHECK_MINUTES]: '30' } });
+    render(<RepoCheckBand />);
+
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+    screen.getByText('Every 30 minutes. Your files stay as they are.');
+  });
+
+  it('keeps the old value when the save fails and says so under the row', async () => {
     const reportError = vi.fn(async () => undefined);
     useAppStore.setState({
       settings: { [SETTING_REPO_CHECK_MINUTES]: '30' },
@@ -58,12 +74,12 @@ describe('how often the repositories are checked', () => {
     });
     render(<RepoCheckBand />);
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Off' }));
+    fireEvent.click(toggle());
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain("Couldn't save. Still 30 min."),
+      expect(screen.getByRole('alert').textContent).toContain("Couldn't save. Still On."),
     );
-    expect(screen.getByRole('tab', { name: '30 min' }).getAttribute('aria-selected')).toBe('true');
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
     expect(useAppStore.getState().settings[SETTING_REPO_CHECK_MINUTES]).toBe('30');
     expect(reportError).not.toHaveBeenCalled();
   });

@@ -340,7 +340,7 @@ describe('the palette rows that name the voice', () => {
       .filter((label) => label.toLowerCase().includes('voice'));
 
     expect(labels).toEqual(expect.arrayContaining(['Voice']));
-    expect(labels).not.toContain('Reply voice');
+    expect(labels).not.toContain('Read answers aloud');
     expect(new Set(labels).size).toBe(labels.length);
     expect(result.current.map((entry) => entry.label)).toContain('Tone');
   });

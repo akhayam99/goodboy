@@ -4,7 +4,7 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 The transcript of an archived session deletes itself 90 days after you archive it. When archived sessions hold more than 200,000 events together, those archived for over 30 days go sooner, oldest first. An open session keeps its transcript, however old. A chat that lost its transcript, or the start of it, says so.
 
-Open the page at **Settings › This Mac › Storage and search**, or from **Clean up in Storage** on a project's worktrees.
+Open the page at **Settings › This Mac › Storage**, or from **Clean up in Storage** on a project's worktrees.
 
 ### Cleanup
 
@@ -48,7 +48,7 @@ If a folder couldn't come back, the notice says which one and why, and offers **
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-light.webp" width="792" alt="The Worktrees section of Settings › Storage and search, 3 safe to remove, with the filters To review, In use and Kept and the button Remove 3 safe folders · 5.0 GB, listing hl/flaky-retry-test 2.5 GB and hl/retire-export-cron 1.8 GB under ledger-core and hl/receipt-email-retry 700 MB under notify-relay, each with a green check, then Scan another repository and Suggest cleanup after 30 days">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-light.webp" width="792" alt="The Worktrees section of Settings › Storage, 3 safe to remove, with the filters To review, In use and Kept and the button Remove 3 safe folders · 5.0 GB, listing hl/flaky-retry-test 2.5 GB and hl/retire-export-cron 1.8 GB under ledger-core and hl/receipt-email-retry 700 MB under notify-relay, each with a green check, then Scan another repository and Suggest cleanup after 30 days">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>

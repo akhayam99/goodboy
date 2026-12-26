@@ -36,11 +36,11 @@ export const AppResetSection = () => {
   };
 
   return (
-    <Band inset="content" ariaLabel={NAMES.deleteAllData}>
+    <Band inset="content" label="Start over" ariaLabel="Start over" headingLevel={2}>
       <SettingRow
         label={NAMES.deleteAllData}
         rowKey="delete-all-data"
-        help="Every workspace, session, transcript and rule. Saved keys stay."
+        help="Every workspace, session, transcript and rule. Your repositories and saved keys stay."
       >
         {wipeState === 'done' ? (
           <span className="flex items-center gap-default">

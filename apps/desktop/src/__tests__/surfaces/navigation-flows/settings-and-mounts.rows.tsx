@@ -37,22 +37,22 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     },
     lands: both(
       () => visible('navigation', 'Settings scopes'),
-      () => heading('Appearance'),
+      () => heading('Look'),
     ),
   },
   ...APP_SECTIONS.filter((section) => section.id !== 'iphone').map((section): Row => ({
     name: `settings rail: ${section.label}`,
     covers: ['openSettings', 'scope:app', `settings:${section.id}`],
     open: () => openSettingsRail(new RegExp(`^${section.label}`)),
-    lands: () => heading(section.id === 'general' ? 'Appearance' : section.label),
+    lands: () => heading(section.id === 'general' ? 'Look' : section.label),
   })),
   {
     name: 'settings rail: backup export',
     covers: ['openSettings', 'settings:backup'],
-    open: () => openSettingsRail(/^Backup/),
+    open: () => openSettingsRail(/^Updates and backup/),
     lands: both(
-      () => heading('Export'),
-      () => heading('Import'),
+      () => heading('Backup'),
+      () => visible('button', 'Choose a file'),
     ),
   },
   {

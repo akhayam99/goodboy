@@ -167,9 +167,9 @@ Settings opens from the foot of the places rail or with **⌘,**, on the page yo
 
 Its pages sit in their own list at its left, which folds. Each page is one thing you came to change.
 
-- The one group, with no heading, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
+- The one group, with no heading, holds Look and alerts, Voice and meetings, Editor, terminal, git, Keyboard shortcuts, Storage, and Updates and backup.
 - Settings is only for This Mac. Projects, About you, **Models**, Permissions, Branches and Review replies live on the Workspace page. An old link or a search opens them there.
-- The run defaults live on the **Rules** tab, in **Initiative**, and the default mode of new sessions in **Permissions**. The Lead model and the weights live in **Models**.
+- The run defaults live on the **Rules** tab, in **Initiative**, and so does the most an agent may do. The Lead model and the weights live in **Models**.
 - The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 
@@ -183,16 +183,24 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 #### Look and alerts
 
-- **Appearance** holds the theme, **Glass** and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
+- **Look** holds the theme, **Glass** and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
 - **Glass** lets your desktop show through the left column, the bars and the menus. The page you read stays solid. Search or run has it too: **Turn on glass** and **Turn off glass**. The choice is remembered on this Mac.
-- **Notifications** holds **Banner when away** and **Dock badge**. The banner asks once and the badge starts on. Both are remembered on this Mac. **Call prompt** sits in **Meetings**.
-- **Updates** ends the page: the version you run, **Check for updates**, What's new and the switch to download in the background. A new version puts its dot on Look and alerts.
+- **When an agent needs you** holds **Banner** and **Number on the Dock icon**. The banner asks once and the number starts on. Both are remembered on this Mac.
+- **When the app opens** holds **Go back to the last workspace**.
+
+#### Voice and meetings
+
+How you talk to Goodboy, and what happens when a call starts: the offer to transcribe, the language of your calls and the transcripts on this Mac.
+
+#### Updates and backup
+
+The version you run with **Check now** and **What's new**, the switch to download new versions by itself, your backup file, and **Delete all data**. A new version puts its dot on this page.
 
 #### Editor, terminal, git and storage
 
-- **Editor, terminal, git** holds the apps that open your files, the built-in terminal's command status and how often Goodboy checks origin.
-- **Storage and search** ends with the search index, since the index is disk too.
+- **Editor, terminal, git** holds the apps that open your files, whether Goodboy looks for new commits, and a simpler drawing for the terminal.
+- **Storage** ends with the search index, since the index is disk too.
 - When folders hold an After merge rule of their own, its row says how many ("2 folders use their own"). A folder's own rule is marked **From project**, so you stop wondering why one folder behaves differently.
 
 **Also in this area**

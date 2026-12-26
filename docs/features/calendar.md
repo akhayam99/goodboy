@@ -57,7 +57,7 @@ When a call starts within 30 minutes, the drawer lists the sessions that need yo
 
 Five minutes before a meeting, Goodboy shows a toast in front or a small window over other apps.
 
-**Call prompt** in Settings, under **Meetings**, is on by default. When it's off, a system banner reminds you instead, and Goodboy stops noticing calls.
+**Offer to transcribe when a call starts**, in Settings under **Voice and meetings**, is on by default. When it's off, a system banner reminds you instead, and Goodboy stops noticing calls.
 
 #### Reminders
 
@@ -89,7 +89,7 @@ When the text is saved, the card says **Transcript saved** for eight seconds, wi
 
 #### What it listens to
 
-While **Call prompt** is on and this Mac can transcribe, Goodboy asks macOS once a second which apps use sound. It keeps only the call apps and browsers it knows, and reads no audio. When you join a meeting of your calendar through Goodboy, or transcribe one, Goodboy holds the system banners of your sessions until the meeting ends. A failed check or a failed push still shows. A call with no event holds nothing.
+While that offer is on and this Mac can transcribe, Goodboy asks macOS once a second which apps use sound. It keeps only the call apps and browsers it knows, and reads no audio. When you join a meeting of your calendar through Goodboy, or transcribe one, Goodboy holds the system banners of your sessions until the meeting ends. A failed check or a failed push still shows. A call with no event holds nothing.
 
 ## Under the hood
 

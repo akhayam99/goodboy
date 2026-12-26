@@ -27,10 +27,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AppResetSection', () => {
-  it('closes the page in a band named after its action', () => {
+  it('closes the page in a band of its own', () => {
     render(<AppResetSection />);
 
-    const band = screen.getByRole('region', { name: 'Delete all data' });
+    const band = screen.getByRole('region', { name: 'Start over' });
     within(band).getByRole('button', { name: 'Delete all data' });
   });
 

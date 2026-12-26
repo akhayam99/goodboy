@@ -48,8 +48,8 @@ Also guarded today:
   cannot be read, boot starts the default layout and sets `isShellLayoutUnread`;
   the card then shows for that start with one more line, even after it was
   closed (`restoreLaunchLayout.test.ts`). **Reset panel layout** is one action,
-  `resetShellLayout`: the Settings button (`ResetLayoutBand`), the palette
-  (`resetLayoutEntry`) and the View menu all run it. It shows the sidebar and
+  `resetShellLayout`: the palette (`resetLayoutEntry`), the View menu and the voice
+  run it. It shows the sidebar and
   resets the dock grid of the open session.
 
 - **One selected sign** and **one door for moves**

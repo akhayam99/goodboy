@@ -19,10 +19,14 @@ describe('the Call prompt row', () => {
   it('shows the prompt on by default and turns it off', async () => {
     render(<CallPromptRow />);
 
-    expect(screen.getByRole('switch', { name: 'Call prompt' }).getAttribute('aria-checked')).toBe(
-      'true',
+    expect(
+      screen
+        .getByRole('switch', { name: 'Offer to transcribe when a call starts' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    await userEvent.click(
+      screen.getByRole('switch', { name: 'Offer to transcribe when a call starts' }),
     );
-    await userEvent.click(screen.getByRole('switch', { name: 'Call prompt' }));
 
     await waitFor(() => expect(useAwayAlertsStore.getState().isCallChipOn).toBe(false));
     expect(localStorage.getItem('goodboy:call-chip:v1')).toBe('0');
@@ -34,7 +38,7 @@ describe('the Call prompt row', () => {
     screen.getByText(CALL_CHIP_HELP);
     expect(screen.queryByText(CALL_CHIP_DETAILS)).toBeNull();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Details' }));
+    await userEvent.click(screen.getByRole('button', { name: 'What it looks at' }));
 
     screen.getByText(CALL_CHIP_DETAILS);
     expect(SETTING_ROWS.find((row) => row.key === 'call-chip')?.help).toBe(CALL_CHIP_HELP);

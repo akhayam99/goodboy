@@ -1,6 +1,6 @@
 # Backup and setup export
 
-> **Read this when** you change what **Settings › Backup and reset** writes to
+> **Read this when** you change what **Settings › Updates and backup** writes to
 > a bundle or how an import is matched and applied. **Not for** the Rust files
 > of the module ([rust-modules.md](rust-modules.md)) or Delete all data
 > ([migrations.md](migrations.md)). The other pages are listed in

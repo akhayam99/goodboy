@@ -22,7 +22,7 @@ const OLD_WORDS_OF_RULES_SECTION: Readonly<Record<RulesSection, ReadonlyArray<st
   ],
   permissions: ['Trust', 'Security findings', 'security-findings'],
   branches: ['After merge'],
-  'review-replies': [NAMES.repliesAndCommits, ...formerNamesOf(NAMES.repliesAndCommits)],
+  'review-replies': [],
 };
 
 const rulesPlaces = (): ReadonlyArray<WorkspaceSearchPlace> =>

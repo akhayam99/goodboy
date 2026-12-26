@@ -1,14 +1,14 @@
 import { useCallback } from 'react';
 import { Band, Switch } from '@goodboy/ui';
-import { NAMES } from '../../../../shared/utils/names';
 import { useAwayAlertsStore } from '../../../notifications/away/awayAlertsStore';
 import { useSettingSave } from '../../hooks/useSettingSave';
 import { settingRowKey } from '../../settingRowKey';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 
-const BANNER_HELP = 'Shows a banner when an agent needs you.';
-const BADGE_HELP = 'Counts the sessions that need you.';
+const BANNER_LABEL = 'Banner';
+const BANNER_HELP = 'Only while you work in another app.';
+const BADGE_LABEL = 'Number on the Dock icon';
 
 type ValueParams<Value> = {
   readonly value: Value;
@@ -54,10 +54,10 @@ export const AwayAlertsBand = () => {
   });
 
   return (
-    <Band inset="content" label="Notifications" headingLevel={2}>
+    <Band inset="content" label="When an agent needs you" headingLevel={2}>
       <div className="flex flex-col">
         <SettingRow
-          label={NAMES.bannerWhenAway}
+          label={BANNER_LABEL}
           rowKey="away-banner"
           help={BANNER_HELP}
           isChanged={banner.value}
@@ -65,21 +65,20 @@ export const AwayAlertsBand = () => {
           save={banner}
         >
           <Switch
-            ariaLabel={NAMES.bannerWhenAway}
+            ariaLabel={BANNER_LABEL}
             checked={banner.value}
             onChange={(isNext) => void banner.save({ value: isNext })}
           />
         </SettingRow>
         <SettingRow
-          label="Dock badge"
+          label={BADGE_LABEL}
           rowKey="dock-badge"
-          help={BADGE_HELP}
           isChanged={!badge.value}
           onReset={() => void badge.save({ value: true })}
           save={badge}
         >
           <Switch
-            ariaLabel="Dock badge"
+            ariaLabel={BADGE_LABEL}
             checked={badge.value}
             onChange={(isNext) => void badge.save({ value: isNext })}
           />

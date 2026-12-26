@@ -28,7 +28,7 @@ export const RULES_SECTIONS = [
   },
   {
     id: 'review-replies',
-    label: 'Review replies',
+    label: NAMES.repliesAndCommits,
     question: 'How agents answer a review for you.',
   },
 ] as const;

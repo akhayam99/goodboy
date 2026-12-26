@@ -47,7 +47,7 @@ const openModelsPolicy = async (): Promise<void> => {
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
-  await screen.findByRole('region', { name: 'New runs' });
+  await screen.findByRole('region', { name: 'How much agents ask' });
   expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
   expect(useAppStore.getState().appStudio?.kind).toBe('workspace');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();

@@ -152,11 +152,11 @@ describe('names', () => {
 
   it('keeps the old settings row labels as former names', () => {
     expect(
-      [NAMES.commandStatus, NAMES.skipFolders, NAMES.bannerWhenAway, NAMES.linksInSession].map(
-        (name) => [name, formerNamesOf(name)[0]],
-      ),
+      [NAMES.skipFolders, NAMES.bannerWhenAway, NAMES.linksInSession].map((name) => [
+        name,
+        formerNamesOf(name)[0],
+      ]),
     ).toEqual([
-      ['Command status', 'Show if a command passed or failed'],
       ['Skip folders', 'Leave out'],
       ['Banner when away', 'Banner when you are away'],
       ['Links in a session', 'Links'],
@@ -170,10 +170,7 @@ describe('names', () => {
     expect(Object.keys(NAMES)).not.toContain('startSession');
     expect(Object.keys(NAMES)).not.toContain('letAutoTakeIt');
     expect(NAMES.sendToLeadPick).toBe('Send to Lead…');
-    expect([NAMES.startField, NAMES.sendToLeadReadOnly]).toEqual([
-      'Start…',
-      'Send to Lead, read only',
-    ]);
+    expect([NAMES.startField, NAMES.sendToLeadReadOnly]).toEqual(['Start…', 'Give to the Lead']);
     expect(formerNamesOf(NAMES.start)).toEqual(
       expect.arrayContaining([
         'Start a workflow',
@@ -249,7 +246,7 @@ describe('names', () => {
     );
     expect(formerNamesOf(NAMES.gitRepository)).toEqual(['Dev project']);
     expect(formerNamesOf(NAMES.unmount)).toEqual(
-      expect.arrayContaining(['Remove from session', 'Detach project']),
+      expect.arrayContaining(['Detach project', 'Detach']),
     );
   });
 

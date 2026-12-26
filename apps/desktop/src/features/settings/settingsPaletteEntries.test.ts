@@ -50,7 +50,7 @@ describe('settingsPaletteEntries', () => {
     );
     expect(rows.every((entry) => entry.tag === 'Setting' && entry.kind === 'setting')).toBe(true);
     const theme = rows.find((entry) => entry.label === 'Theme');
-    expect(theme?.detail).toBe('Look and alerts · Appearance');
+    expect(theme?.detail).toBe('Look and alerts · Look');
     theme?.run();
     expect(open).toHaveBeenCalledWith({ scope: 'app', section: 'general', row: 'theme' });
   });
@@ -60,7 +60,7 @@ describe('settingsPaletteEntries', () => {
       entry.key.startsWith(SETTING_ROW_KEY_PREFIX),
     );
 
-    expect(rows.map((entry) => entry.label)).toContain('Dock badge');
+    expect(rows.map((entry) => entry.label)).toContain('Number on the Dock icon');
     expect(rows.map((entry) => entry.label)).not.toContain('Branch prefix');
   });
 
@@ -72,11 +72,11 @@ describe('settingsPaletteEntries', () => {
     expect(pages.filter((entry) => entry.key.startsWith('setting:workspace:'))).toEqual([]);
     expect(pages.map((entry) => entry.label)).toEqual([
       'Settings: Look and alerts',
+      'Settings: Voice and meetings',
       'Settings: Editor, terminal, git',
       'Settings: Keyboard shortcuts',
-      'Settings: Storage and search',
-      'Settings: Backup and reset',
-      'Settings: Voice',
+      'Settings: Storage',
+      'Settings: Updates and backup',
       'Settings: iPhone',
     ]);
   });
@@ -169,7 +169,7 @@ describe('settingsPaletteEntries', () => {
     },
     {
       former: 'Backup',
-      label: 'Settings: Backup and reset',
+      label: 'Settings: Updates and backup',
       target: { scope: 'app', section: 'backup' },
     },
     {
@@ -184,7 +184,7 @@ describe('settingsPaletteEntries', () => {
     })),
     {
       former: 'Search index',
-      label: 'Settings: Storage and search',
+      label: 'Settings: Storage',
       target: { scope: 'app', section: 'storage' },
     },
   ])('opens $label when searching its old name $former', ({ former, label, target }) => {
@@ -241,12 +241,12 @@ describe('settingsPaletteEntries', () => {
     expect(openWorkspace.mock.calls.map(([params]) => params.section)).toEqual(['models']);
   });
 
-  it('places Look for new commits, Command status and Rebuild the index on their pages', () => {
+  it('places Look for new commits, the last workspace and Rebuild the index on their pages', () => {
     const placeOf = (label: string) => entriesOf().find((entry) => entry.label === label)?.detail;
 
     expect(placeOf('Look for new commits')).toBe('Editor, terminal, git · Git');
-    expect(placeOf('Command status')).toBe('Editor, terminal, git · Built-in terminal');
-    expect(placeOf('Rebuild the index')).toBe('Storage and search · Search');
+    expect(placeOf('Go back to the last workspace')).toBe('Look and alerts · When the app opens');
+    expect(placeOf('Rebuild the index')).toBe('Storage · Search');
     expect(placeOf('Order')).toBe('Models · Order');
     expect(placeOf('Name of a new branch')).toBe('Branches');
   });

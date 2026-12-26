@@ -114,8 +114,8 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   "see", id, flag, keychain, subprocess or orchestrator. The rest goes in the
   Guide behind the help button, or in a tooltip. A section or widget `hint`
   that explains the page goes. An empty state never repeats its own button.
-  Label "Call prompt", help "A small window offers to transcribe when a call
-  starts." (55 characters). The `description-*` rules of `copy-budget.test.ts`
+  Label "Offer to transcribe when a call starts", help "Nothing is recorded until
+  you press Start transcribing." (55 characters). The `description-*` rules of `copy-budget.test.ts`
   read the copy properties, a `Notice` `body`, a `ConfirmPopover` `description`
   and a string constant named `*Help`, `*Hint`, `*Note` or `*Description`.
 - **A fact is said once.** One constant, `KEY_STORAGE_NOTE` ("Stored in your

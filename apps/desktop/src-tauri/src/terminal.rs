@@ -273,13 +273,7 @@ pub(crate) fn scrollback_dir_of<R: Runtime>(app: &AppHandle<R>) -> Option<PathBu
         .map(|dir| terminal_scrollback::dir_in(&dir))
 }
 
-const EXIT_STATUS_SETTING: &str = "terminal.exitStatus";
-
 fn shell_hook_dir_of(app: &AppHandle) -> Option<PathBuf> {
-    let setting = crate::editor::read_text_setting(app, EXIT_STATUS_SETTING);
-    if !crate::terminal_shell_hook::is_on(setting.as_deref()) {
-        return None;
-    }
     app.path()
         .app_data_dir()
         .ok()

@@ -1,6 +1,7 @@
+import { NAMES } from '../../shared/utils/names';
 import type { ReplyVoice, ResolveCommitStyle } from '@goodboy/types';
 
-export const REPLY_TONE_LABEL = 'Tone';
+export const REPLY_TONE_LABEL = NAMES.tone;
 
 export const VOICE_LABEL: Record<ReplyVoice, string> = {
   terse: 'Terse',
