@@ -1,4 +1,4 @@
-# Notes, threads and review in the diff
+# Comments, threads and review in the diff
 
 > **Read this when** you change how a comment reads in the diff, a note on a file or a line, unassigned notes, Write review, host threads under their line, unchanged context or the identifier popover. **Not for** the Comments tab list ([branch-comments.md](branch-comments.md)) or the Changes layout and loading ([branch-changes.md](branch-changes.md)).
 
@@ -13,45 +13,72 @@ A comment reads the same in the diff, the review pane and the page.
   `diff-font-sans` guard counts `font-sans` written under `features/diff` and only
   falls.
 
-## Notes on a file
+## A comment on a file
 
-`Comment` (the file header button, with the count of both kinds; the tree rows
-carry no comment button) opens a composer under the header and scrolls to it.
+`Comment on this file` in the menu of the file header opens a box under the header.
 
-- It always saves a local note on the file (the same note a line gets, without an
-  anchor), with a pull request or without one. The composer reads `Note on this
-file` and `Add note` in both cases.
-- The note sits under the file header, counts in the header and the tree row, and
-  lists in Comments with the file path and no line.
-- **Reaching the pull request is explicit.** `Post to GitHub` under the note in
-  Comments turns a file note into a `pr_review_drafts` row with `line` 0 (no
-  migration), sent with the next review as a GitHub `FILE` thread (pending review,
+- It always saves a comment of your own, without an anchor, with a pull request or
+  without one.
+- The comment sits under the file header, counts in the tree row, and lists in
+  Review with the file path and no line.
+- **Reaching the pull request is explicit.** `Post to GitHub` under the comment in
+  Review turns it into a `pr_review_drafts` row with `line` 0 (no migration), sent
+  with the next review as a GitHub `FILE` thread (pending review,
   `addPullRequestReviewThread` with `subjectType: FILE`, then submit) or a GitLab
   discussion with `position_type: file`.
 - A file draft written before 0.23 stays in the review draft, shows under its file
   header, and is stale, and skipped on submit, only when its file leaves the pull
   request.
 
-## Notes on a line
+## A comment on a line
 
 Rows are a CSS grid with `role="grid"`, never a table.
 
-1. Click a line number to comment; drag or shift-click to cover a range. The
-   composer and the threads sit under the last line of the range.
-2. ⌘Enter saves, Escape cancels. The composer closes when the save is done, not
+1. Click a line number to comment; drag or shift-click to cover a range. The box
+   and the comments sit under the last line of the range.
+2. `Add comment` (⌘Enter) saves. `Fix now` saves, then starts the fix at once
+   (`useFixNow`, over `startFixes`). When only the start fails, the comment stays
+   with the reason and `Fix`.
+3. Esc closes the box and keeps its text for that line until the page closes
+   (`LineDraftsContext`); `Cancel` drops it. The box closes when the save is done, not
    before: a failed save keeps the box and the text with the reason under it
    (`NewCommentComposer`). A box closed during the save tells a failure in a notice.
-   `Ask agent` closes it only when an agent got the question.
-3. `+ Add note` on a line saves the note with the project and branch of the active
-   mount (`diff_comments.project_id` and `branch`, m223).
+4. The save stores the project and branch of the active mount
+   (`diff_comments.project_id` and `branch`, m223).
 
-- A note shows `Edit`, `Close note` and `Delete` in the diff. `Edit` rewrites the
-  text through `updateDiffCommentBody`; Delete acts at once and offers Undo, which
-  posts the same note again. Close note goes through `closeResolvedNote`, the same
-  path Comments uses.
-- While a fixer works on a note, Edit, Close note and Delete are disabled with "A
-  fixer is working on this note".
-- The one fix action is `Fix comments` in the toolbar.
+### What a comment shows
+
+A comment is one block on its line: who, when, the text, then what happens with it.
+There is no kind chip, no colour bar and no `Open` word (`CommentThread`).
+
+| State                | Under the text                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open                 | `Fix`, `Edit`, `Delete`                                                                                                                         |
+| Waits for its turn   | `Goes next, after the fix that runs now`, `Take back`                                                                                           |
+| Waits for a decision | `Goes next, after you decide on the fix before it`, `Show that fix`, `Take back`                                                                |
+| At work              | the role, what it does now, the time, `Stop`; a press opens the transcript (`ThreadWorkLine`)                                                   |
+| Question             | the question with its choices or a field                                                                                                        |
+| Answered             | the answer, `Reply`, `Close comment`                                                                                                            |
+| Fix ready            | the answer, the changed lines only (`ChangedLines`), `Apply`, `Reply`, `Discard`                                                                |
+| Not applied          | the reason, the same lines, `Apply again`, `Reply`, `Discard`                                                                                   |
+| Failed               | the reason, `Retry`, `Reply`, `Open transcript`                                                                                                 |
+| Applied or closed    | one line with the first words of the comment and, while the fix can be taken back, `Undo` (`ThreadFold`); a press opens it when it has a result |
+
+- `ChangedLines` shows the first 12 changed lines of the commented file, then `Show
+all N lines`. Another file of the same fix is one row that opens in the side panel.
+- **A comment that waits for you never folds away.** `waiting` on a thread names the
+  reason (`fix`, `answer`, `question`, `failed`). Its file stays open even when it is
+  marked viewed, the key N goes to it first, and a screen reader hears it once
+  (`useAnnounceWaiting`).
+- The line numbers of the commented lines have the fill of a selected line. No bar stands
+  beside the code.
+- An applied fix whose lines are not in a commit yet reads `Applied, not committed`. Undo
+  goes away once the fix is committed with other work or pushed (`useFixLandings`), and a
+  refusal says why on the line.
+- On a focused comment A applies, F fixes or retries, R replies and U undoes (`useThreadKeys`
+  presses the button on screen, so a key never does what no button offers).
+- `Edit` rewrites the text through `updateDiffCommentBody`. `Delete` acts at once and
+  offers Undo, which posts the same comment again.
 
 ### Unassigned notes
 
@@ -71,21 +98,18 @@ mountId)`.
   list.
 - With two or more notes the section header has `Discard all`.
 
-## Notes and host threads in Changes
+## Comments and host threads in Changes
 
-The diff draws both kinds of thread under their line, in one card shell
-(`CommentThread`), told apart by words and glyph, never by colour alone.
+The diff draws both under their line with the same block (`CommentThread`).
 
-| Kind          | Reads                                                                                                                                                         | Verbs                                                                                                                                                        |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A note        | the `You` tile, the chip `Note`, its state and its age                                                                                                        | `Edit`, `Close note`, `Delete`                                                                                                                               |
-| A host thread | the host's glyph, the author's avatar and name, the chip `On GitHub` (`On GitLab`, `On Bitbucket`), `Open` or `Resolved`, `3 replies` with the replies listed | `Reply` (an inline composer posting through the reply verb, only where the host can take a reply), `Resolve` (only where it can resolve), `Open in Comments` |
-
-- A thread carries an outcome slot after its kind chip, which `Fix comments` fills
-  with the state of a fix.
-- Outdated host threads stay out of the diff and read `Outdated` in Comments.
-  Threads of every host with threads show, not only GitHub's
-  (`useDiffReviewThreads`).
+- A host thread says where it lives after its age (`2h on GitHub`), shows its replies,
+  and has `Reply` where the host can take one, `Resolve` where it can resolve, and
+  `Open in Comments`.
+- Bitbucket has no `Resolve` and takes no comment on a file.
+- A comment on a line that is gone folds at the end of its file (`1 comment on lines
+that are gone`), and one on a file that is gone at the end of the page. The fold says
+  how many wait for you, and the key N or a door opens it (`OutdatedThreads`).
+- Threads of every host show, not only GitHub's (`useDiffReviewThreads`).
 - There is no Notes drawer: a note's home is its line, and Comments lists every
   thread.
 - **A door to a note lands on the note**: Changes at its card (the card scrolls
@@ -100,11 +124,14 @@ The diff draws both kinds of thread under their line, in one card shell
 review` action: it swaps the tab body for the review form with line drafts. The
 mode lives in the store per session and drops back when the page closes.
 
+- It is the page of Changes (`FilesDiff`): the file list, `Viewed` and the same
+  keys. Its marks are kept per request, apart from the ones of Changes, because it reads
+  the diff of the host. There is no `All files`, and the box says `Add to review`.
 - The form sits under the last file: the line comments with Edit and Delete visible
   at rest (Delete offers Undo), the verdict, the summary, and one primary that says
   the verdict (`Approve`, `Request changes`, `Submit comments`), ⌘↵ from the
   summary.
-- The form's `⋯` in the diff toolbar holds Discard review, which confirms.
+- The form's `⋯` at the end of the tab row holds Discard review, which confirms.
 - The actions are the `writeReview` kind of the action registry.
 
 ## Unchanged context

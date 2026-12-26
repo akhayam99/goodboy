@@ -397,13 +397,17 @@ describe('the other steps, in the popover of the chip', () => {
     const input = within(popover).getByRole('textbox', { name: 'New budget in dollars' });
     const set = within(popover).getByRole('button', { name: 'Set budget' });
 
-    for (const value of ['90', '100.001']) {
+    for (const value of ['90', '100.0001']) {
       fireEvent.change(input, { target: { value } });
       expect(set).toHaveProperty('disabled', true);
       within(popover).getByText('Enter an amount over $100.00.');
     }
 
     fireEvent.change(input, { target: { value: '150,501' } });
+    expect(set).toHaveProperty('disabled', true);
+    within(popover).getByText('150,501 can mean 150501 or 150.501. Write one of the two.');
+
+    fireEvent.change(input, { target: { value: '150,5012' } });
     fireEvent.click(set);
 
     await waitFor(async () => expect(await capOf({ world })).toBe(150.5));

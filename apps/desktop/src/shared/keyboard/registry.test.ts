@@ -165,7 +165,7 @@ describe('shortcut registry', () => {
   });
 
   it('names the Branch tab chords Review, Changes and Pull request, and the page Overview', () => {
-    expect(SHORTCUTS['lens.review'].label).toBe('Review');
+    expect(SHORTCUTS['lens.review'].label).toBe('Comments');
     expect(SHORTCUTS['lens.files'].label).toBe('Changes');
     expect(SHORTCUTS['lens.pr'].label).toBe('Pull request');
     expect(SHORTCUTS['lens.overview'].label).toBe('Overview');
@@ -181,7 +181,7 @@ describe('shortcut registry', () => {
   it('gives the comments tab exactly one chord', () => {
     const reviewLensIds = entries
       .filter(([id, entry]) => entry.plane === 'lens' && id.startsWith('lens.'))
-      .filter(([, entry]) => entry.label === 'Review')
+      .filter(([, entry]) => entry.label === 'Comments')
       .map(([id]) => id);
 
     expect(reviewLensIds).toEqual(['lens.review']);

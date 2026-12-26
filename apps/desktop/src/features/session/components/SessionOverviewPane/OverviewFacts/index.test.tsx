@@ -14,9 +14,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   brandId,
+  type Agent,
   type ChatId,
   type ChatSessionLinkId,
   type IsoDateTime,
+  type MeasuredTurnSpan,
   type SessionExternalTask,
   type SessionId,
   type WorkspaceId,
@@ -64,6 +66,29 @@ const taskOf = ({ identifier, title, ...rest }: TaskParams): SessionExternalTask
 const HBL_412 = taskOf({
   identifier: 'HBL-412',
   title: 'Stop retried webhooks posting a second credit',
+});
+
+type SpanParams = {
+  readonly agent: Agent;
+  readonly from: string;
+  readonly to: string;
+};
+
+const spanOf = ({ agent, from, to }: SpanParams): MeasuredTurnSpan => ({
+  agentId: agent.id,
+  parentAgentId: null,
+  agentStatus: 'completed',
+  workflowRunId: null,
+  isOrchestratedRunDone: false,
+  stepRole: 'custom',
+  provider: 'anthropic',
+  model: 'claude-sonnet-5',
+  effort: null,
+  startedAtMs: Date.parse(from),
+  endedAtMs: Date.parse(to),
+  endReason: 'succeeded',
+  costUsd: null,
+  touchedMountIds: null,
 });
 
 beforeEach(async () => {
@@ -129,6 +154,45 @@ describe('OverviewFacts origin', () => {
     render(<OverviewFacts sessionId={SESSION_ID} />);
 
     expect(facts().textContent).toBe('HBL-412·Set a limit· 5h 48m of agent time');
+  });
+
+  it('ends the time of a stopped agent when it stopped', () => {
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [SESSION_ID]: [
+          anAgent({
+            sessionId: SESSION_ID,
+            status: 'stopped',
+            startedAt: NOW,
+            stoppedAt: brandId<IsoDateTime>({ value: '2026-11-20T09:12:00.000Z' }),
+          }),
+        ],
+      },
+    });
+    render(<OverviewFacts sessionId={SESSION_ID} />);
+
+    expect(facts().textContent).toContain('· 12m of agent time');
+  });
+
+  it('adds the turns of an agent used again, not the days between them', () => {
+    const agent = anAgent({
+      sessionId: SESSION_ID,
+      status: 'completed',
+      startedAt: brandId<IsoDateTime>({ value: '2026-11-23T09:00:00.000Z' }),
+      completedAt: brandId<IsoDateTime>({ value: '2026-11-23T09:05:00.000Z' }),
+    });
+    useAppStore.setState({
+      sessionPhaseRuns: { [SESSION_ID]: [agent] },
+      sessionTurnSpans: {
+        [SESSION_ID]: [
+          spanOf({ agent, from: '2026-11-20T09:00:00.000Z', to: '2026-11-20T09:30:00.000Z' }),
+          spanOf({ agent, from: '2026-11-23T09:00:00.000Z', to: '2026-11-23T09:05:00.000Z' }),
+        ],
+      },
+    });
+    render(<OverviewFacts sessionId={SESSION_ID} />);
+
+    expect(facts().textContent).toContain('· 35m of agent time');
   });
 
   it('names the session part-of ticket first and keeps the others behind +N', () => {

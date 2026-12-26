@@ -85,6 +85,43 @@ describe('a voice round prompt', () => {
     expect(userMessage.indexOf('Place on screen')).toBeLessThan(userMessage.indexOf('Sentence:'));
   });
 
+  it('never lets the conversation so far pass 8,000 characters, and drops the oldest turn first', () => {
+    const long = 'word '.repeat(400);
+    const turnOf = (index: number) => ({
+      said: `phrase ${index} ${long}`,
+      headline: long,
+      outcome: long,
+      steps: Array<string>(9).fill(long),
+      reads: Array<string>(9).fill(long),
+      answer: long,
+      rows: Array(9).fill({ label: long }),
+      asked: { question: long, options: Array<string>(9).fill(long), picked: null },
+    });
+    const context = {
+      summary: long.slice(0, 600),
+      focus: Array(8).fill({ kind: 'session', label: long }),
+      turns: Array.from({ length: 6 }, (_, index) => turnOf(index + 1)),
+    };
+    const full = buildVoiceTurn(inputOf({ context })).userMessage;
+    const bare = buildVoiceTurn(inputOf({})).userMessage;
+
+    expect(full.length - bare.length).toBeLessThan(8000);
+    expect(full).toContain('phrase 6');
+    expect(full).not.toContain('phrase 1 ');
+  });
+
+  it('keeps all six turns of an ordinary conversation', () => {
+    const turns = Array.from({ length: 6 }, (_, index) => ({
+      said: `phrase ${index + 1} about the retry guard in payments-api`,
+      headline: 'Answered',
+      outcome: 'Answered',
+      answer: 'The checks passed and the pull request waits for a review. '.repeat(5),
+    }));
+    const { userMessage } = buildVoiceTurn(inputOf({ context: { summary: '', focus: [], turns } }));
+
+    expect(turns.every((turn) => userMessage.includes(turn.said))).toBe(true);
+  });
+
   it('has no follow up unless the caller says how many results the model already saw', () => {
     expect(buildVoiceTurn(inputOf({})).followUp).toBeUndefined();
   });

@@ -33,7 +33,7 @@ describe('needsYouEntries', () => {
 
     expect(entries.map((entry) => [entry.key, entry.label, entry.detail])).toEqual([
       ['needs:session-retry', 'Retry policy for 429s', '2 questions for you'],
-      ['needs:session-backoff', 'Notify relay backoff', 'Checks failing'],
+      ['needs:session-backoff', 'Notify relay backoff', 'Checks failed'],
     ]);
     expect(entries.every((entry) => entry.kind === 'needs')).toBe(true);
   });

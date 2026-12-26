@@ -84,12 +84,14 @@ export const ResolvesProperty = ({ sessionId, mountId, pr, view, canEdit }: Prop
       />
     ) : null;
 
+  const isAllClosing = rows.length > 0 && rows.every((row) => row.relation === 'Closes');
+
   if (rows.length === 0 && action === null) {
     return null;
   }
 
   return (
-    <PropertyField label="Linked issues" action={action}>
+    <PropertyField label={isAllClosing ? 'Closes' : 'Linked issues'} action={action}>
       {rows.length === 0 ? (
         isLoaded ? (
           <EmptyLine>Nothing linked yet</EmptyLine>

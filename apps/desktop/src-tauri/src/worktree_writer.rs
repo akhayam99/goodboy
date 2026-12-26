@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
 
 pub const UNBOUND_LEASE_STEAL_AFTER: Duration = Duration::from_secs(120);
+const PLACE_IN_LINE_KEPT: Duration = Duration::from_secs(180);
 
 #[derive(Debug, Clone)]
 pub struct LeaseHolder {
@@ -17,10 +18,33 @@ pub struct LeaseHolder {
     granted_at: Instant,
 }
 
+#[derive(Debug, Clone)]
+struct Waiter {
+    id: String,
+    asked_at: Instant,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Asks {
+    Once,
+    InLine,
+}
+
 #[derive(Debug, Default)]
 pub struct LeaseSlot {
     holder: Option<LeaseHolder>,
-    waiters: Vec<String>,
+    waiters: Vec<Waiter>,
+}
+
+impl LeaseSlot {
+    fn leave_line(&mut self, holder: &str) {
+        self.waiters.retain(|waiting| waiting.id != holder);
+    }
+
+    fn drop_expired_waiters(&mut self, now: Instant) {
+        self.waiters
+            .retain(|waiting| now.saturating_duration_since(waiting.asked_at) < PLACE_IN_LINE_KEPT);
+    }
 }
 
 type LeaseMap = HashMap<String, LeaseSlot>;
@@ -110,7 +134,9 @@ fn status_of(path: &str, slot: Option<&LeaseSlot>, is_granted: bool) -> WriterLe
         run_id: holder.and_then(|entry| entry.run_id.clone()),
         is_granted,
         has_exited: holder.map(|entry| entry.has_exited).unwrap_or(false),
-        waiting: slot.map(|entry| entry.waiters.clone()).unwrap_or_default(),
+        waiting: slot
+            .map(|entry| entry.waiters.iter().map(|one| one.id.clone()).collect())
+            .unwrap_or_default(),
     }
 }
 
@@ -131,7 +157,41 @@ pub fn acquire_lease(
     holder: &str,
     token: Option<&str>,
 ) -> WriterLeaseStatus {
-    acquire_in(&mut lock(registry), &lease_key(path), holder, token)
+    let map = &mut lock(registry);
+    acquire_at(
+        map,
+        &lease_key(path),
+        holder,
+        token,
+        Instant::now(),
+        Asks::Once,
+    )
+}
+
+pub fn acquire_lease_in_line(
+    registry: &WriterLeaseRegistry,
+    path: &str,
+    holder: &str,
+    token: Option<&str>,
+) -> WriterLeaseStatus {
+    let map = &mut lock(registry);
+    acquire_at(
+        map,
+        &lease_key(path),
+        holder,
+        token,
+        Instant::now(),
+        Asks::InLine,
+    )
+}
+
+pub fn live_holder(registry: &WriterLeaseRegistry, path: &str) -> Option<String> {
+    let now = Instant::now();
+    lock(registry)
+        .get(&lease_key(path))
+        .and_then(|slot| slot.holder.as_ref())
+        .filter(|holder| !holder.has_exited && !is_abandoned_before_spawn(holder, now))
+        .map(|holder| holder.id.clone())
 }
 
 pub fn release_lease(
@@ -189,8 +249,10 @@ fn acquire_at(
     holder: &str,
     token: Option<&str>,
     now: Instant,
+    asks: Asks,
 ) -> WriterLeaseStatus {
     let slot = map.entry(path.to_string()).or_default();
+    slot.drop_expired_waiters(now);
     let is_same_id = slot
         .holder
         .as_ref()
@@ -212,7 +274,7 @@ fn acquire_at(
     let is_next = slot
         .waiters
         .first()
-        .map(|waiting| waiting == holder)
+        .map(|waiting| waiting.id == holder)
         .unwrap_or(true);
     let is_reentrant = slot.holder.as_ref().is_some_and(|current| {
         current.id == holder
@@ -221,7 +283,7 @@ fn acquire_at(
             && !is_stealable
     });
     if is_reentrant || (is_free && is_next) {
-        slot.waiters.retain(|waiting| waiting != holder);
+        slot.leave_line(holder);
         let kept = match slot.holder.take() {
             Some(current) if current.id == holder && !current.has_exited && !is_stealable => {
                 Some(current)
@@ -237,19 +299,29 @@ fn acquire_at(
         }));
         return status_of(path, map.get(path), true);
     }
-    if !is_same_id && !slot.waiters.iter().any(|waiting| waiting == holder) {
-        slot.waiters.push(holder.to_string());
+    if asks == Asks::InLine && !is_same_id {
+        match slot.waiters.iter_mut().find(|waiting| waiting.id == holder) {
+            Some(waiting) => waiting.asked_at = now,
+            None => slot.waiters.push(Waiter {
+                id: holder.to_string(),
+                asked_at: now,
+            }),
+        }
+    }
+    if slot.holder.is_none() && slot.waiters.is_empty() {
+        map.remove(path);
     }
     status_of(path, map.get(path), false)
 }
 
+#[cfg(test)]
 fn acquire_in(
     map: &mut LeaseMap,
     path: &str,
     holder: &str,
     token: Option<&str>,
 ) -> WriterLeaseStatus {
-    acquire_at(map, path, holder, token, Instant::now())
+    acquire_at(map, path, holder, token, Instant::now(), Asks::InLine)
 }
 
 fn release_in(
@@ -261,7 +333,7 @@ fn release_in(
     let Some(slot) = map.get_mut(path) else {
         return (status_of(path, None, false), false);
     };
-    slot.waiters.retain(|waiting| waiting != holder);
+    slot.leave_line(holder);
     let owns = slot
         .holder
         .as_ref()
@@ -283,7 +355,7 @@ fn cancel_in(map: &mut LeaseMap, path: &str, holder: &str) -> WriterLeaseStatus 
     let Some(slot) = map.get_mut(path) else {
         return status_of(path, None, false);
     };
-    slot.waiters.retain(|waiting| waiting != holder);
+    slot.leave_line(holder);
     if slot.holder.is_none() && slot.waiters.is_empty() {
         map.remove(path);
     }
@@ -294,7 +366,7 @@ fn abandon_in(map: &mut LeaseMap, path: &str, holder: &str) -> (WriterLeaseStatu
     let Some(slot) = map.get_mut(path) else {
         return (status_of(path, None, false), false);
     };
-    slot.waiters.retain(|waiting| waiting != holder);
+    slot.leave_line(holder);
     let owns = slot
         .holder
         .as_ref()
@@ -324,10 +396,11 @@ fn blocker_at(map: &LeaseMap, key: &str, holder: &str, now: Instant) -> Option<S
             return Some(current.id.clone());
         }
     }
-    match slot.waiters.first() {
-        Some(waiting) if waiting != holder => Some(waiting.clone()),
-        _ => None,
-    }
+    slot.waiters
+        .iter()
+        .find(|waiting| now.saturating_duration_since(waiting.asked_at) < PLACE_IN_LINE_KEPT)
+        .filter(|waiting| waiting.id != holder)
+        .map(|waiting| waiting.id.clone())
 }
 
 fn release_all(map: &mut LeaseMap, entries: &[WriteSetEntry], holder: &str) -> Vec<String> {
@@ -360,7 +433,7 @@ fn acquire_write_set_at(
     }
     let mut granted: Vec<WriteSetEntry> = Vec::new();
     for key in &keys {
-        let status = acquire_at(map, key, holder, None, now);
+        let status = acquire_at(map, key, holder, None, now, Asks::Once);
         if !status.is_granted {
             release_all(map, &granted, holder);
             return WriteSetStatus {
@@ -432,7 +505,7 @@ fn mark_exited_in(map: &mut LeaseMap, path: &str, holder: &str, token: &str) -> 
     true
 }
 
-fn emit_lease_event(app: &AppHandle, path: &str, holder: &str, reason: &'static str) {
+pub(crate) fn emit_lease_event(app: &AppHandle, path: &str, holder: &str, reason: &'static str) {
     let _ = app.emit(
         EVENT_NAME,
         WriterLeaseEvent {
@@ -510,8 +583,12 @@ pub fn worktree_writer_acquire(
     path: String,
     holder: String,
     token: Option<String>,
+    is_in_line: Option<bool>,
 ) -> WriterLeaseStatus {
-    acquire_lease(&state.0, &path, &holder, token.as_deref())
+    match is_in_line {
+        Some(true) => acquire_lease_in_line(&state.0, &path, &holder, token.as_deref()),
+        _ => acquire_lease(&state.0, &path, &holder, token.as_deref()),
+    }
 }
 
 #[tauri::command]
@@ -803,7 +880,7 @@ mod tests {
     fn a_lease_that_never_bound_a_run_is_stolen_once_the_grace_runs_out() {
         let mut map = LeaseMap::new();
         let start = Instant::now();
-        let first = acquire_at(&mut map, "/repo/one", "agent-1", None, start);
+        let first = acquire_at(&mut map, "/repo/one", "agent-1", None, start, Asks::InLine);
         assert!(first.is_granted);
         let early = acquire_at(
             &mut map,
@@ -811,6 +888,7 @@ mod tests {
             "agent-2",
             None,
             start + UNBOUND_LEASE_STEAL_AFTER - Duration::from_secs(1),
+            Asks::InLine,
         );
         assert!(!early.is_granted);
         let stolen = acquire_at(
@@ -819,6 +897,7 @@ mod tests {
             "agent-2",
             None,
             start + UNBOUND_LEASE_STEAL_AFTER,
+            Asks::InLine,
         );
         assert!(stolen.is_granted);
         assert_eq!(stolen.holder.as_deref(), Some("agent-2"));
@@ -829,7 +908,7 @@ mod tests {
     fn a_lease_bound_to_a_run_is_never_stolen_however_long_it_runs() {
         let mut map = LeaseMap::new();
         let start = Instant::now();
-        acquire_at(&mut map, "/repo/one", "agent-1", None, start);
+        acquire_at(&mut map, "/repo/one", "agent-1", None, start, Asks::InLine);
         let token = map["/repo/one"].holder.as_ref().unwrap().token.clone();
         bind_run_in(&mut map, "/repo/one", "agent-1", &token, "run-1");
         let denied = acquire_at(
@@ -838,6 +917,7 @@ mod tests {
             "agent-2",
             None,
             start + UNBOUND_LEASE_STEAL_AFTER * 10,
+            Asks::InLine,
         );
         assert!(!denied.is_granted);
         assert_eq!(denied.holder.as_deref(), Some("agent-1"));
@@ -847,13 +927,14 @@ mod tests {
     fn a_window_that_lost_its_token_reclaims_its_own_stale_lease_with_a_fresh_one() {
         let mut map = LeaseMap::new();
         let start = Instant::now();
-        let first = acquire_at(&mut map, "/repo/one", "agent-1", None, start);
+        let first = acquire_at(&mut map, "/repo/one", "agent-1", None, start, Asks::InLine);
         let reclaimed = acquire_at(
             &mut map,
             "/repo/one",
             "agent-1",
             None,
             start + UNBOUND_LEASE_STEAL_AFTER,
+            Asks::InLine,
         );
         assert!(reclaimed.is_granted);
         assert_ne!(reclaimed.token, first.token);
@@ -916,13 +997,14 @@ mod tests {
     fn binding_refuses_a_stolen_lease_and_preserves_the_new_run() {
         let mut map = LeaseMap::new();
         let start = Instant::now();
-        let first = acquire_at(&mut map, "/repo/one", "agent-1", None, start);
+        let first = acquire_at(&mut map, "/repo/one", "agent-1", None, start, Asks::InLine);
         let stolen = acquire_at(
             &mut map,
             "/repo/one",
             "agent-2",
             None,
             start + UNBOUND_LEASE_STEAL_AFTER,
+            Asks::InLine,
         );
         assert!(!bind_run_in(
             &mut map,
@@ -957,14 +1039,15 @@ mod tests {
     fn a_stolen_lease_outranks_a_waiter_that_arrived_first() {
         let mut map = LeaseMap::new();
         let start = Instant::now();
-        acquire_at(&mut map, "/repo/one", "agent-1", None, start);
-        acquire_at(&mut map, "/repo/one", "agent-2", None, start);
+        acquire_at(&mut map, "/repo/one", "agent-1", None, start, Asks::InLine);
+        acquire_at(&mut map, "/repo/one", "agent-2", None, start, Asks::InLine);
         let jumped = acquire_at(
             &mut map,
             "/repo/one",
             "agent-3",
             None,
             start + UNBOUND_LEASE_STEAL_AFTER,
+            Asks::InLine,
         );
         assert!(!jumped.is_granted);
         let granted = acquire_at(
@@ -973,6 +1056,7 @@ mod tests {
             "agent-2",
             None,
             start + UNBOUND_LEASE_STEAL_AFTER,
+            Asks::InLine,
         );
         assert!(granted.is_granted);
     }
@@ -1283,5 +1367,74 @@ mod tests {
             start + UNBOUND_LEASE_STEAL_AFTER,
         );
         assert!(stolen.is_granted);
+    }
+
+    #[test]
+    fn a_write_whose_window_went_away_does_not_hold_agents_back() {
+        let registry = WriterLeases::new().0;
+        let long_ago = Instant::now()
+            .checked_sub(UNBOUND_LEASE_STEAL_AFTER * 2)
+            .expect("the machine is up for four minutes");
+        acquire_at(
+            &mut lock(&registry),
+            &lease_key("/repo/ledger-core"),
+            "accept:candidate-1",
+            None,
+            long_ago,
+            Asks::Once,
+        );
+
+        assert!(!is_lease_live(&registry, "/repo/ledger-core"));
+        assert_eq!(
+            crate::folder_runs::wait_for_person(
+                &registry,
+                &["/repo/ledger-core"],
+                Duration::from_millis(200),
+                || false
+            ),
+            crate::folder_runs::Waited::Free
+        );
+    }
+
+    #[test]
+    fn a_place_in_line_ends_when_nobody_asks_again() {
+        let mut map = LeaseMap::new();
+        let start = Instant::now();
+        let first = acquire_at(
+            &mut map,
+            "/repo/one",
+            "attempt-a",
+            None,
+            start,
+            Asks::InLine,
+        );
+        acquire_at(&mut map, "/repo/one", "gone", None, start, Asks::InLine);
+        acquire_at(
+            &mut map,
+            "/repo/one",
+            "attempt-c",
+            None,
+            start,
+            Asks::InLine,
+        );
+        let token = granted_token(&first);
+        bind_run_in(&mut map, "/repo/one", "attempt-a", &token, "run-1");
+        let later = start + PLACE_IN_LINE_KEPT;
+        acquire_at(
+            &mut map,
+            "/repo/one",
+            "attempt-c",
+            None,
+            later,
+            Asks::InLine,
+        );
+        release_in(&mut map, "/repo/one", "attempt-a", first.token.as_deref());
+
+        assert_eq!(
+            blocker_at(&map, "/repo/one", "attempt-c", later),
+            None,
+            "a window that closed still stands in line"
+        );
+        assert!(acquire_at(&mut map, "/repo/one", "attempt-c", None, later, Asks::Once).is_granted);
     }
 }

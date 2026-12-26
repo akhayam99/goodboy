@@ -8,6 +8,7 @@ const { resetResolveQueryMocks: _resetResolveQueryMocks, ...storyResolveDbQuerie
 
 export const storyDbStubs = () => ({
   ...storyResolveDbQueries,
+  listAutoTreesToRecover: vi.fn(async () => []),
   hasOtherSessionTurnSince: vi.fn(async () => false),
   insertAgentTurnSpan: vi.fn(async () => undefined),
   recordAgentStatus: vi.fn(async () => undefined),
@@ -193,6 +194,7 @@ export const storyDbStubs = () => ({
   listResolvedQuestionTextsForSession: vi.fn(async () => []),
   listOpenQuestionsForSession: vi.fn(async () => []),
   listOpenQuestionsForSessions: vi.fn(async () => []),
+  listSessionBranchMarks: vi.fn(async () => []),
   listDecidedNudgeEventsForSessions: vi.fn(async () => []),
   findUndecidedPermissionAsk: vi.fn(async () => null),
   insertTurnEvent: vi.fn(async () => undefined),

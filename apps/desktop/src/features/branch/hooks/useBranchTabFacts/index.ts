@@ -7,6 +7,7 @@ import { branchTabFactsOf } from '../../branchTabFactsOf';
 import { checksUnreadReasonOf } from '../../checksUnreadReasonOf';
 import { pullRequestRunsOf } from '../../pullRequestRunsOf';
 import { pullRequestThreadCountsOf } from '../../pullRequestThreadCountsOf';
+import { useRequestConversation } from '../useRequestConversation';
 import type { BranchIdentity } from '../useBranchIdentity';
 
 type Params = {
@@ -40,6 +41,10 @@ export const useBranchTabFacts = ({
   });
   const { pr } = identity;
   const mountStat = mountDiffStats.get(identity.mountPath ?? '') ?? null;
+  const newComments = useRequestConversation({
+    ...{ sessionId: session.id, mountId: identity.mount?.mountId ?? null },
+    ...{ pr, host: identity.host },
+  });
   const counts = pullRequestThreadCountsOf({ pr, detail, entries, isWithNotes: true });
   const facts = branchTabFactsOf({
     pullRequestState: state,
@@ -52,6 +57,7 @@ export const useBranchTabFacts = ({
     checks: pullRequestRunsOf({ pr, detail, view }),
     checksUnreadReason: checksUnreadReasonOf({ pr, detail }),
     work: work.counts,
+    newComments,
   });
   return { facts, work };
 };

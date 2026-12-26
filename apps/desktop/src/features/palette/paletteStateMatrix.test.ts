@@ -75,6 +75,7 @@ const AGENT: AgentFacts = {
   isAdopted: false,
   noun: 'Implementer',
   isRun: false,
+  stoppableTreeId: null,
   liveCount: 0,
   autoRest: null,
   continueState: 'none',
@@ -165,7 +166,7 @@ const commitView = ({ facts, query }: ViewParams<CommitFacts>) => {
 describe('palette verbs follow the session state', () => {
   it('offers every live verb on a session with a project, a worktree and a pull request', () => {
     expect(sessionView({ facts: LIVE, query: '' })).toEqual([
-      'Open review',
+      'Open comments',
       'Open changes',
       'Open in editor',
       'Open in external terminal',
@@ -195,7 +196,7 @@ describe('palette verbs follow the session state', () => {
     };
 
     expect(sessionView({ facts, query: '' })).toEqual([
-      'Open review',
+      'Open comments',
       'Open activity',
       'Rename',
       'Ask about this session',
@@ -462,7 +463,7 @@ describe('the empty palette ranks the session verbs by state', () => {
       'Open changes',
       'Rename',
       'Copy branch name',
-      'Open review',
+      'Open comments',
       'All actions for this session',
     ]);
   });
@@ -470,7 +471,7 @@ describe('the empty palette ranks the session verbs by state', () => {
   it('needs you: the agent and the review come first', () => {
     expect(labelsOf(emptyScreen({ tier: 'needs' }), 'For this session').slice(0, 4)).toEqual([
       'Message Implementer',
-      'Open review',
+      'Open comments',
       'Start…',
       'Open in Terminal',
     ]);
@@ -490,7 +491,7 @@ describe('the empty palette ranks the session verbs by state', () => {
 
   it('ready to ship: review and diff come first', () => {
     expect(labelsOf(emptyScreen({ tier: 'ship' }), 'For this session').slice(0, 4)).toEqual([
-      'Open review',
+      'Open comments',
       'Open changes',
       'Open in editor',
       'Open in Terminal',
@@ -500,7 +501,7 @@ describe('the empty palette ranks the session verbs by state', () => {
   it('finished: the pull request link comes first', () => {
     expect(labelsOf(emptyScreen({ tier: 'finished' }), 'For this session').slice(0, 3)).toEqual([
       'Copy pull request link',
-      'Open review',
+      'Open comments',
       'Open changes',
     ]);
   });

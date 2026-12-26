@@ -61,7 +61,7 @@ Merge several pull requests, across sessions and repositories, with one gesture.
 
 Nothing merges until you start the train, and it stops when you say so.
 
-**Merge when green**, a button on the branch page while only checks are missing, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
+**Merge when checks pass**, a button on the branch page while only checks are missing, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
 
 ### Stage board
 
@@ -86,6 +86,8 @@ With no session yet, **No sessions yet** says a session is one goal, its agents 
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
+
+At launch the Board opens before every folder and saved pull request is read. A session whose lane depends on them stays an empty card until they are, so no card jumps from one lane to another. The lane count and the number on **Board** wait for it too.
 
 ### Done and Archived lanes
 
@@ -119,7 +121,7 @@ A click on a card, or Enter on its title, always opens the session on its Overvi
 
 The line about now is the first of these that applies:
 
-- the reason a quiet card waits, such as "Approved, ready to merge"
+- the reason a quiet card waits, such as "Ready to merge"
 - an open question or a failed check
 - what the agent does, such as "Running pnpm test in payments-api", or who runs, such as "Implementer running", with the logo of its provider
 - a plain fact, such as "1 of 2 pull requests merged"
@@ -166,6 +168,7 @@ This part is for contributors and agents who change the feature.
 - Home: `HomePage` (`features/home/`) reads `useHomeFacts`, which takes needs you and running from `useNowSessions`, the source of the badge and the Now chip, and the stage groups from `useStageGroupedSessions`. `placeWidgets` puts the cards on the grid and `completeRows` is its closing pass; `holesOf` is what `placeWidgets.test.ts` checks for every layout. `visibleWidgetsOf` leaves out an empty card, and `useHomeConnects` holds back the cards that only offer a connection, which `ConnectLine` names. `AllowVerb` calls `usePermissionAsk`, the write path of the session page. `usageWindowFactsOf` gives Usage and the provider page one label, tone, percent and reset line.
 - Next meetings: `NextUp` (`features/home/widgets/NextUp/`) reads the events of the next three days itself through `useNextUpEvents`. It keeps only the latest answer, reads again every five minutes and never writes the Calendar page's `calendarDay`. `nextMeetingsOf` picks the meetings through `calendarRowsOf` and `callsOf`. `openCalendarDay` names the day it opens. `HomePage` shows the card with or without a calendar and `useHomeRead` keeps the latest answer for the three new cards.
 - Home Customize: `HomePage` holds `isCustomizing` in local state. `editing` for `HomeGrid`, `HomeTipBar` and `HiddenTray` read it, and the tray also shows while a layout save has failed, so the error and **Retry** never hide.
+- First paint: `setCurrentWorkspace` shows the sessions before `openWorkspaceDetail` reads the folders, the saved requests and the agents left running. `unplacedSessionsOf` names the sessions whose lane that read can still change, with the lane they most likely land in, from the agents, the open questions and `listSessionBranchMarks`. `boardByStageOf` puts them there as `CardPlaceholder`, and the badge and Needs you leave them out. The list empties when the read ends, a failed one too. `firstPaint.sqlite.test.tsx` holds the late read on a real database and checks that no card changes lane.
 - Deleted branch: `sessionStageRequestOf` reads the request of every branch (`branchRequestsOf`, the live one or the stored one from `mountPrLinks`), so `deriveSessionStage` derives Done from a merged request with nothing live. A detached branch counts only once merged. `loadWorkspaceMountHistory` reads the detached mounts, any disk state, and the links of every branch for every session on open or reload, so a cold board sees each branch's request.
 - Several branches: `sessionStageRequestOf` also returns `requests`, live first, then merged, then closed, and drops a detached branch unless it merged. `deriveSessionStage` owns the share: `mergedRequests` over `countedRequests` (merged plus live, closed left out) and `shareWords` from `mergedShareWordsOf`.
 - Share mark: `sessionNodeOf` and `sessionMarkOf` turn the share into the `share` mark that `StatusMark` draws as `ShareDisc`. The companion gets it as a count mark (`companionMarkOf`). The card writes their numbers (`cardRequestsOf`), each with the prefix of its host. Tested in `halfMergedStage.test.ts`, `sessionMarkOf.test.ts`, the `StatusMark` test and the `half-merged` scene. `mountHistoryPatchOf` seeds `sessionMounts` with them. `loadMountHistory` does the same when `loadSessionMounts` hydrates one session. `sessionSettleOf` (`session-view/settle/`) reads every mount, removed ones too, through `mountRequestOf` and `mountPrLinks`. It hands them, with the thread states, to `isSettledOf` and `settledAtOf` in `@goodboy/core/attention`, which also holds `isFailureSettled`. Tested in `removedMountStage.test.ts`, `mergedBranchHistory.sqlite.test.ts` and `sessionStageRequest.test.ts`.
@@ -198,7 +201,7 @@ This part is for contributors and agents who change the feature.
 - Merge order: `mergeOrderOf` proposes the order and its reason from `readyCarsOf`. It reads the mount, the base branch and the file count of a cached view. `MergeInOrder` in the In review lane head reads `useReadyToMerge` and `useMergeTrain`, which merges every ready car in that order (u50 merge train scenes).
 - Merge train: `startMergeTrain` keeps one `mergeTrain` in the store, so the line survives leaving the Board. A second start while one runs answers `busy`. The train lives in the window that started it.
 - Train engine: `mergeInOrder` serves the train and `mergeSeriesInOrder`. It reads each pull request before it updates or merges it. When its repository moved, `rebaseBranch` rebases the next branch onto the base of its pull request. After an update it waits for checks if the request had some. A read after `mergePr` confirms the merge landed. It polls the checks every 20 seconds for at most 45 minutes (`MERGE_WAIT`). A conflict goes to `resolveRebaseWithAuto`. Each stop has a test in `mergeInOrder.test.ts`, and `trainLineOf` gives the strip its line.
-- Merge when green: `pullRequest.mergeWhenGreen` calls the port's `mergeWhenGreen`, `gh pr merge --auto` with the method and `--match-head-commit`, gated by `canMergeWhenGreen` (GitHub only). Tested in `pullRequest.mergeWhenGreen.test.ts` and `prQueued.test.ts`.
+- Merge when checks pass: `pullRequest.mergeWhenGreen` calls the port's `mergeWhenGreen`, `gh pr merge --auto` with the method and `--match-head-commit`, gated by `canMergeWhenGreen` (GitHub only). Tested in `pullRequest.mergeWhenGreen.test.ts` and `prQueued.test.ts`.
 - Settled branch: `isSettledOf` needs at least one branch. Every branch needs a known merged or closed request. A branch with no request, a failed fetch or an open request is not settled. No thread may be in `needs_answer` or `failed`, and no agent may have started after the merge.
 - Settle time: `settledAtOf` is the latest merge time (`pr.mergedAt`, `mr.mergedAt`, else the stored link's `mergedAt`). A closed request and a Bitbucket merge carry no time, so a failure beside them stays.
 - Settled drops: `attentionFactsOf` takes `settle` and drops only `run-stopped` and `unread-reply` that predate it. It also drops the run-bound reasons (`needs-approval`, `plan-approval`, `run-waits-for-go`, `run-paused-at-limit`, `auto-needs-you`) while no run is live. Every other `HUMAN_INPUT_REASONS` entry stays.

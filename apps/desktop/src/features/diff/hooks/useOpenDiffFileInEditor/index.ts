@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import type { SessionId } from '@goodboy/types';
+import type { DiffPlace } from '../../components/DiffView/types';
 import { openFile } from '../../../open/openFile';
 
 type Params = {
@@ -10,13 +11,13 @@ type Params = {
 export const useOpenDiffFileInEditor = ({
   sessionId,
   workingDir,
-}: Params): ((filePath: string) => Promise<void>) =>
+}: Params): ((place: DiffPlace) => Promise<void>) =>
   useCallback(
-    async (filePath: string) => {
+    async ({ path, line }: DiffPlace) => {
       if (workingDir === null) {
         return;
       }
-      await openFile({ path: filePath, root: workingDir.replace(/\/$/, ''), sessionId });
+      await openFile({ path, line, root: workingDir.replace(/\/$/, ''), sessionId });
     },
     [sessionId, workingDir],
   );

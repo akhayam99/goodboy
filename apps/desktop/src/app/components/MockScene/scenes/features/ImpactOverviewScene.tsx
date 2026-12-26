@@ -42,6 +42,8 @@ const GOALS = new Map<SessionId, string>([
 
 const goalOf = (sessionId: SessionId): string => GOALS.get(sessionId) ?? '';
 
+const SPENT_USD = 250.77;
+
 export const OVERVIEW: ImpactOverview = {
   sessionCount: 24,
   deletedSessionCount: 0,
@@ -57,9 +59,7 @@ export const OVERVIEW: ImpactOverview = {
     { sessionId: LIMITS, goal: goalOf(LIMITS), value: 2.2, isDeleted: false },
     { sessionId: CRON, goal: goalOf(CRON), value: 0.9, isDeleted: false },
   ],
-  spendUsd: 250.77,
   firstSpendAtMs: null,
-  spendSessions: [],
 };
 
 const entryOf = (sessionId: SessionId, number: number, title: string, spendUsd: number) => ({
@@ -177,7 +177,7 @@ export const FeaturesImpactOverviewScene = () => {
     meta: impactMeta({
       rangeLabel: '30 days',
       sessionCount: OVERVIEW.sessionCount,
-      spentUsd: OVERVIEW.spendUsd ?? 0,
+      spentUsd: SPENT_USD,
     }),
     actions: null,
     toolbar: (

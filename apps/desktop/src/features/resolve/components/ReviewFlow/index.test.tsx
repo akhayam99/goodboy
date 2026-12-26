@@ -123,7 +123,7 @@ const firstOf = ({ items }: FirstParams): HTMLElement => {
   return first;
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
 
 const row = (name: RegExp): HTMLElement =>
   Array.from(list().querySelectorAll<HTMLElement>('button[data-thread-id]')).find((candidate) =>
@@ -318,7 +318,7 @@ describe('Review as one flow', () => {
     const currentRow = (): string | null =>
       list().querySelector('[aria-current="true"]')?.getAttribute('data-thread-id') ?? null;
 
-    it('opens the drawer on the selected comment and starts nothing by itself', async () => {
+    it('starts the fix of the selected comment and opens no panel', async () => {
       const spawnAgent = vi.fn<StoreState['spawnAgent']>(async () => 'agent-1' as AgentId);
       const createResolveBatch = vi.fn<StoreState['createResolveBatch']>(async () => BATCH);
       stub({ spawnAgent, createResolveBatch });
@@ -327,20 +327,23 @@ describe('Review as one flow', () => {
       expect(openedDrawer()).toBeNull();
       fireEvent.click(within(bar()).getByRole('button', { name: /^Fix/ }));
 
-      expect(openedDrawer()?.payload.threadIds).toEqual([NOT_STARTED_THREAD_ID]);
-      expect(screen.queryByRole('region', { name: 'Fix launch' })).toBeNull();
-      expect(spawnAgent).not.toHaveBeenCalled();
-      expect(createResolveBatch).not.toHaveBeenCalled();
+      await waitFor(() => expect(spawnAgent).toHaveBeenCalledOnce());
+      expect(createResolveBatch.mock.calls[0]?.[0].threadIds).toEqual([NOT_STARTED_THREAD_ID]);
+      expect(openedDrawer()).toBeNull();
     });
 
-    it('keeps the list and its selected comment where they are when it opens', async () => {
+    it('keeps the list and its selected comment where they are when it starts', async () => {
+      const createResolveBatch = vi.fn<StoreState['createResolveBatch']>(
+        () => new Promise(() => undefined),
+      );
+      stub({ createResolveBatch });
       await mount({ threadId: NOT_STARTED_THREAD_ID });
 
       const before = currentRow();
       expect(before).toBe(NOT_STARTED_THREAD_ID);
       fireEvent.click(within(bar()).getByRole('button', { name: /^Fix/ }));
 
-      expect(openedDrawer()?.payload.threadIds).toEqual([NOT_STARTED_THREAD_ID]);
+      await waitFor(() => expect(createResolveBatch).toHaveBeenCalledOnce());
       expect(currentRow()).toBe(before);
     });
 
@@ -441,7 +444,7 @@ describe('Review as one flow', () => {
       ?.querySelector('[data-row-work]');
     expect(work?.textContent).toContain('Queued');
     expect(row(/idempotency\.ts/).textContent).not.toContain('Queued');
-    expect(within(comment()).getByText('Queued, after the current fix')).toBeDefined();
+    expect(within(comment()).getByText('Goes next, after the fix that runs now')).toBeDefined();
   });
 
   it('holds a note fix until the ready fix on the branch is applied or skipped', async () => {
@@ -476,10 +479,11 @@ describe('Review as one flow', () => {
     await settle();
 
     const pane = within(comment());
-    expect(pane.getByRole('status').textContent).toContain('Apply or skip the ready fix first');
-    expect(pane.getByRole('button', { name: /^Apply/ }).textContent).toMatch(/^Apply/);
-    expect(pane.getByRole('button', { name: 'Skip' }).textContent).toBe('Skip');
-    expect(pane.queryByText('Queued, after the current fix')).toBeNull();
+    expect(pane.getByRole('status').textContent).toContain(
+      'Goes next, after you decide on the fix before it',
+    );
+    pane.getByRole('button', { name: 'Show that fix' });
+    expect(pane.queryByText('Goes next, after the fix that runs now')).toBeNull();
   });
 
   it('accepts with A: marks it, publishes nothing, and moves to the next open comment', async () => {

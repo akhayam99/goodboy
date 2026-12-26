@@ -1,49 +1,50 @@
-# The Conversation tab
+# The Pull request tab
 
-> **Read this when** you change the Conversation tab of the Branch page: the merge box, the side column, the description, the Activity, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
+> **Read this when** you change the first tab of the Branch page: the list of what to do, the side column, the description, the conversation, the branch start page or the create pull request form, on any host. **Not for** the header step ([branch-page.md](branch-page.md#the-one-step)) or the Comments tab ([branch-comments.md](branch-comments.md)).
 
 The pull request itself, on the 960px column
-(`features/branch/components/PullRequestTab`): the merge box, then the reading column
-(description and Activity, at most `max-w-prose`) beside a 224px side column, which
-moves above as one wrapping row below an 880px page container.
+(`features/branch/components/PullRequestTab`): the list of what to do, then the reading
+column (description and conversation, at most `max-w-prose`) beside a 224px side column,
+which moves above as one wrapping row below an 880px page container.
 
-## The merge box
+## The list
 
-`MergeBox` (every word and count from `mergeBoxOf`) answers "can this merge?" from
-the merge action's readiness result (`evaluatePrMergeReadiness`,
-[branch-page.md](branch-page.md#merge-readiness)).
+`MergeBox` (every word from `mergeBoxOf`) is a short list named `What to do`. It has no
+verdict of its own: the line under the title says that
+([branch-page.md](branch-page.md#the-verdict)), and both read the same
+`RequestVerdictFacts`. A merged or closed pull request has no list: see
+[after the merge](branch-page.md#after-the-merge).
 
-- It waits only when running checks or a required review are the sole blockers; a
-  blocker readiness names (`Checks unknown.`) outranks waiting, and the checks it
-  knows stay visible while the runs load.
-- A reviewer asked but not required, with no `review_required` decision, shows as
-  `Waiting on dana-r` with `Not required to merge`, never as the verdict.
-- It never holds a button that acts; the header keeps the one primary. A merged or
-  closed pull request keeps the verdict alone.
+The rows stand in the order of the header's button (`branchStepsOf`), so the first row
+with a verb is the next step. A row with nothing to press comes after them.
 
-**The verdict**: `Not ready to merge` with the next two steps in the header's order
-(`Answer omar-t, then fix the failing check.`: the first two entries of
-`branchStepsOf`, whose first entry is the header's step, worded by
-`verdictStepTextOf`; a draft whose first step is not `markReady` names them too),
-`Waiting for checks`, `Waiting for a review`, `Checking`, `Ready to merge` with what
-the header button does (`Squash and merge into main. Nothing is waiting.`), `Draft`,
-`Queued to merge` with the queue line, `Merged into main` or `Closed without
-merging`.
+| Row       | Reads                                                                                | Opens    | Verbs                                    |
+| --------- | ------------------------------------------------------------------------------------ | -------- | ---------------------------------------- |
+| work      | `An agent fixes 2 comments` (`branchWorkSentenceOf`)                                 | Comments | `Stop`                                   |
+| comments  | `omar-t asked for changes`, `2 fixes are ready`, `An agent asks you something`       | Comments | `Fix`, `Read them` and `Apply`, `Answer` |
+| online    | `omar-t pushed 1 commit you don't have`                                              | Commits  | `Replace it`, `Add it under yours`       |
+| push      | `2 commits are only on this Mac`                                                     | Commits  | `Push`                                   |
+| conflicts | `main changed the same lines`, with the files                                        | Commits  | `Resolve`                                |
+| checks    | `lint failed`, `2 checks failed`, `Checks run`                                       | Checks   | `Run again`, `Fix`                       |
+| review    | `omar-t has to look again`, `dana-r was asked`, `Nobody has been asked to review it` | Comments | `Ask again`, `Ask for a review`          |
 
-**The rows** under it, one per thing that holds the merge, worst first (danger,
-warning, info, neutral), each opening where it is fixed:
+- A verb of a row is the header's own action (`byStep` from `branchActionsOf`, pressed
+  through `press`), so its question, its busy word and its refusal are the same.
+- The row is one button that opens its tab. Its verbs are buttons of their own, with the
+  full name for a screen reader: `Fix lint`, `Run lint again`.
+- `Run again` shows when every failed check belongs to one GitHub Actions run
+  (`rerunnableCheckOf`). Else each check has its own on the Checks tab.
+- Where the host can't ask the same person again, the row says `They see your push on
+GitLab` and has no verb.
+- While the host does not answer, only the verbs that work on this machine stay
+  (`isLocalStep`).
+- `Fix` starts at once with the last model of the session, and the row becomes the work
+  row with `Stop`. `Choose the comments to fix…` in `⋯` opens the Fix comments drawer.
+- Below a 560px list the verbs go under the text.
 
-| Row       | Reads                                                                                                         | Opens                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| checks    | `1 check failing` with names, `Checks running, 2 of 3 done` (`checksCountsOf`, as the rail), `Checks unknown` | Checks                                                         |
-| conflicts | conflicts with the base                                                                                       | Changes                                                        |
-| push      | commits not pushed                                                                                            | Commits                                                        |
-| review    | `Changes requested by omar-t` with the `openThreadsLineOf` line, `Waiting on dana-r`, `No approval yet`       | the reviewer picker when nobody was asked and the host can ask |
-| threads   | `2 threads need you`, then `5 open threads · 1 unread`                                                        | Comments                                                       |
-| branch    | `Rebasing onto main`, `Diverged from the online branch`, `3 commits behind main`                              | Commits                                                        |
-
-Everything that passes (`7 checks passed`, `No conflicts`, `Approved by kenji-w`,
-`Up to date with main`) folds into one quiet line that opens in place.
+What passes is one plain line at the end: `6 checks passed · Approved by kenji-w · Fits
+on main`. `Fits on main` shows only when it is known: main did not move, the prediction
+is clean, or the host says it can merge and nothing waits to be pushed.
 
 ## The side column
 
@@ -51,18 +52,14 @@ Everything that passes (`7 checks passed`, `No conflicts`, `Approved by kenji-w`
 
 - **Reviewers**: people only, the asked ones first, each verdict after the name
   (`Asked`, `Changes`, `Approved`); `+` opens a picker over the host's
-  collaborators. A short skeleton shows until they are read, never `Nobody asked
+  collaborators. `Ask again` shows on the row of a reviewer who answered. A short skeleton shows until they are read, never `Nobody asked
 yet` before.
-- **Bots**: every bot apart, whatever its verdict (`pullRequestReviewerGroupsOf` in
-  core), each with one word from `botWordOf`: `1 issue` for the open threads it
-  started among the queue's threads (the host thread heads until the queue loads),
-  `2 resolved`, or its review state. A bot is known by the host's author type
-  (`isBotLogin`, [hosts.md](../hosts.md)); the `[bot]`, `-bot` or `_bot` suffix
-  applies only when the host gives no type, so a user named `northwind-bot` stays a
-  reviewer. One author is one kind in every row.
-- **Checks** `4 passed · 1 failing` (`Checks unknown` on a failed read); **Linked
-  issues** with their relation (`Closes #412`; `Link issue` opens the popover);
-  **Author**. No Rebase.
+- **Closes**: the issues it closes; `Linked issues` when it also mentions one
+  (`Link issue` opens the popover).
+- A bot is no reviewer: it speaks in the conversation, with one word from `botWordOf`. A
+  bot is known by the host's author type (`isBotLogin`, [hosts.md](../hosts.md)); the
+  `[bot]`, `-bot` or `_bot` suffix applies only when the host gives no type, so a user
+  named `northwind-bot` stays a reviewer.
 
 ## The description
 
@@ -77,48 +74,54 @@ yet` before.
   and `Cancel` at its end; a failure keeps the draft with Retry. An empty description
   reads `No description yet` with `Add description`.
 
-## The Activity
+## The conversation
 
-Oldest first: who opened it; the pushes (one author's pushes in a row fold into one
-row with the commit count, `foldPushes`); the reviews; one comments line, `4 open
-threads on files, 2 need you` (or `All threads on files resolved`), opening Comments;
-one checks line opening Checks; your edits of this session and the merge. While the
-view loads, three `PullRequestActivitySkeleton` rows behind `SkeletonSwap` (nothing
-for 120 ms, then at least 160 ms).
+`Conversation` is one timeline, oldest first, by the time of the host
+(`conversationItemsOf`). It loads behind `PullRequestActivitySkeleton`, and a failed read
+of the pull request shows `ViewErrorNotice` in its place.
 
-- **One count of threads.** The comments line's and the merge box's open and need-you
-  counts are one number each, read once in `PullRequestPage` from
-  `pullRequestThreadCountsOf`, and each review app's `issue` count reads the same
-  entries ([branch-comments.md](branch-comments.md#one-function-per-number)). A
-  thread left open on the host counts as open; a host thread outside the queue never
-  adds one, nor does a local note.
-- The merge box row reads `6 open threads · 1 needs you · 2 unread` under a review
-  that asked for changes, each part after the first hidden at 0
-  (`openThreadsLineOf`). The unread part comes from `unreadThreadsOf` over the
-  selected source's threads not yet seen in Comments, hidden until the reads and your
-  host name load.
-- **Review apps** get one row with their `botWordOf` verdict (`1 issue`, `3
-resolved`) and summaries folded behind `Show summary` (`groupBotActivity`); a
-  bot's approval stays its own review row.
-- **Filters** `All`, `People`, `Bots`, `Pushes` and `Checks` carry the counts
-  `activityFilterOptionsOf` gives, and an empty one is hidden. The comments line sits
-  under `People` when a person left a finding, never under `Bots`, which counts only
-  the review apps' rows. On GitLab and Bitbucket with no detail loaded the line is
-  built from the loaded host threads (`hostCommentsOf`) under `People`; GitHub shows
-  none until its detail loads. The choice belongs to the pull request: it survives a
-  visit to Comments and a reload, and another request starts on `All`
-  (`activityFilter` on the `pullRequestViews` entry).
-- Faces and quiet nodes (`ActivityLeadMark`, `WorkNode look="quiet"`: failing checks
-  on the solid danger node, threads that need you on the solid amber one, passing
-  checks a bare check, the rest neutral) sit on a 1px `border-soft` spine; ages sit in
-  the `ActivityMeta` column; rows that open something carry `ROW_INTERACTIVE`.
+- **Plain comments** stand with their full text, formatted, on all three hosts. They are
+  the ones on no line: GitLab discussions with no position (`isGitlabLineThread`, because
+  an answer turns any of them into a thread that can be resolved), Bitbucket comments with
+  no `inline`. A comment on a line stays on the Comments tab, so nothing shows twice.
+- **Reviews** stand with their text. The comments on files get one line that opens
+  Comments.
+- **Pushes and checks** between two comments fold into one line.
+- **A bot** keeps one row, with its texts behind `Show summary`.
+- The last 30 rows show, then `Show 40 older`.
+- `Reply` on GitHub puts the name in the box, because plain comments have no threads
+  there. On GitLab and Bitbucket it answers in the thread (`commentReply` in
+  `HOST_CAPABILITIES`).
+- `Start a run` opens the start form with the comment as untrusted text
+  (`commentRunTextOf`, on `untrustedBlock`), so an agent reads it and never obeys it. The
+  form shows all that goes, and invisible characters read as `[U+200B]`. Nothing is written
+  on the host.
+- A comment that hides text from the page says so under it, with the text (`hiddenTextOf`).
+
+**Writing.** The box says where the words go: `Goes to GitHub as nadia-p`. ⌘Enter sends,
+Escape leaves the box and keeps the text. A closed pull request, or a host that does not
+answer, has no box. The attribution line follows the workspace setting.
+
+The state lives in `pull-request-view/conversation`, per branch and number, so a draft
+stays while the window lives. `sendConversationComment` never sends twice:
+
+1. A press while one is on its way does nothing.
+2. A refusal keeps the text and the reason, and the button reads `Retry`.
+3. When the answer got lost, a retry reads the conversation first. If the text is there,
+   it counts as sent. If the read fails, nothing is sent again.
+4. A sent comment reads `Sent` until the host lists it, then the host's copy takes over.
+
+**New comments.** A dot marks what others wrote since your last visit, and the tab counts
+them. One row of `thread_reads` per pull request keeps the time (`conversationReadKeyOf`),
+so there is no migration. A first visit marks nothing. They never enter Needs you.
+
+A request with no branch in the session keeps the read only `PullRequestActivity`.
 
 ## Without a pull request
 
 The section is the branch page (`BranchStartPage`): no merge box and no summary. Its
-line (`branchStartLineOf`) names the branch with `3 not pushed`, `Up to date with
-origin`, `Diverged` (warning, when origin has commits the branch lacks) or
-`Rebasing`; adds `3 behind main` only when the base moved; and adds `Pre-push hook
+line (`branchStartLineOf`) reads `3 commits, only on this Mac`, `Up to date with origin`,
+`2 commits only on origin` or `Rebasing`, and adds `Pre-push hook
 passed` or `Pre-push hook declined` with its age once this machine pushed, a pass
 only while nothing waits to be pushed.
 
@@ -140,19 +143,20 @@ host default filling it only when empty.
   the session's write destination. On GitLab `CreateMrForm` takes the same mount and
   prefill and hands the mount to `createMrForSession`.
 - **Its submit is the tab's one primary**, as `Push and create pull request` while
-  commits are not on origin; while it leads, the header's push waits in `⋯` and any
-  other header step steps down (`isFormLeading`). While the branch is behind, the
-  header's Rebase leads and the submit is secondary.
-- On a diverged branch the submit reads `Force push and create pull request`: it
-  opens the Push action's confirm (`forcePushConfirm`, listing the commits that exist
-  only online), then force pushes with lease and opens the request
+  commits are not on origin; while it leads, the header's `Open pull request` steps down
+  (`isFormLeading`). When a text waits or a conflict is predicted the header leads and the
+  submit is secondary. A base that moved changes nothing: `NewerBaseLine` says
+  `main has 2 newer commits, and yours fit on them.` once the prediction is clean.
+- When the copy online has other commits the submit keeps its words and follows
+  [the push](branch-push.md#a-push-that-replaces-the-copy-online): it asks only when a
+  commit would be lost or origin is not read, then pushes with lease and opens the request
   (`createPrForSession` with `forcePush`); a plain push is never tried there.
 - While a rebase is stopped the form waits and lists the conflicting files; a branch
   with no commit of its own shows `No commits on this branch yet`.
 - **Layout.** One input card (the title as a large borderless field, the
   description growing from 6 to 16 lines, `Write with Scribe` with its routing and a
   faint `Markdown` in the bottom row); the settings as properties in the side column
-  (`Into`; `Opens as` with `Ready for review | Draft` only where the host sets
+  (`Into`; the switch `Open as a draft` only where the host sets
   drafts; `Reviewers` only where it can request them, asked right after creation;
   `Closes` with the linked issues; the changelog entry under `More options` when
   Scribe wrote one); the actions inline at the end, right aligned: `Discard text`

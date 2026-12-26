@@ -157,7 +157,30 @@ const restingLeadWorldOf = ({ fx }: FxParams): CaseWorld => {
   });
 };
 
+const openLeadWorldOf = ({ fx }: FxParams): CaseWorld => {
+  const views = leadViewsOf({ fx });
+  const roots = (views[fx.s2.id] ?? []).map((view, index) =>
+    anAgent({
+      id: view.tree.rootAgentId,
+      sessionId: fx.s2.id,
+      kind: 'auto',
+      name: `Webhook work ${index + 1}`,
+    }),
+  );
+  return worldOf({
+    state: {
+      autoTreeViews: views,
+      sessionPhaseRuns: { ...fx.state.sessionPhaseRuns, [fx.s2.id]: [fx.a2, ...roots] },
+      selectedAgentId: { [fx.s2.id]: roots[0]?.id ?? null },
+      agentModelOverride: Object.fromEntries(roots.map((root) => [root.id, MID_MODEL])),
+    },
+  });
+};
+
 export const leadWorld: WorldBuilder = ({ fx, evalCase, commandId }) => {
+  if (evalCase.id.startsWith('lead-shown-')) {
+    return openLeadWorldOf({ fx });
+  }
   if (evalCase.plan.length > 1 && evalCase.plan.some((step) => step.cmd === 'lead.send')) {
     return worldOf({ state: { autoTreeViews: leadViewsOf({ fx }) } });
   }

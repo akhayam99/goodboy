@@ -81,7 +81,7 @@ describe('the list of a branch is explicit per state', () => {
       'Open in Terminal',
       'Copy branch name',
       'Copy path',
-      'Delete local branch…',
+      'Delete folder and branch…',
     ]);
   });
 
@@ -101,7 +101,7 @@ describe('the list of a branch is explicit per state', () => {
     };
 
     expect(labelsOf({ entries: menuOf({ facts }) })).toEqual([
-      'Reopen',
+      'Reopen branch',
       'Copy branch name',
       'Copy path',
       'Remove from session',
@@ -109,15 +109,15 @@ describe('the list of a branch is explicit per state', () => {
   });
 });
 
-describe('Delete local branch', () => {
+describe('Delete folder and branch', () => {
   it('confirms with what goes and stays, and offers Close branch instead', () => {
     const entries = menuOf({ facts: factsOf({ state: 'Merged' }) });
-    const confirm = itemOf({ entries, label: 'Delete local branch…' }).confirm;
+    const confirm = itemOf({ entries, label: 'Delete folder and branch…' }).confirm;
 
     expect(confirm?.description).toBe(
-      'Its folder goes too. Your after-merge setting decides about the branch on origin.',
+      'Your after-merge setting decides about the branch on origin.',
     );
-    expect(confirm?.confirmLabel).toBe('Delete local branch');
+    expect(confirm?.confirmLabel).toBe('Delete folder and branch');
     expect(confirm?.alt?.label).toBe('Close branch');
     expect(confirm?.notes).toEqual(['Close branch keeps the local branch and removes the folder.']);
   });
@@ -126,7 +126,7 @@ describe('Delete local branch', () => {
     const facts = { ...factsOf({ state: 'Merged' }), dirty: 3 };
     const confirm = itemOf({
       entries: menuOf({ facts }),
-      label: 'Delete local branch…',
+      label: 'Delete folder and branch…',
     }).confirm;
 
     expect(confirm?.notes?.[0]).toBe(

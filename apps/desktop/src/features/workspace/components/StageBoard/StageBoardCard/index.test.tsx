@@ -378,7 +378,7 @@ describe('StageBoardCard says one thing about now', () => {
     hooks.attention = 'ci-failed';
     state.sessionGithub = { [SESSION_ID]: { pr: pullRequest } };
     render(<StageBoardCard session={session} nav={nav} />);
-    expect(slotOf({ name: 'card-now' })?.textContent).toBe('Checks failing');
+    expect(slotOf({ name: 'card-now' })?.textContent).toBe('Checks failed');
     expect(slotOf({ name: 'card-now' })?.getAttribute('data-tone')).toBe('danger');
     screen.getByText('#9484 draft');
   });

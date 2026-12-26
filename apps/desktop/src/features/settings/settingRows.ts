@@ -416,7 +416,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     help: 'Whether a run may merge its pull requests.',
     page: rulesPage({ section: 'initiative' }),
     band: 'Pull requests',
-    formerNames: ['Merging', 'Auto merge', 'Merge when green'],
+    formerNames: ['Merging', 'Auto merge', NAMES.mergeWhenGreen, 'When green'],
   }),
   row({
     key: 'spend-limit',

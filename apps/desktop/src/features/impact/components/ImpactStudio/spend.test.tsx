@@ -83,9 +83,7 @@ const overviewSince = ({ firstSpendAtMs }: OverviewSinceParams): ImpactOverview 
   medianSessionHours: null,
   previousMedianSessionHours: null,
   sessions: [],
-  spendUsd: 1,
   firstSpendAtMs,
-  spendSessions: [],
 });
 
 const EMPTY_RESULT = { data: null, error: null };

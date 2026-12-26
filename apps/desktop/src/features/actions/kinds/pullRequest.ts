@@ -16,7 +16,7 @@ import {
   REVIEW_SOURCE_CAPABILITIES,
   REVIEW_SOURCE_LABEL,
 } from '@goodboy/core/review-source';
-import type { PrMergeMethod, SessionId } from '@goodboy/types';
+import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { openWebAction } from '../openWebAction';
 import { pullRequestViewOf } from '../../../store/slices/pull-request-view/pullRequestViewOf';
@@ -48,14 +48,12 @@ import { isTargetShown } from '../../../shared/hooks/useFollowToast/isTargetShow
 import { branchPlace } from '../../../store/slices/navigation/place';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type {
-  ActionConfirmOption,
   ActionDefinition,
   ActionEnv,
   ObjectKindDefinition,
   PullRequestActionTarget,
 } from '../types';
 import {
-  ALL_MERGE_METHODS,
   fixSignalsOf,
   pullRequestChecksOf,
   pullRequestThreadsOf,
@@ -66,6 +64,8 @@ import {
 import { pullRequestDetailOf } from './pullRequestDetailOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { numberedPullRequestOf } from './numberedPullRequestOf';
+import { mergeMethodMemory } from './mergeMethodMemory';
+import { defaultMergeMethod, mergeMethodOf, mergeOptions } from './mergeMethods';
 import { ASK_AGAIN_ACTION } from './askAgainAction';
 import { requestReviewersOf } from './requestReviewersOf';
 import { writeAutoMerge } from './writeAutoMerge';
@@ -111,56 +111,10 @@ const mergeBlock = ({ facts }: FactsOnly): string | null =>
 const isMergeClear = ({ facts }: FactsOnly): boolean =>
   mergeIsClear({ readiness: readinessOf({ facts }) });
 
-export const MERGE_METHOD_LABEL: Readonly<Record<PrMergeMethod, string>> = {
-  squash: 'Squash and merge',
-  merge: 'Merge commit',
-  rebase: 'Rebase and merge',
-};
-
-const mergeMethodDetail = ({
-  method,
-  facts,
-}: {
-  readonly method: PrMergeMethod;
-  readonly facts: PullRequestFacts;
-}): string => {
-  const base = baseOf({ facts });
-  const count = facts.commitCount;
-  if (method === 'squash') {
-    return `One commit on ${base}`;
-  }
-  if (method === 'merge') {
-    return count === null
-      ? 'Every commit and a merge commit'
-      : `All ${count} commits and a merge commit`;
-  }
-  return count === null ? `Commits on top of ${base}` : `${count} commits on top of ${base}`;
-};
-
-const mergeOptions = ({
-  facts,
-}: {
-  readonly facts: PullRequestFacts;
-}): ReadonlyArray<ActionConfirmOption> =>
-  ALL_MERGE_METHODS.map((method) => ({
-    id: method,
-    label: MERGE_METHOD_LABEL[method],
-    detail: mergeMethodDetail({ method, facts }),
-    disabledReason: facts.mergeMethods.includes(method)
-      ? null
-      : (facts.mergeMethodReasons[method] ?? 'Turned off for this repository'),
-  }));
-
-const defaultMergeMethod = ({ facts }: { readonly facts: PullRequestFacts }): PrMergeMethod =>
-  facts.mergeMethods[0] ?? 'squash';
-
 const mergeLabel = ({ facts }: FactsOnly): string => {
   const blocker = readinessOf({ facts }).labelBlocker;
   return blocker === null ? 'Merge' : `Merge · ${blocker}`;
 };
-
-const isMergeMethod = (value: string | null): value is PrMergeMethod =>
-  value === 'squash' || value === 'merge' || value === 'rebase';
 
 const writeBlock = ({ facts }: FactsOnly): string | null =>
   facts.writeInFlight === null ? null : `${facts.writeInFlight}.`;
@@ -301,8 +255,8 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
         title: `Merge ${numberLabel({ facts })} into ${baseOf({ facts })}?`,
         description:
           readiness.caveats.length > 0
-            ? `${readiness.word}. Choose how ${facts.pr?.headBranch ?? 'the branch'} lands on ${baseOf({ facts })}.`
-            : `Choose how ${facts.pr?.headBranch ?? 'the branch'} lands on ${baseOf({ facts })}. ${
+            ? `${readiness.word}. This can't be undone here.`
+            : `This can't be undone here. ${
                 mergeabilityNoteOf({ host: facts.host, mergeable: facts.pr?.mergeable ?? null }) ??
                 `${hostLabel({ facts })} closes the ${nounsOf({ facts }).long}`
               }.`,
@@ -316,19 +270,17 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       };
     },
     run: async ({ facts, env, choice }) => {
+      const method = mergeMethodOf({ choice, facts });
       await writePullRequest({
         env,
         facts,
         task: ({ number, options }) =>
-          env
-            .getState()
-            .mergePr(
-              facts.sessionId,
-              number,
-              isMergeMethod(choice) ? choice : defaultMergeMethod({ facts }),
-              { ...options, expectedHeadSha: facts.pr?.headSha ?? null },
-            ),
+          env.getState().mergePr(facts.sessionId, number, method, {
+            ...options,
+            expectedHeadSha: facts.pr?.headSha ?? null,
+          }),
       });
+      mergeMethodMemory.write({ url: facts.pr?.url ?? null, method });
       if (env.isOutcomeShown === true) {
         return;
       }
@@ -348,6 +300,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
       facts.phase === 'open' &&
       facts.checks === 'pending' &&
       facts.pr?.isAutoMerge !== true &&
+      facts.canMergeAtOnce !== true &&
       (facts.pr?.headSha ?? null) !== null &&
       can({ facts, capability: 'canMergeWhenGreen' }),
     blockedReason: ({ facts }) =>
@@ -366,17 +319,17 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
         defaultId: defaultMergeMethod({ facts }),
       },
     }),
-    run: ({ facts, env, choice }) =>
-      writeAutoMerge({
+    run: async ({ facts, env, choice }) => {
+      const method = mergeMethodOf({ choice, facts });
+      await writeAutoMerge({
         facts,
         env,
         unsupported: "This pull request can't merge by itself",
         write: ({ port }) =>
-          port.mergeWhenGreen?.({
-            method: isMergeMethod(choice) ? choice : defaultMergeMethod({ facts }),
-            expectedHeadSha: facts.pr?.headSha ?? '',
-          }) ?? null,
-      }),
+          port.mergeWhenGreen?.({ method, expectedHeadSha: facts.pr?.headSha ?? '' }) ?? null,
+      });
+      mergeMethodMemory.write({ url: facts.pr?.url ?? null, method });
+    },
   },
   {
     id: 'pullRequest.writeReview',
@@ -573,6 +526,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
         projectId: repo?.projectId ?? null,
         prNumber: pr?.number ?? null,
       }),
+      comments: detail?.comments ?? [],
     });
     const view =
       pullRequestViewOf({
@@ -617,6 +571,7 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
             mergeMethods: view.mergeMethods,
             mergeMethodReasons: view.mergeMethodReasons,
             commitCount: view.commits.length,
+            canMergeAtOnce: view.canMergeAtOnce === true,
           }),
     });
   },

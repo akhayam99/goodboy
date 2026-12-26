@@ -19,7 +19,7 @@ const keyOf = (extra: Partial<Parameters<typeof reviewedKeyOf>[0]> = {}): string
   reviewedKeyOf({ sessionId: SESSION, view: BRANCH, mountId: LEDGER_MOUNT, ...extra });
 
 const mark = (key: string | null, content = 'aa11') =>
-  saveReviewedContents({ key, current: {}, contents: new Map([[PATH, content]]) });
+  saveReviewedContents({ key, current: {}, contents: new Map([[PATH, content]]), at: 1 });
 
 afterEach(() => {
   localStorage.clear();
@@ -27,7 +27,7 @@ afterEach(() => {
 
 describe('viewedStateOf', () => {
   it('is none until marked, viewed on the same content and stale on another', () => {
-    const map = { [PATH]: { content: 'aa11' } };
+    const map = { [PATH]: { content: 'aa11', at: 1 } };
 
     expect(viewedStateOf({ path: PATH, map: {}, content: 'aa11' })).toBe('none');
     expect(viewedStateOf({ path: PATH, map, content: 'aa11' })).toBe('viewed');
@@ -35,9 +35,9 @@ describe('viewedStateOf', () => {
   });
 
   it('is checking while the content is not read, and never viewed', () => {
-    expect(viewedStateOf({ path: PATH, map: { [PATH]: { content: 'aa11' } }, content: null })).toBe(
-      'checking',
-    );
+    expect(
+      viewedStateOf({ path: PATH, map: { [PATH]: { content: 'aa11', at: 1 } }, content: null }),
+    ).toBe('checking');
   });
 
   it('is none for a mark saved with the counts only, whatever the counts say', () => {
@@ -51,7 +51,7 @@ describe('reviewed map storage', () => {
   it('keeps one map per mount and per view', () => {
     mark(keyOf());
 
-    expect(readReviewedMap({ key: keyOf() })).toEqual({ [PATH]: { content: 'aa11' } });
+    expect(readReviewedMap({ key: keyOf() })).toEqual({ [PATH]: { content: 'aa11', at: 1 } });
     expect(readReviewedMap({ key: keyOf({ mountId: RELAY_MOUNT }) })).toEqual({});
     expect(readReviewedMap({ key: keyOf({ mountId: null }) })).toEqual({});
     expect(readReviewedMap({ key: keyOf({ view: { kind: 'working', scope: 'all' } }) })).toEqual(
@@ -65,11 +65,12 @@ describe('reviewed map storage', () => {
       key: keyOf(),
       current: {},
       contents: new Map([['src/ledger/totals.ts', 'cc33']]),
+      at: 2,
     });
 
     expect(saved).toEqual({
-      [PATH]: { content: 'aa11' },
-      'src/ledger/totals.ts': { content: 'cc33' },
+      [PATH]: { content: 'aa11', at: 1 },
+      'src/ledger/totals.ts': { content: 'cc33', at: 2 },
     });
     expect(readReviewedMap({ key: keyOf() })).toEqual(saved);
   });
@@ -78,7 +79,7 @@ describe('reviewed map storage', () => {
     const key = keyOf({ sessionId: null });
 
     expect(key).toBeNull();
-    expect(mark(key)).toEqual({ [PATH]: { content: 'aa11' } });
+    expect(mark(key)).toEqual({ [PATH]: { content: 'aa11', at: 1 } });
     expect(localStorage.length).toBe(0);
   });
 });

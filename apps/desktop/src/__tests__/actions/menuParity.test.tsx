@@ -200,7 +200,6 @@ describe('every ⋯ menu and its right click list the same actions in the same o
         }}
         isCollapsed={false}
         onToggleCollapsed={vi.fn()}
-        commentCount={0}
         viewed={null}
         onToggleViewed={null}
         onOpenInEditor={vi.fn()}
@@ -209,9 +208,13 @@ describe('every ⋯ menu and its right click list the same actions in the same o
       />,
     );
     const header = document.querySelector('[data-slot="diff-file-header"]') as HTMLElement;
-    expect(screen.queryByRole('button', { name: /More actions for/ })).toBeNull();
     fireEvent.contextMenu(header);
-    expect(menuLabels()).toEqual(['Open in editor', 'Show whole file', 'Copy path']);
+    expect(menuLabels()).toEqual([
+      'Open in editor',
+      'Show whole file',
+      'Comment on this file',
+      'Copy path',
+    ]);
   });
 
   it('artifact viewer header: the right click lists every action, the ⋯ the same minus what the page already shows, in registry order', async () => {

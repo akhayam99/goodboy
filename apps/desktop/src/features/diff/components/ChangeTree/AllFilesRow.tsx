@@ -82,9 +82,9 @@ export const AllFilesRow = ({
               <Folder size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
             )}
             <span className="block min-w-0 flex-1 truncate">{entry.name}</span>
-            {row.isExpanded || !hasChanges || !hasDelta ? null : (
+            {!hasChanges || !hasDelta ? null : (
               <>
-                <Delta additions={folderSum.additions} deletions={folderSum.deletions} isMuted />
+                <Delta additions={folderSum.additions} deletions={folderSum.deletions} />
                 <span aria-hidden className="w-3 shrink-0" />
               </>
             )}

@@ -1,6 +1,7 @@
 import { DAYS_IN_WEEK, DEFAULT_DUE_HOUR, HOUR_MS, MINUTE_MS } from './captureParseConstants';
 import type { Clock, DayMatch, DueResult, Relative } from './captureParseTypes';
 import { DAY_PART_HOURS } from './captureVocabulary';
+import { daysUntilDateOf } from './daysUntilDateOf';
 
 type Params = {
   readonly now: number;
@@ -56,6 +57,9 @@ const dayPlanOf = ({ relative, day, now }: PlanParams): Plan => {
   if (day.kind === 'offset') {
     return { offset: day.days, rule: 'keep' };
   }
+  if (day.kind === 'date') {
+    return { offset: daysUntilDateOf({ now, date: day }), rule: 'keep' };
+  }
   const gap = (day.weekday - new Date(now).getDay() + DAYS_IN_WEEK) % DAYS_IN_WEEK;
   if (gap === 0) {
     return day.isNext ? { offset: DAYS_IN_WEEK, rule: 'keep' } : { offset: 0, rule: 'week' };
@@ -70,7 +74,9 @@ const clockFor = ({ clock, day, now }: Omit<Params, 'relative'>): Clock => {
     if (partHour !== undefined) {
       return { hour: partHour, minute: 0, isAmbiguous: false };
     }
-    const isToday = day?.kind === 'offset' && day.days === 0;
+    const isToday =
+      (day?.kind === 'offset' && day.days === 0) ||
+      (day?.kind === 'date' && daysUntilDateOf({ now, date: day }) === 0);
     const hour = isToday ? new Date(now).getHours() + 1 : DEFAULT_DUE_HOUR;
     return { hour, minute: 0, isAmbiguous: false };
   }

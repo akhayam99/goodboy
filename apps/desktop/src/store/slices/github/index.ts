@@ -6,6 +6,7 @@ import { createPrForSession } from './createPrForSession';
 import { editPr } from './editPr';
 import { markPrReady } from './markPrReady';
 import { mergePr } from './mergePr';
+import { openBranchRequest } from './openBranchRequest';
 import { reopenPr } from './reopenPr';
 import { requestReview } from './requestReview';
 import { refreshGithubConnection } from './refreshGithubConnection';
@@ -31,6 +32,7 @@ export const createGithubSlice = ({ set, get }: SliceDeps) => {
     selectSessionPr: selectSessionPr(set, get),
     pushBranch: pushBranch({ set, get }),
     createPrForSession: createPrForSession(set, get),
+    openBranchRequest: openBranchRequest({ get }),
     markPrReady: markPrReady(set, get),
     convertPrToDraft: convertPrToDraft(set, get),
     mergePr: mergePr(set, get),

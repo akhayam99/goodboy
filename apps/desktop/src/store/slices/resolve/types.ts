@@ -194,6 +194,8 @@ export type ResolveActions = {
   readonly resolveThreadOnly: (params: ThreadParams) => Promise<void>;
   readonly deferResolveQueueItem: (params: ItemParams) => Promise<void>;
   readonly takeUpResolveQueueItem: (params: ItemParams) => Promise<void>;
+  readonly refreshFixLandings: (params: SessionParams) => Promise<void>;
+  readonly undoAppliedFix: (params: ThreadParams) => Promise<void>;
   readonly reopenResolveQueueItem: (params: Omit<ItemRevisionParams, 'reply'>) => Promise<void>;
   readonly preparePublication: (
     params: PreparePublicationParams,

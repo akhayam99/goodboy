@@ -5,7 +5,7 @@ import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { formatError } from '@goodboy/ui';
 import { currentSendNowPort } from '../../sendNowPort';
 import { currentTreeRetryPort } from '../../treeRetryPort';
-import { currentTreeStopPort } from '../../treeStopPort';
+import { stopLeadRun } from '../../stopLeadRun';
 import { currentWithdrawPort } from '../../withdrawPort';
 import { AUTO_STARTING_SENTENCE } from '../../autoStartingSentence';
 import { leadCard } from '../leadCard';
@@ -56,17 +56,7 @@ export const useAutoTreeActions = ({ sessionId }: Params): AutoTreeActions => {
     setStoppingTreeId(view.tree.id);
     setFailure(null);
     try {
-      const port = currentTreeStopPort();
-      if (port === null) {
-        throw new Error(AUTO_STARTING_SENTENCE);
-      }
-      const result = await port({ treeId: view.tree.id });
-      if (result === 'stuck') {
-        throw new Error('Some agents are still running. Press Stop again to retry.');
-      }
-      if (result === 'not_owner') {
-        throw new Error('Another window runs this conversation. Stop it there.');
-      }
+      await stopLeadRun({ treeId: view.tree.id });
     } catch (error) {
       setFailure({
         treeId: view.tree.id,

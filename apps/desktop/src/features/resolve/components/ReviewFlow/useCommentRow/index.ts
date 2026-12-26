@@ -6,12 +6,10 @@ import type { ResolveCandidateWithItems } from '../../../../../store/slices/reso
 import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
 import { threadMountIdOf } from '../../../../../store/slices/review-source/threadMountIdOf';
 import { commentRowResultOf, type CommentRowResult } from '../../../commentRowResultOf';
-import { draftRoutingOf } from '../../../draftRouting';
 import { commentOutcomeOfRow } from '../../../reviewCommentState';
 import { causeOfAttempt } from '../../../failureSentence';
-import { launchChoiceOf } from '../../../launchChoice';
 import { selectResolveCandidate } from '../../../selectResolveCandidate';
-import { startBatch } from '../../../startBatch';
+import { startFixes } from '../../../startFixes';
 import { useFixStartedToast } from '../../../hooks/useFixStartedToast';
 import type { ReviewEntry } from '../useReviewEntries';
 
@@ -86,17 +84,7 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
       task: async () => {
         const getState = useAppStore.getState;
         const mountId = threadMountIdOf({ state: getState(), sessionId, threadId });
-        const started = await startBatch({
-          getState,
-          sessionId,
-          threadIds: [threadId],
-          ...(mountId !== null && { mountId }),
-          launchChoice: launchChoiceOf({
-            routing: draftRoutingOf({ state: getState(), sessionId }),
-            commitStyle: null,
-            hint: null,
-          }),
-        });
+        const started = await startFixes({ getState, sessionId, mountId, threadIds: [threadId] });
         announceStart({ sessionId, started, count: 1 });
       },
     });

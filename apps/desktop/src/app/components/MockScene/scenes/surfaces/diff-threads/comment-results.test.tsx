@@ -68,6 +68,9 @@ describe('the comment result scenes on the diff', () => {
       'diff-comment-applied',
       'diff-comment-failed',
       'diff-comment-question',
+      'diff-comment-at-work',
+      'diff-comment-waits',
+      'diff-file-new-since',
       'diff-comment-gone',
     ]);
     for (const id of Object.keys(DIFF_THREADS_COMMENT_RESULTS_SCENES)) {
@@ -86,10 +89,9 @@ describe('the comment result scenes on the diff', () => {
     for (const name of ['Apply', 'Reply', 'Discard']) {
       within(block).getByRole('button', { name });
     }
-    screen.getByRole('button', { name: '1 fix ready' });
   });
 
-  it('shows an answer with Reply and Close comment and counts it in the toolbar', async () => {
+  it('shows an answer with Reply and Close comment', async () => {
     mount({ id: 'diff-comment-answered' });
 
     const block = await result();
@@ -97,10 +99,9 @@ describe('the comment result scenes on the diff', () => {
     within(block).getByRole('button', { name: 'Reply' });
     within(block).getByRole('button', { name: 'Close comment' });
     expect(within(block).queryByRole('button', { name: /^Apply/ })).toBeNull();
-    screen.getByRole('button', { name: '1 answer' });
   });
 
-  it('shows an applied comment as one line that opens the answer and the folded change', async () => {
+  it('shows an applied comment as one line that opens the answer and the lines it changed', async () => {
     mount({ id: 'diff-comment-applied' });
 
     const line = await screen.findByRole('button', { name: /^Applied/ }, WAIT);
@@ -109,10 +110,9 @@ describe('the comment result scenes on the diff', () => {
 
     const block = await result();
     within(block).getByText('warn');
-    await waitFor(() => expect(block.textContent).toContain('src/webhooks/applyWebhook.ts'));
-    expect(block.textContent).not.toContain("log.warn('webhook credit failed', {");
+    await waitFor(() => expect(block.textContent).toContain("log.warn('webhook credit failed', {"));
     expect(block.textContent).not.toContain("This change can't be shown right now.");
-    within(block).getByRole('button', { name: 'Show in diff' });
+    expect(within(block).queryByRole('button', { name: 'Show in diff' })).toBeNull();
     expect(within(block).queryByRole('button', { name: /Open in Changes/ })).toBeNull();
   });
 
@@ -148,17 +148,53 @@ describe('the comment result scenes on the diff', () => {
     expect(document.body.textContent).not.toContain('No reason was recorded');
     within(block).getByRole('button', { name: 'Retry' });
     within(block).getByRole('button', { name: 'Reply' });
+    within(block).getByRole('button', { name: 'Open transcript' });
+  });
+
+  it('says who works on a comment and what it does, with Stop and no second Fix', async () => {
+    mount({ id: 'diff-comment-at-work' });
+
+    await screen.findByText(/Writes the event id into the warning/, undefined, WAIT);
+    const card = within(screen.getByRole('article', { name: /^Comment from You/ }));
+    card.getByText(/^\d+m/, { selector: '.tabular-nums' });
+    card.getByRole('button', { name: 'Stop' });
+    for (const name of ['Fix', 'Edit', 'Delete']) {
+      expect(card.queryByRole('button', { name })).toBeNull();
+    }
+  });
+
+  it('says a waiting fix goes next, and lets the person take it back', async () => {
+    mount({ id: 'diff-comment-waits' });
+
+    await screen.findByText('Goes next, after the fix that runs now', undefined, WAIT);
+    screen.getByRole('button', { name: 'Take back' });
+  });
+
+  it('opens a file that changed since you viewed it on the new lines only', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    mount({ id: 'diff-file-new-since' });
+
+    await screen.findByText('New since you looked, 12m ago', undefined, WAIT);
+    const file = within(screen.getByRole('region', { name: 'src/webhooks/applyWebhook.ts' }));
+    expect(file.getAllByRole('row')).toHaveLength(8);
+    fireEvent.click(file.getByRole('button', { name: 'Show the whole change' }));
+    expect(file.getAllByRole('row').length).toBeGreaterThan(20);
+    vi.unstubAllGlobals();
   });
 
   it('keeps a comment on screen when its line or its file left the diff', async () => {
     mount({ id: 'diff-comment-gone' });
 
-    const gone = await screen.findByRole('region', { name: 'No longer in this diff' }, WAIT);
+    const gone = await screen.findByRole(
+      'region',
+      { name: 'Comments on files that are gone' },
+      WAIT,
+    );
+    fireEvent.click(within(gone).getByRole('button', { name: 'Show' }));
     within(gone).getByText('src/webhooks/retryQueue.ts');
     within(gone).getByText(/Cap the backoff at 30 seconds/);
-    const outdated = await screen.findByText(/The idempotency key should include/, undefined, WAIT);
-    const card = outdated.closest('article');
-    expect(card).not.toBeNull();
-    within(card ?? document.body).getByText('Outdated');
+    screen.getByText('1 comment on lines that are gone');
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    screen.getByText(/The idempotency key should include/);
   });
 });

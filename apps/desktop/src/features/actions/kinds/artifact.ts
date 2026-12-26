@@ -46,13 +46,11 @@ import { ARTIFACT_REGENERATE_EVENT } from '../../reports/ARTIFACT_REGENERATE_EVE
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import { DRAFT_RUN_WORDS } from '../../plans/planComments/DRAFT_RUN_WORDS';
 import { guardDraftRun } from '../../plans/planComments/guardDraftRun';
+import type { ArtifactPort, ArtifactPortId, ArtifactPorts } from '../artifactPorts';
 import type {
   ActionDefinition,
   ActionEnv,
   ArtifactActionTarget,
-  ArtifactPort,
-  ArtifactPortId,
-  ArtifactPorts,
   ObjectKindDefinition,
 } from '../types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';

@@ -10,6 +10,8 @@ export type StoppedAgent = {
   readonly agentId: AgentId;
 };
 
+const WENT_ON_MESSAGE = 'It already went on, so there was nothing to continue.';
+
 type Params = {
   readonly getState: () => ResumeState;
   readonly agents: ReadonlyArray<StoppedAgent>;
@@ -55,6 +57,7 @@ export const offerResume = ({ getState, agents, message, showToast }: Params): s
     message,
     showToast,
     actionLabel: NAMES.continue,
+    conflictMessage: WENT_ON_MESSAGE,
     doneMessage: agents.length === 1 ? 'Continued.' : `Continued ${agents.length} agents.`,
     isCurrent: () => [...remaining].some((agentId) => isStillStopped({ agentId })),
     undo: async () => {

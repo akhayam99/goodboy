@@ -103,6 +103,7 @@ See where each branch of the session stands, and what finished, under **Branches
 Each branch is one row with its name, its project, its pull request and state, the size of its diff and its runs. The size is the number of files, the lines added in green and the lines removed in red.
 
 - The state is about the branch alone, such as **#318 · 1 check failed** or **#57 · Ready to merge**. A branch with no pull request says **3 commits ahead**. A question or a running agent shows once, above, and never on the row.
+- When the branch fell behind its base, the row adds it quietly, such as **#318 · No review yet · 4 behind main**.
 - The icon of the pull request has the colour of its state: draft gray, in review green, in the queue amber, merged purple and closed red. The word beside the number has the colour of what it says, so a failed check is red.
 - The rows that need attention come first, then the rest, then the merged and closed ones.
 - A click opens the page of the branch, on its checks when a check failed. A click on the lines opens **Changes**.
@@ -209,7 +210,7 @@ In a plain folder, agents edit in place. Every writing turn saves what it may ch
 #### Review and restore
 
 1. Press **⌘⌥F** to open the session's file versions. They show each turn, newest first, with the files it added, changed or removed and their line counts.
-2. Pick a file to see its text before and after, with the changed words marked.
+2. Pick a file to see its text before and after, with the changed words marked. **Viewed** ticks it in the list.
 3. Restore it:
    - **Restore to before reply 3** puts one file back.
    - **Undo changes from this reply** puts back the whole reply.
@@ -232,7 +233,7 @@ This part is for contributors and agents who change the feature.
 - Session head: `SessionHead` (`app/components/SessionHead`) is drawn once by `SessionWorkspace` through `SessionHeadContext`. It draws the tabs on a tab view (`isTabView`) and one `BackButton` otherwise. The button, Esc and ⌘↑ read `backOf`. The `session.ask` verb opens the Ask pane from the palette.
 - Close a session: `SessionCloseButton` calls `closeSession` (`store/slices/navigation/`), which runs `upTo` with the Home place; `closePlaceOf` is the parent a session tab takes for ⌘↑ and ⌘W. `closeSession.test.ts` pins Back, no archive and the id it names.
 - Reading order: `CentralColumn` draws `NeedsYouSection`, `NowSection`, `NextSection`, `BranchList`, `FolderCard`, `UnassignedNotes` and `OverviewLog`, spaced with `PANE_RHYTHM.stack`. `CentralColumn.readingOrder.test.tsx` pins the order.
-- Facts: `SessionHead` draws `OverviewFacts` as the details line of the title row, on every tab, so the head keeps one height. `OverviewTicket` reads `sessionExternalTasks` with no fetch and names the first session part-of task. Its menu is the `task` kind, and `+N` opens the `context` lens (`OverviewFacts/index.test.tsx`). Then come `SessionCostChip`, the one spend number, and the agent time of `sessionAgentTimeOf` (`useSessionAgentTime`), which counts each agent once.
+- Facts: `SessionHead` draws `OverviewFacts` as the details line of the title row, on every tab, so the head keeps one height. `OverviewTicket` reads `sessionExternalTasks` with no fetch and names the first session part-of task. Its menu is the `task` kind, and `+N` opens the `context` lens (`OverviewFacts/index.test.tsx`). Then come `SessionCostChip`, the one spend number, and the agent time of `sessionAgentTimeOf` (`useSessionAgentTime`), which adds the measured turns of each agent (`sessionTurnSpans`) and the one it works on. An agent with no measured turn counts from its start to its end, or to where it was stopped.
 - Goal: `GoalTeaser` reads the goal as flat text (`flatGoalOf`), so a goal of only spaces or markup that renders to nothing counts as no goal. `isGoalRepeated` leaves out a goal that says the title again with other endings. `useGoalOffer` decides the offer from linked work, and `GoalOfferRow` draws it as the last row of Next. Its button sends `writeGoalFromWorkEvent`, which `GoalTeaser` answers with the proposal.
 - Permission wait: `useSessionPermissionAsk` finds the first agent with an open ask through `openPermissionAsksOf`. `NeedsYouSection` draws it as `NeedsYouPermission`, whose button runs `usePermissionAsk().allow`. `needsYouItemsOf` drops the `approve-tool` move of the same agent, so one command is asked once. A blocked agent with no transcript loads it first. `NeedsYouPermission/index.test.tsx` and the `lead-permission-wait` scene cover it.
 - Moves: `overviewMovesOf` splits the cards once. Band 0 goes to Needs you and the others to Next, where `NEXT_LIMIT` folds the list. `needsYouItemsOf` puts moves, questions, the permission and the browser ask in one list. `MoveCard` draws a move in two densities, `needs` for a Needs you row (`needsYouLinesOf` words its title and meta line) and `row` elsewhere. Tones come from `STAGE_TONE`.

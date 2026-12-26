@@ -177,6 +177,7 @@ describe('mount.cleanUp', () => {
       expectedBranch: 'hl/fix-duplicate-credit',
       mergedHeadSha: 'sha-merged',
       isRequested: true,
+      isRemovalRequired: true,
     });
   });
 

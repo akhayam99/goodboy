@@ -14,8 +14,10 @@ import type {
   WorktreeStatus,
 } from '@goodboy/types';
 import type { ArtifactGeneration } from '../artifacts/artifactCollection';
+import type { ArtifactPorts } from './artifactPorts';
 import type { Place } from '../../store/slices/navigation/types';
 import type { FactReads } from '../../shared/lib/factRead';
+import type { OnlineCommit } from '../../store/runtime/worktreeStatuses/onlyOnline';
 import type { RecordFacts } from './kinds/record';
 import type { CommitFacts } from './kinds/commit';
 import type { DiffFileFacts } from './kinds/diffFile';
@@ -289,29 +291,6 @@ export type PlanPartActionTarget = {
   readonly agentId: AgentId | null;
 };
 
-export type ArtifactPortId =
-  | 'runPlan'
-  | 'runAgain'
-  | 'restore'
-  | 'edit'
-  | 'regenerate'
-  | 'newVariant'
-  | 'copySource'
-  | 'saveSource'
-  | 'openInBrowser'
-  | 'showInFinder'
-  | 'delete';
-
-export type ArtifactPort = {
-  readonly run: () => void | Promise<void>;
-  readonly label?: string;
-  readonly description?: string | null;
-  readonly blockedReason?: string | null;
-  readonly isBusy?: boolean;
-};
-
-export type ArtifactPorts = Readonly<Partial<Record<ArtifactPortId, ArtifactPort>>>;
-
 type ArtifactActionSubject =
   | {
       readonly kind: 'stored';
@@ -349,6 +328,8 @@ export type DiffActionTarget = {
   readonly remoteKind: RemoteHostKind | null;
   readonly patch: string;
   readonly rebaseConflicts: number;
+  readonly hasHostConflict?: boolean;
+  readonly onlyOnline?: ReadonlyArray<OnlineCommit> | null;
 };
 
 export type CommitActionTarget = {

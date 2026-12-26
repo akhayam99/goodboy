@@ -3,9 +3,9 @@ import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import { CircleDot, MessageSquare, OctagonX, Cpu, Pencil } from '@goodboy/ui/icons';
 import { parseHiddenModels, visibleCatalog } from '@goodboy/core/providers';
 import { isAdoptableKind } from '@goodboy/core/auto';
-import type { Agent, AgentStatus, ProviderId, SessionId } from '@goodboy/types';
+import type { Agent, AgentStatus, AutoTreeId, ProviderId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
-import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
+import { mountChangesPlaceOf } from '../../branch/mountChangesPlaceOf';
 import { agentPlace } from '../../../store/slices/navigation/place';
 import { SETTING_HIDDEN_MODELS } from '../../settings/settings';
 import { MOVE_TO_AUTO_EVENT, moveToAutoDetail } from '../../auto/adopt/moveToAutoEvent';
@@ -13,6 +13,8 @@ import { autoMembershipOf } from '../../auto/autoMembershipOf';
 import { effectiveAgentStatusOf } from '../../workTreeModel/agentStateOf';
 import { autoRestOf, type AutoRest } from '../../auto/autoRestOf';
 import { TAKE_BACK_LABEL } from '../../auto/adopt/takeBackLabel';
+import { isLeadRunStoppable } from '../../auto/isLeadRunStoppable';
+import { stopLeadRun } from '../../auto/stopLeadRun';
 import { detachFromAuto } from '../../auto/detachFromAuto';
 import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
 import { parseRunRoutes, runRoutesKey } from '../../session/startRun/runRoutesSetting';
@@ -42,6 +44,7 @@ export type AgentFacts = {
   readonly name: string;
   readonly noun: string;
   readonly isRun: boolean;
+  readonly stoppableTreeId: AutoTreeId | null;
   readonly liveCount: number;
   readonly status: AgentStatus;
   readonly isTurnLive: boolean;
@@ -131,6 +134,11 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       name: agent.name,
       noun: AGENT_KIND_META[kind].noun,
       isRun: run !== undefined,
+      stoppableTreeId:
+        run !== undefined &&
+        isLeadRunStoppable({ view: run, rootTurn: turnState ?? null, rootAgent: agent })
+          ? run.tree.id
+          : null,
       liveCount: [...stopIds].filter((id) =>
         isTurnStateLive({ turnState: state.agentTurnState[id] }),
       ).length,
@@ -182,7 +190,11 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       blockedReason: ({ facts }) => (facts.hasMount ? null : NO_MOUNT_REASON),
       run: ({ facts, env }) =>
         env.getState().navigate({
-          to: lensPlace({ state: env.getState(), sessionId: facts.sessionId, lens: 'files' }),
+          to: mountChangesPlaceOf({
+            state: env.getState(),
+            sessionId: facts.sessionId,
+            mountId: facts.agent.mountId ?? null,
+          }),
         }),
     },
     {
@@ -251,12 +263,30 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
     },
     {
       id: 'agent.stop',
-      label: ({ facts }) => (facts.isRun ? 'Stop run' : NAMES.stop),
+      label: ({ facts }) => (facts.isRun ? NAMES.stopRun : NAMES.stop),
       icon: OctagonX,
       group: 'stop',
-      when: ({ facts }) => facts.isTurnRunning,
-      run: ({ facts, env }) =>
-        env.getState().cancelCurrentTurn(facts.sessionId, facts.agent.id, 'user'),
+      pendingLabel: () => NAMES.stopping,
+      when: ({ facts }) => facts.isTurnRunning || facts.stoppableTreeId !== null,
+      run: async ({ facts, env }) => {
+        if (facts.stoppableTreeId === null) {
+          await env.getState().cancelCurrentTurn(facts.sessionId, facts.agent.id, 'user');
+          return 'done';
+        }
+        try {
+          await stopLeadRun({ treeId: facts.stoppableTreeId });
+          await env.getState().loadAutoTrees({ sessionId: facts.sessionId });
+          return 'done';
+        } catch (error) {
+          await env.getState().reportError({
+            recovery: CHECK_STATE,
+            title: "Couldn't stop the run",
+            error,
+            sessionId: facts.sessionId,
+          });
+          return 'unchanged';
+        }
+      },
     },
     AGENT_DONE_ACTION,
     {

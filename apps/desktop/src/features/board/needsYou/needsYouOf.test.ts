@@ -96,7 +96,7 @@ describe('needsYouOf, the one count of what waits on you', () => {
   it('puts the oldest wait first, one move per open question', () => {
     const { moves } = needsYouOf({ sessions: SESSIONS, infos: INFOS, openQuestions: QUESTIONS });
     expect(moves.map((move) => [move.title, move.reason])).toEqual([
-      ['Checks failing', 'ci-failed'],
+      ['Checks failed', 'ci-failed'],
       ['Needs approval', 'plan-approval'],
       ['Raise the payout limit?', 'open-question'],
       ['Keep the webhook retry?', 'open-question'],
@@ -130,7 +130,7 @@ describe('needsYouOf, the one count of what waits on you', () => {
     });
     expect(cards).toHaveLength(sessionCount);
     expect(cards.map((card) => [card.sessionId, card.move.title, card.questionCount])).toEqual([
-      [NORTHWIND.id, 'Checks failing', 0],
+      [NORTHWIND.id, 'Checks failed', 0],
       [HARBORLINE.id, 'Raise the payout limit?', 2],
     ]);
   });

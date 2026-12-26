@@ -48,6 +48,7 @@ export const SESSION_CLEANUP_ACTIONS: ReadonlyArray<ActionDefinition<SessionFact
           expectedBranch: mount.branch,
           mergedHeadSha: mount.mergedHeadSha,
           isRequested: true,
+          isRemovalRequired: true,
         });
         if (outcome.kind !== 'deleted') {
           refusals.push(cleanUpRefusalOf({ outcome, label: mount.label }));

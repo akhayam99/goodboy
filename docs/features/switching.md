@@ -85,7 +85,7 @@ Catch up in one place. Each notice, from a pull request opened to a session near
 
 #### Open the item
 
-The bell, the toast and the Notifications page open the same place, and the button names it: Open agent, Open Questions, Open Review, Open Changes, Open Checks, Open run, Open the Lead, Open branch, Open pull request (Open merge request on GitLab) or Open session. It opens the notification's own workspace first, in the window that shows it.
+The bell, the toast and the Notifications page open the same place, and the button names it: Open agent, Open Questions, Open Comments, Open Changes, Open Checks, Open run, Open the Lead, Open branch, Open pull request (Open merge request on GitLab) or Open session. It opens the notification's own workspace first, in the window that shows it.
 
 #### When something fails
 

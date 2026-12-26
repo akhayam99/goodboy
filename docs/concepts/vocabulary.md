@@ -263,8 +263,11 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   pull request** (**No merge request** on GitLab), never No PR.
 - **External terminal**: the terminal app outside Goodboy; **Terminal** is the
   one inside it.
-- **Delete local branch**: removes the branch from this Mac, never from the
-  remote.
+- **Delete folder and branch**: removes the folder of a branch and the branch itself
+  from this Mac. The after-merge setting decides about the remote.
+- **Pull request** (**Merge request** on GitLab), **Changes**, **Comments**, **Checks**,
+  **Commits** and **Runs**: the tabs of a branch. **Comments** is the tab, its row in
+  the list of the first tab and every door to it.
 - **Message an agent**: the invitation to write to an agent.
 - **Fix**: start fixing comments. The count is the comments a fix can start now
   (`Fix 3`), the same on every surface. The drawer's own **Start fix for 3**
@@ -283,8 +286,8 @@ A button or menu entry takes its verb from this table, and the old verb stays a
 - **On origin**: the copy of a branch on the remote.
 - **Fix with an agent**: the one verb that hands a failed push to an agent.
 - **The rebase needs you**: a rebase job that stopped.
-- **Not ready to merge**: the merge box verdict, then each reason on its own row,
-  never the word twice.
+- **Can't merge yet**: the first words under the title of a branch while something
+  holds it, then what. **Ready to merge** shows only when the button merges.
 - **Rebase on main**: brings the base in, with the base branch's own name.
   **Update 2** is for local clones only.
 - **Branch**: a line of work on a project. **New branch** starts one with its

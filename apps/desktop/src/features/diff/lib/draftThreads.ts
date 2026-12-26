@@ -4,7 +4,7 @@ import type { DiffThread } from '../components/DiffView/types';
 
 export const FILE_DRAFT_COMPOSER = {
   label: 'Draft on this file',
-  submitLabel: 'Add draft',
+  submitLabel: 'Add to review',
 } as const;
 
 const anchorOf = (draft: PrReviewDraft): DiffThread['anchor'] => {

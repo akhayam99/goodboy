@@ -35,6 +35,9 @@ export const eraseCommand = <A>({ command }: Params<A>): AnyVoiceCommand => {
     ...(command.restoredText === undefined ? {} : { restoredText: command.restoredText }),
     ...(command.keptNoun === undefined ? {} : { keptNoun: command.keptNoun }),
     ...(command.canRunWhenSaid === undefined ? {} : { canRunWhenSaid: command.canRunWhenSaid }),
+    ...(command.canRunAfterOutsideText === undefined
+      ? {}
+      : { canRunAfterOutsideText: command.canRunAfterOutsideText }),
     pre: ({ args, state }) => {
       const typed = typedOf({ args });
       return typed === null ? { reason: BAD_ARGS } : command.pre({ args: typed, state });

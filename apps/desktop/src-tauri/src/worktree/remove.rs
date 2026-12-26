@@ -33,6 +33,30 @@ pub(super) fn foreign_directory_reason_with(
     WorktreeRemovalReason::UnexpectedDirectory
 }
 
+pub(crate) fn holds_commits_on_no_branch_with(
+    worktree_path: &Path,
+    run_git: RunGit<'_>,
+) -> Option<bool> {
+    if run_git(worktree_path, &["rev-parse", "--verify", "--quiet", "HEAD"]).is_err() {
+        let is_unborn = run_git(worktree_path, &["symbolic-ref", "--quiet", "HEAD"]).is_ok();
+        return is_unborn.then_some(false);
+    }
+    run_git(
+        worktree_path,
+        &[
+            "rev-list",
+            "--max-count=1",
+            "HEAD",
+            "--not",
+            "--branches",
+            "--tags",
+            "--remotes",
+        ],
+    )
+    .ok()
+    .map(|raw| !raw.trim().is_empty())
+}
+
 pub(super) fn status_removal_reasons_with(
     worktree_path: &Path,
     run_git: RunGit<'_>,
@@ -142,6 +166,17 @@ fn validate_removal_with(
         }),
         WorktreeInspection::Registered { path, .. } => {
             let target = PathBuf::from(&path);
+            let lost = match holds_commits_on_no_branch_with(&target, run_git) {
+                Some(false) => None,
+                Some(true) => Some(WorktreeRemovalReason::CommitsOnNoBranch),
+                None => Some(WorktreeRemovalReason::StatusUnavailable),
+            };
+            if let Some(reason) = lost {
+                return Err(WorktreeRemovalResult::Kept {
+                    path,
+                    reasons: vec![reason],
+                });
+            }
             match mode {
                 WorktreeRemovalMode::Confirmed => Ok(target),
                 WorktreeRemovalMode::Safe => {
@@ -240,7 +275,8 @@ pub(crate) fn remove_worktree_checked_with(
     })
 }
 
-pub(crate) fn remove_worktree_checked_leased(
+#[cfg(test)]
+fn remove_worktree_checked_leased(
     registry: &crate::worktree_writer::WriterLeaseRegistry,
     repo_path: &Path,
     worktree_path: &Path,
@@ -259,6 +295,7 @@ pub(crate) fn remove_worktree_checked_leased(
 
 #[tauri::command]
 pub async fn worktree_remove_checked(
+    app: tauri::AppHandle,
     leases: tauri::State<'_, crate::worktree_writer::WriterLeases>,
     repo_path: String,
     worktree_path: String,
@@ -267,11 +304,12 @@ pub async fn worktree_remove_checked(
     let registry = leases.0.clone();
     let selected = mode.unwrap_or(WorktreeRemovalMode::Safe);
     tauri::async_runtime::spawn_blocking(move || {
-        remove_worktree_checked_leased(
-            &registry,
+        remove_worktree_checked_with(
             Path::new(&repo_path),
             Path::new(&worktree_path),
             selected,
+            &mut |cwd, args| git_english(cwd, args),
+            &mut |folder| crate::turn::is_folder_held(&app, &registry, folder),
         )
     })
     .await

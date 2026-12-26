@@ -69,15 +69,11 @@ export const loadPullRequestView = async ({
         mountId: entryMount,
         prNumber: entry.prNumber,
       });
-      const kept = { ...entry, edits: current?.edits ?? entry.edits };
       return {
         pullRequestViews: withPullRequestViewEntry({
           views: state.pullRequestViews,
           sessionId,
-          entry:
-            current?.activityFilter === undefined
-              ? kept
-              : { ...kept, activityFilter: current.activityFilter },
+          entry: { ...entry, edits: current?.edits ?? entry.edits },
         }),
       };
     });

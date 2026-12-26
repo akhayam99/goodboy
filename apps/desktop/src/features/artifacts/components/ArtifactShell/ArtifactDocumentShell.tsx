@@ -26,7 +26,7 @@ import { ArtifactExportStatus } from './ArtifactExportStatus';
 import { ArtifactShellActions } from './ArtifactShellActions';
 import { ARTIFACT_EDIT_EVENT } from '../../../actions/kinds/artifact';
 import { ARTIFACT_REGENERATE_EVENT } from '../../../reports/ARTIFACT_REGENERATE_EVENT';
-import type { ArtifactActionTarget, ArtifactPorts } from '../../../actions/types';
+import type { ArtifactActionTarget } from '../../../actions/types';
 import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
 import { ArtifactShellHeader } from './ArtifactShellHeader';
 import { ArtifactShellMeta } from './ArtifactShellMeta';
@@ -106,7 +106,7 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
   };
 
   const isCopyMissing = savedCopy.location === null || !savedCopy.location.exists;
-  const ports: ArtifactPorts = {
+  const ports: NonNullable<ArtifactActionTarget['ports']> = {
     runPlan: { run, isBusy: planRun.isSpawning },
     runAgain: { run, isBusy: planRun.isSpawning },
     edit: { run: startEditing },

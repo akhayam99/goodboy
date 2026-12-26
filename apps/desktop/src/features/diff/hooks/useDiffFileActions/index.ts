@@ -2,6 +2,9 @@ import { useCallback, useMemo } from 'react';
 import type { DiffView, FileDiff, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { worktreeFileSides } from '../../../worktree/worktree';
+import { selectMountForPath } from '../../../../store/slices/project-mounts/selectors';
+import { useFileRestore } from '../useFileRestore';
+import type { DiffFileRestore, DiffPlace } from '../../components/DiffView/types';
 import { useOpenDiffFileInEditor } from '../useOpenDiffFileInEditor';
 
 type Params = {
@@ -10,11 +13,15 @@ type Params = {
   readonly worktreePath: string;
   readonly view: DiffView;
   readonly baseBranch: string | null;
+  readonly branch: string | null;
+  readonly head: string | null;
+  readonly isReadOnly: boolean;
 };
 
 type FileActions = {
   readonly onShowWhole: (file: FileDiff) => void;
-  readonly onOpenInEditor?: (path: string) => void;
+  readonly onOpenInEditor?: (place: DiffPlace) => void;
+  readonly restore: DiffFileRestore | null;
 };
 
 type DiffFileActions = {
@@ -28,8 +35,14 @@ export const useDiffFileActions = ({
   worktreePath,
   view,
   baseBranch,
+  branch,
+  head,
+  isReadOnly,
 }: Params): DiffFileActions => {
   const openDrawer = useAppStore((s) => s.openDrawer);
+  const mountId = useAppStore(
+    (s) => selectMountForPath({ state: s, sessionId, path: worktreePath })?.mountId ?? null,
+  );
   const openInEditor = useOpenDiffFileInEditor({ sessionId, workingDir });
   const revs = useMemo(() => {
     const oldRev =
@@ -72,13 +85,24 @@ export const useDiffFileActions = ({
       }),
     [baseBranch, openDrawer, revs, sessionId, worktreePath],
   );
-  const openPath = useCallback((path: string) => void openInEditor(path), [openInEditor]);
+  const openPath = useCallback((place: DiffPlace) => void openInEditor(place), [openInEditor]);
+  const restore = useFileRestore({
+    sessionId,
+    mountId,
+    worktreePath,
+    baseBranch,
+    branch,
+    head,
+    view,
+    isReadOnly,
+  });
   const fileActions = useMemo(
     () => ({
       onShowWhole: showWhole,
+      restore,
       ...(workingDir !== null && { onOpenInEditor: openPath }),
     }),
-    [openPath, showWhole, workingDir],
+    [openPath, restore, showWhole, workingDir],
   );
   return { fileActions, loadFileSides };
 };

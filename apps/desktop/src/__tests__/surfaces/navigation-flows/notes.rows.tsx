@@ -210,7 +210,8 @@ type NoteTarget = {
 
 const addNoteOnFile = async ({ file, body }: NoteTarget): Promise<void> => {
   const card = await screen.findByRole('region', { name: new RegExp(`${file}$`) }, WAIT);
-  await click(within(card).getByRole('button', { name: 'Comment' }));
+  await click(within(card).getByRole('button', { name: `More for ${file}` }));
+  await click(await screen.findByRole('menuitem', { name: 'Comment on this file' }));
   const field = await screen.findByRole('textbox', { name: /Comment on this file/ });
   fireEvent.change(field, { target: { value: body } });
   await settle();
@@ -236,7 +237,7 @@ const SECOND_FILE = 'applyWebhook.ts';
 export const NOTES_ROWS: ReadonlyArray<Row> = [
   {
     name: 'notes: notes added on Files count in Fix comments on Comments, with no pull request',
-    covers: ['navigate', 'openDrawer'],
+    covers: ['navigate'],
     seed: 'issue',
     open: async (ctx) => {
       installNotesStore(ctx);
@@ -248,12 +249,13 @@ export const NOTES_ROWS: ReadonlyArray<Row> = [
       await addNoteOnFile({ file: SECOND_FILE, body: 'Log the duplicate once' });
       expect(useAppStore.getState().drawer).toBeNull();
 
-      await click(await findSection(/^Review/));
+      await click(await findSection(/^Comments/));
     },
     lands: async (ctx) => {
       await branchTab('comments')(ctx);
       await hasFixComments(2);
-      await clickButton('Fix 2 comments');
+      await clickButton('Branch actions');
+      await click(await screen.findByRole('menuitem', { name: 'Choose the comments to fix…' }));
       await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('fix-comments'), WAIT);
       useAppStore.getState().closeDrawer();
       expect(

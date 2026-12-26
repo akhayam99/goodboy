@@ -91,11 +91,17 @@ export const BRANCH_COLUMN_ROWS: ReadonlyArray<Row> = [
     open: async (ctx) => {
       await openBranchPage();
       await branchTab('pr')(ctx);
-      for (const name of [/^Conversation/, /^Review/, /^Changes/, /^Commits/, /^Checks/]) {
+      for (const name of [
+        /^(?:Pull|Merge) request/,
+        /^Comments/,
+        /^Changes/,
+        /^Commits/,
+        /^Checks/,
+      ]) {
         await visitTab(name);
         expect(headerColumn()).toBe('column');
       }
-      for (const name of [/^Conversation/, /^Review/, /^Changes/, /^Commits/]) {
+      for (const name of [/^(?:Pull|Merge) request/, /^Comments/, /^Changes/, /^Commits/]) {
         await visitTab(name);
         expect(bodyColumns().length).toBeGreaterThan(0);
         expect(bodyColumns().every((width) => width === 'column')).toBe(true);

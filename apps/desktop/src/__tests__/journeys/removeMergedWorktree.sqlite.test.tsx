@@ -284,7 +284,7 @@ const clickLastButton = ({ name }: { readonly name: string }) => {
 
 const confirmRemoval = (view: RenderResult) => {
   fireEvent.click(within(nextCard(view)).getByRole('button', { name: /^Delete 1 merged branch/ }));
-  clickLastButton({ name: 'Delete local branch' });
+  clickLastButton({ name: 'Delete folder and branch' });
 };
 
 describe('journey: delete the local branch of a merged pull request from the Overview', () => {
@@ -308,9 +308,9 @@ describe('journey: delete the local branch of a merged pull request from the Ove
     fireEvent.click(
       within(nextCard(view)).getByRole('button', { name: /^Delete 1 merged branch/ }),
     );
-    expect(screen.getByText('Delete local branch?')).toBeDefined();
+    expect(screen.getByText('Delete folder and branch?')).toBeDefined();
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
-    clickLastButton({ name: 'Delete local branch' });
+    clickLastButton({ name: 'Delete folder and branch' });
 
     await vi.waitFor(() =>
       expect(useAppStore.getState().mountCleanupProposals[sessionId]).toEqual([]),

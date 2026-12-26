@@ -405,6 +405,14 @@ describe('PaletteOverlay offers only the verbs the object state allows', () => {
     expect(optionNames()).not.toContain('Open comments');
   });
 
+  it('finds the Comments tab under its former name, Review', () => {
+    const { input } = openIn(PAYOUT);
+
+    type(input, 'review');
+
+    expect(optionNames().filter((name) => name?.endsWith('omments') === true)).not.toEqual([]);
+  });
+
   it('hides a blocked verb until it is searched, then shows it with its reason', () => {
     const { input } = openIn(PAYOUT);
 

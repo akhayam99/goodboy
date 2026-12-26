@@ -1,0 +1,223 @@
+use super::{put_back_file, restore_file, FileRestoreOutcome, PutBackFileArgs, RestoreFileArgs};
+use crate::worktree::git::git;
+use std::path::{Path, PathBuf};
+
+fn git_ok(cwd: &Path, args: &[&str]) -> String {
+    git(cwd, args)
+        .unwrap_or_else(|err| panic!("git {} failed: {err}", args.join(" ")))
+        .trim_end()
+        .to_string()
+}
+
+fn repo(name: &str) -> PathBuf {
+    let root = std::env::temp_dir().join(format!(
+        "goodboy-restore-{name}-{}-{}",
+        std::process::id(),
+        crate::util::now_nanos()
+    ));
+    std::fs::create_dir_all(&root).unwrap();
+    let root = std::fs::canonicalize(root).unwrap();
+    git_ok(&root, &["init", "-b", "main"]);
+    git_ok(&root, &["config", "user.email", "test@example.com"]);
+    git_ok(&root, &["config", "user.name", "test"]);
+    git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    std::fs::write(root.join("ledger.ts"), "main\n").unwrap();
+    git_ok(&root, &["add", "."]);
+    git_ok(&root, &["commit", "-m", "base"]);
+    git_ok(&root, &["checkout", "--quiet", "-b", "hl/fix"]);
+    root
+}
+
+fn asked(root: &Path, path: &str) -> RestoreFileArgs {
+    RestoreFileArgs {
+        worktree_path: root.to_string_lossy().into_owned(),
+        base_branch: Some("main".into()),
+        branch: git_ok(root, &["symbolic-ref", "--short", "HEAD"]),
+        head: git_ok(root, &["rev-parse", "HEAD"]),
+        path: path.into(),
+    }
+}
+
+fn restore(root: &Path, path: &str) -> FileRestoreOutcome {
+    restore_file(&asked(root, path)).unwrap()
+}
+
+fn put_back(root: &Path, path: &str, done: FileRestoreOutcome) -> FileRestoreOutcome {
+    let FileRestoreOutcome::Restored { before, after } = done else {
+        panic!("nothing was restored: {done:?}");
+    };
+    put_back_file(&PutBackFileArgs {
+        worktree_path: root.to_string_lossy().into_owned(),
+        branch: "hl/fix".into(),
+        path: path.into(),
+        before,
+        after,
+    })
+    .unwrap()
+}
+
+fn read(root: &Path, path: &str) -> String {
+    std::fs::read_to_string(root.join(path)).unwrap()
+}
+
+#[test]
+fn puts_the_file_of_the_base_back_without_staging_or_committing_and_undo_returns_the_text() {
+    let root = repo("edited");
+    std::fs::write(root.join("ledger.ts"), "branch\n").unwrap();
+    git_ok(&root, &["commit", "-am", "branch"]);
+    std::fs::write(root.join("ledger.ts"), "not committed\n").unwrap();
+    let head = git_ok(&root, &["rev-parse", "HEAD"]);
+
+    let done = restore(&root, "ledger.ts");
+
+    assert_eq!(read(&root, "ledger.ts"), "main\n");
+    assert_eq!(git_ok(&root, &["rev-parse", "HEAD"]), head);
+    assert_eq!(git_ok(&root, &["status", "--porcelain=v1"]), " M ledger.ts");
+    put_back(&root, "ledger.ts", done);
+    assert_eq!(read(&root, "ledger.ts"), "not committed\n");
+    assert_eq!(restore(&root, "ledger.ts"), restore_again(&root));
+}
+
+fn restore_again(root: &Path) -> FileRestoreOutcome {
+    std::fs::write(root.join("ledger.ts"), "not committed\n").unwrap();
+    restore(root, "ledger.ts")
+}
+
+#[test]
+fn takes_a_file_the_branch_added_away_and_undo_brings_back_even_an_untracked_one() {
+    let root = repo("added");
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/caffè.ts"), "draft\n").unwrap();
+
+    let done = restore(&root, "src/caffè.ts");
+
+    assert!(!root.join("src/caffè.ts").exists());
+    put_back(&root, "src/caffè.ts", done);
+    assert_eq!(read(&root, "src/caffè.ts"), "draft\n");
+    assert!(git_ok(&root, &["status", "--porcelain=v1", "-uall"]).starts_with("??"));
+}
+
+#[test]
+fn brings_a_deleted_file_back_and_undo_deletes_it_again() {
+    let root = repo("deleted");
+    std::fs::remove_file(root.join("ledger.ts")).unwrap();
+
+    let done = restore(&root, "ledger.ts");
+
+    assert_eq!(read(&root, "ledger.ts"), "main\n");
+    put_back(&root, "ledger.ts", done);
+    assert!(!root.join("ledger.ts").exists());
+}
+
+#[test]
+fn undo_refuses_when_the_file_changed_after_the_restore() {
+    let root = repo("raced");
+    std::fs::write(root.join("ledger.ts"), "branch\n").unwrap();
+    let done = restore(&root, "ledger.ts");
+    std::fs::write(root.join("ledger.ts"), "typed after\n").unwrap();
+
+    assert_eq!(
+        put_back(&root, "ledger.ts", done),
+        FileRestoreOutcome::ChangedSince
+    );
+    assert_eq!(read(&root, "ledger.ts"), "typed after\n");
+}
+
+#[test]
+fn says_when_there_is_nothing_to_restore_and_refuses_a_path_outside_or_a_folder() {
+    let root = repo("limits");
+    assert_eq!(restore(&root, "ledger.ts"), FileRestoreOutcome::SameAlready);
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    for path in ["../outside.ts", "src"] {
+        let refused = restore_file(&asked(&root, path));
+        assert!(refused.is_err(), "{path} was accepted");
+    }
+}
+
+#[test]
+fn never_writes_on_a_branch_or_a_commit_the_person_did_not_see() {
+    let root = repo("switched");
+    std::fs::write(root.join("ledger.ts"), "fix\n").unwrap();
+    git_ok(&root, &["commit", "-am", "fix"]);
+    let seen = asked(&root, "ledger.ts");
+    git_ok(&root, &["checkout", "--quiet", "-b", "hl/other"]);
+    std::fs::write(root.join("ledger.ts"), "other work\n").unwrap();
+    git_ok(&root, &["commit", "-am", "other"]);
+
+    assert_eq!(
+        restore_file(&seen).unwrap(),
+        FileRestoreOutcome::BranchMoved
+    );
+    assert_eq!(read(&root, "ledger.ts"), "other work\n");
+
+    git_ok(&root, &["checkout", "--quiet", "hl/fix"]);
+    git_ok(&root, &["commit", "--allow-empty", "-m", "newer"]);
+    assert_eq!(
+        restore_file(&seen).unwrap(),
+        FileRestoreOutcome::BranchMoved
+    );
+    assert_eq!(read(&root, "ledger.ts"), "fix\n");
+}
+
+#[test]
+fn undo_never_writes_the_old_text_on_another_branch() {
+    let root = repo("undo-switched");
+    std::fs::write(root.join("ledger.ts"), "fix\n").unwrap();
+    let done = restore(&root, "ledger.ts");
+    git_ok(&root, &["checkout", "--quiet", "main"]);
+
+    assert_eq!(
+        put_back(&root, "ledger.ts", done),
+        FileRestoreOutcome::BranchMoved
+    );
+    assert_eq!(read(&root, "ledger.ts"), "main\n");
+}
+
+#[test]
+fn never_writes_over_a_conflict() {
+    let root = repo("conflict");
+    std::fs::write(root.join("ledger.ts"), "fix\n").unwrap();
+    git_ok(&root, &["commit", "-am", "fix"]);
+    git_ok(&root, &["checkout", "--quiet", "main"]);
+    std::fs::write(root.join("ledger.ts"), "moved\n").unwrap();
+    git_ok(&root, &["commit", "-am", "moved"]);
+    git_ok(&root, &["checkout", "--quiet", "hl/fix"]);
+    assert!(git(&root, &["merge", "main"]).is_err());
+    let before = read(&root, "ledger.ts");
+
+    assert_eq!(
+        restore(&root, "ledger.ts"),
+        FileRestoreOutcome::MidOperation
+    );
+    assert_eq!(read(&root, "ledger.ts"), before);
+}
+
+#[cfg(unix)]
+#[test]
+fn never_takes_a_link_or_a_file_away_that_stands_where_the_folder_was() {
+    let root = repo("link");
+    std::fs::create_dir_all(root.join("config")).unwrap();
+    std::fs::write(root.join("config/rates.ts"), "main\n").unwrap();
+    git_ok(&root, &["add", "."]);
+    git_ok(&root, &["commit", "-m", "config"]);
+    git_ok(&root, &["branch", "-f", "main", "HEAD"]);
+    std::fs::remove_dir_all(root.join("config")).unwrap();
+    std::fs::create_dir_all(root.join("shared")).unwrap();
+    std::fs::write(root.join("shared/fees.ts"), "shared\n").unwrap();
+    std::os::unix::fs::symlink("shared", root.join("config")).unwrap();
+
+    assert_eq!(
+        restore(&root, "config/rates.ts"),
+        FileRestoreOutcome::FolderReplaced
+    );
+    let found = std::fs::symlink_metadata(root.join("config")).unwrap();
+    assert!(found.file_type().is_symlink());
+
+    std::fs::remove_file(root.join("config")).unwrap();
+    std::fs::write(root.join("config"), "one file now\n").unwrap();
+    assert_eq!(
+        restore(&root, "config/rates.ts"),
+        FileRestoreOutcome::FolderReplaced
+    );
+    assert_eq!(read(&root, "config"), "one file now\n");
+}

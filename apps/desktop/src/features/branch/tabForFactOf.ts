@@ -22,8 +22,8 @@ const FACT_TAB: Partial<Readonly<Record<BranchFact, BranchTab>>> = {
   'check-changes': 'files',
   conflicts: 'commits',
   rebasing: 'commits',
-  'not-pushed': 'commits',
-  'push-branch': 'commits',
+  'not-pushed': 'files',
+  'push-branch': 'files',
 };
 
 export const tabForFactOf = ({ sessionId, mountId, fact }: Params): Place =>

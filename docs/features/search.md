@@ -29,7 +29,7 @@ Every open session is in the sidebar, and **⌘K** finds a session by title in a
 A session opens on its Overview, with its title, **New** and **⋯** above the page tabs. The tabs are **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show counts.
 
 - The **Context** tab holds a **Projects** card that folds each folder and branch, and a **Linked** card with the work linked to it.
-- Click a branch's pull request icon to open its Branch page, with the tabs **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**.
+- Click a branch's pull request icon to open its Branch page, with the tabs **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**.
 - The **⋯** menu has **Rename**, **Pin session**, **Archive** and, while an agent works, a stop.
 
 A branch, an artifact or a run has one back button in place of the tabs. It names the page it opens, and **Esc** does the same.

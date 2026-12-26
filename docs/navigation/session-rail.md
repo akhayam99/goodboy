@@ -475,7 +475,7 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - **Groups are Needs you, In progress, Merged and Not on a branch.** They order the
   rows of the one Branches list (`branchListOf`) and draw no head. Merged shows
   the 3 newest (`MERGED_FOLD_LIMIT`) unless it is the only group.
-- **Delete local branches.** The button under the list, shown while a merged branch has a
+- **Delete 2 merged branches.** The button under the list, shown while a merged branch has a
   cleanup proposal, asks, then runs
   `runAfterMergeCleanup` for each branch with `isLocalOnly` and
   `isRemovalRequired`: the folder and the local branch go, never the branch on

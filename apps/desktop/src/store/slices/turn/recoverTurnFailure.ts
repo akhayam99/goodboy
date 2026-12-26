@@ -17,6 +17,7 @@ import { settleMissingFolder, type MissingFolder } from './ownFailure/settleMiss
 import { cancelTurn } from '../../../features/chat/turn';
 import { invokeAgentList } from '../../../features/workflows/workflows';
 import { settleLostAdmission } from './unstartedTurn/settleLostAdmission';
+import { settleStoppedStart } from './unstartedTurn/settleStoppedStart';
 import { failOwnedRun } from './runOwnership/failOwnedRun';
 import { writeOwnedSessionState } from './runOwnership/writeOwnedSessionState';
 import {
@@ -112,6 +113,10 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   const { assistantText } = progress;
   if (err instanceof CommandError && err.kind === 'admission_lost') {
     await settleLostAdmission({ set, get, ctx, err });
+    return null;
+  }
+  if (err instanceof CommandError && err.kind === 'stopped') {
+    await settleStoppedStart({ set, get, ctx, err });
     return null;
   }
   const isAppError = appTurnError.is({ error: err });

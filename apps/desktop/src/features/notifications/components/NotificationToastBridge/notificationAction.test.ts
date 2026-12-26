@@ -188,7 +188,7 @@ describe('mapNotificationAction', () => {
 
   it.each([
     ['ci-failed', 'Open Checks'],
-    ['push-failed', 'Open Review'],
+    ['push-failed', 'Open Comments'],
     ['pr-opened', 'Open pull request'],
     ['history-stopped', 'Open branch'],
   ] as const)('open-place: names the place for %s in the button', (reason, label) => {

@@ -1,6 +1,6 @@
 import type { DiffLayoutMode } from './diffLayoutMode';
 
-export const SPLIT_MIN_INNER_PX = 880;
+export const SPLIT_MIN_INNER_PX = 640;
 
 type Params = {
   readonly preference: DiffLayoutMode;

@@ -84,6 +84,7 @@ fn wire_shape_gitlab_merge_request() {
         "reviewers": [author_wire()],
         "createdAt": "2025-12-31T00:00:00Z",
         "detailedMergeStatus": "mergeable",
+        "hasResolvedBlockingDiscussions": true,
         "headPipeline": { "id": 9, "status": "success", "webUrl": "link/p/9" },
     });
     assert_wire_roundtrip::<GitlabMergeRequest>(wire.clone());
@@ -109,6 +110,7 @@ fn wire_shape_gitlab_merge_request() {
             "reviewers": [author_wire()],
             "created_at": "2025-12-31T00:00:00Z",
             "detailed_merge_status": "mergeable",
+            "blocking_discussions_resolved": true,
             "head_pipeline": { "id": 9, "status": "success", "web_url": "link/p/9" },
         }),
         wire,

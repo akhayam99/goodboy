@@ -38,6 +38,7 @@ export const branchDetailOf = ({ fact, detail }: Params): BranchDetailWords | nu
   const rest = names.length - shown.length;
   return {
     failingChecks: rest > 0 ? [...shown, `${rest} more`] : shown,
+    failingCount: failed.length,
     openThreads: openReviewThreadIds({ comments: detail.comments }).length,
   };
 };

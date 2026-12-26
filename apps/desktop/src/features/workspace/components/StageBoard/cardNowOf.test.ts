@@ -30,8 +30,8 @@ describe('cardNowOf, the one line about now', () => {
 
   it.each([
     ['open-question', '1 question for you', 'warning'],
-    ['ci-failed', 'Checks failing', 'danger'],
-    ['pr-approved', 'Approved, ready to merge', 'success'],
+    ['ci-failed', 'Checks failed', 'danger'],
+    ['pr-approved', 'Ready to merge', 'success'],
   ] as const)('gives %s its words and its tone', (attention, words, tone) => {
     expect(nowOf({ info: { stage: 'attention', attention } })).toEqual({
       words,

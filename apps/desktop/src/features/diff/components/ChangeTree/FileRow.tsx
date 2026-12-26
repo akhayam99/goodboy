@@ -4,6 +4,7 @@ import {
   ICON_SIZE,
   ICON_WEIGHT,
   ROW_INTERACTIVE,
+  tintClasses,
   Tooltip,
   StatusDot,
   treeIndentPx,
@@ -108,6 +109,7 @@ export const FileRow = ({
             <span
               className={cn(
                 'truncate',
+                row.dir !== null && 'max-w-full shrink-0',
                 row.file.status === 'deleted' && 'text-faint-foreground line-through',
               )}
             >
@@ -121,7 +123,9 @@ export const FileRow = ({
               )}
             </span>
             {row.dir === null ? null : (
-              <span className="min-w-0 truncate text-meta text-faint-foreground">{row.dir}</span>
+              <span className="min-w-0 truncate text-meta text-faint-foreground">
+                {row.dir.slice(row.dir.lastIndexOf('/') + 1)}
+              </span>
             )}
           </span>
           {row.fromPath === null ? null : (
@@ -139,7 +143,11 @@ export const FileRow = ({
             <span
               role="img"
               aria-label={kindsLabelOf({ kinds })}
-              className="flex items-center gap-0.5 text-meta tabular-nums text-faint-foreground"
+              data-comment-state={kinds.tone ?? 'open'}
+              className={cn(
+                'flex items-center gap-0.5 text-meta tabular-nums',
+                kinds.tone === null ? 'text-muted-foreground' : tintClasses(kinds.tone).text,
+              )}
             >
               <MessageSquare size={ICON_SIZE.mark} aria-hidden />
               {count}

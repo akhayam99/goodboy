@@ -5,7 +5,8 @@ import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { SpendLimitFields } from '../SpendLimitFields';
-import { parseSpendLimit } from '../../parseSpendLimit';
+import { parseSpendLimit } from '../../../../shared/utils/spendLimit/parseSpendLimit';
+import { spendLimitDoubtOf } from '../../../../shared/utils/spendLimit/spendLimitDoubtOf';
 
 const NEVER_STOPS = 'Never stops';
 
@@ -35,7 +36,7 @@ export const SpendLimitEditor = ({ sessionId, limit, onDone }: Props) => {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isBlank = amount.trim() === '';
-  const parsed = parseSpendLimit(amount);
+  const parsed = parseSpendLimit({ draft: amount });
   const isInvalid = !isBlank && parsed === null;
 
   const run = async (action: () => Promise<void>) => {
@@ -89,7 +90,8 @@ export const SpendLimitEditor = ({ sessionId, limit, onDone }: Props) => {
       />
       <p className="text-meta text-muted-foreground">
         {isInvalid
-          ? 'Enter an amount over zero, or clear it for no limit.'
+          ? (spendLimitDoubtOf({ draft: amount }) ??
+            'Enter an amount over zero, or clear it for no limit.')
           : 'Counts everything this session spends, context updates included.'}
       </p>
       <Checkbox

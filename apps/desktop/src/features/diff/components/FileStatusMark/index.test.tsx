@@ -7,16 +7,27 @@ afterEach(cleanup);
 
 describe('FileStatusMark', () => {
   it.each([
-    ['added', 'Added', 'A', 'text-success'],
-    ['deleted', 'Deleted', 'D', 'text-danger'],
-    ['modified', 'Modified', 'M', 'text-muted-foreground'],
-    ['renamed', 'Renamed', 'R', 'text-muted-foreground'],
-  ] as const)('draws %s as one letter in one box with its tone', (status, word, letter, tone) => {
+    ['added', 'Added', 'text-success'],
+    ['deleted', 'Deleted', 'text-danger'],
+    ['modified', 'Modified', 'text-muted-foreground'],
+    ['renamed', 'Renamed', 'text-merged'],
+  ] as const)('draws %s as one icon in one box with its tone', (status, word, tone) => {
     render(<FileStatusMark status={status} />);
-    const mark = screen.getByLabelText(word);
+    const mark = screen.getByRole('img', { name: word });
 
-    expect(mark.textContent).toBe(letter);
-    expect(mark.className.split(' ')).toEqual(expect.arrayContaining(['w-3', 'text-chip', tone]));
+    expect(mark.querySelectorAll('svg')).toHaveLength(1);
+    expect(mark.className.split(' ')).toEqual(expect.arrayContaining(['w-3', tone]));
+  });
+
+  it('tells the four kinds apart by the drawing alone', () => {
+    const drawings = (['added', 'deleted', 'modified', 'renamed'] as const).map((status) => {
+      const { container, unmount } = render(<FileStatusMark status={status} />);
+      const drawing = container.querySelector('svg')?.innerHTML;
+      unmount();
+      return drawing;
+    });
+
+    expect(new Set(drawings).size).toBe(4);
   });
 
   it('keeps warning for what needs you and info for what runs, never for a file status', () => {
@@ -28,9 +39,9 @@ describe('FileStatusMark', () => {
     }
   });
 
-  it('keeps the box and drops the M letter where a list hides modified files', () => {
+  it('keeps the box and drops the pencil where a list hides modified files', () => {
     render(<FileStatusMark status="modified" isModifiedHidden />);
 
-    expect(screen.getByLabelText('Modified').textContent).toBe('');
+    expect(screen.getByLabelText('Modified').querySelector('svg')).toBeNull();
   });
 });

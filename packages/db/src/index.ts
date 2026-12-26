@@ -368,13 +368,8 @@ export {
   type StorageMountRow,
   type StorageSessionRef,
 } from './queries/storage-folders';
-export {
-  listOrphanArtifacts,
-  markArtifactOpened,
-  setArtifactKeep,
-  purgeOrphanArtifact,
-  type OrphanArtifactRow,
-} from './queries/artifact-orphan';
+export * from './queries/artifact-orphan';
+export * from './queries/session-branch-mark';
 export * from './queries/worktree-root';
 export { insertSessionEvent, listSessionEvents } from './queries/session-event';
 export {
@@ -573,7 +568,7 @@ export {
   repairLaggingResolveQueueItems,
 } from './queries/resolve-draft-current';
 export { hasResolveImport, commitResolveImport } from './queries/resolve-import';
-export { discardResolveFix, restoreResolveFix } from './queries/resolve-discard';
+export { discardResolveFix, restoreResolveFix, undoResolveFix } from './queries/resolve-discard';
 export {
   insertResolveCandidate,
   insertResolveCandidateItem,

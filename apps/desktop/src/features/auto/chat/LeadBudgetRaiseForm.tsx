@@ -3,7 +3,8 @@ import { Button, FieldError, formatUsd, Input } from '@goodboy/ui';
 import type { AutoTreeId, SessionId } from '@goodboy/types';
 import { usePressed } from '../../../shared/hooks/usePressed';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
-import { parseSpendLimit } from '../../budget/parseSpendLimit';
+import { parseSpendLimit } from '../../../shared/utils/spendLimit/parseSpendLimit';
+import { spendLimitDoubtOf } from '../../../shared/utils/spendLimit/spendLimitDoubtOf';
 import { useLeadBudgetRaise } from './hooks/useLeadBudgetRaise';
 import { raisedCapTotalOf } from './raisedCapTotalOf';
 
@@ -44,7 +45,7 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
   const [draft, setDraft] = useState('');
   const pressed = usePressed();
   const isBusy = pressed.pressedKey !== null;
-  const parsedRaw = parseSpendLimit(draft);
+  const parsedRaw = parseSpendLimit({ draft });
   const parsed = parsedRaw === null ? null : centsOf({ usd: parsedRaw });
   const isInvalid = draft.trim() !== '' && (parsed === null || parsed <= capUsd);
   const canSet = parsed !== null && parsed > capUsd && !isBusy;
@@ -64,7 +65,9 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
     }
   };
 
-  const message = isInvalid ? `Enter an amount over ${formatUsd(capUsd)}.` : error;
+  const message = isInvalid
+    ? (spendLimitDoubtOf({ draft }) ?? `Enter an amount over ${formatUsd(capUsd)}.`)
+    : error;
 
   return (
     <div className="flex min-w-0 flex-col gap-tight">

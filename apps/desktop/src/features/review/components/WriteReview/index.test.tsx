@@ -114,7 +114,7 @@ beforeEach(async () => {
       if (pr === GONE) {
         throw new Error('HTTP 404: Not Found');
       }
-      return '';
+      return pr === OPEN ? OPEN_PATCH : '';
     },
   });
   useAppStore.setState({
@@ -131,7 +131,58 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+const OPEN_PATCH = ['settle.ts', 'refund.ts']
+  .map((name) =>
+    [
+      `diff --git a/src/${name} b/src/${name}`,
+      'index 8e4b7d0..5d2e8b1 100644',
+      `--- a/src/${name}`,
+      `+++ b/src/${name}`,
+      '@@ -1,1 +1,1 @@',
+      '-const total = sum(rows);',
+      '+const total = roundCents(sum(rows));',
+      '',
+    ].join('\n'),
+  )
+  .join('');
+
 describe('Write review on the page', () => {
+  it('shows the files, marks what you viewed apart from Changes, and adds a comment to the review', async () => {
+    const addReviewDraft = vi.fn(() => new Promise<never>(() => undefined));
+    useAppStore.setState({
+      addReviewDraft,
+      sessionExternalTasks: { [SESSION_ID]: [linkOf({ number: OPEN })] },
+    });
+    render(
+      <ToastProvider>
+        <WriteReview session={session} />
+      </ToastProvider>,
+    );
+
+    const files = await screen.findByRole('navigation', { name: 'Changed files' });
+    within(files).getByText('refund.ts');
+    screen.getByRole('tab', { name: '2 left' });
+    expect(screen.queryByRole('tab', { name: 'All files' })).toBeNull();
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Viewed' })[0] ?? document.body);
+    screen.getByRole('tab', { name: '1 left' });
+    expect(
+      Object.keys(localStorage).filter((key) => key.includes(`review:github:${OPEN}`)),
+    ).toHaveLength(1);
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Comment on new line 1' }), {
+      key: 'Enter',
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Draft on line 1' }), {
+      target: { value: 'Round once' },
+    });
+    expect(screen.queryByRole('button', { name: 'Fix now' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add to review' }));
+
+    await waitFor(() =>
+      expect(addReviewDraft).toHaveBeenCalledWith(expect.objectContaining({ body: 'Round once' })),
+    );
+  });
+
   it('keeps the request choice when the diff of the picked request fails to load', async () => {
     render(
       <ToastProvider>

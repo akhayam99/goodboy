@@ -14,7 +14,9 @@ import {
   Undo2,
 } from '@goodboy/ui/icons';
 import type { AgentId, ResolveVerdict, SessionId } from '@goodboy/types';
+import { undoReviewComment } from './undoReviewComment';
 import { isRechecking } from './isRechecking';
+import { startCommentFix } from './startCommentFix';
 import { reviewCommentLaneFactsOf } from './reviewCommentLaneFacts';
 import { reviewCommentRunFactsOf, type ReviewCommentRunFacts } from './reviewCommentRunFacts';
 import { REVIEW_COMMENT_RUN_ACTIONS } from './reviewCommentRunActions';
@@ -132,19 +134,6 @@ const accept = async ({ facts, env }: RunParams): Promise<void> => {
     sessionId: facts.sessionId,
     threadId: facts.threadId,
   });
-};
-
-const undo = async ({ facts, env }: RunParams): Promise<void> => {
-  const state = env.getState();
-  if (facts.approval === 'accepted') {
-    await state.reopenResolveQueueItem({
-      sessionId: facts.sessionId,
-      itemId: facts.itemId,
-      revision: facts.revision,
-    });
-    return;
-  }
-  await state.takeUpResolveQueueItem({ sessionId: facts.sessionId, itemId: facts.itemId });
 };
 
 export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
@@ -319,12 +308,8 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
       when: ({ facts }) =>
         isMissing({ facts }) && !facts.isChecking && facts.verdict?.kind !== 'fixed_elsewhere',
       slot: ({ facts }) => (facts.verdict?.kind === 'refix' ? 'primary' : 'secondary'),
-      run: ({ facts, env }) =>
-        requestReview({
-          getState: env.getState,
-          sessionId: facts.sessionId,
-          request: { kind: 'fix', threadIds: [facts.threadId] },
-        }),
+      pendingLabel: () => 'Starting',
+      run: startCommentFix,
     },
     {
       id: 'reviewComment.addHint',
@@ -473,7 +458,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
         facts.state === 'ready' || facts.state === 'edited' ? 'secondary' : 'hover',
       run: async ({ facts, env }) => {
         if (facts.state === 'replied') {
-          await undo({ facts, env });
+          await undoReviewComment({ facts, env });
         }
         requestReview({
           getState: env.getState,
@@ -582,7 +567,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
       shortcut: 'review.undo',
       when: ({ facts }) => DECIDED.has(facts.state),
       slot: () => 'secondary',
-      run: undo,
+      run: undoReviewComment,
     },
     REVIEW_COMMENT_STOP_ACTION,
     {

@@ -27,6 +27,7 @@ export type HostCapabilityRow = Readonly<{
   canResolveThreads: boolean;
   canReopen: boolean;
   canPinMergeToHead: boolean;
+  commentReply: 'mention' | 'thread';
   bridgeProvider: string;
   bridgeVerbs: HostBridgeVerbs;
 }>;
@@ -45,6 +46,7 @@ export const HOST_CAPABILITIES = {
     canResolveThreads: true,
     canReopen: true,
     canPinMergeToHead: true,
+    commentReply: 'mention',
     bridgeProvider: 'github',
     bridgeVerbs: {
       merge: 'pr-merge',
@@ -69,6 +71,7 @@ export const HOST_CAPABILITIES = {
     canResolveThreads: true,
     canReopen: true,
     canPinMergeToHead: true,
+    commentReply: 'thread',
     bridgeProvider: 'gitlab',
     bridgeVerbs: {
       merge: 'mr-merge',
@@ -93,6 +96,7 @@ export const HOST_CAPABILITIES = {
     canResolveThreads: false,
     canReopen: false,
     canPinMergeToHead: true,
+    commentReply: 'thread',
     bridgeProvider: 'bitbucket',
     bridgeVerbs: {
       merge: 'pr-merge',

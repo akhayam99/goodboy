@@ -32,7 +32,7 @@ holds the keyboard), and with no claim it falls back to Search. The macOS menu
 carries both: Find in Edit, Search Everything in File.
 
 The diff's `pane` keys are J and K (next and previous file),
-H and L, V, N, F, and / (focus the file filter).
+V, N (Next), C (comment on a line), F, and / (find a file).
 
 ### Plain keys
 

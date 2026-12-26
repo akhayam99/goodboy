@@ -189,7 +189,7 @@ describe('the push port of Auto', () => {
 
     expect(outcome).toEqual({
       kind: 'stale',
-      message: 'Origin changed. Check again before force pushing.',
+      message: 'Origin changed. Check it again, then push.',
     });
     expect(state.refreshSessionPr).not.toHaveBeenCalled();
   });

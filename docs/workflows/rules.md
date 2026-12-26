@@ -77,8 +77,11 @@ only** is a choice of the session's limit (`SpendLimitFields`).
   reports the error.
 - Every limit field is a text field with a decimal keypad, so `2.50` or `2,50`
   goes through and Enter is never stopped by a browser step rule.
-  `parseSpendLimit` in `features/budget/` is the one rule for an
-  amount.
+  `parseSpendLimit` in `shared/utils/spendLimit/` is the one rule for an
+  amount. A point or a comma can start the cents, and both can group thousands
+  when only one reading is left (`1,000.50`, `1.000.000`). `1,000` and `1.000`
+  read two ways, so they are refused and the field says both amounts
+  (`spendLimitDoubtOf`).
 
 A session has its own limit, from the spend popover or an agent page's
 **Limit** chip.
