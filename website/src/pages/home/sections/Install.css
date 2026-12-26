@@ -14,8 +14,7 @@
   justify-items: center;
   align-content: start;
   gap: 24px;
-  min-height: 640px;
-  padding-block: 64px;
+  padding-block: 72px;
   text-align: center;
 }
 
@@ -125,7 +124,6 @@
 @media (min-width: 760px) {
   .installShell {
     gap: 32px;
-    min-height: 760px;
     padding-block: 112px;
   }
 
@@ -134,5 +132,11 @@
     font-size: 84px;
     line-height: 84px;
     letter-spacing: -0.047em;
+  }
+}
+
+@media (min-width: 760px) and (hover: hover) {
+  .installShell {
+    min-height: 760px;
   }
 }
