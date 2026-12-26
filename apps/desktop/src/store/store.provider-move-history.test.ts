@@ -23,6 +23,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from './storyHarness';
+import { parseProviderLine } from '../features/chat/parseProviderLine';
 import type { SendTurnInput } from './slices/turn/types';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
@@ -368,6 +369,103 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
 
     expect(lastSpawn()).toMatchObject({ provider: 'anthropic' });
     expect(lastPrompt()).not.toContain(PRIOR_TURNS);
+  });
+
+  describe('a provider that no longer has its session', () => {
+    const LOST_RESULT = JSON.stringify({
+      type: 'result',
+      subtype: 'error_during_execution',
+      duration_ms: 0,
+      is_error: true,
+      num_turns: 0,
+      stop_reason: null,
+      session_id: 'claude-old',
+      usage: { input_tokens: 0, output_tokens: 0 },
+      errors: ['No conversation found with session ID: claude-old'],
+    });
+    const OPENCODE_STDERR = '\u001b[91m\u001b[1mError: \u001b[0mSession not found';
+
+    const answerLost = () =>
+      storySpies.runTurn.mockImplementationOnce(async function* ({ runId }: Spawned) {
+        yield* parseProviderLine({
+          provider: 'anthropic',
+          line: LOST_RESULT,
+          ctx: { runId, now: () => NOW },
+        });
+      });
+
+    const errorsShown = () =>
+      (useAppStore.getState().transcripts[AGENT_ID] ?? []).filter(({ kind }) => kind === 'error');
+
+    it('starts a new Claude session with the stored turns, and resumes that one after', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-old' });
+      answerLost();
+      answerOnce({ sessionId: 'claude-new', text: 'Done.' });
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+
+      expect(spawns().map((spawn) => spawn?.resumeSessionId)).toEqual([
+        undefined,
+        'claude-old',
+        undefined,
+      ]);
+      expect(lastSpawn()).toMatchObject({ provider: 'anthropic', model: MODELS.anthropic });
+      expect(lastPrompt()).toContain(`user: ${PLAN_REQUEST}`);
+      expect(lastPrompt()).toContain(`assistant: ${PLAN_REPLY}`);
+      expect(lastPrompt()).toContain(GO_AHEAD);
+      expect(errorsShown()).toEqual([]);
+
+      await sendOn({ provider: 'anthropic', content: 'now add the jitter' });
+
+      expect(lastSpawn()).toMatchObject({ resumeSessionId: 'claude-new' });
+      expect(lastPrompt()).not.toContain(PRIOR_TURNS);
+    });
+
+    it('does the same for OpenCode, which only exits with a line', async () => {
+      await planOn({ provider: 'opencode', sessionId: 'ses_old' });
+      failOnce({ message: OPENCODE_STDERR });
+
+      await sendOn({ provider: 'opencode', content: GO_AHEAD });
+
+      expect(spawns().map((spawn) => spawn?.resumeSessionId)).toEqual([
+        undefined,
+        'ses_old',
+        undefined,
+      ]);
+      expect(lastPrompt()).toContain(`assistant: ${PLAN_REPLY}`);
+    });
+
+    it('gives a turn Auto delivers the stored turns too', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-old' });
+      answerLost();
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD, origin: 'delegation' });
+
+      expect(lastSpawn()?.resumeSessionId).toBeUndefined();
+      expect(lastPrompt()).toContain(`assistant: ${PLAN_REPLY}`);
+    });
+
+    it('tries a new session once, then shows the error', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-old' });
+      answerLost();
+      answerLost();
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD }).catch(() => undefined);
+
+      expect(spawns()).toHaveLength(3);
+      expect(errorsShown()).toHaveLength(1);
+    });
+
+    it('still moves on when the new session meets a usage limit', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-old' });
+      answerLost();
+      failOnce({ message: USAGE_LIMIT });
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+
+      expect(lastSpawn()).toMatchObject({ provider: 'codex' });
+      expect(lastPrompt()).toContain(`assistant: ${PLAN_REPLY}`);
+    });
   });
 
   it('says what the move left out', async () => {

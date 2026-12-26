@@ -8,6 +8,7 @@ type Params = {
   readonly kind: AgentKind;
   readonly provider: string;
   readonly isLeadResume: boolean;
+  readonly isSessionLost: boolean;
 };
 
 export const resumeSessionIdOf = ({
@@ -16,7 +17,9 @@ export const resumeSessionIdOf = ({
   kind,
   provider,
   isLeadResume,
+  isSessionLost,
 }: Params): string | undefined =>
+  !isSessionLost &&
   (kind !== 'auto' || isLeadResume) &&
   origin !== 'mount-continuation' &&
   agent?.providerSessionProviderId === provider

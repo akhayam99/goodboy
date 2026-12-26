@@ -21,6 +21,7 @@ import { buildTurnReadRoots } from './turnWritableRoots';
 import { auditToolCall } from './auditToolCall';
 import { resolveErrorTurnMessage } from './resolveErrorTurnMessage';
 import { learnFromCliRefusal } from './learnFromCliRefusal';
+import { isLostSessionError } from './lostSession/isLostSessionError';
 import { turnFailureReasonOf } from './turnFailure/turnFailureReasonOf';
 import { createTranscriptOwnedTurnError } from '../../../features/chat/turn-errors';
 import { classifyToolCallFailure, toolCallFailureMessage } from './classifyToolCallFailure';
@@ -156,7 +157,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       rawEvent.kind === 'error' &&
       progress.streamFailure === null &&
       (turnFailureReasonOf({ message: rawEvent.message }) !== null ||
-        classifyProviderError({ message: rawEvent.message }).kind === 'read_only_unheld');
+        classifyProviderError({ message: rawEvent.message }).kind === 'read_only_unheld' ||
+        (resumeSessionId !== undefined && isLostSessionError({ message: rawEvent.message })));
     if (isTerminalStreamFailure) {
       progress.streamFailure = rawEvent.message;
     }

@@ -163,6 +163,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     kind: earlyAgentKind,
     provider,
     isLeadResume: ctx.isLeadResume,
+    isSessionLost: ctx.input.retry?.isSessionLost === true,
   });
 
   const preferredLanguage = await loadPreferredLanguage({ get, workspaceId: session.workspaceId });
