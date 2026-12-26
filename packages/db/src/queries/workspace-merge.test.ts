@@ -175,6 +175,31 @@ describe('mergeWorkspaces', () => {
     ]);
   });
 
+  it('keeps the mailboxes of a merged workspace showing in the target', async () => {
+    const db = await seed();
+    await db.execute(
+      `INSERT INTO mail_accounts (id, address, host, port, created_at, updated_at)
+       VALUES ('box-a', 'robin@harborline.example', 'imap.harborline.example', 993, 1, 1),
+              ('box-b', 'robin@northwind.example', 'imap.northwind.example', 993, 2, 2)`,
+    );
+    await db.execute(
+      `INSERT INTO mail_workspace_accounts (id, workspace_id, account_id, created_at, updated_at)
+       VALUES ('row-1', ?, 'box-a', 1, 1), ('row-2', ?, 'box-a', 1, 1), ('row-3', ?, 'box-b', 1, 1)`,
+      [target, source, source],
+    );
+
+    await mergeWorkspaces({ db, sourceWorkspaceIds: [source], targetWorkspaceId: target });
+
+    expect(
+      await db.select(
+        'SELECT workspace_id, account_id FROM mail_workspace_accounts ORDER BY account_id',
+      ),
+    ).toEqual([
+      { workspace_id: target, account_id: 'box-a' },
+      { workspace_id: target, account_id: 'box-b' },
+    ]);
+  });
+
   it('carries the starred issues to the target and keeps the target copy on a clash', async () => {
     const db = await seed();
     const addTask = async (externalId: string, workspaceId: WorkspaceId, title: string) =>

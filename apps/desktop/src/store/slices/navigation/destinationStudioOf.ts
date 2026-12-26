@@ -16,6 +16,8 @@ export const destinationStudioOf = ({ id, state }: Params): StudioPlace => {
       return workspaceStudioOf({ section: 'workflows' });
     case 'chat':
       return { kind: 'chat', chatId: selectChatDoor({ state }) };
+    case 'mail':
+      return { kind: 'mail' };
     case 'calendar':
       return { kind: 'calendar' };
     case 'workspacePage':

@@ -22,6 +22,7 @@ export type StudioPlace =
   | { readonly kind: 'notifications' }
   | { readonly kind: 'connections'; readonly focus?: ConnectionsFocus | null }
   | { readonly kind: 'chat'; readonly chatId: ChatId | null }
+  | { readonly kind: 'mail' }
   | { readonly kind: 'calendar' }
   | {
       readonly kind: 'workspace';
@@ -66,6 +67,7 @@ export const studioKey = ({ studio }: KeyParams): string => {
     case 'guide':
     case 'changelog':
     case 'notifications':
+    case 'mail':
     case 'calendar':
     case 'yourList':
       return studio.kind;

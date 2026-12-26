@@ -314,14 +314,11 @@ the old `session_dock_grids` rows, which stay in place untouched ([versioning.md
 
 - `useWindowDockGrid` (started by `useWindowLayout`) runs `watchWindowDockGrid`, keyed on
   `currentWorkspaceId`. A change of session, of place or of cell reads and writes nothing.
-- **Launch** reads the value (`recallDockGrid`, `readWindowDock`) and shows it whole
+- **Launch** reads the value (`recallDockGrid`) and shows it whole
   (`appliedDockGrid`): every saved tool opens in its saved place, including a tool placed among the
   sessions and a Terminal under the page. A panel of a session that no longer exists drops out
   (`slotWithGrid`). The focus of the window stays; the saved focus is not applied. A Terminal whose tab
   is gone closes itself (`TerminalDrawer`) and the next save leaves it out.
-- **The first launch after the update** has no value yet. The window takes the newest saved session row
-  of its workspace (`getNewestWorkspaceDockGrid`) and writes it as its own value at once. After that the
-  old rows are never read again, so a layout another session saves later changes nothing here.
 - **A workspace switch** clears the grid with the rest of the workspace state and reads the value of the
   new workspace once its sessions are loaded (`dockWorkspaceOf`). Until then the window owns no dock, so
   the cleared grid is never saved over the one you left. Loading the same workspace again keeps the grid;
@@ -377,7 +374,7 @@ lands (`moveDockPanel`, `resetDockGrid`, through `committedDockGrid` and
 - On the Board the dock is the same as in a session, and a move there is saved under the workspace too.
 
 `watchWindowDockGrid.test.ts`, `windowDockReload.sqlite.test.ts`, `gridAfterOpenUnderPage.test.ts`,
-`storedDockGrid.test.ts`, `session-dock-grid.test.ts` and `restore-previous-build.test.ts` cover each row.
+`storedDockGrid.test.ts` and `restore-previous-build.test.ts` cover each row.
 
 ### Layout motion
 

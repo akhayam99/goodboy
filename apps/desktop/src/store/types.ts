@@ -41,6 +41,7 @@ import type { BrowserState } from './slices/browser/state';
 import type { BrowserHostState } from './slices/browser-host/state';
 import type { BrowserVisitsState } from './slices/browser-visits/state';
 import type { CalendarState } from './slices/calendar/state';
+import type { MailState } from './slices/mail/state';
 import type { MeetingsState } from './slices/meetings/state';
 import type { CaptureState } from './slices/capture/state';
 import type { MonitoringSliceState } from './slices/monitoring/state';
@@ -159,6 +160,7 @@ type AppSliceState = ArtifactsState &
   BrowserHostState &
   BrowserVisitsState &
   CalendarState &
+  MailState &
   MeetingsState &
   CaptureState &
   MonitoringSliceState &

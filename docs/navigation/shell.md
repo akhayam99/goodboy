@@ -340,7 +340,7 @@ word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 - Every studio keeps a visible door: the flow table in
   `__tests__/surfaces/navigation-flows` gives each row that reaches a studio a
   `door` of `visible` or `palette`, and `studio-doors.test.ts` fails on a studio
-  kind with no `visible` row.
+  kind with no `visible` row. Mail is the one exception: it opens from the palette only.
 
 ## Menu bar
 

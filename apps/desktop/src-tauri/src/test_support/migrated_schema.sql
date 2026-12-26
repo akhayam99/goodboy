@@ -1721,6 +1721,44 @@ CREATE TABLE voice_watches (
   updated_at INTEGER NOT NULL
 );
 
+CREATE TABLE mail_accounts (
+  id TEXT PRIMARY KEY,
+  address TEXT NOT NULL,
+  host TEXT NOT NULL,
+  port INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE mail_workspace_accounts (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  account_id TEXT NOT NULL REFERENCES mail_accounts(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (workspace_id, account_id)
+);
+
+CREATE TABLE mail_marks (
+  id TEXT PRIMARY KEY,
+  row_hash TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('done', 'later', 'seen')),
+  last_mail_at INTEGER NOT NULL,
+  until INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (row_hash, kind)
+);
+
+CREATE TABLE mail_hides (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('sender', 'pile', 'zone')),
+  value TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (kind, value)
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -2173,6 +2211,10 @@ CREATE INDEX idx_voice_threads_workspace_updated ON voice_threads (workspace_id,
 CREATE INDEX idx_voice_turns_workspace_created ON voice_turns (workspace_id, created_at DESC, id);
 
 CREATE INDEX idx_voice_watches_workspace_state ON voice_watches (workspace_id, state, expires_at);
+
+CREATE UNIQUE INDEX idx_mail_accounts_address ON mail_accounts (lower(address));
+
+CREATE INDEX idx_mail_workspace_accounts_account ON mail_workspace_accounts (account_id);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 

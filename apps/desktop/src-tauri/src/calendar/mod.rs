@@ -9,7 +9,7 @@ mod event;
 pub(crate) mod eventkit;
 mod fetch;
 pub(crate) mod guest_photos;
-mod ics;
+pub(crate) mod ics;
 mod ics_source;
 mod links;
 mod source;
