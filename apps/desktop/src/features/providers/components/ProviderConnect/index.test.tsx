@@ -125,6 +125,17 @@ describe('an agent that is not on this Mac', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows the command whole, never cut to one line, so it can be read before Install', () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Macintosh');
+    seed({ version: null });
+    mount();
+
+    const command = screen.getByText('curl -fsSL https://claude.ai/install.sh | bash');
+
+    expect(command.closest('[data-truncated-text]')).toBeNull();
+    vi.restoreAllMocks();
+  });
+
   it('says why the install stopped and offers it again', () => {
     seed({
       version: null,

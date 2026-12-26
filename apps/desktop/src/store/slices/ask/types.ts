@@ -16,6 +16,10 @@ export type SendAskQuestionParams = AskSessionParams & {
   readonly rightNow: ReadonlyArray<string>;
 };
 
+export type AskOnThreadParams = SendAskQuestionParams & {
+  readonly threadId: ChatId | null;
+};
+
 export type AskDraftParams = AskSessionParams & {
   readonly threadId: ChatId | null;
 };
