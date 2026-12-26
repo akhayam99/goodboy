@@ -127,7 +127,7 @@ type AnswerParams = {
 };
 
 const writeAnswer = ({ id, markdown, source = 'voice', language = 'en', items }: AnswerParams) => {
-  const said = 'what is still waiting for me today';
+  const said = 'Harborline Northwind Acme Cascadia ledger-core';
   const turn = turnEntryOf({
     id,
     said,
@@ -151,7 +151,7 @@ const hearPhrase = ({ id, source = 'voice', language = 'en' }: Omit<AnswerParams
     voiceHeard: {
       id,
       captureId: null,
-      said: 'what is still waiting for me today',
+      said: 'Harborline Northwind Acme Cascadia ledger-core',
       pendingWords: '',
       source,
       language,
@@ -199,6 +199,17 @@ describe('what is read aloud', () => {
         text: 'Due sessioni ti aspettano.',
       },
     ]);
+  });
+
+  it('reads an Italian answer with the Italian voice when the phrase was marked English', async () => {
+    renderHook(() => useSpokenReply());
+    await answer({
+      id: 'one',
+      markdown: 'Non ancora: due sessioni ti aspettano e tutto il resto è pronto.',
+      language: 'en',
+    });
+
+    expect(callsTo('voice_reply_speak')[0]).toMatchObject({ language: 'it' });
   });
 
   it('never reads the answer of a typed phrase', async () => {

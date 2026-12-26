@@ -15,6 +15,7 @@ import { refusedChoiceOf } from '../../../features/voice/refusedChoiceOf';
 import { focusWithRowsOf } from '../../../features/voice/thread/focusWithRowsOf';
 import { isMemoryTainted } from '../../../features/voice/thread/isMemoryTainted';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
+import { textLanguageOf } from '../../../features/voice/thread/textLanguageOf';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
 import { REPLACED_BY_NEWER } from './replacedByNewer';
@@ -90,7 +91,7 @@ export const submitUtterance =
   ({ set, get, coordinate }: Deps) =>
   async ({
     text,
-    language,
+    language: heardAs,
     source,
     isPicked = false,
     isOpenMic = false,
@@ -100,6 +101,8 @@ export const submitUtterance =
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
     const heardText = text.trim();
+    const written = source === 'voice' ? textLanguageOf({ text: heardText }) : null;
+    const language = written ?? heardAs;
     if (heardText === '') {
       return 'empty';
     }
