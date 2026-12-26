@@ -1,6 +1,6 @@
 import { pullRequestOfResult } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
-import { brandId, type MountId } from '@goodboy/types';
+import { brandId, type AgentId, type MountId } from '@goodboy/types';
 import { leadAskIdOf } from '../../../store/runtime/auto/asks/leadAskIdOf';
 import { leadAsksOf, type LeadAsk } from '../../../store/runtime/auto/asks/leadAsksOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -21,6 +21,7 @@ export type AskBar = Readonly<{
   isKeyAllowed: boolean;
   askedAtMs: number | null;
   ownerId: string | null;
+  agentId: AgentId | null;
   changesMountId: MountId | null;
 }>;
 
@@ -64,6 +65,7 @@ const pullRequestBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => 
     isKeyAllowed: false,
     askedAtMs,
     ownerId: ask.delegationId,
+    agentId: delegation?.childAgentId ?? null,
     changesMountId: pullRequest === null ? null : brandId<MountId>({ value: pullRequest.mountId }),
   };
 };
@@ -86,11 +88,12 @@ const grantBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => {
     isKeyAllowed: true,
     askedAtMs,
     ownerId: ask.delegationId,
+    agentId: delegation?.childAgentId ?? null,
     changesMountId: null,
   };
 };
 
-const branchDeleteBarOf = ({ ask, askedAtMs }: AskParams): AskBar => ({
+const branchDeleteBarOf = ({ ask, delegation, askedAtMs }: AskParams): AskBar => ({
   askId: ask.id,
   kind: 'branch_delete',
   asker: 'The Lead asks',
@@ -104,6 +107,7 @@ const branchDeleteBarOf = ({ ask, askedAtMs }: AskParams): AskBar => ({
   isKeyAllowed: false,
   askedAtMs,
   ownerId: ask.delegationId,
+  agentId: delegation?.childAgentId ?? null,
   changesMountId: null,
 });
 

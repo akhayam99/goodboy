@@ -18,16 +18,20 @@ const RUN_ID = brandId<ProviderRunId>({ value: 'mock-permission-run-ledger-core'
 
 const BLOCKED: TurnState = { kind: 'blocked', runId: RUN_ID, blockedAt: ASKED };
 
-const REQUEST: TurnEvent = {
+type CommandParams = {
+  readonly command: string;
+};
+
+const requestOf = ({ command }: CommandParams): TurnEvent => ({
   kind: 'permission_request',
   runId: RUN_ID,
   toolUseId: 'mock-permission-tool-ledger-core',
   toolName: 'Bash',
-  input: { command: 'pnpm test in ledger-core' },
+  input: { command },
   at: ASKED,
-};
+});
 
-const seedLeadPermissionScene = (): void => {
+const seedLeadPermissionScene = ({ command }: CommandParams): void => {
   seedActivityQuestionScene();
   const state = useAppStore.getState();
   const [lead] = state.sessionPhaseRuns[SESSION_ID] ?? [];
@@ -39,16 +43,20 @@ const seedLeadPermissionScene = (): void => {
     sessionPhaseRuns: { [SESSION_ID]: [waiting] },
     sessionOpenQuestions: { [SESSION_ID]: [] },
     agentKindOverride: { ...state.agentKindOverride, [waiting.id]: 'auto' },
-    transcripts: { ...state.transcripts, [waiting.id]: [REQUEST] },
+    transcripts: { ...state.transcripts, [waiting.id]: [requestOf({ command })] },
     agentTurnState: { ...state.agentTurnState, [waiting.id]: BLOCKED },
   });
 };
 
-export const LeadPermissionScene = () => {
+type Props = {
+  readonly command?: string;
+};
+
+export const LeadPermissionScene = ({ command = 'pnpm test in ledger-core' }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    seedLeadPermissionScene();
+    seedLeadPermissionScene({ command });
     seedShellChrome({
       session: ACTIVITY_QUESTION_SESSION,
       siblings: [],
@@ -57,7 +65,7 @@ export const LeadPermissionScene = () => {
       lens: null,
     });
     setIsReady(true);
-  }, []);
+  }, [command]);
 
   if (!isReady) {
     return null;

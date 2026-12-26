@@ -35,7 +35,7 @@ const AT = brandId<IsoDateTime>({ value: '2026-11-27T09:00:00.000Z' });
 const RUN = brandId<ProviderRunId>({ value: 'run-ledger-core' });
 const BLOCKED: TurnState = { kind: 'blocked', runId: RUN, blockedAt: AT };
 
-const request: TurnEvent = {
+const request: Extract<TurnEvent, { kind: 'permission_request' }> = {
   kind: 'permission_request',
   runId: RUN,
   toolUseId: 'tool-1',
@@ -131,12 +131,27 @@ describe('Needs you for a Lead waiting on a permission', () => {
     expect(document.querySelectorAll('[data-move^="permission:"]')).toHaveLength(0);
   });
 
-  it('shows the full request on demand', () => {
+  it('shows the whole request beside Allow, with Deny', () => {
     waits({ isBlocked: true });
     render(<Probe />);
-    expect(document.querySelector('pre')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show full request' }));
-    expect(document.querySelector('pre')?.textContent).toContain('pnpm test in payments-api');
+    expect(screen.getByRole('group', { name: 'What will run' }).textContent).toContain(
+      'pnpm test in payments-api',
+    );
+    screen.getByRole('button', { name: 'Deny' });
+    expect(screen.queryByRole('button', { name: /full request/ })).toBeNull();
+  });
+
+  it('has no Allow and no verb for the key while a part is hidden', () => {
+    const command = Array.from({ length: 13 }, (_, index) => `echo ${index}`).join('\n');
+    waits({ isBlocked: true });
+    useAppStore.setState({ transcripts: { [lead.id]: [{ ...request, input: { command } }] } });
+    render(<Probe />);
+    expect(screen.queryByRole('button', { name: 'Allow and continue' })).toBeNull();
+    expect(document.querySelector('[data-move-verb]')).toBeNull();
+    screen.getByRole('button', { name: 'Deny' });
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 13 lines' }));
+    screen.getByRole('button', { name: 'Allow and continue' });
+    expect(document.querySelector('[data-move-verb]')).toBeNull();
   });
 
   it('loads the transcript of a blocked agent that has none yet', () => {

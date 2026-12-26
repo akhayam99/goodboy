@@ -81,6 +81,45 @@ workspace, project or session, and the most specific rule that fits wins.
   is a separate overflow item, **Never allow "pnpm test" in this session**, which
   names the command prefix (the whole tool for an edit), never the bare tool.
 
+### What the card shows
+
+`CommandToAllow` draws the request on every card that can allow one: the docked
+and the inline `PermissionRequestCard`, the Overview tile (`NeedsYouPermission`)
+and the asks of the Lead for a package, a protected file or a branch
+(`LeadGrant`). `useCommandReading` holds what was shown and says when an answer
+can allow. `allow-shows-what-runs.test.ts` lists each place that allows, so a
+new one can't skip it.
+
+- The text is the one that runs (`askTextOf`): the command for Bash, the whole
+  input for any other tool. Nothing is trimmed. Above it stand the folder and
+  the branch (`runPlaceOf`).
+- `drawnLinesOf` cuts the text into lines as drawn, so one line of 1,200
+  characters is long too. A wrapped line has a mark at its start.
+- Up to 12 drawn lines show whole. A longer request shows its first 5 lines, how
+  many are not shown and its last 4. No answer that allows is on the card then,
+  **Always allow** and the menu included; **Deny** is. After **Show all** they
+  come. Above 200 lines the text scrolls, and they come once its last line was in
+  view.
+- **Show all** counts for one request and one text (`shownKey`). Another text in
+  the same card starts again. Allow works 400 ms after the text or its whole view
+  came (`useIsSettling`), so a double click on **Show all** allows nothing.
+- Enter allows only a request that was whole from the start and holds no marks.
+- Marked with their code: control characters, zero width and direction
+  characters, spaces other than the plain one, and 24 plain spaces or more in a
+  row (`commandPartsOf`). Allow is gray then. A tab is marked without a warning.
+  The text is always drawn left to right in the order it runs.
+- Letters that look like other letters are **not** marked. Read the names in a
+  command you don't expect.
+- `turn-event.ts` keeps no input when an event is over 64 KB, only
+  `TURN_EVENT_CUT_MARK`. `onceRefusalOf` and `allowWithRule` refuse such a
+  request, and the card says that only a part was kept.
+- By voice, `lead.allow` asks for its yes only when the request fits whole in the
+  sentence or is whole on the page in that window (`isAskReadWhole`). It checks
+  again after the yes. Otherwise it says to look at it.
+- From a phone, an allow is refused when the phone's text isn't the text that
+  runs (`isShownWholeOnPhone`, [companion.md](../companion.md#decisions-from-the-phone)).
+- An allow has no Undo: the command may have run already.
+
 ### A message while the ask is open
 
 A message you type while the ask is open denies it with your text as the reason
@@ -101,7 +140,7 @@ a send that never starts leaves the ask open.
 ### Pressing an answer
 
 `usePermissionAsk` is the one hook of the docked ask, the inline ask and the
-home and overview verbs. The pressed button shows `isBusy` at once, the other
+Overview tile. The pressed button shows `isBusy` at once, the other
 actions are disabled, and a second press while one is in flight is ignored
 (`isInFlight`). A docked ask shows its buttons disabled for its first 400 ms
 (`ASK_SETTLE_MS`) instead of dropping a press silently. A refused answer keeps

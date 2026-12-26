@@ -329,6 +329,12 @@ role is retired, start a run from the session instead". A `spawnAgent` with no
 role still starts an agent. A v2 phone sends no `spawnAgent` at all, so only a
 v1 phone that still offers the role picker sees the refusal.
 
+An allow, once or always, is refused with `not-permitted` when the phone can't
+have shown the request as it runs (`isShownWholeOnPhone`): over 400 characters, a
+path cut to its file name, or a character nobody sees. The message says to allow
+it on the Mac. A file edit or a read is named by its file, so its path alone
+doesn't refuse it. Deny always works.
+
 ## Listener lifetime
 
 - The listener starts at launch when at least one phone is paired, and keeps

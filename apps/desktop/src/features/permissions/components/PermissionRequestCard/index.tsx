@@ -12,15 +12,18 @@ import {
 import type { AgentId, SessionId } from '@goodboy/types';
 import { TranscriptShell } from '../../../chat/components/TranscriptShell';
 import { AppMenuList } from '../../../actions/AppMenuList';
-import { formatRequestInput } from '../../formatRequestInput';
 import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
+import { askTextOf } from '../../commandText/askTextOf';
+import { useCommandReading } from '../../hooks/useCommandReading';
+import { CommandToAllow } from '../CommandToAllow';
 import { DenyReasonPanel } from './DenyReasonPanel';
 import { PermissionDockAsk } from './PermissionDockAsk';
-import { askedCommandOf } from './askedCommandOf';
 import { ruleAskEntriesOf } from './ruleAskEntriesOf';
 import { agentPlace, useAppStore } from '../../../../store';
+import { useRunPlace } from '../../../../store/hooks/useRunPlace';
+import { isCutInput } from '../../../../store/slices/permissions/isCutInput';
 import { useAskerLine } from '../../../../store/hooks/useAskerLine';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
 
@@ -55,13 +58,25 @@ export const PermissionRequestCard = ({
     note: 'Files go with your reason',
     isEnabled: open && overflowView === 'denyReason',
   });
-  const ask = usePermissionAsk({ item, sessionId, agentId, isDocked, onAnswered: close });
+  const place = useRunPlace({ sessionId, agentId });
+  const reading = useCommandReading({
+    id: item.toolUseId,
+    text: isCutInput({ input: item.input })
+      ? null
+      : askTextOf({ toolName: item.toolName, input: item.input }),
+    place,
+  });
+  const ask = usePermissionAsk({
+    item,
+    sessionId,
+    agentId,
+    isDocked,
+    isWhole: reading.isWhole,
+    onAnswered: close,
+  });
 
   const askerLine = useAskerLine({ sessionId, agentId });
   const navigate = useAppStore((state) => state.navigate);
-
-  const inputPreview = formatRequestInput({ input: item.input });
-  const commandText = item.toolName === 'Bash' ? askedCommandOf({ input: item.input }) : null;
 
   const closeOverflow = () => {
     close();
@@ -136,18 +151,6 @@ export const PermissionRequestCard = ({
       )}
     />
   );
-  const preview =
-    commandText !== null ? (
-      <code className="min-w-0 break-words rounded-md bg-elevated px-2 py-1 text-code text-foreground">
-        {commandText}
-      </code>
-    ) : (
-      inputPreview !== null && (
-        <code className="min-w-0 break-words rounded-md bg-elevated px-2 py-1 text-code text-muted-foreground">
-          {inputPreview}
-        </code>
-      )
-    );
 
   if (isDocked) {
     return (
@@ -156,7 +159,7 @@ export const PermissionRequestCard = ({
         asker={askerLine}
         question={item.toolName === 'Bash' ? 'Run this command?' : `Use ${item.toolName}?`}
         look={look}
-        command={commandText ?? inputPreview}
+        reading={reading}
         canAct={ask.canAct}
         isBusy={ask.isBusy}
         pending={ask.pending}
@@ -189,7 +192,7 @@ export const PermissionRequestCard = ({
           <span className="ml-auto text-meta text-muted-foreground">{ask.resolvedLine}</span>
         )}
       </div>
-      {preview}
+      <CommandToAllow reading={reading} />
       {ask.modeLabel !== null && (
         <span className="text-muted-foreground">
           <span className="font-medium text-foreground">{ask.modeLabel}</span> is on
@@ -198,11 +201,20 @@ export const PermissionRequestCard = ({
       {ask.canAct && ask.allowRefusal !== null && (
         <span className="text-muted-foreground">{ask.allowRefusal}</span>
       )}
+      {ask.canAct && ask.allowRefusal === null && reading.note !== null && (
+        <span className="text-muted-foreground">{reading.note}</span>
+      )}
       {ask.canAct && (
         <div className="flex flex-wrap items-center gap-2">
+          {ask.allowRefusal === null && reading.showAllLabel !== null && (
+            <Button size="sm" onClick={reading.showAll}>
+              {reading.showAllLabel}
+            </Button>
+          )}
           {ask.canAllow && (
             <Button
               size="sm"
+              variant={reading.hasUnseen ? 'secondary' : 'primary'}
               disabled={ask.isBusy}
               isBusy={ask.pending === 'allow'}
               onClick={ask.allow}

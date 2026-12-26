@@ -4,6 +4,8 @@ import { AgentRowsScene } from './AgentRowsScene';
 export const AGENT_ROWS_SCENES = {
   'agent-rows-asks': () => <AgentRowsScene stage="asks" />,
   'agent-rows-asks-360': () => <AgentRowsScene stage="asks" isNarrow />,
+  'agent-rows-command': () => <AgentRowsScene stage="command" />,
+  'agent-rows-command-360': () => <AgentRowsScene stage="command" isNarrow />,
   'agent-rows-own-page': () => <AgentRowsScene stage="asks" shownKey="write" />,
   'agent-rows-own-page-360': () => <AgentRowsScene stage="asks" shownKey="write" isNarrow />,
   'agent-rows-own-push': () => <AgentRowsScene stage="pushes" shownKey="write" />,

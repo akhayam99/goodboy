@@ -14,6 +14,7 @@ import {
   undeliveredOf,
   type UndeliveredPermission,
 } from './undeliveredPermissions';
+import { isShownWholeOnPhone } from '../projections/phoneCommandOf';
 import { permissionHashOf } from './versions';
 import { sessionIdOf, agentIdOf } from './ids';
 
@@ -21,6 +22,9 @@ type DeliverParams = {
   readonly store: AppStore;
   readonly pending: UndeliveredPermission;
 };
+
+const NOT_WHOLE =
+  "Your phone doesn't show all of this request exactly as it runs. Read it and allow it on your Mac.";
 
 const NOT_SAVABLE =
   "This request can't be always allowed. Allow it once, or answer it on your Mac.";
@@ -87,9 +91,12 @@ export const answerPermission = async ({
     runId: ask.runId,
   };
   const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
+  const unread = isShownWholeOnPhone({ toolName: ask.toolName, input: ask.input })
+    ? null
+    : NOT_WHOLE;
   const refusal = {
-    allow: onceRefusalOf({ state: store, ...target, input: ask.input }),
-    allowAlways: rule.isSavable ? null : NOT_SAVABLE,
+    allow: onceRefusalOf({ state: store, ...target, input: ask.input }) ?? unread,
+    allowAlways: rule.isSavable ? unread : NOT_SAVABLE,
     deny: null,
   }[action.verdict];
   if (refusal !== null) {

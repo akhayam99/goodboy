@@ -306,6 +306,32 @@ describe('answerPermission with allowAlways', () => {
     expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['is longer than the phone draws', { command: `echo ${'x'.repeat(500)}` }],
+    ['holds a path the phone shortens', { command: 'rm -rf /srv/harborline/ledger-core' }],
+    ['holds a character nobody sees', { command: 'sh \u202einstall.sh' }],
+  ])('refuses both ways to allow a command that %s, and still denies it', async (_name, input) => {
+    const ask = {
+      kind: 'permission_request',
+      runId: 'provider-run-1',
+      toolUseId: TOOL_USE,
+      toolName: 'Bash',
+      input,
+      at: '2026-11-06T10:00:00.000Z',
+    };
+    const kit = buildTestStore({ state: { transcripts: { [AGENT]: [ask] } } });
+    const seenInputHash = permissionHashOf({ toolName: 'Bash', input });
+    for (const verdict of ['allow', 'allowAlways']) {
+      const outcome = await run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict } });
+      expect(outcome.refusal?.code).toBe('not-permitted');
+      expect(outcome.refusal?.message).toContain('on your Mac');
+    }
+    expect(kit.actions.allowAndContinue).not.toHaveBeenCalled();
+    expect(kit.actions.allowWithRule).not.toHaveBeenCalled();
+    const denied = await run({ kit, kase: ALWAYS, overrides: { seenInputHash, verdict: 'deny' } });
+    expect(denied.result).toBe('done');
+  });
+
   it('refuses a request that changed while the phone read it', async () => {
     const kit = buildTestStore();
     const outcome = await run({ kit, kase: ALWAYS, overrides: ALWAYS.stale });

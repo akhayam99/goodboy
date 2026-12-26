@@ -1,0 +1,20 @@
+import { askTextOf } from '../../permissions/commandText/askTextOf';
+import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
+import { wholeOnPage } from '../../permissions/commandText/wholeOnPage';
+import type { OpenPermissionAsk } from '../../permissions/openPermissionAsksOf';
+import { askInputText } from './askInputText';
+
+type Params = {
+  readonly ask: OpenPermissionAsk;
+};
+
+export const isAskReadWhole = ({ ask }: Params): boolean => {
+  const { toolUseId, toolName, input } = ask;
+  const text = askTextOf({ toolName, input });
+  if (text === null) {
+    return true;
+  }
+  const isWholeWhenSaid =
+    toolName === 'Bash' && askInputText({ input }) === text && !hasUnseenCharacters({ text });
+  return isWholeWhenSaid || wholeOnPage.has({ id: toolUseId, text });
+};

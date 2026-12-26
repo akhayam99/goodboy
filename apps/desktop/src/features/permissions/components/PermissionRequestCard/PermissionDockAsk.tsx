@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
-import { DecisionAsk, DecisionCommand } from '../../../decisions/decisionSurfaces';
+import { DecisionAsk } from '../../../decisions/decisionSurfaces';
+import type { CommandReading } from '../../hooks/useCommandReading';
 import type { AskAction } from '../../hooks/usePermissionAsk';
+import { CommandToAllow } from '../CommandToAllow';
 
 type Props = {
   readonly id: string;
   readonly asker: string;
   readonly question: string;
   readonly look: 'page' | 'row';
-  readonly command: string | null;
+  readonly reading: CommandReading;
   readonly canAct: boolean;
   readonly isBusy: boolean;
   readonly pending: AskAction | null;
@@ -27,7 +29,7 @@ export const PermissionDockAsk = ({
   asker,
   question,
   look,
-  command,
+  reading,
   canAct,
   isBusy,
   pending,
@@ -45,20 +47,24 @@ export const PermissionDockAsk = ({
     question={question}
     short="A permission is needed"
     look={look}
-    status={allowRefusal}
+    status={allowRefusal ?? reading.note}
     main={
-      canAct && allowRefusal === null
+      canAct && allowRefusal === null && reading.isWhole
         ? {
             label: ALLOW,
             verb: 'allow',
             isBusy: pending === 'allow',
             isDisabled: isBusy,
+            isGray: reading.hasUnseen,
           }
         : null
     }
     quiet={
       canAct
         ? [
+            ...(reading.showAllLabel === null || allowRefusal !== null
+              ? []
+              : [{ label: reading.showAllLabel, isFilled: true, onSelect: reading.showAll }]),
             ...(alwaysAllowLabel === null
               ? []
               : [
@@ -82,10 +88,10 @@ export const PermissionDockAsk = ({
         : []
     }
     menu={canAct ? moreActions : null}
-    isKeyAllowed
+    isKeyAllowed={reading.isKeyAllowed}
     hasOwnFold
     onAnswer={onAllow}
   >
-    {command === null ? null : <DecisionCommand command={command} />}
+    <CommandToAllow reading={reading} />
   </DecisionAsk>
 );
