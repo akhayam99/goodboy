@@ -163,12 +163,13 @@ suggests. Every one of these is generated, never cropped by hand.
 | X header                    | 1500x500, rendered at 2x  | Bottom left, under the avatar, and the top and bottom edges, cut on mobile |
 | X post                      | 1600x900, rendered at 2x  | Nothing, X shows all of it                                                 |
 | LinkedIn company cover      | 1128x191, rendered at 2x  | The left 270 px, under the company logo                                    |
+| LinkedIn logo               | 800x800                   | The top half sits over the cover, the corners are rounded                  |
 | LinkedIn profile background | 1584x396, rendered at 2x  | The left third, under the profile photo                                    |
 | LinkedIn post               | 1080x1350, rendered at 2x | Nothing, it also fits an Instagram post                                    |
 | Story                       | 1080x1920, rendered at 2x | The top 250 px and the bottom 300 px, under the buttons of the app         |
 | Product Hunt gallery        | 1270x760, rendered at 2x  | Nothing                                                                    |
 
-Every picture but the avatar is one card with its own layout, never a crop of
+Every picture but the avatar and the LinkedIn logo is one card with its own layout, never a crop of
 another: `website/scripts/brand-assets/social/LAYOUTS.mjs` places the words and
 the window for each surface. They share the same words, which say what Goodboy
 is, and the whole app, flat and never tilted, on the website's sunrise. The X
@@ -179,6 +180,10 @@ The window is wider than the space it gets and runs off the right edge, like on
 a real desk. The model names fall outside the picture, so a white row above it shows
 every agent and tool with a mark (`website/scripts/brand-assets/readers/readLogoPaths.mjs` reads them from the README
 row `docs/readme/readme-logos-dark.svg`).
+
+The LinkedIn logo is the avatar with a glass top: the piece of the company cover
+behind it, blurred, fading to the black tile. It only fits the current cover, so
+draw it again after the cover changes. Everywhere else the avatar stays black.
 
 The pictures live in `website/scripts/brand-assets/source/`: `window.avif` is
 the Agents view shot at 1280x640 with a transparent shell, to retake when that
