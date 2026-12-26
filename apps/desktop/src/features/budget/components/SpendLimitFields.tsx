@@ -1,7 +1,7 @@
 import { Bell, Pause } from '@goodboy/ui/icons';
 import { Input, SegmentedTabs, cn, type SegmentedTabOption } from '@goodboy/ui';
 import type { SessionBudgetOnExceed } from '@goodboy/types';
-import { parseSpendLimit } from '../parseSpendLimit';
+import { parseSpendLimit } from '../../../shared/utils/spendLimit/parseSpendLimit';
 
 const BEHAVIOR_OPTIONS: ReadonlyArray<SegmentedTabOption<SessionBudgetOnExceed>> = [
   { value: 'pause', label: 'Pause runs', hint: 'Stop at the limit', icon: Pause },
@@ -46,7 +46,7 @@ export const SpendLimitFields = ({
         className={cn('pl-6 text-meta', invalid && 'border-danger')}
       />
     </div>
-    {parseSpendLimit(amount) != null && (
+    {parseSpendLimit({ draft: amount }) != null && (
       <SegmentedTabs
         fill
         size="sm"

@@ -236,7 +236,6 @@
     "apps/desktop/src/features/budget/components/spend/CapEditor.tsx": 3,
     "apps/desktop/src/features/budget/components/spend/lib.ts": 4,
     "apps/desktop/src/features/budget/components/spend/TurnsTable.tsx": 2,
-    "apps/desktop/src/features/budget/parseSpendLimit.ts": 1,
     "apps/desktop/src/features/budget/spendFigures.ts": 1,
     "apps/desktop/src/features/bug-report/components/ReportComposer.tsx": 3,
     "apps/desktop/src/features/bug-report/components/ReportSheetHost.tsx": 3,
