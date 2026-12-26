@@ -47,6 +47,32 @@ describe('retryAsksOf', () => {
     ).toEqual([expect.objectContaining({ toolUseId: 'tool-migrate', decision: 'deny' })]);
   });
 
+  it('leaves a once allow behind when the failed turn already called a tool', () => {
+    const allowed: TurnEvent = {
+      kind: 'permission_decision',
+      runId: ASK_RUN,
+      toolUseId: 'tool-migrate',
+      decision: 'allow',
+      scope: 'once',
+      ruleId: null,
+      decidedBy: 'user',
+      at: AT,
+    };
+    const called: TurnEvent = {
+      kind: 'tool_call_start',
+      runId: FAILED_RUN,
+      toolUseId: 'tool-migrate-again',
+      toolName: 'Bash',
+      input: { command: 'pnpm db:migrate' },
+      at: AT,
+    };
+    const heldAfter = (events: ReadonlyArray<TurnEvent>) =>
+      retryAsksOf({ events, runId: FAILED_RUN }).held;
+    expect(heldAfter([ask, allowed, sent])).toHaveLength(1);
+    expect(heldAfter([ask, allowed, sent, called])).toEqual([]);
+    expect(heldAfter([ask, denied, sent, called])).toHaveLength(1);
+  });
+
   it('stops carrying at a different message', () => {
     const otherRun = brandId<ProviderRunId>({ value: 'run-other' });
     const other: TurnEvent = { ...sent, runId: otherRun, text: 'Now seed the table' };

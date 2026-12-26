@@ -23,7 +23,7 @@ export const ACT_NOTE = 'It can click and type, and asks before it sends or dele
 export const openedTextOf = ({ site, place }: OpenedParams): string =>
   `${fullHostOf({ url: site })} opened ${fullHostOf({ url: place })}`;
 
-export const usePlaceLabelOf = ({ place }: PlaceParams): string =>
+export const placeUseLabelOf = ({ place }: PlaceParams): string =>
   `Use ${fullHostOf({ url: place })}`;
 
 export const browserStartLabelOf = ({ site, hasTab, isRestarted }: LabelParams): string => {

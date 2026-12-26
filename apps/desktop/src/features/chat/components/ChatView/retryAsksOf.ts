@@ -1,5 +1,6 @@
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
 import { askBatchOf, type AnsweredAsk } from '../../../permissions/askBatchOf';
+import { answersLeftOf } from '../../../../store/slices/permissions/answersLeftOf';
 import type { ResolvedAsks } from '../../../../store/slices/turn/types';
 
 type Params = {
@@ -37,7 +38,11 @@ const carriedAsksOf = ({ events, sent }: CarriedParams): ReadonlyArray<AnsweredA
   if (sent < 0) {
     return [];
   }
-  const own = askBatchOf({ events: events.slice(0, sent) }).answered;
+  const hasCalledTool = events.slice(sent).some((event) => event.kind === 'tool_call_start');
+  const own = answersLeftOf({
+    held: askBatchOf({ events: events.slice(0, sent) }).answered,
+    hasCalledTool,
+  });
   const previous = previousSendOf({ events, sent });
   if (previous < 0 || !isSameMessage({ events, sent, previous })) {
     return own;

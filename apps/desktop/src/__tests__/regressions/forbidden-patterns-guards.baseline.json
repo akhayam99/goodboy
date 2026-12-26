@@ -155,8 +155,7 @@
     "apps/desktop/src/shared/keyboard/useShortcut.ts": 1,
     "apps/desktop/src/store/slices/project-mounts/useMountDiffStats.ts": 1,
     "apps/desktop/src/store/slices/project-mounts/useProjectMountsForSessions.ts": 1,
-    "apps/desktop/src/store/slices/worktrees/useSessionRepo.ts": 1,
-    "apps/desktop/src/test/usePinnedTimeZone.ts": 1
+    "apps/desktop/src/store/slices/worktrees/useSessionRepo.ts": 1
   },
   "props-named-props": {
     "apps/desktop/src/app/components/BootSplash/index.tsx": 1,

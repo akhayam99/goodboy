@@ -53,7 +53,7 @@ export const GoalFromWorkCard = ({
       setGoal(entry.brief.goal);
     }
   }, [entry]);
-  const useProposal = async () => {
+  const applyProposal = async () => {
     setIsSaving(true);
     setError(null);
     try {
@@ -154,7 +154,7 @@ export const GoalFromWorkCard = ({
               size="sm"
               variant="secondary"
               isBusy={isSaving}
-              onClick={() => void useProposal()}
+              onClick={() => void applyProposal()}
             >
               Retry
             </Button>
@@ -170,7 +170,7 @@ export const GoalFromWorkCard = ({
             size="sm"
             isBusy={isSaving}
             disabled={title.trim() === '' || goal.trim() === ''}
-            onClick={() => void useProposal()}
+            onClick={() => void applyProposal()}
           >
             {isSaving ? 'Saving' : shouldReplace ? 'Replace' : 'Use title and goal'}
           </Button>

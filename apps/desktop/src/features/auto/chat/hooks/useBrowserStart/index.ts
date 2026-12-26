@@ -17,7 +17,7 @@ import {
   WAITING_SIGN_IN,
   browserStartLabelOf,
   openedTextOf,
-  usePlaceLabelOf,
+  placeUseLabelOf,
 } from '../../browserStartWords';
 import { useIsSlow } from '../useIsSlow';
 
@@ -83,7 +83,7 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
       return null;
     }
     if (place !== null) {
-      return usePlaceLabelOf({ place });
+      return placeUseLabelOf({ place });
     }
     if (isInsecure || isSlow || start?.step === 'failed') {
       return NAMES.retry;

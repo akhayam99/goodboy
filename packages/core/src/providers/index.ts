@@ -35,6 +35,7 @@ export { CUSTOM_PRESETS, type CustomPreset, type CustomPresetDomain } from './cu
 export { customOpencodeProviderId, customModelsOf } from './custom/customModels';
 
 export { setAcpAgents } from './acp/acpCatalog';
+export { acpAgentIdOf } from './acp/acpAgentIdOf';
 export { acpRunOf, type AcpRun } from './acp/acpRun';
 export { ACP_PRESETS, type AcpPreset } from './acp/acpPresets';
 export { checkAcpCommand, splitAcpArgs, type AcpCommandCheck } from './acp/acpCommand';

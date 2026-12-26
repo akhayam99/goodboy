@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { oncePatternText } from '@goodboy/core/permissions';
 import {
   findUndecidedPermissionAsk,
   insertAgent,
@@ -333,6 +334,11 @@ describe('store on sqlite: a waiting permission across a reload', () => {
 
   describe('answers that never reached a turn', () => {
     const SECOND_TOOL_USE_ID = 'tool-ledger-seed';
+    const SEED_EDIT = {
+      file_path: 'ledger-core/seed.sql',
+      old_string: 'cents',
+      new_string: 'euros',
+    };
     const saveEvent = async ({
       id,
       event,
@@ -365,7 +371,7 @@ describe('store on sqlite: a waiting permission across a reload', () => {
           runId: RUN_ID,
           toolUseId: SECOND_TOOL_USE_ID,
           toolName: 'Edit',
-          input: { file_path: 'ledger-core/seed.sql' },
+          input: SEED_EDIT,
           at: STORY_NOW,
         },
       });
@@ -400,11 +406,7 @@ describe('store on sqlite: a waiting permission across a reload', () => {
       expect(storySpies.runTurn.mock.calls.at(-1)?.[0]).toMatchObject({
         onceAllows: [
           'Bash(pnpm db:migrate)',
-          `exact:${JSON.stringify({
-            tool: 'Edit',
-            field: '*',
-            value: JSON.stringify({ file_path: 'ledger-core/seed.sql' }),
-          })}`,
+          oncePatternText({ toolName: 'Edit', input: SEED_EDIT }),
         ],
       });
 

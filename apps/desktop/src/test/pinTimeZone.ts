@@ -4,7 +4,7 @@ type Params = {
   readonly timeZone: string;
 };
 
-export const usePinnedTimeZone = ({ timeZone }: Params): void => {
+export const pinTimeZone = ({ timeZone }: Params): void => {
   let previous: string | undefined;
   beforeAll(() => {
     previous = process.env['TZ'];
