@@ -3,19 +3,18 @@ import { openScene } from '../support/openScene';
 import { test } from '../support/test';
 
 test('find a setting with everyday words and change it', async ({ page }) => {
-  await openScene({ page, scene: 'settings-app' });
+  await openScene({ page, scene: 'board-shell', isPlayed: true });
   await page.getByRole('button', { name: /^Search or run/ }).click();
-  await page.getByRole('combobox', { name: 'Search or run' }).fill('notifications off');
+  await page.getByRole('combobox', { name: 'Search or run' }).fill('readable');
   await page
-    .getByRole('option', { name: /^Number on the Dock icon/ })
+    .getByRole('option', { name: /^More contrast/ })
     .first()
     .click();
 
-  const dock = page.getByRole('switch', { name: 'Number on the Dock icon' });
-  await expect(dock).toBeVisible();
-  const before = await dock.getAttribute('aria-checked');
-  await dock.click();
-  await expect(dock).not.toHaveAttribute('aria-checked', before ?? '');
+  const contrast = page.getByRole('switch', { name: 'More contrast' });
+  await expect(contrast).toHaveAttribute('aria-checked', 'false');
+  await contrast.click();
+  await expect(contrast).toHaveAttribute('aria-checked', 'true');
 });
 
 test('go through every page of this Mac', async ({ page }) => {
