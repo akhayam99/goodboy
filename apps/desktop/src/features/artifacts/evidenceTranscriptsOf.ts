@@ -1,8 +1,10 @@
 import type { Agent, TurnEvent, WorkflowRunId } from '@goodboy/types';
 import { fullTranscriptOf } from '../../store/slices/transcripts/fullTranscriptOf';
 import type { AppStore } from '../../store/store';
+import { REPORT_CONTEXT_LIMITS } from '../reports/buildReportContext';
+import { WIREFRAME_CONTEXT_LIMITS } from '../wireframes/buildWireframeContext';
 
-const EVIDENCE_AGENTS = 12;
+const EVIDENCE_AGENTS = Math.max(REPORT_CONTEXT_LIMITS.agents, WIREFRAME_CONTEXT_LIMITS.agents);
 
 type Params = {
   readonly state: AppStore;
