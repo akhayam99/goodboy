@@ -40,6 +40,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { projectSectionOf } from '../../../features/workspace/projectSection';
+import { ToastProvider } from '../../../shared/components/Toast';
 import { WorkspacePage } from './index';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -115,7 +116,7 @@ afterEach(() => {
 describe('a project row of the Overview', () => {
   it('opens the editor of that project and puts focus in an empty Description', async () => {
     openOverview();
-    render(<Harness />);
+    render(<Harness />, { wrapper: ToastProvider });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Edit ledger-core' }, WAIT));
 
@@ -126,7 +127,7 @@ describe('a project row of the Overview', () => {
 
   it('opens on Enter and puts focus on the row when the project has a description', async () => {
     openOverview();
-    render(<Harness />);
+    render(<Harness />, { wrapper: ToastProvider });
     const row = await screen.findByRole('button', { name: /^Edit notify-relay/ }, WAIT);
     row.focus();
 
@@ -140,7 +141,7 @@ describe('a project row of the Overview', () => {
 
   it('keeps the write of a description on its project', async () => {
     openOverview();
-    render(<Harness />);
+    render(<Harness />, { wrapper: ToastProvider });
     fireEvent.click(await screen.findByRole('button', { name: 'Edit ledger-core' }, WAIT));
     const field = await screen.findByRole('textbox', { name: 'Description of ledger-core' }, WAIT);
 
@@ -163,7 +164,7 @@ describe('a project row of the Overview', () => {
 
   it('goes back to the Overview', async () => {
     openOverview();
-    render(<Harness />);
+    render(<Harness />, { wrapper: ToastProvider });
     fireEvent.click(await screen.findByRole('button', { name: 'Edit ledger-core' }, WAIT));
     await screen.findByRole('textbox', { name: 'Description of ledger-core' }, WAIT);
 
@@ -181,7 +182,7 @@ describe('a project row of the Overview', () => {
         section: projectSectionOf({ projectId: brandId<ProjectId>({ value: 'removed' }) }),
       },
     });
-    render(<Harness />);
+    render(<Harness />, { wrapper: ToastProvider });
 
     await screen.findByRole('button', { name: 'Edit details' }, WAIT);
     expect(screen.queryByRole('textbox', { name: /^Description of/ })).toBeNull();

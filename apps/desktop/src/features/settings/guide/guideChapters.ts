@@ -58,7 +58,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Add a project',
-        desc: `${NAMES.addProject}, in the workspace switcher or on Settings, Workspace, ${NAMES.projects}, adds a repository or a plain folder. A star and a one line description on a project go into every agent brief.`,
+        desc: `${NAMES.addProject}, on Workspace, ${NAMES.projects}, adds a repository or a plain folder. A star and a one line description on a project go into every agent brief.`,
       },
       {
         term: 'Start from scratch',
@@ -70,7 +70,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Repositories',
-        desc: 'Beside the workspace name in the top bar, it says which repos have something to pull, such as 3 behind or Diverged. Repos are fetched every 5 minutes, no local branch ever moves.',
+        desc: 'On Workspace, Projects, it says which repos have something to pull, such as 3 behind or Diverged, and pulls them. A small count on Workspace in the sidebar says how many. Repos are fetched every 5 minutes, no local branch ever moves.',
       },
       {
         term: 'About you',
@@ -171,7 +171,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, then Home, Board, Tasks, Chat, Calendar, Workspace and Voice; Workflows and Impact; Accounts, Settings and Help. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
+        desc: 'The workspace name, New session, then Home, Board, Tasks, Chat, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
       },
       {
         term: 'Sessions',

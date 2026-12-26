@@ -58,5 +58,14 @@ type ElsewhereParams = {
 
 export const useAttentionElsewhere = ({ currentId }: ElsewhereParams): AttentionElsewhere => {
   const byWorkspace = useAttentionByWorkspace({ currentId });
-  return useMemo(() => attentionElsewhereOf({ byWorkspace, currentId }), [byWorkspace, currentId]);
+  const connectedKey = useAppStore((s) => s.workspaces.map(({ id }) => id).join('\n'));
+  return useMemo(
+    () =>
+      attentionElsewhereOf({
+        byWorkspace,
+        currentId,
+        connectedIds: new Set(connectedKey.split('\n')),
+      }),
+    [byWorkspace, connectedKey, currentId],
+  );
 };

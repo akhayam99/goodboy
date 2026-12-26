@@ -18,8 +18,8 @@
 - **Board geometry.** Header and lanes share one frame centred in the pane, so the
   title starts on the first lane's edge. `boardLayoutOf` gives the one lane width and says
   when the four lanes scroll. A card's line about now is `cardNowOf`.
-- Repository state lives in the Projects section of the workspace selector
-  (`RepoEntry`), and New session is the row under that selector on the places rail. The Board door works from every place, the
+- Repository state lives on the Projects tab of the Workspace page
+  (`RepoStatusLine`), and New session is the row under that selector on the places rail. The Board door works from every place, the
   draft included.
 - **An archived session is read only until Restore.** Its Overview header holds
   Restore alone; notices, unassigned comments and Next are not drawn; the composer,
@@ -95,12 +95,12 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 A thing that must exist in state A and can exist in state B lives where it must, and
 B gets no second copy.
 
-- Workspace identity is the selector at the top of the places rail, and repository
-  state is part of it: a quiet count on the selector row while a base branch is
-  behind or diverged on origin, and a Projects section in its popover. The count
-  comes from `repoEntryFactsOf`, each row's facts from `repoRowFactsOf`; the
-  background check is `useRepoDivergenceCheck` over `checkRepoDivergence`, mounted by
-  the selector row.
+- Workspace identity is the name at the top of the places rail. Repository state is
+  not part of it: a quiet count sits on the **Workspace** row while a base branch is
+  behind or diverged on origin, and each project says it on its own row of the
+  Projects tab. The count comes from `repoEntryFactsOf`, each row's facts from
+  `repoRowFactsOf`; the background check is `useRepoDivergenceCheck` over
+  `checkRepoDivergence`, mounted by `FolderGitWatch`.
 - Neither the column nor a studio header repeats the workspace name. A studio
   subtitle is a one-line purpose or the installed version, never the workspace.
 
@@ -153,11 +153,11 @@ B gets no second copy.
 Every page lights exactly one row of the column, the light pill with
 `aria-current="page"`: the open studio's door; New session while the draft is open;
 Board on the board; the session row inside a session, and the current page tab is
-the tabs' sign; the workspace row on Home and on a page with no row of its own.
+the tabs' sign; Home on Home; the workspace row on a page with no row of its own.
 
 - Help, Impact, Notifications and New workspace have no row, so they light the
   workspace row (`railRowOf`). It stands in for them, so it takes
-  `aria-current="true"` and keeps `page` for Home. The bell also shows its page is open.
+  `aria-current="true"`, never `page`. The bell also shows its page is open.
 - Every control reads the sign from one place (`columnPlaceOf`, through
   `selectColumnPlace` and `useColumnPlace`), so no page leaves two lit. Under any
   page the session row is remembered, never current.

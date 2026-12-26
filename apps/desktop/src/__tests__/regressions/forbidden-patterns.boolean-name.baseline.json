@@ -169,7 +169,6 @@
     "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx": 2,
     "apps/desktop/src/features/workspace/components/StageBoard/StageColumn/index.tsx": 6,
     "apps/desktop/src/features/workspace/components/StageBoard/useBoardSelection/index.ts": 1,
-    "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/OtherWorkspaceRow.tsx": 1,
     "apps/desktop/src/features/workspace/hooks/useSessionSummary/index.ts": 1,
     "apps/desktop/src/features/workspace/projectRelocation.ts": 1,
     "apps/desktop/src/features/worktree/BaseBranchSelect.tsx": 1,

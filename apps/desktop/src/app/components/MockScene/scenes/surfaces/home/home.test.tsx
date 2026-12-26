@@ -186,4 +186,18 @@ describe('the Home scenes', () => {
     screen.getByTestId('workspace-door-impact');
     expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
   });
+
+  it('lights the row of Home, and opens the name menu with workspaces only', async () => {
+    show({ id: 'home-full' });
+
+    const row = await screen.findByRole('button', { name: 'Home' }, WAIT);
+    expect(row.getAttribute('aria-current')).toBe('page');
+    fireEvent.click(await screen.findByRole('button', { name: /Switch workspace/ }, WAIT));
+    const dialog = await screen.findByRole('dialog', { name: 'Switch or open a workspace' }, WAIT);
+    const names = within(dialog)
+      .getAllByRole('button')
+      .map((button) => button.textContent);
+    expect(names.slice(-2)).toEqual(['New workspace', 'Workspace settings']);
+    expect(within(dialog).queryByRole('button', { name: /^(Home|Impact|Workflows)$/ })).toBeNull();
+  });
 });

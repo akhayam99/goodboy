@@ -6,7 +6,7 @@ The Board shows every session of a workspace in lanes by stage, so you see where
 
 Home is the first page of a workspace: what waits for you, what works now, what comes today and what happened since yesterday.
 
-Home is where a workspace opens, and it shows only while nothing else is open: opening a tool, a session or the Board takes its place. It is two sentences with one request between them.
+**Home** is the first place in the sidebar, above **Board**, and **⌃1** opens it. It is also where a workspace opens, and it gives way to a tool, a session or the Board. It is two sentences with one request between them.
 
 - **The first sentence** counts what waits, such as "Seven things wait for you". It is the number on **Board**. Press **wait for you** or **1 of 7** for the list.
 - **The request** stands open on its own card: who asks, for which session, and what it needs. A question shows whole, however long it is.

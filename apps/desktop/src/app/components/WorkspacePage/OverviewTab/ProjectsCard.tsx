@@ -1,5 +1,6 @@
 import type { Project, ProjectId } from '@goodboy/types';
-import { EmptyLine, ICON_SIZE, TEXT_ROLE, TruncatedText, cn } from '@goodboy/ui';
+import { Button, EmptyLine, ICON_SIZE, TEXT_ROLE, TruncatedText, cn } from '@goodboy/ui';
+import { ArrowDownToLine } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
@@ -14,6 +15,7 @@ type OpenProjectParams = {
 type Props = {
   readonly projects: ReadonlyArray<Project>;
   readonly work: OverviewWork['byProject'];
+  readonly behindLine: string | null;
   readonly onOpen: () => void;
   readonly onOpenProject: (params: OpenProjectParams) => void;
 };
@@ -40,7 +42,13 @@ const workLineOf = ({ project, work }: WorkParams): string => {
   });
 };
 
-export const ProjectsCard = ({ projects, work: byProject, onOpen, onOpenProject }: Props) => {
+export const ProjectsCard = ({
+  projects,
+  work: byProject,
+  behindLine,
+  onOpen,
+  onOpenProject,
+}: Props) => {
   const repoCount = projects.filter((project) => project.kind === 'repo').length;
   const folderCount = projects.length - repoCount;
   return (
@@ -55,14 +63,22 @@ export const ProjectsCard = ({ projects, work: byProject, onOpen, onOpenProject 
         <EmptyLine>No projects yet. Add a repo or a folder to start.</EmptyLine>
       ) : (
         <>
-          <p className="text-meta text-muted-foreground">
-            {joinFacts({
-              facts: [
-                repoCount > 0 ? countNoun({ count: repoCount, one: 'repo' }) : null,
-                folderCount > 0 ? countNoun({ count: folderCount, one: 'plain folder' }) : null,
-              ],
-            })}
-          </p>
+          <div className="flex min-w-0 flex-wrap items-center gap-tight">
+            <p className="text-meta text-muted-foreground">
+              {joinFacts({
+                facts: [
+                  repoCount > 0 ? countNoun({ count: repoCount, one: 'repo' }) : null,
+                  folderCount > 0 ? countNoun({ count: folderCount, one: 'plain folder' }) : null,
+                ],
+              })}
+            </p>
+            {behindLine === null ? null : (
+              <Button variant="quiet" size="xs" isFlush onClick={onOpen}>
+                <ArrowDownToLine size={ICON_SIZE.row} aria-hidden />
+                {behindLine}
+              </Button>
+            )}
+          </div>
           <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-default gap-y-tight">
             {projects.map((project) => {
               const Icon =

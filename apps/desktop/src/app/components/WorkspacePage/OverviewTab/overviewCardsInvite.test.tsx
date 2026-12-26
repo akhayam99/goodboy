@@ -68,6 +68,7 @@ describe('the Overview cards', () => {
     const { container } = render(
       <>
         <ProjectsCard
+          behindLine={null}
           projects={[LEDGER_CORE, NOTIFY_RELAY]}
           work={{}}
           onOpen={noop}
@@ -139,6 +140,7 @@ describe('the Overview cards', () => {
     render(
       <>
         <ProjectsCard
+          behindLine={null}
           projects={[LEDGER_CORE]}
           work={{}}
           onOpen={noop}

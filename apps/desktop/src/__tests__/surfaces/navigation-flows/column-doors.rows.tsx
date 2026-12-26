@@ -24,27 +24,7 @@ import {
 
 let clipboardWrites: Array<string> = [];
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
-
-const workspaceDoorIn = (id: string): HTMLElement => {
-  const existing = screen.queryByTestId(`workspace-door-${id}`);
-  if (existing !== null) {
-    return existing;
-  }
-  const head = document.querySelector<HTMLElement>(
-    '[data-shell-rail] [data-shell-rail-item="workspace"]',
-  );
-  if (head === null) {
-    throw new Error('The sidebar has no workspace head');
-  }
-  fireEvent.click(head);
-  return screen.getByTestId(`workspace-door-${id}`);
-};
-
 const doorIn = (name: string): HTMLElement => {
-  if (WORKSPACE_DOORS.includes(name)) {
-    return workspaceDoorIn(name);
-  }
   const door = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${name}"]`,
   );
@@ -58,6 +38,7 @@ const openHelpPanel = async (): Promise<void> => {
 };
 
 const DOOR_ORDER: ReadonlyArray<string> = [
+  'home',
   'board',
   'inbox',
   'chat',
@@ -244,10 +225,14 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'column: impact',
+    name: 'workspace page: Open Impact',
     covers: ['openImpact', 'studio:impact'],
     door: 'visible',
-    open: () => click(doorIn('impact')),
+    open: async () => {
+      await click(doorIn('workspacePage'));
+      await screen.findByRole('button', { name: 'Open Impact' }, WAIT);
+      await clickButton(/^Open Impact$/);
+    },
     lands: both(
       () => studio('Impact'),
       () => heading('Impact'),
@@ -541,12 +526,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => heading('Notifications'),
   },
   {
-    name: 'workspace switcher: Open Workspace',
+    name: 'workspace switcher: Workspace settings',
     covers: ['studio:workspace'],
     door: 'visible',
     open: async () => {
       await clickButton(/^Switch workspace/);
-      await clickButton(/^Open Workspace/);
+      await clickButton(/^Workspace settings/);
     },
     lands: both(
       () => studio('Workspace'),
@@ -561,16 +546,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
           WAIT,
         ),
     ),
-  },
-  {
-    name: 'workspace switcher: Manage folders',
-    covers: ['studio:workspace'],
-    door: 'visible',
-    open: async () => {
-      await clickButton(/^Switch workspace/);
-      await clickButton(/^Manage folders/);
-    },
-    lands: workspaceTab('Projects'),
   },
   {
     name: 'workspace switcher: New workspace',

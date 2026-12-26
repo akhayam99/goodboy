@@ -15,6 +15,13 @@ import { NewWorktreesField } from '../../../worktree/NewWorktreesField';
 import { WorkspaceTerminalFolderRow } from './WorkspaceTerminalFolderRow';
 import { PlainFolderOptions } from './PlainFolderOptions';
 import { FolderGitCard } from '../../../workspace/folderGitCard';
+import {
+  RepoGitDetail,
+  RepoStateAction,
+  RepoStateMark,
+  RepoStatusLine,
+  useRepoStatus,
+} from '../../../workspace/repoStatusSurfaces';
 import { useFolderGitOpening } from '../../../workspace/folderGitOpening';
 
 const LOCATE_KEY = 'locate-moved-folders';
@@ -46,6 +53,7 @@ export const WorkspaceProjectsSection = ({
   });
   const loadProjectSentryLinks = useAppStore((state) => state.loadProjectSentryLinks);
   const statuses = useProjectGitStatuses({ workspaceId });
+  const repoStatus = useRepoStatus({ workspaceId });
   const missing = statuses.filter((entry) => entry.status?.state === 'missing');
   const phase = useAppStore((state) => state.projectRelocationPhase);
   const owner = useAppStore((state) => state.projectRelocationWorkspaceId);
@@ -102,6 +110,26 @@ export const WorkspaceProjectsSection = ({
         emptyHint="No projects yet"
         heading={() => <h2 className="text-heading text-foreground">Projects</h2>}
         focusedProjectId={focusedProjectId}
+        statusLine={<RepoStatusLine status={repoStatus} />}
+        rankOf={({ project }) => repoStatus.rows.get(project.id)?.rank ?? null}
+        rowState={({ project }) => {
+          const row = repoStatus.rows.get(project.id);
+          return row === undefined || row.rank === null
+            ? null
+            : {
+                mark: <RepoStateMark facts={row.facts} />,
+                action: (
+                  <RepoStateAction
+                    name={project.name}
+                    row={row}
+                    isChecking={repoStatus.isChecking}
+                    onPull={() => void repoStatus.pull({ projectIds: [project.id] })}
+                    onRetry={repoStatus.recheck}
+                  />
+                ),
+                note: row.facts.note,
+              };
+        }}
         isRowInitiallyOpen={({ project }) =>
           project.id === openId || project.id === focusedProjectId || noticeIds.includes(project.id)
         }
@@ -117,7 +145,14 @@ export const WorkspaceProjectsSection = ({
                 isGitInitiallyOpen={isTrackWithGit && project.id === openId}
               />
             ) : (
-              <FolderGitCard projectId={project.id} isInitiallyOpen={false} isEmbedded />
+              <>
+                <RepoGitDetail
+                  project={project}
+                  row={repoStatus.rows.get(project.id)}
+                  status={statuses.find((entry) => entry.project.id === project.id)?.status ?? null}
+                />
+                <FolderGitCard projectId={project.id} isInitiallyOpen={false} isEmbedded />
+              </>
             )}
             <ProjectScriptsField project={project} />
             {project.kind === 'repo' ? <NewWorktreesField project={project} /> : null}
