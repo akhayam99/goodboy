@@ -66,7 +66,7 @@ const appAttention = ({
   readonly section: AppSection;
   readonly subtitles: RailSubtitles;
 }): SettingsAttention | null => {
-  if (section === 'general') {
+  if (section === 'backup') {
     return attentionOf({ text: subtitles.updatesText, tone: subtitles.updatesTone });
   }
   if (section === 'storage') {

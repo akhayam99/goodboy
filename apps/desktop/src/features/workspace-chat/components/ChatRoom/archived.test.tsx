@@ -28,6 +28,7 @@ const { store } = vi.hoisted(() => ({
     retryQueuedChatMessage: vi.fn(async () => undefined),
     drainChatQueue: vi.fn(async () => undefined),
     stopChatReply: vi.fn(async () => undefined),
+    unreadChatIds: new Array<string>(),
     restoreChats: vi.fn(async () => undefined),
     setChatModel: vi.fn(async () => undefined),
     reportError: vi.fn(async () => undefined),

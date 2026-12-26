@@ -38,9 +38,6 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import type { AppStore } from '../../../../store/store';
 import { borderOf, spacingOf } from '../../../../test/boxGeometry';
 import { inFlowBefore } from '../../../../test/flowLayout';
-import { brandedId } from '../../../history/testing/brandedId';
-import { sessionObjectKey } from '../../../actions/kinds/session';
-import { requestSelect } from '../../../actions/selectRequest';
 import { stagesNavigationOf } from '../../testing/stagesNavigationOf';
 import { StageBoard } from './index';
 
@@ -181,23 +178,6 @@ describe('StageBoard selection bar', () => {
     expect(pressedOf(GOALS[0] ?? '')).toBe('true');
     fireEvent.keyDown(titleOf(GOALS[2] ?? ''), { key: 'Enter', shiftKey: true });
     within(toolbar()).getByText(/\d selected/);
-  });
-
-  it('selects the card a Select menu item names', () => {
-    const sessions = sessionsOf(GOALS);
-    mountBoard(sessions);
-    const target = sessions[1];
-    if (target === undefined) {
-      throw new Error('session missing');
-    }
-    act(() => {
-      requestSelect({
-        objectKey: sessionObjectKey({ sessionId: brandedId<SessionId>({ value: target.id }) }),
-        anchorKey: `board:${target.id}`,
-      });
-    });
-    expect(pressedOf(GOALS[1] ?? '')).toBe('true');
-    expect(pressedOf(GOALS[0] ?? '')).toBe('false');
   });
 
   it('reaches the selection from the keyboard on a focused card', () => {

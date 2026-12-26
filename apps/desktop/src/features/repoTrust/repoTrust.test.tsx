@@ -9,6 +9,7 @@ import {
   renderHook,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { aWorkspace } from '@goodboy/types/testing';
@@ -246,28 +247,42 @@ describe('a trust decision', () => {
   });
 });
 
-describe('Repository agent config', () => {
+describe('Trusted repositories', () => {
   const open = () => render(<RepoTrustSection workspaceId={WORKSPACE} />);
 
   beforeEach(() => {
     useAppStore.setState({ projects: [LEDGER, NOTIFY] });
   });
 
-  it('lists only repositories that ship config and loads it after Trust this config', async () => {
+  it('lists only repositories that ship config and loads it after you looked and trusted', async () => {
     inspections.set('/mock/ledger-core', ask('ledger-core'));
     open();
 
-    await screen.findByText(/ledger-core: its agent config is new or changed/);
+    await screen.findByText(/Its agent config is new or changed/);
     expect(screen.queryByText(/notify-relay/)).toBeNull();
 
     inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
-    fireEvent.click(screen.getByRole('button', { name: 'Trust this config' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Look and trust' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Trust / }));
 
     await screen.findByRole('button', { name: 'Stop trusting' });
-    await screen.findByText(/ledger-core: its agent config loads/);
+    await screen.findByText(/^Its agent config loads/, { selector: 'span' });
     expect(applied.at(-1)).toEqual([
       { repoKey: 'ledger-core', digest: 'digest-ledger-core', isTrusted: true },
     ]);
+  });
+
+  it('keeps the ones you refused, the new ones and forks out of the trusted list', async () => {
+    inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
+    inspections.set('/mock/notify-relay', { ...ask('notify-relay'), state: 'declined' });
+    open();
+
+    const trusted = await screen.findByRole('region', { name: 'Trusted repositories' });
+    await within(trusted).findByText('ledger-core');
+    expect(within(trusted).queryByText('notify-relay')).toBeNull();
+    const others = screen.getByRole('region', { name: 'Not trusted' });
+    expect(within(others).queryByText('ledger-core')).toBeNull();
+    within(others).getByRole('button', { name: 'Look and trust' });
   });
 
   it('keeps the old state and offers a retry when the decision fails', async () => {
@@ -277,10 +292,11 @@ describe('Repository agent config', () => {
     cas.insertSettingIfAbsent.mockRejectedValueOnce(new Error('disk full'));
     open();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Trust this config' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Look and trust' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Trust / }));
 
     await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
-    screen.getByRole('button', { name: 'Trust this config' });
+    screen.getByRole('button', { name: /^Trust / });
     expect(applied).toHaveLength(0);
 
     expect(await reportError.mock.calls[0]?.[0].retry?.()).toBe(true);
@@ -290,18 +306,19 @@ describe('Repository agent config', () => {
   it('keeps the rows and offers Retry when an inspection fails', async () => {
     inspections.set('/mock/ledger-core', ask('ledger-core'));
     open();
-    await screen.findByText(/ledger-core: its agent config is new or changed/);
+    await screen.findByText(/Its agent config is new or changed/);
 
     stubStoryInvoke({
       repo_trust_inspect: async () => {
         throw new Error('git is busy');
       },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Trust this config' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Look and trust' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Trust / }));
 
     await screen.findByText("Couldn't check the repositories.");
-    screen.getByText(/ledger-core: its agent config is new or changed/);
-    expect(screen.queryByText('No repository here ships agent config.')).toBeNull();
+    screen.getByText(/Its agent config is new or changed/);
+    expect(screen.queryByText('No repository here ships agent settings.')).toBeNull();
 
     inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
     stubStoryInvoke({
@@ -310,7 +327,7 @@ describe('Repository agent config', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
-    await screen.findByText(/ledger-core: its agent config loads/);
+    await screen.findByText(/^Its agent config loads/, { selector: 'span' });
     expect(screen.queryByText("Couldn't check the repositories.")).toBeNull();
   });
 
@@ -323,15 +340,15 @@ describe('Repository agent config', () => {
     open();
 
     await screen.findByText("Couldn't check the repositories.");
-    expect(screen.queryByText('No repository here ships agent config.')).toBeNull();
+    expect(screen.queryByText('No repository here ships agent settings.')).toBeNull();
   });
 
   it('never offers trust for a fork branch', async () => {
     inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'fork' });
     open();
 
-    await screen.findByText(/a fork branch never loads its agent config/);
-    expect(screen.queryByRole('button', { name: 'Trust this config' })).toBeNull();
+    await screen.findByText(/A fork branch never loads its agent config/);
+    expect(screen.queryByRole('button', { name: /^Trust / })).toBeNull();
   });
 
   it('shows the upgrade notice until it is dismissed', async () => {

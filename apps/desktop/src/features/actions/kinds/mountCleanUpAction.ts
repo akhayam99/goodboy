@@ -30,6 +30,7 @@ export const MOUNT_CLEAN_UP_ACTION: ActionDefinition<MountFacts> = {
   label: `${NAMES.deleteFolderAndBranch}…`,
   icon: CONCEPT_ICONS.delete,
   group: 'danger',
+  placement: ({ facts }) => (facts.isBranchGone ? 'palette' : 'everywhere'),
   isUndoable: true,
   when: ({ facts }) => !facts.isClosed && facts.worktreePath !== null && facts.pr === 'merged',
   slot: () => 'inline',

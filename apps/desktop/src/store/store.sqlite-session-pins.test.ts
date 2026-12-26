@@ -149,7 +149,7 @@ const errorTitles = async (): Promise<ReadonlyArray<string>> =>
 
 describe('store on sqlite: pinned sessions', () => {
   it('pins a session, writes the row and still has it after the store reloads', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
 
     expect(pinnedIds()).toEqual([LEDGER.id]);
     const rows = await rowsOf<{ key: string; value: string }>({
@@ -168,13 +168,13 @@ describe('store on sqlite: pinned sessions', () => {
 
   it('keeps pin order, oldest first, and puts a session pinned again at the end', async () => {
     const state = () => useAppStore.getState();
-    await state().pinSession(LEDGER.id as SessionId);
-    await state().pinSession(RELAY.id as SessionId);
-    await state().pinSession(PAYMENTS.id as SessionId);
+    await state().pinSession(LEDGER.id);
+    await state().pinSession(RELAY.id);
+    await state().pinSession(PAYMENTS.id);
     expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
 
-    await state().unpinSession(RELAY.id as SessionId);
-    await state().pinSession(RELAY.id as SessionId);
+    await state().unpinSession(RELAY.id);
+    await state().pinSession(RELAY.id);
     forgetPinsInMemory();
     await state().loadSessionPins({ workspaceId: HARBORLINE_ID });
 
@@ -182,18 +182,18 @@ describe('store on sqlite: pinned sessions', () => {
   });
 
   it('pins a session once however often it is asked', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
+    await useAppStore.getState().pinSession(LEDGER.id);
 
     expect(pinnedIds()).toEqual([LEDGER.id]);
     expect(await storedIds()).toEqual([LEDGER.id]);
   });
 
   it('unpins a session, in the row and in the store', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
-    await useAppStore.getState().pinSession(RELAY.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
+    await useAppStore.getState().pinSession(RELAY.id);
 
-    await useAppStore.getState().unpinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().unpinSession(LEDGER.id);
 
     expect(pinnedIds()).toEqual([RELAY.id]);
     expect(await storedIds()).toEqual([RELAY.id]);
@@ -203,7 +203,7 @@ describe('store on sqlite: pinned sessions', () => {
   });
 
   it('leaves the row alone when it unpins a session that was never pinned', async () => {
-    await useAppStore.getState().unpinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().unpinSession(LEDGER.id);
 
     expect(await readPins()).toBeNull();
     expect(pinnedIds()).toEqual([]);
@@ -215,7 +215,7 @@ describe('store on sqlite: pinned sessions', () => {
     await useAppStore.getState().loadSessionPins({ workspaceId: HARBORLINE_ID });
     expect(pinnedIds()).toEqual([]);
 
-    await useAppStore.getState().pinSession(RELAY.id as SessionId);
+    await useAppStore.getState().pinSession(RELAY.id);
 
     expect(pinnedIds()).toEqual([RELAY.id]);
     expect(await storedIds()).toEqual([RELAY.id]);
@@ -257,9 +257,9 @@ describe('store on sqlite: pinned sessions', () => {
   });
 
   it('prunes the id of a deleted session on load and drops it from the row on the next write', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
-    await useAppStore.getState().pinSession(RELAY.id as SessionId);
-    await purgeSessionForDelete({ db: storySqlite(), id: LEDGER.id as SessionId });
+    await useAppStore.getState().pinSession(LEDGER.id);
+    await useAppStore.getState().pinSession(RELAY.id);
+    await purgeSessionForDelete({ db: storySqlite(), id: LEDGER.id });
     forgetPinsInMemory();
 
     await useAppStore.getState().loadSessionPins({ workspaceId: HARBORLINE_ID });
@@ -267,14 +267,14 @@ describe('store on sqlite: pinned sessions', () => {
     expect(pinnedIds()).toEqual([RELAY.id]);
     expect(await storedIds()).toEqual([LEDGER.id, RELAY.id]);
 
-    await useAppStore.getState().pinSession(PAYMENTS.id as SessionId);
+    await useAppStore.getState().pinSession(PAYMENTS.id);
 
     expect(pinnedIds()).toEqual([RELAY.id, PAYMENTS.id]);
     expect(await storedIds()).toEqual([RELAY.id, PAYMENTS.id]);
   });
 
   it('keeps the pin of an archived session so it returns when the session is restored', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
     await storySqlite().execute('UPDATE sessions SET archived_at = 1 WHERE id = ?', [LEDGER.id]);
     forgetPinsInMemory();
 
@@ -284,7 +284,7 @@ describe('store on sqlite: pinned sessions', () => {
   });
 
   it('keeps two workspaces apart', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
     useAppStore.setState({ sessions: [ONBOARDING], currentWorkspaceId: NORTHWIND_ID });
     await useAppStore.getState().pinSession(ONBOARDING.id as SessionId);
 
@@ -309,8 +309,8 @@ describe('store on sqlite: pinned sessions', () => {
     }));
 
     await Promise.all([
-      useAppStore.getState().pinSession(LEDGER.id as SessionId),
-      other.getState().pinSession(RELAY.id as SessionId),
+      useAppStore.getState().pinSession(LEDGER.id),
+      other.getState().pinSession(RELAY.id),
     ]);
 
     expect([...(await storedIds())].sort()).toEqual([LEDGER.id, RELAY.id].sort());
@@ -323,7 +323,7 @@ describe('store on sqlite: pinned sessions', () => {
   });
 
   it('keeps both pins when two stores pin and unpin at the same time', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
     const other = create<AppStore>()((set, get) => ({
       ...useAppStore.getState(),
       ...createSessionPinsSlice({ set, get }),
@@ -331,8 +331,8 @@ describe('store on sqlite: pinned sessions', () => {
     await other.getState().loadSessionPins({ workspaceId: HARBORLINE_ID });
 
     await Promise.all([
-      useAppStore.getState().unpinSession(LEDGER.id as SessionId),
-      other.getState().pinSession(PAYMENTS.id as SessionId),
+      useAppStore.getState().unpinSession(LEDGER.id),
+      other.getState().pinSession(PAYMENTS.id),
     ]);
 
     expect(await storedIds()).toEqual([PAYMENTS.id]);
@@ -342,22 +342,24 @@ describe('store on sqlite: pinned sessions', () => {
 describe('store on sqlite: moving pinned sessions', () => {
   const pinThree = async () => {
     const state = () => useAppStore.getState();
-    await state().pinSession(LEDGER.id as SessionId);
-    await state().pinSession(RELAY.id as SessionId);
-    await state().pinSession(PAYMENTS.id as SessionId);
+    await state().pinSession(LEDGER.id);
+    await state().pinSession(RELAY.id);
+    await state().pinSession(PAYMENTS.id);
   };
 
   it('moves a pin down and up, and the order survives a reload', async () => {
     await pinThree();
 
-    await useAppStore
-      .getState()
-      .moveSessionPin({ sessionId: LEDGER.id as SessionId, direction: 'down' });
+    await useAppStore.getState().dragSessionPin({
+      sessionId: LEDGER.id,
+      target: { kind: 'place', beforeId: PAYMENTS.id },
+    });
     expect(pinnedIds()).toEqual([RELAY.id, LEDGER.id, PAYMENTS.id]);
 
-    await useAppStore
-      .getState()
-      .moveSessionPin({ sessionId: PAYMENTS.id as SessionId, direction: 'up' });
+    await useAppStore.getState().dragSessionPin({
+      sessionId: PAYMENTS.id,
+      target: { kind: 'place', beforeId: LEDGER.id },
+    });
     forgetPinsInMemory();
     await useAppStore.getState().loadSessionPins({ workspaceId: HARBORLINE_ID });
 
@@ -369,12 +371,14 @@ describe('store on sqlite: moving pinned sessions', () => {
     await pinThree();
     const before = await readPins();
 
-    await useAppStore
-      .getState()
-      .moveSessionPin({ sessionId: LEDGER.id as SessionId, direction: 'up' });
-    await useAppStore
-      .getState()
-      .moveSessionPin({ sessionId: PAYMENTS.id as SessionId, direction: 'down' });
+    await useAppStore.getState().dragSessionPin({
+      sessionId: LEDGER.id,
+      target: { kind: 'place', beforeId: RELAY.id },
+    });
+    await useAppStore.getState().dragSessionPin({
+      sessionId: PAYMENTS.id,
+      target: { kind: 'place', beforeId: null },
+    });
 
     expect(await readPins()).toBe(before);
   });
@@ -388,10 +392,14 @@ describe('store on sqlite: moving pinned sessions', () => {
     await other.getState().loadSessionPins({ workspaceId: HARBORLINE_ID });
 
     await Promise.all([
-      useAppStore
-        .getState()
-        .moveSessionPin({ sessionId: LEDGER.id as SessionId, direction: 'down' }),
-      other.getState().moveSessionPin({ sessionId: PAYMENTS.id as SessionId, direction: 'up' }),
+      useAppStore.getState().dragSessionPin({
+        sessionId: LEDGER.id,
+        target: { kind: 'place', beforeId: PAYMENTS.id },
+      }),
+      other.getState().dragSessionPin({
+        sessionId: PAYMENTS.id,
+        target: { kind: 'place', beforeId: RELAY.id },
+      }),
     ]);
 
     const stored = await storedIds();
@@ -405,9 +413,10 @@ describe('store on sqlite: moving pinned sessions', () => {
     await pinThree();
     injectDbFault({ match: /UPDATE workspace_values SET value/, message: 'disk full' });
 
-    await useAppStore
-      .getState()
-      .moveSessionPin({ sessionId: LEDGER.id as SessionId, direction: 'down' });
+    await useAppStore.getState().dragSessionPin({
+      sessionId: LEDGER.id,
+      target: { kind: 'place', beforeId: PAYMENTS.id },
+    });
 
     expect(await storedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
     expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
@@ -419,7 +428,7 @@ describe('store on sqlite: a pin that cannot be written', () => {
   it('leaves the store and the row empty when the first write fails and reports it', async () => {
     injectDbFault({ match: /INSERT INTO workspace_values/, message: 'disk full' });
 
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
 
     expect(pinnedIds()).toEqual([]);
     expect(await readPins()).toBeNull();
@@ -427,10 +436,10 @@ describe('store on sqlite: a pin that cannot be written', () => {
   });
 
   it('leaves the store equal to the row when a later write fails', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
     injectDbFault({ match: /UPDATE workspace_values SET value/, message: 'disk full' });
 
-    await useAppStore.getState().pinSession(RELAY.id as SessionId);
+    await useAppStore.getState().pinSession(RELAY.id);
 
     expect(await storedIds()).toEqual([LEDGER.id]);
     expect(pinnedIds()).toEqual([LEDGER.id]);
@@ -438,10 +447,10 @@ describe('store on sqlite: a pin that cannot be written', () => {
   });
 
   it('leaves the store equal to the row when an unpin fails', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
     injectDbFault({ match: /UPDATE workspace_values SET value/, message: 'disk full' });
 
-    await useAppStore.getState().unpinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().unpinSession(LEDGER.id);
 
     expect(await storedIds()).toEqual([LEDGER.id]);
     expect(pinnedIds()).toEqual([LEDGER.id]);
@@ -449,7 +458,7 @@ describe('store on sqlite: a pin that cannot be written', () => {
   });
 
   it('tries a lost write once more, then reports and shows what the row holds', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
     forgetPinsInMemory();
     await storySqlite().exec(
       `CREATE TRIGGER pins_always_lose BEFORE UPDATE ON workspace_values
@@ -457,7 +466,7 @@ describe('store on sqlite: a pin that cannot be written', () => {
        BEGIN SELECT RAISE(IGNORE); END`,
     );
 
-    await useAppStore.getState().pinSession(RELAY.id as SessionId);
+    await useAppStore.getState().pinSession(RELAY.id);
 
     expect(await storedIds()).toEqual([LEDGER.id]);
     expect(pinnedIds()).toEqual([LEDGER.id]);
@@ -465,7 +474,7 @@ describe('store on sqlite: a pin that cannot be written', () => {
   });
 
   it('recovers from one lost write by reading again and applying the same change', async () => {
-    await useAppStore.getState().pinSession(LEDGER.id as SessionId);
+    await useAppStore.getState().pinSession(LEDGER.id);
     await storySqlite().exec('CREATE TABLE lost_writes (n INTEGER)');
     await storySqlite().exec('INSERT INTO lost_writes (n) VALUES (1)');
     await storySqlite().exec(
@@ -477,7 +486,7 @@ describe('store on sqlite: a pin that cannot be written', () => {
        END`,
     );
 
-    await useAppStore.getState().pinSession(RELAY.id as SessionId);
+    await useAppStore.getState().pinSession(RELAY.id);
 
     expect(await storedIds()).toEqual([LEDGER.id, RELAY.id]);
     expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id]);

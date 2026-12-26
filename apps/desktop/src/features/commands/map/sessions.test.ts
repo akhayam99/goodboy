@@ -65,6 +65,10 @@ beforeEach(async () => {
     archivedSessions: { [WORKSPACE]: [parquet] },
     projects: [project],
     currentSessionId: session.id,
+    sessionPhaseRuns: { [other.id]: [] },
+    sessionArtifacts: { [other.id]: [] },
+    sessionPlans: { [other.id]: [] },
+    sessionProjectMounts: { [other.id]: [] },
   });
 });
 
@@ -214,6 +218,21 @@ describe('session.delete and session.stopAll', () => {
 
     expect(deleteTask).toHaveBeenCalledTimes(1);
     expect(deleteTask).toHaveBeenCalledWith(other.id);
+  });
+
+  it('says Archive it first for a session that holds work, and deletes nothing', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({
+      deleteTask,
+      sessionPhaseRuns: { [other.id]: [anAgent({ sessionId: other.id, status: 'completed' })] },
+    });
+
+    const step = await runStep({
+      step: { commandId: 'session.delete', args: { session: other.id } },
+    });
+
+    expect(step).toMatchObject({ status: 'failed', reason: 'Archive it first' });
+    expect(deleteTask).not.toHaveBeenCalled();
   });
 
   it('never deletes when the plan is cancelled instead of confirmed', async () => {

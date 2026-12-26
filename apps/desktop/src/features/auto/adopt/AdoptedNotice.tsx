@@ -3,6 +3,7 @@ import { Button, formatError } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { detachFromAuto } from '../detachFromAuto';
+import { TAKE_BACK_LABEL } from './takeBackLabel';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -42,8 +43,8 @@ export const AdoptedNotice = ({ sessionId, agentId, isTurnLive, onOpenAuto }: Pr
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 items-center gap-3 text-meta text-muted-foreground">
         <p className="min-w-0 flex-1">
-          Moved to the Lead. The Lead decides what happens next, so this chat is read only. Detach
-          from the Lead to write here again.
+          The Lead has it and decides what happens next, so this chat is read only. Take it back to
+          write here again.
         </p>
         <Button variant="secondary" size="sm" onClick={onOpenAuto}>
           Open the Lead
@@ -56,7 +57,7 @@ export const AdoptedNotice = ({ sessionId, agentId, isTurnLive, onOpenAuto }: Pr
           title={isTurnLive ? WAIT_REASON : undefined}
           onClick={() => void detach()}
         >
-          Take over from the Lead
+          {TAKE_BACK_LABEL}
         </Button>
       </div>
       {error === null ? null : (

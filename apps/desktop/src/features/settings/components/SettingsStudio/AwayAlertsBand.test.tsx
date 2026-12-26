@@ -20,24 +20,24 @@ describe('the Notifications band', () => {
   it('shows the badge on and the banner off until the first answer', () => {
     render(<AwayAlertsBand />);
 
-    expect(stateOf('Dock badge')).toBe('true');
-    expect(stateOf('Banner when away')).toBe('false');
+    expect(stateOf('Number on the Dock icon')).toBe('true');
+    expect(stateOf('Banner')).toBe('false');
   });
 
   it('turns the banner on and off', async () => {
     render(<AwayAlertsBand />);
 
-    await userEvent.click(screen.getByRole('switch', { name: 'Banner when away' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Banner' }));
     await waitFor(() => expect(useAwayAlertsStore.getState().bannerChoice).toBe('on'));
 
-    await userEvent.click(screen.getByRole('switch', { name: 'Banner when away' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Banner' }));
     await waitFor(() => expect(useAwayAlertsStore.getState().bannerChoice).toBe('off'));
   });
 
   it('turns the dock badge off', async () => {
     render(<AwayAlertsBand />);
 
-    await userEvent.click(screen.getByRole('switch', { name: 'Dock badge' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Number on the Dock icon' }));
 
     await waitFor(() => expect(useAwayAlertsStore.getState().isBadgeOn).toBe(false));
   });
@@ -48,10 +48,10 @@ describe('the Notifications band', () => {
     });
     render(<AwayAlertsBand />);
 
-    await userEvent.click(screen.getByRole('switch', { name: 'Dock badge' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Number on the Dock icon' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain("Couldn't save. Still On.");
-    expect(stateOf('Dock badge')).toBe('true');
+    expect(stateOf('Number on the Dock icon')).toBe('true');
     expect(useAwayAlertsStore.getState().isBadgeOn).toBe(true);
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));

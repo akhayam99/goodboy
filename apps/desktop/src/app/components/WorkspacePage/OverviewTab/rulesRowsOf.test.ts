@@ -14,7 +14,7 @@ describe('rulesRowsOf', () => {
     ).toEqual([
       { label: 'Level', value: '3 · Works on its own' },
       { label: 'Pull requests', value: 'Opens them by itself from level 3' },
-      { label: 'Merging', value: 'When the goal or the workflow says so' },
+      { label: 'Merging', value: 'When the goal says so' },
       { label: 'Limit', value: '$5.00 for each new run, then pauses' },
     ]);
   });
@@ -27,7 +27,7 @@ describe('rulesRowsOf', () => {
       spendLimitUsd: null,
     });
     expect(rows[1]?.value).toBe('Asks you first');
-    expect(rows[2]?.value).toBe('Never merge');
+    expect(rows[2]?.value).toBe('Never');
     expect(rows[3]?.value).toBe('No limit for each new run');
   });
 });

@@ -7,18 +7,12 @@ type Props = {
   readonly sessionId: SessionId;
   readonly agentId: AgentId | null;
   readonly rowKey: string;
-  readonly title: string;
-  readonly onOpen: () => void;
   readonly children: (menu: SpineMenu | null) => ReactNode;
 };
 
-export const RunGraphRowMenu = ({ sessionId, agentId, rowKey, title, onOpen, children }: Props) => (
+export const RunGraphRowMenu = ({ sessionId, agentId, rowKey, children }: Props) => (
   <ObjectMenuTrigger
-    target={
-      agentId === null
-        ? { kind: 'item', facts: { name: title, openLabel: 'Show details', onOpen } }
-        : { kind: 'agent', sessionId, agentId }
-    }
+    target={agentId === null ? null : { kind: 'agent', sessionId, agentId }}
     anchorKey={`graph:${rowKey}`}
   >
     {children}

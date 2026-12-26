@@ -383,13 +383,11 @@ type UpsertWorkspaceProfileParams = {
   readonly profile: WorkspaceProfile;
 };
 
-export const upsertWorkspaceProfile = async ({
-  db,
+export const workspaceProfileStatement = ({
   workspaceId,
   profile,
-}: UpsertWorkspaceProfileParams): Promise<void> => {
-  await db.execute(
-    `INSERT INTO workspace_profiles (
+}: Omit<UpsertWorkspaceProfileParams, 'db'>): PlainStatement => ({
+  sql: `INSERT INTO workspace_profiles (
        workspace_id, roles_json, about_work, working_rules, explain_more_json, updated_at
      ) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(workspace_id) DO UPDATE SET
@@ -398,13 +396,20 @@ export const upsertWorkspaceProfile = async ({
        working_rules = excluded.working_rules,
        explain_more_json = excluded.explain_more_json,
        updated_at = excluded.updated_at`,
-    [
-      workspaceId,
-      profile.roles.length === 0 ? null : JSON.stringify(profile.roles),
-      profile.aboutWork,
-      profile.workingRules,
-      profile.explainMore.length === 0 ? null : JSON.stringify(profile.explainMore),
-      Date.now(),
-    ],
-  );
+  params: [
+    workspaceId,
+    profile.roles.length === 0 ? null : JSON.stringify(profile.roles),
+    profile.aboutWork,
+    profile.workingRules,
+    profile.explainMore.length === 0 ? null : JSON.stringify(profile.explainMore),
+    Date.now(),
+  ],
+});
+
+export const upsertWorkspaceProfile = async ({
+  db,
+  ...write
+}: UpsertWorkspaceProfileParams): Promise<void> => {
+  const statement = workspaceProfileStatement(write);
+  await db.execute(statement.sql, statement.params);
 };

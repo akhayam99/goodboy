@@ -318,7 +318,7 @@ describe('a helper on a model the account cannot use', () => {
     expect(outcome.reason).not.toContain('not on your');
   });
 
-  it('notes a refused model hidden in Settings as hidden, not as missing from the account', async () => {
+  it('notes a refused model hidden in Models as hidden, not as missing from the account', async () => {
     const pick = await codexPick();
     useAppStore.setState({
       settings: { [SETTING_HIDDEN_MODELS]: JSON.stringify({ codex: [pick.model] }) },
@@ -626,7 +626,7 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
 
     expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
     if (outcome.kind === 'blocked') {
-      expect(outcome.message).toContain('Cursor: every model is hidden in Settings.');
+      expect(outcome.message).toContain('Cursor: every model is hidden in Models.');
     }
   });
 
@@ -927,7 +927,7 @@ describe('a model the user named for a reviewer', () => {
     );
   });
 
-  it('refuses when the named model is hidden in Settings', async () => {
+  it('refuses when the named model is hidden in Models', async () => {
     useAppStore.setState({
       settings: { [SETTING_HIDDEN_MODELS]: JSON.stringify({ anthropic: ['fable-5.2'] }) },
     });
@@ -1048,14 +1048,14 @@ describe('a model the user named while its provider is a backup', () => {
     expect(outcome.provider).toBe('codex');
   });
 
-  it('says the provider is turned off in Settings when the named model really cannot run', async () => {
+  it('says the provider is turned off in Models when the named model really cannot run', async () => {
     useAppStore.setState({ workspaceOverrides: policyOf({ claude: 'off' }) });
 
     const outcome = await resolveWith({ request: named({ model: 'anthropic/opus-5.6' }) });
     const message = outcome.kind === 'blocked' ? outcome.message : '';
 
     expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
-    expect(message).toContain('turned off in Settings');
+    expect(message).toContain('turned off in Models');
     expect(message).not.toContain('backup');
   });
 });

@@ -47,7 +47,7 @@ it('u34-u27-foot-board keeps Settings and the profile row at the foot of the sid
 
   const rail = await screen.findByRole('navigation', { name: 'Places' });
   within(rail).getByRole('button', { name: 'Settings' });
-  within(rail).getByRole('button', { name: 'Set name' });
+  within(rail).getByRole('button', { name: 'About you' });
   expect(rail.textContent).not.toContain('Setup');
 });
 

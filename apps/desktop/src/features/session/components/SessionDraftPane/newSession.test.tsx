@@ -921,6 +921,9 @@ describe('New session guidance', () => {
     within(footerOf()).getByRole('button', { name: /^Hint: none/ });
   });
 
+  const noLoad = async (): Promise<void> => undefined;
+  const savedSettingsOpen = { loadWorkspaceOverrides: noLoad, loadWorkspaceProfile: noLoad };
+
   const withWorkspaceGuidance = (): void => {
     useAppStore.setState({
       workspaceOverrides: {
@@ -1094,7 +1097,7 @@ describe('New session guidance', () => {
   it('makes the hint of this session the default in one click, then follows it', async () => {
     withWorkspaceGuidance();
     const patchWorkspaceOverrides = vi.fn<AppStore['patchWorkspaceOverrides']>(async () => {});
-    useAppStore.setState({ patchWorkspaceOverrides });
+    useAppStore.setState({ ...savedSettingsOpen, patchWorkspaceOverrides });
     await openPage();
     await editGuidance(RUN_GUIDANCE);
     fireEvent.click(guidanceChip());
@@ -1116,7 +1119,7 @@ describe('New session guidance', () => {
     const patchWorkspaceOverrides = vi.fn<AppStore['patchWorkspaceOverrides']>(async () => {
       throw new Error('The settings file is locked');
     });
-    useAppStore.setState({ patchWorkspaceOverrides });
+    useAppStore.setState({ ...savedSettingsOpen, patchWorkspaceOverrides });
     await openPage();
     await editGuidance(RUN_GUIDANCE);
     fireEvent.click(guidanceChip());

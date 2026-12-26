@@ -72,7 +72,7 @@ Live branches come first. Merged and closed ones fold into one **finished** line
 
 Click a branch to open its pages: pull request, comments, changes, commits and checks. A branch that is behind shows its **Rebase** line.
 
-The branch menu opens from the dots on the row, a right click or ⇧F10, and holds Rebase, Close branch and the rest.
+The branch menu opens from the dots on the row, a right click or ⇧F10, and holds the same rows everywhere, with Close branch at the end.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-dark.webp">
@@ -213,23 +213,23 @@ Keep Goodboy's own folder out of your commits with one click. The card shows up 
 
 ### Branch names
 
-Choose how new session branches are named, under **Naming** on **Workspace › Rules › Branches**: a **Branch prefix**, with or without the task id, or a **Custom** template. Each choice shows the name it would give your last session, and existing branches keep their names.
+Choose how new session branches are named, under **Name of a new branch** on **Workspace › Rules › Branches**. Type a prefix, then pick a name with the task id, without it, or your own pattern. The row shows the name it would give your last session, and existing branches keep their names.
 
 ### Initiative
 
-Choose how much a new run in this workspace does on its own, from 1 to 5. **New runs** on **Workspace › Rules › Initiative** sets it for workflows and for the Lead alike. It is one saved level, and a failed save keeps the old one and says so.
+Choose how much a new run in this workspace does on its own, from 1 to 5, under **Runs with a Lead** on **Workspace › Rules › Initiative**. The line under it says what the level you picked does. It is one saved level, and a failed save keeps the old one and says so.
 
 Each Lead can change its own level from its page. No level merges, releases or deploys.
 
 #### Default for new sessions
 
-**Default for new sessions** on **Workspace › Rules › Permissions** picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with the mode shown in the form that makes it, Full access unless you change it. The stricter of this mode and the initiative wins, for the Lead and every agent it starts.
+**Default for new sessions**, on the same page, picks the mode a new session in this workspace starts with: Read only, Ask first, Edits allowed or Full access. A new workspace starts with the mode shown in the form that makes it, Full access unless you change it. A session already open keeps its own mode. For a Lead and the agents it starts, the stricter of this mode and the initiative wins.
 
 With Read only here, a run changes nothing at any level, and Start says so in one line. A provider that can't hold Read only does not start, and the run says why. On Claude, a command your own Claude settings allow still runs. That also holds for a session already open that has a Lead. Raising the level there changes nothing until you loosen this mode.
 
-#### Spend per provider
+#### Spend
 
-**Each provider, per month** on **Workspace › Rules › Spend** sets a monthly limit for each provider. Clear the field to remove it. The limit is the one **Impact › Spend** and the Overview show. It is one value for every workspace on this Mac. A provider shows here once it has spend.
+**Limit for each run** pauses a new run at that amount, and you can raise it. An empty field means no limit. The monthly limit of an agent account is one value for every workspace. Set it on the page of that account, a line here opens **Accounts**, or in **Impact › Spend**.
 
 ### Monitoring
 
@@ -249,7 +249,7 @@ Monitoring keeps your search text, the folds you opened and the scroll position 
 
 Stop starts a five second wait. The row says "Stopping node in 5 s" with **Cancel** and, when there is room, **Stop now**. Agent runs stop at once. **Force stop** opens a strip on the row that says it ends the process at once, without letting it save or clean up.
 
-A group's **⋯** menu holds **Stop all N processes**, **Reveal worktree folder** and **Open session**. A right click on a row opens its menu: Open in browser, Show command line, Reveal, Open session, Pin or Edit description, Hide or Unpin, Copy URL and Stop.
+A group's **⋯** menu holds **Stop all N processes**, **Reveal worktree folder** and **Open session**. A right click on a row opens its menu: Open in browser, Open session, Pin or Edit description, Hide or Unpin, Copy URL and Stop.
 
 A refused stop leaves the row and reports why. After a stop the pane says "Stopped node." for a few seconds.
 
@@ -261,7 +261,7 @@ With nothing running the page says **Nothing is running**. It works on macOS and
 
 ### Copy settings from another workspace
 
-Set up a new workspace by copying another one. **Copy from…** in a This Mac settings page menu takes that page's values from another workspace. **Copy all pages…** in the header of the Rules tab takes them all. **Restore all pages** puts the defaults back. You see what changes before anything is saved, and folders and accounts are never copied.
+Set up a new workspace by copying another one. **Copy settings from a workspace**, in the menu of the Workspace page, takes them all. **Put every rule back to default** undoes your changes to the rules. Your instructions are text you wrote, so they stay unless you tick them. You see what changes before anything is saved, with the permissions always open. All of it is saved, or none of it. **Undo** stays in the notice after the box closes, and says so if those settings changed again. Folders and accounts are never copied.
 
 #### Opening another workspace
 
@@ -275,13 +275,16 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 - **Projects** holds the name, the folders of the workspace and the way to disconnect it.
 - **Workflows** holds the Lead, the saved steps and the workflows of the workspace.
 - **Rules** holds what agents know, may do and follow, in a list on the left.
-- **Models** holds the providers, the weights and the Lead and chats model.
+- **Models** says who works with what, the order of the providers and the weight of each model.
 
-Each section of **Rules** opens with the question it answers. It shows the bands of Settings, moved and not rewritten.
+**Rules** has six sections, and each opens with what it is for.
 
-- **About you** and **Guidance** are what agents know. About you also holds **How agents answer you**. Guidance points at the starred projects and sets nothing.
-- **Initiative**, **Permissions**, **Spend** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when checks pass**.
-- **Branches** and **Replies and commits** are what their work follows.
+- **About you** is what agents know about you, and how long and in which language they answer.
+- **Instructions** is one text: what every agent here should always do. If another window changes it while you write, nothing is replaced: press **Keep mine** or **Use the other text**.
+- **Initiative** holds how much agents ask, pull requests, merging and the limit of a run.
+- **Permissions** holds your rules, the repositories you trust, recent decisions and secrets found in saved scripts.
+- **Branches** holds the names, what is left after a merge, and how a fix lands.
+- **Review replies** holds the tone, the signature and the wording.
 
 Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings has no workspace pages. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows, or Saved steps, opens the **Workflows** tab.
 
@@ -311,15 +314,15 @@ This part is for contributors and agents who change the feature.
 - Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Overview for an unknown tab. A tab change calls `amendStudio`. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `WorkspacePage/OverviewTab/*.test.ts`, `workspace-page/place.test.tsx`, `workspace-overview/place.test.tsx` (the parity test against `useWorkspaceSpend` and the empty scene), `column-doors.rows.tsx`.
 - Overview tab: `OverviewTab` (`app/components/WorkspacePage/OverviewTab/`) holds no state. `OverviewCards` calls one read hook for each card, such as `useOverviewWork` and `useOverviewSpend`. Each hook hands plain props to a card file.
 - Overview spend: the figures come from `spendFigures` (`features/budget/spendFigures.ts`) over `useWorkspaceSpend`, the function the Impact provider page reads. Providers and spend and This month never compute a second total (`monthSpendOf`). A provider role is the `policyRowStatus` text of its `policyRows` row (the place among On providers comes from the `rows` it is given), the same one the Models tab shows. This month reads `useImpactMetrics` with `isCountsOnly`: the same two count queries as Impact, with no sweep.
-- Rules rows: `WorkspaceDefaultModeBand` saves `setWorkspacePermissionDefault` for the `permissionMode` field (row `default-permission-mode`). `ProviderLimitsBand` reads `useWorkspaceSpend` and shows the limit `spendFigures` gives, and saves with `saveProviderCap` and `removeProviderCap` (row `provider-limits`). `apps/desktop/src/app/components/WorkspacePage/RulesTab/rulesRows.test.tsx` covers both, `apps/desktop/src/features/settings/settingRows.test.tsx` and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walk their addresses.
+- Rules rows: `WorkspaceDefaultModeRow` saves `setWorkspacePermissionDefault` for the `permissionMode` field (row `default-permission-mode`). The monthly limit of a provider is edited in Impact only. `apps/desktop/src/app/components/WorkspacePage/RulesTab/rulesRows.test.tsx` covers it, `apps/desktop/src/features/settings/settingRows.test.tsx` and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walk their addresses.
 - One level: m266 (`packages/db/src/migrations/m266-one-level.ts`) removes `autonomy` from `workspaces.workflow_rules` and keeps the Lead's `auto.level`. `changeStopsLevel` is one `changeAutoLevel` write, `useStopsLevel` reads `auto.level`, and `packages/db/src/migrations/m266-one-level.test.ts` and `apps/desktop/src/store/slices/settings/changeStopsLevel.sqlite.test.ts` prove them.
 - Overview rows: `OverviewRow` wraps `InteractiveRow`, so a row is one button. `useOverviewLinks` holds each row link. `openProject` pushes a Workspace address whose section is `projectSectionOf` (`apps/desktop/src/features/workspace/projectSection.ts`).
 - Project focus: `ProjectsTab` passes the project of the section to `ProjectLinkList` as `focusedProjectId`. That row opens, scrolls into view and takes focus. An unknown id focuses nothing. `entryStudioOf` (`apps/desktop/src/store/slices/navigation/history.ts`) makes the section its own history entry, so Back returns to Overview.
 - Overview rows have no right-click menu: `PROJECT_KIND` needs a session id.
 - Overview row tests: `apps/desktop/src/app/components/WorkspacePage/projectRowFromOverview.test.tsx` and `apps/desktop/src/app/components/WorkspacePage/OverviewTab/overviewCardsInvite.test.tsx`, which fails on an inviting text outside a button or link.
 - Overview links: pull requests come from `sessionPullRequestOf`, which carries no reviewer. `RULES_LINK_TARGET` (`rulesLinkTarget.ts`) is the one place that says where **Open rules** goes. The head line is `workspaceDetailsLineOf`.
-- Projects tab: `ProjectsTab` renders `WorkspaceProjectsSection`, with `WorkspaceDetailsForm` above it on the `details` section, and `WorkspaceDisconnectBand`. The `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`. `WorkspaceActions` opens the all-pages copy and restore, on the Rules tab only. `WorkspaceTabs` puts `openFindingsCountOf` and `missingFoldersCountOf` (`workspaceTabBadges.ts`) on the Rules and Projects tabs. Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
-- Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_GROUPS` (`rulesSection.ts`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each workspace row its tab and, on Rules, its section. `workspaceAddressOf` (`features/workspace/`) is the one mapper from an old section id to a tab and section, and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walks every id and row. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
+- Projects tab: `ProjectsTab` renders `WorkspaceProjectsSection`, with `WorkspaceDetailsForm` above it on the `details` section, and `WorkspaceDisconnectBand`. The `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`. `WorkspaceActions` is the menu of the page (kind `workspacePage`): copy settings, and put every rule back. `WorkspaceTabs` puts `openFindingsCountOf` and `missingFoldersCountOf` (`workspaceTabBadges.ts`) on the Rules and Projects tabs. Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
+- Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_SECTIONS` (`rulesSection.ts`, with the old ids in `FORMER_RULES_SECTIONS`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each workspace row its tab and, on Rules, its section. `workspaceAddressOf` (`features/workspace/`) is the one mapper from an old section id to a tab and section, and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walks every id and row. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
 
 - Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 

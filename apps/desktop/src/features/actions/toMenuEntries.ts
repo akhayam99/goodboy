@@ -1,11 +1,9 @@
-import { Copy, SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import { formatError, type MenuEntry, type MenuItemEntry } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../shared/keyboard/registry';
-import { NAMES } from '../../shared/utils/names';
 import { ANOTHER_ACTION_RUNNING } from './anotherActionRunning';
 import { busyWordOf } from './busyWordOf';
 import type { PendingRun } from './hooks/usePendingRun';
-import type { ActionEnv, ActionPreviewParams, ActionSubmenu, ResolvedAction } from './types';
+import type { ActionEnv, ActionGroup, ActionPreviewParams, ResolvedAction } from './types';
 
 type Params = {
   readonly actions: ReadonlyArray<ResolvedAction>;
@@ -23,24 +21,11 @@ type ItemParams = Params & {
   readonly action: ResolvedAction;
 };
 
-const SUBMENUS = {
-  open: { label: NAMES.open, icon: SquareArrowOutUpRight },
-  copy: { label: NAMES.copy, icon: Copy },
-} as const satisfies Record<ActionSubmenu, Pick<MenuItemEntry, 'label' | 'icon'>>;
-
-const SUBMENU_VERB = /^(?:Open|Copy)(?: in| the)? /;
-
 type ActionParams = {
   readonly action: ResolvedAction;
 };
 
-const childLabelOf = ({ action }: ActionParams): string => {
-  if (action.menuLabel !== undefined) {
-    return action.menuLabel;
-  }
-  const rest = action.label.replace(SUBMENU_VERB, '');
-  return `${rest.charAt(0).toUpperCase()}${rest.slice(1)}`;
-};
+const END_GROUPS: ReadonlySet<ActionGroup> = new Set<ActionGroup>(['stop', 'danger']);
 
 const isInMenus = ({ action }: ActionParams): boolean => action.placement !== 'palette';
 
@@ -146,41 +131,10 @@ export const toMenuEntries = ({
   const shared = { actions: pool, env, run, onPreview, busy };
   return actions.flatMap((action, index): ReadonlyArray<MenuEntry> => {
     const previous = actions[index - 1];
-    const submenu = action.submenu;
-    if (submenu !== undefined && previous?.submenu === submenu) {
-      return [];
-    }
     const separator: ReadonlyArray<MenuEntry> =
-      previous !== undefined && previous.group !== 'danger' && action.group === 'danger'
+      previous !== undefined && !END_GROUPS.has(previous.group) && END_GROUPS.has(action.group)
         ? [{ kind: 'separator', key: `separator-${action.id}` }]
         : [];
-    if (submenu === undefined) {
-      return [...separator, itemOf({ ...shared, action })];
-    }
-    const members: Array<ResolvedAction> = [];
-    for (const candidate of actions.slice(index)) {
-      if (candidate.submenu !== submenu) {
-        break;
-      }
-      members.push(candidate);
-    }
-    const [only] = members;
-    if (members.length === 1 && only !== undefined) {
-      return [...separator, itemOf({ ...shared, action: only })];
-    }
-    const { label, icon } = SUBMENUS[submenu];
-    return [
-      ...separator,
-      {
-        kind: 'item',
-        key: `submenu-${submenu}`,
-        label,
-        icon,
-        children: members.map((member) =>
-          itemOf({ ...shared, action: { ...member, label: childLabelOf({ action: member }) } }),
-        ),
-        onSelect: () => undefined,
-      },
-    ];
+    return [...separator, itemOf({ ...shared, action })];
   });
 };

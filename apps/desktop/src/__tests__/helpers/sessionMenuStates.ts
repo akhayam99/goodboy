@@ -29,9 +29,8 @@ export const SESSION_STATES: ReadonlyArray<
       'session.startRun',
       'session.linkIssue',
       'session.spend',
-      'session.copyTitle',
       'session.archive',
-      'session.delete',
+      'session.delete (Archive it first)',
     ],
   ],
   [
@@ -58,12 +57,11 @@ export const SESSION_STATES: ReadonlyArray<
       'session.linkIssue',
       'session.spend',
       'session.copySetupFiles',
-      'session.copyTitle',
-      'session.copyBranch',
       'session.copyWorktreePath',
+      'session.copyBranch',
       'session.stopAll',
       'session.archive',
-      'session.delete',
+      'session.delete (Archive it first)',
     ],
   ],
   [
@@ -91,12 +89,11 @@ export const SESSION_STATES: ReadonlyArray<
       'session.linkIssue',
       'session.spend',
       'session.copySetupFiles',
-      'session.copyTitle',
+      'session.copyWorktreePath',
       'session.copyBranch',
       'session.copyPr',
-      'session.copyWorktreePath',
       'session.archive',
-      'session.delete',
+      'session.delete (Archive it first)',
     ],
   ],
   [
@@ -108,12 +105,11 @@ export const SESSION_STATES: ReadonlyArray<
       branch: 'hl/payout-export',
     },
     [
+      'session.restore',
       'session.open',
       'session.openLog',
-      'session.restore',
-      'session.copyTitle',
-      'session.copyBranch',
       'session.copyWorktreePath',
+      'session.copyBranch',
       'session.delete',
     ],
   ],
@@ -121,8 +117,8 @@ export const SESSION_STATES: ReadonlyArray<
 ];
 
 export const SESSION_MENU_ROWS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
-  ['draft', ['Rename', 'Pin session', 'Archive', 'Delete']],
-  ['running', ['Rename', 'Pin session', 'Stop all running agents (1)', 'Archive', 'Delete']],
-  ['needs you, with a pull request', ['Rename', 'Pin session', 'Archive', 'Delete']],
+  ['draft', ['Rename', 'Pin', 'Archive']],
+  ['running', ['Rename', 'Pin', 'Stop 1 agent', 'Archive']],
+  ['needs you, with a pull request', ['Rename', 'Pin', 'Archive']],
   ['archived', ['Restore', 'Delete']],
 ];

@@ -85,9 +85,7 @@ const spanRow = ({ id, span }: SpanParams): Row =>
 
 export const CALENDAR_KEY_ROWS: ReadonlyArray<Row> = [
   stepRow({ id: 'calendar.next', dayOffset: WEEK_DAYS }),
-  stepRow({ id: 'calendar.nextKey', dayOffset: WEEK_DAYS }),
   stepRow({ id: 'calendar.previous', dayOffset: -WEEK_DAYS }),
-  stepRow({ id: 'calendar.previousKey', dayOffset: -WEEK_DAYS }),
   calendarRow({
     id: 'calendar.today',
     open: async () => {

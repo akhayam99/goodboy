@@ -94,7 +94,7 @@ escape), the orchestrator model menu (`orchestratorModelPool`), routing availabi
 task fallback, and the Ask and Chat defaults. An explicit choice bypasses it:
 a step or agent lock, and a hand pick for one agent.
 A hand pick also runs on a provider that is Off
-([providers.md](providers.md#defaults-and-weights), Provider order).
+([providers.md](providers.md#defaults-and-weights), Order).
 When no allowed model is left for a role, `resolveRoleRouting` sets
 `noAllowedModel` and the spawn refuses inline instead of running a hidden model. The
 current value always shows in the picker, marked `Hidden in the picker`. The settings

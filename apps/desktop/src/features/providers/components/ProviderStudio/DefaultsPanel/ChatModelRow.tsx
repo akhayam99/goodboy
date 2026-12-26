@@ -1,3 +1,4 @@
+import { isModelHidden } from '@goodboy/core/providers';
 import { CHAT_PROVIDER_IDS, type ProviderId, type WorkspaceId } from '@goodboy/types';
 import { RoutingPicker } from '../../../../../shared/components/RoutingPicker';
 import { savedRouteEffort } from '../../../../../shared/components/RoutingPicker/savedRouteEffort';
@@ -5,6 +6,7 @@ import { useChatDefaultModel } from '../../../../../shared/hooks/useChatDefaultM
 import { chatModelId, chatModelKey, shownChatEffort } from '../../../../conversation/chatRouting';
 import { defaultChatRouting } from '../../../../workspace-chat/defaultChatRouting';
 import { useHiddenModels } from '../../../hooks/useHiddenModels';
+import { OffModelHelp } from './OffModelHelp';
 import { SettingRow } from '../../../../settings/settingRow';
 import { useAppStore } from '../../../../../store';
 import { useProvidersAtLimit } from '../../../../../store/hooks/useProvidersAtLimit';
@@ -22,6 +24,8 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
     (state) => selectWorkspaceResolvedSettings({ state, workspaceId }).defaultProviderOverride,
   );
   const hidden = useHiddenModels();
+  const isOff =
+    saved !== null && isModelHidden({ provider: saved.provider, hidden, key: saved.model });
   const atLimit = useProvidersAtLimit();
   const automatic = defaultChatRouting({
     connected: connectedProviderIds,
@@ -37,7 +41,11 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
   );
 
   return (
-    <SettingRow label="New chats" rowKey="new-chats" help="The model a new chat starts with.">
+    <SettingRow
+      label="New chats"
+      rowKey="new-chats"
+      help={isOff ? <OffModelHelp onReset={clear} /> : undefined}
+    >
       <RoutingPicker
         availability="setup"
         ariaLabel="New chats routing"

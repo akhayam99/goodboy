@@ -18,8 +18,8 @@ export const stopAllWithResume = async ({
 }: Params): Promise<void> => {
   const result = await stopAllRunningAgents({ getState, sessionId });
   const message = stopAllMessageOf({ result });
-  const agentIds = result.stoppedAgentIds;
-  if (offerResume({ getState, sessionId, agentIds, message, showToast }) === null) {
+  const agents = result.stoppedAgentIds.map((agentId) => ({ sessionId, agentId }));
+  if (offerResume({ getState, agents, message, showToast }) === null) {
     showToast({ kind: 'info', message });
   }
 };

@@ -10,6 +10,8 @@ import { seedWorkflowLibrary } from '@goodboy/core/workflows';
 import { insertWorkspace } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { invokeWorkflowList } from '../../../features/workflows/workflows';
+import { carryAnswers } from './carryAnswers';
+import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
 import { workspaceSlug } from './slug';
 import type { GetFn, SetFn } from './types';
 
@@ -47,6 +49,7 @@ export const createWorkspace = (set: SetFn, get: GetFn) => {
     if (trimmed === '') {
       throw new Error('workspace name is required');
     }
+    const lastUsed = lastUsedWorkspaceOf({ workspaces: get().workspaces });
     const now = new Date().toISOString() as IsoDateTime;
     const workspaceId = crypto.randomUUID() as WorkspaceId;
     const workspace: Workspace = {
@@ -61,6 +64,7 @@ export const createWorkspace = (set: SetFn, get: GetFn) => {
     };
     await insertWorkspace({ db: tauriDatabase, workspace });
     set((state) => ({ workspaces: [workspace, ...state.workspaces] }));
+    await carryAnswers({ get, from: lastUsed, to: workspace.id });
 
     await seedWorkflowLibrary({ db: tauriDatabase }, workspace.id).catch(() => undefined);
     const templates = await invokeWorkflowList(workspace.id).catch(() => []);

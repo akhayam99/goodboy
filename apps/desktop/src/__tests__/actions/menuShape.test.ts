@@ -29,7 +29,6 @@ import { PORT_KIND } from '../../features/actions/kinds/port';
 import { WORKTREE_KIND } from '../../features/actions/kinds/worktree';
 import type {
   ActionEnv,
-  ActionListOf,
   ActionViewing,
   ObjectTarget,
   ResolvedAction,
@@ -37,9 +36,6 @@ import type {
 import { MAX_OVERFLOW_ROWS } from '../../features/actions/overflowCutOf';
 import { agentHeaderOmitOf } from '../../features/session/components/AgentDetailPane/agentHeaderOmitOf';
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
-import { mountRowMenuOf } from '../../features/session/mountRowMenuOf';
-import { HISTORY_ROW_MENU_IDS } from '../../features/history/components/CommitsHistory/historyRowMenuIds';
-import { WORKTREE_ROW_MENU_IDS } from '../../features/storage/components/StoragePage/worktreeRowMenuIds';
 import { AGENT, SESSION, seedActionState, type ActionSeed } from '../helpers/actionFixtures';
 import { AGENT_STATES } from '../helpers/agentMenuStates';
 import { ARTIFACT_STATES } from '../helpers/artifactMenuStates';
@@ -76,15 +72,12 @@ type LabelParams = {
 type DrawnParams = {
   readonly actions: ReadonlyArray<ResolvedAction>;
   readonly omit?: ReadonlyArray<string>;
-  readonly only?: ReadonlyArray<string> | null;
-  readonly onlyOf?: ActionListOf;
 };
 
 type TargetParams = {
   readonly target: ObjectTarget;
   readonly viewing?: ActionViewing | null;
   readonly omit?: ReadonlyArray<string>;
-  readonly only?: ReadonlyArray<string> | null;
 };
 
 type RecordParams = {
@@ -94,21 +87,17 @@ type RecordParams = {
 };
 
 const REPAIR_VERB = /^(?:Refresh|Resync|Reload)\b/;
-const OPEN_VERB = /^(?:Open|Go to|Show)\b/;
-const COPY_VERB = /^Copy\b/;
+const COPY_VERB = /^(?:Copy|Save)\b/;
 const END_VERB = /^(?:Stop(?! keeping)|Archive|Delete|Remove|Discard|Close|Drop|Unmount)\b/;
 
 const rankOf = ({ label }: LabelParams): number => {
-  if (OPEN_VERB.test(label)) {
-    return 0;
-  }
   if (END_VERB.test(label)) {
-    return 3;
-  }
-  if (COPY_VERB.test(label)) {
     return 2;
   }
-  return 1;
+  if (COPY_VERB.test(label)) {
+    return 1;
+  }
+  return 0;
 };
 
 const shapeOf = ({ entries }: ShapeParams): Shape => {
@@ -156,14 +145,9 @@ const env: ActionEnv = {
 
 const seed = (value: ActionSeed): void => seedActionState({ useAppStore, seed: value });
 
-const entriesDrawn = ({
-  actions,
-  omit = [],
-  only = null,
-  onlyOf,
-}: DrawnParams): ReadonlyArray<MenuEntry> =>
+const entriesDrawn = ({ actions, omit = [] }: DrawnParams): ReadonlyArray<MenuEntry> =>
   toMenuEntries({
-    actions: visibleActionsOf({ actions, omit, only, relabel: null, onlyOf }),
+    actions: visibleActionsOf({ actions, omit, relabel: null }),
     env,
     run: async () => undefined,
   });
@@ -172,12 +156,10 @@ const entriesOfTarget = ({
   target,
   viewing = null,
   omit,
-  only,
 }: TargetParams): ReadonlyArray<MenuEntry> =>
   entriesDrawn({
     actions: bindTarget({ state: useAppStore.getState(), target })?.resolve({ viewing }) ?? [],
     omit,
-    only,
   });
 
 const record = ({ surface, state, entries }: RecordParams): void => {
@@ -232,7 +214,7 @@ describe('the shape of a menu', () => {
     expect(
       shapeOf({ entries: Array.from({ length: 7 }, (_, index) => item(`Rename ${index}`)) })
         .overBudget,
-    ).toBe(2);
+    ).toBe(1);
   });
 
   describe('session menu', () => {
@@ -281,7 +263,7 @@ describe('the shape of a menu', () => {
       record({
         surface: 'mount',
         state,
-        entries: entriesDrawn({ actions, onlyOf: mountRowMenuOf }),
+        entries: entriesDrawn({ actions }),
       });
     });
 
@@ -290,7 +272,7 @@ describe('the shape of a menu', () => {
       record({
         surface: 'commit',
         state,
-        entries: entriesDrawn({ actions, only: HISTORY_ROW_MENU_IDS }),
+        entries: entriesDrawn({ actions }),
       });
     });
 
@@ -299,7 +281,7 @@ describe('the shape of a menu', () => {
       record({
         surface: 'worktree',
         state,
-        entries: entriesDrawn({ actions, only: WORKTREE_ROW_MENU_IDS }),
+        entries: entriesDrawn({ actions }),
       });
     });
 
@@ -332,8 +314,8 @@ describe('the shape of a menu', () => {
       grown,
       [
         'A menu row is a verb no visible control on the screen already offers, never a repair',
-        'verb a key already runs. Open first, then the verbs of the object, then Copy, then',
-        'stop, archive and delete. At most five rows, dividers only from five rows up, an icon',
+        'verb a key already runs. The next step first, then the verbs of the object, then Copy,',
+        'then stop, archive and delete under one line. At most six rows, an icon',
         'on every row or on none (packages/ui/design/controls.md, Menus).',
         grown.join('\n'),
       ].join('\n'),

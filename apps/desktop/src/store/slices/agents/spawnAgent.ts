@@ -30,6 +30,7 @@ import {
   type AgentKind,
 } from '../../../features/session/agent-kind';
 import { buildPlanKickoffSection, composeKickoff, composePlanSection } from '../turn/kickoff';
+import { workspaceInstructionsOf } from '../../../shared/utils/workspaceInstructionsOf';
 import { runGuidanceSection } from '../workflows/standingGuidance';
 import { writeRunGuidance } from '../../runtime/runGuidance/writeRunGuidance';
 import { writeRunLimit } from '../../runtime/runLimit/writeRunLimit';
@@ -90,7 +91,7 @@ type SpawnArgs = {
 
 const NO_ALLOWED_MODEL_TITLE = 'No model is allowed for this agent';
 const NO_ALLOWED_MODEL_MESSAGE =
-  'Every model this agent could use is hidden. Show a model in Settings, or pick one for this agent by hand.';
+  'Every model this agent could use is off. Turn one on in Models, or pick one for this agent by hand.';
 
 type Params = {
   readonly set: SetFn;
@@ -140,7 +141,12 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
       stepPromptPrefix = step.promptPrefix;
     }
   }
-  const guidance = args.guidance?.trim() ?? '';
+  const isLeadStart = args.kindOverride === 'auto';
+  const given =
+    isLeadStart && args.guidance === undefined
+      ? workspaceInstructionsOf({ state: get(), workspaceId: session.workspaceId })
+      : args.guidance;
+  const guidance = given?.trim() ?? '';
   const { inserted, resolvedKind, resolvedProvider, resolvedModel, resolvedEffort } =
     await spawnQueue.run({
       key: sessionId,
@@ -179,7 +185,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
         }
         const sourceThreadId = args.sourceThreadIds?.[0] ?? args.sourceThreadId;
         const newAgentId = brandId<AgentId>({ value: crypto.randomUUID() });
-        if (guidance !== '') {
+        if (guidance !== '' || (isLeadStart && args.guidance !== undefined)) {
           await writeRunGuidance({
             db: tauriDatabase,
             workspaceId: session.workspaceId,

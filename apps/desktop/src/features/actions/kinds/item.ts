@@ -1,4 +1,4 @@
-import { Copy, SquareArrowOutUpRight } from '@goodboy/ui/icons';
+import { SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import type { ItemActionTarget, ObjectKindDefinition } from '../types';
 
 export type ItemFacts = {
@@ -16,16 +16,9 @@ export const ITEM_KIND: ObjectKindDefinition<ItemActionTarget, ItemFacts> = {
       label: ({ facts }) => facts.openLabel,
       icon: SquareArrowOutUpRight,
       group: 'open',
+      placement: 'palette',
       when: ({ facts }) => facts.onOpen !== null,
       run: ({ facts }) => facts.onOpen?.(),
-    },
-    {
-      id: 'item.copyName',
-      label: 'Copy name',
-      icon: Copy,
-      group: 'copy',
-      when: ({ facts }) => facts.name !== '',
-      run: ({ facts, env }) => env.copyText({ text: facts.name }),
     },
   ],
 };

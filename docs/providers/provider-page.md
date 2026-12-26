@@ -58,21 +58,16 @@ names is replaced by an allowed model (the decision says `hidden`).
 The group's rule line reads _Hidden models are not used by agents or the
 orchestrator, except where a task setting names one._
 
-When a **Check again** found models the CLI lists and the catalog lacks, one quiet
-line at the end of the group counts them (_3 models this CLI lists aren't in the
-Goodboy catalog yet_). It has nothing to click. On Cursor and for opencode's free
-models those ids are already rows, labeled Listed, and the line stays until a
-curated row replaces them
+The page counts the models that are on ("4 of 15 models are on", `ModelsLine`) and opens
+Workspace, Models, where they go on and off. When a **Check again** found models the CLI
+lists and the catalog lacks, the same line says how many. On Cursor and for opencode's
+free models those ids are already rows, labeled Listed
 ([models-and-effort.md](models-and-effort.md#listed-models)).
 
-- The header shows `Showing 6 of 11` and **Show all**, and counts this
-  workspace's pins on the provider (`ProviderPage/ModelsGroup/PinnedCount`)
-- Each family has a switch, then one chip per version. Older versions start
-  hidden, and the last visible model of a provider stays visible. When a newer
-  version of a family ships, the version it replaces hides itself once; a version
-  you showed by hand stays shown
+- When a newer version of a family ships, the version it replaces hides itself once; a
+  version you showed by hand stays shown
 - A pinned value always shows in the picker, marked **Hidden in the picker**
-- The settings icon next to **Provider** in the picker opens this group
+- The settings icon next to **Provider** in the picker opens the same list
 
 ## MCP servers (Cursor and Codex)
 
@@ -163,7 +158,7 @@ and each change uses the standing log.
 ## Under the hood
 
 - `apps/desktop/src/features/providers/components/ProviderStudio/`: the rail,
-  **Models** and `ProviderPage/` (`UsageGroup`, `ModelsGroup`, `AccountGroup` with
+  **Models** and `ProviderPage/` (`UsageGroup`, `ModelsLine`, `AccountGroup` with
   `ApiKeyForm`)
 - `apps/desktop/src/features/providers/ProviderDetailBody/`: the page body (head,
   facts, group order, `PermissionsFold` over `permissionRows`), shared by Settings

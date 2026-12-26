@@ -21,6 +21,7 @@ import {
   type ProviderLimits,
   type Session,
 } from '@goodboy/types';
+import { anAgent } from '@goodboy/types/testing';
 import type { ProviderDisplayInfo } from '../../../../features/providers/providers';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -194,6 +195,35 @@ describe('NowChip', () => {
     expect(within(panel).queryByRole('button', { name: 'Next that needs you' })).toBeNull();
     within(panel).getByRole('list', { name: 'Running' });
     within(panel).getByRole('list', { name: 'Scripts' });
+  });
+
+  it('stops every agent of the listed sessions with one button, and has none with no agent', async () => {
+    const OTHER = sessionOf({ goal: 'Cache FX rates per request', state: runningState() });
+    seed([RUNNING, OTHER]);
+    stubStoryInvoke({ turn_cancel: null });
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [RUNNING.id]: [
+          anAgent({ sessionId: RUNNING.id, status: 'running' }),
+          anAgent({ sessionId: RUNNING.id, status: 'running' }),
+        ],
+        [OTHER.id]: [anAgent({ sessionId: OTHER.id, status: 'running' })],
+      },
+    });
+    const cancelTurnConfirmed = vi.fn(async () => ({ outcome: 'exited' as const, exitedAt: null }));
+    useAppStore.setState({ cancelTurnConfirmed });
+    render(<NowChip onOpenScript={vi.fn()} />);
+
+    const panel = await open();
+    await act(async () => {
+      fireEvent.click(within(panel).getByRole('button', { name: 'Stop 3 agents' }));
+    });
+    expect(cancelTurnConfirmed).toHaveBeenCalledTimes(3);
+
+    act(() => {
+      useAppStore.setState({ sessionPhaseRuns: {} });
+    });
+    expect(within(panel).queryByRole('button', { name: /^Stop \d/ })).toBeNull();
   });
 
   it('opens a session from its row and closes', async () => {

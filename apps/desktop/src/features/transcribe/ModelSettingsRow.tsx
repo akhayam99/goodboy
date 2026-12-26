@@ -8,6 +8,9 @@ export const ModelSettingsRow = () => {
   if (!isTauriRuntime()) {
     return null;
   }
+  if (status?.state === 'ready' || (status === null && error === null)) {
+    return null;
+  }
   const row = modelSettingsRowOf({ status, hasFailed: error !== null });
   const onAction = row.action === 'cancel' ? cancel : retry;
   const firstLineClass = row.tone === 'problem' ? 'text-foreground' : '';

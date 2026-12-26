@@ -733,6 +733,30 @@
       "risk": "reversible"
     },
     {
+      "id": "gen-session.stopEverything-it",
+      "lang": "it",
+      "on": "board",
+      "said": "ferma tutti gli agenti al lavoro",
+      "plan": [
+        {
+          "cmd": "session.stopEverything"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "gen-session.stopEverything-en",
+      "lang": "en",
+      "on": "board",
+      "said": "stop everything that is running",
+      "plan": [
+        {
+          "cmd": "session.stopEverything"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
       "id": "brd-02",
       "lang": "en",
       "on": "board",
@@ -1704,7 +1728,7 @@
       "said": "chiudi l'implementer",
       "plan": [
         {
-          "cmd": "agent.close",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "implementer"
@@ -2039,26 +2063,6 @@
       "risk": "act"
     },
     {
-      "id": "ses-23",
-      "lang": "en",
-      "on": "board",
-      "said": "move the pinned webhook retry session up",
-      "plan": [
-        {
-          "cmd": "session.pinnedUp",
-          "args": {
-            "session": {
-              "spoken": "webhook retry"
-            }
-          }
-        }
-      ],
-      "resolves": {
-        "session": "S2"
-      },
-      "risk": "reversible"
-    },
-    {
       "id": "ses-24",
       "lang": "it",
       "on": "board",
@@ -2155,7 +2159,7 @@
       "said": "segna il Lead come finito",
       "plan": [
         {
-          "cmd": "agent.markAutoFinished",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "Lead"
@@ -4697,54 +4701,6 @@
       ]
     },
     {
-      "id": "gen-session.pinnedUp-it",
-      "lang": "it",
-      "on": "session:S2",
-      "said": "sposta su il fissato",
-      "plan": [
-        {
-          "cmd": "session.pinnedUp",
-          "args": {
-            "session": {
-              "spoken": "this"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen-session.pinnedDown-it",
-      "lang": "it",
-      "on": "session:S2",
-      "said": "sposta giù il fissato",
-      "plan": [
-        {
-          "cmd": "session.pinnedDown",
-          "args": {
-            "session": {
-              "spoken": "this"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen-session.pinnedDown-en",
-      "lang": "en",
-      "on": "session:S2",
-      "said": "push the pin down one slot",
-      "plan": [
-        {
-          "cmd": "session.pinnedDown",
-          "args": {
-            "session": {
-              "spoken": "this"
-            }
-          }
-        }
-      ]
-    },
-    {
       "id": "gen-session.maximize-en",
       "lang": "en",
       "on": "session:S2",
@@ -5065,13 +5021,13 @@
       ]
     },
     {
-      "id": "gen-agent.close-en",
+      "id": "gen-agent.done-en",
       "lang": "en",
       "on": "board",
       "said": "close out the reviewer",
       "plan": [
         {
-          "cmd": "agent.close",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "the reviewer"
@@ -5130,13 +5086,13 @@
       ]
     },
     {
-      "id": "gen-agent.markAutoFinished-en",
+      "id": "gen-agent.done-lead-en",
       "lang": "en",
       "on": "board",
       "said": "the lead has finished",
       "plan": [
         {
-          "cmd": "agent.markAutoFinished",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "the lead"

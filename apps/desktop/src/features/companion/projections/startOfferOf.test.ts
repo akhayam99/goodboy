@@ -36,14 +36,14 @@ describe('the start offer', () => {
     expect(offer.kinds[1]).toMatchObject({ startKind: 'leadPlan', presetId: 'preset-layout' });
   });
 
-  it('offers Read only, Ask first and Edits allowed, never Full access', () => {
+  it('offers Read only, Workspace rules and Edits allowed, never Full access', () => {
     const offer = startOfferOf({ scope: scopeOf(), now: 1_000 });
     expect(offer.accessChoices.find((choice) => choice.access === 'askFirst')?.promise).toBe(
       'Follows the mode and level of the workspace.',
     );
     expect(offer.accessChoices.map((choice) => choice.label)).toEqual([
       'Read only',
-      'Ask first',
+      'Workspace rules',
       'Edits allowed',
     ]);
     expect(offer.defaultAccess).toBe('askFirst');

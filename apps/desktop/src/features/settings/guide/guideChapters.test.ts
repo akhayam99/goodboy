@@ -157,7 +157,7 @@ describe('the place chapters', () => {
 
   it('list Ctrl+1 to Ctrl+9 in the Keyboard chapter', () => {
     expect(pointOf('keyboard', 'Rail and panes')).toContain(
-      shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' }),
+      shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' }),
     );
   });
 });

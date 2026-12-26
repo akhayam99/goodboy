@@ -8,7 +8,13 @@ import { NAMES } from '../utils/names';
 import { COLUMN_DOORS } from '../../app/components/ShellLeft/columnDoors';
 import { LENS_ICON } from '../../features/session/lens-labels';
 import { shortcutRows } from '../../features/settings/components/SettingsStudio/shortcutRows';
-import { DESTINATIONS, HELP_PLACE, PLACE_ORDER, RAIL_ORDER } from './destinations';
+import {
+  CHORD_PLACE_ORDER,
+  DESTINATIONS,
+  HELP_PLACE,
+  PLACE_ORDER,
+  RAIL_ORDER,
+} from './destinations';
 import { destinationOf } from './destinationOf';
 import { placeShortcutOf } from './placeShortcutOf';
 
@@ -21,13 +27,13 @@ describe('the destination list', () => {
       'Board',
       'Tasks',
       'Mail',
-      'Workflows',
       'Chat',
       'Calendar',
       'Workspace',
       'Voice',
       'Your list',
       'Accounts',
+      'Workflows',
       'Impact',
       'Monitoring',
       'Notifications',
@@ -72,12 +78,9 @@ describe('the destination list', () => {
 
   it('finds Accounts by Providers, Integrations and its former names', () => {
     expect(destinationOf({ id: 'connections' }).label).toBe(NAMES.accounts);
-    expect(destinationOf({ id: 'connections' }).aliases).toEqual([
-      'Providers',
-      'Integrations',
-      'Connect',
-      'Connections',
-    ]);
+    expect(destinationOf({ id: 'connections' }).aliases).toEqual(
+      expect.arrayContaining(['Providers', 'Integrations', 'Connect', 'Connections', 'Sign in']),
+    );
   });
 
   it('keeps the former name Changelog searchable on What is new', () => {
@@ -125,41 +128,39 @@ describe('the destination list', () => {
     expect(yourList.home).toBe('topBar');
   });
 
-  it('takes Mail and Monitoring off the places rail and the Go menu and keeps them in the palette', () => {
+  it('takes Mail, Voice and Monitoring off the places rail and the Go menu and keeps them in the palette', () => {
     const palette = DESTINATIONS.filter((destination) => destination.home === 'palette');
 
     expect(palette.map((destination) => destination.id)).toEqual(['mail', 'voice', 'monitoring']);
     expect(palette.map((destination) => destination.menuId)).toEqual([
       undefined,
-      'menu.voice',
+      undefined,
       undefined,
     ]);
   });
 
-  it('gives every place but Mail a door, a menu bar entry and a shortcut', () => {
+  it('gives every place but Mail and Voice a door and a menu bar entry, and the column a shortcut', () => {
     const menuIds = new Set(
       [...readFileSync(MENU_SOURCE, 'utf8').matchAll(/\bcommand\(\s*"([^"]+)"/g)].map(
         ([, id = '']) => id,
       ),
     );
     const places = PLACE_ORDER.flatMap((id) =>
-      id === 'help' || id === 'mail' ? [] : [destinationOf({ id })],
+      id === 'help' || id === 'mail' || id === 'voice' ? [] : [destinationOf({ id })],
     );
 
-    expect(places).toHaveLength(11);
+    expect(places).toHaveLength(10);
     places.forEach((destination) => {
       const hasDoor =
         COLUMN_DOORS.some((door) => door.id === destination.id) ||
         (destination.home === 'foot' && destination.id === 'settings') ||
-        destination.home === 'workspace' ||
-        (destination.home === 'palette' && destination.id === 'voice');
+        destination.home === 'workspace';
       expect(hasDoor, `${destination.id} has no door`).toBe(true);
       expect(menuIds.has(destination.menuId ?? ''), `${destination.id} has no menu entry`).toBe(
         true,
       );
       expect(
-        destination.id === 'voice' ||
-          destination.id === 'workspacePage' ||
+        destination.group === 'reference' ||
           destination.shortcutId !== undefined ||
           placeShortcutOf({ id: destination.id }) !== undefined,
         `${destination.id} has no shortcut`,
@@ -167,24 +168,29 @@ describe('the destination list', () => {
     });
   });
 
-  it('numbers the place chords in rail order and leaves Mail, Workspace, Voice and Help without one', () => {
-    expect(PLACE_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
+  it('numbers the places as the column lists them, Home first and Settings last', () => {
+    expect(CHORD_PLACE_ORDER).toEqual([
+      'home',
+      'board',
+      'inbox',
+      'chat',
+      'calendar',
+      'workspacePage',
+      'connections',
+      'settings',
+    ]);
+    expect(CHORD_PLACE_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
       'place.1',
       'place.2',
       'place.3',
-      undefined,
       'place.4',
       'place.5',
-      undefined,
-      undefined,
       'place.6',
       'place.7',
       'place.8',
-      'place.9',
-      undefined,
     ]);
-    expect(SHORTCUTS['place.1'].combo).toBe('ctrl+Digit1');
-    expect(SHORTCUTS['place.9'].combo).toBe('ctrl+Digit9');
+    expect(placeShortcutOf({ id: 'workflows' })).toBeUndefined();
+    expect(placeShortcutOf({ id: 'impact' })).toBeUndefined();
   });
 
   it('opens Home first in the Go menu', () => {

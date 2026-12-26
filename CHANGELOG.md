@@ -12,6 +12,63 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.67.6
+
+This release puts the settings in fewer pages and plain words, and opens the same menu on everything in the app.
+
+### New
+
+#### Stop all your agents with one button
+<!-- gb area=agents pr=2979 -->
+
+**Stop 3 agents** is in the top bar, in Search or run and in your voice. It also stops the agents that wait for your permission, and a Lead with its whole run. Nothing starts again by itself, and **Continue** brings them all back.
+
+#### Make a choice the default
+<!-- gb area=settings pr=2979 -->
+
+When you change how much a Lead asks, or what agents may edit, the same menu can make it the default of your workspace. The button says what it sets, such as **Make Read only the default**, and Undo is next to it.
+
+### Improved
+
+#### Your rules in one place, and one text for instructions
+<!-- gb area=settings image=rules pr=2979 -->
+
+**Rules** in Workspace has six short sections. Instructions is one text now: the Lead, every agent of a run and new chats read it. Goodboy joins the two old texts for you.
+
+If another window changes the text while you write, nothing is replaced and you choose which one stays.
+
+#### Models on one page
+<!-- gb area=providers image=models pr=2979 -->
+
+The page says who works with what, which provider comes first, and which models do heavy, standard or light work. The menu of a model moves it or turns it off.
+
+#### Settings of this Mac, a page for each thing
+<!-- gb area=settings image=this-mac pr=2979 -->
+
+**Voice and meetings** and **Updates and backup** have their own page. Search finds a setting by everyday words, and by the name it had before.
+
+#### The same menu everywhere
+<!-- gb area=app pr=2979 -->
+
+The dots, a right click and the keyboard open the same list, with Stop and Delete last. Events, meetings, workflows and terminal tabs have one too. A session that is still open offers Archive before Delete.
+
+#### Keys in the order you see
+<!-- gb area=app pr=2979 -->
+
+`⌃1` to `⌃8` open the places as the sidebar lists them, and Workspace has a key now. `⌘N` always starts a new session.
+
+#### Copy settings and go back to the defaults
+<!-- gb area=settings pr=2979 -->
+
+You see the permissions that change before you press. All of it is saved, or none of it, and Undo stays after the box is closed. Going back to the defaults leaves your instructions unless you tick them.
+
+### Fixed
+- Fixed settings saved in one window that another window didn't show and could write over. <!-- gb area=settings pr=2979 -->
+- Fixed new chats of a workspace, which didn't get your instructions. <!-- gb area=agents pr=2979 -->
+- Fixed a saved command that was gone for good after you deleted it. It has Undo now. <!-- gb area=scripts pr=2979 -->
+- Fixed a cleanup that could tick folders outside the workspace you picked. <!-- gb area=storage pr=2979 -->
+- Fixed a run limit that read No limit when it was the default of $5. <!-- gb area=settings pr=2979 -->
+
 ## Goodboy v0.67.5
 
 This release turns the first launch into one page that fills itself in, from the agent you use to your first task.

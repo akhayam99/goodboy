@@ -12,11 +12,6 @@ export const WIREFRAME_FIDELITY_CHOICE_LABEL: Record<WireframeFidelity, string> 
   high: 'Repository styled wireframe',
 };
 
-export const WIREFRAME_FIDELITY_VARIANT_LABEL: Record<WireframeFidelity, string> = {
-  low: 'plain variant',
-  high: 'repository styled variant',
-};
-
 export const WIREFRAME_FIDELITY_HINT: Record<WireframeFidelity, string> = {
   low: 'neutral greys, placeholder media and layout annotations',
   high: "colors, type and radii read from the folder's design files. When the app finds no style evidence it says so and uses the generic theme instead",

@@ -37,16 +37,14 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.delete': 'Delete a session for good after confirmation.',
   'session.markRead': 'Mark a session as read; offered only when it has unread activity.',
   'session.markUnread': 'Mark a session as unread; offered only when it is read and can be marked.',
+  'session.stopEverything':
+    'Stop every agent at work in the workspace, in all its sessions: stop everything, stop all agents.',
   'session.stopAll':
     'Stop every running agent in a session; offered only while something is running.',
   'session.openBeside': 'Open a session next to the current one in a split view.',
   'session.diff':
     'Open the diff of a session: show me the changes. For the diff of this branch use mount.openDiff.',
   'session.refresh': 'Reload a session from disk and git to resync its state.',
-  'session.pinnedUp':
-    'Move the pinned session on screen one place up: move the pinned one up is {"spoken":"this"}.',
-  'session.pinnedDown':
-    'Move the pinned session on screen one place down: move the pinned one down is "this".',
   'session.maximize':
     'Full screen for a session: it fills the stage; offered when it is on stage and not maximized.',
   'session.closePane': 'Close this pane of the split stage, without archiving its session.',
@@ -94,13 +92,11 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'question.open': 'Open a pending Lead question in a session.',
   'question.openAsker': 'Open the agent that asked a question: who asked it.',
   'agent.changes': 'Open the list of files an agent changed.',
-  'agent.close': 'Mark an agent as done and close it; offered only when it can be closed.',
+  'agent.done': 'Mark an agent as done, or the Lead as finished: it stops waiting on the person.',
   'agent.reopen': 'Reopen or reactivate an agent that was closed.',
   'agent.delete': 'Delete an agent and its transcript after confirmation.',
   'agent.detachFromAuto':
     'Take an agent back from the Lead so the user drives it; offered only when the Lead adopted it.',
-  'agent.markAutoFinished':
-    'Mark a Lead as finished by hand: the lead has finished. The agent is {"spoken":"the lead"}.',
   'terminal.open':
     'Open the built-in terminal: "open the terminal and run the tests" is this call, then script.run.',
   'terminal.newTab':

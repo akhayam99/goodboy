@@ -68,7 +68,7 @@ Two roles have their own row. Agents the Lead starts read only the goal, and an 
 
 ### Explanations
 
-The **Explanations** card shows what agents explained about the topics you follow. List topics under **Explain more when it touches** in About you, and a short explanation appears when an agent explains one. **Dismiss** hides it, with **Undo**. The summary's **Learned** block is different: it holds what the work found out, written for the next agent.
+The **Explanations** card shows what agents explained about the topics you follow. List topics under **Explain more about** in About you, and a short explanation appears when an agent explains one. **Dismiss** hides it, with **Undo**. The summary's **Learned** block is different: it holds what the work found out, written for the next agent.
 
 ### Context budgets
 

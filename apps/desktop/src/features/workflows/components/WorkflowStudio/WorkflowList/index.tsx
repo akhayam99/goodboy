@@ -19,7 +19,9 @@ type Props = {
   readonly isHistoryFailed?: boolean;
   readonly onOpen: (workflow: Workflow) => void;
   readonly onShowRuns: (workflow: Workflow) => void;
+  readonly onStart: (workflow: Workflow) => void;
   readonly onDuplicate: (workflow: Workflow) => void;
+  readonly onDelete: (workflow: Workflow) => Promise<void>;
   readonly onRestore: (slugs: ReadonlyArray<string>) => Promise<void>;
 };
 
@@ -33,7 +35,9 @@ export const WorkflowList = ({
   isHistoryFailed = false,
   onOpen,
   onShowRuns,
+  onStart,
   onDuplicate,
+  onDelete,
   onRestore,
 }: Props) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -78,7 +82,9 @@ export const WorkflowList = ({
               isHistoryFailed={isHistoryFailed}
               onOpen={() => onOpen(workflow)}
               onShowRuns={() => onShowRuns(workflow)}
+              onStart={() => onStart(workflow)}
               onDuplicate={() => onDuplicate(workflow)}
+              onDelete={workflow.origin === 'library' ? null : () => onDelete(workflow)}
             />
           ))}
         </ListGrid>

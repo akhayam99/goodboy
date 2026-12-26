@@ -15,8 +15,6 @@ type Props = {
   readonly workspaceId: WorkspaceId | null;
 };
 
-const MODELS_SECTION = 'models';
-
 const USAGE_SECTION = 'usage';
 
 export const ProviderDetail = ({ focus, workspaceId }: Props) => {
@@ -44,7 +42,6 @@ export const ProviderDetail = ({ focus, workspaceId }: Props) => {
       info={info}
       shouldAutoConnect={focus.action !== undefined && focus.action !== 'update'}
       shouldAutoUpdate={focus.action === 'update'}
-      isModelsFocused={focus.section === MODELS_SECTION}
       isUsageFocused={focus.section === USAGE_SECTION}
       workspaceId={workspaceId}
       page="connections"

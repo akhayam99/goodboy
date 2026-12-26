@@ -72,7 +72,6 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
     reason: 'a local database write that ends in well under 150 ms',
     ids: [
       'agent.detachFromAuto',
-      'agent.markAutoFinished',
       'agent.model',
       'artifact.delete',
       'artifact.deletePermanently',
@@ -96,7 +95,6 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
       'session.moveBelow',
       'session.moveLeft',
       'session.moveRight',
-      'sessions.markUnread',
       'task.moveTo',
       'task.takeOff',
       'task.unlink',
@@ -112,6 +110,7 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
       'artifact.openInBrowser',
       'artifact.saveSource',
       'artifact.showInFinder',
+      'meeting.copy',
       'mount.openInTerminalApp',
       'mount.openPullRequest',
       'mount.openReview',
@@ -129,7 +128,7 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
   {
     reason: 'starts or stops an agent and returns; the agent row and its stopping phase say it',
     ids: [
-      'agent.close',
+      'agent.done',
       'artifact.newVariant',
       'artifact.regenerate',
       'artifact.retry',

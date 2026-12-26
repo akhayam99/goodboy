@@ -11,11 +11,11 @@
 A workspace that never saved run rules starts every run on
 `DEFAULT_RUN_LIMIT_USD` (5 USD) with a pause. Saving rules with no amount is the
 explicit **No limit** (`runDefaultLimitOf`, `useWorkflowRules`). The workspace
-default is the Limit of Workflows › **Every run**, and a start never stores a
+default is the Limit of Rules › **Initiative**, and a start never stores a
 limit: an amount typed on the form is for that run only.
 
 - The **Limit** chip of **Start a run** (`useAutoTreeLimit`) starts on the
-  workspace's **Every run** default (`runDefaultLimitOf`), or on the session
+  workspace's workspace default (`runDefaultLimitOf`), or on the session
   budget when it pauses and is smaller ("Limit for this run", with **No
   limit**), and on No limit when neither is set (`autoLimitOf`). The smallest limit pauses Auto.
 - A new tree starts on the smaller of the session cap and the workspace Limit

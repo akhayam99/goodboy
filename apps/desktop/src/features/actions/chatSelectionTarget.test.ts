@@ -14,9 +14,11 @@ const single: ObjectTarget = {
     title: 'Where is the consent step?',
     isPinned: false,
     isUnread: false,
+    isArchived: false,
     onToggleUnread: vi.fn(),
     onTogglePin: vi.fn(),
     onArchive: vi.fn(),
+    onRestore: vi.fn(),
     onDelete: vi.fn(async () => undefined),
   },
 };

@@ -12,7 +12,6 @@ import {
 import type { BoardNavigation } from '../useBoardNavigation';
 import { useObjectMenuTrigger } from '../../../../actions/useObjectMenuTrigger';
 import { useRenameRequest } from '../../../../../shared/hooks/useRenameRequest';
-import { useSelectRequest } from '../../../../actions/useSelectRequest';
 import { useSessionRowFacts } from '../../../hooks/useSessionRowFacts';
 import { sessionObjectKey } from '../../../../actions/kinds/session';
 import { sessionSelectionTarget } from '../../../../actions/sessionSelectionTarget';
@@ -95,16 +94,9 @@ export const StageBoardCard = memo(function StageBoardCard({
     anchorKeys: [anchorKey],
     onRename: rename.start,
   });
-  useSelectRequest({
-    objectKey: sessionObjectKey({ sessionId: id }),
-    anchorKey,
-    onSelect: () =>
-      onModifierClick?.(id, { shiftKey: false, metaKey: false, ctrlKey: false, altKey: true }),
-  });
   const menu = useObjectMenuTrigger({
     target: { kind: 'session', sessionId: id },
     anchorKey,
-    viewing: { kind: 'selection', id },
     onBeforeOpen: () =>
       sessionSelectionTarget({
         sessionId: id,

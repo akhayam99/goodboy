@@ -106,7 +106,7 @@ describe('Copy on an assistant message', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(MESSAGE));
   });
 
-  it('stays in the context menu of the message with Copy message and Copy as Markdown', async () => {
+  it('stays in the context menu of the message with one Copy message', async () => {
     const { container } = mount();
     const root = container.querySelector('[data-message-meta]')?.parentElement;
     if (!(root instanceof HTMLElement)) {
@@ -116,7 +116,7 @@ describe('Copy on an assistant message', () => {
     fireEvent.contextMenu(root);
 
     const copy = await screen.findByRole('menuitem', { name: /Copy message/ });
-    screen.getByRole('menuitem', { name: /Copy as Markdown/ });
+    expect(screen.getAllByRole('menuitem', { name: /^Copy/ })).toHaveLength(1);
     fireEvent.click(copy);
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(MESSAGE));
   });

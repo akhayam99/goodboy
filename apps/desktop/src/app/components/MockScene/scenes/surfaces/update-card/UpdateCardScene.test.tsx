@@ -136,17 +136,17 @@ describe('the update card scenes', () => {
     screen.getByText('The download was cut off at 61%.');
   });
 
-  it('u26s-update-settings puts the same verbs on the Updates band of Settings, Look and alerts', async () => {
+  it('u26s-update-settings puts the same verbs on the Updates band of Settings, Updates and backup', async () => {
     await mount({ id: 'u26s-update-settings' });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'Updates and backup' })).toBeDefined();
     screen.getByRole('heading', { level: 2, name: 'Updates' });
     screen.getByText('Goodboy 0.27.2 is ready');
     screen.getByText('2 agents are running. A restart now picks them up where they stopped.');
     for (const name of ['Restart now', 'Restart when they finish']) {
       expect(onPage({ elements: screen.getAllByRole('button', { name }) })).toHaveLength(1);
     }
-    screen.getByRole('button', { name: 'Open' });
+    screen.getByRole('button', { name: "What's new" });
   });
 
   it.each(SCENE_IDS)('%s has no accessibility violation once drawn', async (id) => {

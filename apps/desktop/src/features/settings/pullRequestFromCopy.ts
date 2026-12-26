@@ -1,9 +1,8 @@
 import { PULL_REQUEST_FROM_VALUES, type PullRequestFrom } from '@goodboy/core/auto';
 
-export const PULL_REQUEST_FROM_LABEL = 'Open pull requests by itself';
+export const PULL_REQUEST_FROM_LABEL = 'Open one by itself';
 
-export const PULL_REQUEST_FROM_HELP =
-  'Under this level the Lead asks before it opens a pull request. Merging is set separately.';
+export const PULL_REQUEST_FROM_HELP = 'Whether a run opens its pull request without asking you.';
 
 type LabelParams = {
   readonly value: PullRequestFrom;

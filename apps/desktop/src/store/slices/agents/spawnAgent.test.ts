@@ -899,7 +899,7 @@ describe('spawnAgent runs what every launch point shows', () => {
     });
 
     await expect(spawn(SESSION_ID, { kindOverride: 'implementer' })).rejects.toThrow(
-      'Every model this agent could use is hidden',
+      'Every model this agent could use is off',
     );
 
     expect(reportError).toHaveBeenCalledWith(

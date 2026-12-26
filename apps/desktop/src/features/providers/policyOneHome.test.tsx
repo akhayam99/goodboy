@@ -28,7 +28,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../store/storyHarness';
-import { LevelBand } from '../workflows/components/WorkflowRulesPanel/LevelBand';
+import { AskingBand } from '../workflows/components/WorkflowRulesPanel/AskingBand';
 import { SpendBand } from '../workflows/components/WorkflowRulesPanel/SpendBand';
 import { ProvidersBand } from './components/ProviderStudio/ProvidersBand';
 import type { ProviderDisplayInfo } from './providers';
@@ -158,7 +158,7 @@ describe('the Providers group', () => {
     });
     render(
       <>
-        <LevelBand workspaceId={WORKSPACE.id} />
+        <AskingBand workspaceId={WORKSPACE.id} />
         <SpendBand workspaceId={WORKSPACE.id} />
       </>,
     );

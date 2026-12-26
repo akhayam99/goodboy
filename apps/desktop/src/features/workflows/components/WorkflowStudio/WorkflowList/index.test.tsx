@@ -94,6 +94,8 @@ const renderList = (
       runs={runs}
       onOpen={onOpen}
       onShowRuns={onShowRuns}
+      onStart={vi.fn()}
+      onDelete={vi.fn(async () => undefined)}
       onDuplicate={onDuplicate}
       onRestore={vi.fn(async () => undefined)}
     />,
@@ -109,10 +111,16 @@ describe('WorkflowList', () => {
     expect(row.textContent).toContain('The task names a test that fails some of the time');
   });
 
-  it('duplicates a workflow from its row', () => {
+  it('offers Start a run, Duplicate and Delete on a row, and duplicates from there', () => {
     const { onDuplicate, onOpen } = renderList([workflow()]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate Settlement replay' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for Settlement replay' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Start a run',
+      'Duplicate',
+      'Delete',
+    ]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
 
     expect(onDuplicate).toHaveBeenCalledOnce();
     expect(onOpen).not.toHaveBeenCalled();
@@ -259,6 +267,8 @@ describe('WorkflowList', () => {
         runs={null}
         onOpen={vi.fn()}
         onShowRuns={vi.fn()}
+        onStart={vi.fn()}
+        onDelete={vi.fn(async () => undefined)}
         onDuplicate={vi.fn()}
         onRestore={onRestore}
       />,

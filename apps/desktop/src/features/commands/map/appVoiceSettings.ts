@@ -2,7 +2,6 @@ import { switchContrast, useContrastStore } from '../../../shared/lib/contrast';
 import { NAMES } from '../../../shared/utils/names';
 import { useAwayAlertsStore } from '../../notifications/away/awayAlertsStore';
 import {
-  SETTING_TERMINAL_EXIT_STATUS,
   SETTING_TERMINAL_PLAIN_RENDERER,
   SETTING_UPDATER_AUTO_DOWNLOAD,
 } from '../../settings/settings';
@@ -85,7 +84,7 @@ export const APP_VOICE_SETTINGS: ReadonlyArray<VoiceSetting> = [
   }),
   switchOf({
     key: 'callChip',
-    label: 'Call chip',
+    label: 'Offer to transcribe when a call starts',
     read: () => useAwayAlertsStore.getState().isCallChipOn,
     write: async ({ isOn }) =>
       keepOrThrow({ isKept: useAwayAlertsStore.getState().setCallChip({ isOn }) }),
@@ -97,15 +96,8 @@ export const APP_VOICE_SETTINGS: ReadonlyArray<VoiceSetting> = [
     write: async ({ isOn }) => switchContrast({ isOn }),
   }),
   switchOf({
-    key: 'commandStatus',
-    label: NAMES.commandStatus,
-    read: ({ state }) => storedFlag({ state, key: SETTING_TERMINAL_EXIT_STATUS }),
-    write: ({ state, isOn }) =>
-      saveFlag({ state, key: SETTING_TERMINAL_EXIT_STATUS, value: isOn ? 'true' : 'false' }),
-  }),
-  switchOf({
     key: 'plainTerminal',
-    label: 'Simple drawing',
+    label: 'Draw it in a simpler way',
     read: ({ state }) => state.settings[SETTING_TERMINAL_PLAIN_RENDERER] === 'true',
     write: ({ state, isOn }) =>
       saveFlag({ state, key: SETTING_TERMINAL_PLAIN_RENDERER, value: isOn ? 'true' : 'false' }),

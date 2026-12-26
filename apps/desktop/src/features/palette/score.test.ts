@@ -114,4 +114,21 @@ describe('scoreFields', () => {
     expect(onSecondary?.isOnLabel).toBe(false);
     expect(onSecondary?.positions).toEqual([]);
   });
+
+  it('reads a help line by the start of its words, never by loose letters', () => {
+    const help = ['Opens a pull request by itself.'];
+
+    expect(scoreFields({ query: 'opus', label: 'Merge', secondary: help })).toBeNull();
+    expect(scoreFields({ query: 'pull', label: 'Merge', secondary: help })).not.toBeNull();
+    expect(
+      scoreFields({ query: 'workflows', label: 'Open Runs', secondary: ['Workflow runs'] }),
+    ).not.toBeNull();
+  });
+
+  it('puts the row whose words hold the whole phrase first', () => {
+    const phrase = scoreFields({ query: 'sign in', label: 'Accounts', secondary: ['Sign in'] });
+    const loose = scoreFields({ query: 'sign in', label: 'Sync', secondary: ['Signature', 'In'] });
+
+    expect(phrase!.score).toBeGreaterThan(loose!.score);
+  });
 });

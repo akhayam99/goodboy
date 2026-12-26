@@ -76,12 +76,12 @@ export const CONTROLS_ROWS: ReadonlyArray<Row> = [
     open: async () => {
       await clickButton('Settings');
       await settingsPage();
-      await clickButton(/^Look and alerts/);
+      await clickButton(/^Updates and backup/);
     },
     lands: async () => {
       const user = userEvent.setup();
       const target = await waitFor(
-        () => screen.getByRole('switch', { name: 'Download in background' }),
+        () => screen.getByRole('switch', { name: 'Download new versions by itself' }),
         WAIT,
       );
       const tabbable = [

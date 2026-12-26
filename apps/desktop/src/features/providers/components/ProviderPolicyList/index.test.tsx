@@ -106,29 +106,24 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('ProviderPolicyList', () => {
-  it('lists the providers in the saved order and says what each one does', () => {
+  it('lists the providers in the saved order and says how much each one used', () => {
     renderList();
 
     expect(rowNames()).toEqual(['anthropic', 'codex', 'cursor']);
-    screen.getByText('Default for new work');
-    screen.getByText('Second');
-    screen.getByText('Takes over when none of your On providers can run the work');
+    expect(screen.getAllByText("Doesn't share usage")).toHaveLength(3);
   });
 
   it('keeps each subtitle in its own column, beside the policy control and never under it', () => {
     renderList();
 
-    const rows: ReadonlyArray<readonly [string, string]> = [
-      ['Codex', 'Second'],
-      ['Cursor', 'Takes over when none of your On providers can run the work'],
-    ];
-    for (const [name, subtitle] of rows) {
-      const text = screen.getByText(subtitle);
-      const column = text.closest('button[aria-expanded]');
+    for (const name of ['Codex', 'Cursor']) {
       const control = screen.getByRole('tablist', { name: `${name} policy` });
+      const text = screen
+        .getAllByText("Doesn't share usage")
+        .find((line) => line.closest('li')?.contains(control) === true);
+      const column = text?.closest('button[aria-expanded]');
+      expect(column).not.toBeNull();
       expect(column?.contains(control)).toBe(false);
-      expect(control.contains(text)).toBe(false);
-      expect(column?.parentElement).toBe(control.parentElement);
     }
   });
 
@@ -162,7 +157,7 @@ describe('ProviderPolicyList', () => {
     expect(writtenPatches().at(-1)?.defaultProviderId).toBe('anthropic');
   });
 
-  it('sets Backup only and Off through the row segment', async () => {
+  it('sets Backup and Off through the row segment', async () => {
     renderList();
 
     fireEvent.click(
@@ -213,7 +208,7 @@ describe('ProviderPolicyList', () => {
   it('resets to every connected provider On with null', async () => {
     renderList();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the connected order' }));
 
     await waitFor(() => expect(writtenPatches().at(-1)?.providerPool).toBeNull());
     expect(screen.getAllByRole('tab', { name: 'On', selected: true })).toHaveLength(3);

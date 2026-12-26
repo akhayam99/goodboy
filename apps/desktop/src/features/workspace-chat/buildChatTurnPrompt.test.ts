@@ -113,10 +113,12 @@ describe('buildChatSystemPrompt', () => {
           description: 'Books every entry',
         },
       ],
+      instructions: 'Ask before touching migrations.',
     });
     expect(prompt).toContain('Harborline workspace');
     expect(prompt).toContain('- payments-api: /code/harborline/payments-api');
     expect(prompt).toContain('- ledger-core: /code/harborline/ledger-core | Books every entry');
     expect(prompt).toContain('You never change anything');
+    expect(prompt).toContain('Ask before touching migrations.');
   });
 });

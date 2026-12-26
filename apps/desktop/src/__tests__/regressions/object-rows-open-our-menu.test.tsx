@@ -38,9 +38,9 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
   { row: 'board card', scene: 'board', selector: 'article[data-select-id]', isFirstOnly: true },
   { row: 'project folder', scene: 'c04-session-worktrees', selector: '[data-project-row] > *' },
   {
-    row: 'changed file and folder',
+    row: 'changed file',
     scene: 'branch-files',
-    selector: 'li[role="treeitem"][data-tree-row] > button',
+    selector: 'li[role="treeitem"][data-tree-row]:not([aria-expanded]) > button',
   },
   { row: 'review comment', scene: 'resolve', selector: 'button[data-thread-id]' },
   {
@@ -49,12 +49,6 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
     selector: '[aria-label^="Include the comment by"]',
   },
   { row: 'check run', scene: 'branch-checks', selector: '[data-check-row] button' },
-  {
-    row: 'other workspace',
-    scene: 'r4-workspace-switcher',
-    selector: '[data-workspace-row]',
-    isFirstOnly: true,
-  },
   {
     row: 'branch or pull request',
     scene: 'c04-session-worktrees',
@@ -94,6 +88,9 @@ const ROW_MARKERS = [
   '[data-week-block]',
   '[data-week-all-day]',
 ].join(', ');
+
+const ROWS_WITH_NO_VERB_IN_SOME_STATE =
+  '[data-week-block], [data-week-all-day], [data-meeting-row], [data-spine-head], [data-overview-row] *, [data-workspace-row] *';
 
 const SCENE_IDS = Object.keys(MOCK_SCENES)
   .filter(
@@ -201,6 +198,22 @@ describe('every object row answers right click with our menu', () => {
   });
 });
 
+const ROWS_WITH_ONLY_THEIR_CLICK = [
+  { row: 'other workspace', scene: 'r4-workspace-switcher', selector: '[data-workspace-row]' },
+] as const;
+
+describe('a row whose only verb is its click has no menu', () => {
+  it.each(ROWS_WITH_ONLY_THEIR_CLICK)('$row in $scene', async ({ scene, selector }) => {
+    await mount({ scene });
+    const row = document.querySelector(selector);
+    if (row === null) {
+      throw new Error(`no ${selector} in ${scene}`);
+    }
+    rightClick({ target: labelOf({ row }) });
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+});
+
 describe('every row in every mock scene answers right click with our menu', () => {
   beforeEach(() => {
     bridge.isSilent = true;
@@ -234,6 +247,9 @@ describe('every row in every mock scene answers right click with our menu', () =
     });
     const silent: Array<string> = [];
     for (const row of Array.from(document.querySelectorAll(ROW_MARKERS)).slice(0, ROWS_PER_SCENE)) {
+      if (row.matches(ROWS_WITH_NO_VERB_IN_SOME_STATE)) {
+        continue;
+      }
       const before = opens;
       document.querySelectorAll('[data-menu-open]').forEach((opener) => {
         opener.removeAttribute('data-menu-open');

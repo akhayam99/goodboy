@@ -1,4 +1,5 @@
 import { Button } from '@goodboy/ui';
+import { REVIEW_COMMENT_KIND } from '../../../actions/kinds/reviewComment';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
 import { OPEN_IN_COMMENTS, openInCommentsEntryOf } from '../../lib/openInCommentsEntryOf';
 import type { DiffThread } from './types';
@@ -18,6 +19,10 @@ const SHOWN: ReadonlyArray<string> = [
   'reviewComment.copyLink',
 ];
 
+const DRAWN_ON_THE_THREAD: ReadonlyArray<string> = REVIEW_COMMENT_KIND.actions
+  .map((action) => action.id)
+  .filter((id) => !SHOWN.includes(id));
+
 const LABEL = 'More for this comment';
 
 export const ThreadMenu = ({ thread, onOpenInComments }: Props) => {
@@ -32,7 +37,7 @@ export const ThreadMenu = ({ thread, onOpenInComments }: Props) => {
     <ObjectOverflowMenu
       target={{ kind: 'reviewComment', ...thread.fixTarget }}
       label={LABEL}
-      only={SHOWN}
+      omit={DRAWN_ON_THE_THREAD}
       leading={
         onOpenInComments === null ? [] : [openInCommentsEntryOf({ onOpen: onOpenInComments })]
       }

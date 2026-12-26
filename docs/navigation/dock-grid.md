@@ -79,7 +79,7 @@ whether the column is its own); a width is saved under the panel's key in `drawe
   after 80 ms the panels move to the places the new layout gives them (`useDockPaneRoom` over the places that `dockLandingProbe` returns). An edge whose panel would not fit,
   a fourth panel, or the only shell of a panel is not offered. The chip at the pointer says the result
   (`@goodboy/ui/drop-marks`). Shift+Enter lifts a tab, the arrows choose a target, Enter drops, Esc
-  cancels. The shell menu and the palette split too (`Split shell right`, `Split shell down`). Every
+  cancels. The shell menu and the palette split too (`Split right`, `Split down`). Every
   panel has a New button; on an extra panel the new shell joins that panel (`openShellInPanel`).
 
 ## The frame draws the whole grid

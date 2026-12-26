@@ -20,6 +20,7 @@ import { NowIdleNote } from './NowIdleNote';
 import { NowPill } from './NowPill';
 import { NowThisMacGroup } from './NowThisMacGroup';
 import { NowTranscribingRow } from './NowTranscribingRow';
+import { StopEverythingButton } from './StopEverythingButton';
 import { useNowRecording } from './useNowRecording';
 import { useTopBarDropdown } from '../useTopBarDropdown';
 import { attentionPlace } from '../../../../features/session/attentionPlace';
@@ -139,9 +140,10 @@ export const NowChip = ({ onOpenScript }: Props) => {
     >
       <PopoverPin edge="start">
         <header className="flex items-center gap-2 px-3 py-2">
-          <span className="truncate text-meta font-semibold text-foreground">
+          <span className="min-w-0 flex-1 truncate text-meta font-semibold text-foreground">
             {workspace == null ? 'Now' : `Now in ${workspace.name}`}
           </span>
+          <StopEverythingButton workspaceId={workspace?.id} />
         </header>
         <Divider />
       </PopoverPin>

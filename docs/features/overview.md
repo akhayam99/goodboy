@@ -115,7 +115,7 @@ When Goodboy can't read the pull requests, one line above the rows says so, with
 
 #### The branch menu
 
-A right click on a row, or its **⋯**, opens the menu of the branch, with open, terminal, editor, copy the name, push, close the branch and the rest. The entry with the name of the project holds **New branch**, **Worktrees** and **Unmount**.
+A right click on a row, or its **⋯**, opens the menu of the branch. From there you open its pull request, or open the branch in your editor or in the terminal. You also copy its name or its path, or close it. Rebase, Push and Create PR are buttons on the row. The entry with the name of the project holds **New branch**, **Worktrees** and **Unmount**.
 
 **Unmount** stays off while a branch of the project is attached. It says "You can't unmount a project while branches are attached. Close them first."
 
@@ -249,10 +249,10 @@ This part is for contributors and agents who change the feature.
 - Project verbs: the menu of a branch row takes a `related` target (`useRelatedEntry`), drawn as one submenu with the `project` actions. `ProjectPopovers` holds the hidden hosts of Unmount, New branch and Worktrees, one set per session project (`sessionProjectIdsOf`), so a project with every worktree closed still hears `PROJECT_DETACH_EVENT`. Tests: `BranchList/projectMenu.test.tsx` and `BranchList/projectRemoval.test.tsx`.
 - Mount and Unmount: `announceUnmount` gives the Unmount toast its Undo through `remountAfterUnmount` when the project had one mount (`ProjectMountRows/unmountUndo.test.tsx`). `useMountRowMenu` turns Unmount off while a branch of a repo project is attached, with `UNMOUNT_BLOCKED_REASON` as its reason.
 - Close branch: `mountCloseConfirm` picks the outcomes from `hasWorkOnlyInFolderOf`. **Keep the folder** is `mount.closeKeepFolder` (`closeMountKeepingFolder`); **Remove the folder** calls `unmountMount` with `onKeptFolder: 'refuse'`, so a folder git keeps leaves the row as it was (`actions/kinds/mount.close.test.ts`, `BranchList/projectMenu.test.tsx`). `MountProjectAction` heads the Branches section and the folder section. `mountPickerGroups` orders the picker. `mountWithUndo` mounts with Undo, and Undo takes a folder added by Choose a folder… out of the workspace again (`ProjectMountRows/chooseFolder.test.tsx`).
-- Branch menu: `useMountRowMenu` (the `mount` target from `useMountMenuTarget` and `useObjectMenuTrigger`) and `MountRowMenuButton` serve both `BranchRow` and the rail's `WorktreeRow`, so the two rows list the same verbs (`BranchList/rowMenu.test.tsx`). The button lists its rows per state with `mountRowMenuOf`.
+- Branch menu: `useMountRowMenu` (the `mount` target from `useMountMenuTarget` and `useObjectMenuTrigger`) and `MountRowMenuButton` serve both `BranchRow` and the rail's `WorktreeRow`, so the two rows list the same verbs (`BranchList/rowMenu.test.tsx`).
 - Overlap: `BranchRowState` draws the word through `OverlapCard`, which holds the hover facts and the merge order. The read and the order live in [mounts.md](../mounts.md#overlaps-between-mounts).
 - `overlapCautionOf` gives the caution when another branch of the group is ready to land. `useOverlapCaution` (beside `BranchRow`) reads the pull request of the others, and `branchRowOf` puts the sentence in the hover facts of the ready rung only.
-- `mount.mergeOrder` is the row menu item. It calls `requestOverlapCard`, and the card of that mount opens.
+- `mount.mergeOrder` has no row in the menu: the overlap word opens the card. Voice calls `requestOverlapCard`, and the card of that mount opens.
 - Tested in `BranchList/overlapCard.test.tsx`, `OverlapCard/index.test.tsx`, `overlapCautionOf.test.ts`, `overlapGroupOf.test.ts` and the u50 overlap scene.
 - Merged branches: `MergedBranchesFoot` shows while a merged branch has a cleanup proposal. `useRemoveWorktrees` deletes the merged local branches one by one through `deleteMergedBranches`. It keeps a failed one with its reason and offers a retry for what is left. The worktree itself leaves through the Cleanup list in Storage.
 - Archive: lives only in the session menu, with its guards. The head draws no Archive button.

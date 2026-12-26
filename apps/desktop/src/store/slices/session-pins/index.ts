@@ -2,7 +2,7 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { sessionById } from '../sessions/sessionIndex';
 import { changeSessionPins, type PinsChange } from './changeSessionPins';
-import { addPin, movePin, placePin, removePin } from './pinsChanges';
+import { addPin, placePin, removePin } from './pinsChanges';
 import { readSessionPins } from './readSessionPins';
 import { sessionPinsInitialState, type SessionPin } from './state';
 import type { DragPinParams, GetFn, SessionPinsSlice, SetFn } from './types';
@@ -165,13 +165,6 @@ export const createSessionPinsSlice = ({ set, get }: SliceDeps): SessionPinsSlic
         sessionId,
         change: () => removePin({ sessionId }),
         failureTitle: UNPIN_FAILURE,
-      });
-    },
-    moveSessionPin: async ({ sessionId, direction }) => {
-      await apply({
-        sessionId,
-        change: () => movePin({ sessionId, direction }),
-        failureTitle: PLACE_FAILURE,
       });
     },
     dragSessionPin: dragPin,

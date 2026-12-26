@@ -24,6 +24,8 @@ import { repoIdentity, validateGitRepo } from '../../../shared/lib/repo';
 import { invokeWorkflowList } from '../../../features/workflows/workflows';
 import { nameFromFolder } from '../../../shared/utils/nameFromFolder';
 import { folderName } from '../terminal/terminalOwner';
+import { carryAnswers } from './carryAnswers';
+import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
 import { workspaceSlug } from './slug';
 import type { GetFn, SetFn } from './types';
 
@@ -137,6 +139,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       return workspace;
     }
 
+    const lastUsed = lastUsedWorkspaceOf({ workspaces: get().workspaces });
     const typedName = name?.trim() ?? '';
     const workspaceName = typedName === '' ? nameFromFolder({ path: resolvedRoot }) : typedName;
     const projectName = folderName({ path: resolvedRoot }) ?? workspaceName;
@@ -182,6 +185,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       workspaces: [workspace, ...state.workspaces],
       projects: [project, ...state.projects],
     }));
+    await carryAnswers({ get, from: lastUsed, to: workspace.id });
 
     await seedWorkflowLibrary({ db: tauriDatabase }, workspace.id).catch(() => undefined);
     const templates = await invokeWorkflowList(workspace.id).catch(() => []);

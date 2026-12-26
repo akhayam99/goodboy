@@ -8,7 +8,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
-const LABEL = 'Preferred language';
+const LABEL = 'Language';
 
 const OPTIONS = [
   { value: AUTO_LANGUAGE, label: 'Auto' },
@@ -21,7 +21,9 @@ export const PreferredLanguageField = ({ workspaceId }: Props) => {
     <SettingRow
       label={LABEL}
       rowKey="preferred-language"
-      help="The language agents answer in. Auto follows the language you write in."
+      help={
+        language.value === AUTO_LANGUAGE ? 'The language you write in.' : 'Whatever you write in.'
+      }
       isChanged={language.value !== AUTO_LANGUAGE}
       onReset={() => void language.save({ value: AUTO_LANGUAGE })}
       save={language}

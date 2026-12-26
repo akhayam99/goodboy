@@ -112,7 +112,7 @@ name, Copy path, Open in editor, Close branch and the rest.
   row that is not current, shown on hover, focus and while open, always on the
   current row; the cell keeps its 24px so chips line up.
 - The Link work anchor opens beside the row (`BranchRowAnchors`).
-  The per-state rows are in [lens-surfaces.md](lens-surfaces.md#five-rows-in-a-menu).
+  The per-state rows are in [context-menus.md](context-menus.md#what-each-object-offers).
 
 ## Rebase all
 

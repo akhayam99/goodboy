@@ -17,6 +17,7 @@ export type WorkspaceSettingsWrite = {
   readonly profile: Partial<WorkspaceProfile>;
   readonly permissionMode: PickerMode | null;
   readonly editPostedReply: string | null;
+  readonly instructions: string | null;
 };
 
 const EMPTY_WRITE: WorkspaceSettingsWrite = {
@@ -24,6 +25,7 @@ const EMPTY_WRITE: WorkspaceSettingsWrite = {
   profile: {},
   permissionMode: null,
   editPostedReply: null,
+  instructions: null,
 };
 
 export const mergeWrites = ({
@@ -37,6 +39,7 @@ export const mergeWrites = ({
       profile: { ...merged.profile, ...write.profile },
       permissionMode: write.permissionMode ?? merged.permissionMode,
       editPostedReply: write.editPostedReply ?? merged.editPostedReply,
+      instructions: write.instructions ?? merged.instructions,
     }),
     EMPTY_WRITE,
   );

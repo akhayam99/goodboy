@@ -95,6 +95,7 @@ export const ProviderPolicyList = ({ workspaceId, providers, hasReset = false }:
           to: dropTarget({ from: drag.fromIndex, at: dropIndex }),
           isDone: false,
         });
+  const canReset = hasReset && policy.isCustom;
   const summary = policy.summary;
 
   return (
@@ -134,22 +135,23 @@ export const ProviderPolicyList = ({ workspaceId, providers, hasReset = false }:
           isActive={drag !== null && dropIndex === rows.length}
         />
       </ul>
-      <div className="flex min-h-7 items-center gap-2 px-1">
-        <PolicyHint dragNote={dragNote} />
-        {hasReset ? (
-          <Button
-            size="sm"
-            {...actionButtonLookOf({ verb: 'providerPolicy.reset', variant: 'ghost' })}
-            disabled={!policy.isCustom}
-            onClick={() => {
-              policy.reset();
-              setAnnouncement('Providers reset to the connected order, all On.');
-            }}
-          >
-            Reset
-          </Button>
-        ) : null}
-      </div>
+      {dragNote === null && !canReset ? null : (
+        <div className="flex min-h-7 items-center gap-2">
+          <PolicyHint dragNote={dragNote} />
+          {canReset ? (
+            <Button
+              size="sm"
+              {...actionButtonLookOf({ verb: 'providerPolicy.reset', variant: 'ghost' })}
+              onClick={() => {
+                policy.reset();
+                setAnnouncement('Providers reset to the connected order, all On.');
+              }}
+            >
+              Back to the connected order
+            </Button>
+          ) : null}
+        </div>
+      )}
       <p role="status" aria-live="polite" className="sr-only">
         {announcement === '' ? '' : `${announcement} ${summary.text}.`}
       </p>

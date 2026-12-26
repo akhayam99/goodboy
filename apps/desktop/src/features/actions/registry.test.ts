@@ -7,7 +7,6 @@ import { LINK_KIND } from './kinds/link';
 import { CHECK_RUN_KIND } from './kinds/checkRun';
 import { FIX_RUN_KIND } from './kinds/fixRun';
 import { DECISION_KIND } from './kinds/decision';
-import { WORKSPACE_KIND } from './kinds/workspace';
 import { ITEM_KIND } from './kinds/item';
 import { PLAN_PART_KIND } from './kinds/planPart';
 import { PORT_KIND } from './kinds/port';
@@ -95,7 +94,6 @@ const KINDS: ReadonlyArray<readonly [string, ReadonlyArray<AnyDefinition>]> = [
   ['checkRun', CHECK_RUN_KIND.actions],
   ['fixRun', FIX_RUN_KIND.actions],
   ['decision', DECISION_KIND.actions],
-  ['workspace', WORKSPACE_KIND.actions],
   ['item', ITEM_KIND.actions],
   ['review', REVIEW_KIND.actions],
   ['reviewComment', REVIEW_COMMENT_KIND.actions],
@@ -140,7 +138,7 @@ describe('action registry', () => {
     expect(resolved?.slot).toBe('menu');
   });
 
-  it('resolves in the order Open, Act, Copy, Danger whatever the definition order', () => {
+  it('resolves in the order of the groups whatever the definition order', () => {
     const make = (id: string, group: (typeof ACTION_GROUPS)[number]): ActionDefinition<null> => ({
       id,
       label: id,
@@ -150,7 +148,14 @@ describe('action registry', () => {
       run: () => undefined,
     });
     const resolved = resolveActions({
-      definitions: [make('d', 'danger'), make('c', 'copy'), make('a', 'act'), make('o', 'open')],
+      definitions: [
+        make('d', 'danger'),
+        make('s', 'stop'),
+        make('c', 'copy'),
+        make('a', 'act'),
+        make('o', 'open'),
+        make('n', 'next'),
+      ],
       facts: null,
     });
     expect(resolved.map((action) => action.group)).toEqual([...ACTION_GROUPS]);

@@ -16,6 +16,7 @@ export const DECISION_KIND: ObjectKindDefinition<DecisionActionTarget, DecisionF
       label: ({ facts }) => `Show decision ${facts.number}`,
       icon: Scale,
       group: 'open',
+      placement: 'palette',
       when: ({ facts }) => facts.onShow !== null,
       run: ({ facts }) => facts.onShow?.(),
     },

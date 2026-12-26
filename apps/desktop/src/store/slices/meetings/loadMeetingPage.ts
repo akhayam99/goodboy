@@ -1,19 +1,9 @@
-import { listReminderEntriesOfMeeting } from '@goodboy/db';
-import {
-  listMeetingCaptureSpans,
-  listMeetingSpeakers,
-  listMeetingTextFacts,
-  readMeeting,
-  readMeetingReport,
-  readMeetingTranscript,
-} from '@goodboy/db/meetings';
 import type { MeetingId } from '@goodboy/types';
-import { tauriDatabase } from '../../../shared/lib/db';
-import { meetingStateOf } from '../../../features/meetings/meetingStateOf';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
 import { isMeetingOpen } from './isMeetingOpen';
 import { meetingsWrites } from './meetingsWrites';
+import { readMeetingDetail } from './readMeetingDetail';
 
 type Params = {
   readonly meetingId: MeetingId;
@@ -31,37 +21,19 @@ export const loadMeetingPage = ({ set, get }: SliceDeps) => {
       );
     };
     try {
-      const db = tauriDatabase;
-      const meeting = await readMeeting({ db, meetingId });
-      if (meeting === null) {
-        if (isShown()) {
-          set({ meetingPage: { status: 'deleted', meetingId } });
-        }
-        return;
-      }
-      const [entries, report, lines, speakers, captures, facts] = await Promise.all([
-        listReminderEntriesOfMeeting({ db, meetingId }),
-        readMeetingReport({ db, meetingId }),
-        readMeetingTranscript({ db, meetingId }),
-        listMeetingSpeakers({ db, meetingId }),
-        listMeetingCaptureSpans({ db, meetingId }),
-        listMeetingTextFacts({ db }),
-      ]);
+      const detail = await readMeetingDetail({ meetingId });
       if (!isShown()) {
         return;
       }
-      const notes = entries.filter((entry) => entry.kind === 'note');
-      const state = meetingStateOf({
-        meeting,
-        noteCount: notes.length,
-        fact: facts.find((fact) => fact.meetingId === meetingId) ?? null,
-        hasReport: report !== null,
-      });
+      if (detail === null) {
+        set({ meetingPage: { status: 'deleted', meetingId } });
+        return;
+      }
       set({
         meetingPage: {
           status: 'ready',
           meetingId,
-          detail: { state, notes, lines, speakers, captures, report },
+          detail,
         },
       });
     } catch (error) {

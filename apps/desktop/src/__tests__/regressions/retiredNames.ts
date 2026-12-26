@@ -167,6 +167,20 @@ const SHARED: ReadonlyArray<RetiredName> = [
   },
   { id: 'rebase-in-the-diff', pattern: /\bRebase in the Diff\b/, use: NAMES.branch },
   { id: 'switch-branch', pattern: /\bSwitch branch\b/, use: NAMES.newBranch },
+  {
+    id: 'replies-and-commits',
+    pattern: /\bReplies and commits\b/,
+    use: NAMES.repliesAndCommits,
+  },
+  { id: 'reply-voice', pattern: /\bReply voice\b/, use: NAMES.replyVoice },
+  { id: 'speech-language', pattern: /\bSpeech language\b/, use: NAMES.speechLanguage },
+  {
+    id: 'send-to-lead-read-only',
+    pattern: /\bSend to Lead, read only\b/,
+    use: NAMES.sendToLeadReadOnly,
+  },
+  { id: 'storage-and-search', pattern: /\bStorage and search\b/, use: NAMES.storageAndSearch },
+  { id: 'backup-and-reset', pattern: /\bBackup and reset\b/, use: NAMES.backupAndReset },
   { id: 'in-review-page', pattern: /\bin Review\b/, use: NAMES.comments },
   { id: 'merge-when-green', pattern: /\bMerge when green\b/, use: NAMES.mergeWhenGreen },
   {
@@ -174,7 +188,6 @@ const SHARED: ReadonlyArray<RetiredName> = [
     pattern: /\bDelete local branch(?:es)?\b/,
     use: NAMES.deleteFolderAndBranch,
   },
-  { id: 'review-replies', pattern: /\bReview replies\b/, use: NAMES.repliesAndCommits },
   { id: 'defaults-page', pattern: /\b(?:in|then|Open) Defaults\b/, use: NAMES.models },
   { id: 'push-commits', pattern: /\bPush commits\b/, use: NAMES.push },
   { id: 'push-these', pattern: /\bPush these\b/, use: NAMES.push },
@@ -359,12 +372,6 @@ const SHARED: ReadonlyArray<RetiredName> = [
     use: NAMES.bannerWhenAway,
   },
   { id: 'links-bare', pattern: /^Links$/, use: NAMES.linksInSession },
-  {
-    id: 'show-if-a-command-passed',
-    pattern: /\bShow if a command passed or failed\b/,
-    use: NAMES.commandStatus,
-  },
-  { id: 'exit-status', pattern: /\bExit status\b/, use: NAMES.commandStatus },
   { id: 'leave-out', pattern: /^Leave out$/, use: NAMES.skipFolders },
   {
     id: 'auto-agent',

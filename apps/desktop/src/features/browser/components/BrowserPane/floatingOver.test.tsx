@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import { nextSessionId, nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
 import {
   buildStorySession,
   buildStoryWorkspace,
@@ -114,7 +114,13 @@ beforeEach(async () => {
   store.setState({
     currentWorkspaceId: WORKSPACE_ID,
     workspaces: [buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' })],
-    sessions: [buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID })],
+    sessions: [
+      buildStorySession({
+        id: SESSION_ID,
+        workspaceId: WORKSPACE_ID,
+        archivedAt: TEST_NOW,
+      }),
+    ],
     currentSessionId: SESSION_ID,
     browserSessionTabs: { [SESSION_ID]: [row] },
     browserActiveTab: { [SESSION_ID]: row.id },

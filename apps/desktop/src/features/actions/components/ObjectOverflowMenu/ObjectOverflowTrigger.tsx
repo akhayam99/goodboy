@@ -12,7 +12,7 @@ import {
   useDropdown,
 } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
+import type { ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
 import { useObjectRun } from '../../hooks/useObjectRun';
 import type { RelatedMenu } from '../../relatedMenu';
@@ -40,9 +40,7 @@ export type ObjectOverflowTriggerProps = ActionMenuBehavior & {
   readonly anchorKey?: string | null;
   readonly omit?: ReadonlyArray<string>;
   readonly omitPanel?: ReadonlySet<string>;
-  readonly only?: ReadonlyArray<string> | null;
   readonly relabel?: ReadonlyMap<string, string> | null;
-  readonly onlyOf?: ActionListOf;
   readonly viewing?: ActionViewing | null;
   readonly disabled?: boolean;
   readonly leading?: ReadonlyArray<MenuEntry> | undefined;
@@ -65,9 +63,7 @@ export const ObjectOverflowTrigger = ({
   anchorKey = null,
   omit = NO_OMISSIONS,
   omitPanel = NO_PANEL_OMISSIONS,
-  only = null,
   relabel = null,
-  onlyOf,
   disabled = false,
   viewing = null,
   leading = NO_ENTRIES,
@@ -129,9 +125,7 @@ export const ObjectOverflowTrigger = ({
         label={label}
         anchorKey={anchorKey}
         omit={omit}
-        only={only}
         relabel={relabel}
-        onlyOf={onlyOf}
         viewing={viewing}
         onClose={dropdown.close}
         onArm={onArm}

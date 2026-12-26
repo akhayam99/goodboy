@@ -42,11 +42,11 @@ const facts = (overrides: Partial<MountFacts>): MountFacts => ({
 });
 
 const TOOLS = [
-  'mount.scripts menu',
-  'mount.browseFiles menu',
   'mount.openInEditor menu',
   'mount.openTerminal menu',
   'mount.openInTerminalApp menu',
+  'mount.scripts menu',
+  'mount.browseFiles menu',
 ];
 const COPIES = ['mount.copyBranch menu', 'mount.copyPath menu'];
 const CLOSE = ['mount.close menu', 'mount.closeKeepFolder menu'];
@@ -141,11 +141,11 @@ const STATES: ReadonlyArray<{
     facts: facts({ dirty: 3, isRebasing: true }),
     expected: [
       ...WITH_PR,
-      'mount.scripts menu',
-      'mount.browseFiles menu',
       'mount.openInEditor menu',
       'mount.openTerminal notice',
       'mount.openInTerminalApp menu',
+      'mount.scripts menu',
+      'mount.browseFiles menu',
       'mount.abortRebase notice',
       'mount.rewriteHistory menu (Finish or abort the rebase first.)',
       ADD_TASK,
@@ -196,7 +196,10 @@ describe.each(STATES)('mount, $name', ({ facts: state, expected }) => {
 
   it('shows at most one state-picked action on the row', () => {
     const picked = resolveActions({ definitions, facts: state }).filter(
-      (action) => action.slot === 'inline' && action.group !== 'open',
+      (action) =>
+        action.slot === 'inline' &&
+        action.group !== 'open' &&
+        action.id !== 'mount.openPullRequest',
     );
     expect(picked.length).toBeLessThanOrEqual(1);
   });

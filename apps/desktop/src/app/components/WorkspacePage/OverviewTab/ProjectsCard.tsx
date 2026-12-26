@@ -77,8 +77,6 @@ export const ProjectsCard = ({ projects, work: byProject, onOpen, onOpenProject 
                       ? `Edit ${project.name}`
                       : `Edit ${project.name}. ${description}`
                   }
-                  name={project.name}
-                  openLabel="Edit project"
                   onOpen={() => onOpenProject({ projectId: project.id })}
                   itemClassName={ROW_GRID}
                   frameClassName={ROW_GRID}

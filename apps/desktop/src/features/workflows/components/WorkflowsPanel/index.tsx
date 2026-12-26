@@ -15,6 +15,8 @@ import type { StudioHomeView } from '../../studioHomeView';
 import { WorkflowList } from '../WorkflowStudio/WorkflowList';
 import { WorkflowListActions } from '../WorkflowStudio/WorkflowList/WorkflowListActions';
 import { useRemovedBuiltins } from '../../hooks/useRemovedBuiltins';
+import { deleteWorkflowWithUndo } from '../../deleteWorkflowWithUndo';
+import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { isPresetWorkflow } from '../../isPresetWorkflow';
 import { openNewSessionAs } from '../../../session/startKind/openNewSessionAs';
 import { useWorkflowEditor } from './useWorkflowEditor';
@@ -32,6 +34,10 @@ type Props = {
 
 const HISTORY_PANE_LABEL = 'Runs';
 const HISTORY_RESIZE_LABEL = 'Resize runs';
+
+type WorkflowParams = {
+  readonly workflow: Workflow;
+};
 
 export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
   const templates = useAppStore(
@@ -94,6 +100,9 @@ export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
   }, [loadPhaseTemplates, loadStepLibrary, workspaceId]);
 
   const navigate = useAppStore((state) => state.navigate);
+  const deleteWorkflow = useAppStore((state) => state.deleteWorkflow);
+  const restoreWorkflowSnapshot = useAppStore((state) => state.restoreWorkflowSnapshot);
+  const showToast = useShowToast();
   const history = useWorkflowRunHistory({ workspaceId });
   const [historyWorkflowId, setHistoryWorkflowId] = useState<WorkflowId | null>(null);
   const historyWorkflow = presets.find((preset) => preset.id === historyWorkflowId) ?? null;
@@ -101,6 +110,16 @@ export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
     setHistoryWorkflowId(workflow.id);
     history.reload();
   };
+  const startRunOf = ({ workflow }: WorkflowParams) =>
+    openNewSessionAs({ startKind: 'workflow', startShape: 'preset', presetId: workflow.id });
+  const deletePreset = ({ workflow }: WorkflowParams): Promise<void> =>
+    deleteWorkflowWithUndo({
+      workflow,
+      workspaceId,
+      showToast,
+      deleteWorkflow,
+      restoreWorkflowSnapshot,
+    });
   const historyPane =
     historyWorkflow === null ? null : (
       <WorkflowHistoryPane
@@ -113,13 +132,7 @@ export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
           openEditor(historyWorkflow);
         }}
         onOpenRun={(run) => navigate({ to: historyRunPlaceOf({ run }) })}
-        onStartRun={() =>
-          openNewSessionAs({
-            startKind: 'workflow',
-            startShape: 'preset',
-            presetId: historyWorkflow.id,
-          })
-        }
+        onStartRun={() => startRunOf({ workflow: historyWorkflow })}
       />
     );
   const historyPaneLabel =
@@ -183,7 +196,9 @@ export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
           isHistoryFailed={history.load?.status === 'failed'}
           onOpen={editor.open}
           onShowRuns={showRuns}
+          onStart={(workflow) => startRunOf({ workflow })}
           onDuplicate={(workflow) => editor.duplicate({ source: workflow })}
+          onDelete={(workflow) => deletePreset({ workflow })}
           onRestore={restore}
         />
         <SavedStepsBand workspaceId={workspaceId} onOpen={() => setView('steps')} />

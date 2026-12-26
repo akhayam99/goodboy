@@ -207,6 +207,7 @@ export type ProjectScript = Readonly<{
   name: string;
   body: string;
   sortOrder: number;
+  isEnabled?: boolean;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 }>;

@@ -27,7 +27,7 @@ The sidebar lists the workspace's sessions on every screen. **Pinned** sessions 
 
 ### Pin a session to keep it at the top
 
-Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board. Right click a row in the sidebar, or press Shift+F10, to open the same menu there.
+Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Drag a pinned session to move it, or press Shift+Return on it. Pinned sessions keep their order on the Board. Right click a row in the sidebar, or press Shift+F10, to open the same menu there.
 
 You can also drag a row. Drop a session on **Pinned** and a line shows where it will sit. Drop a pinned session on the line you want to reorder it, or below the Pinned section to unpin it. While the pointer is over the sidebar, the sidebar takes the drop. Move it out over the page and the drag opens the session beside the current one, as it always did. With the keyboard, press Shift+Return on a row, choose a place with the arrow keys, press Return to drop and Escape to cancel. ⌘Z undoes the drop, and a drop that cannot be saved leaves the row where it was.
 
@@ -102,7 +102,7 @@ You can leave agents working and look away. While no Goodboy window is in front,
 
 A system banner also appears when a session starts to wait on a question, a permission, a plan approval, a browser tab, an agent error, a failed push or failing checks. You get one banner per session and reason, titled with the session, and a click opens that session. Three or more within 30 seconds become one banner for the workspace.
 
-The first time something waits while you're away, a toast asks once whether to turn banners on. **Settings › This Mac › Look and alerts › Notifications** holds two switches, **Banner when away** and **Dock badge**. Both are local to this Mac, and nothing is sent anywhere.
+The first time something waits while you're away, a toast asks once whether to turn banners on. **Settings › This Mac › Look and alerts** holds two switches, **Banner** and **Number on the Dock icon**. Both are local to this Mac, and nothing is sent anywhere.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/switch-notifications-dark.webp">

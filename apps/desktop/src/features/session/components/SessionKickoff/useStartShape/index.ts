@@ -12,7 +12,7 @@ import { agentRoutingOfPin } from '../../../startRun/runModelPin';
 import { AUTO_AGENT_SLOT } from '../../../startRun/runModelSlotOf';
 import { guidanceToSendOf } from '../../../startRun/guidanceToSendOf';
 import { startRoutedRun } from '../../../startRun/startRoutedRun';
-import { workspaceGuidanceOf } from '../../../startRun/workspaceGuidanceOf';
+import { workspaceInstructionsOf } from '../../../../../shared/utils/workspaceInstructionsOf';
 import type { PromptFieldFiles } from '../../../../../shared/components/PromptField';
 import { toAttachmentInputs } from '../../../../attachments/pendingAttachment';
 import type { StartLimit } from '../../../../auto/startLimitOf';
@@ -132,7 +132,7 @@ export const useStartShape = ({
           limit,
           guidance: guidanceToSendOf({
             picked: draft.guidance,
-            workspace: workspaceGuidanceOf({ state, workspaceId }),
+            workspace: workspaceInstructionsOf({ state, workspaceId }),
           }),
         });
       };

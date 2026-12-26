@@ -242,14 +242,14 @@ confirmed the licence and mirrored the exact file, with its licence text, to
 the `models-speaker-v1` release. The Whisper manifest does the same for
 `models-whisper-v1`.
 
-## Reply voice helper
+## Read answers aloud helper
 
 The helper in `apps/desktop/src-tauri/helpers/speak` turns text into speech on
 the CPU with Kyutai's Pocket TTS weights. It is a separate crate with its own
 `Cargo.toml` and `Cargo.lock`, outside the app build. `release.yml` builds it
 for Apple silicon only and signs it with the speech engine helper, and the
 app starts it from `src-tauri/src/speak` on the first line to say. Its voices
-download when you turn on **Reply voice** in Settings. CI checks it in the `speak` job of
+download when you turn on **Read answers aloud** in Settings. CI checks it in the `speak` job of
 `.github/workflows/rust.yml`. Its crate table, messages, platforms and
 measurements are in its
 [DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/speak/DEPENDENCIES.md).

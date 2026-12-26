@@ -77,7 +77,7 @@ describe('UpdatesSection', () => {
     render(<UpdatesSection />);
 
     screen.getByText(`Goodboy ${APP_VERSION}`);
-    fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
 
     expect(actions.checkForUpdates).toHaveBeenCalledTimes(1);
   });
@@ -97,7 +97,7 @@ describe('UpdatesSection', () => {
     render(<UpdatesSection />);
 
     expect(screen.getByRole('status').textContent).toBe("Couldn't check for updates: offline");
-    screen.getByRole('button', { name: 'Check for updates' });
+    screen.getByRole('button', { name: 'Check now' });
   });
 
   it('offers the card verbs once a version is available: Update now downloads', () => {
@@ -105,7 +105,7 @@ describe('UpdatesSection', () => {
     render(<UpdatesSection />);
 
     screen.getByText('Goodboy 0.27.9 is available');
-    expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Check now' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Later' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
 
@@ -133,7 +133,7 @@ describe('UpdatesSection', () => {
     render(<UpdatesSection />);
 
     const toggle = await screen.findByRole('switch', {
-      name: 'Download in background',
+      name: 'Download new versions by itself',
     });
     await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('true'));
     fireEvent.click(toggle);

@@ -1,5 +1,6 @@
 import { isConfirmVerbMiss } from './isConfirmVerbMiss';
 import type { PlanInputStep } from './plan';
+import { currentStepOf } from './currentStepOf';
 import { retargetIssueStep } from './retargetIssueStep';
 import { retargetSiteSteps } from './site/retargetSiteSteps';
 import type { AnyVoiceCommand } from './voiceCommand';
@@ -27,7 +28,11 @@ export const settleGuessedSteps = ({
   state,
   shouldDedupe = true,
 }: Params): ReadonlyArray<PlanInputStep> | null => {
-  const once = retargetSiteSteps({ text, steps, commands })
+  const once = retargetSiteSteps({
+    text,
+    steps: steps.map((step) => currentStepOf({ step })),
+    commands,
+  })
     .filter(
       (step, index, all) =>
         !shouldDedupe ||

@@ -96,6 +96,13 @@ type TabParams = {
 const tabOf = ({ name }: TabParams): HTMLElement =>
   within(screen.getByRole('tablist', { name: 'Workspace sections' })).getByRole('tab', { name });
 
+const MENU = 'More for this workspace';
+
+const pickFromMenu = async (item: string): Promise<void> => {
+  fireEvent.click(await screen.findByRole('button', { name: MENU }, WAIT));
+  fireEvent.click(await screen.findByRole('menuitem', { name: item }));
+};
+
 describe('the Workspace page', () => {
   it('names the workspace in the head and lists its tabs', async () => {
     open({ tab: null });
@@ -173,7 +180,7 @@ describe('the Workspace page', () => {
     open({ tab: 'models' });
     render(<Harness />);
 
-    expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('region', { name: 'Order' }, WAIT)).toBeDefined();
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
     expect(tabOf({ name: 'Models' }).getAttribute('aria-selected')).toBe('true');
   });
@@ -189,7 +196,7 @@ describe('the Workspace page', () => {
       tab: 'models',
       section: null,
     });
-    expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('region', { name: 'Order' }, WAIT)).toBeDefined();
 
     fireEvent.click(tabOf({ name: 'Projects' }));
 
@@ -200,16 +207,16 @@ describe('the Workspace page', () => {
     });
   });
 
-  it('opens the restore flow from the Rules header and keeps it in the address', async () => {
+  it('opens the restore flow from the menu of the page and keeps it in the address', async () => {
     open({ tab: 'rules' });
     render(<Harness />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Restore all pages' }, WAIT));
+    await pickFromMenu('Put every rule back to default');
 
     expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', flow: 'restore' });
   });
 
-  it('opens the copy flow from the Rules header once another workspace exists', async () => {
+  it('opens the copy flow from the menu of the page once another workspace exists', async () => {
     const other = buildStoryWorkspace({
       id: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
       name: 'Northwind',
@@ -219,31 +226,21 @@ describe('the Workspace page', () => {
     open({ tab: 'rules' });
     render(<Harness />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Copy all pages…' }, WAIT));
+    await pickFromMenu('Copy settings from a workspace');
 
     expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', flow: 'copy' });
   });
 
-  it('turns Copy all pages off while there is no other workspace', async () => {
-    open({ tab: 'rules' });
+  it('leaves the copy out while there is no other workspace', async () => {
+    open({ tab: 'models' });
     render(<Harness />);
 
-    const copy = await screen.findByRole('button', { name: 'Copy all pages…' }, WAIT);
+    fireEvent.click(await screen.findByRole('button', { name: MENU }, WAIT));
 
-    expect(copy.hasAttribute('disabled')).toBe(true);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Put every rule back to default',
+    ]);
   });
-
-  it.each(['projects', 'models'] as const)(
-    'has no restore or copy buttons on the %s tab',
-    async (tab) => {
-      open({ tab });
-      render(<Harness />);
-
-      await screen.findByRole('tablist', { name: 'Workspace sections' }, WAIT);
-      expect(screen.queryByRole('button', { name: 'Restore all pages' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Copy all pages…' })).toBeNull();
-    },
-  );
 
   it('puts the open findings count on the Rules tab and none when there are none', async () => {
     open({ tab: 'projects' });

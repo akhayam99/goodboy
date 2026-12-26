@@ -4,11 +4,11 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 The transcript of an archived session deletes itself 90 days after you archive it. When archived sessions hold more than 200,000 events together, those archived for over 30 days go sooner, oldest first. An open session keeps its transcript, however old. A chat that lost its transcript, or the start of it, says so.
 
-Open the page at **Settings › This Mac › Storage and search**, or from **Clean up in Storage** on a project's worktrees.
+Open the page at **Settings › This Mac › Storage**, or from **Clean up in Storage** on a project's worktrees.
 
 ### Cleanup
 
-Clean every other leftover from one list. **Cleanup** sits under **Worktrees** and **Branch cleanup** in **Storage**. It lists the worktrees of merged pull requests, temporary folders, safety copies, test copies and browser data. The folders of archived and deleted sessions are only in **Worktrees**, so nothing is offered twice. With nothing else to clean the section is not there. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
+Clean every other leftover from one list. **Cleanup** sits under **Worktrees** and **Branch cleanup** in **Storage**. It lists the worktrees of merged pull requests, temporary folders, safety copies, test copies and browser data. The folders of archived and deleted sessions are only in **Worktrees**, so nothing is offered twice. It follows the workspace you picked at the top and never ticks anything outside it. **Show the whole Mac** opens the rest. With nothing else to clean the section is not there. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
 
 - Every row starts ticked. Untick what you want to keep, then click **Clean 5 items · 1.2 GB**. Nothing goes until you click.
 - Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.
@@ -48,7 +48,7 @@ If a folder couldn't come back, the notice says which one and why, and offers **
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-light.webp" width="792" alt="The Worktrees section of Settings › Storage and search, 3 safe to remove, with the filters To review, In use and Kept and the button Remove 3 safe folders · 5.0 GB, listing hl/flaky-retry-test 2.5 GB and hl/retire-export-cron 1.8 GB under ledger-core and hl/receipt-email-retry 700 MB under notify-relay, each with a green check, then Scan another repository and Suggest cleanup after 30 days">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-light.webp" width="792" alt="The Worktrees section of Settings › Storage, 3 safe to remove, with the filters To review, In use and Kept and the button Remove 3 safe folders · 5.0 GB, listing hl/flaky-retry-test 2.5 GB and hl/retire-export-cron 1.8 GB under ledger-core and hl/receipt-email-retry 700 MB under notify-relay, each with a green check, then Scan another repository and Suggest cleanup after 30 days">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>

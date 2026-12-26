@@ -17,12 +17,12 @@ export type WorkspaceSettingField =
   | 'permissionMode'
   | 'roles'
   | 'aboutWork'
-  | 'workingRules'
   | 'explainMore'
-  | 'workflowRules';
+  | 'workflowRules'
+  | 'instructions';
 
 export const FIELD_PAGE: Readonly<Record<WorkspaceSettingField, PlanPage>> = {
-  verbosity: 'general',
+  verbosity: 'profile',
   branchPrefix: 'branches',
   branchTemplate: 'branches',
   afterMerge: 'branches',
@@ -33,13 +33,13 @@ export const FIELD_PAGE: Readonly<Record<WorkspaceSettingField, PlanPage>> = {
   replyTemplateNoChange: 'review-replies',
   resolveOnGithub: 'review-replies',
   editPostedReply: 'review-replies',
-  resolveCommitStyle: 'review-replies',
+  resolveCommitStyle: 'branches',
   permissionMode: 'general',
   roles: 'profile',
   aboutWork: 'profile',
-  workingRules: 'profile',
   explainMore: 'profile',
   workflowRules: 'general',
+  instructions: 'instructions',
 };
 
 type OverrideOwner =

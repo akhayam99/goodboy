@@ -49,6 +49,7 @@ export const REMINDER_KIND: ObjectKindDefinition<ReminderActionTarget, ReminderF
       label: 'Open',
       icon: SquareArrowOutUpRight,
       group: 'open',
+      placement: 'palette',
       when: () => true,
       run: ({ facts }) => openReminderOwner({ owner: facts }),
     },
@@ -79,7 +80,7 @@ export const REMINDER_KIND: ObjectKindDefinition<ReminderActionTarget, ReminderF
       id: 'reminder.markDone',
       label: 'Mark done',
       icon: CircleCheck,
-      group: 'act',
+      group: 'next',
       isUndoable: true,
       when: () => true,
       run: async ({ facts, env }) => {

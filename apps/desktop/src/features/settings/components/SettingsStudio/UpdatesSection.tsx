@@ -7,9 +7,8 @@ import { useAppSettingSave } from '../../hooks/useAppSettingSave';
 import { SETTING_UPDATER_AUTO_DOWNLOAD } from '../../settings';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
-import { UpdatesWhatsNewRow } from './UpdatesWhatsNewRow';
 
-const DOWNLOAD_LABEL = 'Download in background';
+const DOWNLOAD_LABEL = 'Download new versions by itself';
 
 type Props = {
   readonly isFocused?: boolean;
@@ -42,11 +41,10 @@ export const UpdatesSection = ({ isFocused = false }: Props) => {
       <Band inset="content" label="Updates" headingLevel={2}>
         <div className="flex flex-col">
           <UpdateVersionRow installedVersion={installedVersion} />
-          <UpdatesWhatsNewRow />
           <SettingRow
             label={DOWNLOAD_LABEL}
             rowKey="background-download"
-            help="Downloads new versions while you work."
+            help="You choose when to restart."
             isChanged={!save.value}
             onReset={() => void save.save({ value: true })}
             save={save}

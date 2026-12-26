@@ -48,8 +48,8 @@ Also guarded today:
   cannot be read, boot starts the default layout and sets `isShellLayoutUnread`;
   the card then shows for that start with one more line, even after it was
   closed (`restoreLaunchLayout.test.ts`). **Reset panel layout** is one action,
-  `resetShellLayout`: the Settings button (`ResetLayoutBand`), the palette
-  (`resetLayoutEntry`) and the View menu all run it. It shows the sidebar and
+  `resetShellLayout`: the palette (`resetLayoutEntry`), the View menu and the voice
+  run it. It shows the sidebar and
   resets the dock grid of the open session.
 
 - **One selected sign** and **one door for moves**
@@ -278,17 +278,18 @@ window`. Open over running agents asks first, inline under the row: the primary
 The foot is the app's corner, from the top: Accounts, Settings (⌘,), the Update
 mark while an update waits, and the profile row. Accounts, Settings and Update are
 sidebar rows (`ShellRailItem` in its `sidebar` form). Accounts and Settings go to
-their pages. Before a workspace exists the sidebar is only Settings and the profile
-row.
+their pages. Before a workspace exists the sidebar is only Settings.
 
 ### The profile row
 
 The profile row (`app/components/ShellLeft/ProfileRow.tsx`) is the last stop of the
-arrow keys (`data-shell-rail-item="profile"`). It shows the name the user typed, or
-**Set name** with a neutral person glyph (`profile.name`). With a name it draws a round
-avatar with one or two uppercase initials on a calm tone chosen from the name (`Avatar`, `look="tone"`). A
-click opens a small dialog right of the sidebar (`ProfileMenu`): the name field with
-**Save**. Help has its own door, the "?" in a page head ([help.md](help.md)).
+arrow keys (`data-shell-rail-item="profile"`). It shows the name the user typed
+(`profile.name`), else the name git has for the first repository of the workspace
+(`folder_git_author_name`, read by `useProfileName` and never saved), else
+**About you** with a neutral person glyph. With a name it draws a round avatar
+with one or two uppercase initials on a calm tone chosen from the name (`Avatar`,
+`look="tone"`). A click opens Rules, About you, whose first row holds the name.
+Outside a workspace there is no profile row. Help has its own door, the "?" in a page head ([help.md](help.md)).
 
 - The row carries no mark. The dots for unread release notes and a saved bug report draft sit on the "?" button and on the matching Help panel links ([help.md](help.md)).
 - The report sheet opens beside the **Report a bug** button of the Help panel

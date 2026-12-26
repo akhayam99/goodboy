@@ -73,7 +73,6 @@ export const MENU_ACTIONS = {
   'menu.chat': destinationAction({ id: 'chat' }),
   'menu.calendar': destinationAction({ id: 'calendar' }),
   'menu.workspace': destinationAction({ id: 'workspacePage' }),
-  'menu.voice': destinationAction({ id: 'voice' }),
   'menu.connections': destinationAction({ id: 'connections' }),
   'menu.workflows': destinationAction({ id: 'workflows' }),
   'menu.impact': destinationAction({ id: 'impact' }),

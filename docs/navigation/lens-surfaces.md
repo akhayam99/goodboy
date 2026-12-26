@@ -193,16 +193,16 @@ question is answered, because every surface reads the same open questions; a
 second window drops it when the answer reaches the shared store. A stored window
 that still holds a question drawer or target opens on the Overview
 (`withoutRemovedPages`). A row's right click is the `question` kind
-(`features/actions/kinds/question.ts`): **Open question** and **Open agent**
-(hidden for a deleted asker).
+(`features/actions/kinds/question.ts`): **Open agent** (hidden for a deleted asker).
+The click opens the question.
 
 ## Artifacts
 
 **A row is the button, with one verb at most**: the state-driven primary (`Run
 plan`, `Approve`) on a Needs you row, `Stop` on a running generation, `Restore` in
-Recently deleted; the column leaves when no row has one. Edit, Open in browser,
-Copy source, Delete and Delete permanently live on right click and in the opened
-artifact.
+Recently deleted; the column leaves when no row has one. Edit, the copies,
+Delete and Delete permanently live on right click and in the opened artifact. Open in
+browser is there for a wireframe, and on the page of any artifact.
 
 - Groups: Needs you, Running, Ready (plans), To read (reports and wireframes), Used,
   then Recently deleted, labelled like Questions. An unopened report reads `Unread`.
@@ -288,28 +288,20 @@ folder.
   says so. A file that is not text, an image or a PDF says "This file is binary.
   Open it in the app that owns it."
 
-## Five rows in a menu
+## Six rows in a menu
 
-A `⋯` holds five rows at most in any one state, a destructive row included. A row
-with another home (a button on the page, a control beside it) leaves the menu and
-stays on the right click menu, which is not bound.
+A menu holds six rows at most in any one state, a destructive row included. The `⋯`
+and the right click draw the same list. What each object lists is in
+[context-menus.md](context-menus.md#what-each-object-offers).
 
-- `overflowCutOf` (`features/actions/overflowCutOf.ts`) names the rows to drop only
-  when a state would draw a sixth: `artifactHeaderOmitOf` (the buttoned verbs, then
-  Show in Finder, which the saved copy block offers), `recordHeaderOnlyOf` (Copy
-  key, then Refresh) and `drawerMenuOmitOf` for the comment drawer (Copy link, then
-  Agent transcript).
-- A session, an agent and a port have one list per kind, with no `only` filter:
-  a verb that does not belong takes `placement: 'palette'` on its definition. The
-  run menu lists its rows. The branch menu is fixed at seven (`BRANCH_MENU`,
+- A verb that does not belong takes `placement: 'palette'` on its definition, a value or
+  a function of the state. The `⋯` of a page may leave out (`omit`) a verb the page draws
+  as a button: `artifactHeaderOmitOf`, `agentHeaderOmitOf`, and the port row with its Stop.
+- `overflowCutOf` (`features/actions/overflowCutOf.ts`) names the rows the comment drawer
+  drops only when a state would draw a seventh (`drawerMenuOmitOf`: Copy link, then Agent
+  transcript).
+- The run menu lists its rows. The branch page menu is fixed (`BRANCH_MENU`,
   [branch-page.md](branch-page.md#the--menu)).
-- Hover row menus list theirs per state. The rail branch row (`onlyOf`,
-  `mountRowMenuOf`): open is Open pull request, Open, Copy and Close branch; merged is Open pull request, Open, Copy and Delete folder and branch; closed is
-  Reopen, Copy and Unmount. The commit row (`HISTORY_ROW_MENU_IDS`; Move up, Move
-  down and Copy subject stay on right click), the stored worktree row
-  (`WORKTREE_ROW_MENU_IDS`) and the port row (a row with a stop
-  control omits Stop; Force stop, Hide and Show command line are in ⌘K). Right
-  click and `⋯` list the same rows.
-- `overflowRows.test.ts` and `overflowRows.drawer.test.tsx` in
+- `overflowRows.test.ts`, `overflowRows.drawer.test.tsx` and `menuRowCap.test.ts` in
   `src/__tests__/actions` walk every state through the real menu code and fail on a
-  sixth row.
+  seventh row.

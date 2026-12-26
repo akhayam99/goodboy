@@ -13,7 +13,9 @@ export const offerMountRowUndo = ({ env, removed, label, isFolderRemoved }: Para
     return;
   }
   env.getState().undoable({
-    message: isFolderRemoved ? `Unmounted ${label} and removed its folder.` : `Unmounted ${label}.`,
+    message: isFolderRemoved
+      ? `Removed ${label} and its folder.`
+      : `Removed ${label} from the session.`,
     doneMessage: isFolderRemoved
       ? `${label} is back in the session. Its folder stays removed.`
       : `${label} is back in the session.`,

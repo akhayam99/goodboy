@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   BRANCH_PLACEHOLDERS,
   branchTemplateProblem,
@@ -6,11 +6,17 @@ import {
   NO_TASK_BRANCH_TEMPLATE,
 } from '@goodboy/core/slug';
 import type { WorkspaceId } from '@goodboy/types';
-import { Chip, FieldError, fieldErrorAriaOf, Input } from '@goodboy/ui';
+import {
+  Chip,
+  FieldError,
+  fieldErrorAriaOf,
+  Input,
+  Listbox,
+  type ListboxOption,
+} from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
 import { selectWorkspaceResolvedSettings } from '../../../../../store/slices/overrides/selectResolvedSettings';
-import { BranchTemplateOption } from './BranchTemplateOption';
-import { BranchTemplatePreview } from './BranchTemplatePreview';
+import { BranchPrefixInput } from './BranchPrefixInput';
 import { branchPreview } from './branchPreview';
 import { useEnglishPreviewSlug } from './useEnglishPreviewSlug';
 import {
@@ -20,6 +26,7 @@ import {
   SAMPLE_TASK_ID,
 } from './branchPreviewSource';
 import { branchTemplateProblemCopy } from './branchTemplateProblemCopy';
+import { SaveErrorHelp } from '../SaveErrorHelp';
 import { useWorkspaceOverrideSave } from '../../../hooks/useWorkspaceOverrideSave';
 
 type Props = {
@@ -27,8 +34,6 @@ type Props = {
 };
 
 type Choice = 'plain' | 'task' | 'pattern';
-
-const CHOICES: ReadonlyArray<Choice> = ['plain', 'task', 'pattern'];
 
 const choiceOf = (template: string): Choice => {
   if (template === NO_TASK_BRANCH_TEMPLATE) {
@@ -45,19 +50,11 @@ const PRESET: Readonly<Record<Exclude<Choice, 'pattern'>, string>> = {
   task: DEFAULT_BRANCH_TEMPLATE,
 };
 
-const previewNote = ({
-  goal,
-  taskId,
-}: {
-  readonly goal: string | null;
-  readonly taskId: string | null;
-}): string => {
-  const source =
-    goal === null
-      ? `Preview from a sample session, “${SAMPLE_GOAL}”, and task ${SAMPLE_TASK_ID}.`
-      : `Preview from your last session, “${goal}”, and task ${taskId ?? SAMPLE_TASK_ID}.`;
-  return `${source} A number is added only when the name is already taken. The task id is added when the session starts from a task.`;
-};
+const OPTIONS: ReadonlyArray<ListboxOption<Choice>> = [
+  { value: 'task', label: 'With the task id' },
+  { value: 'plain', label: 'Without the task id' },
+  { value: 'pattern', label: 'Your own pattern' },
+];
 
 export const BranchTemplateField = ({ workspaceId }: Props) => {
   const stored = useAppStore(
@@ -79,12 +76,18 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
       defaultBranchTemplate: value === DEFAULT_BRANCH_TEMPLATE ? null : value,
     }),
   });
+  const prefixSave = useWorkspaceOverrideSave({
+    workspaceId,
+    field: 'branchPrefix',
+    saved: prefix,
+    patchOf: ({ value }) => ({ defaultBranchPrefix: value }),
+  });
+  const prefixErrorId = useId();
   const template = templateSave.value;
   const [isCustomOpen, setIsCustomOpen] = useState(choiceOf(template) === 'pattern');
   const [draft, setDraft] = useState(template);
   const isBusy = templateSave.isSaving;
   const inputRef = useRef<HTMLInputElement>(null);
-  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     setDraft(template);
@@ -105,7 +108,7 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
   const preview = (forTemplate: string, withTask: boolean) =>
     branchPreview({
       template: forTemplate,
-      prefix,
+      prefix: prefixSave.value,
       user,
       goal: previewGoal,
       taskId: withTask ? previewTask : null,
@@ -144,53 +147,17 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
     input?.focus();
   };
 
-  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step =
-      event.key === 'ArrowDown' || event.key === 'ArrowRight'
-        ? 1
-        : event.key === 'ArrowUp' || event.key === 'ArrowLeft'
-          ? -1
-          : 0;
-    if (step === 0) {
-      return;
-    }
-    event.preventDefault();
-    const nextIndex = (index + step + CHOICES.length) % CHOICES.length;
-    const next = CHOICES[nextIndex];
-    if (next === undefined) {
-      return;
-    }
-    pick(next);
-    optionRefs.current[nextIndex]?.focus();
-  };
+  const isPattern = picked === 'pattern';
+  const fromTask = preview(shown, true);
+  const withoutTask = preview(shown, false);
+  const lead = `${prefixSave.value}/`;
+  const hasPrefix = !isPattern && fromTask.startsWith(lead);
+  const example = picked === 'plain' ? withoutTask : fromTask;
 
   return (
-    <div className="flex min-w-0 flex-col gap-default">
-      <div role="radiogroup" aria-label="Branch name" className="flex flex-col gap-1">
-        {CHOICES.map((choice, index) => (
-          <BranchTemplateOption
-            key={choice}
-            buttonRef={(node) => {
-              optionRefs.current[index] = node;
-            }}
-            label={choice === 'pattern' ? 'Custom' : preview(PRESET[choice], choice === 'task')}
-            isMono={choice !== 'pattern'}
-            hint={
-              choice === 'plain'
-                ? 'Without a task id'
-                : choice === 'task'
-                  ? 'Task id first, when the session starts from a task'
-                  : 'Write your own with placeholders'
-            }
-            isChecked={picked === choice}
-            isDisabled={isBusy}
-            onPick={() => pick(choice)}
-            onKeyDown={(event) => moveFocus(event, index)}
-          />
-        ))}
-      </div>
-      {picked === 'pattern' ? (
-        <div className="flex min-w-0 flex-col gap-2 pl-[calc(12px+16px+12px)]">
+    <div className="flex min-w-0 flex-col gap-tight">
+      <div className="flex min-w-0 items-center gap-tight">
+        {isPattern ? (
           <Input
             ref={inputRef}
             value={draft}
@@ -204,10 +171,54 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
             disabled={isBusy}
             spellCheck={false}
             autoComplete="off"
-            aria-label="Custom branch template"
+            aria-label="Your own branch pattern"
             {...fieldErrorAriaOf({ id: problemId, error: problemText })}
-            className="font-mono text-code"
+            className="min-w-0 flex-1 font-mono text-code"
           />
+        ) : (
+          <span className="flex min-w-0 flex-1 items-center gap-tight">
+            {hasPrefix ? (
+              <>
+                <BranchPrefixInput workspaceId={workspaceId} save={prefixSave} />
+                <span aria-hidden className="text-faint-foreground">
+                  /
+                </span>
+              </>
+            ) : null}
+            <span
+              aria-label="Example of a branch name"
+              className="min-w-0 truncate font-mono text-code text-foreground"
+            >
+              {hasPrefix ? example.slice(lead.length) : example}
+            </span>
+          </span>
+        )}
+        <Listbox
+          size="sm"
+          ariaLabel="Name of a new branch"
+          value={picked}
+          options={OPTIONS}
+          disabled={isBusy}
+          onChange={pick}
+        />
+      </div>
+      {[prefixSave, templateSave].map((save, index) =>
+        save.error === null ? null : (
+          <SaveErrorHelp
+            key={index === 0 ? 'prefix' : 'template'}
+            id={`${prefixErrorId}-${index}`}
+            save={save}
+          />
+        ),
+      )}
+      {isPattern && draft.includes('{prefix}') ? (
+        <div className="flex items-center gap-tight">
+          <span className="font-mono text-code text-muted-foreground">{'{prefix}'}</span>
+          <BranchPrefixInput workspaceId={workspaceId} save={prefixSave} />
+        </div>
+      ) : null}
+      {isPattern ? (
+        <>
           <div role="group" aria-label="Placeholders" className="flex flex-wrap items-center gap-2">
             <span className="text-meta text-muted-foreground">Add</span>
             {BRANCH_PLACEHOLDERS.map((placeholder) => (
@@ -223,14 +234,18 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
             ))}
           </div>
           <FieldError id={problemId} error={problemText} />
-        </div>
+          {problem === null ? (
+            <p
+              aria-live="polite"
+              aria-label="Branch name preview"
+              className="text-meta text-muted-foreground"
+            >
+              From a task <span className="font-mono text-foreground">{fromTask}</span>, without one{' '}
+              <span className="font-mono text-foreground">{withoutTask}</span>
+            </p>
+          ) : null}
+        </>
       ) : null}
-      <BranchTemplatePreview
-        fromTask={preview(shown, true)}
-        withoutTask={preview(shown, false)}
-        isValid={problem === null}
-        note={previewNote({ goal, taskId })}
-      />
     </div>
   );
 };

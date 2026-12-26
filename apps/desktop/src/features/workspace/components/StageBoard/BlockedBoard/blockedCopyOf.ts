@@ -15,14 +15,14 @@ export const blockedCopyOf = ({ entries }: Params): BlockedCopy => {
       title: 'The folder is unreachable',
       description:
         entries.length === 1
-          ? 'Relink this folder in workspace settings.'
-          : 'Relink these folders in workspace settings.',
+          ? 'Relink this folder in Projects.'
+          : 'Relink these folders in Projects.',
     };
   }
   return {
     title: 'This folder needs a git repository with one commit first',
     description: entries.some(({ status }) => status?.state === 'unborn')
       ? 'Sessions branch from the latest commit, and this repository has none yet.'
-      : 'Sessions branch from the latest commit. Add another folder in workspace settings, or track this one with git there.',
+      : 'Sessions branch from the latest commit. Add another folder in Projects, or track this one with git there.',
   };
 };

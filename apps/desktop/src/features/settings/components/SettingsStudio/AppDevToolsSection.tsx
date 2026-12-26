@@ -6,8 +6,8 @@ export const AppDevToolsSection = () => (
   <div className="flex flex-col gap-section">
     <OpenWithBand />
 
-    <TerminalBand />
-
     <RepoCheckBand />
+
+    <TerminalBand />
   </div>
 );

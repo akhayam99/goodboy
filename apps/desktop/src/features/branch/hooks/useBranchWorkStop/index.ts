@@ -56,8 +56,7 @@ export const useBranchWorkStop = ({
     }
     offerResume({
       getState,
-      sessionId,
-      agentIds: [agentId],
+      agents: [{ sessionId, agentId }],
       message: CHECK_STOPPED,
       showToast,
     });

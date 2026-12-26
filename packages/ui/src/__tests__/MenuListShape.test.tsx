@@ -27,7 +27,7 @@ const iconCount = (): number =>
   screen.getAllByRole('menuitem').filter((row) => row.querySelector('svg') !== null).length;
 
 describe('the shape MenuList draws', () => {
-  it('draws no divider under five rows', () => {
+  it('draws its dividers in a short menu too', () => {
     render(
       <MenuList
         label="File"
@@ -42,10 +42,10 @@ describe('the shape MenuList draws', () => {
       />,
     );
 
-    expect(screen.queryAllByRole('separator')).toHaveLength(0);
+    expect(screen.queryAllByRole('separator')).toHaveLength(2);
   });
 
-  it('draws the dividers from five rows up', () => {
+  it('draws the dividers of a long menu', () => {
     render(
       <MenuList
         label="Session"

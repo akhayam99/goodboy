@@ -12,9 +12,11 @@ const factsOf = (overrides: Partial<ChatFacts> = {}): ChatFacts => ({
   title: 'Where is the consent step defined?',
   isPinned: false,
   isUnread: false,
+  isArchived: false,
   onToggleUnread: vi.fn(),
   onTogglePin: vi.fn(),
   onArchive: vi.fn(),
+  onRestore: vi.fn(),
   onDelete: vi.fn(async () => undefined),
   ...overrides,
 });
@@ -37,28 +39,30 @@ const runOf = ({ id, facts }: { readonly id: string; readonly facts: ChatFacts }
   CHAT_KIND.actions.find((action) => action.id === id)?.run({ facts, env, choice: null });
 
 describe('chat actions', () => {
-  it('offers rename, unread, pin, archive and delete on a plain chat', () => {
+  it('offers rename, pin, unread and archive on a live chat, and no delete', () => {
     expect(idsOf(factsOf())).toEqual([
       'chat.rename',
-      'chat.markUnread',
       'chat.pin',
+      'chat.markUnread',
       'chat.archive',
-      'chat.delete',
     ]);
   });
 
   it('flips unread and pinned labels with the chat state', () => {
     expect(idsOf(factsOf({ isUnread: true, isPinned: true }))).toEqual([
       'chat.rename',
-      'chat.markRead',
       'chat.unpin',
+      'chat.markRead',
       'chat.archive',
-      'chat.delete',
     ]);
   });
 
-  it('confirms a delete in danger and offers Archive instead', () => {
-    const facts = factsOf();
+  it('offers restore and delete on an archived chat', () => {
+    expect(idsOf(factsOf({ isArchived: true }))).toEqual(['chat.restore', 'chat.delete']);
+  });
+
+  it('asks before a delete, which has no undo', () => {
+    const facts = factsOf({ isArchived: true });
     const remove = resolveActions({ definitions: CHAT_KIND.actions, facts }).find(
       (action) => action.id === 'chat.delete',
     );
@@ -68,7 +72,6 @@ describe('chat actions', () => {
       title: 'Delete chat?',
       confirmLabel: 'Delete',
       role: 'danger',
-      altActionId: 'chat.archive',
     });
   });
 
@@ -78,11 +81,13 @@ describe('chat actions', () => {
     await runOf({ id: 'chat.markUnread', facts });
     await runOf({ id: 'chat.pin', facts });
     await runOf({ id: 'chat.archive', facts });
+    await runOf({ id: 'chat.restore', facts });
     await runOf({ id: 'chat.delete', facts });
 
     expect(facts.onToggleUnread).toHaveBeenCalledTimes(1);
     expect(facts.onTogglePin).toHaveBeenCalledTimes(1);
     expect(facts.onArchive).toHaveBeenCalledTimes(1);
+    expect(facts.onRestore).toHaveBeenCalledTimes(1);
     expect(facts.onDelete).toHaveBeenCalledTimes(1);
   });
 

@@ -8,22 +8,8 @@ export const CALENDAR_SHORTCUTS = {
     group: 'navigate',
     scope: 'calendarPage',
   },
-  'calendar.previousKey': {
-    combo: 'KeyK',
-    label: 'Previous week or day',
-    plane: 'pane',
-    group: 'navigate',
-    scope: 'calendarPage',
-  },
   'calendar.next': {
     combo: 'ArrowRight',
-    label: 'Next week or day',
-    plane: 'pane',
-    group: 'navigate',
-    scope: 'calendarPage',
-  },
-  'calendar.nextKey': {
-    combo: 'KeyJ',
     label: 'Next week or day',
     plane: 'pane',
     group: 'navigate',
