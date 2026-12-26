@@ -32,7 +32,7 @@ Your tasks live somewhere else? **Linear**, **Jira** and **GitLab** connect righ
 #### Leave and come back
 
 - **Set up later** sits in the header. The Board and the empty Workspaces page then say where setup stopped, with **Go on**.
-- **Open your backup** brings back the setup of another Mac: what is in it, then the accounts to connect again. Keys never travel in a backup.
+- **Open your backup** brings back the setup of another Mac: what is in it, then the accounts to connect again. Keys never travel in a backup. The page says how many folders this Mac doesn't have.
 - If one step of the launch takes ten seconds, the splash says so and offers **Restart**.
 - If making the workspace fails, the reason shows beside the button and nothing is lost.
 

@@ -24,6 +24,7 @@ export const accountDetailOf = ({ row }: Params): string => {
     case 'looking':
       return `${row.label} is still answering`;
     case 'ready':
+      return `${row.product} is here, but can't say who is signed in`;
     case 'missing':
       return AGENT_NEED[row.id] ?? row.product;
     default: {

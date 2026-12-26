@@ -3,6 +3,7 @@ import { EmptyLine, Skeleton, appScrollIntoView } from '@goodboy/ui';
 import type { Project, ProviderId, WorkspaceId } from '@goodboy/types';
 import { PickRows } from '../../../shared/components/PickRows';
 import { useAppStore } from '../../../store';
+import { projectById } from '../../../store/slices/projects/projectIndex';
 import { selectSessionDraft } from '../../../store/slices/sessionDraft/selectSessionDraft';
 import { ToolDoor } from '../../connect/ToolDoor';
 import { useToolConnections } from '../../integrations/useToolConnections';
@@ -47,7 +48,12 @@ export const FirstTask = ({
     (state) => selectSessionDraft({ state, workspaceId }).pickedIssues[0] ?? null,
   );
   const goal = useAppStore((state) => selectSessionDraft({ state, workspaceId }).workflowGoal);
-  const explainText = explainTaskOf({ folderName: folder.name });
+  const place = useAppStore((state) => {
+    const [firstId] = selectSessionDraft({ state, workspaceId }).projectIds;
+    const first = firstId === undefined ? undefined : projectById(state.projects, firstId);
+    return first?.workspaceId === workspaceId ? first : folder;
+  });
+  const explainText = explainTaskOf({ folderName: place.name });
   const markedId =
     picked !== null
       ? `${picked.provider}:${picked.externalId}`
@@ -56,6 +62,14 @@ export const FirstTask = ({
         : null;
 
   useEffect(() => {
+    const state = useAppStore.getState();
+    const { projectIds } = selectSessionDraft({ state, workspaceId });
+    const hasPickedFolder = projectIds.some(
+      (id) => projectById(state.projects, id)?.workspaceId === workspaceId,
+    );
+    if (hasPickedFolder) {
+      return;
+    }
     patchSessionDraft({ workspaceId, patch: { projectIds: [folder.id] } });
   }, [folder.id, patchSessionDraft, workspaceId]);
 
@@ -89,7 +103,7 @@ export const FirstTask = ({
           label={label}
           items={taskItemsOf({
             issues: issues.isLoaded ? issues.rows : [],
-            folderName: folder.name,
+            folderName: place.name,
           })}
           markedId={markedId}
           isDisabled={isLocked}
@@ -104,7 +118,7 @@ export const FirstTask = ({
           workspaceId={workspaceId}
           explainText={explainText}
           agentName={agentId === null ? 'An agent' : PROVIDER_LABEL[agentId]}
-          isInPlace={folder.kind !== 'repo'}
+          isInPlace={place.kind !== 'repo'}
           onStarted={onStarted}
         />
       </div>

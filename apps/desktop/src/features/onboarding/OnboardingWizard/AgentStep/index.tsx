@@ -171,7 +171,7 @@ export const AgentStep = ({ agent, isCurrent, isLocked, onChange, onChosen }: Pr
       end: ready.length === 0 ? null : back({ label: 'Back', next: null }),
       body: (
         <AccountRows
-          rows={rows.filter((row) => row.state !== 'ready')}
+          rows={rows.filter((row) => !ready.includes(row.id) || !row.canVouch)}
           onPick={({ providerId }) => setTarget({ kind: 'agent', providerId })}
           onPickKey={() => setTarget({ kind: 'keys' })}
         />

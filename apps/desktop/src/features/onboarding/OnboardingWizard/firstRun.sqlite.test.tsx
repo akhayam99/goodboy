@@ -15,6 +15,8 @@ vi.mock('@tauri-apps/api/path', () => ({ homeDir: vi.fn(async () => '/mock') }))
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ProviderId, WorktreeStatus } from '@goodboy/types';
+import { insertWorkspaceWithProjects } from '@goodboy/db';
+import { aProject, aWorkspace } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -25,7 +27,9 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { hydrateOnboardingFromDb } from '../onboardingSettings';
+import { mergeWorkspaceOverrides } from '../../../store/slices/overrides/patchWorkspaceOverrides';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { OPEN_WIZARD_EVENT, hydrateOnboardingFromDb } from '../onboardingSettings';
 import { agentHandlers, agentStatus } from './testing/agentHandlers';
 import { WIZARD_WINDOW_DECISION } from './wizardWindowDecision';
 import { OnboardingWizard } from './index';
@@ -222,5 +226,72 @@ describe('the first task on the real store', () => {
         prompt: expect.stringContaining('Retry failed payouts with backoff'),
       }),
     });
+  });
+
+  const reopenOn = async ({ overrides }: { readonly overrides: Record<string, unknown> }) => {
+    const workspace = aWorkspace({ name: 'Northwind' });
+    const project = aProject({
+      workspaceId: workspace.id,
+      name: 'payments-api',
+      rootPath: PAYMENTS,
+      kind: 'repo',
+    });
+    await insertWorkspaceWithProjects({
+      db: tauriDatabase,
+      workspace,
+      projects: [project],
+      settings: [{ key: 'agents.default', value: 'anthropic' }],
+      projectValues: [],
+    });
+    store.setState({
+      workspaces: [workspace],
+      projects: [project],
+      currentWorkspaceId: workspace.id,
+      workspaceOverrides: {
+        [workspace.id]: mergeWorkspaceOverrides({ base: undefined, patch: overrides }),
+      },
+    });
+    render(
+      <ToastProvider>
+        <OnboardingWizard />
+      </ToastProvider>,
+    );
+    act(() => {
+      window.dispatchEvent(new Event(OPEN_WIZARD_EVENT));
+    });
+    await act(async () => undefined);
+  };
+
+  const startExplain = async () => {
+    fireEvent.click(await screen.findByRole('radio', { name: /Explain how payments-api works/ }));
+    await press({ name: /^Start/ });
+    await waitFor(() => expect(spawned()).toHaveLength(1), { timeout: 8000 });
+  };
+
+  it('names the agent of the workspace, and that one gets the task', async () => {
+    await reopenOn({ overrides: { defaultProviderId: 'codex' } });
+
+    await screen.findByText('Codex is ready');
+    await startExplain();
+    expect(spawned()[0]).toEqual({ args: expect.objectContaining({ provider: 'codex' }) });
+  });
+
+  it('puts another pick first in the order of the workspace, and that one gets the task', async () => {
+    await reopenOn({
+      overrides: {
+        defaultProviderId: 'codex',
+        providerPool: [
+          { id: 'codex', state: 'on' },
+          { id: 'cursor', state: 'backup' },
+        ],
+      },
+    });
+
+    await screen.findByText('Codex is ready');
+    await press({ name: /^Change the agent/ });
+    await press({ name: /^Cursor/ });
+    await screen.findByText('Cursor is ready');
+    await startExplain();
+    expect(spawned()[0]).toEqual({ args: expect.objectContaining({ provider: 'cursor' }) });
   });
 });

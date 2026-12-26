@@ -36,8 +36,9 @@ export const workspaceActionOf = ({ model }: Params): WorkspaceAction | null => 
             : mode === 'add'
               ? `Add ${pluralize(draft.folderCount, 'folder')}`
               : create,
-        busyLabel:
-          mode === 'add' ? 'Adding folders' : `Creating ${name === '' ? 'workspace' : name}`,
+        busyLabel: draft.hasTarget
+          ? 'Adding folders'
+          : `Creating ${name === '' ? 'workspace' : name}`,
         isDisabled: draft.block !== null || isReading,
       };
     }

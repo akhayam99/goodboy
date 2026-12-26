@@ -3,7 +3,12 @@ import { formatError } from '@goodboy/ui';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { AgentRow } from '../agentRowOf';
-import { loadDefaultAgent, saveDefaultAgent } from '../defaultAgent';
+import {
+  fillWorkspaceAgent,
+  loadDefaultAgent,
+  putAgentFirst,
+  saveDefaultAgent,
+} from '../defaultAgent';
 import { defaultAgentOf } from '../defaultAgentOf';
 import { useAgentRows } from '../useAgentRows';
 
@@ -32,9 +37,13 @@ export type LaunchAgent = {
 
 export const useLaunchAgent = ({ workspaceId }: Params): LaunchAgent => {
   const { rows, ready } = useAgentRows();
-  const patchWorkspaceOverrides = useAppStore((state) => state.patchWorkspaceOverrides);
   const policy = useAppStore((state) =>
     workspaceId === null ? null : (state.workspaceOverrides[workspaceId]?.providerPool ?? null),
+  );
+  const defaultProviderId = useAppStore((state) =>
+    workspaceId === null
+      ? null
+      : (state.workspaceOverrides[workspaceId]?.defaultProviderId ?? null),
   );
   const [saved, setSaved] = useState<ProviderId | null | undefined>(undefined);
   const [held, setHeld] = useState<ProviderId | null>(null);
@@ -62,7 +71,9 @@ export const useLaunchAgent = ({ workspaceId }: Params): LaunchAgent => {
   const isAnswered = rows.every((row) => row.state !== 'looking') || isPatienceOver;
   const isKnown = held !== null && ready.includes(held);
   const isLooking = !isKnown && (saved === undefined || !isAnswered);
-  const agentId = isLooking ? null : defaultAgentOf({ held, saved: saved ?? null, policy, ready });
+  const agentId = isLooking
+    ? null
+    : defaultAgentOf({ held, saved: saved ?? null, policy, defaultProviderId, ready });
 
   useEffect(() => {
     if (agentId !== null) {
@@ -70,20 +81,30 @@ export const useLaunchAgent = ({ workspaceId }: Params): LaunchAgent => {
     }
   }, [agentId]);
 
+  const isUnset = policy === null && defaultProviderId === null;
+  useEffect(() => {
+    if (workspaceId === null || agentId === null || !isUnset) {
+      return;
+    }
+    void fillWorkspaceAgent({ workspaceId, providerId: agentId }).catch((cause: unknown) =>
+      setError(formatError(cause)),
+    );
+  }, [agentId, isUnset, workspaceId]);
+
   const choose = useCallback(
     async ({ providerId }: ChooseParams): Promise<void> => {
       setError(null);
       try {
         await saveDefaultAgent({ providerId });
         if (workspaceId !== null) {
-          await patchWorkspaceOverrides({ workspaceId, patch: { defaultProviderId: providerId } });
+          await putAgentFirst({ workspaceId, providerId });
         }
         setHeld(providerId);
       } catch (cause) {
         setError(formatError(cause));
       }
     },
-    [patchWorkspaceOverrides, workspaceId],
+    [workspaceId],
   );
 
   return { isLooking, rows, ready, agentId, error, choose };

@@ -27,6 +27,8 @@ import { BoardEmpty } from './';
 
 const HARBORLINE = aWorkspace({ name: 'Harborline' });
 const PAYMENTS = aProject({ workspaceId: HARBORLINE.id, name: 'payments-api', kind: 'repo' });
+const LEDGER = aProject({ workspaceId: HARBORLINE.id, name: 'ledger-core', kind: 'repo' });
+const NOTIFY = aProject({ workspaceId: HARBORLINE.id, name: 'notify-relay', kind: 'repo' });
 
 let store: StoryStore;
 
@@ -72,5 +74,30 @@ describe('the empty board', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Start/ }));
 
     await waitFor(() => expect(startSessionFromDraft).toHaveBeenCalledOnce());
+  });
+
+  it('keeps the folders picked in a session draft, and names the first of them', async () => {
+    store.setState({ projects: [PAYMENTS, LEDGER, NOTIFY] });
+    store.getState().patchSessionDraft({
+      workspaceId: HARBORLINE.id,
+      patch: { projectIds: [LEDGER.id, NOTIFY.id] },
+    });
+    await mount();
+
+    screen.getByRole('radio', { name: /Explain how ledger-core works/ });
+    expect(store.getState().sessionDrafts[HARBORLINE.id]?.projectIds).toEqual([
+      LEDGER.id,
+      NOTIFY.id,
+    ]);
+  });
+
+  it('takes the first folder when the draft has none of this workspace', async () => {
+    store.getState().patchSessionDraft({
+      workspaceId: HARBORLINE.id,
+      patch: { projectIds: [LEDGER.id] },
+    });
+    await mount();
+
+    expect(store.getState().sessionDrafts[HARBORLINE.id]?.projectIds).toEqual([PAYMENTS.id]);
   });
 });

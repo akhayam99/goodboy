@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, SHEET_CLASSES, ScrollFade, cn, formatError } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
-import { isTypingTarget } from '../../../shared/keyboard/isTypingTarget';
 import { useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import { firstFolderOf } from '../../../store/slices/projects/firstFolderOf';
@@ -10,8 +9,9 @@ import { enterWizardStep, finishWizard, pauseWizard } from '../onboardingSetting
 import { AgentStep } from './AgentStep';
 import { BackupStep } from './BackupStep';
 import { CodeStep } from './CodeStep';
-import { applyDefaultAgent, saveDefaultAgent } from './defaultAgent';
+import { fillWorkspaceAgent, saveDefaultAgent } from './defaultAgent';
 import { LaunchStep } from './LaunchStep';
+import { pressPrimary } from './pressPrimary';
 import { TaskStep } from './TaskStep';
 import { useLaunchAgent } from './useLaunchAgent';
 import { currentStepOf, type WizardStepId } from './wizardSteps';
@@ -25,26 +25,20 @@ type CreatedParams = {
   readonly workspaceId: WorkspaceId;
 };
 
+type BackupParams = {
+  readonly skippedFolders: number;
+};
+
 type LeaveParams = {
   readonly settle: () => Promise<void>;
 };
-
-type TargetParams = {
-  readonly target: EventTarget | null;
-};
-
-type KeyParams = {
-  readonly event: KeyboardEvent<HTMLDivElement>;
-};
-
-const isControl = ({ target }: TargetParams): boolean =>
-  target instanceof HTMLElement && target.closest('button, a, summary') !== null;
 
 export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
   const [workspaceId, setWorkspaceId] = useState<WorkspaceId | null>(openedOn);
   const [madeHere, setMadeHere] = useState<WorkspaceId | null>(null);
   const [changing, setChanging] = useState<WizardStepId | null>(null);
   const [hasBackup, setHasBackup] = useState(false);
+  const [skippedFolders, setSkippedFolders] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
@@ -98,18 +92,27 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
     );
   };
 
+  const openWorkspace = async ({ workspaceId: opened }: CreatedParams): Promise<void> => {
+    if (agentId !== null) {
+      await saveDefaultAgent({ providerId: agentId });
+    }
+    await setCurrentWorkspace({ id: opened });
+    if (agentId !== null) {
+      await fillWorkspaceAgent({ workspaceId: opened, providerId: agentId });
+    }
+  };
+
   const onCreated = async ({ workspaceId: created }: CreatedParams): Promise<void> => {
     setIsBusy(true);
     setWorkspaceError(null);
     try {
-      if (agentId !== null) {
-        await saveDefaultAgent({ providerId: agentId });
+      await openWorkspace({ workspaceId: created });
+      if (created !== workspaceId) {
+        await dropReplaced();
+        setMadeHere(created);
+        setSkippedFolders(0);
       }
-      await setCurrentWorkspace({ id: created });
-      await applyDefaultAgent({ workspaceId: created });
-      await dropReplaced();
       setWorkspaceId(created);
-      setMadeHere(created);
       setChanging(null);
     } catch (error) {
       setWorkspaceError(formatError(error));
@@ -118,45 +121,25 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
     }
   };
 
-  const pressPrimary = ({ event }: KeyParams): void => {
-    const isPlainEnter =
-      event.key === 'Enter' &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing;
-    if (!isPlainEnter || isTypingTarget(event.target) || isControl({ target: event.target })) {
-      return;
-    }
-    const primary = containerRef.current?.querySelector<HTMLButtonElement>(
-      '[data-launch-primary]:not(:disabled)',
-    );
-    if (primary === null || primary === undefined) {
-      return;
-    }
-    event.preventDefault();
-    primary.click();
-  };
-
   const openBackup = async (): Promise<void> => {
     await chooseBackup();
     setHasBackup(useAppStore.getState().backupImportPreview !== null);
   };
 
-  const closeBackup = (): void => {
+  const closeBackup = ({ skippedFolders: skipped }: BackupParams): void => {
     setHasBackup(false);
+    setSkippedFolders(skipped);
     if (workspaceId !== null) {
       return;
     }
     const { workspaces, projects } = useAppStore.getState();
-    const back = workspaces.find(({ id }) =>
-      projects.some((project) => project.workspaceId === id),
-    );
+    const back =
+      workspaces.find(({ id }) => projects.some((project) => project.workspaceId === id)) ??
+      workspaces[0];
     if (back === undefined) {
       return;
     }
-    void setCurrentWorkspace({ id: back.id }).then(
+    void openWorkspace({ workspaceId: back.id }).then(
       () => setWorkspaceId(back.id),
       (error: unknown) => setWorkspaceError(formatError(error)),
     );
@@ -171,7 +154,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
       aria-label="Goodboy setup"
       tabIndex={-1}
       data-step={step}
-      onKeyDown={(event) => pressPrimary({ event })}
+      onKeyDown={(event) => pressPrimary({ event, container: containerRef.current })}
       className="fixed inset-0 z-onboarding grid grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-backdrop-cover outline-none"
     >
       <header
@@ -223,7 +206,9 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
                   key={`code:${workspaceId ?? 'none'}`}
                   status={isCodeOpen ? 'current' : hasWorkspace ? 'done' : 'later'}
                   workspaceId={hasWorkspace ? workspaceId : null}
+                  emptyWorkspaceId={hasWorkspace ? null : workspaceId}
                   replacedWorkspaceId={madeHere}
+                  skippedFolders={skippedFolders}
                   isLocked={isLocked}
                   error={workspaceError}
                   onChange={() => setChanging('workspace')}

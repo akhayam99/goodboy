@@ -6,8 +6,12 @@ import { LaunchStep } from '../LaunchStep';
 import { BackupAccounts } from './BackupAccounts';
 import { lostAccountsOf } from './lostAccountsOf';
 
+type DoneParams = {
+  readonly skippedFolders: number;
+};
+
 type Props = {
-  readonly onDone: () => void;
+  readonly onDone: (params: DoneParams) => void;
 };
 
 export const BackupStep = ({ onDone }: Props) => {
@@ -31,6 +35,11 @@ export const BackupStep = ({ onDone }: Props) => {
   const isConsentMissing =
     preview !== null && preview.allowRules.some((rule) => rule.isWildcard) && !hasConsent;
 
+  const finish = (): void =>
+    onDone({
+      skippedFolders: useAppStore.getState().backupImportResult?.stats.unresolvedProjects ?? 0,
+    });
+
   const apply = async (): Promise<void> => {
     if (!(await applyImport())) {
       return;
@@ -41,7 +50,7 @@ export const BackupStep = ({ onDone }: Props) => {
       workspaces.map(({ id }) => checkTools({ workspaceId: id, isForced: true })),
     );
     if (lostAccountsOf({ state: useAppStore.getState() }).length === 0) {
-      onDone();
+      finish();
       return;
     }
     setIsBack(true);
@@ -55,7 +64,7 @@ export const BackupStep = ({ onDone }: Props) => {
         title={`Your setup is back. ${accountCount === 1 ? 'One account needs you' : `${accountCount} accounts need you`}`}
         help="A backup holds no keys, so each account connects again."
       >
-        <BackupAccounts onDone={onDone} />
+        <BackupAccounts onDone={finish} />
       </LaunchStep>
     );
   }
@@ -75,7 +84,7 @@ export const BackupStep = ({ onDone }: Props) => {
           disabled={isApplying}
         />
         <FormActions>
-          <Button variant="quiet" disabled={isApplying} onClick={onDone}>
+          <Button variant="quiet" disabled={isApplying} onClick={finish}>
             Cancel
           </Button>
           <Button

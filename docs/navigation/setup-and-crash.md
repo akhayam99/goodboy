@@ -86,26 +86,33 @@ Change, one step is open, a later one is its name.
 1. **The agent** (`AgentStep`, `useLaunchAgent`). Every CLI is asked at once
    (`useAgentDetection`, `probeAgent`), again on window focus and when a sign in ends,
    dropping an older check's answer. A CLI silent for 5 seconds no longer holds the
-   page. Who works first is `defaultAgentOf`: your pick, the saved one
-   (`agents.default`), the first ready agent in the workspace's provider order, or the
-   only ready one. With several ready and none of these the page asks, sorted by name.
+   page. Who works first is `defaultAgentOf`. A workspace with an agent or a provider
+   order of its own decides (`workspaceAgentOf`, also the empty Board), so the page names
+   the agent the run uses. Else it is your pick, the saved one (`agents.default`) or the
+   only ready one, and the workspace takes it (`fillWorkspaceAgent`). With several ready
+   and none of these the page asks, sorted by name. A pick goes first in the order of the
+   workspace (`putAgentFirst`).
    With none it lists accounts, and a row opens the [agent's frame](../providers/connect.md)
    (`ProviderConnect`) or, for a key, `KeyConnect`. A plan without the agent
-   (`canPlanRunAgent`) is never ready.
+   (`canPlanRunAgent`) is never ready, nor is one whose sign in is still open
+   (`readyAgents`). An agent that can't say who is signed in stays in the accounts, so
+   its sign in can be opened again.
 2. **The code** (`CodeStep`) is the body of `NewWorkspaceForm` in first-run mode
    ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There
    is no permissions question: every workspace starts on Full access. Change makes the
    new workspace first, takes over folders the old one held, then disconnects the old
    one if it has no session.
 3. **The first task** (`FirstTask`, also the empty Board): assigned issues of the
-   connected sources, the explain task, and the field. A pick links the issue to the
+   connected sources, the explain task, and the field. Folders already picked in the draft
+   stay, else it takes the first one. A pick links the issue to the
    draft and writes its goal. While the field holds the explain text the run starts Read
    only (`holdSessionMode`), and the line under it says so; an edit lifts it. Level,
    limit and model are the defaults. A failed start keeps the page and the text.
 
 **Open your backup** (`BackupStep`, only while there is no workspace) is the import of
 Settings with the same preview, then the tool accounts of the backup, each repaired in
-place with `ConnectTool`.
+place with `ConnectTool`. The code step then counts the folders this Mac doesn't have. If
+none came back it asks for the code of the restored workspace, and the folders go in there.
 
 ### A setup that stopped
 

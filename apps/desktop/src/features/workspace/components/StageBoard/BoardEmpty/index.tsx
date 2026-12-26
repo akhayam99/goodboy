@@ -3,6 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { firstFolderOf } from '../../../../../store/slices/projects/firstFolderOf';
 import { FirstTask } from '../../../../onboarding/FirstTask';
+import { workspaceAgentOf } from '../../../../providers/workspaceAgentOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -12,8 +13,14 @@ const TITLE = 'What should get done first?';
 
 export const BoardEmpty = ({ workspaceId }: Props) => {
   const folder = useAppStore((state) => firstFolderOf({ state, workspaceId }));
-  const agentId = useAppStore(
-    (state) => state.workspaceOverrides[workspaceId]?.defaultProviderId ?? null,
+  const agentId = useAppStore((state) =>
+    workspaceAgentOf({
+      policy: state.workspaceOverrides[workspaceId]?.providerPool ?? null,
+      defaultProviderId: state.workspaceOverrides[workspaceId]?.defaultProviderId ?? null,
+      ready: state.providers
+        .filter((provider) => provider.connection === 'connected')
+        .map((provider) => provider.id),
+    }),
   );
   if (folder === null) {
     return null;

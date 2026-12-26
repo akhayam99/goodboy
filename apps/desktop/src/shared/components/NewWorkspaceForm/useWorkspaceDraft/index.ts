@@ -100,6 +100,7 @@ type CreateParams = {
 
 export type WorkspaceDraft = {
   readonly workspaceId: WorkspaceId;
+  readonly hasTarget: boolean;
   readonly stage: DraftStage;
   readonly folders: ReadonlyArray<FolderEntry>;
   readonly found: FoundSummary | null;
@@ -230,7 +231,7 @@ export const useWorkspaceDraft = ({
     only?.kind === 'repository' && only.scope === 'folder' && only.snappedFrom !== null
       ? only.snappedFrom
       : draft.sourcePath;
-  const isAdding = mode === 'add';
+  const hasTarget = mode === 'add' || targetWorkspaceId !== undefined;
   const derivedName = isScratch
     ? scratch.folderPath === null
       ? ''
@@ -238,7 +239,7 @@ export const useWorkspaceDraft = ({
     : namingPath === null
       ? ''
       : nameFromFolder({ path: namingPath });
-  const name = isAdding
+  const name = hasTarget
     ? (targetName ?? '')
     : isScratch
       ? derivedName
@@ -247,7 +248,7 @@ export const useWorkspaceDraft = ({
   const scratchBlock = scratch.isUsable ? null : 'Name the new folder.';
   const block = isScratch
     ? scratchBlock
-    : createBlock({ folders: draft.folders, name: isAdding ? null : name });
+    : createBlock({ folders: draft.folders, name: hasTarget ? null : name });
 
   const invalidate = () => {
     pickRef.current += 1;
@@ -284,7 +285,7 @@ export const useWorkspaceDraft = ({
       });
       const single = reading.entries.length === 1 ? reading.entries[0] : undefined;
       const candidate =
-        isAdding || replaces !== 'all' || single === undefined || single.kind === 'unreadable'
+        hasTarget || replaces !== 'all' || single === undefined || single.kind === 'unreadable'
           ? null
           : await checkReconnectCandidate({ rootPath: single.path });
       if (pick !== pickRef.current) {
@@ -542,7 +543,7 @@ export const useWorkspaceDraft = ({
       );
       const [only] = paths;
       const candidate =
-        paths.length === 1 && only !== undefined
+        !hasTarget && paths.length === 1 && only !== undefined
           ? await checkReconnectCandidate({ rootPath: only })
           : null;
       if (pick !== pickRef.current) {
@@ -552,9 +553,12 @@ export const useWorkspaceDraft = ({
         .flatMap((reading) => reading.entries)
         .map((folder) => movedFromReplaced({ folder, replacedWorkspaceId }));
       const adoptedName = nameFromFolder({ path: sourcePath });
-      if (createBlock({ folders, name: adoptedName }) === null && candidate === null) {
+      if (
+        createBlock({ folders, name: hasTarget ? null : adoptedName }) === null &&
+        candidate === null
+      ) {
         setReadingPath(null);
-        await createWith({ folders, name: adoptedName });
+        await createWith({ folders, name: hasTarget ? name : adoptedName });
         return;
       }
       setDraft({
@@ -611,6 +615,7 @@ export const useWorkspaceDraft = ({
 
   return {
     workspaceId,
+    hasTarget,
     stage: draft.stage,
     folders: draft.folders,
     found: draft.found,

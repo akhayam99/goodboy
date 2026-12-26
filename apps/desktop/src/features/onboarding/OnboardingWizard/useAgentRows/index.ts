@@ -43,6 +43,8 @@ export const useAgentRows = (): AgentRows => {
   const plans = useAppStore(
     useShallow((state) => AGENT_ROW_IDS.map((providerId) => accountPlanOf({ state, providerId }))),
   );
+  const authResults = useAppStore((state) => state.authResults);
+  const ready = readyAgents({ providers, connect, authResults });
   const infoOf = ({ id }: InfoParams) => providers.find((provider) => provider.id === id) ?? null;
   const statuses: Readonly<Record<AgentProviderId, ProviderStatus | null>> = {
     ...stored,
@@ -64,6 +66,6 @@ export const useAgentRows = (): AgentRows => {
   );
   return {
     rows,
-    ready: readyAgents({ providers }).filter((id) => !unfit.has(id)),
+    ready: ready.filter((id) => !unfit.has(id)),
   };
 };

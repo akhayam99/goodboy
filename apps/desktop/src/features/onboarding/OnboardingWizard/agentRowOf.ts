@@ -27,6 +27,7 @@ export type AgentRow = {
   readonly label: string;
   readonly product: string;
   readonly state: AgentRowState;
+  readonly canVouch: boolean;
   readonly failure: string | null;
 };
 
@@ -100,5 +101,6 @@ export const agentRowOf = ({
   label: PROVIDER_LABEL[id],
   product: agentVersionOf({ providerId: id, version: status?.version ?? null }),
   state: stateOf({ id, info, status, connect, check, authReason, plan }),
+  canVouch: authReason?.kind !== 'no_status',
   failure: check.failure,
 });

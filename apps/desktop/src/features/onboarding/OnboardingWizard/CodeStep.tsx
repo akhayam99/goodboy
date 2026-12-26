@@ -7,6 +7,7 @@ import {
   type NewWorkspaceStage,
 } from '../../../shared/components/NewWorkspaceForm/useNewWorkspace';
 import { joinWords } from '../../../shared/utils/joinWords';
+import { pluralize } from '../../../shared/utils/pluralize';
 import { useAppStore } from '../../../store';
 import { LaunchStep } from './LaunchStep';
 
@@ -19,7 +20,9 @@ type CreatedParams = {
 type Props = {
   readonly status: 'later' | 'current' | 'done';
   readonly workspaceId: WorkspaceId | null;
+  readonly emptyWorkspaceId: WorkspaceId | null;
   readonly replacedWorkspaceId: WorkspaceId | null;
+  readonly skippedFolders: number;
   readonly isLocked: boolean;
   readonly error: string | null;
   readonly onChange: () => void;
@@ -48,17 +51,32 @@ const HEAD: Readonly<Record<NewWorkspaceStage, Head>> = {
 export const CodeStep = ({
   status,
   workspaceId,
+  emptyWorkspaceId,
   replacedWorkspaceId,
+  skippedFolders,
   isLocked,
   error,
   onChange,
   onKeep,
   onCreated,
 }: Props) => {
-  const model = useNewWorkspace({ mode: 'first-run', replacedWorkspaceId, onCreated });
+  const model = useNewWorkspace({
+    mode: 'first-run',
+    ...(emptyWorkspaceId !== null && { workspaceId: emptyWorkspaceId }),
+    replacedWorkspaceId,
+    onCreated,
+  });
+  const emptyName = useAppStore(
+    (state) =>
+      state.workspaces.find((workspace) => workspace.id === emptyWorkspaceId)?.name ?? null,
+  );
   const name = useAppStore(
     (state) => state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null,
   );
+  const skippedLine =
+    skippedFolders === 0
+      ? null
+      : `${pluralize(skippedFolders, 'folder')} of the backup ${skippedFolders === 1 ? "isn't" : "aren't"} on this Mac.`;
   const folders = useAppStore(
     useShallow((state) =>
       state.projects
@@ -66,6 +84,10 @@ export const CodeStep = ({
         .map((project) => project.name),
     ),
   );
+
+  const projectNames =
+    folders.length > NAMES_SHOWN ? `${folders.length} projects` : joinWords({ words: folders });
+  const projectsLine = skippedLine === null ? projectNames : `${projectNames}.`;
 
   if (status === 'later') {
     return <LaunchStep ordinal={2} status="later" title="Your code" />;
@@ -77,11 +99,7 @@ export const CodeStep = ({
         ordinal={2}
         status="done"
         title={`${name ?? 'Your workspace'} is your workspace`}
-        help={
-          folders.length > NAMES_SHOWN
-            ? `${folders.length} projects`
-            : joinWords({ words: folders })
-        }
+        help={[projectsLine, skippedLine].filter((part) => part !== null).join(' ')}
         end={
           <Button
             size="sm"
@@ -100,7 +118,11 @@ export const CodeStep = ({
 
   const { stage, draft } = model;
   const back = draft.backToEmpty;
-  const head = HEAD[stage];
+  const isAsking = stage === 'found' || stage === 'nothing-found';
+  const head =
+    emptyName !== null && isAsking
+      ? { title: `Where is the code of ${emptyName}?`, help: skippedLine ?? HEAD[stage].help }
+      : HEAD[stage];
   const hasQuestions = stage === 'folders' || stage === 'scratch';
   return (
     <LaunchStep

@@ -14,10 +14,13 @@ vi.mock('@tauri-apps/api/path', () => ({ homeDir: vi.fn(async () => '/mock') }))
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { CodeFolderSearch } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
-import { listWorkspaces } from '@goodboy/db';
+import { open as openDialog } from '@tauri-apps/plugin-dialog';
+import type { CodeFolderSearch, ProviderId } from '@goodboy/types';
+import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
+import { insertWorkspaceWithProjects, listWorkspaces } from '@goodboy/db';
 import { ToastProvider } from '../../../shared/components/Toast';
+import { tauriDatabase } from '../../../shared/lib/db';
+import type { ProviderConnectPhase } from '../../../store/slices/providers/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -105,6 +108,13 @@ const TWO_READY = {
   codexVersion: 'codex-cli 0.171.0',
 } as const;
 
+type AuthArgs = { readonly providerId: string };
+
+const noStatus = ({ providerId }: AuthArgs) =>
+  providerId === 'copilot'
+    ? { state: 'connected', identity: null, verified: false, reason: { kind: 'no_status' } }
+    : { state: 'disconnected', identity: null };
+
 let store: StoryStore;
 
 beforeAll(async () => {
@@ -191,16 +201,50 @@ describe('the first launch', () => {
       signedIn: [],
       copilotVersion: '1.0.105',
       more: {
-        check_provider_auth: ({ providerId }: { readonly providerId: string }) =>
-          providerId === 'copilot'
-            ? { state: 'connected', identity: null, verified: false, reason: { kind: 'no_status' } }
-            : { state: 'disconnected', identity: null },
+        check_provider_auth: noStatus,
       },
     });
     await mount();
 
     await screen.findByText('Copilot is ready');
     screen.getByText(/^It can't say who is signed in/);
+  });
+
+  it('stays on the sign in of Copilot until it is done, and offers it again after', async () => {
+    world({ signedIn: [] });
+    await mount();
+    await press({ name: /^Copilot/ });
+    const setConnect = ({ phase }: { readonly phase: ProviderConnectPhase }) =>
+      act(async () =>
+        store.setState((state) => ({
+          providerConnect: {
+            ...state.providerConnect,
+            copilot: { ...state.providerConnect.copilot, phase, step: 'login' },
+          },
+        })),
+      );
+    await setConnect({ phase: 'handoff' });
+    world({ signedIn: [], copilotVersion: '1.0.105', more: { check_provider_auth: noStatus } });
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    await waitFor(() =>
+      expect(store.getState().providers.find(({ id }) => id === 'copilot')?.connection).toBe(
+        'connected',
+      ),
+    );
+    screen.getByText(/^Finish the sign in/);
+    expect(screen.queryByText('Where do you want to work?')).toBeNull();
+
+    await setConnect({ phase: 'cancelled' });
+    screen.getByText('Set up Copilot');
+
+    await setConnect({ phase: 'idle' });
+    await screen.findByText('Copilot is ready');
+    await press({ name: 'Change the agent' });
+    await press({ name: 'Add another' });
+    await press({ name: /^Copilot/ });
+    await screen.findByRole('button', { name: 'Sign in to Copilot' });
   });
 
   it('asks for the account when nothing is installed, and shows the official command', async () => {
@@ -211,7 +255,9 @@ describe('the first launch', () => {
     await press({ name: /^Codex/ });
 
     await screen.findByText('Set up Codex');
-    screen.getByText('curl -fsSL https://chatgpt.com/codex/install.sh | sh');
+    screen.getByText(
+      'curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh',
+    );
     screen.getByRole('button', { name: 'Install Codex' });
     await press({ name: 'Choose another' });
     await screen.findByText('Which of these accounts do you have?');
@@ -403,5 +449,118 @@ describe('the first launch', () => {
     render(<OnboardingWizard isMainWindow={false} />);
     await act(async () => undefined);
     expect(screen.queryByRole('dialog', { name: 'Goodboy setup' })).toBeNull();
+  });
+});
+
+const RESTORED = aWorkspace({ name: 'Northwind' });
+const LEDGER = `${HARBORLINE}/ledger-core`;
+
+type BackupParams = {
+  readonly agents: Parameters<typeof agentHandlers>[0];
+  readonly own: ProviderId;
+};
+
+const worldWithBackup = ({ agents, own }: BackupParams) => {
+  vi.mocked(openDialog)
+    .mockResolvedValueOnce('/mock/backup.json')
+    .mockResolvedValueOnce(HARBORLINE);
+  const matchOf = (id: string, resolvedPath: string | null) => ({
+    bundleProjectId: id,
+    name: id,
+    hasPath: false,
+    resolvedPath,
+    verdict: resolvedPath === null ? 'not_found' : 'same_repository',
+  });
+  world({
+    ...agents,
+    more: {
+      get_workspace_overrides: ({ workspaceId }: { readonly workspaceId: string }) =>
+        workspaceId === RESTORED.id ? { defaultProviderId: own } : null,
+      config_import_preview: ({ projectParent }: { readonly projectParent: string | null }) => ({
+        manifest: {
+          schemaVersion: 3,
+          exportedAt: '2026-12-01T00:00:00Z',
+          workspaceCount: 1,
+          projectCount: 2,
+          workflowCount: 0,
+        },
+        sha256: 'sha-northwind',
+        workspaceMatches: [
+          { bundleId: RESTORED.id, name: RESTORED.name, existingId: null, action: 'add' },
+        ],
+        projectMatches: [
+          matchOf('ledger-core', projectParent === null ? null : LEDGER),
+          matchOf('payments-api', null),
+        ],
+        groupStats: [],
+        allowRules: [],
+        scripts: [],
+        keptHosts: [],
+      }),
+      config_import_apply: async ({
+        resolvedProjectPaths,
+      }: {
+        readonly resolvedProjectPaths: Readonly<Record<string, string>>;
+      }) => {
+        const paths = Object.values(resolvedProjectPaths);
+        await insertWorkspaceWithProjects({
+          db: tauriDatabase,
+          workspace: RESTORED,
+          projects: paths.map((rootPath) =>
+            aProject({ workspaceId: RESTORED.id, name: 'ledger-core', rootPath, kind: 'repo' }),
+          ),
+          settings: [],
+          projectValues: [],
+        });
+        return {
+          ok: true,
+          errors: [],
+          stats: {
+            workspaces: 1,
+            skills: 0,
+            phaseTemplates: 0,
+            permissionRules: 0,
+            budgetRules: 0,
+            scripts: 0,
+            toolBindings: 0,
+            unresolvedProjects: 2 - paths.length,
+          },
+        };
+      },
+    },
+  });
+};
+
+describe('the first launch from a backup', () => {
+  it('brings the found folder back, counts the other and names the agent of the workspace', async () => {
+    worldWithBackup({ agents: TWO_READY, own: 'codex' });
+    await mount();
+    await press({ name: /^Claude/ });
+    await press({ name: 'Open your backup' });
+    await press({ name: 'Choose folder' });
+    await screen.findByText(LEDGER);
+    await press({ name: 'Import the backup' });
+
+    await screen.findByText('Northwind is your workspace');
+    screen.getByText("ledger-core. 1 folder of the backup isn't on this Mac.");
+    await screen.findByText('Codex is ready');
+    screen.getByText(/^Codex works in its own branch/);
+  });
+
+  it('puts the code in the restored workspace when no folder came back', async () => {
+    worldWithBackup({ agents: CLAUDE_ONLY, own: 'anthropic' });
+    await mount();
+    await press({ name: 'Open your backup' });
+    await press({ name: 'Import the backup' });
+
+    await screen.findByText('Where is the code of Northwind?');
+    screen.getByText("2 folders of the backup aren't on this Mac.");
+    await press({ name: /^Use Harborline/ });
+
+    await screen.findByText('Northwind is your workspace');
+    expect(store.getState().workspaces.map(({ id }) => id)).toEqual([RESTORED.id]);
+    expect(store.getState().projects.every(({ workspaceId }) => workspaceId === RESTORED.id)).toBe(
+      true,
+    );
   });
 });

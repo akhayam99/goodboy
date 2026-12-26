@@ -145,7 +145,7 @@ export const NewWorkspaceBody = ({
 
       {stage === 'folders' ? (
         <div className="flex flex-col gap-default">
-          {isAdding ? null : (
+          {draft.hasTarget ? null : (
             <NameField
               workspaceId={draft.workspaceId}
               name={draft.name}
