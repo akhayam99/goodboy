@@ -161,7 +161,7 @@ const runAction = async ({ id }: { readonly id: string }) => {
 
 const undo = () => useAppStore.getState().undoLastOperation();
 
-describe('Unmount a closed or deleted branch, then Undo', () => {
+describe('Remove a closed or deleted branch, then Undo', () => {
   it('Undo puts the closed branch back as it was', async () => {
     await seedClosedBranch({ diskState: 'removed' });
 

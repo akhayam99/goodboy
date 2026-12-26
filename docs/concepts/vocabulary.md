@@ -101,7 +101,7 @@ the rest of the app:
 | mount, branch mount              | branch (repo), plain folder                              |
 | mount a project                  | Mount a project in a session, Add project in a workspace |
 | fork a mount                     | New branch                                               |
-| unmount                          | Unmount for a project, Close branch for one branch       |
+| unmount                          | Remove from session, or Close branch for one branch      |
 | spawn                            | Start (an agent, a reviewer, an implementer)             |
 | handoff                          | Suggested next: Implementer, the next brief              |
 | cluster                          | part (in a plan), subagent (once it runs)                |
@@ -198,19 +198,18 @@ The retired labels fail the retired names guard.
 A button or menu entry takes its verb from this table, and the old verb stays a
 ⌘K alias:
 
-| Verb                    | Means                                                 | Retired                                |
-| ----------------------- | ----------------------------------------------------- | -------------------------------------- |
-| **Delete**              | The object is gone (Undo where it can be)             | Wipe (now **Delete all data**)         |
-| **Remove**              | Taken out of a list, it still exists elsewhere        | Detach                                 |
-| **Unmount**             | A project leaves the session, Undo mounts it again    | Detach                                 |
-| **Remove from session** | A closed or deleted branch leaves the list, with Undo | Unmount                                |
-| **Unlink**              | Removes a task link, keeps the task in its tool       | Remove link on a task                  |
-| **Archive**             | Hidden, restorable                                    | Discard on a run (now **Archive run**) |
-| **Disconnect**          | Cuts the tie to an account, a tool or a workspace     |                                        |
-| **Stop**                | Ends what is running and keeps what it wrote          | Close workflow (now **Stop run**)      |
-| **Dismiss**             | Hides a notification or a suggestion                  |                                        |
-| **Clear**               | Resets filters or a selection                         |                                        |
-| **Retry**               | Runs a failed action again                            | Try again                              |
+| Verb                    | Means                                             | Retired                                |
+| ----------------------- | ------------------------------------------------- | -------------------------------------- |
+| **Delete**              | The object is gone (Undo where it can be)         | Wipe (now **Delete all data**)         |
+| **Remove**              | Taken out of a list, it still exists elsewhere    | Detach                                 |
+| **Remove from session** | A project or a closed branch leaves, with Undo    | Unmount, Detach                        |
+| **Unlink**              | Removes a task link, keeps the task in its tool   | Remove link on a task                  |
+| **Archive**             | Hidden, restorable                                | Discard on a run (now **Archive run**) |
+| **Disconnect**          | Cuts the tie to an account, a tool or a workspace |                                        |
+| **Stop**                | Ends what is running and keeps what it wrote      | Close workflow (now **Stop run**)      |
+| **Dismiss**             | Hides a notification or a suggestion              |                                        |
+| **Clear**               | Resets filters or a selection                     |                                        |
+| **Retry**               | Runs a failed action again                        | Try again                              |
 
 - **Discard** stays for a draft you abandon. **Close** stays for a panel and for
   sending an agent away without deleting it. **Check again** only re-reads a

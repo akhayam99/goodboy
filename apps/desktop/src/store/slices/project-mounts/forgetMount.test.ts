@@ -205,7 +205,7 @@ describe('forgetMount', () => {
       makeView({ isAttached: true, worktreePath: '/container/api', diskState: 'present' }),
     ];
 
-    await expect(run(store)).rejects.toThrow('unmount the branch');
+    await expect(run(store)).rejects.toThrow('close the branch');
     expect(deleteSessionMount).not.toHaveBeenCalled();
   });
 

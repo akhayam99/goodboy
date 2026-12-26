@@ -184,14 +184,14 @@ const openCloseConfirm = async (): Promise<HTMLElement> => {
 };
 
 describe('the project in the menu of its branch', () => {
-  it('holds New branch, Worktrees and one act that closes the branch and unmounts', async () => {
+  it('holds New branch, Worktrees and one act that closes the branch and removes the project', async () => {
     await show();
 
     await openProjectMenu();
 
     screen.getByRole('menuitem', { name: 'Worktrees' });
     screen.getByRole('menuitem', { name: 'Close branch and remove from session' });
-    expect(screen.queryByRole('menuitem', { name: /^Unmount/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Remove from session' })).toBeNull();
   });
 
   it('opens the form of a new branch on the page', async () => {
@@ -220,13 +220,15 @@ describe('the project in the menu of its branch', () => {
     await screen.findByRole('dialog', { name: 'New branch in ledger-core' });
   });
 
-  it('asks before it closes the branch and unmounts, and never offers to delete work', async () => {
+  it('asks before it closes the branch and removes the project, and never offers to delete work', async () => {
     await show();
     await openProjectMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Close branch and remove from session' }));
 
-    const question = await screen.findByRole('dialog', { name: 'Unmount ledger-core?' });
-    await within(question).findByRole('button', { name: 'Unmount and keep files' });
+    const question = await screen.findByRole('dialog', {
+      name: 'Remove ledger-core from the session?',
+    });
+    await within(question).findByRole('button', { name: 'Remove and keep files' });
     expect(question.textContent).toContain('has work that is only on this Mac');
     expect(within(question).queryByRole('button', { name: /delete/i })).toBeNull();
   });

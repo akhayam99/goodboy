@@ -95,7 +95,6 @@ export const PAST_VERBS: Readonly<Record<string, string>> = {
   Type: 'Typed',
   Undo: 'Undid',
   Unlink: 'Unlinked',
-  Unmount: 'Unmounted',
   Unpin: 'Unpinned',
   Update: 'Updated',
   Use: 'Used',

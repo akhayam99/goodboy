@@ -188,7 +188,7 @@ export const MountActionsMenu = ({
       const summary = summarizeDetachOutcomes({ outcomes });
       if (summary === 'failed') {
         fail({
-          title: `Couldn't unmount ${projectName}`,
+          title: `Couldn't remove ${projectName} from the session`,
           error: detachFailureMessage({ outcomes }),
         });
         assess();
@@ -212,7 +212,7 @@ export const MountActionsMenu = ({
       });
       setIsConfirming(false);
     } catch (error) {
-      fail({ title: `Couldn't unmount ${projectName}`, error });
+      fail({ title: `Couldn't remove ${projectName} from the session`, error });
     } finally {
       setIsBusy(false);
       setStage(null);
@@ -247,8 +247,8 @@ export const MountActionsMenu = ({
             variant="ghost"
             icon={Unlink}
             iconSize={ICON_SIZE.row}
-            label={`${NAMES.unmount} ${projectName}`}
-            tooltip={NAMES.unmount}
+            label={`Remove ${projectName} from the session`}
+            tooltip={NAMES.removeFromSession}
             aria-haspopup="dialog"
             onClick={() => {
               setIsConfirming(true);

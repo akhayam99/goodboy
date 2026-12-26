@@ -110,7 +110,7 @@ export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFact
     },
     {
       id: 'project.detach',
-      label: NAMES.unmount,
+      label: NAMES.removeFromSession,
       icon: Unlink,
       group: 'danger',
       hasCustomConfirm: true,

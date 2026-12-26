@@ -41,7 +41,7 @@ export const ContextHead = ({ sessionId, readers, reader, tokens, brief, onRead 
             </Button>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="relative left-2 flex shrink-0 items-center gap-1">
           <ContextCopyButton brief={brief} />
           <ContextUpdateMenu sessionId={sessionId} update={update} />
         </div>

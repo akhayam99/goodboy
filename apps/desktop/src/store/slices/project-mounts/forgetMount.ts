@@ -33,7 +33,7 @@ export const forgetMount = (set: SetFn, get: GetFn) => {
     if (view.isAttached && view.worktreePath !== null) {
       throw mountError({
         code: 'directory-busy',
-        message: 'unmount the branch before removing it from the session',
+        message: 'close the branch before removing it from the session',
         mountId,
       });
     }

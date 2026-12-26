@@ -300,7 +300,7 @@ describe('the capture line commands', () => {
     const { kit } = await runStep({
       step: {
         commandId: 'captureLine.edit',
-        args: { line: 'line-robin', text: 'Call Mara Ilic at three' },
+        args: { line: 'line-robin', text: 'Call Mara Ilic at 3pm' },
       },
     });
 

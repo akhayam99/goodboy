@@ -76,7 +76,7 @@ describe('buildDetachPlan', () => {
     expect(plan({ assessments: null, isRepoProject: false })).toEqual({
       kind: 'keep',
       reason: 'folder',
-      lines: ['Unmount api; its folder at /worktrees/api will stay on disk.'],
+      lines: ['api leaves the session, and its folder at /worktrees/api stays on disk.'],
       details: { totals: [], worktrees: [] },
     });
   });
@@ -588,7 +588,7 @@ describe('detach outcomes', () => {
   it('reports the returned disposition rather than the predicted one', () => {
     expect(
       detachOutcomeMessage({ kind: 'kept', projectName: 'api', worktreePath: '/worktrees/api' }),
-    ).toBe('Unmounted api. Files remain at /worktrees/api.');
+    ).toBe('Removed api from the session. Files remain at /worktrees/api.');
     expect(
       detachOutcomeMessage({ kind: 'failed', projectName: 'api', worktreePath: '/worktrees/api' }),
     ).toBe(

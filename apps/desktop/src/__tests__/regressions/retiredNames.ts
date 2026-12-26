@@ -133,8 +133,9 @@ const SHARED: ReadonlyArray<RetiredName> = [
   {
     id: 'detach-project',
     pattern: /\bDetach(?:ed)? (?:project|and|a project|details)\b/,
-    use: NAMES.unmount,
+    use: NAMES.removeFromSession,
   },
+  { id: 'unmount', pattern: /\bUnmount(?:ed)?\b/, use: NAMES.removeFromSession },
   {
     id: 'wipe-local-database',
     pattern: /\bWipe (?:local database|every workspace)\b|\bLocal data wiped\b/,
