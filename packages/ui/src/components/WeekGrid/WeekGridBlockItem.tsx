@@ -33,7 +33,7 @@ const TWO_LINE_MIN_PX = 60;
 const LABEL_INSET_PX = 4;
 
 const BLOCK_CLASSES =
-  'relative h-full w-full min-w-0 overflow-clip rounded-[inherit] py-1 pl-4 pr-2 text-left @max-[72px]:pl-3 @max-[72px]:pr-1';
+  'relative h-full w-full min-w-0 overflow-clip rounded-md py-1 pl-4 pr-2 text-left @max-[72px]:pl-3 @max-[72px]:pr-1';
 
 export const WeekGridBlockItem = ({
   block,

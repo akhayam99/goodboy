@@ -111,7 +111,9 @@ A session that never opens a pull request reaches **Done** too, once its reply i
 
 ### Session card
 
-Read a task at a glance: its title in full, its repository and pull request, and one line about what happens now. A card is as tall as what it says. The gray line under the title names the repository, or "payments-api and 2 more", then the pull request numbers. It says when the session last moved only while nothing else happens.
+Read a task at a glance: its title in full, where it lives, its size and checks, and what happens now. A card is as tall as what it says. The gray line under the title names the repository, or "payments-api and 2 more", then each pull request number. The icon beside a number has the color of its state: gray draft, green in review, amber in the queue, purple merged, red closed. It says when the session last moved only while nothing else happens.
+
+The next line helps you choose. It shows the lines added in green and removed in red, then the checks, such as "3 of 5 checks". They are red after a failure, blue while they run and green when they passed. Before the app has read the single checks it says "Checks passed". A card with nothing to count has no such line.
 
 A click on a card, or Enter on its title, always opens the session on its Overview. Only the line about now, a pull request number and a quick action open a specific place. A modifier click selects the card.
 
@@ -119,10 +121,10 @@ The line about now is the first of these that applies:
 
 - the reason a quiet card waits, such as "Approved, ready to merge"
 - an open question or a failed check
-- what the agent does, such as "Running pnpm test in payments-api", or how many agents run
-- a plain fact, such as "Draft" or "Checks running"
+- what the agent does, such as "Running pnpm test in payments-api", or who runs, such as "Implementer running", with the logo of its provider
+- a plain fact, such as "1 of 2 pull requests merged"
 
-Its dot is the one color on a card: yellow waits for you, blue works, red failed, green is ready. A plain fact has no dot. The hover card and the Now chip say the same words. When the line names something you can act on, such as "1 question for you", the line itself is the button.
+Its dot has the color of the state: yellow waits for you, blue works, red failed, green is ready. A plain fact has no dot. The hover card and the Now chip say the same words. When the line names something you can act on, such as "1 question for you", the line itself is the button.
 
 Hover a card, or focus its title with the keyboard, to open the hover card with every branch, age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
 
@@ -180,6 +182,7 @@ This part is for contributors and agents who change the feature.
 - Load gate: `setCurrentWorkspace` sets `boardReady` with the rows, never the PR sweep. While a host has not answered, `deriveSessionStage` gives an empty `shortReason` and the card adds no line, so it doesn't grow and shrink on load.
 - Facts before the board: `loadWorkspaceFacts` reads the open questions and the Not now choices of every session, one query each. It reads the trees that are not at rest in one query (`listAutoTreesToRecover`), and full views only of the sessions with an Auto agent that hold one. All of it lands with `boardReady`, so no card moves after the first paint. Each fact keeps its own failure: a bad tree drops only that session's views. A failed read sets `workspaceFactsError`, and `BoardFactsFrame` shows it above the lanes with **Retry** (`retryWorkspaceFacts`).
 - Fresh facts: `markAllAgentsSeen({ sessionId, seenUpTo })` stamps the agents finished by `seenUpTo`, the newest finish the log rows show (`renderedUpToOf`). The button waits until the rows are drawn. It writes first, then sets the saved rows and announces `agent-seen`. On a failure it reads the stored rows back with `refreshAgentsSeen` and throws the first error. The loaders of open, answered and dismissed questions, `loadSessionSlackDrafts` and `refreshAgentsSeen` drop a late answer through `createLatestOnly()`. A local write reloads its own list, and a seen or unseen write cancels `seenReads`. `markAgentViewed` in `packages/db` only moves the stored time forward. The kinds and the listener are in `docs/event-bus.md`. `setCurrentSession` calls `loadSessionOpenQuestions` and holds no load of its own.
+- Facts line: `useCardFacts` sums `useMountDiffStats` over the worktrees and reads the checks with `requestChecksOf`, counted by `checksSummaryOf` only when the runs of that same pull request are loaded. `cardChecksOf` gives them their tone from `WORK_STATE_TONE`, `CardRequestsButton` reads `pullRequestStateToneOf`, and `useCardWorkers` names who runs. The dot of a lane head is `STAGE_TONE`. Shown in the `board-facts` scene, tested in `cardChecksOf.test.ts` and `StageBoardCard/index.test.tsx`.
 - Line about now: `cardNowOf` reads `attentionWordsOf` and the tone of `ATTENTION_REASON_META`, so a new reason needs no second table. `cardLineOf` decides which action its words press and which one stays beside them. Tested in `cardNowOf.test.ts` and `cardLineOf.test.ts`.
 - Live line: `useFleetPhrase` reads `live_work` for every session in one call that all its readers share. A `work-changed` event or the poll (`FLEET_EVERY_MS`, 15 s) asks for a read while the window shows. `fleetPhraseOf` keeps the newest run's phrase. A phrase stays `FLEET_MIN_MS` (5 s) after it changed, and only the newest waiting one follows. A failed read keeps the last line, and a late answer is dropped. `StageBoardCard`, `SessionHoverCardBody`, and the Now chip rows read it.
 - Lanes: `boardByStageOf` drops every session `attentionCountOf` counts from the lanes and files a quiet attention session under `review` when it has a pull request, else `building` (shown as **Open**). `boardLayoutOf` gives four lanes and their width, or four that scroll when one would fall under `BOARD_LANE_MIN_REM` (`boardLayoutOf.test.ts`). `laneColumnsOf` picks the `PANE_RHYTHM` lane tracks for `BoardLanes` and `BoardSkeleton`. `needsYouPlacement.test.ts` checks that every loud attention reason lands as one Running card and in no other lane, and every quiet one stays a plain card in its own lane.

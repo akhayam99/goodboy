@@ -139,6 +139,7 @@ auto-push-results
 b-monitoring-busy
 board
 board-delete-confirm
+board-facts
 board-load-crowd
 board-load-none
 board-load-one

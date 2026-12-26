@@ -36,6 +36,9 @@ const { state, hooks, useDynamicActionsMock } = vi.hoisted(() => ({
     sessionPins: {} as Record<string, ReadonlyArray<{ id: string; at: number }>>,
     projects: [] as ReadonlyArray<unknown>,
     sessionPhaseRuns: {} as Record<string, ReadonlyArray<unknown>>,
+    autoTreeViews: {},
+    agentRunHistory: {},
+    runRouting: {},
     sessionTelemetry: Object.fromEntries(Array.of<[string, ReadonlyArray<unknown>]>()),
     sessionLoading: Object.fromEntries(Array.of<[string, unknown]>()),
     agentTurnState: {} as Record<string, unknown>,
@@ -59,6 +62,7 @@ const { state, hooks, useDynamicActionsMock } = vi.hoisted(() => ({
     host: 'github' as PullRequestHost,
     shortReason: 'none',
     isRealTooltip: false,
+    stats: new Map<string, { additions: number; deletions: number }>(),
   },
   useDynamicActionsMock: vi.fn((): ReadonlyArray<MockDynamicAction> => []),
 }));
@@ -72,6 +76,7 @@ vi.mock('../../../../../store', async () => ({
   useNonResolverStandaloneAgents: () => hooks.agents,
   useSessionCost: () => hooks.cost,
   useSessionRequestHost: () => hooks.host,
+  useMountDiffStats: () => hooks.stats,
   useSessionStageInfo: () => ({
     stage: hooks.stage,
     reason: hooks.reason,
@@ -142,6 +147,7 @@ const mergeRequest = ({
   ({
     id: 1,
     iid: 12,
+    title: 'Cap the retries',
     state: mergeRequestState,
     draft,
   }) as GitlabMergeRequest;
@@ -186,6 +192,7 @@ beforeEach(() => {
   hooks.host = 'github';
   hooks.shortReason = 'none';
   hooks.isRealTooltip = false;
+  hooks.stats = new Map();
 });
 
 afterEach(cleanup);
@@ -197,7 +204,7 @@ const movedTwoHoursAgo = aSession({
 
 const cardTitle = () => screen.getByRole('button', { name: session.goal });
 
-type SlotParams = { readonly name: 'card-meta' | 'card-now' };
+type SlotParams = { readonly name: 'card-meta' | 'card-now' | 'card-facts' | 'card-workers' };
 
 const slotOf = ({ name }: SlotParams) =>
   screen.getByRole('article').querySelector(`[data-slot="${name}"]`);
@@ -291,7 +298,7 @@ describe('StageBoardCard layout', () => {
     const card = screen.getByRole('article');
     expect(card.getAttribute('data-density')).toBe('row');
     expect(slotOf({ name: 'card-now' })).toBeNull();
-    expect(slotOf({ name: 'card-meta' })?.textContent).toBe('#9484');
+    expect(slotOf({ name: 'card-meta' })?.textContent).toBe('#9484 draft');
     expect(screen.queryByText('payments-api')).toBeNull();
   });
 });
@@ -373,14 +380,14 @@ describe('StageBoardCard says one thing about now', () => {
     render(<StageBoardCard session={session} nav={nav} />);
     expect(slotOf({ name: 'card-now' })?.textContent).toBe('Checks failing');
     expect(slotOf({ name: 'card-now' })?.getAttribute('data-tone')).toBe('danger');
-    screen.getByText('#9484');
+    screen.getByText('#9484 draft');
   });
 
   it('opens the pull request from its number, never the session', () => {
     state.sessionGithub = { [SESSION_ID]: { pr: pullRequest } };
     render(<StageBoardCard session={session} nav={nav} />);
     const number = screen.getByRole('button', { name: 'Open pull request 9484 draft' });
-    expect(number.textContent).toBe('#9484');
+    expect(number.textContent).toBe('#9484 draft');
     fireEvent.click(number);
     expect(nav.openPullRequest).toHaveBeenCalledWith(session);
     expect(nav.selectCard).not.toHaveBeenCalled();
@@ -398,9 +405,47 @@ describe('StageBoardCard says one thing about now', () => {
     };
     render(<StageBoardCard session={session} nav={nav} />);
     const number = screen.getByRole('button', { name: `Open merge request 12 ${word}` });
-    expect(number.textContent).toBe('!12');
+    expect(number.textContent).toBe(draft ? '!12 draft' : '!12');
+    expect(number.querySelector('[data-request-state]')?.getAttribute('data-request-state')).toBe(
+      word,
+    );
     fireEvent.click(number);
     expect(nav.openPullRequest).toHaveBeenCalledWith(session);
+  });
+
+  it('adds one line with the size of the change and its checks, each in its colour', () => {
+    hooks.stats = new Map([
+      ['/mock/a', { additions: 100, deletions: 30 }],
+      ['/mock/b', { additions: 42, deletions: 7 }],
+    ]);
+    state.sessionGithub = {
+      [SESSION_ID]: { pr: { ...pullRequest, state: 'open', checks: 'success' } },
+    };
+    render(<StageBoardCard session={session} nav={nav} />);
+    const facts = slotOf({ name: 'card-facts' });
+    expect(facts?.textContent).toBe('+142-37Checks passed');
+    expect(facts?.querySelector('[data-checks]')?.getAttribute('data-checks')).toBe('passed');
+  });
+
+  it('stays short with nothing to count, and once the pull request merged', () => {
+    state.sessionGithub = {
+      [SESSION_ID]: { pr: { ...pullRequest, state: 'merged', checks: 'success' } },
+    };
+    render(<StageBoardCard session={session} nav={nav} />);
+    expect(slotOf({ name: 'card-facts' })).toBeNull();
+  });
+
+  it('names who is at work, with the provider it runs on', () => {
+    hooks.isRunning = true;
+    hooks.runningCount = 1;
+    state.sessionPhaseRuns = {
+      [SESSION_ID]: [
+        { id: 'agent-1', kind: 'implementer', status: 'running', providerOverride: 'codex' },
+      ],
+    };
+    render(<StageBoardCard session={session} nav={nav} />);
+    expect(slotOf({ name: 'card-now' })?.textContent).toContain('Implementer running');
+    expect(slotOf({ name: 'card-workers' })?.textContent).toBe('Codex');
   });
 
   it('says running once: one dot and how many agents', () => {

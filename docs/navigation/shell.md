@@ -110,7 +110,7 @@ anywhere (`SidebarToggle`).
   not in a popover: a **Pinned** section, then a **Sessions** section with the others,
   newest activity first, and one **N finished** row that opens the done ones in place. Search or run (⌘K) finds a session by title in any
   workspace, and **Pin session** is in the session's **⋯** menu and in ⌘K.
-- A row shows the title and, at its right end, the status mark, like a pinned row
+- A row shows the title and, at its right end, the status mark (a quiet session in review takes a dot in the colour of its pull request, `columnMarkOf`), like a pinned row
   ([session-rail.md](session-rail.md#a-sessions-row)).
 - Repositories moved into the workspace selector ([below](#workspace-popover-and-theme)).
 

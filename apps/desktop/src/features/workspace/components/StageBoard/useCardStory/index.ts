@@ -1,4 +1,4 @@
-import type { Session, SessionStageInfo } from '@goodboy/types';
+import type { ProviderId, Session, SessionStageInfo } from '@goodboy/types';
 import { gitlabSessionOf } from '../../../../../store/slices/mount-request/requestOf';
 import { EMPTY_ARRAY, useAppStore, useSessionRequestHost } from '../../../../../store';
 import { useFleetPhrase } from '../../../hooks/useFleetPhrase';
@@ -9,6 +9,7 @@ import { projectLineOf } from '../projectLineOf';
 import { getLinkedRequest } from '../StageBoardCard/getLinkedRequest';
 import { useAttentionAction } from '../StageBoardCard/useAttentionAction';
 import { useDynamicActions } from '../StageBoardCard/useDynamicActions';
+import { useCardWorkers } from '../useCardWorkers';
 import type { BoardNavigation } from '../useBoardNavigation';
 
 type Params = {
@@ -22,6 +23,7 @@ export type CardStory = Readonly<{
   projects: string;
   requests: CardRequests | null;
   line: CardLine | null;
+  providers: ReadonlyArray<ProviderId>;
 }>;
 
 export const useCardStory = ({ session, info, isArchived, nav }: Params): CardStory => {
@@ -31,6 +33,7 @@ export const useCardStory = ({ session, info, isArchived, nav }: Params): CardSt
   const host = useSessionRequestHost({ sessionId });
   const mounts = useAppStore((state) => state.sessionProjectMounts?.[sessionId] ?? EMPTY_ARRAY);
   const phrase = useFleetPhrase({ sessionId });
+  const { role, providers } = useCardWorkers({ sessionId, isShown: !isArchived });
   const attention = useAttentionAction({ session, info });
   const actions = useDynamicActions(session, nav);
   return {
@@ -42,6 +45,7 @@ export const useCardStory = ({ session, info, isArchived, nav }: Params): CardSt
     }),
     line: isArchived
       ? null
-      : cardLineOf({ now: cardNowOf({ info, phrase, isArchived }), attention, actions }),
+      : cardLineOf({ now: cardNowOf({ info, phrase, isArchived, role }), attention, actions }),
+    providers,
   };
 };
