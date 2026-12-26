@@ -1,6 +1,8 @@
 import type { FastEntry } from '../fastTypes';
 import { SPOKEN_ASSISTANT_NAMES } from '../../../voice/SPOKEN_ASSISTANT_NAMES';
 
+const OPEN_FIDO_AS_HEARD: ReadonlyArray<string> = ['aprifido', 'aprefido'];
+
 export const NAV_PATTERNS: ReadonlyArray<FastEntry> = [
   {
     commandId: 'place.open',
@@ -57,7 +59,10 @@ export const NAV_PATTERNS: ReadonlyArray<FastEntry> = [
   {
     commandId: 'assistant.open',
     phrases: {
-      it: SPOKEN_ASSISTANT_NAMES.flatMap((name) => [`apri ${name}`, `apri la chat di ${name}`]),
+      it: [
+        ...SPOKEN_ASSISTANT_NAMES.flatMap((name) => [`apri ${name}`, `apri la chat di ${name}`]),
+        ...OPEN_FIDO_AS_HEARD,
+      ],
       en: SPOKEN_ASSISTANT_NAMES.flatMap((name) => [`open ${name}`, `open the ${name} chat`]),
     },
   },

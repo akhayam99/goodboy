@@ -15,6 +15,9 @@ describe('a sentence that calls Fido by name', () => {
     ['Good boy, open the board', 'open the board'],
     ['hey Goodboy open the board', 'open the board'],
     ['Fido, sì', 'sì'],
+    ['e Fido, mostra i miei task', 'mostra i miei task'],
+    ['Feedo, open the board', 'open the board'],
+    ['e il feedo, mostra i miei task', 'mostra i miei task'],
   ])('reads %s as %s', (text, rest) => {
     expect(withoutCallOf({ text })).toBe(rest);
   });
@@ -27,6 +30,11 @@ describe('a sentence that calls Fido by name', () => {
     'fido.example is down',
     'fidoteca, open it',
     'mi fido di questa PR',
+    'Fidato, apri la board',
+    'Fila di merge, apri la prima',
+    'Fighter, open the board',
+    'Feed the logs to the agent',
+    'e poi apri la board',
     'Goodboy pull request 318',
     'reload Goodboy',
     'open the calendar',
