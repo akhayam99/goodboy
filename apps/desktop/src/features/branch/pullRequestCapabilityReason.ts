@@ -23,7 +23,7 @@ const VERB: Readonly<Record<PullRequestCapability, string>> = {
   canClose: 'close',
   canReopen: 'reopen',
   canCancelAutoMerge: 'cancel auto-merge for',
-  canMergeWhenGreen: 'turn on merge when green for',
+  canMergeWhenGreen: 'turn on auto-merge for',
 };
 
 const isCapabilityOn = ({ kind, capability }: Params): boolean =>

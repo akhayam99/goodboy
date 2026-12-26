@@ -22,8 +22,8 @@ const ROWS: ReadonlyArray<TabRowSpec> = [
     name: 'Branch',
     start: 'pr',
     options: [
-      { value: 'pr', label: 'Conversation' },
-      { value: 'comments', label: 'Review', badge: '4' },
+      { value: 'pr', label: 'Pull request' },
+      { value: 'comments', label: 'Comments', badge: '4' },
       { value: 'files', label: 'Changes', badge: '12' },
     ],
   },

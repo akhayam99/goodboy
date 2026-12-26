@@ -112,7 +112,7 @@ describe('a pull request a run opens, by the workspace merging choice', () => {
     expect(lastLeadText(world)).toContain(AUTO_MERGE_ON);
   });
 
-  it('turns on auto merge for every pull request a run opens at Merge when green', async () => {
+  it('turns on auto merge for every pull request a run opens at Merge when checks pass', async () => {
     const world = await worldOf({ reach: { merging: 'green', method: 'squash' } });
     await runScribe({ world, child: scribe({}) });
 

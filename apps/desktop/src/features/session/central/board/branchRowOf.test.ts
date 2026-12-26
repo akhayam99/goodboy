@@ -153,8 +153,8 @@ describe('branchRowOf', () => {
     ).toBe('1 check failed');
   });
 
-  it('says Checks failing while the checks are not read one by one', () => {
-    expect(rowFor({ branch: branchOf({ checks: 'failure' }) }).word.word).toBe('Checks failing');
+  it('says Checks failed while the checks are not read one by one', () => {
+    expect(rowFor({ branch: branchOf({ checks: 'failure' }) }).word.word).toBe('Checks failed');
   });
 
   it.each([
@@ -165,11 +165,11 @@ describe('branchRowOf', () => {
       'warning',
       'changes-requested',
     ],
-    [{ checks: 'pending' }, 'Checks running', 'info', 'checks-running'],
+    [{ checks: 'pending' }, 'Checks run', 'info', 'checks-running'],
     [{ checks: 'success' }, 'Ready to merge', 'success', null],
     [{ isDraft: true }, 'Draft', 'neutral', null],
-    [{ reviewDecision: 'review_required' }, 'In review', 'neutral', null],
-    [{}, 'Open', 'neutral', null],
+    [{ reviewDecision: 'review_required' }, 'Waits for a review', 'neutral', null],
+    [{}, 'No review yet', 'neutral', null],
     [{ noun: '!', checks: 'success' }, 'Ready to merge', 'success', null],
     [{ hasRequest: false }, 'Not pushed', 'neutral', null],
     [{ hasRequest: false, push: 'pushed' }, NAMES.noPullRequest, 'neutral', null],
@@ -180,15 +180,15 @@ describe('branchRowOf', () => {
     },
   );
 
-  it('says how far an open branch fell behind, once', () => {
+  it('asks nothing of an open branch that only fell behind, and says it on hover', () => {
     expect(rowFor({ branch: branchOf({ behind: 4 }) })).toMatchObject({
-      rung: 'your-move',
-      word: { word: '4 behind main' },
-      hoverFacts: [],
+      rung: 'waiting',
+      word: { word: 'No review yet' },
+      hoverFacts: ['4 behind main'],
     });
   });
 
-  it('keeps how far it fell behind for the hover when another word wins', () => {
+  it('keeps how far it fell behind for the hover next to a failed check', () => {
     expect(
       rowFor({ branch: branchOf({ checks: 'failure', behind: 2 }), failingChecks: ['lint'] })
         .hoverFacts,

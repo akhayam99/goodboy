@@ -54,6 +54,7 @@ export type PullRequestFacts = {
   readonly isRebaseStopOpen: boolean;
   readonly unpushed: number;
   readonly isRemindedWhenGreen?: boolean;
+  readonly commentsRead?: FactRead;
   readonly read?: FactRead;
 };
 
@@ -63,20 +64,22 @@ type FixSignals = {
   readonly isFixRunLive: boolean;
 };
 
-export const fixSignalsOf = ({
-  threads,
-}: {
+type FixSignalsParams = {
   readonly threads: ReadonlyArray<ResolveThread>;
-}): FixSignals => {
-  const count = reviewCounts({
-    threads: threads.filter((thread) => thread.originKind !== 'diff_comment'),
-  });
+  readonly comments: ReadonlyArray<PrComment>;
+};
+
+export const fixSignalsOf = ({ threads, comments }: FixSignalsParams): FixSignals => {
+  const queued = threads.filter((thread) => thread.originKind !== 'diff_comment');
+  if (queued.length === 0) {
+    const waiting = openReviewThreadIds({ comments }).length;
+    return { commentsNeedYou: waiting, commentsUnresolved: waiting, isFixRunLive: false };
+  }
+  const count = reviewCounts({ threads: queued });
   return {
     commentsNeedYou: count.needYou,
     commentsUnresolved: count.unresolved,
-    isFixRunLive: threads.some(
-      (thread) => thread.originKind !== 'diff_comment' && thread.state === 'working',
-    ),
+    isFixRunLive: queued.some((thread) => thread.state === 'working'),
   };
 };
 
@@ -121,6 +124,7 @@ type Params = {
   readonly isRebaseStopOpen?: boolean;
   readonly unpushed?: number;
   readonly read?: FactRead;
+  readonly commentsRead?: FactRead;
 };
 
 const phaseOf = ({ pr }: { readonly pr: PullRequestState | null }): PullRequestPhase => {
@@ -206,6 +210,7 @@ export const pullRequestFacts = ({
   isRebaseStopOpen = false,
   unpushed = 0,
   read = 'read',
+  commentsRead,
 }: Params): PullRequestFacts => {
   const runs = checks ?? [];
   const groups = checksGroupsOf({ checks: runs });
@@ -239,6 +244,7 @@ export const pullRequestFacts = ({
     isRebaseStopOpen,
     unpushed,
     read,
+    ...(commentsRead === undefined ? {} : { commentsRead }),
   };
 };
 
@@ -285,6 +291,7 @@ type SessionMergeParams = {
   readonly mergeView?: PullRequestView | null;
   readonly isRebaseStopOpen?: boolean;
   readonly unpushed?: number;
+  readonly commentsRead?: FactRead;
 };
 
 export const sessionMergeFacts = ({
@@ -296,6 +303,7 @@ export const sessionMergeFacts = ({
   mergeView = null,
   isRebaseStopOpen = false,
   unpushed = 0,
+  commentsRead,
 }: SessionMergeParams): PullRequestFacts => {
   const pr = github?.pr ?? null;
   const detail =
@@ -313,7 +321,8 @@ export const sessionMergeFacts = ({
     isScribeWriting: false,
     isRebaseStopOpen,
     unpushed,
-    ...fixSignalsOf({ threads }),
+    ...fixSignalsOf({ threads, comments: detail?.comments ?? [] }),
+    ...(commentsRead === undefined ? {} : { commentsRead }),
     ...(mergeView === null
       ? {}
       : {

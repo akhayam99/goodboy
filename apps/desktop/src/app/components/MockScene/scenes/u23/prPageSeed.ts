@@ -292,6 +292,7 @@ type Shape = {
   readonly extraComments?: ReadonlyArray<PrComment>;
   readonly requests: ReadonlyArray<PrReviewRequest>;
   readonly checks: ReadonlyArray<PrCheckRun>;
+  readonly isAnswered?: boolean;
   readonly behind: number;
   readonly mergeable: boolean;
   readonly isMerged: boolean;
@@ -377,6 +378,7 @@ const shapeOf = ({ variant }: { readonly variant: PrPageVariant }): Shape => {
         reviews: REVIEWS_APPROVED,
         requests: [],
         checks: PASSING,
+        isAnswered: true,
         behind: 0,
         mergeable: true,
         isMerged: false,
@@ -394,6 +396,7 @@ const shapeOf = ({ variant }: { readonly variant: PrPageVariant }): Shape => {
         reviews: REVIEWS_APPROVED,
         requests: [],
         checks: PASSING,
+        isAnswered: true,
         behind: 0,
         mergeable: true,
         isMerged: true,
@@ -492,7 +495,11 @@ const detailOf = ({
   }
   return {
     prNumber: pr.number,
-    comments: [...(base?.comments ?? []), ...(shape.extraComments ?? [])],
+    comments: [...(base?.comments ?? []), ...(shape.extraComments ?? [])].map((comment) =>
+      shape.isAnswered === true && comment.resolved === false
+        ? { ...comment, resolved: true }
+        : comment,
+    ),
     reviews: shape.reviews,
     reviewRequests: shape.requests,
     checks: shape.checks,
@@ -735,9 +742,9 @@ export const applyPrPageSeed = ({ variant }: { readonly variant: PrPageVariant }
               },
             },
           },
-    ...(variant === 'activity'
-      ? { sessionResolveThreads: { [SESSION_ID]: ACTIVITY_QUEUE.map((entry) => entry.thread) } }
-      : {}),
+    sessionResolveThreads: {
+      [SESSION_ID]: variant === 'activity' ? ACTIVITY_QUEUE.map((entry) => entry.thread) : [],
+    },
     sessionResolveQueueItems: { [SESSION_ID]: variant === 'activity' ? ACTIVITY_QUEUE : [] },
     sessionResolveAttempts: { [SESSION_ID]: [] },
     loadPullRequestView: noop,

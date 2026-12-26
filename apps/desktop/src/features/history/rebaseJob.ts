@@ -388,7 +388,7 @@ const copyOf = ({
       return {
         tone: 'info',
         title: running,
-        line: 'Updating origin with a safe force push',
+        line: 'Replacing the copy on origin',
       };
     case 'done':
       return {

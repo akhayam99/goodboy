@@ -33,7 +33,7 @@ is integrated when you can:
 - **Bitbucket**: pull requests start to finish, with description, diff, build
   results in plain words and review threads. Its actions are approve, revoke,
   request changes, withdraw, comment, reply, merge and decline, and from the
-  Conversation tab rename, edit the description, add reviewers and merge with
+  Pull request tab rename, edit the description, add reviewers and merge with
   the strategy you pick. Its nouns are `pull request`, `PR`, `#42`, with no
   draft. Issues go through Jira.
 - **Jira**: full issues; comment, assign, move to another status, edit the

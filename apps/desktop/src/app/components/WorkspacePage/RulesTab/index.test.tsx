@@ -142,7 +142,7 @@ describe('the Rules tab', () => {
     });
   });
 
-  it('shows Merge method only when Merging is Merge when green', async () => {
+  it('shows Merge method only when Merging is Merge when checks pass', async () => {
     useAppStore.setState({
       saveWorkspaceValue: async ({ workspaceId, key, value }) => {
         useAppStore.setState((state) => ({
@@ -157,7 +157,7 @@ describe('the Rules tab', () => {
     open({ section: 'initiative' });
 
     expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull();
-    fireEvent.click(await screen.findByText('Merge when green', undefined, WAIT));
+    fireEvent.click(await screen.findByText('Merge when checks pass', undefined, WAIT));
 
     expect(await screen.findByRole('tablist', { name: 'Merge method' }, WAIT)).toBeDefined();
     fireEvent.click(screen.getByText('Never merge'));

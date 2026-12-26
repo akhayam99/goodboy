@@ -61,7 +61,7 @@ Merge several pull requests, across sessions and repositories, with one gesture.
 
 Nothing merges until you start the train, and it stops when you say so.
 
-**Merge when green**, a button on the branch page while only checks are missing, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
+**Merge when checks pass**, a button on the branch page while only checks are missing, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
 
 ### Stage board
 
@@ -117,10 +117,10 @@ A click on a card, or Enter on its title, always opens the session on its Overvi
 
 The line about now is the first of these that applies:
 
-- the reason a quiet card waits, such as "Approved, ready to merge"
+- the reason a quiet card waits, such as "Ready to merge"
 - an open question or a failed check
 - what the agent does, such as "Running pnpm test in payments-api", or how many agents run
-- a plain fact, such as "Draft" or "Checks running"
+- a plain fact, such as "Draft" or "Checks run"
 
 Its dot is the one color on a card: yellow waits for you, blue works, red failed, green is ready. A plain fact has no dot. The hover card and the Now chip say the same words. When the line names something you can act on, such as "1 question for you", the line itself is the button.
 
@@ -195,7 +195,7 @@ This part is for contributors and agents who change the feature.
 - Merge order: `mergeOrderOf` proposes the order and its reason from `readyCarsOf`. It reads the mount, the base branch and the file count of a cached view. `MergeInOrder` in the In review lane head reads `useReadyToMerge` and `useMergeTrain`, which merges every ready car in that order (u50 merge train scenes).
 - Merge train: `startMergeTrain` keeps one `mergeTrain` in the store, so the line survives leaving the Board. A second start while one runs answers `busy`. The train lives in the window that started it.
 - Train engine: `mergeInOrder` serves the train and `mergeSeriesInOrder`. It reads each pull request before it updates or merges it. When its repository moved, `rebaseBranch` rebases the next branch onto the base of its pull request. After an update it waits for checks if the request had some. A read after `mergePr` confirms the merge landed. It polls the checks every 20 seconds for at most 45 minutes (`MERGE_WAIT`). A conflict goes to `resolveRebaseWithAuto`. Each stop has a test in `mergeInOrder.test.ts`, and `trainLineOf` gives the strip its line.
-- Merge when green: `pullRequest.mergeWhenGreen` calls the port's `mergeWhenGreen`, `gh pr merge --auto` with the method and `--match-head-commit`, gated by `canMergeWhenGreen` (GitHub only). Tested in `pullRequest.mergeWhenGreen.test.ts` and `prQueued.test.ts`.
+- Merge when checks pass: `pullRequest.mergeWhenGreen` calls the port's `mergeWhenGreen`, `gh pr merge --auto` with the method and `--match-head-commit`, gated by `canMergeWhenGreen` (GitHub only). Tested in `pullRequest.mergeWhenGreen.test.ts` and `prQueued.test.ts`.
 - Settled branch: `isSettledOf` needs at least one branch. Every branch needs a known merged or closed request. A branch with no request, a failed fetch or an open request is not settled. No thread may be in `needs_answer` or `failed`, and no agent may have started after the merge.
 - Settle time: `settledAtOf` is the latest merge time (`pr.mergedAt`, `mr.mergedAt`, else the stored link's `mergedAt`). A closed request and a Bitbucket merge carry no time, so a failure beside them stays.
 - Settled drops: `attentionFactsOf` takes `settle` and drops only `run-stopped` and `unread-reply` that predate it. It also drops the run-bound reasons (`needs-approval`, `plan-approval`, `run-waits-for-go`, `run-paused-at-limit`, `auto-needs-you`) while no run is live. Every other `HUMAN_INPUT_REASONS` entry stays.

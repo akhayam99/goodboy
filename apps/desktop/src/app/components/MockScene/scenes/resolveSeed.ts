@@ -1236,18 +1236,19 @@ export const seedResolveScene = ({
     { candidate: CANDIDATE_RETRY, items: CANDIDATE_ITEMS },
   ];
 
+  const queue =
+    failed?.queue ??
+    replied?.queue ??
+    (selectable ? [...QUEUE_ITEMS, ...EXTRA_QUEUE_ITEMS] : QUEUE_ITEMS);
+
   useAppStore.setState({
     workspaces: [WORKSPACE],
     currentWorkspaceId: WORKSPACE_ID,
     projects: [],
     sessions: [SESSION],
     currentSessionId: SESSION_ID,
-    sessionResolveQueueItems: {
-      [SESSION_ID]:
-        failed?.queue ??
-        replied?.queue ??
-        (selectable ? [...QUEUE_ITEMS, ...EXTRA_QUEUE_ITEMS] : QUEUE_ITEMS),
-    },
+    sessionResolveQueueItems: { [SESSION_ID]: queue },
+    sessionResolveThreads: { [SESSION_ID]: queue.map((entry) => entry.thread) },
     sessionResolveAttempts: {
       [SESSION_ID]: failed?.attempts ?? [ATTEMPT_RETRY, ATTEMPT_IDEMPOTENCY],
     },

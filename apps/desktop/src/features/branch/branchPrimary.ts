@@ -73,15 +73,19 @@ type Params = {
   readonly mergeLabel: string;
 };
 
+export type BranchStepVerbs = ReadonlyMap<BranchDueStep, BranchPrimary>;
+
 export type BranchActions = {
   readonly steps: ReadonlyArray<BranchDueStep>;
   readonly step: BranchStep;
   readonly primary: BranchPrimary | null;
   readonly secondary: BranchPrimary | null;
+  readonly byStep: BranchStepVerbs;
 };
 
 const AUTO_MERGE_NOTE = 'GitHub merges it by itself once every check passes';
 const REVIEW_PUSH_ID = 'review.push';
+export const BRANCH_PUSH_ROW = 'diff.push';
 const SESSION_ARCHIVE_ID = 'session.archive';
 
 export const BRANCH_STEP_ID: Readonly<Record<BranchStepAction, string>> = {
@@ -291,7 +295,7 @@ const stepPrimaryOf = ({
   };
   switch (step) {
     case 'answer':
-      return stepAction({ action: 'answer', label: 'Answer', icon: MessageSquare });
+      return stepAction({ action: 'answer', label: 'Answer the question', icon: MessageSquare });
     case 'apply':
       return stepAction({
         action: 'apply',
@@ -317,8 +321,12 @@ const stepPrimaryOf = ({
     case 'startCheckFix':
     case 'fixChecks':
       return checkStepOf({ step, checkNote });
-    case 'rebase':
-      return diffAction({ id: 'diff.rebase' });
+    case 'bringIn':
+      return diffAction({ id: 'diff.bringOriginIn' });
+    case 'openRequest':
+      return diffAction({ id: 'diff.createPullRequest' });
+    case 'resolve':
+      return diffAction({ id: 'diff.resolveConflicts' });
     case 'markReady':
       return requestAction({
         id: 'pullRequest.markReady',
@@ -330,18 +338,26 @@ const stepPrimaryOf = ({
         requestAction({ id: 'pullRequest.askAgain', icon: UserPlus }) ??
         requestAction({
           id: 'pullRequest.requestReview',
-          label: 'Request review',
+          label: 'Ask for a review',
           icon: UserPlus,
         })
       );
     case 'merge':
       return requestAction({ id: 'pullRequest.merge', label: mergeLabel, icon: GitMerge });
     case 'review':
-      return requestAction({ id: 'pullRequest.writeReview', label: 'Review', icon: Pencil });
+      return requestAction({
+        id: 'pullRequest.writeReview',
+        label: 'Write a review',
+        icon: Pencil,
+      });
     case 'reopen':
       return requestAction({ id: 'pullRequest.reopen', label: 'Reopen', icon: RotateCcw });
     case 'removeWorktree':
-      return closeAction({ id: 'diff.removeWorktree', label: NAMES.removeWorktree, icon: Trash2 });
+      return closeAction({
+        id: 'diff.removeWorktree',
+        label: NAMES.deleteFolderAndBranch,
+        icon: Trash2,
+      });
     case 'archiveSession':
       return (
         closeAction({ id: 'diff.archiveSession', label: 'Archive session', icon: Archive }) ??
@@ -359,6 +375,16 @@ type DiffStopParams = Pick<Params, 'diff' | 'hasOpenRebaseStop'>;
 const canDiffPush = ({ diff, hasOpenRebaseStop }: DiffStopParams): boolean => {
   const push = find({ actions: diff, id: 'diff.push' });
   return push !== null && push.slot !== 'menu' && !hasOpenRebaseStop;
+};
+
+const replaceOf = ({ diff }: Pick<Params, 'diff'>): BranchPrimary | null => {
+  const push = find({ actions: diff, id: BRANCH_PUSH_ROW });
+  return push === null || push.blockedReason !== null
+    ? null
+    : {
+        ...fromAction({ source: 'diff', action: push, label: 'Replace it', icon: ArrowUp }),
+        note: null,
+      };
 };
 
 const isRebaseStopped = ({ diff, hasOpenRebaseStop }: DiffStopParams): boolean =>
@@ -398,12 +424,32 @@ const stepsFor = ({
       failed: isPullRequestPush ? review.failed : 0,
       canPush:
         isPullRequestPush && (review.accepted > 0 || canDiffPush({ diff, hasOpenRebaseStop })),
+      canBringIn:
+        isPullRequestPush &&
+        !hasOpenRebaseStop &&
+        find({ actions: diff, id: 'diff.bringOriginIn' }) !== null,
       replies: isPullRequestPush ? review.replies : 0,
     },
   });
 };
 
-const stepActionsOf = ({ ...facts }: Params): BranchActions => {
+type SecondaryParams = {
+  readonly step: BranchStep;
+  readonly facts: Params;
+};
+
+const secondaryOf = ({ step, facts }: SecondaryParams): BranchPrimary | null => {
+  if (step === 'bringIn') {
+    return replaceOf({ diff: facts.diff });
+  }
+  return step === 'fixComments' && facts.comments.runSuggested > 0
+    ? suggestRunOf({ comments: facts.comments })
+    : null;
+};
+
+type HeadActions = Omit<BranchActions, 'byStep'>;
+
+const stepActionsOf = ({ ...facts }: Params): HeadActions => {
   const steps = stepsFor(facts);
   const step = steps[0] ?? null;
   if (step === null || step === 'working') {
@@ -425,12 +471,23 @@ const stepActionsOf = ({ ...facts }: Params): BranchActions => {
   if (isRebaseStopped(facts) || primary.blockedReason !== null) {
     return { steps, step, primary: null, secondary: null };
   }
-  const secondary =
-    step === 'fixComments' && facts.comments.runSuggested > 0
-      ? suggestRunOf({ comments: facts.comments })
-      : null;
-  return { steps, step, primary, secondary };
+  return { steps, step, primary, secondary: secondaryOf({ step, facts }) };
 };
+
+type ByStepParams = {
+  readonly steps: ReadonlyArray<BranchDueStep>;
+  readonly facts: Params;
+};
+
+const byStepOf = ({ steps, facts }: ByStepParams): BranchStepVerbs =>
+  new Map(
+    isRebaseStopped(facts)
+      ? []
+      : steps.flatMap((step): ReadonlyArray<readonly [BranchDueStep, BranchPrimary]> => {
+          const action = step === 'working' ? null : stepPrimaryOf({ ...facts, step });
+          return action === null ? [] : [[step, action]];
+        }),
+  );
 
 type AutoMergeParams = DiffStopParams & Pick<Params, 'pullRequest'>;
 
@@ -448,7 +505,9 @@ const autoMergeOf = ({ pullRequest, ...stop }: AutoMergeParams): BranchPrimary |
 
 export const branchActionsOf = ({ ...facts }: Params): BranchActions => {
   const actions = stepActionsOf(facts);
-  return actions.secondary === null ? { ...actions, secondary: autoMergeOf(facts) } : actions;
+  const byStep = byStepOf({ steps: actions.steps, facts });
+  const secondary = actions.secondary ?? autoMergeOf(facts);
+  return { ...actions, secondary, byStep };
 };
 
 export type BranchMenuSource = 'pullRequest' | 'diff';
@@ -457,8 +516,6 @@ type BranchMenuRow = {
   readonly source: BranchMenuSource;
   readonly id: string;
 };
-
-export const BRANCH_PUSH_ROW = 'diff.push';
 
 export const BRANCH_MENU: ReadonlyArray<ReadonlyArray<BranchMenuRow>> = [
   [

@@ -92,9 +92,6 @@ const stateWordOf = ({ entry, failingChecks }: WordParams): BranchRowWord => {
       tone,
     };
   }
-  if (state === 'open' && behindOf({ entry }) > 0) {
-    return { word: behindTextOf({ entry }), tone: 'neutral' };
-  }
   return { word, tone: quietToneOf({ state, tone }) };
 };
 
@@ -105,13 +102,11 @@ const rungOf = ({ row, entry, isRebaseStopped }: Omit<Params, 'overlap'>): Branc
   if (isRebaseStopped) {
     return 'stopped';
   }
-  const { state } = entry.story;
-  return state === 'open' && behindOf({ entry }) > 0 ? 'your-move' : RUNG_OF_STATE[state];
+  return RUNG_OF_STATE[entry.story.state];
 };
 
 type HoverParams = Params & {
   readonly rung: BranchRowRung;
-  readonly word: BranchRowWord;
 };
 
 const hoverFactsOf = ({
@@ -119,15 +114,13 @@ const hoverFactsOf = ({
   failingChecks,
   overlap,
   rung,
-  word,
 }: HoverParams): ReadonlyArray<string> => {
   if (rung === 'settled') {
     return [];
   }
-  const behind = behindTextOf({ entry });
   return [
     ...(rung === 'blocked' ? failingChecks : []),
-    ...(behindOf({ entry }) > 0 && word.word !== behind ? [behind] : []),
+    ...(behindOf({ entry }) > 0 ? [behindTextOf({ entry })] : []),
     ...(overlap !== null && rung === 'ready'
       ? [
           `${countNoun({ count: overlap.fileCount, one: 'shared file' })}. Merge ${overlap.otherName} first.`,
@@ -159,6 +152,6 @@ export const branchRowOf = ({ ...params }: Params): BranchRow => {
     rung,
     word,
     fact: rung === 'stopped' ? 'rebasing' : isDoor ? state : null,
-    hoverFacts: hoverFactsOf({ ...params, rung, word }),
+    hoverFacts: hoverFactsOf({ ...params, rung }),
   };
 };

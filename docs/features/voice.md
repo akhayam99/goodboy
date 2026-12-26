@@ -208,7 +208,7 @@ Say what to wait for, and Goodboy tells you when it happens. "Tell me when the c
 
 - **What it can wait for.** Checks that passed or failed, a pull request that got approved or merged, a session that needs you, and an agent that finished. A time is not a watch: "alle tre ricordami di mergiare la 318" sets a reminder.
 - **What happens then.** It tells you, and it can do one more thing: ask you to merge, or open the session. "When 318 is approved, ask me to merge it" waits for the approval, then shows the merge and asks. A step that needs your yes still needs it.
-- **Merge when green.** When GitHub can merge a pull request once its checks pass, "merge 318 when it is green" turns that on. You say yes once and no watch is needed.
+- **Merge when checks pass.** When GitHub can merge a pull request once its checks pass, "merge 318 when it is green" turns that on. You say yes once and no watch is needed.
 - **When it fires.** Goodboy writes the line itself, such as "Checks of #318 passed. You asked me to merge it then." It waits until you are not speaking or answering something. When the window is not in front, you get a system notification.
 - **New commits.** A watch remembers the commit it saw. If the pull request got new commits since you asked, the line says so and the merge asks you again.
 - **One thing at a time.** A watch that fires while a yes is waiting stays behind it. The message says **1 more waiting**, and the watch speaks once you answer.

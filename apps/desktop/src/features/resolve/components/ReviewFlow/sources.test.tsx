@@ -61,12 +61,12 @@ const mount = async ({ selected }: { readonly selected: Source }): Promise<void>
   }
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
 
 const rowsOf = (): ReadonlyArray<string> =>
   Array.from(
     screen
-      .queryByRole('navigation', { name: 'Review' })
+      .queryByRole('navigation', { name: 'Comments' })
       ?.querySelectorAll('button[data-thread-id]') ?? [],
   ).map((button) => button.textContent ?? '');
 

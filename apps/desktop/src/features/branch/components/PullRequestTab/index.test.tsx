@@ -493,8 +493,8 @@ describe('the Overview grid', () => {
     return element;
   };
 
-  it.each(['github', 'draft', 'merged'] as const)(
-    'puts the title, then the merge box, above the description in the reading column, beside the rail, in the %s state',
+  it.each(['github', 'draft'] as const)(
+    'puts the list above the description in the reading column, beside the rail, in the %s state',
     async (variant) => {
       await show({ variant });
 
@@ -503,8 +503,7 @@ describe('the Overview grid', () => {
       const reading = children.find(
         (child) => child.getAttribute('data-slot') === 'reading-column',
       );
-      expect(reading?.children[0]?.querySelector('h2')).not.toBeNull();
-      expect(reading?.children[1]).toBe(screen.getByRole('region', { name: 'Merge status' }));
+      expect(reading?.children[0]).toBe(screen.getByRole('region', { name: 'What to do' }));
       expect(reading?.contains(description())).toBe(true);
       const side = screen.getByRole('group', { name: 'Properties' });
       expect(children[0]?.contains(side)).toBe(true);
@@ -515,23 +514,18 @@ describe('the Overview grid', () => {
     },
   );
 
-  it('keeps Reviewers, Checks, People and Linked issues on the side in one style, with no State, Base, Author or Readiness', async () => {
+  it('keeps only Reviewers and the issues on the side', async () => {
     await show();
 
     const properties = screen.getByRole('group', { name: 'Properties' });
     const names = [...properties.querySelectorAll(':scope > section')].map((field) =>
       field.getAttribute('aria-label'),
     );
-    expect(names[0]).toBe('Reviewers');
-    expect(names).toContain('People');
-    expect(names.at(-1)).toBe('Linked issues');
-    for (const name of ['State', 'Base', 'Author', 'Bots', 'Readiness']) {
-      expect(names).not.toContain(name);
-    }
+    expect(names).toEqual(['Reviewers', 'Closes']);
     expect(within(properties).queryByRole('button', { name: /Rebase/ })).toBeNull();
   });
 
-  it('gives each bot one activity row on the spine and filters the activity by who acted', async () => {
+  it('gives each bot one activity row on the spine, with no filter over it', async () => {
     await show();
     act(() => {
       useAppStore.setState((state) => {
@@ -578,15 +572,7 @@ describe('the Overview grid', () => {
     expect(rows.length).toBeGreaterThan(3);
     expect(activity.querySelectorAll('[data-slot="activity-spine"]')).toHaveLength(1);
 
-    const filter = within(activity).getByRole('tablist', { name: 'Activity filter' });
-    within(filter).getByRole('tab', { name: /Bots/ });
-    fireEvent.click(within(filter).getByRole('tab', { name: /Bots/ }));
-    const kinds = [...activity.querySelectorAll('[data-activity]')].map((row) =>
-      row.getAttribute('data-activity'),
-    );
-    expect(kinds).toEqual(['bot', 'bot', 'bot']);
-    fireEvent.click(within(filter).getByRole('tab', { name: /All/ }));
-    expect(activity.querySelectorAll('[data-activity]').length).toBeGreaterThan(3);
+    expect(within(activity).queryByRole('tablist')).toBeNull();
   });
 
   it.each([
@@ -615,42 +601,6 @@ describe('the Overview grid', () => {
       }
     },
   );
-
-  it('keeps the activity filter of a pull request across a visit to Comments', async () => {
-    await show();
-
-    const chooseBots = (): void => {
-      const activity = screen.getByRole('region', { name: 'Activity' });
-      const filter = within(activity).getByRole('tablist', { name: 'Activity filter' });
-      fireEvent.click(within(filter).getByRole('tab', { name: /Bots/ }));
-    };
-    const selectedFilterOf = (): string | undefined => {
-      const activity = screen.getByRole('region', { name: 'Activity' });
-      const filter = within(activity).getByRole('tablist', { name: 'Activity filter' });
-      return (
-        within(filter)
-          .getAllByRole('tab')
-          .find((tab) => tab.getAttribute('aria-selected') === 'true')?.textContent ?? undefined
-      );
-    };
-    chooseBots();
-    expect(selectedFilterOf()).toMatch(/Bots/);
-
-    act(() => {
-      useAppStore.setState((state) => ({
-        branchTab: { ...state.branchTab, [SESSION.id]: 'comments' },
-      }));
-    });
-    await waitFor(() => expect(screen.queryByRole('region', { name: 'Activity' })).toBeNull());
-    act(() => {
-      useAppStore.setState((state) => ({
-        branchTab: { ...state.branchTab, [SESSION.id]: 'pr' },
-      }));
-    });
-
-    await screen.findByRole('region', { name: 'Activity' });
-    expect(selectedFilterOf()).toMatch(/Bots/);
-  });
 
   it('folds a bot summary behind Show summary', async () => {
     await show();
@@ -691,7 +641,7 @@ describe('the Overview grid', () => {
     row.getByRole('button', { name: 'Hide summary' });
   });
 
-  it('puts the asked reviewer first with the verdict beside the name, and the bots apart', async () => {
+  it('puts the asked reviewer first with the verdict beside the name, and no bot among them', async () => {
     await show();
     act(() => {
       useAppStore.setState((state) => {
@@ -723,17 +673,11 @@ describe('the Overview grid', () => {
     const reviewers = await screen.findByRole('region', { name: 'Reviewers' });
     const rows = within(reviewers).getAllByRole('listitem');
     expect(rows[0]?.getAttribute('data-reviewer-state')).toBe('pending');
-    expect(rows[0]?.textContent).toContain('Not yet reviewed');
+    expect(rows[0]?.textContent).toContain('Asked');
     expect(within(reviewers).queryByText('portal-preview[bot]')).toBeNull();
-    const people = screen.getByRole('region', { name: 'People' });
-    const portal = within(people).getByText('portal-preview[bot]').closest('li');
-    expect(portal?.textContent).toBe('portal-preview[bot]Bot · 1 comment');
-    expect(within(people).getByText('acme-review').closest('li')?.textContent).toMatch(
-      /^acme-reviewBot( · \d+ comments?)?$/,
-    );
   });
 
-  it('keeps Nobody asked yet when only a commenting bot is on a review-required pull request', async () => {
+  it('says nobody was asked when only a commenting bot is on a review-required pull request', async () => {
     await show();
     act(() => {
       useAppStore.setState((state) => {
@@ -770,38 +714,20 @@ describe('the Overview grid', () => {
     });
 
     await waitFor(() => {
-      const box = screen.getByRole('region', { name: 'Merge status' });
-      expect(box.textContent).toContain('No approval yet');
-      expect(box.textContent).toContain('Nobody asked yet');
+      const box = screen.getByRole('region', { name: 'What to do' });
+      expect(box.textContent).toContain('Nobody has been asked to review it');
+      expect(box.textContent).toContain('It needs an approval to merge');
     });
   });
 
-  it('says the queue of a queued pull request in the merge box', async () => {
-    await show();
-    act(() => {
-      patchShownPr({
-        patch: (pr) => ({ ...pr, state: 'queued', isDraft: false, mergeQueue: { position: 3 } }),
-      });
-    });
-
-    await waitFor(() => {
-      const box = screen.getByRole('region', { name: 'Merge status' });
-      expect(box.querySelector('[data-verdict]')?.getAttribute('data-verdict')).toBe('queued');
-      expect(box.textContent).toContain('Queued to merge, 3rd in line');
-    });
-  });
-
-  it('opens the place that fixes a row of the merge box, and repeats no merge button', async () => {
+  it('opens the tab of a row, and repeats no merge button and no verdict', async () => {
     await show();
     useAppStore.setState({ branchTab: { [SESSION.id]: 'pr' } });
 
-    const box = screen.getByRole('region', { name: 'Merge status' });
+    const box = screen.getByRole('region', { name: 'What to do' });
     expect(within(box).queryByRole('button', { name: /merge/i })).toBeNull();
-    expect(box.querySelector('[data-verdict]')?.textContent).toContain('Not ready to merge');
-    const first = within(box).getAllByRole('listitem')[0];
-    const checks = within(first ?? box).getByRole('button', { name: /check.* failing/ });
-    expect(checks.textContent).toContain('Checks');
-    fireEvent.click(checks);
+    expect(box.textContent).not.toContain("Can't merge yet");
+    fireEvent.click(within(box).getByRole('button', { name: /failed.* Open Checks$/ }));
 
     await waitFor(() => expect(useAppStore.getState().branchTab[SESSION.id]).toBe('checks'));
   });

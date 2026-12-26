@@ -48,11 +48,11 @@ describe('the u50 branch rows scene', () => {
       (state) => state.textContent,
     );
     expect(states).toEqual([
-      '#412 · Checks failing',
+      '#412 · Checks failed',
       '!41 · Changes requested',
       '#412 · Conflicts',
       'Rebase stopped',
-      '#412 · Checks running',
+      '#412 · Checks run',
       '!44 · Ready to merge',
       'Not pushed',
       '',

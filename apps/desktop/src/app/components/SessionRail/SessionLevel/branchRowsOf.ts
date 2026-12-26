@@ -21,7 +21,6 @@ const rankOf = ({ row }: RankParams): number =>
     mountName: row.mountName,
     request: row.request,
     checks: null,
-    behind: null,
     conflicts: null,
   }).rank;
 

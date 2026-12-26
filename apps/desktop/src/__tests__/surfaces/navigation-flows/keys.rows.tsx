@@ -668,7 +668,9 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'pullRequest.edit',
     open: async () => {
       await press('lens.pr')();
-      expect((await findSection(/^Conversation/)).getAttribute('aria-selected')).toBe('true');
+      expect((await findSection(/^(?:Pull|Merge) request/)).getAttribute('aria-selected')).toBe(
+        'true',
+      );
       await pressed('pullRequest.edit', document.body);
     },
     lands: async () =>
@@ -1456,7 +1458,7 @@ const openReview = async (): Promise<void> => {
     );
   });
   await waitFor(
-    () => expect(document.querySelector('nav[aria-label="Review"]')).not.toBeNull(),
+    () => expect(document.querySelector('nav[aria-label="Comments"]')).not.toBeNull(),
     WAIT,
   );
 };
@@ -1470,7 +1472,7 @@ const neighbourOf = (threadId: string, step: 1 | -1): string | null => {
 
 const focusThread = async (threadId: string): Promise<HTMLElement> => {
   for (const toggle of document.querySelectorAll<HTMLElement>(
-    'nav[aria-label="Review"] button[aria-expanded="false"]',
+    'nav[aria-label="Comments"] button[aria-expanded="false"]',
   )) {
     if (document.querySelector(`[data-thread-id="${threadId}"]`) !== null) {
       break;

@@ -274,19 +274,19 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Branch page',
-        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Conversation, Changes, Commits, Checks, Runs and Review. Its header opens a terminal, the browser or a new run there.',
+        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Pull request, Changes, Comments, Checks, Commits and Runs. Its header opens a terminal, the browser or a new run there.',
       },
       {
-        term: 'Conversation',
-        desc: 'One merge box says whether it can merge, then what holds it, worst first. Add reviewers or merge the ways the host allows; with none yet, a create form offers Write with Scribe.',
+        term: 'Pull request',
+        desc: 'The line under the title says whether it can merge. A short list says what is left, next step first, with a button on each row. Add reviewers or merge the ways the host allows; with none yet, a create form offers Write with Scribe.',
       },
       {
         term: 'Runs',
         desc: 'The runs of the branch in one list, a waiting run first, and a count of what waits.',
       },
       {
-        term: NAMES.review,
-        desc: 'Threads and notes, grouped Needs you, Working and Done. A row opens a drawer with the code, the thread and Fix, Reply and Skip on F, R and S. A rework comment offers Start a run.',
+        term: NAMES.comments,
+        desc: 'Threads and notes, grouped Needs you, Working and Done. A row opens the code, the thread and Fix, Reply and Skip on F, R and S.',
       },
       {
         term: 'Fix comments',

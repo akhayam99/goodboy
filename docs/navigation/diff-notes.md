@@ -99,7 +99,7 @@ The diff draws both under their line with the same block (`CommentThread`).
 
 - A host thread says where it lives after its age (`2h on GitHub`), shows its replies,
   and has `Reply` where the host can take one, `Resolve` where it can resolve, and
-  `Open in Review`.
+  `Open in Comments`.
 - Bitbucket has no `Resolve` and takes no comment on a file.
 - A comment on a line that is gone folds at the end of its file (`1 comment on lines
 that are gone`), and one on a file that is gone at the end of the page. The fold says

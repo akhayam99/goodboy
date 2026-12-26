@@ -1,3 +1,4 @@
+import { Notice } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { ActionConfirmPanel } from '../../actions/components/ActionControls/ActionConfirmPanel';
 import { ActionStatusLine } from '../../actions/components/ActionControls/ActionStatusLine';
@@ -42,6 +43,15 @@ export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferS
       )}
       {pushFailure === null && activeMountId !== null && (
         <PushFixStatus sessionId={sessionId} mountId={activeMountId} />
+      )}
+      {controls.fixError !== null && (
+        <Notice
+          tone="danger"
+          placement="inline"
+          role="alert"
+          title="Couldn't start the fix"
+          body={controls.fixError}
+        />
       )}
       <ActionStatusLine
         controls={controls.diffControls}

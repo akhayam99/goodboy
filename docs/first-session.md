@@ -41,7 +41,7 @@ When the work is ready, Next in the session offers **Open a pull request for hl/
 
 ### 5. Merge from the session
 
-Press **Push** in the Branch header. A short confirm counts the fixes, replies and threads it will send, and one **Push** sends them. The merge box on **Conversation** says what still holds the merge, such as **Blocked by a failing check**. When nothing blocks it, press **Merge** in the same header. Next then offers to remove the payments-api worktree.
+Press **Push** in the Branch header. A short confirm counts the fixes, replies and threads it will send, and one **Push** sends them. The merge box on **Pull request** says what still holds the merge, such as **Blocked by a failing check**. When nothing blocks it, press **Merge** in the same header. Next then offers to remove the payments-api worktree.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-dark.webp">

@@ -1,5 +1,5 @@
 import type { PrMergeMethod } from '@goodboy/types';
-import { MERGE_METHOD_LABEL } from '../../actions/kinds/pullRequest';
+import { MERGE_METHOD_LABEL } from '../../actions/kinds/mergeMethods';
 
 type Params = {
   readonly method: PrMergeMethod;

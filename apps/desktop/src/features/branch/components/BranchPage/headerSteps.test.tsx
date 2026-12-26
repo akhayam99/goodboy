@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { PrReview, PrReviewRequest, PullRequestState } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -91,7 +91,7 @@ describe('Branch page header', () => {
     const header = document.querySelector<HTMLElement>('[data-page-header]');
     expect(header?.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
     expect(header?.querySelector('[data-slot="pane-meta"]')?.textContent).toMatch(
-      /^#\d+ · \S+ · into main$/,
+      /·#\d+·\S+into main$/,
     );
     expect(header?.querySelector('[data-slot="pane-meta"] button')).toBeNull();
     expect(header?.querySelectorAll('[role="tablist"]')).toHaveLength(1);
@@ -101,19 +101,21 @@ describe('Branch page header', () => {
     expect(header?.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('says Conversation on the first tab and names the state in the quiet line', async () => {
+  it('says Conversation on the first tab and the answer in the line, on every tab', async () => {
     seedQuietRequest({ patch: { state: 'open', isDraft: false }, viewer: 'harborline-dev' });
 
     await openPage();
 
     const tabs = document.querySelectorAll('[role="tablist"] [role="tab"]');
-    expect(tabs[0]?.textContent).toContain('Conversation');
-    expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toContain(' · Open · ');
+    expect(tabs[0]?.textContent).toContain('Pull request');
+    expect(
+      document.querySelector('[data-branch-verdict]')?.getAttribute('data-branch-verdict'),
+    ).toBe('toFix');
   });
 });
 
 describe('Branch header on a pull request somebody else wrote', () => {
-  it('reads Review when the signed in person is not the author', async () => {
+  it('reads Write a review when the signed in person is not the author', async () => {
     seedQuietRequest({
       patch: { author: { login: 'nadia-p', avatarUrl: null } },
       viewer: 'harborline-dev',
@@ -122,7 +124,7 @@ describe('Branch header on a pull request somebody else wrote', () => {
     await openPage();
 
     await waitFor(() => expect(primaryId()).toBe('pullRequest.writeReview'));
-    expect(document.querySelector('[data-branch-primary]')?.textContent).toBe('Review');
+    expect(document.querySelector('[data-branch-primary]')?.textContent).toBe('Write a review');
   });
 
   it('keeps the Review step away from the author', async () => {
@@ -228,5 +230,70 @@ describe('Branch header after somebody asked for changes', () => {
     await openPage();
 
     expect(primaryId()).toBeNull();
+  });
+});
+
+describe('Branch header while the comments of a ready request are not read', () => {
+  type ReadyParams = { readonly isQueueRead: boolean; readonly error?: string };
+
+  const seedReady = ({ isQueueRead, error }: ReadyParams): void => {
+    seedQuietRequest({
+      patch: {
+        state: 'open',
+        isDraft: false,
+        mergeable: true,
+        checks: 'success',
+        reviewDecision: 'approved',
+        author: { login: 'harborline-dev', avatarUrl: null },
+      },
+      viewer: 'harborline-dev',
+    });
+    useAppStore.setState((state) => {
+      const github = state.sessionGithub[SESSION.id];
+      if (github?.detail == null || github.pr === null) {
+        throw new Error('the scene has no detail');
+      }
+      return {
+        sessionResolveThreads: isQueueRead ? { [SESSION.id]: [] } : {},
+        sessionGithub: {
+          ...state.sessionGithub,
+          [SESSION.id]: {
+            ...github,
+            detailError: error ?? null,
+            detail:
+              error === undefined
+                ? { ...github.detail, prNumber: github.pr.number, checks: [], comments: [] }
+                : null,
+          },
+        },
+      };
+    });
+  };
+
+  const verdict = () => document.querySelector('[data-branch-verdict]');
+
+  it('offers no merge before the queue is read, and the merge after', async () => {
+    seedReady({ isQueueRead: false });
+    await openPage();
+
+    expect(verdict()?.textContent).toContain('Reading the comments');
+    expect(primaryId()).toBeNull();
+
+    act(() => {
+      useAppStore.setState({ sessionResolveThreads: { [SESSION.id]: [] } });
+    });
+
+    await waitFor(() => expect(primaryId()).toBe('pullRequest.merge'));
+    expect(verdict()?.textContent).toContain('Ready to merge');
+  });
+
+  it('says the comments could not be read, with Retry and no merge', async () => {
+    seedReady({ isQueueRead: true, error: 'HTTP 502' });
+    await openPage();
+
+    expect(verdict()?.textContent).toContain("Can't read the comments");
+    expect(primaryId()).toBeNull();
+    const actions = document.querySelector<HTMLElement>('[data-slot="header-actions"]');
+    within(actions ?? document.body).getByRole('button', { name: 'Retry' });
   });
 });

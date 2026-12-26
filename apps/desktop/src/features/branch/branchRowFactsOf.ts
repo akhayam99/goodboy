@@ -3,11 +3,11 @@ import type { MountPullRequestProvider, PrCheckRun } from '@goodboy/types';
 import type { MountRequestView } from '../../store/slices/project-mounts/mountRowModel';
 import type { PullRequestPresentationState } from '../../shared/utils/pullRequestPresentation';
 import { pullRequestKindOf } from '../../shared/utils/pullRequestKind';
-import { countSlotText } from '../../shared/utils/countSlotText';
 import { checksCountsOf, type ChecksCounts } from '../integrations/github/checksRollup';
-import { pullRequestStateWordOf } from './pullRequestStateWordOf';
+import { countNoun } from '../../shared/utils/countNoun';
+import { requestGlanceOf } from './requestGlanceOf';
 
-type BranchRowSignalKind = 'failing' | 'conflict' | 'behind' | 'not-pushed';
+type BranchRowSignalKind = 'failing' | 'conflict' | 'not-pushed';
 
 type BranchRowSignal = {
   readonly kind: BranchRowSignalKind;
@@ -36,7 +36,6 @@ type Params = {
   readonly mountName: string;
   readonly request: MountRequestView | null;
   readonly checks: ReadonlyArray<PrCheckRun> | null;
-  readonly behind: number | null;
   readonly conflicts: number | null;
   readonly notPushed?: number;
 };
@@ -51,7 +50,7 @@ const RANK: Readonly<Record<PullRequestPresentationState, number>> = {
   closed: 6,
 };
 
-type SignalParams = Pick<Params, 'behind' | 'conflicts' | 'notPushed'> & {
+type SignalParams = Pick<Params, 'conflicts' | 'notPushed'> & {
   readonly counts: ChecksCounts | null;
   readonly isChecksFailing: boolean;
 };
@@ -60,25 +59,22 @@ const signalOf = ({
   counts,
   isChecksFailing,
   conflicts,
-  behind,
   notPushed = 0,
 }: SignalParams): BranchRowSignal | null => {
   if (conflicts !== null && conflicts > 0) {
     return { kind: 'conflict', tone: 'warning', text: 'Rebase stopped' };
   }
   if (counts !== null && counts.failing > 0) {
-    return { kind: 'failing', tone: 'danger', text: `${counts.failing} failing` };
+    return {
+      kind: 'failing',
+      tone: 'danger',
+      text: `${countNoun({ count: counts.failing, one: 'check' })} failed`,
+    };
   }
   if (counts === null && isChecksFailing) {
-    return { kind: 'failing', tone: 'danger', text: 'Checks failing' };
+    return { kind: 'failing', tone: 'danger', text: 'Checks failed' };
   }
-  const behindText = countSlotText({ count: behind });
-  if (behindText !== null) {
-    return { kind: 'behind', tone: 'warning', text: `${behindText} behind` };
-  }
-  return notPushed > 0
-    ? { kind: 'not-pushed', tone: 'warning', text: `${notPushed} not pushed` }
-    : null;
+  return notPushed > 0 ? { kind: 'not-pushed', tone: 'warning', text: 'Not pushed' } : null;
 };
 
 export const branchRowFactsOf = ({
@@ -86,7 +82,6 @@ export const branchRowFactsOf = ({
   mountName,
   request,
   checks,
-  behind,
   conflicts,
   notPushed = 0,
 }: Params): BranchRowFacts => {
@@ -104,14 +99,27 @@ export const branchRowFactsOf = ({
         counts,
         isChecksFailing: request?.checks === 'failure',
         conflicts,
-        behind,
         notPushed,
       });
   const number =
     request === null
       ? null
       : `${PULL_REQUEST_NOUNS[request.provider].numberPrefix}${request.number}`;
-  const stateWord = pullRequestStateWordOf({ state });
+  const stateWord =
+    request === null
+      ? null
+      : requestGlanceOf({
+          facts: {
+            state,
+            checks: request.checks,
+            review: request.reviewDecision,
+            isMergeable: request.isMergeable ?? null,
+            isChecksAbsent: request.isChecksAbsent === true,
+            isReviewOptional: request.isReviewOptional === true,
+            unpushed: notPushed,
+            failingChecks: counts?.failing ?? 0,
+          },
+        }).short;
   const isBranchTitle = title === name;
   return {
     title,
@@ -131,7 +139,7 @@ export const branchRowFactsOf = ({
       number,
       stateWord,
       isBranchTitle ? null : `branch ${name}`,
-      signal === null ? null : signal.text,
+      signal === null || signal.text === stateWord ? null : signal.text,
     ]
       .filter((part) => part !== null)
       .join(', '),

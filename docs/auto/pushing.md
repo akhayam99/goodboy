@@ -242,7 +242,7 @@ online sha, never the branch name or HEAD, so a commit made after the checks is
 not pushed.
 
 - An unclassified failure reads the online sha back before writing anything. A
-  lost lease reads "Origin changed. Check again before force pushing."
+  lost lease reads "Origin changed. Check it again, then push."
 - A failure whose output is the project's pre-push hook (`isPrePushHookFailureOf`:
   "failed to push some refs" with no rejected ref, no `fatal:`) is not retryable
   and is titled "The project's pre-push hook failed", the hook lines under it.

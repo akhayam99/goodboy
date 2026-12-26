@@ -27,7 +27,7 @@ export const MOUNT_CLEAN_UP_ACTION: ActionDefinition<MountFacts> = {
   id: 'mount.cleanUp',
   readNeeds: ['git', 'host'],
   readingSlot: 'inline',
-  label: `${NAMES.deleteLocalBranch}…`,
+  label: `${NAMES.deleteFolderAndBranch}…`,
   icon: CONCEPT_ICONS.delete,
   group: 'danger',
   isUndoable: true,
@@ -35,10 +35,9 @@ export const MOUNT_CLEAN_UP_ACTION: ActionDefinition<MountFacts> = {
   slot: () => 'inline',
   pendingLabel: () => 'Deleting…',
   confirm: ({ facts }) => ({
-    title: `Delete the local branch ${facts.branch}?`,
-    description:
-      'Its folder goes too. Your after-merge setting decides about the branch on origin.',
-    confirmLabel: NAMES.deleteLocalBranch,
+    title: `Delete the folder and the branch ${facts.branch}?`,
+    description: 'Your after-merge setting decides about the branch on origin.',
+    confirmLabel: NAMES.deleteFolderAndBranch,
     role: 'danger',
     altActionId: 'mount.close',
     altLabel: NAMES.closeBranch,

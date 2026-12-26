@@ -1,4 +1,4 @@
-import { Button, Input, Skeleton, SegmentedTabs } from '@goodboy/ui';
+import { Button, Input, Skeleton, Switch } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { BranchCombobox } from '../../../worktree/BranchCombobox';
 import type { LocalBranchInfo } from '../../../worktree/worktree';
@@ -28,8 +28,6 @@ type Props = {
   readonly onReviewersChange: (logins: ReadonlyArray<string>) => void;
   readonly onReferenceRemove: (reference: ClosingIssueReference) => void;
 };
-
-type OpensAs = 'ready' | 'draft';
 
 export const ReviewSettings = ({
   sessionId,
@@ -98,20 +96,6 @@ export const ReviewSettings = ({
         />
       )}
     </PropertyBlock>
-    {canSetDraft && (
-      <PropertyBlock label="Opens as">
-        <SegmentedTabs<OpensAs>
-          ariaLabel="Opens as"
-          size="sm"
-          options={[
-            { value: 'ready', label: 'Ready for review', disabled: isLocked },
-            { value: 'draft', label: 'Draft', disabled: isLocked },
-          ]}
-          value={isDraft ? 'draft' : 'ready'}
-          onChange={(value) => onDraftChange(value === 'draft')}
-        />
-      </PropertyBlock>
-    )}
     {searchReviewers !== null && (
       <PropertyBlock label="Reviewers">
         <ReviewerChips
@@ -126,6 +110,17 @@ export const ReviewSettings = ({
       <PropertyBlock label="Closes">
         <ClosesChips references={references} onRemove={onReferenceRemove} />
       </PropertyBlock>
+    )}
+    {canSetDraft && (
+      <div className="flex min-w-0 items-center justify-between gap-tight text-ui text-foreground">
+        <span aria-hidden>Open as a draft</span>
+        <Switch
+          ariaLabel="Open as a draft"
+          checked={isDraft}
+          disabled={isLocked}
+          onChange={onDraftChange}
+        />
+      </div>
     )}
     {changelogEntry !== null && <ChangelogEntry entry={changelogEntry} />}
   </div>

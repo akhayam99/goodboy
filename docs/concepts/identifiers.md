@@ -45,7 +45,7 @@ that an agent still works.
   sidebar, the switcher, the hover card, the Board card, the Now chip and Search
   or run. Red is only an agent error, a run that stopped, a push that failed and
   failing checks.
-- `pr-queued` ("In merge queue", a pull request GitHub is set to merge) is not a
+- `pr-queued` ("In the queue", a pull request GitHub is set to merge) is not a
   needs-you reason. When it wins, the stage is `review` and `attention` still
   carries it, so the marks and words read it while the session stays out of
   Needs you. A queued pull request is never also `pr-approved`.

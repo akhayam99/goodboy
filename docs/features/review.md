@@ -25,7 +25,7 @@ Handle many comments at once.
 
 The Review section lists pull request comments and your own notes together. Each row is a button that shows the author and age, then `path:line`, then the comment. A **Draft** chip and the source switch show only while the list mixes notes and host threads.
 
-The Open and Resolved switch shows a count on each side, and its Open count is the one the Review tab shows. A bot comment shows as its first plain line, without headings, HTML comments, severity badges or boilerplate.
+The Open and Resolved switch shows a count on each side, and its Open count is the one the Comments tab shows. A bot comment shows as its first plain line, without headings, HTML comments, severity badges or boilerplate.
 
 One header button follows the state: **Fix N threads**, **Apply N fixes**, **Push N commits**, **Request review** or, on GitHub, **Ask omar-t again**. A line at the end of the list counts unpushed commits.
 
@@ -230,55 +230,57 @@ Notes take one fix at a time. While a fix waits for review on the branch, a note
 
 ### Pull request on the Branch page
 
-Click a branch under **Projects** in a session, and the Branch page opens on **Conversation**. A branch with no pull request yet opens on its own branch page. The Session pages stay on the session, so any other branch is one click away.
+Click a branch under **Projects** in a session, and the Branch page opens on **Pull request**. A branch with no pull request yet opens on its own branch page. The Session pages stay on the session, so any other branch is one click away.
 
 #### Tabs
 
-The tabs under the title are **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**. Each tab shows its count in gray, and uses color only for what needs you, such as the comments that need you and the checks that fail.
+The tabs under the title are **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**. Each tab shows its count in gray, and uses color only for what needs you, such as the comments that need you and the checks that fail.
 
 A branch row on the Overview opens the tab its state names:
 
 - A failing or running check opens **Checks**.
-- Requested changes open **Review**.
+- Requested changes open **Comments**.
 - A conflict, a rebase or commits not pushed open **Commits**.
-- Anything else opens **Conversation**, and so do Search, Activity and Tasks.
+- Anything else opens **Pull request**, and so do Search, Activity and Tasks.
 
-A comment opens on its own branch, whether you come from a notification, Needs you, Next, the session or the Review tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
+A comment opens on its own branch, whether you come from a notification, Needs you, Next, the session or the Comments tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
 
 #### Checks tab
 
 On **Checks**, a failing GitHub Actions row shows the end of its log under its name, and **Open on GitHub** opens the rest. The first failing check opens with its log, and a click on the row hides or shows it. A check from another service opens on its host.
 
-#### Conversation tab
+#### Pull request tab
 
-The **Conversation** tab is the pull request. The title shows its state, and the line under it gives the number, the branch, the base, who opened it and when.
+The **Pull request** tab is the pull request. The title shows its state, and the line under it gives the number, the branch, the base, who opened it and when.
 
-A merge box comes first and tells you whether the pull request can merge:
+The line under the title says whether it can merge: **Can't merge yet: 2 comments and 1 check failed**, **Waiting for checks and dana-r**, **Ready to merge**.
 
-- **Not ready to merge**, with the next two steps in the order the header takes them
-- **Waiting for a review**
-- **Ready to merge**, with what the header button does
-- **Draft**
-- **Merged into main**
+A short list comes first and says what is left, in the order of the blue button. The first row is the next step. Each row has its own button, so you can do it from there:
 
-Under it, each thing that holds the merge gets one row, the worst first. Examples are **1 check failing** with the check's name, **Changes requested by omar-t** and **3 commits behind main**. A click opens the place where you fix it: Checks, Review, Changes or Commits. Everything that passes folds into one line you can open. The merge button stays in the header, never in the box.
+- **omar-t asked for changes**, with **Fix**
+- **2 commits are only on this Mac**, with **Push**
+- **main changed the same lines**, with **Resolve**
+- **lint failed**, with **Run again** and **Fix**
+- **omar-t has to look again**, with **Ask again**
 
-Under the box, the description is a card with its author and age. A long description folds behind **Show the full description**, and it also folds after five lines behind **Show all**. It sits in a column of comfortable width beside the reviewers, linked issues and author. You can rename the pull request, edit the description and ask for reviewers there.
+A click on the row itself opens its tab. **Fix** starts an agent at once, and the row shows it with **Stop**. To pick the comments or the model first, open **⋯** and choose **Choose the comments to fix…**.
 
-The activity is one timeline, with each item's age at the right. A person's item shows their face. Every other item shows the same quiet mark as the session logs: red for failing checks, amber for threads that need you and a plain check for passing ones. Pushes by one person in a row fold into one line, such as **nadia-p pushed 5 commits in 2 pushes**. Each review app folds into one row behind the **Bots** filter, beside **All** and **People**.
+What passes stands on one line at the end: **6 checks passed · Approved by kenji-w · Fits on main**. When main moved and your work still fits, there is nothing to do.
 
-A rail beside it holds four sections:
+Under the list, the description is a card with its author and age. A long description folds behind **Show the full description**, and it also folds after five lines behind **Show all**. It sits in a column of comfortable width beside the reviewers and the issues it closes. You can rename the pull request, edit the description and ask for reviewers there.
 
-- **Reviewers** shows each state in words: **Not yet reviewed**, **Asked for changes** or **Approved**. The person you asked first shows their verdict next to the name. On GitHub, **Ask again** beside a person who asked for changes sends them a new request to look, and the header offers the same once nothing is left to fix.
-- **Checks** shows **6 of 7 passed** and a bar.
-- **People** lists the author and the bots. Every bot has its own **Bots** group with one word, such as **1 issue** for the open threads it started.
-- **Linked issues** closes the rail.
+The activity is one timeline, with each item's age at the right. A person's item shows their face. Every other item shows the same quiet mark as the session logs: red for failing checks, amber for threads that need you and a plain check for passing ones. Pushes by one person in a row fold into one line, such as **nadia-p pushed 5 commits in 2 pushes**. Each review app folds into one row.
+
+Beside it stand two things:
+
+- **Reviewers** shows each state in words: **Asked**, **Asked for changes** or **Approved**. The person you asked first shows their verdict next to the name. On GitHub, **Ask again** sends them a new request to look.
+- **Closes** lists the issues that close with the merge.
 
 The tabs hold the rest. **Changes** and **Commits** show their count on the tab.
 
 #### Unread threads
 
-When review threads are open, a row of the merge box such as **2 threads need you** with **6 open threads · 2 unread** opens Review. A thread is unread when you never saw it in Review, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
+When review threads are open, a row of the list such as **2 comments wait for you · 2 unread** opens Comments. A thread is unread when you never saw it in Review, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
 
 When you open Review, a small dot in the left margin marks each unread thread. The dots stay while Review is open, even when you switch between Open and Resolved or a reply arrives, and they are gone on your next visit.
 
@@ -299,7 +301,7 @@ The header holds one next step, the same on every tab, and never a disabled butt
 
 **Fix checks** starts a Debugger at the first press, and hovering over it names the model. Once the Debugger proposes a fix, the step reads **Start fix**, then **Push fix**.
 
-While an agent works, the header has no filled button. A check agent shows on its check row with **Stop**, and a comment fix run shows on a line under the tabs. The merge box says why a merge can't go ahead yet. **⋯** always holds the same rows in the same order.
+While an agent works, the header has no filled button. A check agent shows on its check row with **Stop**, and a comment fix run shows on a line under the tabs. The line under the title says why a merge can't go ahead yet. **⋯** always holds the same rows in the same order.
 
 The line under the title says where the pull request goes, such as **into main**. On your own open one, on GitHub and GitLab, it is a button: pick another branch and the target changes, with Undo. **Changes** keeps comparing with the base of your branch.
 
@@ -309,20 +311,20 @@ Merge, mark ready, reopen, convert to draft and close act on the repository of t
 
 **Merge** offers only the ways the host allows, and on GitHub, GitLab and Bitbucket it's tied to the commit you reviewed. If the branch moved since, nothing merges and the page asks you to refresh and review again. On GitLab the page uses GitLab's words, such as **Merge request** and **MR !42**.
 
-While commits are only on your machine and no comment waits, **Push 3 commits** is the one primary button. The merge waits, with **3 commits not pushed** in the merge box.
+While commits are only on your machine and no comment waits, **Push 3 commits** is the one primary button. The merge waits until they are online.
 
 The page shows the pull request of the branch you opened, even while a rebase runs on it or the session writes to another branch. The form for a new pull request appears only when the host reports none for that branch.
 
 #### A branch with no pull request
 
-A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, how far it's behind its base when the base moved, a declined pre-push hook when there is one, and then the form.
+A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, a declined pre-push hook when there is one, and then the form.
 
-- **Push and create pull request** is the one primary button while the commits are only on your machine, with **Push 3 commits** beside the title for a push alone.
-- **Rebase on main** leads while the branch is behind. Once the branch is pushed and up to date, the form's **Create pull request** leads.
+- **Push and create pull request** is the one filled button, also when main moved. A line beside it says when main has newer commits and yours fit on them.
+- **Open pull request** is the blue button of the branch on the other tabs. When the Lead or Scribe wrote the text, one press pushes and opens it. With no text it opens the form. A push that fails opens nothing and says why.
 - The form is filled from the branch. One commit gives its headline as the title, several give the linked issue and the first headline, and the description lists the commits.
 - It always opens the pull request from the branch on screen.
-- When origin also holds commits the branch lacks, the branch reads **Diverged**, never Pushed.
-- Then the form offers **Force push and create pull request** behind the same confirm as **Force push**.
+- When somebody pushed a commit you don't have, the form asks before it replaces the branch online.
+- **Open as a draft** is a switch, where the host has drafts.
 - While a rebase is stopped on conflicts, the form waits and the conflicting files are listed instead.
 
 <picture>
@@ -370,7 +372,7 @@ Read the branch against its base in **Changes**, in one column or two. The chang
 - A file with a comment that waits for you never folds. Comments on lines that are gone fold at the end of their file, and those on files that are gone at the end of the page. Each fold says how many wait for you.
 - The diff follows the files on disk. It updates by itself after a fix you apply, an undo, a commit, a rebase, a pull, a branch switch or an agent turn. An edit in your editor or terminal shows within a few seconds. Your place, the open files, your **Viewed** marks and a comment you are writing stay as they are. Nothing changes when the files did not.
 - With the keyboard, the arrows move by line in a file, Shift marks lines and **C** comments.
-- The Branch header refreshes after a local commit edit. **Force push** waits in **⋯** behind its confirm.
+- The Branch header refreshes after a local commit edit, with **Push** as its button.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-diff-dark.webp">
@@ -433,7 +435,7 @@ This part is for contributors and agents who change the feature.
 - Send to Lead: `reviewComment.addToRun` offers the newest open Lead on the comment's mount (`joinableCommentRunsOf`, `commentMountIdOf`). `addToCommentRun` appends the thread with `addAgentSourceThread`, a single SQL statement that skips a known id and refuses a stopped or done run. It then queues the quote for the Lead and drains the queue, so an idle Lead reads it now. The queued message carries the thread, and removing it before the Lead reads it frees the comment (`releaseSourceThread`). A queue that cannot be saved removes the thread again (`addToCommentRun.sqlite.test.ts`).
 - Needs a run: the fixer ends a thread with `<<comment-needs-run threadId="..." reason="...">>`, parsed in `packages/core/src/context/marker-parsing.ts`. `resolveTurnPatchOf` fails only that thread with a `needs_run:` reason, `persistResolveTurn` records the cause `needs_a_run`, and `reconcileResolveAttempts` never files it as `app_closed`. `failureSentence` reads the thread reason first, `isFixableThread` keeps it out of the bulk counts, `NeedsRunNote` draws the line and `runGoalOf` ends the goal with the finding.
 - Activity marks: `activityRowOf` gives a person's item a face and every other item a `WorkNode` state. `ActivityLeadMark` draws it with `look="quiet"`. `PullRequestActivity` puts the age in the `ActivityMeta` time column, on a 1px `border-soft` spine.
-- Verdict steps: the merge box names the first two entries of `branchStepsOf`, the list whose first entry is the header step.
+- The list: `mergeBoxOf` builds the rows from `RequestVerdictFacts` and orders them by `branchStepsOf`, the list whose first entry is the header step.
 - Next step: `branchStepOf` picks the Branch header step on every tab, from the comment facts of `useBranchReview` and the check chain of `useBranchCheckStep`. `checkChainActionOf` runs Fix checks, Apply fix and Push fix for the header and the Overview row alike. `AnalyzedCheckWork` draws a check agent on its row with `ItemWorkLine`, `checkTabLiveOf` names the dot on Checks. `commentWorkOf` gives a comment Fixing or Queued with its place, and `CommentWorkLine` draws it on the row. `FixRunCount` counts a batch in the comments bar and `commentTabLiveOf` names the dot on Review. `useHeldReviewGroups` keeps each comment in its group while the tab stays open.
 - Landing: every row of a run that landed in the working tree carries `isInWorkingTree` and no sha, a pull request comment of a mixed run included. `markWorkingTreeLanding` keeps the head the fix landed on, and `isWorkingTreeLanding` drops the mark once the worktree head moved past it (`noteAndCommentLane.test.ts`). The sha link of a landed fix opens the Commits tab. `isNotApplied` on a candidate swaps the row to **Apply again**, and `notAppliedWhy` picks the sentence for a moved branch or for lines of yours that changed.
 - Fix run state: `rowFixOf` gives a row its Fixed in sha or failed fact. `commentRowResultOf` turns it into the row's word, sentence and action (`CommentRowWork`, which opens the one `CommentResult` block). `useCommentRow` runs Fix, Retry, Apply and Discard per row through `usePendingAction`. `discardProposedFix` drops the candidate and puts every thread it answers back to `new` in one transaction (`discardResolveFix`; `discardFix/discardProposedFix.sqlite.test.ts`, `resolve-discard.test.ts`, `rowResult.test.tsx`). `fixRunReadyOf` picks the fixes `FixRunReadyCount` counts in the bar. `dropLaunchedSelection` runs in `startBatch`. `checksSkippedOf` reads the skipped checks and `isMissingDepsReason` tells when the reason is about dependencies.

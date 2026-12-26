@@ -212,7 +212,7 @@ The recipe column links the steps for the change you are about to make: [recipes
     [Settings](navigation/settings.md);
   - the Branch page: [the page](navigation/branch-page.md),
     [pushing](navigation/branch-push.md),
-    [Conversation](navigation/branch-conversation.md),
+    [Pull request](navigation/branch-conversation.md),
     [Changes](navigation/branch-changes.md),
     [notes in the diff](navigation/diff-notes.md),
     [Comments](navigation/branch-comments.md),

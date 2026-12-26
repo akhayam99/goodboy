@@ -298,7 +298,7 @@ export const installComments = ({
   });
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
 
 export const group = (name: string): HTMLElement => within(list()).getByRole('region', { name });
 
@@ -323,7 +323,7 @@ export const applyNeedsYou = async ({ count }: ApplyParams): Promise<void> => {
 export const openComments = async (ctx: Ctx): Promise<void> => {
   await openCrumb(/^Branch/);
   await branchTab('pr')(ctx);
-  await click(await findSection(/^Review/));
+  await click(await findSection(/^Comments/));
   await branchTab('comments')(ctx);
   await waitFor(() => expect(list()).toBeDefined(), WAIT);
 };
@@ -359,7 +359,9 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
         nodeText(within(group('Needs you')).getAllByRole('listitem')[0] ?? document.body),
       ).toContain('Question');
       expect(screen.queryByTestId('review-push-line')).toBeNull();
-      expect(document.querySelector('[data-branch-primary]')?.textContent).toBe('Answer');
+      expect(document.querySelector('[data-branch-primary]')?.textContent).toBe(
+        'Answer the question',
+      );
       sidebarNamesTheBranches();
     },
   },

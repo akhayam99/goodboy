@@ -24,16 +24,14 @@ import { TreeLoading } from '../ChangeTree/TreeLoading';
 import { DiffView } from '../DiffView';
 import { DiffViewSelector } from '../DiffViewSelector';
 import { FileReader } from '../FileReader';
-import { BranchCommitsNotice } from './BranchCommitsNotice';
 import { ChangesDetail } from './ChangesDetail';
+import { ChangesHead } from './ChangesHead';
 import { ChangesFrame } from './ChangesFrame';
 import { ChangesPlainBody } from './ChangesPlainBody';
 import { ChangesRail } from './ChangesRail';
 import { ChangesRailLayout } from './ChangesRailLayout';
 import { NextStopButton } from './NextStopButton';
-import { PatchFailureNotice } from './PatchFailureNotice';
 import { RailHead } from './RailHead';
-import { ScopeNote } from './ScopeNote';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -151,17 +149,7 @@ export const ChangesPage = ({
   const next = hasTree ? <NextStopButton stop={stop} isReadOnly={isReadOnly} /> : null;
   const hasRail = hasTree || (isAll && !diff.loading && diff.error === null);
   const isRailless = !hasRail && !diff.loading;
-  const head = (
-    <>
-      {isRailless ? <div className="flex min-w-0">{scope}</div> : null}
-      {diff.metaError === null ? null : <BranchCommitsNotice error={diff.metaError} />}
-      <PatchFailureNotice diff={diff} />
-      {notice}
-      {isRailless ? null : (
-        <ScopeNote view={diff.view} commits={diff.commits} onChange={diff.setView} />
-      )}
-    </>
-  );
+  const head = <ChangesHead diff={diff} scope={isRailless ? scope : null} notice={notice} />;
   const plainHead = (
     <>
       <TabEnd>{next}</TabEnd>

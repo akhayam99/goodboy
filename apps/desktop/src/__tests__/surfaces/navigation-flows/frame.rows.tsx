@@ -167,7 +167,7 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     lands: async (ctx) => {
       await branchTab('pr')(ctx);
       await waitFor(() => expectInHeadSlot(), WAIT);
-      const tabs = [/^Review/, /^Changes/, /^Commits/, /^Checks/];
+      const tabs = [/^Comments/, /^Changes/, /^Commits/, /^Checks/];
       for (const name of tabs) {
         await click(getSection(name));
         await waitFor(() => expectInHeadSlot(), WAIT);

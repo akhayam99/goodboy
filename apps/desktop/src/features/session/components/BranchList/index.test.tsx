@@ -440,7 +440,7 @@ describe('the branches on the Overview', () => {
     within(rowOf({ branch: TENANT })).getByRole('link', { name: `Open #${number}` });
   });
 
-  it('names each branch before Delete local branches acts, deletes each, and offers one Undo', async () => {
+  it('names each branch before Delete folders and branches acts, deletes each, and offers one Undo', async () => {
     seedCentralColumn({ kind: 'branches' });
     setRequestState({ state: 'merged' });
     const runAfterMergeCleanup = vi.fn();
@@ -471,7 +471,7 @@ describe('the branches on the Overview', () => {
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', {
-          name: 'Delete local branches',
+          name: 'Delete folders and branches',
         }),
       );
       await Promise.resolve();
@@ -507,7 +507,7 @@ describe('the branches on the Overview', () => {
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', {
-          name: 'Delete local branches',
+          name: 'Delete folders and branches',
         }),
       );
       await Promise.resolve();
@@ -545,7 +545,7 @@ describe('the branches on the Overview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete 1 merged branch' }));
 
     const ask = within(screen.getByRole('dialog'));
-    ask.getByText('Delete local branch?');
-    ask.getByRole('button', { name: 'Delete local branch' });
+    ask.getByText('Delete folder and branch?');
+    ask.getByRole('button', { name: 'Delete folder and branch' });
   });
 });

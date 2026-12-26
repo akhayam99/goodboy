@@ -71,6 +71,7 @@ const approveAndTurnGreen = ({ sessionId }: Ctx): void => {
         }),
     sessionProjectPrs: { ...state.sessionProjectPrs, [sessionId]: {} },
     sessionResolveQueueItems: { ...state.sessionResolveQueueItems, [sessionId]: [] },
+    sessionResolveThreads: { ...state.sessionResolveThreads, [sessionId]: [] },
     sessionResolveAttempts: { ...state.sessionResolveAttempts, [sessionId]: [] },
   });
 };
@@ -86,7 +87,7 @@ const activity = (): Promise<HTMLElement> =>
 
 export const PULL_REQUEST_PAGE_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'pull request page: a branch with a pull request lands on the Conversation, first of the six sections',
+    name: 'pull request page: a branch with a pull request lands on the pull request, first of the six sections',
     covers: ['tab:pr'],
     open: async () => {
       stopSyncs();
@@ -96,7 +97,7 @@ export const PULL_REQUEST_PAGE_ROWS: ReadonlyArray<Row> = [
       branchTab('pr'),
       () => heading(/Stop retried webhooks/),
       async () => {
-        expect(sectionLabels()[0]).toBe('Conversation');
+        expect(sectionLabels()[0]).toBe('Pull request');
         expect(sectionLabels()).toHaveLength(6);
       },
     ),

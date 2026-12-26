@@ -25,11 +25,13 @@ export const MergedBranchesFoot = ({ sessionId, mergedMountIds }: Props) => {
       icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
       title={
         targets.length === 1
-          ? `${NAMES.deleteLocalBranch}?`
-          : `Delete ${targets.length} local branches?`
+          ? `${NAMES.deleteFolderAndBranch}?`
+          : `Delete ${targets.length} folders and branches?`
       }
       description={`${targets.map((target) => target.branch).join(', ')}, each with its folder and never its pull request.`}
-      confirmLabel={targets.length === 1 ? NAMES.deleteLocalBranch : NAMES.deleteLocalBranches}
+      confirmLabel={
+        targets.length === 1 ? NAMES.deleteFolderAndBranch : NAMES.deleteFoldersAndBranches
+      }
       isOpen={isConfirming}
       anchorClassName="flex min-w-0 items-center"
       onConfirm={() => {

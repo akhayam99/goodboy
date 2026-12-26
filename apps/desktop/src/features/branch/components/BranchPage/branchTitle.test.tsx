@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,11 +23,12 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../../store/storyHarness';
-import { ToastProvider } from '../../../../../shared/components/Toast';
-import { PR_EDIT_DETAILS_EVENT, pullRequestEventName } from '../../../../actions/kinds/pullRequest';
-import { usePullRequestTitleEdit } from '../../../hooks/usePullRequestTitleEdit';
-import { PullRequestHeading } from '.';
+} from '../../../../store/storyHarness';
+import { ToastProvider } from '../../../../shared/components/Toast';
+import { PR_EDIT_DETAILS_EVENT, pullRequestEventName } from '../../../actions/kinds/pullRequest';
+import { usePullRequestTitleEdit } from '../../hooks/usePullRequestTitleEdit';
+import { PullRequestTitle } from '../PullRequestTab/PullRequestTitle';
+import { BranchTitleNote } from './BranchTitleNote';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-ledger-export' });
 const PROJECT_ID = brandId<ProjectId>({ value: 'project-payments-api' });
@@ -69,25 +70,30 @@ type StoreState = ReturnType<StoryStore['getState']>;
 type HarnessProps = {
   readonly canEdit: boolean;
   readonly isActive?: boolean;
-  readonly onStart?: () => void;
   readonly onSaved?: () => void;
 };
 
 const NOOP = (): void => undefined;
 
-const Harness = ({ canEdit, isActive = true, onStart = NOOP, onSaved = NOOP }: HarnessProps) => {
+const Harness = ({ canEdit, isActive = true, onSaved = NOOP }: HarnessProps) => {
   const edit = usePullRequestTitleEdit({
     sessionId: SESSION_ID,
     pr: PR,
     canEdit,
     isKeyActive: isActive,
-    onStart,
     onSaved,
   });
-  return <PullRequestHeading title={PR.title} host="github" edit={edit} />;
+  return (
+    <>
+      <h1>
+        <PullRequestTitle title={PR.title} edit={edit} />
+      </h1>
+      <BranchTitleNote edit={edit} />
+    </>
+  );
 };
 
-const renderHeading = (props: HarnessProps) =>
+const renderTitle = (props: HarnessProps) =>
   render(
     <ToastProvider>
       <Harness {...props} />
@@ -113,7 +119,7 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('PullRequestHeading', () => {
+describe('the title of a branch with a pull request', () => {
   const editPr = vi.fn<StoreState['editPr']>(async () => undefined);
 
   beforeEach(() => {
@@ -123,15 +129,15 @@ describe('PullRequestHeading', () => {
   });
 
   it('shows the title as a plain heading when the pull request is not yours', () => {
-    renderHeading({ canEdit: false });
+    renderTitle({ canEdit: false });
 
     expect(screen.queryByRole('button', { name: 'Ledger export' })).toBeNull();
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Ledger export');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ledger export');
   });
 
   it('turns the title into an input on a click and saves on Enter', async () => {
     const onMutated = vi.fn();
-    renderHeading({ canEdit: true, onSaved: onMutated });
+    renderTitle({ canEdit: true, onSaved: onMutated });
 
     fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Pull request title' });
@@ -149,7 +155,7 @@ describe('PullRequestHeading', () => {
   });
 
   it('opens on the E key and cancels on Escape without writing', () => {
-    renderHeading({ canEdit: true });
+    renderTitle({ canEdit: true });
 
     fireEvent.keyDown(window, { code: 'KeyE', key: 'e' });
     screen.getByRole('textbox', { name: 'Pull request title' });
@@ -160,7 +166,7 @@ describe('PullRequestHeading', () => {
   });
 
   it('ignores the E key while the session sits hidden behind another one', () => {
-    renderHeading({ canEdit: true, isActive: false });
+    renderTitle({ canEdit: true, isActive: false });
 
     fireEvent.keyDown(window, { code: 'KeyE', key: 'e' });
 
@@ -168,7 +174,7 @@ describe('PullRequestHeading', () => {
   });
 
   it('ignores the E key when the title cannot be edited', () => {
-    renderHeading({ canEdit: false });
+    renderTitle({ canEdit: false });
 
     fireEvent.keyDown(window, { code: 'KeyE', key: 'e' });
 
@@ -177,7 +183,7 @@ describe('PullRequestHeading', () => {
 
   it('keeps the draft, names the failure under the title and retries', async () => {
     editPr.mockRejectedValueOnce(new Error('Resource not accessible by personal access token'));
-    renderHeading({ canEdit: true });
+    renderTitle({ canEdit: true });
 
     fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Pull request title' });
@@ -198,7 +204,7 @@ describe('PullRequestHeading', () => {
   });
 
   it('does not write when the title did not change', async () => {
-    renderHeading({ canEdit: true });
+    renderTitle({ canEdit: true });
 
     fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Pull request title' }), {
@@ -210,16 +216,15 @@ describe('PullRequestHeading', () => {
   });
 
   it('says how to leave the edit while it is open', () => {
-    renderHeading({ canEdit: true });
+    renderTitle({ canEdit: true });
 
     fireEvent.click(screen.getByRole('button', { name: 'Ledger export' }));
 
     screen.getByText('Enter saves, Esc cancels');
   });
 
-  it('opens the edit from the menu row and asks for its section', () => {
-    const onStart = vi.fn();
-    renderHeading({ canEdit: true, onStart });
+  it('opens the edit from the palette and from voice', () => {
+    renderTitle({ canEdit: true });
 
     act(() => {
       window.dispatchEvent(
@@ -227,7 +232,6 @@ describe('PullRequestHeading', () => {
       );
     });
 
-    expect(onStart).toHaveBeenCalledTimes(1);
     screen.getByRole('textbox', { name: 'Pull request title' });
   });
 });

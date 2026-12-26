@@ -1,6 +1,6 @@
 import { Button } from '@goodboy/ui';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
-import { OPEN_IN_REVIEW, openInReviewEntryOf } from '../../lib/openInReviewEntryOf';
+import { OPEN_IN_COMMENTS, openInCommentsEntryOf } from '../../lib/openInCommentsEntryOf';
 import type { DiffThread } from './types';
 
 type Props = {
@@ -24,7 +24,7 @@ export const ThreadMenu = ({ thread, onOpenInComments }: Props) => {
   if (thread.fixTarget === undefined) {
     return onOpenInComments === null ? null : (
       <Button size="xs" variant="ghost" onClick={onOpenInComments}>
-        {OPEN_IN_REVIEW}
+        {OPEN_IN_COMMENTS}
       </Button>
     );
   }
@@ -33,7 +33,9 @@ export const ThreadMenu = ({ thread, onOpenInComments }: Props) => {
       target={{ kind: 'reviewComment', ...thread.fixTarget }}
       label={LABEL}
       only={SHOWN}
-      leading={onOpenInComments === null ? [] : [openInReviewEntryOf({ onOpen: onOpenInComments })]}
+      leading={
+        onOpenInComments === null ? [] : [openInCommentsEntryOf({ onOpen: onOpenInComments })]
+      }
       hideWhenEmpty={onOpenInComments === null}
       minEntries={1}
     />

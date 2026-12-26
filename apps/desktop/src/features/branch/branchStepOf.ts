@@ -2,7 +2,7 @@ import type { PullRequestPresentationState } from '../../shared/utils/pullReques
 import type { CheckChainState } from '../../store/slices/agents/selectCheckChain';
 import type { PullRequestNextStep } from './pullRequestNextStepOf';
 
-export type BranchLifecycleStep = 'push' | Exclude<PullRequestNextStep, null> | null;
+export type BranchLifecycleStep = 'openRequest' | Exclude<PullRequestNextStep, null> | null;
 
 export type BranchStepKind =
   | 'answer'
@@ -11,6 +11,7 @@ export type BranchStepKind =
   | 'fixComments'
   | 'suggestRun'
   | 'pushCheckFix'
+  | 'bringIn'
   | 'push'
   | 'publish'
   | 'startCheckFix'
@@ -48,6 +49,7 @@ export type BranchPushFacts = {
   readonly isInFlight: boolean;
   readonly failed: number;
   readonly canPush: boolean;
+  readonly canBringIn?: boolean;
   readonly replies: number;
 };
 
@@ -90,9 +92,10 @@ const OPEN_STEP_ORDER = [
   'fixComments',
   'suggestRun',
   'pushCheckFix',
+  'bringIn',
   'push',
   'publish',
-  'rebase',
+  'resolve',
   'fixChecks',
 ] as const;
 
@@ -107,9 +110,10 @@ const OPEN_STEP_DUE: Readonly<Record<OpenStepKey, (params: OpenParams) => boolea
   fixComments: ({ comments }) => comments.fixable > 0,
   suggestRun: ({ comments }) => comments.runSuggested > 0,
   pushCheckFix: ({ checks }) => checks.isFailing && checks.chain === 'fixed-local',
-  push: ({ push }) => push.canPush,
+  bringIn: ({ push }) => push.canBringIn === true,
+  push: ({ push }) => push.canPush && push.canBringIn !== true,
   publish: ({ push }) => push.replies > 0,
-  rebase: ({ hasConflicts, lifecycle }) => hasConflicts && lifecycle === 'rebase',
+  resolve: ({ hasConflicts, lifecycle }) => hasConflicts && lifecycle === 'resolve',
   fixChecks: ({ checks }) => checks.isFailing && !checks.isAwaitingRun,
 };
 
@@ -122,9 +126,10 @@ const OPEN_STEP_OF: Readonly<Record<OpenStepKey, (params: OpenParams) => BranchS
   fixComments: () => 'fixComments',
   suggestRun: () => 'suggestRun',
   pushCheckFix: () => 'pushCheckFix',
+  bringIn: () => 'bringIn',
   push: () => 'push',
   publish: () => 'publish',
-  rebase: () => 'rebase',
+  resolve: () => 'resolve',
   fixChecks: ({ checks }) => (checks.chain === 'proposal' ? 'startCheckFix' : 'fixChecks'),
 };
 

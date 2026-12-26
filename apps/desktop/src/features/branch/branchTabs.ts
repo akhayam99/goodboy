@@ -1,7 +1,9 @@
+import type { PullRequestHost } from '@goodboy/types';
 import type { ShortcutId } from '../../shared/keyboard/registry';
 import { NAMES } from '../../shared/utils/names';
 import type { PullRequestPresentationState } from '../../shared/utils/pullRequestPresentation';
 import type { BranchTab } from '../../store/slices/navigation/types';
+import { requestNounLabel } from './requestNounLabel';
 
 export type BranchTabEntry = {
   readonly id: BranchTab;
@@ -16,19 +18,20 @@ export type BranchTabRegistry = Readonly<Record<BranchTab, BranchTabEntry>>;
 export type BranchScope = {
   readonly state: PullRequestPresentationState;
   readonly hasComments: boolean;
+  readonly host?: PullRequestHost;
 };
 
 export const BRANCH_TAB_REGISTRY: BranchTabRegistry = {
   pr: {
     id: 'pr',
-    label: NAMES.conversation,
+    label: NAMES.pullRequest,
     address: 'pr',
     shortcut: 'lens.pr',
     isAvailable: true,
   },
   comments: {
     id: 'comments',
-    label: NAMES.review,
+    label: NAMES.comments,
     address: 'comments',
     shortcut: 'lens.review',
     isAvailable: true,
@@ -91,9 +94,13 @@ export const branchTabsOf = (
   scope: BranchScope,
   registry: BranchTabRegistry = BRANCH_TAB_REGISTRY,
 ): ReadonlyArray<BranchTabEntry> =>
-  BRANCH_TAB_ORDER.map((id) => registry[id]).filter(
-    (entry) => entry.isAvailable && isBranchTabShown({ tab: entry.id, scope }),
-  );
+  BRANCH_TAB_ORDER.map((id) => registry[id])
+    .filter((entry) => entry.isAvailable && isBranchTabShown({ tab: entry.id, scope }))
+    .map((entry) =>
+      entry.id === 'pr' && scope.host !== undefined
+        ? { ...entry, label: requestNounLabel({ host: scope.host }) }
+        : entry,
+    );
 
 export const isBranchTabAvailable = (tab: BranchTab): boolean =>
   BRANCH_TAB_REGISTRY[tab].isAvailable;

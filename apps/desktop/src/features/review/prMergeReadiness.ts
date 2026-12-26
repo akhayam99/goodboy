@@ -1,6 +1,7 @@
 import { countNoun } from '../../shared/utils/countNoun';
 import type { ReviewSourceKind } from '@goodboy/core/review-source';
 import type { PullRequestState } from '@goodboy/types';
+import type { FactRead } from '../../shared/lib/factRead';
 
 type PrMergeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 
@@ -31,12 +32,15 @@ export type MergeReadinessFacts = {
   readonly host?: ReviewSourceKind;
   readonly isRebaseStopOpen?: boolean;
   readonly unpushed?: number;
+  readonly commentsRead?: FactRead;
 };
 
 const MERGE_CHECKED_BY_HOST = 'Bitbucket checks this when you merge';
 
 const UNKNOWN_REASON = 'GitHub has not finished checking whether this branch merges.';
 const FIX_RUN_LIVE = 'A run is live on this branch';
+const COMMENTS_UNREAD = 'Comments not read yet';
+const COMMENTS_FAILED = "Couldn't read the comments";
 
 const baseOf = ({ facts }: { readonly facts: MergeReadinessFacts }): string =>
   facts.pr?.baseBranch ?? 'the base branch';
@@ -144,9 +148,21 @@ const commentsCaveat = ({ facts }: { readonly facts: MergeReadinessFacts }): str
     ? `${countNoun({ count: facts.commentsNeedYou, one: 'comment needs', many: 'comments need' })} you`
     : null;
 
+const unreadCaveat = ({ facts }: FactsParams): string | null => {
+  if (facts.commentsRead === undefined || facts.commentsRead === 'read') {
+    return null;
+  }
+  return facts.commentsRead === 'failed' ? COMMENTS_FAILED : COMMENTS_UNREAD;
+};
+
 const caveatsOf = ({ facts }: { readonly facts: MergeReadinessFacts }): ReadonlyArray<string> => {
   const comments = commentsCaveat({ facts });
-  return [...(comments === null ? [] : [comments]), ...(facts.isFixRunLive ? [FIX_RUN_LIVE] : [])];
+  const unread = unreadCaveat({ facts });
+  return [
+    ...(comments === null ? [] : [comments]),
+    ...(facts.isFixRunLive ? [FIX_RUN_LIVE] : []),
+    ...(unread === null ? [] : [unread]),
+  ];
 };
 
 const waitingWord = ({ facts }: { readonly facts: MergeReadinessFacts }): string | null => {
@@ -205,7 +221,10 @@ const wordOf = ({ facts }: { readonly facts: MergeReadinessFacts }): string => {
   if (comments !== null) {
     return facts.isFixRunLive ? `${comments}, a run is live` : comments;
   }
-  return facts.isFixRunLive ? FIX_RUN_LIVE : 'Ready to merge';
+  if (facts.isFixRunLive) {
+    return FIX_RUN_LIVE;
+  }
+  return unreadCaveat({ facts }) ?? 'Ready to merge';
 };
 
 const toneOf = ({
