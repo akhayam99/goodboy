@@ -177,6 +177,20 @@ describe('createNewProject', () => {
     expect(isProjectInFirstLap({ state: store.state, projectId: PROJECT_ID })).toBe(true);
   });
 
+  it('hands the picked permission to the workspace it makes', async () => {
+    const { store, slice } = makeSlice();
+
+    await slice.createNewProject({
+      parentPath: '/games',
+      name: 'cascadia',
+      defaultPermissionMode: 'plan',
+    });
+
+    expect(store.state.addWorkspace).toHaveBeenCalledWith(
+      expect.objectContaining({ defaultPermissionMode: 'plan' }),
+    );
+  });
+
   it('stops before registering anything when the folder cannot be created', async () => {
     const { store, slice } = makeSlice();
     h.projectFolderCreate.mockRejectedValueOnce(new Error('cascadia already exists'));

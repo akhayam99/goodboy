@@ -3,7 +3,7 @@ import { providerFlags } from '@goodboy/core/providers';
 import type { ClaudePermissionMode, ProviderId } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
 import { Check, EqualApproximately, X, type IconGlyph } from '@goodboy/ui/icons';
-import { modeCopyOf } from '../../permissions/modeCopy';
+import { modeCopyOf } from '../../../shared/copy/modeCopy';
 
 type Verdict = {
   readonly tone: Tone;

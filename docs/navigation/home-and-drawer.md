@@ -72,8 +72,14 @@ Every door that creates or adds folders opens one inline form, `NewWorkspaceForm
    memory (`useWorkspaceDraft`).
 2. **Name.** The workspace takes the folder's name (`nameFromFolder`), edited in
    place; Escape while editing restores it.
-3. **Create** calls `createWorkspaceWithFolders` once, with an id the draft made
-   before the write; Retry reuses it. Nothing is written before Create.
+3. **Permissions.** `PermissionChoice` shows the default for new sessions, set to
+   `NEW_WORKSPACE_PERMISSION_MODE`, on a picked folder and on Start from scratch.
+   The draft holds the pick, so a failed Create or another folder keeps it, and
+   Create sends it as `defaultPermissionMode`. `add` never shows it and never
+   changes the workspace's mode.
+4. **Create** calls `createWorkspaceWithFolders` once, with an id the draft made
+   before the write; Retry reuses it, and saves a new pick on a workspace the
+   first try already made. Nothing is written before Create.
 
 What a pick shows: a repository its Git and default branch; a subfolder of one snaps
 to its root and says so; a folder of repositories lists them checked; a plain folder

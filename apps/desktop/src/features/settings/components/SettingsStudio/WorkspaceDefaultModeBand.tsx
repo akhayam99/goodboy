@@ -8,8 +8,8 @@ import {
   PICKER_MODES,
   pickerModeOf,
   type PickerMode,
-} from '../../../permissions/modeCopy';
-import { DEFAULT_MODE_COPY } from '../../../permissions/defaultModeCopy';
+} from '../../../../shared/copy/modeCopy';
+import { DEFAULT_MODE_COPY } from '../../../../shared/copy/defaultModeCopy';
 import { useSettingSave } from '../../hooks/useSettingSave';
 import { settingRowKey } from '../../settingRowKey';
 import { WorkspaceFieldRow } from './WorkspaceFieldRow';

@@ -2,7 +2,7 @@ import type { OverrideSettings, WorkspaceId, WorkspaceProfile } from '@goodboy/t
 import type { AppStore } from '../../../store/store';
 import type { WorkspaceOverridesPatch } from '../../../store/slices/overrides/patchWorkspaceOverrides';
 import { normalizeWorkspaceProfile } from '../../../shared/utils/normalizeWorkspaceProfile';
-import { pickerModeOf, type PickerMode } from '../../permissions/modeCopy';
+import { pickerModeOf, type PickerMode } from '../../../shared/copy/modeCopy';
 import { editPostedReplyKey } from '../../resolve/editPostedReplySetting';
 
 export type WorkspaceSettingsSnapshot = {

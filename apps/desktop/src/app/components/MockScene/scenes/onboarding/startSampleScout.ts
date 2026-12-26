@@ -7,7 +7,7 @@ import {
   type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { DEFAULT_PERMISSION_MODE } from '../../../../../features/permissions/modeCopy';
+import { DEFAULT_PERMISSION_MODE } from '../../../../../shared/copy/modeCopy';
 import type { AgentKindRouting } from '../../../../../features/session/agent-kind';
 import { useAppStore } from '../../../../../store';
 import { selectWorkspaceKindRouting } from '../../../../../store/slices/agents/selectWorkspaceKindRouting';

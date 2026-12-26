@@ -98,8 +98,9 @@ wizard })`; `nav` (`WizardNav` in `wizardSteps.ts`) carries `goNext`, `goBack`,
    until you press Make default. API key providers sit
    behind Use an API key instead.
 2. **Workspace** is `NewWorkspaceForm` in first-run mode
-   ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). There
-   is no permissions question: every workspace starts on Full access.
+   ([home-and-drawer.md](home-and-drawer.md#starting-a-project-from-nothing)). It
+   asks what a new session starts with (`PermissionChoice`), with Full access
+   preselected.
 3. **First session** is Write your first task: the `StartRun` field with `isQuiet`,
    empty, which starts a Lead session from a draft (`startSessionFromDraft`). The step
    seeds `startRunAs` with the forced Lead (`autoAgent`), so a question-shaped goal

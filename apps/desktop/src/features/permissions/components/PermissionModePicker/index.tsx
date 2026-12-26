@@ -20,7 +20,7 @@ import {
   PICKER_MODES,
   modeCopyOf,
   pickerModeOf,
-} from '../../modeCopy';
+} from '../../../../shared/copy/modeCopy';
 import { openPermissionSettings } from '../../openPermissionSettings';
 import { NAMES } from '../../../../shared/utils/names';
 import { FactButton } from '../../../../shared/components/SettingChip/FactButton';

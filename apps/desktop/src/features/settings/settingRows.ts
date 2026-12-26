@@ -1,7 +1,7 @@
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { PROVIDER_LIMITS_COPY } from '../budget/providerLimitsCopy';
-import { DEFAULT_MODE_COPY } from '../permissions/defaultModeCopy';
+import { DEFAULT_MODE_COPY } from '../../shared/copy/defaultModeCopy';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import type { WorkspaceSettingField } from './pageKeys';

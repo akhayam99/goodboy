@@ -55,6 +55,10 @@ Drop a folder or press **Choose folder** (⌘O). The workspace takes the folder'
 - A plain folder asks whether it is a **Code project** or **Documents**. The answer is preselected from what the folder holds, with git offered at **Create** for code.
 - A folder another workspace holds asks whether to move it here.
 
+#### Pick the permissions
+
+Before **Create**, **Permissions** asks what a new session starts with: **Read only**, **Ask first**, **Edits allowed** or **Full access**. Full access is selected, and a failed **Create** keeps your pick. With a Lead, the stricter of this pick and its [initiative](start.md#initiative) wins. A workspace you reconnect comes back with the permissions it had.
+
 #### Find folders
 
 Under the drop area, **Likely folders** lists the places code usually lives, as boxes to tick. It shows only the ones this Mac has: ~/code, ~/dev, ~/Developer, ~/work and the like, plus ~/Documents on macOS.

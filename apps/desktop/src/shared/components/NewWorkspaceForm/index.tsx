@@ -12,6 +12,7 @@ import { DropZone } from './DropZone';
 import { FolderRows } from './FolderRows';
 import { LikelyFolders } from './LikelyFolders';
 import { NameField } from './NameField';
+import { PermissionChoice } from './PermissionChoice';
 import type { NewWorkspaceMode } from './newWorkspaceMode';
 import { ReconnectNotice } from './ReconnectNotice';
 import { ScratchFields } from './ScratchFields';
@@ -243,6 +244,8 @@ export const NewWorkspaceForm = ({
           />
         </div>
       ) : null}
+
+      {isOpenStage && !isAdding ? <PermissionChoice draft={draft} /> : null}
 
       <FormActions
         leading={

@@ -3,6 +3,7 @@ import {
   brandId,
   NEW_WORKSPACE_PERMISSION_MODE,
   type BootstrapPhase,
+  type ClaudePermissionMode,
   type FolderPurpose,
   type IsoDateTime,
   type OverrideSettings,
@@ -18,6 +19,7 @@ import {
   getProjectById,
   getWorkspaceById,
   insertWorkspaceWithProjects,
+  setWorkspacePermissionDefault,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CommandError } from '../../../shared/lib/invokeCommand';
@@ -57,6 +59,7 @@ export type CreateWorkspaceWithFoldersParams = {
   readonly name: string;
   readonly folders: ReadonlyArray<NewWorkspaceFolder>;
   readonly moves: ReadonlyArray<FolderMove>;
+  readonly defaultPermissionMode?: ClaudePermissionMode;
 };
 
 export type CreatedWorkspace = {
@@ -263,6 +266,7 @@ export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
     name,
     folders,
     moves,
+    defaultPermissionMode,
   }: CreateWorkspaceWithFoldersParams): Promise<CreatedWorkspace> => {
     const trimmedName = name.trim();
     if (trimmedName === '') {
@@ -290,16 +294,24 @@ export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
       get().workspaces.find((workspace) => workspace.id === workspaceId) ??
       (await getWorkspaceById({ db: tauriDatabase, id: workspaceId }));
     const isNewWorkspace = storedWorkspace === null || storedWorkspace === undefined;
-    const workspace: Workspace = storedWorkspace ?? {
+    const savedWorkspace: Workspace = storedWorkspace ?? {
       id: workspaceId,
       name: trimmedName,
       slug: workspaceSlug({ name: trimmedName, id: workspaceId }),
       overrides: EMPTY_OVERRIDES,
-      defaultPermissionMode: NEW_WORKSPACE_PERMISSION_MODE,
+      defaultPermissionMode: defaultPermissionMode ?? NEW_WORKSPACE_PERMISSION_MODE,
       createdAt: now,
       updatedAt: now,
       lastAccessedAt: now,
     };
+    const repickedMode =
+      defaultPermissionMode === savedWorkspace.defaultPermissionMode
+        ? undefined
+        : defaultPermissionMode;
+    const workspace: Workspace =
+      repickedMode === undefined
+        ? savedWorkspace
+        : { ...savedWorkspace, defaultPermissionMode: repickedMode, updatedAt: now };
 
     const kept: Project[] = [];
     const inserted: Project[] = [];
@@ -340,6 +352,14 @@ export const createWorkspaceWithFolders = (set: SetFn, get: GetFn) => {
         value: purpose,
       })),
     });
+
+    if (repickedMode !== undefined) {
+      await setWorkspacePermissionDefault({
+        db: tauriDatabase,
+        id: workspaceId,
+        mode: repickedMode,
+      });
+    }
 
     const projects = [...kept, ...inserted];
     const projectIds = new Set<ProjectId>(projects.map((project) => project.id));

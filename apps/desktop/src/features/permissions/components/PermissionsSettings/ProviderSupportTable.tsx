@@ -1,6 +1,6 @@
 import { STRIPED_ROW, STRIPED_TABLE, cn } from '@goodboy/ui';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
-import { MODE_COPY, PICKER_MODES } from '../../modeCopy';
+import { MODE_COPY, PICKER_MODES } from '../../../../shared/copy/modeCopy';
 import {
   ROLE_LIMIT_CELL,
   SUPPORT_COLUMNS,
