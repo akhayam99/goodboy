@@ -23,7 +23,7 @@ import { EnteringRow } from './EnteringRow';
 import { RawDocumentEditor } from './RawDocumentEditor';
 import { activeDecisionByline, shortDecisionByline } from './decisionByline';
 
-const SHOWN = 8;
+const SHOWN = 12;
 const HIGHLIGHT_MS = 1200;
 const OPENED_HIGHLIGHT_MS = 2400;
 const EMPTY_LEDGER: ReadonlyArray<SessionDecision> = [];
