@@ -38,6 +38,13 @@ in the provider's words, and the raw text apart. `runAuxOneShot` throws it as a
 cooldown until its reset. `planTurnFallback` then plans at most two fallback
 attempts. An unclassified failure or a cancelled turn never falls back.
 
+It reads only what the CLI said about itself: a stream `error` event, or plain
+stdout and stderr when the CLI exits without an answer. Assistant text and tool
+results are other events and stay out of it. `withoutCliNoise` also drops the
+lines a Codex tool logs. A status code counts only next to a word such as
+`status` or `Error`, or at the start of a line (`httpStatusesOf`), so a token
+count or a message index is not a refusal. A full context is not a rate limit.
+
 | Failure                             | Fallback                                                                                  |
 | ----------------------------------- | ----------------------------------------------------------------------------------------- |
 | Any, on the first attempt           | The role's configured fallback, unless the failure is a usage limit on that same provider |
