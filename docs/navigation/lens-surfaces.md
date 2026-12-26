@@ -53,7 +53,7 @@
 
 The Overview is the reference page: it shows the whole surface grammar on one
 screen, so read it before designing a new surface. One column on the 960 column of
-the session pages (`PAGE_MEASURE.overview`): goal, notices, Needs you, Next,
+the session pages (`PAGE_MEASURE.overview`): goal, Needs you, Now, Next, Branches,
 Activity.
 
 - **Rhythm.** Each section has an eyebrow label and at most one primary. Sections
@@ -67,34 +67,33 @@ Activity.
 - **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal) and
   shows only when it says more than the title. Ticket, spend and agent time are the
   details line of the session head (`OverviewFacts`), not a part of the page.
-- **Notices** (`OverviewNotices`) hold what a worktree asks you to decide
-  ([mounts.md](../mounts.md#worktree-rows-and-the-overview-notices)): a closed
-  worktree with Reopen, Restore branch or Remove, a failed action with `Retry`, a
+- **Notices** (`OverviewNotices`) are the first rows of Next and hold what a worktree
+  asks you to decide
+  ([mounts.md](../mounts.md#worktree-rows-and-the-overview-notices)): a failed action with `Retry`, a
   stopped rebase, foreign commits, a branch drift decision and the first lap
   Publish. A mount follows a branch renamed or switched in its worktree on the next
   status read and logs a `Branch` activity row; only a mismatch it cannot follow is
-  a `warning` `Notice` with `Use this branch here`, `Keep both branches` and `Not
+  a `warning` row (`Notice` with `placement="row"`) with `Use this branch here`, `Keep both branches` and `Not
 now`.
-- **First lap.** Before main is on the remote the slot holds one row, `Not
+- **First lap.** Before main is on the remote Next holds one row, `Not
 published yet` with Publish (`LapPublishNotice`; Retry when the remote did not
   answer, `Checking the remote` while read). `FirstLapBanner` keeps only the move
   card, the move in progress and its report, as a `Notice` in the banner slot
   (`PaneBannerContext`).
-- **Needs you** is the one home of a waiting ask: the eyebrow on the quiet notice
-  surface, each row the question with the run or agent in gray, no totals. A
-  question is answered there, never from a second `Answer` on the timeline row,
-  which keeps only its `?` marker.
-- **Next** shows up to three rows, the first verb the only filled button on the
-  page. Next and Unassigned comments open with a level 2 `SectionHeader`. A Next
-  button carries its label only, and the menu column leaves when no row has a menu.
-- **Activity** holds the last three rows and `Open activity`, and no spend (it
-  lives in the top bar and the spend popover). Its header holds the **Activity |
-  Log** switch, **Mark as read** while an agent has an unread reply and the session
-  cost; the Log adds a search field. Rows carry no cost (it is in the duration
-  tooltip), the model line holds the effort (`Sonnet 5.5 · Medium`), the day label
-  has no rule, and an empty Activity reads `Nothing ran yet`.
+- **Needs you** is the one home of a waiting ask and the one filled block of the page.
+  Its rows have no fill of their own. The first question is open, each other one is a
+  row with `Answer`. A question is answered there, never from a second `Answer` on the
+  timeline row, which keeps only its `?` marker.
+- **Now**, **Next**, **Branches** and **Activity** are plain rows on the left edge of
+  the page, under a 28 px head with a level 2 `SectionLabel`. The first verb of Next is
+  the only filled button when nothing waits. Rows show three and `N more`.
+- **Branches** is a `ListGrid` with 40 px rows; the state column holds the only dot.
+- **Activity** holds the last three rows, each a sentence and its age, and `Open
+activity`.
+- **Arrivals.** Nothing moves under the pointer, and what a held section keeps back is
+  named by `ArrivalPill` (`sectionHoldOf`).
 - Projects, Linked work and Artifacts live on the Context tab. Mount a project sits
-  on the Projects card and on the Overview Projects head.
+  on the Projects card and on the Overview Branches head.
 
 ### Activity is a page under the Overview
 
@@ -184,7 +183,7 @@ empty) and says "The agent already started on your answer" when it has; the
 reopen is one conditional update, so a turn that starts at the same moment wins.
 A question an agent is answering reads **Handed off**, and an archived session
 shows the text with no field. Every other door (the run header and next action **Answer**, an Activity row,
-the board tile, a search hit, a notification) calls `openQuestion`, which sets
+a search hit, a notification) calls `openQuestion`, which sets
 `questionFocusTarget` and lands on the question's own place (`questionOwnPlace`):
 its run page, else its asker's page, else the Overview. The card that shows the
 question consumes the target once, scrolls to itself and focuses

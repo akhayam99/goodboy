@@ -475,10 +475,10 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   branch; otherwise `branchBoardOf` hands its spend, time and counts to the facts
   line through `settled`.
 - **Groups are Needs you, In progress, Merged and Not on a branch.** They order the
-  rows of each project block (`projectBlocksOf`) and draw no head. Merged shows
+  rows of the one Branches list (`branchListOf`) and draw no head. Merged shows
   the 3 newest (`MERGED_FOLD_LIMIT`) unless it is the only group.
-- **Delete local branches.** The button on the first block with a merged branch
-  (and Delete local branch on a merged row with a cleanup proposal) asks, then runs
+- **Delete local branches.** The button under the list, shown while a merged branch has a
+  cleanup proposal, asks, then runs
   `runAfterMergeCleanup` for each branch with `isLocalOnly` and
   `isRemovalRequired`: the folder and the local branch go, never the branch on
   origin, and a folder that refuses keeps its mount attached.

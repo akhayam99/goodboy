@@ -6,14 +6,13 @@ import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegat
 import { AnswerSubmitButton } from '../AnswerSubmitButton';
 import { DelegateAnswerRow } from '../DelegateAnswerRow';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
-import { deriveSuggestions } from '../deriveSuggestions';
-import { orderSuggestions } from '../../../orderSuggestions';
-import { questionParts } from '../questionParts';
+import { questionParts } from '../../../questionParts';
 import { isDraftReady, type QuestionDraft } from '../useOpenQuestions';
 import { QuestionAnswerDone } from './QuestionAnswerDone';
 import { QuestionAnswerInput } from './QuestionAnswerInput';
 import type { AgentKind } from '../../../../session/agent-kind';
 import { QuestionCardHead } from './QuestionCardHead';
+import { suggestionsOf } from './suggestionsOf';
 import { inputModeOf } from './inputModeOf';
 import type { QuestionPagerModel } from './QuestionPager';
 import { questionDoneLabel } from './questionDoneLabel';
@@ -27,6 +26,7 @@ type Props = {
   readonly variant: 'full' | 'compact';
   readonly isDocked?: boolean;
   readonly isFramed?: boolean;
+  readonly note?: string | null;
   readonly state: QuestionCardState;
   readonly askerName: string | null;
   readonly askerKind?: AgentKind | null;
@@ -53,6 +53,7 @@ export const QuestionCard = ({
   variant,
   isDocked = false,
   isFramed = true,
+  note = null,
   state,
   askerName,
   askerKind = null,
@@ -84,13 +85,7 @@ export const QuestionCard = ({
 
   const parts = questionParts({ text: question.text });
   const recommended = question.recommendedAnswer?.trim() ?? '';
-  const suggestions = orderSuggestions({
-    suggestions:
-      question.suggestedAnswers.length > 0
-        ? question.suggestedAnswers
-        : deriveSuggestions(question.text),
-    recommendedAnswer: recommended,
-  });
+  const suggestions = suggestionsOf({ question, recommended });
   const inputMode = inputModeOf({ question, suggestions });
   const isOpen = state === 'open';
   const isWaiting = delegate.delegateState === 'running';
@@ -197,6 +192,7 @@ export const QuestionCard = ({
         isCompact={isCompact}
         isDocked={isDocked}
         isBlocking={isBlockingNow}
+        note={note}
         askerKind={askerKind}
         age={age}
         pager={pager}

@@ -59,6 +59,7 @@
   "action:planPart.copyInstructions": "copies text to the clipboard, nothing to say aloud",
   "action:port.copyAddress": "copies text to the clipboard, nothing to say aloud",
   "action:project.newBranch": "a session owns its branch: say the session, or start a new one on the project",
+  "action:project.worktrees": "opens a form, covered by settings.open",
   "action:provider.copyCliPath": "copies text to the clipboard, nothing to say aloud",
   "action:provider.history": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:pullRequest.askAgain": "covered by pullRequest.requestReview",

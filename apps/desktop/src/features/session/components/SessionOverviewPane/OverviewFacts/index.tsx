@@ -1,5 +1,5 @@
 import type { SessionId } from '@goodboy/types';
-import { elapsedWordOf } from '../../../central/board/boardRowWordsOf';
+import { elapsedWordOf } from '../../../central/board/elapsedWordOf';
 import { useSessionAgentTime } from '../../../hooks/useSessionAgentTime';
 import { OverviewTicket } from '../OverviewTicket';
 import { SessionCostChip } from '../SessionCostChip';

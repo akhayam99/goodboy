@@ -83,10 +83,5 @@ export const useGoalFromWork = ({ session }: Params) => {
     window.addEventListener(eventName, onRequest);
     return () => window.removeEventListener(eventName, onRequest);
   }, [sessionId, write]);
-  const identifiers = linked.map((source) => source.identifier);
-  const label =
-    identifiers.length > 2
-      ? `${identifiers[0] ?? ''} and ${identifiers.length - 1} more`
-      : identifiers.join(' and ');
-  return { linked, readingCount, sources, entry, isReading, error, label, write, dismiss };
+  return { linked, readingCount, sources, entry, isReading, error, write, dismiss };
 };

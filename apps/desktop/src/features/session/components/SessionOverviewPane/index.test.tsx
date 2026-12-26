@@ -93,18 +93,18 @@ const renderPane = ({ session = SESSION }: PaneParams = {}) =>
   );
 
 describe('SessionOverviewPane', () => {
-  it('stacks the goal band and then the one overview column as body children', () => {
+  it('stacks the goal band and then the one overview column in one stack', () => {
     const { container } = renderPane();
 
     const body = container.querySelector('[data-slot="pane-body"]');
     const header = container.querySelector('[data-slot="pane-header"]');
     const column = screen.getByRole('region', { name: 'Overview cards' });
-    expect(column.parentElement).toBe(body);
-    expect(Array.from(body?.children ?? []).map((child) => child.textContent)).toEqual([
+    const stack = body?.firstElementChild;
+    expect(column.parentElement).toBe(stack);
+    expect(Array.from(stack?.children ?? []).map((child) => child.textContent)).toEqual([
       'Overview goal',
       '',
     ]);
-    expect(Array.from(body?.querySelectorAll(':scope > section') ?? [])).toEqual([column]);
     expect(screen.queryByRole('region', { name: 'Notices' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Projects' })).toBeNull();
     expect(header).toBeNull();

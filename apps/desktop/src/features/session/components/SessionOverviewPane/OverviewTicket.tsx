@@ -62,7 +62,7 @@ export const OverviewTicket = ({ sessionId }: Props) => {
             intent={actionIntentOf({ verb: openLabel })}
             aria-label={`${openLabel}, ${origin.title}`}
             onClick={() => openExternalTaskLens(sessionId, origin)}
-            className="h-5 font-normal"
+            className="font-normal"
           >
             {origin.identifier}
           </Button>
@@ -77,7 +77,7 @@ export const OverviewTicket = ({ sessionId }: Props) => {
             intent={actionIntentOf({ verb: moreLabel })}
             aria-label={moreLabel}
             onClick={() => openLens({ sessionId, lens: 'context' })}
-            className="h-5 font-normal tabular-nums"
+            className="font-normal tabular-nums"
           >
             {`+${moreCount}`}
           </Button>

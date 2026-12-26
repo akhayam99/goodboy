@@ -1,9 +1,10 @@
-import { Plus, Unlink } from '@goodboy/ui/icons';
+import { FolderTree, Plus, Unlink } from '@goodboy/ui/icons';
 import type { ProjectId, SessionId } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import { projectKindOf } from '../../../store/slices/projects/projectKindOf';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { openProjectWorktrees } from '../../storage/openProjectWorktrees';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type { ObjectKindDefinition, ProjectActionTarget } from '../types';
 
@@ -31,6 +32,8 @@ export type ProjectFacts = {
   readonly hasMounts: boolean;
   readonly isRepo: boolean;
   readonly isArchived: boolean;
+  readonly sessionId: SessionId;
+  readonly projectId: ProjectId;
 };
 
 export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFacts> = {
@@ -58,6 +61,8 @@ export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFact
       hasMounts,
       isRepo: projectKindOf({ project }) === 'repo',
       isArchived: isArchivedListed || (live !== null && live.archivedAt != null),
+      sessionId: target.sessionId,
+      projectId: target.projectId,
     };
   },
   actions: [
@@ -71,6 +76,15 @@ export const PROJECT_KIND: ObjectKindDefinition<ProjectActionTarget, ProjectFact
       run: ({ facts }) => {
         dispatchAfterNavigation({ name: facts.newBranchEvent });
       },
+    },
+    {
+      id: 'project.worktrees',
+      label: NAMES.worktrees,
+      icon: FolderTree,
+      group: 'open',
+      when: ({ facts }) => facts.hasMounts && facts.isRepo,
+      run: ({ facts }) =>
+        openProjectWorktrees({ sessionId: facts.sessionId, projectId: facts.projectId }),
     },
     {
       id: 'project.detach',

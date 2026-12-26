@@ -357,7 +357,8 @@ state is a `StateDot` or a glyph in a 16px column.
 - A row with `onSelect` is one button: the row is the action, it carries no
   buttons of its own and nothing appears on hover. `isSelected` sets
   `data-selected` and `aria-current`. Up and Down move focus between rows.
-- `rowHeight` is 32 by default and 28 in the sidebar.
+- `rowHeight` is 32 by default, 28 in the sidebar and 40 for the branches of the
+  session Overview.
 - `isShrinkable` on a fixed column makes its width a cap (`minmax(0,232px)`):
   in a column too narrow for every width, the `fill` column gives way first,
   then the shrinkable columns, so the grid never scrolls sideways. A track or a

@@ -780,18 +780,17 @@ is a danger row. Its Keep the folder outcome is `mount.closeKeepFolder`, kept
 out of menus (`placement: 'palette'`) and reached as the confirm's alternative.
 The navigation rules live in [navigation/session-rail.md](navigation/session-rail.md#session-page-tabs).
 
-What a worktree asks the user to decide shows once, in the Overview notices
-slot (`OverviewNotices`, one `MountNotices` per open mount, the first lap
-`LapPublishNotice` with Publish before any mount exists):
+What a worktree asks the user to decide shows once, as the first rows of Next on
+the Overview (`OverviewNotices`, one `MountNotices` per open mount, the first lap
+`LapPublishNotice` with Publish before any mount exists). A closed worktree and the
+**Also in** chip sit under Branches:
 
-- **A closed worktree** (`ClosedWorktreeNotice`) says the branch and project,
-  then `Its files are still on disk.`, `Its files were removed.` or, when its
-  branch was deleted locally and on origin, `Its branch was deleted.`
-  (`checkMountBranchGone`). Its buttons are the mount's `inline` registry verbs:
-  `Reopen`, `Restore branch` (only when Goodboy kept a saved copy,
-  `restoreGoneBranch`) and, for a deleted branch, `Remove`
-  (`removeGoneMount`, after the dirty-files guard). A verb with a confirm asks
-  in `ActionConfirmPanel` under the notice.
+- **A closed worktree** keeps its row under Branches. `useClosedBranch` words its state:
+  `Closed, folder kept`, `Folder removed` or, when its branch was deleted locally and
+  on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen`
+  or `Restore branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
+  the row menu holds `Remove` for a deleted branch (`removeGoneMount`, after the
+  dirty-files guard).
 - **A failed action** of that mount raises `MountActionFailureNotice`
   (`danger`, `Couldn't <verb> <project>`, `Details`, `Retry`); a failure whose
   cause cannot change shows no Retry and can be dismissed.
@@ -802,7 +801,7 @@ branch`, one gray line `Expected <branch>, found <branch>` with each branch in
   **Also in** chip of a branch another session holds (`AlsoInNotices`): one
   chip per other session, with the project names when it holds more than one.
 
-The slot draws nothing when nothing is present.
+Nothing is drawn when nothing is present.
 
 A worktree row of the session level is also a drop target for a linked task
 (`data-task-drop="branch"`): dragging a Linked row onto it moves the task to that
@@ -822,21 +821,17 @@ the Board card and the sidebar dedupe by provider and external id
 
 ## On the session overview
 
-The Now block closes with the branch facts, read by `useBranchFacts`
+The Branches section draws the branch facts, read by `useBranchFacts`
 (`features/session/central/branches/`) from `useMountRows` and `mountRequestOf`.
 
-- Every branch is one 32 px row of the branch board, so every column lines up: the branch name
-  (232 px, never the folder), the project (112 px, only when the branches span
-  two or more projects), the request number (48 px), a track of six
-  stages (Commit, Push, Pull request, Checks, Review, Merge) joined by one line
-  (80 px), the state word (124 px), one short fact (the rest, such as "2
-  threads to answer" or "24 commits to push") and a chevron (16 px). A row
-  never says it has a card in Next: the rank already puts it first. One branch
-  has no eyebrow; two or more have the eyebrow with the count. A row opens the
-  Branch page of that mount and holds no button: a verb lives only in Next.
+- Every branch is one 40 px row of one list (`BranchList`), so every column lines up:
+  the branch name (never the folder), the project, the request with its state word,
+  the changed lines and the runs. A row never says it has a card in Next, that a
+  question waits or that an agent runs: the sections above say it once. A row opens
+  the Branch page of that mount and holds no step: a verb lives only in Next.
 - `branchStoryOf` is the one function that turns the facts into the step word,
-  the tone, the blocker and the dots. The row, its accessible name
-  (which starts with the branch) and the rank all read it.
+  the tone, the blocker and the dots. The row
+  and the rank read it.
   `useBranchFacts` reads `finishedRows` too, and `branchEntriesOf` hands
   merged and closed branches back as `finished`, outside the list: the Done
   card names them in one line. The story names a `BranchState` and its tone
@@ -849,10 +844,8 @@ The Now block closes with the branch facts, read by `useBranchFacts`
   merge, your move (not pushed, no pull request, draft, nothing committed),
   a branch where an agent works, waiting on others (in review, checks running,
   in merge queue, open, rebasing, not read yet). Ties keep the order the facts
-  came in; a card in Next never lifts a branch. The list shows 8 rows and folds the rest into one
-  disclosure row ("12 more branches", `aria-expanded`); with 9
-  branches all nine show, because the fold row would be as tall as the one
-  row it hides.
+  came in; a card in Next never lifts a branch. Merged and closed branches come last and fold
+  after the newest three (`branchListOf`).
 - Check names and open conversations come from `PrDetail`. `useBranchDetails`
   reads it with `refreshSessionPrDetail({ mountId })` only for a GitHub branch
   that is open, fresh and has failing checks or a change request, on the
@@ -951,7 +944,7 @@ the first shared file when the session's worktree is known. The notes wait held
 in their queues for the ten seconds of Undo, so a finishing turn delivers none;
 a note that can't be saved or withdrawn stays held, and Retry sends the same
 notes to the same Implementers. Inside a session every branch row of the
-Overview with an overlapping mount opens it from its word (`BoardTile`). The Merge
+Overview with an overlapping mount opens it from its word (`BranchRow`). The Merge
 button of a branch carries a caution only while another branch of the group is
 ready, approved or queued (`overlapCautionOf`).
 

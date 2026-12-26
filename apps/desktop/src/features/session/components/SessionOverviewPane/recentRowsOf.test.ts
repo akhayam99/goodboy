@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../../auto/testing/runGraphFixtures';
 import { agentEntryOf, eventEntryOf, spineOfFixture } from '../../testing/spineFixtures';
+import type { SpineItem, SpineRun } from '../../timeline/sessionSpineTypes';
 import { recentRowsOf } from './recentRowsOf';
 
 const view = gView({
@@ -20,19 +21,46 @@ const items = spineOfFixture({
   agents: [gRootAgent(), gAgent({ key: 'a' })],
 });
 
-describe('recentRowsOf', () => {
-  it('keeps the newest top-level rows and shuts every lane', () => {
-    const rows = recentRowsOf({ items, limit: 3 });
+type RunParams = {
+  readonly state: SpineRun['state'];
+  readonly stateWord: string;
+};
 
-    expect(rows).toHaveLength(3);
-    expect(rows.every((row) => row.kind !== 'run' || row.events.length === 0)).toBe(true);
-    expect(rows.every((row) => row.kind !== 'run' || !row.isOpenByDefault)).toBe(true);
+const runIn = ({ state, stateWord }: RunParams): SpineItem => {
+  const run = items.find((item): item is SpineRun => item.kind === 'run');
+  if (run === undefined) {
+    throw new Error('the fixture holds no run');
+  }
+  return { ...run, state, stateWord };
+};
+
+describe('recentRowsOf', () => {
+  it('keeps the newest rows in the order of the spine, no day head', () => {
+    const facts = items.flatMap((item) => (item.kind === 'fact' ? [item.id] : []));
+
+    expect(recentRowsOf({ items, limit: 3 }).map((row) => row.id)).toEqual(facts.slice(0, 3));
   });
 
-  it('draws the rows in the order of the spine', () => {
-    const top = items.filter((item) => item.kind !== 'day').map((item) => item.id);
+  it.each([
+    { state: 'running', stateWord: 'Running' },
+    { state: 'needsYou', stateWord: 'Needs you' },
+    { state: 'needsApproval', stateWord: 'Needs approval' },
+  ] as const)('leaves out a run that is $state, which the page tells above', (params) => {
+    expect(recentRowsOf({ items: [runIn(params)], limit: 3 })).toEqual([]);
+  });
 
-    expect(recentRowsOf({ items, limit: 3 }).map((row) => row.id)).toEqual(top.slice(0, 3));
+  it('says how a run ended', () => {
+    const [done] = recentRowsOf({
+      items: [runIn({ state: 'done', stateWord: 'Done' })],
+      limit: 1,
+    });
+    const [failed] = recentRowsOf({
+      items: [runIn({ state: 'failed', stateWord: 'Failed' })],
+      limit: 1,
+    });
+
+    expect(done?.text).toMatch(/, done$/);
+    expect(failed?.text).toMatch(/, failed$/);
   });
 
   it('returns nothing for a spine without rows', () => {

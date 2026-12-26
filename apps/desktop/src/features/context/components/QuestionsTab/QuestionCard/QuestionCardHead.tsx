@@ -1,6 +1,6 @@
 import { cn, tintClasses, type MenuEntry } from '@goodboy/ui';
 import { AGENT_KIND_META, type AgentKind } from '../../../../session/agent-kind';
-import type { QuestionParts } from '../questionParts';
+import type { QuestionParts } from '../../../questionParts';
 import { QuestionBlockingMark } from './QuestionBlockingMark';
 import { QuestionCardControls } from './QuestionCardControls';
 import { QuestionCardText } from './QuestionCardText';
@@ -12,6 +12,7 @@ type Props = {
   readonly isCompact: boolean;
   readonly isDocked: boolean;
   readonly isBlocking: boolean;
+  readonly note: string | null;
   readonly askerKind: AgentKind | null;
   readonly age: string;
   readonly pager: QuestionPagerModel | null;
@@ -24,6 +25,7 @@ export const QuestionCardHead = ({
   isCompact,
   isDocked,
   isBlocking,
+  note,
   askerKind,
   age,
   pager,
@@ -31,7 +33,7 @@ export const QuestionCardHead = ({
   onDismiss,
 }: Props) => {
   const hasControls = pager !== null || onDismiss !== null || menu !== null;
-  const hasMarkRow = isCompact && (isDocked || isBlocking);
+  const hasMarkRow = isCompact && note === null && (isDocked || isBlocking);
   const hasInlineControls = isCompact && !hasMarkRow && hasControls;
   return (
     <>
@@ -63,12 +65,12 @@ export const QuestionCardHead = ({
       {hasInlineControls ? (
         <div data-question-top="" className="flex min-w-0 items-start gap-tight">
           <div className="min-w-0 flex-1">
-            <QuestionCardText parts={parts} isCompact={isCompact} />
+            <QuestionCardText parts={parts} isCompact={isCompact} note={note} />
           </div>
           <QuestionCardControls pager={pager} menu={menu} onDismiss={onDismiss} />
         </div>
       ) : (
-        <QuestionCardText parts={parts} isCompact={isCompact} />
+        <QuestionCardText parts={parts} isCompact={isCompact} note={note} />
       )}
     </>
   );

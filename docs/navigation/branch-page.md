@@ -50,7 +50,7 @@ width="column"`, bodies in `PageColumn width="column"`), so nothing moves betwee
 
 ### Every door to the changes lands here
 
-Every door to the session's changes (a branch row of the Overview's project blocks,
+Every door to the session's changes (a branch row of the Overview,
 the board row's Changes door, the palette, the chord) opens this page on Changes,
 addressed by mount id so a moved worktree still resolves (`branchTabPlaceOf`).
 Changes opened without naming a branch lands on the active mount's page. Every door

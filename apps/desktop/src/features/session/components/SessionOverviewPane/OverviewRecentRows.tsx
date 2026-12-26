@@ -1,32 +1,27 @@
-import { useCallback, useDeferredValue, useMemo } from 'react';
-import { brandId, type AgentId, type Session, type SessionId } from '@goodboy/types';
+import { useDeferredValue, useMemo } from 'react';
+import { SelectableRow, SkeletonRows, TruncatedText } from '@goodboy/ui';
+import type { Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { agentPlace } from '../../../../store/slices/navigation/place';
-import { ActivitySpine } from '../../central/activity/ActivitySpine';
+import { RelativeTime } from '../../../../shared/components/RelativeTime';
 import { useActivitySpine } from '../../central/activity/hooks/useActivitySpine';
-import type { SpineItem } from '../../timeline/sessionSpineTypes';
-import { TimelineSkeleton } from '../SessionWorkspace/parts/TimelinePane/TimelineSkeleton';
+import { ActivityRunMenu } from '../../central/activity/ActivityRunMenu';
+import { useTimelineOpen } from '../../hooks/useTimelineOpen';
 import { recentRowsOf } from './recentRowsOf';
 
 type Props = {
   readonly session: Session;
 };
 
-type FocusParams = {
-  readonly agentId: string;
-  readonly label: string;
-};
-
 const RECENT_ROWS = 3;
 const NO_MOUNTS: ReadonlyArray<never> = [];
 const NO_MOUNT_IDS: ReadonlySet<string> = new Set();
 const NO_ENTRIES: ReadonlyArray<never> = [];
-const NO_FORCED_IDS: ReadonlyArray<string> = [];
 
 export const OverviewRecentRows = ({ session }: Props) => {
   const sessionId = session.id;
   const mounts = useAppStore((s) => s.sessionProjectMounts[sessionId] ?? NO_MOUNTS);
   const drawnSessionId = useDeferredValue<SessionId | null>(sessionId, null);
+  const targetOf = useTimelineOpen({ sessionId });
   const spine = useActivitySpine({
     session,
     mounts,
@@ -35,28 +30,35 @@ export const OverviewRecentRows = ({ session }: Props) => {
     focusAgentId: null,
     extraEntries: NO_ENTRIES,
   });
-  const recent = useMemo(
-    (): ReadonlyArray<SpineItem> => recentRowsOf({ items: spine.all, limit: RECENT_ROWS }),
-    [spine.all],
-  );
-  const openAgent = useCallback(
-    ({ agentId }: FocusParams) =>
-      useAppStore
-        .getState()
-        .navigate({ to: agentPlace({ sessionId, agentId: brandId<AgentId>({ value: agentId }) }) }),
-    [sessionId],
-  );
+  const recent = useMemo(() => recentRowsOf({ items: spine.all, limit: RECENT_ROWS }), [spine.all]);
   if (drawnSessionId !== sessionId || (!spine.isLoaded && spine.all.length === 0)) {
-    return <TimelineSkeleton />;
+    return <SkeletonRows label="Loading the activity" count={RECENT_ROWS} />;
   }
   return (
-    <div data-overview-recent="" className="@container flex min-w-0 flex-col">
-      <ActivitySpine
-        sessionId={sessionId}
-        items={recent}
-        forcedOpenIds={NO_FORCED_IDS}
-        onFocusAgent={openAgent}
-      />
+    <div data-overview-recent="" className="flex min-w-0 flex-col">
+      {recent.map((row) => {
+        const target = row.entry === null ? null : targetOf({ entry: row.entry });
+        return (
+          <ActivityRunMenu key={row.id} sessionId={sessionId} agentId={row.agentId} runId={row.id}>
+            {(menu) => (
+              <SelectableRow
+                selected={false}
+                onClick={target?.open}
+                title={target?.label}
+                {...(menu !== null && { menu })}
+                className="relative -left-3 min-h-8 w-[calc(100%+24px)] min-w-0 items-center gap-default px-3"
+              >
+                <TruncatedText className="min-w-0 flex-1 text-ui text-foreground">
+                  {row.text}
+                </TruncatedText>
+                <span className="shrink-0 text-meta text-faint-foreground">
+                  <RelativeTime iso={new Date(row.atMs).toISOString()} />
+                </span>
+              </SelectableRow>
+            )}
+          </ActivityRunMenu>
+        );
+      })}
     </div>
   );
 };

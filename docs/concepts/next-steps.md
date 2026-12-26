@@ -42,7 +42,8 @@ that was never read has no move at all: see Waiting for the read.
 ### Waiting for the read
 
 A move that depends on remote facts waits for the read; a skeleton holds its
-place; a failed first read offers a retry, never guessed moves, and a failed
+place; a failed first read shows one line with **Retry** under Branches for all
+the branches it missed, never guessed moves, and a failed
 later read leaves the cards as they were. `useMountReads`
 gives each repo mount one of three states from `mountReadOf`: reading, read or
 failed. A mount is read when its git push state and its pull request read
@@ -56,9 +57,9 @@ mount is reading or failed, `deriveNextSteps` drops every move built from its
 pull request, push, merged or checks facts (push, open PR, fix checks, rerun
 check, run failing test, next script, rebase, cleanup, unmount, retry, review).
 Moves that need no mount fact (questions, command approval, sign-in, resume)
-show at once. Next draws a `SkeletonRow` while any mount reads, and one row
-**Read the branch again** per failed mount, which re-runs the pull request read
-and the git status and shows the skeleton again until they answer. The branch
+show at once. Next draws a `SkeletonRow` while any mount reads, and
+Branches draws one line with **Retry** for every failed mount (`FailedReads`). It re-runs the
+pull request read and the git status of each and stays, busy, until they answer. The branch
 board draws the same skeleton or a "Couldn't read the branch" line where it
 would have drawn a state word, and never a "No pull request" guessed from a
 read that has not landed.
@@ -119,9 +120,8 @@ A dismissal that carries an outside decision (`onDismiss`: a project proposal,
 ## Where a suggestion shows
 
 - The overview splits the moves once (`overviewMovesOf`): Needs you, then the
-  first three in Next (`MoveCard`), then the branch rows, where a suggestion is
-  the row's main verb (`BoardRowAction`, from `cardsByRowId`). The Decide and
-  Fix groups come first, Update and Ship after.
+  rest in Next (`MoveCard`), three rows and the others behind **N more**. A branch
+  row holds no move. The Decide and Fix groups come first, Update and Ship after.
 - A row has the main verb, an optional second verb and **⋯**, which holds **Not
   now** and the alternatives. Only the top move of Needs you, or the first of
   Next when nothing waits, carries a filled primary. Which of the two it is
@@ -165,7 +165,7 @@ share a folder (`mountLabelOf`); the open-pr title always names the branch.
 
 ## The kinds
 
-Twenty-four kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
+Twenty-two kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 
 ### You and the agents
 
@@ -181,10 +181,6 @@ Twenty-four kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 
 - run a ready plan. Accepting it raises the Follow toast every start uses
   (`planRunToast`, `docs/navigation/model.md` Follow toasts).
-- continue with a workflow once a standalone scout or generic agent finishes
-  clean with a goal and no workflow attached (a discarded run does not count).
-  "Set up" attaches the workspace's first library workflow with the session's
-  goal in one click; it is never a goal-aware pick.
 
 A failed workflow step has no suggestion: its Activity row carries **Retry
 step**.

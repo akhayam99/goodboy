@@ -42,6 +42,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   demoRuns.cancelAll();
   cleanup();
   clearSceneInvoke();
@@ -90,6 +91,10 @@ describe('the branches of the story', () => {
     ['direction', StoryDirectionScene],
     ['plan', StoryPlanScene],
   ])('are read in the %s scene, also after the deadline of a read', async (_name, Scene) => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout'],
+      shouldAdvanceTime: true,
+    });
     await mount({ Scene });
     await waitFor(
       () => expect(document.querySelector('[data-needs-you-rows]')).not.toBeNull(),
@@ -98,12 +103,9 @@ describe('the branches of the story', () => {
     const { mountGithub, sessionProjectMounts } = store.getState();
     const mounts = Object.values(sessionProjectMounts).flat();
     expect(mounts).toHaveLength(2);
-    await act(
-      () =>
-        new Promise<void>((done) => {
-          setTimeout(done, MOUNT_READ_DEADLINE_MS + 500);
-        }),
-    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(MOUNT_READ_DEADLINE_MS + 500);
+    });
     expect(document.body.textContent).not.toContain("Couldn't read");
     expect(Object.keys(mountGithub)).toEqual(mounts.map((mount) => mount.mountId));
   });

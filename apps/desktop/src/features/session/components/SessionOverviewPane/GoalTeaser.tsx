@@ -1,20 +1,11 @@
-import { NAMES } from '../../../../shared/utils/names';
-import {
-  Button,
-  Chip,
-  ICON_SIZE,
-  inlineMarkdownText,
-  Notice,
-  Skeleton,
-  TruncatedText,
-  FOCUS_RING,
-  cn,
-} from '@goodboy/ui';
+import { Button, ICON_SIZE, Notice, Skeleton, FOCUS_RING, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useAppStore, useSessionLoading, useSessionSlots } from '../../../../store';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { useGoalHint } from '../../hooks/useGoalHint';
+import { useGoalOffer } from '../../hooks/useGoalOffer';
+import { flatGoalOf } from '../../flatGoalOf';
 import { useGoalFromWork } from '../../hooks/useGoalFromWork';
 import { GoalFromWorkCard } from './GoalFromWorkCard';
 import { isGoalRepeated } from './isGoalRepeated';
@@ -22,13 +13,6 @@ import { isGoalRepeated } from './isGoalRepeated';
 type Props = {
   readonly session: Session;
 };
-
-type FlatTextParams = {
-  readonly text: string;
-};
-
-const flatTextOf = ({ text }: FlatTextParams): string =>
-  inlineMarkdownText({ text }).replace(/\s+/g, ' ').trim();
 
 const ROW = cn(
   'flex min-w-0 items-center gap-tight rounded-md text-left motion-safe:transition-colors hover:bg-hover',
@@ -38,6 +22,7 @@ const ROW = cn(
 export const GoalTeaser = ({ session }: Props) => {
   const sessionId = session.id;
   const hint = useGoalHint({ sessionId });
+  const offer = useGoalOffer({ sessionId });
   const proposal = useGoalFromWork({ session });
   const slots = useSessionSlots(sessionId);
   const loading = useSessionLoading(sessionId);
@@ -53,7 +38,7 @@ export const GoalTeaser = ({ session }: Props) => {
     );
   }
 
-  const text = flatTextOf({ text: value });
+  const text = flatGoalOf({ text: value });
   const isEmpty = text === '';
   const open = () => openContextDrawer({ sessionId, section: 'goal' });
 
@@ -99,34 +84,8 @@ export const GoalTeaser = ({ session }: Props) => {
       />
     );
   }
-  if (isEmpty && proposal.linked.length > 0 && !hint.isDismissed) {
-    const source = proposal.linked[0];
-    return (
-      <Notice
-        tone="info"
-        placement="inline"
-        icon={CONCEPT_ICONS.goal}
-        title={
-          <span className="flex min-w-0 items-center gap-tight">
-            <span className="shrink-0">Write the title and goal from</span>
-            <Chip tone="neutral" kind="id" label={proposal.label} />
-            {source !== undefined && source.title.trim() !== '' ? (
-              <TruncatedText className="min-w-0 font-normal">{source.title}</TruncatedText>
-            ) : null}
-          </span>
-        }
-        actions={
-          <>
-            <Button size="sm" onClick={() => void proposal.write()}>
-              Write title and goal
-            </Button>
-            <Button variant="ghost" size="sm" onClick={hint.dismiss}>
-              {NAMES.notNow}
-            </Button>
-          </>
-        }
-      />
-    );
+  if (isEmpty && offer !== null) {
+    return null;
   }
   if (isEmpty) {
     return (
@@ -137,7 +96,7 @@ export const GoalTeaser = ({ session }: Props) => {
     );
   }
 
-  const title = flatTextOf({ text: sessionTitle({ session }) });
+  const title = flatGoalOf({ text: sessionTitle({ session }) });
   if (text === title || isGoalRepeated({ goal: text, said: [title] })) {
     return null;
   }

@@ -136,7 +136,17 @@ const renderTiles = async ({ questions, extraAgents = [] }: RenderParams) => {
   render(
     <ToastProvider>
       {questions.map((question) => (
-        <NeedsYouQuestion key={question.id} sessionId={SESSION_ID} question={question} />
+        <NeedsYouQuestion
+          key={question.id}
+          sessionId={SESSION_ID}
+          question={question}
+          note="Implementer asks, 14m ago"
+          isOpen
+          isStaged={false}
+          isGone={false}
+          isActed={false}
+          onOpen={() => undefined}
+        />
       ))}
     </ToastProvider>,
   );

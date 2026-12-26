@@ -732,7 +732,6 @@
     "apps/desktop/src/features/search/components/SearchMode/SearchPreview.tsx": 3,
     "apps/desktop/src/features/search/components/SearchMode/SearchResultRow.tsx": 1,
     "apps/desktop/src/features/session/ask/components/AskDrawer/AskActions.tsx": 1,
-    "apps/desktop/src/features/session/ask/components/AskFoot/AskFootBody.tsx": 1,
     "apps/desktop/src/features/session/ask/components/AskPane/AskFoldedTurn.tsx": 1,
     "apps/desktop/src/features/session/components/AgentDetailPane/AgentAnsweringFor.tsx": 1,
     "apps/desktop/src/features/session/components/AgentDetailPane/AgentDockChanges/AgentDockBranch.tsx": 1,

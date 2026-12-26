@@ -78,8 +78,6 @@ artifacts-lens-shell
 artifacts-rows
 artifacts-toolbar-dark
 artifacts-toolbar-light
-ask-foot
-ask-foot-light
 ask-pane-answer
 ask-pane-answer-light
 ask-pane-empty
@@ -613,6 +611,12 @@ onboarding-step-tools-nogit-light
 open-question-prose
 open-questions
 overview-branch-tasks
+overview-calm-five
+overview-calm-nothing
+overview-calm-offline
+overview-calm-one
+overview-calm-repositories
+overview-calm-running
 overview-first-lap
 overview-full
 overview-header-provenance

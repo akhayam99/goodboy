@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
@@ -20,21 +20,27 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  type StoryStore,
 } from '../../../../store/storyHarness';
 import { actionCardsOf, type AutoActionTarget } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import type { NeedsYouOwner } from '../../timeline/needsYou';
-import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
+import { IDLE_HOLD } from '../../testing/idleHold';
+import { useOpenQuestions } from '../../../context/components/QuestionsTab/useOpenQuestions';
 import { NeedsYouSection } from './NeedsYouSection';
+import { needsYouItemsOf } from './needsYouItemsOf';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
 
+let store: StoryStore;
+
 beforeAll(async () => {
-  await importStore();
+  store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
+  useOpenQuestions.setState({ staged: [] });
 });
 
 afterEach(cleanup);
@@ -94,16 +100,6 @@ const actionsFor: ActionCardActions['actionsFor'] = () => ({
   foldedTarget: null,
 });
 
-const IDLE_HOLD: PointerHold = {
-  isHeld: false,
-  handlers: {
-    ref: () => undefined,
-    onPointerEnter: () => undefined,
-    onPointerLeave: () => undefined,
-    onPointerDown: () => undefined,
-  },
-};
-
 const KINDS = [
   'neverStarted',
   'failed',
@@ -123,10 +119,14 @@ const show = () => {
   render(
     <NeedsYouSection
       sessionId={SESSION_ID}
-      slots={cards.map((item) => ({ item, isGone: false }))}
-      questions={[]}
-      permission={null}
-      browserAsk={null}
+      slots={needsYouItemsOf({
+        moves: cards,
+        questions: [],
+        permission: null,
+        browserAsk: null,
+      }).map((item) => ({ item, isGone: false }))}
+      mode="free"
+      noteById={new Map()}
       actionsFor={actionsFor}
       kickerById={new Map()}
       isMovePrimary
@@ -158,10 +158,14 @@ const showQuestions = ({ hasMove }: ShowQuestionsParams) => {
   render(
     <NeedsYouSection
       sessionId={SESSION_ID}
-      slots={cards.map((item) => ({ item, isGone: false }))}
-      questions={QUESTIONS}
-      permission={null}
-      browserAsk={null}
+      slots={needsYouItemsOf({
+        moves: cards,
+        questions: QUESTIONS,
+        permission: null,
+        browserAsk: null,
+      }).map((item) => ({ item, isGone: false }))}
+      mode="free"
+      noteById={new Map(QUESTIONS.map((question) => [question.id, 'Implementer asks, 14m ago']))}
       actionsFor={actionsFor}
       kickerById={new Map()}
       isMovePrimary
@@ -196,8 +200,59 @@ describe('NeedsYouSection, questions as the front of the section', () => {
   });
 });
 
+const cardsShown = (): ReadonlyArray<string | null> =>
+  [...document.querySelectorAll('[data-question-card]')].map((card) =>
+    card.getAttribute('data-question-card'),
+  );
+
+describe('NeedsYouSection with several questions', () => {
+  it('opens one question and keeps the next one as a line that says who asks', () => {
+    showQuestions({ hasMove: false });
+
+    expect(cardsShown()).toEqual(['oq-1']);
+    const folded = document.querySelector<HTMLElement>('[data-needs-you-question="oq-2"]');
+    expect(folded?.textContent).toContain('Which queue does oq-2 use?');
+    expect(folded?.textContent).toContain('Implementer asks, 14m ago');
+  });
+
+  it('opens the other question from its line and moves the focus into it', () => {
+    showQuestions({ hasMove: false });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Answer: Which queue does oq-2 use?' }));
+
+    expect(cardsShown()).toEqual(['oq-2']);
+    expect(document.activeElement?.getAttribute('data-question-card')).toBe('oq-2');
+  });
+
+  it('opens the question a search or a notification points at', () => {
+    showQuestions({ hasMove: false });
+
+    act(() => {
+      store.setState({ questionFocusTarget: QUESTIONS[1]?.id ?? null });
+    });
+
+    expect(cardsShown()).toEqual(['oq-2']);
+  });
+
+  it('goes on to the next question once one is answered, and the answer can still change', () => {
+    showQuestions({ hasMove: false });
+
+    act(() => {
+      useOpenQuestions.setState({ staged: QUESTIONS.slice(0, 1).map((question) => question.id) });
+    });
+    expect(cardsShown()).toEqual(['oq-2']);
+    const answered = document.querySelector<HTMLElement>('[data-needs-you-question="oq-1"]');
+    expect(answered?.textContent).toContain('Answered, sends with the rest');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Change answer: Which queue does oq-1 use?' }),
+    );
+    expect(cardsShown()).toEqual(['oq-1']);
+  });
+});
+
 describe('NeedsYouSection', () => {
-  it('is a section head like Next and Projects with a tone dot and no side bar', () => {
+  it('is a section head like Next and Branches, with no mark and no side bar', () => {
     show();
 
     const section = screen.getByRole('region', { name: 'Needs you' });
@@ -213,6 +268,7 @@ describe('NeedsYouSection', () => {
     expect(cards).toHaveLength(KINDS.length + OWNERS.length);
     const block = document.querySelector('[data-needs-you-rows]');
     expect(block).not.toBeNull();
+    expect(block?.querySelector('[data-move].bg-nested, [data-move].bg-subtle')).toBeNull();
     const rows = block?.querySelectorAll('[data-move]') ?? [];
     expect(rows).toHaveLength(cards.length);
     for (const card of cards) {

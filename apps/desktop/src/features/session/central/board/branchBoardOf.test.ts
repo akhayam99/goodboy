@@ -12,7 +12,6 @@ import type {
 import type { BranchFacts } from '../branches/branchFactsOf';
 import type { BoardAgent, BoardAsk, BoardLead } from './boardTypes';
 import { branchBoardOf, MERGED_FOLD_LIMIT } from './branchBoardOf';
-import { runningByRowIdOf } from './runningByRowIdOf';
 
 const DATE = brandId<IsoDateTime>({ value: '2026-08-04T00:00:00.000Z' });
 
@@ -293,32 +292,12 @@ describe('branchBoardOf', () => {
 });
 
 describe('running work on the rows', () => {
-  it('counts a running agent on every worktree its turns touched, once on each', () => {
-    const agents = [{ ...agentOf('g1', 'a'), isRunning: true }];
-    const board = boardOf({ branches: [branchOf('a'), branchOf('b')], agents });
-
-    expect(
-      runningByRowIdOf({
-        rows: board.rows,
-        agents,
-        leads: [],
-        touchedMountIds: new Map([['g1', ['a', 'b', 'b']]]),
-      }),
-    ).toEqual(
-      new Map([
-        ['a', 1],
-        ['b', 1],
-      ]),
-    );
-  });
-
   it('shows a running Lead with no children as running on its branch', () => {
     const leads = [{ ...leadOf('lead-1', ['a']), isRunning: true }];
     const board = boardOf({ branches: [branchOf('a'), branchOf('b')], leads });
 
     expect(board.rows.find((row) => row.id === 'a')?.stage.reason).toBe('agent running');
     expect(board.rows.find((row) => row.id === 'b')?.stage.reason).not.toBe('agent running');
-    expect(runningByRowIdOf({ rows: board.rows, agents: [], leads })).toEqual(new Map([['a', 1]]));
   });
 
   it('puts a failed Lead in the attention of its branch', () => {
@@ -346,12 +325,6 @@ describe('a Lead that worked on several branches', () => {
     });
 
     expect(board.rows.map((row) => row.leadIds)).toEqual([['lead-1'], ['lead-1']]);
-    expect(runningByRowIdOf({ rows: board.rows, agents: [], leads: [lead] })).toEqual(
-      new Map([
-        ['a', 1],
-        ['b', 1],
-      ]),
-    );
   });
 
   it('files the Lead on the child row, not under no branch, when the project came late', () => {

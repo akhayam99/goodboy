@@ -205,7 +205,7 @@ export const SessionCostChip = ({ sessionId, placement = 'line' }: Props) => {
               data-level={presentation.level}
               data-tone={isUnspent ? 'faint' : presentation.tone}
               data-session-spend=""
-              className={cn('h-5 min-w-0 justify-start font-normal tabular-nums', textClass)}
+              className={cn('min-w-0 justify-start font-normal tabular-nums', textClass)}
             >
               {glyph}
               <span key={tick} className={cn('min-w-0 truncate', tick > 0 && 'cost-tick')}>

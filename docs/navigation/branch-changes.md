@@ -4,7 +4,7 @@
 
 Changes is the branch against its base as one two-column page under the Branch
 header (`ChangesPage` in `features/diff/components`, mounted by `BranchFiles`, the
-one entry for the pull request page and the Projects block's pull request row, `BoardTile`).
+one entry for the pull request page and the Overview's branch row, `BranchRow`).
 The header and the diff stay on the 960 column (`PAGE_MEASURE.branchChanges` is
 `column`), and the file list is its own full-height column on the left, the only
 rail in the session frame. A merged or closed pull request hides Viewed,

@@ -1,19 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { brandId, type AgentId, type MountId, type ProjectId } from '@goodboy/types';
+import { brandId, type MountId, type ProjectId } from '@goodboy/types';
 import type { HistoryRun } from '../../../../../store/slices/history/types';
+import type { MountRowView } from '../../../../../store/slices/project-mounts/mountRowModel';
 import { useAppStore } from '../../../../../store';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
+import { usePointerHold } from '../../../../../shared/hooks/usePointerHold';
 import type { BranchFacts } from '../../../../../features/session/central/branches/branchFactsOf';
 import { branchEntriesOf } from '../../../../../features/session/central/branches/branchStoryOf';
 import { branchBoardOf } from '../../../../../features/session/central/board/branchBoardOf';
-import type { BoardRow } from '../../../../../features/session/central/board/boardTypes';
-import type { ActionCardModel } from '../../../../../features/session/central/next/actionCardsOf';
-import type { CardVerb } from '../../../../../features/session/central/next/useActionCardActions';
-import {
-  BoardContext,
-  type BoardContextValue,
-} from '../../../../../features/session/components/ProjectBlocks/BoardContext';
-import { BoardTile } from '../../../../../features/session/components/ProjectBlocks/BoardTile';
+import { BranchList } from '../../../../../features/session/components/BranchList';
+import type { BranchBoardView } from '../../../../../features/session/components/BranchList/useBranchBoard';
 import { SESSION } from '../activityRunSeed';
 import { mockSceneIpc } from '../mockSceneIpc';
 
@@ -21,61 +17,100 @@ type Props = {
   readonly theme: 'dark' | 'light';
 };
 
+type RequestSeed = Partial<NonNullable<BranchFacts['request']>>;
+
 type CaseSeed = Readonly<{
   id: string;
   branch: string;
-  facts: Partial<Pick<BranchFacts, 'behind' | 'request' | 'status'>> & {
-    readonly isMergeable?: boolean;
-    readonly checks?: 'success' | 'failure' | 'pending' | null;
-  };
-  runningCount: number;
-  attention: 'needs-approval' | null;
-  card: { readonly kind: ActionCardModel['kind']; readonly verb: string } | null;
+  project: string;
+  request: RequestSeed | null;
+  facts?: Partial<Pick<BranchFacts, 'behind' | 'isReadFailed' | 'isUnread' | 'isFinished'>>;
+  status?: BranchFacts['status'];
 }>;
 
-const WIDTH = 760;
-const PROJECT_ID = brandId<ProjectId>({ value: 'mock-rows-project-ledger-core' });
+const WIDTH = 920;
+
+const REBASING: BranchFacts['status'] = {
+  ahead: 2,
+  changedFiles: 0,
+  isRebasing: true,
+  push: { kind: 'not-pushed', commits: 2 },
+};
+
+const NOT_PUSHED: BranchFacts['status'] = { ...REBASING, isRebasing: false };
 
 const CASES: ReadonlyArray<CaseSeed> = [
   {
     id: 'conflicts',
     branch: 'nw/ledger-rounding',
-    facts: { checks: 'success', isMergeable: false, behind: 3 },
-    runningCount: 0,
-    attention: null,
-    card: { kind: 'rebase-project', verb: 'Rebase' },
+    project: 'ledger-core',
+    request: { checks: 'success', isMergeable: false },
+    facts: { behind: 3 },
   },
   {
-    id: 'permission',
-    branch: 'nw/ledger-export',
-    facts: { checks: 'pending' },
-    runningCount: 1,
-    attention: 'needs-approval',
-    card: null,
+    id: 'failing',
+    branch: 'nw/payout-export',
+    project: 'payments-api',
+    request: { checks: 'failure' },
   },
   {
     id: 'stopped',
     branch: 'nw/ledger-credits',
-    facts: { request: null },
-    runningCount: 0,
-    attention: null,
-    card: null,
+    project: 'ledger-core',
+    request: null,
+    status: REBASING,
   },
   {
     id: 'running',
     branch: 'nw/ledger-retry',
-    facts: { checks: 'pending' },
-    runningCount: 1,
-    attention: null,
-    card: { kind: 'push-branch', verb: 'Push' },
+    project: 'ledger-core',
+    request: { checks: 'pending' },
   },
   {
     id: 'ready',
-    branch: 'nw/ledger-invoices',
-    facts: { checks: 'success' },
-    runningCount: 0,
-    attention: null,
-    card: null,
+    branch: 'nw/retry-budget',
+    project: 'notify-relay',
+    request: { noun: '!', number: 44, checks: 'success' },
+  },
+  {
+    id: 'changes',
+    branch: 'nw/webhook-replay',
+    project: 'notify-relay',
+    request: { noun: '!', number: 41, reviewDecision: 'changes_requested' },
+  },
+  {
+    id: 'local',
+    branch: 'nw/event-id-backfill',
+    project: 'payments-api',
+    request: null,
+    status: NOT_PUSHED,
+  },
+  {
+    id: 'unread',
+    branch: 'nw/settlement-digest',
+    project: 'payments-api',
+    request: null,
+    facts: { isUnread: true },
+  },
+  {
+    id: 'failed',
+    branch: 'nw/tenant-limits',
+    project: 'payments-api',
+    request: null,
+    facts: { isReadFailed: true },
+  },
+  {
+    id: 'closed',
+    branch: 'nw/statement-backfill',
+    project: 'ledger-core',
+    request: { checks: 'success' },
+  },
+  {
+    id: 'merged',
+    branch: 'nw/rounding-drift',
+    project: 'ledger-core',
+    request: { number: 198, state: 'merged' },
+    facts: { isFinished: true },
   },
 ];
 
@@ -83,103 +118,49 @@ type FactsParams = {
   readonly seed: CaseSeed;
 };
 
-const factsOf = ({ seed }: FactsParams): BranchFacts => {
-  const hasRequest = seed.facts.request !== null;
-  return {
-    mountId: brandId<MountId>({ value: `mock-rows-mount-${seed.id}` }),
-    mountPath: `/wt/${seed.id}`,
-    projectId: PROJECT_ID,
-    projectName: 'ledger-core',
-    branch: seed.branch,
-    baseBranch: 'main',
-    request: hasRequest
-      ? {
+type IdParams = {
+  readonly id: string;
+};
+
+const mountIdOf = ({ id }: IdParams): MountId =>
+  brandId<MountId>({ value: `mock-rows-mount-${id}` });
+
+const factsOf = ({ seed }: FactsParams): BranchFacts => ({
+  mountId: mountIdOf({ id: seed.id }),
+  mountPath: `/wt/${seed.id}`,
+  projectId: brandId<ProjectId>({ value: `mock-rows-project-${seed.project}` }),
+  projectName: seed.project,
+  branch: seed.branch,
+  baseBranch: 'main',
+  request:
+    seed.request === null
+      ? null
+      : {
           noun: '#',
           number: 412,
           url: 'https://example.test/pull/412',
           isDraft: false,
           state: 'open',
           checksWord: null,
-          checks: seed.facts.checks ?? null,
+          checks: null,
           reviewDecision: null,
-          isMergeable: seed.facts.isMergeable ?? true,
+          isMergeable: true,
           isChecksAbsent: false,
           isReviewOptional: false,
-        }
-      : null,
-    behind: seed.facts.behind ?? null,
-    isStale: false,
-    checkedAgo: null,
-    liveCount: 0,
-    liveTitle: null,
-    isFinished: false,
-    status: hasRequest
-      ? null
-      : {
-          ahead: 2,
-          changedFiles: 0,
-          isRebasing: true,
-          push: { kind: 'not-pushed', commits: 2 },
+          ...seed.request,
         },
-    series: null,
-  };
-};
-
-type VerbParams = {
-  readonly label: string;
-};
-
-const verbOf = ({ label }: VerbParams): CardVerb => ({
-  label,
-  ariaLabel: undefined,
-  isDisabled: false,
-  isBusy: false,
-  confirmRole: null,
-  confirm: null,
-  picker: null,
-  run: () => undefined,
+  behind: null,
+  isStale: false,
+  checkedAgo: null,
+  liveCount: 0,
+  liveTitle: null,
+  isFinished: false,
+  status: seed.status ?? null,
+  series: null,
+  ...seed.facts,
 });
 
-type IdParams = {
-  readonly id: string;
-};
-
-type CardParams = {
-  readonly seed: CaseSeed;
-};
-
-const cardOf = ({ seed }: CardParams): ActionCardModel | null =>
-  seed.card === null
-    ? null
-    : {
-        id: `mock-rows-card-${seed.id}`,
-        band: 1,
-        priority: 0,
-        kind: seed.card.kind,
-        title: seed.card.verb,
-        detail: null,
-        mountId: `mock-rows-mount-${seed.id}`,
-        source: {
-          kind: 'auto',
-          target: {
-            agentId: brandId<AgentId>({ value: `mock-rows-agent-${seed.id}` }),
-            rootAgentId: brandId<AgentId>({ value: `mock-rows-agent-${seed.id}` }),
-            role: 'Implementer',
-            noun: 'Implementer',
-            kind: 'blocked',
-            reason: null,
-            reasonCode: null,
-            mountId: `mock-rows-mount-${seed.id}`,
-            plan: null,
-            canRetry: false,
-          },
-        },
-        folded: [],
-        reason: null,
-        evidence: [],
-      };
-
-const STOPPED_MOUNT = brandId<MountId>({ value: 'mock-rows-mount-stopped' });
+const STOPPED_MOUNT = mountIdOf({ id: 'stopped' });
 
 const stoppedRunOf = (): HistoryRun => ({
   sessionId: SESSION.id,
@@ -203,15 +184,41 @@ const stoppedRunOf = (): HistoryRun => ({
   updatedAt: 0,
 });
 
+const closedRowOf = (): MountRowView => ({
+  mountId: mountIdOf({ id: 'closed' }),
+  projectId: brandId<ProjectId>({ value: 'mock-rows-project-ledger-core' }),
+  projectName: 'ledger-core',
+  projectKind: 'repo',
+  mountName: 'ledger-core',
+  branch: 'nw/statement-backfill',
+  isAttached: false,
+  isOnDisk: true,
+  worktreePath: null,
+  repoRoot: '/repo/ledger-core',
+  baseBranch: 'main',
+  revision: 1,
+  lastWorktreePath: '/wt/closed',
+  isMainCheckout: false,
+  parallelIndex: 0,
+  request: null,
+  series: null,
+  isFinished: false,
+  observation: null,
+  observedBranchHolder: null,
+});
+
+const NO_IDS: ReadonlySet<MountId> = new Set();
+
 export const BranchRowsScene = ({ theme }: Props) => {
   const [isReady, setIsReady] = useState(false);
+  const hold = usePointerHold();
   useEffect(() => {
     applyDocumentTheme({ theme });
     mockSceneIpc(() => null);
     useAppStore.setState({ historyRuns: { [STOPPED_MOUNT]: stoppedRunOf() } });
     setIsReady(true);
   }, [theme]);
-  const value = useMemo((): BoardContextValue => {
+  const view = useMemo((): BranchBoardView => {
     const facts = CASES.map((seed) => factsOf({ seed }));
     const board = branchBoardOf({
       session: SESSION,
@@ -220,72 +227,27 @@ export const BranchRowsScene = ({ theme }: Props) => {
       agents: [],
       leads: [],
     });
-    const entries = branchEntriesOf({ facts, detailByMountId: new Map() });
-    const all = [...entries.live, ...entries.finished];
-    const rows = board.rows.map((row): BoardRow => {
-      const seed = CASES.find((candidate) => row.mountId === `mock-rows-mount-${candidate.id}`);
-      return seed?.attention === 'needs-approval'
-        ? {
-            ...row,
-            group: 'needs-you',
-            stage: { ...row.stage, attention: 'needs-approval' },
-          }
-        : row;
-    });
-    const seedOf = ({ id }: IdParams) =>
-      CASES.find((candidate) => id === `mock-rows-mount-${candidate.id}`);
+    const { live, finished } = branchEntriesOf({ facts, detailByMountId: new Map() });
     return {
-      session: SESSION,
-      now: Date.now(),
-      rowById: new Map(rows.map((row) => [row.id, row])),
-      entryByRowId: new Map(
-        rows.flatMap((row) => {
-          const entry = all.find((candidate) => candidate.fact.mountId === row.mountId);
-          return entry === undefined ? [] : [[row.id, entry] as const];
-        }),
-      ),
-      runningByRowId: new Map(
-        rows.map((row) => [row.id, seedOf({ id: row.mountId ?? '' })?.runningCount ?? 0]),
-      ),
-      settledAtByMountId: new Map(),
-      newRowIds: new Set(),
-      diffStatByPath: new Map(),
-      cardsByRowId: new Map(
-        rows.flatMap((row) => {
-          const seed = seedOf({ id: row.mountId ?? '' });
-          const card = seed === undefined ? null : cardOf({ seed });
-          return card === null ? [] : [[row.id, [card]] as const];
-        }),
-      ),
-      mergeCard: null,
-      actionsFor: ({ card }) => ({
-        main: verbOf({ label: card.title }),
-        second: null,
-        failure: null,
-        isBusy: false,
-        agentKind: null,
-        menu: null,
-        foldedTarget: null,
-      }),
-      removal: { targets: [], isBusy: false, sizeLabel: null, run: async () => undefined },
-      shownAskIds: new Set(),
-      permissionMount: null,
+      board,
+      entryByRowId: new Map([...live, ...finished].map((entry) => [entry.fact.mountId, entry])),
+      newRowIds: new Set([mountIdOf({ id: 'ready' })]),
     };
   }, []);
   if (!isReady) {
     return null;
   }
   return (
-    <BoardContext.Provider value={value}>
-      <div
-        data-shot
-        style={{ width: WIDTH }}
-        className="flex flex-col gap-1 rounded-lg bg-subtle p-2"
-      >
-        {[...value.rowById.keys()].map((rowId) => (
-          <BoardTile key={rowId} rowId={rowId} />
-        ))}
-      </div>
-    </BoardContext.Provider>
+    <div data-shot style={{ width: WIDTH }} className="bg-background p-inset">
+      <BranchList
+        session={SESSION}
+        view={view}
+        mountRows={[closedRowOf()]}
+        failedMountIds={new Set([mountIdOf({ id: 'failed' })])}
+        retryingMountIds={NO_IDS}
+        onRetryRead={() => undefined}
+        hold={hold}
+      />
+    </div>
   );
 };

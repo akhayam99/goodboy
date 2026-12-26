@@ -9,7 +9,6 @@ import {
   type Session,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { EMPTY_DRAWER_GRID } from '../../../../store/slices/drawer/state';
 import type { AskHandle } from '../../../../features/session/ask/askHandles';
 import { buildAskPack } from '../../../../features/session/ask/buildAskPack';
 import { collectAskPackInput } from '../../../../features/session/ask/collectAskPackInput';
@@ -17,7 +16,6 @@ import { mockAskAnswer } from '../backends/ask/mockAskAnswer';
 import { SESSION } from './activityRunSeed';
 
 export const ASK_SCENE_STATES = [
-  'closed',
   'rightnow',
   'streaming',
   'answer',
@@ -148,14 +146,6 @@ type SeedParams = {
 export const seedSessionAsk = ({ state, session = SESSION }: SeedParams): void => {
   useAppStore.setState({ navigate: useAppStore.getInitialState().navigate });
   const store = useAppStore.getState();
-  if (state === 'closed') {
-    useAppStore.setState({
-      askThreadId: { [session.id]: null },
-      drawer: null,
-      drawerGrid: EMPTY_DRAWER_GRID,
-    });
-    return;
-  }
   store.openAsk({ sessionId: session.id });
   if (state === 'rightnow') {
     useAppStore.setState({

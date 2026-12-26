@@ -23,6 +23,7 @@ type Props = {
   readonly variant: 'full' | 'compact';
   readonly isDocked?: boolean;
   readonly isFramed?: boolean;
+  readonly note?: string | null;
   readonly pager?: QuestionPagerModel | null;
   readonly autoFocus?: boolean;
   readonly onAnswered?: (question: OpenQuestion) => void;
@@ -38,6 +39,7 @@ export const LiveQuestionCard = ({
   variant,
   isDocked = false,
   isFramed = true,
+  note = null,
   pager = null,
   autoFocus = false,
   onAnswered,
@@ -133,6 +135,7 @@ export const LiveQuestionCard = ({
         variant={variant}
         isDocked={isDocked}
         isFramed={isFramed}
+        note={note}
         state={state}
         askerName={asker?.name ?? null}
         askerKind={asker === null ? null : classifyAgent({ agent: asker, override: kindOverride })}

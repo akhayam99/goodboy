@@ -5,7 +5,6 @@ export const NOW_LIMIT = 3;
 
 export type NowRow = Readonly<{
   agentId: string;
-  depth: 0 | 1;
   who: string;
   place: string | null;
   phrase: string;
@@ -13,9 +12,9 @@ export type NowRow = Readonly<{
 }>;
 
 export type NowWait = Readonly<{
-  id: string;
+  agentId: string;
+  who: string;
   text: string;
-  isHot: boolean;
   since: number | null;
 }>;
 
@@ -27,8 +26,6 @@ export type NowWriterWait = Readonly<{
 }>;
 
 export type NowModel = Readonly<{
-  shown: ReadonlyArray<NowRow>;
-  moreCount: number;
   rows: ReadonlyArray<NowRow>;
   waits: ReadonlyArray<NowWait>;
 }>;
@@ -81,12 +78,10 @@ const nowFamilyOf = ({ group }: GroupParams): Family => {
 type RowParams = {
   readonly member: Member;
   readonly work: Work;
-  readonly depth: 0 | 1;
 };
 
-const nowRowOf = ({ member, work, depth }: RowParams): NowRow => ({
+const nowRowOf = ({ member, work }: RowParams): NowRow => ({
   agentId: member.agentId,
-  depth,
   who: member.who,
   place: work.place.kind === 'project' ? work.place.name : null,
   phrase: work.phrase,
@@ -103,9 +98,9 @@ const writerWaitOf = ({ wait, nounById }: WaitParams): NowWait => {
   const holder = wait.blockedBy === null ? undefined : nounById.get(wait.blockedBy);
   const held = holder === undefined ? '' : `, held by the ${holder}`;
   return {
-    id: `writer:${wait.agentId}`,
-    text: `${who} waits on ${wait.path}${held}`,
-    isHot: true,
+    agentId: wait.agentId,
+    who,
+    text: `waits on ${wait.path}${held}`,
     since: wait.since,
   };
 };
@@ -119,19 +114,14 @@ export const nowRowsOf = ({ groups, work, writerWaits, nounById }: Params): NowM
   );
   const placed = new Set<string>(waiting);
   const rows: Array<NowRow> = [];
-  const waits: Array<NowWait> = [];
   for (const group of groups) {
     const family = nowFamilyOf({ group });
     const rootWork = family.root === null ? undefined : workByAgent.get(family.root.agentId);
     if (family.root !== null && rootWork !== undefined) {
-      rows.push(nowRowOf({ member: family.root, work: rootWork, depth: 0 }));
+      rows.push(nowRowOf({ member: family.root, work: rootWork }));
       placed.add(family.root.agentId);
     }
-    const depth = family.root === null ? 0 : 1;
-    const busy = family.children.filter(
-      (child) => workByAgent.has(child.agentId) && !placed.has(child.agentId),
-    );
-    for (const child of busy) {
+    for (const child of family.children) {
       const childWork = workByAgent.get(child.agentId);
       if (childWork === undefined) {
         continue;
@@ -139,17 +129,8 @@ export const nowRowsOf = ({ groups, work, writerWaits, nounById }: Params): NowM
       if (placed.has(child.agentId)) {
         continue;
       }
-      rows.push(nowRowOf({ member: child, work: childWork, depth }));
+      rows.push(nowRowOf({ member: child, work: childWork }));
       placed.add(child.agentId);
-    }
-    const first = busy[0];
-    if (family.root !== null && rootWork === undefined && first !== undefined) {
-      waits.push({
-        id: `lead:${family.id}`,
-        text: `${family.root.who} waits on the ${first.who}`,
-        isHot: false,
-        since: null,
-      });
     }
   }
   for (const entry of work) {
@@ -160,15 +141,8 @@ export const nowRowsOf = ({ groups, work, writerWaits, nounById }: Params): NowM
       nowRowOf({
         member: { agentId: entry.agentId, who: nounById.get(entry.agentId) ?? 'An agent' },
         work: entry,
-        depth: 0,
       }),
     );
   }
-  const shown = rows.slice(0, NOW_LIMIT);
-  return {
-    shown,
-    moreCount: rows.length - shown.length,
-    rows,
-    waits: [...writerWaits.map((wait) => writerWaitOf({ wait, nounById })), ...waits],
-  };
+  return { rows, waits: writerWaits.map((wait) => writerWaitOf({ wait, nounById })) };
 };
