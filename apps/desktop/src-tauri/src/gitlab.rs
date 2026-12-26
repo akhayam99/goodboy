@@ -348,8 +348,16 @@ pub async fn gitlab_validate_connection(
     token: Option<String>,
     cache: State<'_, GitlabTokenCache>,
 ) -> Result<GitlabUser, GitlabError> {
-    let token =
-        integration_credentials::secret_to_verify(PROVIDER, &credential_id, token, cache.0)?;
+    let token = integration_credentials::secret_to_verify_at(
+        PROVIDER,
+        &credential_id,
+        token,
+        &BoundValue {
+            key: "host",
+            supplied: &host,
+        },
+        cache.0,
+    )?;
     get_json(&host, &token, "/user").await
 }
 
@@ -480,8 +488,16 @@ pub async fn gitlab_token_proof(
     project_path: Option<String>,
     cache: State<'_, GitlabTokenCache>,
 ) -> Result<GitlabTokenProof, GitlabError> {
-    let token =
-        integration_credentials::secret_to_verify(PROVIDER, &credential_id, token, cache.0)?;
+    let token = integration_credentials::secret_to_verify_at(
+        PROVIDER,
+        &credential_id,
+        token,
+        &BoundValue {
+            key: "host",
+            supplied: &host,
+        },
+        cache.0,
+    )?;
     token_proof(&host, &token, project_path.as_deref()).await
 }
 

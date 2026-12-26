@@ -358,7 +358,7 @@ describe('GitlabConnect', () => {
     paste(TOKEN);
     const address = screen.getByLabelText('Address of your server');
     fireEvent.change(address, { target: { value: 'not a host' } });
-    fireEvent.blur(address);
+    fireEvent.keyDown(address, { key: 'Enter' });
     vi.useFakeTimers();
     fireEvent.change(address, { target: { value: 'gitlab.exam' } });
     await act(() => vi.advanceTimersByTimeAsync(5000));

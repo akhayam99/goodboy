@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { normalizeHostUrl } from '../../../integrations/shared/normalizeHostUrl';
+import { tokenShapeOf } from '../../tokenShapeOf';
 
 type Params = {
   readonly initial: string;
@@ -18,7 +19,10 @@ export type HostField = {
   readonly fill: (params: ParseParams) => void;
 };
 
-const finishedHostOf = ({ text }: ParseParams): string | null => {
+const addressOf = ({ text }: ParseParams): string | null => {
+  if (tokenShapeOf({ secret: text.trim() }) !== null) {
+    return null;
+  }
   const host = normalizeHostUrl({ input: text, fallback: '' });
   return host === '' ? null : host;
 };
@@ -26,7 +30,7 @@ const finishedHostOf = ({ text }: ParseParams): string | null => {
 export const useHostField = ({ initial }: Params): HostField => {
   const [text, setText] = useState(initial);
   const [settled, setSettled] = useState(initial);
-  const host = finishedHostOf({ text });
+  const host = addressOf({ text });
   return {
     text,
     host,

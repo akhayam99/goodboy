@@ -154,6 +154,7 @@ export const proofStepOf = <P extends ConnectProof>({
     case 'paste':
     case 'checking':
     case 'foreign':
+    case 'notAKey':
     case 'refused':
     case 'notFound':
     case 'insecure':

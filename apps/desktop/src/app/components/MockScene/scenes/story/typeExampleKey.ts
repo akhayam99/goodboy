@@ -46,7 +46,10 @@ export const typeExampleKey = ({ root }: Params): boolean => {
       return;
     }
     view.clearInterval(timer);
-    typing.delete(input);
+    view.setTimeout(() => {
+      typing.delete(input);
+      input.dispatchEvent(new view.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }, TYPE_STEP_MS);
   }, TYPE_STEP_MS);
   return true;
 };

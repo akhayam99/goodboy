@@ -46,7 +46,8 @@ export const getStepOf = <P extends ConnectProof>({
     };
   }
   if (phase.kind !== 'open') {
-    const canOpenAgain = canOpen && (phase.kind === 'paste' || phase.kind === 'foreign');
+    const canOpenAgain =
+      canOpen && (phase.kind === 'paste' || phase.kind === 'foreign' || phase.kind === 'notAKey');
     return {
       id: 'get',
       status: 'done',

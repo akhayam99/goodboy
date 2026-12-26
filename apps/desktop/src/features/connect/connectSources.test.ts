@@ -13,7 +13,12 @@ describe('CONNECT_SOURCES', () => {
     expect(source.read.rights.every((right) => right.id !== '' && right.why !== '')).toBe(true);
   });
 
-  it('names the official page of every token shape', () => {
-    expect(TOKEN_SHAPES.filter((shape) => !shape.sourceUrl.startsWith('https://'))).toEqual([]);
+  it('names the official page of every token shape a tool here gives out', () => {
+    const own = ['github', 'gitlab', 'linear', 'sentry', 'slack'];
+    expect(
+      TOKEN_SHAPES.filter(
+        (shape) => own.includes(shape.owner) && shape.sourceUrl?.startsWith('https://') !== true,
+      ),
+    ).toEqual([]);
   });
 });
