@@ -7,12 +7,22 @@
   gap: 8px;
 }
 
+.storyCta {
+  display: grid;
+  justify-items: center;
+  padding-top: 32px;
+}
+
 @media (min-width: 760px) {
   .storyHead {
-    padding-block: 112px 56px;
+    padding-block: 96px 56px;
   }
 
   .chapters {
     gap: 12px;
+  }
+
+  .storyCta {
+    padding-top: 48px;
   }
 }

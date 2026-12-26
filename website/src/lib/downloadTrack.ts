@@ -1,9 +1,10 @@
+import type { DownloadLocation } from './DownloadLocation';
 import { trackAttributes } from './trackAttributes';
 
 type Params = {
   readonly os: 'macos' | 'linux';
   readonly packageName: 'dmg' | 'appimage' | 'deb' | 'rpm';
-  readonly location: 'nav' | 'hero' | 'models' | 'install';
+  readonly location: DownloadLocation;
   readonly version: string;
 };
 

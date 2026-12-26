@@ -21,7 +21,15 @@ export const AdePage = ({ crumbs }: Props) => (
     crumbs={crumbs}
     title={ADE_GUIDE.title}
     lead={ADE_GUIDE.definition}
-    links={<GuideByline updated={ADE_GUIDE.updated} />}
+    links={
+      <>
+        <p className="cpProduct">
+          <a href="/">Goodboy, an ADE for your coding agents</a>, is free and runs on macOS and
+          Linux.
+        </p>
+        <GuideByline updated={ADE_GUIDE.updated} />
+      </>
+    }
     toc={ADE_TOC}
   >
     <AdeNames />

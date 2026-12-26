@@ -4,7 +4,7 @@ export const Problem = () => (
   <section className="problem" id="why" aria-labelledby="why-title">
     <div className="shell problemShell">
       <h2 id="why-title" className="sectionTitle" data-reveal="">
-        Stop <span className="problemWord">re-explaining</span> yourself
+        Stop <span className="problemWord">re-explaining</span> yourself to every agent
       </h2>
       <div className="problemPair">
         <p className="problemBefore" data-reveal="">

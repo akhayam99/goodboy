@@ -182,7 +182,7 @@ is too long.
   off screen and `prefers-reduced-motion` stops them. Story is `id="tour"`, which `SITE.howItWorks` points at: four `Chapter`s, from the
   issue to the merge, each at a later hour of the day, and `Roles`, the ten agents with what each may change (`TEAM_ROLES.ts`). Agents of one task share its branch, so no line may say that each agent
   has its own worktree. Levels shows what each of the five levels asks you (`RUN_LEVELS.ts`); both follow
-  `docs/features/start.md` and the root README. Models keeps the second download button, Day shows four more parts of the app
+  `docs/features/start.md` and the root README. The home page repeats its call to action at the end of a block, never between two steps of the task: `SectionCta` after the review chapter, after Models and after Local, a download on a computer and `StarButton` on touch. A button holds two or three words, and a note of one short line under it says the rest. `StarProof` sits under the hero buttons: the star count of the repository, from `src/data/repoStars.json`, rounded down to ten. Run `node scripts/sync-stars.mjs` in `website/` before a site release to refresh it, and never type a number by hand. Day shows four more parts of the app
   (a swipe row on a phone) and Local says what stays on the computer. A section links to a `/features#<cluster>` anchor and, when a guide goes deeper, to that guide.
   The header is three glass capsules: the logo, the links with a lens that follows the pointer, and GitHub with Download on a computer (on the home page only once the hero buttons are out of sight). Below 860 px and on touch it is the logo and a round button with three lines. On `/features` the group bar takes the place of the links: it pushes them up while you scroll (`usePushedNav`) and docks between the logo and the buttons, and on a phone the logo, the groups and the menu become one bar. The chapters stack on a phone too: `useStackedCards` measures each card, so one taller than the screen scrolls to its end before the next covers it, and the phone pictures of the four chapters keep about the same height.
   AdeIntro says in a few lines when you need an ADE instead of an editor and links the ADE guide, which owns the full answer.
@@ -427,8 +427,8 @@ All in `website/src/components/`, each with its own CSS file.
 - `StarButton`, every GitHub star link to `SITE.repo`, with a star and no
   count. The `ghost` variant says Star on GitHub and sits next to the download in
   the hero and at the end of a guide. On touch devices the filled `touch` variant
-  says Save on GitHub, in the hero, the install block, the features page and the
-  nav sheet. On the home page a `CtaNote` below it says to download Goodboy on your computer.
+  says Save on GitHub, in the hero, the three `SectionCta`, the install block, the features page and the
+  nav sheet. On the home page a `CtaNote` below it says to download it later on your computer.
 - `BrandIcons`, the provider marks, in their brand colours with the names in
   tier 3. Each hex is sourced and recorded in `brandIcons.source.json`.
 
