@@ -14,6 +14,7 @@ import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { PageSheet } from '../../PageSheet';
 import { useSceneClicks } from '../../audit/useSceneClicks';
+import { dateInDays } from './dateInDays';
 import { useScenePaste } from './useScenePaste';
 
 type Props = {
@@ -32,7 +33,6 @@ const NOOP = () => undefined;
 const CLICK_MS = 120;
 const NO_CLICKS: ReadonlyArray<string> = [];
 const CREDENTIAL_ID = brandId<IntegrationCredentialId>({ value: 'scene-gitlab' });
-const DAY_MS = 86_400_000;
 
 const bindingOf = (): IntegrationBinding => {
   const at = brandId<IsoDateTime>({ value: new Date().toISOString() });
@@ -50,7 +50,7 @@ const bindingOf = (): IntegrationBinding => {
       username: 'platform-lead',
       host: 'https://gitlab.com',
       scopes: ['api'],
-      endsAt: new Date(Date.now() - DAY_MS).toISOString().slice(0, 10),
+      endsAt: dateInDays({ days: -1 }),
     },
   };
 };

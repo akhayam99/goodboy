@@ -12,6 +12,7 @@ import { mockSceneIpc } from '../../mockSceneIpc';
 import { bindingRowsOf } from './bindingRowsOf';
 import { TOOL_FRAME_ANSWERS } from './toolFrameAnswers';
 import { SETTINGS_WORKSPACE_ID } from '../../audit/settingsSeed';
+import { dateInDays } from './dateInDays';
 
 type Look = 'works' | 'repair' | 'first' | 'closed';
 
@@ -23,8 +24,6 @@ type CredentialParams = {
   readonly tool: WorkspaceIntegrationProvider;
 };
 
-const DAY_MS = 86_400_000;
-const DATE_LENGTH = 10;
 const AT = brandId<IsoDateTime>({ value: '2026-12-20T08:00:00.000Z' });
 
 const credentialOf = ({ tool }: CredentialParams): IntegrationCredentialId =>
@@ -39,8 +38,7 @@ const placeOf = ({ tool }: CredentialParams) => ({
   updatedAt: AT,
 });
 
-const endsSoon = (): string =>
-  new Date(Date.now() + 6 * DAY_MS).toISOString().slice(0, DATE_LENGTH);
+const endsSoon = (): string => dateInDays({ days: 6 });
 
 const bindings = (): ReadonlyArray<IntegrationBinding> => [
   {
