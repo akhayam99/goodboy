@@ -93,13 +93,11 @@ const markOfEvent = ({ kind }: EventParams): TrailMark => {
 };
 
 const RESULT_MARK = {
-  files: neutralMarkOf({ icon: CONCEPT_ICONS.diff }),
   plan: neutralMarkOf({ icon: CONCEPT_ICONS.plan }),
   report: neutralMarkOf({ icon: CONCEPT_ICONS.report }),
   wireframe: neutralMarkOf({ icon: CONCEPT_ICONS.wireframe }),
   learning: neutralMarkOf({ icon: CONCEPT_ICONS.learning }),
   history: neutralMarkOf({ icon: CONCEPT_ICONS.commits }),
-  refused: { icon: CONCEPT_ICONS.permissionDenied, tone: WORK_STATE_TONE.failed },
 } as const satisfies Readonly<Record<SpineResult, TrailMark>>;
 
 export const trailMarkOfResult = ({ result }: ResultParams): TrailMark => RESULT_MARK[result];

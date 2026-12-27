@@ -12,7 +12,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useWorkEvents } from '../../hooks/useWorkEvents';
 import { ActivityFocusChip } from '../activity/ActivityFocusChip';
-import { ActivitySpine } from '../activity/ActivitySpine';
+import { ActivityList } from '../activity/ActivityList';
 import { useActivitySpine } from '../activity/hooks/useActivitySpine';
 import { useAgentFocus } from '../activity/hooks/useAgentFocus';
 import { ActivityProjectFilter } from './ActivityProjectFilter';
@@ -78,8 +78,15 @@ export const LogPane = ({ session }: Props) => {
     if (focus === null) {
       return null;
     }
-    const run = items.find((item) => item.kind === 'run' && item.agentIds.includes(focus.agentId));
-    return run?.kind === 'run' ? run.title : null;
+    for (const item of items) {
+      if (item.kind === 'request') {
+        return item.work.request ?? item.entry.agent.name;
+      }
+      if (item.kind === 'run') {
+        return item.title;
+      }
+    }
+    return null;
   }, [focus, items]);
   const isFiltered = knownMountIds.size > 0 || focus !== null;
   const isSearching = query.trim() !== '';
@@ -121,8 +128,8 @@ export const LogPane = ({ session }: Props) => {
     }
     return (
       <>
-        <ActivitySpine
-          sessionId={sessionId}
+        <ActivityList
+          session={session}
           items={page.items}
           forcedOpenIds={forcedOpenIds}
           onFocusAgent={focusAgent}
@@ -136,7 +143,7 @@ export const LogPane = ({ session }: Props) => {
             aria-busy={isShowingMore}
             onClick={() => startShowingMore(() => setLimit(pageInfo.shownCount + LOG_PAGE_ROWS))}
           >
-            {`${isShowingMore ? 'Showing' : 'Show'} ${countNoun({ count: pageInfo.nextCount, one: 'older run' })}`}
+            {`${isShowingMore ? 'Showing' : 'Show'} ${countNoun({ count: pageInfo.nextCount, one: 'older entry', many: 'older entries' })}`}
           </Button>
         ) : null}
       </>
@@ -144,7 +151,7 @@ export const LogPane = ({ session }: Props) => {
   };
 
   const controls = (
-    <>
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
       {hasUnread ? (
         <Button
           variant="quiet"
@@ -180,13 +187,12 @@ export const LogPane = ({ session }: Props) => {
         onChange={setQuery}
         className="w-56"
       />
-    </>
+    </div>
   );
 
   return (
-    <PaneShell page="activity" title={NAMES.activitySection}>
+    <PaneShell page="activity" title={NAMES.activitySection} actions={controls}>
       <div className="flex min-w-0 flex-col gap-default">
-        <div className="flex min-w-0 flex-wrap items-center gap-tight">{controls}</div>
         <QuestionsPane session={session} />
         <section aria-label="Log entries" className="@container/activity flex flex-col gap-tight">
           {focus !== null && focusRunTitle !== null ? (

@@ -2,6 +2,7 @@ import type { AgentStoppedBy, PullRequestStateKind } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
 import { numberWordOf } from '../../../shared/utils/numberWordOf';
 import { sentenceCase } from '../../../shared/utils/sentenceCase';
+import { isLeftNotOk } from './isLeftNotOk';
 import { rowConditionOf, type RowCondition } from './rowConditionOf';
 import { stoppedTextOf } from './stoppedTextOf';
 import type { WorkEntry, WorkRequest } from './workTypes';
@@ -68,9 +69,13 @@ const numberWordAtStartOf = ({ count }: CountParams): string =>
 
 const rowTargetsOf = ({ entries, condition }: RowsParams): ReadonlyArray<WorkTarget> =>
   entries.flatMap((entry) =>
-    entry.rows.flatMap(({ row, isRepaired, isBeingRedone }) =>
-      rowConditionOf({ row }) === condition && !isRepaired && !isBeingRedone
-        ? [{ entryIndex: entry.index, rowKey: row.key }]
+    entry.rows.flatMap((agent) =>
+      (
+        condition === 'notOk'
+          ? isLeftNotOk({ agent })
+          : rowConditionOf({ row: agent.row }) === condition
+      )
+        ? [{ entryIndex: entry.index, rowKey: agent.row.key }]
         : [],
     ),
   );

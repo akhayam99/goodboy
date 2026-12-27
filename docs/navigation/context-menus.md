@@ -362,7 +362,7 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   fails on a row that opens no menu.
 - The second part of the same test scans every mock scene: each element that
   carries `data-row`, `data-session-row`, `data-select-id`, `data-list-grid-row`,
-  `data-spine-head`, `data-week-block` or `data-week-all-day` must ask the menu
+  `data-run-head`, `data-week-block` or `data-week-all-day` must ask the menu
   provider to open on a right click. It holds no baseline and starts at zero, so a
   new row type fails the build until it has a menu. A row marks itself with
   `data-row`. Scenes that draw a design primitive with no object, the setup wizard

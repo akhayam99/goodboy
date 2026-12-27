@@ -144,21 +144,21 @@ archived runs left out.
 ## Questions
 
 Questions are not a page. Open ones are rows of Needs you on the Overview, and the
-**Questions** section at the top of the Activity page (`QuestionsPane`, drawn by
-`ActivityPage` above the spine, `data-activity-questions`) holds the grouped view:
-one `ListGrid` (`parts/QuestionsGrid`) with **Needs you** then **Answered**, each
-counted from two (`questionGroupsOf` in `questionsLensModel`). The section draws
-nothing while the questions load and nothing when the session has no question; a
-load failure shows `ContextLoadFailure` with Retry. A question an agent
-is answering stays under Needs you and says so in gray. A stored address of the
-old Questions page lands on the Overview (`withoutRemovedPages`).
+top of the Activity page (`QuestionsPane`, drawn by `ActivityPage` above the list,
+`data-activity-questions`) keeps them all: one `ListGrid` with **Needs you**
+(`parts/QuestionsGrid`), then a quiet line such as **2 questions answered**
+(`questionGroupsOf` in `questionsLensModel`). It draws nothing while the questions
+load and nothing when the session has no question; a load failure shows
+`ContextLoadFailure` with Retry. A question an agent is answering stays under Needs
+you and says so in gray. A stored address of the old Questions page lands on the
+Overview (`withoutRemovedPages`).
 
 - A row reads the question, then a gray line naming the run: the answer (`You:` or
   `Agent:`) when there is one, the asker's role and agent name (`questionRunLine`;
   the name left out when it repeats the role), and the age. A blocking ask is one
   warning dot in the leading cell.
-- Answered folds behind its count once nothing waits, and stays open while
-  something does or while the open question is one of its rows.
+- The answered ones stay closed until you press their line. The search of the page
+  finds a request by a question or by its answer.
 - The first Needs you row takes focus when the section opens, once, only when
   nothing else has focus (the pane title `PaneSwap` focuses counts as free).
 

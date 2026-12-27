@@ -1,4 +1,5 @@
 import type { PullRequestState } from '@goodboy/types';
+import { sessionPlace } from '../../../../../../store/slices/navigation/place';
 import type { SessionGithubState } from '../../../../../../store/types';
 import { AUTO_SESSION, type AutoSceneData } from '../../u24/autoSceneSeed';
 import { RunPageScene } from '../run-page/RunPageScene';
@@ -13,6 +14,7 @@ import {
 type Props = {
   readonly variant: RunAgentsVariant;
   readonly theme?: 'dark' | 'light';
+  readonly at?: 'agents' | 'activity' | 'overview';
 };
 
 type RunParams = {
@@ -61,6 +63,10 @@ const propsOf = ({ run }: RunParams) => ({
   patch: {
     ...runAgentsPatchOf({ run }),
     sessionGithub: { [AUTO_SESSION.id]: githubOf({ run }) },
+    sessionNextStepOutcomes: { [AUTO_SESSION.id]: [] },
+    sessionLiveWork: { [AUTO_SESSION.id]: [] },
+    workEvents: { [AUTO_SESSION.id]: [] },
+    loadWorkEvents: async () => undefined,
   },
 });
 
@@ -73,11 +79,16 @@ const PROPS = {
 
 const AGENTS_VIEW = { openKey: null };
 
-export const RunAgentsScene = ({ variant, theme = 'dark' }: Props) => (
+const PLACE = {
+  activity: sessionPlace({ sessionId: AUTO_SESSION.id, lens: 'activity' }),
+  overview: sessionPlace({ sessionId: AUTO_SESSION.id }),
+} as const;
+
+export const RunAgentsScene = ({ variant, theme = 'dark', at = 'agents' }: Props) => (
   <RunPageScene
     state={RUN_AGENTS_DATA[variant].isLive ? 'working' : 'done'}
     theme={theme}
-    runView={AGENTS_VIEW}
+    {...(at === 'agents' ? { runView: AGENTS_VIEW } : { place: PLACE[at] })}
     {...PROPS[variant]}
   />
 );

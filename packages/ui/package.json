@@ -27,10 +27,6 @@
       "types": "./src/layoutMotion.ts",
       "default": "./src/layoutMotion.ts"
     },
-    "./run-spine": {
-      "types": "./src/runSpine.ts",
-      "default": "./src/runSpine.ts"
-    },
     "./icons": {
       "types": "./src/icons/index.ts",
       "default": "./src/icons/index.ts"

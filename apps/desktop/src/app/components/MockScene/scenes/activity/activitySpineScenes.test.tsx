@@ -46,11 +46,11 @@ const renderScene = () =>
     </ToastProvider>,
   );
 
-const leadRunOf = async (): Promise<HTMLElement> => {
+const requestOf = async (): Promise<HTMLElement> => {
   const title = await screen.findByText(LEAD_TITLE);
-  const run = title.closest<HTMLElement>('[data-spine-run]');
+  const run = title.closest<HTMLElement>('[data-work-entry]');
   if (run === null) {
-    throw new Error('The lead run head is not drawn.');
+    throw new Error('The request is not drawn.');
   }
   return run;
 };
@@ -59,34 +59,29 @@ describe('the Activity spine scenes', () => {
   it('draws without an error strip when the work events cannot be read', async () => {
     renderScene();
 
-    await leadRunOf();
+    await requestOf();
 
     expect(screen.queryByText("Couldn't load scripts and commands")).toBeNull();
   });
 
-  it('names the lead run by its request and keeps the role in the meta', async () => {
+  it('opens the request that waits on you, with the agents that worked on it', async () => {
     renderScene();
 
-    const run = await leadRunOf();
-
-    expect(run.textContent).toContain(LEAD_TITLE);
-    expect(run.textContent).toContain('Lead, 9 agents');
-    expect(screen.queryByText('Lead', { selector: '[data-spine-head] *' })).toBeNull();
-  });
-
-  it('opens the run that waits on agents with its lane of signed events', async () => {
-    renderScene();
-
-    const run = await leadRunOf();
-    const head = run.querySelector<HTMLElement>('[data-spine-head]');
-    const lane = Array.from(document.querySelectorAll('[data-spine-event]')).filter((event) =>
-      run.contains(event),
-    );
+    const request = await requestOf();
+    const head = request.querySelector<HTMLElement>('[data-run-head]');
 
     expect(head?.getAttribute('aria-expanded')).toBe('true');
-    expect(lane.length).toBeGreaterThan(3);
-    expect(run.textContent).toContain('said ok');
-    expect(run.textContent).toContain('Lead changed 3 decisions');
-    expect(run.textContent).toContain('asked you: How many retries count as stuck?');
+    expect(head?.getAttribute('aria-label')).toMatch(/^Request, 9 agents, needs you\. /);
+    expect(request.querySelectorAll('[data-run-agent]').length).toBeGreaterThan(3);
+    expect(request.textContent).toContain('How many retries count as stuck?');
+  });
+
+  it('keeps the decisions of its agents inside the request, and never says ok', async () => {
+    renderScene();
+
+    const request = await requestOf();
+
+    expect(request.textContent).toContain('changed 3 decisions');
+    expect(document.body.textContent).not.toContain('said ok');
   });
 });

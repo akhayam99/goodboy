@@ -1,8 +1,8 @@
 import { ICON_SIZE, Ring, type RingProps } from '@goodboy/ui';
-import type { SpineState } from '@goodboy/ui/run-spine';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { agentKindPalette, classifyAgent } from '../../agent-kind';
+import type { SpineState } from '../../timeline/sessionSpineTypes';
 
 type Props = {
   readonly sessionId: SessionId;

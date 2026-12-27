@@ -115,7 +115,7 @@ type RowParams = {
 const rowText =
   ({ pattern }: RowParams) =>
   (_content: string, element: Element | null) =>
-    element?.matches('[data-spine-run], [data-spine-fact]') === true &&
+    element?.matches('[data-work-entry], [data-activity-fact]') === true &&
     pattern.test(element.textContent ?? '');
 
 const findRow = ({ pattern }: RowParams) => screen.findByText(rowText({ pattern }));
@@ -132,7 +132,7 @@ const renderActivity = () =>
   );
 
 const runRowCount = (): number =>
-  document.querySelectorAll('[data-spine-run], [data-spine-fact]').length;
+  document.querySelectorAll('[data-work-entry], [data-activity-fact]').length;
 
 describe('the Activity page', () => {
   it('keeps the timeline rows of the log and adds the script runs read from work_events', async () => {

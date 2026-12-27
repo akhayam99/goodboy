@@ -1,38 +1,41 @@
-import type { ReactNode } from 'react';
-import { cn, ICON_SIZE, SelectableRow, TruncatedText, tintClasses } from '@goodboy/ui';
+import { cn, SelectableRow, TruncatedText, tintClasses } from '@goodboy/ui';
 import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import { RelativeTime } from '../../../../../shared/components/RelativeTime';
 import { ActivityRunMenu } from '../../../central/activity/ActivityRunMenu';
-import { AgentRing } from '../AgentRing';
 import { AgentWho } from '../AgentWho';
 import { trailStateToneOf } from './trailStateToneOf';
-import type { TrailFactRow, TrailRunRow } from './trailRowsOf';
+import { workStateWordOf } from '../../../work/workStateWordOf';
+import { TrailMarkView } from './TrailMarkView';
+import { TrailResults } from './TrailResults';
+import type { TrailItemRow } from './trailRowsOf';
 
 type Props = {
   readonly sessionId: SessionId;
-  readonly row: TrailRunRow | TrailFactRow;
+  readonly row: TrailItemRow;
   readonly isFirst: boolean;
   readonly isLast: boolean;
   readonly label: string | undefined;
   readonly onOpen: (() => void) | undefined;
 };
 
+type WordParams = {
+  readonly row: TrailItemRow;
+};
+
 const LINE = 'w-px flex-1';
+
+const wordOfRow = ({ row }: WordParams) => {
+  if (row.kind === 'run') {
+    return { text: row.stateWord, tone: trailStateToneOf({ state: row.state }) };
+  }
+  return row.kind === 'request' && row.work.state !== 'done'
+    ? workStateWordOf({ state: row.work.state })
+    : null;
+};
 
 export const TrailRowView = ({ sessionId, row, isFirst, isLast, label, onOpen }: Props) => {
   const agentId = row.agentId === null ? null : brandId<AgentId>({ value: row.agentId });
-  const mark: ReactNode =
-    row.kind === 'run' && agentId !== null ? (
-      <AgentRing sessionId={sessionId} agentId={agentId} state={row.state} />
-    ) : row.kind === 'fact' ? (
-      <row.mark.icon
-        size={ICON_SIZE.notice}
-        aria-hidden
-        className={
-          row.mark.tone === 'neutral' ? 'text-muted-foreground' : tintClasses(row.mark.tone).icon
-        }
-      />
-    ) : null;
+  const word = wordOfRow({ row });
   return (
     <ActivityRunMenu sessionId={sessionId} agentId={row.agentId} runId={row.id}>
       {(menu) => (
@@ -46,29 +49,33 @@ export const TrailRowView = ({ sessionId, row, isFirst, isLast, label, onOpen }:
         >
           <span aria-hidden className="flex w-6 shrink-0 flex-col items-center gap-1 self-stretch">
             <span className={cn(LINE, !isFirst && 'bg-border')} />
-            {mark}
+            <TrailMarkView sessionId={sessionId} row={row} />
             <span className={cn(LINE, !isLast && 'bg-border')} />
           </span>
           <span className="flex min-w-0 flex-1 items-baseline gap-tight">
             <TruncatedText className="min-w-0 text-ui text-foreground">{row.text}</TruncatedText>
-            {row.kind === 'run' ? (
+            {word === null ? null : (
               <span
                 data-trail-word=""
-                className={cn(
-                  'shrink-0 text-meta',
-                  tintClasses(trailStateToneOf({ state: row.state })).text,
-                )}
+                className={cn('shrink-0 text-meta', tintClasses(word.tone).text)}
               >
-                {row.stateWord}
+                {word.text}
               </span>
-            ) : null}
+            )}
             {row.outcome === null ? null : (
               <TruncatedText className="min-w-0 flex-1 text-meta text-muted-foreground">
                 {row.outcome}
               </TruncatedText>
             )}
           </span>
-          {agentId === null ? null : (
+          {row.kind === 'request' ? (
+            <span
+              data-trail-results=""
+              className="hidden w-32 shrink-0 items-center gap-1 text-meta text-muted-foreground @lg/trail:flex"
+            >
+              <TrailResults results={row.work.results} />
+            </span>
+          ) : agentId === null ? null : (
             <span className="hidden w-32 shrink-0 @lg/trail:flex">
               <AgentWho
                 sessionId={sessionId}

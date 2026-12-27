@@ -1,94 +1,46 @@
 import { useMemo } from 'react';
-import type { SessionMountView } from '@goodboy/types';
-import { SectionLabel } from '@goodboy/ui';
-import type { AgentId, MountId, Session, SessionId } from '@goodboy/types';
+import type { AgentId, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { useGroupBy } from '../../../../../store/slices/session-grouping/hooks/useGroupBy';
-import { useMountRows } from '../../../../../shared/hooks/useMountRows';
 import type { AgentKind } from '../../../agent-kind';
-import { useCanOpenBranchWork } from '../../../hooks/useCanOpenBranchWork';
 import { useQuestionsLens } from '../../../hooks/useQuestionsLens';
-import { openBranchWorkTab } from '../../../openBranchWorkTab';
 import { openQuestion } from '../../../openQuestion';
 import { ContextLoadFailure } from '../../ContextDrawer/ContextLoadFailure';
 import { NAMES } from '../../../../../shared/utils/names';
 import { QuestionsGrid } from './QuestionsGrid';
-import {
-  questionBranchCountOf,
-  questionBranchGroupsOf,
-  questionGroupsOf,
-  questionRowsOf,
-} from './questionsLensModel';
+import { questionGroupsOf } from './questionsLensModel';
 
-type QuestionsPaneProps = {
+type Props = {
   readonly session: Session;
 };
-
-type OpenBranchParams = {
-  readonly mountId: MountId;
-};
-
-const NO_MOUNTS: ReadonlyArray<SessionMountView> = [];
 
 const NO_KIND_OVERRIDES: Readonly<Record<AgentId, AgentKind>> = {};
 
 const TITLE = NAMES.questions;
 
-export const QuestionsPane = ({ session }: QuestionsPaneProps) => {
-  const sessionId = session.id as SessionId;
+export const QuestionsPane = ({ session }: Props) => {
+  const sessionId: SessionId = session.id;
   const { model, agents, isLoaded, hasLoadError, reload } = useQuestionsLens({
     sessionId,
     load: 'on-mount',
   });
   const kindOverrides = useAppStore((s) => s.agentKindOverride ?? NO_KIND_OVERRIDES);
   const groups = useMemo(() => questionGroupsOf({ model }), [model]);
-  const rows = useMemo(() => questionRowsOf({ model }), [model]);
-  const setGroupBy = useAppStore((s) => s.setGroupBy);
-  const sessionMounts = useAppStore((s) => s.sessionMounts[sessionId] ?? NO_MOUNTS);
-  const projects = useAppStore((s) => s.projects);
-  const mountGroups = useMountRows({ sessionId });
-  const canOpenBranch = useCanOpenBranchWork({ sessionId });
-  const mounts = useMemo(
-    () => mountGroups.flatMap((group) => [...group.rows, ...group.finishedRows]),
-    [mountGroups],
-  );
-  const branchGroups = useMemo(
-    () => questionBranchGroupsOf({ model, agents, sessionMounts, projects, mounts }),
-    [model, agents, sessionMounts, projects, mounts],
-  );
-  const branchCount = useMemo(
-    () => questionBranchCountOf({ groups: branchGroups }),
-    [branchGroups],
-  );
-  const groupBy = useGroupBy({ sessionId, branchCount });
-  const openBranch = ({ mountId }: OpenBranchParams) => {
-    openBranchWorkTab({ sessionId, mountId });
-  };
 
   if (!isLoaded && hasLoadError) {
     return <ContextLoadFailure title={TITLE} onRetry={reload} />;
   }
 
-  if (!isLoaded || rows.length === 0) {
+  if (!isLoaded || groups.waiting.length + groups.answered.length === 0) {
     return null;
   }
 
   return (
-    <section aria-label={TITLE} data-activity-questions="" className="flex min-w-0 flex-col gap-2">
-      <SectionLabel label={TITLE} headingLevel={2} />
+    <section aria-label={TITLE} data-activity-questions="" className="min-w-0">
       <QuestionsGrid
         sessionId={sessionId}
         groups={groups}
-        branchGroups={branchGroups}
-        mounts={mounts}
-        groupBy={groupBy}
-        branchCount={branchCount}
         agents={agents}
         kindOverrides={kindOverrides}
-        selectedId={null}
-        onOpenBranch={openBranch}
-        canOpenBranch={canOpenBranch}
-        onGroupByChange={(next) => setGroupBy({ sessionId, groupBy: next.groupBy })}
         onOpen={({ questionId }) =>
           openQuestion({ state: useAppStore.getState(), sessionId, questionId })
         }

@@ -338,8 +338,6 @@ This part is for contributors and agents who change the feature.
 
 `StartFailure` owns the recovery line shared by `StartForm`.
 
-- Question rows: `QuestionsGridRow` ignores title clicks from nested buttons and links. `QuestionsPane.byBranch.test.tsx` covers Also on without opening the drawer.
-
 - Linked work: `LinkedWork` owns the line and its list, and `useLinkedWork` the tasks and their count (`LinkedWork/index.test.tsx`). `IntegrationPane` returns to Overview after unlink succeeds. `openLens` routes provider shortcuts to Link a task with the provider as the event source, and `buildWorkItems` compares a link with every mount branch.
 
 - Task picker: `TaskPicker` feeds `useInboxRecords` into `TaskPickerPopover` (`SessionKickoff/TaskPickerPopover/`). `taskPickerView` owns the open tasks, the grouping, the search and every count; done tasks and sources without candidates (Slack, Bitbucket) are left out. `useTaskPickerCursor` follows the task key, so a source that answers late keeps the cursor on the same task. `taskPickerSourcePref` keeps the source per workspace. `TaskPickerPopover/index.test.tsx` and the `u44-task-picker-*` scenes cover it.

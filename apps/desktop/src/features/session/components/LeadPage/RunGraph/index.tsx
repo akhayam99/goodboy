@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageColumn, ScrollFade, appScrollIntoView, useEscapeLayer } from '@goodboy/ui';
-import type { Agent, AgentId, OpenQuestion, Session } from '@goodboy/types';
+import type { Agent, AgentId, Session } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { useHeldValue } from '../../../../../shared/hooks/useHeldValue';
@@ -22,6 +22,8 @@ import type { RunPage } from './runPageTypes';
 import { useRunFolds } from './useRunFolds';
 import { useSteadyScroll } from './useSteadyScroll';
 import { usualModelOf } from './usualModelOf';
+import { questionsByAgentOf } from '../../../work/questionsByAgentOf';
+import { settledKeysOf } from './settledKeysOf';
 
 type Props = {
   readonly session: Session;
@@ -85,18 +87,7 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
     [addressedIndex, entries, requestIndex],
   );
   const folds = useRunFolds({ runView, openByDefault, storyKey });
-  const settled = useMemo(
-    () =>
-      new Set(
-        entries.flatMap(({ rows }) =>
-          rows.flatMap(({ row, isRepaired }) => {
-            const condition = rowConditionOf({ row });
-            return condition === 'done' || condition === 'skipped' || isRepaired ? [row.key] : [];
-          }),
-        ),
-      ),
-    [entries],
-  );
+  const settled = useMemo(() => settledKeysOf({ entries }), [entries]);
   const settledKeys = useHeldValue({ value: settled, isHeld: hold.isHeld });
   const parts = useMemo(
     () => workTallyOf({ entries, leadStoppedBy: agent.stoppedBy ?? null }),
@@ -132,6 +123,13 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
     [folds, storyKey],
   );
   useEffect(() => {
+    const key =
+      addressedKey ?? (requestIndex === null ? null : runFoldKeys.entry({ index: requestIndex }));
+    if (key !== null) {
+      setFocusKey(key);
+    }
+  }, [addressedKey, requestIndex]);
+  useEffect(() => {
     if (focusKey === null) {
       return;
     }
@@ -154,17 +152,7 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
   useEscapeLayer(() => folds.setStory({ storyKey: null }), storyKey !== null);
   useRowFocusKeys({ containerRef: contentRef, rowSelector: '[data-run-head]' });
   useSteadyScroll({ viewportRef, contentRef, isLive: entries.at(-1)?.isLive === true });
-  const questionByAgentId = useMemo(
-    () =>
-      new Map<AgentId, OpenQuestion>(
-        questions.flatMap((question) =>
-          question.status === 'open' && question.createdByAgentId !== undefined
-            ? [[question.createdByAgentId, question] as const]
-            : [],
-        ),
-      ),
-    [questions],
-  );
+  const questionByAgentId = useMemo(() => questionsByAgentOf({ questions }), [questions]);
   const firstAskerId =
     entries
       .flatMap(({ rows }) => rows)
@@ -176,6 +164,7 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
       )?.row.agentId ?? null;
   const page = useMemo(
     (): RunPage => ({
+      scope: '',
       session,
       lead: agent,
       view,

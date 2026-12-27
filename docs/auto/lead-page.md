@@ -58,7 +58,7 @@ request to the last, like the chat.
   the agent keeps the same sentence where the card was (`UnansweredRecord`). Overview and
   Board don't show it, and it changes no count.
 - **Not ok** leaves the sentence and the mark of an entry only when the same work was done
-  again and ended ok (`repairerOf`): its declared retry, or a later agent of that role on the
+  again and ended ok (`laterAttemptsOf`): its declared retry, or a later agent of that role on the
   same task. An edit, another agent or the words of the Lead never take the red away. The
   agent keeps its own red mark. While a retry is at work the sentence leaves it out.
 - **State** has one source, `rowConditionOf`. The ring, the word, the sentence and the folds

@@ -86,20 +86,18 @@ describe('the u31 lists scenes', () => {
     },
   );
 
-  it('u31-questions names its groups with level 2 headings and has no answer column', async () => {
+  it('u31-questions names what waits with a level 2 heading and has no answer column', async () => {
     const { container } = mount({ name: 'u31-questions' });
 
     await screen.findByRole('heading', { level: 2, name: /^Needs you/ }, WAIT);
-    screen.getByRole('heading', { level: 2, name: /^Answered/ });
+    expect(screen.queryByRole('heading', { name: /^Answered/ })).toBeNull();
     expect(container.querySelectorAll('[data-list-grid-cell="answer"]')).toHaveLength(0);
   });
 
   it('u31-questions shows an answer as a second line under its title', async () => {
     const { container } = mount({ name: 'u31-questions' });
 
-    await screen.findByRole('heading', { level: 2, name: /^Answered/ }, WAIT);
-    const answered = screen.getByRole('list', { name: 'Answered questions' });
-    fireEvent.click(within(answered).getByRole('button', { name: 'Show' }));
+    fireEvent.click(await screen.findByRole('button', { name: /questions? answered$/ }, WAIT));
     const rows = await screen.findAllByRole('button', { name: /, (You|Agent): / }, WAIT);
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {

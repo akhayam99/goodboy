@@ -186,6 +186,7 @@ export {
   type PendingTurnEventInsert,
   type StoredTurnEvent,
 } from './queries/turn-event';
+export { listLeadSpeechEvents, type LeadSpeechEvent } from './queries/lead-speech';
 export { getDatabaseSizeBytes } from './queries/storage';
 export {
   upsertContextSlot,

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { cn, ListGridRow, StateDot, TruncatedText, type DotState } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useObjectMenuTrigger } from '../../../../../actions/useObjectMenuTrigger';
@@ -8,11 +7,8 @@ import { questionAnswerLine } from './questionAnswerLine';
 type Props = {
   readonly sessionId: SessionId;
   readonly row: QuestionRow;
-  readonly rowKey: string;
-  readonly titleSuffix?: ReactNode;
   readonly runLine: string;
   readonly age: string;
-  readonly isSelected: boolean;
   readonly actionLabel?: string;
   readonly onOpen: () => void;
 };
@@ -31,17 +27,7 @@ const QUESTION_DOT = {
 
 const BLOCKING_DOT: QuestionDot = { state: 'needsYou', label: 'Blocking' };
 
-export const QuestionsGridRow = ({
-  sessionId,
-  row,
-  rowKey,
-  titleSuffix,
-  runLine,
-  age,
-  isSelected,
-  actionLabel,
-  onOpen,
-}: Props) => {
+export const QuestionsGridRow = ({ sessionId, row, runLine, age, actionLabel, onOpen }: Props) => {
   const menu = useObjectMenuTrigger({
     target: {
       kind: 'question',
@@ -49,7 +35,7 @@ export const QuestionsGridRow = ({
       questionId: row.question.id,
       askerId: row.question.createdByAgentId ?? null,
     },
-    anchorKey: `question:${rowKey}`,
+    anchorKey: `question:${row.question.id}`,
   });
   const title = questionRowTitle({ row });
   const isSettled = row.kind !== 'waiting' && row.kind !== 'delegated';
@@ -65,7 +51,7 @@ export const QuestionsGridRow = ({
     detail === '' ? null : (
       <TruncatedText className="min-w-0 text-meta text-muted-foreground">{detail}</TruncatedText>
     );
-  const plainCell =
+  const titleCell =
     detailText === null ? (
       titleText
     ) : (
@@ -74,40 +60,19 @@ export const QuestionsGridRow = ({
         {detailText}
       </span>
     );
-  const suffixedCell =
-    titleSuffix === undefined ? null : (
-      <span
-        data-question-row-title=""
-        className="flex min-w-0 flex-1 cursor-pointer select-none flex-col"
-        onClick={(event) => {
-          if (event.target instanceof Element && event.target.closest('button, a') !== null) {
-            return;
-          }
-          onOpen();
-        }}
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          {titleText}
-          {titleSuffix}
-        </span>
-        {detailText}
-      </span>
-    );
-
   return (
     <ListGridRow
       ariaLabel={detail === '' ? title : `${title}, ${detail}`}
-      isSelected={isSelected}
-      rowKey={rowKey}
+      isSelected={false}
+      rowKey={row.question.id}
       rowHeight={detail === '' ? 32 : 'stack'}
       onSelect={onOpen}
       onContextMenu={menu.onContextMenu}
       onKeyDown={menu.onKeyDown}
-      overlays={suffixedCell === null ? undefined : [{ column: 'title', node: suffixedCell }]}
       cells={{
         byKey: {
           state: <StateDot state={dot.state} label={dot.label} />,
-          title: suffixedCell === null ? plainCell : '',
+          title: titleCell,
           action: actionLabel ?? null,
           age,
         },
