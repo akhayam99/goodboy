@@ -34,6 +34,7 @@ export const StorageSuggestAfterRow = () => {
     <SettingRow
       label="Suggest cleanup after"
       rowKey="suggest-cleanup"
+      isPageWide
       help="Folders idle this long show up as safe to remove."
       isChanged={save.value !== DEFAULT_DAYS}
       onReset={() => void save.save({ value: DEFAULT_DAYS })}
