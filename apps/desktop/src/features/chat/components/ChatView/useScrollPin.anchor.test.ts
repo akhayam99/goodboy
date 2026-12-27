@@ -228,7 +228,7 @@ type TurnBox = {
   turnTop: number;
   turnHeight: number;
   scrollTop: number;
-  readonly clientHeight: number;
+  clientHeight: number;
 };
 
 type TurnKeys = {
@@ -302,6 +302,25 @@ type SendParams = {
 const sendOn = ({ rerender }: SendParams) => {
   ownSends.mark({ agentId: AGENT });
   act(() => rerender({ key: 'c', anchorKey: '2026-03-04T09:02:00.000Z' }));
+};
+
+const openCard = () => {
+  const card = { above: 100, height: 200 };
+  const box = { turnTop: 900, turnHeight: 300, scrollTop: 700, clientHeight: 700 };
+  const hook = openTurn({ box });
+  const content = hook.el.querySelector<HTMLElement>('[data-scroll-content]');
+  if (content === null) {
+    throw new Error('the scroller has no content');
+  }
+  const cardTop = () => box.turnTop + card.above - box.scrollTop;
+  content.getBoundingClientRect = () =>
+    rect({ top: -box.scrollTop, bottom: box.turnTop + box.turnHeight - box.scrollTop });
+  const element = document.createElement('section');
+  element.dataset['decision'] = 'question:1';
+  element.getBoundingClientRect = () => rect({ top: cardTop(), bottom: cardTop() + card.height });
+  content.appendChild(element);
+  sendOn({ rerender: hook.rerender });
+  return { ...hook, box, card, cardTop };
 };
 
 const noticed = (): Promise<void> =>
@@ -484,6 +503,35 @@ describe('useScrollPin send anchor', () => {
 
     expect(cardBottom()).toBe(landed);
     expect(result.current.isBehind).toBe(false);
+  });
+
+  it.each([
+    { name: 'grows', after: { cardHeight: 440, clientHeight: 700 }, top: 40 },
+    { name: 'is seen in a shorter view', after: { cardHeight: 200, clientHeight: 400 }, top: 40 },
+    { name: 'gets a sentence above it', after: { sentence: 40 }, top: 140 },
+  ])('keeps an open card in the view when it $name', ({ after, top }) => {
+    const { box, card, result, cardTop } = openCard();
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    expect(cardTop()).toBe(140);
+
+    card.above += after.sentence ?? 0;
+    card.height = after.cardHeight ?? card.height;
+    box.turnHeight = card.above + card.height;
+    box.clientHeight = after.clientHeight ?? box.clientHeight;
+    act(() => growth());
+
+    expect(cardTop()).toBe(top);
+  });
+
+  it('puts an open card back once the view is as tall as before', () => {
+    const { box, result, cardTop } = openCard();
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    box.clientHeight = 400;
+    act(() => growth());
+    box.clientHeight = 700;
+    act(() => growth());
+
+    expect(cardTop()).toBe(140);
   });
 
   it('gives the room back once the ask is answered', () => {

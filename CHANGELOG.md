@@ -20,6 +20,7 @@ This release keeps a question in a chat still under your pointer, and fixes an a
 - Fixed a question in a chat that moved just after it appeared, so a press could land on another answer. <!-- gb area=sessions pr=2988 -->
 - Fixed an answer from a provider that could close the app. <!-- gb area=providers pr=2988 -->
 - Fixed the chat of a Lead stopping short of its end on a Mac, which could leave a plan to approve below the screen. <!-- gb area=agents pr=2988 -->
+- Fixed a jump to a tool call in a chat that sometimes stayed at the end. <!-- gb area=sessions pr=2988 -->
 
 ## Goodboy v0.68.3
 

@@ -321,6 +321,81 @@ describe('useScrollPin', () => {
     expect(box.scrollTop).toBe(300);
   });
 
+  it('lets a smooth jump up leave the end, one painted frame at a time', () => {
+    const box = { scrollHeight: 2360, scrollTop: 0, clientHeight: 500 };
+    const { result } = open(box);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(box.scrollTop).toBe(1860);
+
+    act(() => result.current.userInput.onRelease());
+    act(() => result.current.onScroll());
+    const tops: number[] = [];
+    for (const top of [1859, 1850, 1835, 1700, 1300, 1160]) {
+      box.scrollTop = top;
+      act(() => result.current.onScroll());
+      act(() => {
+        vi.advanceTimersByTime(16);
+      });
+      tops.push(box.scrollTop);
+    }
+
+    expect(tops).toEqual([1859, 1850, 1835, 1700, 1300, 1160]);
+    expect(result.current.pinned).toBe(false);
+  });
+
+  it('follows the end again once the reader comes back down after a jump', () => {
+    const box = { scrollHeight: 2360, scrollTop: 0, clientHeight: 500 };
+    const { result } = open(box);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    act(() => result.current.userInput.onRelease());
+    box.scrollTop = 1160;
+    act(() => result.current.onScroll());
+
+    box.scrollTop = 1850;
+    act(() => result.current.onScroll());
+
+    expect(result.current.pinned).toBe(true);
+  });
+
+  it('leaves a selection dragged up past the top edge alone while rows arrive', () => {
+    const box: Box = { scrollHeight: 2360, scrollTop: 0, clientHeight: 500, isInside: true };
+    const { result } = open(box);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    act(() => result.current.onPointerDown({ target: document.createElement('p') }));
+    box.scrollHeight = 2400;
+    box.scrollTop = 1700;
+    act(() => result.current.onScroll());
+
+    expect(box.scrollTop).toBe(1700);
+    expect(result.current.pinned).toBe(false);
+  });
+
+  it('reads a move up as the engine again once the pointer is released', () => {
+    const box: Box = { scrollHeight: 2360, scrollTop: 0, clientHeight: 500, isInside: true };
+    const { result } = open(box);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    act(() => result.current.onPointerDown({ target: document.createElement('p') }));
+    act(() => {
+      window.dispatchEvent(new Event('pointerup'));
+    });
+    box.scrollHeight = 2400;
+    box.scrollTop = 1700;
+    act(() => result.current.onScroll());
+
+    expect(box.scrollTop).toBe(1900);
+    expect(result.current.pinned).toBe(true);
+  });
+
   it('keeps a thumb drag when a wheel hold timer was armed just before the grab', () => {
     const box = { scrollHeight: 3000, scrollTop: 0, clientHeight: 500 };
     const { result, rerender } = open(box);
