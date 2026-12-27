@@ -20,6 +20,7 @@ export const beginDictation = ({ target, getState }: Params): void => {
     pending !== null && pending.element === target.element && pending.value === value;
   const start = isCaretPending ? pending.caret : (target.element.selectionStart ?? value.length);
   const end = isCaretPending ? pending.caret : (target.element.selectionEnd ?? start);
+  dictationHoldPort.current?.settle?.({ outcome: 'dropped' });
   dictationHoldPort.current = {
     fieldId: target.fieldId,
     element: target.element,
@@ -27,6 +28,7 @@ export const beginDictation = ({ target, getState }: Params): void => {
     selected: value.slice(start, end),
     after: value.slice(end),
     applied: null,
+    settle: null,
   };
   getState().voiceDictateStart({ fieldId: target.fieldId, name: target.name });
 };

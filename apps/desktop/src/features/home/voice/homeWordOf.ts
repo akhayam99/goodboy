@@ -23,7 +23,6 @@ const WORDS: Readonly<Record<HomeStepId, ReadonlyArray<string>>> = {
     'die nächste',
   ],
   'home.previous': [
-    'indietro',
     'precedente',
     'la precedente',
     'quella di prima',

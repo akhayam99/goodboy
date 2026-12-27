@@ -36,6 +36,7 @@ export type AddCaptureEntryParams = {
   readonly meeting: CaptureMeeting | null;
   readonly repoPath: string | null;
   readonly isUndoable: boolean;
+  readonly isCutShort?: boolean;
 };
 
 export type CaptureEntryParams = {

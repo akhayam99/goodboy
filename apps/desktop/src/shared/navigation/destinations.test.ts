@@ -123,7 +123,14 @@ describe('the destination list', () => {
     const calendar = destinationOf({ id: 'calendar' });
 
     expect(notes.label).toBe('Notes');
-    expect(notes.aliases).toEqual(['Todos', 'Reminders', 'Your list']);
+    expect(notes.aliases).toEqual([
+      'Todos',
+      'Reminders',
+      'Your list',
+      'Promemoria',
+      'Note',
+      'Appunti',
+    ]);
     expect(calendar.aliases).not.toContain('Reminders');
     expect(notes.home).toBe('topBar');
   });

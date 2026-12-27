@@ -5,6 +5,7 @@ import { repeatInSentenceOf } from './repeat/repeatInSentenceOf';
 type Params = {
   readonly entry: ReminderEntry;
   readonly now: number;
+  readonly isCutShort?: boolean;
 };
 
 export type CaptureSavedMessage = Readonly<{
@@ -12,12 +13,24 @@ export type CaptureSavedMessage = Readonly<{
   message: string;
 }>;
 
-export const captureSavedMessageOf = ({ entry, now }: Params): CaptureSavedMessage => {
+const CUT_SHORT = 'Saved without the last words';
+
+export const captureSavedMessageOf = ({
+  entry,
+  now,
+  isCutShort = false,
+}: Params): CaptureSavedMessage => {
   const { dueAt, repeatRule, text } = entry;
+  if (dueAt === null && isCutShort) {
+    return { title: CUT_SHORT, message: text };
+  }
   if (dueAt === null) {
     return { title: 'Saved in Notes', message: text };
   }
   const when = captureWhenOf({ at: dueAt, now, isInSentence: true });
   const repeat = repeatRule === null ? '' : `, then ${repeatInSentenceOf({ value: repeatRule })}`;
-  return { title: `Reminds you ${when}${repeat}`, message: text };
+  const reminds = `Reminds you ${when}${repeat}`;
+  return isCutShort
+    ? { title: CUT_SHORT, message: `${reminds}. ${text}` }
+    : { title: reminds, message: text };
 };

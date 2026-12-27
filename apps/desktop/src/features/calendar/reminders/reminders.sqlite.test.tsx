@@ -289,7 +289,7 @@ describe('reminders that come due', () => {
           .getState()
           .notifications.filter((notification) => notification.kind === 'error')
           .map((notification) => notification.title),
-      ).toContain("Couldn't bring the reminder to Needs you"),
+      ).toContain("Couldn't mark the reminder due"),
     );
     expect(dueTexts()).toEqual([]);
     expect((await stored())[0]?.dueAt).toBeNull();
@@ -311,7 +311,7 @@ describe('reminders that come due', () => {
     await vi.waitFor(() =>
       expect(
         useAppStore.getState().notifications.map((notification) => notification.title),
-      ).toContain("Couldn't bring the reminder to Needs you"),
+      ).toContain("Couldn't mark the reminder due"),
     );
 
     isDiskGone = false;

@@ -165,7 +165,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: ['Meetings'],
     group: 'daily',
-    meaning: 'Your time: meetings, notes and your own list.',
+    meaning: 'Your time: meetings and reminders.',
   },
   {
     id: 'workspacePage',
@@ -195,7 +195,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     icon: CONCEPT_ICONS.notes,
     home: 'topBar',
     scope: 'workspace',
-    aliases: ['Todos', 'Reminders', 'Your list'],
+    aliases: ['Todos', 'Reminders', 'Your list', 'Promemoria', 'Note', 'Appunti'],
     shortcutId: 'capture.open',
   },
   {
