@@ -4,8 +4,8 @@ import { plainTextOf } from '../../auto/chat/plainTextOf';
 import { requestBoundariesOf } from '../../auto/graph/requestBoundariesOf';
 import type { RunGraph, RunGraphRow } from '../../auto/graph/runGraphTypes';
 import { groupedBy } from './groupedBy';
-import { isRepairedOf } from './isRepairedOf';
 import { leadAnswersOf, type LeadAnswer } from './leadAnswersOf';
+import { repairerOf } from './repairerOf';
 import { rowConditionOf, type RowCondition } from './rowConditionOf';
 import { workAgentsOf } from './workAgentsOf';
 import { workResultsOf, type KnownRequest } from './workResultsOf';
@@ -112,12 +112,13 @@ export const requestEntriesOf = ({
   const rowsByIndex = groupedBy({ items: graph.rows, keyOf: ({ item }) => item.requestIndex });
   const ownedUrls = new Set(graph.rows.flatMap((row) => row.story.made.pullRequest?.url ?? []));
   const takenUrls = new Set<string>();
-  const correctedMs = [
-    ...speech.editMs,
-    ...view.artifacts
-      .filter(({ artifact, updatedAt }) => updatedAt > artifact.createdAt)
-      .map(({ updatedAt }) => updatedAt),
-  ];
+  const repairedByKey = new Map(
+    graph.rows.flatMap((row): ReadonlyArray<readonly [string, string]> => {
+      const repairer =
+        rowConditionOf({ row }) === 'notOk' ? repairerOf({ row, rows: graph.rows }) : null;
+      return repairer === null ? [] : [[row.key, repairer.key]];
+    }),
+  );
   const lastIndex = answers.length - 1;
   const planIndex = planIndexOf({ rows: graph.rows, plan, lastIndex });
   const lastMood = lastMoodOf({
@@ -133,16 +134,7 @@ export const requestEntriesOf = ({
     const author = text === null || text === undefined ? null : messageAuthorOf({ text });
     const rows: ReadonlyArray<RunGraphRow> = rowsByIndex.get(index) ?? [];
     const isMoving = rows.some((row) => MOVING.has(rowConditionOf({ row })));
-    const isClosedAsDone = said.answer !== null && !isMoving && (!isLast || lastMood === 'over');
-    const repairedKeys = new Set(
-      rows.flatMap((row) =>
-        rowConditionOf({ row }) === 'notOk' &&
-        isRepairedOf({ row, rows, correctedMs, isClosedAsDone })
-          ? [row.key]
-          : [],
-      ),
-    );
-    const agents = workAgentsOf({ rows, repairedKeys });
+    const agents = workAgentsOf({ rows, repairedByKey });
     const flat = flatOf({ agents });
     const isLive = isMoving || (isLast && (lastMood === 'live' || lastMood === 'asking'));
     const { steps, rest } = workStepsOf({
@@ -162,6 +154,7 @@ export const requestEntriesOf = ({
       state: entryStateOf({ rows: flat, mood: lastMood, isLast, answer: said }),
       isLive,
       isLeadAsking: isLast && lastMood === 'asking',
+      isRunStopped: isLast && lastMood === 'stopped',
       results: workResultsOf({
         rows,
         artifacts: view.artifacts,

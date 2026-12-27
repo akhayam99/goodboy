@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { Agent } from '@goodboy/types';
+import type { AutoDelegation } from '@goodboy/db';
+import type { Agent, AgentStoppedBy } from '@goodboy/types';
 import { withAssistantPart } from '../../../shared/utils/assistantPart/withAssistantPart';
 import type { AutoReadMessage, AutoTreeView } from '../../../store/slices/auto-view/state';
 import { aLeadPlan } from '../../auto/testing/autoViewFixtures';
@@ -23,19 +24,12 @@ const URL_318 = 'https://github.com/harborline/payments-api/pull/318';
 
 type SaidParams = {
   readonly said?: ReadonlyArray<readonly [number, string]>;
-  readonly edits?: ReadonlyArray<number>;
   readonly reads?: ReadonlyArray<number>;
   readonly from?: number;
   readonly missing?: LeadSpeech['missing'];
 };
 
-const speechOf = ({
-  said = [],
-  edits = [],
-  reads = [],
-  from,
-  missing = 'gone',
-}: SaidParams): LeadSpeech => ({
+const speechOf = ({ said = [], reads = [], from, missing = 'gone' }: SaidParams): LeadSpeech => ({
   fromMs: from === undefined ? null : AT + from * MINUTE,
   missing,
   texts: said.map(([minute, text]) => ({
@@ -44,7 +38,6 @@ const speechOf = ({
     text,
   })),
   readMs: reads.map((minute) => AT + minute * MINUTE),
-  editMs: edits.map((minute) => AT + minute * MINUTE),
 });
 
 type EntriesParams = SaidParams & {
@@ -117,6 +110,16 @@ const NOT_OK = {
 };
 
 const CHANGED = resultOf({ paths: ['postCredit.ts'], added: 12, removed: 3 });
+
+const failed = (patch: Partial<Parameters<typeof gDelegation>[0]> = {}) =>
+  gDelegation({
+    key: 'a',
+    role: 'implementer',
+    at: AT + MINUTE,
+    runId: 'run-1',
+    outcome: 'failed',
+    ...patch,
+  });
 
 describe('requestEntriesOf', () => {
   it('puts each agent and each answer under the request it belongs to', () => {
@@ -256,53 +259,87 @@ describe('requestEntriesOf', () => {
     expect(sentenceOf({ entries })).toBe('One agent ended not ok.');
   });
 
-  type RepairCase = Readonly<{
-    name: string;
-    later: Parameters<typeof gDelegation>[0] | null;
-    edits: ReadonlyArray<number>;
-  }>;
-
-  const REPAIRS: ReadonlyArray<RepairCase> = [
-    {
-      name: 'a later try of the same role',
-      later: { key: 'b', role: 'reviewer', at: AT + 5 * MINUTE, runId: 'run-2' },
-      edits: [],
-    },
-    {
-      name: 'an agent that changed files after it',
-      later: {
-        key: 'b',
-        role: 'implementer',
-        at: AT + 5 * MINUTE,
-        runId: 'run-2',
-        result: CHANGED,
-      },
-      edits: [],
-    },
-    { name: 'the Lead itself', later: null, edits: [6] },
-  ];
-
-  it.each(REPAIRS)('is not red once $name put it right', ({ later, edits }) => {
-    const wrong = gDelegation({
+  const wrongReview = () =>
+    gDelegation({
       key: 'a',
       role: 'reviewer',
       at: AT + MINUTE,
       runId: 'run-1',
       result: NOT_OK,
-    });
-    const view = gView({
-      delegations: later === null ? [wrong] : [wrong, gDelegation(later)],
-    });
-    const entries = entriesOf({
-      view,
-      agents: [gAgent({ key: 'a' }), gAgent({ key: 'b' })],
-      said: [[9, 'The credit is right now.']],
-      edits,
+      step: '1',
     });
 
-    expect(entries[0]?.state).toBe('done');
-    expect(entries[0]?.rows[0]?.isRepaired).toBe(true);
-    expect(sentenceOf({ entries })).not.toContain('not ok');
+  type LaterParams = Partial<Parameters<typeof gDelegation>[0]>;
+
+  const laterOf = (patch: LaterParams) =>
+    gDelegation({
+      key: 'b',
+      role: 'reviewer',
+      at: AT + 5 * MINUTE,
+      runId: 'run-2',
+      step: '1',
+      ...patch,
+    });
+
+  const withTaskOf = (delegation: AutoDelegation, task: string): AutoDelegation => ({
+    ...delegation,
+    request: { ...delegation.request, task },
+  });
+
+  const REVIEW = 'Check every credit of November';
+
+  type AgainCase = Readonly<{ name: string; later: AutoDelegation; isPutRight: boolean }>;
+
+  const CASES: ReadonlyArray<AgainCase> = [
+    {
+      name: 'the same task, done again and ok',
+      later: withTaskOf(laterOf({}), REVIEW),
+      isPutRight: true,
+    },
+    {
+      name: 'its declared retry, done and ok',
+      later: laterOf({ replaces: 'delegation-a' }),
+      isPutRight: true,
+    },
+    {
+      name: 'its declared retry, still at work',
+      later: laterOf({ replaces: 'delegation-a', state: 'running' }),
+      isPutRight: false,
+    },
+    {
+      name: 'the same task, not ok again',
+      later: withTaskOf(laterOf({ result: NOT_OK }), REVIEW),
+      isPutRight: false,
+    },
+    { name: 'the same role on another task', later: laterOf({}), isPutRight: false },
+    {
+      name: 'an agent that changed files',
+      later: laterOf({ role: 'implementer', result: CHANGED }),
+      isPutRight: false,
+    },
+  ];
+
+  it.each(CASES)('takes the red away only when the work was redone: $name', (one) => {
+    const view = gView({ delegations: [withTaskOf(wrongReview(), REVIEW), one.later] });
+    const entries = entriesOf({
+      view,
+      agents: [
+        gAgent({ key: 'a' }),
+        gAgent({ key: 'b', status: one.later.state === 'running' ? 'running' : 'completed' }),
+      ],
+      said: [[9, 'The credit is right now.']],
+    });
+
+    expect(entries[0]?.rows.find(({ row }) => row.agentId === 'agent-a')).toMatchObject({
+      isRepaired: one.isPutRight,
+      repairedByKey: one.isPutRight ? 'delegation:delegation-b' : null,
+    });
+    if (one.isPutRight) {
+      expect(entries[0]?.state).toBe('done');
+      expect(sentenceOf({ entries })).not.toContain('not ok');
+      return;
+    }
+    expect(sentenceOf({ entries })).toContain('not ok');
   });
 
   it('stays red while the Lead has not closed the request', () => {
@@ -321,7 +358,6 @@ describe('requestEntriesOf', () => {
     const entries = entriesOf({
       view,
       agents: [gAgent({ key: 'a', status: 'failed' })],
-      edits: [6],
       mood: 'failed',
     });
 
@@ -424,7 +460,14 @@ describe('requestEntriesOf', () => {
     expect(sentenceOf({ entries: entriesOf({ view, mood: 'live', said }) })).toBe(
       'The Lead is at work.',
     );
-    expect(sentenceOf({ entries: entriesOf({ view, mood: 'stopped' }) })).toBe('You stopped it.');
+    const stopped = entriesOf({ view, mood: 'stopped' });
+    const saidBy = (leadStoppedBy: AgentStoppedBy | null) =>
+      workTallyOf({ entries: stopped, leadStoppedBy })
+        .map((part) => part.text)
+        .join('');
+    expect(saidBy('you')).toBe('You stopped it.');
+    expect(saidBy('app')).toBe('Stopped by a restart of the app.');
+    expect(saidBy(null)).toBe('It was stopped.');
   });
 
   it('gives a hundred requests their 118 agents, each once', () => {
@@ -450,5 +493,97 @@ describe('requestEntriesOf', () => {
 
     expect(entries).toHaveLength(100);
     expect(entries.flatMap(({ rows }) => rows)).toHaveLength(118);
+  });
+});
+
+describe('the sentence on top', () => {
+  it('does not say "You stopped it" while the chat is still read and only the Lead stopped an agent', () => {
+    const view = gView({
+      delegations: [gDelegation({ key: 'a', role: 'scout', at: AT + MINUTE, runId: 'run-1' })],
+    });
+    const entries = entriesOf({
+      view,
+      agents: [{ ...gAgent({ key: 'a', status: 'stopped' }), stoppedBy: 'auto' }],
+      missing: 'reading',
+    });
+
+    expect({ gap: entries[0]?.answerGap, says: sentenceOf({ entries }) }).not.toEqual({
+      gap: 'reading',
+      says: 'You stopped it.',
+    });
+  });
+
+  it('does not say "You stopped it" of a run that the app stopped', () => {
+    const entries = entriesOf({ view: gView({}), mood: 'stopped' });
+    expect(entries[0]?.state).toBe('stopped');
+    expect(sentenceOf({ entries })).not.toBe('You stopped it.');
+  });
+
+  it('does not say that every request is answered when one has no answer', () => {
+    const view = { ...gView({}), requests: [ask({ minute: 10, text: 'And notify-relay?' })] };
+    const entries = entriesOf({ view, reads: [0, 11], said: [[1, 'The export is right.']] });
+
+    expect(entries.map(({ answer }) => answer?.line ?? null)).toEqual([
+      'The export is right.',
+      null,
+    ]);
+    expect(sentenceOf({ entries })).not.toContain('requests are answered');
+  });
+
+  it('does not say that every request is answered when an earlier one was cut short', () => {
+    const view = {
+      ...gView({
+        delegations: [gDelegation({ key: 'a', role: 'scout', at: AT + MINUTE, runId: 'run-1' })],
+      }),
+      requests: [ask({ minute: 10, text: 'And notify-relay?' })],
+    };
+    const entries = entriesOf({
+      view,
+      agents: [gAgent({ key: 'a', status: 'stopped' })],
+      reads: [0, 11],
+      said: [[12, 'It is fine there.']],
+    });
+
+    expect({ first: entries[0]?.state, says: sentenceOf({ entries }) }).not.toEqual({
+      first: 'stopped',
+      says: 'Your two requests are answered.',
+    });
+  });
+});
+
+describe('the red of an agent', () => {
+  it('an agent of the same role that worked on something else puts nothing right', () => {
+    const view = gView({
+      delegations: [
+        failed({ step: '1' }),
+        gDelegation({
+          key: 'b',
+          role: 'implementer',
+          at: AT + 5 * MINUTE,
+          runId: 'run-2',
+          step: '2',
+          result: CHANGED,
+        }),
+      ],
+    });
+    const entries = entriesOf({
+      view,
+      agents: [gAgent({ key: 'a', status: 'failed' }), gAgent({ key: 'b' })],
+      mood: 'live',
+    });
+
+    expect(entries[0]?.rows.map(({ isRepaired }) => isRepaired)).toEqual([false, false]);
+    expect(sentenceOf({ entries })).toContain('not ok');
+  });
+
+  it('an answer of the Lead alone leaves the red', () => {
+    const view = gView({ delegations: [failed()] });
+    const entries = entriesOf({
+      view,
+      agents: [gAgent({ key: 'a', status: 'failed' })],
+      said: [[9, 'The export still fails. I only added a note about it.']],
+    });
+
+    expect(entries[0]?.state).toBe('notOk');
   });
 });

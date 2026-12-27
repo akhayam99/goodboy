@@ -28,16 +28,18 @@ const lineOf = ({ stoppedBy }: LineParams): string | null | undefined => {
     delegation: null,
     question: null,
     stoppedBy,
-    isRepaired: false,
-  })?.text;
+    repairedByKey: null,
+  })
+    ?.parts.map((part) => part.text)
+    .join('');
 };
 
 describe('agentLineOf', () => {
   it.each([
     ['you', 'You stopped it.'],
-    ['app', 'Stopped by a restart of the app'],
-    ['blocked', 'Stopped because it was blocked'],
-    ['auto', 'Stopped by the Lead'],
+    ['app', 'by a restart of the app.'],
+    ['blocked', 'because it was blocked.'],
+    ['auto', 'by the Lead.'],
   ] as const)('says who stopped an agent: %s', (stoppedBy, text) => {
     expect(lineOf({ stoppedBy })).toBe(text);
   });

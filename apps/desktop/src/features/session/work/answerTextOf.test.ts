@@ -13,21 +13,21 @@ describe('answerTextOf', () => {
   it('takes the plain sentences the answer starts with', () => {
     expect(
       lineOf({
-        text: 'The retry sent a new id. Now each credit keeps it. See src/credits/postCredit.ts.',
+        text: 'The retry sent a new id. Now each credit keeps it. Pushed 4f67ace72a.',
       }),
     ).toBe('The retry sent a new id. Now each credit keeps it.');
   });
 
   it.each([
     ['a commit id', 'Pushed as 4f67ace72a to the branch. The double credit is gone.'],
-    ['a path', 'I changed src/credits/postCredit.ts first. The double credit is gone.'],
+    ['a path', 'See src/credits/postCredit.ts. The double credit is gone.'],
     ['a branch', 'It is on hl/fix-webhook-idempotency now. The double credit is gone.'],
-    ['a command', 'Run `pnpm test credits` to see it. The double credit is gone.'],
+    ['a command', 'Run `pnpm test credits`. The double credit is gone.'],
     ['a heading', '## Result\n\nThe double credit is gone.'],
     ['a line that only leads on', 'Here is what I did:\n\nThe double credit is gone.'],
     ['a code block', '```ts\nconst id = 1;\n```\nThe double credit is gone.'],
     ['a table', '| a | b |\n|---|---|\nThe double credit is gone.'],
-  ])('starts after %s', (_, text) => {
+  ])('starts after a sentence made of nothing but %s', (_, text) => {
     expect(lineOf({ text })).toBe('The double credit is gone.');
   });
 
@@ -46,6 +46,32 @@ describe('answerTextOf', () => {
     expect(lineOf({ text })).toBe(line);
   });
 
+  it('keeps a sentence that names a file or a commit, with that part as code, cut if long', () => {
+    const text =
+      'The credit is still posted twice in payments-api/src/features/credits/post_credit.ts since 4f67ace72a11. The changelog is right.';
+    const answer = answerTextOf({ text });
+    expect(answer?.line).toBe(
+      'The credit is still posted twice in post_credit.ts since 4f67ace. The changelog is right.',
+    );
+    expect(answer?.parts.filter((part) => part.kind === 'code').map((part) => part.text)).toEqual([
+      'post_credit.ts',
+      '4f67ace',
+    ]);
+  });
+
+  it('cuts a long command and a long address', () => {
+    const code = ({ text }: LineParams) =>
+      answerTextOf({ text })?.parts.find((part) => part.kind === 'code')?.text;
+    expect(
+      code({ text: 'The export still fails with `pnpm --filter payments-api test:export --run`.' }),
+    ).toBe('pnpm --filter payments-api test:...');
+    expect(
+      code({
+        text: 'The report is ready at https://example.test/harborline/reports/november-credits.',
+      }),
+    ).toBe('https://example.test/harborline/...');
+  });
+
   it('keeps names with a dash, and words with a slash between them', () => {
     const text = 'payments-api and/or ledger-core keep the id.';
     expect(lineOf({ text })).toBe(text);
@@ -61,7 +87,7 @@ describe('answerTextOf', () => {
   });
 
   it('keeps the first sentence when none is plain', () => {
-    expect(lineOf({ text: 'Merged as 4f67ace72a.' })).toBe('Merged as 4f67ace72a.');
+    expect(lineOf({ text: 'Merged as 4f67ace72a.' })).toBe('Merged as 4f67ace.');
   });
 
   it('keeps the whole answer as it was written', () => {
@@ -78,7 +104,9 @@ describe('answerTextOf', () => {
 describe('plainSentenceOf', () => {
   it('gives the one plain sentence of what an agent said', () => {
     const text = 'Read 4f67ace72a. The statement of March is missing. The rest matches.';
-    expect(plainSentenceOf({ text })).toBe('The statement of March is missing.');
+    expect(plainSentenceOf({ text })).toEqual([
+      { kind: 'text', text: 'The statement of March is missing.' },
+    ]);
   });
 
   it('gives nothing when nothing is plain', () => {

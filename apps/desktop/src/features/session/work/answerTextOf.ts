@@ -1,8 +1,8 @@
 import { stripControlMarkers } from '@goodboy/core/context';
+import { answerPartsOf } from './answerPartsOf';
 import { answerSentencesOf, type AnswerSentence } from './answerSentencesOf';
-import { isPlainSentence } from './isPlainSentence';
+import { isBareSentence } from './isBareSentence';
 import { plainStartOf } from './plainStartOf';
-import { plainWordsOf } from './plainWordsOf';
 import type { WorkAnswer } from './workTypes';
 
 type Params = {
@@ -20,7 +20,8 @@ const LINE_CHARS = 240;
 const plainRunOf = ({ sentences, first, index }: RunParams): ReadonlyArray<string> => {
   const run = [first.text];
   for (const { text, paragraph } of sentences.slice(index + 1)) {
-    const isNext = paragraph === first.paragraph && isPlainSentence({ text });
+    const isNext =
+      paragraph === first.paragraph && !text.endsWith(':') && !isBareSentence({ text });
     if (!isNext || run.join(' ').length + text.length > LINE_CHARS) {
       break;
     }
@@ -41,8 +42,10 @@ export const answerTextOf = ({ text }: Params): WorkAnswer | null => {
     ...(start?.opening ?? []),
     ...(start === null ? [first.text] : plainRunOf({ sentences, first, index })),
   ];
+  const parts = answerPartsOf({ text: line.join(' ') });
   return {
-    line: plainWordsOf({ text: line.join(' ') }),
+    line: parts.map((part) => part.text).join(''),
+    parts,
     written: stripControlMarkers(text).trim(),
   };
 };

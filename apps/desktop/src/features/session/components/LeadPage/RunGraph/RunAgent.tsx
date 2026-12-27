@@ -7,6 +7,7 @@ import { rowConditionOf } from '../../../work/rowConditionOf';
 import { EMPTY_ARRAY } from '../../../../../store';
 import type { WorkAgent } from '../../../work/workTypes';
 import { AgentStory } from './AgentStory';
+import { AnswerLine } from './AnswerLine';
 import { RunAgentFiles } from './RunAgentFiles';
 import { RunAgentLine } from './RunAgentLine';
 import { RunAgentUnanswered } from './RunAgentUnanswered';
@@ -30,7 +31,7 @@ const ROW_CLASS =
   'relative isolate grid grid-cols-[24px_minmax(0,1fr)] gap-x-tight py-1 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:bg-transparent hover:before:bg-hover';
 
 export const RunAgent = ({ agent, page, helperPlace = null }: Props) => {
-  const { row, isRepaired, helpers } = agent;
+  const { row, repairedByKey, helpers } = agent;
   const { session, graph, storyKey } = page;
   const { agentId } = row;
   const condition = rowConditionOf({ row });
@@ -50,7 +51,7 @@ export const RunAgent = ({ agent, page, helperPlace = null }: Props) => {
     delegation,
     question: agentId === null ? null : (page.questionByAgentId.get(agentId) ?? null),
     stoppedBy: agentId === null ? null : (page.agentById.get(agentId)?.stoppedBy ?? null),
-    isRepaired,
+    repairedByKey,
   });
   return (
     <li data-run-agent={row.key} className="relative flex min-w-0 flex-col">
@@ -100,8 +101,8 @@ export const RunAgent = ({ agent, page, helperPlace = null }: Props) => {
                 <RunAgentLine word={word}>
                   {condition === 'running' && delegation !== null ? (
                     <AgentLivePhrase sessionId={session.id} delegation={delegation} />
-                  ) : (
-                    line.text
+                  ) : line.parts.length === 0 ? null : (
+                    <AnswerLine parts={line.parts} />
                   )}
                 </RunAgentLine>
               )}

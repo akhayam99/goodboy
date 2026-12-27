@@ -27,7 +27,6 @@ import type { RunAgentSpec, RunAskSpec, RunSpec } from './runAgentsData';
 const MINUTE_MS = 60_000;
 const LOADED_AT = Date.now();
 const LIVE_MINUTES = 106;
-const CORRECTED_AFTER_MS = 25 * MINUTE_MS;
 const SONNET = MODEL_CATALOGS.anthropic.find((model) => model.label === 'Sonnet 5.5')?.key ?? '';
 const CODEX = MODEL_CATALOGS.codex[0]?.key ?? 'codex';
 
@@ -179,7 +178,7 @@ const reportOf = ({ run, ask, agent }: AgentParams): ReadonlyArray<AutoArtifactL
   return [
     {
       ...base,
-      updatedAt: createdAt + (agent.isReportCorrected === true ? CORRECTED_AFTER_MS : 0),
+      updatedAt: createdAt,
       artifact: {
         ...base.artifact,
         createdAt,

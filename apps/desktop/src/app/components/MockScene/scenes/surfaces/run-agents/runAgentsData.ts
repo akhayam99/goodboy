@@ -10,7 +10,6 @@ export type RunAgentSpec = Readonly<{
   step?: number;
   files?: readonly [count: number, added: number, removed: number];
   report?: string;
-  isReportCorrected?: boolean;
   tool?: Readonly<{ name: string; input: Readonly<Record<string, string>> }>;
   model?: 'other';
   replaces?: string;
@@ -149,7 +148,6 @@ const FINISHED: RunSpec = {
           said: 'One text in English, one in Italian.',
           minutes: 11,
           report: 'What we tell the 14 merchants',
-          isReportCorrected: true,
         },
         {
           number: '6.1',
@@ -158,6 +156,13 @@ const FINISHED: RunSpec = {
           said: 'One amount was 114.00 and has to be 141.00.',
           minutes: 6,
           state: 'notOk',
+        },
+        {
+          number: '6.2',
+          role: 'reviewer',
+          task: 'Check every amount in the message',
+          said: 'All 14 amounts match the ledger.',
+          minutes: 5,
         },
       ],
     },

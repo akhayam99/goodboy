@@ -3,17 +3,27 @@ import type { WorkAgent } from './workTypes';
 
 type Params = {
   readonly rows: ReadonlyArray<RunGraphRow>;
-  readonly repairedKeys: ReadonlySet<string>;
+  readonly repairedByKey: ReadonlyMap<string, string>;
 };
 
 type RowParams = {
   readonly row: RunGraphRow;
 };
 
+type AgentParams = RowParams & {
+  readonly helpers: ReadonlyArray<WorkAgent>;
+};
+
 const MAX_DEPTH = 32;
 
-export const workAgentsOf = ({ rows, repairedKeys }: Params): ReadonlyArray<WorkAgent> => {
+export const workAgentsOf = ({ rows, repairedByKey }: Params): ReadonlyArray<WorkAgent> => {
   const byKey = new Map(rows.map((row) => [row.key, row]));
+  const agentOf = ({ row, helpers }: AgentParams): WorkAgent => ({
+    row,
+    isRepaired: repairedByKey.has(row.key),
+    repairedByKey: repairedByKey.get(row.key) ?? null,
+    helpers,
+  });
   const topKeyOf = ({ row }: RowParams): string => {
     let top = row;
     for (let hop = 0; hop < MAX_DEPTH; hop += 1) {
@@ -33,12 +43,8 @@ export const workAgentsOf = ({ rows, repairedKeys }: Params): ReadonlyArray<Work
       tops.push(row);
       continue;
     }
-    const helper = { row, isRepaired: repairedKeys.has(row.key), helpers: [] };
+    const helper = agentOf({ row, helpers: [] });
     helpersByTop.set(topKey, [...(helpersByTop.get(topKey) ?? []), helper]);
   }
-  return tops.map((row) => ({
-    row,
-    isRepaired: repairedKeys.has(row.key),
-    helpers: helpersByTop.get(row.key) ?? [],
-  }));
+  return tops.map((row) => agentOf({ row, helpers: helpersByTop.get(row.key) ?? [] }));
 };

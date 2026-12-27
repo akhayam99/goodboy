@@ -1,4 +1,5 @@
 import type { Agent } from '@goodboy/types';
+import { stoppedTextOf } from '../../../work/stoppedTextOf';
 import type { WorkAnswerGap, WorkEntry } from '../../../work/workTypes';
 
 type Params = {
@@ -23,7 +24,7 @@ export const entryFallbackOf = ({ entry, leadPhrase, lead }: Params): string | n
     return rows.length === 0 && state === 'running' ? 'The Lead reads your request.' : leadPhrase;
   }
   if (state === 'stopped') {
-    return lead.stoppedBy === 'you' ? 'You stopped it.' : 'It was stopped.';
+    return stoppedTextOf({ by: lead.stoppedBy });
   }
   return 'The Lead wrote no answer.';
 };

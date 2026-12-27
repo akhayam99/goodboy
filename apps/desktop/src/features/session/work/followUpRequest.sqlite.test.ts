@@ -62,7 +62,7 @@ describe('a follow-up sent while no agent works', () => {
         view,
         agents: view.delegations.map(({ childAgentId }) => agentFixture({ id: childAgentId })),
       }),
-      speech: { texts: [], readMs: [], editMs: [], fromMs: null, missing: 'gone' },
+      speech: { texts: [], readMs: [], fromMs: null, missing: 'gone' },
       known: [],
       mood: 'over',
     });
