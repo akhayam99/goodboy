@@ -12,6 +12,36 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.5
+
+This release shows on Home what you left when nothing waits for you, and gives every page more room above its title.
+
+### Improved
+
+#### Home on a quiet day
+<!-- gb area=app image=home pr=0 -->
+
+When nothing waits for you, **Home** lists the last five sessions you left open. Each one says where it stands, with its pull requests and how long ago it moved. One press opens it.
+
+To start something new, write in the line above the list or hold its microphone and say it. **Today** shows your next meeting and your reminders.
+
+We wanted a quiet day to start from where you stopped.
+
+#### More room above every page
+<!-- gb area=app pr=0 -->
+
+Every main page has more room above its title, and the title stands at the same height from page to page.
+
+#### A press that counts only on a still button
+<!-- gb area=agents pr=0 -->
+
+A press on a question, a plan or a command counts only when the button kept its place. If it moved just before, the card dims for a moment and nothing is sent. Press again and it counts.
+
+### Fixed
+- Fixed the rows of the chat list, which ended before the search field. <!-- gb area=sessions pr=0 -->
+- Fixed a shorter next question in a chat that slid down under your pointer. <!-- gb area=sessions pr=0 -->
+- Fixed a chat that stopped following its end after a jump to something already on screen. <!-- gb area=sessions pr=0 -->
+
 ## Goodboy v0.68.4
 
 This release keeps a question in a chat still under your pointer, and fixes an answer that could close the app.

@@ -31,7 +31,7 @@ Home is the first page of a workspace: what waits for you, what works now, what 
 - If you change workspace, close the window or quit in those seconds, the answer goes out first. The agent it starts counts as at work, so Goodboy asks before it stops it.
 - If the question ends elsewhere in those seconds, your answer is not sent. Goodboy says so and offers **Copy your answer**.
 - If the app or a window dies in those seconds, another window sends the answer, or Goodboy does when it opens again.
-- A press counts only once the request was in view for a moment, so a double click on an answer never presses the next card.
+- A press counts only once the request was in view for a moment, so a double click on an answer never presses the next card. It counts only on a button that kept its place: if it moved just before, the card dims, nothing is sent and you press again.
 - **Allow**, a merge and a plan act at once and have no Undo.
 - By voice, hold the talk key and say an answer of the card, or "the first one". It goes out without a question, with the same five seconds of Undo. If the words fit only in part, Fido asks.
 - "Next" and "previous" go through the requests, and "read it to me" reads the open one aloud. "What happened since yesterday" says the sentence of Home, from any page.
