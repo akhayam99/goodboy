@@ -220,6 +220,8 @@ export const useHomeModel = ({ workspaceId }: Params) => {
     restRef: sentenceRef,
     waiting,
     ready,
+    placed,
+    infos,
     running,
     ahead,
     calendar,

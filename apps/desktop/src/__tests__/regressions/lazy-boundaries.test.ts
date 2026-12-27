@@ -112,7 +112,7 @@ describe('lazy boundaries', () => {
   it('loads the markdown preview of PromptField only through a dynamic import', () => {
     const preview = join(DESKTOP_SRC, 'shared', 'components', 'PromptField', 'PromptPreview');
     const promptField = readFileSync(
-      join(DESKTOP_SRC, 'shared', 'components', 'PromptField', 'index.tsx'),
+      join(DESKTOP_SRC, 'shared', 'components', 'PromptField', 'PromptFieldBody.tsx'),
       'utf8',
     );
     const offenders = edges.filter((edge) => resolved(edge) === preview).map(label);

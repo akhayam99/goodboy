@@ -621,9 +621,7 @@ describe('HomePage', () => {
     mount();
 
     await waitFor(() => expect(sentence()).toBe('Home. Nothing needs you now.'), WAIT);
-    within(screen.getByRole('region', { name: 'Start the next thing' })).getByRole('button', {
-      name: 'Start',
-    });
+    within(screen.getByRole('region', { name: 'Start the next thing' })).getByRole('textbox');
     expect(screen.queryByRole('button', { name: 'Next request' })).toBeNull();
   });
 

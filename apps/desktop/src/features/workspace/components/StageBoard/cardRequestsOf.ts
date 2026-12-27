@@ -15,6 +15,7 @@ export type CardRequest = Readonly<{
 export type CardRequests = Readonly<{
   shown: ReadonlyArray<CardRequest>;
   hiddenCount: number;
+  names: string;
   label: string;
 }>;
 
@@ -59,9 +60,11 @@ export const cardRequestsOf = ({ info, request, host }: Params): CardRequests | 
     `${number} ${pullRequestStateWordOf({ state })?.toLowerCase() ?? ''}`.trim(),
   );
   const noun = PULL_REQUEST_NOUNS[first.host].long;
+  const names = `${noun}${listed.length > 1 ? 's' : ''} ${named.join(', ')}`;
   return {
     shown,
     hiddenCount: listed.length - shown.length,
-    label: `Open ${noun}${listed.length > 1 ? 's' : ''} ${named.join(', ')}`,
+    names,
+    label: `Open ${names}`,
   };
 };

@@ -13,6 +13,7 @@ import {
   type GroupedSessions,
   type SessionProjectRef,
 } from './types';
+import { activityAtOf } from './activityAtOf';
 import { pullRequestGroupOf } from './pullRequestGroup';
 import { NAMES } from '../../../shared/utils/names';
 
@@ -38,16 +39,6 @@ type Params = {
   readonly projectBySession?: Readonly<Record<SessionId, SessionProjectRef | null>>;
   readonly lastTurnBySession?: LastTurnBySession;
   readonly attentionSinceBySession?: AttentionSinceBySession;
-};
-
-type ActivityKeyParams = {
-  readonly session: Session;
-  readonly lastTurnBySession: LastTurnBySession;
-};
-
-const activityKeyOf = ({ session, lastTurnBySession }: ActivityKeyParams): string => {
-  const lastTurn = lastTurnBySession[session.id];
-  return lastTurn !== undefined && lastTurn > session.updatedAt ? lastTurn : session.updatedAt;
 };
 
 const compareText = (a: string, b: string): number =>
@@ -81,8 +72,8 @@ const byActivityDesc =
     firstDifference({
       results: [
         compareIso(
-          activityKeyOf({ session: b, lastTurnBySession }),
-          activityKeyOf({ session: a, lastTurnBySession }),
+          activityAtOf({ session: b, lastTurnBySession }),
+          activityAtOf({ session: a, lastTurnBySession }),
         ),
         compareIso(b.createdAt, a.createdAt),
         byId(a, b),

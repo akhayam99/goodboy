@@ -1,6 +1,4 @@
 import {
-  Suspense,
-  lazy,
   useId,
   useState,
   type ChangeEvent,
@@ -23,6 +21,7 @@ import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCo
 import { ComposerAttachments } from '../ComposerSurface/ComposerAttachments';
 import { ComposerFooter } from '../ComposerSurface/ComposerFooter';
 
+import { PromptFieldBody, type PromptFieldFold } from './PromptFieldBody';
 import { PromptFieldFiles } from './PromptFieldFiles';
 import { PromptFieldInlineRow } from './PromptFieldInlineRow';
 import { PromptFieldNotice } from './PromptFieldNotice';
@@ -32,10 +31,6 @@ import { keyHintsOf, type PromptKeyLabels } from './keyHintsOf';
 import type { PromptFieldKind } from './promptKeyAction';
 import { promptKeyDownOf } from './promptKeyDownOf';
 import { usePromptTabs } from './usePromptTabs';
-
-const PromptPreview = lazy(() =>
-  import('./PromptPreview').then((module) => ({ default: module.PromptPreview })),
-);
 
 export type PromptSubmitMode = 'send' | 'now';
 
@@ -70,6 +65,7 @@ type Props = DictationProps & {
   readonly maxRows?: number;
   readonly variant?: 'card' | 'bare';
   readonly isInline?: boolean;
+  readonly fold?: PromptFieldFold;
   readonly header?: ReactNode;
   readonly suggestion?: ReactNode;
   readonly plus?: ReactNode;
@@ -108,6 +104,7 @@ export const PromptField = ({
   maxRows = 12,
   variant = 'card',
   isInline = false,
+  fold,
   header,
   suggestion,
   plus,
@@ -141,9 +138,13 @@ export const PromptField = ({
   const attachments = files?.attachments ?? [];
   const noun = files?.noun ?? 'files';
   const isCard = variant === 'card';
+  const isFolded = fold?.isFolded === true;
+  const rows = isFolded ? 1 : minRows;
 
   const hints =
-    !isCard || onSubmit === undefined ? [] : keyHintsOf({ kind, labels: keyLabels, canSendNow });
+    !isCard || isFolded || onSubmit === undefined
+      ? []
+      : keyHintsOf({ kind, labels: keyLabels, canSendNow });
   const isKeyRowShown = kind === 'document' || (value === '' && isFocused);
 
   const textarea = (
@@ -175,8 +176,8 @@ export const PromptField = ({
       {...dictation}
       {...(isKickoffField ? { 'data-kickoff-field': true } : {})}
       autoGrow
-      rows={minRows}
-      minRows={minRows}
+      rows={rows}
+      minRows={rows}
       maxRows={maxRows}
       className={cn(
         'resize-none border-0 bg-transparent px-3 py-2 text-body text-foreground shadow-none placeholder:text-faint-foreground focus-visible:border-0 focus-visible:shadow-none focus-visible:ring-0 focus-visible:outline-none',
@@ -186,15 +187,13 @@ export const PromptField = ({
   );
 
   const body = (
-    <div ref={bodyRef} className="min-w-0">
-      {tab === 'write' ? (
-        textarea
-      ) : (
-        <Suspense fallback={<div style={{ minHeight: previewHeight }} />}>
-          <PromptPreview text={previewText} minHeight={previewHeight} />
-        </Suspense>
-      )}
-    </div>
+    <PromptFieldBody
+      bodyRef={bodyRef}
+      preview={tab === 'write' ? null : { text: previewText, minHeight: previewHeight }}
+      fold={fold}
+    >
+      {textarea}
+    </PromptFieldBody>
   );
 
   const tabs = hasPreview ? <PromptFieldTabBar tab={tab} onSwitch={switchTab} /> : null;
@@ -237,7 +236,7 @@ export const PromptField = ({
       {isInline ? <PromptFieldInlineRow actions={actions}>{body}</PromptFieldInlineRow> : body}
       <PromptFieldNotice notice={notice} lastWords={lastWords} />
       {suggestion}
-      {hasFooter && !isInline ? (
+      {hasFooter && !isInline && !isFolded ? (
         <ComposerFooter
           second={footerSecond}
           start={

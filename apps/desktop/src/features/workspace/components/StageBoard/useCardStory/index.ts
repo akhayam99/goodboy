@@ -1,14 +1,13 @@
 import type { ProviderId, Session, SessionStageInfo } from '@goodboy/types';
-import { gitlabSessionOf } from '../../../../../store/slices/mount-request/requestOf';
-import { EMPTY_ARRAY, useAppStore, useSessionRequestHost } from '../../../../../store';
+import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { useFleetPhrase } from '../../../hooks/useFleetPhrase';
 import { cardLineOf, type CardLine } from '../cardLineOf';
 import { cardNowOf } from '../cardNowOf';
-import { cardRequestsOf, type CardRequests } from '../cardRequestsOf';
+import type { CardRequests } from '../cardRequestsOf';
 import { projectLineOf } from '../projectLineOf';
-import { getLinkedRequest } from '../StageBoardCard/getLinkedRequest';
 import { useAttentionAction } from '../StageBoardCard/useAttentionAction';
 import { useDynamicActions } from '../StageBoardCard/useDynamicActions';
+import { useCardRequests } from '../useCardRequests';
 import { useCardWorkers } from '../useCardWorkers';
 import type { BoardNavigation } from '../useBoardNavigation';
 
@@ -28,9 +27,7 @@ export type CardStory = Readonly<{
 
 export const useCardStory = ({ session, info, isArchived, nav }: Params): CardStory => {
   const sessionId = session.id;
-  const pullRequest = useAppStore((state) => state.sessionGithub[sessionId]?.pr ?? null);
-  const mergeRequest = useAppStore((state) => gitlabSessionOf({ state, sessionId })?.mr ?? null);
-  const host = useSessionRequestHost({ sessionId });
+  const requests = useCardRequests({ sessionId, info });
   const mounts = useAppStore((state) => state.sessionProjectMounts?.[sessionId] ?? EMPTY_ARRAY);
   const phrase = useFleetPhrase({ sessionId });
   const { role, providers } = useCardWorkers({ sessionId, isShown: !isArchived });
@@ -38,11 +35,7 @@ export const useCardStory = ({ session, info, isArchived, nav }: Params): CardSt
   const actions = useDynamicActions(session, nav);
   return {
     projects: projectLineOf({ mounts }),
-    requests: cardRequestsOf({
-      info,
-      request: getLinkedRequest({ pullRequest, mergeRequest }),
-      host,
-    }),
+    requests,
     line: isArchived
       ? null
       : cardLineOf({ now: cardNowOf({ info, phrase, isArchived, role }), attention, actions }),

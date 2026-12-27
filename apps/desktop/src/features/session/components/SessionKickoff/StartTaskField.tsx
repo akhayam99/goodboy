@@ -6,11 +6,16 @@ import { withTalkHint } from '../../../../shared/dictation/withTalkHint';
 import { useAppStore } from '../../../../store';
 import { selectSessionDraft } from '../../../../store/slices/sessionDraft/selectSessionDraft';
 import { PromptField, type PromptFieldFiles } from '../../../../shared/components/PromptField';
+import type { PromptFieldFold } from '../../../../shared/components/PromptField/PromptFieldBody';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import type { StartFieldSlots } from '../StartForm/StartForm';
 import { StartPlusMenu } from '../StartForm/StartPlusMenu';
 import { DraftTasks } from './DraftTasks';
 import { TaskPicker } from './TaskPicker';
+
+type Fold = PromptFieldFold & {
+  readonly placeholder: string;
+};
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -21,6 +26,7 @@ type Props = {
   readonly slots: StartFieldSlots;
   readonly lastWords: LastWordsField;
   readonly onSubmit: () => void;
+  readonly fold?: Fold;
 };
 
 export const StartTaskField = ({
@@ -32,6 +38,7 @@ export const StartTaskField = ({
   slots,
   lastWords,
   onSubmit,
+  fold,
 }: Props) => {
   const goal = useAppStore((state) => selectSessionDraft({ state, workspaceId }).workflowGoal);
   const hasTask = useAppStore(
@@ -39,6 +46,9 @@ export const StartTaskField = ({
   );
   const [isWriting, setIsWriting] = useState(false);
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
+  const openPlaceholder = isWriting
+    ? withTalkHint({ text: START_KIND_COPY.goalSpoken })
+    : START_KIND_COPY.goalPlaceholder;
 
   return (
     <section
@@ -55,17 +65,14 @@ export const StartTaskField = ({
         onChange={(next) => patchSessionDraft({ workspaceId, patch: { workflowGoal: next } })}
         onSubmit={onSubmit}
         isSubmitBlocked={isSubmitBlocked}
-        placeholder={
-          isWriting
-            ? withTalkHint({ text: START_KIND_COPY.goalSpoken })
-            : START_KIND_COPY.goalPlaceholder
-        }
+        placeholder={fold?.isFolded === true ? fold.placeholder : openPlaceholder}
         dictationTarget={DICTATION_TARGETS.startTask}
         lastWords={lastWords}
         disabled={isDisabled}
         files={files}
         notice={filesNotice}
         minRows={2}
+        {...(fold !== undefined && { fold })}
         maxRows={8}
         keyLabels={{ send: 'start' }}
         isKickoffField

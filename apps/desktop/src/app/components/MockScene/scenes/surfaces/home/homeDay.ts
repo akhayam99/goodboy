@@ -1,1 +1,2 @@
-export type HomeDay = 'full' | 'life' | 'crowd' | 'quiet' | 'first' | 'limit' | 'nocal';
+export type HomeDay =
+  'full' | 'life' | 'crowd' | 'quiet' | 'one' | 'open' | 'first' | 'limit' | 'nocal';

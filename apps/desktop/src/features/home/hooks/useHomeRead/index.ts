@@ -12,12 +12,12 @@ type Params<Value> = {
 export type HomeRead<Value> =
   | Readonly<{ status: 'loading'; retry: () => void }>
   | Readonly<{ status: 'failed'; retry: () => void }>
-  | Readonly<{ status: 'ready'; value: Value; retry: () => void }>;
+  | Readonly<{ status: 'ready'; value: Value; isStale: boolean; retry: () => void }>;
 
 type State<Value> =
   | Readonly<{ status: 'loading' }>
   | Readonly<{ status: 'failed' }>
-  | Readonly<{ status: 'ready'; value: Value }>;
+  | Readonly<{ status: 'ready'; value: Value; isStale: boolean }>;
 
 export const useHomeRead = <Value>({
   load,
@@ -36,13 +36,15 @@ export const useHomeRead = <Value>({
     try {
       const value = await loadRef.current();
       if (mine === latestRef.current) {
-        setState({ status: 'ready', value });
+        setState({ status: 'ready', value, isStale: false });
       }
     } catch (error) {
       if (mine !== latestRef.current) {
         return;
       }
-      setState((previous) => (previous.status === 'ready' ? previous : { status: 'failed' }));
+      setState((previous) =>
+        previous.status === 'ready' ? { ...previous, isStale: true } : { status: 'failed' },
+      );
       await useAppStore.getState().reportError({
         recovery: CHECK_STATE,
         title: failureTitle,
