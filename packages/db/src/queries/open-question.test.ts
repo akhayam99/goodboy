@@ -243,6 +243,34 @@ describe('open_questions queries', () => {
     expect(await listUndeliveredAnswersOfAgent({ db, sessionId, agentId })).toEqual([]);
   });
 
+  it('lists an answer that waits also when its agent was marked done', async () => {
+    const db = await seed();
+    const agentId = brandId<AgentId>({ value: 'agent-asker' });
+    await db.execute(
+      'INSERT INTO agents (id, session_id, ordinal, name, status, started_at, done_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [agentId, sessionId, 0, 'Asker', 'completed', 1, Date.now()],
+    );
+    const claim = { atMs: 1_000, by: 'main:a:1' };
+    const waited = brandId<OpenQuestionId>({ value: 'oq_waited' });
+    const onItsWay = brandId<OpenQuestionId>({ value: 'oq_on_its_way' });
+    for (const id of [waited, onItsWay]) {
+      await insertOpenQuestion(db, {
+        id,
+        sessionId,
+        createdByAgentId: agentId,
+        text: id,
+        suggestedAnswers: [],
+      });
+      await markOpenQuestionAnswered(db, id, 'yes', { source: 'user', claim });
+    }
+    await moveAnswer({ db, id: waited, move: { to: 'waiting', claim } });
+
+    const answers = await listUndeliveredAnswersOfAgent({ db, sessionId, agentId });
+
+    expect(answers.map(({ id }) => id)).toEqual([waited]);
+    expect(await listUndeliveredAnswersForSessions({ db, sessionIds: [sessionId] })).toEqual([]);
+  });
+
   it('dismisses only an open question, and restores only a dismissed one', async () => {
     const db = await seed();
     const id = brandId<OpenQuestionId>({ value: 'oq_late' });

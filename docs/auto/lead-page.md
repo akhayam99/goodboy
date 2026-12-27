@@ -33,25 +33,58 @@ There is no Agents rail: the left slot of the frame stays empty on a Lead page, 
 the chat takes the page at the reading width (`PAGE_MEASURE.agent`). The run head
 holds a **Chat | Agents** switch (`RunViewSwitch`, state in `useRunView`, kept in
 `Focus.runView` so reload, Back and Forward restore it). **Agents** swaps the chat
-for `RunGraph`: every agent of the run as a numbered row on the `RunSpine`, newest
-on top, built by `runGraphOf` and `agentEventsOf`, in the same column as the chat
-(`PageColumn width="measure"`). A row reads like a row of the chat, with the same head
-(`AgentRowHead`) and the same mark (`AgentRowNode`): role, number, task, model and time
-on line one, what came out on line two (`rowSentenceOf`, `RunRowFacts`). The ring and the
-state word take one colour, `rowToneOf` over `WORK_STATE_TONE`: a refused agent and a
-verdict of not ok are red, never under green. A role the app doesn't know draws as the
-Generalist (`rowKindOf`). A helper hangs on the line of its top agent when both ran in the
-same request (`laneParentKeyOf`). A click opens the `AgentStory` under the row, in place;
-the row that waits on you carries **Answer**, which goes through `openQuestion`. A finished
-request of five agents or more folds into one row, which names its roles and counts its
-states; a smaller one shows its agents. The scene `run-graph-old` holds the shape of an old
-run, and `scripts/validateScenesRunGraph.mjs` measures the column and the line in it. The head meta shows
-requests, agents, spend (`spentOfLimitTextOf`) and the **Starts in** chip.
+for `RunGraph`, in the same column (`PageColumn width="measure"`). It reads from the first
+request to the last, like the chat.
+
+- **Entries.** `requestEntriesOf` (`features/session/work/`) gives one entry per request: what
+  the person asked, what the Lead answered, what came out and who did it. It is pure, and it
+  reads the tree view, the graph of `runGraphOf` and the Lead's transcript (`leadSpeechOf`).
+- **The request** is the person's own words (`messageAuthorOf`). What Fido added shows only in
+  the open entry, and a message Fido wrote whole says **Fido wrote** beside its time.
+- **The answer** is the last text the Lead wrote before it read the next request
+  (`leadAnswersOf`). A closed entry starts at its first full sentence (`answerTextOf`): no
+  heading, code block, table or lead-in. A sentence keeps its path, commit id or command as
+  code, cut when long (`answerPartsOf`). Only a sentence made of nothing else is skipped. A
+  first sentence of one or two words stays before it. An open entry shows the whole answer.
+- **After a Stop** every request stays, from every generation of the tree (`requestMessagesOf`),
+  and so does the one that starts the run again.
+- **What an agent wrote for the Lead** stays inside its opened `AgentStory`. The line under an
+  agent holds the app's own words, its live phrase or its question (`agentLineOf`). One
+  exception says why an agent ended not ok when nothing tried it again: the first plain
+  sentence of what it said (`plainSentenceOf`), or nothing.
+- **A request nobody answered** has its own line under the state (`RunAgentUnanswered`) and
+  its own part in the story (`StoryUnanswered`). `listUnansweredRequests` reads the denials
+  `retireAsks` wrote, for the last run of each agent, once with the tree view. A card nobody answered
+  carries `isUnanswered`; any other denial says its own reason. The chat of
+  the agent keeps the same sentence where the card was (`UnansweredRecord`). Overview and
+  Board don't show it, and it changes no count.
+- **Not ok** leaves the sentence and the mark of an entry only when the same work was done
+  again and ended ok (`laterAttemptsOf`): its declared retry, or a later agent of that role on the
+  same task. An edit, another agent or the words of the Lead never take the red away. The
+  agent keeps its own red mark. While a retry is at work the sentence leaves it out.
+- **State** has one source, `rowConditionOf`. The ring, the word, the sentence and the folds
+  read it. A stopped agent is gray, and one the Lead tried again stays red.
+- **The sentence** (`workTallyOf`) counts from the same entries. A coloured word goes to the
+  first of its kind, and a second press goes to the next. It says who stopped the run from the
+  Lead's own `stoppedBy`. It says "answered" only when every request has an answer, and
+  nothing about answers while one is still being read.
+- **Open and closed.** An entry that runs, waits or stands alone is open. `useRunFolds` keeps
+  it open once it was shown so, and keeps each choice of the person in `Focus.runView.folds`.
+  Over eight agents in one place, the done ones fold behind one line. A done step of the plan
+  folds while the request is live.
+- **Nothing moves under the pointer.** The folds hold while the pointer is on the list, and
+  `useSteadyScroll` keeps the row under it, or the first row in view, where it is. A live run
+  follows its end only when the page is already there.
+
+The marks are `RunRowMark` in three sizes over `AgentRowNode`. The scenes `run-agents-*` hold a
+finished, a running, a small and a forty agent run. `run-graph-old` holds the shape of an old
+run, and `scripts/validateScenesRunGraph.mjs` measures the column and the marks in it. The head
+shows state, time and spend (`RunHeadFacts`), and **Starts in** is in the menu.
 
 An agent has one address everywhere: its role and its graph number, "Reviewer
 4.1" (`agentAddressOf`). The chat card, Activity and the title of the agent page read it
 from the same graph. A link to a story is `Focus.runView.storyAgentId`
-(`openAgentStory`): it opens the run's Agents view, unfolds the request that
+(`openAgentStory`): it opens the run's Agents view, opens the request that
 holds the row and opens the story, and Back and reload restore it. An agent the
 graph no longer holds opens the view with no story. The Lead prompt keeps its
 own role ordinal (`autoChildLabelsOf`), so the text Auto reads does not change. Each agent is a

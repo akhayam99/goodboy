@@ -237,6 +237,18 @@ describe('agentStateOf', () => {
     expect(fromTurn).toMatchObject({ isFinished: false, dot: 'running', word: 'Running' });
   });
 
+  it('never says done of a blocked agent once its session is settled, and asks nothing', () => {
+    const state = agentStateOf({
+      agent: agentOf({ status: 'stopped', stoppedBy: 'blocked', stoppedAt: AT }),
+      turn: null,
+      openQuestions: [],
+      isEnded: true,
+    });
+
+    expect(state).toMatchObject({ word: 'Stopped', dot: 'stopped', run: 'over' });
+    expect(state.row.reason).toEqual({ kind: 'agentStopped', by: 'blocked' });
+  });
+
   it('keeps the permission wait free of any answer button', () => {
     const state = agentStateOf({
       agent: agentOf({ status: 'running' }),

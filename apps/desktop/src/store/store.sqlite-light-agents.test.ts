@@ -67,7 +67,7 @@ const LEDGER_ID = brandId<SessionId>({ value: 'session-ledger' });
 const RELAY_ID = brandId<SessionId>({ value: 'session-relay' });
 const PAYMENTS_ID = brandId<SessionId>({ value: 'session-payments' });
 const NEWEST_UNREAD_ID = brandId<AgentId>({ value: 'agent-relay-2' });
-const FULL_LIST_SQL = 'SELECT * FROM live_agents WHERE session_id IN';
+const FULL_LIST_SQL = /^\s*SELECT \*[\s\S]*\sFROM live_agents WHERE session_id IN/;
 const HEAVY_KEYS = [
   'outputSummary',
   'domains',
@@ -125,14 +125,18 @@ const labelOf = ({ state, sessionId }: StateParams) =>
 const holdFullList = ({ sessionId }: SessionParams) => {
   const db = storySqlite();
   const select = db.select.bind(db);
-  const gate = { open: (): void => undefined, fail: (_error: Error): void => undefined };
+  let isHeld = true;
+  const gate = {
+    open: (): void => undefined,
+    fail: (_error: Error): void => undefined,
+    isCaught: () => vi.waitFor(() => expect(isHeld, 'the full list was never read').toBe(false)),
+  };
   const held = new Promise<void>((resolve, reject) => {
     gate.open = resolve;
     gate.fail = reject;
   });
-  let isHeld = true;
   vi.spyOn(db, 'select').mockImplementation(async (sql, params) => {
-    if (isHeld && sql.startsWith(FULL_LIST_SQL) && params?.[0] === sessionId) {
+    if (isHeld && FULL_LIST_SQL.test(sql) && params?.[0] === sessionId) {
       isHeld = false;
       await held;
     }
@@ -292,6 +296,7 @@ describe('opening a session replaces its light rows with full rows', () => {
     const gate = holdFullList({ sessionId: RELAY_ID });
 
     await useAppStore.getState().setCurrentSession(RELAY_ID);
+    await gate.isCaught();
     await useAppStore.getState().setCurrentSession(LEDGER_ID);
     gate.open();
     await vi.waitFor(() => {
@@ -311,6 +316,7 @@ describe('opening a session replaces its light rows with full rows', () => {
     const gate = holdFullList({ sessionId: RELAY_ID });
 
     await useAppStore.getState().setCurrentSession(RELAY_ID);
+    await gate.isCaught();
     gate.fail(new Error('database is locked'));
     await vi.waitFor(() => {
       expect(useAppStore.getState().sessionAgentsError[RELAY_ID]).toContain('database is locked');

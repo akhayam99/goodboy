@@ -34,6 +34,7 @@ import { ToastProvider } from '../../../../../shared/components/Toast';
 import { useNowSessions } from '../../../../../shared/hooks/useNowSessions';
 import { attentionTargetChannel } from '../../../../session/attentionTargetChannel';
 import { useOpenQuestions } from '../../../../context/components/QuestionsTab/useOpenQuestions';
+import { heldAnswerFor } from '../../../../context/testing/heldAnswerFor';
 import { stagesNavigationOf } from '../../../testing/stagesNavigationOf';
 import { mountOf, runningState } from '../../../testing/sessionColumn';
 import { StageBoard } from '../index';
@@ -57,7 +58,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
-  useOpenQuestions.setState({ staged: [] });
+  useOpenQuestions.setState({ drafts: {} });
   vi.restoreAllMocks();
 });
 
@@ -368,7 +369,7 @@ describe('NeedsYouCards', () => {
     );
   });
 
-  it('shows the next waiting question on the card when the older one is staged', async () => {
+  it('shows the next waiting question on the card when the older one is answered', async () => {
     const asking = sessionOf({ goal: 'Fix the rounding drift in the settlement export' });
     const older = questionOf({ session: asking, text: 'Round half up or half even?', minute: 1 });
     const newer = questionOf({
@@ -377,7 +378,9 @@ describe('NeedsYouCards', () => {
       minute: 2,
     });
     seed({ sessions: [asking], questions: [older, newer] });
-    useOpenQuestions.setState({ staged: [older.id] });
+    useAppStore.setState({
+      heldAnswers: [heldAnswerFor({ question: older, answer: 'Half even' })],
+    });
     mountBoard([asking]);
 
     expect(cardAt({ index: 0 }).getAttribute('aria-label')).toBe(

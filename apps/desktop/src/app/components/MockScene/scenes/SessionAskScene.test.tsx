@@ -172,7 +172,7 @@ describe('the session Ask scene', () => {
     expect(useOpenQuestions.getState().drafts[questionId ?? '']?.customAnswer).toBe(
       'Stop after 5 attempts, then move the message to the dead-letter queue.',
     );
-    expect(await screen.findByRole('textbox', { name: 'Your answer' })).toHaveProperty(
+    expect(await screen.findByRole('textbox', { name: 'Your own answer' })).toHaveProperty(
       'value',
       'Stop after 5 attempts, then move the message to the dead-letter queue.',
     );

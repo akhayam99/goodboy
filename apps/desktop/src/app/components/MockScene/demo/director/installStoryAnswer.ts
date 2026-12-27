@@ -6,5 +6,15 @@ type Params = {
 };
 
 export const installStoryAnswer = ({ store }: Params): void => {
-  store.setState({ answerOpenQuestions: createStoryAnswer({ store }) });
+  const { holdAnswer } = store.getState();
+  store.setState({
+    answerOpenQuestions: createStoryAnswer({ store }),
+    holdAnswer: ({ question, ...rest }) => {
+      const isHeld = holdAnswer({ question, ...rest });
+      if (isHeld) {
+        void store.getState().sendHeldAnswer({ questionId: question.id });
+      }
+      return isHeld;
+    },
+  });
 };

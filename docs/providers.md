@@ -49,7 +49,7 @@ shows whether it is installed, which account is signed in, and its **API keys**.
 ## Moving a conversation to another model
 
 Cursor, Codex and Gemini do not keep your conversation: Goodboy sends it again
-with each turn, as a block of prior turns of at most 8,000 estimated tokens
+with each turn, as a block of prior turns of at most 32,000 characters
 (`PRIOR_TURNS_BUDGET_TOKENS`). Claude, Copilot and the opencode family keep
 their own session, so they get that block only on a turn that has none to
 resume, such as the first one after a move. Your original request and the end of the

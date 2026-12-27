@@ -61,7 +61,7 @@ const mount = async ({ Scene }: SceneParams): Promise<void> => {
 };
 
 describe('the story run scene as the guide sees it', () => {
-  it('opens on the chat with the question, its recommended answer and Answer ready', async () => {
+  it('opens on the chat with the question and its recommended answer ready', async () => {
     await mount({ Scene: StoryRunScene });
     const [first] = RUN_HINTS;
     if (first === undefined || typeof first.anchor !== 'string') {
@@ -69,9 +69,9 @@ describe('the story run scene as the guide sees it', () => {
     }
     const { anchor } = first;
     await waitFor(() => expect(document.querySelector(anchor)).not.toBeNull(), WAIT);
-    const card = document.querySelector('[data-decision]');
+    const card = document.querySelector('[data-plain-question]');
     expect(card?.textContent).toContain(STORY_QUESTION.text);
-    expect(document.querySelector(anchor)?.textContent).toContain('Answer');
+    expect(document.querySelector(anchor)?.textContent).toContain(STORY_QUESTION.recommended);
     expect(document.querySelector(anchor)?.hasAttribute('disabled')).toBe(false);
   });
 
@@ -81,7 +81,10 @@ describe('the story run scene as the guide sees it', () => {
       shouldAdvanceTime: true,
     });
     await mount({ Scene: StoryRunScene });
-    await waitFor(() => expect(document.querySelector('[data-decision]')).not.toBeNull(), WAIT);
+    await waitFor(
+      () => expect(document.querySelector('[data-plain-question]')).not.toBeNull(),
+      WAIT,
+    );
     const { mountGithub, sessionProjectMounts } = store.getState();
     const mounts = Object.values(sessionProjectMounts).flat();
     await act(async () => {

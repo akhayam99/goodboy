@@ -1,6 +1,6 @@
 import type { AppStore } from '../../../../../store/store';
 import type { AutoArtifactLedgerRow } from '@goodboy/db';
-import { STORY_CHANGE } from '../../scenes/story/storyContent';
+import { STORY_CHANGE, STORY_QUESTION } from '../../scenes/story/storyContent';
 import { STORY_SESSION_ID } from '../../scenes/story/storySessionId';
 import { STORY_ROOT_ID } from '../../scenes/story/storyWorld';
 import { always } from './always';
@@ -22,6 +22,7 @@ type RoleParams = StateParams & {
 
 const CARD = '[data-decision]';
 const MAIN = `${CARD} [data-demo-anchor="decision-main"]`;
+const ANSWER = '[data-plain-question] [data-answer="1"]';
 const SEND = '[data-demo-anchor="composer-send"]:not([disabled])';
 
 const treeOf = ({ state }: StateParams) => state.autoTreeViews[STORY_SESSION_ID]?.[0] ?? null;
@@ -58,7 +59,7 @@ const hasMoved = ({ state }: StateParams): boolean =>
 export const RUN_HINTS: ReadonlyArray<DemoHint> = [
   {
     id: 'answer',
-    instruction: 'The Lead has a question. Press **Answer**.',
+    instruction: `The Lead has a question. Press **${STORY_QUESTION.recommended}**.`,
     working: [
       { text: 'A Planner writes the plan', when: always },
       { text: 'Read the plan', when: ({ state }) => planOf({ state }) !== null },
@@ -66,11 +67,11 @@ export const RUN_HINTS: ReadonlyArray<DemoHint> = [
     ],
     limitMs: 8000,
     beat: 0,
-    anchor: MAIN,
+    anchor: ANSWER,
     isEnterPress: true,
     isBlocked: isAnyControl,
     revealWhen: ({ root, state }) =>
-      (hasOpenQuestion({ state }) && hasElement({ root, selector: MAIN })) ||
+      (hasOpenQuestion({ state }) && hasElement({ root, selector: ANSWER })) ||
       planOf({ state }) !== null,
     doneWhen: ({ state }) =>
       (doesPlanWait({ state, revision: 1 }) && draftOf({ state }) === STORY_CHANGE) ||

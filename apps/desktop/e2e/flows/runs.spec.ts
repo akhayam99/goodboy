@@ -4,6 +4,7 @@ import { test } from '../support/test';
 
 const SESSION = 'Retried webhooks post a second credit';
 const QUESTION = 'What should a repeated webhook return?';
+const READY_QUESTION = '[data-question-turn][data-armed]';
 const PLAN_LINE = 'Write it in the credit transaction';
 
 test('start a run from an issue and follow it to its first question', async ({ page }) => {
@@ -16,7 +17,7 @@ test('start a run from an issue and follow it to its first question', async ({ p
   await main.getByRole('button', { name: 'Start', exact: true }).click();
 
   await expect(main.getByRole('heading', { name: SESSION, level: 1 })).toBeVisible();
-  await expect(main.getByRole('group', { name: QUESTION })).toBeVisible();
+  await expect(main.getByRole('article', { name: QUESTION })).toBeVisible();
 
   await main.getByRole('button', { name: /Scout/ }).first().click();
   await expect(
@@ -26,10 +27,10 @@ test('start a run from an issue and follow it to its first question', async ({ p
 
 test('answer a question with another option and get the plan', async ({ page }) => {
   await openScene({ page, scene: 'story-run', isPlayed: true });
-  const question = page.getByRole('group', { name: QUESTION });
+  const question = page.getByRole('article', { name: QUESTION });
 
-  await question.getByRole('radio', { name: /Reject it with a 409/ }).click();
-  await question.getByRole('button', { name: /^Answer/ }).click();
+  await expect(page.locator(READY_QUESTION)).toBeVisible();
+  await question.getByRole('button', { name: /Reject it with a 409/ }).click();
 
   await expect(question).toHaveCount(0);
   const plan = page.getByRole('group', { name: 'Approve the plan?' });
@@ -38,9 +39,10 @@ test('answer a question with another option and get the plan', async ({ page }) 
 
 test('read a plan, approve it and see the agents finish the work', async ({ page }) => {
   await openScene({ page, scene: 'story-run', isPlayed: true });
+  await expect(page.locator(READY_QUESTION)).toBeVisible();
   await page
-    .getByRole('group', { name: QUESTION })
-    .getByRole('button', { name: /^Answer/ })
+    .getByRole('article', { name: QUESTION })
+    .getByRole('button', { name: /Return the original credit/ })
     .click();
   const card = page.getByRole('group', { name: 'Approve the plan?' });
 

@@ -1184,8 +1184,8 @@ describe('runGraphFailures', () => {
     width: 720,
     line: 486,
     marks: [
-      { id: 'a', center: 486, isHelper: false },
-      { id: 'a.1', center: 522, isHelper: true },
+      { id: 'request:0', center: 486 },
+      { id: 'request:1', center: 486.5 },
     ],
     rowRight: 1192,
     ...over,
@@ -1202,7 +1202,7 @@ describe('runGraphFailures', () => {
       'the agents start on the left edge of the title',
       'the agents keep the 720 pixels of the chat',
     ]);
-    assert.deepEqual(checksOf(graph({ marks: [{ id: 'a', center: 500, isHelper: false }] })), [
+    assert.deepEqual(checksOf(graph({ marks: [{ id: 'request:0', center: 500 }] })), [
       'every mark sits on the line',
     ]);
     assert.equal(checksOf(null).length, 1);

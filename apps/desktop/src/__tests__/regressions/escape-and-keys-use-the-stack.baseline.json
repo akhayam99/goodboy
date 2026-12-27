@@ -1,8 +1,6 @@
 {
   "escape-literal": {
     "apps/desktop/src/features/chat/components/HandoffBlock/HandoffPanel.tsx": 1,
-    "apps/desktop/src/features/context/components/QuestionsTab/CustomAnswerField/index.tsx": 1,
-    "apps/desktop/src/features/context/components/QuestionsTab/QuestionCard/QuestionAnswerInput.tsx": 1,
     "apps/desktop/src/features/history/components/CommitsHistory/RewordEditor.tsx": 1,
     "apps/desktop/src/features/inbox/components/InboxStudio/InboxListHeader.tsx": 1,
     "apps/desktop/src/features/palette/components/CommandsMode/CommandsBody.tsx": 1,

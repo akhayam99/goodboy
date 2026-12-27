@@ -1,4 +1,3 @@
-export { RunSpine } from './components/RunSpine/RunSpine';
 export { SpineRing } from './components/RunSpine/SpineRing';
 export { SPINE_STATES, type SpineState } from './components/RunSpine/spineState';
 export {
@@ -7,7 +6,6 @@ export {
   type SpineMenu,
   type SpineMenuWrap,
   type SpineMenuWrapParams,
-  type SpineRowData,
 } from './components/RunSpine/spineTypes';
 export { ActivitySpine } from './components/RunSpine/ActivitySpine';
 export { SpineDot, type SpineDotTone } from './components/RunSpine/SpineDot';

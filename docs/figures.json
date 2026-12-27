@@ -3,6 +3,10 @@
     "version": "0.68.0",
     "recipe": "--scene 'features-composer-menu&brand=1' --window 1280x960 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
+  "features/agents-run": {
+    "version": "0.68.1",
+    "recipe": "--scene 'run-agents-finished&brand=1' --click 'what about the credits' --window 1280x1010 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+  },
   "features/agents-transcript": {
     "version": "0.67.1",
     "recipe": "--scene 'c06-agent-transcript&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
@@ -241,7 +245,7 @@
   },
   "features/start-story-plan": {
     "version": "0.68.0",
-    "recipe": "--scene 'story-run&director=1&brand=1' --click 'Answer' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
+    "recipe": "--scene 'story-run&director=1&brand=1' --click '1Return the original credit' --window 1500x900 --wait 12000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/storage-worktrees": {
     "version": "0.68.0",
@@ -260,8 +264,8 @@
     "recipe": "--scene 'board-shell&brand=1' --click 2 --window 1500x600 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-question-agent": {
-    "version": "0.68.0",
-    "recipe": "--scene 'story-run&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 15000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.68.1",
+    "recipe": "--scene 'story-run&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 12000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-studio-steps": {
     "version": "0.67.1",

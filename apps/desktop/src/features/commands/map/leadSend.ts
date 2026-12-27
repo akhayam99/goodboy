@@ -9,6 +9,7 @@ import { sessionLabelOf } from './sessionLabelOf';
 
 type SendArgs = LeadArgs & {
   readonly text: string;
+  readonly note?: string;
 };
 
 export const LEAD_SEND: AnyVoiceCommand = commandFromStoreWrite<SendArgs>({
@@ -16,7 +17,12 @@ export const LEAD_SEND: AnyVoiceCommand = commandFromStoreWrite<SendArgs>({
     id: 'lead.send',
     area: 'lead',
     page: 'anywhere',
-    args: { session: { kind: 'session' }, lead: { kind: 'lead' }, text: { kind: 'text' } },
+    args: {
+      session: { kind: 'session' },
+      lead: { kind: 'lead' },
+      text: { kind: 'text', ownWords: 'message' },
+      note: { kind: 'text', isOptional: true },
+    },
     effect: 'send',
     risk: 'confirm',
     undo: 'none',

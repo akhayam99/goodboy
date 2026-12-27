@@ -7,6 +7,7 @@ import type {
   AutoRunSlots,
   AutoTree,
 } from '@goodboy/db';
+import type { UnansweredRequest } from '@goodboy/db/unanswered-request';
 import type {
   AutoBudgetFacts,
   GuideCheck,
@@ -49,6 +50,7 @@ export type AutoTreeView = Readonly<{
   grantAsks?: ReadonlyArray<AutoGrant>;
   launchSnapshots?: Readonly<Record<string, unknown>>;
   attachments?: ReadonlyArray<AutoAttachmentView>;
+  unanswered?: ReadonlyArray<UnansweredRequest>;
 }>;
 
 export type AutoDeliveredArtifact = Readonly<{

@@ -25,7 +25,8 @@ export const readMessagesOf = ({
   delegations,
 }: Params): ReadonlyArray<AutoReadMessage> => {
   const current = delegations.filter((delegation) => delegation.generation === tree.generation);
-  return acceptedNotesOf({ tree, accepted }).filter((message) =>
+  const rows = accepted.filter((row) => row.generation === tree.generation);
+  return acceptedNotesOf({ accepted: rows }).filter((message) =>
     isSentWhileAgentsWork({ delegations: current, atMs: message.createdAt }),
   );
 };

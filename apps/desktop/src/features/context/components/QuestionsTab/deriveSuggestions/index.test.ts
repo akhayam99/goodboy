@@ -27,6 +27,16 @@ describe('deriveSuggestions', () => {
     expect(deriveSuggestions('Come strutturiamo il modulo di auth?')).toEqual([]);
   });
 
+  it.each([
+    'Does a tenant see its limit before it is reached, or only after?',
+    'Do I add it with two decimals like the others, or leave this merchant out?',
+    'Do we keep the logs for 30 days or 90?',
+    'Should the warning go out by email, in the dashboard, or both?',
+    'Lascio le righe vecchie o le cancello?',
+  ])('guesses no answer from a choice that is not two plain words: %s', (text) => {
+    expect(deriveSuggestions(text)).toEqual([]);
+  });
+
   it('returns nothing for empty input', () => {
     expect(deriveSuggestions('   ')).toEqual([]);
   });

@@ -176,9 +176,23 @@ describe('conversationRows', () => {
       expect(rows.at(-1)).toMatchObject({ kind: 'item', key: 'd1' });
     });
 
+    it('keeps a row where the card was when nobody answered', () => {
+      const rows = conversationRows({
+        items: [asked, { ...decided, decidedBy: 'engine' }],
+        isLive: false,
+        askDock: dockWith({ ids: [] }),
+      });
+
+      expect(rows.at(-1)).toMatchObject({
+        kind: 'item',
+        key: 'd1',
+        item: { isRecordLine: true, decidedBy: 'engine' },
+      });
+    });
+
     it('keeps no row for an answer a rule gave', () => {
       const rows = conversationRows({
-        items: [{ ...decided, decidedBy: 'engine' }],
+        items: [{ ...decided, decision: 'allow', decidedBy: 'engine' }],
         isLive: false,
         askDock: dockWith({ ids: [] }),
       });

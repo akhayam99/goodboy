@@ -12227,7 +12227,7 @@
             "session": {
               "spoken": "this"
             },
-            "text": "Commit the changes in this session"
+            "text": "committa queste modifiche"
           }
         }
       ],
@@ -13096,7 +13096,7 @@
             "session": {
               "spoken": "current"
             },
-            "text": "aggiornare il changelog"
+            "text": "se il Lead ha finito digli di aggiornare il changelog"
           }
         }
       ],
@@ -13115,12 +13115,12 @@
             "session": {
               "spoken": "current"
             },
-            "text": "fix the failing checks"
+            "text": "check why the checks fail and tell the lead to fix them"
           }
         }
       ],
       "risk": "confirm",
-      "why": "Looks at the pull request checks first, then writes the message with what failed."
+      "why": "Looks at the pull request checks first, then sends the words said and puts what failed beside them."
     },
     {
       "id": "loop-07",

@@ -1,7 +1,7 @@
 import type { AppStore } from '../../store/store';
 import { dictationCaretPort } from './dictationCaretPort';
 import { dictationFields } from '../../shared/dictation/dictationFields';
-import { dictationHoldPort } from './dictationHoldPort';
+import { dictationHoldPort } from '../../shared/dictation/dictationHoldPort';
 import type { DictationTarget } from '../../shared/dictation/dictationTypes';
 
 type Params = {

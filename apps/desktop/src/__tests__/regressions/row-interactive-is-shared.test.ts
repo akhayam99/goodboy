@@ -24,7 +24,6 @@ const SPINE_ROWS: ReadonlyArray<string> = [
   'apps/desktop/src/features/session/central/activity/ActivityEventRow.tsx',
   'apps/desktop/src/features/session/central/activity/ActivityFactRow.tsx',
   'apps/desktop/src/features/session/central/activity/ActivityVerb.tsx',
-  'packages/ui/src/components/RunSpine/SpineRow.tsx',
   'packages/ui/src/components/RunSpine/SpineRunHead.tsx',
   'packages/ui/src/components/RunSpine/SpineEventRow.tsx',
   'packages/ui/src/components/RunSpine/SpineFactRow.tsx',

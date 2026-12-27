@@ -68,6 +68,7 @@ export const AskComposer = ({
   return (
     <AgentComposer
       dictationTarget={DICTATION_TARGETS.askSession}
+      targetKey={askDraftKeyOf({ sessionId, threadId })}
       label="Ask about this session"
       placeholder={
         placeholder ??

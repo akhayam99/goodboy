@@ -1,6 +1,5 @@
 import type { Agent, OpenQuestion } from '@goodboy/types';
 import { partitionDelegatedQuestions } from '../context/questionDelegate';
-import { stagedQuestionIds } from '../context/stagedQuestionIds';
 import { selectOpenQuestions } from './components/SessionOverviewPane/lib';
 
 type Params = {
@@ -8,10 +7,8 @@ type Params = {
   readonly agents: ReadonlyArray<Agent>;
 };
 
-export const waitingQuestionsOf = ({ questions, agents }: Params): ReadonlyArray<OpenQuestion> => {
-  const staged = stagedQuestionIds();
-  return partitionDelegatedQuestions({
+export const waitingQuestionsOf = ({ questions, agents }: Params): ReadonlyArray<OpenQuestion> =>
+  partitionDelegatedQuestions({
     questions: selectOpenQuestions(questions),
     agents,
-  }).answerable.filter((question) => !staged.includes(question.id));
-};
+  }).answerable;

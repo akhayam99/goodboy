@@ -2,6 +2,8 @@ const YES_NO_RE = /^\s*(should|shall|do you|does|did|can|could|is|are|was|were|m
 
 const SEPARATORS = [' oppure ', ' or ', ' o '];
 
+const NUMBER = /\d/;
+
 const SKIP_TOKENS = new Set([
   'che',
   'cosa',
@@ -38,12 +40,6 @@ function lastWord(text: string): string {
   return cleanToken(words[words.length - 1] ?? '');
 }
 
-function firstWord(text: string): string {
-  const clause = text.split(/[,.;:]/)[0] ?? '';
-  const words = clause.trim().split(/\s+/);
-  return cleanToken(words[0] ?? '');
-}
-
 export const deriveSuggestions = (question: string): ReadonlyArray<string> => {
   const trimmed = question.trim();
   if (trimmed.length === 0) {
@@ -57,11 +53,17 @@ export const deriveSuggestions = (question: string): ReadonlyArray<string> => {
     if (idx <= 0) {
       continue;
     }
-    const optionA = lastWord(body.slice(0, idx));
-    const optionB = firstWord(body.slice(idx + sep.length));
-    if (isValueToken(optionA) && isValueToken(optionB)) {
-      return [optionA, optionB];
-    }
+    const before = body.slice(0, idx);
+    const rest = body.slice(idx + sep.length).trim();
+    const optionA = lastWord(before);
+    const optionB = cleanToken(rest);
+    const isPlainChoice =
+      !/\s/.test(rest) &&
+      !/[,;:]\s*$/.test(before) &&
+      NUMBER.test(optionA) === NUMBER.test(optionB) &&
+      isValueToken(optionA) &&
+      isValueToken(optionB);
+    return isPlainChoice ? [optionA, optionB] : [];
   }
 
   if (YES_NO_RE.test(trimmed)) {

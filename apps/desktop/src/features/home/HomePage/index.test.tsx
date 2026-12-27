@@ -198,7 +198,7 @@ beforeEach(async () => {
     worktree_status: () => worktreeStatusOf({}),
     gh_run: () => ({ stdout: 'harborline/ledger-core', stderr: '', exitCode: 0 }),
   });
-  useOpenQuestions.setState({ staged: [], drafts: {} });
+  useOpenQuestions.setState({ drafts: {} });
   store.setState({
     currentWorkspaceId: harborline.id,
     boardReady: true,
@@ -588,6 +588,7 @@ describe('HomePage', () => {
 
     await screen.findByText(ROUND, undefined, WAIT);
     expect(screen.queryByText('And from which month?')).toBeNull();
+    expect(screen.queryByText(/You picked/)).toBeNull();
   });
 
   it('walks from the sentence to the pager, the card and the box', async () => {

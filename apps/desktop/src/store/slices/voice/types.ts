@@ -1,3 +1,4 @@
+import type { AnswerTo } from '../../../features/commands/ownWords/askedAbout';
 import type { VoiceContext } from '@goodboy/core/voice';
 import type {
   VoiceFocusRef,
@@ -44,6 +45,7 @@ export type CoordinateParams = {
   readonly language: string | null;
   readonly ports: VoicePorts;
   readonly context?: VoiceContext;
+  readonly answerTo?: AnswerTo;
 };
 
 export type LoopParams = CoordinateParams & {

@@ -384,8 +384,16 @@ export const listUndeliveredAnswersOfAgent = async ({
 }: UndeliveredOfAgentParams): Promise<ReadonlyArray<OpenQuestion>> => {
   const rows = await db.select<OpenQuestionRow>(
     `SELECT q.* FROM open_questions q
-     JOIN undelivered_answers u ON u.id = q.id
-     WHERE u.session_id = ? AND u.created_by_agent_id IS ?
+     WHERE q.session_id = ? AND q.created_by_agent_id IS ?
+       AND (
+         q.id IN (SELECT id FROM undelivered_answers)
+         OR (
+           q.status = 'answered'
+           AND q.answer_delivered_at IS NULL
+           AND q.answer_claimed_at IS NULL
+           AND q.answer_waited_at >= COALESCE(q.answer_failed_at, 0)
+         )
+       )
      ORDER BY q.answered_at ASC, q.id ASC`,
     [sessionId, agentId],
   );

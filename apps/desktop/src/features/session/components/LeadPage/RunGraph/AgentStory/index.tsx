@@ -1,5 +1,6 @@
 import type { AutoArtifactLedgerRow } from '@goodboy/db';
-import { Button } from '@goodboy/ui';
+import type { UnansweredRequest } from '@goodboy/db/unanswered-request';
+import { Button, ClampedProse } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
 import { agentPlace } from '../../../../../../store/slices/navigation/place';
@@ -18,6 +19,7 @@ import { StoryDid } from './StoryDid';
 import { StoryLine } from './StoryLine';
 import { StoryMade } from './StoryMade';
 import { StoryTries } from './StoryTries';
+import { StoryUnanswered } from './StoryUnanswered';
 import { startedByTextOf } from './startedByTextOf';
 
 type ShowParams = {
@@ -30,6 +32,7 @@ type Props = {
   readonly graph: RunGraph;
   readonly events: ReadonlyArray<AgentEvent>;
   readonly artifacts: ReadonlyArray<AutoArtifactLedgerRow>;
+  readonly unanswered: ReadonlyArray<UnansweredRequest>;
   readonly onShowRow: (params: ShowParams) => void;
 };
 
@@ -47,7 +50,15 @@ const reportIdOf = ({ row, artifacts }: ReportParams) => {
   );
 };
 
-export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow }: Props) => {
+export const AgentStory = ({
+  sessionId,
+  row,
+  graph,
+  events,
+  artifacts,
+  unanswered,
+  onShowRow,
+}: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const { story } = row;
   const startedBy = startedByTextOf({ row, graph });
@@ -69,12 +80,20 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
     made.reportCount === 0 &&
     made.questionCount === 0;
   return (
-    <div data-agent-story={row.key} className="flex flex-col gap-default pb-tight">
+    <div data-agent-story={row.key} className="flex flex-col gap-tight">
+      {story.firstLine === null || row.kind === 'refusal' ? null : (
+        <ClampedProse text={story.firstLine} lines={8} />
+      )}
       {row.notes.map((note) => (
         <p key={`${note.kind}:${note.atMs}`} className="text-meta text-muted-foreground">
           {`It was refused before it started: ${note.reason}`}
         </p>
       ))}
+      {unanswered.length === 0 ? null : (
+        <StoryLine label="Not run">
+          <StoryUnanswered requests={unanswered} />
+        </StoryLine>
+      )}
       {row.kind === 'agent' && !isMadeEmpty ? (
         <StoryLine label="Made">
           <StoryMade sessionId={sessionId} made={story.made} />

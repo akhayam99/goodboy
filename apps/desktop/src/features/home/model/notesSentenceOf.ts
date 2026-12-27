@@ -1,7 +1,7 @@
 import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import type { NoteCounts } from '../homeNotes';
 import type { BriefPart } from './briefPart';
-import { countWordOf } from './countWordOf';
+import { numberWordOf } from '../../../shared/utils/numberWordOf';
 
 type Params = {
   readonly notes: NoteCounts;
@@ -15,12 +15,12 @@ export const notesSentenceOf = ({ notes, isTodayShown }: Params): ReadonlyArray<
     return [
       {
         kind: 'text',
-        text: `${sentenceCase({ text: countWordOf({ count: late }) })} ${late === 1 ? 'reminder is' : 'reminders are'} `,
+        text: `${sentenceCase({ text: numberWordOf({ count: late }) })} ${late === 1 ? 'reminder is' : 'reminders are'} `,
       },
       { kind: 'notes', text: 'late', tone: 'warning' },
       {
         kind: 'text',
-        text: isLateAlone ? '. ' : `, ${countWordOf({ count: today })} more for today. `,
+        text: isLateAlone ? '. ' : `, ${numberWordOf({ count: today })} more for today. `,
       },
     ];
   }
@@ -29,7 +29,7 @@ export const notesSentenceOf = ({ notes, isTodayShown }: Params): ReadonlyArray<
     : [
         {
           kind: 'text',
-          text: `${sentenceCase({ text: countWordOf({ count: today }) })} ${today === 1 ? 'reminder is' : 'reminders are'} `,
+          text: `${sentenceCase({ text: numberWordOf({ count: today }) })} ${today === 1 ? 'reminder is' : 'reminders are'} `,
         },
         { kind: 'notes', text: 'for today', tone: 'neutral' },
         { kind: 'text', text: '. ' },

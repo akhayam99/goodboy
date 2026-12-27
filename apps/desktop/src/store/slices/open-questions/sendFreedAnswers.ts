@@ -1,7 +1,6 @@
 import type { AgentId, OpenQuestion, SessionId } from '@goodboy/types';
 import { listUndeliveredAnswersForSessions } from '@goodboy/db';
 import { formatError } from '@goodboy/ui';
-import { answerDraft } from '../../../features/context/answerDraft';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { claimAnswers } from './claimAnswers';
@@ -28,18 +27,9 @@ const askerIdOf = ({ question }: QuestionParams): AgentId | null =>
 
 export const sendFreedAnswers = async ({ get, sessionId, before, open }: Params): Promise<void> => {
   const closed = before.filter((question) => !open.some(({ id }) => id === question.id));
-  const freed: Array<AgentId | null> = [];
-  for (const agentId of new Set(closed.map((question) => askerIdOf({ question })))) {
-    const left = open.filter((question) => askerIdOf({ question }) === agentId);
-    const [last] = closed.filter((question) => askerIdOf({ question }) === agentId);
-    if (left.length === 0) {
-      freed.push(agentId);
-      continue;
-    }
-    if (last !== undefined && left.every(({ id }) => answerDraft.isStaged({ questionId: id }))) {
-      get().holdStagedAnswers({ sessionId, question: last });
-    }
-  }
+  const freed = [...new Set(closed.map((question) => askerIdOf({ question })))].filter(
+    (agentId) => !open.some((question) => askerIdOf({ question }) === agentId),
+  );
   if (freed.length === 0) {
     return;
   }

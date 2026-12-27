@@ -5,5 +5,6 @@ export type ConversationDecision = Readonly<{
   askedAtMs: number | null;
   beforeMs?: number | null;
   isBlocking: boolean;
+  isSending?: boolean;
   node: ReactNode;
 }>;

@@ -189,6 +189,9 @@ stopped, and `recoverTree` picks its work up.
 
 ### Anything else stays Stopped by restart
 
+An agent whose work the Lead already took is not cut. See
+[Work that was delivered](#work-that-was-delivered-is-never-stopped).
+
 An agent the marker does not name (a crash, a force quit), or one whose
 provider is disconnected, shows "Stopped by restart" with **Continue**, which
 runs the same resume (`continueStoppedAgent`). Nothing restarts on its own
@@ -233,6 +236,27 @@ that agent.
 - The claim refuses with `turn_running` while the agent runs on a pending or
   streaming run, which covers a held row. Two processes never run for one
   agent.
+
+### Work that was delivered is never stopped
+
+An agent can end its turn with a permission ask still open. `completeResolvedAgent`
+leaves its row `running`, so the ask can still be answered. When the Lead takes the
+work, `retireAsks` denies the ask and the row has nothing left to wait for.
+
+How that run ended decides what the row says, in one place (`agent-ending.ts` in
+`packages/db`):
+
+| The attempt of this run ended | The row reads                               |
+| ----------------------------- | ------------------------------------------- |
+| `completed`                   | Done, with the time the work ended          |
+| `blocked`                     | Stopped because it was blocked, never done  |
+| Anything else, or no attempt  | Stopped, with who stopped it (`stopped_by`) |
+
+The two cleanups (`stopGhostAgent`, `stopGhostAgents`) write a delivered run as
+`completed`. Every reader of an agent goes through `settledRowOf`, so a row an older
+version wrote as stopped reads right too. A stop that came before the work ended keeps
+its author, and so does a later run of the same agent. A run another window started right
+after the cleanup is shown as it is stored (`withStoredEnding`).
 
 ### Held, stopped or cleared
 

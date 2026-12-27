@@ -1,6 +1,12 @@
-export const RUN_GRAPH_SCENES = ['run-graph-old', 'run-graph', 'run-graph-long'];
+export const RUN_GRAPH_SCENES = [
+  'run-graph-old',
+  'run-graph',
+  'run-graph-long',
+  'run-agents-running',
+  'run-agents-forty',
+];
 export const RUN_GRAPH_WIDTHS = [1440, 1000];
-export const RUN_GRAPH_READY = '[data-run-graph] [data-spine-path]';
+export const RUN_GRAPH_READY = '[data-run-graph] [data-work-mark]';
 export const RUN_GRAPH_TOLERANCE_PX = 1;
 
 export const runGraphProbe = () => {
@@ -10,20 +16,18 @@ export const runGraphProbe = () => {
     return null;
   }
   const box = graph.getBoundingClientRect();
-  const lines = [...graph.querySelectorAll('[data-spine-path="trunk"]')].map((path) => {
-    const at = path.getBoundingClientRect();
-    return at.left + at.width / 2;
-  });
-  const marks = [...graph.querySelectorAll('[data-spine-node]')].map((node) => {
+  const centerOf = (node) => {
     const at = node.getBoundingClientRect();
-    const row = node.closest('[data-spine-row]');
-    return {
-      id: row?.getAttribute('data-spine-row') ?? '',
-      center: at.left + at.width / 2,
-      isHelper: row !== null && Number.parseFloat(getComputedStyle(row).paddingLeft) > 0,
-    };
+    return at.left + at.width / 2;
+  };
+  const entries = [...graph.querySelectorAll('[data-work-entry]')];
+  const marks = entries.flatMap((entry) => {
+    const mark = entry.querySelector('[data-work-mark] > *');
+    return mark === null
+      ? []
+      : [{ id: entry.getAttribute('data-work-entry') ?? '', center: centerOf(mark) }];
   });
-  const rows = [...graph.querySelectorAll('[data-spine-row]')].map(
+  const rows = [...graph.querySelectorAll('[data-run-head]')].map(
     (row) => row.getBoundingClientRect().right,
   );
   return {
@@ -31,7 +35,7 @@ export const runGraphProbe = () => {
     left: box.left,
     right: box.right,
     width: box.width,
-    line: lines[0] ?? null,
+    line: entries[0] === undefined ? null : entries[0].getBoundingClientRect().left + 14,
     marks,
     rowRight: Math.max(...rows),
   };
@@ -71,9 +75,7 @@ export const runGraphFailures = ({
       past: round(measured.rowRight - measured.right),
     });
   }
-  const off = measured.marks.filter(
-    ({ center, isHelper }) => !isHelper && Math.abs(center - measured.line) > tolerance,
-  );
+  const off = measured.marks.filter(({ center }) => Math.abs(center - measured.line) > tolerance);
   if (off.length > 0) {
     failures.push({
       scene,

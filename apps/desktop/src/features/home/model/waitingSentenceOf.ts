@@ -1,7 +1,7 @@
 import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import { WORK_STATE_TONE } from '../../../shared/utils/workStateTone';
 import type { BriefPart } from './briefPart';
-import { countWordOf } from './countWordOf';
+import { numberWordOf } from '../../../shared/utils/numberWordOf';
 
 type Params = {
   readonly count: number;
@@ -18,7 +18,7 @@ export const waitingSentenceOf = ({
     return [
       {
         kind: 'text',
-        text: `${sentenceCase({ text: countWordOf({ count }) })} ${count === 1 ? 'thing' : 'things'} `,
+        text: `${sentenceCase({ text: numberWordOf({ count }) })} ${count === 1 ? 'thing' : 'things'} `,
       },
       {
         kind: 'door',

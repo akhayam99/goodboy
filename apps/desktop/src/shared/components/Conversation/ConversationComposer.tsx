@@ -3,6 +3,8 @@ import { ArrowUp } from '@goodboy/ui/icons';
 import { IconButton, Textarea, Kbd, useEscapeLayer } from '@goodboy/ui';
 import { DICTATION_TARGETS } from '../../dictation/dictationTargets';
 import { useDictationField } from '../../hooks/useDictationField';
+import { useLastWords } from '../../hooks/useLastWords';
+import { PromptFieldNotice } from '../PromptField/PromptFieldNotice';
 import { composerPlaceholder } from './composerPlaceholder';
 import { ReplyBar } from './ReplyBar';
 import type { ConversationSource } from './types';
@@ -17,10 +19,22 @@ type Props = {
 
 export const ConversationComposer = ({ source, model }: Props) => {
   const [draft, setDraft] = useState('');
+  const isEmpty = draft.trim() === '';
+  const lastWords = useLastWords<'send'>({
+    text: draft,
+    targetKey: model.target?.message.id ?? '',
+    onSend: () => {
+      if (!isEmpty) {
+        model.send(draft);
+        setDraft('');
+      }
+    },
+  });
   const dictation = useDictationField({
     name: DICTATION_TARGETS.conversationReply,
     value: draft,
     onChange: setDraft,
+    lastWords,
   });
   const boxRef = useRef<HTMLDivElement>(null);
   const placeholder = composerPlaceholder({
@@ -28,7 +42,6 @@ export const ConversationComposer = ({ source, model }: Props) => {
     target: model.target,
     toolLabel: source.toolLabel,
   });
-  const isEmpty = draft.trim() === '';
   useEscapeLayer(model.clearTarget, model.target != null);
 
   useEffect(() => {
@@ -38,13 +51,7 @@ export const ConversationComposer = ({ source, model }: Props) => {
     boxRef.current?.querySelector('textarea')?.focus({ preventScroll: true });
   }, [model.focusToken]);
 
-  const submit = () => {
-    if (isEmpty) {
-      return;
-    }
-    model.send(draft);
-    setDraft('');
-  };
+  const submit = () => lastWords.submit({ mode: 'send' });
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (isSubmitChord(event)) {
@@ -77,6 +84,7 @@ export const ConversationComposer = ({ source, model }: Props) => {
           {...dictation}
           className="border-0 bg-transparent text-prose shadow-none focus-visible:shadow-none focus-visible:ring-0"
         />
+        <PromptFieldNotice notice={null} lastWords={lastWords} />
         <div className="flex min-w-0 items-center justify-between gap-2 px-3 pb-2">
           <span className="flex items-center gap-1 text-meta text-faint-foreground">
             <Kbd>{shortcutGlyphs('composer.submit')}</Kbd>

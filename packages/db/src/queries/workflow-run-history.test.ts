@@ -484,6 +484,49 @@ describe('listWorkspaceWorkflowRuns with Lead runs', () => {
     expect(lead?.costUsd).toBeCloseTo(0.4);
   });
 
+  it('counts a helper that delivered its work as finished, though an old row says stopped', async () => {
+    const db = await seed();
+    await insertLeadRun({
+      db,
+      treeId: 'tree-ledger',
+      sessionId: 'ses-ledger',
+      rootId: 'lead-ledger',
+      createdAt: LEAD_AT,
+    });
+    await insertHelper({
+      db,
+      treeId: 'tree-ledger',
+      sessionId: 'ses-ledger',
+      helperId: 'h-impl',
+      status: 'stopped',
+      providerRunId: 'pr-h-impl',
+    });
+    await db.execute("UPDATE agents SET stopped_at = 9, stopped_by = 'app' WHERE id = 'h-impl'");
+    await insertRoutes({
+      db,
+      sessionId: 'ses-ledger',
+      value: JSON.stringify({
+        'lead-ledger': leadRoute({
+          extra: { presetName: 'Fix flaky tests', workflowId: 'wf-flaky' },
+        }),
+      }),
+    });
+    const stepsOf = async () => {
+      const [lead] = await listWorkspaceWorkflowRuns({ db, workspaceId: WORKSPACE });
+      return { finished: lead?.finishedSteps, stopped: lead?.stoppedSteps };
+    };
+    const before = await stepsOf();
+
+    await db.execute(
+      `INSERT INTO auto_attempts
+         (id, delegation_id, tree_id, generation, ordinal, state, outcome, run_id, started_at, ended_at)
+       VALUES ('at-h-impl', 'd-h-impl', 'tree-ledger', 1, 1, 'ended', 'completed', 'pr-h-impl', 1, 8)`,
+    );
+
+    expect(before.stopped).toBe(1);
+    expect(await stepsOf()).toEqual({ finished: (before.finished ?? 0) + 1, stopped: 0 });
+  });
+
   it('matches an older Lead run by the name it kept and leaves out a run with no workflow', async () => {
     const db = await seed();
     await insertLeadRun({

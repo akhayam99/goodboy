@@ -75,7 +75,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 }, turn_quiet: [] });
-  useOpenQuestions.setState({ drafts: {}, staged: [] });
+  useOpenQuestions.setState({ drafts: {} });
   navigate = vi.fn<State['navigate']>();
   answerOpenQuestions = vi.fn<State['answerOpenQuestions']>(
     async (_sessionId, pairs, _askerId, onPersisted) => {
@@ -98,31 +98,38 @@ const renderCluster = (questions: ReadonlyArray<OpenQuestion>) =>
   );
 
 describe('OpenQuestionCluster', () => {
-  it('opens each open question as an answer field in place, and never leaves the page', () => {
+  it('opens each open question in place, with the card of Home, and never leaves the page', () => {
     renderCluster([DB_QUESTION, CACHE_QUESTION]);
 
-    screen.getByRole('heading', { name: 'Use Postgres or SQLite?' });
-    screen.getByRole('heading', { name: 'Redis or Memcached?' });
-    expect(screen.getAllByRole('radio', { name: 'Postgres' })).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Answer' })).toHaveLength(2);
+    screen.getByRole('article', { name: 'Use Postgres or SQLite?' });
+    screen.getByRole('article', { name: 'Redis or Memcached?' });
+    expect(screen.getAllByRole('button', { name: 'Postgres' })).toHaveLength(1);
+    expect(screen.getAllByRole('textbox', { name: 'Your own answer' })).toHaveLength(2);
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('answers where it shows and offers Undo, which takes the answer back', async () => {
+  it('takes the focus from nobody when a question arrives', () => {
+    const composer = document.createElement('textarea');
+    document.body.append(composer);
+    composer.focus();
     renderCluster([DB_QUESTION]);
 
-    fireEvent.click(screen.getByRole('radio', { name: 'SQLite' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    expect(document.activeElement).toBe(composer);
+    composer.remove();
+  });
 
-    await waitFor(() =>
-      expect(answerOpenQuestions).toHaveBeenCalledWith(
-        SESSION_ID,
-        [{ id: DB_QUESTION.id, text: DB_QUESTION.text, answer: 'SQLite' }],
-        AGENT_ID,
-        expect.any(Function),
-      ),
-    );
-    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+  it('says what waits for the rest of the same agent, and takes it back', async () => {
+    const saved: OpenQuestion = { ...DB_QUESTION, status: 'answered', userAnswer: 'SQLite' };
+    act(() => {
+      useAppStore.setState({
+        sessionOpenQuestions: { [SESSION_ID]: [CACHE_QUESTION] },
+        sessionAnsweredQuestions: { [SESSION_ID]: [saved] },
+      });
+    });
+    renderCluster([saved, CACHE_QUESTION]);
+
+    screen.getByText('sends with the rest');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
     await waitFor(() =>
       expect(takeAnswerBack).toHaveBeenCalledWith({
@@ -130,19 +137,6 @@ describe('OpenQuestionCluster', () => {
         questionIds: [DB_QUESTION.id],
       }),
     );
-    expect(navigate).not.toHaveBeenCalled();
-  });
-
-  it('says so when the agent already started on the answer and Undo is too late', async () => {
-    takeAnswerBack.mockResolvedValue('refused');
-    renderCluster([DB_QUESTION]);
-
-    fireEvent.click(screen.getByRole('radio', { name: 'Postgres' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
-    await waitFor(() => expect(answerOpenQuestions).toHaveBeenCalled());
-    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
-
-    await screen.findByText('The agent already started on your answer');
   });
 
   it('shows a question an agent is answering as handed off, not as a field to fill', () => {
@@ -164,7 +158,7 @@ describe('OpenQuestionCluster', () => {
     });
     renderCluster([DB_QUESTION]);
 
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Postgres' })).toBeNull();
   });
 
   it('shows only the text on an archived session, which has nothing to answer', () => {
@@ -182,8 +176,8 @@ describe('OpenQuestionCluster', () => {
     renderCluster([DB_QUESTION]);
 
     screen.getByText('Use Postgres or SQLite?');
-    expect(screen.queryByRole('button', { name: 'Answer' })).toBeNull();
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Postgres' })).toBeNull();
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
   });
 
   it('keeps an answered question as a collapsed record', () => {
@@ -193,6 +187,6 @@ describe('OpenQuestionCluster', () => {
     ]);
 
     screen.getByText('You answered');
-    expect(screen.getAllByRole('button', { name: 'Answer' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'SQLite' })).toHaveLength(1);
   });
 });

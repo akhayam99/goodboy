@@ -30,7 +30,6 @@
   "apps/desktop/src/features/companion/commandExecutor.commands.test.ts": 1,
   "apps/desktop/src/features/companion/commandExecutor.test.ts": 1,
   "apps/desktop/src/features/context/components/ContextPanel/strips/GoalAttachmentsStrip.test.tsx": 1,
-  "apps/desktop/src/features/context/hooks/useAnswerQuestion/index.test.ts": 1,
   "apps/desktop/src/features/history/components/CommitsHistory/index.test.tsx": 2,
   "apps/desktop/src/features/impact/components/ImpactStudio/spend.test.tsx": 1,
   "apps/desktop/src/features/inbox/components/InboxStudio/index.test.tsx": 1,

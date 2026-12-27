@@ -417,7 +417,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'tokens',
     group: 'reference',
     title: 'Tokens and cost',
-    lead: "Every message, yours and the agent's, is turned into tokens before billing. One token is about three quarters of an English word.",
+    lead: "Every message, yours and the agent's, is split into tokens, short pieces of text, before billing. How many depends on the model and the language.",
     points: [
       {
         term: 'Input tokens',

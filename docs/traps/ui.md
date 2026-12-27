@@ -68,9 +68,9 @@ A script's text log keeps the last frame of a line redrawn with `\r` (`collapseC
 
 ## Trees and timelines
 
-### A recipe reads top down, a run reads bottom up
+### A recipe reads top down, the activity reads bottom up
 
-`StepTree` (the workflow builder and Studio editor) reads step 1 first and **Add step** last, like text; `RunGraph` and the activity timeline read bottom up to NOW, like a log. Aligning them, or copying the run's reversed order into the plan, breaks the `StepTreeLane` geometry and the reorder keys, where up means earlier.
+`StepTree` (the workflow builder and Studio editor) reads step 1 first and **Add step** last, like text; the activity timeline reads bottom up to NOW, like a log. Copying that reversed order into the plan, breaks the `StepTreeLane` geometry and the reorder keys, where up means earlier.
 
 ### Timeline rows share one pixel grid
 

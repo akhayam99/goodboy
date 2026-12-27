@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fixtureMessage, fixtureSource, fixtureThread } from './testing/conversationFixtures';
 import type { ConversationSource } from './types';
+import { dictateInto } from '../../../features/voice/testing/dictateInto';
 import { useConversationPane } from './useConversationPane';
 
 type HarnessProps = {
@@ -228,5 +229,40 @@ describe('Conversation', () => {
 
     rerender(<Harness source={fixtureSource({ threads: [], isLoading: true })} />);
     screen.getByRole('status', { name: 'Loading the conversation' });
+  });
+});
+
+describe('a reply dictated and sent at once', () => {
+  it('is posted once, with its last words, on the thread it was for', async () => {
+    const onPost = vi.fn(async () => undefined);
+    render(<Harness source={fixtureSource({ threads: [THREAD], onPost })} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[1]!);
+    const said = dictateInto({ element: screen.getByRole('textbox') });
+    said.hear({ words: 'Moved' });
+    sendWithShortcut();
+    expect(onPost).not.toHaveBeenCalled();
+    screen.getByText('Waiting for the last words');
+    said.hear({ words: 'Moved to the config file', isFinal: true });
+
+    await waitFor(() =>
+      expect(onPost).toHaveBeenCalledWith({
+        body: 'Moved to the config file',
+        threadId: THREAD.id,
+      }),
+    );
+    expect(onPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not posted when the thread it was for is let go while it waits', () => {
+    const onPost = vi.fn(async () => undefined);
+    render(<Harness source={fixtureSource({ threads: [THREAD], onPost })} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[1]!);
+    const said = dictateInto({ element: screen.getByRole('textbox') });
+    said.hear({ words: 'Moved' });
+    sendWithShortcut();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reply' })[0]!);
+    said.hear({ words: 'Moved to the config file', isFinal: true });
+
+    expect(onPost).not.toHaveBeenCalled();
   });
 });

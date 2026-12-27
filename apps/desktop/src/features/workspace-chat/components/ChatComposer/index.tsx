@@ -55,6 +55,7 @@ export const ChatComposer = ({
   return (
     <AgentComposer
       dictationTarget={DICTATION_TARGETS.workspaceChat}
+      targetKey={`${workspaceId}:${chatId ?? ''}`}
       label="Message"
       placeholder={placeholder}
       text={text}

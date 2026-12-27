@@ -30,7 +30,7 @@ export const CHAT_SEND: AnyVoiceCommand = commandFromStoreWrite<SendArgs>({
     area: 'chats',
     page: 'anywhere',
     args: {
-      text: { kind: 'text' },
+      text: { kind: 'text', ownWords: 'message' },
       chat: { kind: 'chat', isOptional: true },
       workspace: { kind: 'workspace', isOptional: true, isScreenDefault: true },
     },

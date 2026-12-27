@@ -1,5 +1,5 @@
 import type { OpenQuestion } from '@goodboy/types';
-import { suggestionsOf } from './components/QuestionsTab/QuestionCard/suggestionsOf';
+import { suggestionsOf } from './suggestionsOf';
 
 type Params = {
   readonly question: OpenQuestion;

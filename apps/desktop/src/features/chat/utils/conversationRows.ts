@@ -129,7 +129,10 @@ const pushSegment = ({
   });
   placePlan();
   for (const item of segment) {
-    if (item.kind === 'permission_decision' && item.decidedBy === 'user') {
+    if (
+      item.kind === 'permission_decision' &&
+      (item.decidedBy === 'user' || (item.decidedBy === 'engine' && item.decision === 'deny'))
+    ) {
       pushItem({ out, item: { ...item, isRecordLine: true } });
     }
   }

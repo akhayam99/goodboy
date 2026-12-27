@@ -1,17 +1,15 @@
-import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
+import type { AutoOutboxRow } from '@goodboy/db';
 import { acceptedNotesOf } from './acceptedNotesOf';
 import type { AutoReadMessage } from './state';
 
 type Params = {
-  readonly tree: AutoTree;
   readonly accepted: ReadonlyArray<AutoOutboxRow>;
 };
 
-export const requestMessagesOf = ({ tree, accepted }: Params): ReadonlyArray<AutoReadMessage> => {
-  const opening = accepted
-    .filter((row) => row.kind === 'user' && row.generation === tree.generation)
-    .sort((first, second) => first.createdAt - second.createdAt)[0];
-  return acceptedNotesOf({ tree, accepted }).filter(
+export const requestMessagesOf = ({ accepted }: Params): ReadonlyArray<AutoReadMessage> => {
+  const ordered = [...accepted].sort((first, second) => first.createdAt - second.createdAt);
+  const opening = ordered.find((row) => row.kind === 'user');
+  return acceptedNotesOf({ accepted: ordered }).filter(
     (message) => opening === undefined || message.rowId !== String(opening.id),
   );
 };

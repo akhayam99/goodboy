@@ -36,6 +36,7 @@ render_set() {
 render_set cmd_mix
 render_set cmd_switch
 render_set cmd_loan
+render_set cmd_own
 render it "${ITALIAN_VOICE:-Alice}"
 render en "${ENGLISH_VOICE:-Samantha}"
 render lead "${ENGLISH_VOICE:-Samantha}"

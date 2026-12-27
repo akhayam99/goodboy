@@ -11,9 +11,9 @@ import { plainText } from '../../../../../shared/utils/plainText';
 import { answersShownOf } from '../../../answersShownOf';
 import { questionParts } from '../../../questionParts';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
-import { inputModeOf } from '../QuestionCard/inputModeOf';
+import { inputModeOf } from '../../../inputModeOf';
 import { isDraftReady, PERSON_ANSWERS, useOpenQuestions } from '../useOpenQuestions';
-import { useLastWords } from '../../../../voice/lastWordsSurface';
+import { useLastWords } from '../../../../../shared/hooks/useLastWords';
 import { HandOff } from './HandOff';
 import { OwnAnswer } from './OwnAnswer';
 import { QuestionAnswers } from './QuestionAnswers';
@@ -23,7 +23,7 @@ type Props = {
   readonly question: OpenQuestion;
   readonly sessionId: SessionId;
   readonly isGone: boolean;
-  readonly headingLevel: 2 | 3;
+  readonly headingLevel: 2 | 3 | null;
   readonly onDismiss: (() => void) | null;
   readonly onSent: () => void;
   readonly onLeave: () => void;
@@ -35,6 +35,8 @@ type AnswerParams = {
 
 const HEADING_LETTERS = 140;
 
+const HEADING_TAG = { 2: 'h2', 3: 'h3' } as const;
+
 export const PlainQuestion = ({
   question,
   sessionId,
@@ -44,7 +46,7 @@ export const PlainQuestion = ({
   onSent,
   onLeave,
 }: Props) => {
-  const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  const Heading = headingLevel === null ? 'p' : HEADING_TAG[headingLevel];
   const draft = useOpenQuestions((state) => state.drafts[question.id]);
   const toggleSuggestion = useOpenQuestions((state) => state.toggleSuggestion);
   const toggleCustomField = useOpenQuestions((state) => state.toggleCustomField);
@@ -64,6 +66,8 @@ export const PlainQuestion = ({
   const isInert = isGone || isDelegated || isHandedOff;
   const own = draft?.customAnswer ?? '';
   const selected = draft?.selectedSuggestions ?? [];
+  const isPickKept = mode === 'one' && draft?.showCustomField !== true;
+  const earlier = isPickKept ? (selected[0] ?? null) : null;
   const canSendMany = mode === 'many' && isDraftReady(draft);
 
   const send = useCallback((): void => {
@@ -89,6 +93,9 @@ export const PlainQuestion = ({
   };
   const [isSendingMessage, setIsSendingMessage] = useState(false);
   const sendMessage = async (): Promise<void> => {
+    if (mode !== 'many' && own.trim() !== '') {
+      toggleCustomField(question.id, 'one');
+    }
     setIsSendingMessage(true);
     await sendAsMessage(question);
     setIsSendingMessage(false);
@@ -117,6 +124,7 @@ export const PlainQuestion = ({
     isOpen: !isInert,
     hasMark: false,
     decision: {
+      isHeardFromField: false,
       choiceCount: isInert ? 0 : answers.length,
       isKeyAllowed: mode === 'many',
       canAnswer: canSendMany,
@@ -174,6 +182,11 @@ export const PlainQuestion = ({
           onPick={pick}
           onAnswer={answer}
         />
+      )}
+      {isInert || failure !== null || earlier === null ? null : (
+        <p data-earlier-pick="" className="min-w-0 text-meta wrap-anywhere text-muted-foreground">
+          {`You picked "${earlier}" before. It hasn't been sent.`}
+        </p>
       )}
       {isInert ? null : (
         <OwnAnswer

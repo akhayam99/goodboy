@@ -54,7 +54,7 @@ import { ToolNeedDock } from './parts/ToolNeedDock';
 import { TranscriptFloats } from './parts/TranscriptFloats';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
 import { useDockFailure } from './useDockFailure';
-import { useTranscriptLoad } from './useTranscriptLoad';
+import { useTranscriptLoad } from '../../../../shared/hooks/useTranscriptLoad';
 import { useMarkAgentViewed } from './useMarkAgentViewed';
 import { useRetryRun } from './useRetryRun';
 import { isTurnThinking } from '../../utils/isTurnThinking';

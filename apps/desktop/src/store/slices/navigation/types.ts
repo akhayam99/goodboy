@@ -59,6 +59,7 @@ export type RunViewFocus = {
   readonly openKey: string | null;
   readonly storyAgentId?: AgentId;
   readonly requestIndex?: number;
+  readonly folds?: Readonly<Record<string, boolean>>;
 };
 
 export type ActivityAgentFocus = {

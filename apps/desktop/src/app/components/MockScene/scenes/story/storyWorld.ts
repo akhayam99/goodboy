@@ -270,7 +270,7 @@ const storyLeadOf = ({ at }: EventsParams): Agent => ({
 });
 
 export const pickStoryAnswer = (): void => {
-  useOpenQuestions.getState().toggleSuggestion(QUESTION_ID, STORY_QUESTION.recommended, 'one');
+  useOpenQuestions.getState().clearDraft(QUESTION_ID);
 };
 
 export const seedStoryAsking = (): Session | null => {

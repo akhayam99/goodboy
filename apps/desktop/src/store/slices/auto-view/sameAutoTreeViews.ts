@@ -59,6 +59,7 @@ const signatureOf = (view: AutoTreeView): string =>
     view.rootAsk,
     (view.grantAsks ?? []).map((grant) => [grant.id, grant.state, grant.isCurrent]),
     Object.keys(view.launchSnapshots ?? {}),
+    (view.unanswered ?? []).map((request) => request.toolUseId),
     (view.attachments ?? []).map((attachment) => [attachment.id, attachment.state]),
   ]);
 

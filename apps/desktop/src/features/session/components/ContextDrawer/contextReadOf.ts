@@ -1,6 +1,6 @@
 import type { ContextSlot } from '@goodboy/types';
 import { sharedContextOf } from '../../../../store/slices/turn/sharedContext/sharedContextOf';
-import { estimateTokens } from '../../../../shared/utils/estimate-tokens';
+import { shownTokensOf } from '../../../../shared/utils/shownTokensOf';
 import type { ContextReader } from './contextReadersOf';
 import { contextPartKeyOf, type ContextPartKey } from './contextPartKeyOf';
 
@@ -31,7 +31,7 @@ export const contextReadOf = ({ reader, slots }: Params): ContextRead => {
       .flatMap((part) => part.leftOut)
       .filter((line) => line.trim() !== '');
   return {
-    tokens: estimateTokens(text),
+    tokens: shownTokensOf({ text }),
     sent: new Set(
       reader.slots.map((key) => contextPartKeyOf({ key })).filter((key) => key !== null),
     ),

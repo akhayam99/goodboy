@@ -116,6 +116,36 @@ const seedAgent = async ({ id, runId, status }: SeedParams): Promise<void> => {
   });
 };
 
+type EndedAttemptParams = {
+  readonly childId: string;
+  readonly runId: string;
+  readonly outcome: 'completed' | 'blocked';
+};
+
+const seedEndedAttempt = async ({ childId, runId, outcome }: EndedAttemptParams): Promise<void> => {
+  const db = storySqlite();
+  await seedAgent({ id: 'agent-lead', runId: 'run-lead', status: 'completed' });
+  await db.execute(
+    `INSERT INTO auto_trees (id, root_agent_id, session_id, cap_usd, created_at, updated_at, hard_deadline_at)
+     VALUES ('tree-1', 'agent-lead', ?, 5, 1, 1, 9)`,
+    [SESSION_ID],
+  );
+  await db.execute(
+    `INSERT INTO auto_delegations
+       (id, tree_id, generation, request_id, request_hash, batch_id, slot, child_agent_id,
+        first_attempt_id, role, request_json, target_json, routing_json, state, deadline_at, created_at)
+     VALUES ('delegation-1', 'tree-1', 1, 'request-1', 'hash', 'batch-1', 0, ?, 'attempt-1',
+             'scout', '{}', '{}', '{}', 'running', 9, 1)`,
+    [childId],
+  );
+  await db.execute(
+    `INSERT INTO auto_attempts
+       (id, delegation_id, tree_id, generation, ordinal, state, outcome, run_id, started_at, ended_at)
+     VALUES ('attempt-1', 'delegation-1', 'tree-1', 1, 1, 'ended', ?, ?, 1, 2)`,
+    [outcome, runId],
+  );
+};
+
 const withoutRunId = ({ runId: _runId, ...rest }: Agent): Agent => rest;
 
 const loadAgents = async (): Promise<ReadonlyArray<Agent>> => {
@@ -129,8 +159,10 @@ const dbStatusOf = async (id: string): Promise<string | undefined> =>
     .get(SESSION_ID)
     ?.find((agent) => agent.id === id)?.status;
 
-const storeStatusOf = (id: string): string | undefined =>
-  useAppStore.getState().sessionPhaseRuns[SESSION_ID]?.find((agent) => agent.id === id)?.status;
+const storeAgentOf = (id: string): Agent | undefined =>
+  useAppStore.getState().sessionPhaseRuns[SESSION_ID]?.find((agent) => agent.id === id);
+
+const storeStatusOf = (id: string): string | undefined => storeAgentOf(id)?.status;
 
 const turnKindOf = ({ id }: { readonly id: string }): string | undefined =>
   useAppStore.getState().agentTurnState[brandId<AgentId>({ value: id })]?.kind;
@@ -218,6 +250,71 @@ describe('watchLiveRuns', () => {
     expect(storeStatusOf('agent-ghost')).toBe('stopped');
     expect(turnKindOf({ id: 'agent-ghost' })).toBe('idle');
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each([
+    ['completed', 'completed', undefined],
+    ['blocked', 'stopped', 'blocked'],
+  ] as const)(
+    'closes an agent whose run was taken as %s with the state its work has',
+    async (outcome, status, stoppedBy) => {
+      await seedAgent({ id: 'agent-ghost', runId: 'run-ghost', status: 'running' });
+      await seedEndedAttempt({ childId: 'agent-ghost', runId: 'run-ghost', outcome });
+      await loadAgents();
+      startWatch();
+
+      await tick();
+
+      expect(await dbStatusOf('agent-ghost')).toBe(status);
+      expect(storeStatusOf('agent-ghost')).toBe(status);
+      expect(storeAgentOf('agent-ghost')?.stoppedBy).toBe(stoppedBy);
+      expect(turnKindOf({ id: 'agent-ghost' })).toBe('idle');
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+
+  describe('a new run started by another window right after the stop', () => {
+    const startsElsewhere = (status: 'running' | 'completed'): void => {
+      const db = storySqlite();
+      const transaction = db.transaction.bind(db);
+      vi.spyOn(db, 'transaction').mockImplementationOnce(async (params) => {
+        const outcome = await transaction(params);
+        await db.execute(
+          `UPDATE agents SET status = ?, provider_run_id = 'run-new', stopped_at = NULL,
+             stopped_by = NULL WHERE id = 'agent-ghost'`,
+          [status],
+        );
+        liveRunIds = status === 'running' ? ['run-new'] : [];
+        return outcome;
+      });
+    };
+
+    it('shows the new run at work, never stopped', async () => {
+      await seedAgent({ id: 'agent-ghost', runId: 'run-ghost', status: 'running' });
+      await loadAgents();
+      startsElsewhere('running');
+      startWatch();
+
+      await tick();
+
+      expect(storeAgentOf('agent-ghost')).toMatchObject({ status: 'running', runId: 'run-new' });
+      expect(storeAgentOf('agent-ghost')?.stoppedBy).toBeUndefined();
+      expect(
+        useAppStore.getState().agentTurnState[brandId<AgentId>({ value: 'agent-ghost' })],
+      ).toMatchObject({ kind: 'running', runId: 'run-new' });
+    });
+
+    it('gives the ending of the new run to the new run', async () => {
+      await seedAgent({ id: 'agent-ghost', runId: 'run-ghost', status: 'running' });
+      await loadAgents();
+      startsElsewhere('completed');
+      startWatch();
+
+      await tick();
+
+      expect(storeAgentOf('agent-ghost')).toMatchObject({ status: 'completed', runId: 'run-new' });
+      expect(turnKindOf({ id: 'agent-ghost' })).toBe('idle');
+    });
   });
 
   it('keeps an agent whose run is live', async () => {

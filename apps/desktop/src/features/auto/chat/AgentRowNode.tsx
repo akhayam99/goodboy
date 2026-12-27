@@ -7,19 +7,39 @@ type Props = {
   readonly state: AgentRowState;
   readonly ring: AgentRing | null;
   readonly isSettling?: boolean;
+  readonly size?: AgentNodeSize;
   readonly children: ReactNode;
 };
 
-const NODE_PX = 28;
+export type AgentNodeSize = 'row' | 'compact' | 'small';
 
-export const AgentRowNode = ({ state, ring, isSettling = false, children }: Props) => {
+const NODE_PX = {
+  row: 28,
+  compact: 24,
+  small: 18,
+} as const satisfies Readonly<Record<AgentNodeSize, number>>;
+
+const NODE_CLASS = {
+  row: 'size-7',
+  compact: 'size-6',
+  small: 'size-4.5',
+} as const satisfies Readonly<Record<AgentNodeSize, string>>;
+
+export const AgentRowNode = ({
+  state,
+  ring,
+  isSettling = false,
+  size = 'row',
+  children,
+}: Props) => {
   const isAsking = state === 'needsYou';
   return (
     <span
       aria-hidden
       data-agent-node={state}
       className={cn(
-        'flex size-7 shrink-0 items-center justify-center rounded-full',
+        'flex shrink-0 items-center justify-center rounded-full',
+        NODE_CLASS[size],
         isAsking ? 'text-warning' : 'text-muted-foreground',
         ring === null ? 'border border-dashed border-border text-faint-foreground' : '',
         isSettling ? 'motion-safe:animate-mark-pop' : '',
@@ -29,7 +49,7 @@ export const AgentRowNode = ({ state, ring, isSettling = false, children }: Prop
         children
       ) : (
         <Ring
-          size={NODE_PX}
+          size={NODE_PX[size]}
           fraction={ring.fraction}
           isIndeterminate={ring.isIndeterminate}
           tone={ring.tone}

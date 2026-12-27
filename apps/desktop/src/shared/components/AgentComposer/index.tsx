@@ -7,6 +7,7 @@ import { PromptField, type PromptFieldFiles, type PromptSubmitMode } from '../Pr
 import type { PromptFieldKind } from '../PromptField/promptKeyAction';
 import type { PromptKeyLabels } from '../PromptField/keyHintsOf';
 import { SendStopControl } from '../SendStopControl';
+import { useLastWords } from '../../hooks/useLastWords';
 import { useEscapeArm } from '../../hooks/useEscapeArm';
 import { useAgentFiles, type AgentAttach, type AgentFiles } from '../../hooks/useAgentFiles';
 import { eventMatches } from '../../keyboard/dispatcher';
@@ -72,6 +73,7 @@ type Props = {
   readonly onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   readonly dictationTarget?: DictationTargetName;
   readonly lastWords?: LastWordsField;
+  readonly targetKey?: string;
 };
 
 type NounParams = {
@@ -123,15 +125,16 @@ export const AgentComposer = ({
   onKeyDown,
   dictationTarget,
   lastWords,
+  targetKey = '',
 }: Props) => {
   const { isStreaming, isStopping, canQueue = false, onStop } = stream;
   const [sendNotice, setSendNotice] = useState<string | null>(null);
-  const own = useAgentFiles({
+  const ownFiles = useAgentFiles({
     attach,
     isEnabled: isAttachEnabled && external === undefined,
     ...(attachNote !== undefined && { note: attachNote }),
   });
-  const files = external ?? own;
+  const files = external ?? ownFiles;
   const attached = files.attachments;
   const { setAttachments } = files;
   const hasContent = text.trim() !== '' || attached.length > 0;
@@ -169,20 +172,23 @@ export const AgentComposer = ({
     });
   };
 
+  const own = useLastWords<'send'>({ text, targetKey, onSend: send });
+  const submit = (): void => own.submit({ mode: 'send' });
+
   const field = (
     <PromptField
       kind={kind}
       label={label}
       value={text}
       onChange={onTextChange}
-      onSubmit={onSend === undefined ? onSubmit : send}
+      onSubmit={onSend === undefined ? onSubmit : submit}
       isSubmitBlocked={isDisabled || isSubmitBlocked}
       canSendNow={canSendNow}
       hasPreview={hasPreview}
       keyLabels={keyLabels}
       id={id}
       dictationTarget={dictationTarget}
-      lastWords={lastWords}
+      lastWords={onSend === undefined ? lastWords : own}
       disabled={isDisabled}
       onKeyDown={(event) => {
         onKeyDown?.(event);
@@ -226,12 +232,12 @@ export const AgentComposer = ({
         (onSend === undefined ? undefined : (
           <>
             {isStreaming && canQueue && canSend ? (
-              <SendStopControl canSend={canSend} onSend={send} />
+              <SendStopControl canSend={canSend} onSend={submit} />
             ) : null}
             <SendStopControl
               canSend={canSend}
               stop={isStreaming ? { isStopping, onStop } : undefined}
-              onSend={send}
+              onSend={submit}
             />
           </>
         ))
