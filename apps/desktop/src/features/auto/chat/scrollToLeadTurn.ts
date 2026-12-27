@@ -1,4 +1,4 @@
-import { releaseFollowAt } from '../../chat/releaseFollowAt';
+import { jumpToChatRow } from '../../chat/jumpToChatRow';
 
 const MAX_FRAMES = 90;
 
@@ -18,8 +18,7 @@ const findTurn = ({ runId }: Params): Element | null =>
 const tryScroll = ({ runId, frame }: FrameParams): void => {
   const target = findTurn({ runId });
   if (target !== null) {
-    releaseFollowAt({ element: target });
-    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    jumpToChatRow({ element: target });
     return;
   }
   if (frame >= MAX_FRAMES) {

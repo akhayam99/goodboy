@@ -1,6 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { appScrollIntoView } from '@goodboy/ui';
-import { releaseFollowAt } from '../../../releaseFollowAt';
+import { jumpToChatRow } from '../../../jumpToChatRow';
 
 const GIVE_UP_MS = 2000;
 
@@ -21,8 +20,7 @@ export const useRevealToolCall = ({ bodyRef, toolUseId, request }: Params): void
       if (row === null) {
         return false;
       }
-      releaseFollowAt({ element: row });
-      appScrollIntoView({ element: row, behavior: 'smooth', block: 'center' });
+      jumpToChatRow({ element: row });
       return true;
     };
     if (reveal()) {

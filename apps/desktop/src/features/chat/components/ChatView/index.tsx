@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { AgentId, OpenQuestion, ProviderRunId, Session } from '@goodboy/types';
-import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollIntoView, appScrollTo } from '@goodboy/ui';
+import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollTo } from '@goodboy/ui';
 import {
   EMPTY_ARRAY,
   useAppStore,
@@ -38,7 +38,7 @@ import { ChatImageLoaderProvider } from './ChatImageLoaderProvider';
 import { firstUnseenRowKeyOf } from './firstUnseenRowKeyOf';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { revealPacer } from '../../reveal/revealPacer';
-import { releaseFollowAt } from '../../releaseFollowAt';
+import { jumpToChatRow } from '../../jumpToChatRow';
 import { TRANSCRIPT_FLOOR_PX, useScrollPin } from './useScrollPin';
 import { anchorKeyOf } from './anchorKeyOf';
 import { DecisionScope } from '../../../decisions/decisionSurfaces';
@@ -404,18 +404,13 @@ export const ChatView = ({
     const node = document.querySelector(`[data-oq-anchor="${target.questionId}"]`);
     if (node) {
       suspendAnchor();
-      releaseFollowAt({ element: node });
-      appScrollIntoView({ element: node, behavior: 'smooth', block: 'center' });
+      jumpToChatRow({ element: node });
       clearOpenQuestionScroll();
       return;
     }
-    let hasOrdinalBearing = false;
-    for (const cards of oqByTurnOrdinal.values()) {
-      if (cards.some((q) => q.id === target.questionId)) {
-        hasOrdinalBearing = true;
-        break;
-      }
-    }
+    const hasOrdinalBearing = [...oqByTurnOrdinal.values()].some((cards) =>
+      cards.some((question) => question.id === target.questionId),
+    );
     if (hasOrdinalBearing) {
       return;
     }

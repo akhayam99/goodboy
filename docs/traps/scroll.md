@@ -48,7 +48,7 @@ Wrapped lines and threads still miss the estimate, so `DiffView` also runs `useS
 
 WebKit, the engine of the app on a Mac, reports a scroll the reader never made: when rows are swapped it lowers `scrollTop` for the shorter content, and tells the page once the content has grown again. The pin read that as the reader going up and stopped following, so a plan to approve landed below the screen. An upward move with no gesture behind it, while the content height changed, is now the engine's: `onScroll` follows again (`isLayoutMove`). The same walk in Chrome kept its place, so check a change here in WebKit or in the unit test.
 
-So a jump the app makes to an earlier row lets go first, with `releaseFollowAt` on that row. Without it a height change halfway through the jump pulls the view back to the end.
+So a jump the app makes to an earlier row goes through `jumpToChatRow`, which lets go of the end first. Without it a height change halfway through the jump pulls the view back to the end.
 
 ### A scroll decision never keys on an item key
 

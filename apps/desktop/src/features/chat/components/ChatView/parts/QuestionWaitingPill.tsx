@@ -1,14 +1,7 @@
 import { ArrowDown } from '@goodboy/ui/icons';
-import {
-  FLOATING_SURFACE,
-  ICON_SIZE,
-  StatusDot,
-  cn,
-  FOCUS_RING,
-  appScrollIntoView,
-} from '@goodboy/ui';
+import { FLOATING_SURFACE, ICON_SIZE, StatusDot, cn, FOCUS_RING } from '@goodboy/ui';
 import type { OpenQuestionId } from '@goodboy/types';
-import { releaseFollowAt } from '../../../releaseFollowAt';
+import { jumpToChatRow } from '../../../jumpToChatRow';
 
 type Props = {
   readonly count: number;
@@ -21,8 +14,7 @@ const waitingLabel = ({ count }: { readonly count: number }): string =>
 export const QuestionWaitingPill = ({ count, questionId }: Props) => {
   const jump = () => {
     const anchor = document.querySelector(`[data-oq-anchor="${questionId}"]`);
-    releaseFollowAt({ element: anchor });
-    appScrollIntoView({ element: anchor, behavior: 'smooth', block: 'center' });
+    jumpToChatRow({ element: anchor });
     const door =
       anchor?.querySelector<HTMLElement>('[data-answer]') ??
       anchor?.querySelector<HTMLElement>('textarea, button');
