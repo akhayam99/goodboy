@@ -505,6 +505,65 @@ describe('useScrollPin send anchor', () => {
     expect(result.current.isBehind).toBe(false);
   });
 
+  it('keeps the sent message in place after a group folds above it', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    box.turnTop = 880;
+    box.scrollTop = 840;
+    act(() => result.current.onScroll());
+
+    box.turnHeight = 900;
+    act(() => growth());
+
+    expect(box.scrollTop).toBe(880 - ANCHOR_TOP);
+    expect(result.current.pinned).toBe(false);
+  });
+
+  it('keeps an open ask where it landed when a group folded above the sent message', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    box.turnTop = 880;
+    box.scrollTop = 840;
+    act(() => result.current.onScroll());
+    box.turnHeight = 200;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
+    const landed = cardBottom();
+
+    box.turnHeight = 240;
+    act(() => growth());
+
+    expect(cardBottom()).toBe(landed);
+  });
+
+  it('keeps an open ask where it landed for a reader who went up and came back', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    for (const top of [500, 860]) {
+      act(() => result.current.onUserScroll());
+      box.scrollTop = top;
+      act(() => result.current.onScroll());
+    }
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.pinned).toBe(true);
+    box.turnHeight = 200;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
+    const landed = cardBottom();
+
+    box.turnHeight = 240;
+    act(() => growth());
+
+    expect(cardBottom()).toBe(landed);
+  });
+
   it.each([
     { name: 'grows', after: { cardHeight: 440, clientHeight: 700 }, top: 40 },
     { name: 'is seen in a shorter view', after: { cardHeight: 200, clientHeight: 400 }, top: 40 },

@@ -530,6 +530,10 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       clearAnchor();
       writePinned({ isPinned: distance < PIN_TOLERANCE_PX });
     }
+    if (isClamp && !isUserInput && isAnchoredRef.current) {
+      applyFollow();
+      return;
+    }
     const isUp = lastTop !== null && top < lastTop && !isClamp;
     if (isUserMove && isUp) {
       stopSettling();
@@ -589,7 +593,8 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     ({ isAskOpen }: AskParams) => {
       frozenSpacerRef.current = null;
       fitTail();
-      if (!isAskOpen || !isTurnAnchorRef.current || spacerPxRef.current === 0) {
+      const isAtEnd = pinnedRef.current || isTurnAnchorRef.current;
+      if (!isAskOpen || !isAtEnd || spacerPxRef.current === 0) {
         return;
       }
       frozenSpacerRef.current = spacerPxRef.current;
