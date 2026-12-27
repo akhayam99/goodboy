@@ -9,6 +9,7 @@ use crate::mail::error::MailError;
 use crate::mail::wire::{MailAccount, MailBoxName};
 
 const LIMIT: Duration = Duration::from_secs(30);
+const ONLY_THE_ENDS: usize = 0;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 enum Look {
@@ -51,7 +52,12 @@ async fn look_at(deps: &Deps, mac_id: &str, name: String) -> Result<String, Mail
     let mark = Mark::fresh();
     let ask = MacAsk {
         script: MacScript::Newest,
-        args: vec![mark.word(), mac_id.to_string(), name, "1".to_string()],
+        args: vec![
+            mark.word(),
+            mac_id.to_string(),
+            name,
+            ONLY_THE_ENDS.to_string(),
+        ],
         limit: LIMIT,
     };
     let answer = mac_run(deps, ask).await?;

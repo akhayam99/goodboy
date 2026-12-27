@@ -380,11 +380,16 @@ async fn a_mail_sent_from_somewhere_else_is_news_too() {
             _ => one_mail(ask),
         }),
     );
-    let deps = deps_of(mac);
+    let deps = deps_of(mac.clone());
     let account = mac_account("robin@acme.example");
     let mut seen = News::default();
     assert!(!seen.follow(newest_of(&deps, &account).await.unwrap().unwrap()));
     assert!(!seen.follow(newest_of(&deps, &account).await.unwrap().unwrap()));
     sent.store(2, Ordering::SeqCst);
     assert!(seen.follow(newest_of(&deps, &account).await.unwrap().unwrap()));
+    let asked = mac.asked.lock().unwrap();
+    let mut looks = asked
+        .iter()
+        .filter(|(script, _)| *script == MacScript::Newest);
+    assert!(looks.all(|(_, args)| args[3] == "0"), "a look lists mails");
 }
