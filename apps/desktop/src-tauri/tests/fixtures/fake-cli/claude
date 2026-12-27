@@ -13,7 +13,8 @@ case "$1" in
     esac
     ;;
   --help)
-    printf 'Options:\n  %s  Include partial message chunks\n' '--include-partial-messages'
+    printf 'Options:\n'
+    printf '  %s\n' '--include-partial-messages' '--tools <tools...>' '--disallowedTools <tools...>' '--permission-mode <mode>'
     ;;
   auth)
     case "$fake_mode" in
