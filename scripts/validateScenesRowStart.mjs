@@ -97,6 +97,7 @@ export const rowStartProbe = async () => {
         element.parentElement?.closest(CONTROLS) === null &&
         element.closest('.sr-only') === null,
     );
+  const PAGE_HEAD = '[data-slot="pane-title-row"], [data-slot="page-head"]';
   const read = (column) => {
     const controls = controlsIn(column);
     const head = controls[0];
@@ -120,7 +121,12 @@ export const rowStartProbe = async () => {
       .map(({ label, box: other }) => ({ label, center: (other.top + other.bottom) / 2 }));
     return {
       label: column.getAttribute('aria-label') ?? column.getAttribute('data-column') ?? '',
-      first: { label: labelOf(head), top: box.top, bottom: box.bottom },
+      first: {
+        label: labelOf(head),
+        top: box.top,
+        bottom: box.bottom,
+        isPageHead: head.closest(PAGE_HEAD) !== null,
+      },
       line,
       rows,
     };
@@ -344,13 +350,14 @@ export const rowStartFailures = ({
   }
   for (const container of containers) {
     const columns = container.columns.filter((column) => column.first !== null);
-    const centers = columns.map(({ first }) => (first.top + first.bottom) / 2);
-    if (columns.length > 1 && spread(centers) > tolerance) {
+    const rails = columns.filter(({ first }) => first.isPageHead !== true);
+    const centers = rails.map(({ first }) => (first.top + first.bottom) / 2);
+    if (rails.length > 1 && spread(centers) > tolerance) {
       failures.push({
         scene,
         width,
         check: 'the first row of each column shares a center line',
-        rows: columns.map(({ first }, index) => `${first.label}: ${round(centers[index])}`),
+        rows: rails.map(({ first }, index) => `${first.label}: ${round(centers[index])}`),
       });
     }
     for (const column of columns) {

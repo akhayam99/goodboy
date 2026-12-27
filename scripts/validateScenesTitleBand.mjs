@@ -10,16 +10,16 @@ export const TITLE_BAND_SCENES = [
 ];
 export const TITLE_BAND_WIDTHS = [1100, 1440];
 export const TITLE_BAND_READY = '[data-page-header]';
-export const TITLE_BAND_HEIGHTS_PX = [40, 48, 64];
+export const TITLE_BAND_HEIGHTS_PX = [40, 56, 64, 80];
 export const TITLE_BAND_TAB_ROW_PX = 36;
 export const TITLE_BAND_TOOLBAR_PX = 36;
 export const TITLE_BAND_HEADER_PX = {
-  'c05-overview-running': 48,
-  'c12-tasks-all': 84,
-  'artifacts-rows': 48,
-  'branch-pr-github': 100,
-  'branch-comments': 100,
-  'branch-checks': 100,
+  'c05-overview-running': 64,
+  'c12-tasks-all': 100,
+  'artifacts-rows': 64,
+  'branch-pr-github': 116,
+  'branch-comments': 116,
+  'branch-checks': 116,
 };
 export const TITLE_BAND_TOLERANCE_PX = 0.5;
 

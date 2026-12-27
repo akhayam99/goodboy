@@ -1,6 +1,13 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { PageSentence, PaneShell, appScrollIntoView, useEscapeLayer } from '@goodboy/ui';
+import {
+  PANE_RHYTHM,
+  PageSentence,
+  PaneShell,
+  appScrollIntoView,
+  cn,
+  useEscapeLayer,
+} from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
@@ -131,8 +138,8 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
   const now = ahead.rows.find((row) => row.kind === 'meeting' && row.meeting.isNow);
   const isRequestShown = open !== null && session !== null;
   return (
-    <PaneShell page="home" guide={<PageGuideButton />}>
-      <div className="@container flex min-w-0 flex-col pb-section">
+    <PaneShell page="home">
+      <div className={cn('@container flex min-w-0 flex-col pb-section', PANE_RHYTHM.headerInset)}>
         <BoardFactsFrame workspaceId={workspaceId}>
           {isLoading ? (
             <HomeSkeleton />
@@ -154,16 +161,19 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                       onDoor={() => setIsListOpen((wasOpen) => !wasOpen)}
                     />
                   </PageSentence>
-                  {hasList && !pager.isAway ? (
-                    <RequestPager
-                      index={pager.index}
-                      count={pager.items.length}
-                      isListOpen={isListShown}
-                      listId={listId}
-                      onStep={step}
-                      onList={() => setIsListOpen((wasOpen) => !wasOpen)}
-                    />
-                  ) : null}
+                  <div className="flex shrink-0 items-center gap-tight">
+                    {hasList && !pager.isAway ? (
+                      <RequestPager
+                        index={pager.index}
+                        count={pager.items.length}
+                        isListOpen={isListShown}
+                        listId={listId}
+                        onStep={step}
+                        onList={() => setIsListOpen((wasOpen) => !wasOpen)}
+                      />
+                    ) : null}
+                    <PageGuideButton />
+                  </div>
                 </div>
                 {isListShown ? (
                   <WaitingList

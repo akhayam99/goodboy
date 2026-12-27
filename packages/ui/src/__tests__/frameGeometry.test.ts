@@ -20,17 +20,17 @@ const pagesOf = ({ type }: { readonly type: FrameType }): ReadonlyArray<FramePag
 
 describe('frameGeometryOf', () => {
   it('puts every title centre at the space above it plus half the title row', () => {
-    expect(FRAME_BAND_PX).toBe(40);
+    expect(FRAME_BAND_PX).toBe(48);
     expect(FRAME_TITLE_ROW_PX).toBe(32);
-    expect(FRAME_TITLE_CENTRE_PX).toBe(56);
+    expect(FRAME_TITLE_CENTRE_PX).toBe(64);
     for (const page of FRAME_PAGES) {
       const geometry = frameGeometryOf({ page });
       expect(geometry.titleCentreY, page).toBe(geometry.bandHeight + FRAME_TITLE_ROW_PX / 2);
     }
   });
 
-  it('opens every session page, sidebar door page and closable overlay on its 40px header row', () => {
-    expect(FRAME_PAGE_HEADER_INSET_PX + FRAME_TITLE_ROW_PX).toBe(40);
+  it('opens every session page, sidebar door page and closable overlay 24px below the page', () => {
+    expect(FRAME_PAGE_HEADER_INSET_PX).toBe(24);
     for (const page of [
       'board',
       'settings',
@@ -56,18 +56,17 @@ describe('frameGeometryOf', () => {
     }
   });
 
-  it('puts no page under a 40px band, since every Close sits on the title row', () => {
+  it('puts no page under a studio band, since every Close sits on the title row', () => {
     expect(
       FRAME_PAGES.filter((page) => frameGeometryOf({ page }).bandHeight === FRAME_BAND_PX),
     ).toEqual([]);
     expect(FRAME_PAGES.every((page) => frameGeometryOf({ page }).titleRowHeight === 32)).toBe(true);
   });
 
-  it('puts the drawer header row on the page title line', () => {
+  it('keeps the drawer header row as tall as the page title row', () => {
     for (const page of FRAME_PAGES) {
       expect(frameGeometryOf({ page }).drawerRowHeight, page).toBe(FRAME_TITLE_ROW_PX);
     }
-    expect(FRAME_PAGE_HEADER_INSET_PX + FRAME_TITLE_ROW_PX / 2).toBe(24);
   });
 });
 

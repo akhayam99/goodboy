@@ -75,13 +75,13 @@ describe('sticky page header surface', () => {
     );
   });
 
-  it('pads the pinned head with the default step above and below', () => {
+  it('pads the pinned head 24 above and 16 below', () => {
     const { container } = renderBackPane();
 
     const column = container.querySelector('[data-slot="reveal-pinned"] [data-page-column]');
     const classes = classesOf(column);
-    expect(PANE_RHYTHM.pinnedInset).toBe('pt-default pb-default');
-    expect(classes).toEqual(expect.arrayContaining(['pt-default', 'pb-default']));
+    expect(PANE_RHYTHM.pinnedInset).toBe('pt-inset pb-default');
+    expect(classes).toEqual(expect.arrayContaining(['pt-inset', 'pb-default']));
     expect(classes).not.toContain('py-3');
     expect(classes).not.toContain('pb-5');
   });
@@ -111,7 +111,7 @@ describe('sticky page header surface', () => {
     expect(pinned?.className).not.toMatch(/shadow|gradient/);
     expect(pinned?.querySelector('[data-page-column]')?.className).not.toMatch(/shadow|gradient/);
     expect(classesOf(pinned?.querySelector('[data-page-column]') ?? null)).toEqual(
-      expect.arrayContaining(['pt-default', 'pb-default']),
+      expect.arrayContaining(['pt-inset', 'pb-default']),
     );
     expect(classesOf(header)).not.toContain('pt-default');
     expect(classesOf(header)).not.toContain('pb-default');
