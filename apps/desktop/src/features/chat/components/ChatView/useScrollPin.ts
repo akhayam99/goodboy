@@ -260,6 +260,12 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       isLockedRef.current = false;
       if (isAnchoredRef.current) {
         clearAnchor();
+        if (
+          el.scrollHeight - clampedTopOf({ scroller: el }) - el.clientHeight <=
+          CLAMP_DISTANCE_PX
+        ) {
+          writePinned({ isPinned: true });
+        }
         return;
       }
       appScrollTo({ viewport: el, top: el.scrollHeight });
@@ -284,7 +290,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (keys.length > 0) {
       overflowRef.current?.({ keys });
     }
-  }, [clearAnchor, sentTurnOf]);
+  }, [clearAnchor, sentTurnOf, writePinned]);
 
   useEffect(() => {
     writePinned({ isPinned: true });

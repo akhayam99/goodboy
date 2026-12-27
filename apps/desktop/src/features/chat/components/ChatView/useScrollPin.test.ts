@@ -504,6 +504,33 @@ describe('useScrollPin', () => {
     expect(box.scrollTop).toBe(545);
   });
 
+  it('keeps following once a long answer has folded', () => {
+    const box: Box = { scrollHeight: 2000, scrollTop: 0, clientHeight: 500, answerY: 1200 };
+    const { result, rerender } = open(box);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(box.scrollTop).toBe(1144);
+    act(() => result.current.onScroll());
+
+    box.answerY = undefined;
+    box.scrollHeight = 1400;
+    box.scrollTop = 900;
+    rerender({ items: 2 });
+    act(() => result.current.onScroll());
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    box.scrollHeight = 1700;
+    rerender({ items: 3 });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.pinned).toBe(true);
+    expect(box.scrollTop).toBe(1200);
+  });
+
   it('reads a bounce past the bottom as no move and keeps following', () => {
     const box: Box = { scrollHeight: 1000, scrollTop: 0, clientHeight: 500 };
     const { result, rerender } = open(box);
