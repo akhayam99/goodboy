@@ -24,7 +24,7 @@ export const Local = () => (
       <SectionHead
         headingId="local-title"
         title="Goodboy runs on your computer"
-        rest="and has no server, no account and no telemetry"
+        lead="No server, no account and no telemetry."
         href={`${SITE.features}#storage`}
         about="security and storage"
         guide={{ label: 'How to run coding agents locally', href: SITE.guides.local }}

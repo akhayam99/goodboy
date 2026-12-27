@@ -30,9 +30,9 @@ export const SHOTS = {
   },
   run: {
     width: 2080,
-    height: 1124,
-    phone: { width: 800, height: 738 },
-    alt: 'Eight agents of one task, each on its own model: five are done, two are working and one test failed',
+    height: 1216,
+    phone: { width: 800, height: 818 },
+    alt: 'Six agents of one task on their own models: an Implementer started two of them, and a Debugger fixes the test that failed',
   },
   fix: {
     width: 2080,
@@ -48,9 +48,9 @@ export const SHOTS = {
   },
   models: {
     width: 2080,
-    height: 1516,
-    phone: { width: 800, height: 956 },
-    alt: 'Heavy, standard and light models from eight providers, each with a switch',
+    height: 1286,
+    phone: { width: 800, height: 706 },
+    alt: 'Heavy, standard and light models from six providers, with the ones that are off below them',
   },
   order: {
     width: 2080,
