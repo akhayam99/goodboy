@@ -158,7 +158,7 @@ describe('PermissionRecordLine', () => {
     );
 
     expect(document.querySelector('[data-permission-record]')?.textContent).toBe(
-      "Asked to read /work/payments-api/src/refunds/total.ts. It is outside this session's projects, so it was not read. Mount that project, or tell the Lead to go on without it.",
+      "Asked to read /work/payments-api/src/refunds/total.ts. It is outside this session's projects, so it wasn't read. Mount that project, or tell the Lead to go on without it.",
     );
     expect(screen.queryByText(/Nobody answered/)).toBeNull();
   });

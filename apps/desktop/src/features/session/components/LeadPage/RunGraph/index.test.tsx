@@ -435,7 +435,7 @@ describe('the Agents side of a run', () => {
       const reason =
         'The scout grants cover it, so it was not run: git status. Continue the agent.';
       const words =
-        'This agent may run it, but the work went on first, so it was not run. Tell the Lead to try it again.';
+        "This agent may run it, but the work went on first, so it wasn't run. Tell the Lead to try it again.";
       seed();
       render(<Harness view={unansweredView(['git status'], [reason])} />);
       fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));

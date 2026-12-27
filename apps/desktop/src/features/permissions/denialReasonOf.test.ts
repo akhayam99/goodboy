@@ -21,7 +21,7 @@ describe('denialReasonOf', () => {
 
     const words = denialReasonOf({ reason: verdict.fact });
 
-    expect(words).toMatch(/was not (?:run|read)\. .*\btell the Lead\b/i);
+    expect(words).toMatch(/wasn.t (?:run|read)\. .*\btell the Lead\b/i);
     expect(words).not.toMatch(/Continue the agent|grants|mounts/);
   });
 
