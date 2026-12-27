@@ -10,6 +10,7 @@ import { sendVoiceMessage } from './sendVoiceMessage';
 type MessageArgs = {
   readonly agent: AgentId;
   readonly text: string;
+  readonly note?: string;
 };
 
 const GONE = "That agent isn't available.";
@@ -19,7 +20,11 @@ export const AGENT_MESSAGE: AnyVoiceCommand = commandFromStoreWrite<MessageArgs>
     id: 'agent.message',
     area: 'agents',
     page: 'anywhere',
-    args: { agent: { kind: 'agent' }, text: { kind: 'text' } },
+    args: {
+      agent: { kind: 'agent' },
+      text: { kind: 'text', ownWords: 'message' },
+      note: { kind: 'text', isOptional: true },
+    },
     effect: 'send',
     risk: 'confirm',
     undo: 'none',

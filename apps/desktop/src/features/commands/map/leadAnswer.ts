@@ -36,7 +36,7 @@ export const LEAD_ANSWER: AnyVoiceCommand = commandFromStoreWrite<AnswerArgs>({
     args: {
       session: { kind: 'session' },
       question: { kind: 'question' },
-      text: { kind: 'text' },
+      text: { kind: 'text', ownWords: 'message' },
     },
     effect: 'send',
     risk: 'confirm',

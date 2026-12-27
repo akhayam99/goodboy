@@ -3,6 +3,7 @@ import type { PlanInputStep } from './plan';
 import { currentStepOf } from './currentStepOf';
 import { retargetIssueStep } from './retargetIssueStep';
 import { retargetSiteSteps } from './site/retargetSiteSteps';
+import { withOwnWords } from './ownWords/withOwnWords';
 import type { AnyVoiceCommand } from './voiceCommand';
 import type { AppStore } from '../../store/store';
 
@@ -40,5 +41,7 @@ export const settleGuessedSteps = ({
         stepIdentityOf({ step }) !== stepIdentityOf({ step: all[index - 1] ?? step }),
     )
     .map((step) => retargetIssueStep({ step, state, text }));
-  return isConfirmVerbMiss({ text, steps: once, commands }) ? null : once;
+  return isConfirmVerbMiss({ text, steps: once, commands })
+    ? null
+    : withOwnWords({ steps: once, commands, state, said: text });
 };

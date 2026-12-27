@@ -4,6 +4,7 @@ import { requestBoundariesOf } from '../../../../auto/graph/requestBoundariesOf'
 import { requestIndexOf } from '../../../../auto/graph/requestIndexOf';
 import { runRequestCountOf } from './runRequestCountOf';
 import { youMarkerOf } from './youMarkerOf';
+import { withAssistantPart } from '../../../../../shared/utils/assistantPart/withAssistantPart';
 import { readAutoTreeViews } from '../../../../../store/slices/auto-view/readAutoTreeViews';
 import { addUserRow } from '../../../../../store/runtime/auto/testing/deliveryWorld';
 import {
@@ -59,6 +60,14 @@ describe('a follow-up sent while no agent works', () => {
     }
     expect(runRequestCountOf({ view })).toBe(2);
     expect(youMarkerOf({ view, requestIndex: 1 }).title).toContain(FOLLOW_UP);
+    const text = withAssistantPart({ words: '', part: FOLLOW_UP, isWhole: true });
+    const written = {
+      ...view,
+      requests: (view.requests ?? []).map((request) => ({ ...request, text })),
+    };
+    expect(youMarkerOf({ view: written, requestIndex: 1 }).title).toMatch(
+      new RegExp(`^Fido · .* · ${FOLLOW_UP}$`),
+    );
     const boundaries = requestBoundariesOf({ messages: view.requests });
     expect(
       [...view.delegations]

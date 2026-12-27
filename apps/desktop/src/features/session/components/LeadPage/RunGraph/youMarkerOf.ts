@@ -1,6 +1,8 @@
 import type { SpineRowData } from '@goodboy/ui/run-spine';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { youMarkerIdOf } from './youMarkerIdOf';
+import { ASSISTANT_NAME } from '@goodboy/core/voice';
+import { messageAuthorOf } from '../../../../../shared/utils/assistantPart/messageAuthorOf';
 import { formatClock } from '../../../../../shared/utils/time/formatClock';
 
 type Params = {
@@ -16,6 +18,8 @@ export const youMarkerOf = ({ view, requestIndex }: Params): SpineRowData => {
   const at = message === null ? view.tree.createdAt : message.createdAt;
   const text = message === null ? view.rootAsk : message.text;
   const clock = formatClock({ at });
+  const { isAssistant, words } = messageAuthorOf({ text: text?.trim() ?? '' });
+  const author = isAssistant ? ASSISTANT_NAME : 'You';
   return {
     id: youMarkerIdOf({ requestIndex }),
     lane: 0,
@@ -25,8 +29,7 @@ export const youMarkerOf = ({ view, requestIndex }: Params): SpineRowData => {
     isMarker: true,
     number: '',
     stateWord: '',
-    title:
-      text === null || text.trim() === '' ? `You · ${clock}` : `You · ${clock} · ${text.trim()}`,
+    title: words === '' ? `${author} · ${clock}` : `${author} · ${clock} · ${words}`,
     mark: null,
     head: null,
     news: null,

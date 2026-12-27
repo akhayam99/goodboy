@@ -17,7 +17,7 @@ export const SESSION_ASK_ABOUT: AnyVoiceCommand = commandFromStoreWrite<AskArgs>
     id: 'session.ask',
     area: 'sessions',
     page: 'anywhere',
-    args: { session: { kind: 'session' }, question: { kind: 'text' } },
+    args: { session: { kind: 'session' }, question: { kind: 'text', ownWords: 'message' } },
     effect: 'send',
     risk: 'confirm',
     undo: 'none',
