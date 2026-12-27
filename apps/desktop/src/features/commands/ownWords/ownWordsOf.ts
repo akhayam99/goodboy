@@ -1,23 +1,34 @@
 import { withoutCallOf } from '../../voice/withoutCallOf';
 import { addressedPartsOf } from './addressedPartsOf';
 import { alignedSpanOf } from './alignedSpanOf';
+import { goalOpeningOf } from './goalOpeningOf';
+import { isAskedOfAssistant } from './isAskedOfAssistant';
 import { isReplyOnly } from './isReplyOnly';
+import { tailCutOf } from './tailCutOf';
 
-type Params = {
-  readonly text: string;
-  readonly sources: ReadonlyArray<string>;
+type Place = {
   readonly ordinal: number;
   readonly count: number;
   readonly isLast: boolean;
+  readonly hasStepBefore?: boolean;
+};
+
+type Params = Place & {
+  readonly text: string;
+  readonly said: string;
+  readonly askedAbout?: string;
+  readonly isPicked?: boolean;
 };
 
 type OwnWords = {
   readonly words: string;
   readonly said: string;
   readonly isCopied: boolean;
+  readonly isCut: boolean;
 };
 
-type CutParams = Pick<Params, 'text' | 'ordinal' | 'count' | 'isLast'> & {
+type CutParams = Place & {
+  readonly text: string;
   readonly said: string;
 };
 
@@ -25,44 +36,70 @@ type TextParams = {
   readonly text: string;
 };
 
-const TO_ASSISTANT =
-  /[\s,.;]+(?:(?:e|and)\s+)?(?:(?:poi|then)\s+)?(?:dimmi|fammi\s+sapere|avvisami|avvertimi|tell\s+me|let\s+me\s+know|warn\s+me)(?!\p{L}).*$/isu;
-const NEXT_ACTION = /[\s,;]+(?:e\s+poi|poi|and\s+then|then)\s.*$/isu;
 const EDGES = /^[\s,;:]+|[\s,;:]+$/gu;
+const COURTESY =
+  /^(?:[\s,.!]*(?:ok|okay|allora|adesso|ora|poi|e|now|then|and|please|per\s+favore|puoi|potresti|can\s+you|could\s+you|would\s+you))*[\s,.!]*$/iu;
 
 const trimmedOf = ({ text }: TextParams): string => text.replace(EDGES, '');
 
-const cutOf = ({ text, said, ordinal, count, isLast }: CutParams): OwnWords => {
-  const parts = addressedPartsOf({ text: said });
+const cutOf = ({
+  text,
+  said,
+  ordinal,
+  count,
+  isLast,
+  hasStepBefore = false,
+}: CutParams): OwnWords => {
   const span = alignedSpanOf({ text, said });
-  if (span === null) {
-    const part = parts.length === count ? parts[ordinal] : parts.at(-1);
-    const whole = part === undefined ? said : said.slice(part.from, part.to);
-    const mine = isLast || part === undefined ? whole : whole.replace(NEXT_ACTION, '');
-    return {
-      words: trimmedOf({ text: mine.replace(TO_ASSISTANT, '') }),
-      said,
-      isCopied: false,
-    };
+  const isCopied = span !== null;
+  const parts = addressedPartsOf({ text: said });
+  const [first] = parts;
+  const isOpening = first !== undefined && COURTESY.test(said.slice(0, first.at));
+  const whole = { words: trimmedOf({ text: said }), said, isCopied, isCut: false };
+  if (count > 1) {
+    const part =
+      parts.length === count && (isOpening || hasStepBefore) ? parts[ordinal] : undefined;
+    return part === undefined || part.to <= part.from
+      ? whole
+      : { ...whole, words: trimmedOf({ text: said.slice(part.from, part.to) }), isCut: true };
   }
-  const part = parts.filter((candidate) => candidate.from <= span.from).at(-1);
-  if (part === undefined) {
-    const next = parts.find((candidate) => candidate.at >= span.to)?.at ?? said.length;
-    const to = isLast && span.share < 1 ? next : span.to;
-    return { words: trimmedOf({ text: said.slice(span.from, to) }), said, isCopied: true };
-  }
-  const to = isLast ? part.to : Math.max(span.to, part.from);
+  const opening = isOpening ? first.from : first === undefined ? goalOpeningOf({ text: said }) : 0;
+  const later = first?.from ?? span?.from ?? 0;
+  const from = opening !== null && opening > 0 ? opening : hasStepBefore ? later : 0;
+  const to = isLast ? said.length : tailCutOf({ text: said, from: span?.to ?? from });
   return {
-    words: trimmedOf({ text: said.slice(part.from, to).replace(TO_ASSISTANT, '') }),
-    said,
-    isCopied: true,
+    ...whole,
+    words: trimmedOf({ text: said.slice(from, to) }),
+    isCut: to < said.length || (from > 0 && from !== opening),
   };
 };
 
-export const ownWordsOf = ({ text, sources, ...place }: Params): OwnWords | null => {
-  const heard = sources.map((source) => withoutCallOf({ text: source }));
-  const copied = heard.find((said) => alignedSpanOf({ text, said }) !== null);
-  const fullest = heard.find((said) => !isReplyOnly({ text: said }));
-  const said = copied ?? fullest ?? heard[0];
-  return said === undefined ? null : cutOf({ text, said, ...place });
+const chosenOf = ({
+  text,
+  said: heard,
+  askedAbout,
+  isPicked = false,
+  ...place
+}: Params): OwnWords | null => {
+  const said = withoutCallOf({ text: heard });
+  const about = askedAbout === undefined ? null : withoutCallOf({ text: askedAbout });
+  if (alignedSpanOf({ text, said }) !== null && !isPicked) {
+    return cutOf({ text, said, ...place });
+  }
+  const isReply = isPicked || isReplyOnly({ text: said });
+  const isAboutCopied = about !== null && alignedSpanOf({ text, said: about }) !== null;
+  if (!isReply && !isAboutCopied) {
+    return cutOf({ text, said, ...place });
+  }
+  const isForAgent =
+    about !== null &&
+    (isAboutCopied ||
+      addressedPartsOf({ text: about }).length > 0 ||
+      !isAskedOfAssistant({ text: about }));
+  return isForAgent ? cutOf({ text, said: about, ...place }) : null;
+};
+
+export const ownWordsOf = ({ text, said, ...rest }: Params): OwnWords | null => {
+  const own = chosenOf({ text, said, ...rest });
+  return own === null || own.words === '' ? null : own;
 };

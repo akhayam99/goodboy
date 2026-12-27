@@ -11,17 +11,14 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { importStore, STORE_IMPORT_TIMEOUT_MS } from '../../../store/storyHarness';
-import type { AppStore } from '../../../store/store';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { withOwnWords } from './withOwnWords';
 
 let commands: ReadonlyArray<AnyVoiceCommand>;
-let state: AppStore;
 
 beforeAll(async () => {
-  const useAppStore = await importStore();
-  state = useAppStore.getState();
+  await importStore();
   commands = (await import('../map/commandMap')).COMMAND_MAP;
 }, STORE_IMPORT_TIMEOUT_MS);
 
@@ -30,8 +27,7 @@ type StepParams = {
   readonly step: PlanInputStep;
 };
 
-const argsOf = ({ said, step }: StepParams) =>
-  withOwnWords({ steps: [step], commands, state, said })[0];
+const argsOf = ({ said, step }: StepParams) => withOwnWords({ steps: [step], commands, said })[0];
 
 describe('withOwnWords', () => {
   it('puts what the assistant adds after the words, with its name', () => {
@@ -63,7 +59,7 @@ describe('withOwnWords', () => {
     });
 
     expect(step?.args.text).toBe(
-      'fix them\n\n(Added by Fido: Lint and unit are red on the export totals)',
+      'check why the checks fail and tell the Lead to fix them\n\n(Added by Fido: Lint and unit are red on the export totals)',
     );
   });
 
@@ -90,6 +86,53 @@ describe('withOwnWords', () => {
     expect(step).toEqual({
       commandId: 'session.start',
       args: { goal: 'sistema il doppio accredito dei webhook' },
+      isReworded: true,
+    });
+  });
+
+  it('says the words are of Fido when the person only said yes to an offer', () => {
+    const step = argsOf({
+      said: 'yes please',
+      step: {
+        commandId: 'lead.send',
+        args: { text: 'Fix the rounding of the settlement export' },
+      },
+    });
+
+    expect(step?.args.text).toBe('(Written by Fido)\n\nFix the rounding of the settlement export');
+  });
+
+  it.each([
+    { said: 'start a session to fix the retries', goal: 'fix the retries', isAsked: undefined },
+    {
+      said: 'start a session to fix the retries and tell me if it holds',
+      goal: 'fix the retries',
+      isAsked: undefined,
+    },
+    { said: 'yes please', goal: 'fix the retries', isAsked: true },
+  ])(
+    'asks before a start only when the words are not all said: $said',
+    ({ said, goal, isAsked }) => {
+      const step = argsOf({ said, step: { commandId: 'session.start', args: { goal } } });
+
+      expect(step?.isReworded).toBe(isAsked);
+    },
+  );
+
+  it('asks before a start whose phrase lost more than its opening', () => {
+    const said = 'start a session to fix the retries and then show me the board';
+    const [step] = withOwnWords({
+      steps: [
+        { commandId: 'session.start', args: { goal: 'fix the retries' } },
+        { commandId: 'board.open', args: {} },
+      ],
+      commands,
+      said,
+    });
+
+    expect(step).toEqual({
+      commandId: 'session.start',
+      args: { goal: 'fix the retries' },
       isReworded: true,
     });
   });

@@ -1,3 +1,5 @@
+import { noteQuestion } from './askedAbout/noteQuestion';
+import { takeAskedAbout } from './askedAbout/takeAskedAbout';
 import type { VoiceHistorySource } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { controlOf } from '../../../features/commands/controlOf';
@@ -194,6 +196,7 @@ export const submitUtterance =
       get().voiceMarkUnloaded({ heardId, said, language });
       return 'unloaded';
     }
+    const answerTo = { about: takeAskedAbout({ set, get }), isPicked };
     const thread = get().voiceThread;
     const live = thread !== null && isThreadLive({ thread, workspaceId }) ? thread : null;
     const focus = live === null ? [] : focusWithRowsOf({ thread: live });
@@ -205,6 +208,7 @@ export const submitUtterance =
             text: asked,
             language,
             ports,
+            answerTo,
             coordinate: ({
               text: heardText,
               language: heardIn,
@@ -223,6 +227,7 @@ export const submitUtterance =
                 focus,
                 isMemoryTainted: isMemoryTainted({ thread: live }),
                 isOpenMic,
+                answerTo,
               }),
             ...(live === null
               ? {}
@@ -269,6 +274,7 @@ export const submitUtterance =
     if (route.kind === 'clarify') {
       await writeUnplanned({ ...unplanned, outcome: route.question });
       patchHeard({ set, heardId, patch: { verdict: 'notUnderstood', question: route.question } });
+      noteQuestion({ set, get, said: asked, answerTo });
       if (workspaceId !== null) {
         await get().recordVoiceTurn({
           workspaceId,

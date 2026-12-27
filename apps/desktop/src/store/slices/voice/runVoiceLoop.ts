@@ -39,6 +39,8 @@ import { patchHeard } from './patchHeard';
 import { patchLoop } from './patchLoop';
 import { PLAN_KEY } from './planKey';
 import type { PlanPorts, PlanRun } from './planPorts';
+import { NOT_PLANNED } from './planSteps/notPlanned';
+import { noteQuestion } from './askedAbout/noteQuestion';
 import { runVoicePlan } from './runVoicePlan';
 import { seedPlan } from './seedPlan';
 import { syncPlanHistory } from './syncPlanHistory';
@@ -118,6 +120,7 @@ export const runVoiceLoop =
     workspaceId,
     isMemoryTainted,
     isOpenMic,
+    answerTo,
   }: LoopParams): Promise<UtteranceRoute> => {
     const claim = latest.claim({ key: LOOP_KEY });
     const screen = ports.readScreen();
@@ -256,6 +259,7 @@ export const runVoiceLoop =
 
     const endAsked = async ({ question, options }: AskedParams): Promise<void> => {
       patchHeard({ set, heardId, patch: { verdict: 'planned', question } });
+      noteQuestion({ set, get, said, answerTo });
       await end({
         status: 'waiting',
         text: null,
@@ -366,17 +370,13 @@ export const runVoiceLoop =
         commands: ports.commands,
         state: get(),
         shouldDedupe: false,
+        answerTo,
       });
       if (inputs === null) {
         if (round === 1 && planId === null) {
           return { kind: 'notUnderstood' };
         }
-        results.push({
-          tool: 'plan',
-          argsLine: '',
-          text: 'Not planned: the sentence did not ask for it.',
-          isUntrusted: false,
-        });
+        results.push(NOT_PLANNED);
         return 'next';
       }
       const open = get().voicePlan;

@@ -1,5 +1,5 @@
 {
-  "about": "What a message to an agent holds after a phrase. model is the text a model wrote for it, sent is what must go: the words said, without the part said to the assistant. before holds the phrases said just before, newest first. Mock names only.",
+  "about": "What a message to an agent holds after a phrase. model is the text a model wrote for it, sent is what must go: the whole phrase without the opening said to the assistant. asked is the phrase a question of the assistant was about, kept when it was asked. sent null means nobody said the words, so they go as written by the assistant. Mock names only.",
   "cases": [
     {
       "id": "it-short",
@@ -55,7 +55,7 @@
       "lang": "it",
       "said": "se il Lead ha finito digli di aggiornare il changelog",
       "model": "Update the changelog",
-      "sent": "aggiornare il changelog"
+      "sent": "se il Lead ha finito digli di aggiornare il changelog"
     },
     {
       "id": "it-no-address",
@@ -76,22 +76,22 @@
       "lang": "it",
       "said": "chiedi al Lead di fare il push e poi dimmi quando ha finito",
       "model": "Push the branch",
-      "sent": "fare il push"
+      "sent": "fare il push e poi dimmi quando ha finito"
     },
     {
       "id": "it-after-yes",
       "lang": "it",
       "said": "sì",
-      "before": ["chiedi al Lead di usare la skill release notes per il changelog"],
       "model": "Use the release-notes skill for the changelog",
-      "sent": "usare la skill release notes per il changelog"
+      "sent": "usare la skill release notes per il changelog",
+      "asked": "chiedi al Lead di usare la skill release notes per il changelog"
     },
     {
       "id": "it-trailing",
       "lang": "it",
       "said": "aggiorna il changelog, dillo al Lead",
       "model": "aggiorna il changelog",
-      "sent": "aggiorna il changelog"
+      "sent": "aggiorna il changelog, dillo al Lead"
     },
     {
       "id": "en-short",
@@ -132,25 +132,25 @@
       "id": "en-after-yes",
       "lang": "en",
       "said": "yes, send it",
-      "before": ["ask the Lead to merge the branch and then deploy to staging"],
       "model": "Merge the branch, then deploy to staging",
-      "sent": "merge the branch and then deploy to staging"
+      "sent": "merge the branch and then deploy to staging",
+      "asked": "ask the Lead to merge the branch and then deploy to staging"
     },
     {
       "id": "en-send-it",
       "lang": "en",
       "said": "yes, send it to the Lead",
-      "before": ["ask the Lead to use the release notes skill"],
       "model": "Use the release-notes skill to write the changelog",
-      "sent": "use the release notes skill"
+      "sent": "use the release notes skill",
+      "asked": "ask the Lead to use the release notes skill"
     },
     {
       "id": "it-send-it",
       "lang": "it",
       "said": "mandalo al Lead",
-      "before": ["di al Lead di rifare il rail più stretto"],
       "model": "Make the rail narrower",
-      "sent": "rifare il rail più stretto"
+      "sent": "rifare il rail più stretto",
+      "asked": "di al Lead di rifare il rail più stretto"
     },
     {
       "id": "it-two-words",
@@ -172,6 +172,128 @@
       "said": "ask the Lead why the guard fails",
       "model": "Why does the guard fail?",
       "sent": "why the guard fails"
+    },
+    {
+      "id": "en-and-tell-me",
+      "lang": "en",
+      "said": "ask the reviewer to check the export and tell me if the credit is posted twice",
+      "model": "Check the export",
+      "sent": "check the export and tell me if the credit is posted twice"
+    },
+    {
+      "id": "en-tell-me-copied",
+      "lang": "en",
+      "said": "ask the reviewer to check the export and tell me if the credit is posted twice",
+      "model": "Check the export and tell me if the credit is posted twice",
+      "sent": "check the export and tell me if the credit is posted twice"
+    },
+    {
+      "id": "en-let-me-know",
+      "lang": "en",
+      "said": "tell the Lead to run the tests and let me know if ledger-core is green",
+      "model": "Run the tests",
+      "sent": "run the tests and let me know if ledger-core is green"
+    },
+    {
+      "id": "it-dimmi",
+      "lang": "it",
+      "said": "chiedi al reviewer di controllare l'export e dimmi se il credito esce due volte",
+      "model": "Check the export",
+      "sent": "controllare l'export e dimmi se il credito esce due volte"
+    },
+    {
+      "id": "it-poi-dimmi",
+      "lang": "it",
+      "said": "di' al Lead di usare la skill code review e poi dimmi cosa non va",
+      "model": "Use the code-review skill",
+      "sent": "usare la skill code review e poi dimmi cosa non va"
+    },
+    {
+      "id": "it-fammi-sapere",
+      "lang": "it",
+      "said": "chiedi all'implementer di sistemare i retry e fammi sapere se notify-relay regge",
+      "model": "Fix the retries",
+      "sent": "sistemare i retry e fammi sapere se notify-relay regge"
+    },
+    {
+      "id": "en-two-things",
+      "lang": "en",
+      "said": "ask the Lead to fix the retries and to update the changelog",
+      "model": "Fix the retries",
+      "sent": "fix the retries and to update the changelog"
+    },
+    {
+      "id": "it-two-things",
+      "lang": "it",
+      "said": "chiedi al Lead di sistemare i retry e di aggiornare il changelog",
+      "model": "Fix the retries",
+      "sent": "sistemare i retry e di aggiornare il changelog"
+    },
+    {
+      "id": "en-inner-agent",
+      "lang": "en",
+      "said": "ask the Lead to tell the reviewer to look at the tests",
+      "model": "Look at the tests",
+      "sent": "tell the reviewer to look at the tests"
+    },
+    {
+      "id": "it-inner-agent",
+      "lang": "it",
+      "said": "chiedi al Lead di dire al reviewer di guardare i test",
+      "model": "Ask the reviewer to look at the tests",
+      "sent": "dire al reviewer di guardare i test"
+    },
+    {
+      "id": "en-context-first",
+      "lang": "en",
+      "said": "the export is wrong on empty days, tell the Lead to fix it",
+      "model": "Fix the export on empty days",
+      "sent": "the export is wrong on empty days, tell the Lead to fix it"
+    },
+    {
+      "id": "it-context-first",
+      "lang": "it",
+      "said": "l'export è sbagliato nei giorni vuoti, di' al Lead di sistemarlo",
+      "model": "Fix the export on empty days",
+      "sent": "l'export è sbagliato nei giorni vuoti, di' al Lead di sistemarlo"
+    },
+    {
+      "id": "en-yes-to-offer",
+      "lang": "en",
+      "said": "yes please",
+      "asked": "how is the export going?",
+      "model": "Fix the rounding of the settlement export",
+      "sent": null
+    },
+    {
+      "id": "it-yes-to-offer",
+      "lang": "it",
+      "said": "sì grazie",
+      "asked": "come va l'export?",
+      "model": "Fix the rounding of the settlement export",
+      "sent": null
+    },
+    {
+      "id": "en-yes-to-nothing",
+      "lang": "en",
+      "said": "yes please",
+      "model": "Fix the rounding of the settlement export",
+      "sent": null
+    },
+    {
+      "id": "it-yes-to-nothing",
+      "lang": "it",
+      "said": "sì, fallo",
+      "model": "Fix the rounding of the settlement export",
+      "sent": null
+    },
+    {
+      "id": "en-yes-with-more",
+      "lang": "en",
+      "said": "yes, but do it on payments-api first",
+      "asked": "ask the Lead to fix the retries",
+      "model": "Fix it on payments-api first",
+      "sent": "yes, but do it on payments-api first"
     }
   ]
 }

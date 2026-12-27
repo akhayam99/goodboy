@@ -10,6 +10,7 @@ import type {
 import type { HelperFailure } from '../../../features/providers/failure/providerFailureTypes';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { NearCommand } from '../../../features/commands/nearCommand';
+import type { AskedAbout } from '../../../features/commands/ownWords/askedAbout';
 import type { Plan } from '../../../features/commands/plan';
 import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
 import type { ReplySpeaking, ReplyVoices } from '../../../features/voice/reply/replyTypes';
@@ -118,6 +119,7 @@ export type VoiceState = {
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
   readonly voiceConfirmWait: VoiceConfirmWait | null;
+  readonly voiceAskedAbout: AskedAbout | null;
   readonly voiceLoop: VoiceLoop | null;
   readonly voiceAnsweredBy: TaskModelPreference | null;
   readonly voiceWorkingBy: TaskModelPreference | null;
@@ -146,6 +148,7 @@ export const voiceInitialState: VoiceState = {
   voiceThread: null,
   voiceTopics: [],
   voiceConfirmWait: null,
+  voiceAskedAbout: null,
   voiceLoop: null,
   voiceAnsweredBy: null,
   voiceWorkingBy: null,
