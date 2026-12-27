@@ -1,9 +1,10 @@
 import { expect } from '@playwright/test';
 import { openScene } from '../support/openScene';
+import { standInClipboard } from '../support/standInClipboard';
 import { test } from '../support/test';
 
-test('paste a token of GitLab and see what it can do', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('paste a token of GitLab and see what it can do', async ({ page }) => {
+  await standInClipboard({ page });
   await openScene({ page, scene: 'connect-gitlab-open' });
   const frame = page.getByRole('region', { name: 'Connect GitLab' });
   await frame.getByRole('button', { name: 'I have a token' }).click();
@@ -32,8 +33,8 @@ test('a token that can only read is kept with the keyboard alone', async ({ page
   await expect(frame.getByText('Checked and saved')).toBeVisible();
 });
 
-test('GitHub waits for the person with the code in view', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('GitHub waits for the person with the code in view', async ({ page }) => {
+  await standInClipboard({ page });
   await openScene({ page, scene: 'connect-github-code' });
   const frame = page.getByRole('region', { name: 'Connect GitHub' });
   await frame.getByRole('button', { name: 'Copy and open GitHub' }).click();
@@ -41,8 +42,8 @@ test('GitHub waits for the person with the code in view', async ({ page, context
   await expect(frame.getByText('Waiting for you on github.com')).toBeVisible();
 });
 
-test('renew a missing key under its own row in Accounts', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('renew a missing key under its own row in Accounts', async ({ page }) => {
+  await standInClipboard({ page });
   await openScene({ page, scene: 'accounts-repair' });
   const tools = page.getByRole('region', { name: 'Code and tasks' });
   await expect(tools.getByRole('button', { name: 'Linear, Key missing' })).toBeVisible();
@@ -68,11 +69,8 @@ test('add a tool from Accounts and stay on the page', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Connect Slack' })).toBeVisible();
 });
 
-test('a chat asks for the tool an agent misses, and gives its place back', async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('a chat asks for the tool an agent misses, and gives its place back', async ({ page }) => {
+  await standInClipboard({ page });
   await openScene({ page, scene: 'connect-chat-need' });
   await expect(page.getByText("Linear isn't connected here")).toBeVisible();
   await page.getByRole('button', { name: 'Connect Linear' }).click();
