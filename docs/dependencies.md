@@ -68,8 +68,8 @@ Versions are the ones in `apps/desktop/src-tauri/Cargo.lock`. All three are
 past the 6 month release gap. That rule blocks new dependencies. For crates we
 already ship, a gap on a mature crate with wide use is a watch, not a removal.
 
-- **`snow` 0.9.6** (Noise protocol for the companion bridge handshake): keep,
-  watch. Latest 0.10.0 (July 2025), 27M downloads. It is cryptography, which we
+- **`snow` 0.9.7** (Noise protocol for the companion bridge handshake): keep,
+  watch. Latest 0.10.3 (1 December 2026), 27M downloads. It is cryptography, which we
   never write in-house, and it is the reference Rust implementation of Noise.
   Move to 0.10 in a separate PR. Replace it if a security issue goes unanswered.
 - **`portable-pty` 0.9.0** (the terminal, project scripts and provider login
@@ -107,12 +107,12 @@ It already resolved as a transitive dep of `zip` at 0.31.3, and `memoffset`
 `chrono` 0.4 (features `clock` and `std` only) is a direct dependency of
 `goodboy-desktop` for the calendar reader (`calendar/ics/`): civil dates,
 weekdays and the local offset of a floating event time on every system. The
-lockfile already held it at 0.4.44 as an optional dep of `serde_with`, so the
+lockfile already held it as an optional dep of `serde_with`, so the
 `Cargo.lock` diff is one line, but no crate compiled it before: the build now
 also compiles `chrono` and `iana-time-zone`, which `chrono` itself needs for
-the local clock. Both are `MIT OR Apache-2.0`. `chrono` is maintained by the
-chronotope organisation and 0.4.45 is already out above the pinned 0.4.44
-(checked on 27 November 2026).
+the local clock. Both are `MIT OR Apache-2.0`. `chrono` is listed as
+unmaintained since September 2026 (RUSTSEC-2026-0543), though 0.4.46 came out on
+10 December 2026. It has no known hole. Replace it if one goes unanswered.
 The in-house version would need its own reader of the system time zone on
 macOS, Linux and Windows, which is platform code. Time
 zones named in a calendar link come from the link's own VTIMEZONE, so no time
@@ -193,7 +193,24 @@ The mail sender check (`mail_sender/`) takes four crates that were already in
 `Cargo.lock`, at the locked versions, so no new crate is compiled for it except
 where a feature adds code: `rustls-webpki` 0.103 (`ring`, verifies a mark
 certificate chain), `rustls-pki-types` 1 (reads PEM), `flate2` 1 (unpacks the
-certified SVG) and `quick-xml` 0.39 (reads that SVG before it is shown).
+certified SVG) and `quick-xml` 0.42 (reads that SVG before it is shown).
+
+### Advisories we still carry
+
+Checked on 27 December 2026. The nightly audit reads the same list.
+
+| Crate                                       | Advisory                     | Why it stays                                                                               | Goes with                                            |
+| ------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `curve25519-dalek` 4.1.3                    | RUSTSEC-2026-0620            | Only nightly builds on a processor with AVX-512 have the wrong math. We build with stable. | `snow` 0.10                                          |
+| `glib` 0.18, `proc-macro-error`             | RUSTSEC-2024-0429, 2024-0370 | Linux only, through the GTK of Tauri                                                       | Tauri 2.13, which needs Rust 1.92                    |
+| `tao` 0.37.1                                | RUSTSEC-2026-0717            | Linux only, when no X11 display can be opened. 0.37.2 also rewrites the Mac window code.   | its own pull request, with the windows tried by hand |
+| `zvariant`, `zvariant_derive`, `zbus_names` | RUSTSEC-2026-0370 to 0372    | Linux only, through the notifications. Merged into `zbus` 6, no known hole.                | a `notify-rust` on `zbus` 6                          |
+| `chrono` 0.4                                | RUSTSEC-2026-0543            | Unmaintained, no known hole                                                                | a replacement                                        |
+| `paste` (voice helper)                      | RUSTSEC-2024-0436            | Unmaintained, runs only at build time                                                      | `candle`                                             |
+
+`rustls` stays at 0.23.47. From 0.23.48 its `ring` provider is deprecated, and
+the other one needs a C library. `flate2` stays at 1.1.9: the newer ones bring a
+second copy of the same unpacker and fix no hole.
 
 ## Speech engine helper
 

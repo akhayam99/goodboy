@@ -552,6 +552,60 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_tampered_last_message_ends_its_own_connection_and_nothing_else() {
+        let desktop = Desktop::new("tampered", TokenStore::new());
+        let phone = new_phone();
+        desktop.enroll(&phone).await;
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let identity = desktop.identity.clone();
+        let tokens = desktop.tokens.clone();
+        let server = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            authorize_handshake(
+                &mut stream,
+                &identity,
+                &tokens,
+                &PairingHold::answering(true),
+            )
+            .await
+            .map(|_| ())
+        });
+        let mut stream = TcpStream::connect(addr).await.unwrap();
+        let mut hs = snow::Builder::new(noise_params())
+            .local_private_key(&phone.private)
+            .remote_public_key(&desktop.static_pub)
+            .build_initiator()
+            .unwrap();
+        let mut buf = vec![0u8; NOISE_MAX];
+        let len = hs.write_message(&v2_hello(None, "x"), &mut buf).unwrap();
+        write_frame(&mut stream, &buf[..len]).await.unwrap();
+        let msg2 = read_frame(&mut stream).await.unwrap();
+        hs.read_message(&msg2, &mut buf).unwrap();
+        let len = hs.write_message(&[], &mut buf).unwrap();
+        let mut tampered = buf[..len].to_vec();
+        tampered[0] ^= 1;
+        write_frame(&mut stream, &tampered).await.unwrap();
+        write_frame(&mut stream, &buf[..len]).await.ok();
+
+        let result = tokio::time::timeout(Duration::from_secs(5), server)
+            .await
+            .expect("the server gave up on the connection")
+            .unwrap();
+
+        assert!(matches!(result, Err(BridgeError::Noise(_))));
+        assert!(read_frame(&mut stream).await.is_err());
+        let next = dial(
+            &desktop,
+            desktop.identity.clone(),
+            &phone,
+            &v2_hello(None, "x"),
+        )
+        .await;
+        assert!(next.server.is_ok());
+    }
+
+    #[tokio::test]
     async fn a_silent_socket_is_dropped_when_the_handshake_deadline_passes() {
         let desktop = Desktop::new("silent", TokenStore::new());
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
