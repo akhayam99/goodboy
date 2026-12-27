@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { AgentId, OpenQuestion, ProviderRunId, Session } from '@goodboy/types';
-import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollIntoView, appScrollTo } from '@goodboy/ui';
+import { ErrorStrip, PANE_RHYTHM, ScrollFade, appScrollTo } from '@goodboy/ui';
 import {
   EMPTY_ARRAY,
   useAppStore,
@@ -38,6 +38,7 @@ import { ChatImageLoaderProvider } from './ChatImageLoaderProvider';
 import { firstUnseenRowKeyOf } from './firstUnseenRowKeyOf';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { revealPacer } from '../../reveal/revealPacer';
+import { jumpToChatRow } from '../../jumpToChatRow';
 import { TRANSCRIPT_FLOOR_PX, useScrollPin } from './useScrollPin';
 import { anchorKeyOf } from './anchorKeyOf';
 import { DecisionScope } from '../../../decisions/decisionSurfaces';
@@ -159,17 +160,17 @@ export const ChatView = ({
     () => (isTranscriptReady ? anchorKeyOf({ items: deferredItems }) : undefined),
     [isTranscriptReady, deferredItems],
   );
-  const { scrollerRef, tailRef, pinned, isBehind, onScroll, userInput, jumpToLatest, isHolding } =
-    useScrollPin({
-      deps: [deferredItems, agentQuestionCount],
-      agentId: selectedAgentId,
-      anchorKey,
-      onRevealOverflow: ({ keys }) => {
-        for (const key of keys) {
-          revealPacer.flush({ key });
-        }
-      },
-    });
+  const pin = useScrollPin({
+    deps: [deferredItems, agentQuestionCount],
+    agentId: selectedAgentId,
+    anchorKey,
+    onRevealOverflow: ({ keys }) => {
+      for (const key of keys) {
+        revealPacer.flush({ key });
+      }
+    },
+  });
+  const { scrollerRef, isHolding } = pin;
   const [tailSlot, setTailSlot] = useState<HTMLElement | null>(null);
   const fadeHostRef = useRef<HTMLDivElement>(null);
 
@@ -262,7 +263,7 @@ export const ChatView = ({
     [phaseRuns, selectedAgentId],
   );
 
-  useTranscriptViewport({ hostRef: fadeHostRef, scrollerRef, onScroll, userInput });
+  useTranscriptViewport({ hostRef: fadeHostRef, pin, isAskOpen: list.count > 0 });
 
   const { suspend: suspendAnchor } = useTranscriptAnchor({ scrollerRef, isHolding });
 
@@ -403,17 +404,13 @@ export const ChatView = ({
     const node = document.querySelector(`[data-oq-anchor="${target.questionId}"]`);
     if (node) {
       suspendAnchor();
-      appScrollIntoView({ element: node, behavior: 'smooth', block: 'center' });
+      jumpToChatRow({ element: node });
       clearOpenQuestionScroll();
       return;
     }
-    let hasOrdinalBearing = false;
-    for (const cards of oqByTurnOrdinal.values()) {
-      if (cards.some((q) => q.id === target.questionId)) {
-        hasOrdinalBearing = true;
-        break;
-      }
-    }
+    const hasOrdinalBearing = [...oqByTurnOrdinal.values()].some((cards) =>
+      cards.some((question) => question.id === target.questionId),
+    );
     if (hasOrdinalBearing) {
       return;
     }
@@ -498,7 +495,7 @@ export const ChatView = ({
                     <ChatTailSlot slotRef={setTailSlot} />
                   </ul>
                   <div
-                    ref={tailRef}
+                    ref={pin.tailRef}
                     aria-hidden
                     data-transcript-tail=""
                     style={{ height: TRANSCRIPT_FLOOR_PX }}
@@ -512,11 +509,11 @@ export const ChatView = ({
             scrollerRef={scrollerRef}
             waitingHere={waitingHere}
             isAskInDock={isAskInDock}
-            isPinned={pinned}
+            isPinned={pin.pinned}
             isStepsOnly={mode === 'steps'}
-            isBehind={isBehind}
+            isBehind={pin.isBehind}
             onSuspendAnchor={suspendAnchor}
-            onJump={jumpToLatest}
+            onJump={pin.jumpToLatest}
           />
         </div>
         {hasComposer &&

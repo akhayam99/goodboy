@@ -21,7 +21,12 @@ export const listenUserInput = ({
   onPointerDown,
   onRelease,
 }: Params): (() => void) => {
-  const handlePointerDown = ({ target }: PointerEvent) => onPointerDown({ target });
+  const handlePointerDown = ({ target, button }: PointerEvent) => {
+    if (button !== 0) {
+      return;
+    }
+    onPointerDown({ target });
+  };
   for (const name of USER_SCROLL_EVENTS) {
     root.addEventListener(name, onInput, { passive: true });
   }

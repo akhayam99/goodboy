@@ -3,6 +3,7 @@ import { appScrollTo } from '@goodboy/ui';
 import type { AgentId } from '@goodboy/types';
 import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { anchorTopOf } from './anchorTopOf';
+import { createSwapWatch, type SwapWatch } from './createSwapWatch';
 
 const PIN_TOLERANCE_PX = 32;
 const SETTLE_FRAMES = 30;
@@ -14,6 +15,7 @@ export const TRANSCRIPT_FLOOR_PX = 60;
 const ANSWER_SELECTOR = '[data-reveal-answer]';
 const CONTENT_SELECTOR = '[data-scroll-content]';
 const TURN_SELECTOR = '[data-turn]';
+const CARD_SELECTOR = '[data-decision]';
 
 const GESTURE_IDLE_MS = 160;
 const CLAMP_DISTANCE_PX = 0.5;
@@ -32,6 +34,10 @@ type OverflowParams = {
 
 type WritePinnedParams = {
   readonly isPinned: boolean;
+};
+
+type AskParams = {
+  readonly isAskOpen: boolean;
 };
 
 type LaterAnchorParams = {
@@ -77,17 +83,33 @@ const sentTopOf = ({ scroller }: SentTopParams): number =>
   anchorTopOf({ scroller, minimumPx: ANCHOR_TOP_PX });
 
 type SpacerParams = TurnFitParams & {
-  readonly lastTurn: HTMLElement;
+  readonly last: Element;
 };
 
-const spacerOf = ({ scroller, turn, lastTurn }: SpacerParams): number =>
+const spacerOf = ({ scroller, turn, last }: SpacerParams): number =>
   Math.max(
     0,
     scroller.clientHeight -
       sentTopOf({ scroller }) -
-      (lastTurn.getBoundingClientRect().bottom - turn.getBoundingClientRect().top) -
+      (last.getBoundingClientRect().bottom - turn.getBoundingClientRect().top) -
       TRANSCRIPT_FLOOR_PX,
   );
+
+type FrozenSpacerParams = TurnFitParams & {
+  readonly frozenPx: number;
+};
+
+const frozenSpacerOf = ({ scroller, turn, frozenPx }: FrozenSpacerParams): number => {
+  const turnTop = turn.getBoundingClientRect().top;
+  const card = [...scroller.querySelectorAll<HTMLElement>(CARD_SELECTOR)].find(
+    (each) => each.getBoundingClientRect().top >= turnTop,
+  );
+  const content = scroller.querySelector(CONTENT_SELECTOR);
+  if (card === undefined || content === null) {
+    return frozenPx;
+  }
+  return Math.min(frozenPx, spacerOf({ scroller, turn: card, last: content }));
+};
 
 type ClampedTopParams = {
   readonly scroller: HTMLElement;
@@ -126,15 +148,18 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const isSpacerOnRef = useRef(false);
   const sentTurnRef = useRef<HTMLElement | null>(null);
   const spacerPxRef = useRef(0);
+  const frozenSpacerRef = useRef<number | null>(null);
   const seenAnchorRef = useRef<string | null | undefined>(undefined);
   const isLockedRef = useRef(false);
   const ownTopRef = useRef<number | null>(null);
   const lastTopRef = useRef<number | null>(null);
   const lastHeightRef = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
+  const isPressedRef = useRef(false);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
   const observedRef = useRef<Element | null>(null);
+  const swapWatchRef = useRef<SwapWatch | null>(null);
   const overflowRef = useRef(onRevealOverflow);
   overflowRef.current = onRevealOverflow;
 
@@ -176,10 +201,16 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     const tail = tailRef.current;
     const turn = sentTurnOf();
     const lastTurn = lastTurnOf();
-    const spacer =
-      el !== null && turn !== null && lastTurn !== null && isSpacerOnRef.current
-        ? spacerOf({ scroller: el, turn, lastTurn })
-        : 0;
+    const frozenPx = frozenSpacerRef.current;
+    const measure = (): number => {
+      if (el === null || turn === null || lastTurn === null || !isSpacerOnRef.current) {
+        return 0;
+      }
+      return frozenPx === null
+        ? spacerOf({ scroller: el, turn, last: lastTurn })
+        : frozenSpacerOf({ scroller: el, turn, frozenPx });
+    };
+    const spacer = measure();
     spacerPxRef.current = spacer;
     if (tail !== null) {
       tail.style.height = `${TRANSCRIPT_FLOOR_PX + spacer}px`;
@@ -229,6 +260,12 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       isLockedRef.current = false;
       if (isAnchoredRef.current) {
         clearAnchor();
+        if (
+          el.scrollHeight - clampedTopOf({ scroller: el }) - el.clientHeight <=
+          CLAMP_DISTANCE_PX
+        ) {
+          writePinned({ isPinned: true });
+        }
         return;
       }
       appScrollTo({ viewport: el, top: el.scrollHeight });
@@ -253,7 +290,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (keys.length > 0) {
       overflowRef.current?.({ keys });
     }
-  }, [clearAnchor, sentTurnOf]);
+  }, [clearAnchor, sentTurnOf, writePinned]);
 
   useEffect(() => {
     writePinned({ isPinned: true });
@@ -261,6 +298,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     isLockedRef.current = false;
     ownTopRef.current = null;
     isSpacerOnRef.current = false;
+    frozenSpacerRef.current = null;
     sentTurnRef.current = null;
     seenAnchorRef.current = undefined;
     openedAtRef.current = Date.now();
@@ -288,6 +326,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       return;
     }
     isSpacerOnRef.current = true;
+    frozenSpacerRef.current = null;
     sentTurnRef.current = lastTurnOf();
     isTurnAnchorRef.current = true;
     isAnchoredRef.current = true;
@@ -319,12 +358,16 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     observer.observe(el);
     observerRef.current = observer;
     observedRef.current = content;
+    swapWatchRef.current?.dispose();
+    swapWatchRef.current = createSwapWatch({ content });
   }, [onContentResize]);
 
   useEffect(
     () => () => {
       observerRef.current?.disconnect();
       observerRef.current = null;
+      swapWatchRef.current?.dispose();
+      swapWatchRef.current = null;
       observedRef.current = null;
     },
     [],
@@ -405,14 +448,28 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     armHoldTimer();
   }, [stopSettling, armHoldTimer]);
 
+  const releasePress = useCallback(() => {
+    isPressedRef.current = false;
+    for (const name of POINTER_END_EVENTS) {
+      window.removeEventListener(name, releasePress);
+    }
+  }, []);
+
   const onPointerDown = useCallback(
     ({ target }: PointerDownParams) => {
       const el = scrollerRef.current;
       if (el === null || !(target instanceof Element)) {
         return;
       }
+      if (target.closest(NON_SCROLL_TARGET_SELECTOR) !== null) {
+        return;
+      }
+      isPressedRef.current = true;
+      for (const name of POINTER_END_EVENTS) {
+        window.addEventListener(name, releasePress);
+      }
       const isScrollbar = target === el || !el.contains(target);
-      if (!isScrollbar || target.closest(NON_SCROLL_TARGET_SELECTOR) !== null) {
+      if (!isScrollbar) {
         return;
       }
       stopSettling();
@@ -425,13 +482,16 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
         window.addEventListener(name, releaseGesture);
       }
     },
-    [stopSettling, releaseGesture],
+    [stopSettling, releaseGesture, releasePress],
   );
 
   const releaseFollow = useCallback(() => {
     stopSettling();
     clearAnchor();
     isLockedRef.current = false;
+    lastTopRef.current =
+      scrollerRef.current === null ? null : clampedTopOf({ scroller: scrollerRef.current });
+    ownTopRef.current = null;
     writePinned({ isPinned: false });
   }, [stopSettling, writePinned, clearAnchor]);
 
@@ -447,9 +507,10 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       }
       for (const name of POINTER_END_EVENTS) {
         window.removeEventListener(name, releaseGesture);
+        window.removeEventListener(name, releasePress);
       }
     },
-    [releaseGesture],
+    [releaseGesture, releasePress],
   );
 
   const onScroll = useCallback(() => {
@@ -475,10 +536,24 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       clearAnchor();
       writePinned({ isPinned: distance < PIN_TOLERANCE_PX });
     }
+    if (isClamp && !isUserInput && isAnchoredRef.current) {
+      applyFollow();
+      return;
+    }
     const isUp = lastTop !== null && top < lastTop && !isClamp;
     if (isUserMove && isUp) {
       stopSettling();
       writePinned({ isPinned: false });
+      return;
+    }
+    const isLayoutMove =
+      isUp &&
+      !isUserInput &&
+      !isPressedRef.current &&
+      ((lastHeight !== null && el.scrollHeight !== lastHeight) ||
+        swapWatchRef.current?.hasSwapped() === true);
+    if (isLayoutMove && (pinnedRef.current || isAnchoredRef.current)) {
+      applyFollow();
       return;
     }
     const ownTop = ownTopRef.current;
@@ -494,7 +569,8 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       return;
     }
     clearAnchor();
-    if (distance < PIN_TOLERANCE_PX) {
+    const isDown = lastTop === null || top > lastTop || isClamp;
+    if (distance < PIN_TOLERANCE_PX && (pinnedRef.current || isDown)) {
       isLockedRef.current = el.querySelector(ANSWER_SELECTOR) !== null;
       writePinned({ isPinned: true });
       return;
@@ -502,7 +578,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (isUp && settleFrame.current === null) {
       writePinned({ isPinned: false });
     }
-  }, [armHoldTimer, clearAnchor, measureBehind, stopSettling, writePinned]);
+  }, [applyFollow, armHoldTimer, clearAnchor, measureBehind, stopSettling, writePinned]);
 
   const jumpToLatest = useCallback(() => {
     const el = scrollerRef.current;
@@ -512,10 +588,29 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     clearAnchor();
     isLockedRef.current = true;
     ownTopRef.current = null;
+    lastTopRef.current = null;
     isSpacerOnRef.current = false;
+    frozenSpacerRef.current = null;
     fitTail();
     appScrollTo({ viewport: el, top: el.scrollHeight, behavior: 'smooth' });
   }, [clearAnchor, fitTail]);
+
+  const holdForAsk = useCallback(
+    ({ isAskOpen }: AskParams) => {
+      frozenSpacerRef.current = null;
+      fitTail();
+      const isAtEnd = pinnedRef.current || isTurnAnchorRef.current;
+      if (!isAskOpen || !isAtEnd || spacerPxRef.current === 0) {
+        return;
+      }
+      frozenSpacerRef.current = spacerPxRef.current;
+      isLockedRef.current = true;
+      clearAnchor();
+      writePinned({ isPinned: true });
+      applyFollow();
+    },
+    [applyFollow, clearAnchor, fitTail, writePinned],
+  );
 
   const isHolding = useCallback(() => pinnedRef.current || isAnchoredRef.current, []);
 
@@ -530,5 +625,6 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     userInput,
     jumpToLatest,
     isHolding,
+    holdForAsk,
   };
 };

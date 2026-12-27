@@ -612,7 +612,10 @@ pressed control that leaves the page keeps the press until the step is done or
 its way back is lit, so the outline of a step whose press swaps the screen (Create
 workspace, Start fix) is never drawn again over the next screen. A control
 scrolled out of view gets Show control in the dock,
-which sends `reveal` so the frame scrolls it into view once. The coach X and
+which sends `reveal` so the frame scrolls it into view once. Before that the guide
+scrolls by itself (`director/createControlScroller.ts`): it waits until the
+control has kept its place for five painted frames, so it never pulls against a page that is
+still opening, and never scrolls again after the visitor did. The coach X and
 Escape put only the open outline away and keep the line (`dismiss` in `useDemoHints`; the next step
 shows as usual) and H or Show hint in the top bar brings it back. The frame
 forwards the playground keys (`director/forwardDemoKeys.ts`, installed by

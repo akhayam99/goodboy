@@ -44,6 +44,7 @@ These hold for each change that touches a test, and they come from tests that st
 4. A mock scene proves that a surface mounts with no console error and no error boundary, in both themes, and nothing more. A scene test that must see the scene's own IPC answers mocks `@tauri-apps/api/core` with `sceneInvoke` (`src/test/sceneInvoke.ts`), which forwards to the `mockIPC` bridge the scene installed, because an `invoke` that never answers hides a crash the browser shows. A scene with clickable writes installs `installSceneDatabase` and `installScenePlanEngine` ([mock-screenshots.md](./mock-screenshots.md)), and its test clicks the real controls. Behavior is proved in harness tests, and geometry by capturing the scene and looking at it. Add a scene with [recipes/mock-scene.md](recipes/mock-scene.md).
 5. Delete a test that only checks that a fake function was called, one that repeats a ratchet, and one for text you removed.
 6. No new real wait with `setTimeout`. Use fake timers or wait on the condition. `no-real-wait.test.ts` counts a promise that resolves on a `setTimeout` per file, skips a file that uses fake timers, and only falls. `no-wall-clock-in-unit.test.ts` counts a clock read compared with a budget in a file that is not `*.perf.test.ts`, and only falls. `no-skipped-tests.test.ts` fails on any skipped, focused or todo test, with no baseline.
+   Code loaded on demand (a drawer, a page, the actions behind `onDemandActions`) arrives when the machine has time. Every `waitFor` and `findBy` of Testing Library starts its second only once that code has landed (`src/test/waitAfterLateCode.ts`), so they need no longer timeout for it. `vi.waitFor` and a helper that waits a fixed number of rounds don't: put `await lateCodeLanded()` from `storyHarness` before them, or load the module in `beforeAll`.
 7. New behavior goes in a new test file beside the old one. The huge files (`stateMatrix.test.ts`) only get shorter: `file-lines.test.ts` keeps every test file past 1,000 lines in `test-file-lines.baseline.json` and fails when one grows or a new one crosses it.
 8. The PR body says "tests removed n, replaced by m, files converted k".
 9. A ratchet baseline never grows. `pnpm run check:baselines` fails on growth, and only the owner lists an exception: [ratchets.md](ratchets.md).
@@ -304,11 +305,18 @@ To add a flow:
    step of the setup is ready when its title has the focus.
 4. End on what the person gets: the plan, the comment, the pushed branch.
 
+The runs share every test between Chrome and WebKit, so a test asks for nothing only
+one engine knows. The clipboard is a stand-in (`support/standInClipboard.ts`), since
+WebKit has no permission for it. "Still" is counted in painted frames, never in
+milliseconds alone: a slow machine paints once a second. A test presses a button that
+sends an answer only once it has kept its place (`support/pressReady.ts`).
+
 There are no retries: a test that fails now and then is a defect of the app or
 of the test, and both get fixed. `browser-tests.yml` runs the walk and the rest as two
 jobs on a pull request that touches the app, and keeps the trace of a failure
-for seven days. Every night it also runs all of it in WebKit, the engine of the
-real app on macOS, and opens one issue labeled `e2e` when something fails.
+for seven days. In WebKit, the engine of the real app on macOS, it runs all of it on
+the pull request of a release (a branch that starts with `ak/rel-`) and every night.
+The nightly run opens one issue labeled `e2e` when something fails.
 
 A quit of the app, a real provider and the native windows are out of its
 reach: they have no scene.

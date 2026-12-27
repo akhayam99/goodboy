@@ -12,6 +12,16 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.4
+
+This release keeps a question in a chat still under your pointer, and fixes an answer that could close the app.
+
+### Fixed
+- Fixed a question in a chat that moved just after it appeared, so a press could land on another answer. <!-- gb area=sessions pr=2988 -->
+- Fixed an answer from a provider that could close the app. <!-- gb area=providers pr=2988 -->
+- Fixed the chat of a Lead stopping short of its end on a Mac, which could leave a plan to approve below the screen. <!-- gb area=agents pr=2988 -->
+- Fixed a jump to a tool call in a chat that sometimes stayed at the end. <!-- gb area=sessions pr=2988 -->
+
 ## Goodboy v0.68.3
 
 This release fixes the page of a pull request, which squeezed its description at some widths of the window.

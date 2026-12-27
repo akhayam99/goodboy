@@ -68,7 +68,9 @@ const open = async (): Promise<HTMLTextAreaElement> => {
     render(<PenButton />);
   }
   fireEvent.click(screen.getByRole('button', { name: /^Notes/ }));
-  return boxOf();
+  const box = await boxOf();
+  await waitFor(() => expect(document.activeElement).toBe(box));
+  return box;
 };
 
 const write = async ({ text }: TextParams): Promise<HTMLTextAreaElement> => {
@@ -88,6 +90,7 @@ const titlesIn = ({ element }: { readonly element: HTMLElement }): ReadonlyArray
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  await import('./index');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -108,7 +111,6 @@ afterEach(() => {
 describe('writing a note', () => {
   it('goes from the pen to saved with typing and Enter, and closes', async () => {
     const box = await open();
-    expect(document.activeElement).toBe(box);
     await write({ text: 'Ask Robin about ledger-core' });
     fireEvent.keyDown(box, { key: 'Enter' });
 

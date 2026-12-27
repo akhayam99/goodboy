@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useContext, useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { FreshTail } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { DecisionListContext } from '../../../decisions/decisionListContext';
 import { REVEAL_PACE } from '../revealNumbers';
 import { useRevealedText } from '../useRevealedText';
 
@@ -30,6 +31,7 @@ export const useRevealedMarkdown = ({
   const revealed = useRevealedText({ runId, itemKey, text, isComplete });
   const { finish, isRevealing, pieces, revealKey } = revealed;
   const isFinding = useAppStore((state) => state.viewFind !== null);
+  const isAskBelow = (useContext(DecisionListContext)?.count ?? 0) > 0;
   const fresh = useMemo<FreshTail | undefined>(
     () =>
       pieces.length === 0
@@ -43,11 +45,11 @@ export const useRevealedMarkdown = ({
     [pieces],
   );
 
-  useEffect(() => {
-    if (isFinding && isRevealing) {
+  useLayoutEffect(() => {
+    if ((isFinding || isAskBelow) && isRevealing) {
       finish();
     }
-  }, [isFinding, isRevealing, finish]);
+  }, [isAskBelow, isFinding, isRevealing, finish]);
 
   useEffect(() => {
     const root = rootRef.current;

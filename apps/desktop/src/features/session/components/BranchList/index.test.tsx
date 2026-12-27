@@ -12,7 +12,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId } from '@goodboy/types';
 import type { IsoDateTime, MountCleanupProposal } from '@goodboy/types';
 import type { ReportErrorsParams } from '../../../../store/slices/notifications/reportErrors';
@@ -212,7 +212,7 @@ describe('the branches on the Overview', () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
 
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(mainOf({ branch: TENANT }).getAttribute('aria-label')).toMatch(
         /^hl\/tenant-limits, payments-api, #309, 1 check failed/,
       ),
@@ -223,7 +223,7 @@ describe('the branches on the Overview', () => {
     seedCentralColumn({ kind: 'branches' });
     await show();
 
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(stateOf({ branch: TENANT })).toBe('#309 · 1 check failed · 6 behind main'),
     );
     for (const word of [NAMES.asksYou, NAMES.running, NAMES.waitingForPermission]) {
@@ -478,11 +478,11 @@ describe('the branches on the Overview', () => {
       );
       await Promise.resolve();
     });
-    await vi.waitFor(() => expect(runAfterMergeCleanup).toHaveBeenCalledTimes(merged.length));
+    await waitFor(() => expect(runAfterMergeCleanup).toHaveBeenCalledTimes(merged.length));
     expect(runAfterMergeCleanup).toHaveBeenCalledWith(
       expect.objectContaining({ isRequested: true, expectedBranch: merged[0]?.branch }),
     );
-    await vi.waitFor(() => expect(undoable).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(undoable).toHaveBeenCalledTimes(1));
     expect(settleMountCleanup).toHaveBeenCalledTimes(merged.length);
   });
 
@@ -515,7 +515,7 @@ describe('the branches on the Overview', () => {
       await Promise.resolve();
     });
 
-    await vi.waitFor(() => expect(reportErrors).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(reportErrors).toHaveBeenCalledTimes(1));
     const reported = reportErrors.mock.calls[0]?.[0];
     const count = reported?.failures.length ?? 0;
     expect(count).toBeGreaterThan(0);

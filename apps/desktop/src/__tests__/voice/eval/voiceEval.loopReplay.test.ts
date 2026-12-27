@@ -31,6 +31,7 @@ const casesOf = (ids: ReadonlyArray<string>) =>
 beforeAll(async () => {
   store = await importStore();
   commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
+  await import('../../../features/voice/guide/guideIndex');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 describe('the replay provider', () => {
