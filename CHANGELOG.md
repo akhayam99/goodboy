@@ -17,7 +17,7 @@ onto its own paragraph.
 This release fixes the page of a pull request, which squeezed its description at some widths of the window.
 
 ### Fixed
-- Fixed a pull request page that squeezed its description at some widths of the window. <!-- gb area=review -->
+- Fixed a pull request page that squeezed its description at some widths of the window. <!-- gb area=review pr=2987 -->
 
 ## Goodboy v0.68.2
 
