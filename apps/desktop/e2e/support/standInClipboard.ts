@@ -4,8 +4,8 @@ type Params = {
   readonly page: Page;
 };
 
-export const standInClipboard = async ({ page }: Params): Promise<void> =>
-  page.addInitScript(() => {
+export const standInClipboard = async ({ page }: Params): Promise<void> => {
+  await page.addInitScript(() => {
     let kept = '';
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -18,3 +18,4 @@ export const standInClipboard = async ({ page }: Params): Promise<void> =>
       },
     });
   });
+};
