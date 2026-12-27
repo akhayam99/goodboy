@@ -23,5 +23,6 @@ export const hasOpenRebaseStopOf = ({
   if (known?.inProgress === 'rebase') {
     return true;
   }
-  return selectRebaseStop({ state, sessionId, mountId })?.run.phase === 'stopped';
+  const run = selectRebaseStop({ state, sessionId, mountId })?.run;
+  return run?.origin === 'rebase' && run.phase === 'stopped';
 };

@@ -74,6 +74,7 @@ Press the name of the workspace to change it. Each row says what waits there, su
 - Fixed an answer that was saved while its agent didn't start, and nothing said so. The session waits for you again, with **Send again**. <!-- gb area=agents pr=2980 -->
 - Fixed the hour of a reminder changed by voice, which stayed as it was. <!-- gb area=app pr=2980 -->
 - Fixed holding the talk key in the start box, which wrote nothing. <!-- gb area=app pr=2980 -->
+- Fixed a branch page that said a rebase stopped after an edit of the commits changed nothing. <!-- gb area=review pr=2980 -->
 
 ## Goodboy v0.67.6
 

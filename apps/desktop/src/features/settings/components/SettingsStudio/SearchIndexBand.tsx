@@ -98,6 +98,7 @@ export const SearchIndexBand = () => {
         <SettingRow
           label="Index"
           rowKey="search-index"
+          isPageWide
           help={progress ?? 'Kept up to date as you work. Never leaves this Mac.'}
         >
           <span className="text-meta text-muted-foreground">{size}</span>
@@ -105,6 +106,7 @@ export const SearchIndexBand = () => {
         <SettingRow
           label="Rebuild the index"
           rowKey="search-rebuild"
+          isPageWide
           help="Empties it and fills it again while the app is idle."
         >
           <Button
@@ -120,6 +122,7 @@ export const SearchIndexBand = () => {
         <SettingRow
           label={NAMES.skipFolders}
           rowKey="search-leave-out"
+          isPageWide
           help="Their sessions and branches stay out of search."
           isChanged={excluded.length > 0}
           onReset={() => void changeExcluded({ next: [] })}
