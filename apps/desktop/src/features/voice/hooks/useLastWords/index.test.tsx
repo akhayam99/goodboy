@@ -1,19 +1,23 @@
 // @vitest-environment happy-dom
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { importStore, resetStoryStore, STORE_IMPORT_TIMEOUT_MS } from '../../../store/storyHarness';
-import { PromptField } from '../../components/PromptField';
-import { DICTATION_TARGETS } from '../../dictation/dictationTargets';
-import { LAST_WORDS_MS } from '../../../features/voice/awaitLastWords';
-import { dictateInto } from '../../../features/voice/testing/dictateInto';
+import {
+  importStore,
+  resetStoryStore,
+  STORE_IMPORT_TIMEOUT_MS,
+} from '../../../../store/storyHarness';
+import { PromptField } from '../../../../shared/components/PromptField';
+import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
+import { LAST_WORDS_MS } from '../../awaitLastWords';
+import { dictateInto } from '../../testing/dictateInto';
 import { useLastWords } from './index';
 
 type BoxProps = {

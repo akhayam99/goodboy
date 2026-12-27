@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { ATTACHMENT_ACCEPT } from '../../../features/chat/attachment-kinds';
 import { PromptFieldAttach } from './PromptFieldAttach';
 import type { PromptFieldFiles as Files } from './index';
 
@@ -8,10 +7,18 @@ type Props = {
   readonly noun: string;
   readonly isDisabled: boolean;
   readonly isAttachFull: boolean;
+  readonly accept: string;
   readonly plus: ReactNode;
 };
 
-export const PromptFieldFiles = ({ files, noun, isDisabled, isAttachFull, plus }: Props) => (
+export const PromptFieldFiles = ({
+  files,
+  noun,
+  isDisabled,
+  isAttachFull,
+  accept,
+  plus,
+}: Props) => (
   <>
     {plus === undefined || plus === null ? (
       <PromptFieldAttach files={files} noun={noun} isDisabled={isDisabled || isAttachFull} />
@@ -21,7 +28,7 @@ export const PromptFieldFiles = ({ files, noun, isDisabled, isAttachFull, plus }
     <input
       ref={files.fileInputRef}
       type="file"
-      accept={files.accept ?? ATTACHMENT_ACCEPT}
+      accept={accept}
       multiple
       aria-label={`Choose ${noun} to attach`}
       tabIndex={-1}

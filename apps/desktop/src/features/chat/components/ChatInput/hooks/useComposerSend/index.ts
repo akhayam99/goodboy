@@ -3,7 +3,7 @@ import { formatError } from '@goodboy/ui';
 import type { AgentId, Session, TurnProviderOverride } from '@goodboy/types';
 import { resolveStoredModelSelection } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../../store';
-import { useLastWords } from '../../../../../../shared/hooks/useLastWords';
+import { useLastWords } from '../../../../../voice/lastWordsSurface';
 import { restoreDraftOnFailedSend } from '../../../../../../shared/utils/restoreDraftOnFailedSend';
 import {
   toStoredAttachment,

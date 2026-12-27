@@ -1,3 +1,5 @@
+import type { DictationTargetName } from './dictationTargets';
+
 export type SendAs<Mode> = {
   readonly mode: Mode;
 };
@@ -12,3 +14,8 @@ export type LastWords<Mode> = {
 };
 
 export type LastWordsField = Pick<LastWords<never>, 'fieldId' | 'isHolding' | 'notice' | 'leave'>;
+
+export type DictationProps = {
+  readonly dictationTarget?: DictationTargetName;
+  readonly lastWords?: LastWordsField;
+};

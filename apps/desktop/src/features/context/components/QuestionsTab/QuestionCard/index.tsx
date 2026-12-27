@@ -3,7 +3,7 @@ import { cn } from '@goodboy/ui';
 import type { OpenQuestion } from '@goodboy/types';
 
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
-import { useLastWords } from '../../../../../shared/hooks/useLastWords';
+import { useLastWords } from '../../../../voice/lastWordsSurface';
 import { AnswerSubmitButton } from '../AnswerSubmitButton';
 import { DelegateAnswerRow } from '../DelegateAnswerRow';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';

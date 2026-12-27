@@ -7,7 +7,7 @@ import { useLaunchMount } from '../../../inbox/useLaunchMount';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import { useRunModel } from '../StartRun/useRunModel';
 import { useStartRun } from '../StartRun/useStartRun';
-import { useLastWords } from '../../../../shared/hooks/useLastWords';
+import { useLastWords } from '../../../voice/lastWordsSurface';
 import { AUTO_AGENT_SLOT } from '../../startRun/runModelSlotOf';
 import { NewSessionStartForm } from '../StartForm/NewSessionStartForm';
 import { useDraftStartKind } from '../StartForm/useDraftStartKind';

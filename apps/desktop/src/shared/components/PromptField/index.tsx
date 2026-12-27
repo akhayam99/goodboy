@@ -15,8 +15,8 @@ import {
   ATTACHMENT_LIMIT,
   type PendingAttachment,
 } from '../../../features/attachments/pendingAttachment';
-import type { DictationTargetName } from '../../dictation/dictationTargets';
-import type { LastWordsField } from '../../dictation/lastWords';
+import { ATTACHMENT_ACCEPT } from '../../../features/chat/attachment-kinds';
+import type { DictationProps } from '../../dictation/lastWords';
 import { useDictationField } from '../../hooks/useDictationField';
 import { ComposerSurface } from '../ComposerSurface';
 import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCount';
@@ -52,7 +52,7 @@ export type PromptFieldFiles = {
   readonly noun?: string;
 };
 
-type Props = {
+type Props = DictationProps & {
   readonly kind: PromptFieldKind;
   readonly label: string;
   readonly value: string;
@@ -88,8 +88,6 @@ type Props = {
   readonly isKickoffField?: boolean;
   readonly className?: string;
   readonly textClassName?: string;
-  readonly dictationTarget?: DictationTargetName;
-  readonly lastWords?: LastWordsField;
 };
 
 export const PromptField = ({
@@ -132,7 +130,8 @@ export const PromptField = ({
   lastWords,
 }: Props) => {
   const dictation = useDictationField({ name: dictationTarget, value, onChange, lastWords });
-  const onKeyDown = lastWords?.isHolding === true ? undefined : onOuterKeyDown;
+  const isHeld = lastWords?.isHolding === true;
+  const onKeyDown = isHeld ? undefined : onOuterKeyDown;
   const hintsId = useId();
   const [isFocused, setIsFocused] = useState(false);
   const { tab, previewText, previewHeight, bodyRef, switchTab } = usePromptTabs({
@@ -249,6 +248,7 @@ export const PromptField = ({
                   noun={noun}
                   isDisabled={disabled}
                   isAttachFull={attachments.length >= ATTACHMENT_LIMIT}
+                  accept={files.accept ?? ATTACHMENT_ACCEPT}
                   plus={plus}
                 />
               ) : null}
