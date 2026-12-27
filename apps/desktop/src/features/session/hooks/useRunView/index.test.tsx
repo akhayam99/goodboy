@@ -50,8 +50,14 @@ describe('useRunView', () => {
     expect(result.current.isAgents).toBe(true);
     expect(result.current.openKey).toBeNull();
 
-    act(() => result.current.setOpenKey({ key: 'delegation:delegation-a' }));
+    act(() =>
+      result.current.setOpen({
+        openKey: 'delegation:delegation-a',
+        folds: { 'request:0': true, 'request:1': false },
+      }),
+    );
     expect(result.current.openKey).toBe('delegation:delegation-a');
+    expect(result.current.folds).toEqual({ 'request:0': true, 'request:1': false });
 
     act(() => result.current.showChat());
     expect(result.current.isAgents).toBe(false);

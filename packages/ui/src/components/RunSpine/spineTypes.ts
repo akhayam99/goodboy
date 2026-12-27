@@ -23,10 +23,6 @@ export type SpineIdParams = {
   readonly id: string;
 };
 
-export type SpineOpenParams = {
-  readonly id: string | null;
-};
-
 export type SpineNode = {
   readonly id: string;
   readonly lane: SpineLane;
@@ -35,16 +31,4 @@ export type SpineNode = {
   readonly isSettled: boolean;
   readonly isRunLane?: boolean;
   readonly laneTone?: SpineLaneTone;
-  readonly isMarker?: boolean;
-};
-
-export type SpineRowData = SpineNode & {
-  readonly number: string;
-  readonly stateWord: string;
-  readonly title: string;
-  readonly mark: ReactNode;
-  readonly head: ReactNode;
-  readonly news: ReactNode;
-  readonly action: ReactNode;
-  readonly story: ReactNode;
 };

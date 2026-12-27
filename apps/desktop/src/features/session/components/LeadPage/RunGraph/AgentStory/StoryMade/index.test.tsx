@@ -23,6 +23,7 @@ afterEach(cleanup);
 
 const EMPTY: RunGraphMade = {
   changedFileCount: 0,
+  changedPaths: [],
   changedTotals: null,
   isPushed: false,
   pullRequest: null,

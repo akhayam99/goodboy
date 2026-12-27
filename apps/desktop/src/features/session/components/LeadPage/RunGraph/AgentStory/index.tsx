@@ -1,5 +1,5 @@
 import type { AutoArtifactLedgerRow } from '@goodboy/db';
-import { Button } from '@goodboy/ui';
+import { Button, ClampedProse } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
 import { agentPlace } from '../../../../../../store/slices/navigation/place';
@@ -69,7 +69,10 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
     made.reportCount === 0 &&
     made.questionCount === 0;
   return (
-    <div data-agent-story={row.key} className="flex flex-col gap-default pb-tight">
+    <div data-agent-story={row.key} className="flex flex-col gap-tight">
+      {story.firstLine === null || row.kind === 'refusal' ? null : (
+        <ClampedProse text={story.firstLine} lines={8} />
+      )}
       {row.notes.map((note) => (
         <p key={`${note.kind}:${note.atMs}`} className="text-meta text-muted-foreground">
           {`It was refused before it started: ${note.reason}`}

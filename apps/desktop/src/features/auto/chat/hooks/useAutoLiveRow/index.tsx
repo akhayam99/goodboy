@@ -12,7 +12,12 @@ type Params = {
   readonly view: AutoTreeView | null;
 };
 
-export const useAutoLiveRow = ({ agent, view }: Params): TranscriptInsertion | null => {
+export type AutoLiveRow = Readonly<{
+  phrase: string;
+  insertion: TranscriptInsertion;
+}>;
+
+export const useAutoLiveRow = ({ agent, view }: Params): AutoLiveRow | null => {
   const rootTurn = useAppStore((state) => state.agentTurnState[agent.id] ?? null);
   const events = useTranscript(agent.id);
   const lastItem = useMemo(() => reduceTranscript(events).at(-1), [events]);
@@ -31,9 +36,12 @@ export const useAutoLiveRow = ({ agent, view }: Params): TranscriptInsertion | n
       return null;
     }
     return {
-      key: `auto-live-${view.tree.id}`,
-      beforeMs: null,
-      node: <AutoLiveRowView facts={facts} />,
+      phrase: facts.phrase,
+      insertion: {
+        key: `auto-live-${view.tree.id}`,
+        beforeMs: null,
+        node: <AutoLiveRowView facts={facts} />,
+      },
     };
   }, [view, rootTurn, agent, lastItem]);
 };

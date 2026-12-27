@@ -12,7 +12,7 @@ const EXPECTED = {
   refused: 'danger',
   failed: 'danger',
   timed_out: 'danger',
-  stopped: 'danger',
+  stopped: 'neutral',
   skipped: 'neutral',
   queued: 'neutral',
 } as const satisfies Readonly<Record<RunGraphStateKey, string>>;
@@ -22,6 +22,7 @@ const STORY: RunGraphRow['story'] = {
   verdict: null,
   made: {
     changedFileCount: 0,
+    changedPaths: [],
     changedTotals: null,
     isPushed: false,
     pullRequest: null,
@@ -48,13 +49,34 @@ const STATE_KEYS = Object.keys(EXPECTED).filter((key): key is RunGraphStateKey =
 
 describe('rowToneOf', () => {
   it.each(STATE_KEYS)('gives %s its one colour', (stateKey) => {
-    expect(rowToneOf({ row: { stateKey, story: STORY } })).toBe(EXPECTED[stateKey]);
+    expect(
+      rowToneOf({
+        row: { stateKey, isSettled: false, outcome: null, closedAs: null, story: STORY },
+      }),
+    ).toBe(EXPECTED[stateKey]);
   });
 
   it('never leaves a verdict of not ok under green', () => {
-    expect(rowToneOf({ row: { stateKey: 'done', story: { ...STORY, verdict: 'not_ok' } } })).toBe(
-      'danger',
-    );
+    expect(
+      rowToneOf({
+        row: {
+          stateKey: 'done',
+          isSettled: true,
+          outcome: 'completed',
+          closedAs: null,
+          story: { ...STORY, verdict: 'not_ok' },
+        },
+      }),
+    ).toBe('danger');
+  });
+});
+
+describe('an agent the Lead tried again', () => {
+  it('stays red, though the run counts it as over', () => {
+    const row = { stateKey: 'done', isSettled: true, closedAs: null, story: STORY } as const;
+    expect(rowToneOf({ row: { ...row, outcome: 'failed' } })).toBe('danger');
+    expect(rowToneOf({ row: { ...row, outcome: 'timed_out' } })).toBe('danger');
+    expect(rowToneOf({ row: { ...row, outcome: 'failed', closedAs: 'done' } })).toBe('success');
   });
 });
 

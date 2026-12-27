@@ -65,7 +65,7 @@ Find an agent, and see who it is before you read its work.
 - A branch page lists every run that worked on that branch, finished ones too. A Lead that worked on two branches is on both.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
-- Each agent row on the Activity page and in the run graph answers right click the same way. A graph row with no agent, such as a refused step, offers **Show details**.
+- Each agent row on the Activity page and in **Agents** answers right click the same way. A row with no agent, such as a refused step, offers **Show details**.
 - **Start a run** on Runs starts a Lead.
 
 #### State words
@@ -379,7 +379,10 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 #### The Lead page
 
 - A Lead uses the same words as every other row: **Running**, **Needs you**, **Stopped** or **Done**. A Lead at rest with nothing open reads **Done** at every level. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
-- The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run, one numbered row each with the newest on top. A row shows the role, the task, the model and the time, and under it what came out. A click on a row opens its story right there: what it made, who started it, its model and cost, and each try. The row that waits for you has **Answer**. A finished request of five agents or more folds into one row.
+- The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run.
+- **Agents** has one entry for each thing you asked, in the order you asked it. An entry shows your request, the answer of the Lead and what came out: pull requests, files and reports. Press it to read the whole answer and see who did the work.
+- What runs or waits for you is open by itself, and what you open stays open. The sentence at the top counts what needs you, what is at work and what is ready. Press one of its words to go there.
+- A click on an agent opens its story right there: what it said, what it made, its model and cost, and each try. The agent that waits for you has **Answer**. In a busy run the finished agents fold into one line, such as **31 done**.
 - A run started from review comments draws one line at the top of the page. It says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
 - A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
 - When you write to a Lead while its agents work, the note goes in at once. Its tree row reads **Not read yet**, and you can edit or remove it until the Lead reads it. Once it's read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.

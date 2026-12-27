@@ -82,9 +82,8 @@ const Page = () => {
       agent={root}
       view={VIEW}
       model={model}
-      openKey={runView.openKey}
-      storyAgentId={runView.storyAgentId}
-      onOpenKeyChange={runView.setOpenKey}
+      runView={runView}
+      leadPhrase={null}
     />
   );
 };

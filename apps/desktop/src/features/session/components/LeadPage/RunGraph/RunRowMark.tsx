@@ -1,5 +1,5 @@
 import { ICON_SIZE } from '@goodboy/ui';
-import { AgentRowNode } from '../../../../auto/chat/AgentRowNode';
+import { AgentRowNode, type AgentNodeSize } from '../../../../auto/chat/AgentRowNode';
 import type { AgentRowState } from '../../../../auto/chat/agentRowStateOf';
 import type { RunGraphRow, RunGraphStateKey } from '../../../../auto/graph/runGraphTypes';
 import { agentKindPalette } from '../../../agent-kind';
@@ -7,7 +7,11 @@ import { rowKindOf } from './rowKindOf';
 import { rowToneOf } from './rowToneOf';
 
 type Props = {
-  readonly row: Pick<RunGraphRow, 'role' | 'stateKey' | 'story'>;
+  readonly row: Pick<
+    RunGraphRow,
+    'role' | 'stateKey' | 'isSettled' | 'outcome' | 'closedAs' | 'story'
+  >;
+  readonly size: AgentNodeSize;
 };
 
 const NODE_STATE: Readonly<Record<RunGraphStateKey, AgentRowState>> = {
@@ -24,7 +28,7 @@ const NODE_STATE: Readonly<Record<RunGraphStateKey, AgentRowState>> = {
   skipped: 'stopped',
 };
 
-export const RunRowMark = ({ row }: Props) => {
+export const RunRowMark = ({ row, size }: Props) => {
   const Glyph = agentKindPalette({ kind: rowKindOf({ role: row.role }) }).icon;
   const isRunning = row.stateKey === 'running';
   const ring =
@@ -32,8 +36,8 @@ export const RunRowMark = ({ row }: Props) => {
       ? null
       : { fraction: isRunning ? null : 1, isIndeterminate: isRunning, tone: rowToneOf({ row }) };
   return (
-    <AgentRowNode state={NODE_STATE[row.stateKey]} ring={ring}>
-      <Glyph size={ICON_SIZE.row} aria-hidden />
+    <AgentRowNode state={NODE_STATE[row.stateKey]} ring={ring} size={size}>
+      <Glyph size={size === 'small' ? ICON_SIZE.mark : ICON_SIZE.row} aria-hidden />
     </AgentRowNode>
   );
 };

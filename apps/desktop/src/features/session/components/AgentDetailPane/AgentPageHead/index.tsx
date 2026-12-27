@@ -12,22 +12,34 @@ type Props = {
   readonly actions: ReactNode;
   readonly place: string | null;
   readonly isLead: boolean;
+  readonly facts?: ReactNode;
 };
 
-export const AgentPageHead = ({ session, agent, title, state, actions, place, isLead }: Props) => {
+export const AgentPageHead = ({
+  session,
+  agent,
+  title,
+  state,
+  actions,
+  place,
+  isLead,
+  facts = null,
+}: Props) => {
   const routing = useHeadRouting({ session, agent });
   return (
     <PaneTitleRow
       rowTestId="agent-header-title-row"
       title={title}
       meta={
-        <SessionHeadMeta
-          state={state}
-          model={routing.model}
-          provider={routing.provider}
-          isProviderNamed={!isLead}
-          place={place}
-        />
+        facts ?? (
+          <SessionHeadMeta
+            state={state}
+            model={routing.model}
+            provider={routing.provider}
+            isProviderNamed={!isLead}
+            place={place}
+          />
+        )
       }
       actions={actions}
     />
