@@ -865,10 +865,8 @@ run-page-subagent
 run-page-trace
 run-page-trace-light
 run-page-working
-run-spine
 run-spine-activity
 run-spine-activity-light
-run-spine-light
 scribe-proposal-creating
 scribe-proposal-failed
 scribe-proposal-transcript

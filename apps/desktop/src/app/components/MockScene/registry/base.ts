@@ -148,7 +148,6 @@ import { DesignScaleScene } from '../scenes/DesignScaleScene';
 import { ActivityDecisionsDayScene } from '../scenes/activity/ActivityDecisionsDayScene';
 import { ActivitySpineSessionScene } from '../scenes/activity/ActivitySpineSessionScene';
 import { ActivitySpineScene } from '../scenes/ActivitySpineScene';
-import { RunSpineScene } from '../scenes/RunSpineScene';
 import { RunAgentsScene } from '../scenes/surfaces/run-agents/RunAgentsScene';
 import { RunGraphScene } from '../scenes/surfaces/run-graph/RunGraphScene';
 import { ListboxScene } from '../scenes/ListboxScene';
@@ -507,9 +506,6 @@ export const BASE_SCENES = {
   'run-graph-old-light': () => createElement(RunGraphScene, { variant: 'old', theme: 'light' }),
   'run-graph-retry': () => createElement(RunGraphScene, { variant: 'retry' }),
   'run-graph-retry-light': () => createElement(RunGraphScene, { variant: 'retry', theme: 'light' }),
-  'run-spine': RunSpineScene,
-  'run-spine-light': () =>
-    createElement(ThemedScene, { theme: 'light', children: createElement(RunSpineScene) }),
   'activity-spine': () => createElement(ActivitySpineSessionScene, { state: 'working' }),
   'activity-agent': () =>
     createElement(ActivitySpineSessionScene, { state: 'working', clicks: ['Implementer'] }),

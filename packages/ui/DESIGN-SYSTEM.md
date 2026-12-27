@@ -1404,45 +1404,21 @@ the outline look, `ghost` and `quiet` the quiet look.
 
 ### Run spine
 
-The pieces below draw the agents of a run once, for the Agents graph and the
-Activity run lanes (`packages/ui/src/components/RunSpine/`, subpath
-`@goodboy/ui/run-spine`). All of them take data only: no store, no app type,
-and the state word arrives as text.
+The pieces below draw the Activity run lanes (`packages/ui/src/components/RunSpine/`,
+subpath `@goodboy/ui/run-spine`). All of them take data only: no store, no app type,
+and the state word arrives as text. The agents of a run are a list of requests, not a
+spine: see [lead-page.md](../../docs/auto/lead-page.md#the-lead-page).
 
-- **`RunSpine`** is the list. It takes `rows`, the open row id and an
-  `onOpenChange`, draws the spine and the lanes as one SVG behind the rows from
-  their measured positions, and owns the keys. A lane forks at its parent row
-  and merges back to the next top-level row only when every child `isSettled`.
-  The row order is the order given, so a parent may sit above or below its
-  children. A row may carry `laneTone` (`lead`, `build`, `check`, `explore` or
-  `write`): the lane tints with that role token, and the caller gives the same
-  tone to every child of one lane. Do not use it for a flat list with no parent
-  and child, or for a list that does not open a story: that is a `ListGrid`.
 - **`SpineRing`** is the mark of a state in Activity, an icon only with no number
   inside: done, failed, needs you, running, queued, refused, stopped, blocked,
   needs approval, skipped, paused, timed out. The two states that ask you are a
   bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
   ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
   progress (that is `Ring`).
-- **`SpineRow`** is one grid of two cells, `28px` for the mark and the rest for
-  the text, the same as a row of the chat. The caller gives the `mark`, the
-  `head` (line one) and the `news` (line two); the spine passes through the
-  center of the marks, and a helper sits one step in (`RUN_LANE_X_PX`). A
-  message is a small dot on the same line. The button carries `aria-expanded`,
-  `aria-controls` for the story and a name that ends in the state word. The
-  state sits on the ring and on its word, never on a fill or a side bar. Do not
-  put a second control inside the button: the action goes under the text.
-
-Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
-Home and End jump to the first and last, Enter or Space opens the story, Escape
-closes it.
-
-Activity draws the same spine with a second list, `ActivitySpine`, built on the
-same rings, lanes and keys:
-
 - **`ActivitySpine`** takes `items` (a day rule, a fact or a run), the `openIds`
   of the runs that show their lane, and `onToggle`. Several runs may be open.
-  Use it for the Activity page, never for the agents graph.
+  Use it for the Activity page. A lane forks at its parent row and merges back to the
+  next top-level row only when every child `isSettled`.
 - **Run head** is the row of a run: ring, the run's newest time, title, one
   state word, a meta line and an unread dot. The head is a disclosure button
   with `aria-expanded` and `aria-controls` for its lane. The `verbs` (Open run)
