@@ -225,6 +225,7 @@ describe('release workflow guardrails', () => {
       'sign the helpers',
       'bundle, sign and notarize',
       'check the signature and the ticket',
+      'check that only goodboy mail may talk to mail',
       'write the draft release',
     ].map((name) => sign.indexOf(`- name: ${name}\n`));
     expect(order.every((at) => at > -1)).toBe(true);
@@ -236,6 +237,34 @@ describe('release workflow guardrails', () => {
     expect(/certificate leaf\[subject\.OU\] = "M3R9H4QX65"/.test(check)).toBe(true);
     expect(/codesign --verify --deep --strict/.test(check)).toBe(true);
     expect(/xcrun stapler validate/.test(check)).toBe(true);
+  });
+
+  it('gives the right to control other apps to Goodboy Mail and to nothing else', () => {
+    const tauri = join(DESKTOP_SRC, '..', 'src-tauri');
+    const right = 'com.apple.security.automation.apple-events';
+    const app = readFileSync(join(tauri, 'Entitlements.plist'), 'utf8');
+    expect(app).not.toContain('apple-events');
+    expect(readFileSync(join(tauri, 'Info.plist'), 'utf8')).not.toContain('NSAppleEvents');
+    const mail = readFileSync(join(tauri, 'helpers/mail/bundle/Entitlements.plist'), 'utf8');
+    expect([...mail.matchAll(/<key>([^<]+)<\/key>/g)].map((match) => match[1])).toEqual([right]);
+    const config: unknown = JSON.parse(readFileSync(TAURI_CONFIG, 'utf8'));
+    expect(config).toHaveProperty('bundle.macOS.files');
+    expect(readFileSync(TAURI_CONFIG, 'utf8')).toContain(
+      '"Helpers/Goodboy Mail.app": "helpers/mail/dist/Goodboy Mail.app"',
+    );
+    const signing = stepBlock({ block: sign, name: 'sign the helpers' });
+    expect(countMatches(signing, /--entitlements/)).toBe(1);
+    expect(signing).toContain(
+      '--entitlements apps/desktop/src-tauri/helpers/mail/bundle/Entitlements.plist',
+    );
+    const check = stepBlock({
+      block: sign,
+      name: 'check that only goodboy mail may talk to mail',
+    });
+    expect(check).toContain('identifier "com.goodboy.desktop.mail"');
+    expect(check).toContain(`{"${right}":true}`);
+    expect(check).toContain('find "$app/Contents" -type f -perm +111');
+    expect(countMatches(check, /exit 1/)).toBe(2);
   });
 
   it('restores the keychain search list on exit with every path kept whole', () => {

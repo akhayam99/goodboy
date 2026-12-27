@@ -80,6 +80,17 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --target aarch64-apple-darwin
 
+      - name: goodboy mail, fmt + clippy + test
+        run: |
+          set -euo pipefail
+          for crate in mail-wire mail; do
+            cd "$GITHUB_WORKSPACE/apps/desktop/src-tauri/helpers/$crate"
+            cargo fmt --check
+            cargo clippy --locked --all-targets --all-features -- -D warnings
+            cargo build --locked --examples
+            cargo test --locked --all-features -- --test-threads=2
+          done
+
       - name: keep the unsigned binary
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

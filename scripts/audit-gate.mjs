@@ -31,6 +31,14 @@ export const NIGHTLY_TARGETS = [
     name: 'reply voice helper crates',
     folder: 'apps/desktop/src-tauri/helpers/speak',
   }),
+  crateTarget({
+    name: 'goodboy mail crates',
+    folder: 'apps/desktop/src-tauri/helpers/mail',
+  }),
+  crateTarget({
+    name: 'goodboy mail messages crates',
+    folder: 'apps/desktop/src-tauri/helpers/mail-wire',
+  }),
 ];
 
 export const classifyAudit = ({ status, output, isTimedOut = false }) => {
