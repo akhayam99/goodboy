@@ -18,6 +18,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
 import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
+import { chargeLateAttempt } from './finish/chargeLateAttempt';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
 import { canSettleEnding } from './close/canSettleEnding';
 import { attemptClosingOf } from './closeNudge/attemptClosingOf';
@@ -405,6 +406,9 @@ export const finishAttempt = async ({
     (attempt.state === 'starting' || attempt.state === 'running') &&
     (attempt.runId === null || attempt.runId === ended.runId);
   if (!isCurrent) {
+    if (attempt.runId === ended.runId) {
+      await chargeLateAttempt({ db: ctx.db, attempt, costUsd: ended.costUsd, nowMs: ctx.now() });
+    }
     return { kind: 'dropped', reason: 'stale' };
   }
   const closing = attemptClosingOf({ ended, delegation, attempt });

@@ -237,6 +237,12 @@ export const reserveAutoReservationStatement = ({
   abortCode,
 });
 
+const ATTEMPT_MEASURED_USD_SQL = `(
+  SELECT COALESCE(SUM(telemetry_records.estimated_cost_usd), 0) FROM auto_attempts
+    JOIN telemetry_records ON telemetry_records.run_id = auto_attempts.run_id
+    WHERE auto_attempts.id = auto_reservations.owner_id
+      AND auto_attempts.tree_id = auto_reservations.tree_id)`;
+
 type ReconcileReservationStatementParams = {
   readonly treeId: AutoTreeId;
   readonly ownerKind: AutoReservationOwnerKind;
@@ -257,18 +263,38 @@ export const reconcileAutoReservationStatement = ({
   sql: `UPDATE auto_reservations
     SET state = 'reconciled',
         actual_usd = CASE WHEN ? IS NOT NULL THEN ?
-          WHEN owner_kind = 'attempt' THEN (
-            SELECT COALESCE(SUM(telemetry_records.estimated_cost_usd), 0) FROM auto_attempts
-              JOIN telemetry_records ON telemetry_records.run_id = auto_attempts.run_id
-              WHERE auto_attempts.id = auto_reservations.owner_id
-                AND auto_attempts.tree_id = auto_reservations.tree_id)
+          WHEN owner_kind = 'attempt' THEN ${ATTEMPT_MEASURED_USD_SQL}
           ELSE reserved_usd END,
         cost_known = CASE WHEN ? IS NULL THEN 0 ELSE 1 END,
         updated_at = ?
-    WHERE tree_id = ? AND owner_kind = ? AND owner_id = ? AND state = 'reserved'`,
-  params: [costUsd, costUsd, costUsd, nowMs, treeId, ownerKind, ownerId],
+    WHERE tree_id = ? AND owner_kind = ? AND owner_id = ?
+      AND (state = 'reserved' OR (state = 'reconciled' AND cost_known = 0 AND ? IS NOT NULL))`,
+  params: [costUsd, costUsd, costUsd, nowMs, treeId, ownerKind, ownerId, costUsd],
   abortWhen: 'noChanges',
   abortCode,
+});
+
+type ReconcileStoppedStatementParams = {
+  readonly treeId: AutoTreeId;
+  readonly nowMs: number;
+};
+
+export const reconcileStoppedAutoReservationsStatement = ({
+  treeId,
+  nowMs,
+}: ReconcileStoppedStatementParams): PlainStatement => ({
+  sql: `UPDATE auto_reservations
+    SET state = 'reconciled',
+        actual_usd = CASE WHEN owner_kind = 'attempt' THEN ${ATTEMPT_MEASURED_USD_SQL}
+          ELSE COALESCE((
+            SELECT SUM(telemetry_records.estimated_cost_usd) FROM auto_trees
+              JOIN telemetry_records ON telemetry_records.run_id = auto_trees.active_run_id
+              WHERE auto_trees.id = auto_reservations.tree_id), reserved_usd) END,
+        cost_known = 0, updated_at = ?
+    WHERE tree_id = ? AND state = 'reserved'
+      AND (owner_kind = 'auto_turn'
+        OR owner_id IN (SELECT id FROM auto_attempts WHERE tree_id = ? AND run_id IS NOT NULL))`,
+  params: [nowMs, treeId, treeId],
 });
 
 type ReleaseReservationStatementParams = {

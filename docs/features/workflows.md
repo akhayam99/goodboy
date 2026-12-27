@@ -116,6 +116,8 @@ Cap what a run or a session can spend. A run pauses at its limit. For a session 
 
 A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. Clear the amount to choose No limit.
 
+Agents already running finish, so a run can end above its limit. Copilot turns have no price, so a limit can't count them. The spend chip of the Lead says how many turns that leaves out.
+
 ### Open questions
 
 Questions from agents arrive as cards. An open one waits under **Needs you** on the Overview, and the **Activity** page keeps the whole list.

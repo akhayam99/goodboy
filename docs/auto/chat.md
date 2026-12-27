@@ -78,7 +78,8 @@ Until the runs are read the state is a skeleton (`LeadHeadState`).
 - Its popover, **Spend**, reads top down: `leadLimitFiguresOf` (spent of the limit,
   left, reserved for the running turn, this request, turns), then the Lead with its
   share and the three costliest agents with the rest folded into "n more"
-  (`leadSpendRowsOf`, this request only), then the raise steps
+  (`leadSpendRowsOf`, this request only), then, on a Lead with a limit, how many turns
+  have no price (`CoverageNotice`), then the raise steps
   (`LeadBudgetRaiseForm`) and the **Change limit** form (`LeadLimitForm`). A share
   above a quarter on a request above 0.50 USD reads in the warning tone.
 - The box is the text and one row of settings, at one height in every state. What needs an
