@@ -30,7 +30,7 @@ type SettleParams = {
 export const useStartOpen = (): StartOpen => {
   const [isOpen, setIsOpen] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const insideRef = useRef<Event | null>(null);
+  const insideRef = useRef(new WeakSet<Event>());
 
   useEscapeLayer(() => {
     setIsOpen(false);
@@ -46,7 +46,7 @@ export const useStartOpen = (): StartOpen => {
     let isPressed = false;
     const settle = ({ event }: SettleParams): void => {
       const isInside =
-        event === insideRef.current ||
+        insideRef.current.has(event) ||
         sectionRef.current?.contains(document.activeElement) === true;
       if (!isInside) {
         setIsOpen(false);
@@ -85,13 +85,13 @@ export const useStartOpen = (): StartOpen => {
     isOpen,
     sectionRef,
     takeFocus: ({ event }) => {
-      insideRef.current = event.nativeEvent;
+      insideRef.current.add(event.nativeEvent);
       if (event.target.closest('[data-start-microphone]') === null) {
         setIsOpen(true);
       }
     },
     takeClick: ({ event }) => {
-      insideRef.current = event.nativeEvent;
+      insideRef.current.add(event.nativeEvent);
     },
   };
 };
