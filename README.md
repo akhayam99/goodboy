@@ -87,7 +87,7 @@ You pick a level for each task. You can also set a spending limit, and the work 
 
 <br>
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-pr-dark.webp"><img src="./docs/readme/readme-pr-light.webp" width="49%" alt="A pull request waiting for its checks"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-voice-dark.webp"><img src="./docs/readme/readme-voice-light.webp" width="49%" alt="A spoken request to merge a pull request, waiting for a yes"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-pr-dark.webp"><img src="./docs/readme/readme-pr-light.webp" width="49%" alt="A pull request with its checks passed and two approvals"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-voice-dark.webp"><img src="./docs/readme/readme-voice-light.webp" width="49%" alt="A spoken request to merge a pull request, waiting for a yes"></picture></p>
 
 **[Pull requests](./docs/features/review.md#pull-request-on-the-branch-page)**: checks, reviewers and comments are on one page. Goodboy can merge when the checks pass.<br>**[Voice control](./docs/features/voice.md)**: tell Fido what you want done, and it answers in your language. It asks before it merges or deletes.
 
