@@ -27,8 +27,8 @@ import { PenButton } from '../../../../app/components/AppTopBar/PenButton';
 import { noteEntryOf } from '../../testing/noteEntryOf';
 import { beginDictation } from '../../../voice/beginDictation';
 import { dictationTargetOf } from '../../../voice/dictationTargetOf';
-import { LAST_WORDS_MS } from '../../../voice/awaitLastWords';
-import { cancelDictation } from '../../../voice/cancelDictation';
+import { LAST_WORDS_MS } from '../../../../shared/dictation/awaitLastWords';
+import { cancelDictation } from '../../../../shared/dictation/cancelDictation';
 import { hearDictation } from '../../../voice/hearDictation';
 
 let useAppStore: StoryStore;

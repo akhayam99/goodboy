@@ -5,7 +5,7 @@ import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { useCopyText } from '../../../../shared/hooks/useCopyText';
 import type { ActionEnv } from '../../../actions/types';
 import { beginDictation } from '../../beginDictation';
-import { cancelDictation } from '../../cancelDictation';
+import { cancelDictation } from '../../../../shared/dictation/cancelDictation';
 import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useEscapeLayer } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import type { LastWords, SendAs } from '../../../../shared/dictation/lastWords';
-import { awaitLastWords, type LastWordsWait } from '../../awaitLastWords';
+import { useAppStore } from '../../../store';
+import type { LastWords, SendAs } from '../../dictation/lastWords';
+import { awaitLastWords, type LastWordsWait } from '../../dictation/awaitLastWords';
 
 type Params<Mode> = {
   readonly text: string;

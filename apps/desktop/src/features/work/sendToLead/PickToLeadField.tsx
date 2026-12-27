@@ -4,6 +4,7 @@ import { Button, ICON_SIZE } from '@goodboy/ui';
 import type { AutoTreeId, Session } from '@goodboy/types';
 import type { StoredAttachment } from '../../attachments/pendingAttachment';
 import { useAppStore } from '../../../store';
+import { useLastWords } from '../../../shared/hooks/useLastWords';
 import { DICTATION_TARGETS } from '../../../shared/dictation/dictationTargets';
 import { AgentComposer } from '../../../shared/components/AgentComposer';
 import { useAgentFiles } from '../../../shared/hooks/useAgentFiles';
@@ -107,11 +108,17 @@ export const PickToLeadField = ({ session, pick }: Props) => {
     });
   };
 
-  const send = (): void => pick.add({ deliver });
+  const lastWords = useLastWords<'send'>({
+    text,
+    targetKey: target?.treeId ?? sessionId,
+    onSend: () => pick.add({ deliver }),
+  });
+  const send = (): void => lastWords.submit({ mode: 'send' });
 
   return (
     <AgentComposer
       dictationTarget={DICTATION_TARGETS.leadMessage}
+      lastWords={lastWords}
       kind="message"
       label={PICK_LEAD_COPY.label}
       placeholder={PICK_LEAD_COPY.placeholder}
