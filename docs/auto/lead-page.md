@@ -48,6 +48,11 @@ request to the last, like the chat.
   agent holds the app's own words, its live phrase or its question (`agentLineOf`). One
   exception says why an agent ended not ok when nothing tried it again: the first plain
   sentence of what it said (`plainSentenceOf`), or nothing.
+- **A request nobody answered** has its own line under the state (`RunAgentUnanswered`) and
+  its own part in the story (`StoryUnanswered`). `listUnansweredRequests` reads the denials
+  `retireAsks` wrote, for the last run of each agent, once with the tree view. The chat of
+  the agent keeps the same sentence where the card was (`UnansweredRecord`). Overview and
+  Board don't show it, and it changes no count.
 - **Not ok** reaches the sentence and the mark of an entry only when nothing put it right
   (`isRepairedOf`): no later try, no later change and no later version of a report. The
   agent keeps its own red mark.

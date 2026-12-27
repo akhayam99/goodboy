@@ -249,6 +249,14 @@ export const runAgentsSceneOf = ({ run, scene }: SceneParams): AutoSceneData => 
         })),
     }),
     refusals: [],
+    unanswered: every.flatMap(({ agent }) =>
+      (agent.unanswered ?? []).map((command, index) => ({
+        agentId: agentIdOf({ number: agent.number }),
+        toolUseId: `ask-work-${agent.number}-${index}`,
+        toolName: 'Bash',
+        input: { command },
+      })),
+    ),
     requests: run.asks.slice(1).map((ask, index) => ({
       rowId: `message-work-${index}`,
       createdAt: clockOf({ run, at: ask.at }),

@@ -1,4 +1,5 @@
 import type { AutoDelegation } from '@goodboy/db';
+import type { UnansweredRequest } from '@goodboy/db/unanswered-request';
 import type { Agent, AgentId, OpenQuestion, Session } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import type { AgentEvent } from '../../../../auto/graph/agentEventTypes';
@@ -18,6 +19,7 @@ export type RunPage = Readonly<{
   delegationById: ReadonlyMap<string, AutoDelegation>;
   agentById: ReadonlyMap<AgentId, Agent>;
   questionByAgentId: ReadonlyMap<AgentId, OpenQuestion>;
+  unansweredByAgentId: ReadonlyMap<AgentId, ReadonlyArray<UnansweredRequest>>;
   firstAskerId: AgentId | null;
   usualModel: string | null;
   leadPhrase: string | null;

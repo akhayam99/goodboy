@@ -23,6 +23,7 @@ import {
   type AutoTree,
   type Database,
 } from '@goodboy/db';
+import { listUnansweredRequests } from '@goodboy/db/unanswered-request';
 import type { SessionId } from '@goodboy/types';
 import { delegationClosedOf } from '../../../features/auto/delegationClosedOf';
 import { readSessionReach } from '../../runtime/auto/level/readSessionReach';
@@ -191,6 +192,7 @@ export const readAutoTreeViews = async ({
         runSlots,
         guide,
         ledger,
+        unanswered,
       ] = await Promise.all([
         listAutoDelegations({ db, treeId: tree.id }),
         listGoneAutoChildIds({ db, treeId: tree.id, sessionId }),
@@ -205,6 +207,7 @@ export const readAutoTreeViews = async ({
         readAutoRunSlots({ db, treeId: tree.id }),
         readRunGuide({ db, treeId: tree.id }),
         readAttachmentLedger({ db, tree }),
+        listUnansweredRequests({ db, treeId: tree.id }),
       ]);
       const discardedChildIds = delegations
         .filter((delegation) => delegationClosedOf({ delegation })?.as === 'discarded')
@@ -255,6 +258,7 @@ export const readAutoTreeViews = async ({
         deliveredResults: deliveredResultsOf({ accepted }),
         rootAsk,
         level,
+        unanswered,
         grantAsks,
         attachments: ledger.candidates.map((attachment) => ({
           id: attachment.id,

@@ -10,6 +10,7 @@ import { AutoWorkTime } from '../../../../auto/chat/AutoWorkTime';
 import type { RunGraphModel } from '../../../../auto/graph/runGraphTypes';
 import { useTranscriptLoad } from '../../../../../shared/hooks/useTranscriptLoad';
 import type { RunView } from '../../../hooks/useRunView';
+import { groupedBy } from '../../../work/groupedBy';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 import { useRequestEntries } from '../../../hooks/useRequestEntries';
 import { workTallyOf, type WorkTarget } from '../../../work/workTallyOf';
@@ -180,6 +181,10 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
       delegationById: new Map(view.delegations.map((delegation) => [delegation.id, delegation])),
       agentById: new Map<AgentId, Agent>(agents.map((one) => [one.id, one])),
       questionByAgentId,
+      unansweredByAgentId: groupedBy({
+        items: view.unanswered ?? EMPTY_ARRAY,
+        keyOf: ({ item }) => item.agentId,
+      }),
       firstAskerId,
       usualModel: usualModelOf({ rows: graph.rows }),
       leadPhrase,

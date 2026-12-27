@@ -374,6 +374,68 @@ describe('the Agents side of a run', () => {
     expect(document.body.textContent).not.toContain('4f67ace72a');
   });
 
+  describe('a request nobody answered', () => {
+    const LONG = `pnpm db:migrate ${'--dry-run '.repeat(60)}`.trim();
+    const unansweredView = (commands: ReadonlyArray<string>): AutoTreeView => ({
+      ...VIEW,
+      unanswered: commands.map((command, index) => ({
+        agentId: AGENTS[1]?.id ?? root.id,
+        toolUseId: `tool-${index}`,
+        toolName: 'Bash',
+        input: { command },
+      })),
+    });
+    const lines = () => [...document.querySelectorAll('[data-run-unanswered]')];
+
+    it('says on an agent that ended ok what was not run, and only on that one', () => {
+      seed();
+      render(<Harness view={unansweredView(['pnpm db:migrate'])} />);
+      fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
+
+      expect(lines()).toHaveLength(1);
+      expect(lines()[0]?.textContent).toBe(
+        'Asked to run pnpm db:migrate. Nobody answered, so it was not run.',
+      );
+      expect(lines()[0]?.closest('[data-run-agent]')?.textContent).toContain('Scout');
+    });
+
+    it('names the first of several and says how many more', () => {
+      seed();
+      render(<Harness view={unansweredView(['pnpm db:migrate', 'pnpm test', 'pnpm lint'])} />);
+      fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
+
+      expect(lines()[0]?.textContent).toBe(
+        'Asked to run pnpm db:migrate and 2 more. Nobody answered, so they were not run.',
+      );
+    });
+
+    it('cuts a long command in the row and shows every one whole in the opened story', () => {
+      seed();
+      render(<Harness view={unansweredView([LONG, 'pnpm test'])} />);
+      fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
+      const cut = lines()[0]?.querySelector('code')?.textContent ?? '';
+      expect(cut).toMatch(/^pnpm db:migrate .*…$/);
+      expect(cut.length).toBeLessThanOrEqual(80);
+
+      fireEvent.click(agentRows()[0] ?? document.body);
+
+      const part = document.querySelector('[data-story-line="Not run"]');
+      expect([...(part?.querySelectorAll('code') ?? [])].map((code) => code.textContent)).toEqual([
+        LONG,
+        'pnpm test',
+      ]);
+    });
+
+    it('says nothing when every request had an answer', () => {
+      seed();
+      render(<Harness view={unansweredView([])} />);
+      fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
+
+      expect(lines()).toEqual([]);
+      expect(screen.queryByText('Not run')).toBeNull();
+    });
+  });
+
   it('says why a refused agent was not started, in plain words, with no code', () => {
     seed();
     render(<Harness />);

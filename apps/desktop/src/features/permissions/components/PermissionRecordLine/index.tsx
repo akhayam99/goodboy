@@ -4,6 +4,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import type { TranscriptItem } from '../../../chat/utils/transcript-items';
 import { useIsStoppedBeforeAnswer } from '../../hooks/useIsStoppedBeforeAnswer';
 import { decisionSentenceOf } from '../PermissionDecisionCard/decisionSentenceOf';
+import { UnansweredRecord } from './UnansweredRecord';
 
 type Props = {
   readonly item: Extract<TranscriptItem, { kind: 'permission_decision' }>;
@@ -15,6 +16,11 @@ const warningText = tintClasses('warning').text;
 
 export const PermissionRecordLine = ({ item, sessionId, agentId }: Props) => {
   const isStopped = useIsStoppedBeforeAnswer({ item, agentId });
+  if (item.decidedBy === 'engine') {
+    return (
+      <UnansweredRecord toolName={item.toolName} subject={item.subject} call={item.call ?? null} />
+    );
+  }
   const Icon = item.decision === 'allow' ? Check : X;
   const sentence =
     item.scope === 'once'
