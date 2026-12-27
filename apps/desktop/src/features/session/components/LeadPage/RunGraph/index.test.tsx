@@ -12,15 +12,16 @@ vi.mock('../../../../../shared/lib/db', async () =>
   (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
-import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   brandId,
   type Agent,
   type IsoDateTime,
   type OpenQuestion,
   type OpenQuestionId,
+  type ProviderRunId,
+  type TurnEvent,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -30,9 +31,9 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { currentStack } from '../../../../../store/slices/navigation/currentStack';
-import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
-import { FIXTURE_SESSION } from '../../../../auto/testing/autoViewFixtures';
-import { descendantAgentsOf } from '../../../descendantAgentsOf';
+import { sessionPlace } from '../../../../../store/slices/navigation/place';
+import type { AutoReadMessage, AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { FIXTURE_ROOT, FIXTURE_SESSION } from '../../../../auto/testing/autoViewFixtures';
 import {
   AT,
   gAgent,
@@ -41,16 +42,35 @@ import {
   gResult,
   gRootAgent,
   gView,
-  graphOf,
 } from '../../../../auto/testing/runGraphFixtures';
 import { useRunGraph } from '../../../../auto/chat/hooks/useRunGraph';
+import { useRunView } from '../../../hooks/useRunView';
 import { RunGraph } from '.';
-import { laneParentKeyOf } from './laneParentKeyOf';
 
+const MINUTE = 60_000;
 const session = aSession({ id: FIXTURE_SESSION });
-const root = gRootAgent();
+const root: Agent = { ...gRootAgent(), status: 'completed' };
 
 let useAppStore: StoryStore;
+
+type SaidParams = {
+  readonly minute: number;
+  readonly text: string;
+};
+
+const said = ({ minute, text }: SaidParams): TurnEvent => ({
+  kind: 'assistant_text',
+  runId: brandId<ProviderRunId>({ value: `lead-${minute}` }),
+  delta: text,
+  at: brandId<IsoDateTime>({ value: new Date(AT + minute * MINUTE).toISOString() }),
+});
+
+const ask = ({ minute, text }: SaidParams): AutoReadMessage => ({
+  rowId: `ask-${minute}`,
+  createdAt: AT + minute * MINUTE,
+  text,
+  turn: minute,
+});
 
 const AGENTS: ReadonlyArray<Agent> = [
   root,
@@ -61,24 +81,42 @@ const AGENTS: ReadonlyArray<Agent> = [
   gAgent({ key: 'e', kind: 'implementer', status: 'running' }),
 ];
 
-const VIEW: AutoTreeView = gView({
-  delegations: [
-    gDelegation({ key: 'a', role: 'scout', at: AT + 1, runId: 'run-1' }),
-    gDelegation({ key: 'b', role: 'planner', at: AT + 2, runId: 'run-1' }),
-    gDelegation({ key: 'c', role: 'reviewer', at: AT + 3, runId: 'run-2' }),
-    gDelegation({ key: 'd', role: 'tester', at: AT + 4, runId: 'run-2', outcome: 'failed' }),
-    gDelegation({ key: 'e', role: 'implementer', at: AT + 5, runId: 'run-3', state: 'running' }),
-  ],
-  results: [
-    gResult({ runId: 'run-2', key: 'b', role: 'planner' }),
-    gResult({ runId: 'run-3', key: 'c', role: 'reviewer' }),
-  ],
-  refusals: [
-    gRefusal({ id: 'refusal-1', at: AT + 6, runId: 'run-3', code: 'same_brief_relaunch' }),
-  ],
-});
+const VIEW: AutoTreeView = {
+  ...gView({
+    delegations: [
+      gDelegation({ key: 'a', role: 'scout', at: AT + MINUTE, runId: 'run-1' }),
+      gDelegation({ key: 'b', role: 'planner', at: AT + 11 * MINUTE, runId: 'run-1' }),
+      gDelegation({ key: 'c', role: 'reviewer', at: AT + 12 * MINUTE, runId: 'run-2' }),
+      gDelegation({
+        key: 'd',
+        role: 'tester',
+        at: AT + 13 * MINUTE,
+        runId: 'run-2',
+        outcome: 'failed',
+      }),
+      gDelegation({
+        key: 'e',
+        role: 'implementer',
+        at: AT + 14 * MINUTE,
+        runId: 'run-2',
+        state: 'running',
+      }),
+    ],
+    results: [gResult({ runId: 'run-2', key: 'b', role: 'planner' })],
+    refusals: [
+      gRefusal({
+        id: 'refusal-1',
+        at: AT + 15 * MINUTE,
+        runId: 'run-2',
+        code: 'same_brief_relaunch',
+      }),
+    ],
+  }),
+  rootAsk: 'Why does a retried webhook post a second credit?',
+  requests: [ask({ minute: 10, text: 'Fix it and add a test' })],
+};
 
-const questionOf = ({ status }: { readonly status: OpenQuestion['status'] }): OpenQuestion => ({
+const QUESTION: OpenQuestion = {
   id: brandId<OpenQuestionId>({ value: 'question-1' }),
   sessionId: FIXTURE_SESSION,
   createdByAgentId: AGENTS[5]?.id ?? root.id,
@@ -86,18 +124,18 @@ const questionOf = ({ status }: { readonly status: OpenQuestion['status'] }): Op
   suggestedAnswers: [],
   isBlocking: true,
   userAnswer: null,
-  status,
+  status: 'open',
   createdAt: brandId<IsoDateTime>({ value: '2026-10-13T12:04:00.000Z' }),
-});
+};
 
 type HarnessProps = {
   readonly view?: AutoTreeView;
-  readonly initialOpenKey?: string | null;
+  readonly leadPhrase?: string | null;
 };
 
-const Harness = ({ view = VIEW, initialOpenKey = null }: HarnessProps) => {
-  const [openKey, setOpenKey] = useState<string | null>(initialOpenKey);
+const Harness = ({ view = VIEW, leadPhrase = null }: HarnessProps) => {
   const model = useRunGraph({ sessionId: session.id, rootAgentId: root.id, view });
+  const runView = useRunView({ agentId: root.id });
   if (model === null) {
     return null;
   }
@@ -107,69 +145,63 @@ const Harness = ({ view = VIEW, initialOpenKey = null }: HarnessProps) => {
       agent={root}
       view={view}
       model={model}
-      openKey={openKey}
-      onOpenKeyChange={({ key }) => setOpenKey(key)}
+      runView={runView}
+      leadPhrase={leadPhrase}
     />
   );
 };
 
-const helperTree = () => {
-  const view = gView({
-    delegations: [
-      gDelegation({ key: 'b', role: 'planner', at: AT + 1, runId: 'run-1' }),
-      gDelegation({ key: 'c', role: 'reviewer', at: AT + 2, runId: 'run-2' }),
-      gDelegation({ key: 'a', role: 'scout', at: AT + 3, runId: 'run-3' }),
-    ],
-    results: [
-      gResult({ runId: 'run-2', key: 'b', role: 'planner' }),
-      gResult({ runId: 'run-3', key: 'c', role: 'reviewer' }),
-    ],
-  });
-  return {
-    graph: graphOf({
-      view,
-      agents: descendantAgentsOf({ agents: AGENTS.slice(0, 4), rootId: root.id }),
-    }),
-  };
-};
-
 type SeedParams = {
-  readonly status?: OpenQuestion['status'];
+  readonly questions?: ReadonlyArray<OpenQuestion>;
   readonly agents?: ReadonlyArray<Agent>;
+  readonly events?: ReadonlyArray<TurnEvent>;
 };
 
-const seed = ({ status = 'open', agents = AGENTS }: SeedParams = {}) =>
+const EVENTS: ReadonlyArray<TurnEvent> = [
+  said({ minute: 2, text: 'The retry sends a new delivery id.' }),
+];
+
+const seed = ({ questions = [], agents = AGENTS, events = EVENTS }: SeedParams = {}) =>
   useAppStore.setState({
     currentSessionId: FIXTURE_SESSION,
     sessions: [session],
     sessionPhaseRuns: { [FIXTURE_SESSION]: agents },
-    sessionOpenQuestions: { [FIXTURE_SESSION]: [questionOf({ status })] },
+    sessionOpenQuestions: { [FIXTURE_SESSION]: questions },
+    transcripts: { [root.id]: events },
   });
 
-const rowButtons = () => screen.getAllByRole('button', { name: /^\d+(\.\d+)? .+, [A-Z]/ });
+const agentRows = () => screen.queryAllByRole('button', { name: /^\d+(\.\d+)? .+, [A-Z]/ });
 
-type RowAtParams = {
-  readonly index: number;
+const numbers = () =>
+  agentRows().map((button) => button.getAttribute('aria-label')?.split(' ')[0] ?? '');
+
+type EntryParams = {
+  readonly text: string;
 };
 
-const rowAt = ({ index }: RowAtParams): HTMLElement => {
-  const buttons = rowButtons();
-  const found = buttons.at(index);
+const entryHead = ({ text }: EntryParams): HTMLElement => {
+  const found = screen
+    .getAllByRole('button', { name: /^Request, / })
+    .find((button) => button.textContent.includes(text));
   if (found === undefined) {
-    throw new Error(`no row button at ${index}`);
+    throw new Error(`no request ${text}`);
   }
   return found;
 };
 
-const refusedRow = (): HTMLElement => {
-  const found = rowButtons().find(
-    (button) => button.getAttribute('aria-label')?.endsWith(', Refused') === true,
-  );
-  if (found === undefined) {
-    throw new Error('no refused row');
-  }
-  return found;
-};
+const finishedView = ({ count }: { readonly count: number }): AutoTreeView => ({
+  ...gView({
+    delegations: Array.from({ length: count }, (_, index) =>
+      gDelegation({ key: `f${index}`, role: 'scout', at: AT + 1 + index, runId: 'run-1' }),
+    ),
+  }),
+  rootAsk: 'Trace the credit',
+});
+
+const finishedAgents = ({ count }: { readonly count: number }): ReadonlyArray<Agent> => [
+  root,
+  ...Array.from({ length: count }, (_, index) => gAgent({ key: `f${index}`, kind: 'scout' })),
+];
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -177,192 +209,333 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  useAppStore.setState({ currentSessionId: FIXTURE_SESSION });
+  useAppStore.getState().navigate({
+    to: sessionPlace({ sessionId: FIXTURE_SESSION, lens: 'workflows', agentId: FIXTURE_ROOT }),
+  });
+  useAppStore.getState().amendFocus({ patch: { runView: { agentId: root.id, openKey: null } } });
 });
 
 afterEach(cleanup);
 
-describe('RunGraph', () => {
-  it('draws every agent as a numbered row with one state word, newest first', () => {
+describe('the Agents side of a run', () => {
+  it('reads from the first request to the last, with the agents in the order of their numbers', () => {
     seed();
     render(<Harness />);
 
-    const names = rowButtons().map((button) => button.getAttribute('aria-label'));
-    expect(names).toHaveLength(6);
-    expect(names.map((name) => name?.split(' ')[0])).toEqual([
-      '2.4',
-      '2.3',
-      '2.2',
-      '2.1',
-      '2',
-      '1',
+    const heads = screen.getAllByRole('button', { name: /^Request, / });
+    expect(heads.map((head) => head.getAttribute('aria-label'))).toEqual([
+      'Request, 1 agent, done. Why does a retried webhook post a second credit?',
+      'Request, 5 agents, running. Fix it and add a test',
     ]);
-    expect(names.some((name) => name?.endsWith(', Failed') === true)).toBe(true);
-    expect(names.some((name) => name?.endsWith(', Refused') === true)).toBe(true);
+    expect(numbers()).toEqual([...numbers()].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(numbers()).toHaveLength(5);
   });
 
-  it('counts the agents in the head from the same graph as the rows', () => {
+  it('says who works and what went wrong in one sentence, with no zero', () => {
     seed();
     render(<Harness />);
 
-    const graph = graphOf({
-      view: VIEW,
-      agents: descendantAgentsOf({ agents: AGENTS, rootId: root.id }),
-    });
-    const meta = document.querySelector('[data-run-graph-meta]');
-    expect(meta?.textContent).toContain(`${graph.counts.agents} agents`);
-    expect(rowButtons()).toHaveLength(graph.counts.agents + graph.counts.refused);
+    expect(document.querySelector('[data-run-sentence]')?.textContent?.trim()).toBe(
+      'One agent is at work. Two agents ended not ok.',
+    );
   });
 
-  it('opens one story under its row and closes it on a second click and on Escape', () => {
+  it('opens what runs, keeps the rest closed, and keeps what the reader opens', () => {
     seed();
-    render(<Harness />);
-    const first = rowAt({ index: 0 });
-    const second = rowAt({ index: 1 });
+    const { unmount } = render(<Harness />);
+    const first = entryHead({ text: 'second credit' });
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(entryHead({ text: 'Fix it' }).getAttribute('aria-expanded')).toBe('true');
 
     fireEvent.click(first);
-    expect(first.getAttribute('aria-expanded')).toBe('true');
-    expect(document.querySelectorAll('[data-agent-story]')).toHaveLength(1);
+    fireEvent.click(entryHead({ text: 'Fix it' }));
+    unmount();
+    render(<Harness />);
 
+    expect(entryHead({ text: 'second credit' }).getAttribute('aria-expanded')).toBe('true');
+    expect(entryHead({ text: 'Fix it' }).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('leaves a request open when its last agent ends', () => {
+    seed();
+    const { rerender } = render(<Harness />);
+    const ended: AutoTreeView = {
+      ...VIEW,
+      delegations: VIEW.delegations.map((delegation) => ({
+        ...delegation,
+        state: 'settled' as const,
+        outcome: delegation.outcome ?? 'completed',
+      })),
+    };
+    act(() =>
+      seed({ agents: AGENTS.map((agent) => ({ ...agent, status: 'completed' as const })) }),
+    );
+    rerender(<Harness view={ended} />);
+
+    expect(entryHead({ text: 'Fix it' }).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('jumps from a word of the sentence to the first of its kind, then to the next', () => {
+    seed();
+    render(<Harness />);
+    const word = screen.getByRole('button', { name: 'not ok' });
+
+    fireEvent.click(word);
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/, Failed$/);
+    fireEvent.click(word);
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/, Refused$/);
+    fireEvent.click(word);
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/, Failed$/);
+  });
+
+  it('opens one story at a time and closes it on a second click and on Escape', () => {
+    seed();
+    render(<Harness />);
+    const [first, second] = agentRows();
+    if (first === undefined || second === undefined) {
+      throw new Error('two agents were expected');
+    }
+
+    fireEvent.click(first);
     fireEvent.click(second);
     expect(first.getAttribute('aria-expanded')).toBe('false');
     expect(second.getAttribute('aria-expanded')).toBe('true');
-    expect(document.querySelectorAll('[data-agent-story]')).toHaveLength(1);
 
-    fireEvent.keyDown(second, { key: 'Escape' });
-    expect(document.querySelectorAll('[data-agent-story]')).toHaveLength(0);
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(second.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('moves with Up, Down, Home and End and opens with Enter', () => {
+  it('moves with Up and Down over the requests and their agents', () => {
     seed();
     render(<Harness />);
-    const first = rowAt({ index: 0 });
-    const second = rowAt({ index: 1 });
-    const last = rowAt({ index: -1 });
+    const first = entryHead({ text: 'second credit' });
+    const second = entryHead({ text: 'Fix it' });
 
     act(() => first.focus());
     fireEvent.keyDown(first, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(second);
-    fireEvent.keyDown(second, { key: 'ArrowUp' });
-    expect(document.activeElement).toBe(first);
-    fireEvent.keyDown(first, { key: 'End' });
-    expect(document.activeElement).toBe(last);
-    fireEvent.keyDown(last, { key: 'Home' });
-    expect(document.activeElement).toBe(first);
-    fireEvent.click(first);
-    expect(first.getAttribute('aria-controls')).not.toBeNull();
-    expect(document.querySelectorAll('[data-agent-story]')).toHaveLength(1);
+    fireEvent.keyDown(second, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(agentRows()[0]);
+    fireEvent.keyDown(document.activeElement ?? second, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(second);
+  });
+
+  type SaidViewParams = {
+    readonly said: string;
+    readonly verdict: 'ok' | 'not_ok';
+  };
+
+  const saidView = ({ said: text, verdict }: SaidViewParams): AutoTreeView => ({
+    ...gView({
+      delegations: [
+        gDelegation({
+          key: 'a',
+          role: 'implementer',
+          at: AT + MINUTE,
+          runId: 'run-1',
+          result: {
+            outcome: 'completed',
+            declared: { summary: text, envelope: { verdict, said: text, needs: '', notes: [] } },
+            verified: { changedFiles: [], checks: [] },
+          },
+        }),
+      ],
+    }),
+    rootAsk: 'Fix the credit',
+  });
+
+  it('keeps what an agent that ended ok wrote for the Lead inside its opened story', () => {
+    seed({ agents: AGENTS.slice(0, 2) });
+    render(<Harness view={saidView({ said: 'The credit keeps its key.', verdict: 'ok' })} />);
+    expect(document.body.textContent).not.toContain('keeps its key');
+
+    fireEvent.click(agentRows()[0] ?? document.body);
+
+    expect(document.querySelector('[data-agent-story]')?.textContent).toContain('keeps its key');
+  });
+
+  it('says why an agent ended not ok in its first plain sentence, and nothing without one', () => {
+    const note = 'Branch hl/fix-credit at 4f67ace72a.';
+    seed({ agents: AGENTS.slice(0, 2) });
+    const { rerender } = render(
+      <Harness
+        view={saidView({ said: `${note} One credit is missing. See it.`, verdict: 'not_ok' })}
+      />,
+    );
+    const line = () => document.querySelector('[data-run-line]')?.textContent;
+    expect(line()).toBe('Not okOne credit is missing.');
+
+    rerender(<Harness view={saidView({ said: note, verdict: 'not_ok' })} />);
+    expect(line()).toBe('Not ok');
+    expect(document.body.textContent).not.toContain('4f67ace72a');
   });
 
   it('says why a refused agent was not started, in plain words, with no code', () => {
     seed();
     render(<Harness />);
+    const row = agentRows().find((button) => button.textContent.includes('Refused'));
 
-    fireEvent.click(refusedRow());
-
-    expect(refusedRow().textContent).toContain('Refused: ');
+    expect(row?.querySelector('[data-run-line]')?.textContent?.length).toBeGreaterThan(
+      'Refused'.length,
+    );
     expect(document.body.textContent).not.toContain('same_brief_relaunch');
-    expect(document.querySelector('[data-agent-story]')?.textContent).toContain('Asked by');
   });
 
-  it('shows Answer on the row that waits on you and drops it once the question is answered', () => {
-    seed();
+  it('shows the question and Answer on the agent that waits, until it is answered', () => {
+    seed({ questions: [QUESTION] });
     render(<Harness />);
 
+    expect(document.querySelector('[data-run-line]')).not.toBeNull();
+    expect(document.body.textContent).toContain(QUESTION.text);
     const answer = screen.getByRole('button', { name: 'Answer' });
+    expect(answer.className).toContain('bg-primary');
     fireEvent.click(answer);
-    const stack = currentStack(useAppStore.getState());
-    expect(stack.entries.length).toBeGreaterThan(0);
+    expect(currentStack(useAppStore.getState()).entries.length).toBeGreaterThan(0);
 
-    act(() => seed({ status: 'answered' }));
+    act(() => seed({ questions: [] }));
     expect(screen.queryByRole('button', { name: 'Answer' })).toBeNull();
   });
 
-  it('draws only the tree it is given when the page moves to another tree', () => {
-    seed();
-    const { rerender } = render(<Harness />);
-    expect(rowButtons()).toHaveLength(6);
+  it('starts with the first plain sentence and opens the answer as it was written', () => {
+    const text = 'Pushed as 4f67ace72a.\n\nThe retry sends a new id.';
+    seed({ agents: [root], events: [said({ minute: 1, text })] });
+    const view: AutoTreeView = {
+      ...gView({}),
+      rootAsk: 'Why?',
+      requests: [ask({ minute: 20, text: 'And now?' })],
+    };
+    render(<Harness view={view} />);
+    const head = entryHead({ text: 'Why?' });
+    expect(within(head).getByText('The retry sends a new id.')).not.toBeNull();
+    expect(document.body.textContent).not.toContain('4f67ace72a');
 
-    const other = gView({
-      delegations: [
-        gDelegation({ key: 'a', role: 'scout', at: AT + 1, runId: 'run-9', state: 'running' }),
-      ],
-    });
-    act(() => seed({ agents: [root, gAgent({ key: 'a', kind: 'scout', status: 'running' })] }));
-    rerender(<Harness view={other} />);
+    fireEvent.click(head);
 
-    expect(rowButtons()).toHaveLength(1);
+    expect(document.body.textContent).toContain('Pushed as 4f67ace72a.');
   });
 
-  it('says the role, the number and what came out, with the colour of the state', () => {
-    seed();
-    render(<Harness />);
-
-    const refused = refusedRow();
-    expect(refused.querySelector('[data-run-news] .text-danger')?.textContent).toBe('Refused: ');
-    expect(refused.querySelector('[data-agent-node]')?.getAttribute('data-agent-node')).toBe(
-      'failed',
+  it('tells a run with no agent yet, and one with no answer at the end', () => {
+    seed({ agents: [root], events: [] });
+    const view = { ...gView({}), rootAsk: 'Trace the credit' };
+    const { rerender } = render(
+      <Harness view={{ ...view, tree: { ...view.tree, phase: 'deciding' } }} />,
     );
-    for (const row of rowButtons()) {
-      const number = row.getAttribute('aria-label')?.split(' ')[0] ?? '';
-      expect(row.textContent).toMatch(new RegExp(`^[A-Z][a-z]+ ${number.replace('.', '\\.')}`));
-      expect(row.querySelector('[data-agent-node] svg')).not.toBeNull();
-    }
+    expect(document.body.textContent).toContain('The Lead reads your request.');
+
+    rerender(<Harness view={view} />);
+    expect(document.body.textContent).toContain('The Lead wrote no answer.');
   });
 
-  it('hangs a helper of a helper on the same line, so no mark floats', () => {
-    const { graph } = helperTree();
-    const parents = graph.rows.map((row) => laneParentKeyOf({ row, graph }));
-    const top = graph.rows[0]?.key;
-    expect(parents).toEqual([null, top, top]);
+  it('reads the chat of the Lead when the page opens on this side', () => {
+    const load = vi.fn(async () => undefined);
+    seed({ agents: [root] });
+    useAppStore.setState({ transcripts: {}, loadAgentTranscript: load });
+    render(<Harness view={{ ...gView({}), rootAsk: 'Trace the credit' }} />);
+
+    expect(load).toHaveBeenCalledWith(FIXTURE_SESSION, root.id, { isSelecting: true });
+    expect(document.body.textContent).toContain('Reading the answer.');
   });
 
-  type FinishedParams = {
-    readonly count: number;
-  };
+  it('shows every agent of a finished request, and folds the done ones while others work', () => {
+    seed({ agents: finishedAgents({ count: 12 }) });
+    const { unmount } = render(<Harness view={finishedView({ count: 12 })} />);
+    expect(agentRows()).toHaveLength(12);
+    unmount();
 
-  const seedFinished = ({ count }: FinishedParams): AutoTreeView => {
-    const keys = Array.from({ length: count }, (_, index) => `f${index}`);
     seed({
       agents: [
-        root,
-        ...keys.map((key) => gAgent({ key, kind: 'scout' })),
+        ...finishedAgents({ count: 12 }),
         gAgent({ key: 'e', kind: 'implementer', status: 'running' }),
       ],
     });
-    return gView({
-      delegations: [
-        ...keys.map((key, index) =>
-          gDelegation({ key, role: 'scout', at: AT + 1 + index, runId: 'run-1' }),
-        ),
-        gDelegation({
-          key: 'e',
-          role: 'implementer',
-          at: AT + 9_000,
-          runId: 'run-3',
-          state: 'running',
-        }),
-      ],
-      messageTimes: [AT + 5_000],
-    });
-  };
+    const view = finishedView({ count: 12 });
+    render(
+      <Harness
+        view={{
+          ...view,
+          delegations: [
+            ...view.delegations,
+            gDelegation({
+              key: 'e',
+              role: 'implementer',
+              at: AT + 9_000,
+              runId: 'run-1',
+              state: 'running',
+            }),
+          ],
+        }}
+      />,
+    );
+    expect(agentRows()).toHaveLength(1);
 
-  it('shows a small finished request agent by agent', () => {
-    render(<Harness view={seedFinished({ count: 2 })} />);
-
-    expect(rowButtons()).toHaveLength(3);
-    expect(document.body.textContent).not.toContain('Closed');
+    fireEvent.click(screen.getByRole('button', { name: '12 done' }));
+    expect(agentRows()).toHaveLength(13);
   });
 
-  it('folds a big finished request, says who was in it and opens it on a click', () => {
-    render(<Harness view={seedFinished({ count: 5 })} />);
+  it('keeps an agent that ends under the pointer where it is until the pointer leaves', () => {
+    const agents = [
+      ...finishedAgents({ count: 9 }),
+      gAgent({ key: 'e', kind: 'implementer', status: 'running' }),
+      gAgent({ key: 'g', kind: 'tester', status: 'running' }),
+    ];
+    const viewOf = ({ isEnded }: { readonly isEnded: boolean }): AutoTreeView => {
+      const view = finishedView({ count: 9 });
+      return {
+        ...view,
+        delegations: [
+          ...view.delegations,
+          gDelegation({
+            key: 'e',
+            role: 'implementer',
+            at: AT + 9_000,
+            runId: 'run-1',
+            state: isEnded ? 'settled' : 'running',
+          }),
+          gDelegation({
+            key: 'g',
+            role: 'tester',
+            at: AT + 9_001,
+            runId: 'run-1',
+            state: 'running',
+          }),
+        ],
+      };
+    };
+    seed({ agents });
+    const { rerender } = render(<Harness view={viewOf({ isEnded: false })} />);
+    const list = screen.getByRole('list', { name: 'Requests' });
+    fireEvent.pointerEnter(list);
+    act(() =>
+      seed({
+        agents: agents.map((agent) =>
+          agent.id === 'agent-e' ? { ...agent, status: 'completed' as const } : agent,
+        ),
+      }),
+    );
+    rerender(<Harness view={viewOf({ isEnded: true })} />);
+    expect(agentRows()).toHaveLength(2);
 
-    const fold = screen.getByRole('button', { name: /^5 agents, \S+ to \S+, 5 done$/ });
-    expect(fold.textContent).toContain('5 Scouts');
-    expect(rowButtons()).toHaveLength(1);
+    fireEvent.pointerLeave(list);
+    expect(agentRows()).toHaveLength(1);
+  });
 
-    fireEvent.click(fold);
+  it('draws 118 agents and a hundred requests', () => {
+    const count = 118;
+    const base = finishedView({ count });
+    const view: AutoTreeView = {
+      ...base,
+      requests: Array.from({ length: 99 }, (_, index) =>
+        ask({ minute: index + 1, text: `Request ${index}` }),
+      ),
+    };
+    seed({ agents: finishedAgents({ count }) });
+    render(<Harness view={view} />);
 
-    expect(rowButtons()).toHaveLength(6);
-    expect(screen.getAllByText(/^You · /).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /^Request, / })).toHaveLength(100);
+    fireEvent.click(entryHead({ text: 'Trace the credit' }));
+    expect(agentRows()).toHaveLength(count);
   });
 });

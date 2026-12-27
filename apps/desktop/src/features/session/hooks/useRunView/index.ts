@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { AgentId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { runViewFocusOf } from '../../../../store/slices/navigation/runViewFocusOf';
@@ -7,8 +7,11 @@ type Params = {
   readonly agentId: AgentId;
 };
 
-type OpenKeyParams = {
-  readonly key: string | null;
+export type RunFolds = Readonly<Record<string, boolean>>;
+
+type OpenParams = {
+  readonly openKey: string | null;
+  readonly folds: RunFolds;
 };
 
 export type RunView = Readonly<{
@@ -16,10 +19,13 @@ export type RunView = Readonly<{
   openKey: string | null;
   storyAgentId: AgentId | null;
   requestIndex: number | null;
+  folds: RunFolds;
   showChat: () => void;
   showAgents: () => void;
-  setOpenKey: (params: OpenKeyParams) => void;
+  setOpen: (params: OpenParams) => void;
 }>;
+
+const NO_FOLDS: RunFolds = {};
 
 export const useRunView = ({ agentId }: Params): RunView => {
   const focus = useAppStore((state) => runViewFocusOf({ state, agentId }));
@@ -29,17 +35,22 @@ export const useRunView = ({ agentId }: Params): RunView => {
     () => amendFocus({ patch: { runView: { agentId, openKey: null } } }),
     [agentId, amendFocus],
   );
-  const setOpenKey = useCallback(
-    ({ key }: OpenKeyParams) => amendFocus({ patch: { runView: { agentId, openKey: key } } }),
+  const setOpen = useCallback(
+    ({ openKey, folds }: OpenParams) =>
+      amendFocus({ patch: { runView: { agentId, openKey, folds } } }),
     [agentId, amendFocus],
   );
-  return {
-    isAgents: focus !== null,
-    openKey: focus?.openKey ?? null,
-    storyAgentId: focus?.storyAgentId ?? null,
-    requestIndex: focus?.requestIndex ?? null,
-    showChat,
-    showAgents,
-    setOpenKey,
-  };
+  return useMemo(
+    () => ({
+      isAgents: focus !== null,
+      openKey: focus?.openKey ?? null,
+      storyAgentId: focus?.storyAgentId ?? null,
+      requestIndex: focus?.requestIndex ?? null,
+      folds: focus?.folds ?? NO_FOLDS,
+      showChat,
+      showAgents,
+      setOpen,
+    }),
+    [focus, setOpen, showAgents, showChat],
+  );
 };

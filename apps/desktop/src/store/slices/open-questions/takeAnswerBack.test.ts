@@ -65,6 +65,12 @@ vi.mock('@goodboy/db', async () =>
       return row?.status === 'answered' && !row.isDelivered && move.to === 'claimed';
     }),
     listOpenQuestionsForSession: listOpenQuestions,
+    listUndeliveredAnswersOfAgent: vi.fn(async ({ agentId }: { agentId: string | null }) =>
+      (await listOpenQuestions(null, 'session-harborline', 'answered')).filter(
+        ({ id, createdByAgentId }) =>
+          createdByAgentId === agentId && rows.some((row) => row.id === id && !row.isDelivered),
+      ),
+    ),
   }),
 );
 vi.mock('@goodboy/core/context', async (importOriginal) => ({

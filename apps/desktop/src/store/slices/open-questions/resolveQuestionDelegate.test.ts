@@ -54,6 +54,16 @@ vi.mock('@goodboy/db', async () =>
     getOpenQuestionById: h.getOpenQuestionById,
     markOpenQuestionAnswered: h.markOpenQuestionAnswered,
     markOpenQuestionAnswersDelivered: h.markOpenQuestionAnswersDelivered,
+    listUndeliveredAnswersOfAgent: vi.fn(async ({ agentId }: { agentId: string | null }) =>
+      h.rows
+        .filter(
+          (row) =>
+            row.status === 'answered' &&
+            row.answerDeliveredAt === undefined &&
+            (row.createdByAgentId ?? null) === agentId,
+        )
+        .map(toQuestion),
+    ),
     moveAnswer: vi.fn(async () => true),
   }),
 );

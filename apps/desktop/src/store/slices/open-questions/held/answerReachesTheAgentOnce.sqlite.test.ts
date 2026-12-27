@@ -177,6 +177,11 @@ const hold = ({ id, text, window = main() }: HoldParams): boolean => {
   return window.store.getState().holdAnswer({ sessionId: session.id, question });
 };
 
+const undeliveredIds = async (): Promise<ReadonlyArray<string>> =>
+  (await listUndeliveredAnswersForSessions({ db: shared.db, sessionIds: [session.id] })).map(
+    ({ id }) => id,
+  );
+
 const ask = async (id: OpenQuestionId, text: string): Promise<void> => {
   await insertOpenQuestion(shared.db, {
     id,
@@ -556,6 +561,7 @@ describe('an answer that is saved and not delivered', () => {
   };
 
   const flag = async (target: StoryStore): Promise<void> => {
+    target.setState({ sessionOpenQuestions: {} });
     await target.getState().loadSessionOpenQuestions(session.id);
     await target.getState().loadSessionAnsweredQuestions(session.id);
   };
@@ -569,11 +575,6 @@ describe('an answer that is saved and not delivered', () => {
       .getState()
       .retryOpenQuestionDelivery({ sessionId: session.id, attemptId: pending.attemptId });
   };
-
-  const undeliveredIds = async (): Promise<ReadonlyArray<string>> =>
-    (await listUndeliveredAnswersForSessions({ db: shared.db, sessionIds: [session.id] })).map(
-      ({ id }) => id,
-    );
 
   it('Send again pressed twice in one window starts one turn', async () => {
     await save();
@@ -880,6 +881,7 @@ describe('an answer saved before', () => {
          answered_at = ?, answer_claimed_at = ?, answer_claimed_by = ? WHERE id = ?`,
       [Date.now(), claim?.atMs ?? null, claim?.by ?? null, Q1],
     );
+    store.setState({ sessionOpenQuestions: {} });
     await store.getState().loadSessionOpenQuestions(session.id);
     await store.getState().loadSessionAnsweredQuestions(session.id);
   };

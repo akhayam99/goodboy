@@ -34,7 +34,9 @@ Everything below Needs you is a plain row on one left edge. A section with nothi
 
 #### What waits for you
 
-A Lead that waits on a permission gets one row, with the whole command, **Allow and continue** and **Deny**. A command longer than 12 lines asks for **Show all** first. A site that waits for your sign in says **Sign in to** and its name, with **Open the tab**. Anything else a Lead waits for, such as your yes to start an agent or to push, or a limit it reached, is a row with **Open the Lead**. An answered question folds to a line until it goes out. While its agent still waits for another answer, the line says **sends with the rest** and keeps **Undo**.
+A Lead that waits on a permission gets one row, with the whole command, **Allow and continue** and **Deny**. A command longer than 12 lines asks for **Show all** first. A site that waits for your sign in says **Sign in to** and its name, with **Open the tab**. Anything else a Lead waits for, such as your yes to start an agent or to push, or a limit it reached, is a row with **Open the Lead**.
+
+An answered question folds to a line until it goes out. While its agent still waits for another answer, the line says **sends with the rest** and keeps **Undo**. It goes out when the last question closes, dismissed or sent as a message too.
 
 A question also opens in place in the dock, the chat and a document. A question of an older run with no asker opens on the Overview.
 

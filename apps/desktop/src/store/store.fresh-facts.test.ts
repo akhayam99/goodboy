@@ -194,13 +194,13 @@ describe('markAllAgentsSeen', () => {
 
 describe('a fact written in another window', () => {
   it('reads the open questions of that session again', async () => {
-    const loadSessionOpenQuestions = vi.fn(async () => undefined);
-    useAppStore.setState({ loadSessionOpenQuestions });
+    const followSessionOpenQuestions = vi.fn(async () => undefined);
+    useAppStore.setState({ followSessionOpenQuestions });
     await listenSessionFactChanges();
 
     bus.handlers.forEach((handler) => handler({ kind: 'open-question', sessionId: SESSION_ID }));
 
-    expect(loadSessionOpenQuestions).toHaveBeenCalledWith(SESSION_ID);
+    expect(followSessionOpenQuestions).toHaveBeenCalledWith(SESSION_ID);
   });
 
   it('reads the slack drafts of a session this window holds, and skips one it does not', async () => {

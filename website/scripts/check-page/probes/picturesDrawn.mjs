@@ -1,0 +1,1 @@
+export const PICTURES_DRAWN = `Promise.all([...document.images].filter((image) => image.getClientRects().length > 0 && image.getBoundingClientRect().left < window.innerWidth).map((image) => image.decode().catch(() => null))).then(() => true)`;

@@ -2218,8 +2218,8 @@ CREATE INDEX idx_mail_workspace_accounts_account ON mail_workspace_accounts (acc
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 
-CREATE VIEW unsent_answers AS
-SELECT q.id, q.session_id, q.answer_claimed_at
+CREATE VIEW undelivered_answers AS
+SELECT q.id, q.session_id, q.created_by_agent_id, q.answer_claimed_at
 FROM open_questions q
 LEFT JOIN live_agents a ON a.id = q.created_by_agent_id
 WHERE q.status = 'answered'
@@ -2230,10 +2230,18 @@ WHERE q.status = 'answered'
     OR (
       a.id IS NOT NULL
       AND a.done_at IS NULL
-      AND COALESCE(a.last_finished_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
       AND (
-        q.answer_claimed_at IS NOT NULL
-        OR COALESCE(a.started_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+        (
+          a.status <> 'skipped'
+          AND q.answer_waited_at >= COALESCE(q.answer_failed_at, 0)
+        )
+        OR (
+          COALESCE(a.last_finished_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+          AND (
+            q.answer_claimed_at IS NOT NULL
+            OR COALESCE(a.started_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+          )
+        )
       )
     )
   )
@@ -2250,13 +2258,17 @@ WHERE q.status = 'answered'
           AND n.started_at > q.answered_at
       )
     )
-  )
-  AND NOT EXISTS (
-    SELECT 1 FROM open_questions o
-    WHERE o.session_id = q.session_id
-      AND o.created_by_agent_id IS q.created_by_agent_id
-      AND o.status = 'open'
   );
+
+CREATE VIEW unsent_answers AS
+SELECT u.id, u.session_id, u.answer_claimed_at
+FROM undelivered_answers u
+WHERE NOT EXISTS (
+  SELECT 1 FROM open_questions o
+  WHERE o.session_id = u.session_id
+    AND o.created_by_agent_id IS u.created_by_agent_id
+    AND o.status = 'open'
+);
 
 CREATE TRIGGER search_docs_delete AFTER DELETE ON search_docs BEGIN
   DELETE FROM search_index WHERE rowid = OLD.fts_rowid;

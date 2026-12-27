@@ -149,6 +149,7 @@ import { ActivityDecisionsDayScene } from '../scenes/activity/ActivityDecisionsD
 import { ActivitySpineSessionScene } from '../scenes/activity/ActivitySpineSessionScene';
 import { ActivitySpineScene } from '../scenes/ActivitySpineScene';
 import { RunSpineScene } from '../scenes/RunSpineScene';
+import { RunAgentsScene } from '../scenes/surfaces/run-agents/RunAgentsScene';
 import { RunGraphScene } from '../scenes/surfaces/run-graph/RunGraphScene';
 import { ListboxScene } from '../scenes/ListboxScene';
 import { FeaturesImpactOverviewScene } from '../scenes/features/ImpactOverviewScene';
@@ -479,6 +480,18 @@ export const BASE_SCENES = {
   'impact-scopes': ImpactScopesScene,
   'impact-deleted': ImpactDeletedScene,
   'design-scale': DesignScaleScene,
+  'run-agents-finished': () => createElement(RunAgentsScene, { variant: 'finished' }),
+  'run-agents-finished-light': () =>
+    createElement(RunAgentsScene, { variant: 'finished', theme: 'light' }),
+  'run-agents-running': () => createElement(RunAgentsScene, { variant: 'running' }),
+  'run-agents-running-light': () =>
+    createElement(RunAgentsScene, { variant: 'running', theme: 'light' }),
+  'run-agents-small': () => createElement(RunAgentsScene, { variant: 'small' }),
+  'run-agents-small-light': () =>
+    createElement(RunAgentsScene, { variant: 'small', theme: 'light' }),
+  'run-agents-forty': () => createElement(RunAgentsScene, { variant: 'forty' }),
+  'run-agents-forty-light': () =>
+    createElement(RunAgentsScene, { variant: 'forty', theme: 'light' }),
   'run-graph': () => createElement(RunGraphScene, { variant: 'tree' }),
   'run-graph-light': () => createElement(RunGraphScene, { variant: 'tree', theme: 'light' }),
   'run-graph-long': () => createElement(RunGraphScene, { variant: 'long' }),

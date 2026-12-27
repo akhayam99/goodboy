@@ -45,6 +45,7 @@ export const sendWrittenAnswers = ({ set, get }: SliceDeps) => {
         get,
         sessionId,
         askingAgentIds: new Set([askerId]),
+        justAnswered: [questionId],
         freeClaims: get().pendingOpenQuestionDeliveries[sessionId]?.deadClaims,
       });
     }

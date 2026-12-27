@@ -1,10 +1,11 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Button, cn, ICON_SIZE, KeyHint, Markdown } from '@goodboy/ui';
 import { CircleAlert } from '@goodboy/ui/icons';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { formatCombo } from '../../../../../shared/keyboard/formatCombo';
 import { useDeskDecision } from '../../../../decisions/decisionSurfaces';
+import { useSendQuestionAsMessage } from '../../../hooks/useSendQuestionAsMessage';
 import { useQuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
 import { plainText } from '../../../../../shared/utils/plainText';
 import { answersShownOf } from '../../../answersShownOf';
@@ -51,6 +52,7 @@ export const PlainQuestion = ({
   const setAnswerIntent = useOpenQuestions((state) => state.setAnswerIntent);
   const holdAnswer = useAppStore((state) => state.holdAnswer);
   const failure = useAppStore((state) => state.failedAnswers[question.id] ?? null);
+  const sendAsMessage = useSendQuestionAsMessage({ sessionId });
   const delegate = useQuestionDelegateControls({ sessionId, question });
   const { title: written, context } = questionParts({ text: question.text });
   const title = plainText({ text: written });
@@ -85,12 +87,22 @@ export const PlainQuestion = ({
     }
     send();
   };
-  const lastWords = useLastWords<'own' | 'answer'>({
+  const [isSendingMessage, setIsSendingMessage] = useState(false);
+  const sendMessage = async (): Promise<void> => {
+    setIsSendingMessage(true);
+    await sendAsMessage(question);
+    setIsSendingMessage(false);
+  };
+  const lastWords = useLastWords<'own' | 'answer' | 'message'>({
     text: own,
     targetKey: question.id,
     onSend: ({ mode: part }) => {
       if (part === 'own') {
         sendOwn();
+        return;
+      }
+      if (part === 'message') {
+        void sendMessage();
         return;
       }
       if (canSendMany) {
@@ -186,10 +198,11 @@ export const PlainQuestion = ({
           ) : null}
           {onDismiss === null ? null : (
             <QuestionOffers
-              sessionId={sessionId}
               question={question}
               delegate={delegate}
               hasAnswer={isDraftReady(draft)}
+              isSending={isSendingMessage}
+              onSendAsMessage={() => lastWords.submit({ mode: 'message' })}
               onDismiss={onDismiss}
             />
           )}

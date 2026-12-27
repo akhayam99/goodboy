@@ -808,6 +808,14 @@ resolve-transcript-drawer-multi-done
 review-modes
 rules-no-limits
 rules-teleport
+run-agents-finished
+run-agents-finished-light
+run-agents-forty
+run-agents-forty-light
+run-agents-running
+run-agents-running-light
+run-agents-small
+run-agents-small-light
 run-box-idle
 run-box-limit
 run-box-limit-420

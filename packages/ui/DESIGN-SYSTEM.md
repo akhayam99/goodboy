@@ -624,7 +624,7 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 | -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `text-display` | 24/32, 600, -0.01em  | onboarding titles, the Impact title and the two sentences of Home                                                         |
 | `text-page`    | 22/28, 600, -0.018em | level 1: the title (h1) of a page, through `PAGE_TITLE_CLASS`                                                             |
-| `text-title`   | 18/28, 600, -0.012em | the same title in a pane under 560px, and the title of a drawer or a question                                             |
+| `text-title`   | 18/28, 600, -0.012em | the same title in a pane under 560px, the title of a drawer or a question, and the sentence over the agents of a run      |
 | `text-heading` | 15/24, 600           | level 2: a group title (`SectionLabel`), the title of a list surface, a popover title, h1 to h3 inside a message          |
 | `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments                       |
 | `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                                |

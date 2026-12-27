@@ -93,6 +93,7 @@ export const resolveQuestionDelegate = (set: SetFn, get: GetFn) => {
         get,
         sessionId,
         askingAgentIds: new Set([askingAgentId]),
+        justAnswered: [question.id],
       });
       return;
     }

@@ -47,6 +47,7 @@ export type AutoChat = Readonly<{
   isFailureOwned: boolean;
   isTreeAtRest: boolean;
   runGraph: RunGraphModel | null;
+  leadPhrase: string | null;
 }>;
 
 export const useAutoChat = ({ session, agent }: Params): AutoChat => {
@@ -167,7 +168,10 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
 
   const liveRow = useAutoLiveRow({ agent, view });
   const shownInsertions = useMemo(
-    () => (insertions === undefined || liveRow === null ? insertions : [...insertions, liveRow]),
+    () =>
+      insertions === undefined || liveRow === null
+        ? insertions
+        : [...insertions, liveRow.insertion],
     [insertions, liveRow],
   );
 
@@ -200,5 +204,6 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     isFailureOwned: view?.tree.phase === 'blocked',
     isTreeAtRest: view !== null && isAutoTreeAtRestOf({ view }),
     runGraph,
+    leadPhrase: liveRow?.phrase ?? null,
   };
 };

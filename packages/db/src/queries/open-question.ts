@@ -371,6 +371,27 @@ export const listUndeliveredAnswersForSessions = async ({
   return rows.map(toOpenQuestion);
 };
 
+type UndeliveredOfAgentParams = {
+  readonly db: Database;
+  readonly sessionId: SessionId;
+  readonly agentId: AgentId | null;
+};
+
+export const listUndeliveredAnswersOfAgent = async ({
+  db,
+  sessionId,
+  agentId,
+}: UndeliveredOfAgentParams): Promise<ReadonlyArray<OpenQuestion>> => {
+  const rows = await db.select<OpenQuestionRow>(
+    `SELECT q.* FROM open_questions q
+     JOIN undelivered_answers u ON u.id = q.id
+     WHERE u.session_id = ? AND u.created_by_agent_id IS ?
+     ORDER BY q.answered_at ASC, q.id ASC`,
+    [sessionId, agentId],
+  );
+  return rows.map(toOpenQuestion);
+};
+
 export const markOpenQuestionDismissed = async (
   db: Database,
   id: OpenQuestionId,

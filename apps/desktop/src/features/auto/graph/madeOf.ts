@@ -29,6 +29,7 @@ const pullRequestOf = ({ result, gitlabHosts }: PullRequestParams): RunGraphMade
 
 export const madeOf = ({ result, view, gitlabHosts }: Params): RunGraphMade => ({
   changedFileCount: view?.changedFileCount ?? 0,
+  changedPaths: view?.changedPaths ?? [],
   changedTotals: view?.totals ?? null,
   isPushed: publishOfResult({ result })?.state === 'pushed',
   pullRequest: pullRequestOf({ result, gitlabHosts }),
