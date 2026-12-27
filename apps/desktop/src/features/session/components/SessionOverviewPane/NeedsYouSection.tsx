@@ -200,7 +200,7 @@ export const NeedsYouSection = ({
               key={slot.item.id}
               data-needs-you-item={slot.item.kind}
               inert={slot.isGone && slot.item.kind !== 'move'}
-              onClickCapture={() => markActed({ id: slot.item.id })}
+              onClick={() => markActed({ id: slot.item.id })}
               className="min-w-0"
             >
               {nodeOf({ slot, index })}

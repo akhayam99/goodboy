@@ -45,6 +45,11 @@ type InsideParams = {
 const hasMoved = ({ from, to }: BoxesParams): boolean =>
   Math.abs(to.top - from.top) > MOVED_PX || Math.abs(to.left - from.left) > MOVED_PX;
 
+const isSameBox = ({ from, to }: BoxesParams): boolean =>
+  !hasMoved({ from, to }) &&
+  Math.abs(to.right - from.right) <= MOVED_PX &&
+  Math.abs(to.bottom - from.bottom) <= MOVED_PX;
+
 const resized = ({ from, to }: BoxesParams): DOMRect =>
   from.width === to.width && from.height === to.height
     ? from
@@ -141,15 +146,18 @@ export const createPlaceWatch = ({ root }: Params): PlaceWatch => {
       }
       const now = performance.now();
       const place = places.get(control);
-      const isSecondTry =
-        refused !== null &&
-        refused.control === control &&
-        now - refused.at >= STILL_MS &&
-        now - refused.at < SECOND_TRY_MS;
+      const firstRefusedAt =
+        refused !== null && refused.control === control && now - refused.at < SECOND_TRY_MS
+          ? refused.at
+          : now;
+      const isSecondTry = now - firstRefusedAt >= STILL_MS;
       lookOncePainted();
-      const isAimed = place !== undefined && isWhereSeen({ box: place.box, press });
+      const isAimed =
+        place !== undefined &&
+        (isWhereSeen({ box: place.box, press }) ||
+          isSameBox({ from: place.box, to: control.getBoundingClientRect() }));
       const isTaken = isAimed && (isSecondTry || now - place.since >= STILL_MS);
-      refused = isTaken ? null : { control, at: now };
+      refused = isTaken ? null : { control, at: firstRefusedAt };
       return isTaken;
     },
     refuse: () => {

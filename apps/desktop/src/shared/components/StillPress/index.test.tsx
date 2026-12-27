@@ -6,14 +6,16 @@ import { StillPress } from '.';
 const onAllow = vi.fn();
 let top = 100;
 let seen = 100;
+let width = 80;
 
 beforeEach(() => {
   top = 100;
   seen = 100;
+  width = 80;
   onAllow.mockClear();
   vi.useFakeTimers();
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
-    () => new DOMRect(20, top, 80, 28),
+    () => new DOMRect(20, top, width, 28),
   );
 });
 
@@ -47,10 +49,11 @@ const wait = ({ ms }: WaitParams): void => {
 
 type PressParams = {
   readonly element: HTMLElement;
+  readonly x?: number;
 };
 
-const press = ({ element }: PressParams): void => {
-  fireEvent.pointerDown(element, { clientX: 60, clientY: seen + 14 });
+const press = ({ element, x = 60 }: PressParams): void => {
+  fireEvent.pointerDown(element, { clientX: x, clientY: seen + 14 });
   fireEvent.click(element, { detail: 1 });
 };
 
@@ -145,6 +148,63 @@ describe('StillPress', () => {
     wait({ ms: 50 });
     press({ element });
     wait({ ms: 120 });
+    press({ element });
+    expect(onAllow).not.toHaveBeenCalled();
+  });
+
+  it('takes a press on the edge a flush control draws outside its box', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    press({ element, x: 14 });
+    expect(onAllow).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses the edge right after a move and in the frame of the move', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    move({ to: 148 });
+    press({ element, x: 14 });
+    wait({ ms: 100 });
+    press({ element, x: 14 });
+    expect(onAllow).not.toHaveBeenCalled();
+  });
+
+  it('refuses a press where the control has only just grown', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    width = 200;
+    press({ element, x: 180 });
+    expect(onAllow).not.toHaveBeenCalled();
+  });
+
+  it('takes the third of three fast presses while the page keeps moving', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    const step = () => {
+      move({ to: top + 6 });
+      wait({ ms: 100 });
+    };
+    step();
+    press({ element });
+    step();
+    step();
+    press({ element });
+    expect(onAllow).not.toHaveBeenCalled();
+    step();
+    step();
+    press({ element });
+    expect(onAllow).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts over when the last refusal is more than three seconds old', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    move({ to: 148 });
+    wait({ ms: 50 });
+    press({ element });
+    wait({ ms: 3100 });
+    move({ to: 196 });
+    wait({ ms: 50 });
     press({ element });
     expect(onAllow).not.toHaveBeenCalled();
   });
