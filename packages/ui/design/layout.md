@@ -98,11 +98,11 @@ owns the gap below the header, and children add no top margins. The root is
 
 **One header grid.** Every page, sub-page, studio and the Board draws its header
 through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`): the
-8px header inset (`PANE_RHYTHM.headerInset`), or a 40px studio band where the band
+24px header inset (`PANE_RHYTHM.headerInset`), or a 48px studio band where the band
 still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-page` (22px, 18 under 560px) and the
 actions at its right, 32px under the row (16px on a tool page), and an optional 16px muted meta line in the row's
-block, so the band is 72px (88px with the meta line, 56px on a tool page). The
-title's centre is therefore 24px under the pane top (56px under a band) and its left
+block, so the band is 88px (104px with the meta line, 72px on a tool page). The
+title's centre is therefore 40px under the pane top (64px under a band) and its left
 edge is the column's content edge on every page; a page names its kind
 (`page="overview"`) and `PAGE_MEASURE` gives its column; `frameGeometryOf`
 (`packages/ui/src/frameGeometry.ts`) is the table and the journey test reads it. Every
@@ -118,9 +118,9 @@ title. `STUDIO_META[kind].close` says whether the studio has a Close. A place
 page (`none`: Workflows, Tasks, Impact, Notifications, Chat, Terminal, Browser,
 Connections, Monitoring) has no band and no Close; the top bar Back and Escape
 leave it. A page opened over the window (`back`: Settings, Guide, Add
-workspace, What's new) keeps a 40px band that holds only Close. A band also appears when the body hands it a header accessory, and only then is
+workspace, What's new) keeps a 48px band that holds only Close. A band also appears when the body hands it a header accessory, and only then is
 the body `UnderTrailContext`. The bandless pages, the Board and Settings included,
-sit on the 8px header inset in `frameGeometryOf`, like a session page. Optional `tabs` sit on
+sit on the 24px header inset in `frameGeometryOf`, like a session page. Optional `tabs` sit on
 their own row under the meta line, at the column's left. A glyph never indents the
 title: `PaneShell` has no `icon`, `glyph` or `tone`. The `h1` names the object, and a
 report's document title is an `h2`.
@@ -209,8 +209,7 @@ never modal: no veil, the page under it stays live, a click on the page goes to
 the page and leaves the panel open, and focus moves into the card on open and
 back to the trigger on close.
 
-**The drawer container.** `DrawerFrame` is its one frame: a header whose 32px row sits on the
-page title line (`PANE_RHYTHM.headerInset`, `PANE_RHYTHM.headerRow`), a
+**The drawer container.** `DrawerFrame` is its one frame: a header whose 32px row starts 8px down (`PANE_RHYTHM.drawerInset`, `PANE_RHYTHM.headerRow`), a
 divider, a body and an optional `dock`. The title row reads icon, title, count
 (a number or a version, never a session title), at most one labelled action,
 then Close. A pane whose title is a control (the terminal scope picker) passes it as

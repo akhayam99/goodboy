@@ -1,12 +1,13 @@
 import type { PageColumnWidth } from './components/PageColumn';
+import { SPACE_PX } from './paneRhythm';
 
-export const FRAME_BAND_PX = 40;
+export const FRAME_BAND_PX = 48;
 
 export const FRAME_TITLE_ROW_PX = 32;
 
 export const FRAME_TITLE_CENTRE_PX = FRAME_BAND_PX + FRAME_TITLE_ROW_PX / 2;
 
-export const FRAME_PAGE_HEADER_INSET_PX = 8;
+export const FRAME_PAGE_HEADER_INSET_PX = SPACE_PX.inset;
 
 export const SHELL_GUTTER_PX = 12;
 

@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 
-import { useContext } from 'react';
+import { useContext, useLayoutEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { HEAD_INSET_VAR, UnderHeadContext } from '@goodboy/ui';
+import { HEAD_INSET_VAR, PANE_RHYTHM, UnderHeadContext } from '@goodboy/ui';
 import { SessionHeadFrame } from '../../components/SessionHeadFrame';
+import { CondensedHeadContext } from '../../condensedHeadContext';
 
 const observers: Array<() => void> = [];
 
@@ -35,6 +36,15 @@ const Probe = ({ label }: ProbeProps) => {
   const isUnderHead = useContext(UnderHeadContext);
   return <span data-testid={label}>{isUnderHead ? 'under' : 'free'}</span>;
 };
+
+const Condense = () => {
+  const setIsCondensed = useContext(CondensedHeadContext)?.setIsCondensed;
+  useLayoutEffect(() => setIsCondensed?.(true), [setIsCondensed]);
+  return null;
+};
+
+const bandClasses = (container: HTMLElement): ReadonlyArray<string> =>
+  container.querySelector('[data-session-head-band]')?.className.split(' ') ?? [];
 
 type HeightParams = {
   readonly px: number;
@@ -82,6 +92,24 @@ describe('useHeadInset', () => {
     await Promise.resolve();
 
     expect(column?.style.getPropertyValue(HEAD_INSET_VAR)).toBe('208px');
+  });
+
+  it('gives an open head the page inset, and takes a condensed one back to the small one', () => {
+    const open = renderFrame();
+
+    expect(bandClasses(open.container)).toEqual(
+      expect.arrayContaining(PANE_RHYTHM.head.inset.split(' ')),
+    );
+    open.unmount();
+
+    const condensed = render(
+      <SessionHeadFrame head={<Condense />}>
+        <Probe label="page" />
+      </SessionHeadFrame>,
+    );
+
+    expect(bandClasses(condensed.container)).toContain(PANE_RHYTHM.head.condensedInset);
+    expect(bandClasses(condensed.container)).not.toContain(PANE_RHYTHM.headerInset);
   });
 
   it('puts the page under the head, never the head under itself', () => {

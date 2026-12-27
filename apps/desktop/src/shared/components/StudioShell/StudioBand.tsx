@@ -17,7 +17,7 @@ export const StudioBand = ({
   accessory,
   onClose,
 }: Props) => (
-  <header aria-label={label} data-studio-band="" className={cn('shrink-0', PANE_RHYTHM.firstRow)}>
+  <header aria-label={label} data-studio-band="" className={cn('shrink-0', PANE_RHYTHM.pageBand)}>
     <PageColumn width={width} className="flex h-full items-center gap-tight">
       {isClosable ? <StudioBackButton onBack={onClose} /> : null}
       <span className="min-w-0 flex-1" />

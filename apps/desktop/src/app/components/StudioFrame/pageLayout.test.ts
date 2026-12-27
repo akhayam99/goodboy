@@ -256,7 +256,7 @@ describe('one page layout', () => {
     const header = readFileSync(join(UI, 'components/PaneShell/PageHeader.tsx'), 'utf8');
     const shell = readFileSync(join(UI, 'components/PaneShell/index.tsx'), 'utf8');
 
-    expect(PANE_RHYTHM.headerInset).toBe('pt-2');
+    expect(PANE_RHYTHM.headerInset).toBe('pt-inset');
     expect(header).toContain('PANE_RHYTHM.headerInset');
     expect(header).toContain('<PageTitle');
     expect(shell).toContain('<PageHeader');

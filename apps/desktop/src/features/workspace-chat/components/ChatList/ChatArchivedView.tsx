@@ -80,7 +80,7 @@ export const ChatArchivedView = ({
         ariaLabel={NAMES.searchArchivedChats}
       />
       <ScrollFade className="flex-1">
-        <nav aria-label="Archived chats" className="flex flex-col gap-0.5 pb-default pr-4">
+        <nav aria-label="Archived chats" className="flex flex-col gap-0.5 pb-default">
           {shown.length === 0 ? (
             <p className="px-2 py-default text-meta text-faint-foreground">
               {chats.length === 0 ? 'No archived chats' : 'No matches'}

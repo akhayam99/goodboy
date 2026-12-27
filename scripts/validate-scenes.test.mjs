@@ -964,12 +964,12 @@ describe('headerLineFailures', () => {
   const line = ({ top }) => ({ top, centre: top + 16 });
   const measured = {
     rail: line({ top: 49 }),
-    title: line({ top: 49 }),
+    title: line({ top: 65 }),
     tool: line({ top: 49.5 }),
     drawer: line({ top: 49 }),
   };
 
-  it('passes four header rows on one line within a pixel', () => {
+  it('passes three header rows on one line and the page title 16 lower', () => {
     assert.deepEqual(headerLineFailures({ scene: 'fixture', width: 1440, measured }), []);
   });
 
@@ -993,15 +993,40 @@ describe('headerLineFailures', () => {
   });
 });
 
+describe('rowStartFailures with a page head beside a rail', () => {
+  const column = ({ top, isPageHead }) => ({
+    label: 'column',
+    first: { label: 'first', top, bottom: top + 32, isPageHead },
+    line: [],
+    rows: {},
+  });
+  const checksOf = (columns) =>
+    rowStartFailures({
+      scene: 'fixture',
+      width: 1440,
+      measured: { containers: [{ kind: 'split', columns }] },
+    }).map((failure) => failure.check);
+
+  it('lets a page title sit lower than the rail row, and still lines the rails up', () => {
+    const rail = column({ top: 48, isPageHead: false });
+    const title = column({ top: 64, isPageHead: true });
+
+    assert.deepEqual(checksOf([rail, title]), []);
+    assert.deepEqual(checksOf([rail, column({ top: 64, isPageHead: false }), title]), [
+      'the first row of each column shares a center line',
+    ]);
+  });
+});
+
 describe('titleBandFailures', () => {
-  const band = ({ top = 8, block = 32, bottom = 8, isPinned = false } = {}) => ({
+  const band = ({ top = 24, block = 32, bottom = 8, isPinned = false } = {}) => ({
     top,
     block,
     bottom,
     isPinned,
   });
 
-  it('passes the 48 band, the 64 band with a meta line and the 40 band under a trail', () => {
+  it('passes the 64 band, the 80 band with a meta line and the 40 band under a trail', () => {
     const measured = [band(), band({ block: 48 }), band({ top: 0 })];
     for (const entry of measured) {
       assert.deepEqual(titleBandFailures({ scene: 'fixture', width: 1440, measured: entry }), []);
@@ -1019,7 +1044,7 @@ describe('titleBandFailures', () => {
     }
   });
 
-  it('holds the pull request header at 100: a 64 band with meta and one 36 tab row', () => {
+  it('holds the pull request header at 116: a 80 band with meta and one 36 tab row', () => {
     const measured = { ...band({ block: 48 }), tabs: [36] };
     assert.deepEqual(titleBandFailures({ scene: 'branch-pr-github', width: 1440, measured }), []);
     const taller = { ...band({ block: 48 }), tabs: [44] };
@@ -1030,7 +1055,7 @@ describe('titleBandFailures', () => {
     });
     assert.deepEqual(
       failures.map((entry) => entry.check),
-      ['a tab row is 36 pixels', 'the header is 100 pixels'],
+      ['a tab row is 36 pixels', 'the header is 116 pixels'],
     );
   });
 
@@ -1046,7 +1071,7 @@ describe('titleBandFailures', () => {
     assert.equal(titleBandFailures({ scene: 'fixture', width: 1440, measured: null }).length, 1);
   });
 
-  it('holds the Tasks header at 84: a 48 band and one 36 toolbar', () => {
+  it('holds the Tasks header at 100: a 64 band and one 36 toolbar', () => {
     const measured = { ...band(), toolbars: [36] };
     assert.deepEqual(titleBandFailures({ scene: 'c12-tasks-all', width: 1440, measured }), []);
     const meta = { ...band({ block: 48 }), toolbars: [36] };
@@ -1054,18 +1079,18 @@ describe('titleBandFailures', () => {
       titleBandFailures({ scene: 'c12-tasks-all', width: 1440, measured: meta }).map(
         (entry) => entry.check,
       ),
-      ['the header is 84 pixels'],
+      ['the header is 100 pixels'],
     );
     const taller = { ...band(), toolbars: [44] };
     assert.deepEqual(
       titleBandFailures({ scene: 'c12-tasks-all', width: 1440, measured: taller }).map(
         (entry) => entry.check,
       ),
-      ['a toolbar row is 36 pixels', 'the header is 84 pixels'],
+      ['a toolbar row is 36 pixels', 'the header is 100 pixels'],
     );
   });
 
-  it('holds the session overview and the artifacts list at 48', () => {
+  it('holds the session overview and the artifacts list at 64', () => {
     for (const scene of ['c05-overview-running', 'artifacts-rows']) {
       assert.deepEqual(titleBandFailures({ scene, width: 1440, measured: band() }), []);
       assert.equal(
@@ -1083,21 +1108,21 @@ describe('headHeightFailures', () => {
     assert.deepEqual(
       HEAD_HEIGHT_SCENES.map(({ scene, height }) => `${scene} ${height}`),
       [
-        'run-page-plan 88',
-        'run-page-plan-light 88',
-        'run-head-lead-1200 88',
-        'run-head-lead-800 88',
-        'run-head-lead-420 88',
-        'run-head-agent-1200 88',
-        'run-head-agent-800 88',
-        'run-head-agent-420 88',
-        'run-head-long-1200 88',
-        'run-head-long-800 88',
-        'run-head-long-420 88',
-        'session-head-branch 128',
-        'session-head-branch-light 128',
-        'session-head-overview 88',
-        'session-head-overview-light 88',
+        'run-page-plan 104',
+        'run-page-plan-light 104',
+        'run-head-lead-1200 104',
+        'run-head-lead-800 104',
+        'run-head-lead-420 104',
+        'run-head-agent-1200 104',
+        'run-head-agent-800 104',
+        'run-head-agent-420 104',
+        'run-head-long-1200 104',
+        'run-head-long-800 104',
+        'run-head-long-420 104',
+        'session-head-branch 144',
+        'session-head-branch-light 144',
+        'session-head-overview 104',
+        'session-head-overview-light 104',
       ],
     );
   });

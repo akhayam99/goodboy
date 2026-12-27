@@ -4,7 +4,7 @@
 
 ## Rules every lens keeps
 
-- **One header grid for every page.** An 8px inset, one 32px title row with the
+- **One header grid for every page.** A 24px inset, one 32px title row with the
   page's only `h1` (`text-title`) and its actions at the right, the optional meta
   line under it, and the tabs on their own row below. The title's centre is 24px
   under the pane top (48px below a back button) and its left edge is the column's content edge on every page,
