@@ -9,11 +9,11 @@ type Params = {
   readonly age: string | null;
 };
 
-const stepOf = ({ tokens }: Pick<Params, 'tokens'>): number => (tokens < 1_000 ? 10 : 100);
+const shownStepOf = ({ tokens }: Pick<Params, 'tokens'>): number => (tokens < 1_000 ? 10 : 100);
 
 const roundedTokens = ({ tokens }: Pick<Params, 'tokens'>): string =>
   formatInteger(
-    tokens < 10 ? tokens : Math.round(tokens / stepOf({ tokens })) * stepOf({ tokens }),
+    tokens < 10 ? tokens : Math.round(tokens / shownStepOf({ tokens })) * shownStepOf({ tokens }),
   );
 
 const updateLineOf = ({ phase, age }: Pick<Params, 'phase' | 'age'>): string => {
