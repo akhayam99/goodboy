@@ -12,7 +12,7 @@ import { actionCardsOf } from '../next/actionCardsOf';
 import { needsYouItemsOf } from '../../components/SessionOverviewPane/needsYouItemsOf';
 import { waitRowsOf } from './waitRowsOf';
 
-const implementer = { ...gAgent({ key: 'a', kind: 'implementer' }), name: 'Implementer' };
+const implementer = gAgent({ key: 'a', kind: 'implementer' });
 
 const CARDS = actionCardsOf({
   owners: [],
@@ -63,9 +63,10 @@ const ITEMS = needsYouItemsOf({
 describe('waitRowsOf', () => {
   it('gives a row to everything that waits for you, with what it wants', () => {
     expect(
-      waitRowsOf({ items: ITEMS, agents: [implementer], kindOverrides: {} }).map(
-        ({ title, detail }) => [title, detail],
-      ),
+      waitRowsOf({ items: ITEMS, askerNoun: 'Implementer' }).map(({ title, detail }) => [
+        title,
+        detail,
+      ]),
     ).toEqual([
       ['Approve a command', 'Tester wants to run Bash'],
       ['Implementer wants to run a command', 'pnpm test credits'],
@@ -88,6 +89,6 @@ describe('waitRowsOf', () => {
         createdAt: brandId<IsoDateTime>({ value: '2026-10-13T12:00:00.000Z' }),
       },
     } as const;
-    expect(waitRowsOf({ items: [question], agents: [], kindOverrides: {} })).toEqual([]);
+    expect(waitRowsOf({ items: [question], askerNoun: null })).toEqual([]);
   });
 });

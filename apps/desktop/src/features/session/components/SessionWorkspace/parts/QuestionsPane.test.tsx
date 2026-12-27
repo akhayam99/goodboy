@@ -378,6 +378,6 @@ describe('QuestionsPane', () => {
     render(<QuestionsPane session={SESSION} />);
 
     expect(within(group('Needs you')).getAllByRole('button')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: '1 question answered' })).toBeDefined();
+    screen.getByRole('button', { name: '1 question answered' });
   });
 });

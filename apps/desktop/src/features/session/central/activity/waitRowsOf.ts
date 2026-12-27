@@ -1,17 +1,14 @@
-import type { Agent, AgentId } from '@goodboy/types';
 import { lendWaitingTextOf } from '../../../browser/lendWords';
 import { permissionAskTitleOf } from '../../../permissions/permissionAskTitleOf';
 import { permissionSubjectOf } from '../../../permissions/permissionSubjectOf';
-import { AGENT_KIND_META, classifyAgent, type AgentKind } from '../../agent-kind';
 import type { NeedsYouItem } from '../../components/SessionOverviewPane/needsYouItemsOf';
 
 type Params = {
   readonly items: ReadonlyArray<NeedsYouItem>;
-  readonly agents: ReadonlyArray<Agent>;
-  readonly kindOverrides: Readonly<Record<AgentId, AgentKind>>;
+  readonly askerNoun: string | null;
 };
 
-type ItemParams = Pick<Params, 'agents' | 'kindOverrides'> & {
+type ItemParams = Pick<Params, 'askerNoun'> & {
   readonly item: NeedsYouItem;
 };
 
@@ -24,7 +21,7 @@ export type WaitRow = Readonly<{
   item: WaitItem;
 }>;
 
-const waitRowOf = ({ item, agents, kindOverrides }: ItemParams): ReadonlyArray<WaitRow> => {
+const waitRowOf = ({ item, askerNoun }: ItemParams): ReadonlyArray<WaitRow> => {
   const { id } = item;
   switch (item.kind) {
     case 'question':
@@ -32,17 +29,14 @@ const waitRowOf = ({ item, agents, kindOverrides }: ItemParams): ReadonlyArray<W
     case 'move':
       return [{ id, title: item.card.title, detail: item.card.detail ?? '', item }];
     case 'permission': {
-      const { agentId, ask } = item.permission;
-      const agent = agents.find((candidate) => candidate.id === agentId);
-      const asker =
-        agent === undefined
-          ? 'The agent'
-          : AGENT_KIND_META[classifyAgent({ agent, override: kindOverrides[agent.id] ?? null })]
-              .noun;
+      const { ask } = item.permission;
       return [
         {
           id,
-          title: permissionAskTitleOf({ asker, toolName: ask.toolName }),
+          title: permissionAskTitleOf({
+            asker: askerNoun ?? 'The agent',
+            toolName: ask.toolName,
+          }),
           detail: permissionSubjectOf({ toolName: ask.toolName, input: ask.input }) ?? '',
           item,
         },
@@ -71,5 +65,5 @@ const waitRowOf = ({ item, agents, kindOverrides }: ItemParams): ReadonlyArray<W
   }
 };
 
-export const waitRowsOf = ({ items, agents, kindOverrides }: Params): ReadonlyArray<WaitRow> =>
-  items.flatMap((item) => waitRowOf({ item, agents, kindOverrides }));
+export const waitRowsOf = ({ items, askerNoun }: Params): ReadonlyArray<WaitRow> =>
+  items.flatMap((item) => waitRowOf({ item, askerNoun }));

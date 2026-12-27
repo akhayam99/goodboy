@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Session } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore } from '../../../../store';
+import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
 import { useOverviewModel } from '../../components/SessionOverviewPane/useOverviewModel';
 import { QuestionsPane } from '../../components/SessionWorkspace/parts/QuestionsPane';
 import { ActivityWaitRow } from './ActivityWaitRow';
@@ -12,12 +12,12 @@ type Props = {
 
 export const ActivityNeeds = ({ session }: Props) => {
   const { needsYou } = useOverviewModel({ session });
-  const agents = useAppStore((state) => state.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
-  const kindOverrides = useAppStore((state) => state.agentKindOverride);
-  const waits = useMemo(
-    () => waitRowsOf({ items: needsYou, agents, kindOverrides }),
-    [agents, kindOverrides, needsYou],
-  );
+  const asking = needsYou.find((item) => item.kind === 'permission');
+  const askerNoun = useAskerNoun({
+    sessionId: session.id,
+    agentId: asking?.kind === 'permission' ? asking.permission.agentId : null,
+  });
+  const waits = useMemo(() => waitRowsOf({ items: needsYou, askerNoun }), [askerNoun, needsYou]);
   return (
     <QuestionsPane
       session={session}

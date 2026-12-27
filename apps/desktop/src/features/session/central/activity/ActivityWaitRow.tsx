@@ -1,6 +1,8 @@
 import { ListGridRow, StateDot, TruncatedText } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
+import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import { openWait } from './openWait';
+import { waitObjectOf } from './waitObjectOf';
 import type { WaitRow } from './waitRowsOf';
 
 type Props = {
@@ -10,12 +12,18 @@ type Props = {
 
 export const ActivityWaitRow = ({ sessionId, wait }: Props) => {
   const { id, title, detail, item } = wait;
+  const menu = useObjectMenuTrigger({
+    target: waitObjectOf({ sessionId, item }),
+    anchorKey: `wait:${id}`,
+  });
   return (
     <ListGridRow
       ariaLabel={detail === '' ? title : `${title}, ${detail}`}
       isSelected={false}
       rowKey={id}
       rowHeight={detail === '' ? 32 : 'stack'}
+      onContextMenu={menu.onContextMenu}
+      onKeyDown={menu.onKeyDown}
       onSelect={() => openWait({ sessionId, item })}
       cells={{
         byKey: {
