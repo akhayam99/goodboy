@@ -345,27 +345,6 @@ describe('useScrollPin', () => {
     expect(result.current.pinned).toBe(false);
   });
 
-  it('keeps following after a jump to a row already on screen', () => {
-    const box = { scrollHeight: 2360, scrollTop: 0, clientHeight: 500 };
-    const { result, rerender } = open(box);
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    act(() => result.current.userInput.onRelease());
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-
-    box.scrollHeight = 2560;
-    rerender({ items: 2 });
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-
-    expect(result.current.pinned).toBe(true);
-    expect(box.scrollTop).toBe(2060);
-  });
-
   it('follows the end again once the reader comes back down after a jump', () => {
     const box = { scrollHeight: 2360, scrollTop: 0, clientHeight: 500 };
     const { result } = open(box);

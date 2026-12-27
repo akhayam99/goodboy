@@ -20,7 +20,6 @@ const CONTENT_SELECTOR = '[data-scroll-content]';
 const TURN_SELECTOR = '[data-turn]';
 
 const GESTURE_IDLE_MS = 160;
-const JUMP_START_FRAMES = 12;
 const CLAMP_DISTANCE_PX = 0.5;
 const POINTER_END_EVENTS = ['pointerup', 'pointercancel'] as const;
 const NON_SCROLL_TARGET_SELECTOR = 'button, a, input, textarea, select';
@@ -119,7 +118,6 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tailRef = useRef<HTMLDivElement>(null);
   const settleFrame = useRef<number | null>(null);
-  const jumpFrame = useRef<number | null>(null);
   const [pinned, setPinned] = useState(true);
   const [isBehind, setIsBehind] = useState(false);
   const pinnedRef = useRef(true);
@@ -157,13 +155,6 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (settleFrame.current !== null) {
       cancelAnimationFrame(settleFrame.current);
       settleFrame.current = null;
-    }
-  }, []);
-
-  const stopJumpWatch = useCallback(() => {
-    if (jumpFrame.current !== null) {
-      cancelAnimationFrame(jumpFrame.current);
-      jumpFrame.current = null;
     }
   }, []);
 
@@ -291,9 +282,8 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     sentTurnRef.current = null;
     seenAnchorRef.current = undefined;
     openedAtRef.current = Date.now();
-    stopJumpWatch();
     fitTail();
-  }, [agentId, writePinned, clearAnchor, fitTail, stopJumpWatch]);
+  }, [agentId, writePinned, clearAnchor, fitTail]);
 
   useEffect(() => {
     if (anchorKey === undefined) {
@@ -476,36 +466,14 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   );
 
   const releaseFollow = useCallback(() => {
-    const el = scrollerRef.current;
-    const wasPinned = pinnedRef.current;
-    const wasLocked = isLockedRef.current;
-    const releasedTop = el === null ? null : clampedTopOf({ scroller: el });
     stopSettling();
-    stopJumpWatch();
     clearAnchor();
     isLockedRef.current = false;
-    lastTopRef.current = releasedTop;
+    lastTopRef.current =
+      scrollerRef.current === null ? null : clampedTopOf({ scroller: scrollerRef.current });
     ownTopRef.current = null;
     writePinned({ isPinned: false });
-    if (el === null || !wasPinned) {
-      return;
-    }
-    let frames = 0;
-    const tick = () => {
-      jumpFrame.current = null;
-      if (isAnchoredRef.current || clampedTopOf({ scroller: el }) !== releasedTop) {
-        return;
-      }
-      frames += 1;
-      if (frames < JUMP_START_FRAMES) {
-        jumpFrame.current = requestAnimationFrame(tick);
-        return;
-      }
-      isLockedRef.current = wasLocked;
-      writePinned({ isPinned: true });
-    };
-    jumpFrame.current = requestAnimationFrame(tick);
-  }, [stopSettling, stopJumpWatch, writePinned, clearAnchor]);
+  }, [stopSettling, writePinned, clearAnchor]);
 
   const userInput = useMemo(
     () => ({ onInput: onUserScroll, onPointerDown, onRelease: releaseFollow }),
@@ -514,7 +482,6 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
 
   useEffect(
     () => () => {
-      stopJumpWatch();
       if (holdTimerRef.current !== null) {
         clearTimeout(holdTimerRef.current);
       }
@@ -523,7 +490,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
         window.removeEventListener(name, releasePress);
       }
     },
-    [releaseGesture, releasePress, stopJumpWatch],
+    [releaseGesture, releasePress],
   );
 
   const onScroll = useCallback(() => {
