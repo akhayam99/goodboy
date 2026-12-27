@@ -32,7 +32,7 @@ const stoppedTextOf = ({ stoppedBy, reason }: StoppedParams): string | null => {
 
 type SaidParams = Pick<Params, 'row'>;
 
-const saidOf = ({ row }: SaidParams): string | null =>
+const plainReasonOf = ({ row }: SaidParams): string | null =>
   row.kind === 'refusal' || row.replacedByKey !== null || row.story.firstLine === null
     ? null
     : plainSentenceOf({ text: row.story.firstLine });
@@ -61,7 +61,7 @@ export const agentLineOf = ({
     case 'needsYou':
       return { text: question?.text ?? reason };
     case 'notOk': {
-      const why = row.refusal?.reason ?? reason ?? saidOf({ row });
+      const why = row.refusal?.reason ?? reason ?? plainReasonOf({ row });
       const repair = repairTextOf({ row, graph, isRepaired });
       const text = [why, repair].filter((part) => part !== null).join(' ');
       return { text: text === '' ? null : text };

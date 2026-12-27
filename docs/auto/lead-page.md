@@ -36,7 +36,7 @@ holds a **Chat | Agents** switch (`RunViewSwitch`, state in `useRunView`, kept i
 for `RunGraph`, in the same column (`PageColumn width="measure"`). It reads from the first
 request to the last, like the chat.
 
-- **Entries.** `workEntriesOf` (`features/session/work/`) gives one entry per request: what
+- **Entries.** `requestEntriesOf` (`features/session/work/`) gives one entry per request: what
   the person asked, what the Lead answered, what came out and who did it. It is pure, and it
   reads the tree view, the graph of `runGraphOf` and the Lead's transcript (`leadSpeechOf`).
 - **The answer** is the last text the Lead wrote before it read the next request

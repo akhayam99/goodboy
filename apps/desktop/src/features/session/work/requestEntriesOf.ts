@@ -35,7 +35,7 @@ type FlatParams = {
 const flatOf = ({ agents }: FlatParams): ReadonlyArray<WorkAgent> =>
   agents.flatMap((agent) => [agent, ...agent.helpers]);
 
-const stateOf = ({ rows, mood, isLast, answer }: StateParams): WorkState => {
+const entryStateOf = ({ rows, mood, isLast, answer }: StateParams): WorkState => {
   const conditions = rows.map(({ row }) => rowConditionOf({ row }));
   if (conditions.includes('needsYou') || (isLast && mood === 'asking')) {
     return 'needsYou';
@@ -57,7 +57,7 @@ const stateOf = ({ rows, mood, isLast, answer }: StateParams): WorkState => {
   return isCutShort && (answer?.answer ?? null) === null ? 'stopped' : 'done';
 };
 
-export const workEntriesOf = ({
+export const requestEntriesOf = ({
   view,
   graph,
   speech,
@@ -110,7 +110,7 @@ export const workEntriesOf = ({
       request: plainTextOf({ text: message === null ? view.rootAsk : message.text }),
       answer: said.answer,
       answerGap: said.gap,
-      state: stateOf({ rows: flat, mood, isLast, answer: said }),
+      state: entryStateOf({ rows: flat, mood, isLast, answer: said }),
       isLive,
       isLeadAsking:
         isLast &&

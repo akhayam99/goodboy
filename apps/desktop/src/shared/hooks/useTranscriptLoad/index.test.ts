@@ -7,14 +7,14 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../../store/storyHarness';
+} from '../../../store/storyHarness';
 import { useTranscriptLoad } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 const SESSION_ID = nextSessionId();
@@ -66,7 +66,9 @@ describe('useTranscriptLoad', () => {
     useAppStore.setState({ transcriptGaps: { [AGENT_ID]: 'reading' } });
     mount();
 
-    act(() => useAppStore.setState({ transcriptGaps: { [AGENT_ID]: 'failed' } }));
+    act(() => {
+      useAppStore.setState({ transcriptGaps: { [AGENT_ID]: 'failed' } });
+    });
 
     expect(loadAgentTranscript).not.toHaveBeenCalled();
   });

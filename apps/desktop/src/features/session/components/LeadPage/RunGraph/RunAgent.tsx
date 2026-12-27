@@ -1,4 +1,5 @@
 import { Reveal, SelectableRow, cn } from '@goodboy/ui';
+import { AgentLivePhrase } from '../../../../auto/chat/AgentLivePhrase';
 import { AgentRowHead } from '../../../../auto/chat/AgentRowHead';
 import { DelegationClock } from '../../../../auto/chat/DelegationClock';
 import { shortPathsOf } from '../../../../auto/chat/shortPathsOf';
@@ -7,11 +8,11 @@ import type { WorkAgent } from '../../../work/workTypes';
 import { AgentStory } from './AgentStory';
 import { RunAgentFiles } from './RunAgentFiles';
 import { RunAgentLine } from './RunAgentLine';
-import { RunAgentLive } from './RunAgentLive';
 import { RunGraphAnswer } from './RunGraphAnswer';
 import { RunGraphProviderMark } from './RunGraphProviderMark';
 import { RunGraphRowMenu } from './RunGraphRowMenu';
 import { RunRowMark } from './RunRowMark';
+import { RunHelperLine } from './RunHelperLine';
 import { agentLineOf } from './agentLineOf';
 import { rowModelOf } from './rowModelOf';
 import { rowWordOf } from './rowWordOf';
@@ -20,16 +21,13 @@ import type { RunPage } from './runPageTypes';
 type Props = {
   readonly agent: WorkAgent;
   readonly page: RunPage;
-  readonly isHelper?: boolean;
+  readonly helperPlace?: 'inner' | 'last' | null;
 };
 
 const ROW_CLASS =
   'relative isolate grid grid-cols-[24px_minmax(0,1fr)] gap-x-tight py-1 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:bg-transparent hover:before:bg-hover';
 
-const HELPER_CLASS =
-  'before:absolute before:top-0 before:-left-5 before:h-4.5 before:w-4 before:border-b before:border-l before:border-border not-last:after:absolute not-last:after:inset-y-0 not-last:after:-left-5 not-last:after:w-px not-last:after:bg-border';
-
-export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
+export const RunAgent = ({ agent, page, helperPlace = null }: Props) => {
   const { row, isRepaired, helpers } = agent;
   const { session, graph, storyKey } = page;
   const { agentId } = row;
@@ -51,10 +49,8 @@ export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
     isRepaired,
   });
   return (
-    <li
-      data-run-agent={row.key}
-      className={cn('relative flex min-w-0 flex-col', isHelper && HELPER_CLASS)}
-    >
+    <li data-run-agent={row.key} className="relative flex min-w-0 flex-col">
+      {helperPlace === null ? null : <RunHelperLine isLast={helperPlace === 'last'} />}
       <RunGraphRowMenu sessionId={session.id} agentId={agentId} rowKey={row.key}>
         {(menu) => (
           <SelectableRow
@@ -99,7 +95,7 @@ export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
               {line === null ? null : (
                 <RunAgentLine word={word}>
                   {condition === 'running' && delegation !== null ? (
-                    <RunAgentLive sessionId={session.id} delegation={delegation} />
+                    <AgentLivePhrase sessionId={session.id} delegation={delegation} />
                   ) : (
                     line.text
                   )}
@@ -130,8 +126,13 @@ export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
       </Reveal>
       {helpers.length === 0 ? null : (
         <ul className="flex min-w-0 flex-col pl-8">
-          {helpers.map((helper) => (
-            <RunAgent key={helper.row.key} agent={helper} page={page} isHelper />
+          {helpers.map((helper, index) => (
+            <RunAgent
+              key={helper.row.key}
+              agent={helper}
+              page={page}
+              helperPlace={index === helpers.length - 1 ? 'last' : 'inner'}
+            />
           ))}
         </ul>
       )}

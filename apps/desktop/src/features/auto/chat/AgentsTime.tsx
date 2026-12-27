@@ -1,16 +1,17 @@
+import type { ReactNode } from 'react';
 import type { AgentId } from '@goodboy/types';
-import { useAgentsTime } from '../../../auto/chat/hooks/useAgentsTime';
-import { HeadDivider } from '../SessionHeadMeta/HeadDivider';
+import { useAgentsTime } from './hooks/useAgentsTime';
 
 type Props = {
   readonly agentIds: ReadonlyArray<AgentId>;
+  readonly lead: ReactNode;
 };
 
-export const RunHeadTime = ({ agentIds }: Props) => {
+export const AgentsTime = ({ agentIds, lead }: Props) => {
   const time = useAgentsTime({ agentIds });
   return time === '' ? null : (
     <>
-      <HeadDivider />
+      {lead}
       <span>{time}</span>
     </>
   );

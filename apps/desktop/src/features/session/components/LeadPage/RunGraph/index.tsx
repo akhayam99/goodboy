@@ -8,10 +8,10 @@ import { usePointerHold } from '../../../../../shared/hooks/usePointerHold';
 import { useRowFocusKeys } from '../../../../../shared/hooks/useRowFocusKeys';
 import { AutoWorkTime } from '../../../../auto/chat/AutoWorkTime';
 import type { RunGraphModel } from '../../../../auto/graph/runGraphTypes';
-import { useTranscriptLoad } from '../../../../chat/components/ChatView/useTranscriptLoad';
+import { useTranscriptLoad } from '../../../../../shared/hooks/useTranscriptLoad';
 import type { RunView } from '../../../hooks/useRunView';
 import { rowConditionOf } from '../../../work/rowConditionOf';
-import { useWorkEntries } from '../../../work/useWorkEntries';
+import { useRequestEntries } from '../../../hooks/useRequestEntries';
 import { workTallyOf, type WorkTarget } from '../../../work/workTallyOf';
 import { RunEntry } from './RunEntry';
 import { RunSentence } from './RunSentence';
@@ -56,7 +56,7 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
     isActive: true,
     isSelecting: true,
   });
-  const entries = useWorkEntries({ sessionId: session.id, view, graph });
+  const entries = useRequestEntries({ sessionId: session.id, view, graph });
   const agents = useAppStore((state) => state.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
   const questions = useSessionOpenQuestions(session.id);
   const viewportRef = useRef<HTMLDivElement>(null);

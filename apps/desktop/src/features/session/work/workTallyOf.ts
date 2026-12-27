@@ -58,7 +58,8 @@ const NAMED_REQUESTS = 2;
 
 const isVerbOf = ({ count }: CountParams): string => (count === 1 ? 'is' : 'are');
 
-const wordOf = ({ count }: CountParams): string => sentenceCase({ text: numberWordOf({ count }) });
+const numberWordAtStartOf = ({ count }: CountParams): string =>
+  sentenceCase({ text: numberWordOf({ count }) });
 
 const rowTargetsOf = ({ entries, condition }: RowsParams): ReadonlyArray<WorkTarget> =>
   entries.flatMap((entry) =>
@@ -86,7 +87,12 @@ const requestPartsOf = ({ requests }: RequestGroupParams): ReadonlyArray<TallyPa
             targets: [target],
           },
         ])
-      : [{ kind: 'text', text: `${wordOf({ count: group.length })} pull requests` } as const];
+      : [
+          {
+            kind: 'text',
+            text: `${numberWordAtStartOf({ count: group.length })} pull requests`,
+          } as const,
+        ];
     return [
       ...names,
       { kind: 'text', text: ` ${isVerbOf({ count: group.length })} ` },
@@ -124,7 +130,7 @@ const restOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
     return [{ kind: 'text', text: 'You stopped it.' }];
   }
   if (last.state === 'notOk') {
-    return [{ kind: 'text', text: 'The Lead could not go on.' }];
+    return [{ kind: 'text', text: "The Lead couldn't go on." }];
   }
   return [
     {
@@ -159,7 +165,9 @@ export const workTallyOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
       {
         kind: 'text',
         text:
-          count === 0 ? 'The Lead ' : `${wordOf({ count })} ${count === 1 ? 'agent' : 'agents'} `,
+          count === 0
+            ? 'The Lead '
+            : `${numberWordAtStartOf({ count })} ${count === 1 ? 'agent' : 'agents'} `,
       },
       {
         kind: 'word',
@@ -179,7 +187,7 @@ export const workTallyOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
     parts.push(
       {
         kind: 'text',
-        text: `${wordOf({ count: running.length })}${noun} ${isVerbOf({ count: running.length })} `,
+        text: `${numberWordAtStartOf({ count: running.length })}${noun} ${isVerbOf({ count: running.length })} `,
       },
       { kind: 'word', key: 'running', text: 'at work', tone: 'info', targets: running },
       {
@@ -196,7 +204,7 @@ export const workTallyOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
   if (running.length === 0 && waiting.length > 0) {
     parts.push({
       kind: 'text',
-      text: `${wordOf({ count: waiting.length })} ${
+      text: `${numberWordAtStartOf({ count: waiting.length })} ${
         waiting.length === 1 ? 'agent waits' : 'agents wait'
       } to start. `,
     });
@@ -207,7 +215,7 @@ export const workTallyOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
     parts.push(
       {
         kind: 'text',
-        text: `${wordOf({ count })} ${count === 1 ? 'report' : 'reports'} ${isVerbOf({ count })} `,
+        text: `${numberWordAtStartOf({ count })} ${count === 1 ? 'report' : 'reports'} ${isVerbOf({ count })} `,
       },
       { kind: 'word', key: 'reports', text: 'ready', tone: 'neutral', targets: reports },
       { kind: 'text', text: '. ' },
@@ -218,7 +226,7 @@ export const workTallyOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
     parts.push(
       {
         kind: 'text',
-        text: `${wordOf({ count })} ${count === 1 ? 'agent ended' : 'agents ended'} `,
+        text: `${numberWordAtStartOf({ count })} ${count === 1 ? 'agent ended' : 'agents ended'} `,
       },
       { kind: 'word', key: 'notOk', text: 'not ok', tone: 'danger', targets: wrong },
       { kind: 'text', text: '. ' },

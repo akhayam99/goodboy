@@ -13,7 +13,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   brandId,
   type Agent,
@@ -391,7 +391,7 @@ describe('the Agents side of a run', () => {
     expect(document.querySelector('[data-run-line]')).not.toBeNull();
     expect(document.body.textContent).toContain(QUESTION.text);
     const answer = screen.getByRole('button', { name: 'Answer' });
-    expect(answer.className).toContain('bg-primary');
+    expect(answer.getAttribute('data-variant')).toBe('primary');
     fireEvent.click(answer);
     expect(currentStack(useAppStore.getState()).entries.length).toBeGreaterThan(0);
 
@@ -409,7 +409,7 @@ describe('the Agents side of a run', () => {
     };
     render(<Harness view={view} />);
     const head = entryHead({ text: 'Why?' });
-    expect(within(head).getByText('The retry sends a new id.')).not.toBeNull();
+    expect(head.textContent).toContain('The retry sends a new id.');
     expect(document.body.textContent).not.toContain('4f67ace72a');
 
     fireEvent.click(head);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AgentId, Session } from '@goodboy/types';
-import { useAppStore } from '../../../../../store';
+import { useAppStore } from '../../../store';
 
 type Params = {
   readonly sessionId: Session['id'];
