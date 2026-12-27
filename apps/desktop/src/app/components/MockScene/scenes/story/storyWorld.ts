@@ -129,26 +129,56 @@ type EventsParams = {
   readonly at: IsoDateTime;
 };
 
+const STORY_AGO = {
+  request: 300_000,
+  first: 290_000,
+  look: 285_000,
+  found: 60_000,
+  asking: 40_000,
+} as const;
+
+type AgoParams = EventsParams & {
+  readonly since: keyof typeof STORY_AGO;
+};
+
+const agoOf = ({ at, since }: AgoParams): IsoDateTime =>
+  brandId<IsoDateTime>({ value: new Date(Date.parse(at) - STORY_AGO[since]).toISOString() });
+
 const rootEventsOf = ({ at }: EventsParams): ReadonlyArray<TurnEvent> => [
-  { kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_TASK, at },
-  { kind: 'assistant_text', runId: STORY_ROOT_RUN, delta: STORY_LEAD.first, at },
-  { kind: 'done', runId: STORY_ROOT_RUN, at },
+  {
+    kind: 'user_text',
+    runId: STORY_ROOT_RUN,
+    text: STORY_TASK,
+    at: agoOf({ at, since: 'request' }),
+  },
+  {
+    kind: 'assistant_text',
+    runId: STORY_ROOT_RUN,
+    delta: STORY_LEAD.first,
+    at: agoOf({ at, since: 'first' }),
+  },
+  { kind: 'done', runId: STORY_ROOT_RUN, at: agoOf({ at, since: 'first' }) },
   {
     kind: 'user_text',
     runId: STORY_ASK_RUN,
     text: `${AUTO_RESULTS_HEADING}\nEvery agent of this step returned.`,
     deliveredBy: 'auto',
-    at,
+    at: agoOf({ at, since: 'found' }),
   },
-  { kind: 'assistant_text', runId: STORY_ASK_RUN, delta: STORY_LEAD.asking, at },
-  { kind: 'done', runId: STORY_ASK_RUN, at },
+  {
+    kind: 'assistant_text',
+    runId: STORY_ASK_RUN,
+    delta: STORY_LEAD.asking,
+    at: agoOf({ at, since: 'asking' }),
+  },
+  { kind: 'done', runId: STORY_ASK_RUN, at: agoOf({ at, since: 'asking' }) },
 ];
 
 export const storyQuestionOf = ({ at }: EventsParams): OpenQuestion => ({
   id: QUESTION_ID,
   sessionId: STORY_SESSION_ID,
   createdByAgentId: AUTO_ROOT_ID,
-  turnOrdinal: 1,
+  turnOrdinal: 2,
   text: STORY_QUESTION.text,
   suggestedAnswers: [...STORY_QUESTION.options],
   recommendedAnswer: STORY_QUESTION.recommended,
@@ -181,6 +211,7 @@ const seedSession = ({
   if (payments === undefined || ledger === undefined) {
     return null;
   }
+  const startedAt = hasDelegation ? agoOf({ at, since: 'request' }) : at;
   const { navigate } = useAppStore.getInitialState();
   const { view } = autoSceneOf({ state: 'delegating' });
   const mounts = [
@@ -203,7 +234,7 @@ const seedSession = ({
             ...view.tree,
             phase: 'answering',
             turnsUsed: 1,
-            createdAt: Date.parse(at),
+            createdAt: Date.parse(startedAt),
             updatedAt: Date.parse(at),
             primaryMountId: storyMountIdOf({ name: payments.name }),
           },
@@ -214,8 +245,8 @@ const seedSession = ({
                   treeId: view.tree.id,
                   state: 'settled',
                   provider: 'anthropic',
-                  createdAt: Date.parse(at),
-                  settledAt: Date.parse(at),
+                  createdAt: Date.parse(agoOf({ at, since: 'look' })),
+                  settledAt: Date.parse(agoOf({ at, since: 'found' })),
                 }),
               ]
             : [],
@@ -278,8 +309,13 @@ export const seedStoryAsking = (): Session | null => {
   const at = nowIso({});
   return seedSession({
     agents: [
-      storyLeadOf({ at }),
-      storyAgentOf({ part: 'look', provider: 'anthropic', status: 'completed', at }),
+      storyLeadOf({ at: agoOf({ at, since: 'request' }) }),
+      storyAgentOf({
+        part: 'look',
+        provider: 'anthropic',
+        status: 'completed',
+        at: agoOf({ at, since: 'look' }),
+      }),
     ],
     selectedId: AUTO_ROOT_ID,
     transcripts: {

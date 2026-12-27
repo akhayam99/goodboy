@@ -1,6 +1,7 @@
 import type { Agent, OpenQuestion, OpenQuestionId, SessionId, WorkflowId } from '@goodboy/types';
 import { extractMarkers, extractProseQuestion } from '@goodboy/core/context';
 import { insertOpenQuestion } from '@goodboy/db';
+import { turnAskedAtMsOf } from '../turn/askedAt/turnAskedAtMsOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { resetContinueAttempts } from './autoContinue';
 import type { GetFn, SetFn } from './types';
@@ -88,6 +89,7 @@ export const holdForUserQuestion = async ({
       text: question,
       suggestedAnswers: [],
       isBlocking: true,
+      askedAfterMs: turnAskedAtMsOf({ events: get().transcripts[agent.id] ?? [] }),
     });
   } catch {
     return false;
