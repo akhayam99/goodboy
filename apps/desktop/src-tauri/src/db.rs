@@ -643,13 +643,8 @@ fn collect_rows(
     let mut column_names: Option<Vec<String>> = None;
     let mut out = Vec::new();
     while let Some(row) = rows.next()? {
-        let names = column_names.get_or_insert_with(|| {
-            row.as_ref()
-                .column_names()
-                .into_iter()
-                .map(String::from)
-                .collect()
-        });
+        let names = column_names
+            .get_or_insert_with(|| row.as_ref().column_names().map(String::from).collect());
         let mut record = Map::new();
         for (idx, name) in names.iter().enumerate() {
             record.insert(name.clone(), value_to_json(row.get_ref(idx)?));
