@@ -12,6 +12,23 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.0
+
+This release connects your mail with one button on a Mac, from the accounts you already have in the Mail app.
+
+This version updates your data in one direction. To go back to 0.68, restore the backup Goodboy made before updating.
+
+### New
+
+#### Use the mail of this Mac
+<!-- gb area=app image=mail-of-this-mac pr=2960 -->
+
+You can now connect your mail with one button. Press ⌘K, type Mail and press **Use the mail of this Mac**. macOS asks once, then every account that is on in Mail shows up, work accounts included, with no password to type. The button shows on macOS 27.
+
+macOS asks for Goodboy Mail, a small app inside Goodboy that only reads mail and saves the drafts you ask for. Your yes stays with it, away from your agents.
+
+We wanted mail to connect the way your calendar does. On other versions of macOS and on Linux, connect with an app password.
+
 ## Goodboy v0.68.2
 
 This release shows a session as what you asked and what came of it, on the Activity page and on the Overview.

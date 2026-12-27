@@ -60,7 +60,7 @@ Mail has to be open for new mail to arrive. When it is closed and you open this 
 
 While Mail is still starting, the page says it is loading and looks again. A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
 
-**Connect another way** is for Linux, or for an account that is not in Mail. It takes the address, an app password and the server, over IMAP. The page says where to make an app password for Google and Apple, and fills in the server for Gmail and iCloud. Microsoft accounts and work Google accounts connect through Mail only.
+The button shows on macOS 27. **Connect another way** is for Linux, for other versions of macOS, or for an account that is not in Mail. It takes the address, an app password and the server, over IMAP. The page says where to make an app password for Google and Apple, and fills in the server for Gmail and iCloud. Microsoft accounts and work Google accounts connect through Mail only.
 
 The plug button in Mail opens **Mail accounts**, where you choose which mailboxes each workspace shows. **Disconnect** removes one from Goodboy, and an account of the Mac stays in Mail. **Erase mail data** removes all of them with your marks.
 
