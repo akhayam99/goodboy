@@ -59,12 +59,23 @@
 }
 
 .levelsName {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .levelsPanel {
   display: grid;
   gap: 16px;
+}
+
+.levelsPicked {
+  font: 600 22px/28px var(--sans);
+  letter-spacing: -0.025em;
+  color: var(--t1);
 }
 
 .levelsText {
@@ -141,6 +152,10 @@
     background: var(--raise);
   }
 
+  .levelsPicked {
+    display: none;
+  }
+
   .levelsPanel {
     align-content: center;
     gap: 24px;
@@ -181,7 +196,11 @@
   }
 
   .levelsName {
-    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
     font: 600 19px/26px var(--sans);
     letter-spacing: -0.025em;
   }

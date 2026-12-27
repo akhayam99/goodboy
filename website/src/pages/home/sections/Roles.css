@@ -4,6 +4,17 @@
   padding-block: 64px 0;
 }
 
+.rolesHead {
+  display: grid;
+  gap: 16px;
+}
+
+.rolesLead {
+  font: 400 19px/30px var(--sans);
+  letter-spacing: -0.008em;
+  color: var(--t2);
+}
+
 .rolesTitle {
   max-width: 520px;
   font: 560 24px/30px var(--display);

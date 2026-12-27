@@ -59,6 +59,9 @@ export const Levels = () => {
           </div>
           {level === undefined ? null : (
             <div className="levelsPanel" id={PANEL_ID} role="tabpanel" aria-label={level.name}>
+              <b className="levelsPicked" aria-hidden="true">
+                {level.name}
+              </b>
               <p className="levelsText" key={level.name}>
                 {level.text}
               </p>

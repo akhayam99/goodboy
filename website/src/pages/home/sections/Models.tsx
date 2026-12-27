@@ -10,9 +10,8 @@ export const Models = () => (
       <div className="modelsHead">
         <SectionHead
           headingId="weight-title"
-          title="The Lead weighs every step"
-          rest="and sends it to the model that fits"
-          lead="Hard design goes to heavy models and small edits to light ones, and you see what every task costs."
+          title="Control what every task costs"
+          lead="The Lead weighs each step: hard design goes to heavy models and small edits to light ones."
           href={`${SITE.features}#providers`}
           about="models by weight"
           guide={{ label: 'How to control coding agent costs', href: SITE.guides.costs }}
