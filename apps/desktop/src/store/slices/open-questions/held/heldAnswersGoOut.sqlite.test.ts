@@ -35,6 +35,7 @@ import {
   listUndeliveredAnswersForSessions,
   markOpenQuestionDismissed,
   markOpenQuestionsResolvedByText,
+  moveAnswer,
   type Database,
 } from '@goodboy/db';
 import { makeMigratedTestDatabase } from '@goodboy/db/test-helpers';
@@ -512,6 +513,55 @@ describe('an answer that waits for its group goes out once, however the rest clo
     await pass(0);
     expect(turns).toHaveLength(1);
     await expectSentOnce();
+  });
+
+  it('a window lost while it sends keeps the answer on screen, its agent having worked since', async () => {
+    await firstWaits();
+    await agentRan();
+    await markOpenQuestionDismissed(shared.db, Q2);
+    expect(await undeliveredIds()).toEqual([Q1]);
+    const claim = { atMs: Date.now(), by: 'main:gone:1' };
+    await moveAnswer({ db: shared.db, id: Q1, move: { to: 'claimed', claim, over: null } });
+
+    expect(await undeliveredIds()).toEqual([Q1]);
+  });
+
+  it.each(['message', 'answer'])(
+    'an old answer nobody counts is not taken along by a %s',
+    async (way) => {
+      const old = brandId<OpenQuestionId>({ value: 'question-old' });
+      await ask(old, 'Which currency?');
+      await ask(Q2, 'And from which month?');
+      await shared.db.execute(
+        "UPDATE open_questions SET status = 'answered', user_answer = 'Euro', answered_at = ? WHERE id = ?",
+        [Date.now() - 90 * 86_400_000, old],
+      );
+      await shared.db.execute("UPDATE open_questions SET status = 'dismissed' WHERE id = ?", [Q1]);
+      await agentRan();
+      store.setState({ sessionOpenQuestions: {} });
+      await store.getState().loadSessionOpenQuestions(session.id);
+      await store.getState().loadSessionAnsweredQuestions(session.id);
+      if (way === 'message') {
+        void sendSecondAsMessage();
+        await pass(0);
+      } else {
+        hold({ id: Q2, text: 'January' });
+        await pass(HOLD);
+      }
+
+      expect(turns).toHaveLength(1);
+      expect(turns[0]?.input.content).toContain(way === 'message' ? 'Ask Robin' : 'January');
+      expect(turns[0]?.input.content).not.toContain('Euro');
+    },
+  );
+
+  it('an answer just given to an agent marked done still goes', async () => {
+    await shared.db.execute('UPDATE agents SET done_at = ? WHERE id = ?', [Date.now(), ASKER]);
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    await startAll();
+
+    expect(timesStartedWith('Only the total')).toBe(1);
   });
 
   it('stays where it is while a third question is open, a message included', async () => {

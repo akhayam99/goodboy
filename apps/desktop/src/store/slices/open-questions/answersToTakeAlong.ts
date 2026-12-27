@@ -41,10 +41,7 @@ export const answersToTakeAlong = async ({
     get,
     sessionId,
     agentId,
-    questions: undeliveredOf({
-      answered: get().sessionAnsweredQuestions[sessionId] ?? [],
-      agentId,
-    }),
+    questions: await undeliveredOf({ get, sessionId, agentId }),
     freeClaims: deadClaims,
   });
 };

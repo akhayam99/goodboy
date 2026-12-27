@@ -84,7 +84,8 @@ export const answerOpenQuestions = (set: SetFn, get: GetFn) => {
     const claim = newAnswerClaim();
     const taken = await persistOpenQuestionAnswers({ get, sessionId, pairs: valid, claim });
     const isDecided = startingAnswers.decide();
-    onPersisted?.({ questionIds: taken.map((pair) => pair.id) });
+    const justAnswered = taken.map((pair) => pair.id);
+    onPersisted?.({ questionIds: justAnswered });
     for (const lost of valid.filter((pair) => !taken.includes(pair))) {
       answerNotAsked({ set, get, ownText: lost.answer });
     }
@@ -93,12 +94,13 @@ export const answerOpenQuestions = (set: SetFn, get: GetFn) => {
         get,
         sessionId,
         askingAgentIds,
+        justAnswered,
         freeClaims: [claim, ...(get().pendingOpenQuestionDeliveries[sessionId]?.deadClaims ?? [])],
         onDecided: isDecided,
       });
       const move = { to: 'waiting', claim } as const;
       if (await settleClaim({ get, sessionId, pairs: taken, move })) {
-        await sendAnswersToSettledAgents({ get, sessionId, askingAgentIds });
+        await sendAnswersToSettledAgents({ get, sessionId, askingAgentIds, justAnswered });
       }
     } catch (cause) {
       const error = formatError(cause);
