@@ -304,6 +304,10 @@ To add a flow:
    step of the setup is ready when its title has the focus.
 4. End on what the person gets: the plan, the comment, the pushed branch.
 
+The runs share every test between Chrome and WebKit, so a test asks for nothing only
+one engine knows. The clipboard is a stand-in (`support/standInClipboard.ts`), since
+WebKit has no permission for it.
+
 There are no retries: a test that fails now and then is a defect of the app or
 of the test, and both get fixed. `browser-tests.yml` runs the walk and the rest as two
 jobs on a pull request that touches the app, and keeps the trace of a failure

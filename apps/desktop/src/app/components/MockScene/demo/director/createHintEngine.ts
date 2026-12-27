@@ -3,6 +3,7 @@ import type { DemoHint, HintProbe } from '../hints/demoHintTypes';
 import { dwellOf } from '../hints/dwellOf';
 import { DEMO_PROTOCOL, type DemoHintReport, type DemoRect } from './demoProtocol';
 import type { DirectorStore } from './directorTypes';
+import { createControlScroller } from './createControlScroller';
 import { createResultTracker } from './createResultTracker';
 
 type ReportParams = {
@@ -84,7 +85,6 @@ const DWELL_SLACK_MS = 30;
 const POLL_MS = 250;
 const STABLE_FRAMES = 2;
 const ARRIVAL_CAP_MS = 1200;
-const PAGE_SETTLE_MS = 2000;
 
 const WATCHED_EVENTS = ['resize', 'scroll', 'transitionend', 'animationend'] as const;
 
@@ -242,9 +242,7 @@ export const createHintEngine = ({
   const clickedElements = new Map<string, Element>();
   const spent = new Set<string>();
   let settling: ReadonlyArray<DemoHint> = [];
-  const scrolledAt = new Map<string, number>();
-  const shown = new Set<string>();
-  let hasVisitorScrolled = false;
+  const scroller = createControlScroller();
   const baselines = new Map<string, AppStore>();
   let lastSignature = '';
   let shownId: string | null = null;
@@ -344,24 +342,25 @@ export const createHintEngine = ({
       });
     const placement = place();
     const isScrollNeeded = placement.isOffscreen || placement.isCut;
-    const now = Date.now();
-    const firstAt = scrolledAt.get(hint.id);
-    const hasPageMovedAway =
-      firstAt !== undefined &&
-      shown.has(hint.id) &&
-      placement.isOffscreen &&
-      !hasVisitorScrolled &&
-      now - firstAt < PAGE_SETTLE_MS;
-    const canScroll = firstAt === undefined || hasPageMovedAway;
-    if (anchor === null || !isScrollNeeded || !canScroll || results.isOpen()) {
+    if (anchor === null || results.isOpen()) {
       return placement;
     }
-    scrolledAt.set(hint.id, firstAt ?? now);
+    const scroll = scroller.next({
+      hintId: hint.id,
+      element: anchor,
+      isScrollNeeded,
+      isOffscreen: placement.isOffscreen,
+    });
+    if (scroll === 'none') {
+      return placement;
+    }
+    if (scroll === 'wait') {
+      schedule();
+      return MISSING;
+    }
     anchor.scrollIntoView({ block: 'center', inline: 'nearest' });
     const arrived = place();
-    if (!arrived.isOffscreen) {
-      shown.add(hint.id);
-    }
+    scroller.arrived({ hintId: hint.id, element: anchor, isOffscreen: arrived.isOffscreen });
     return arrived;
   };
 
@@ -650,13 +649,11 @@ export const createHintEngine = ({
     view.addEventListener(type, schedule, { capture: true, passive: true });
   }
   for (const type of ['wheel', 'touchmove'] as const) {
-    view.addEventListener(
-      type,
-      () => {
-        hasVisitorScrolled = true;
-      },
-      { capture: true, passive: true, signal: clickListener.signal },
-    );
+    view.addEventListener(type, scroller.leaveToVisitor, {
+      capture: true,
+      passive: true,
+      signal: clickListener.signal,
+    });
   }
   view.addEventListener(
     'click',
@@ -692,9 +689,7 @@ export const createHintEngine = ({
       isFocusing: isFocusOn = false,
     }) => {
       if (trackedId !== track) {
-        scrolledAt.clear();
-        shown.clear();
-        hasVisitorScrolled = false;
+        scroller.reset();
       }
       trackedId = track;
       isGuarding = isGuardOn;
@@ -727,9 +722,7 @@ export const createHintEngine = ({
       spent.clear();
       hasActedSinceShown = false;
       settling = [];
-      scrolledAt.clear();
-      shown.clear();
-      hasVisitorScrolled = false;
+      scroller.reset();
       baselines.clear();
       lastSignature = '';
       shownId = null;

@@ -283,6 +283,44 @@ describe('useScrollPin', () => {
     expect(box.scrollTop).toBe(800);
   });
 
+  it.each([
+    ['gets shorter', 1950],
+    ['gets longer', 2230],
+  ])(
+    'keeps following when the engine moves the view up as the content %s, with no hand on it',
+    (_name, scrollHeight) => {
+      const box = { scrollHeight: 2000, scrollTop: 0, clientHeight: 500 };
+      const { result } = open(box);
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(box.scrollTop).toBe(1500);
+
+      box.scrollHeight = scrollHeight;
+      box.scrollTop = 1394;
+      act(() => result.current.onScroll());
+
+      expect(result.current.pinned).toBe(true);
+      expect(box.scrollTop).toBe(scrollHeight - 500);
+      act(() => result.current.onScroll());
+      expect(result.current.isBehind).toBe(false);
+    },
+  );
+
+  it('lets go when the app itself jumps up to a row, as Find does', () => {
+    const box = { scrollHeight: 2000, scrollTop: 0, clientHeight: 500 };
+    const { result } = open(box);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    box.scrollTop = 300;
+    act(() => result.current.onScroll());
+
+    expect(result.current.pinned).toBe(false);
+    expect(box.scrollTop).toBe(300);
+  });
+
   it('keeps a thumb drag when a wheel hold timer was armed just before the grab', () => {
     const box = { scrollHeight: 3000, scrollTop: 0, clientHeight: 500 };
     const { result, rerender } = open(box);

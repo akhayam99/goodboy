@@ -687,6 +687,7 @@ describe('the hint engine', () => {
       button?.setAttribute('data-box', below);
       document.body.dispatchEvent(new Event('scroll'));
       await frame();
+      vi.advanceTimersByTime(200);
       expect(scrolled).toHaveBeenCalledTimes(2);
 
       window.dispatchEvent(new Event('wheel'));
@@ -695,6 +696,38 @@ describe('the hint engine', () => {
       await frame();
       expect(scrolled).toHaveBeenCalledTimes(2);
       expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', isOffscreen: true });
+      engine.dispose();
+    });
+
+    it('lets a page that is still finding its own place finish, then scrolls once more', async () => {
+      const below = `100,${window.innerHeight + 400},40,24`;
+      document.body.innerHTML = `<button id="go" data-box="${below}"></button>`;
+      const button = document.querySelector('#go');
+      const scrolled = vi.fn(() => button?.setAttribute('data-box', '100,100,40,24'));
+      Element.prototype.scrollIntoView = scrolled;
+      boxed();
+      let restFrames = 0;
+      const holdPlace = (): void => {
+        const isInPlace = button?.getAttribute('data-box') === below;
+        restFrames = isInPlace ? restFrames + 1 : 0;
+        button?.setAttribute('data-box', below);
+        if (!isInPlace) {
+          document.body.dispatchEvent(new Event('scroll'));
+        }
+        if (restFrames < 3) {
+          window.requestAnimationFrame(holdPlace);
+        }
+      };
+      const { engine, reports } = engineFor({ hints: [probeHint({})] });
+      engine.setTrack({ chapterId: 'test', settledIds: [] });
+      await frame();
+      window.requestAnimationFrame(holdPlace);
+      for (let count = 0; count < 200; count += 1) {
+        await frame();
+      }
+      expect(scrolled).toHaveBeenCalledTimes(2);
+      expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', isOffscreen: false });
+      expect(reports.some((report) => report.type === 'anchor' && report.isOffscreen)).toBe(false);
       engine.dispose();
     });
 

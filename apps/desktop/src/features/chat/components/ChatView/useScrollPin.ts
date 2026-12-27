@@ -481,6 +481,12 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       writePinned({ isPinned: false });
       return;
     }
+    const isLayoutMove =
+      isUp && !isUserInput && lastHeight !== null && el.scrollHeight !== lastHeight;
+    if (isLayoutMove && (pinnedRef.current || isAnchoredRef.current)) {
+      applyFollow();
+      return;
+    }
     const ownTop = ownTopRef.current;
     const isOwn = ownTop !== null && Math.abs(top - ownTop) <= OWN_SCROLL_TOLERANCE_PX;
     if (isOwn) {
@@ -502,7 +508,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     if (isUp && settleFrame.current === null) {
       writePinned({ isPinned: false });
     }
-  }, [armHoldTimer, clearAnchor, measureBehind, stopSettling, writePinned]);
+  }, [applyFollow, armHoldTimer, clearAnchor, measureBehind, stopSettling, writePinned]);
 
   const jumpToLatest = useCallback(() => {
     const el = scrollerRef.current;

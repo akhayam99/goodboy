@@ -44,6 +44,12 @@ Wrapped lines and threads still miss the estimate, so `DiffView` also runs `useS
 
 `pinned` changes only through `writePinned`, on reader movement, never content size: up unpins, the bottom repins. Landing at the bottom because content shrank (a collapsing tool card clamps `scrollTop`) keeps the pin. A gesture's end unpins on a move up not yet reported, then follows if still pinned, and growth during a hold is followed when it ends. A new input path feeds `onUserScroll` or `onPointerDown`.
 
+### The engine moves the view up too
+
+WebKit, the engine of the app on a Mac, reports a scroll the reader never made: when rows are swapped it lowers `scrollTop` for the shorter content, and tells the page once the content has grown again. The pin read that as the reader going up and stopped following, so a plan to approve landed below the screen. An upward move with no gesture behind it, while the content height changed, is now the engine's: `onScroll` follows again (`isLayoutMove`). The same walk in Chrome kept its place, so check a change here in WebKit or in the unit test.
+
+So a jump the app makes to an earlier row goes through `jumpToChatRow`, which lets go of the end first. Without it a height change halfway through the jump pulls the view back to the end.
+
 ### A scroll decision never keys on an item key
 
 Transcript item keys carry the event index (`user-12`), and every read of the transcript from the database (the full read after the first 50 events, `refreshAgentAsks`) can shift them. The send anchor keyed on the last user item's key, so an idle read pulled a reader who had scrolled up back to the last turn, then jittered while the anchor re-applied. Key anything that moves the view on the message's own time (`anchorKeyOf` returns `at`) and act only on a later one.
