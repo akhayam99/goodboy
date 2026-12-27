@@ -1,18 +1,27 @@
 import { useLayoutEffect, type RefObject } from 'react';
 import { listenUserInput, type UserInputHandlers } from '../listenUserInput';
 
+type AskParams = {
+  readonly isAskOpen: boolean;
+};
+
+type ViewportPin = Readonly<{
+  scrollerRef: RefObject<HTMLElement | null>;
+  onScroll: () => void;
+  userInput: UserInputHandlers;
+  holdForAsk: (params: AskParams) => void;
+}>;
+
 type Params = {
   readonly hostRef: RefObject<HTMLElement | null>;
-  readonly scrollerRef: RefObject<HTMLElement | null>;
-  readonly onScroll: () => void;
-  readonly userInput: UserInputHandlers;
+  readonly pin: ViewportPin;
+  readonly isAskOpen: boolean;
 };
 
 export const useTranscriptViewport = ({
   hostRef,
-  scrollerRef,
-  onScroll,
-  userInput,
+  pin: { scrollerRef, onScroll, userInput, holdForAsk },
+  isAskOpen,
 }: Params): void => {
   useLayoutEffect(() => {
     const inputRoot = hostRef.current;
@@ -28,4 +37,6 @@ export const useTranscriptViewport = ({
       stopInput();
     };
   }, [hostRef, scrollerRef, onScroll, userInput]);
+
+  useLayoutEffect(() => holdForAsk({ isAskOpen }), [holdForAsk, isAskOpen]);
 };

@@ -304,7 +304,35 @@ const sendOn = ({ rerender }: SendParams) => {
   act(() => rerender({ key: 'c', anchorKey: '2026-03-04T09:02:00.000Z' }));
 };
 
+const noticed = (): Promise<void> =>
+  new Promise((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      resolve();
+    };
+    channel.port2.postMessage(null);
+  });
+
 describe('useScrollPin send anchor', () => {
+  it('keeps following when rows are swapped and the height ends up the same', async () => {
+    const box = { turnTop: 900, turnHeight: 600, scrollTop: 0, clientHeight: 500 };
+    const { result, el } = openTurn({ box });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    const end = box.scrollTop;
+    expect(end).toBe(1060);
+
+    el.querySelector('[data-turn]')?.append(document.createElement('p'));
+    await noticed();
+    box.scrollTop = end - 48;
+    act(() => result.current.onScroll());
+
+    expect(result.current.pinned).toBe(true);
+    expect(box.scrollTop).toBe(end);
+  });
+
   it('puts the sent message 40px under the top and leaves room below it', () => {
     const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
     const { rerender, result, tail } = openTurn({ box });
@@ -439,6 +467,35 @@ describe('useScrollPin send anchor', () => {
 
     expect(tailPx({ tail })).toBe(TAIL_FLOOR);
     expect(result.current.pinned).toBe(true);
+  });
+
+  it('keeps an open ask where it landed when a sentence arrives above it', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    box.turnHeight = 200;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
+    const landed = cardBottom();
+
+    box.turnHeight = 240;
+    act(() => growth());
+
+    expect(cardBottom()).toBe(landed);
+    expect(result.current.isBehind).toBe(false);
+  });
+
+  it('gives the room back once the ask is answered', () => {
+    const box = { turnTop: 900, turnHeight: 200, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result, tail } = openTurn({ box });
+    sendOn({ rerender });
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    box.turnHeight = 240;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: false }));
+
+    expect(tailPx({ tail })).toBe(500 - ANCHOR_TOP - 240);
   });
 
   it('anchors a second send on its own turn', () => {

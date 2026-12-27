@@ -4,6 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { THINKING_PHRASE } from '../../utils/livePhraseOf';
 import { conversationStopOf } from './conversationStopOf';
 import type { ConversationLive, ConversationStop } from '../../../../shared/types/conversationStop';
+import { DecisionListContext } from '../../../decisions/decisionListContext';
 import { ConversationLiveRow } from './ConversationLiveRow';
 
 afterEach(cleanup);
@@ -28,6 +29,11 @@ type RowParams = {
   readonly stop?: ConversationStop;
 };
 
+type AskParams = {
+  readonly count: number;
+  readonly sentence: string;
+};
+
 const renderRow = ({ live = LIVE, stop = stopOf() }: RowParams) =>
   render(<ConversationLiveRow live={live} stop={stop} />);
 
@@ -42,6 +48,24 @@ describe('ConversationLiveRow', () => {
   it('draws nothing when the chat already owns the status', () => {
     const { container } = renderRow({ stop: stopOf({ sentence: '' }) });
 
+    expect(container.childElementCount).toBe(0);
+  });
+
+  it('keeps its place empty under an open ask, so the card above does not move', () => {
+    const rowUnder = ({ count, sentence }: AskParams) => (
+      <DecisionListContext.Provider value={{ openId: null, count, choose: vi.fn() }}>
+        <ConversationLiveRow live={LIVE} stop={stopOf({ sentence })} />
+      </DecisionListContext.Provider>
+    );
+    const { container, rerender } = render(rowUnder({ count: 0, sentence: 'Thinking' }));
+    rerender(rowUnder({ count: 1, sentence: 'Thinking' }));
+    rerender(rowUnder({ count: 1, sentence: '' }));
+    rerender(rowUnder({ count: 1, sentence: '' }));
+
+    expect(container.childElementCount).toBe(1);
+    expect(container.textContent).toBe('');
+
+    rerender(rowUnder({ count: 0, sentence: '' }));
     expect(container.childElementCount).toBe(0);
   });
 

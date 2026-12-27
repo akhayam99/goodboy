@@ -48,7 +48,7 @@ export const ConversationTail = ({
       {hasAsks && agentId !== null && failure === null ? (
         <ConversationTailLine sessionId={session.id} agentId={agentId} />
       ) : null}
-      {live === null || stop === null ? null : <ConversationLiveRow live={live} stop={stop} />}
+      <ConversationLiveRow live={live} stop={stop} />
       {queued}
     </>,
     slot,
