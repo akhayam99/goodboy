@@ -19,7 +19,7 @@ export type PaneTitleRowProps = {
 const WRAP = 'whitespace-normal break-words';
 
 const ENDS_ON_A_FILL =
-  'has-[>:is([data-variant=primary],[data-variant=secondary]):last-child,>:last-child>:is([data-variant=primary],[data-variant=secondary]):last-child,>:last-child>:last-child>:is([data-variant=primary],[data-variant=secondary]):last-child]:translate-x-0';
+  'has-[>:is([data-variant=primary],[data-variant=secondary],[data-search-field]):last-child,>:last-child>:is([data-variant=primary],[data-variant=secondary],[data-search-field]):last-child,>:last-child>:last-child>:is([data-variant=primary],[data-variant=secondary],[data-search-field]):last-child]:translate-x-0';
 
 type TitleParams = {
   readonly title: ReactNode;
