@@ -97,7 +97,21 @@ type KeyUpParams = {
   readonly key: string;
 };
 
+type LeftKeyListener = {
+  readonly onPress: (params: PressParams) => void;
+  readonly onLeftKey: (params: EventParams) => void;
+};
+
+type PressParams = {
+  readonly key: string | null;
+};
+
+type LeftKeysParams = {
+  readonly listener: LeftKeyListener;
+};
+
 const holds = new Map<ShortcutId, Hold>();
+const leftKeyListeners = new Set<LeftKeyListener>();
 let listening = false;
 
 const LAYER_SCOPES: ReadonlySet<ShortcutScope> = new Set<ShortcutScope>(['voiceCard']);
@@ -220,12 +234,23 @@ const onKeyDown = (event: KeyboardEvent): void => {
     registration.handler(event);
     return;
   }
+  if (!event.defaultPrevented) {
+    leftKeyListeners.forEach((listener) => listener.onLeftKey({ event }));
+  }
 };
+
+const onPointerPress = (): void =>
+  leftKeyListeners.forEach((listener) => listener.onPress({ key: null }));
+
+const onKeyPress = ({ key }: KeyboardEvent): void =>
+  leftKeyListeners.forEach((listener) => listener.onPress({ key }));
 
 const startListening = (): void => {
   if (listening || typeof window === 'undefined') {
     return;
   }
+  window.addEventListener('pointerdown', onPointerPress, true);
+  window.addEventListener('keydown', onKeyPress, true);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onWindowBlur);
@@ -233,9 +258,12 @@ const startListening = (): void => {
 };
 
 const stopListening = (): void => {
-  if (!listening || registrations.size > 0 || holds.size > 0 || typeof window === 'undefined') {
+  const isNeeded = registrations.size > 0 || holds.size > 0 || leftKeyListeners.size > 0;
+  if (!listening || isNeeded || typeof window === 'undefined') {
     return;
   }
+  window.removeEventListener('pointerdown', onPointerPress, true);
+  window.removeEventListener('keydown', onKeyPress, true);
   window.removeEventListener('keydown', onKeyDown);
   window.removeEventListener('keyup', onKeyUp);
   window.removeEventListener('blur', onWindowBlur);
@@ -256,6 +284,15 @@ export const registerShortcut = (
     if (registrations.get(id)?.handler === handler) {
       registrations.delete(id);
     }
+    stopListening();
+  };
+};
+
+export const listenToLeftKeys = ({ listener }: LeftKeysParams): (() => void) => {
+  leftKeyListeners.add(listener);
+  startListening();
+  return () => {
+    leftKeyListeners.delete(listener);
     stopListening();
   };
 };
