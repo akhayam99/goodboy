@@ -34,7 +34,7 @@ When the work is ready, Next in the session offers **Open a pull request for hl/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Review tab of the Branch page for pull request 318 with its comments grouped by state">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Comments tab of pull request #318, 8 open and 1 resolved, grouped as Needs you, Working and Done, each with its state">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
@@ -45,7 +45,7 @@ Press **Push** in the Branch header. A short confirm counts the fixes, replies a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The Branch header with Push, and a confirm that counts the fixes and replies to send">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The question before a push: 2 commits, 1 fix, 1 reply and 1 resolved thread, Cancel and Push, next to the comment the fix answers">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>

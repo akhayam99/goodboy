@@ -45,15 +45,15 @@
   },
   "features/context-decisions": {
     "version": "0.67.1",
-    "recipe": "--scene 'context-drawer&brand=1' --clip 460,152,984,686 --window 1680x890 --frozen-at 2026-11-05T16:00:00 --wait 12000"
+    "recipe": "--scene 'context-page-full&brand=1' --click 'Open decision 6' --selector '[data-context-section=\"decisions\"]' --pad 24 --window 1280x1500 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/context-drawer": {
     "version": "0.67.1",
-    "recipe": "--scene 'context-drawer&brand=1' --window 1680x890 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 12000"
+    "recipe": "--scene 'context-page-full&brand=1' --window 1680x890 --scale 2 --wait 12000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/context-summary": {
     "version": "0.67.1",
-    "recipe": "--scene 'r4-context-summary&brand=1' --clip 260,156,984,304 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'context-page-full&brand=1' --selector '[data-context-section=\"summary\"]' --pad 24 --window 1280x1300 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/history-backups": {
     "version": "0.67.1",
@@ -157,7 +157,7 @@
   },
   "features/review-write": {
     "version": "0.67.1",
-    "recipe": "--scene 'features-write-review&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'features-write-review&brand=1' --click Review --clip 278,0,850,660 --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/search-command-palette": {
     "version": "0.67.1",
@@ -185,7 +185,7 @@
   },
   "features/security-export-import": {
     "version": "0.67.1",
-    "recipe": "--scene 'settings-app&section=backup&brand=1' --window 1280x1050 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'settings-app&section=backup&brand=1' --click 'Choose what'\\''s inside' --window 1280x1050 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/security-findings": {
     "version": "0.67.1",
@@ -269,7 +269,7 @@
   },
   "features/workspace-repo-status": {
     "version": "0.67.1",
-    "recipe": "--scene 'r4-repos-mix&brand=1' --window 1280x900 --selector '[aria-label=\"Workspace folders\"]' --pad 0 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'r4-repos-mix&brand=1' --clip 240,208,1024,348 --window 1280x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-several-projects": {
     "version": "0.67.1",
@@ -277,7 +277,7 @@
   },
   "features/workspace-starred": {
     "version": "0.67.1",
-    "recipe": "--scene 'workspace-projects&brand=1' --window 1100x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'workspace-projects&brand=1' --window 1100x870 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-worktrees": {
     "version": "0.67.1",
