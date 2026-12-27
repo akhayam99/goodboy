@@ -22,6 +22,7 @@ type SpeechParams = {
 };
 
 type KeepParams = {
+  readonly isRead: boolean;
   readonly speechOf: (params: SpeechParams) => LeadSpeech;
 };
 
@@ -32,6 +33,8 @@ const SILENT: LeadSpeech = {
   fromMs: null,
   missing: 'reading',
 };
+
+const NOT_READ = -1;
 
 const NO_READS: ReadonlyMap<AgentId, Read> = new Map();
 
@@ -68,7 +71,7 @@ export const useLeadSpeeches = ({ views }: Params): ReadonlyMap<AgentId, LeadSpe
       return;
     }
     let isCurrent = true;
-    const keep = ({ speechOf }: KeepParams): void => {
+    const keep = ({ speechOf, isRead }: KeepParams): void => {
       if (!isCurrent) {
         return;
       }
@@ -80,15 +83,20 @@ export const useLeadSpeeches = ({ views }: Params): ReadonlyMap<AgentId, LeadSpe
               ([agentId, version]) =>
                 [
                   agentId,
-                  { version, speech: speechOf({ agentId, held: current.get(agentId)?.speech }) },
+                  {
+                    version: isRead ? version : NOT_READ,
+                    speech: speechOf({ agentId, held: current.get(agentId)?.speech }),
+                  },
                 ] as const,
             ),
           ]),
       );
     };
     void readLeadSpeeches({ agentIds: due.map(([agentId]) => agentId) }).then(
-      (speeches) => keep({ speechOf: ({ agentId }) => speeches.get(agentId) ?? SILENT }),
-      () => keep({ speechOf: ({ held = SILENT }) => ({ ...held, missing: 'failed' }) }),
+      (speeches) =>
+        keep({ isRead: true, speechOf: ({ agentId }) => speeches.get(agentId) ?? SILENT }),
+      () =>
+        keep({ isRead: false, speechOf: ({ held = SILENT }) => ({ ...held, missing: 'failed' }) }),
     );
     return () => {
       isCurrent = false;
