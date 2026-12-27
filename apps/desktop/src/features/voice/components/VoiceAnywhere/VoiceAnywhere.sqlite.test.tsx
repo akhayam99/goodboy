@@ -430,7 +430,12 @@ describe('one tap and it listens', () => {
     expect(store.getState().voiceSpoken).toEqual([]);
     expect(callsTo({ command: 'voice_listen_stop' })).toHaveLength(1);
     openCancel();
-    await waitFor(() => expect(callsTo({ command: 'voice_capture_cancel' })).toHaveLength(1));
+    await waitFor(() =>
+      expect(callsTo({ command: 'voice_capture_cancel' }).map(([, args]) => args)).toEqual([
+        { captureId: 'voice-capture-1' },
+        { captureId: 'voice-capture-2' },
+      ]),
+    );
     expect(listening()).toBeNull();
     expect(callsTo({ command: 'voice_listen_start' })).toHaveLength(1);
   });
