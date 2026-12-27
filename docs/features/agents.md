@@ -382,6 +382,14 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 - The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run.
 - **Agents** has one entry for each thing you asked, in the order you asked it. An entry shows your request, the answer of the Lead and what came out: pull requests, files and reports. Press it to read the whole answer and see who did the work.
 - What runs or waits for you is open by itself, and what you open stays open. The sentence at the top counts what needs you, what is at work and what is ready. Press one of its words to go there.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-run-dark.webp">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-run-light.webp" alt="The Agents side of a finished run: a sentence on what came out, seven requests with their answers, and one open on its two agents">
+</picture>
+
+<sub>Screenshot from Goodboy 0.68.1</sub>
+
 - A click on an agent opens its story right there: what it said, what it made, its model and cost, and each try. The agent that waits for you has **Answer**. An agent whose request nobody answered says so in its row, also when its work is done, and its story lists each command under **Not run**. In a busy run the finished agents fold into one line, such as **31 done**.
 - A run started from review comments draws one line at the top of the page. It says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
 - A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
