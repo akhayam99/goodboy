@@ -43,7 +43,7 @@ The **+** on the card adds another workspace folder, or connects a new repo or f
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-light.webp" alt="A Harborline session on its Overview: Split the ledger reconciliation rewrite with $10.29 and 4h 24m of agent time, Next with Open pull request for fix/ledger-reconciliation-audit-trail and Merge in order for 2 parts, then Branches across ledger-core, notify-relay and payments-api, each with its pull request state and a closed one with Reopen">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Starred folders, descriptions and base branch
 
@@ -54,7 +54,7 @@ Point agents at the right repo without naming it. Star a folder and give it a on
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-light.webp" alt="The Projects tab of the Harborline workspace: the Terminal folder with Change, a Search projects field, Starred 4 with cascadia-web, ledger-core, notify-relay and payments-api, Other projects 6, each repository with its base branch main, an Add project button and Disconnect workspace at the foot">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Worktrees
 
@@ -77,7 +77,7 @@ The branch menu opens from the dots on the row, a right click or ⇧F10, and hol
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-light.webp" alt="A session on its Overview: Next with Open pull request for hl/settlement-rounding in ledger-core, then Branches with hl/dedupe-load-test with no pull request, hl/fix-duplicate-credit with PR #318 open, hl/reconcile-settlement-export with draft PR #90, and hl/payout-hold-warning closed with its folder kept and Reopen, plus Mount a project">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Several branches per repo
 
@@ -195,7 +195,7 @@ A pull leaves a checkout on a feature branch where it is. A base branch with unc
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" alt="The Projects tab: 3 projects are behind with Pull all, two rows with Pull, one Diverged and one that couldn't reach origin with Retry">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Locate moved folders
 

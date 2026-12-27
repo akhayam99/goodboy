@@ -1,6 +1,6 @@
 {
   "features/agents-composer-menu": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'features-composer-menu&brand=1' --window 1280x960 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/agents-transcript": {
@@ -12,15 +12,15 @@
     "recipe": "--scene 'brand-slack&brand=1' --clip 380,100,744,356 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/agents-workspace-chat": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'chat-room&chat=changes&brand=1' --window 1500x900 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/artifact-compare": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'brand-compare&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/artifact-create": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'artifact-create-wireframe&brand=1' --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/artifact-list": {
@@ -28,7 +28,7 @@
     "recipe": "--scene 'u36-c19-artifacts-by-branch&brand=1' --window 1280x800 --clip 238,4,915,568 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/artifact-report": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'u37-artifact-report-scrolled&brand=1' --scroll '[data-testid=\"artifact-shell\"]' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/artifact-scouts": {
@@ -39,20 +39,28 @@
     "version": "0.67.1",
     "recipe": "--scene 'board-shell&brand=1' --clip 688,90,768,500 --window 1920x700 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
+  "features/board-home": {
+    "version": "0.68.0",
+    "recipe": "--scene 'home-full&brand=1' --selector '[data-home-briefing]' --pad 32 --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+  },
   "features/board-stage": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'board-shell&brand=1' --window 1920x620 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 12000"
   },
+  "features/capture-notes": {
+    "version": "0.68.0",
+    "recipe": "--scene 'notes&brand=1' --window 1280x660 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+  },
   "features/context-decisions": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'context-page-full&brand=1' --click 'Open decision 6' --selector '[data-context-section=\"decisions\"]' --pad 24 --window 1280x1500 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/context-drawer": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'context-page-full&brand=1' --window 1680x890 --scale 2 --wait 12000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/context-summary": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'context-page-full&brand=1' --selector '[data-context-section=\"summary\"]' --pad 24 --window 1280x1300 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/history-backups": {
@@ -68,15 +76,15 @@
     "recipe": "--scene 'live-edit-after&brand=1' --window 1280x650 --wait 8000 --click 'Branch actions' --frozen-at 2026-11-05T16:00:00"
   },
   "features/history-rewrite": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'brand-history&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/history-stopped": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'brand-history-stopped&brand=1' --window 1280x880 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/history-trial": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'brand-history-trial&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-comment-threads": {
@@ -84,15 +92,15 @@
     "recipe": "--scene 'conversation&brand=1' --window 1280x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-list": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'inbox&brand=1' --window 1600x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-lookup": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'brand-lookup&brand=1' --window 1600x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-sentry": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'inbox-source&source=all&brand=1' --window 1600x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-slack-permissions": {
@@ -100,23 +108,23 @@
     "recipe": "--scene 'slack-permissions&brand=1' --clip 260,562,984,612 --window 1280x1340 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/inbox-slack-reply": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'brand-slack&brand=1' --window 1280x960 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/keyboard-shortcuts": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-app&section=shortcuts&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/overview-activity": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'u26-central-log&brand=1' --window 1160x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/overview-session": {
-    "version": "0.67.1",
-    "recipe": "--scene 'activity-run&brand=1' --window 1280x840 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "version": "0.68.0",
+    "recipe": "--scene 'activity-run&brand=1' --window 1280x980 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/providers-codex-reset": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'brand-codex&brand=1' --window 1280x880 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/providers-impact-overview": {
@@ -128,11 +136,11 @@
     "recipe": "--scene 'u86-topbar-providers&brand=1' --click Providers --window 1280x560 --clip 804,0,470,496 --frozen-at 2026-11-05T16:00:00 --wait 15000"
   },
   "features/providers-model-picker": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-providers&brand=1' --click Auto --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/providers-monthly-cap": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'impact-scopes&v=full&scope=Spend&brand=1' --window 1280x880 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/review-comment-states": {
@@ -140,23 +148,23 @@
     "recipe": "--scene 'comments-groups&brand=1' --selector 'nav[aria-label=\"Review\"]' --pad 20 --window 1280x1300 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/review-diff": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'branch-files-docked&brand=1' --window 1500x760 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/review-pr-page": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'branch-pr-github&brand=1' --window 1100x850 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 12000"
   },
   "features/review-push-confirm": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'header-branch-push-confirm&brand=1' --window 1280x520 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/review-resolve": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'resolve&brand=1' --window 1100x1040 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/review-write": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'features-write-review&brand=1' --click Review --clip 278,0,850,660 --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/search-command-palette": {
@@ -180,11 +188,11 @@
     "recipe": "--scene 'changelog&brand=1' --click 0.40.0 --clip 535,76,730,230 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 10000"
   },
   "features/security-changelog-update": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'changelog&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/security-export-import": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-app&section=backup&brand=1' --click 'Choose what'\\''s inside' --window 1280x1050 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/security-findings": {
@@ -196,11 +204,11 @@
     "recipe": "--scene 'features-newer-data&brand=1' --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/security-updates": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'update-card&brand=1' --window 1280x800 --clip 0,620,540,180 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-about-you": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-workspace&section=profile&brand=1' --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-agents": {
@@ -208,7 +216,7 @@
     "recipe": "--scene 'onboarding&agents=several&brand=1' --window 1280x780 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/setup-cli-update": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-providers&provider=anthropic&cli=old&brand=1' --scroll '[aria-label=\"Account\"]' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-home": {
@@ -216,7 +224,7 @@
     "recipe": "--scene 'onboarding-home&state=list&brand=1' --window 1280x600 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-integrations": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-tools&tool=github&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-permissions": {
@@ -224,7 +232,7 @@
     "recipe": "--scene 'settings-providers&provider=codex&brand=1' --click Permissions --window 1280x1200 --clip 260,846,984,266 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/setup-provider-page": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-providers&provider=anthropic&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/setup-workspace": {
@@ -232,27 +240,27 @@
     "recipe": "--scene 'onboarding&brand=1' --window 1280x860 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/start-story-plan": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'story-run&director=1&brand=1' --click 'Answer' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/storage-worktrees": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'settings-app&section=storage&brand=1' --window 1280x900 --clip 497,150,768,372 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/support-report-bug": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'r4-report-bug&brand=1' --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 15000 --wait 30000"
   },
   "features/switch-notifications": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'notifications&brand=1' --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/switch-now-chip": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'board-shell&brand=1' --click 2 --window 1500x600 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-question-agent": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'story-run&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 15000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-studio-steps": {
@@ -268,19 +276,19 @@
     "recipe": "--scene 'forms&form=locate&brand=1' --window 1280x800 --clip 260,156,984,500 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/workspace-repo-status": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'r4-repos-mix&brand=1' --clip 240,208,1024,348 --window 1280x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-several-projects": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'overview-projects-many&brand=1' --window 1280x888 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/workspace-starred": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'workspace-projects&brand=1' --window 1100x870 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-worktrees": {
-    "version": "0.67.1",
+    "version": "0.68.0",
     "recipe": "--scene 'mounts&variant=hl&brand=1' --window 1280x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   }
 }

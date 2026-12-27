@@ -15,7 +15,7 @@ Click a decision to read it whole, with its reason. **Edit** and **Withdraw** ar
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-decisions-light.webp" alt="The Decisions of the Context tab, five of them: one marked New, one marked Changed, and one open with its reason, Edit and Withdraw">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### See why each decision was made
 
@@ -32,7 +32,7 @@ A long path is shortened in the middle, and hovering shows it whole. Copied cont
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-summary-light.webp" alt="Where it stands on the Context tab: four lines on the state, three numbered steps under Next and two facts under Learned">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Context tab
 
@@ -49,7 +49,7 @@ The Goal can also write a title and goal from linked work, but nothing changes u
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-drawer-light.webp" alt="The Context tab of a session: a row of roles from Everything to Started by the Lead, then the goal, where it stands and the decisions">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Who receives what
 

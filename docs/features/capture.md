@@ -17,6 +17,13 @@ Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS). Type and press **En
 - If the save fails, the box keeps your text and says why.
 - You can dictate it too. **Enter** while words still arrive waits for the last ones, and the box says so. If they never come, what is there is saved and the toast says it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/capture-notes-dark.webp">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/capture-notes-light.webp" alt="The notes under the pen, over the Board: one box to write or find, then Today, Later, Notes and what is done">
+</picture>
+
+<sub>Screenshot from Goodboy 0.68.0</sub>
+
 ### What it understood
 
 The words that make the date are lit in the text, and the day and the hour show under it before you save.
