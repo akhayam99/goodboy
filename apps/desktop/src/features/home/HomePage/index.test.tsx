@@ -224,6 +224,15 @@ describe('HomePage', () => {
     expect(document.querySelector('[data-page-header]')).toBeNull();
   });
 
+  it('ends Help on the content edge, as the title row of every other page does', async () => {
+    seed();
+    mount();
+
+    const help = await screen.findByRole('button', { name: /^Help/ });
+
+    await waitFor(() => expect(help.closest('.translate-x-2')).not.toBeNull(), WAIT);
+  });
+
   it('says how many wait and how many work, and stays Home for a screen reader', async () => {
     seed();
     mount();

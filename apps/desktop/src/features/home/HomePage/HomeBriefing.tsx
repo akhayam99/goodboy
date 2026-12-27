@@ -169,7 +169,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                       onDoor={() => setIsListOpen((wasOpen) => !wasOpen)}
                     />
                   </PageSentence>
-                  <div className="flex shrink-0 items-center gap-tight">
+                  <div className="flex shrink-0 translate-x-2 items-center gap-tight">
                     {hasList && !pager.isAway ? (
                       <RequestPager
                         index={pager.index}
