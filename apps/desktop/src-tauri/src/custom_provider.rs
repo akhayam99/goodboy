@@ -247,6 +247,37 @@ mod tests {
         assert!(parse_models(r#"{"data":"x"}"#).is_none());
     }
 
+    const HOSTILE_FLAG: &str = "GOODBOY_TEST_HOSTILE_ANSWER";
+    const HOSTILE_TEST: &str =
+        "custom_provider::tests::an_answer_nested_to_overflow_the_stack_is_refused";
+    const HOSTILE_LAYERS: usize = 400;
+
+    fn hostile_answer() -> String {
+        (0..HOSTILE_LAYERS).fold("1".to_string(), |nested, _| {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#)
+        })
+    }
+
+    #[test]
+    fn an_answer_nested_to_overflow_the_stack_is_refused() {
+        if std::env::var_os(HOSTILE_FLAG).is_some() {
+            assert!(parse_models(&hostile_answer()).is_none());
+            return;
+        }
+        let exe = std::env::current_exe().expect("test executable");
+        let child = std::process::Command::new(exe)
+            .args(["--exact", HOSTILE_TEST, "--test-threads=1"])
+            .env(HOSTILE_FLAG, "1")
+            .output()
+            .expect("the child process");
+        let told = String::from_utf8_lossy(&child.stdout);
+        assert!(child.status.success(), "{:?}", child.status);
+        assert!(told.contains("1 passed"), "{told}");
+    }
+
     #[test]
     fn the_config_names_the_key_variable_and_never_holds_a_key() {
         let config = config_json(&run()).expect("config");
