@@ -1,11 +1,15 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::time::Duration;
 
 use chrono::{Local, NaiveDateTime, TimeZone};
 
 use super::accounts::{access_with, wake_with};
-use super::boxes::{mailboxes, pick};
-use super::bridge::{blocked_by, closed, silent, MacAccess, MacAsk, MacScript};
+use super::boxes::{folders_of, Folders};
+use super::bridge::{
+    blocked_by, closed, folder_gone, loading, silent, MacAccess, MacAsk, MacScript,
+};
+use super::kept::Kept;
+use super::pace::Taken;
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
 use crate::mail::cache::AccountCache;
@@ -17,12 +21,14 @@ use crate::mail::wire::{MailAccount, MailBoxName, MailMessage};
 
 const LIMIT: Duration = Duration::from_secs(40);
 const MAX_PER_BOX: usize = 500;
-const MAX_BATCH: usize = 25;
+const FIRST_LOOK: usize = 12;
 const BATCH_BYTES: u64 = 2_000_000;
 const SOURCE_BYTES: u64 = 3_000_000;
 const PART_BYTES: usize = 16 * 1024;
 const HEAVY_BYTES: usize = 3_000_000;
 const LISTED_CHARS: usize = 20 * 1000;
+const SLOW: &str = "slow";
+const LATE: &str = "late";
 
 #[derive(Default)]
 pub(crate) struct Gained {
@@ -31,7 +37,7 @@ pub(crate) struct Gained {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct Row {
+pub(crate) struct Row {
     pub uid: u32,
     pub at: i64,
     pub size: u64,
@@ -85,7 +91,7 @@ fn listed_of(records: &[Vec<&str>], since: i64) -> Result<Listed, MailError> {
         })
         .collect();
     if rows.is_empty() && total > 0 {
-        return Err(silent());
+        return Err(loading());
     }
     let is_cut = total > rows.len() && rows.iter().all(|row| row.at >= since);
     rows.retain(|row| row.at >= since);
@@ -97,21 +103,19 @@ fn listed_of(records: &[Vec<&str>], since: i64) -> Result<Listed, MailError> {
     })
 }
 
-pub(super) fn batches_of(rows: &[Row]) -> Vec<Vec<Row>> {
-    let mut batches: Vec<Vec<Row>> = Vec::new();
+pub(super) fn next_batch(rows: &mut VecDeque<Row>, most: usize) -> Vec<Row> {
+    let mut batch: Vec<Row> = Vec::new();
     let mut weight = 0;
-    for row in rows {
-        let is_full = weight + row.size > BATCH_BYTES;
-        match batches.last_mut() {
-            Some(batch) if !is_full && batch.len() < MAX_BATCH => batch.push(*row),
-            _ => {
-                batches.push(vec![*row]);
-                weight = 0;
-            }
-        }
+    while let Some(row) = rows.front().copied() {
         weight += row.size;
+        let is_full = batch.len() >= most || weight > BATCH_BYTES;
+        if is_full && !batch.is_empty() {
+            break;
+        }
+        batch.push(row);
+        rows.pop_front();
     }
-    batches
+    batch
 }
 
 async fn newest(deps: &Deps, place: &Place<'_>, since: i64) -> Result<Listed, MailError> {
@@ -126,15 +130,12 @@ async fn newest(deps: &Deps, place: &Place<'_>, since: i64) -> Result<Listed, Ma
         ],
         limit: LIMIT,
     };
-    let answer = mac_run(deps, ask).await.map_err(not_gone)?;
+    let answer = mac_run(deps, ask).await?;
     listed_of(&mark.records(&answer), since)
 }
 
-fn not_gone(error: MailError) -> MailError {
-    match error {
-        MailError::MacGone(_) => silent(),
-        other => other,
-    }
+fn is_given(text: &str) -> bool {
+    !matches!(text.trim(), "" | "missing value")
 }
 
 fn capped(part: &Part) -> &[u8] {
@@ -167,11 +168,15 @@ fn file_leaf(index: usize, name: &str) -> Leaf {
 
 pub(crate) fn parts_from(fields: &[&str]) -> Option<(Vec<u8>, Vec<Part>)> {
     match fields {
-        [_, "source", source] => {
+        [_, "source", source] if is_given(source) => {
             let (header, parts) = parts_of(source.as_bytes());
             Some((header.to_vec(), parts))
         }
-        [_, kind @ ("parts" | "heavy"), header, text, files @ ..] => {
+        [_, kind @ ("parts" | "heavy"), header, text, files @ ..] if is_given(header) => {
+            let text = match is_given(text) {
+                true => *text,
+                false => "",
+            };
             let size = match *kind {
                 "heavy" => HEAVY_BYTES,
                 _ => text.len(),
@@ -245,14 +250,14 @@ pub(crate) async fn mails_ask(
         args,
         limit: LIMIT,
     };
-    let answer = mac_run(deps, ask).await.map_err(not_gone)?;
+    let answer = mac_run(deps, ask).await?;
     Ok((mark, answer))
 }
 
 struct Plan {
     mailbox: MailBoxName,
     name: String,
-    batches: Vec<Vec<Row>>,
+    rows: VecDeque<Row>,
 }
 
 pub(crate) struct Reading<'a> {
@@ -262,49 +267,112 @@ pub(crate) struct Reading<'a> {
     pub gained: &'a mut Gained,
     pub since: i64,
     pub can_open_mail: bool,
+    pub inbox_trouble: Option<MailError>,
 }
 
 impl Reading<'_> {
-    async fn plans(&mut self, mac_id: &str) -> Result<Vec<Plan>, MailError> {
-        let names = mailboxes(self.deps, mac_id).await?;
-        let mut plans = Vec::new();
-        for mailbox in [MailBoxName::Inbox, MailBoxName::Sent] {
-            let Some(name) = pick(&names, mailbox) else {
-                self.cache.mailbox(mailbox).renew(None);
-                continue;
-            };
-            let place = Place {
-                mac_id,
-                name: &name,
-                script: MacScript::Newest,
-            };
-            let listed = newest(self.deps, &place, self.since).await?;
-            if mailbox == MailBoxName::Inbox {
-                self.cache.looked(listed.total == 0);
-            }
-            let cache = self.cache.mailbox(mailbox);
-            cache.renew(Some(1));
-            let uids: Vec<u32> = listed.rows.iter().map(|row| row.uid).collect();
-            cache.retain(&uids);
-            cache.is_cut = listed.is_cut;
-            let mut wanted: Vec<Row> = listed
-                .rows
-                .into_iter()
-                .filter(|row| cache.is_due(row.uid))
-                .collect();
-            wanted.sort_by_key(|row| cache.tries_of(row.uid));
-            plans.push(Plan {
-                mailbox,
-                name,
-                batches: batches_of(&wanted),
+    fn rows_kept(&mut self, mailbox: MailBoxName) -> Option<Vec<Row>> {
+        self.cache.kept.as_mut()?.rows(mailbox).clone()
+    }
+
+    async fn folders(&mut self, mac_id: &str) -> Result<Folders, MailError> {
+        let now = self.deps.mac.now();
+        let kept =
+            self.cache.kept.take().filter(|kept| {
+                now.saturating_duration_since(kept.since) < self.deps.limits.mac_list
             });
+        if let Some(kept) = kept {
+            return Ok(self.cache.kept.insert(kept).folders.clone());
         }
-        if plans.is_empty() {
-            return Err(MailError::MacMail(
-                "Mail has no inbox for this account yet".to_string(),
-            ));
+        let folders = folders_of(self.deps, mac_id).await?;
+        self.cache.kept = Some(Kept::new(now, folders.clone()));
+        Ok(folders)
+    }
+
+    async fn list(
+        &mut self,
+        mac_id: &str,
+        name: &str,
+        mailbox: MailBoxName,
+    ) -> Result<Vec<Row>, MailError> {
+        let place = Place {
+            mac_id,
+            name,
+            script: MacScript::Newest,
+        };
+        let listed = newest(self.deps, &place, self.since).await?;
+        if mailbox == MailBoxName::Inbox {
+            self.cache.looked(listed.total == 0);
         }
-        Ok(plans)
+        let cache = self.cache.mailbox(mailbox);
+        cache.renew(Some(1));
+        cache.succeed();
+        let uids: Vec<u32> = listed.rows.iter().map(|row| row.uid).collect();
+        cache.retain(&uids);
+        cache.is_cut = listed.is_cut;
+        if let Some(kept) = self.cache.kept.as_mut() {
+            *kept.rows(mailbox) = Some(listed.rows.clone());
+        }
+        Ok(listed.rows)
+    }
+
+    async fn plan(
+        &mut self,
+        mac_id: &str,
+        folders: &Folders,
+        mailbox: MailBoxName,
+    ) -> Result<Option<Plan>, MailError> {
+        let is_inbox = mailbox == MailBoxName::Inbox;
+        let Some(name) = folders.path_of(mailbox) else {
+            if folders.is_empty() || folders.is_cut {
+                return Err(loading());
+            }
+            if is_inbox {
+                return Err(folder_gone());
+            }
+            self.cache.mailbox(mailbox).renew(None);
+            return Ok(None);
+        };
+        if self.can_open_mail {
+            self.cache.mailbox(mailbox).succeed();
+        }
+        if !is_inbox && self.cache.mailbox(mailbox).is_resting() {
+            return Ok(None);
+        }
+        let rows = match self.rows_kept(mailbox) {
+            Some(rows) => rows,
+            None => self.list(mac_id, &name, mailbox).await?,
+        };
+        let cache = self.cache.mailbox(mailbox);
+        let mut wanted: VecDeque<Row> = rows
+            .into_iter()
+            .filter(|row| cache.is_due(row.uid))
+            .collect();
+        wanted
+            .make_contiguous()
+            .sort_by_key(|row| cache.tries_of(row.uid));
+        Ok(Some(Plan {
+            mailbox,
+            name,
+            rows: wanted,
+        }))
+    }
+
+    fn set_aside(&mut self, mailbox: MailBoxName, error: MailError) -> Result<(), MailError> {
+        if matches!(error, MailError::Timeout(_)) && mailbox == MailBoxName::Sent {
+            self.cache.mailbox(mailbox).run_out();
+        }
+        if !error.is_of_one_folder() {
+            return Err(error);
+        }
+        match mailbox {
+            MailBoxName::Inbox => self.inbox_trouble = Some(error),
+            MailBoxName::Sent => self.cache.mailbox(mailbox).fail(),
+        }
+        if let Some(kept) = self.cache.kept.as_mut() {
+            *kept.rows(mailbox) = None;
+        }
+        Ok(())
     }
 
     async fn take(&mut self, mac_id: &str, plan: &Plan, batch: &[Row]) -> Result<bool, MailError> {
@@ -314,9 +382,17 @@ impl Reading<'_> {
             script: MacScript::Mails,
         };
         let uids: Vec<u32> = batch.iter().map(|row| row.uid).collect();
+        let before = self.deps.mac_line.spent();
         let (mark, answer) = mails_ask(self.deps, &place, &uids, LISTED_CHARS).await?;
+        let time = self.deps.mac_line.spent().saturating_sub(before);
         let mut waiting: HashMap<u32, i64> = batch.iter().map(|row| (row.uid, row.at)).collect();
+        let mut is_slow = false;
+        let mut has_run_out = false;
         for fields in mark.records(&answer) {
+            if fields == [SLOW] {
+                is_slow = true;
+                continue;
+            }
             let uid = fields.first().and_then(|uid| uid.trim().parse().ok());
             let Some((uid, at)) = uid.and_then(|uid| Some((uid, waiting.remove(&uid)?))) else {
                 continue;
@@ -328,6 +404,11 @@ impl Reading<'_> {
                 at,
             };
             let cache = self.cache.mailbox(plan.mailbox);
+            if fields.get(1) == Some(&LATE) {
+                has_run_out = true;
+                cache.leave_for_later(uid);
+                continue;
+            }
             match mail_of(&frame, &fields) {
                 Some(mail) => cache.keep(mail),
                 None => cache.skip(uid),
@@ -340,7 +421,25 @@ impl Reading<'_> {
             }
         }
         self.gained.count += 1;
+        let now = self.deps.mac.now();
+        let taken = Taken {
+            mails: batch.len() - waiting.len(),
+            time,
+            is_slow: is_slow || has_run_out,
+        };
+        self.deps.cache.pace().follow(&taken, now);
+        if has_run_out {
+            self.deps.cache.busy().ran_out(now);
+        }
         Ok(is_silent || waiting.is_empty())
+    }
+
+    fn next_of(&self, plan: &mut Plan) -> Vec<Row> {
+        next_batch(&mut plan.rows, self.deps.cache.pace().most())
+    }
+
+    fn must_rest(&self) -> bool {
+        !self.deps.cache.mac_wait(self.deps.mac.now()).is_zero()
     }
 
     async fn reach_mail(&mut self) -> Result<(), MailError> {
@@ -352,6 +451,7 @@ impl Reading<'_> {
         }
         if wake_with(self.deps).await? {
             self.cache.forget_tries();
+            self.cache.kept = None;
         }
         Ok(())
     }
@@ -359,26 +459,64 @@ impl Reading<'_> {
     pub(crate) async fn run(&mut self) -> Result<(), MailError> {
         let mac_id = mac_id_of(self.account)?;
         self.reach_mail().await?;
-        let plans = self.plans(mac_id).await?;
-        let most = plans
-            .iter()
-            .map(|plan| plan.batches.len())
-            .max()
-            .unwrap_or_default();
-        let mut has_all = true;
-        for round in 0..most {
-            for plan in &plans {
-                let Some(batch) = plan.batches.get(round) else {
-                    continue;
+        let folders = self.folders(mac_id).await?;
+        let is_opening = self.cache.is_empty() && self.rows_kept(MailBoxName::Inbox).is_none();
+        let mut plans = Vec::new();
+        for mailbox in [MailBoxName::Inbox, MailBoxName::Sent] {
+            match self.plan(mac_id, &folders, mailbox).await {
+                Ok(plan) => plans.extend(plan),
+                Err(error) => self.set_aside(mailbox, error)?,
+            }
+            if !is_opening || mailbox != MailBoxName::Inbox {
+                continue;
+            }
+            let is_long = |plan: &&mut Plan| plan.rows.len() > FIRST_LOOK;
+            if let Some(plan) = plans.first_mut().filter(is_long) {
+                plan.rows.truncate(FIRST_LOOK);
+                let batch = self.next_of(plan);
+                if self.must_rest() {
+                    return Ok(());
+                }
+                let Err(error) = self.take(mac_id, plan, &batch).await else {
+                    return Ok(());
                 };
+                plan.rows.clear();
+                self.set_aside(mailbox, error)?;
+            }
+        }
+        self.rounds(mac_id, plans).await?;
+        if self.cache.is_waking(self.deps.cache.is_mail_waking()) {
+            self.cache.kept = None;
+        }
+        self.inbox_trouble.take().map_or(Ok(()), Err)
+    }
+
+    async fn rounds(&mut self, mac_id: &str, mut plans: Vec<Plan>) -> Result<(), MailError> {
+        let before = self.deps.mac_line.spent();
+        let mut has_all = true;
+        while plans.iter().any(|plan| !plan.rows.is_empty()) {
+            for plan in &mut plans {
+                if plan.rows.is_empty() {
+                    continue;
+                }
+                if self.must_rest() {
+                    return Ok(());
+                }
                 let spent = self.deps.mac_line.spent();
                 if self.gained.count == 0 && spent >= self.deps.limits.mac_account {
                     return Err(MailError::Timeout("Mail".to_string()));
                 }
-                if self.gained.count > 0 && spent >= self.deps.limits.slice {
+                if self.gained.count > 0 && spent.saturating_sub(before) >= self.deps.limits.slice {
                     return Ok(());
                 }
-                has_all &= self.take(mac_id, plan, batch).await?;
+                let batch = self.next_of(plan);
+                match self.take(mac_id, plan, &batch).await {
+                    Ok(is_done) => has_all &= is_done,
+                    Err(error) => {
+                        self.set_aside(plan.mailbox, error)?;
+                        plan.rows.clear();
+                    }
+                }
                 self.cache.trim(self.deps.limits.cache_bytes);
             }
         }

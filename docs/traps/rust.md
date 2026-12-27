@@ -1,7 +1,8 @@
 # Traps in Rust commands and the phone bridge
 
 > **Read this when** you change a Rust command, the phone bridge, the
-> credential store, the window close path or the call audio reader. **Not for** provider CLIs
+> credential store, the window close path, the call audio reader or a script
+> for Mail. **Not for** provider CLIs
 > ([providers.md](providers.md)) or git reads ([git.md](git.md)).
 
 ## Phone bridge
@@ -44,6 +45,10 @@ The per-scope configuration stays on the binding, or a shared credential would o
 ### A shared file is replaced, never rewritten
 
 `util::write_atomic` writes a synced temporary file next to the target and renames it over, removing it on failure. Use it for every file a second reader can open during the write: an export, the zsh startup files, the folder version index, and the Cursor Max Mode config two Cursor turns share. A plain `fs::write` truncates first, so the reader sees an empty or half file.
+
+### Mail answers two kinds of questions
+
+Mail reads `id`, `date received` and `message size` from its index, so a script may ask them of `every message`: 13,787 mails take under a second. Everything else (`message id`, `source`, `all headers`, `reply to`, `mail attachments`, `content`) comes from the mail itself, and Mail fetches a missing one from the server on the thread that draws its window, so ask it only of one mail named by its id. A time limit ends our wait and not the work of Mail: after one, `mac_run` sends nothing until Mail answers `alive.applescript`.
 
 ### An Objective-C exception ends the app
 

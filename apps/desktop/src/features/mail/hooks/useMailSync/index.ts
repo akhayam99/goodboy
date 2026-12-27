@@ -16,24 +16,29 @@ type Params = {
 
 export const useMailSync = ({ workspaceId, shownKey }: Params): void => {
   const [isMain] = useState(isMainOrOnlyWindow);
-  const wakingAt = useAppStore((state) => {
-    const inbox = state.mailInboxes[workspaceId];
-    return inbox?.list?.isWaking === true ? inbox.readAt : null;
+  const readAt = useAppStore((state) => state.mailInboxes[workspaceId]?.readAt ?? null);
+  const againInMs = useAppStore((state) => {
+    const list = state.mailInboxes[workspaceId]?.list ?? null;
+    if (list !== null && list.waitMs > 0) {
+      return list.waitMs;
+    }
+    return list?.isWaking === true ? WAKING_EVERY_MS : null;
   });
 
   useEffect(() => {
-    if (wakingAt === null) {
+    if (readAt === null || againInMs === null) {
       return;
     }
     const timer = window.setTimeout(
       () => void useAppStore.getState().loadMail({ workspaceId, canOpenMail: false }),
-      WAKING_EVERY_MS,
+      againInMs,
     );
     return () => window.clearTimeout(timer);
-  }, [workspaceId, wakingAt]);
+  }, [workspaceId, readAt, againInMs]);
 
   useEffect(() => {
     void useAppStore.getState().loadMail({ workspaceId, canOpenMail: false });
+    return () => useAppStore.getState().leaveMail({ workspaceId });
   }, [workspaceId, shownKey]);
 
   useEffect(() => {

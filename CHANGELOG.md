@@ -12,6 +12,20 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.1
+
+This release reads the mail of this Mac when folders sit inside other folders, as they do in a Gmail account.
+
+### Fixed
+
+- Fixed Mail on a Mac showing no mail for accounts that keep sent mail inside another folder, such as Gmail. <!-- gb area=app pr=2995 -->
+- Fixed Mail on a Mac running out of time on a big inbox. The newest mails show first and the rest follows. <!-- gb area=app pr=2995 -->
+- Fixed one folder that can't be read hiding all the others. The list shows, and a line says that sent mail is missing. <!-- gb area=app pr=2995 -->
+- Fixed the Mail page saying "Nothing needs you" when it had not read your mail. <!-- gb area=app pr=2995 -->
+- Fixed every problem with Mail reading "Mail didn't answer". The page now says what happened and what to do. <!-- gb area=app pr=2995 -->
+- Fixed a mail that Mail had not downloaded showing as an empty one. It is counted as missing and asked for again. <!-- gb area=app pr=2995 -->
+- Fixed mails getting the date of another one when new mail arrived during the read. <!-- gb area=app pr=2995 -->
+
 ## Goodboy v0.69.0
 
 This release connects your mail with one button on a Mac, and pulls a repository even when you have changed files in it.

@@ -21,4 +21,6 @@ export const MAIL_PLACE_SCENES = {
   'mail-accounts-seven': () => <MailScene variant="accounts-seven" />,
   'mail-waking': () => <MailScene variant="waking" />,
   'mail-failed': () => <MailScene variant="failed" />,
+  'mail-unread': () => <MailScene variant="unread" />,
+  'mail-sent-missing': () => <MailScene variant="sent-missing" />,
 };

@@ -2,6 +2,7 @@ import {
   brandId,
   type AgentId,
   type MailAccount,
+  type MailAccountFailure,
   type MailAccountId,
   type MailHide,
   type MailMark,
@@ -37,7 +38,9 @@ export type MailSceneVariant =
   | 'accounts-three'
   | 'accounts-seven'
   | 'waking'
-  | 'failed';
+  | 'failed'
+  | 'unread'
+  | 'sent-missing';
 
 const HOUR_MS = 3_600_000;
 const NOW = Date.now();
@@ -77,6 +80,7 @@ const accountsOf = ({ variant }: VariantParams): ReadonlyArray<MailAccount> => {
     'accounts-three': 3,
     'accounts-seven': 7,
     waking: 1,
+    unread: 1,
   };
   const count = counts[variant];
   return count === undefined ? [ACCOUNT] : MAC_ACCOUNTS.slice(0, count);
@@ -382,6 +386,20 @@ const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
   });
 };
 
+const failuresOf = ({ variant }: VariantParams): ReadonlyArray<MailAccountFailure> => {
+  if (variant === 'failed') {
+    return [{ accountId: ACCOUNT.id, kind: 'network', message: 'The host did not answer' }];
+  }
+  if (variant === 'unread') {
+    return accountsOf({ variant }).map((account) => ({
+      accountId: account.id,
+      kind: 'mac_loading',
+      message: 'Mail is still bringing in your mail',
+    }));
+  }
+  return [];
+};
+
 export const installMailScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
     if (command === 'mail_mac_state') {
@@ -437,15 +455,15 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {
-          items: variant === 'waking' ? [] : messagesOf({ variant }),
-          failedAccounts:
-            variant === 'failed'
-              ? [{ accountId: ACCOUNT.id, kind: 'network', message: 'The host did not answer' }]
-              : [],
+          items: variant === 'waking' || variant === 'unread' ? [] : messagesOf({ variant }),
+          failedAccounts: failuresOf({ variant }),
+          sentMissing: variant === 'sent-missing' ? [ACCOUNT.id] : [],
           isCut: false,
           isPartial: false,
           missed: variant === 'accounts-seven' ? 2 : 0,
           isWaking: variant === 'waking',
+          isBusy: false,
+          waitMs: 0,
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,

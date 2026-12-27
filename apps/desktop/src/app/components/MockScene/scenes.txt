@@ -625,7 +625,9 @@ mail-home
 mail-imitation
 mail-open
 mail-pile
+mail-sent-missing
 mail-session
+mail-unread
 mail-unsigned
 mail-waking
 meeting-notes

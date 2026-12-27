@@ -96,7 +96,10 @@ const show = async ({ items }: OpenParams) => {
       isCut: false,
       isPartial: false,
       missed: 0,
+      sentMissing: [],
       isWaking: false,
+      isBusy: false,
+      waitMs: 0,
     },
     mail_sender_logo: { domain: 'x', logo: null },
     mail_put_draft: (args: unknown) => {
@@ -230,7 +233,7 @@ describe('the next step of a mail', () => {
 
     await screen.findByText('In your drafts, to nora.team@northwind.example', undefined, WAIT);
     expect(JSON.stringify(drafts)).toContain('nora.team@northwind.example');
-    expect(drafts).toHaveLength(1);
+    expect(drafts).toMatchObject([{ request: { inReplyTo: reply.id, inReplyToUid: reply.uid } }]);
   });
 
   it('starts a session only from the line the person wrote', async () => {

@@ -14,6 +14,17 @@ export type LoadMailParams = {
   readonly canOpenMail: boolean;
 };
 
+export type LeaveMailParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
+export type MailFilling = {
+  isAgain: boolean;
+  isLeft: boolean;
+  canOpenMail: boolean;
+  done: Promise<void>;
+};
+
 export type ConnectMailAccountParams = {
   readonly workspaceId: WorkspaceId;
   readonly request: MailConnectRequest;

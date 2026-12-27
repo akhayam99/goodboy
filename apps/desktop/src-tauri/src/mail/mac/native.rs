@@ -2,7 +2,8 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use super::access::access_of;
-use super::bridge::{fault_of, silent, MacAccess, MacAsk, MacMail};
+use super::bridge::{fault_of, silent, MacAccess, MacAsk, MacMail, MacScript};
+use super::fault_log::tell;
 use super::talk::{end, is_offered, own_status, run, status, was_used, TalkFault};
 use crate::mail::error::MailError;
 use crate::proc::probe;
@@ -18,13 +19,13 @@ fn absent() -> MailError {
     MailError::Refused("the Mail app exists on macOS only".to_string())
 }
 
-fn error_of(fault: TalkFault) -> MailError {
+fn error_of(script: MacScript, fault: TalkFault) -> MailError {
     match fault {
-        TalkFault::Mail(number) => fault_of(number),
+        TalkFault::Mail(number) => fault_of(script, number),
         TalkFault::TimedOut => MailError::Timeout("Mail".to_string()),
-        TalkFault::NotStarted => {
-            MailError::MacMail("macOS didn't start the mail helper".to_string())
-        }
+        TalkFault::NotStarted => MailError::MacMail(
+            "macOS didn't start the mail helper. Restart the app and try again.".to_string(),
+        ),
         TalkFault::NoAnswer => silent(),
         TalkFault::Absent => absent(),
     }
@@ -64,7 +65,7 @@ fn access_now() -> Result<MacAccess, MailError> {
     }
     status(STATUS_WAIT)
         .map(|status| access_of(Some(status)))
-        .map_err(error_of)
+        .map_err(|fault| error_of(MacScript::Accounts, fault))
 }
 
 fn has_opened(program: &str, args: &[&str]) -> bool {
@@ -80,10 +81,14 @@ pub(crate) fn open_settings(pane: &str) -> Result<(), MailError> {
     }
 }
 
+fn not_opened() -> MailError {
+    MailError::MacMail("Mail didn't open. Open it on this Mac and try again.".to_string())
+}
+
 fn open_hidden() -> Result<(), MailError> {
     match has_opened(OPEN, &["-g", "-j", "-b", "com.apple.mail"]) {
         true => Ok(()),
-        false => Err(MailError::MacMail("Mail didn't open".to_string())),
+        false => Err(not_opened()),
     }
 }
 
@@ -104,7 +109,7 @@ impl MacMail for NativeMail {
         let deadline = Instant::now() + OPEN_WAIT;
         while access_now()? == MacAccess::Closed {
             if Instant::now() >= deadline {
-                return Err(MailError::MacMail("Mail didn't open".to_string()));
+                return Err(not_opened());
             }
             std::thread::sleep(OPEN_POLL);
         }
@@ -114,7 +119,10 @@ impl MacMail for NativeMail {
     fn run(&self, ask: &MacAsk) -> Result<String, MailError> {
         run(ask.script, &ask.args, ask.limit)
             .map(|answer| answer.trim().to_string())
-            .map_err(error_of)
+            .map_err(|fault| {
+                tell(ask.script, fault);
+                error_of(ask.script, fault)
+            })
     }
 }
 

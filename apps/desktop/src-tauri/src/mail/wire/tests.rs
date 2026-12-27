@@ -91,18 +91,24 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
                 kind: "network".to_string(),
                 message: "down".to_string(),
             }],
+            sent_missing: vec!["a1".to_string()],
             is_cut: false,
             is_partial: true,
             missed: 2,
             is_waking: false,
+            is_busy: true,
+            wait_ms: 30_000,
         },
         json!({
             "items": [message_json()],
             "failedAccounts": [{"accountId": "a2", "kind": "network", "message": "down"}],
+            "sentMissing": ["a1"],
             "isCut": false,
             "isPartial": true,
             "missed": 2,
             "isWaking": false,
+            "isBusy": true,
+            "waitMs": 30_000,
         }),
     );
 }
@@ -158,10 +164,12 @@ fn wire_shape_of_the_requests() {
         "subject": "Re: Piano",
         "text": "Ok",
         "inReplyTo": "a@acme.example",
+        "inReplyToUid": 41,
         "refs": ["a@acme.example"],
     }))
     .unwrap();
     assert_eq!(draft.in_reply_to.as_deref(), Some("a@acme.example"));
+    assert_eq!(draft.in_reply_to_uid, Some(41));
     assert_eq!(draft.account.created_at, 1_766_600_000_000);
 }
 

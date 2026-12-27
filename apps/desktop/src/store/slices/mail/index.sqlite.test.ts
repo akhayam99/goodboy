@@ -65,13 +65,22 @@ type ListedParams = {
   readonly items?: ReadonlyArray<MailMessage>;
   readonly failed?: ReadonlyArray<MailAccountId>;
   readonly isPartial?: boolean;
+  readonly waitMs?: number;
 };
 
-const listed = ({ items = [], failed = [], isPartial = false }: ListedParams = {}): MailList => ({
+const listed = ({
+  items = [],
+  failed = [],
+  isPartial = false,
+  waitMs = 0,
+}: ListedParams = {}): MailList => ({
+  isBusy: waitMs > 0,
+  waitMs,
   items,
   isCut: false,
   isPartial,
   missed: 0,
+  sentMissing: [],
   isWaking: false,
   failedAccounts: failed.map((accountId) => ({
     accountId,
@@ -370,6 +379,27 @@ describe('loading mail', () => {
     expect(useAppStore.getState().mailInboxes[harborline]?.list?.isPartial).toBe(false);
   });
 
+  it('asks nothing more by itself while Mail wants a rest', async () => {
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          return listed({ items: [SECRET_MAIL()], isPartial: true, waitMs: 30_000 });
+        },
+      },
+    });
+
+    await load();
+
+    expect(reads).toBe(1);
+    expect(inboxItems()).toHaveLength(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list).toMatchObject({
+      isBusy: true,
+      waitMs: 30_000,
+    });
+  });
+
   it('stops reading a box that stays partial', async () => {
     let reads = 0;
     stubMail({
@@ -381,9 +411,83 @@ describe('loading mail', () => {
       },
     });
 
-    await load();
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const reading = load();
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    vi.useRealTimers();
+    await reading;
 
-    expect(reads).toBe(40);
+    expect(reads).toBe(200);
+  });
+
+  type FillingParams = { readonly rounds: number };
+
+  const fillIn = ({ rounds }: FillingParams) => {
+    const opens: Array<boolean> = [];
+    stubMail({
+      handlers: {
+        mail_list: (args: { readonly request: { readonly canOpenMail: boolean } }) => {
+          opens.push(args.request.canOpenMail);
+          return listed({ items: [SECRET_MAIL()], isPartial: opens.length < rounds });
+        },
+      },
+    });
+    return opens;
+  };
+
+  it('takes a short breath between two rounds', async () => {
+    const opens = fillIn({ rounds: 3 });
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const reading = load();
+
+    await vi.advanceTimersByTimeAsync(299);
+    expect(opens).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(opens).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(300);
+    vi.useRealTimers();
+    await reading;
+
+    expect(opens).toEqual([true, false, false]);
+  });
+
+  it('stops the rounds when nobody looks any more, and goes on when they come back', async () => {
+    const opens = fillIn({ rounds: 4 });
+    const reading = load();
+    await vi.waitFor(() => expect(opens).toHaveLength(1));
+
+    useAppStore.getState().leaveMail({ workspaceId: harborline });
+    await reading;
+    expect(opens).toHaveLength(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list?.isPartial).toBe(true);
+
+    await load();
+    expect(opens).toHaveLength(4);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list?.isPartial).toBe(false);
+  });
+
+  it('drops a queued read, and never opens Mail for it, when the workspace is left', async () => {
+    const opens = fillIn({ rounds: 3 });
+    const reading = useAppStore
+      .getState()
+      .loadMail({ workspaceId: harborline, canOpenMail: false });
+    await vi.waitFor(() => expect(opens).toHaveLength(1));
+    const queued = load();
+    useAppStore.getState().leaveMail({ workspaceId: harborline });
+    await Promise.all([reading, queued]);
+
+    expect(opens).toEqual([false]);
+  });
+
+  it('goes on without a second filling when the page opens during a round', async () => {
+    const opens = fillIn({ rounds: 3 });
+    const reading = useAppStore
+      .getState()
+      .loadMail({ workspaceId: harborline, canOpenMail: false });
+    await vi.waitFor(() => expect(opens).toHaveLength(1));
+    await Promise.all([reading, load()]);
+
+    expect(opens).toEqual([false, true, false]);
   });
 
   it('drops the mail of a mailbox disconnected while it was read', async () => {
@@ -474,6 +578,9 @@ describe('connecting the mail of this Mac', () => {
             isCut: false,
             isPartial: opens.length === 1,
             missed: 0,
+            sentMissing: [],
+            isBusy: false,
+            waitMs: 0,
             isWaking: false,
           };
         },

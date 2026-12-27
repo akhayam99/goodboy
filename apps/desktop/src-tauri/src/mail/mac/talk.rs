@@ -3,7 +3,7 @@ use std::time::Duration;
 use super::bridge::MacScript;
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum TalkFault {
     Mail(i32),
     TimedOut,
@@ -53,6 +53,7 @@ mod helper {
 
     fn verb_of(script: MacScript) -> Verb {
         match script {
+            MacScript::Alive => Verb::Alive,
             MacScript::Accounts => Verb::Accounts,
             MacScript::Boxes => Verb::Boxes,
             MacScript::Newest => Verb::Newest,
