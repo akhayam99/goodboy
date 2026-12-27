@@ -99,6 +99,7 @@ export type MailList = Readonly<{
   isCut: boolean;
   isPartial: boolean;
   missed: number;
+  isWaking: boolean;
 }>;
 
 export type MailDraftRequest = Readonly<{

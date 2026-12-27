@@ -277,3 +277,33 @@ async fn what_the_person_pressed_goes_before_the_reads_in_line() {
     let place = order.iter().position(|script| *script == MacScript::Open);
     assert!(place.is_some_and(|place| place <= 4), "{order:?}");
 }
+
+fn empty_box(ask: &MacAsk) -> Result<String, MailError> {
+    match ask.script {
+        MacScript::Newest => Ok("0".to_string()),
+        _ => one_mail(ask),
+    }
+}
+
+#[tokio::test]
+async fn an_empty_inbox_is_believed_only_at_the_second_equal_answer() {
+    let deps = deps_of(FakeMail::new(MacAccess::Ready, Box::new(empty_box)));
+    let account = mac_account("robin@acme.example");
+    let first = list_with(request(vec![account.clone()]), &deps).await;
+    assert!(first.is_waking && !first.is_partial && first.failed_accounts.is_empty());
+    let second = list_with(request(vec![account]), &deps).await;
+    assert!(!second.is_waking);
+}
+
+#[tokio::test]
+async fn an_inbox_is_never_called_empty_while_mail_is_opening() {
+    let deps = deps_of(FakeMail::new(MacAccess::Closed, Box::new(empty_box)));
+    let account = mac_account("robin@acme.example");
+    for _ in 0..4 {
+        assert!(
+            list_with(request(vec![account.clone()]), &deps)
+                .await
+                .is_waking
+        );
+    }
+}

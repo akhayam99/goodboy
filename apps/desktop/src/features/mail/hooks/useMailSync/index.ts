@@ -7,6 +7,7 @@ import { mailCommands } from '../../mailCommands';
 import { reportMailWatch } from '../../reportMailWatch';
 
 const FOCUS_EVERY_MS = 30 * 1000;
+const WAKING_EVERY_MS = 5 * 1000;
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -15,6 +16,21 @@ type Params = {
 
 export const useMailSync = ({ workspaceId, shownKey }: Params): void => {
   const [isMain] = useState(isMainOrOnlyWindow);
+  const wakingAt = useAppStore((state) => {
+    const inbox = state.mailInboxes[workspaceId];
+    return inbox?.list?.isWaking === true ? inbox.readAt : null;
+  });
+
+  useEffect(() => {
+    if (wakingAt === null) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => void useAppStore.getState().loadMail({ workspaceId, canOpenMail: false }),
+      WAKING_EVERY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [workspaceId, wakingAt]);
 
   useEffect(() => {
     void useAppStore.getState().loadMail({ workspaceId, canOpenMail: true });

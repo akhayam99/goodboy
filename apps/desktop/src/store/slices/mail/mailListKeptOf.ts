@@ -21,5 +21,6 @@ export const mailListKeptOf = ({ previous, listed, shownIds, since }: Params): M
     isCut: listed.isCut || (failed.size > 0 && previous?.isCut === true),
     isPartial: listed.isPartial,
     missed: listed.missed,
+    isWaking: listed.isWaking,
   };
 };

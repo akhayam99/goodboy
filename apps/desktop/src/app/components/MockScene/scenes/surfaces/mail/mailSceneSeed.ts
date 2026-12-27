@@ -32,6 +32,10 @@ export type MailSceneVariant =
   | 'connect'
   | 'connect-none'
   | 'connect-denied'
+  | 'accounts-one'
+  | 'accounts-three'
+  | 'accounts-seven'
+  | 'waking'
   | 'failed';
 
 const HOUR_MS = 3_600_000;
@@ -45,6 +49,36 @@ const ACCOUNT: MailAccount = {
   source: 'imap',
   macId: null,
   createdAt: NOW - 1000 * HOUR_MS,
+};
+
+const MAC_ADDRESSES = [
+  'robin@harborline.example',
+  'robin.hale@northwind.example',
+  'robin.hale.home@acme.example',
+  'billing-and-supplier-invoices-europe@payments.harborline.example',
+  'oncall-rotation-primary@ledger-core.harborline.example',
+  'robin@cascadia.example',
+  'conference-speakers-and-travel-2027@events.northwind.example',
+];
+
+const MAC_ACCOUNTS: ReadonlyArray<MailAccount> = MAC_ADDRESSES.map((address, index) => ({
+  ...ACCOUNT,
+  id: index === 0 ? ACCOUNT.id : brandId<MailAccountId>({ value: `scene-mac-${index}` }),
+  address,
+  port: 0,
+  source: 'mac',
+  macId: `scene-mail-${index}`,
+}));
+
+const accountsOf = ({ variant }: VariantParams): ReadonlyArray<MailAccount> => {
+  const counts: Partial<Record<MailSceneVariant, number>> = {
+    'accounts-one': 1,
+    'accounts-three': 3,
+    'accounts-seven': 7,
+    waking: 1,
+  };
+  const count = counts[variant];
+  return count === undefined ? [ACCOUNT] : MAC_ACCOUNTS.slice(0, count);
 };
 
 type MailParams = Partial<Omit<MailMessage, 'from' | 'at' | 'uid'>> & {
@@ -381,7 +415,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
           { kind: 'zone', value: 'away', createdAt: NOW },
         ]
       : [];
-  const isConnected = !variant.startsWith('connect');
+  const accounts = variant.startsWith('connect') ? [] : accountsOf({ variant });
   useAppStore.setState((state) => ({
     settings: { ...state.settings, [SETTING_PROFILE_NAME]: 'Robin Hale' },
     projects: state.projects.map((project) =>
@@ -389,21 +423,24 @@ export const installMailScene = ({ variant }: VariantParams): void => {
         ? { ...project, remoteUrl: 'https://github.com/harborline/payments-api.git' }
         : project,
     ),
-    mailAccounts: isConnected ? [ACCOUNT] : [],
-    mailWorkspaceAccounts: isConnected
-      ? [{ workspaceId: WORKSPACE_ID, accountId: ACCOUNT.id }]
-      : [],
+    mailAccounts: accounts,
+    mailWorkspaceAccounts: accounts.map((account) => ({
+      workspaceId: WORKSPACE_ID,
+      accountId: account.id,
+    })),
+    mailWelcomes: accounts.length > 1 ? [WORKSPACE_ID] : [],
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {
-          items: messagesOf({ variant }),
+          items: variant === 'waking' ? [] : messagesOf({ variant }),
           failedAccounts:
             variant === 'failed'
               ? [{ accountId: ACCOUNT.id, kind: 'network', message: 'The host did not answer' }]
               : [],
           isCut: false,
           isPartial: false,
-          missed: 0,
+          missed: variant === 'accounts-seven' ? 2 : 0,
+          isWaking: variant === 'waking',
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,

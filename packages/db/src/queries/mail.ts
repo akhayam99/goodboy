@@ -106,6 +106,7 @@ export type KnownMacMail = {
 type AddAccountsParams = DatabaseParams & {
   readonly accounts: ReadonlyArray<MailAccount>;
   readonly known?: ReadonlyArray<KnownMacMail>;
+  readonly isKnownShown?: boolean;
   readonly workspaceId: WorkspaceId;
 };
 
@@ -113,6 +114,7 @@ export const addMailAccounts = async ({
   db,
   accounts,
   known = [],
+  isKnownShown = true,
   workspaceId,
 }: AddAccountsParams): Promise<void> => {
   const now = Date.now();
@@ -137,19 +139,17 @@ export const addMailAccounts = async ({
       params: [crypto.randomUUID(), workspaceId, account.id, account.createdAt, account.createdAt],
     },
   ]);
-  const shown = known.flatMap(({ accountId, macId, host }) => [
-    {
-      sql: `UPDATE mail_accounts SET mac_id = ?, host = ?, updated_at = ?
+  const renamed = known.map(({ accountId, macId, host }) => ({
+    sql: `UPDATE mail_accounts SET mac_id = ?, host = ?, updated_at = ?
          WHERE id = ? AND source = 'mac' AND (mac_id IS NOT ? OR host <> ?)`,
-      params: [macId, host, now, accountId, macId, host],
-    },
-    {
-      sql: `INSERT INTO mail_workspace_accounts (id, workspace_id, account_id, created_at, updated_at)
+    params: [macId, host, now, accountId, macId, host],
+  }));
+  const shown = (isKnownShown ? known : []).map(({ accountId }) => ({
+    sql: `INSERT INTO mail_workspace_accounts (id, workspace_id, account_id, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?) ON CONFLICT (workspace_id, account_id) DO NOTHING`,
-      params: [crypto.randomUUID(), workspaceId, accountId, now, now],
-    },
-  ]);
-  await db.transaction({ statements: [...added, ...shown] });
+    params: [crypto.randomUUID(), workspaceId, accountId, now, now],
+  }));
+  await db.transaction({ statements: [...added, ...renamed, ...shown] });
 };
 
 type AddAccountParams = DatabaseParams & {

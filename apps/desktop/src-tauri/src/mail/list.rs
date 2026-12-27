@@ -216,15 +216,22 @@ struct AccountRead {
     is_partial: bool,
     is_cut: bool,
     missed: usize,
+    is_waking: bool,
 }
 
-fn snapshot(cache: &AccountCache, last: &LastRead, since: i64) -> AccountRead {
+fn snapshot(
+    cache: &AccountCache,
+    last: &LastRead,
+    since: i64,
+    is_mail_waking: bool,
+) -> AccountRead {
     AccountRead {
         items: cache.items(since),
         failure: last.failure.clone(),
         is_partial: last.is_partial,
         is_cut: cache.is_cut(),
         missed: cache.missed(),
+        is_waking: cache.is_waking(is_mail_waking),
     }
 }
 
@@ -351,10 +358,10 @@ async fn read_account(
         .filter(|_| slot.finished.load(Ordering::SeqCst) != seen)
         .filter(|last| last.since.abs_diff(since) < SAME_SINCE_MS);
     if let Some(last) = shared {
-        return Ok(snapshot(&cache, last, since));
+        return Ok(snapshot(&cache, last, since, deps.cache.is_mail_waking()));
     }
     let last = refresh(&deps, &account, &mut cache, want).await;
-    let read = snapshot(&cache, &last, since);
+    let read = snapshot(&cache, &last, since, deps.cache.is_mail_waking());
     cache.last = Some(last);
     slot.finished.fetch_add(1, Ordering::SeqCst);
     Ok(read)
@@ -399,6 +406,7 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         is_cut: false,
         is_partial: false,
         missed: 0,
+        is_waking: false,
     };
     for (index, account) in accounts.iter().enumerate() {
         let lost = || Err(MailError::Failed("the mail task stopped".to_string()));
@@ -408,6 +416,7 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
                 list.is_cut = list.is_cut || read.is_cut;
                 list.is_partial = list.is_partial || read.is_partial;
                 list.missed += read.missed;
+                list.is_waking = list.is_waking || read.is_waking;
                 if let Some(error) = read.failure {
                     list.failed_accounts.push(failure_of(account, &error));
                 }

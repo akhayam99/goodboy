@@ -94,6 +94,7 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
             is_cut: false,
             is_partial: true,
             missed: 2,
+            is_waking: false,
         },
         json!({
             "items": [message_json()],
@@ -101,6 +102,7 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
             "isCut": false,
             "isPartial": true,
             "missed": 2,
+            "isWaking": false,
         }),
     );
 }

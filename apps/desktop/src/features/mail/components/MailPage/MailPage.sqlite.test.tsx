@@ -120,6 +120,7 @@ const listed = ({ items }: ListParams): MailList => ({
   isCut: false,
   isPartial: false,
   missed: 0,
+  isWaking: false,
 });
 
 type Handlers = Readonly<Record<string, unknown>>;

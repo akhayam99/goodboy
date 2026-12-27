@@ -16,6 +16,7 @@ const NOTHING_LISTED: MailList = {
   isCut: false,
   isPartial: false,
   missed: 0,
+  isWaking: false,
 };
 
 type ReadParams = SliceDeps & LoadMailParams;

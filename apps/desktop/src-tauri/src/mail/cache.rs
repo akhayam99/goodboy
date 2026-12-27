@@ -9,6 +9,8 @@ use crate::util::lock_or_recover;
 
 const MAX_TRIES: u8 = 2;
 const QUICK_TRIES: u8 = 3;
+const WAKING: Duration = Duration::from_secs(60);
+const TRUSTED_LOOKS: u8 = 2;
 const TRY_AGAIN: Duration = Duration::from_secs(5 * 60);
 const FIXED_WEIGHT: usize = 256;
 
@@ -17,6 +19,7 @@ static SHARED: LazyLock<Arc<MailCache>> = LazyLock::new(Arc::default);
 #[derive(Default)]
 pub(crate) struct MailCache {
     slots: Mutex<HashMap<String, Arc<Slot>>>,
+    mac_opened: Mutex<Option<Instant>>,
 }
 
 #[derive(Default)]
@@ -35,6 +38,14 @@ impl MailCache {
             .entry(account_id.to_string())
             .or_default()
             .clone()
+    }
+
+    pub(crate) fn mail_was_opened(&self) {
+        *lock_or_recover(&self.mac_opened) = Some(Instant::now());
+    }
+
+    pub(crate) fn is_mail_waking(&self) -> bool {
+        lock_or_recover(&self.mac_opened).is_some_and(|opened| opened.elapsed() < WAKING)
     }
 
     pub(crate) fn forget(&self, account_id: &str) {
@@ -136,6 +147,7 @@ pub(crate) struct AccountCache {
     inbox: BoxCache,
     sent: BoxCache,
     pub last: Option<LastRead>,
+    empty_looks: u8,
 }
 
 fn weight_of(mail: &MailMessage) -> usize {
@@ -225,6 +237,17 @@ impl AccountCache {
             .filter(|mail| mail.at >= since)
             .cloned()
             .collect()
+    }
+
+    pub(crate) fn looked(&mut self, is_inbox_empty: bool) {
+        self.empty_looks = match is_inbox_empty {
+            true => self.empty_looks.saturating_add(1),
+            false => 0,
+        };
+    }
+
+    pub(crate) fn is_waking(&self, is_mail_waking: bool) -> bool {
+        self.empty_looks > 0 && (is_mail_waking || self.empty_looks < TRUSTED_LOOKS)
     }
 
     pub(crate) fn missed(&self) -> usize {

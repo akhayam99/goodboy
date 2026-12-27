@@ -39,6 +39,7 @@ pub(super) struct Row {
 
 struct Listed {
     rows: Vec<Row>,
+    total: usize,
     is_cut: bool,
 }
 
@@ -89,7 +90,11 @@ fn listed_of(records: &[Vec<&str>], since: i64) -> Result<Listed, MailError> {
     let is_cut = total > rows.len() && rows.iter().all(|row| row.at >= since);
     rows.retain(|row| row.at >= since);
     rows.sort_by_key(|row| std::cmp::Reverse((row.at, row.uid)));
-    Ok(Listed { rows, is_cut })
+    Ok(Listed {
+        rows,
+        total,
+        is_cut,
+    })
 }
 
 pub(super) fn batches_of(rows: &[Row]) -> Vec<Vec<Row>> {
@@ -274,6 +279,9 @@ impl Reading<'_> {
                 script: MacScript::Newest,
             };
             let listed = newest(self.deps, &place, self.since).await?;
+            if mailbox == MailBoxName::Inbox {
+                self.cache.looked(listed.total == 0);
+            }
             let cache = self.cache.mailbox(mailbox);
             cache.renew(Some(1));
             let uids: Vec<u32> = listed.rows.iter().map(|row| row.uid).collect();

@@ -16,6 +16,7 @@ import type { MailPileName, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
 import { MailAccountsButton } from '../../connect/MailAccountsButton';
 import { MailFirstRun } from '../../connect/MailFirstRun';
+import { MailWelcome } from '../../connect/MailWelcome';
 import { MailHome } from '../MailHome';
 import { MailWrittenDomainsContext } from '../MailWrittenDomainsContext';
 import { MailReader } from '../MailReader';
@@ -185,39 +186,47 @@ export const MailPage = ({ workspaceId }: Props) => {
             </>
           ) : null}
           {isUnconnected || isUnshown || read.accounts === null ? null : (
-            <>
-              <MailProblems workspaceId={workspaceId} now={read.now} onRetry={read.reload} />
-              {board === null ? (
-                <SkeletonRows label="Reading your mail" count={4} />
-              ) : (
-                <MailWrittenDomainsContext.Provider value={writtenDomains}>
-                  <>
-                    <MailHome
-                      board={board}
-                      folded={folded}
-                      openPile={openPile}
-                      cursor={cursor}
-                      actions={actions}
-                      onOpen={selection.open}
-                      onToggleZone={toggleZone}
-                      onTogglePile={(name) =>
-                        setOpenPile((current) => (current === name ? null : name))
-                      }
-                    />
-                    {read.missed > 0 ? (
-                      <p role="status" className="text-meta text-muted-foreground">
-                        {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}
-                      </p>
-                    ) : null}
-                    {read.isCut ? (
-                      <p className="text-meta text-muted-foreground">
-                        Older mail of the last 30 days isn't shown
-                      </p>
-                    ) : null}
-                  </>
-                </MailWrittenDomainsContext.Provider>
-              )}
-            </>
+            <div className="flex min-w-0 flex-col gap-section">
+              <MailWelcome workspaceId={workspaceId} />
+              <div className="flex min-w-0 flex-col gap-default">
+                <MailProblems workspaceId={workspaceId} now={read.now} onRetry={read.reload} />
+                {read.isWaking ? (
+                  <p role="status" className="text-prose text-muted-foreground">
+                    Mail is still loading your messages.
+                  </p>
+                ) : null}
+                {board === null || read.isWaking ? (
+                  <SkeletonRows label="Reading your mail" count={4} />
+                ) : (
+                  <MailWrittenDomainsContext.Provider value={writtenDomains}>
+                    <>
+                      <MailHome
+                        board={board}
+                        folded={folded}
+                        openPile={openPile}
+                        cursor={cursor}
+                        actions={actions}
+                        onOpen={selection.open}
+                        onToggleZone={toggleZone}
+                        onTogglePile={(name) =>
+                          setOpenPile((current) => (current === name ? null : name))
+                        }
+                      />
+                      {read.missed > 0 ? (
+                        <p role="status" className="text-meta text-muted-foreground">
+                          {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}
+                        </p>
+                      ) : null}
+                      {read.isCut ? (
+                        <p className="text-meta text-muted-foreground">
+                          Older mail of the last 30 days isn't shown
+                        </p>
+                      ) : null}
+                    </>
+                  </MailWrittenDomainsContext.Provider>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </PaneShell>

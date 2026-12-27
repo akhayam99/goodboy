@@ -28,6 +28,7 @@ export type MailInboxRead = {
   readonly now: number;
   readonly isCut: boolean;
   readonly missed: number;
+  readonly isWaking: boolean;
   readonly reload: () => Promise<void>;
 };
 
@@ -110,6 +111,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     view: computed?.workspaceId === workspaceId ? computed.view : null,
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
+    isWaking: inbox?.list?.isWaking === true && messages.length === 0,
     missed: inbox?.list?.isPartial === false ? inbox.list.missed : 0,
     reload: () => useAppStore.getState().loadMail({ workspaceId, canOpenMail: true }),
   };

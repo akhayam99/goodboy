@@ -3,7 +3,7 @@
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -54,6 +54,27 @@ describe('the mail scenes', () => {
 
     await screen.findByRole('button', { name: 'Use the mail of this Mac' }, WAIT);
     expect(screen.queryByRole('form', { name: 'Connect a mailbox' })).toBeNull();
+  });
+
+  it('lists the accounts of this Mac with a switch each, until Done', async () => {
+    onMac();
+    const Scene = MAIL_PLACE_SCENES['mail-accounts-three'];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    const region = await screen.findByRole('region', { name: 'Accounts of this Mac' }, WAIT);
+    expect(within(region).getAllByRole('switch', { checked: true })).toHaveLength(3);
+    fireEvent.click(within(region).getByRole('button', { name: 'Done' }));
+
+    expect(screen.queryByRole('region', { name: 'Accounts of this Mac' })).toBeNull();
+  });
+
+  it('says Mail is still loading, and never that nothing needs you', async () => {
+    onMac();
+    const Scene = MAIL_PLACE_SCENES['mail-waking'];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByText('Mail is still loading your messages.', {}, WAIT);
+    expect(screen.queryByRole('region', { name: 'For you' })).toBeNull();
   });
 
   it('says Mail has no account in its scene', async () => {

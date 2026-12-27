@@ -119,6 +119,7 @@ pub(crate) struct MailList {
     pub is_cut: bool,
     pub is_partial: bool,
     pub missed: usize,
+    pub is_waking: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

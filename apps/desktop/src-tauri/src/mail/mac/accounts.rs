@@ -20,8 +20,12 @@ pub(crate) async fn access_with(deps: &Deps) -> Result<MacAccess, MailError> {
 
 pub(crate) async fn wake_with(deps: &Deps) -> Result<bool, MailError> {
     let mac = deps.mac.clone();
+    let cache = deps.cache.clone();
     blocking(move || {
         let has_opened = mac.wake()?;
+        if has_opened {
+            cache.mail_was_opened();
+        }
         match mac.access() {
             MacAccess::Denied => Err(denied()),
             _ => Ok(has_opened),

@@ -50,13 +50,13 @@ It runs only when you press it. It answers with **This is** a company when the s
 
 Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.
 
-Press **Use the mail of this Mac**. macOS asks once if Goodboy can control Mail, and you press OK. Every account that is on in Mail shows up, work accounts included, with no password to type.
+Press **Use the mail of this Mac**. macOS asks once if Goodboy can control Mail, and you press OK. Every account that is on in Mail shows up, work accounts included, with no password to type. With more than one account, the page lists them with a switch each, so you can turn off the ones this workspace doesn't need.
 
 If Mail has no account yet, **Open Internet Accounts** takes you to System Settings. Turn on Mail next to your account, and Goodboy goes on by itself. If you said no to macOS, **Open System Settings** opens the right page and **Retry** asks again.
 
 Mail has to be open for new mail to arrive. When it is closed and you open this page, Goodboy opens it in the background, with no window. If you quit Mail while the page is open, it stays closed until you press **Retry** or come back to the page.
 
-A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
+While Mail is still starting, the page says it is loading and looks again. A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
 
 **Connect another way** is for Linux, or for an account that is not in Mail. It takes the address, an app password and the server, over IMAP. The page says where to make an app password for Google and Apple, and fills in the server for Gmail and iCloud. Microsoft accounts and work Google accounts connect through Mail only.
 

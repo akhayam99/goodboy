@@ -90,16 +90,14 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
         let accounts: ReadonlyArray<MailAccount>;
         let known: ReadonlyArray<KnownMacMail>;
         let count: number;
+        let isFirst: boolean;
         try {
           const saved = await listMailAccounts({ db: tauriDatabase });
           const shown = await listMailWorkspaceAccounts({ db: tauriDatabase });
           accounts = newAccountsOf({ found, known: saved, now: Date.now() });
           known = knownAccountsOf({ found, known: saved });
-          const shownIds = new Set(
-            shown.filter((row) => row.workspaceId === workspaceId).map((row) => row.accountId),
-          );
-          count =
-            accounts.length + known.filter(({ accountId }) => !shownIds.has(accountId)).length;
+          isFirst = !shown.some((row) => row.workspaceId === workspaceId);
+          count = accounts.length + (isFirst ? known.length : 0);
         } catch (error) {
           return { kind: 'failed', reason: 'not_saved', message: formatError(error) };
         }
@@ -110,11 +108,23 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
           get,
           failureTitle: "Couldn't save the mail of this Mac",
           target: { workspaceId },
-          step: () => addMailAccounts({ db: tauriDatabase, accounts, known, workspaceId }),
+          step: () =>
+            addMailAccounts({
+              db: tauriDatabase,
+              accounts,
+              known,
+              isKnownShown: isFirst,
+              workspaceId,
+            }),
           commit: () => undefined,
         });
         if (!saved.isOk) {
           return { kind: 'failed', reason: 'not_saved', message: NOT_SAVED };
+        }
+        if (count > 1) {
+          set((state) => ({
+            mailWelcomes: [...state.mailWelcomes.filter((id) => id !== workspaceId), workspaceId],
+          }));
         }
         await readMailAccounts({ set, get });
         return { kind: 'connected', count };

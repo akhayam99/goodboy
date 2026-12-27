@@ -15,5 +15,9 @@ export const MAIL_PLACE_SCENES = {
   'mail-connect': () => <MailScene variant="connect" />,
   'mail-connect-none': () => <MailScene variant="connect-none" />,
   'mail-connect-denied': () => <MailScene variant="connect-denied" />,
+  'mail-accounts-one': () => <MailScene variant="accounts-one" />,
+  'mail-accounts-three': () => <MailScene variant="accounts-three" />,
+  'mail-accounts-seven': () => <MailScene variant="accounts-seven" />,
+  'mail-waking': () => <MailScene variant="waking" />,
   'mail-failed': () => <MailScene variant="failed" />,
 };

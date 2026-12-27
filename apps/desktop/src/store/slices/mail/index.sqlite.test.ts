@@ -72,6 +72,7 @@ const listed = ({ items = [], failed = [], isPartial = false }: ListedParams = {
   isCut: false,
   isPartial,
   missed: 0,
+  isWaking: false,
   failedAccounts: failed.map((accountId) => ({
     accountId,
     kind: 'network',
@@ -450,6 +451,7 @@ describe('connecting the mail of this Mac', () => {
             isCut: false,
             isPartial: opens.length === 1,
             missed: 0,
+            isWaking: false,
           };
         },
       },
@@ -492,6 +494,26 @@ describe('connecting the mail of this Mac', () => {
     expect(
       new Set(useAppStore.getState().mailWorkspaceAccounts.map((row) => row.workspaceId)),
     ).toEqual(new Set([harborline, northwind]));
+  });
+
+  it('keeps an account switched off here off when the button is pressed again', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK, MAC_HOME] } });
+    await connectMac();
+    expect(useAppStore.getState().mailWelcomes).toEqual([harborline]);
+    const work = useAppStore
+      .getState()
+      .mailAccounts?.find((account) => account.address === MAC_WORK.address);
+    await useAppStore
+      .getState()
+      .setWorkspaceMailAccounts({ workspaceId: harborline, accountIds: work ? [work.id] : [] });
+
+    expect(await connectMac()).toEqual({ kind: 'connected', count: 0 });
+
+    expect(useAppStore.getState().mailWorkspaceAccounts.map((row) => row.accountId)).toEqual([
+      work?.id,
+    ]);
+    useAppStore.getState().dismissMailWelcome({ workspaceId: harborline });
+    expect(useAppStore.getState().mailWelcomes).toEqual([]);
   });
 
   it('saves nothing when Mail has no account that is on', async () => {
