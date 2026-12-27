@@ -103,13 +103,16 @@ describe('an answer given while the chat holds others of the same agent', () => 
   });
 });
 
-describe('the last other question closes while the chat holds an answer', () => {
+describe.each([
+  ['here', 'loadSessionOpenQuestions'],
+  ['in another window', 'followSessionOpenQuestions'],
+] as const)('the last other question closes %s while the chat holds an answer', (_, read) => {
   it('sends what the chat held, one time', async () => {
     useOpenQuestions.getState().stageAnswer(first.id);
     listOpenQuestionsForSession.mockResolvedValue([first]);
 
-    await store.getState().loadSessionOpenQuestions(session.id);
-    await store.getState().loadSessionOpenQuestions(session.id);
+    await store.getState()[read](session.id);
+    await store.getState()[read](session.id);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
 
     expect(sentTexts()).toEqual(['Only the total']);
@@ -122,7 +125,7 @@ describe('the last other question closes while the chat holds an answer', () => 
     useOpenQuestions.getState().stageAnswer(first.id);
     listOpenQuestionsForSession.mockResolvedValue([first, third]);
 
-    await store.getState().loadSessionOpenQuestions(session.id);
+    await store.getState()[read](session.id);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
 
     expect(sentTexts()).toEqual([]);
