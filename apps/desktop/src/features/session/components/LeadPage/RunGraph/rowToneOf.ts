@@ -1,27 +1,22 @@
-import type { RunGraphRow, RunGraphStateKey } from '../../../../auto/graph/runGraphTypes';
+import type { RunGraphRow } from '../../../../auto/graph/runGraphTypes';
 import { WORK_STATE_TONE, type WorkState } from '../../../../../shared/utils/workStateTone';
+import { rowConditionOf, type RowCondition } from '../../../work/rowConditionOf';
 
 type Params = {
-  readonly row: Pick<RunGraphRow, 'stateKey' | 'story'>;
+  readonly row: Pick<RunGraphRow, 'stateKey' | 'isSettled' | 'outcome' | 'closedAs' | 'story'>;
 };
 
 const WORK_STATE = {
   done: 'ready',
-  failed: 'failed',
-  timed_out: 'failed',
-  refused: 'failed',
-  stopped: 'failed',
-  needs_you: 'needs-you',
-  needs_approval: 'needs-you',
-  blocked: 'needs-you',
+  notOk: 'failed',
+  needsYou: 'needs-you',
   running: 'running',
-  queued: 'idle',
+  waiting: 'idle',
+  stopped: 'idle',
   skipped: 'idle',
-} as const satisfies Readonly<Record<RunGraphStateKey, WorkState>>;
+} as const satisfies Readonly<Record<RowCondition, WorkState>>;
 
-export type RowTone = (typeof WORK_STATE_TONE)[(typeof WORK_STATE)[RunGraphStateKey]];
+export type RowTone = (typeof WORK_STATE_TONE)[(typeof WORK_STATE)[RowCondition]];
 
 export const rowToneOf = ({ row }: Params): RowTone =>
-  row.stateKey === 'done' && row.story.verdict === 'not_ok'
-    ? WORK_STATE_TONE.failed
-    : WORK_STATE_TONE[WORK_STATE[row.stateKey]];
+  WORK_STATE_TONE[WORK_STATE[rowConditionOf({ row })]];

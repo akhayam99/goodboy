@@ -28,6 +28,7 @@ import { AgentHeadState } from './AgentHeadState';
 import { headPlaceOf } from './headPlaceOf';
 import { leadLinksOf } from './leadLinksOf';
 import { LeadHeadState } from '../LeadPage/LeadHeadState';
+import { RunHeadFacts } from '../LeadPage/RunHeadFacts';
 import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
 import type { ActionViewing } from '../../../actions/types';
@@ -198,6 +199,8 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
       actions={actions}
       place={headPlaceOf({ session, tasks, branch: isLeadPage ? null : (agent.branch ?? null) })}
       isLead={isLeadPage}
+      {...(isAgentsShown &&
+        rootView !== null && { facts: <RunHeadFacts session={session} view={rootView} /> })}
     />
   );
 
@@ -205,16 +208,14 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
     <>
       <PageHeadFill>{head}</PageHeadFill>
       <PaneShell page="agent" scroll="self" lead={lead} {...(!isInHead && { header: head })}>
-        {isLeadPage && runView.isAgents && rootView !== null && autoChat.runGraph !== null ? (
+        {isAgentsShown && rootView !== null && autoChat.runGraph !== null ? (
           <RunGraph
             session={session}
             agent={agent}
             view={rootView}
             model={autoChat.runGraph}
-            openKey={runView.openKey}
-            storyAgentId={runView.storyAgentId}
-            requestIndex={runView.requestIndex}
-            onOpenKeyChange={runView.setOpenKey}
+            runView={runView}
+            leadPhrase={autoChat.leadPhrase}
           />
         ) : (
           chat

@@ -21,6 +21,7 @@ type Params = {
 
 const EMPTY_MADE: RunGraphStory['made'] = {
   changedFileCount: 0,
+  changedPaths: [],
   changedTotals: null,
   isPushed: false,
   pullRequest: null,
