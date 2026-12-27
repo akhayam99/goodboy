@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Button, SkeletonRow } from '@goodboy/ui';
+import { Button, PRESS_AGAIN, SkeletonRow, cn } from '@goodboy/ui';
 import type { Session, SessionAttentionReason } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
@@ -97,7 +97,10 @@ export const SessionNeed = ({
   const { item, state } = need;
   const itemId = item?.id ?? null;
   const isSent = state === 'sent';
-  const guard = usePressGuard({ shownKey: itemId === null ? state : `${itemId}:${state}` });
+  const guard = usePressGuard({
+    shownKey: itemId === null ? state : `${itemId}:${state}`,
+    rootRef: frameRef,
+  });
   const leaveRef = useRef(onLeave);
   leaveRef.current = onLeave;
   useEffect(() => {
@@ -142,7 +145,7 @@ export const SessionNeed = ({
         aria-label={headline}
         tabIndex={-1}
         data-armed={guard.isArmed ? '' : undefined}
-        onPointerDownCapture={guard.noteDown}
+        onPointerDownCapture={(event) => guard.noteDown({ event })}
         onKeyDownCapture={(event) => guard.noteKey({ event })}
         onClickCapture={(event) => {
           if (guard.isEarly({ event })) {
@@ -152,7 +155,7 @@ export const SessionNeed = ({
             setActedId(itemId);
           }
         }}
-        className="flex min-w-0 flex-col gap-default outline-none"
+        className={cn('flex min-w-0 flex-col gap-default outline-none', PRESS_AGAIN)}
       >
         {item !== null ? (
           <div inert={state === 'gone'} className="min-w-0">

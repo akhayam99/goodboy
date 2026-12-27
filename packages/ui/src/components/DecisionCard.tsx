@@ -1,6 +1,7 @@
 import { useId, type KeyboardEventHandler, type ReactNode, type Ref } from 'react';
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
+import { PRESS_AGAIN } from '../pressAgain';
 import type { Tone } from '../tint';
 import { FieldError } from './FieldError';
 import { StatusDot } from './StatusDot';
@@ -47,6 +48,7 @@ export const DecisionCard = ({
         '@container/decision flex min-w-0 flex-col gap-tight',
         'rounded-frame border border-border-soft bg-subtle p-default',
         FOCUS_RING,
+        PRESS_AGAIN,
       )}
     >
       <div className="flex min-w-0 flex-col gap-1">

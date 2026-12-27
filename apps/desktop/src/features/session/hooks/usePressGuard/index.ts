@@ -1,8 +1,20 @@
-import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
+import {
+  useRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
+import { usePlaceWatch } from '../../../../shared/hooks/usePlaceWatch';
 import { useSettledKey } from '../../../../shared/hooks/useSettledKey';
 
 type Params = {
   readonly shownKey: string | null;
+  readonly rootRef: RefObject<HTMLElement | null>;
+};
+
+type DownParams = {
+  readonly event: PointerEvent<HTMLElement>;
 };
 
 type KeyParams = {
@@ -15,18 +27,19 @@ type ClickParams = {
 
 export type PressGuard = Readonly<{
   isArmed: boolean;
-  noteDown: () => void;
+  noteDown: (params: DownParams) => void;
   noteKey: (params: KeyParams) => void;
   isEarly: (params: ClickParams) => boolean;
 }>;
 
-export const usePressGuard = ({ shownKey }: Params): PressGuard => {
+export const usePressGuard = ({ shownKey, rootRef }: Params): PressGuard => {
   const isArmed = useSettledKey({ key: shownKey });
+  const watchRef = usePlaceWatch({ rootRef, rootKey: 'root' });
   const isDownEarly = useRef(false);
   return {
     isArmed,
-    noteDown: () => {
-      isDownEarly.current = !isArmed;
+    noteDown: ({ event }) => {
+      isDownEarly.current = !isArmed || watchRef.current?.isStill({ press: event }) === false;
     },
     noteKey: ({ event }) => {
       isDownEarly.current = !isArmed || event.repeat;
@@ -37,6 +50,7 @@ export const usePressGuard = ({ shownKey }: Params): PressGuard => {
       if (wasEarly) {
         event.preventDefault();
         event.stopPropagation();
+        watchRef.current?.refuse();
       }
       return wasEarly;
     },

@@ -2,6 +2,7 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { ChoiceRows, DecisionCard, type ChoiceRowOption, type Tone } from '@goodboy/ui';
 import { DecisionDeskContext } from '../../decisionDeskContext';
 import { DecisionListContext } from '../../decisionListContext';
+import { useStillPress } from '../../../../shared/hooks/useStillPress';
 import { useDeskDecision } from '../../hooks/useDeskDecision';
 import { sayDecision } from '../../sayDecision';
 import { DecisionActs, type DecisionMain, type DecisionQuiet } from '../DecisionActs';
@@ -138,6 +139,7 @@ export const DecisionAsk = ({
       answer,
     },
   });
+  useStillPress({ rootRef: cardRef, rootKey: isOpen ? id : null });
   if (!isOpen && list !== null) {
     return (
       <DecisionWaiting
