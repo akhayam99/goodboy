@@ -14,7 +14,8 @@ export type OutlinedControl = {
 };
 
 export const outlinedControl = async ({ page }: Params): Promise<OutlinedControl | null> =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
+    await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted, 0)));
     const CONTROL =
       'button, a[href], input, textarea, [role="button"], [role="option"], [role="tab"]';
     const ring = document.querySelector('[data-testid="demo-coach-mark"] > *');
