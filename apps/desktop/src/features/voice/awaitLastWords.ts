@@ -1,19 +1,23 @@
-import type { DictationTargetName } from '../../shared/dictation/dictationTargets';
 import type { DictationSettled } from '../../shared/dictation/dictationTypes';
 import { useAppStore } from '../../store';
 import { cancelDictation } from './cancelDictation';
 import { dictationHoldPort } from './dictationHoldPort';
 
 type Params = {
-  readonly name: DictationTargetName;
+  readonly fieldId: string;
   readonly onSettled: (params: DictationSettled) => void;
+};
+
+export type LastWordsWait = {
+  readonly giveUp: () => void;
+  readonly leave: () => void;
 };
 
 export const LAST_WORDS_MS = 5_000;
 
-export const awaitLastWords = ({ name, onSettled }: Params): (() => void) | null => {
+export const awaitLastWords = ({ fieldId, onSettled }: Params): LastWordsWait | null => {
   const hold = dictationHoldPort.current;
-  if (hold === null || useAppStore.getState().voiceDictation?.name !== name) {
+  if (hold === null || useAppStore.getState().voiceDictation?.fieldId !== fieldId) {
     return null;
   }
   const giveUp = (): void => {
@@ -28,11 +32,14 @@ export const awaitLastWords = ({ name, onSettled }: Params): (() => void) | null
       timer = window.setTimeout(giveUp, LAST_WORDS_MS);
     }
   });
-  hold.settle = ({ outcome }) => {
+  const leave = (): void => {
     window.clearTimeout(timer);
     unsubscribe();
     hold.settle = null;
+  };
+  hold.settle = ({ outcome }) => {
+    leave();
     onSettled({ outcome });
   };
-  return giveUp;
+  return { giveUp, leave };
 };

@@ -3,6 +3,7 @@ import { formatError } from '@goodboy/ui';
 import type { AgentId, Session, TurnProviderOverride } from '@goodboy/types';
 import { resolveStoredModelSelection } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../../store';
+import { useLastWords } from '../../../../../voice/lastWordsSurface';
 import { restoreDraftOnFailedSend } from '../../../../../../shared/utils/restoreDraftOnFailedSend';
 import {
   toStoredAttachment,
@@ -162,11 +163,20 @@ export const useComposerSend = ({
     await sendWith({ content, atts, modelOverrideId: null, force, delivery });
   };
 
-  const onSend = async () => submitDraft({ force: false });
+  const lastWords = useLastWords<'send' | 'now' | 'anyway'>({
+    text: value,
+    targetKey: `${session.id}:${selectedAgentId ?? ''}`,
+    onSend: ({ mode }) =>
+      void submitDraft({
+        force: mode === 'anyway',
+        delivery: mode === 'now' && isRunning ? 'now' : 'queue',
+      }),
+  });
 
-  const onSendNow = async () => submitDraft({ force: false, delivery: 'now' });
-
-  const onSendAnyway = async () => submitDraft({ force: true });
-
-  return { sendWith, onSend, onSendNow, onSendAnyway };
+  return {
+    sendWith,
+    lastWords,
+    onSend: () => lastWords.submit({ mode: 'send' }),
+    onSendAnyway: () => lastWords.submit({ mode: 'anyway' }),
+  };
 };

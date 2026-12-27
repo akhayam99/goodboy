@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEscapeLayer } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import type { WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
@@ -12,8 +13,7 @@ import { NO_NOTE_CHOICE } from '../../../noteChoice';
 import type { NoteDue } from '../../../noteDueOf';
 import { dayMinutesOf } from '../../../dayMinutesOf';
 import { noteReadingOf, type NoteReading } from '../../../noteReadingOf';
-import { awaitLastWords } from '../../../../voice/awaitLastWords';
-import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
+import { awaitLastWords, type LastWordsWait } from '../../../../voice/awaitLastWords';
 import type { DictationSettled } from '../../../../../shared/dictation/dictationTypes';
 
 type Params = {
@@ -22,6 +22,7 @@ type Params = {
 };
 
 export type NoteBoxModel = Readonly<{
+  fieldId: string;
   text: string;
   now: number;
   lineStart: number;
@@ -74,10 +75,11 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
   const [isCallLinked, setCallLinked] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const fieldId = useId();
   const [isWaiting, setIsWaiting] = useState(false);
   const isSavingRef = useRef(false);
   const isMountedRef = useRef(true);
-  const stopWaitingRef = useRef<(() => void) | null>(null);
+  const stopWaitingRef = useRef<LastWordsWait | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const events = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
   const projects = useAppStore(
@@ -201,7 +203,7 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
       return;
     }
     stopWaitingRef.current = awaitLastWords({
-      name: DICTATION_TARGETS.noteBox,
+      fieldId,
       onSettled: ({ outcome }) => void writeHeard({ outcome }),
     });
     if (stopWaitingRef.current !== null) {
@@ -212,17 +214,25 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
     if (words.text !== '') {
       await write({ note: reading, full: text, isCutShort: false });
     }
-  }, [reading, words.text, text, write, writeHeard]);
+  }, [reading, words.text, text, fieldId, write, writeHeard]);
+
+  const leaveWait = useCallback((): void => {
+    stopWaitingRef.current?.leave();
+    stopWaitingRef.current = null;
+    setIsWaiting(false);
+  }, []);
+  useEscapeLayer(leaveWait, isWaiting);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      stopWaitingRef.current?.();
+      stopWaitingRef.current?.giveUp();
     };
   }, []);
 
   return {
+    fieldId,
     text,
     now,
     lineStart: Math.max(0, text.indexOf(words.text)),

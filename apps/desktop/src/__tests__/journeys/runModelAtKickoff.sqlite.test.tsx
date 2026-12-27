@@ -8,6 +8,7 @@ import { brandedId } from '../../features/history/testing/brandedId';
 import { stubProviderRouting } from '../helpers/journeyHarness';
 import { ToastProvider } from '../../shared/components/Toast';
 import { SessionKickoff } from '../../features/session/components/SessionKickoff';
+import { dictateInto } from '../../features/voice/testing/dictateInto';
 import type { ProviderDisplayInfo } from '../../features/providers/providers';
 import {
   buildStoryProject,
@@ -182,5 +183,21 @@ describe('journey: pick the model of a run at the kickoff', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('provider');
+  });
+
+  it('starts with the whole goal when it was dictated and Start is pressed at once', async () => {
+    const { spawnAgent } = spies();
+    open();
+    const goal = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Goal' });
+    fireEvent.change(goal, { target: { value: '' } });
+    const said = dictateInto({ element: goal });
+    said.hear({ words: 'Credit once' });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+
+    screen.getByText('Waiting for the last words');
+    expect(spawnAgent).not.toHaveBeenCalled();
+    said.hear({ words: GOAL, isFinal: true });
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(useAppStore.getState().sessions[0]?.goal).toBe(GOAL);
   });
 });

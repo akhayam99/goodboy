@@ -204,6 +204,19 @@ describe('a note dictated and saved at once', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it('stops waiting on Esc, saves nothing and keeps the box open with the words', async () => {
+    const box = await dictate();
+    hear({ committed: 'Call Robin', isFinal: false });
+    press({ key: 'Enter' });
+    press({ key: 'Escape' });
+
+    expect(screen.queryByText(WAITING)).toBeNull();
+    expect(useAppStore.getState().notesPanel.isOpen).toBe(true);
+    hear({ committed: 'Call Robin at nine', isFinal: true });
+    expect(box.value).toBe('Call Robin at nine');
+    expect(await rows()).toHaveLength(0);
+  });
+
   it('saves nothing when I stop the dictation myself, and asks again when nothing was heard', async () => {
     const box = await dictate();
     hear({ committed: 'Call Robin', isFinal: false });

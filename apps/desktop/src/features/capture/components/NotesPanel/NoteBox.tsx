@@ -83,6 +83,7 @@ export const NoteBox = ({ box, onLeaveDown }: Props) => {
           <NoteMirror mirrorRef={mirrorRef} text={box.text} spans={spans} />
           <NoteField
             fieldRef={fieldRef}
+            fieldId={box.fieldId}
             isBox
             onScroll={(event) => syncMirror({ field: event.currentTarget })}
             label={LABEL}

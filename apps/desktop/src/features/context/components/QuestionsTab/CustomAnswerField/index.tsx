@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { Pencil } from '@goodboy/ui/icons';
+import type { LastWordsField } from '../../../../../shared/dictation/lastWords';
 import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import { AgentComposer } from '../../../../../shared/components/AgentComposer';
 import type { AgentFiles } from '../../../../../shared/hooks/useAgentFiles';
@@ -9,6 +10,7 @@ import { ICON_SIZE } from '@goodboy/ui';
 
 type Props = {
   readonly files?: AgentFiles;
+  readonly lastWords?: LastWordsField;
   readonly value: string;
   readonly open: boolean;
   readonly mode: OpenQuestionSelectMode;
@@ -24,6 +26,7 @@ type Props = {
 
 export const CustomAnswerField = ({
   files,
+  lastWords,
   value,
   open,
   mode,
@@ -58,6 +61,7 @@ export const CustomAnswerField = ({
       {open && !disabled ? (
         <AgentComposer
           dictationTarget={DICTATION_TARGETS.agentAnswer}
+          lastWords={lastWords}
           kind="message"
           isAutoFocused
           label="Your answer"

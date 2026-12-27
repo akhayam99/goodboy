@@ -13,6 +13,7 @@ type Props = Pick<
   readonly onType: (params: Typed) => void;
   readonly className?: string;
   readonly isBox?: boolean;
+  readonly fieldId?: string;
 };
 
 export type Typed = {
@@ -27,6 +28,7 @@ export const NoteField = ({
   onType,
   className,
   isBox = false,
+  fieldId,
   ...field
 }: Props) => {
   const speak = useCallback((next: string) => onType({ value: next, field: null }), [onType]);
@@ -34,6 +36,7 @@ export const NoteField = ({
     name: DICTATION_TARGETS.noteBox,
     value,
     onChange: speak,
+    ...(fieldId !== undefined && { lastWords: { fieldId } }),
   });
   return (
     <textarea

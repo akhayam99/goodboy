@@ -16,7 +16,7 @@ import {
   type PendingAttachment,
 } from '../../../features/attachments/pendingAttachment';
 import { ATTACHMENT_ACCEPT } from '../../../features/chat/attachment-kinds';
-import type { DictationTargetName } from '../../dictation/dictationTargets';
+import type { DictationProps } from '../../dictation/lastWords';
 import { useDictationField } from '../../hooks/useDictationField';
 import { ComposerSurface } from '../ComposerSurface';
 import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCount';
@@ -25,6 +25,7 @@ import { ComposerFooter } from '../ComposerSurface/ComposerFooter';
 
 import { PromptFieldFiles } from './PromptFieldFiles';
 import { PromptFieldInlineRow } from './PromptFieldInlineRow';
+import { PromptFieldNotice } from './PromptFieldNotice';
 import { PromptFieldTabBar } from './PromptFieldTabBar';
 import { PromptKeysHint } from './PromptKeysHint';
 import { keyHintsOf, type PromptKeyLabels } from './keyHintsOf';
@@ -51,7 +52,7 @@ export type PromptFieldFiles = {
   readonly noun?: string;
 };
 
-type Props = {
+type Props = DictationProps & {
   readonly kind: PromptFieldKind;
   readonly label: string;
   readonly value: string;
@@ -87,7 +88,6 @@ type Props = {
   readonly isKickoffField?: boolean;
   readonly className?: string;
   readonly textClassName?: string;
-  readonly dictationTarget?: DictationTargetName;
 };
 
 export const PromptField = ({
@@ -115,7 +115,7 @@ export const PromptField = ({
   footerSecond,
   model,
   actions,
-  onKeyDown,
+  onKeyDown: onOuterKeyDown,
   onBlur,
   onPaste,
   maxLength,
@@ -127,8 +127,11 @@ export const PromptField = ({
   className,
   textClassName,
   dictationTarget,
+  lastWords,
 }: Props) => {
-  const dictation = useDictationField({ name: dictationTarget, value, onChange });
+  const dictation = useDictationField({ name: dictationTarget, value, onChange, lastWords });
+  const isHeld = lastWords?.isHolding === true;
+  const onKeyDown = isHeld ? undefined : onOuterKeyDown;
   const hintsId = useId();
   const [isFocused, setIsFocused] = useState(false);
   const { tab, previewText, previewHeight, bodyRef, switchTab } = usePromptTabs({
@@ -201,6 +204,7 @@ export const PromptField = ({
       <div ref={fieldRef} className={cn('min-w-0', className)}>
         {tabs}
         {body}
+        <PromptFieldNotice notice={null} lastWords={lastWords} />
       </div>
     );
   }
@@ -231,11 +235,7 @@ export const PromptField = ({
       <ComposerAttachments attachments={attachments} onRemove={(id) => files?.onRemove(id)} />
       {tabs}
       {isInline ? <PromptFieldInlineRow actions={actions}>{body}</PromptFieldInlineRow> : body}
-      {notice !== null && notice !== '' ? (
-        <p role="alert" className="px-3 pb-1 text-meta text-warning">
-          {notice}
-        </p>
-      ) : null}
+      <PromptFieldNotice notice={notice} lastWords={lastWords} />
       {suggestion}
       {hasFooter && !isInline ? (
         <ComposerFooter
