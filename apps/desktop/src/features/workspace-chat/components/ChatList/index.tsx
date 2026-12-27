@@ -317,7 +317,7 @@ export const ChatList = ({
           ref={listRef}
           aria-label="Chats"
           data-selecting={selectedIds.length > 0}
-          className="group/select-list flex flex-col gap-section pb-default pr-4"
+          className="group/select-list flex flex-col gap-section pb-default"
         >
           {CHAT_GROUPS.map(({ key, title }) => (
             <ChatListGroup

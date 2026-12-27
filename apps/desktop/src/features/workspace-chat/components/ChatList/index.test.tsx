@@ -148,6 +148,15 @@ describe('ChatList', () => {
     ]);
   });
 
+  it('ends the list on the same edges as the search field', async () => {
+    await renderList();
+
+    const list = screen.getByRole('navigation', { name: 'Chats' });
+    const sideSpace = list.className.split(' ').filter((name) => /^[pm][xlr]-/.test(name));
+
+    expect(sideSpace).toEqual([]);
+  });
+
   it('marks the row of a running chat and the row of a chat with a new reply', async () => {
     await renderList();
     act(() =>
