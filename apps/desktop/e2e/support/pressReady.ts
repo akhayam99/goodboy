@@ -1,4 +1,4 @@
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 type Params = {
   readonly control: Locator;
@@ -9,6 +9,12 @@ type Place = Readonly<{
   y: number;
 }>;
 
+type WheelParams = {
+  readonly page: Page;
+  readonly place: Place;
+};
+
+const EDGE_PX = 80;
 const SAMPLE_MS = 100;
 const STILL_SAMPLES = 5;
 
@@ -25,15 +31,30 @@ const paintedPlaceOf = async ({ control }: Params): Promise<Place> =>
       }),
   );
 
+const wheelTo = async ({ page, place }: WheelParams): Promise<boolean> => {
+  const { innerHeight: height, innerWidth: width } = await page.evaluate(() => ({
+    innerHeight: window.innerHeight,
+    innerWidth: window.innerWidth,
+  }));
+  if (place.y >= 0 && place.y <= height) {
+    return true;
+  }
+  const middle = height / 2;
+  await page.mouse.move(Math.min(Math.max(place.x, EDGE_PX), width - EDGE_PX), middle);
+  await page.mouse.wheel(0, place.y - middle);
+  return false;
+};
+
 export const pressReady = async ({ control }: Params): Promise<void> => {
   let place: Place = { x: -1, y: -1 };
   let stillSamples = 0;
   await expect
     .poll(
       async () => {
-        await control.scrollIntoViewIfNeeded();
         const seen = await paintedPlaceOf({ control });
-        stillSamples = seen.x === place.x && seen.y === place.y ? stillSamples + 1 : 0;
+        const isInView = await wheelTo({ page: control.page(), place: seen });
+        const isStill = isInView && seen.x === place.x && seen.y === place.y;
+        stillSamples = isStill ? stillSamples + 1 : 0;
         place = seen;
         return stillSamples;
       },

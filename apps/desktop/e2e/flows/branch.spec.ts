@@ -160,7 +160,6 @@ test('keep the message and see why when a hook refuses the commit', async ({ pag
 test('take an applied fix back from its line', async ({ page }) => {
   await openScene({ page, scene: 'diff-comment-applied' });
   const line = page.getByRole('article', { name: /^Comment from You, applied/ });
-  await line.scrollIntoViewIfNeeded();
   await expect(line).toContainText('Applied, not committed');
   await pressReady({ control: line.getByRole('button', { name: 'Undo' }) });
 
