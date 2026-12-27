@@ -63,12 +63,12 @@ A page in a browser tab is not a Goodboy request. It talks to its own site, like
 
 Mail is off until you connect a mailbox. Goodboy reads your inbox and sent mail of the last 30 days without marking anything read, in one of two ways:
 
-- **The Mail app of your Mac.** A small app of its own, **Goodboy Mail**, reads for Goodboy. macOS asks once if Goodboy Mail can control Mail, and the yes counts for that app alone. Agents, shells and terminals count as Goodboy for macOS, and the yes belongs to another app that runs outside Goodboy, so it isn't theirs.
+- **The Mail app of your Mac.** A small app of its own, **Goodboy Mail**, reads for Goodboy. macOS asks once if Goodboy Mail can control Mail. Agents, shells and terminals count as Goodboy for macOS, so Goodboy Mail runs outside Goodboy to keep the yes apart from them. This is new, and we are still checking it by hand on macOS 27.
   - macOS has no read only form of this permission. Goodboy Mail knows six fixed scripts that read accounts and mails and save a draft, and a test in the repository fails if one of them learns to send, move, flag or delete
   - It is signed by us, and it checks the signature of the sender on every message. It obeys the signed Goodboy and nobody else, and Goodboy checks its answers the same way
   - Goodboy keeps a copy of it in `~/Library/Application Support/com.goodboy.desktop`, checks the signature of the copy before each start and replaces a copy that was touched
   - Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page or press **Retry**
-  - You can take the permission back in System Settings, Privacy & Security, Automation, under Goodboy Mail
+  - You can take the permission back in System Settings › Privacy & Security › Automation, under Goodboy Mail
 - **An app password.** Goodboy signs in over IMAP with TLS and checks the certificate
 
 For both:
