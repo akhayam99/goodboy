@@ -654,10 +654,7 @@ describe('HomePage', () => {
     mount();
 
     await waitFor(
-      () =>
-        expect(restOf()).toMatch(
-          /^One session is at work\. One was merged (today|since yesterday)\.$/,
-        ),
+      () => expect(restOf()).toBe('One session is at work. One was merged today.'),
       WAIT,
     );
     heightOf.mockRestore();
