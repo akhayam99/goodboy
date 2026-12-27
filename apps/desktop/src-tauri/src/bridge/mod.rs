@@ -47,7 +47,7 @@ use tokens::TokenStore;
 use vault::KeychainVault;
 
 const PROTOCOL_NAME: &str = "Noise_XK_25519_ChaChaPoly_SHA256";
-pub(crate) const SERVICE_NAME: &str = "_goodboy._tcp";
+pub(crate) const SERVICE_NAME: &str = "_gbprova._tcp";
 
 pub(crate) fn noise_params() -> NoiseParams {
     PROTOCOL_NAME

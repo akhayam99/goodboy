@@ -2,10 +2,10 @@ use std::process::Command;
 
 pub const CLAUDE_SETTING_SOURCES: &str = "project,local";
 
-pub const SPAWN_ID_ENV: &str = "GOODBOY_SPAWN_ID";
-pub const SPAWN_KIND_ENV: &str = "GOODBOY_SPAWN_KIND";
-pub const APP_PID_ENV: &str = "GOODBOY_APP_PID";
-pub const APP_START_ENV: &str = "GOODBOY_APP_START";
+pub const SPAWN_ID_ENV: &str = "GOODBOYPROVA_SPAWN_ID";
+pub const SPAWN_KIND_ENV: &str = "GOODBOYPROVA_SPAWN_KIND";
+pub const APP_PID_ENV: &str = "GOODBOYPROVA_APP_PID";
+pub const APP_START_ENV: &str = "GOODBOYPROVA_APP_START";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpawnKind {

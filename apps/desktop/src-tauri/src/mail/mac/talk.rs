@@ -13,7 +13,7 @@ pub(crate) enum TalkFault {
 }
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-const TRIED_ON: &[u32] = &[];
+const TRIED_ON: &[u32] = &[27];
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn major_of(version: &str) -> Option<u32> {

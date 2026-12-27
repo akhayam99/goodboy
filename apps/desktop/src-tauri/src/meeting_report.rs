@@ -13,7 +13,7 @@ use crate::providers::cli_args::{side_job_args, side_job_stdin, ArgsError, Job, 
 
 const TOOL_FREE_PROVIDER: &str = "anthropic";
 const HISTORY_OFF_FLAG: &str = "--no-session-persistence";
-const SCRATCH_FOLDER: &str = "goodboy-meeting-report";
+const SCRATCH_FOLDER: &str = "goodboyprova-meeting-report";
 
 #[derive(Debug, Error)]
 pub enum MeetingReportError {

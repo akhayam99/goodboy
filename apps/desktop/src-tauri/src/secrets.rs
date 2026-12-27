@@ -13,7 +13,7 @@ compile_error!("keyring/crypto-rust is off, so the Secret Service session negoti
 #[cfg(all(target_os = "windows", not(feature = "secret-store-windows")))]
 compile_error!("keyring/windows-native is off, so Windows falls back to keyring's in-memory mock store and every saved credential disappears when the app exits");
 
-const SERVICE: &str = "com.goodboy.desktop";
+const SERVICE: &str = "com.goodboy.desktop.prova";
 
 #[derive(Debug, Error)]
 pub enum SecretError {

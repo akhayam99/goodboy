@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Goodboy",
-  "version": "0.68.0",
-  "identifier": "com.goodboy.desktop",
+  "productName": "GoodboyProva",
+  "version": "0.69.0-rc.1",
+  "identifier": "com.goodboy.desktop.prova",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1421",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Goodboy",
+        "title": "Goodboy, versione di prova",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "trafficLightPosition": { "x": 14, "y": 22 },
@@ -81,7 +81,7 @@
   },
   "plugins": {
     "updater": {
-      "endpoints": ["https://github.com/akhayam99/goodboy/releases/latest/download/latest.json"],
+      "endpoints": ["https://getgoodboy.dev/versione-di-prova-senza-aggiornamenti.json"],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg1QkJCNTBFMjJFRTFBM0YKUldRL0d1NGlEclc3aFNOMTg4NGVHZTFWNXdzSi9aeHpQNi83aE91VGVNR0R6VEovTFMyNXdHQkUK"
     }
   }

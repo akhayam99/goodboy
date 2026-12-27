@@ -1,5 +1,5 @@
-pub const APP_ID: &str = "com.goodboy.desktop";
-pub const MAIL_ID: &str = "com.goodboy.desktop.mail";
+pub const APP_ID: &str = "com.goodboy.desktop.prova";
+pub const MAIL_ID: &str = "com.goodboy.desktop.prova.mail";
 pub const TEAM: &str = "M3R9H4QX65";
 
 const DEVELOPER_ID: &str = "anchor apple generic \
@@ -22,7 +22,7 @@ pub fn mail_rule() -> String {
     signed_by_us(MAIL_ID)
 }
 
-const NAME_START: &str = "com.goodboy.desktop.mail.line.";
+const NAME_START: &str = "com.goodboy.desktop.prova.mail.line.";
 const NAME_HEX: usize = 32;
 
 pub fn line_name(secret: u128) -> String {
@@ -44,8 +44,8 @@ mod tests {
 
     #[test]
     fn each_side_asks_for_its_own_identifier_and_our_team() {
-        assert!(app_rule().starts_with("identifier \"com.goodboy.desktop\" and "));
-        assert!(mail_rule().starts_with("identifier \"com.goodboy.desktop.mail\" and "));
+        assert!(app_rule().starts_with("identifier \"com.goodboy.desktop.prova\" and "));
+        assert!(mail_rule().starts_with("identifier \"com.goodboy.desktop.prova.mail\" and "));
         for rule in [app_rule(), mail_rule()] {
             assert!(rule.ends_with("certificate leaf[subject.OU] = \"M3R9H4QX65\""));
             assert!(rule.contains("anchor apple generic"));
@@ -58,10 +58,10 @@ mod tests {
         for name in [
             "",
             "com.apple.mail",
-            "com.goodboy.desktop.mail.line.",
-            "com.goodboy.desktop.mail.line.0123",
-            "com.goodboy.desktop.mail.line.0123456789ABCDEF0123456789ABCDEF",
-            "com.goodboy.desktop.mail.line.0123456789abcdef0123456789abcdef0",
+            "com.goodboy.desktop.prova.mail.line.",
+            "com.goodboy.desktop.prova.mail.line.0123",
+            "com.goodboy.desktop.prova.mail.line.0123456789ABCDEF0123456789ABCDEF",
+            "com.goodboy.desktop.prova.mail.line.0123456789abcdef0123456789abcdef0",
         ] {
             assert!(!is_line_name(name), "{name}");
         }

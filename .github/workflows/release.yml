@@ -125,7 +125,7 @@ jobs:
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/goodboy-unsigned.tar.gz"
-          COPYFILE_DISABLE=1 tar -czf "$archive" -C apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos Goodboy.app
+          COPYFILE_DISABLE=1 tar -czf "$archive" -C apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos GoodboyProva.app
           digest="$(shasum -a 256 "$archive" | cut -d' ' -f1)"
           echo "$digest"
           echo "sha256=$digest" >> "$GITHUB_OUTPUT"
@@ -187,7 +187,7 @@ jobs:
         run: |
           set -euo pipefail
           tar -xzf "$RUNNER_TEMP/unsigned/goodboy-unsigned.tar.gz" -C "$RUNNER_TEMP/unsigned"
-          binaries="$RUNNER_TEMP/unsigned/Goodboy.app/Contents/MacOS"
+          binaries="$RUNNER_TEMP/unsigned/GoodboyProva.app/Contents/MacOS"
           place() {
             if [ -L "$1" ] || [ ! -f "$1" ]; then
               echo "$1 is not a file" >&2
@@ -201,7 +201,7 @@ jobs:
           place "$binaries/goodboy-desktop" target/universal-apple-darwin/release/goodboy-desktop
           place "$binaries/goodboy-transcribe" helpers/transcribe/dist/goodboy-transcribe
           place "$binaries/goodboy-speak" helpers/speak/dist/goodboy-speak
-          mail="$RUNNER_TEMP/unsigned/Goodboy.app/Contents/Helpers/Goodboy Mail.app"
+          mail="$RUNNER_TEMP/unsigned/GoodboyProva.app/Contents/Helpers/Goodboy Mail.app"
           place "$mail/Contents/MacOS/goodboy-mail" "$RUNNER_TEMP/goodboy-mail"
           helpers/mail/bundle/assemble.sh "$RUNNER_TEMP/goodboy-mail"
 
@@ -283,16 +283,16 @@ jobs:
         run: |
           set -euo pipefail
           bundle=apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle
-          codesign --verify --deep --strict --verbose=2 -R"$SIGNED_BY_US" "$bundle/macos/Goodboy.app"
-          xcrun stapler validate "$bundle/macos/Goodboy.app"
+          codesign --verify --deep --strict --verbose=2 -R"$SIGNED_BY_US" "$bundle/macos/GoodboyProva.app"
+          xcrun stapler validate "$bundle/macos/GoodboyProva.app"
           codesign --verify --strict --verbose=2 -R"$SIGNED_BY_US" "$bundle"/dmg/*.dmg
 
       - name: check that only goodboy mail may talk to mail
         env:
-          MAIL_IS_OURS: '=identifier "com.goodboy.desktop.mail" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "M3R9H4QX65"'
+          MAIL_IS_OURS: '=identifier "com.goodboy.desktop.prova.mail" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "M3R9H4QX65"'
         run: |
           set -euo pipefail
-          app=apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Goodboy.app
+          app=apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/GoodboyProva.app
           mail="$app/Contents/Helpers/Goodboy Mail.app"
           rights=com.apple.security.automation.apple-events
           codesign --verify --strict --verbose=2 -R"$MAIL_IS_OURS" "$mail"

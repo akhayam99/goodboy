@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use thiserror::Error;
 
-pub(crate) const APP_DIR: &str = ".goodboy";
+pub(crate) const APP_DIR: &str = ".goodboy-prova";
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub(crate) enum AppPathsError {
@@ -33,7 +33,7 @@ mod tests {
 
         assert_eq!(
             data_dir_under(DataDirUnderParams { home }),
-            PathBuf::from("/home/rowan/.goodboy")
+            PathBuf::from("/home/rowan/.goodboy-prova")
         );
     }
 

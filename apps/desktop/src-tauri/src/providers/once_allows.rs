@@ -8,7 +8,7 @@ use super::role_tools::shell_quoted;
 
 const EXACT_PREFIX: &str = "exact:";
 const HOOK_SUBCOMMAND: &str = "allow-once-hook";
-pub(crate) const USED_DIR: &str = "goodboy-once";
+pub(crate) const USED_DIR: &str = "goodboyprova-once";
 const HOOK_TIMEOUT_SECS: u32 = 10;
 const HOOK_INPUT_LIMIT: u64 = 32 * 1024 * 1024;
 const ALLOW_REASON: &str = "You allowed this exact call in Goodboy.";

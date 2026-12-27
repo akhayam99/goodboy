@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key>
-  <string>com.goodboy.desktop.mail</string>
+  <string>com.goodboy.desktop.prova.mail</string>
   <key>CFBundleName</key>
   <string>Goodboy Mail</string>
   <key>CFBundleDisplayName</key>

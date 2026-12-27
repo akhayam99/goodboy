@@ -258,7 +258,7 @@ mod tests {
 
     #[test]
     fn the_service_type_is_the_one_the_phone_browses() {
-        assert_eq!(crate::bridge::SERVICE_NAME, "_goodboy._tcp");
+        assert_eq!(crate::bridge::SERVICE_NAME, "_gbprova._tcp");
     }
 
     #[test]

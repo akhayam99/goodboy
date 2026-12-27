@@ -967,12 +967,12 @@ mod tests {
     #[test]
     fn a_tag_key_must_match_exactly() {
         let lookalikes = [
-            "--env=GOODBOY_SPAWN_ID=abc",
-            "XGOODBOY_SPAWN_ID=abc",
-            "GOODBOY_SPAWN_ID_EXTRA=abc",
-            "GOODBOY_SPAWN_KIND =turn",
-            "GOODBOY_APP_PID",
-            "GOODBOY_APP_START=1",
+            "--env=GOODBOYPROVA_SPAWN_ID=abc",
+            "XGOODBOYPROVA_SPAWN_ID=abc",
+            "GOODBOYPROVA_SPAWN_ID_EXTRA=abc",
+            "GOODBOYPROVA_SPAWN_KIND =turn",
+            "GOODBOYPROVA_APP_PID",
+            "GOODBOYPROVA_APP_START=1",
         ];
 
         assert_eq!(tag_from_env(lookalikes.into_iter()), None);
@@ -981,11 +981,11 @@ mod tests {
     #[test]
     fn the_first_value_of_a_repeated_key_wins() {
         let entries = [
-            "GOODBOY_SPAWN_ID=first",
-            "GOODBOY_SPAWN_ID=second",
-            "GOODBOY_SPAWN_KIND=turn",
-            "GOODBOY_APP_PID=5",
-            "GOODBOY_APP_START=9",
+            "GOODBOYPROVA_SPAWN_ID=first",
+            "GOODBOYPROVA_SPAWN_ID=second",
+            "GOODBOYPROVA_SPAWN_KIND=turn",
+            "GOODBOYPROVA_APP_PID=5",
+            "GOODBOYPROVA_APP_START=9",
         ];
 
         let found = tag_from_env(entries.into_iter()).expect("a tag");

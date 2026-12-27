@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.0
+
+This release is a test of the mail of the Mac, and it is never published.
+
+### New
+
+#### Test version
+<!-- gb area=app pr=2960 -->
+
+You can now try the mail of this Mac in an app of its own, apart from the Goodboy you use.
+
 ## Goodboy v0.68.0
 
 This release opens your workspace on a Home that says what waits for you, and keeps every note and reminder under the pen.

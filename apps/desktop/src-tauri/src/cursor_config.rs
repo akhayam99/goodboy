@@ -243,12 +243,13 @@ fn remove_if_present(path: &Path) -> io::Result<()> {
 pub const CHAT_DENIED_TOOLS: [&str; 4] =
     ["Shell(*)", "Write(**)", "WebFetch(*)", DENY_EVERY_MCP_TOOL];
 
-const CHAT_DENIED_HOME_FOLDERS: [&str; 11] = [
+const CHAT_DENIED_HOME_FOLDERS: [&str; 12] = [
     ".ssh",
     ".aws",
     ".gnupg",
     ".config",
     ".goodboy",
+    ".goodboy-prova",
     ".claude",
     ".codex",
     ".cursor",
@@ -336,7 +337,7 @@ fn no_tools_config(source: Option<&Value>) -> Value {
 pub fn no_tools_config_dir() -> io::Result<PathBuf> {
     let target = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("goodboy")
+        .join("goodboy-prova")
         .join(NO_TOOLS_CONFIG_FOLDER);
     let source = source_config_dir()
         .and_then(|dir| fs::read(dir.join("cli-config.json")).ok())
@@ -358,7 +359,7 @@ pub fn chat_config_dir(is_max_mode: bool) -> io::Result<PathBuf> {
     };
     let target = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("goodboy")
+        .join("goodboy-prova")
         .join(folder);
     write_chat_config(&target, dirs::home_dir().as_deref(), is_max_mode)?;
     Ok(target)
@@ -388,7 +389,7 @@ pub fn run_config_dir(
     };
     let target = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("goodboy")
+        .join("goodboy-prova")
         .join(name);
     write_run_config(RunConfigParams {
         source: &source,

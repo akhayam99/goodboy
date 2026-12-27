@@ -221,13 +221,16 @@ mod tests {
     fn procargs_keeps_arguments_out_of_the_environment() {
         let buf = procargs(
             "/bin/node",
-            &["node", "GOODBOY_SPAWN_ID=from-an-argument", "--flag"],
-            &["PATH=/bin", "GOODBOY_SPAWN_ID=from-the-env"],
+            &["node", "GOODBOYPROVA_SPAWN_ID=from-an-argument", "--flag"],
+            &["PATH=/bin", "GOODBOYPROVA_SPAWN_ID=from-the-env"],
         );
 
         let entries = parse_procargs2(&buf).expect("a parsed buffer");
 
-        assert_eq!(entries, vec!["PATH=/bin", "GOODBOY_SPAWN_ID=from-the-env"]);
+        assert_eq!(
+            entries,
+            vec!["PATH=/bin", "GOODBOYPROVA_SPAWN_ID=from-the-env"]
+        );
     }
 
     #[test]
@@ -333,7 +336,7 @@ mod tests {
     fn environ_holds_the_environment_and_never_the_arguments() {
         let mut command = crate::proc::reap::unix::test_support::helper_command();
         command
-            .arg("GOODBOY_SPAWN_ID=from-an-argument")
+            .arg("GOODBOYPROVA_SPAWN_ID=from-an-argument")
             .env("GOODBOY_KERNEL_PROBE", "from-the-env");
         let mut child = command.spawn().expect("spawn");
         let pid = child.id();
@@ -356,6 +359,6 @@ mod tests {
         assert!(entries.contains(&"GOODBOY_KERNEL_PROBE=from-the-env".to_string()));
         assert!(!entries
             .iter()
-            .any(|entry| entry == "GOODBOY_SPAWN_ID=from-an-argument"));
+            .any(|entry| entry == "GOODBOYPROVA_SPAWN_ID=from-an-argument"));
     }
 }

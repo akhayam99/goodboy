@@ -258,7 +258,7 @@ fn prepare(args: &VoiceWarmStartArgs) -> Result<Prepared, VoiceWarmError> {
 }
 
 fn scratch_dir() -> Result<String, VoiceWarmError> {
-    let dir = std::env::temp_dir().join("goodboy-voice-warm");
+    let dir = std::env::temp_dir().join("goodboyprova-voice-warm");
     std::fs::create_dir_all(&dir)?;
     Ok(dir.to_string_lossy().into_owned())
 }

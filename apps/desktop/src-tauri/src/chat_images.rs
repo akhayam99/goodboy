@@ -11,7 +11,7 @@ use crate::attachment::sanitize_segment;
 use crate::db::Db;
 
 const STORE_DIR: &str = "chat-attachments";
-pub(crate) const TURN_DIR: &str = "goodboy-chat";
+pub(crate) const TURN_DIR: &str = "goodboyprova-chat";
 
 use crate::util::limits::MAX_IMAGE_BYTES;
 

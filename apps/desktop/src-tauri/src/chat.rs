@@ -24,7 +24,7 @@ const READ_ONLY_MODE: &str = "plan";
 
 const CLAUDE_READ_TOOLS: [&str; 3] = ["Read", "Grep", "Glob"];
 
-const CLAUDE_DENIED: [&str; 26] = [
+const CLAUDE_DENIED: [&str; 27] = [
     "Bash",
     "Edit",
     "Write",
@@ -40,6 +40,7 @@ const CLAUDE_DENIED: [&str; 26] = [
     "Read(~/.gnupg/**)",
     "Read(~/.config/**)",
     "Read(~/.goodboy/**)",
+    "Read(~/.goodboy-prova/**)",
     "Read(~/.claude/**)",
     "Read(~/.codex/**)",
     "Read(~/.kube/**)",
@@ -1086,7 +1087,7 @@ pub async fn chat_cancel(state: State<'_, ChatRegistry>, run_id: String) -> Resu
     Err(ChatError::NotFound(run_id))
 }
 
-pub(crate) const ASK_DIR: &str = "goodboy-ask";
+pub(crate) const ASK_DIR: &str = "goodboyprova-ask";
 const ASK_MAX_FILES: usize = 40;
 const ASK_MAX_BYTES: usize = 512 * 1024;
 const ASK_FILES_HEADER: &str =
