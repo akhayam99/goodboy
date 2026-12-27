@@ -288,34 +288,55 @@ describe('requestEntriesOf', () => {
 
   const REVIEW = 'Check every credit of November';
 
-  type AgainCase = Readonly<{ name: string; later: AutoDelegation; isPutRight: boolean }>;
+  type AgainCase = Readonly<{
+    name: string;
+    later: AutoDelegation;
+    isPutRight: boolean;
+    isToldOnTop: boolean;
+  }>;
 
   const CASES: ReadonlyArray<AgainCase> = [
     {
       name: 'the same task, done again and ok',
       later: withTaskOf(laterOf({}), REVIEW),
       isPutRight: true,
+      isToldOnTop: false,
     },
     {
       name: 'its declared retry, done and ok',
       later: laterOf({ replaces: 'delegation-a' }),
       isPutRight: true,
+      isToldOnTop: false,
     },
     {
       name: 'its declared retry, still at work',
       later: laterOf({ replaces: 'delegation-a', state: 'running' }),
       isPutRight: false,
+      isToldOnTop: false,
+    },
+    {
+      name: 'its declared retry, not ok either',
+      later: laterOf({ replaces: 'delegation-a', result: NOT_OK }),
+      isPutRight: false,
+      isToldOnTop: true,
     },
     {
       name: 'the same task, not ok again',
       later: withTaskOf(laterOf({ result: NOT_OK }), REVIEW),
       isPutRight: false,
+      isToldOnTop: true,
     },
-    { name: 'the same role on another task', later: laterOf({}), isPutRight: false },
+    {
+      name: 'the same role on another task',
+      later: laterOf({}),
+      isPutRight: false,
+      isToldOnTop: true,
+    },
     {
       name: 'an agent that changed files',
       later: laterOf({ role: 'implementer', result: CHANGED }),
       isPutRight: false,
+      isToldOnTop: true,
     },
   ];
 
@@ -334,12 +355,8 @@ describe('requestEntriesOf', () => {
       isRepaired: one.isPutRight,
       repairedByKey: one.isPutRight ? 'delegation:delegation-b' : null,
     });
-    if (one.isPutRight) {
-      expect(entries[0]?.state).toBe('done');
-      expect(sentenceOf({ entries })).not.toContain('not ok');
-      return;
-    }
-    expect(sentenceOf({ entries })).toContain('not ok');
+    expect(entries[0]?.state === 'done').toBe(one.isPutRight);
+    expect(sentenceOf({ entries }).includes('not ok')).toBe(one.isToldOnTop);
   });
 
   it('stays red while the Lead has not closed the request', () => {

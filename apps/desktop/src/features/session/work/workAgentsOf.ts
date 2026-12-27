@@ -1,9 +1,11 @@
 import type { RunGraphRow } from '../../auto/graph/runGraphTypes';
+import { isMovingRow } from './isMovingRow';
+import { rowConditionOf } from './rowConditionOf';
 import type { WorkAgent } from './workTypes';
 
 type Params = {
   readonly rows: ReadonlyArray<RunGraphRow>;
-  readonly repairedByKey: ReadonlyMap<string, string>;
+  readonly attemptsByKey: ReadonlyMap<string, ReadonlyArray<RunGraphRow>>;
 };
 
 type RowParams = {
@@ -16,14 +18,19 @@ type AgentParams = RowParams & {
 
 const MAX_DEPTH = 32;
 
-export const workAgentsOf = ({ rows, repairedByKey }: Params): ReadonlyArray<WorkAgent> => {
+export const workAgentsOf = ({ rows, attemptsByKey }: Params): ReadonlyArray<WorkAgent> => {
   const byKey = new Map(rows.map((row) => [row.key, row]));
-  const agentOf = ({ row, helpers }: AgentParams): WorkAgent => ({
-    row,
-    isRepaired: repairedByKey.has(row.key),
-    repairedByKey: repairedByKey.get(row.key) ?? null,
-    helpers,
-  });
+  const agentOf = ({ row, helpers }: AgentParams): WorkAgent => {
+    const attempts = attemptsByKey.get(row.key) ?? [];
+    const done = attempts.find((later) => rowConditionOf({ row: later }) === 'done');
+    return {
+      row,
+      isRepaired: done !== undefined,
+      repairedByKey: done?.key ?? null,
+      isBeingRedone: attempts.some((later) => isMovingRow({ row: later })),
+      helpers,
+    };
+  };
   const topKeyOf = ({ row }: RowParams): string => {
     let top = row;
     for (let hop = 0; hop < MAX_DEPTH; hop += 1) {

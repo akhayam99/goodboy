@@ -5,8 +5,9 @@ import { requestBoundariesOf } from '../../auto/graph/requestBoundariesOf';
 import type { RunGraph, RunGraphRow } from '../../auto/graph/runGraphTypes';
 import { groupedBy } from './groupedBy';
 import { leadAnswersOf, type LeadAnswer } from './leadAnswersOf';
-import { repairerOf } from './repairerOf';
-import { rowConditionOf, type RowCondition } from './rowConditionOf';
+import { laterAttemptsOf } from './laterAttemptsOf';
+import { isMovingRow } from './isMovingRow';
+import { rowConditionOf } from './rowConditionOf';
 import { workAgentsOf } from './workAgentsOf';
 import { workResultsOf, type KnownRequest } from './workResultsOf';
 import { workPlanOf, workStepsOf, type WorkPlan } from './workStepsOf';
@@ -36,14 +37,11 @@ type LastMoodParams = {
   readonly mood: RunMood;
 };
 
-const MOVING: ReadonlySet<RowCondition> = new Set(['needsYou', 'running', 'waiting']);
-
 const lastMoodOf = ({ rows, lastIndex, hasAnswer, mood }: LastMoodParams): RunMood => {
   const conditions = rows.map((row) => rowConditionOf({ row }));
   const isAgentAsking = mood === 'asking' && conditions.includes('needsYou');
   const isWorkElsewhere =
-    mood === 'live' &&
-    rows.some((row) => row.requestIndex !== lastIndex && MOVING.has(rowConditionOf({ row })));
+    mood === 'live' && rows.some((row) => row.requestIndex !== lastIndex && isMovingRow({ row }));
   if (isAgentAsking || isWorkElsewhere) {
     return hasAnswer ? 'over' : 'live';
   }
@@ -112,12 +110,10 @@ export const requestEntriesOf = ({
   const rowsByIndex = groupedBy({ items: graph.rows, keyOf: ({ item }) => item.requestIndex });
   const ownedUrls = new Set(graph.rows.flatMap((row) => row.story.made.pullRequest?.url ?? []));
   const takenUrls = new Set<string>();
-  const repairedByKey = new Map(
-    graph.rows.flatMap((row): ReadonlyArray<readonly [string, string]> => {
-      const repairer =
-        rowConditionOf({ row }) === 'notOk' ? repairerOf({ row, rows: graph.rows }) : null;
-      return repairer === null ? [] : [[row.key, repairer.key]];
-    }),
+  const attemptsByKey = new Map(
+    graph.rows
+      .filter((row) => rowConditionOf({ row }) === 'notOk')
+      .map((row) => [row.key, laterAttemptsOf({ row, rows: graph.rows })] as const),
   );
   const lastIndex = answers.length - 1;
   const planIndex = planIndexOf({ rows: graph.rows, plan, lastIndex });
@@ -133,8 +129,8 @@ export const requestEntriesOf = ({
     const text = message === null ? view.rootAsk : message.text;
     const author = text === null || text === undefined ? null : messageAuthorOf({ text });
     const rows: ReadonlyArray<RunGraphRow> = rowsByIndex.get(index) ?? [];
-    const isMoving = rows.some((row) => MOVING.has(rowConditionOf({ row })));
-    const agents = workAgentsOf({ rows, repairedByKey });
+    const isMoving = rows.some((row) => isMovingRow({ row }));
+    const agents = workAgentsOf({ rows, attemptsByKey });
     const flat = flatOf({ agents });
     const isLive = isMoving || (isLast && (lastMood === 'live' || lastMood === 'asking'));
     const { steps, rest } = workStepsOf({
