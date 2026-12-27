@@ -5,14 +5,16 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import type { NoteDraft } from '../../../../../store/slices/notes/state';
 import { dayStartOf } from '../../../../calendar/dayStartOf';
 import { useCallQuietStore } from '../../../../notifications/away/callQuietStore';
-import { captureDraftOf, type CaptureDraft } from '../../../captureDraftOf';
-import { captureLinksOf, type ResolvedLinks } from '../../../captureLinksOf';
+import type { CaptureDraft } from '../../../captureDraftOf';
+import type { ResolvedLinks } from '../../../captureLinksOf';
 import { captureSaveOf } from '../../../captureSaveOf';
 import { NO_NOTE_CHOICE } from '../../../noteChoice';
-import { noteDueOf, type NoteDue } from '../../../noteDueOf';
+import type { NoteDue } from '../../../noteDueOf';
 import { dayMinutesOf } from '../../../dayMinutesOf';
-import { noteWordsOf } from '../../../noteWordsOf';
-import { parseCapture } from '../../../parse/parseCapture';
+import { noteReadingOf, type NoteReading } from '../../../noteReadingOf';
+import { awaitLastWords } from '../../../../voice/awaitLastWords';
+import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
+import type { DictationSettled } from '../../../../../shared/dictation/dictationTypes';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -28,6 +30,7 @@ export type NoteBoxModel = Readonly<{
   links: ResolvedLinks;
   error: string | null;
   isSaving: boolean;
+  isWaiting: boolean;
   setText: (next: string) => void;
   chooseDay: (params: DayParams) => void;
   chooseMinutes: (params: MinutesParams) => void;
@@ -45,11 +48,19 @@ type MinutesParams = {
   readonly minutes: number;
 };
 
+type WriteParams = {
+  readonly note: NoteReading;
+  readonly full: string;
+  readonly isCutShort: boolean;
+};
+
 type ErrorParams = {
   readonly error: unknown;
 };
 
 const FAILED = "Couldn't save the note. Your text is still here.";
+
+const NOTHING_HEARD = 'No words arrived. Say it again, or type it.';
 
 const HOUR_MINUTES = 60;
 
@@ -63,7 +74,10 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
   const [isCallLinked, setCallLinked] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isWaiting, setIsWaiting] = useState(false);
   const isSavingRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const stopWaitingRef = useRef<(() => void) | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const events = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
   const projects = useAppStore(
@@ -74,22 +88,11 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
     () => (quiet === null ? null : (events.find((event) => event.id === quiet.eventId) ?? null)),
     [quiet, events],
   );
-  const words = useMemo(() => noteWordsOf({ full: text }), [text]);
-  const parsed = useMemo(() => parseCapture({ text: words.text, now }), [words.text, now]);
-  const due = useMemo(() => noteDueOf({ parsed, choice, now }), [parsed, choice, now]);
-  const draft = useMemo(() => captureDraftOf({ parsed, due }), [parsed, due]);
-  const links = useMemo(
-    () =>
-      captureLinksOf({
-        meetingWord: draft.meetingWord,
-        repoWord: draft.repoWord,
-        events,
-        projects,
-        call,
-        isCallLinked,
-      }),
-    [draft.meetingWord, draft.repoWord, events, projects, call, isCallLinked],
+  const reading = useMemo(
+    () => noteReadingOf({ full: text, choice, now, events, projects, call, isCallLinked }),
+    [text, choice, now, events, projects, call, isCallLinked],
   );
+  const { words, due, draft, links } = reading;
 
   useEffect(() => {
     void useAppStore.getState().loadNoteDraft({ workspaceId });
@@ -139,28 +142,85 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
     [keep, text],
   );
 
+  const write = useCallback(
+    async ({ note, full, isCutShort }: WriteParams): Promise<void> => {
+      isSavingRef.current = true;
+      setIsSaving(true);
+      const result = await useAppStore.getState().addCaptureEntry({
+        ...captureSaveOf({ workspaceId, draft: note.draft, links: note.links }),
+        body: note.words.body,
+        isCutShort,
+      });
+      isSavingRef.current = false;
+      setIsSaving(false);
+      if (!result.isOk) {
+        setError(failureTextOf({ error: result.error }));
+        return;
+      }
+      setError(null);
+      if (useAppStore.getState().noteDrafts[workspaceId]?.text !== full) {
+        return;
+      }
+      useAppStore.getState().setNoteDraft({ workspaceId, draft: null });
+      if (isMountedRef.current) {
+        onSaved();
+      }
+    },
+    [workspaceId, onSaved],
+  );
+
+  const writeHeard = useCallback(
+    async ({ outcome }: DictationSettled): Promise<void> => {
+      stopWaitingRef.current = null;
+      setIsWaiting(false);
+      if (outcome === 'dropped') {
+        return;
+      }
+      const heard = useAppStore.getState().noteDrafts[workspaceId];
+      const full = heard?.text ?? '';
+      const note = noteReadingOf({
+        full,
+        choice: heard?.choice ?? NO_NOTE_CHOICE,
+        now: Date.now(),
+        events,
+        projects,
+        call,
+        isCallLinked,
+      });
+      if (note.words.text === '') {
+        setError(NOTHING_HEARD);
+        return;
+      }
+      await write({ note, full, isCutShort: outcome === 'cut' });
+    },
+    [workspaceId, events, projects, call, isCallLinked, write],
+  );
+
   const save = useCallback(async (): Promise<void> => {
-    if (isSavingRef.current || words.text === '') {
+    if (isSavingRef.current || stopWaitingRef.current !== null) {
       return;
     }
-    isSavingRef.current = true;
-    setIsSaving(true);
-    const result = await useAppStore
-      .getState()
-      .addCaptureEntry({ ...captureSaveOf({ workspaceId, draft, links }), body: words.body });
-    isSavingRef.current = false;
-    setIsSaving(false);
-    if (!result.isOk) {
-      setError(failureTextOf({ error: result.error }));
+    stopWaitingRef.current = awaitLastWords({
+      name: DICTATION_TARGETS.noteBox,
+      onSettled: ({ outcome }) => void writeHeard({ outcome }),
+    });
+    if (stopWaitingRef.current !== null) {
+      setError(null);
+      setIsWaiting(true);
       return;
     }
-    setError(null);
-    if (useAppStore.getState().noteDrafts[workspaceId]?.text !== text) {
-      return;
+    if (words.text !== '') {
+      await write({ note: reading, full: text, isCutShort: false });
     }
-    useAppStore.getState().setNoteDraft({ workspaceId, draft: null });
-    onSaved();
-  }, [draft, links, words, text, workspaceId, onSaved]);
+  }, [reading, words.text, text, write, writeHeard]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      stopWaitingRef.current?.();
+    };
+  }, []);
 
   return {
     text,
@@ -171,6 +231,7 @@ export const useNoteBox = ({ workspaceId, onSaved }: Params): NoteBoxModel => {
     links,
     error,
     isSaving,
+    isWaiting,
     setText,
     chooseDay,
     chooseMinutes,

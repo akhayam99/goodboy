@@ -27,6 +27,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
     meeting,
     repoPath,
     isUndoable,
+    isCutShort = false,
   }: AddCaptureEntryParams): Promise<CommitResult<ReminderEntry>> => {
     const trimmed = text.trim();
     if (trimmed === '') {
@@ -86,7 +87,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
     const entry = result.value;
     putCaptureEntry({ set, entry });
     if (isUndoable) {
-      const saved = captureSavedMessageOf({ entry, now: createdAt });
+      const saved = captureSavedMessageOf({ entry, now: createdAt, isCutShort });
       get().undoable({
         title: saved.title,
         message: saved.message,

@@ -15,6 +15,7 @@ Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS). Type and press **En
 - A date makes it a reminder. English and Italian both work: "tomorrow at 9", "in 2 hours", "domani alle 9", "il 4 febbraio". See [what it understood](#what-it-understood).
 - **@** links an event of today and **#** links a repo. During a call you joined from Goodboy, a new note links to that meeting, and the **×** on its chip turns the link off.
 - If the save fails, the box keeps your text and says why.
+- You can dictate it too. **Enter** while words still arrive waits for the last ones, and the box says so. If they never come, what is there is saved and the toast says it.
 
 ### What it understood
 

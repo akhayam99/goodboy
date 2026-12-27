@@ -129,7 +129,8 @@ plan, a heard phrase or a history row. `hearTranscript` routes each transcript
 to `hearDictation`, which keeps the capture of its own hold (a late answer from
 another capture is dropped), writes the text through the field's setter only
 and ends the hold on a final, an Esc or a fault. A failed final puts the old
-text back and shows the error as a failed line. A final that arrives after the field left the page (a session change unmounts its box) writes nothing anywhere and shows the same line. The field carries `data-dictating` while its hold runs, and `PromptField` reads Listening in place of its placeholder.
+text back and shows the error as a failed line. A field that waits to
+save (`awaitLastWords`) keeps the text it has, and no line shows. A final that arrives after the field left the page (a session change unmounts its box) writes nothing anywhere and shows the same line. The field carries `data-dictating` while its hold runs, and `PromptField` reads Listening in place of its placeholder.
 
 The history is one `voice_turns` row per phrase, written at the start of the
 tool loop, after each round and after each outcome through `writeTurn`, the one

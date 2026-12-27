@@ -16,6 +16,10 @@ export type DictationTarget = {
   readonly element: DictationElement;
 };
 
+export type DictationSettled = {
+  readonly outcome: 'whole' | 'cut' | 'dropped';
+};
+
 export type DictationHold = {
   readonly fieldId: string;
   readonly element: DictationElement;
@@ -23,4 +27,5 @@ export type DictationHold = {
   readonly selected: string;
   readonly after: string;
   applied: string | null;
+  settle: ((params: DictationSettled) => void) | null;
 };

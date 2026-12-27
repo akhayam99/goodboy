@@ -96,13 +96,18 @@ export const NoteBox = ({ box, onLeaveDown }: Props) => {
             className="native-scroll relative block w-full placeholder:text-faint-foreground"
           />
         </div>
-        {box.text.trim() === '' ? null : (
-          <Button size="sm" isBusy={box.isSaving} onClick={() => void box.save()}>
+        {box.text.trim() === '' && !box.isWaiting ? null : (
+          <Button size="sm" isBusy={box.isSaving || box.isWaiting} onClick={() => void box.save()}>
             Save
             <Kbd isOnTone>↵</Kbd>
           </Button>
         )}
       </div>
+      {box.isWaiting ? (
+        <p role="status" className="pl-section text-meta text-muted-foreground">
+          Waiting for the last words
+        </p>
+      ) : null}
       <FieldError id="note-error" error={box.error} className="pl-section" />
     </div>
   );
