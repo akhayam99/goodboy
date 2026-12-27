@@ -13,7 +13,7 @@ type Block = {
   readonly parts: Array<string>;
 };
 
-const QUIET_KINDS: ReadonlySet<TurnEvent['kind']> = new Set([
+const QUIET_KINDS: ReadonlySet<string> = new Set([
   'usage',
   'tool_call_end',
   'provider_session_init',

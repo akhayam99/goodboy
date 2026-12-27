@@ -1,5 +1,5 @@
-import type { SpineState } from '@goodboy/ui/run-spine';
 import { NAMES } from '../../../../shared/utils/names';
+import type { SpineState } from '../sessionSpineTypes';
 import type { RowPhase, RowState } from '../../../workTreeModel/rowState';
 import { statePresentationOf } from '../../../workTreeModel/statePresentation';
 

@@ -14,9 +14,10 @@ const FEED = join(
   'parts',
   'TimelinePane',
 );
-const SPINE_DIRS: ReadonlyArray<string> = [
+const ENTRY_DIRS: ReadonlyArray<string> = [
   join(__dirname, '..', '..', 'features', 'session', 'central', 'activity'),
-  join(__dirname, '..', '..', '..', '..', '..', 'packages', 'ui', 'src', 'components', 'RunSpine'),
+  join(__dirname, '..', '..', 'features', 'session', 'components', 'WorkEntryRow'),
+  join(__dirname, '..', '..', 'features', 'session', 'components', 'LeadPage', 'RunGraph'),
 ];
 const NODE_CENTER = join(
   __dirname,
@@ -96,11 +97,11 @@ describe('activity feed motion', () => {
     expect(pulses.every((line) => line.includes('motion-safe:animate-soft-pulse'))).toBe(true);
   });
 
-  it('leaves every animation on the activity spine to the running ring', () => {
+  it('leaves every animation of the requests to the running ring', () => {
     const offenders: string[] = [];
-    for (const dir of SPINE_DIRS) {
+    for (const dir of ENTRY_DIRS) {
       for (const file of listSourceFiles(dir)) {
-        if (/\.test\.tsx?$/.test(file) || file.endsWith('SpineRing.tsx')) {
+        if (/\.test\.tsx?$/.test(file)) {
           continue;
         }
         readFileSync(file, 'utf8')

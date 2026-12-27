@@ -4,12 +4,13 @@ import { actionIntentOf } from '../../../actions/actionIntentOf';
 type Props = {
   readonly label: string;
   readonly onClick: () => void;
-  readonly isAnswer?: boolean;
+  readonly isFlush?: boolean;
 };
 
-export const ActivityVerb = ({ label, onClick, isAnswer = false }: Props) => (
+export const ActivityVerb = ({ label, onClick, isFlush = false }: Props) => (
   <Button
-    variant={isAnswer ? 'secondary' : 'quiet'}
+    variant="quiet"
+    isFlush={isFlush}
     size="sm"
     intent={actionIntentOf({ verb: label })}
     onClick={onClick}

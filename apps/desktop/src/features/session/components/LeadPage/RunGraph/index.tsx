@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PageColumn, ScrollFade, appScrollIntoView, useEscapeLayer } from '@goodboy/ui';
-import type { Agent, AgentId, OpenQuestion, Session } from '@goodboy/types';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { PageColumn, ScrollFade, useEscapeLayer } from '@goodboy/ui';
+import type { Agent, AgentId, Session } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { useHeldValue } from '../../../../../shared/hooks/useHeldValue';
@@ -16,12 +16,16 @@ import { useRequestEntries } from '../../../hooks/useRequestEntries';
 import { workTallyOf, type WorkTarget } from '../../../work/workTallyOf';
 import { RunEntry } from './RunEntry';
 import { RunSentence } from './RunSentence';
+import { foldKeysOfRow } from './foldKeysOfRow';
 import { isNewDayOf } from './isNewDayOf';
 import { runFoldKeys } from './runFoldKeys';
 import type { RunPage } from './runPageTypes';
+import { useHeadJump } from './useHeadJump';
 import { useRunFolds } from './useRunFolds';
 import { useSteadyScroll } from './useSteadyScroll';
 import { usualModelOf } from './usualModelOf';
+import { questionsByAgentOf } from '../../../work/questionsByAgentOf';
+import { settledKeysOf } from './settledKeysOf';
 
 type Props = {
   readonly session: Session;
@@ -46,8 +50,6 @@ type Press = Readonly<{
   turn: number;
 }>;
 
-const HIT_MS = 2_000;
-
 export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: Props) => {
   const { graph, events } = model;
   const { openKey, storyAgentId, requestIndex, showChat } = runView;
@@ -63,8 +65,6 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const pressRef = useRef<Press | null>(null);
-  const [focusKey, setFocusKey] = useState<string | null>(null);
-  const [hitKey, setHitKey] = useState<string | null>(null);
   const hold = usePointerHold();
   const addressedKey =
     storyAgentId === null ? null : (graph.rowKeyByAgentId.get(storyAgentId) ?? null);
@@ -85,18 +85,8 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
     [addressedIndex, entries, requestIndex],
   );
   const folds = useRunFolds({ runView, openByDefault, storyKey });
-  const settled = useMemo(
-    () =>
-      new Set(
-        entries.flatMap(({ rows }) =>
-          rows.flatMap(({ row, isRepaired }) => {
-            const condition = rowConditionOf({ row });
-            return condition === 'done' || condition === 'skipped' || isRepaired ? [row.key] : [];
-          }),
-        ),
-      ),
-    [entries],
-  );
+  const { hitKey, jumpTo } = useHeadJump({ rootRef: contentRef, items: entries, folds });
+  const settled = useMemo(() => settledKeysOf({ entries }), [entries]);
   const settledKeys = useHeldValue({ value: settled, isHeld: hold.isHeld });
   const parts = useMemo(
     () => workTallyOf({ entries, leadStoppedBy: agent.stoppedBy ?? null }),
@@ -108,13 +98,15 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
       if (row === undefined) {
         return;
       }
+      const entryKey = runFoldKeys.entry({ index: row.requestIndex });
+      const entry = entries.find(({ index }) => index === row.requestIndex);
       folds.show({
         storyKey: rowKey,
-        foldKeys: [runFoldKeys.entry({ index: row.requestIndex })],
+        foldKeys: entry === undefined ? [entryKey] : foldKeysOfRow({ entry, entryKey, rowKey }),
       });
-      setFocusKey(rowKey);
+      jumpTo({ key: rowKey });
     },
-    [folds, graph],
+    [entries, folds, graph, jumpTo],
   );
   const onGo = useCallback(
     ({ wordKey, targets }: GoParams) => {
@@ -127,44 +119,21 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
       pressRef.current = { wordKey, turn };
       const entryKey = runFoldKeys.entry({ index: target.entryIndex });
       folds.show({ storyKey, foldKeys: [entryKey] });
-      setFocusKey(target.rowKey ?? entryKey);
+      jumpTo({ key: target.rowKey ?? entryKey });
     },
-    [folds, storyKey],
+    [folds, jumpTo, storyKey],
   );
   useEffect(() => {
-    if (focusKey === null) {
-      return;
+    const key =
+      addressedKey ?? (requestIndex === null ? null : runFoldKeys.entry({ index: requestIndex }));
+    if (key !== null) {
+      jumpTo({ key });
     }
-    const head = contentRef.current?.querySelector<HTMLElement>(`[data-run-head="${focusKey}"]`);
-    if (head === null || head === undefined) {
-      return;
-    }
-    appScrollIntoView({ element: head, block: 'center' });
-    head.focus({ preventScroll: true });
-    setHitKey(focusKey);
-    setFocusKey(null);
-  }, [entries, focusKey, folds]);
-  useEffect(() => {
-    if (hitKey === null) {
-      return;
-    }
-    const timer = window.setTimeout(() => setHitKey(null), HIT_MS);
-    return () => window.clearTimeout(timer);
-  }, [hitKey]);
+  }, [addressedKey, jumpTo, requestIndex]);
   useEscapeLayer(() => folds.setStory({ storyKey: null }), storyKey !== null);
   useRowFocusKeys({ containerRef: contentRef, rowSelector: '[data-run-head]' });
   useSteadyScroll({ viewportRef, contentRef, isLive: entries.at(-1)?.isLive === true });
-  const questionByAgentId = useMemo(
-    () =>
-      new Map<AgentId, OpenQuestion>(
-        questions.flatMap((question) =>
-          question.status === 'open' && question.createdByAgentId !== undefined
-            ? [[question.createdByAgentId, question] as const]
-            : [],
-        ),
-      ),
-    [questions],
-  );
+  const questionByAgentId = useMemo(() => questionsByAgentOf({ questions }), [questions]);
   const firstAskerId =
     entries
       .flatMap(({ rows }) => rows)
@@ -176,6 +145,7 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
       )?.row.agentId ?? null;
   const page = useMemo(
     (): RunPage => ({
+      scope: '',
       session,
       lead: agent,
       view,

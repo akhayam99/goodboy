@@ -9,16 +9,16 @@ import { runFoldKeys } from './runFoldKeys';
 import type { RunPage } from './runPageTypes';
 
 type Props = {
-  readonly entryIndex: number;
+  readonly entryKey: string;
   readonly step: WorkStep;
   readonly isLive: boolean;
   readonly page: RunPage;
 };
 
-export const RunStep = ({ entryIndex, step, isLive, page }: Props) => {
+export const RunStep = ({ entryKey, step, isLive, page }: Props) => {
   const { label, title, agents } = step;
   const { settledKeys, storyKey, folds } = page;
-  const foldKey = runFoldKeys.step({ index: entryIndex, stepKey: step.key });
+  const foldKey = runFoldKeys.step({ entryKey, stepKey: step.key });
   const isEmpty = agents.length === 0;
   const isDone = !isEmpty && agents.every((agent) => isSettledAgent({ agent, settledKeys }));
   const canFold = isLive && isDone;

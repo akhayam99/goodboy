@@ -1,4 +1,5 @@
 import type { UnansweredRequest } from '@goodboy/db/unanswered-request';
+import { denialReasonOf } from '../../../../../permissions/denialReasonOf';
 import { requestedCallOf } from '../../../../../permissions/requestedCallOf';
 
 type Props = {
@@ -12,7 +13,9 @@ export const StoryUnanswered = ({ requests }: Props) => (
         <code className="text-code whitespace-pre-wrap wrap-anywhere">
           {requestedCallOf({ toolName, input }) ?? toolName}
         </code>
-        {reason === null ? null : <p className="wrap-anywhere text-muted-foreground">{reason}</p>}
+        {reason === null ? null : (
+          <p className="wrap-anywhere text-muted-foreground">{denialReasonOf({ reason })}</p>
+        )}
       </li>
     ))}
   </ul>

@@ -1,8 +1,18 @@
-import type { SpineState } from '@goodboy/ui/run-spine';
 import { dayLabelOf } from '../../../../../shared/utils/time/dayLabelOf';
 import type { TimelineTopLevelEntry } from '../../../timeline/buildTimelineGroups';
-import type { SpineEvent, SpineItem, SpineRun } from '../../../timeline/sessionSpineTypes';
+import type {
+  SpineEvent,
+  SpineItem,
+  SpineRequest,
+  SpineRun,
+  SpineState,
+} from '../../../timeline/sessionSpineTypes';
+import { entryFallbackOf } from '../../../work/entryFallbackOf';
+import { entryTitleOf } from '../../../work/entryTitleOf';
+import type { WorkEntry } from '../../../work/workTypes';
+import { eventWordsOf } from './eventWordsOf';
 import { trailMarkOfEntry, trailMarkOfResult, type TrailMark } from './trailMarkOf';
+import { trailResultsOf, type TrailResult } from './trailResultsOf';
 
 type TrailBase = Readonly<{
   id: string;
@@ -11,6 +21,7 @@ type TrailBase = Readonly<{
   outcome: string | null;
   agentId: string | null;
   who: string | null;
+  isUnread: boolean;
 }>;
 
 export type TrailRunRow = TrailBase &
@@ -25,8 +36,17 @@ export type TrailRunRow = TrailBase &
 export type TrailFactRow = TrailBase &
   Readonly<{ kind: 'fact'; mark: TrailMark; entry: TimelineTopLevelEntry | null }>;
 
-export type TrailRow =
-  TrailRunRow | TrailFactRow | Readonly<{ kind: 'day'; id: string; label: string }>;
+export type TrailRequestRow = TrailBase &
+  Readonly<{
+    kind: 'request';
+    work: WorkEntry;
+    leadAgentId: string;
+    results: ReadonlyArray<TrailResult>;
+  }>;
+
+export type TrailItemRow = TrailRunRow | TrailFactRow | TrailRequestRow;
+
+export type TrailRow = TrailItemRow | Readonly<{ kind: 'day'; id: string; label: string }>;
 
 type Told = Readonly<{
   isWorkTold: boolean;
@@ -48,7 +68,7 @@ type EventParams = {
 };
 
 type RowsParams = Pick<Params, 'limit' | 'now'> & {
-  readonly rows: ReadonlyArray<TrailRunRow | TrailFactRow>;
+  readonly rows: ReadonlyArray<TrailItemRow>;
 };
 
 const NOISE: ReadonlySet<string> = new Set(['worktree_created', 'write_destination_changed']);
@@ -69,31 +89,21 @@ const isRoleTitle = ({ run }: Pick<RunParams, 'run'>): boolean => {
   return first === role && (number === undefined || Number.isFinite(Number(number)));
 };
 
-const withHidden = ({ event }: EventParams): ReadonlyArray<SpineEvent> =>
-  event.fold === null
-    ? [event]
-    : event.fold.hidden.flatMap((hidden) => withHidden({ event: hidden }));
-
 const eventRowOf = ({ event }: EventParams): ReadonlyArray<TrailFactRow> => {
   if (event.result === null) {
     return [];
   }
   const subject = event.parts.find((part) => part.kind === 'agent' && part.isSubject);
-  const said = event.parts
-    .filter((part) => part !== subject)
-    .map((part) => (part.kind === 'agent' ? part.label : part.text))
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .replace(/^[:\s]+/, '');
   return [
     {
       kind: 'fact',
       id: event.id,
       atMs: event.atMs,
-      text: `${said.charAt(0).toUpperCase()}${said.slice(1)}`,
+      text: eventWordsOf({ event }),
       outcome: null,
       agentId: event.subjectAgentId,
       who: subject?.kind === 'agent' ? subject.label : null,
+      isUnread: false,
       mark: trailMarkOfResult({ result: event.result }),
       entry: event.open?.kind === 'entry' ? event.open.entry : null,
     },
@@ -101,11 +111,9 @@ const eventRowOf = ({ event }: EventParams): ReadonlyArray<TrailFactRow> => {
 };
 
 const runRowsOf = ({ run, ...told }: RunParams): ReadonlyArray<TrailRunRow | TrailFactRow> => {
-  const results = run.events
-    .flatMap((event) => withHidden({ event }))
-    .flatMap((event) => eventRowOf({ event }));
+  const results = run.events.flatMap((event) => eventRowOf({ event }));
   const isTold = isToldAbove({ run, ...told });
-  const isOne = run.runKind !== 'lead' && !isTold;
+  const isOne = !isTold;
   const head: ReadonlyArray<TrailRunRow> = isTold
     ? []
     : [
@@ -114,9 +122,10 @@ const runRowsOf = ({ run, ...told }: RunParams): ReadonlyArray<TrailRunRow | Tra
           id: run.id,
           atMs: run.atMs,
           text: run.title,
-          outcome: isOne ? (results[0]?.text ?? null) : null,
+          outcome: run.question ?? (isOne ? (results[0]?.text ?? null) : null),
           agentId: run.agentId,
           who: run.meta[0] ?? null,
+          isUnread: run.isUnread,
           state: run.state,
           stateWord: run.stateWord,
           isRoleTitle: isRoleTitle({ run }),
@@ -124,6 +133,42 @@ const runRowsOf = ({ run, ...told }: RunParams): ReadonlyArray<TrailRunRow | Tra
         },
       ];
   return isOne ? head : [...head, ...results];
+};
+
+type RequestParams = Told & {
+  readonly request: SpineRequest;
+};
+
+const requestRowsOf = ({
+  request,
+  isWorkTold,
+  isAskTold,
+}: RequestParams): ReadonlyArray<TrailRequestRow> => {
+  const { work, entry } = request;
+  const results = trailResultsOf({ request });
+  const isToldAlready =
+    (work.state === 'running' && isWorkTold) || (work.state === 'needsYou' && isAskTold);
+  if (isToldAlready && results.length === 0) {
+    return [];
+  }
+  return [
+    {
+      kind: 'request',
+      id: request.id,
+      atMs: request.atMs,
+      text: entryTitleOf({ entry: work }),
+      outcome:
+        request.question ??
+        work.answer?.line ??
+        entryFallbackOf({ entry: work, leadPhrase: null, lead: entry.agent }),
+      agentId: request.leadAgentId,
+      who: null,
+      isUnread: request.isUnread,
+      work,
+      results,
+      leadAgentId: request.leadAgentId,
+    },
+  ];
 };
 
 const withDaysOf = ({ rows, limit, now }: RowsParams): ReadonlyArray<TrailRow> => {
@@ -143,9 +188,12 @@ export const trailRowsOf = ({ items, limit, now, ...told }: Params): ReadonlyArr
   withDaysOf({
     limit,
     now,
-    rows: items.flatMap((item): ReadonlyArray<TrailRunRow | TrailFactRow> => {
+    rows: items.flatMap((item): ReadonlyArray<TrailItemRow> => {
       if (item.kind === 'day') {
         return [];
+      }
+      if (item.kind === 'request') {
+        return requestRowsOf({ request: item, ...told });
       }
       if (item.kind === 'run') {
         return runRowsOf({ run: item, ...told });
@@ -162,6 +210,7 @@ export const trailRowsOf = ({ items, limit, now, ...told }: Params): ReadonlyArr
           outcome: null,
           agentId: null,
           who: null,
+          isUnread: false,
           mark: trailMarkOfEntry({ entry: item.entry }),
           entry: item.entry,
         },

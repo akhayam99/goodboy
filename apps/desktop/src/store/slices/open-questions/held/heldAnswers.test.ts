@@ -230,6 +230,33 @@ describe('a held answer', () => {
   });
 });
 
+describe('several answers ticked on one question', () => {
+  const several: OpenQuestion = {
+    ...first,
+    selectMode: 'many',
+    suggestedAnswers: ['Each line', 'The tax', 'The refund'],
+  };
+  const answerTwo = (): void => {
+    answerDraft.takeBack({ questionId: several.id, ticks: ['Each line', 'The tax'] });
+    store.getState().holdAnswer({ sessionId: session.id, question: several });
+  };
+
+  it('come back with Undo, also after they were sent and before the agent started', async () => {
+    const takeAnswerBack = vi.fn(async () => 'reopened' as const);
+    store.setState({ takeAnswerBack });
+    answerTwo();
+    await passHold();
+    expect(sentTexts()).toEqual(['Each line, The tax']);
+    expect(answerDraft.of({ questionId: several.id }).picks).toEqual([]);
+
+    expect(await undo()).toBe(true);
+
+    expect(answerDraft.of({ questionId: several.id }).picks).toEqual(['Each line', 'The tax']);
+    await passHold();
+    expect(sentTexts()).toEqual(['Each line, The tax']);
+  });
+});
+
 describe('an answer the app closed on', () => {
   it('is written down while it is held and sent when the window opens again', async () => {
     answer({ question: first, text: 'Only the total' });

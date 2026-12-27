@@ -20,7 +20,7 @@ import { ToastProvider } from '../../../../../shared/components/Toast';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
 import { RUN_HINTS } from '../../demo/hints/runHints';
-import { STORY_QUESTION } from './storyContent';
+import { STORY_LEAD, STORY_QUESTION, STORY_TASK } from './storyContent';
 import { StoryRunScene } from './StoryRunScene';
 import { MOUNT_READ_DEADLINE_MS } from '../../../../../shared/hooks/useMountReads';
 
@@ -73,6 +73,21 @@ describe('the story run scene as the guide sees it', () => {
     expect(card?.textContent).toContain(STORY_QUESTION.text);
     expect(document.querySelector(anchor)?.textContent).toContain(STORY_QUESTION.recommended);
     expect(document.querySelector(anchor)?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('asks at the end, under the request and the text of the Lead', async () => {
+    await mount({ Scene: StoryRunScene });
+    await waitFor(
+      () => expect(document.querySelector('[data-plain-question]')).not.toBeNull(),
+      WAIT,
+    );
+    const chat = document.body.textContent ?? '';
+    const places = [STORY_TASK.split('\n')[0] ?? '', STORY_LEAD.asking, STORY_QUESTION.text].map(
+      (text) => chat.lastIndexOf(text),
+    );
+
+    expect(places.every((place) => place >= 0)).toBe(true);
+    expect(places).toEqual([...places].sort((first, second) => first - second));
   });
 
   it('reads its branches, also after the deadline of a read', async () => {

@@ -29,6 +29,7 @@ type AgentContext = {
   readonly workflowRunId?: WorkflowRunId;
   readonly stepOrdinal?: number;
   readonly turnOrdinal?: number;
+  readonly askedAfterMs?: number | undefined;
 };
 
 export type AutoPopulateInput = {
@@ -114,6 +115,7 @@ export const autoPopulateContext = async (
       selectMode: q.selectMode ?? undefined,
       isBlocking: q.isBlocking,
       turnOrdinal: input.agentContext?.turnOrdinal,
+      askedAfterMs: input.agentContext?.askedAfterMs,
     });
     askedIds.push(res.question.id);
     if (res.inserted) {

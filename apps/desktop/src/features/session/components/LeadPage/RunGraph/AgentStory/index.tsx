@@ -50,6 +50,15 @@ const reportIdOf = ({ row, artifacts }: ReportParams) => {
   );
 };
 
+type RepeatParams = {
+  readonly events: ReadonlyArray<AgentEvent>;
+};
+
+const isRowRepeated = ({ events }: RepeatParams): boolean => {
+  const [only] = events;
+  return events.length === 1 && only?.detail?.kind === 'changed_files' && !only.detail.isPushed;
+};
+
 export const AgentStory = ({
   sessionId,
   row,
@@ -64,7 +73,8 @@ export const AgentStory = ({
   const startedBy = startedByTextOf({ row, graph });
   const model = rowModelOf({ provider: story.provider, model: story.model });
   const spend = story.spendUsd === null ? null : spendTextOf({ spentUsd: story.spendUsd });
-  const did = events.filter((event) => event.subjectKey === row.key);
+  const own = events.filter((event) => event.subjectKey === row.key);
+  const did = isRowRepeated({ events: own }) ? [] : own;
   const reportId = reportIdOf({ row, artifacts });
   const agentId = row.agentId;
   const mountId = useAppStore(
@@ -74,7 +84,6 @@ export const AgentStory = ({
   );
   const { made } = story;
   const isMadeEmpty =
-    made.changedFileCount === 0 &&
     !made.isPushed &&
     made.pullRequest === null &&
     made.reportCount === 0 &&

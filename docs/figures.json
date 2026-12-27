@@ -120,8 +120,8 @@
     "recipe": "--scene 'settings-app&section=shortcuts&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/overview-activity": {
-    "version": "0.68.0",
-    "recipe": "--scene 'u26-central-log&brand=1' --window 1160x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "version": "0.68.2",
+    "recipe": "--scene 'run-activity-finished&brand=1' --window 1280x900 --wait 8000 --frozen-at 2026-11-05T09:00:00"
   },
   "features/overview-session": {
     "version": "0.68.0",
@@ -244,7 +244,7 @@
     "recipe": "--scene 'onboarding&brand=1' --window 1280x860 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/start-story-plan": {
-    "version": "0.68.0",
+    "version": "0.68.2",
     "recipe": "--scene 'story-run&director=1&brand=1' --click '1Return the original credit' --window 1500x900 --wait 12000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/storage-worktrees": {
@@ -264,8 +264,8 @@
     "recipe": "--scene 'board-shell&brand=1' --click 2 --window 1500x600 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-question-agent": {
-    "version": "0.68.1",
-    "recipe": "--scene 'story-run&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 12000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.68.2",
+    "recipe": "--scene 'story-run&brand=1' --click 'Let an agent decide' --window 1500x880 --wait 12000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-studio-steps": {
     "version": "0.67.1",

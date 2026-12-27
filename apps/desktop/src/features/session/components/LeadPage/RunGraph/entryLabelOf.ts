@@ -1,4 +1,4 @@
-import { countNoun } from '../../../../../shared/utils/countNoun';
+import { agentsCountOf } from '../../../work/agentsCountOf';
 import type { WorkEntry, WorkState } from '../../../work/workTypes';
 
 type Params = {
@@ -15,7 +15,6 @@ const STATE_WORD = {
 } as const satisfies Readonly<Record<WorkState, string>>;
 
 export const entryLabelOf = ({ entry, title }: Params): string => {
-  const { length: count } = entry.rows;
-  const agents = count === 0 ? '' : `${countNoun({ count, one: 'agent' })}, `;
-  return `Request, ${agents}${STATE_WORD[entry.state]}. ${title}`;
+  const agents = agentsCountOf({ entry });
+  return `Request, ${agents === null ? '' : `${agents}, `}${STATE_WORD[entry.state]}. ${title}`;
 };

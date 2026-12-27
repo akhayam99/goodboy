@@ -1,11 +1,21 @@
-import type { SpineState } from '@goodboy/ui/run-spine';
-import type {
-  TimelineAgentEntry,
-  TimelineQuestionEntry,
-  TimelineTopLevelEntry,
-} from './buildTimelineGroups';
+import type { IsoDateTime } from '@goodboy/types';
+import type { WorkEntry } from '../work/workTypes';
+import type { TimelineAgentEntry, TimelineTopLevelEntry } from './buildTimelineGroups';
+import type { SpineLeadRun } from './spine/spineContext';
 
-export type SpineTone = 'ok' | 'bad' | 'warn' | 'neutral';
+export type SpineState =
+  | 'done'
+  | 'failed'
+  | 'needsYou'
+  | 'running'
+  | 'queued'
+  | 'refused'
+  | 'stopped'
+  | 'blocked'
+  | 'needsApproval'
+  | 'skipped'
+  | 'paused'
+  | 'timedOut';
 
 export type SpinePart =
   | Readonly<{ kind: 'text'; text: string }>
@@ -20,37 +30,23 @@ export type SpinePart =
 
 export type SpineOpen =
   | Readonly<{ kind: 'entry'; entry: TimelineTopLevelEntry }>
-  | Readonly<{ kind: 'agent'; agentId: string; label: string }>
-  | Readonly<{ kind: 'request'; agentId: string; requestIndex: number }>;
+  | Readonly<{ kind: 'agent'; agentId: string }>;
 
-export type SpineFold = Readonly<{
-  runId: string;
-  requestIndex: number;
-  agentCount: number;
-  failedCount: number;
-  reportCount: number;
-  hidden: ReadonlyArray<SpineEvent>;
-}>;
-
-export type SpineResult =
-  'files' | 'plan' | 'report' | 'wireframe' | 'learning' | 'history' | 'refused';
+export type SpineResult = 'plan' | 'report' | 'wireframe' | 'learning' | 'history';
 
 export type SpineEvent = Readonly<{
   id: string;
   atMs: number;
-  tone: SpineTone;
   parts: ReadonlyArray<SpinePart>;
   text: string;
   subjectAgentId: string | null;
+  ownerAgentId: string | null;
+  ownerAtMs: number;
   agentIds: ReadonlyArray<string>;
   mountIds: ReadonlyArray<string>;
-  requestIndex: number | null;
   open: SpineOpen | null;
   openLabel: string | null;
-  answer: TimelineQuestionEntry | null;
-  isAsk: boolean;
   result: SpineResult | null;
-  fold: SpineFold | null;
   details: ReadonlyArray<string>;
 }>;
 
@@ -61,12 +57,14 @@ export type SpineFact = Readonly<{
   parts: ReadonlyArray<SpinePart>;
   text: string;
   entry: TimelineTopLevelEntry | null;
+  agentIds: ReadonlyArray<string>;
   mountIds: ReadonlyArray<string>;
   details: ReadonlyArray<string>;
-  isUnread: boolean;
 }>;
 
-export type SpineRunKind = 'lead' | 'job' | 'agent';
+export type AgentFinish = readonly [agentId: string, finishedAt: IsoDateTime];
+
+export type SpineRunKind = 'job' | 'agent';
 
 export type SpineRun = Readonly<{
   kind: 'run';
@@ -76,20 +74,37 @@ export type SpineRun = Readonly<{
   agentId: string;
   state: SpineState;
   stateWord: string;
+  question: string | null;
   title: string;
   atMs: number;
-  startedAtMs: number | null;
   meta: ReadonlyArray<string>;
-  isOpenByDefault: boolean;
   isUnread: boolean;
   events: ReadonlyArray<SpineEvent>;
   agentIds: ReadonlyArray<string>;
+  finishes: ReadonlyArray<AgentFinish>;
+  mountIds: ReadonlyArray<string>;
+  text: string;
+}>;
+
+export type SpineRequest = Readonly<{
+  kind: 'request';
+  id: string;
+  lead: SpineLeadRun;
+  leadAgentId: string;
+  entry: TimelineAgentEntry;
+  work: WorkEntry;
+  question: string | null;
+  extras: ReadonlyArray<SpineEvent>;
+  atMs: number;
+  isUnread: boolean;
+  agentIds: ReadonlyArray<string>;
+  finishes: ReadonlyArray<AgentFinish>;
   mountIds: ReadonlyArray<string>;
   text: string;
 }>;
 
 export type SpineDay = Readonly<{ kind: 'day'; id: string; label: string }>;
 
-export type SpineItem = SpineDay | SpineFact | SpineRun;
+export type SpineTopItem = SpineFact | SpineRun | SpineRequest;
 
-export type SpineTopItem = SpineFact | SpineRun;
+export type SpineItem = SpineDay | SpineTopItem;

@@ -79,8 +79,8 @@ export const factOf = ({ entry, context }: Params): SpineFact => {
     parts,
     text: spineTextOf({ parts }),
     entry,
+    agentIds: [],
     mountIds: [...activityMountIdsOf({ entry, mounts: context.mounts })],
     details: [],
-    isUnread: false,
   };
 };

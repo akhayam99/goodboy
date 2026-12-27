@@ -2,13 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { brandId, type Agent, type MountId } from '@goodboy/types';
 import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../auto/testing/runGraphFixtures';
-import type { SpineItem, SpineRun } from './sessionSpineTypes';
+import type { SpineItem } from './sessionSpineTypes';
 import { spineViewOf } from './spineViewOf';
 import {
   SPINE_NOW,
   agentEntryOf,
   eventEntryOf,
-  runsOf,
+  questionEntryOf,
+  requestsOf,
   spineOfFixture,
 } from '../testing/spineFixtures';
 
@@ -68,43 +69,24 @@ const viewOf = ({
   readonly focusAgentId?: string | null;
 }) => spineViewOf({ items, query, mountIds, focusAgentId, now: SPINE_NOW });
 
-const firstRun = ({ items }: { readonly items: ReadonlyArray<SpineItem> }): SpineRun => {
-  const [run] = runsOf({ items });
-  if (run === undefined) {
-    throw new Error('no run');
-  }
-  return run;
-};
-
 describe('spineViewOf', () => {
-  it('searches the same sentences the spine draws and opens the run that holds the hit', () => {
-    const shown = viewOf({ items: mixedItems(), query: 'changed 1 file' });
-    const run = firstRun({ items: shown.items });
-    expect(shown.forcedOpenIds).toContain(run.id);
-    expect(run.events.length).toBeGreaterThan(0);
-    expect(run.events.every((event) => event.text.includes('changed 1 file'))).toBe(true);
-  });
+  it.each(['duplicate credit', 'implementer 2', 'postcredit'])(
+    'finds a request by its words or by an agent, and opens it: %s',
+    (query) => {
+      const items = mixedItems();
+      const shown = viewOf({ items, query });
+      const requests = requestsOf({ items: shown.items });
+      if (query === 'postcredit') {
+        expect(requests).toEqual([]);
+        return;
+      }
+      expect(requests.length).toBeGreaterThan(0);
+      expect(shown.forcedOpenIds).toEqual(requests.map(({ id }) => id));
+    },
+  );
 
-  it('opens the run and the request for a hit inside a folded request', () => {
-    const long = gView({
-      delegations: [
-        gDelegation({ key: 'a', at: AT + 1_000 }),
-        gDelegation({ key: 'b', at: AT + 1_200_000 }),
-      ],
-      messageTimes: [AT, AT + 600_000],
-    });
-    const items = spineOfFixture({
-      entries: [leadEntry],
-      views: [long],
-      agents: [gRootAgent(), gAgent({ key: 'a' }), gAgent({ key: 'b' })],
-    });
-    const folded = firstRun({ items });
-    expect(folded.events.some((event) => event.fold !== null)).toBe(true);
-    const shown = viewOf({ items, query: 'duplicate credit' });
-    const run = firstRun({ items: shown.items });
-    expect(shown.forcedOpenIds).toContain(run.id);
-    expect(run.events.some((event) => event.requestIndex === 1 && event.fold === null)).toBe(true);
-    expect(run.events.every((event) => event.fold === null)).toBe(true);
+  it('opens nothing by itself while nothing is searched', () => {
+    expect(viewOf({ items: mixedItems() }).forcedOpenIds).toEqual([]);
   });
 
   it('hides a fact that does not match the search', () => {
@@ -115,22 +97,14 @@ describe('spineViewOf', () => {
       ],
     });
     const shown = viewOf({ items, query: '#400' });
-    const facts = shown.items.filter((item) => item.kind === 'fact');
-    expect(facts).toHaveLength(1);
+    expect(shown.items.filter((item) => item.kind === 'fact')).toHaveLength(1);
   });
 
-  it('hides a run whose agents all sit in other projects', () => {
+  it('hides a request whose agents all sit in other projects', () => {
     const shown = viewOf({ items: mixedItems(), mountIds: new Set(['mount-elsewhere']) });
     expect(shown.items).toEqual([]);
-  });
-
-  it('shows only the matching events of a run that mixes projects', () => {
-    const all = firstRun({ items: mixedItems() });
-    const shown = viewOf({ items: mixedItems(), mountIds: new Set([MOUNT_A]) });
-    const run = firstRun({ items: shown.items });
-    expect(run.events.length).toBeLessThan(all.events.length);
-    expect(run.events.every((event) => event.mountIds.includes(MOUNT_A))).toBe(true);
-    expect(run.events.some((event) => event.subjectAgentId === 'agent-b')).toBe(false);
+    const own = viewOf({ items: mixedItems(), mountIds: new Set([MOUNT_B]) });
+    expect(requestsOf({ items: own.items }).length).toBeGreaterThan(0);
   });
 
   it('hides a fact that belongs to no selected project', () => {
@@ -140,22 +114,42 @@ describe('spineViewOf', () => {
     expect(viewOf({ items, mountIds: new Set([MOUNT_A]) }).items).toEqual([]);
   });
 
-  it('focuses one agent: only its events, no facts, no day rules, runs forced open', () => {
+  it('focuses one agent: only what it worked on, opened, and no facts', () => {
     const entries = [
       leadEntry,
       eventEntryOf({ id: 'pr', kind: 'pr_merged', atMs: AT, payload: { number: 311 } }),
     ];
     const items = spineOfFixture({ entries, views: [mixedView], agents: mixedAgents });
     const shown = viewOf({ items, focusAgentId: 'agent-a' });
-    expect(shown.items.every((item) => item.kind === 'run')).toBe(true);
-    const run = firstRun({ items: shown.items });
-    expect(shown.forcedOpenIds).toContain(run.id);
-    expect(run.events.length).toBeGreaterThan(0);
-    expect(run.events.every((event) => event.agentIds.includes('agent-a'))).toBe(true);
+    const requests = requestsOf({ items: shown.items });
+    expect(shown.items.some((item) => item.kind === 'fact')).toBe(false);
+    expect(requests).toHaveLength(1);
+    expect(shown.forcedOpenIds).toEqual(requests.map(({ id }) => id));
   });
 
   it('shows the Today, now rule on the first day when nothing is filtered', () => {
     const shown = viewOf({ items: mixedItems() });
     expect(shown.items[0]).toMatchObject({ kind: 'day', label: 'Today, now' });
+  });
+
+  it('finds a request by what you answered', () => {
+    const items = spineOfFixture({
+      entries: [
+        leadEntry,
+        questionEntryOf({
+          id: 'q-done',
+          atMs: AT + 4_000,
+          status: 'answered',
+          text: 'Which branch?',
+          answer: 'The release branch',
+          laneRootId: leadEntry.id,
+        }),
+      ],
+      views: [mixedView],
+      agents: mixedAgents,
+    });
+
+    expect(requestsOf({ items: viewOf({ items, query: 'release branch' }).items })).toHaveLength(1);
+    expect(viewOf({ items, query: 'another branch' }).items).toEqual([]);
   });
 });

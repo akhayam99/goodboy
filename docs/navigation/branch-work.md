@@ -100,4 +100,4 @@ The tab body comes from one registration module of the session feature,
   (`openBranchWorkTab`), on the path the Branch page knows for that mount id
   (`sessionProjectMounts`), so a row with no worktree path never opens the fallback
   branch. A group, chip or series row whose mount the page does not know draws no
-  `Open branch` (`useCanOpenBranchWork`, `branchPageMountOf`).
+  `Open branch` (`branchPageMountOf`).

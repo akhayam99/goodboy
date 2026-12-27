@@ -229,6 +229,7 @@ describe('NeedsYouQuestion', () => {
             questionText: DB_QUESTION.text,
             answer: 'Postgres',
             ownText: '',
+            ticks: [],
             heldAtMs: 1,
             phase: 'held',
           },

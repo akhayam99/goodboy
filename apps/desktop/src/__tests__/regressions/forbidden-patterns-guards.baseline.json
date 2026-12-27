@@ -164,7 +164,6 @@
     "apps/desktop/src/app/components/MockScene/scenes/u23/AgentPageScene.tsx": 1,
     "apps/desktop/src/app/components/MockScene/scenes/u23/scales/Section.tsx": 1,
     "apps/desktop/src/features/notifications/components/NotificationRow/RetryWithPicker.tsx": 1,
-    "apps/desktop/src/features/session/components/SessionWorkspace/parts/QuestionsPane.tsx": 1,
     "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx": 1,
     "apps/desktop/src/features/workspace/components/StageBoard/StageColumn/index.tsx": 1,
     "apps/desktop/src/shared/components/Toast/ToastCard.tsx": 1,

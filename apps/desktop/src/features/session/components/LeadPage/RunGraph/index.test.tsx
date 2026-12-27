@@ -227,7 +227,7 @@ describe('the Agents side of a run', () => {
     const heads = screen.getAllByRole('button', { name: /^Request, / });
     expect(heads.map((head) => head.getAttribute('aria-label'))).toEqual([
       'Request, 1 agent, done. Why does a retried webhook post a second credit?',
-      'Request, 5 agents, running. Fix it and add a test',
+      'Request, 4 agents, running. Fix it and add a test',
     ]);
     expect(numbers()).toEqual([...numbers()].sort((a, b) => a.localeCompare(b, 'en')));
     expect(numbers()).toHaveLength(5);
@@ -340,7 +340,11 @@ describe('the Agents side of a run', () => {
           result: {
             outcome: 'completed',
             declared: { summary: text, envelope: { verdict, said: text, needs: '', notes: [] } },
-            verified: { changedFiles: [], checks: [] },
+            verified: {
+              changedFiles: [{ path: 'postCredit.ts', ownership: 'attempt' }],
+              changedTotals: { files: 1, added: 12, removed: 3 },
+              checks: [],
+            },
           },
         }),
       ],
@@ -356,6 +360,22 @@ describe('the Agents side of a run', () => {
     fireEvent.click(agentRows()[0] ?? document.body);
 
     expect(document.querySelector('[data-agent-story]')?.textContent).toContain('keeps its key');
+  });
+
+  it('does not repeat the row in the opened story, and says there why it was not ok', () => {
+    seed({ agents: AGENTS.slice(0, 2) });
+    const { rerender } = render(
+      <Harness view={saidView({ said: 'The credit keeps its key.', verdict: 'ok' })} />,
+    );
+    fireEvent.click(agentRows()[0] ?? document.body);
+    const story = () => document.querySelector('[data-agent-story]');
+    expect(story()?.querySelector('[data-story-line="Made"]')).toBeNull();
+    expect(story()?.querySelector('[data-story-line="Did"]')).toBeNull();
+
+    rerender(<Harness view={saidView({ said: 'One credit is missing.', verdict: 'not_ok' })} />);
+    const did = story()?.querySelector('[data-story-line="Did"]')?.textContent;
+    expect(did).toContain('changed 1 file');
+    expect(did).toContain('said not ok: One credit is missing.');
   });
 
   it('says why an agent ended not ok in its first plain sentence, and nothing without one', () => {
@@ -432,15 +452,18 @@ describe('the Agents side of a run', () => {
     });
 
     it('says the reason of a denial that has one, never that nobody answered', () => {
-      const reason = 'The scout grants cover it, so it was not run.';
+      const reason =
+        'The scout grants cover it, so it was not run: git status. Continue the agent.';
+      const words =
+        "This agent may run it, but the work went on first, so it wasn't run. Tell the Lead to try it again.";
       seed();
       render(<Harness view={unansweredView(['git status'], [reason])} />);
       fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
 
-      expect(lines()[0]?.textContent).toBe(`Asked to run git status. ${reason}`);
+      expect(lines()[0]?.textContent).toBe(`Asked to run git status. ${words}`);
       fireEvent.click(agentRows()[0] ?? document.body);
-      expect(document.querySelector('[data-story-line="Not run"]')?.textContent).toContain(reason);
-      expect(screen.queryByText(/Nobody answered/)).toBeNull();
+      expect(document.querySelector('[data-story-line="Not run"]')?.textContent).toContain(words);
+      expect(screen.queryByText(/Nobody answered|Continue the agent/)).toBeNull();
     });
 
     it('claims no silence for several when one of them has a reason', () => {

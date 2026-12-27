@@ -18,6 +18,7 @@ import { seedRunRoutingFromSpans } from '../turn/seedRunRoutingFromSpans';
 import { mergeRunHistory } from '../agents/mergeRunHistory';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from './sessionIndex';
+import { withAgentsError } from './withAgentsError';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { sessionReads } from '../../runtime/state-writes/sessionReads';
 
@@ -258,6 +259,13 @@ export const setCurrentSession = (set: SetFn, get: GetFn) => {
         })
         .catch((error: unknown) => {
           console.error(`[agents] load failed for session ${id}`, formatError(error));
+          set((state) => ({
+            sessionAgentsError: withAgentsError({
+              errors: state.sessionAgentsError,
+              sessionId: id,
+              error: formatError(error),
+            }),
+          }));
           markDone('agents');
           markDone('transcript');
         })

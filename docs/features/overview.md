@@ -76,25 +76,27 @@ Follow what happened in a session in one list. **Activity** on the Overview show
 
 #### What a row shows
 
-- Each agent, workflow run or fix run gets one row on one line, with its time, its role glyph, its task, then a state and model column. The glyph is tinted by the state and is the row's only marker, with no node, no connector and no link icon. The role is the glyph's tooltip, and its number is for screen readers only. The cost sits in the card on the time.
-- Plain facts get a row too, such as context changes, branch events and links.
+- Each thing you asked is one row: your words, the answer of the Lead and what came out of it. Press a result, such as **#318** or **7 files**, to open it.
+- The agents that did the work are folded at the end of the row. Press **4 agents** to see each one, then press an agent to read its story.
+- What waits for you is on top, under **Needs you**: a question, a permission or a plan. Press it to go where you answer.
+- A run without a Lead is one row too, with its state and what it made.
+- Plain facts keep a small row of their own, such as a merge, a new branch, a linked task or a learning.
 - A script you ran gets a row with its result, such as `test:integration failed (exit 2) in payments-api`.
-- Done is a small green check, and only a row that waits on you or failed stands out.
-- Rows hold no buttons. A row that waits on your answer shows **Answer** in its state column, and the row opens the agent that asks. The next step for a row, such as **Push** or **Apply fix**, stays in **Next** above.
+- On the Overview the same rows take one line each. Work that runs or waits is in the sections above it.
 
 #### Find a row
 
 - Rows go newest first, and a search box finds one.
-- You can filter by kind (All, Agents, Branches, Checks, Scripts, Context) and, when the session has two projects or more, by project.
-- The log shows the newest 50 rows, and **Show 50 older rows** adds the next 50.
-- **Mark as read** clears the unread marks.
+- When the session has two projects or more, you can filter by project.
+- The log shows the newest 50 rows, and **Show 50 older entries** adds the next 50.
+- A dot beside the time marks an entry with something new. **Mark as read** clears the dots of the rows shown.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The Overview of Per-tenant limits on payouts with its Activity and a search box: under Today, now, Harden retries in payments-api running with its Implementer and Reviewer, Fix the duplicate credit on retried webhooks waiting on its agents with each step and a refused Tester, then Add the limit check to payout creation running and Write the tests first done, with links to open them">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The Activity page of a session: each thing you asked with its answer, its files, reports or pull request, and the agents that did it">
 </picture>
 
-<sub>Screenshot from Goodboy 0.68.0</sub>
+<sub>Screenshot from Goodboy 0.68.2</sub>
 
 ### Cards
 
@@ -248,7 +250,7 @@ This part is for contributors and agents who change the feature.
 - Branch list: `branchListOf` flattens the groups of `branchBoardOf` into one list of `BranchRow`, on `BRANCH_LIST_COLUMNS`. The runs leave below 760 px, the project below 560 px, the files below 520 px and the lines below 440 px. `BranchRowState` draws the request icon (`requestStateOf`, `pullRequestStateToneOf`) and the word in its tone (`WORK_STATE_TONE`). Lines come from `useMountDiffStats` and runs from `branchWorkCountsOf`, the owners of the two tabs.
 - Runs on a branch: `RebaseAllCard` is the line above the rows. `useBranchRunWord` puts the word of a running rebase or push in the state column, through `branchRunWordOf`. A live row takes a dropped task. Tested in `BranchList/branchRuns.test.tsx`.
 - Failed reads: `FailedReads` draws one line for every mount in `failedMountIds` and stays, busy, while `retryingMountIds` holds one (`FailedReads/index.test.tsx`).
-- Activity: `OverviewTrail` draws the newest eight rows of `useActivitySpine` (`trailRowsOf`), deferred like `LogPane`. A lane event has a row when it made something (`SpineEvent.result`). A run that works or needs you is left to the sections above when they have a row. `trailMarkOf` picks the icon and tone of each row. `AgentWho` shows the provider that ran (`useAgentRouting`), with the model name when the title only says the role.
+- Activity: `OverviewTrail` draws the newest eight rows of `useActivitySpine` (`trailRowsOf`), deferred like `LogPane`. A request of a Lead has one row: its mark, your words, the answer and what came out (`TrailResults`). Its click opens that entry on the Agents side of the run. A run without a Lead shows what it made. Work that runs or needs you is left to the sections above when they have a row. `trailMarkOf` picks the icon and tone of a fact, and `AgentWho` shows the provider that ran.
 - Deleted branch row: a removed mount keeps its row through `buildMountRows`, which falls back to the stored link (`storedRequestOf`) when no live request is cached. `BranchRowState` makes the number a link (`openLink`) on a settled row, and `ReopenBranch` offers `mount.reopen` (`fetchableRequestOf`). `loadWorkspaceMountHistory` and `loadMountHistory` read the detached mounts and their links, whatever their disk state. Tested in `BranchList/index.test.tsx` and `loadSessionMounts.test.ts`.
 - Project verbs: the menu of a branch row takes a `related` target (`useRelatedEntry`), drawn as one submenu with the `project` actions. `ProjectPopovers` holds the hidden hosts of Remove from session, New branch and Worktrees, one set per session project (`sessionProjectIdsOf`), so a project with every worktree closed still hears `PROJECT_DETACH_EVENT`. Tests: `BranchList/projectMenu.test.tsx` and `BranchList/projectRemoval.test.tsx`.
 - Mount and remove a project: `announceUnmount` gives the toast its Undo through `remountAfterUnmount` when the project had one mount (`ProjectMountRows/unmountUndo.test.tsx`). While a branch is attached the menu holds `project.closeAndDetach` in place of `project.detach`. It opens the same question with `isWorkKept`, so `buildDetachPlan` keeps every folder with work in it. `NewBranchButton` heads Branches.
@@ -260,7 +262,7 @@ This part is for contributors and agents who change the feature.
 - Tested in `BranchList/overlapCard.test.tsx`, `OverlapCard/index.test.tsx`, `overlapCautionOf.test.ts`, `overlapGroupOf.test.ts` and the u50 overlap scene.
 - Merged branches: `MergedBranchesFoot` shows while a merged branch has a cleanup proposal. `useRemoveWorktrees` deletes the merged local branches one by one through `deleteMergedBranches`. It keeps a failed one with its reason and offers a retry for what is left. The worktree itself leaves through the Cleanup list in Storage.
 - Archive: lives only in the session menu, with its guards. The head draws no Archive button.
-- Loading skeleton: `SessionOverviewSkeleton` draws plain rows with no filled block and names no section, since it can't know yet which ones the session has. `OverviewEntryGate` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms, with a retry after ten seconds.
+- Loading skeleton: `SessionOverviewSkeleton` draws plain rows with no filled block and names no section, since it can't know yet which ones the session has. `OverviewEntryGate` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms, with a retry after ten seconds. When the agents could not be read, it says why (`sessionAgentsError`), since nothing of the Overview is on the page yet.
 - Entry reads: the gate waits until `sessionEntryReadOf` says the entry is read. That means full agent rows, plans, events, open questions, Not now outcomes and the first live work answer, all kept in the store.
 - Filled look: `useAtFirstPaint` keeps whether Needs you held something at first paint. A move that lands later never takes the filled look (`no-action-before-read.test.tsx`).
 - Held under the pointer: one `usePointerHold` serves every section, and `sectionHoldOf` turns it into a mode per section. A section above the pointer is `frozen`, the one under it is `own` and one below is `free`; for 400 ms after a press all are frozen. `useHeldSlots` defers an arrival when frozen and appends it when `own`. An item that went by itself stays, disabled, until the pointer leaves. One you acted on goes with the press (`useActedSlots`).
@@ -271,10 +273,10 @@ This part is for contributors and agents who change the feature.
 - Lead mounts: `runMountIdsOf` lists the branches a Lead's run used. They are its own, its children's, the worktrees their turns touched and every delegation target. `primaryMountId` is never read.
 - Empty session: `useIsEmptySession` is the one rule for the start form, and `CentralColumn` places `FolderCard` after the branches.
 - Activity page: `OverviewLog` draws the Activity section with `OverviewTrail`. **Open activity** and `session.openLog` (`sessionActivity.ts`) open the `activity` lens. `SessionLensPane` draws it as `ActivityPage`, which is `LogPane` in its own `PaneShell` with the search, project filter and **Mark as read** in the head.
-- Activity spine: `useActivitySpine` builds the page from `sessionSpineOf`: runs, lane events, request folds, facts and day rules. `spineViewOf` narrows it by search, project and the agent focus of `useAgentFocus` (kept in `Focus.activityAgent`). `ActivitySpine` maps it onto the `run-spine` pieces of `@goodboy/ui`. `activityMountIdsOf` reads a row's project from `mount_id`. `childQuestionEntriesOf` brings the open question of an Auto child into its Lead run, because the timeline hides Auto children.
-- Work events: `useWorkEvents` reads `listWorkEvents` when a script run starts, launches (`isLaunched`) and ends, and keeps the latest answer. It asks for the next 200 when the page runs out of rows (`useWorkEvents/index.sqlite.test.tsx`). `workEntriesOf` makes each a `work` timeline entry. `ActivityPage.sqlite.test.tsx` covers the rows, the project filter, an older run past the first page and Retry. `ActivityPage.spine.test.tsx` covers the disclosure head and the agent focus.
+- Activity list: `useActivitySpine` builds the page from `sessionSpineOf`: requests (`requestItemsOf`), runs without a Lead, facts and day rules. `spineViewOf` narrows it by search, project and the agent focus of `useAgentFocus` (kept in `Focus.activityAgent`). `ActivityList` draws a request with `RunEntry`, the same piece as the Agents side of a run. `useActivityFolds` keeps what is open. `activityMountIdsOf` reads a row's project from `mount_id`.
+- Work events: `useWorkEvents` reads `listWorkEvents` when a script run starts, launches (`isLaunched`) and ends, and keeps the latest answer. It asks for the next 200 when the page runs out of rows (`useWorkEvents/index.sqlite.test.tsx`). `workEntriesOf` makes each a `work` timeline entry. `ActivityPage.sqlite.test.tsx` covers the rows, the project filter, an older run past the first page and Retry. `ActivityPage.spine.test.tsx` covers the entry that opens in place and the agent focus.
 - Row state: `rowStatesOf` computes the state word of each agent row once, from the resolver, job and Auto facts. Activity run heads, Now (`liveGroupsOf`) and Needs you (`needsYouOwners`) read it, so the three never disagree. `rowStatesOf.resolveState.test.ts`, `rowStatesOf.jobState.test.ts` and `rowStatesOf.autoState.test.ts` cover it. Scenes `activity`, `activity-groups`, `activity-question`, `activity-log` and their `-light` twins draw it.
-- Log paging: `LogPane` paints its head, with the search and **Mark as read**, at once. It draws the spine through `useDeferredValue`, keyed by the session, and pages it with `spinePageOf` and `logPageOf` (`LOG_PAGE_ROWS`), each page in a transition. `renderedUpToOf` reads the newest finish of the runs on screen.
+- Log paging: `LogPane` paints its head, with the search and **Mark as read**, at once. It draws the list through `useDeferredValue`, keyed by the session, and pages it with `spinePageOf` and `logPageOf` (`LOG_PAGE_ROWS`), each page in a transition. `renderedUpToOf` reads the newest finish of the runs on screen.
 - `useOverviewNotices` holds the dismissals, keyed by `mismatchDismissalKeyOf` so a new mismatch shows again, and the stranded-branch check. A dismissal expires when its observation clears (`liveDismissalsOf`). Unchanged polls stay dismissed. `OverviewNotices` draws them as the first rows of Next. A stopped rebase leaves out its notice when a move already tells it (`rebaseCardMountIds`).
 - `overviewHasContentOf` decides when the start form leaves: a card is drawn, a branch has commits, a request or a run. A folder, an unassigned note or a closed worktree also keeps it away.
 - Agent count: `runAgentCountOf` is the one agent count that the Runs grid and the subagent summaries share.

@@ -12,7 +12,7 @@ import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../auto/testing/r
 import { FIXTURE_ROOT, FIXTURE_SESSION } from '../../auto/testing/autoViewFixtures';
 import type { JobActivityFacts } from '../../../store/slices/history/jobFactsByAgentId';
 import { sessionSpineOf } from './sessionSpineOf';
-import type { SpineFact, SpineItem, SpineRun } from './sessionSpineTypes';
+import type { SpineFact, SpineItem, SpineRequest, SpineRun } from './sessionSpineTypes';
 import {
   SPINE_NOW,
   agentEntryOf,
@@ -20,6 +20,7 @@ import {
   eventEntryOf,
   isoOf,
   questionEntryOf,
+  requestsOf,
   runsOf,
   spineOfFixture,
 } from '../testing/spineFixtures';
@@ -44,6 +45,14 @@ const leadOf = ({ items }: { readonly items: ReadonlyArray<SpineItem> }): SpineR
   return run;
 };
 
+const requestOf = ({ items }: { readonly items: ReadonlyArray<SpineItem> }): SpineRequest => {
+  const request = requestsOf({ items }).at(-1);
+  if (request === undefined) {
+    throw new Error('no request');
+  }
+  return request;
+};
+
 const leadSpine = ({
   extra = [],
 }: { readonly extra?: Parameters<typeof spineOfFixture>[0]['entries'] } = {}) =>
@@ -55,87 +64,71 @@ describe('sessionSpineOf', () => {
     expect(items).toEqual([]);
   });
 
-  it('draws one run head for a Lead run with its state, counts and newest time', () => {
-    const run = leadOf({ items: leadSpine() });
-    expect(run.runKind).toBe('lead');
-    expect(run.meta).toContain('Lead');
-    expect(run.meta).toContain('1 agent');
-    expect(run.state).toBe('running');
-    expect(run.isOpenByDefault).toBe(true);
-    expect(run.atMs).toBe(run.events[0]?.atMs);
-    expect(run.startedAtMs).not.toBeNull();
-  });
-
-  it('puts a run at its newest event, not at its start', () => {
-    const quiet = gAgent({ key: 'q', status: 'completed' });
-    const quietEntry = agentEntryOf({ agent: quiet, atMs: AT + 5_000_000 });
-    const items = spineOfFixture({
-      entries: [LEAD_ENTRY, quietEntry],
-      views: [view],
-      agents: [...agents, quiet],
-    });
-    const lead = runsOf({ items }).find((run) => run.runKind === 'lead');
-    expect(lead?.atMs).toBeLessThan(quietEntry.at === null ? 0 : Date.parse(quietEntry.at));
-    const ids = runsOf({ items }).map((run) => run.id);
-    expect(ids[0]).toBe(quietEntry.id);
-  });
-
-  it('signs run events from the run graph with the author as a link', () => {
-    const run = leadOf({
-      items: spineOfFixture({
-        entries: [LEAD_ENTRY],
-        views: [
-          gView({
-            delegations: [
-              gDelegation({
-                key: 'a',
-                at: AT + 1_000,
-                result: {
-                  outcome: 'completed',
-                  verified: {
-                    changedFiles: [{ path: 'src/postCredit.ts', ownership: 'attempt' }],
-                    changedTotals: { files: 1, added: 38, removed: 12 },
-                    publish: { state: 'pushed', mode: 'push', tries: 1 },
-                  },
-                },
-              }),
-            ],
-            messageTimes: [AT],
-          }),
-        ],
-        agents,
-      }),
-    });
-    const changed = run.events.find((event) => event.text.includes('changed 1 file'));
-    expect(changed?.open?.kind).toBe('agent');
-    expect(changed?.openLabel).toBe('Open in Changes');
-    expect(changed?.parts[0]).toMatchObject({ kind: 'agent', isSubject: true });
-    expect(changed?.subjectAgentId).toBe('agent-a');
-  });
-
-  it('folds a finished request inside a long run with the graph counts', () => {
+  it('gives one entry for each thing asked of a Lead, at the time it was asked', () => {
     const long = gView({
       delegations: [
         gDelegation({ key: 'a', at: AT + 1_000 }),
         gDelegation({ key: 'b', at: AT + 1_200_000 }),
       ],
-      messageTimes: [AT, AT + 600_000],
+      messageTimes: [AT + 600_000],
     });
-    const run = leadOf({
-      items: spineOfFixture({
-        entries: [LEAD_ENTRY],
-        views: [long],
-        agents: [...agents, gAgent({ key: 'b' })],
-      }),
+    const items = spineOfFixture({
+      entries: [LEAD_ENTRY],
+      views: [long],
+      agents: [...agents, gAgent({ key: 'b' })],
     });
-    const fold = run.events.find((event) => event.fold !== null);
-    expect(fold?.text).toMatch(/^Request 1, Please look at the duplicate credit.*: 1 agent$/);
-    expect(fold?.fold?.agentCount).toBe(1);
-    expect(fold?.fold?.hidden.length).toBeGreaterThan(0);
-    expect(fold?.open?.kind).toBe('request');
-    expect(run.events.filter((event) => event.fold === null && event.requestIndex === 1)).toEqual(
-      [],
-    );
+    const requests = requestsOf({ items });
+
+    expect(requests.map(({ work }) => work.index)).toEqual([1, 0]);
+    expect(requests.map(({ atMs }) => atMs)).toEqual([AT + 600_000, long.tree.createdAt]);
+    expect(requests.map(({ work }) => work.rows.map(({ row }) => row.agentId))).toEqual([
+      ['agent-b'],
+      ['agent-a'],
+    ]);
+    expect(runsOf({ items })).toEqual([]);
+  });
+
+  it('takes the answer of a Lead from what it said, and says when it is not read yet', () => {
+    const asked = { entries: [LEAD_ENTRY], views: [view], agents };
+    const speech = {
+      texts: [{ startMs: AT + 9_000, endMs: AT + 9_000, text: 'The credit is right now.' }],
+      readMs: [AT],
+      fromMs: AT,
+      missing: 'gone',
+    } as const;
+    const read = requestOf({
+      items: spineOfFixture({ ...asked, speechByLeadId: new Map([[FIXTURE_ROOT, speech]]) }),
+    });
+    const lines = requestsOf({
+      items: spineOfFixture({ ...asked, speechByLeadId: new Map([[FIXTURE_ROOT, speech]]) }),
+    }).map(({ work }) => work.answer?.line);
+
+    expect(lines).toContain('The credit is right now.');
+    expect(read.leadAgentId).toBe(FIXTURE_ROOT);
+    expect(requestOf({ items: spineOfFixture(asked) }).work.answerGap).toBe('reading');
+  });
+
+  it('does not say a pull request twice when an entry already holds it', () => {
+    const url = 'https://github.com/harborline/payments-api/pull/311';
+    const opened = gView({
+      delegations: [
+        gDelegation({
+          key: 'a',
+          at: AT + 1_000,
+          result: { outcome: 'completed', verified: { pullRequest: { url } } },
+        }),
+      ],
+    });
+    const factOfUrl = (of: string) =>
+      eventEntryOf({ id: of, kind: 'pr_created', atMs: AT + 2_000, payload: { url: of } });
+    const items = spineOfFixture({
+      entries: [LEAD_ENTRY, factOfUrl(url), factOfUrl(`${url}9`)],
+      views: [opened],
+      agents,
+    });
+
+    expect(requestOf({ items }).work.results.requests.map((request) => request.url)).toEqual([url]);
+    expect(factsOf({ items }).map(({ id }) => id)).toEqual([`event:${url}9`]);
   });
 
   it('draws a job as a ring named by the job with the job state', () => {
@@ -161,6 +154,8 @@ describe('sessionSpineOf', () => {
       endedAgentIds: new Set(),
       unreadAgentIds: new Set(),
       mounts: [],
+      speechByLeadId: new Map(),
+      known: [],
       now: SPINE_NOW,
     });
     const run = leadOf({ items });
@@ -284,30 +279,25 @@ describe('sessionSpineOf', () => {
     expect(facts[0]?.parts.every((part) => part.kind !== 'agent')).toBe(true);
   });
 
-  it('attaches Answer to the ask event of a question inside a run', () => {
-    const asked = gAgent({ key: 'a', status: 'running' });
-    const question = questionEntryOf({
-      id: 'q-lane',
-      atMs: AT + 3_000,
-      byAgentId: asked.id,
-      laneRootId: LEAD_ENTRY.id,
+  it('leaves an open question to its own place, and keeps your answer under the request', () => {
+    const lane = { byAgentId: agents[1]?.id ?? FIXTURE_ROOT, laneRootId: LEAD_ENTRY.id };
+    const items = leadSpine({
+      extra: [
+        questionEntryOf({ id: 'q-open', atMs: AT + 3_000, ...lane }),
+        questionEntryOf({
+          id: 'q-done',
+          atMs: AT + 4_000,
+          status: 'answered',
+          text: 'Keep the old export?',
+          ...lane,
+        }),
+      ],
     });
-    const run = leadOf({
-      items: spineOfFixture({
-        entries: [LEAD_ENTRY, question],
-        views: [
-          gView({
-            delegations: [gDelegation({ key: 'a', at: AT + 1_000, state: 'running' })],
-            messageTimes: [AT],
-          }),
-        ],
-        agents: [gRootAgent(), asked],
-      }),
-    });
-    const ask = run.events.filter((event) => event.answer !== null);
-    expect(ask).toHaveLength(1);
-    expect(ask[0]?.answer?.id).toBe(question.id);
-    expect(run.events.filter((event) => event.isAsk)).toHaveLength(1);
+
+    expect(factsOf({ items })).toEqual([]);
+    expect(requestsOf({ items }).flatMap(({ extras }) => extras.map(({ text }) => text))).toEqual([
+      'You answered: Keep the old export?',
+    ]);
   });
 
   it('turns an answered question with no run into a fact', () => {
@@ -378,8 +368,8 @@ describe('sessionSpineOf', () => {
         payload: { agentId: FIXTURE_ROOT, added: 3 },
       }),
     ];
-    const run = leadOf({ items: leadSpine({ extra: entries }) });
-    const lines = run.events.filter((event) => event.text.includes('decision'));
+    const items = leadSpine({ extra: entries });
+    const lines = requestsOf({ items }).flatMap(({ extras }) => extras);
     expect(lines.map((event) => event.text).sort()).toEqual([
       'Implementer 1 changed 2 decisions',
       'Lead changed 3 decisions',
@@ -387,16 +377,18 @@ describe('sessionSpineOf', () => {
     expect(lines.every((event) => event.openLabel === 'Open in Context')).toBe(true);
   });
 
-  it('puts a consolidation after the run finished as the run last line', () => {
+  it('puts a consolidation after the run finished under its request', () => {
     const finish = eventEntryOf({
       id: 'dc',
       kind: 'decisions_changed',
       atMs: view.tree.updatedAt + 1_000,
       payload: { consolidatedAfter: 'the run finished', merged: 2 },
     });
-    const run = leadOf({ items: leadSpine({ extra: [finish] }) });
-    expect(run.events[0]?.text).toBe('Context consolidated after the run finished');
-    expect(factsOf({ items: leadSpine({ extra: [finish] }) })).toEqual([]);
+    const items = leadSpine({ extra: [finish] });
+    expect(requestsOf({ items }).flatMap(({ extras }) => extras.map(({ text }) => text))).toEqual([
+      'Context consolidated after the run finished',
+    ]);
+    expect(factsOf({ items })).toEqual([]);
   });
 
   it('folds other consolidations into one fact per day and keeps every reason', () => {
@@ -460,8 +452,8 @@ describe('sessionSpineOf', () => {
     expect(days[1]).not.toBe('Today, now');
   });
 
-  it('marks a run with an unread agent', () => {
-    const run = leadOf({
+  it('marks the request of an unread agent', () => {
+    const run = requestOf({
       items: spineOfFixture({
         entries: [LEAD_ENTRY],
         views: [view],
@@ -470,7 +462,7 @@ describe('sessionSpineOf', () => {
       }),
     });
     expect(run.isUnread).toBe(true);
-    const read = leadOf({ items: leadSpine() });
+    const read = requestOf({ items: leadSpine() });
     expect(read.isUnread).toBe(false);
   });
 

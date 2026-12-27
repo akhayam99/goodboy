@@ -1,44 +1,24 @@
-import { useEffect, useMemo, useRef } from 'react';
-import type { OpenQuestionId } from '@goodboy/types';
-import type { QuestionBranchGroup, QuestionGroups } from '../../questionsLensModel';
-import { questionBranchRowKeyOf } from '../questionRowKeys';
+import { useEffect, useRef } from 'react';
+import type { QuestionRow } from '../../questionsLensModel';
 
 type Params = {
-  readonly groups: QuestionGroups;
-  readonly branchGroups: ReadonlyArray<QuestionBranchGroup>;
-  readonly isBranchView: boolean;
-  readonly selectedId: OpenQuestionId | null;
+  readonly waiting: ReadonlyArray<QuestionRow>;
 };
 
-export const useFocusFirstWaiting = ({
-  groups,
-  branchGroups,
-  isBranchView,
-  selectedId,
-}: Params) => {
+export const useFocusFirstWaiting = ({ waiting }: Params) => {
   const hasFocusedFirst = useRef(false);
-  const firstWaitingId = groups.waiting[0]?.question.id ?? null;
-  const firstWaitingKey = useMemo(() => {
-    if (!isBranchView) {
-      return firstWaitingId;
-    }
-    const firstGroup = branchGroups.find((group) => group.waiting.length > 0);
-    const firstItem = firstGroup?.waiting[0];
-    return firstGroup === undefined || firstItem === undefined
-      ? null
-      : questionBranchRowKeyOf({ groupKey: firstGroup.key, questionId: firstItem.row.question.id });
-  }, [isBranchView, firstWaitingId, branchGroups]);
+  const firstWaitingId = waiting[0]?.question.id ?? null;
 
   useEffect(() => {
     if (hasFocusedFirst.current) {
       return;
     }
     hasFocusedFirst.current = true;
-    if (firstWaitingKey === null || selectedId !== null) {
+    if (firstWaitingId === null) {
       return;
     }
     const first = [...document.querySelectorAll<HTMLElement>('[data-list-grid-row]')].find(
-      (element) => element.getAttribute('data-row-key') === firstWaitingKey,
+      (element) => element.getAttribute('data-row-key') === firstWaitingId,
     );
     if (first === undefined) {
       return;
@@ -50,5 +30,5 @@ export const useFocusFirstWaiting = ({
       return;
     }
     first.focus();
-  }, [firstWaitingKey, selectedId]);
+  }, [firstWaitingId]);
 };

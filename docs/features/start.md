@@ -11,7 +11,7 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="The chat of a run after Start: the goal, the Lead waiting for a plan to approve, and the question you answered">
 </picture>
 
-<sub>Screenshot from Goodboy 0.68.0</sub>
+<sub>Screenshot from Goodboy 0.68.2</sub>
 
 #### Where the field is
 
@@ -337,8 +337,6 @@ This part is for contributors and agents who change the feature.
 - Runs order: `runGroupsOf` groups the rows and archived runs stay out. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` covers it.
 
 `StartFailure` owns the recovery line shared by `StartForm`.
-
-- Question rows: `QuestionsGridRow` ignores title clicks from nested buttons and links. `QuestionsPane.byBranch.test.tsx` covers Also on without opening the drawer.
 
 - Linked work: `LinkedWork` owns the line and its list, and `useLinkedWork` the tasks and their count (`LinkedWork/index.test.tsx`). `IntegrationPane` returns to Overview after unlink succeeds. `openLens` routes provider shortcuts to Link a task with the provider as the event source, and `buildWorkItems` compares a link with every mount branch.
 

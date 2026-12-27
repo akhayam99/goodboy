@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCapabilities } from '@goodboy/core/providers';
 import {
   insertAgent,
@@ -716,5 +716,40 @@ describe('a turn that reads the chat before it was loaded', () => {
 
     await vi.waitFor(() => expect(sessionSummaryAsk()).toContain('The batches are settled.'));
     expect(sessionSummaryAsk()).toContain('settlement batch 118 for Northwind');
+  });
+});
+
+describe('the question a turn ends with', () => {
+  afterEach(() => {
+    vi.mocked(Date.now).mockRestore();
+  });
+
+  it('is later than its request, also when the clock of the Mac goes back during the turn', async () => {
+    const clock = vi.spyOn(Date, 'now');
+    storySpies.runTurn.mockImplementationOnce(async function* ({
+      runId,
+    }: {
+      readonly runId: ProviderRunId;
+    }) {
+      yield {
+        kind: 'assistant_text' as const,
+        runId,
+        delta: `Found it. <<ctx-question>>${QUESTION}<</ctx-question>>`,
+        at: STORY_NOW,
+      };
+      clock.mockReturnValue(Date.parse(new Date().toISOString()) - 60_000);
+    });
+
+    await send({ label: LAST_REQUEST });
+
+    const asked = (useAppStore.getState().sessionOpenQuestions[seeded.sessionId] ?? []).map(
+      (question) => Date.parse(question.createdAt),
+    );
+    const requests = transcript().flatMap((event) =>
+      event.kind === 'user_text' && event.text === LAST_REQUEST ? [Date.parse(event.at)] : [],
+    );
+    expect(asked).toHaveLength(1);
+    expect(requests).toHaveLength(1);
+    expect(asked[0]).toBeGreaterThan(requests[0] ?? Number.POSITIVE_INFINITY);
   });
 });

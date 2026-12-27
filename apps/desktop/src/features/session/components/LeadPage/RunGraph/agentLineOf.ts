@@ -5,6 +5,8 @@ import { delegationReasonTextOf } from '../../../../auto/delegationReasonTextOf'
 import type { RunGraph, RunGraphRow } from '../../../../auto/graph/runGraphTypes';
 import type { AnswerPart } from '../../../work/answerPartsOf';
 import { plainSentenceOf } from '../../../work/plainSentenceOf';
+import { withFullStopOf } from '../../../../auto/chat/withFullStopOf';
+import { sentenceCase } from '../../../../../shared/utils/sentenceCase';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 import { stoppedTextOf } from '../../../work/stoppedTextOf';
 
@@ -45,7 +47,10 @@ const withoutWordOf = ({ text }: WordedParams): string =>
   text.startsWith(STOPPED) ? text.slice(STOPPED.length) : text;
 
 const whyOf = ({ row, reason }: WhyParams): ReadonlyArray<AnswerPart> => {
-  const own = row.refusal?.reason ?? reason;
+  const own =
+    row.refusal === null
+      ? reason
+      : withFullStopOf({ text: sentenceCase({ text: row.refusal.reason }) });
   if (own !== null) {
     return wordsLineOf({ text: own }).parts;
   }

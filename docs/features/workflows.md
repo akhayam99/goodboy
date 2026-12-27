@@ -132,12 +132,8 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 
 #### Questions in the Activity
 
-The **Questions** section at the top of the Activity page lists them under **Needs you** and **Answered**, with the answer in gray. A row goes to that question on the Overview, where you answer it. A session has no Questions tab, and the section is hidden until an agent has asked something.
+The Activity page starts with **Needs you**: every question that waits, and every permission, plan or OK. A row goes to the place where you answer it. Below it one quiet line says how many were answered, and a click lists them with the answer in gray. A session has no Questions tab, and nothing shows here until an agent has asked something.
 
-- With two or more branches among the questions the same **By branch** and **By state** switch applies, with the same choice for the session.
-- A branch with a waiting question comes first. Its answered questions fold into **2 answered**.
-- A question with no agent, or whose branch was detached, sits in **No branch**.
-- A question of an agent on two branches is drawn in both groups with **Also on feat/retry-budget**. Answering, handing off or dismissing it in one group moves it in both.
 - Every way to a question lands on the Overview with the question open. **Close** goes back to where you came from, even after the last answer.
 - The role in the drawer title ("Implementer asks") opens the agent that asked, or its run step when it asked inside a run. **Open the agent that asks** in a row's right click menu does the same.
 
@@ -152,7 +148,7 @@ From initiative level 3 a new question goes to that agent on its own. At levels 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="The question What should a repeated webhook return? in the chat of a session, open on Let an agent decide: An agent decides with Sonnet 5.6 at Medium, Cancel, a hints box and Send to agent">
 </picture>
 
-<sub>Screenshot from Goodboy 0.68.1</sub>
+<sub>Screenshot from Goodboy 0.68.2</sub>
 
 ### Import workflows
 
@@ -180,4 +176,5 @@ Bring custom workflows over from your other workspaces with **Import** on the **
 
 This part is for contributors and agents who change the feature.
 
+- The time of a question: `insertOpenQuestion` never dates it before its request (`turnAskedAtMsOf`), even when the clock goes back. The chat places its card by that time.
 - Re-asked questions: `autoPopulateContext` calls `supersedeEarlierBlockingQuestions`. It closes the agent's open blocking questions from earlier turns of the run. They become answered with `[resolved by agent]`, already delivered. No schema change. A question of the same turn stays.
