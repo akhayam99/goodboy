@@ -1,4 +1,4 @@
-import { listLeadSpeechEvents } from '@goodboy/db';
+import { listLeadSpeechEvents } from '@goodboy/db/lead-speech';
 import type { AgentId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { leadSpeechOf } from './leadSpeechOf';

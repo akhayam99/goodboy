@@ -50,7 +50,7 @@ const NOT_READ: LeadSpeech = {
   missing: 'reading',
 };
 
-const textOf = ({ work, question, extras }: WorkParams): string =>
+const requestTextOf = ({ work, question, extras }: WorkParams): string =>
   [
     work.request ?? '',
     question ?? '',
@@ -124,7 +124,7 @@ export const requestItemsOf = ({
         (isLast && unreadAgentIds.has(rootAgentId)),
       agentIds: [brandId<AgentId>({ value: rootAgentId }), ...agentIds],
       mountIds: [...new Set(own.length === 0 ? allMountIds : own)],
-      text: textOf({ work, question, extras }),
+      text: requestTextOf({ work, question, extras }),
     };
   });
 };

@@ -49,6 +49,10 @@
       "types": "./src/queries/session-error-repair.ts",
       "default": "./src/queries/session-error-repair.ts"
     },
+    "./lead-speech": {
+      "types": "./src/queries/lead-speech.ts",
+      "default": "./src/queries/lead-speech.ts"
+    },
     "./unanswered-request": {
       "types": "./src/queries/unanswered-request.ts",
       "default": "./src/queries/unanswered-request.ts"

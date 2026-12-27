@@ -1,4 +1,4 @@
-import type { LeadSpeechEvent } from '@goodboy/db';
+import type { LeadSpeechEvent } from '@goodboy/db/lead-speech';
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
 import type { LeadSpeech, LeadText } from './workTypes';
 

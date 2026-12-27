@@ -57,16 +57,15 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
         return;
       }
       if (name === 'u36-p19b-questions-waiting') {
-        const list = await screen.findByRole('list', { name: 'Questions' });
+        const list = await screen.findByRole('list', { name: 'Waiting questions' });
         const first = within(list).getAllByRole('button')[0];
         expect(document.activeElement).toBe(first);
         expect(first?.getAttribute('aria-label')).toContain(' · ');
         return;
       }
       if (name === 'u36-p19b-questions-answered') {
-        const list = await screen.findByRole('list', { name: 'Answered questions' });
-        expect(within(list).queryAllByRole('button', { name: /^(Hide|Show)$/ })).toHaveLength(1);
-        fireEvent.click(within(list).getByRole('button', { name: 'Show' }));
+        fireEvent.click(await screen.findByRole('button', { name: /questions? answered$/ }));
+        const list = screen.getByRole('list', { name: 'Answered questions' });
         expect(within(list).getAllByRole('button').length).toBeGreaterThan(1);
         return;
       }
