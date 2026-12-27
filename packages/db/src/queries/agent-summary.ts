@@ -14,6 +14,7 @@ import type {
 } from '@goodboy/types';
 import { brandId, isAgentStoppedBy } from '@goodboy/types';
 import type { Database } from '../client';
+import { AGENT_ENDING_COLUMNS, settledRowOf, type AgentEndingColumns } from './agent-ending';
 import { mountIdOf } from './session-worktree';
 
 export type AgentSummary = Omit<
@@ -26,7 +27,7 @@ export type AgentSummary = Omit<
   | 'taskProfile'
 >;
 
-export type AgentSummaryRow = {
+export type AgentSummaryRow = AgentEndingColumns & {
   id: string;
   session_id: string;
   step_id: string | null;
@@ -101,7 +102,7 @@ type StampParams = {
 const agentStampOf = ({ value }: StampParams): IsoDateTime =>
   new Date(value).toISOString() as IsoDateTime;
 
-export const toAgentSummary = ({ row }: ToSummaryParams): AgentSummary => ({
+const agentSummaryFieldsOf = ({ row }: ToSummaryParams): AgentSummary => ({
   id: row.id as AgentId,
   sessionId: row.session_id as SessionId,
   ...(row.step_id != null && { stepId: row.step_id as StepId }),
@@ -143,6 +144,9 @@ export const toAgentSummary = ({ row }: ToSummaryParams): AgentSummary => ({
   ...(row.project_id != null && { projectId: brandId<ProjectId>({ value: row.project_id }) }),
 });
 
+export const toAgentSummary = ({ row }: ToSummaryParams): AgentSummary =>
+  agentSummaryFieldsOf({ row: settledRowOf({ row }) });
+
 type ListSummariesParams = {
   readonly db: Database;
   readonly sessionIds: ReadonlyArray<SessionId>;
@@ -157,7 +161,7 @@ export const listAgentSummariesForSessions = async ({
   }
   const placeholders = sessionIds.map(() => '?').join(', ');
   const rows = await db.select<AgentSummaryRow>(
-    `SELECT ${AGENT_SUMMARY_COLUMNS.join(', ')}
+    `SELECT ${AGENT_SUMMARY_COLUMNS.join(', ')}, ${AGENT_ENDING_COLUMNS}
      FROM live_agents WHERE session_id IN (${placeholders}) ORDER BY session_id, ordinal ASC`,
     sessionIds,
   );

@@ -10,6 +10,7 @@ import type {
   WorkflowTaskProfile,
 } from '@goodboy/types';
 import type { Database, PlainStatement } from '../client';
+import { AGENT_ENDING_COLUMNS } from './agent-ending';
 import { legacyAgentRoutingDecision, parseWorkflowRouting } from './workflowRoutingCodec';
 import { isJsonArray, parseJsonColumn } from '../shared/parseJsonColumn';
 import { toAgentSummary, type AgentSummaryRow } from './agent-summary';
@@ -80,7 +81,7 @@ export const listAgentsForSessions = async (
   }
   const placeholders = sessionIds.map(() => '?').join(', ');
   const rows = await db.select<AgentRow>(
-    `SELECT * FROM live_agents WHERE session_id IN (${placeholders}) ORDER BY session_id, ordinal ASC`,
+    `SELECT *, ${AGENT_ENDING_COLUMNS} FROM live_agents WHERE session_id IN (${placeholders}) ORDER BY session_id, ordinal ASC`,
     sessionIds,
   );
   for (const row of rows) {
@@ -97,7 +98,7 @@ export const listLiveChildAgents = async (
   parentAgentId: AgentId,
 ): Promise<ReadonlyArray<Agent>> => {
   const rows = await db.select<AgentRow>(
-    'SELECT * FROM live_agents WHERE parent_agent_id = ? ORDER BY ordinal ASC',
+    `SELECT *, ${AGENT_ENDING_COLUMNS} FROM live_agents WHERE parent_agent_id = ? ORDER BY ordinal ASC`,
     [parentAgentId],
   );
   return rows.map((row) => toAgent({ row }));
@@ -121,8 +122,13 @@ export const listProviderSessionIds = async ({
   return rows.map((row) => row.provider_session_id);
 };
 
+const AGENT_BY_ID = 'SELECT * FROM agents WHERE id = ?';
+
 export const getAgentById = async (db: Database, id: AgentId): Promise<Agent | null> => {
-  const rows = await db.select<AgentRow>('SELECT * FROM agents WHERE id = ?', [id]);
+  const rows = await db.select<AgentRow>(
+    `SELECT *, ${AGENT_ENDING_COLUMNS} FROM (${AGENT_BY_ID})`,
+    [id],
+  );
   const row = rows[0];
   return row ? toAgent({ row }) : null;
 };

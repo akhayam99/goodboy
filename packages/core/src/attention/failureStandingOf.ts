@@ -96,7 +96,8 @@ export const failureStandingOf = ({
     failures.push({ agentId: failed.id, failedAt });
   }
   for (const stopped of rows.filter(
-    (agent) => agent.status === 'stopped' && agent.stoppedBy === 'app',
+    (agent) =>
+      agent.status === 'stopped' && (agent.stoppedBy === 'app' || agent.stoppedBy === 'blocked'),
   )) {
     const stoppedAt = msOf({ value: stopped.stoppedAt }) ?? completedAtOf({ agent: stopped });
     const isOver =

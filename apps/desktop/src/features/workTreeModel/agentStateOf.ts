@@ -72,12 +72,15 @@ type FaceParams = {
   readonly row: RowState;
   readonly status: AgentStatus;
   readonly isClosed: boolean;
+  readonly isBlockedStop: boolean;
 };
 
-const dotOf = ({ run, row, status, isClosed }: FaceParams): DotState => {
+const dotOf = ({ run, row, status, isClosed, isBlockedStop }: FaceParams): DotState => {
   switch (run) {
     case 'over':
-      return status === 'skipped' || (isClosed && status !== 'completed') ? 'stopped' : 'done';
+      return status === 'skipped' || isBlockedStop || (isClosed && status !== 'completed')
+        ? 'stopped'
+        : 'done';
     case 'running':
       return 'running';
     case 'queued':
@@ -93,12 +96,12 @@ const dotOf = ({ run, row, status, isClosed }: FaceParams): DotState => {
   }
 };
 
-const wordOf = ({ run, row, status, isClosed }: FaceParams): string => {
+const wordOf = ({ run, row, status, isClosed, isBlockedStop }: FaceParams): string => {
   if (isClosed) {
     return describeAgentStatus({ status }).label;
   }
   if (run === 'over' && status !== 'skipped') {
-    return NAMES.done;
+    return isBlockedStop ? NAMES.stopped : NAMES.done;
   }
   if (row.reason?.kind === 'question') {
     return NAMES.needsYou;
@@ -139,15 +142,20 @@ export const agentStateOf = ({
     isEnded,
     lead: null,
   });
+  const isBlockedStop = !isClosed && status === 'stopped' && agent.stoppedBy === 'blocked';
   const isReplaced =
-    run === 'over' && !isClosed && asked.phase !== 'done' && asked.phase !== 'skipped';
+    run === 'over' &&
+    !isClosed &&
+    !isBlockedStop &&
+    asked.phase !== 'done' &&
+    asked.phase !== 'skipped';
   const row = isReplaced ? DONE_ROW_STATE : asked;
   return {
     row,
     status,
-    word: wordOf({ run, row, status, isClosed }),
+    word: wordOf({ run, row, status, isClosed, isBlockedStop }),
     node: rowStateNode({ state: row }),
-    dot: dotOf({ run, row, status, isClosed }),
+    dot: dotOf({ run, row, status, isClosed, isBlockedStop }),
     isFinished: run === 'over',
     run,
   };
