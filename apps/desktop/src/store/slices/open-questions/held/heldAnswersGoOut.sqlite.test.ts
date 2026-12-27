@@ -361,6 +361,84 @@ describe('an answer that waits for its group goes out once, however the rest clo
     await expectSentOnce();
   });
 
+  it('a message whose turn never starts leaves both where they are, and says so', async () => {
+    await firstWaits();
+    store.setState({ sendTurn: async () => ({ blockedOverBudget: false }) });
+
+    expect(await sendSecondAsMessage()).toBe(false);
+
+    expect((await saved(Q1))?.answerDeliveredAt).toBeUndefined();
+    expect((await saved(Q1))?.answerClaim).toBeUndefined();
+    expect((await saved(Q2))?.status).toBe('open');
+    expect(told).toContain("The message didn't send");
+  });
+
+  it('a message that waits in the queue of its agent counts as sent', async () => {
+    await firstWaits();
+    store.setState({ sendTurn: async () => ({ blockedOverBudget: false, isLaneQueued: true }) });
+
+    expect(await sendSecondAsMessage()).toBe(true);
+
+    expect((await saved(Q1))?.answerDeliveredAt).toBeDefined();
+    expect((await saved(Q2))?.status).toBe('dismissed');
+  });
+
+  it('a message to one agent leaves the answer of the other alone', async () => {
+    const other = buildStoryAgent({
+      id: OTHER,
+      sessionId: session.id,
+      name: 'Other',
+      status: 'completed',
+      ordinal: 1,
+    });
+    const third = brandId<OpenQuestionId>({ value: 'question-three' });
+    const fourth = brandId<OpenQuestionId>({ value: 'question-four' });
+    await insertAgent(shared.db, other);
+    for (const id of [third, fourth]) {
+      await insertOpenQuestion(shared.db, {
+        id,
+        sessionId: session.id,
+        createdByAgentId: OTHER,
+        text: `Of the other, ${id}`,
+        suggestedAnswers: [],
+      });
+    }
+    await firstWaits();
+    hold({ id: third, text: 'Euro' });
+    await pass(HOLD);
+    void sendSecondAsMessage();
+    await pass(0);
+    await startAll();
+    expect(timesStartedWith('Only the total')).toBe(1);
+    expect(timesStartedWith('Euro')).toBe(0);
+
+    await store.getState().dismissOpenQuestion(session.id, questionOf({ id: fourth }));
+    await pass(0);
+    await startAll();
+    expect(timesStartedWith('Euro')).toBe(1);
+    expect(timesStartedWith('Only the total')).toBe(1);
+  });
+
+  it('many reads after a closing start one turn, and the first read of a session none', async () => {
+    await firstWaits();
+    await markOpenQuestionDismissed(shared.db, Q2);
+    const { loadSessionOpenQuestions: read } = store.getState();
+    await Promise.all([read(session.id), read(session.id), read(session.id)]);
+    await read(session.id);
+    await pass(0);
+    expect(turns).toHaveLength(1);
+
+    turns = [];
+    await shared.db.execute(
+      'UPDATE open_questions SET answer_claimed_at = NULL, answer_claimed_by = NULL WHERE id = ?',
+      [Q1],
+    );
+    store.setState({ sessionOpenQuestions: {} });
+    await read(session.id);
+    await pass(0);
+    expect(turns).toHaveLength(0);
+  });
+
   it('withdrawn by the agent itself: it goes when the turn has landed', async () => {
     await firstWaits();
     await agentRan();

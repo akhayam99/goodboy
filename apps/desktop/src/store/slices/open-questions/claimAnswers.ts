@@ -33,7 +33,6 @@ type GiveBackParams = {
 export type ClaimedAnswers = Readonly<{
   text: string;
   attachments: ReadonlyArray<AttachmentInput>;
-  hasStarted: () => boolean;
   start: () => void;
   giveBack: (params: GiveBackParams) => Promise<void>;
   finish: () => Promise<unknown>;
@@ -119,7 +118,6 @@ export const claimAnswers = async ({
   return {
     text: answersTextOf({ questions }),
     attachments: answerFiles.of({ questionIds }),
-    hasStarted: () => marking !== null,
     start: () => {
       isStarted();
       void mark();
