@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "GoodboyProva",
-  "version": "0.69.0-rc.1",
+  "version": "0.69.0-rc.2",
   "identifier": "com.goodboy.desktop.prova",
   "build": {
     "frontendDist": "../dist",
