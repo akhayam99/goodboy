@@ -179,7 +179,9 @@ a chat the message box keeps the focus, and a number typed there is text
 (`isHeardFromField`). **Dismiss question** shows a toast with **Undo**, which calls
 `restoreDismissedOpenQuestion`; a failed dismiss shows no Undo.
 
-An answer is held for five seconds with **Undo** (`holdAnswer`), then saved. While
+An answer is held for five seconds with **Undo** (`holdAnswer`), then saved. Undo
+drops the picked answers from the draft and keeps your own words
+(`answerDraft.dropPicks`), so nothing sent later carries them. While
 it waits for the other answers of its agent, its line keeps **Undo**, which calls
 `takeAnswerBack`. That reopens the question
 while the agent has not started on the answer (`answer_delivered_at` is still

@@ -7,7 +7,7 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
-import { createDecisionDesk } from './decisionDesk';
+import { createDecisionDesk, type DecisionDesk } from './decisionDesk';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../store/storyHarness')).tauriCoreModuleMock(),
@@ -81,6 +81,88 @@ beforeEach(async () => {
 afterEach(() => {
   document.body.innerHTML = '';
   vi.restoreAllMocks();
+});
+
+type PlaceParams = {
+  readonly desk: DecisionDesk;
+  readonly id: string;
+  readonly marked: (params: { readonly index: number }) => void;
+};
+
+const placeQuestion = ({ desk, id, marked }: PlaceParams): (() => void) => {
+  const element = document.createElement('div');
+  document.body.append(element);
+  return desk.place({
+    view: { id, short: id, element },
+    read: () => ({
+      choiceCount: 2,
+      isKeyAllowed: true,
+      canAnswer: true,
+      mark: marked,
+      clear: vi.fn(),
+      answer: vi.fn(),
+    }),
+  });
+};
+
+describe('two questions on one desk', () => {
+  const first = vi.fn();
+  const second = vi.fn();
+
+  beforeEach(() => {
+    first.mockClear();
+    second.mockClear();
+  });
+
+  const twoQuestions = () => {
+    const desk = createDecisionDesk();
+    const takeFirst = placeQuestion({ desk, id: 'first', marked: first });
+    placeQuestion({ desk, id: 'second', marked: second });
+    return { desk, takeFirst };
+  };
+
+  const later = (): void => {
+    const now = performance.now();
+    vi.spyOn(performance, 'now').mockReturnValue(now + 900);
+  };
+
+  it('a key pressed on one goes to that one, and a key pressed on none to the first', () => {
+    const { desk } = twoQuestions();
+    desk.setInView({ id: 'first', isInView: true });
+    desk.setInView({ id: 'second', isInView: true });
+    later();
+
+    expect(desk.press({ id: 'second', key: '2', hasModifier: false })).toBe(true);
+    expect(second).toHaveBeenCalledWith({ index: 1 });
+    expect(first).not.toHaveBeenCalled();
+
+    expect(desk.press({ key: '1', hasModifier: false })).toBe(true);
+    expect(first).toHaveBeenCalledWith({ index: 0 });
+  });
+
+  it('each one hears once it is in view itself, whatever the other does', () => {
+    const { desk } = twoQuestions();
+    desk.setInView({ id: 'first', isInView: false });
+    desk.setInView({ id: 'second', isInView: true });
+    later();
+
+    expect(desk.press({ id: 'first', key: '2', hasModifier: false })).toBe(false);
+    expect(desk.press({ id: 'second', key: '2', hasModifier: false })).toBe(true);
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
+  it('a key for one that is gone goes to nobody, and the next one waits before it hears', () => {
+    const { desk, takeFirst } = twoQuestions();
+    desk.setInView({ id: 'first', isInView: true });
+    desk.setInView({ id: 'second', isInView: true });
+    later();
+    takeFirst();
+    desk.setInView({ id: 'second', isInView: true });
+
+    expect(desk.press({ id: 'first', key: '2', hasModifier: false })).toBe(false);
+    expect(desk.press({ key: '2', hasModifier: false })).toBe(false);
+    expect(second).not.toHaveBeenCalled();
+  });
 });
 
 describe('a request of a Lead on any page', () => {

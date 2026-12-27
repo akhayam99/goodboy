@@ -16,7 +16,7 @@ import { useRef, useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { brandId, type AgentId, type OpenQuestion } from '@goodboy/types';
+import { brandId, type AgentId, type OpenQuestion, type OpenQuestionId } from '@goodboy/types';
 import { aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
 import { PenButton } from '../../../../app/components/AppTopBar/PenButton';
 import { ToastProvider } from '../../../../shared/components/Toast';
@@ -37,6 +37,7 @@ import { useConversationDecisions } from './useConversationDecisions';
 const session = aSession();
 const workspace = aWorkspace();
 const ASKER = brandId<AgentId>({ value: 'agent-asker' });
+const OTHER_ASKER = brandId<AgentId>({ value: 'agent-other' });
 
 const question: OpenQuestion = {
   ...openQuestionFor({ sessionId: session.id }),
@@ -68,11 +69,16 @@ const Composer = () => {
 
 const NO_GIVEN: Parameters<typeof useConversationDecisions>[0]['given'] = [];
 
-const Chat = () => {
+type ChatProps = {
+  readonly agentId?: AgentId;
+  readonly hasPen?: boolean;
+};
+
+const Chat = ({ agentId = ASKER, hasPen = true }: ChatProps) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { desk, list, insertions } = useConversationDecisions({
     sessionId: session.id,
-    agentId: ASKER,
+    agentId,
     isAskInChat: true,
     given: NO_GIVEN,
     insertions: undefined,
@@ -80,7 +86,7 @@ const Chat = () => {
   useDecisionOffscreen({ desk, scrollerRef });
   return (
     <DecisionScope desk={desk} list={list}>
-      <PenButton />
+      {hasPen ? <PenButton /> : null}
       <div ref={scrollerRef}>
         {(insertions ?? []).map(({ key, node }) => (
           <div key={key}>{typeof node === 'function' ? null : node}</div>
@@ -203,5 +209,34 @@ describe('the numbers in a chat with a question', () => {
     await userEvent.keyboard('2');
 
     expect(heldTexts()).toEqual(['Only the total']);
+  });
+
+  it('answer neither of two chats side by side after a panel closes', async () => {
+    const month: OpenQuestion = {
+      ...question,
+      id: brandId<OpenQuestionId>({ value: 'question-month' }),
+      createdByAgentId: OTHER_ASKER,
+      text: 'And from which month?',
+      suggestedAnswers: ['January', 'June'],
+    };
+    render(
+      <ToastProvider>
+        <Chat />
+        <Chat agentId={OTHER_ASKER} hasPen={false} />
+      </ToastProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /^Notes/ }));
+    act(() => store.setState({ sessionOpenQuestions: { [session.id]: [question, month] } }));
+    later();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+    later();
+
+    await userEvent.keyboard('2');
+    expect(heldTexts()).toEqual([]);
+
+    act(() => screen.getByRole('button', { name: 'January' }).focus());
+    await userEvent.keyboard('2');
+    expect(heldTexts()).toEqual(['June']);
   });
 });

@@ -29,6 +29,10 @@ export type QuestionDraft = {
 const isDelegatedDraft = (draft: QuestionDraft | undefined): boolean =>
   draft?.answerIntent.kind === 'agent';
 
+type DropPicksParams = {
+  readonly questionId: OpenQuestionId;
+};
+
 type OpenQuestionsUiState = {
   drafts: Record<string, QuestionDraft>;
   toggleSuggestion: (
@@ -38,6 +42,7 @@ type OpenQuestionsUiState = {
   ) => void;
   setCustomAnswer: (questionId: OpenQuestionId, text: string) => void;
   toggleCustomField: (questionId: OpenQuestionId, mode?: OpenQuestionSelectMode) => void;
+  dropPicks: (params: DropPicksParams) => void;
   setAnswerIntent: (questionId: OpenQuestionId, intent: AnswerIntent) => void;
   clearDraft: (questionId: OpenQuestionId) => void;
   flashAnswered: (ids: ReadonlyArray<OpenQuestionId>) => void;
@@ -113,6 +118,20 @@ export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
       return;
     }
     drafts[questionId] = { ...draft, showCustomField: !draft.showCustomField };
+    set(withStored({ drafts, questionId }));
+  },
+
+  dropPicks: ({ questionId }) => {
+    const drafts = { ...get().drafts };
+    const draft = drafts[questionId];
+    if (draft === undefined) {
+      return;
+    }
+    drafts[questionId] = {
+      ...draft,
+      selectedSuggestions: [],
+      showCustomField: draft.customAnswer !== '',
+    };
     set(withStored({ drafts, questionId }));
   },
 

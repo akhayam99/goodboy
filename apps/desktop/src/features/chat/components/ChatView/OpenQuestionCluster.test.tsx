@@ -101,8 +101,8 @@ describe('OpenQuestionCluster', () => {
   it('opens each open question in place, with the card of Home, and never leaves the page', () => {
     renderCluster([DB_QUESTION, CACHE_QUESTION]);
 
-    screen.getByRole('heading', { name: 'Use Postgres or SQLite?' });
-    screen.getByRole('heading', { name: 'Redis or Memcached?' });
+    screen.getByRole('article', { name: 'Use Postgres or SQLite?' });
+    screen.getByRole('article', { name: 'Redis or Memcached?' });
     expect(screen.getAllByRole('button', { name: 'Postgres' })).toHaveLength(1);
     expect(screen.getAllByRole('textbox', { name: 'Your own answer' })).toHaveLength(2);
     expect(navigate).not.toHaveBeenCalled();

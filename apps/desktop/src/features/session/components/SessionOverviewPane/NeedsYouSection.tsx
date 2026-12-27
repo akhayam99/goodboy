@@ -4,6 +4,7 @@ import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
 import type { DecisionList } from '../../../decisions/decisionListContext';
+import { deskKeyOf } from '../../../decisions/deskKeyOf';
 import {
   DecisionScope,
   useDecisionDesk,
@@ -95,10 +96,10 @@ export const NeedsYouSection = ({
   useDecisionOffscreen({ desk, scrollerRef });
 
   useKeysGivenBack({
+    canHear: ({ event }) =>
+      hasFrontQuestion && openId !== null && !event.repeat && desk.canHear(deskKeyOf({ event })),
     onKeyDown: ({ event }) => {
-      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
-      const isAsking = hasFrontQuestion && openId !== null && !event.repeat;
-      if (isAsking && desk.press({ key: event.key, hasModifier })) {
+      if (desk.press(deskKeyOf({ event }))) {
         event.preventDefault();
       }
     },

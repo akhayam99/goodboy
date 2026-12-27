@@ -9,8 +9,15 @@ type KeyParams = {
 };
 
 type Params = {
+  readonly canHear: (params: KeyParams) => boolean;
   readonly onKeyDown: (params: KeyParams) => void;
 };
+
+type Card = Readonly<{
+  canHear: (params: KeyParams) => boolean;
+}>;
+
+const cards = new Set<Card>();
 
 const OPENER = 'button[aria-expanded]';
 
@@ -24,12 +31,19 @@ const isLeftForTheCard = ({ event }: KeyParams): boolean => {
   return target instanceof Element && target.matches(OPENER) && /^[1-9]$/.test(event.key);
 };
 
-export const useKeysGivenBack = ({ onKeyDown }: Params): void => {
-  const latest = useRef(onKeyDown);
-  latest.current = onKeyDown;
+export const useKeysGivenBack = ({ canHear, onKeyDown }: Params): void => {
+  const latest = useRef({ canHear, onKeyDown });
+  latest.current = { canHear, onKeyDown };
   useEffect(() => {
     let closedAt: number | null = null;
-    return listenToLeftKeys({
+    const card: Card = {
+      canHear: ({ event }) =>
+        closedAt !== null &&
+        performance.now() - closedAt >= DECISION_KEYS_AFTER_MS &&
+        latest.current.canHear({ event }),
+    };
+    cards.add(card);
+    const stopListening = listenToLeftKeys({
       listener: {
         onPress: ({ key }) => {
           if (isOverlayOn()) {
@@ -41,13 +55,19 @@ export const useKeysGivenBack = ({ onKeyDown }: Params): void => {
           }
         },
         onLeftKey: ({ event }) => {
-          const isReady =
-            closedAt !== null && performance.now() - closedAt >= DECISION_KEYS_AFTER_MS;
-          if (isReady && !event.defaultPrevented && isLeftForTheCard({ event })) {
-            latest.current({ event });
+          if (event.defaultPrevented || !isLeftForTheCard({ event })) {
+            return;
+          }
+          const hearing = [...cards].filter((each) => each.canHear({ event }));
+          if (hearing.length === 1 && hearing[0] === card) {
+            latest.current.onKeyDown({ event });
           }
         },
       },
     });
+    return () => {
+      cards.delete(card);
+      stopListening();
+    };
   }, []);
 };

@@ -24,7 +24,7 @@ Home is the first page of a workspace: what waits for you, what works now, what 
 - Press an answer to send it. Short answers stand on one line, long ones are numbered rows. **1** to **9** send one too, once the card was in view for a moment.
 - The box for your own answer is always there, under the answers. **Enter** sends it. When a question takes more than one answer, tick them and press **Answer**.
 - What you wrote stays with its request when you go to another one, leave Home or restart the app. The list says **Draft** on it.
-- After an answer the next request opens and takes the focus. The answer waits five seconds before it goes out: **Undo** or ⌘Z brings the request back with your text. Leaving Home, changing workspace or giving the next answer sends it at once.
+- After an answer the next request opens and takes the focus. The answer waits five seconds before it goes out: **Undo** or ⌘Z brings the request back with your text and without the answer you picked. Leaving Home, changing workspace or giving the next answer sends it at once.
 - While it waits, the request is out of every count: Home, **Board**, the sidebar and the Dock badge. If it can't go out, it comes back in its place with the reason, and the list says **Not sent**.
 - After the five seconds there is no way back, because the agent has the answer. ⌘Z says so and offers **Write to the agent**.
 - If the answer is saved but the agent didn't start, the session waits for you again with "Your answer isn't sent yet" and **Send again**. Home, **Board** and the badges count it. The session page shows it too.
