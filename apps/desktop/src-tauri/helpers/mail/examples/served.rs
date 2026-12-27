@@ -1,12 +1,13 @@
 #[cfg(target_os = "macos")]
 mod stand_in {
+    use goodboy_mail::apples_mail::Running;
     use goodboy_mail::serve::{serve, Mail};
 
     struct StandIn;
 
     impl Mail for StandIn {
-        fn is_apples(&self) -> bool {
-            true
+        fn running(&self) -> Running {
+            Running::ApplesMail
         }
 
         fn status(&self) -> i32 {

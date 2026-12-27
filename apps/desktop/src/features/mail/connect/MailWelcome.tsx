@@ -12,11 +12,13 @@ type Props = {
 const SHORT_LIST = 3;
 
 export const MailWelcome = ({ workspaceId }: Props) => {
-  const isNew = useAppStore((state) => state.mailWelcomes.includes(workspaceId));
+  const connectedIds = useAppStore((state) => state.mailWelcomes[workspaceId]);
   const accounts = useAppStore(
-    useShallow((state) => (state.mailAccounts ?? []).filter((account) => account.source === 'mac')),
+    useShallow((state) =>
+      (state.mailAccounts ?? []).filter((account) => connectedIds?.includes(account.id) === true),
+    ),
   );
-  if (!isNew || accounts.length === 0) {
+  if (accounts.length === 0) {
     return null;
   }
   const isLong = accounts.length > SHORT_LIST;

@@ -1,4 +1,4 @@
-import { setMailWorkspaceAccounts } from '@goodboy/db';
+import { showMailAccount as saveShownMailAccount } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {
   commitAfterConfirm,
@@ -8,13 +8,14 @@ import type { SliceDeps } from '../../slice-types';
 import { mailInboxesKeptOf } from './mailInboxesKeptOf';
 import { mailWrites } from './mailWrites';
 import { readMailAccounts } from './readMailAccounts';
-import type { SetWorkspaceMailAccountsParams } from './types';
+import type { ShowMailAccountParams } from './types';
 
-export const setWorkspaceMailAccounts = ({ set, get }: SliceDeps) => {
+export const showMailAccount = ({ set, get }: SliceDeps) => {
   return ({
     workspaceId,
-    accountIds,
-  }: SetWorkspaceMailAccountsParams): Promise<CommitResult<void>> =>
+    accountId,
+    isShown,
+  }: ShowMailAccountParams): Promise<CommitResult<void>> =>
     mailWrites.queue.run({
       key: mailWrites.accountsKey,
       task: async (): Promise<CommitResult<void>> => {
@@ -22,13 +23,16 @@ export const setWorkspaceMailAccounts = ({ set, get }: SliceDeps) => {
           get,
           failureTitle: "Couldn't change the mailboxes of this workspace",
           target: { workspaceId },
-          step: () => setMailWorkspaceAccounts({ db: tauriDatabase, workspaceId, accountIds }),
+          step: () => saveShownMailAccount({ db: tauriDatabase, workspaceId, accountId, isShown }),
           commit: () => {
+            if (isShown) {
+              return;
+            }
             set((state) => ({
               mailInboxes: mailInboxesKeptOf({
                 inboxes: state.mailInboxes,
-                isKept: ({ workspaceId: shownIn, accountId }) =>
-                  shownIn !== workspaceId || accountIds.includes(accountId),
+                isKept: ({ workspaceId: shownIn, accountId: id }) =>
+                  shownIn !== workspaceId || id !== accountId,
               }),
             }));
           },

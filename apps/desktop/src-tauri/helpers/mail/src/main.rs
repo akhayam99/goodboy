@@ -1,6 +1,6 @@
 #[cfg(target_os = "macos")]
 mod helper {
-    use goodboy_mail::apples_mail::only_apples_mail_answers;
+    use goodboy_mail::apples_mail::{who_answers_as_mail, Running};
     use goodboy_mail::own_check::{is_inside_another_app, is_on_its_own, leave_nothing_open};
     use goodboy_mail::permission::quiet_status;
     use goodboy_mail::present::tell_macos_we_started;
@@ -13,8 +13,8 @@ mod helper {
     struct MailApp;
 
     impl Mail for MailApp {
-        fn is_apples(&self) -> bool {
-            only_apples_mail_answers()
+        fn running(&self) -> Running {
+            who_answers_as_mail()
         }
 
         fn status(&self) -> i32 {

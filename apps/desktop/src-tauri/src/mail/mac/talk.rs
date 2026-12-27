@@ -22,11 +22,12 @@ fn major_of(version: &str) -> Option<u32> {
 
 #[cfg(target_os = "macos")]
 mod helper {
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
     use std::process::Command;
     use std::sync::{LazyLock, Mutex};
     use std::time::Instant;
 
+    use goodboy_mail_wire::caller::is_signed_as;
     use goodboy_mail_wire::client::{Line, LineError};
     use goodboy_mail_wire::launch::start;
     use goodboy_mail_wire::message::{Answer, Verb};
@@ -113,11 +114,21 @@ mod helper {
         is_tried_here() && shipped().is_some()
     }
 
-    pub(crate) fn own_status(limit: Duration) -> Option<i32> {
-        let mut command = Command::new(shipped()?.join("Contents/MacOS/goodboy-mail"));
+    pub(super) fn status_said_by(app: &Path, rule: &str, limit: Duration) -> Option<i32> {
+        if !is_signed_as(app, rule) {
+            return None;
+        }
+        let mut command = Command::new(app.join("Contents/MacOS/goodboy-mail"));
         command.arg("--status");
         let said = probe::run(command, Instant::now() + limit).ok()?;
+        if said.code != Some(0) {
+            return None;
+        }
         said.stdout.trim().parse().ok()
+    }
+
+    pub(crate) fn own_status(limit: Duration) -> Option<i32> {
+        status_said_by(&shipped()?, &mail_rule(), limit)
     }
 
     pub(crate) fn end() {
@@ -193,6 +204,76 @@ mod tests {
         assert_eq!(major_of("27"), Some(27));
         assert_eq!(major_of("26.4.1"), Some(26));
         assert_eq!(major_of(""), None);
+    }
+
+    #[cfg(target_os = "macos")]
+    struct Folder(std::path::PathBuf);
+
+    #[cfg(target_os = "macos")]
+    impl Folder {
+        fn new(name: &str) -> Self {
+            let path =
+                std::env::temp_dir().join(format!("goodboy-mail-{name}-{}", std::process::id()));
+            std::fs::create_dir_all(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    impl Drop for Folder {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn app_that_says(folder: &std::path::Path, script: &str) -> std::path::PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        let app = folder.join("Goodboy Mail.app");
+        let programs = app.join("Contents/MacOS");
+        std::fs::create_dir_all(&programs).unwrap();
+        let info = "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>test.goodboy.status</string><key>CFBundleExecutable</key><string>goodboy-mail</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>";
+        std::fs::write(app.join("Contents/Info.plist"), info).unwrap();
+        let program = programs.join("goodboy-mail");
+        std::fs::write(&program, script).unwrap();
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let signed = std::process::Command::new("/usr/bin/codesign")
+            .args(["--force", "--sign", "-"])
+            .arg(&app)
+            .output()
+            .unwrap();
+        assert!(signed.status.success(), "{:?}", signed.stderr);
+        app
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_helper_is_run_only_after_its_signature_is_checked() {
+        use super::helper::status_said_by;
+        let folder = Folder::new("checked");
+        let ran = folder.0.join("ran");
+        let script = format!("#!/bin/sh\ntouch '{}'\necho -1744\n", ran.display());
+        let app = app_that_says(&folder.0, &script);
+        let limit = Duration::from_secs(5);
+        let ours = goodboy_mail_wire::rule::mail_rule();
+        assert_eq!(status_said_by(&app, &ours, limit), None);
+        assert!(!ran.exists());
+        let test_rule = "identifier \"test.goodboy.status\"";
+        assert_eq!(status_said_by(&app, test_rule, limit), Some(-1744));
+        assert!(ran.exists());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_helper_that_fails_says_nothing_even_when_it_wrote_a_number() {
+        use super::helper::status_said_by;
+        let folder = Folder::new("failing");
+        let app = app_that_says(&folder.0, "#!/bin/sh\necho -1744\nexit 3\n");
+        let test_rule = "identifier \"test.goodboy.status\"";
+        assert_eq!(
+            status_said_by(&app, test_rule, Duration::from_secs(5)),
+            None
+        );
     }
 
     #[test]

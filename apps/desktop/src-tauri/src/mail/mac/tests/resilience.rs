@@ -2,10 +2,13 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use crate::mail::account::Deps;
+use crate::mail::cache::LastRead;
 use crate::mail::error::MailError;
 use crate::mail::list::list_with;
 use crate::mail::mac::boxes::pick;
-use crate::mail::mac::bridge::{closed, MacAccess, MacAsk, MacScript};
+use crate::mail::mac::bridge::{closed, MacAccess, MacAsk, MacMail, MacScript};
+use crate::mail::mac::news::newest_of;
 use crate::mail::mac::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::mime::parts::parts_of;
 use crate::mail::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
@@ -301,4 +304,112 @@ async fn an_inbox_is_never_called_empty_while_mail_is_opening() {
                 .is_waking
         );
     }
+}
+
+struct QuitsAfterOneLook {
+    looks: AtomicUsize,
+    wakes: AtomicUsize,
+}
+
+impl MacMail for QuitsAfterOneLook {
+    fn access(&self) -> Result<MacAccess, MailError> {
+        Ok(match self.looks.fetch_add(1, Ordering::SeqCst) {
+            0 => MacAccess::Ready,
+            _ => MacAccess::Closed,
+        })
+    }
+
+    fn wake(&self) -> Result<bool, MailError> {
+        self.wakes.fetch_add(1, Ordering::SeqCst);
+        Ok(true)
+    }
+
+    fn run(&self, _ask: &MacAsk) -> Result<String, MailError> {
+        Err(closed())
+    }
+}
+
+#[tokio::test]
+async fn mail_that_quits_during_a_quiet_read_stays_closed() {
+    let mac = Arc::new(QuitsAfterOneLook {
+        looks: AtomicUsize::new(0),
+        wakes: AtomicUsize::new(0),
+    });
+    let deps = Deps {
+        mac: mac.clone(),
+        ..deps_of(FakeMail::new(MacAccess::Ready, Box::new(one_mail)))
+    };
+    let mut quiet = request(vec![mac_account("robin@acme.example")]);
+    quiet.can_open_mail = false;
+    let list = list_with(quiet, &deps).await;
+    assert_eq!(list.failed_accounts[0].kind, "mac_closed");
+    assert_eq!(mac.wakes.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn a_retry_never_takes_the_closed_answer_of_a_quiet_read() {
+    let mac = FakeMail::new(MacAccess::Closed, Box::new(one_mail));
+    let deps = deps_of(mac.clone());
+    let asked = request(vec![mac_account("robin@acme.example")]);
+    let slot = deps.cache.slot(&asked.accounts[0].id);
+    let mut quiet_read = slot.state.lock().await;
+    quiet_read.belongs_to(&asked.accounts[0]);
+    let since = asked.since;
+    let retry = tokio::spawn({
+        let deps = deps.clone();
+        async move { list_with(asked, &deps).await }
+    });
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    quiet_read.last = Some(LastRead {
+        since,
+        failure: Some(closed()),
+        is_partial: false,
+    });
+    slot.finished.fetch_add(1, Ordering::SeqCst);
+    drop(quiet_read);
+    let list = retry.await.unwrap();
+    assert!(list.failed_accounts.is_empty());
+    assert_eq!(list.items.len(), 1);
+    assert_eq!(*mac.wakes.lock().unwrap(), 1);
+}
+
+#[tokio::test]
+async fn a_helper_that_hangs_does_not_hold_the_whole_list() {
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(|ask| {
+            if ask.script == MacScript::Boxes {
+                std::thread::sleep(Duration::from_millis(1_500));
+            }
+            one_mail(ask)
+        }),
+    );
+    let mut deps = deps_of(mac);
+    deps.limits.mac_wait = Duration::from_millis(200);
+    let started = Instant::now();
+    let list = list_with(request(vec![mac_account("robin@acme.example")]), &deps).await;
+    assert!(started.elapsed() < Duration::from_millis(1_200));
+    assert_eq!(list.failed_accounts[0].kind, "timeout");
+}
+
+#[tokio::test]
+async fn a_mail_sent_from_somewhere_else_is_news_too() {
+    let sent = Arc::new(AtomicUsize::new(1));
+    let count = sent.clone();
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(move |ask| match ask.script {
+            MacScript::Boxes => Ok(joined(ask, &[&["INBOX"], &["Sent"]])),
+            MacScript::Newest if ask.args[2] == "Sent" => {
+                Ok(count.load(Ordering::SeqCst).to_string())
+            }
+            _ => one_mail(ask),
+        }),
+    );
+    let deps = deps_of(mac);
+    let account = mac_account("robin@acme.example");
+    let first = newest_of(&deps, &account).await.unwrap();
+    assert_eq!(newest_of(&deps, &account).await.unwrap(), first);
+    sent.store(2, Ordering::SeqCst);
+    assert_ne!(newest_of(&deps, &account).await.unwrap(), first);
 }

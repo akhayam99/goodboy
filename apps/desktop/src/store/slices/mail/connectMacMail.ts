@@ -1,61 +1,22 @@
 import {
   addMailAccounts,
+  hasChosenMailAccounts,
   listMailAccounts,
   listMailWorkspaceAccounts,
-  type KnownMacMail,
 } from '@goodboy/db';
-import { brandId, type MailAccount, type MailAccountId, type MailMacAccount } from '@goodboy/types';
+import type { MailAccountId, MailMacAccount } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { mailCommands } from '../../../features/mail/mailCommands';
 import { mailFailureOf } from '../../../features/mail/mailFailureOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
+import { macMailPlanOf } from './macMailPlanOf';
 import { mailWrites } from './mailWrites';
 import { readMailAccounts } from './readMailAccounts';
 import type { ConnectMacMailParams, MacMailOutcome } from './types';
 
 const NOT_SAVED = "The mail of this Mac wasn't saved.";
-
-type NewAccountsParams = {
-  readonly found: ReadonlyArray<MailMacAccount>;
-  readonly known: ReadonlyArray<MailAccount>;
-  readonly now: number;
-};
-
-const newAccountsOf = ({ found, known, now }: NewAccountsParams): ReadonlyArray<MailAccount> => {
-  const taken = new Set(known.map((account) => account.address.toLowerCase()));
-  const accounts: Array<MailAccount> = [];
-  for (const { macId, address, host } of found) {
-    const key = address.toLowerCase();
-    if (taken.has(key)) {
-      continue;
-    }
-    taken.add(key);
-    accounts.push({
-      id: brandId<MailAccountId>({ value: crypto.randomUUID().replaceAll('-', '') }),
-      address,
-      host,
-      port: 0,
-      source: 'mac',
-      macId,
-      createdAt: now + accounts.length,
-    });
-  }
-  return accounts;
-};
-
-type KnownParams = Omit<NewAccountsParams, 'now'>;
-
-const knownAccountsOf = ({ found, known }: KnownParams): ReadonlyArray<KnownMacMail> =>
-  known.flatMap((account) => {
-    const match = found.find(
-      ({ address }) => address.toLowerCase() === account.address.toLowerCase(),
-    );
-    return match === undefined
-      ? []
-      : [{ accountId: account.id, macId: match.macId, host: match.host }];
-  });
 
 export const connectMacMail = ({ set, get }: SliceDeps) => {
   let listing: Promise<ReadonlyArray<MailMacAccount>> | null = null;
@@ -87,17 +48,19 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
     return mailWrites.queue.run({
       key: mailWrites.accountsKey,
       task: async (): Promise<MacMailOutcome> => {
-        let accounts: ReadonlyArray<MailAccount>;
-        let known: ReadonlyArray<KnownMacMail>;
-        let count: number;
+        let plan: ReturnType<typeof macMailPlanOf>;
+        let connectedIds: ReadonlyArray<MailAccountId>;
         let isFirst: boolean;
         try {
           const saved = await listMailAccounts({ db: tauriDatabase });
           const shown = await listMailWorkspaceAccounts({ db: tauriDatabase });
-          accounts = newAccountsOf({ found, known: saved, now: Date.now() });
-          known = knownAccountsOf({ found, known: saved });
-          isFirst = !shown.some((row) => row.workspaceId === workspaceId);
-          count = accounts.length + (isFirst ? known.length : 0);
+          const hasChosen = await hasChosenMailAccounts({ db: tauriDatabase, workspaceId });
+          plan = macMailPlanOf({ found, saved, now: Date.now() });
+          isFirst = !hasChosen && !shown.some((row) => row.workspaceId === workspaceId);
+          connectedIds = [
+            ...plan.accounts.map((account) => account.id),
+            ...(isFirst ? plan.known.map((account) => account.accountId) : []),
+          ];
         } catch (error) {
           return { kind: 'failed', reason: 'not_saved', message: formatError(error) };
         }
@@ -111,8 +74,8 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
           step: () =>
             addMailAccounts({
               db: tauriDatabase,
-              accounts,
-              known,
+              accounts: plan.accounts,
+              known: plan.known,
               isKnownShown: isFirst,
               workspaceId,
             }),
@@ -121,13 +84,13 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
         if (!saved.isOk) {
           return { kind: 'failed', reason: 'not_saved', message: NOT_SAVED };
         }
-        if (count > 1) {
+        if (connectedIds.length > 1) {
           set((state) => ({
-            mailWelcomes: [...state.mailWelcomes.filter((id) => id !== workspaceId), workspaceId],
+            mailWelcomes: { ...state.mailWelcomes, [workspaceId]: connectedIds },
           }));
         }
         await readMailAccounts({ set, get });
-        return { kind: 'connected', count };
+        return { kind: 'connected', count: connectedIds.length };
       },
     });
   };

@@ -7,6 +7,7 @@ use super::talk::{end, is_offered, own_status, run, status, was_used, TalkFault}
 use crate::mail::error::MailError;
 use crate::proc::probe;
 
+const OPEN: &str = "/usr/bin/open";
 const OPEN_WAIT: Duration = Duration::from_secs(15);
 const OPEN_POLL: Duration = Duration::from_millis(200);
 const STATUS_WAIT: Duration = Duration::from_secs(5);
@@ -66,13 +67,23 @@ fn access_now() -> Result<MacAccess, MailError> {
         .map_err(error_of)
 }
 
+fn has_opened(program: &str, args: &[&str]) -> bool {
+    let mut command = Command::new(program);
+    command.args(args);
+    probe::run(command, Instant::now() + OPEN_WAIT).is_ok_and(|done| done.code == Some(0))
+}
+
+pub(crate) fn open_settings(pane: &str) -> Result<(), MailError> {
+    match has_opened(OPEN, &[pane]) {
+        true => Ok(()),
+        false => Err(MailError::Failed("System Settings didn't open".to_string())),
+    }
+}
+
 fn open_hidden() -> Result<(), MailError> {
-    let mut command = Command::new("/usr/bin/open");
-    command.args(["-g", "-j", "-b", "com.apple.mail"]);
-    let done = probe::run(command, Instant::now() + OPEN_WAIT).map_err(|_| silent())?;
-    match done.code {
-        Some(0) => Ok(()),
-        _ => Err(MailError::MacMail("Mail didn't open".to_string())),
+    match has_opened(OPEN, &["-g", "-j", "-b", "com.apple.mail"]) {
+        true => Ok(()),
+        false => Err(MailError::MacMail("Mail didn't open".to_string())),
     }
 }
 
@@ -110,6 +121,14 @@ impl MacMail for NativeMail {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn what_macos_refuses_to_open_is_not_called_open() {
+        assert!(has_opened("/bin/sh", &["-c", "exit 0"]));
+        assert!(!has_opened("/bin/sh", &["-c", "exit 1"]));
+        assert!(!has_opened("/nowhere/open", &[]));
+    }
 
     #[test]
     fn an_unknown_answer_about_goodboy_itself_stops_the_reading() {

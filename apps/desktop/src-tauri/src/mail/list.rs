@@ -222,15 +222,19 @@ struct AccountRead {
 fn snapshot(
     cache: &AccountCache,
     last: &LastRead,
-    since: i64,
+    want: Want,
+    source: MailSource,
     is_mail_waking: bool,
 ) -> AccountRead {
     AccountRead {
-        items: cache.items(since),
+        items: cache.items(want.since),
         failure: last.failure.clone(),
         is_partial: last.is_partial,
         is_cut: cache.is_cut(),
-        missed: cache.missed(),
+        missed: match source {
+            MailSource::Imap => 0,
+            MailSource::Mac => cache.missed(),
+        },
         is_waking: cache.is_waking(is_mail_waking),
     }
 }
@@ -294,7 +298,7 @@ async fn read_mac(
         since: want.since,
         can_open_mail: want.can_open_mail,
     };
-    let ended = Ok(reading.run().await);
+    let ended = timeout(deps.limits.mac_wait, reading.run()).await;
     let trouble = (cache.missed() > 0).then(silent);
     Outcome {
         ended,
@@ -346,7 +350,6 @@ async fn read_account(
     account: MailAccount,
     want: Want,
 ) -> Result<AccountRead, MailError> {
-    let since = want.since;
     check(&account)?;
     let slot = deps.cache.slot(&account.id);
     let seen = slot.finished.load(Ordering::SeqCst);
@@ -356,12 +359,15 @@ async fn read_account(
         .last
         .as_ref()
         .filter(|_| slot.finished.load(Ordering::SeqCst) != seen)
-        .filter(|last| last.since.abs_diff(since) < SAME_SINCE_MS);
+        .filter(|last| last.since.abs_diff(want.since) < SAME_SINCE_MS)
+        .filter(|last| !want.can_open_mail || !last.found_mail_closed());
+    let is_waking = deps.cache.is_mail_waking();
     if let Some(last) = shared {
-        return Ok(snapshot(&cache, last, since, deps.cache.is_mail_waking()));
+        return Ok(snapshot(&cache, last, want, account.source, is_waking));
     }
     let last = refresh(&deps, &account, &mut cache, want).await;
-    let read = snapshot(&cache, &last, since, deps.cache.is_mail_waking());
+    let is_waking = deps.cache.is_mail_waking();
+    let read = snapshot(&cache, &last, want, account.source, is_waking);
     cache.last = Some(last);
     slot.finished.fetch_add(1, Ordering::SeqCst);
     Ok(read)

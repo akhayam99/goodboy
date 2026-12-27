@@ -60,6 +60,12 @@ pub(crate) struct LastRead {
     pub is_partial: bool,
 }
 
+impl LastRead {
+    pub(crate) fn found_mail_closed(&self) -> bool {
+        matches!(self.failure, Some(MailError::MacClosed(_)))
+    }
+}
+
 struct Tried {
     count: u8,
     last: Instant,

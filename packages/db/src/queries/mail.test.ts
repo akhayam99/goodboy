@@ -17,6 +17,7 @@ import {
   dropMailHide,
   dropMailMark,
   eraseMailData,
+  hasChosenMailAccounts,
   listMailAccounts,
   listMailHides,
   listMailMarks,
@@ -24,7 +25,7 @@ import {
   pruneMailMarks,
   putMailMark,
   removeMailAccount,
-  setMailWorkspaceAccounts,
+  showMailAccount,
 } from './mail';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
@@ -113,21 +114,33 @@ describe('mail account queries', () => {
     ]);
   });
 
-  it('replaces the accounts of one workspace and skips an unknown one', async () => {
+  it('shows and hides one account of one workspace and skips an unknown one', async () => {
     const db = await seed();
     await addMailAccount({ db, account: WORK, workspaceId: HARBORLINE });
     await addMailAccount({ db, account: HOME, workspaceId: NORTHWIND });
 
-    await setMailWorkspaceAccounts({
-      db,
-      workspaceId: HARBORLINE,
-      accountIds: [HOME.id, brandId<MailAccountId>({ value: 'box-gone' })],
-    });
+    const gone = brandId<MailAccountId>({ value: 'box-gone' });
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: HOME.id, isShown: true });
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: gone, isShown: true });
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: WORK.id, isShown: false });
 
     expect(await listMailWorkspaceAccounts({ db })).toEqual([
       { workspaceId: HARBORLINE, accountId: HOME.id },
       { workspaceId: NORTHWIND, accountId: HOME.id },
     ]);
+  });
+
+  it('remembers that a workspace chose its accounts until the mail data is erased', async () => {
+    const db = await seed();
+    await addMailAccount({ db, account: WORK, workspaceId: HARBORLINE });
+    expect(await hasChosenMailAccounts({ db, workspaceId: HARBORLINE })).toBe(false);
+
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: WORK.id, isShown: false });
+
+    expect(await hasChosenMailAccounts({ db, workspaceId: HARBORLINE })).toBe(true);
+    expect(await hasChosenMailAccounts({ db, workspaceId: NORTHWIND })).toBe(false);
+    await eraseMailData({ db });
+    expect(await hasChosenMailAccounts({ db, workspaceId: HARBORLINE })).toBe(false);
   });
 });
 

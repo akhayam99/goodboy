@@ -9,6 +9,7 @@ use super::error::MailError;
 use super::list::list_with;
 use super::mac::accounts::{access_with, mac_accounts_with};
 use super::mac::bridge::MacAccess;
+use super::mac::native::open_settings;
 use super::text::text_with;
 use super::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
 use super::wire::{
@@ -43,11 +44,7 @@ pub async fn mail_mac_settings(pane: MailMacPane) -> Result<(), MailError> {
         MailMacPane::Accounts => ACCOUNTS_PANE,
         MailMacPane::Automation => AUTOMATION_PANE,
     };
-    blocking(move || {
-        crate::proc::open::open_target(target)
-            .map_err(|_| MailError::Failed("System Settings didn't open".to_string()))
-    })
-    .await
+    blocking(move || open_settings(target)).await
 }
 
 #[tauri::command]

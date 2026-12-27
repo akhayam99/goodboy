@@ -7,6 +7,9 @@ type Params = {
 
 export const dismissMailWelcome = ({ set }: Pick<SliceDeps, 'set'>) => {
   return ({ workspaceId }: Params): void => {
-    set((state) => ({ mailWelcomes: state.mailWelcomes.filter((id) => id !== workspaceId) }));
+    set((state) => {
+      const { [workspaceId]: _dismissed, ...mailWelcomes } = state.mailWelcomes;
+      return { mailWelcomes };
+    });
   };
 };

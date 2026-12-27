@@ -48,7 +48,7 @@ struct Owned(CFTypeRef);
 
 impl Owned {
     fn new(found: CFTypeRef) -> Option<Self> {
-        (!found.is_null()).then_some(Self(found))
+        (!found.is_null()).then(|| Self(found))
     }
 }
 
@@ -179,4 +179,15 @@ pub fn seal_of(path: &Path) -> Option<Vec<u8>> {
     let length = usize::try_from(unsafe { CFDataGetLength(seal) }).ok()?;
     let bytes = unsafe { std::slice::from_raw_parts(CFDataGetBytePtr(seal), length) };
     Some(bytes.to_vec())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nothing_from_macos_is_nothing_to_release() {
+        assert!(Owned::new(null()).is_none());
+        assert!(text("anchor apple").is_some());
+    }
 }

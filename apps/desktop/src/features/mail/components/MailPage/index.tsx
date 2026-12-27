@@ -10,6 +10,7 @@ import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useMailActions } from '../../hooks/useMailActions';
 import { useMailInbox } from '../../hooks/useMailInbox';
+import { useMailOpening } from '../../hooks/useMailOpening';
 import { useMailSelection } from '../../hooks/useMailSelection';
 import { mailBoardOf } from '../../view/mailBoardOf';
 import type { MailPileName, MailZone } from '../../view/mailViewTypes';
@@ -32,6 +33,7 @@ const NO_ZONES: ReadonlyArray<MailZone> = [];
 
 export const MailPage = ({ workspaceId }: Props) => {
   const read = useMailInbox({ workspaceId });
+  const isOpening = useMailOpening({ workspaceId, hasMailbox: read.shownCount > 0 });
   const actions = useMailActions();
   const hides = useAppStore((state) => state.mailHides);
   const [search, setSearch] = useState<string | null>(null);
@@ -189,7 +191,12 @@ export const MailPage = ({ workspaceId }: Props) => {
             <div className="flex min-w-0 flex-col gap-section">
               <MailWelcome workspaceId={workspaceId} />
               <div className="flex min-w-0 flex-col gap-default">
-                <MailProblems workspaceId={workspaceId} now={read.now} onRetry={read.reload} />
+                <MailProblems
+                  workspaceId={workspaceId}
+                  now={read.now}
+                  isReading={isOpening}
+                  onRetry={read.reload}
+                />
                 {read.isWaking ? (
                   <p role="status" className="text-prose text-muted-foreground">
                     Mail is still loading your messages.
