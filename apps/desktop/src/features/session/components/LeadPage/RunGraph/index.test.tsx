@@ -412,7 +412,9 @@ describe('the Agents side of a run', () => {
       seed();
       render(<Harness view={unansweredView([LONG, 'pnpm test'])} />);
       fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
-      expect(lines()[0]?.querySelector('code')?.className).toContain('truncate');
+      const cut = lines()[0]?.querySelector('code')?.textContent ?? '';
+      expect(cut).toMatch(/^pnpm db:migrate .*…$/);
+      expect(cut.length).toBeLessThanOrEqual(80);
 
       fireEvent.click(agentRows()[0] ?? document.body);
 

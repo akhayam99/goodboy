@@ -1,4 +1,5 @@
-import type { AutoArtifactLedgerRow, UnansweredRequest } from '@goodboy/db';
+import type { AutoArtifactLedgerRow } from '@goodboy/db';
+import type { UnansweredRequest } from '@goodboy/db/unanswered-request';
 import { Button, ClampedProse } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';

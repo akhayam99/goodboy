@@ -25,7 +25,7 @@ type RequestEvent = {
   readonly input: unknown;
 };
 
-const requestOf = ({ request }: Row): RequestEvent | null => {
+const storedAskOf = ({ request }: Row): RequestEvent | null => {
   const { toolUseId, toolName, input } = parseJsonColumn({
     value: request,
     isValid: isJsonRecord,
@@ -58,7 +58,7 @@ export const listUnansweredRequests = async ({
     [treeId],
   );
   return rows.flatMap((row) => {
-    const request = requestOf(row);
+    const request = storedAskOf(row);
     return request === null
       ? []
       : [{ agentId: brandId<AgentId>({ value: row.agent_id }), ...request }];

@@ -1,4 +1,4 @@
-import type { UnansweredRequest } from '@goodboy/db';
+import type { UnansweredRequest } from '@goodboy/db/unanswered-request';
 import { requestedCallOf } from '../../../../../permissions/requestedCallOf';
 
 type Props = {

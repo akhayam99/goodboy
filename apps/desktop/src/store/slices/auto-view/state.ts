@@ -6,8 +6,8 @@ import type {
   AutoOutcome,
   AutoRunSlots,
   AutoTree,
-  UnansweredRequest,
 } from '@goodboy/db';
+import type { UnansweredRequest } from '@goodboy/db/unanswered-request';
 import type {
   AutoBudgetFacts,
   GuideCheck,

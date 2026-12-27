@@ -16,7 +16,6 @@ import {
   listAutoOutbox,
   listAutoTreesOfSession,
   listGoneAutoChildIds,
-  listUnansweredRequests,
   readAutoRunSlots,
   readAutoTreeSpend,
   readFirstUserText,
@@ -24,6 +23,7 @@ import {
   type AutoTree,
   type Database,
 } from '@goodboy/db';
+import { listUnansweredRequests } from '@goodboy/db/unanswered-request';
 import type { SessionId } from '@goodboy/types';
 import { delegationClosedOf } from '../../../features/auto/delegationClosedOf';
 import { readSessionReach } from '../../runtime/auto/level/readSessionReach';
