@@ -18,7 +18,7 @@ type Params = {
 };
 
 type PhraseParams = Params & {
-  readonly phrase: RepeatPhrase;
+  readonly phrase: RepeatPhrase & { readonly slots: ReadonlyArray<string> };
 };
 
 type WordParams = {
@@ -72,8 +72,17 @@ const repeatSlotOf = ({ word, key }: SlotParams): Partial<RepeatMention> | null 
   }
 };
 
+const PHRASES = REPEAT_PHRASES.map((phrase) => ({ ...phrase, slots: phrase.words.split(' ') }));
+
+const FIRST_SLOTS: ReadonlyArray<string> = [
+  ...new Set(PHRASES.flatMap(({ slots }) => slots.slice(0, 1))),
+];
+
+const canBegin = ({ key }: WordParams): boolean =>
+  FIRST_SLOTS.some((word) => repeatSlotOf({ word, key }) !== null);
+
 const readPhrase = ({ tokens, index, phrase }: PhraseParams): Matched<RepeatMention> | null => {
-  const words = phrase.words.split(' ');
+  const words = phrase.slots;
   let value = phrase.mention;
   for (const [offset, word] of words.entries()) {
     const token = tokens[index + offset];
@@ -88,11 +97,15 @@ const readPhrase = ({ tokens, index, phrase }: PhraseParams): Matched<RepeatMent
 };
 
 export const matchRepeat = ({ tokens, index }: Params): Matched<RepeatMention> | null => {
+  const first = tokens[index];
+  if (first === undefined || !canBegin({ key: first.key })) {
+    return null;
+  }
   const before = tokens[index - 1];
   if (before !== undefined && !before.hasStop && NOT_REPEATED_AFTER.has(before.key)) {
     return null;
   }
-  for (const phrase of REPEAT_PHRASES) {
+  for (const phrase of PHRASES) {
     const found = readPhrase({ tokens, index, phrase });
     if (found === null) {
       continue;
@@ -105,7 +118,7 @@ export const matchRepeat = ({ tokens, index }: Params): Matched<RepeatMention> |
       tokens[end - 1]?.hasStop !== true && HAPPENED_AFTER_TODAY.has(tokens[end]?.key ?? '');
     return isAdjective || isTold ? null : found;
   }
-  if (!EVERY_WORDS.has(tokens[index]?.key ?? '')) {
+  if (!EVERY_WORDS.has(first.key)) {
     return null;
   }
   const date = matchDate({ tokens, index: index + 1 });
