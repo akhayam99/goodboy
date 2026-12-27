@@ -1,6 +1,7 @@
 import { startPoll } from './usePoll/startPoll';
 
 const STILL_MS = 300;
+const SECOND_TRY_MS = 3000;
 const MOVED_PX = 4;
 const OWN_SCROLL_MS = 150;
 const LOOK_MS = 500;
@@ -12,6 +13,11 @@ type Place = Readonly<{
   box: DOMRect;
   since: number;
   movedAt: number | null;
+}>;
+
+type Refused = Readonly<{
+  control: Element;
+  at: number;
 }>;
 
 type Params = {
@@ -44,7 +50,7 @@ const resized = ({ from, to }: BoxesParams): DOMRect =>
     ? from
     : new DOMRect(from.left, from.top, to.width, to.height);
 
-const isInside = ({ box, press: { clientX, clientY } }: InsideParams): boolean =>
+const isWhereSeen = ({ box, press: { clientX, clientY } }: InsideParams): boolean =>
   clientX >= box.left - MOVED_PX &&
   clientX <= box.right + MOVED_PX &&
   clientY >= box.top - MOVED_PX &&
@@ -61,6 +67,7 @@ export const createPlaceWatch = ({ root }: Params): PlaceWatch => {
   const listeners = new AbortController();
   const { signal } = listeners;
   let ownScrollAt = Number.NEGATIVE_INFINITY;
+  let refused: Refused | null = null;
   let frame: number | null = null;
   let paintedTimer: ReturnType<typeof setTimeout> | null = null;
   let refusedTimer: ReturnType<typeof setTimeout> | null = null;
@@ -132,13 +139,18 @@ export const createPlaceWatch = ({ root }: Params): PlaceWatch => {
       if (control === null || !root.contains(control)) {
         return true;
       }
+      const now = performance.now();
       const place = places.get(control);
+      const isSecondTry =
+        refused !== null &&
+        refused.control === control &&
+        now - refused.at >= STILL_MS &&
+        now - refused.at < SECOND_TRY_MS;
       lookOncePainted();
-      return (
-        place !== undefined &&
-        isInside({ box: place.box, press }) &&
-        performance.now() - place.since >= STILL_MS
-      );
+      const isAimed = place !== undefined && isWhereSeen({ box: place.box, press });
+      const isTaken = isAimed && (isSecondTry || now - place.since >= STILL_MS);
+      refused = isTaken ? null : { control, at: now };
+      return isTaken;
     },
     refuse: () => {
       if (refusedTimer !== null) {

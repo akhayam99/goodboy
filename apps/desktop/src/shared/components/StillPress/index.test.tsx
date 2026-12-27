@@ -123,6 +123,32 @@ describe('StillPress', () => {
     expect(onAllow).not.toHaveBeenCalled();
   });
 
+  it('takes a second try on the same control while the page keeps moving', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    move({ to: 124 });
+    wait({ ms: 100 });
+    press({ element });
+    expect(onAllow).not.toHaveBeenCalled();
+
+    wait({ ms: 250 });
+    move({ to: 148 });
+    wait({ ms: 100 });
+    press({ element });
+    expect(onAllow).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not take the second half of a double click for a second try', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    move({ to: 148 });
+    wait({ ms: 50 });
+    press({ element });
+    wait({ ms: 120 });
+    press({ element });
+    expect(onAllow).not.toHaveBeenCalled();
+  });
+
   it('lets a few pixels pass', () => {
     const element = draw();
     wait({ ms: 1000 });
