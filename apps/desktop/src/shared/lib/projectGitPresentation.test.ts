@@ -25,15 +25,13 @@ describe('projectUpdateBlockReasonOf', () => {
     expect(projectUpdateBlockReasonOf({ status: readyStatus() })).toBe('already up to date');
   });
 
-  it('blocks a repo with uncommitted changes', () => {
+  it('allows a repo with changed files, git decides', () => {
     const status = readyStatus({
       upstreamDistance: { kind: 'known', ahead: 0, behind: 1 },
       workingTree: { kind: 'known', staged: 1, unstaged: 0, untracked: 0, unmerged: 0, changed: 1 },
     });
 
-    expect(projectUpdateBlockReasonOf({ status })).toBe(
-      "1 file has changes that aren't committed. Commit or stash them first.",
-    );
+    expect(projectUpdateBlockReasonOf({ status })).toBeNull();
   });
 
   it('blocks a repo with no upstream', () => {

@@ -35,7 +35,9 @@ export const repoEntries = ({
   statuses,
   pull,
 }: RepoParams): ReadonlyArray<PaletteEntry> => {
-  const repos = projects.filter((project) => project.kind === 'repo');
+  const repos = projects.filter(
+    (project) => project.kind === 'repo' && project.disconnectedAt == null,
+  );
   if (repos.length === 0) {
     return [];
   }

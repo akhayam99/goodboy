@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { brandId, type ProjectId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
+import { aRepoStatus } from '../../../../features/workspace/testing/aRepoStatus';
 import { ProjectsCard } from './ProjectsCard';
 import { ProvidersCard } from './ProvidersCard';
 
@@ -35,7 +36,7 @@ describe('the Projects card words', () => {
   it('reads a missing description and no work as quiet facts', () => {
     render(
       <ProjectsCard
-        behindLine={null}
+        repoStatus={aRepoStatus()}
         projects={[EMPTY]}
         work={{}}
         onOpen={noop}
@@ -52,7 +53,7 @@ describe('the Projects card words', () => {
     const onOpenProject = vi.fn();
     render(
       <ProjectsCard
-        behindLine={null}
+        repoStatus={aRepoStatus()}
         projects={[EMPTY]}
         work={{}}
         onOpen={noop}
@@ -68,7 +69,7 @@ describe('the Projects card words', () => {
   it('prints a long description whole, wraps it in two lines and names it for assistive tech', () => {
     render(
       <ProjectsCard
-        behindLine={null}
+        repoStatus={aRepoStatus()}
         projects={[LONG]}
         work={{}}
         onOpen={noop}
@@ -84,7 +85,9 @@ describe('the Projects card words', () => {
     const onOpen = vi.fn();
     const { rerender } = render(
       <ProjectsCard
-        behindLine="2 projects are behind"
+        repoStatus={aRepoStatus({
+          behind: { behindCount: 2, name: '2 repositories behind', sentence: '' },
+        })}
         projects={[EMPTY]}
         work={{}}
         onOpen={onOpen}
@@ -92,12 +95,12 @@ describe('the Projects card words', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: '2 projects are behind' }));
+    fireEvent.click(screen.getByRole('button', { name: '2 repositories behind' }));
     expect(onOpen).toHaveBeenCalledOnce();
 
     rerender(
       <ProjectsCard
-        behindLine={null}
+        repoStatus={aRepoStatus()}
         projects={[EMPTY]}
         work={{}}
         onOpen={onOpen}
@@ -110,7 +113,7 @@ describe('the Projects card words', () => {
   it('never cuts a long name', () => {
     render(
       <ProjectsCard
-        behindLine={null}
+        repoStatus={aRepoStatus()}
         projects={[EMPTY, WIDE]}
         work={{}}
         onOpen={noop}

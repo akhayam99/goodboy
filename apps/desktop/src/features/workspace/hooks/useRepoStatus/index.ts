@@ -1,5 +1,5 @@
 import { useShallow } from 'zustand/react/shallow';
-import type { ProjectId, WorkspaceId } from '@goodboy/types';
+import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { useAppStore } from '../../../../store';
 import { repoAttentionRankOf } from '../../components/RepoStatus/repoAttentionRankOf';
@@ -28,7 +28,7 @@ export type RepoStatusRow = {
 export type RepoStatus = {
   readonly rows: ReadonlyMap<ProjectId, RepoStatusRow>;
   readonly behind: RepoEntryFacts;
-  readonly pullableIds: ReadonlyArray<ProjectId>;
+  readonly pullable: ReadonlyArray<Project>;
   readonly isChecking: boolean;
   readonly checkedAt: number | undefined;
   readonly recheck: () => void;
@@ -51,7 +51,7 @@ export const useRepoStatus = ({ workspaceId }: Params): RepoStatus => {
       {
         base: report?.base ?? project.baseBranch ?? null,
         facts: repoRowFactsOf({ report, pull: pulls[index] }),
-        rank: repoAttentionRankOf({ report }),
+        rank: repoAttentionRankOf({ report, pull: pulls[index] }),
       },
     ]),
   );
@@ -73,7 +73,9 @@ export const useRepoStatus = ({ workspaceId }: Params): RepoStatus => {
   return {
     rows,
     behind: repoEntryFactsOf({ entries }),
-    pullableIds: [...rows].flatMap(([id, { facts }]) => (facts.isPullable ? [id] : [])),
+    pullable: entries.flatMap(({ project }) =>
+      rows.get(project.id)?.facts.isPullable === true ? [project] : [],
+    ),
     isChecking,
     checkedAt,
     recheck: () => void checkRepoDivergence({ workspaceId, maxAgeMs: 0 }),

@@ -246,7 +246,7 @@ describe('the updates on the list of projects', () => {
       },
     });
 
-    expect(line().textContent).toMatch(/^2 projects are behindChecked /);
+    expect(line().textContent).toMatch(/^2 repositories behindChecked /);
     const before = callsOf({ command: 'repo_base_divergence' }).length;
     fireEvent.click(within(line()).getByRole('button', { name: 'Check now' }));
     await waitFor(() =>
@@ -274,7 +274,10 @@ describe('the updates on the list of projects', () => {
 
     const ledger = within(rowOf({ name: 'ledger-core' }));
     ledger.getByText('Diverged ↑1 ↓2');
-    ledger.getByText(/merge or rebase it yourself/);
+    ledger.getByText(
+      'main and origin/main both have new commits. Merge or rebase main in the terminal.',
+    );
+    ledger.getByRole('button', { name: 'Open in Terminal: ledger-core' });
     expect(ledger.queryByRole('button', { name: /^Pull/ })).toBeNull();
 
     fireEvent.click(within(line()).getByRole('button', { name: 'Pull all' }));
@@ -330,15 +333,44 @@ describe('the updates on the list of projects', () => {
     screen.getByRole('button', { name: 'Pull main in payments-api' });
   });
 
-  it('explains a dirty checkout under the row instead of offering Pull', async () => {
+  it('pulls the only one behind from the line on top, named', async () => {
+    await mount({
+      projects: [PAYMENTS, LEDGER],
+      answers: { [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3 }) },
+      extra: { checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 3 } },
+    });
+
+    fireEvent.click(within(line()).getByRole('button', { name: 'Pull payments-api' }));
+
+    await waitFor(() => expect(callsOf({ command: 'checkout_update_base' })).toHaveLength(1));
+    expect(callsOf({ command: 'checkout_update_base' })[0]?.[1]).toEqual(
+      expect.objectContaining({ checkoutPath: PAYMENTS.rootPath }),
+    );
+  });
+
+  it('pulls a checkout with changed files on its base branch', async () => {
     await mount({
       projects: [PAYMENTS],
-      answers: { [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3, uncommitted: 2 }) },
+      answers: {
+        [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 316, uncommitted: 16 }),
+      },
+      extra: { checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 316 } },
     });
 
     const row = within(rowOf({ name: 'payments-api' }));
-    expect(row.queryByRole('button', { name: /^Pull/ })).toBeNull();
-    row.getByText("2 files have changes that aren't committed. Commit or stash them first.");
+    expect(row.queryByText(/Commit or stash/)).toBeNull();
+    fireEvent.click(row.getByRole('button', { name: 'Pull main in payments-api' }));
+
+    await waitFor(() => expect(callsOf({ command: 'checkout_update_base' })).toHaveLength(1));
+  });
+
+  it('puts a project that is behind above the starred ones', async () => {
+    await mount({
+      projects: [{ ...LEDGER, starredAt: LEDGER.createdAt }, PAYMENTS],
+      answers: { [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3 }) },
+    });
+
+    expect(rowNames()).toEqual(['payments-api', 'ledger-core']);
   });
 
   it('says a feature checkout stays where it is when main is pulled', async () => {
@@ -361,20 +393,63 @@ describe('the updates on the list of projects', () => {
     );
   });
 
-  it('shows the refusal from git under the row when the pull is refused', async () => {
+  it('names the files in the way under the row, keeps Pull and opens the terminal there', async () => {
+    const refusal =
+      'The new commits also change src/totals.ts. Commit or move your copy, then pull again.';
     await mount({
       projects: [PAYMENTS],
-      answers: { [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3 }) },
+      answers: { [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3, uncommitted: 2 }) },
       extra: {
         checkout_update_base: async () => {
-          throw new Error('this checkout has uncommitted changes. commit or stash them first');
+          throw new Error(refusal);
         },
       },
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Pull main in payments-api' }));
 
-    await within(rowOf({ name: 'payments-api' })).findByText(/uncommitted changes/);
+    const row = within(rowOf({ name: 'payments-api' }));
+    await row.findByText(refusal);
+    await row.findByRole('button', { name: 'Pull main in payments-api' });
+    fireEvent.click(row.getByRole('button', { name: 'Open in Terminal: payments-api' }));
+    const tabs = Object.values(useAppStore.getState().terminalTabs).flat();
+    expect(tabs.map((tab) => tab.cwd)).toEqual([PAYMENTS.rootPath]);
+  });
+
+  it('drops the refusal once the project is up to date', async () => {
+    const answers: Record<string, BaseDivergence> = {
+      [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3 }),
+    };
+    await mount({
+      projects: [PAYMENTS],
+      answers,
+      extra: {
+        checkout_update_base: async () => {
+          throw new Error('files in the way');
+        },
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Pull main in payments-api' }));
+    const row = within(rowOf({ name: 'payments-api' }));
+    await row.findByText('files in the way');
+
+    answers[PAYMENTS.rootPath] = reportOf({ state: 'up-to-date' });
+    fireEvent.click(within(line()).getByRole('button', { name: 'Check now' }));
+
+    await waitFor(() => expect(row.queryByText('files in the way')).toBeNull());
+  });
+
+  it('says what to do for a project with no upstream, in its fold', async () => {
+    await mount({
+      projects: [PAYMENTS],
+      answers: { [PAYMENTS.rootPath]: reportOf({ state: 'no-upstream' }) },
+    });
+
+    openRow({ name: 'payments-api' });
+
+    const git = await screen.findByRole('region', { name: 'Git of payments-api' });
+    within(git).getByText(/Push it or link it in the terminal/);
+    within(git).getByRole('button', { name: 'Open in Terminal: payments-api' });
   });
 
   it('shows a failed check with Retry on its row, and Retry fetches again without the cache', async () => {

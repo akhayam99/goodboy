@@ -173,18 +173,19 @@ See which repos have something to pull, on **Workspace › Projects**.
 
 Every 5 minutes Goodboy fetches origin for each repo. It compares the local base branch (the folder's base branch, else the remote default branch) with its upstream. Fetching never moves a local branch.
 
-- A repo that is behind adds to a small count on **Workspace** in the sidebar. The **Projects** card of the Overview says it too. Its row reads **3 behind**.
-- A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
+- A repo that is behind adds to a small count on **Workspace** in the sidebar. Hover it to read which one. Click it and **Projects** opens.
+- Its row reads **3 behind**, with **Pull**, on **Projects** and on the **Projects** card of the Overview.
+- A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so its row opens the terminal there for you to merge or rebase.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
-The line on top of **Workspace › Projects** says how many projects are behind and when origin was last checked. **Check now** checks again. **Pull all** shows once two or more can pull. It says **Pulling** until every pull ends.
+The line on top of **Workspace › Projects** says how many repositories are behind and when origin was last checked. **Check now** checks again. The button beside it pulls the one that is behind by name, or says **Pull all** for two or more. It says **Pulling** until every pull ends.
 
 - A behind project has **Pull** on its row.
-- A diverged one says why under its row.
+- A diverged one says why under its row, with **Open in Terminal**.
 - A failed check has **Retry**.
-- The projects that need something come first in their group. One that is up to date shows nothing. Click its row to read its git state.
+- The projects that need something come first. One that is up to date shows nothing. Click its row to read its git state.
 
-A pull leaves a checkout on a feature branch where it is. A base branch with uncommitted files says so instead of offering **Pull**, and one that wouldn't fast-forward is skipped.
+A pull leaves a checkout on a feature branch where it is. Your changed files stay as they are. When the new commits touch the same files, nothing moves. The row names the files in the way and offers **Open in Terminal**, and **Pull** stays there to try again.
 
 **Settings › This Mac › Editor, terminal, git › Git** sets how often it checks (Off, 5, 15 or 30 minutes).
 
@@ -317,7 +318,7 @@ This part is for contributors and agents who change the feature.
 - Overview spend: the figures come from `spendFigures` (`features/budget/spendFigures.ts`) over `useWorkspaceSpend`, the function the Impact provider page reads. Providers and spend and This month never compute a second total (`monthSpendOf`). A provider role is the `policyRowStatus` text of its `policyRows` row (the place among On providers comes from the `rows` it is given), the same one the Models tab shows. This month reads `useImpactMetrics` with `isCountsOnly`: the same two count queries as Impact, with no sweep.
 - Rules rows: `WorkspaceDefaultModeRow` saves `setWorkspacePermissionDefault` for the `permissionMode` field (row `default-permission-mode`). The monthly limit of a provider is edited in Impact only. `apps/desktop/src/app/components/WorkspacePage/RulesTab/rulesRows.test.tsx` covers it, `apps/desktop/src/features/settings/settingRows.test.tsx` and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walk their addresses.
 - One level: m266 (`packages/db/src/migrations/m266-one-level.ts`) removes `autonomy` from `workspaces.workflow_rules` and keeps the Lead's `auto.level`. `changeStopsLevel` is one `changeAutoLevel` write, `useStopsLevel` reads `auto.level`, and `packages/db/src/migrations/m266-one-level.test.ts` and `apps/desktop/src/store/slices/settings/changeStopsLevel.sqlite.test.ts` prove them.
-- Overview rows: `OverviewRow` wraps `InteractiveRow`, so a row is one button. `useOverviewLinks` holds each row link. `openProject` pushes a Workspace address whose section is `projectSectionOf` (`apps/desktop/src/features/workspace/projectSection.ts`).
+- Overview rows: `OverviewRow` wraps `InteractiveRow`, so a row is one button. A repository that is behind adds the **Pull** of `RepoStateAction` and the reason of `RepoStateNote` on top of it. `useOverviewLinks` holds each row link. `openProject` pushes a Workspace address whose section is `projectSectionOf` (`apps/desktop/src/features/workspace/projectSection.ts`).
 - Project focus: `ProjectsTab` passes the project of the section to `ProjectLinkList` as `focusedProjectId`. That row opens, scrolls into view and takes focus. An unknown id focuses nothing. `entryStudioOf` (`apps/desktop/src/store/slices/navigation/history.ts`) makes the section its own history entry, so Back returns to Overview.
 - Overview rows have no right-click menu: `PROJECT_KIND` needs a session id.
 - Overview row tests: `apps/desktop/src/app/components/WorkspacePage/projectRowFromOverview.test.tsx` and `apps/desktop/src/app/components/WorkspacePage/OverviewTab/overviewCardsInvite.test.tsx`, which fails on an inviting text outside a button or link.

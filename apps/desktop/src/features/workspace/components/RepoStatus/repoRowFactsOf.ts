@@ -1,7 +1,7 @@
 import { countNoun } from '../../../../shared/utils/countNoun';
 import type { BaseDivergence } from '@goodboy/types';
 import type { RepoPull } from '../../../../store/slices/repo-divergence/state';
-import { dirtyTreeSentence } from '../../../../shared/lib/dirtyTreeCopy';
+import { isRefusalOpen } from './isRefusalOpen';
 
 export type RepoRowTone = 'info' | 'warning' | 'danger' | 'muted' | 'faint';
 
@@ -15,6 +15,8 @@ export type RepoRowFacts = {
   readonly isPullable: boolean;
   readonly isPulling: boolean;
   readonly isFailed: boolean;
+  readonly isRefused: boolean;
+  readonly hasTerminal: boolean;
   readonly note: string | null;
 };
 
@@ -37,6 +39,8 @@ const quiet = ({ word, tooltip, tone }: QuietParams): RepoRowFacts => ({
   isPullable: false,
   isPulling: false,
   isFailed: false,
+  isRefused: false,
+  hasTerminal: false,
   note: null,
 });
 
@@ -47,29 +51,20 @@ type BehindParams = {
 };
 
 const behindFacts = ({ report, base, upstream }: BehindParams): RepoRowFacts => {
-  const tooltip = `New on ${upstream}: ${countNoun({ count: report.behind, one: 'commit' })}. Pull fast-forwards ${base}.`;
   const isOnBase = report.checkoutBranch === base;
-  if (isOnBase && report.uncommitted > 0) {
-    return {
-      word: `${report.behind} behind`,
-      tone: 'info',
-      glyph: 'behind',
-      tooltip,
-      isPullable: false,
-      isPulling: false,
-      isFailed: false,
-      note: dirtyTreeSentence({ count: report.uncommitted }),
-    };
-  }
   const isElsewhere = report.checkoutBranch !== null && !isOnBase;
+  const kept =
+    isOnBase && report.uncommitted > 0
+      ? ` Your ${countNoun({ count: report.uncommitted, one: 'changed file' })} ${report.uncommitted === 1 ? 'stays as it is' : 'stay as they are'}.`
+      : '';
   return {
-    word: `${report.behind} behind`,
-    tone: 'info',
+    ...quiet({
+      word: `${report.behind} behind`,
+      tooltip: `New on ${upstream}: ${countNoun({ count: report.behind, one: 'commit' })}. Pull fast-forwards ${base}.${kept}`,
+      tone: 'info',
+    }),
     glyph: 'behind',
-    tooltip,
     isPullable: true,
-    isPulling: false,
-    isFailed: false,
     note: isElsewhere
       ? `Pull updates ${base} without switching: your checkout stays on ${report.checkoutBranch}.`
       : null,
@@ -104,18 +99,22 @@ const reportFacts = ({ report }: ReportParams): RepoRowFacts => {
       return {
         ...quiet({
           word: `Diverged ↑${report.ahead} ↓${report.behind}`,
-          tooltip: `Local ${base} has ${countNoun({ count: report.ahead, one: 'commit' })} of its own and ${upstream} has ${countNoun({ count: report.behind, one: 'new commit' })}. Only fast-forwards are applied, so ${base} is left as it is: merge or rebase it yourself.`,
+          tooltip: `Local ${base} has ${countNoun({ count: report.ahead, one: 'commit' })} of its own and ${upstream} has ${countNoun({ count: report.behind, one: 'new commit' })}. Pull only fast-forwards, so it leaves ${base} as it is.`,
           tone: 'warning',
         }),
         glyph: 'diverged',
-        note: `${base} and ${upstream} both moved. Only fast-forwards are applied: merge or rebase it yourself.`,
+        hasTerminal: true,
+        note: `${base} and ${upstream} both have new commits. Merge or rebase ${base} in the terminal.`,
       };
     case 'no-upstream':
-      return quiet({
-        word: 'No upstream',
-        tooltip: `Local ${base} tracks no branch on a remote.`,
-        tone: 'muted',
-      });
+      return {
+        ...quiet({
+          word: 'No upstream',
+          tooltip: `${base} isn't linked to a branch on a remote. Push it or link it in the terminal.`,
+          tone: 'muted',
+        }),
+        hasTerminal: true,
+      };
     case 'no-base':
       return quiet({
         word: 'No base branch',
@@ -161,8 +160,13 @@ export const repoRowFactsOf = ({ report, pull }: Params): RepoRowFacts => {
   if (pull?.kind === 'pulling') {
     return { ...facts, word: 'Pulling…', isPullable: false, isPulling: true };
   }
-  if (pull?.kind === 'refused') {
-    return { ...facts, note: pull.reason };
+  if (pull?.kind === 'refused' && isRefusalOpen({ report })) {
+    return {
+      ...facts,
+      isRefused: true,
+      hasTerminal: report?.state !== 'fetch-failed' && report?.state !== 'missing',
+      note: pull.reason,
+    };
   }
   return facts;
 };

@@ -1,11 +1,15 @@
 import type { Project, ProjectId } from '@goodboy/types';
 import { Button, EmptyLine, ICON_SIZE, TEXT_ROLE, TruncatedText, cn } from '@goodboy/ui';
 import { ArrowDownToLine } from '@goodboy/ui/icons';
+import { RepoStateNote } from '../../../../features/workspace/components/RepoStatus/RepoStateNote';
+import type { RepoStatus } from '../../../../features/workspace/hooks/useRepoStatus';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { OverviewCard } from './OverviewCard';
+import { OverviewProjectPull } from './OverviewProjectPull';
 import { OverviewRow } from './OverviewRow';
+import { isRepoRowOpen } from './isRepoRowOpen';
 import type { OverviewWork } from './overviewWorkOf';
 
 type OpenProjectParams = {
@@ -15,7 +19,7 @@ type OpenProjectParams = {
 type Props = {
   readonly projects: ReadonlyArray<Project>;
   readonly work: OverviewWork['byProject'];
-  readonly behindLine: string | null;
+  readonly repoStatus: RepoStatus;
   readonly onOpen: () => void;
   readonly onOpenProject: (params: OpenProjectParams) => void;
 };
@@ -45,10 +49,12 @@ const workLineOf = ({ project, work }: WorkParams): string => {
 export const ProjectsCard = ({
   projects,
   work: byProject,
-  behindLine,
+  repoStatus,
   onOpen,
   onOpenProject,
 }: Props) => {
+  const { behind, rows } = repoStatus;
+  const hasOpenRow = projects.some((project) => isRepoRowOpen({ row: rows.get(project.id) }));
   const repoCount = projects.filter((project) => project.kind === 'repo').length;
   const folderCount = projects.length - repoCount;
   return (
@@ -72,18 +78,27 @@ export const ProjectsCard = ({
                 ],
               })}
             </p>
-            {behindLine === null ? null : (
+            {behind.behindCount === 0 ? null : (
               <Button variant="quiet" size="xs" isFlush onClick={onOpen}>
                 <ArrowDownToLine size={ICON_SIZE.row} aria-hidden />
-                {behindLine}
+                {behind.name}
               </Button>
             )}
           </div>
-          <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-default gap-y-tight">
+          <ul
+            className={cn(
+              'grid gap-x-default gap-y-tight',
+              hasOpenRow
+                ? 'grid-cols-[auto_minmax(0,1fr)_auto_auto_auto]'
+                : 'grid-cols-[auto_minmax(0,1fr)_auto_auto]',
+            )}
+          >
             {projects.map((project) => {
               const Icon =
                 project.kind === 'repo' ? CONCEPT_ICONS.projectRepo : CONCEPT_ICONS.projectFolder;
               const description = project.description?.trim() ?? '';
+              const row = rows.get(project.id);
+              const openRow = isRepoRowOpen({ row }) ? row : undefined;
               const workLine = workLineOf({ project, work: byProject });
               return (
                 <OverviewRow
@@ -115,6 +130,9 @@ export const ProjectsCard = ({
                       </TruncatedText>
                     )}
                   </span>
+                  {hasOpenRow ? (
+                    <OverviewProjectPull project={project} row={openRow} repoStatus={repoStatus} />
+                  ) : null}
                   <span
                     className={cn(
                       'text-meta',
@@ -129,6 +147,11 @@ export const ProjectsCard = ({
                     </code>
                   ) : (
                     <span />
+                  )}
+                  {openRow === undefined || openRow.facts.note === null ? null : (
+                    <span className="-col-end-1 col-start-2">
+                      <RepoStateNote project={project} facts={openRow.facts} />
+                    </span>
                   )}
                 </OverviewRow>
               );

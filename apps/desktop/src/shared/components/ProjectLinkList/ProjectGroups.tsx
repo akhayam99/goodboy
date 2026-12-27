@@ -95,6 +95,52 @@ export const ProjectGroups = ({
     />
   );
 
+  const starredSection =
+    groups.starred.length > 0 ? (
+      <section
+        key="starred"
+        aria-label="Starred"
+        className="col-span-full grid grid-cols-subgrid gap-y-1"
+      >
+        <SectionHeader
+          label="Starred"
+          headingLevel={2}
+          meta={<GroupCount count={groups.starred.length} />}
+          hint="Agents and pickers list these first."
+          className="col-span-full"
+        />
+        <ul className="col-span-full grid grid-cols-subgrid gap-y-1">{groups.starred.map(row)}</ul>
+      </section>
+    ) : null;
+
+  const otherSection =
+    groups.all.length > 0 ? (
+      <section
+        key="all"
+        aria-label={hasStarred ? 'Other projects' : NAMES.projects}
+        className="col-span-full grid grid-cols-subgrid gap-y-1"
+      >
+        {hasStarred ? (
+          <SectionHeader
+            label="Other projects"
+            headingLevel={2}
+            meta={<GroupCount count={groups.all.length} />}
+            className="col-span-full"
+          />
+        ) : null}
+        <ul className="col-span-full grid grid-cols-subgrid gap-y-1">{visibleAll.map(row)}</ul>
+        {hiddenCount > 0 ? (
+          <button
+            type="button"
+            onClick={() => setIsAllExpanded(true)}
+            className="col-span-full self-start justify-self-start px-2 py-2 text-meta text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          >
+            Show {hiddenCount} more
+          </button>
+        ) : null}
+      </section>
+    ) : null;
+
   return (
     <div
       data-testid="project-groups"
@@ -108,45 +154,7 @@ export const ProjectGroups = ({
       }}
       className={cn('grid gap-x-2 gap-y-4', PROJECT_ROW_GRID)}
     >
-      {groups.starred.length > 0 ? (
-        <section aria-label="Starred" className="col-span-full grid grid-cols-subgrid gap-y-1">
-          <SectionHeader
-            label="Starred"
-            headingLevel={2}
-            meta={<GroupCount count={groups.starred.length} />}
-            hint="Agents and pickers list these first."
-            className="col-span-full"
-          />
-          <ul className="col-span-full grid grid-cols-subgrid gap-y-1">
-            {groups.starred.map(row)}
-          </ul>
-        </section>
-      ) : null}
-      {groups.all.length > 0 ? (
-        <section
-          aria-label={hasStarred ? 'Other projects' : NAMES.projects}
-          className="col-span-full grid grid-cols-subgrid gap-y-1"
-        >
-          {hasStarred ? (
-            <SectionHeader
-              label="Other projects"
-              headingLevel={2}
-              meta={<GroupCount count={groups.all.length} />}
-              className="col-span-full"
-            />
-          ) : null}
-          <ul className="col-span-full grid grid-cols-subgrid gap-y-1">{visibleAll.map(row)}</ul>
-          {hiddenCount > 0 ? (
-            <button
-              type="button"
-              onClick={() => setIsAllExpanded(true)}
-              className="col-span-full self-start justify-self-start px-2 py-2 text-meta text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-            >
-              Show {hiddenCount} more
-            </button>
-          ) : null}
-        </section>
-      ) : null}
+      {groups.isAllFirst ? [otherSection, starredSection] : [starredSection, otherSection]}
     </div>
   );
 };
