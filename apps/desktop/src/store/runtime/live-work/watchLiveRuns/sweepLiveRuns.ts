@@ -151,6 +151,17 @@ const checkedGhostOf = async ({ agent, liveRunIds }: CheckParams): Promise<Settl
     : { before: agent, after };
 };
 
+type NewTurnParams = {
+  readonly settled: Settled;
+};
+
+const newTurnOf = ({ settled }: NewTurnParams): TurnState | null => {
+  const { agent } = settled.after;
+  return agent.status === 'running' && agent.runId != null && agent.runId !== settled.before.runId
+    ? { kind: 'running', runId: agent.runId, startedAt: agent.startedAt ?? nowIso() }
+    : null;
+};
+
 const settleGhosts = async ({ get, set, liveRunIds }: SettledParams): Promise<void> => {
   const candidates = ghostCandidatesOf({ state: get(), liveRunIds });
   const settled = await Promise.all(
@@ -169,8 +180,9 @@ const settleGhosts = async ({ get, set, liveRunIds }: SettledParams): Promise<vo
     }
     const { before } = entry;
     const isWon = entry.after.agent.status !== 'running';
+    const newTurn = newTurnOf({ settled: entry });
     const after =
-      isWon || entry.after.waiting !== null
+      isWon || newTurn !== null || entry.after.waiting !== null
         ? entry.after
         : await settledElsewhere({ agent: before });
     if (after === null) {
@@ -186,10 +198,11 @@ const settleGhosts = async ({ get, set, liveRunIds }: SettledParams): Promise<vo
       if (!isStillWatched({ state, agent: before })) {
         return {};
       }
-      const turn: TurnState = after.waiting ?? {
-        kind: 'idle',
-        lastActivityAt: after.agent.stoppedAt ?? nowIso(),
-      };
+      const turn: TurnState = after.waiting ??
+        newTurn ?? {
+          kind: 'idle',
+          lastActivityAt: after.agent.stoppedAt ?? nowIso(),
+        };
       return {
         sessionPhaseRuns: {
           ...state.sessionPhaseRuns,
