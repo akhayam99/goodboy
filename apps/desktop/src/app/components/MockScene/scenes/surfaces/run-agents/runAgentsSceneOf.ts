@@ -166,13 +166,14 @@ const agentOf = ({ run, ask, agent }: AgentParams): Agent => {
 };
 
 const reportOf = ({ run, ask, agent }: AgentParams): ReadonlyArray<AutoArtifactLedgerRow> => {
-  if (agent.report === undefined) {
+  const title = agent.report ?? agent.plan;
+  if (title === undefined) {
     return [];
   }
   const base = anArtifactRow({
     id: `mock-work-report-${agent.number}`,
-    kind: 'report',
-    title: agent.report,
+    kind: agent.report === undefined ? 'plan' : 'report',
+    title,
   });
   const createdAt = startOf({ run, ask, agent });
   return [
@@ -344,18 +345,29 @@ export const runAgentsPatchOf = ({ run }: RunParams): Partial<AppState> => {
       ...Object.fromEntries(
         working.map(({ agent }): readonly [AgentId, ReadonlyArray<TurnEvent>] => [
           agentIdOf({ number: agent.number }),
-          agent.tool === undefined
-            ? []
-            : [
+          agent.permission !== undefined
+            ? [
                 {
-                  kind: 'tool_call_start',
+                  kind: 'permission_request',
                   runId: brandId<ProviderRunId>({ value: `run-work-${agent.number}` }),
-                  toolUseId: `tool-${agent.number}`,
-                  toolName: agent.tool.name,
-                  input: agent.tool.input,
+                  toolUseId: `ask-${agent.number}`,
+                  toolName: 'Bash',
+                  input: { command: agent.permission },
                   at: isoOf({ ms: LOADED_AT }),
                 },
-              ],
+              ]
+            : agent.tool === undefined
+              ? []
+              : [
+                  {
+                    kind: 'tool_call_start',
+                    runId: brandId<ProviderRunId>({ value: `run-work-${agent.number}` }),
+                    toolUseId: `tool-${agent.number}`,
+                    toolName: agent.tool.name,
+                    input: agent.tool.input,
+                    at: isoOf({ ms: LOADED_AT }),
+                  },
+                ],
         ]),
       ),
     },
@@ -366,11 +378,17 @@ export const runAgentsPatchOf = ({ run }: RunParams): Partial<AppState> => {
           .filter(({ agent }) => agent.state === 'running')
           .map(({ agent }): readonly [AgentId, TurnState] => [
             agentIdOf({ number: agent.number }),
-            {
-              kind: 'running',
-              runId: brandId<ProviderRunId>({ value: `run-work-${agent.number}` }),
-              startedAt: isoOf({ ms: LOADED_AT - agent.minutes * MINUTE_MS }),
-            },
+            agent.permission === undefined
+              ? {
+                  kind: 'running',
+                  runId: brandId<ProviderRunId>({ value: `run-work-${agent.number}` }),
+                  startedAt: isoOf({ ms: LOADED_AT - agent.minutes * MINUTE_MS }),
+                }
+              : {
+                  kind: 'blocked',
+                  runId: brandId<ProviderRunId>({ value: `run-work-${agent.number}` }),
+                  blockedAt: isoOf({ ms: LOADED_AT }),
+                },
           ]),
       ),
     },

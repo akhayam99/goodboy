@@ -32,8 +32,9 @@ export type WorkRequest = Readonly<{
   mountId: MountId | null;
 }>;
 
-export type WorkReport = Readonly<{
+export type WorkArtifact = Readonly<{
   id: string;
+  kind: 'plan' | 'report' | 'wireframe';
   title: string;
 }>;
 
@@ -47,7 +48,7 @@ export type WorkFiles = Readonly<{
 export type WorkResults = Readonly<{
   requests: ReadonlyArray<WorkRequest>;
   files: WorkFiles | null;
-  reports: ReadonlyArray<WorkReport>;
+  artifacts: ReadonlyArray<WorkArtifact>;
   isPushed: boolean;
 }>;
 

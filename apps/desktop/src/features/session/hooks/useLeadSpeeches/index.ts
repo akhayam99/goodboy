@@ -11,19 +11,20 @@ type Params = {
   readonly views: ReadonlyArray<AutoTreeView>;
 };
 
+type Versions = ReadonlyMap<AgentId, number>;
+
 type Read = Readonly<{
   version: number;
+  failedWith: Versions | null;
   speech: LeadSpeech;
 }>;
 
-type SpeechParams = {
-  readonly agentId: AgentId;
-  readonly held: LeadSpeech | undefined;
+type ReadsParams = {
+  readonly current: ReadonlyMap<AgentId, Read>;
 };
 
-type KeepParams = {
-  readonly isRead: boolean;
-  readonly speechOf: (params: SpeechParams) => LeadSpeech;
+type SettleParams = {
+  readonly next: (params: ReadsParams) => ReadonlyArray<readonly [AgentId, Read]>;
 };
 
 const SILENT: LeadSpeech = {
@@ -33,14 +34,10 @@ const SILENT: LeadSpeech = {
   missing: 'reading',
 };
 
-const NOT_READ = -1;
-
 const NO_READS: ReadonlyMap<AgentId, Read> = new Map();
 
 export const useLeadSpeeches = ({ views }: Params): ReadonlyMap<AgentId, LeadSpeech> => {
   const [reads, setReads] = useState(NO_READS);
-  const readsRef = useRef(reads);
-  readsRef.current = reads;
   const versions = useMemo(
     () => new Map(views.map(({ tree }) => [tree.rootAgentId, tree.updatedAt])),
     [views],
@@ -60,47 +57,60 @@ export const useLeadSpeeches = ({ views }: Params): ReadonlyMap<AgentId, LeadSpe
     ),
   );
   const heldKey = Object.keys(whole).sort().join(' ');
+  const goingRef = useRef(new Set<AgentId>());
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
   useEffect(() => {
     const inMemory = new Set(heldKey.split(' '));
-    const due = [...versions].filter(
-      ([agentId, version]) =>
-        !inMemory.has(agentId) && readsRef.current.get(agentId)?.version !== version,
-    );
+    const due = [...versions].filter(([agentId, version]) => {
+      const read = reads.get(agentId);
+      const isKnown =
+        read?.version === version && (read.failedWith === null || read.failedWith === versions);
+      return !inMemory.has(agentId) && !goingRef.current.has(agentId) && !isKnown;
+    });
     if (due.length === 0) {
       return;
     }
-    let isCurrent = true;
-    const keep = ({ speechOf, isRead }: KeepParams): void => {
-      if (!isCurrent) {
-        return;
+    const agentIds = due.map(([agentId]) => agentId);
+    for (const agentId of agentIds) {
+      goingRef.current.add(agentId);
+    }
+    const settle = ({ next }: SettleParams) => {
+      for (const agentId of agentIds) {
+        goingRef.current.delete(agentId);
       }
-      setReads(
-        (current) =>
-          new Map([
-            ...current,
-            ...due.map(
-              ([agentId, version]) =>
-                [
-                  agentId,
-                  {
-                    version: isRead ? version : NOT_READ,
-                    speech: speechOf({ agentId, held: current.get(agentId)?.speech }),
-                  },
-                ] as const,
-            ),
-          ]),
-      );
+      if (isMountedRef.current) {
+        setReads((current) => new Map([...current, ...next({ current })]));
+      }
     };
-    void readLeadSpeeches({ agentIds: due.map(([agentId]) => agentId) }).then(
+    void readLeadSpeeches({ agentIds }).then(
       (speeches) =>
-        keep({ isRead: true, speechOf: ({ agentId }) => speeches.get(agentId) ?? SILENT }),
+        settle({
+          next: () =>
+            due.map(([agentId, version]) => [
+              agentId,
+              { version, failedWith: null, speech: speeches.get(agentId) ?? SILENT },
+            ]),
+        }),
       () =>
-        keep({ isRead: false, speechOf: ({ held = SILENT }) => ({ ...held, missing: 'failed' }) }),
+        settle({
+          next: ({ current }) =>
+            due.map(([agentId, version]) => [
+              agentId,
+              {
+                version,
+                failedWith: versions,
+                speech: { ...(current.get(agentId)?.speech ?? SILENT), missing: 'failed' },
+              },
+            ]),
+        }),
     );
-    return () => {
-      isCurrent = false;
-    };
-  }, [heldKey, versions]);
+  }, [heldKey, reads, versions]);
   return useMemo(
     () =>
       new Map(

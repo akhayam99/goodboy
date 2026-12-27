@@ -484,6 +484,10 @@ export const BASE_SCENES = {
     createElement(RunAgentsScene, { variant: 'finished', at: 'activity', theme: 'light' }),
   'run-activity-running': () =>
     createElement(RunAgentsScene, { variant: 'running', at: 'activity' }),
+  'run-activity-waiting': () =>
+    createElement(RunAgentsScene, { variant: 'waiting', at: 'activity' }),
+  'run-overview-waiting': () =>
+    createElement(RunAgentsScene, { variant: 'waiting', at: 'overview' }),
   'run-activity-running-light': () =>
     createElement(RunAgentsScene, { variant: 'running', at: 'activity', theme: 'light' }),
   'run-overview-finished': () =>

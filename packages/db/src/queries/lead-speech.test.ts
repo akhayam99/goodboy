@@ -10,7 +10,7 @@ import {
 } from '@goodboy/types';
 import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
-import { listLeadSpeechEvents } from './lead-speech';
+import { listLeadSpeech } from './lead-speech';
 import { insertTurnEventsBatch } from './turn-event';
 
 const workspaceId = brandId<WorkspaceId>({ value: 'workspace-1' });
@@ -26,16 +26,21 @@ type AtParams = {
 const atOf = ({ second }: AtParams): IsoDateTime =>
   brandId<IsoDateTime>({ value: new Date(Date.UTC(2026, 9, 13, 12, 0, second)).toISOString() });
 
+const msOf = ({ second }: AtParams): number => Date.parse(atOf({ second }));
+
+const nextRunId = brandId<ProviderRunId>({ value: 'run-2' });
+
 const EVENTS: ReadonlyArray<TurnEvent> = [
   { kind: 'user_text', runId, text: 'Fix the credit', at: atOf({ second: 1 }) },
   { kind: 'assistant_text', runId, delta: 'I look ', at: atOf({ second: 2 }) },
+  { kind: 'assistant_text', runId, delta: 'first.', at: atOf({ second: 3 }) },
   {
     kind: 'tool_call_start',
     runId,
     toolUseId: 'tool-1',
     toolName: 'Read',
     input: { file_path: 'postCredit.ts' },
-    at: atOf({ second: 3 }),
+    at: atOf({ second: 4 }),
   },
   {
     kind: 'tool_call_end',
@@ -43,25 +48,13 @@ const EVENTS: ReadonlyArray<TurnEvent> = [
     toolUseId: 'tool-1',
     output: 'a long file',
     isError: false,
-    at: atOf({ second: 4 }),
+    at: atOf({ second: 5 }),
   },
-  { kind: 'assistant_text', runId, delta: 'It is fixed.', at: atOf({ second: 5 }) },
-  {
-    kind: 'lead_edit',
-    runId,
-    state: 'applied',
-    sha: '4f67ace72a',
-    parentSha: '0b1c2d3e4f',
-    mountId: 'mount-1',
-    worktreePath: '/tmp/payments-api',
-    branch: 'hl/fix-credit',
-    summary: 'Keep the event id',
-    files: [],
-    at: atOf({ second: 6 }),
-  },
+  { kind: 'assistant_text', runId, delta: 'It is fixed.', at: atOf({ second: 6 }) },
+  { kind: 'assistant_text', runId: nextRunId, delta: 'Again.', at: atOf({ second: 7 }) },
 ];
 
-describe('listLeadSpeechEvents', () => {
+describe('listLeadSpeech', () => {
   let db: Database;
 
   beforeEach(async () => {
@@ -87,33 +80,32 @@ describe('listLeadSpeechEvents', () => {
     );
   });
 
-  it('gives what a Lead said and where it was cut, with no tool input or output', async () => {
-    const byAgent = await listLeadSpeechEvents({ db, agentIds: [LEAD] });
+  it('gives each thing a Lead said in one piece, cut where it stopped to work', async () => {
+    const byAgent = await listLeadSpeech({ db, agentIds: [LEAD] });
 
-    expect([...byAgent.keys()]).toEqual([LEAD]);
-    expect(byAgent.get(LEAD)?.map(({ kind }) => kind)).toEqual([
-      'user_text',
-      'assistant_text',
-      'break',
-      'assistant_text',
-      'lead_edit',
+    expect([...byAgent]).toEqual([
+      [
+        LEAD,
+        {
+          fromMs: msOf({ second: 1 }),
+          readMs: [msOf({ second: 1 })],
+          texts: [
+            { startMs: msOf({ second: 2 }), endMs: msOf({ second: 3 }), text: 'I look first.' },
+            { startMs: msOf({ second: 6 }), endMs: msOf({ second: 6 }), text: 'It is fixed.' },
+            { startMs: msOf({ second: 7 }), endMs: msOf({ second: 7 }), text: 'Again.' },
+          ],
+        },
+      ],
     ]);
-    expect(byAgent.get(LEAD)?.at(1)).toEqual({
-      kind: 'assistant_text',
-      runId,
-      delta: 'I look ',
-      at: atOf({ second: 2 }),
-    });
-    expect(JSON.stringify(byAgent.get(LEAD))).not.toContain('postCredit.ts');
   });
 
   it('reads several Leads at once, and one that never spoke as empty', async () => {
     const silent = brandId<AgentId>({ value: 'agent-silent' });
-    const byAgent = await listLeadSpeechEvents({ db, agentIds: [LEAD, OTHER, silent] });
+    const byAgent = await listLeadSpeech({ db, agentIds: [LEAD, OTHER, silent] });
 
-    expect(byAgent.get(OTHER)).toHaveLength(5);
-    expect(byAgent.get(silent)).toEqual([]);
-    expect((await listLeadSpeechEvents({ db, agentIds: [] })).size).toBe(0);
+    expect(byAgent.get(OTHER)).toEqual(byAgent.get(LEAD));
+    expect(byAgent.get(silent)).toEqual({ texts: [], readMs: [], fromMs: null });
+    expect((await listLeadSpeech({ db, agentIds: [] })).size).toBe(0);
   });
 
   it('finds the rows through the index of the agent', async () => {

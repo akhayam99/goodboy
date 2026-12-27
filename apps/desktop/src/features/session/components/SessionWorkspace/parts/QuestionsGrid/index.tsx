@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import type { Agent, AgentId, OpenQuestionId, SessionId } from '@goodboy/types';
 import { Button, ListGrid, ListGridGroup } from '@goodboy/ui';
 import { useNow } from '../../../../../../shared/hooks/useNow';
@@ -19,6 +19,7 @@ type OpenQuestionParams = {
 type Props = {
   readonly sessionId: SessionId;
   readonly groups: QuestionGroups;
+  readonly waits: ReadonlyArray<ReactElement>;
   readonly agents: ReadonlyArray<Agent>;
   readonly kindOverrides: Readonly<Record<AgentId, AgentKind>>;
   readonly onOpen: (params: OpenQuestionParams) => void;
@@ -28,11 +29,21 @@ type RowsParams = {
   readonly rows: ReadonlyArray<QuestionRow>;
 };
 
+const WAITING = 'What waits for you';
+
 const ANSWERED_ID = 'answered-questions';
 
-export const QuestionsGrid = ({ sessionId, groups, agents, kindOverrides, onOpen }: Props) => {
+export const QuestionsGrid = ({
+  sessionId,
+  groups,
+  waits,
+  agents,
+  kindOverrides,
+  onOpen,
+}: Props) => {
   const now = useNow(30_000);
   const [isAnsweredShown, setIsAnsweredShown] = useState(false);
+  const waitingCount = groups.waiting.length + waits.length;
   useFocusFirstWaiting({ waiting: groups.waiting });
 
   const rowsOf = ({ rows }: RowsParams) =>
@@ -53,10 +64,11 @@ export const QuestionsGrid = ({ sessionId, groups, agents, kindOverrides, onOpen
 
   return (
     <div className="flex min-w-0 flex-col gap-tight">
-      {groups.waiting.length === 0 ? null : (
-        <ListGrid label="Waiting questions" columns={QUESTIONS_GRID_COLUMNS} isGrouped>
-          <ListGridGroup headingLevel={2} label={NAMES.needsYou} count={groups.waiting.length}>
+      {waitingCount === 0 ? null : (
+        <ListGrid label={WAITING} columns={QUESTIONS_GRID_COLUMNS} isGrouped>
+          <ListGridGroup headingLevel={2} label={NAMES.needsYou} count={waitingCount}>
             {rowsOf({ rows: groups.waiting })}
+            {waits}
           </ListGridGroup>
         </ListGrid>
       )}

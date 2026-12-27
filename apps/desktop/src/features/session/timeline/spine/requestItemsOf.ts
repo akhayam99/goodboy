@@ -1,17 +1,21 @@
-import type { OpenQuestion, TurnState } from '@goodboy/types';
-import { brandId, type AgentId } from '@goodboy/types';
+import type { AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
 import { isRunAskingOf } from '../../../auto/isRunAskingOf';
+import type { AgentEvent } from '../../../auto/graph/agentEventTypes';
+import { agentEventsOf } from '../../../auto/graph/agentEventsOf';
 import { requestBoundariesOf } from '../../../auto/graph/requestBoundariesOf';
 import { requestIndexOf } from '../../../auto/graph/requestIndexOf';
 import { entryQuestionOf } from '../../work/entryQuestionOf';
+import { entryTitleOf } from '../../work/entryTitleOf';
 import { groupedBy } from '../../work/groupedBy';
 import { requestEntriesOf } from '../../work/requestEntriesOf';
 import { runMoodOf } from '../../work/runMoodOf';
+import { workStateWordOf } from '../../work/workStateWordOf';
 import type { KnownRequest } from '../../work/workResultsOf';
 import type { LeadSpeech, WorkEntry } from '../../work/workTypes';
 import type { TimelineAgentEntry } from '../buildTimelineGroups';
 import type { SpineEvent, SpineRequest } from '../sessionSpineTypes';
+import { outputEventOf, type OutputEntry } from './outputEventOf';
 import type { SpineContext, SpineLeadRun } from './spineContext';
 
 type Params = {
@@ -20,6 +24,7 @@ type Params = {
   readonly speech: LeadSpeech | undefined;
   readonly known: ReadonlyArray<KnownRequest>;
   readonly laneEvents: ReadonlyArray<SpineEvent>;
+  readonly outputs: ReadonlyArray<OutputEntry>;
   readonly turnByAgentId: ReadonlyMap<string, TurnState>;
   readonly openQuestions: ReadonlyArray<OpenQuestion>;
   readonly questionByAgentId: ReadonlyMap<AgentId, OpenQuestion>;
@@ -29,6 +34,7 @@ type Params = {
 };
 
 type WorkParams = {
+  readonly happened: ReadonlyArray<AgentEvent>;
   readonly work: WorkEntry;
   readonly question: string | null;
   readonly extras: ReadonlyArray<SpineEvent>;
@@ -38,10 +44,29 @@ type EventParams = {
   readonly event: SpineEvent;
 };
 
+type OutputParams = {
+  readonly output: OutputEntry;
+};
+
 const isPush = ({ event }: EventParams): boolean =>
   event.open?.kind === 'entry' &&
   event.open.entry.kind === 'event' &&
   event.open.entry.event.kind === 'history_pushed';
+
+const artifactIdOf = ({ output }: OutputParams): string | null => {
+  switch (output.kind) {
+    case 'plan':
+      return output.plan.id;
+    case 'artifact':
+      return output.artifact.id;
+    case 'learning':
+      return null;
+    default: {
+      const exhaustive: never = output;
+      return exhaustive;
+    }
+  }
+};
 
 const NOT_READ: LeadSpeech = {
   texts: [],
@@ -50,14 +75,21 @@ const NOT_READ: LeadSpeech = {
   missing: 'reading',
 };
 
-const requestTextOf = ({ work, question, extras }: WorkParams): string =>
+const wordsOfEvent = ({ parts }: Pick<AgentEvent, 'parts'>): string =>
+  parts
+    .map((part) => (part.kind === 'text' ? part.text : `${part.noun} ${part.number ?? ''}`))
+    .join(' ');
+
+const requestTextOf = ({ work, question, extras, happened }: WorkParams): string =>
   [
-    work.request ?? '',
+    entryTitleOf({ entry: work }),
+    workStateWordOf({ state: work.state }).text,
     question ?? '',
     work.answer?.written ?? '',
     ...work.results.requests.map(({ label }) => label),
-    ...work.results.reports.map(({ title }) => title),
+    ...work.results.artifacts.map(({ title }) => title),
     ...work.rows.map(({ row }) => `${row.noun} ${row.number} ${row.title} ${row.stateWord}`),
+    ...happened.map(({ parts }) => wordsOfEvent({ parts })),
     ...extras.flatMap(({ text, details }) => [text, ...details]),
   ].join('\n');
 
@@ -67,6 +99,7 @@ export const requestItemsOf = ({
   speech = NOT_READ,
   known,
   laneEvents,
+  outputs,
   turnByAgentId,
   openQuestions,
   questionByAgentId,
@@ -97,8 +130,19 @@ export const requestItemsOf = ({
     (id) => context.mountIdByAgentId.get(id) ?? [],
   );
   const boundaries = requestBoundariesOf({ messages: view.requests });
+  const toldIds = new Set<string>(
+    works.flatMap(({ results }) => results.artifacts.map(({ id }) => id)),
+  );
+  const untold = outputs.flatMap((output) => {
+    const id = artifactIdOf({ output });
+    return id !== null && toldIds.has(id) ? [] : [outputEventOf({ runId, output })];
+  });
+  const happenedByIndex = groupedBy({
+    items: agentEventsOf({ view, graph }),
+    keyOf: ({ item }) => item.requestIndex,
+  });
   const extrasByIndex = groupedBy({
-    items: laneEvents,
+    items: [...laneEvents, ...untold],
     keyOf: ({ item }) => requestIndexOf({ boundaries, at: item.atMs }),
   });
   return works.map((work, index): SpineRequest => {
@@ -122,9 +166,15 @@ export const requestItemsOf = ({
       isUnread:
         agentIds.some((id) => unreadAgentIds.has(id)) ||
         (isLast && unreadAgentIds.has(rootAgentId)),
-      agentIds: [brandId<AgentId>({ value: rootAgentId }), ...agentIds],
+      agentIds: [rootAgentId, ...agentIds],
+      ownAgentIds: isLast ? [rootAgentId, ...agentIds] : agentIds,
       mountIds: [...new Set(own.length === 0 ? allMountIds : own)],
-      text: requestTextOf({ work, question, extras }),
+      text: requestTextOf({
+        work,
+        question,
+        extras,
+        happened: happenedByIndex.get(work.index) ?? [],
+      }),
     };
   });
 };

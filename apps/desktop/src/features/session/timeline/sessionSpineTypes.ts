@@ -92,6 +92,7 @@ export type SpineRequest = Readonly<{
   atMs: number;
   isUnread: boolean;
   agentIds: ReadonlyArray<string>;
+  ownAgentIds: ReadonlyArray<string>;
   mountIds: ReadonlyArray<string>;
   text: string;
 }>;

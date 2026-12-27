@@ -6,6 +6,7 @@ import { formatDayMonth } from '../../../../../shared/utils/time/formatDayMonth'
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import { entryFallbackOf } from '../../../work/entryFallbackOf';
 import { entryQuestionOf } from '../../../work/entryQuestionOf';
+import { entryTitleOf } from '../../../work/entryTitleOf';
 import type { WorkEntry } from '../../../work/workTypes';
 import { WorkEntryRow } from '../../WorkEntryRow';
 import { WorkEntryMark } from '../../WorkEntryRow/WorkEntryMark';
@@ -40,7 +41,7 @@ export const RunEntry = ({
   const foldKey = runFoldKeys.entry({ scope: page.scope, index });
   const isOpen = page.folds.isOpenOf({ key: foldKey });
   const onToggle = () => page.folds.setFold({ key: foldKey, isOpen: !isOpen });
-  const title = entry.request ?? page.session.goal;
+  const title = entryTitleOf({ entry });
   const question = entryQuestionOf({
     entry,
     leadId: page.lead.id,
@@ -52,7 +53,7 @@ export const RunEntry = ({
       : null;
   const hasResults =
     results.requests.length > 0 ||
-    results.reports.length > 0 ||
+    results.artifacts.length > 0 ||
     results.files !== null ||
     results.isPushed;
   const clock = formatClock({ at: atMs });

@@ -9,12 +9,13 @@ import { seenReads } from './seenReads';
 type Params = {
   readonly sessionId: SessionId;
   readonly seenUpTo?: IsoDateTime;
+  readonly onlyIds?: ReadonlySet<string>;
 };
 
 export const markAllAgentsSeen = (set: SetFn, get: GetFn) => {
-  return async ({ sessionId, seenUpTo }: Params): Promise<void> => {
-    const unreadAgents = (get().sessionPhaseRuns[sessionId] ?? []).filter((agent) =>
-      agentHasUnread(agent, false),
+  return async ({ sessionId, seenUpTo, onlyIds }: Params): Promise<void> => {
+    const unreadAgents = (get().sessionPhaseRuns[sessionId] ?? []).filter(
+      (agent) => agentHasUnread(agent, false) && (onlyIds === undefined || onlyIds.has(agent.id)),
     );
     const upTo = seenUpTo ?? newestFinishedAtOf({ agents: unreadAgents });
     if (upTo === null) {

@@ -10,13 +10,10 @@ type FactParams = {
   readonly fact: SpineFact;
 };
 
-const REQUEST_KINDS: ReadonlySet<SessionEventKind> = new Set([
+const OPENED_KINDS: ReadonlySet<SessionEventKind> = new Set([
   'pr_created',
   'pr_discovered',
   'pr_ready',
-  'pr_approved',
-  'pr_merged',
-  'pr_closed',
 ]);
 
 export const withoutToldFactsOf = ({ facts, requests }: Params): ReadonlyArray<SpineFact> => {
@@ -28,7 +25,7 @@ export const withoutToldFactsOf = ({ facts, requests }: Params): ReadonlyArray<S
       return false;
     }
     const { kind, payload } = fact.entry.event;
-    return REQUEST_KINDS.has(kind) && payload?.url !== undefined && toldUrls.has(payload.url);
+    return OPENED_KINDS.has(kind) && payload?.url !== undefined && toldUrls.has(payload.url);
   };
   return facts.filter((fact) => !isTold({ fact }));
 };

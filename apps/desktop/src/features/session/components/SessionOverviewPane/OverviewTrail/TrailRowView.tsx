@@ -73,7 +73,7 @@ export const TrailRowView = ({ sessionId, row, isFirst, isLast, label, onOpen }:
               data-trail-results=""
               className="hidden w-32 shrink-0 items-center gap-1 text-meta text-muted-foreground @lg/trail:flex"
             >
-              <TrailResults results={row.work.results} />
+              <TrailResults results={row.results} />
             </span>
           ) : agentId === null ? null : (
             <span className="hidden w-32 shrink-0 @lg/trail:flex">

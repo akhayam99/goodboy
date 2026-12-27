@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -65,6 +65,32 @@ describe('the agents of a run', () => {
 
       expect(onAgents).toContain('8 Restart the gateway in the middle, Not ok');
       expect(inActivity).toEqual(onAgents);
+    },
+    STORE_IMPORT_TIMEOUT_MS,
+  );
+
+  it(
+    'puts all that waits for you on top of the Activity, a permission too',
+    async () => {
+      await resetStoryStore();
+      storySpies.tauriInvoke.mockImplementation((command, args) =>
+        sceneInvoke({ command: String(command), args }),
+      );
+      render(
+        <ToastProvider>
+          <RunAgentsScene variant="waiting" at="activity" />
+        </ToastProvider>,
+      );
+
+      const permission = await screen.findByRole(
+        'button',
+        { name: 'Tester wants to run a command, pnpm --filter payments-api test:limits' },
+        { timeout: PAGE_LOAD_MS },
+      );
+      const list = screen.getByRole('list', { name: 'What waits for you' });
+      expect(list.contains(permission)).toBe(true);
+      within(list).getByRole('button', { name: /^Does a tenant see its limit/ });
+      expect(within(list).getAllByRole('button')).toHaveLength(3);
     },
     STORE_IMPORT_TIMEOUT_MS,
   );
