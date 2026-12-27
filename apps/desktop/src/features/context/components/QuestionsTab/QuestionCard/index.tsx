@@ -3,7 +3,6 @@ import { cn } from '@goodboy/ui';
 import type { OpenQuestion } from '@goodboy/types';
 
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
-import { useLastWords } from '../../../../voice/lastWordsSurface';
 import { AnswerSubmitButton } from '../AnswerSubmitButton';
 import { DelegateAnswerRow } from '../DelegateAnswerRow';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
@@ -20,6 +19,7 @@ import { questionCardKeyDownOf } from './questionCardKeyDownOf';
 import { questionDoneLabel } from './questionDoneLabel';
 import { questionMenuOf } from './questionMenuOf';
 import { RESOLVED_BY_AGENT } from './resolvedByAgent';
+import { useCardSends } from './useCardSends';
 
 export type QuestionCardState = 'open' | 'staged' | 'answered' | 'dismissed';
 
@@ -99,21 +99,13 @@ export const QuestionCard = ({
   const showsAnswerLine =
     state === 'answered' && answerText.length > 0 && answerText !== RESOLVED_BY_AGENT;
 
-  const lastWords = useLastWords<'answer' | 'message'>({
+  const { lastWords, submit, sendAsMessage } = useCardSends({
+    questionId: question.id,
     text: draft?.customAnswer ?? '',
-    targetKey: question.id,
-    onSend: ({ mode }) => {
-      if (mode === 'message') {
-        onSendAsMessage?.();
-        return;
-      }
-      if (canAnswer) {
-        onAnswer();
-      }
-    },
+    canAnswer,
+    onAnswer,
+    onSendAsMessage,
   });
-  const sendAsMessage =
-    onSendAsMessage === null ? null : () => lastWords.submit({ mode: 'message' });
 
   const dismiss = isOpen && !question.isBlocking && !isWaiting ? onDismiss : null;
   const menuEntries =
@@ -145,8 +137,6 @@ export const QuestionCard = ({
   );
 
   const focusCard = () => articleRef.current?.focus({ preventScroll: true });
-
-  const submit = () => lastWords.submit({ mode: 'answer' });
 
   const handleKeyDown = questionCardKeyDownOf({
     isActive: isOpen && !isWaiting,
