@@ -3,6 +3,7 @@ import { SectionLabel } from '@goodboy/ui';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { useStagedQuestionIds } from '../../../context/questionCardSurfaces';
 import { useAppStore } from '../../../../store';
+import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
 import type { DecisionList } from '../../../decisions/decisionListContext';
 import {
   DecisionScope,
@@ -97,7 +98,8 @@ export const NeedsYouSection = ({
   useDecisionOffscreen({ desk, scrollerRef });
 
   useEffect(() => {
-    if (!hasFrontQuestion || openId === null) {
+    const isCovered = keyOwnerOf({ state: useAppStore.getState() }) === 'overlay';
+    if (!hasFrontQuestion || openId === null || isCovered) {
       return;
     }
     const active = document.activeElement;

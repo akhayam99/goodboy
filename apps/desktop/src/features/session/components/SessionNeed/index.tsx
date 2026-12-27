@@ -3,6 +3,7 @@ import { Button, SkeletonRow } from '@goodboy/ui';
 import type { Session, SessionAttentionReason } from '@goodboy/types';
 import { useStagedQuestionIds } from '../../../context/questionCardSurfaces';
 import { useAppStore } from '../../../../store';
+import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
 import type { DecisionList } from '../../../decisions/decisionListContext';
 import {
   DecisionScope,
@@ -111,6 +112,9 @@ export const SessionNeed = ({
   }, [isSent]);
   useEffect(() => {
     const active = document.activeElement;
+    if (keyOwnerOf({ state: useAppStore.getState() }) === 'overlay') {
+      return;
+    }
     if (itemId !== null && (active === null || active === document.body)) {
       frameRef.current?.focus({ preventScroll: true });
     }

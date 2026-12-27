@@ -26,6 +26,7 @@ const FILES = {
   'busy.tsx': '<Button onClick={() => void save()}>Save</Button>\n',
   'count.tsx': 'export const Count = () => <span>{countSlotText({ count })}</span>;\n',
   'float.tsx': 'export const Float = () => <div className="fixed z-popover" />;\n',
+  'digits.ts': 'export const isPick = (event) => /^[1-9]$/.test(event.key);\n',
   'copy.tsx':
     '<Field description="one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen" />\n',
 };
@@ -44,6 +45,7 @@ const BREACHES = {
   'busy-controls.test.ts': 'features/planted/busy.tsx',
   'numbers-are-tabular.test.ts': 'puts tabular-nums on every file that draws a count slot',
   'copy-budget.test.ts': 'features/planted/copy.tsx',
+  'one-thing-hears-the-numbers.test.ts': 'features/planted/digits.ts',
   'floating-surfaces-cover-the-page.test.ts': 'marks every surface that floats',
 };
 

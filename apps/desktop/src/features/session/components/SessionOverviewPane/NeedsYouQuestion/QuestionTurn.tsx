@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, type KeyboardEvent } from 'react';
 import { appScrollIntoView, StatusMark, TruncatedText } from '@goodboy/ui';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
+import { hearsKeys } from '../../../../../shared/keyboard/hearsKeys';
 import { useAppStore } from '../../../../../store';
 import { PlainQuestion, useQuestionMenu } from '../../../../context/questionCardSurfaces';
 import { DecisionDeskContext } from '../../../../decisions/decisionDeskContext';
@@ -53,6 +54,9 @@ export const QuestionTurn = ({
   const pressKey = ({ event }: KeyParams): void => {
     menu.onKeyDown(event);
     if (event.defaultPrevented || event.repeat || !(event.target instanceof Element)) {
+      return;
+    }
+    if (!hearsKeys({ state: useAppStore.getState(), element: event.currentTarget })) {
       return;
     }
     const isOnButton = event.key === 'Enter' && event.target.closest('button, a') !== null;

@@ -1,3 +1,5 @@
+import { hearsKeys } from '../../shared/keyboard/hearsKeys';
+import { useAppStore } from '../../store';
 import { decisionKeyActionOf, type DecisionKeyFacts } from './decisionKeyActionOf';
 
 type MarkParams = {
@@ -149,7 +151,14 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
       };
     },
     press: ({ key, hasModifier, isOnCard = false }) => {
-      const decision = current()?.read() ?? null;
+      const place = current();
+      if (
+        place === null ||
+        !hearsKeys({ state: useAppStore.getState(), element: place.view.element })
+      ) {
+        return false;
+      }
+      const decision = place.read();
       const action = decisionKeyActionOf({
         key,
         hasModifier,
@@ -164,19 +173,19 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
           return false;
         case 'mark':
           typed = action.typed;
-          decision?.mark({ index: action.index });
+          decision.mark({ index: action.index });
           return true;
         case 'answer':
           typed = '';
-          decision?.answer();
+          decision.answer();
           return true;
         case 'clear':
           typed = '';
-          decision?.clear();
+          decision.clear();
           return true;
         case 'write':
           typed = '';
-          decision?.clear();
+          decision.clear();
           field?.write({ text: action.text });
           field?.focus();
           return true;

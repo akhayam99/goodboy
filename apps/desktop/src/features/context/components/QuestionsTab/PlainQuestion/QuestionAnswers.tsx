@@ -1,5 +1,7 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { Button } from '@goodboy/ui';
+import { hearsKeys } from '../../../../../shared/keyboard/hearsKeys';
+import { useAppStore } from '../../../../../store';
 import { AnswerRow } from './AnswerRow';
 import { areShortAnswers } from './areShortAnswers';
 
@@ -40,6 +42,9 @@ export const QuestionAnswers = ({
   };
   const answerOnEnter = ({ event }: KeyParams): void => {
     if (!isMany || event.key !== 'Enter' || event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+    if (!hearsKeys({ state: useAppStore.getState(), element: event.currentTarget })) {
       return;
     }
     event.preventDefault();

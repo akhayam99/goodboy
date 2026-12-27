@@ -1,4 +1,6 @@
 import type { KeyboardEvent } from 'react';
+import { hearsKeys } from '../../../../../shared/keyboard/hearsKeys';
+import { useAppStore } from '../../../../../store';
 
 type Params = {
   readonly isActive: boolean;
@@ -16,6 +18,9 @@ export const questionCardKeyDownOf =
     }
     const target = event.target;
     if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) {
+      return;
+    }
+    if (!hearsKeys({ state: useAppStore.getState(), element: event.currentTarget })) {
       return;
     }
     if (/^[1-9]$/.test(event.key) && suggestions !== null) {
