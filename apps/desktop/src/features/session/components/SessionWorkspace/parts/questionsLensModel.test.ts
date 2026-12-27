@@ -45,16 +45,16 @@ describe('buildQuestionsLens', () => {
     open: OPEN,
     answered: ANSWERED,
     agents: [DELEGATE],
-    staged: ['q2' as OpenQuestionId],
+    heldIds: ['q2' as OpenQuestionId],
   });
 
-  it('keeps waiting only the questions with no staged answer and no delegate', () => {
+  it('keeps waiting only the questions with no answer on its way and no delegate', () => {
     expect(ids(model.waiting)).toEqual(['q1']);
     expect(ids(model.delegated)).toEqual(['q3']);
     expect(model.blockingCount).toBe(1);
   });
 
-  it('puts staged answers first under Answered, then the sent ones newest first', () => {
+  it('puts the answers on their way first under Answered, then the sent ones newest first', () => {
     expect(ids(model.recent)).toEqual(['q2']);
     expect(ids(model.answered)).toEqual(['a2', 'a1']);
   });

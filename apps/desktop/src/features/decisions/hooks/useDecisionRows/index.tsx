@@ -64,13 +64,14 @@ export const useDecisionRows = ({ desk, decisions, wantedId = null }: Params): R
     }
   }, [wantedId]);
 
-  const openId = ordered.some((decision) => decision.id === chosenId)
+  const waiting = ordered.filter((decision) => decision.isSending !== true);
+  const openId = waiting.some((decision) => decision.id === chosenId)
     ? chosenId
-    : (ordered[0]?.id ?? null);
+    : (waiting[0]?.id ?? null);
   const choose = useCallback<DecisionList['choose']>(({ id }) => setChosenId(id), []);
   const list = useMemo(
-    (): DecisionList => ({ openId, count: ordered.length, choose }),
-    [openId, ordered.length, choose],
+    (): DecisionList => ({ openId, count: waiting.length, choose }),
+    [openId, waiting.length, choose],
   );
   const insertions = useMemo(
     (): ReadonlyArray<TranscriptInsertion> => [

@@ -2296,36 +2296,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/features/context/components/QuestionsTab/CustomAnswerField/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 6
-    }
-  },
-  "apps/desktop/src/features/context/components/QuestionsTab/LiveQuestionCard.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/context/components/QuestionsTab/QuestionCard/QuestionAnswerInput.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/context/components/QuestionsTab/QuestionCard/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/features/context/components/QuestionsTab/QuestionCard/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/features/context/components/QuestionsTab/askerQuestions/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/features/context/components/QuestionsTab/useOpenQuestions.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -2334,11 +2304,6 @@
   "apps/desktop/src/features/context/components/QuestionsTab/useOpenQuestions.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/features/context/hooks/useAnswerQuestion/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
     }
   },
   "apps/desktop/src/features/context/questionDelegate.test.ts": {

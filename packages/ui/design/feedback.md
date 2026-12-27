@@ -363,33 +363,19 @@ What "empty" means, and the copy rule for it, are product rules and live in
 ## Question card
 
 An open question is a decision to take, not a message to write, so it has one
-card (`QuestionCard`, in `features/context/components/QuestionsTab`) in three
-places: the Questions lens detail (`variant="full"`), the tail of the
-transcript and the top of an agent's Brief (`variant="compact"`, a raised
-`bg-elevated` card with a `border-soft` hairline). `LiveQuestionCard` wires it
-to the drafts and the delegate controls; every place uses that one.
+card (`PlainQuestion`, in `features/context/components/QuestionsTab`) on Home, on
+the Overview, in a chat and beside a plan.
 
-- **Top line.** The asking agent's avatar, "_Name_ asks", a warning `Chip`
-  when it blocks, the age, then on the right "2 of 3" with dots and chevrons
-  when the same agent asked more than one, and the dismiss `IconButton` for a
-  question that does not block. No footer with pips or a recap.
-- **Question.** The first line is the title (`text-title` full,
-  `text-heading` compact), the rest is up to a few lines of context in
-  `text-body` muted, and file paths quoted as code become `text-code` chips in
-  the full card.
-- **Options.** One tile per answer (`AnswerOptionRow`): the keyboard number in
-  a `text-meta` key cap, the label in `text-ui`, a primary `Chip`
-  "Recommended" on the recommended one, and a radio or checkbox indicator on
-  the right. A tile at rest is `bg-fill` plus `border-soft`; hover takes
-  `border`; a picked tile takes `bg-selected`, never a primary tint. "Something
-  else" is the last tile and opens its field in line (`CustomAnswerField`). A
-  question with no options is one text field.
-- **Delegation** is a secondary text action under the tiles
-  (`DelegateAnswerRow`): "Let an agent decide", then the routing pill, hints
-  and Cancel once chosen, and the tiles dim.
-- **Actions** end the card through `FormActions` (`AnswerSubmitButton`): the
-  key hint in `leading`, Skip as `ghost`, Answer (or Send to agent) as the one
-  primary. `1` to `9` pick, Enter answers, Escape leaves a field.
-- **Answered.** A staged answer keeps the picked tile and swaps the actions for
-  a done line with Undo (`QuestionAnswerDone`); a sent one shows the answer in
-  a `bg-fill` box.
+- **Top line.** The question mark, who asks, since when, and "The work waits for
+  this." when it blocks.
+- **Question.** The first line is the title (`text-title`, `text-prose` when it is
+  long), the rest is context in `text-body`.
+- **Answers.** Short ones are buttons in a row, the recommended one `primary`.
+  Long ones are numbered rows (`AnswerRow`), with "Recommended" after the words. One
+  press sends. When more than one can be picked, rows tick and **Answer** sends.
+- **Own words** go in one field under the answers (`OwnAnswer`), with **Send** once
+  there is text.
+- **Under it** stand the quiet actions: **Let an agent decide**, **Send as message**
+  and **Dismiss question** (`QuestionOffers`).
+- **Answered.** The card folds to one line with the answer and what happens to it
+  (`AnsweredLine`).

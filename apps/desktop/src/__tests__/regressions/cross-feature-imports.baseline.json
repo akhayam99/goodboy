@@ -52,7 +52,7 @@
     "session -> branch": 1,
     "session -> budget": 1,
     "session -> chat": 1,
-    "session -> context": 3,
+    "session -> context": 2,
     "session -> integrations": 3,
     "session -> providers": 2,
     "session -> resolve": 2,

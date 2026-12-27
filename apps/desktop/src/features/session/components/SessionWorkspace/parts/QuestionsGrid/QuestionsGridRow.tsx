@@ -25,7 +25,7 @@ type QuestionDot = {
 const QUESTION_DOT = {
   waiting: { state: 'needsYou', label: 'Waiting' },
   delegated: { state: 'running', label: 'Delegated' },
-  staged: { state: 'idle', label: 'Staged' },
+  sending: { state: 'idle', label: 'Sending' },
   answered: { state: 'done', label: 'Answered' },
 } as const satisfies Record<QuestionRow['kind'], QuestionDot>;
 

@@ -87,7 +87,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 0 }, turn_quiet: [] });
-  useOpenQuestions.setState({ drafts: {}, staged: [] });
+  useOpenQuestions.setState({ drafts: {} });
   holdAnswer = vi.fn<State['holdAnswer']>(() => true);
   dismissOpenQuestion = vi.fn<State['dismissOpenQuestion']>(async () => undefined);
   restoreDismissedOpenQuestion = vi.fn<State['restoreDismissedOpenQuestion']>(
@@ -240,18 +240,15 @@ describe('NeedsYouQuestion', () => {
     expect(within(tile('oq-1')).queryByRole('button')).toBeNull();
   });
 
-  it('shows an answer the chat holds back, and gives it back', async () => {
-    await renderTiles({ questions: [DB_QUESTION, CACHE_QUESTION] });
-    act(() => {
-      useOpenQuestions.getState().toggleSuggestion(DB_QUESTION.id, 'Postgres');
-      useOpenQuestions.getState().stageAnswer(DB_QUESTION.id);
-    });
+  it('says that a pick from before the update was never sent, and sends it with one press', async () => {
+    act(() => useOpenQuestions.getState().toggleSuggestion(DB_QUESTION.id, 'SQLite'));
+    await renderTiles({ questions: [DB_QUESTION] });
 
-    within(tile('oq-1')).getByText('sends with the rest');
-    fireEvent.click(within(tile('oq-1')).getByRole('button', { name: 'Undo' }));
+    within(tile('oq-1')).getByText('You picked "SQLite" before. It hasn\'t been sent.');
+    expect(holdAnswer).not.toHaveBeenCalled();
+    fireEvent.click(within(tile('oq-1')).getByRole('button', { name: 'SQLite' }));
 
-    expect(useOpenQuestions.getState().staged).toEqual([]);
-    within(tile('oq-1')).getByRole('button', { name: 'Postgres' });
+    expect(holdAnswer).toHaveBeenCalledTimes(1);
   });
 
   it('joins the picks and the written answer of a multiple choice', async () => {

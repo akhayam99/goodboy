@@ -199,7 +199,7 @@ describe('what an agent asks, in the chat of its Lead', () => {
 
     fireEvent.click(waiting);
 
-    within(rowOf({ key: 'test' })).getByRole('radiogroup', {
+    within(rowOf({ key: 'test' })).getByRole('article', {
       name: 'When does a delivery count as stuck?',
     });
     within(rowOf({ key: 'impl' })).getByRole('button', { name: /^Run this command\? waits/ });
@@ -283,7 +283,7 @@ describe('what an agent asks, in the chat of its Lead', () => {
     );
     show({ delegations: over, isLatest: false });
 
-    within(rowOf({ key: 'test' })).getByRole('group', {
+    within(rowOf({ key: 'test' })).getByRole('article', {
       name: 'When does a delivery count as stuck?',
     });
   });

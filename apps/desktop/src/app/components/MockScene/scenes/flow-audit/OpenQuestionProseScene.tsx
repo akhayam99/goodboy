@@ -31,7 +31,6 @@ export const OpenQuestionProseScene = () => {
           answerIntent: PERSON_ANSWERS,
         },
       },
-      staged: [],
     });
     useAppStore.setState({
       sessionOpenQuestions: { [CHAT_SESSION_ID]: [PROSE_QUESTION] },

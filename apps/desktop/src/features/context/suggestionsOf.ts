@@ -1,6 +1,6 @@
 import type { OpenQuestion } from '@goodboy/types';
-import { orderSuggestions } from '../../../orderSuggestions';
-import { deriveSuggestions } from '../deriveSuggestions';
+import { orderSuggestions } from './orderSuggestions';
+import { deriveSuggestions } from './components/QuestionsTab/deriveSuggestions';
 
 type Params = {
   readonly question: Pick<OpenQuestion, 'suggestedAnswers' | 'text'>;

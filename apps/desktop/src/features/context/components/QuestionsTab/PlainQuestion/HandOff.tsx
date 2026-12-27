@@ -14,7 +14,6 @@ type Props = {
 
 export const HandOff = ({ sessionId, question, delegate }: Props) => {
   const spawnQuestionDelegates = useAppStore((state) => state.spawnQuestionDelegates);
-  const holdStagedAnswers = useAppStore((state) => state.holdStagedAnswers);
   const clearDraft = useOpenQuestions((state) => state.clearDraft);
   const [isSending, setIsSending] = useState(false);
   const send = async (): Promise<void> => {
@@ -26,7 +25,6 @@ export const HandOff = ({ sessionId, question, delegate }: Props) => {
     setIsSending(false);
     if (outcomes.some(({ kind }) => kind === 'spawned' || kind === 'already-running')) {
       clearDraft(question.id);
-      holdStagedAnswers({ sessionId, question });
     }
   };
   return (

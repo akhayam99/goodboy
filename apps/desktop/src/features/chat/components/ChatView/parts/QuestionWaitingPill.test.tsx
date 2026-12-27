@@ -18,11 +18,14 @@ describe('QuestionWaitingPill', () => {
     screen.getByRole('button', { name: '3 questions waiting' });
   });
 
-  it('brings the question into view and focuses its card', () => {
+  it('brings the question into view and focuses its first answer', () => {
     render(
       <>
         <div data-oq-anchor="oq-1">
-          <article tabIndex={-1} data-question-card="oq-1" aria-label="the card" />
+          <button type="button">Open agent</button>
+          <button type="button" data-answer="1">
+            Postgres
+          </button>
         </div>
         <QuestionWaitingPill count={1} questionId={QUESTION_ID} />
       </>,
@@ -32,7 +35,7 @@ describe('QuestionWaitingPill', () => {
     anchor.scrollIntoView = scrollIntoView;
     fireEvent.click(screen.getByRole('button', { name: '1 question waiting' }));
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
-    expect(document.activeElement).toBe(screen.getByRole('article', { name: 'the card' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Postgres' }));
   });
 
   it('focuses the Answer button when the question is a line with a link', () => {

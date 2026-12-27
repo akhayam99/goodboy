@@ -4,7 +4,7 @@ import { movesOfReason } from './movesOfReason';
 
 type Params = {
   readonly items: ReadonlyArray<NeedsYouItem>;
-  readonly stagedIds: ReadonlyArray<string>;
+  readonly heldIds: ReadonlyArray<string>;
   readonly reason: SessionAttentionReason;
   readonly isRead: boolean;
 };
@@ -15,9 +15,9 @@ const KIND_OF: Readonly<Partial<Record<SessionAttentionReason, NeedsYouItem['kin
   'browser-ask': 'browser',
 };
 
-export const firstNeedOf = ({ items, stagedIds, reason, isRead }: Params): NeedsYouItem | null => {
+export const firstNeedOf = ({ items, heldIds, reason, isRead }: Params): NeedsYouItem | null => {
   const open = items.filter(
-    (item) => item.kind !== 'question' || !stagedIds.includes(item.question.id),
+    (item) => item.kind !== 'question' || !heldIds.includes(item.question.id),
   );
   const [move] = movesOfReason({
     cards: open.flatMap((item) => (item.kind === 'move' ? [item.card] : [])),

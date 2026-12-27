@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SectionLabel } from '@goodboy/ui';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
-import { useStagedQuestionIds } from '../../../context/questionCardSurfaces';
 import { useAppStore } from '../../../../store';
 import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
 import type { DecisionList } from '../../../decisions/decisionListContext';
@@ -66,7 +65,6 @@ export const NeedsYouSection = ({
   const rowsRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLElement | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
-  const staged = useStagedQuestionIds({});
   const heldAnswers = useAppStore((state) => state.heldAnswers);
   const focusTarget = useAppStore((state) => state.questionFocusTarget);
   const desk = useDecisionDesk({ scope: `overview:${sessionId}` });
@@ -78,9 +76,7 @@ export const NeedsYouSection = ({
   const goneIds = new Set(slots.filter(({ isGone }) => isGone).map(({ item }) => item.id));
   const waiting = questions.filter(
     ({ id }) =>
-      !goneIds.has(`${QUESTION_ID}${id}`) &&
-      !staged.includes(id) &&
-      !heldAnswers.some((entry) => entry.questionId === id),
+      !goneIds.has(`${QUESTION_ID}${id}`) && !heldAnswers.some((entry) => entry.questionId === id),
   );
   const openId = (waiting.find((question) => question.id === chosenId) ?? waiting[0])?.id ?? null;
   const list = useMemo(

@@ -167,19 +167,21 @@ old Questions page lands on the Overview (`withoutRemovedPages`).
 A question is answered where it shows: its tile in **Needs you** on the Overview
 (`NeedsYouQuestion`), the Ask dock, the transcript, the run tail, the plan notes
 and the plan generation card (`OpenQuestionCluster`, one `OpenQuestionRow` per
-question). Each one is the same `LiveQuestionCard` in the compact variant, so the
-drafts and the staged answers are shared. There is no question drawer. The card
-holds the options with the Recommended one picked, a field for your own answer,
-**Answer**, and **More** with **Let an agent decide**, **Send as message** and
-**Dismiss question** (`questionMenuOf`). A question is never a move, so J, K and
+question). Each one is the same `PlainQuestion` in the same `NeedsYouQuestion`, so
+the drafts and the held answers are shared. There is no question drawer. The card
+holds the answers, one press each, a field for your own words, and
+**Let an agent decide**, **Send as message** and **Dismiss question**
+(`QuestionOffers`). A question is never a move, so J, K and
 S skip it (`overviewMovesOf` drops the cards that only answer a question). On the
-Overview the first tile takes focus when Needs you opens with no Move in front
-and nothing else focused (`NeedsYouSection`), and then a number key and Enter
-answer it. **Dismiss question** shows a toast with **Undo**, which calls
+Overview the first question takes focus when Needs you opens with no Move in front
+and nothing else focused (`NeedsYouSection`), and then a number key answers it. In
+a chat the message box keeps the focus, and a number typed there is text
+(`isHeardFromField`). **Dismiss question** shows a toast with **Undo**, which calls
 `restoreDismissedOpenQuestion`; a failed dismiss shows no Undo.
 
-**Answer sent** shows a toast with **Undo** from the moment the answer is saved
-(`useOfferAnswerUndo`). Undo calls `takeAnswerBack`, which reopens the question
+An answer is held for five seconds with **Undo** (`holdAnswer`), then saved. While
+it waits for the other answers of its agent, its line keeps **Undo**, which calls
+`takeAnswerBack`. That reopens the question
 while the agent has not started on the answer (`answer_delivered_at` is still
 empty) and says "The agent already started on your answer" when it has; the
 reopen is one conditional update, so a turn that starts at the same moment wins.
@@ -189,7 +191,7 @@ a search hit, a notification) calls `openQuestion`, which sets
 `questionFocusTarget` and lands on the question's own place (`questionOwnPlace`):
 its run page, else its asker's page, else the Overview. The card that shows the
 question consumes the target once, scrolls to itself and focuses
-(`LiveQuestionCard`), so **Answer** inside a run never leaves it. The transcript
+(`QuestionTurn`), so **Answer** inside a run never leaves it. The transcript
 pill "N questions waiting" focuses the card. The same card clears everywhere once the
 question is answered, because every surface reads the same open questions; a
 second window drops it when the answer reaches the shared store. A stored window

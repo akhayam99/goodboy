@@ -11,7 +11,7 @@ import { plainText } from '../../../../../shared/utils/plainText';
 import { answersShownOf } from '../../../answersShownOf';
 import { questionParts } from '../../../questionParts';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
-import { inputModeOf } from '../QuestionCard/inputModeOf';
+import { inputModeOf } from '../../../inputModeOf';
 import { isDraftReady, PERSON_ANSWERS, useOpenQuestions } from '../useOpenQuestions';
 import { useLastWords } from '../../../../voice/lastWordsSurface';
 import { HandOff } from './HandOff';
@@ -64,6 +64,8 @@ export const PlainQuestion = ({
   const isInert = isGone || isDelegated || isHandedOff;
   const own = draft?.customAnswer ?? '';
   const selected = draft?.selectedSuggestions ?? [];
+  const isPickKept = mode === 'one' && draft?.showCustomField !== true;
+  const earlier = isPickKept ? (selected[0] ?? null) : null;
   const canSendMany = mode === 'many' && isDraftReady(draft);
 
   const send = useCallback((): void => {
@@ -117,6 +119,7 @@ export const PlainQuestion = ({
     isOpen: !isInert,
     hasMark: false,
     decision: {
+      isHeardFromField: false,
       choiceCount: isInert ? 0 : answers.length,
       isKeyAllowed: mode === 'many',
       canAnswer: canSendMany,
@@ -174,6 +177,11 @@ export const PlainQuestion = ({
           onPick={pick}
           onAnswer={answer}
         />
+      )}
+      {isInert || failure !== null || earlier === null ? null : (
+        <p data-earlier-pick="" className="min-w-0 text-meta wrap-anywhere text-muted-foreground">
+          {`You picked "${earlier}" before. It hasn't been sent.`}
+        </p>
       )}
       {isInert ? null : (
         <OwnAnswer

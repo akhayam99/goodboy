@@ -4,6 +4,7 @@ export { DecisionHook } from './components/DecisionHook';
 export { DecisionLine } from './components/DecisionLine';
 export { DecisionMark, type DecisionMarkKind } from './components/DecisionMark';
 export { DecisionSteps } from './components/DecisionSteps';
+export { DecisionWaiting } from './components/DecisionWaiting';
 export { DecisionScope } from './DecisionScope';
 export { useDecisionDesk } from './hooks/useDecisionDesk';
 export { useDecisionRows } from './hooks/useDecisionRows';

@@ -35,6 +35,7 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
     markAgentViewed: vi.fn(async () => undefined),
     sessionPhaseRuns: {} as Record<string, ReadonlyArray<unknown>>,
     sessionOpenQuestions: noQuestions,
+    heldAnswers: [],
     sessionResolveAttempts: {} as Record<string, ReadonlyArray<unknown>>,
     sessionPlans: {} as Record<string, ReadonlyArray<unknown>>,
     sessionWorktrees: {} as Record<string, ReadonlyArray<string>>,

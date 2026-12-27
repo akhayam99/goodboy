@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { Agent, SessionId } from '@goodboy/types';
 import {
   useAppStore,
   useSessionAnsweredQuestions,
   useSessionOpenQuestions,
 } from '../../../../store';
-import { useOpenQuestions } from '../../../context/components/QuestionsTab/useOpenQuestions';
 import { selectOpenQuestions } from '../../components/SessionOverviewPane/lib';
 import {
   buildQuestionsLens,
@@ -40,11 +40,13 @@ export const useQuestionsLens = ({ sessionId, load }: Params): QuestionsLens => 
   );
   const loadSessionOpenQuestions = useAppStore((state) => state.loadSessionOpenQuestions);
   const loadSessionAnsweredQuestions = useAppStore((state) => state.loadSessionAnsweredQuestions);
-  const staged = useOpenQuestions((state) => state.staged);
+  const heldIds = useAppStore(
+    useShallow((state) => state.heldAnswers.map((held) => held.questionId)),
+  );
   const open = useMemo(() => selectOpenQuestions(stored), [stored]);
   const model = useMemo(
-    () => buildQuestionsLens({ open, answered, agents, staged }),
-    [open, answered, agents, staged],
+    () => buildQuestionsLens({ open, answered, agents, heldIds }),
+    [open, answered, agents, heldIds],
   );
 
   const reload = useCallback(() => {

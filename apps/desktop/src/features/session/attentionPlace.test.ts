@@ -87,7 +87,7 @@ const destination = ({ reason }: DestinationParams) =>
   attentionPlace({ state, sessionId: SESSION_ID, reason });
 
 afterEach(() => {
-  useOpenQuestions.setState({ staged: [] });
+  useOpenQuestions.setState({ drafts: {} });
 });
 
 type WaitingParams = {

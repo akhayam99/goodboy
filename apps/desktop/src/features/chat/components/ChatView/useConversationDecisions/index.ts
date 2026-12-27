@@ -5,7 +5,11 @@ import type { TranscriptInsertion } from '../../../../../shared/types/transcript
 import type { ConversationDecision } from '../../../../decisions/conversationDecision';
 import type { DecisionDesk } from '../../../../decisions/decisionDesk';
 import type { DecisionList } from '../../../../decisions/decisionListContext';
-import { useDecisionDesk, useDecisionRows } from '../../../../decisions/decisionSurfaces';
+import {
+  useDecisionDesk,
+  useDecisionRows,
+  useKeysGivenBack,
+} from '../../../../decisions/decisionSurfaces';
 import { useAskDecisions } from '../useAskDecisions';
 
 type Params = {
@@ -37,6 +41,16 @@ export const useConversationDecisions = ({
     target === null || target.agentId !== agentId ? null : `question:${target.questionId}`,
   );
   const rows = useDecisionRows({ desk, decisions, wantedId });
+  const { openId } = rows.list;
+  useKeysGivenBack({
+    onKeyDown: ({ event }) => {
+      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
+      const isQuestionOpen = openId?.startsWith('question:') === true && !event.repeat;
+      if (isQuestionOpen && desk.press({ key: event.key, hasModifier })) {
+        event.preventDefault();
+      }
+    },
+  });
   const shown = useMemo(
     () => (rows.insertions.length === 0 ? insertions : [...(insertions ?? []), ...rows.insertions]),
     [insertions, rows.insertions],
