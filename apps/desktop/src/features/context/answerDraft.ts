@@ -28,6 +28,8 @@ export const answerDraft = {
     answerDraftFiles.of({ questionId }),
   write: ({ questionId, text }: WriteParams): void =>
     useOpenQuestions.getState().setCustomAnswer(questionId, text),
+  dropPicks: ({ questionId }: Params): void =>
+    useOpenQuestions.getState().dropPicks({ questionId }),
   drop: ({ questionId }: Params): void => useOpenQuestions.getState().clearDraft(questionId),
   settle: ({ questionId }: Params): void => {
     useOpenQuestions.getState().flashAnswered([questionId]);

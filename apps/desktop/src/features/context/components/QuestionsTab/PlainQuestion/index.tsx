@@ -91,6 +91,9 @@ export const PlainQuestion = ({
   };
   const [isSendingMessage, setIsSendingMessage] = useState(false);
   const sendMessage = async (): Promise<void> => {
+    if (mode !== 'many' && own.trim() !== '') {
+      toggleCustomField(question.id, 'one');
+    }
     setIsSendingMessage(true);
     await sendAsMessage(question);
     setIsSendingMessage(false);
