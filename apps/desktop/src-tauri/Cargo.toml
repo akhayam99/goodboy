@@ -52,7 +52,7 @@ dirs = "7"
 regex = "1"
 sha2 = "0.10"
 flate2 = "1"
-quick-xml = "0.39"
+quick-xml = "0.42"
 rustls-pki-types = { version = "1", features = ["std"] }
 rustls-webpki = { version = "0.103", default-features = false, features = ["ring", "std"] }
 base64 = "0.22"

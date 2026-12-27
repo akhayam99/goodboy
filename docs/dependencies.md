@@ -193,7 +193,7 @@ The mail sender check (`mail_sender/`) takes four crates that were already in
 `Cargo.lock`, at the locked versions, so no new crate is compiled for it except
 where a feature adds code: `rustls-webpki` 0.103 (`ring`, verifies a mark
 certificate chain), `rustls-pki-types` 1 (reads PEM), `flate2` 1 (unpacks the
-certified SVG) and `quick-xml` 0.39 (reads that SVG before it is shown).
+certified SVG) and `quick-xml` 0.42 (reads that SVG before it is shown).
 
 ## Speech engine helper
 

@@ -4,7 +4,7 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 use flate2::read::GzDecoder;
 use quick_xml::events::{BytesStart, Event};
-use quick_xml::Reader;
+use quick_xml::{Reader, XmlVersion};
 
 const MAX_PACKED_CHARS: usize = 128 * 1024;
 pub(super) const MAX_SVG_BYTES: usize = 64 * 1024;
@@ -98,8 +98,8 @@ impl Scan {
             }
             Event::Empty(element) => self.element(&element).map(|_| ()),
             Event::End(_) => self.open.pop().map(|_| ()),
-            Event::Text(text) => self.text(std::str::from_utf8(&text).ok()?),
-            Event::CData(data) => self.text(std::str::from_utf8(&data).ok()?),
+            Event::Text(text) => self.text(&text),
+            Event::CData(data) => self.text(&data),
             Event::GeneralRef(reference) => {
                 let character = match reference.resolve_char_ref().ok()? {
                     Some(character) => character,
@@ -109,7 +109,7 @@ impl Scan {
             }
             Event::Decl(declaration) => match declaration.encoding() {
                 None => Some(()),
-                Some(Ok(encoding)) => encoding.eq_ignore_ascii_case(b"utf-8").then_some(()),
+                Some(Ok(encoding)) => encoding.eq_ignore_ascii_case("utf-8").then_some(()),
                 Some(Err(_)) => None,
             },
             Event::Comment(_) => Some(()),
@@ -118,9 +118,7 @@ impl Scan {
     }
 
     fn element(&mut self, element: &BytesStart) -> Option<String> {
-        let full = std::str::from_utf8(element.name().into_inner())
-            .ok()?
-            .to_ascii_lowercase();
+        let full = element.name().into_inner().to_ascii_lowercase();
         let name = local_name(&full);
         if self.open.is_empty() {
             if self.has_root || full != "svg" {
@@ -133,10 +131,8 @@ impl Scan {
         }
         for attribute in element.attributes() {
             let attribute = attribute.ok()?;
-            let key = std::str::from_utf8(attribute.key.into_inner())
-                .ok()?
-                .to_ascii_lowercase();
-            let value = attribute.unescape_value().ok()?;
+            let key = attribute.key.into_inner().to_ascii_lowercase();
+            let value = attribute.normalized_value(XmlVersion::Explicit1_0).ok()?;
             if !is_inert_attribute(local_name(&key), &value) {
                 return None;
             }
@@ -159,13 +155,13 @@ fn local_name(name: &str) -> &str {
     name.rsplit(':').next().unwrap_or(name)
 }
 
-fn predefined(reference: &[u8]) -> Option<char> {
+fn predefined(reference: &str) -> Option<char> {
     match reference {
-        b"amp" => Some('&'),
-        b"lt" => Some('<'),
-        b"gt" => Some('>'),
-        b"quot" => Some('"'),
-        b"apos" => Some('\''),
+        "amp" => Some('&'),
+        "lt" => Some('<'),
+        "gt" => Some('>'),
+        "quot" => Some('"'),
+        "apos" => Some('\''),
         _ => None,
     }
 }
@@ -233,6 +229,7 @@ mod tests {
             "<style>a{fill:u&#114;l(//acme.example/a)}</style>",
             "<style>a{fill:\\75 rl(//acme.example/a)}</style>",
             "<g style=\"background:image-set('//acme.example/a' 1x)\"/>",
+            "<g fill=\"url(\n https://acme.example/a)\"/>",
             "<g fill=\"&unknown;\"/>",
             "<title>&unknown;</title>",
         ] {
