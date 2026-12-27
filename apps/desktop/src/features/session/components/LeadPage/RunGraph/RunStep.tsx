@@ -26,9 +26,9 @@ export const RunStep = ({ entryIndex, step, isLive, page }: Props) => {
     !canFold || (folds.chosenOf({ key: foldKey }) ?? hasAgentRow({ agents, rowKey: storyKey }));
   const rows = agents.flatMap(({ row, helpers }) => [row, ...helpers.map((helper) => helper.row)]);
   return (
-    <section data-run-step={label} aria-label={`Step ${label}, ${title}`} className="min-w-0">
+    <div data-run-step={label} className="min-w-0">
       <div className="flex min-h-7 min-w-0 items-center gap-tight">
-        <h3
+        <h2
           className={cn(
             'grid min-w-0 flex-1 grid-cols-[24px_minmax(0,1fr)] gap-x-tight text-meta font-normal',
             isEmpty ? 'text-faint-foreground' : 'text-muted-foreground',
@@ -36,7 +36,7 @@ export const RunStep = ({ entryIndex, step, isLive, page }: Props) => {
         >
           <span className="text-center tabular-nums">{label}</span>
           <span className="line-clamp-2 min-w-0 wrap-anywhere">{title}</span>
-        </h3>
+        </h2>
         {canFold ? (
           <RunFoldButton
             isOpen={isOpen}
@@ -48,6 +48,6 @@ export const RunStep = ({ entryIndex, step, isLive, page }: Props) => {
         ) : null}
       </div>
       {isEmpty || !isOpen ? null : <RunAgents groupKey={foldKey} agents={agents} page={page} />}
-    </section>
+    </div>
   );
 };

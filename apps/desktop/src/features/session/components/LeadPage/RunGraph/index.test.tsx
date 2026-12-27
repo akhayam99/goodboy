@@ -30,6 +30,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { withAssistantPart } from '../../../../../shared/utils/assistantPart/withAssistantPart';
 import { currentStack } from '../../../../../store/slices/navigation/currentStack';
 import { sessionPlace } from '../../../../../store/slices/navigation/place';
 import type { AutoReadMessage, AutoTreeView } from '../../../../../store/slices/auto-view/state';
@@ -477,6 +478,29 @@ describe('the Agents side of a run', () => {
     fireEvent.click(head);
 
     expect(document.body.textContent).toContain('Pushed as 4f67ace72a.');
+  });
+
+  it('shows what Fido added only in the opened request, and says when Fido wrote it all', () => {
+    seed({ agents: [root], events: [] });
+    const view: AutoTreeView = {
+      ...gView({}),
+      rootAsk: withAssistantPart({
+        words: 'Fix it',
+        part: 'the retry in ledger-core',
+        isWhole: false,
+      }),
+      requests: [
+        ask({ minute: 20, text: withAssistantPart({ words: '', part: 'Test it', isWhole: true }) }),
+      ],
+    };
+    render(<Harness view={view} />);
+    expect(document.body.textContent).not.toContain('the retry in ledger-core');
+    expect(entryHead({ text: 'Test it' }).textContent).toContain('Fido wrote');
+    expect(entryHead({ text: 'Fix it' }).textContent).not.toContain('Fido wrote');
+
+    fireEvent.click(entryHead({ text: 'Fix it' }));
+
+    expect(document.body.textContent).toContain('Added by Fido: the retry in ledger-core');
   });
 
   it('tells a run with no agent yet, and one with no answer at the end', () => {

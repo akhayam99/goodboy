@@ -39,6 +39,8 @@ request to the last, like the chat.
 - **Entries.** `requestEntriesOf` (`features/session/work/`) gives one entry per request: what
   the person asked, what the Lead answered, what came out and who did it. It is pure, and it
   reads the tree view, the graph of `runGraphOf` and the Lead's transcript (`leadSpeechOf`).
+- **The request** is the person's own words (`messageAuthorOf`). What Fido added shows only in
+  the open entry, and a message Fido wrote whole says **Fido wrote** beside its time.
 - **The answer** is the last text the Lead wrote before it read the next request
   (`leadAnswersOf`). A closed entry starts at its first plain sentence (`answerTextOf`): no
   commit id, path, command, heading or code. A first sentence of one or two words stays before it. An open entry shows it as it was written.

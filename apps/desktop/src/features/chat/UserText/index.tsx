@@ -4,6 +4,8 @@ import { Markdown, MetaRow, OptionalTooltip, PANE_RHYTHM } from '@goodboy/ui';
 import type { AgentId, MessageAttachment, SessionId, UserTurnSentVia } from '@goodboy/types';
 import { AttachmentStrip } from '../../attachments/AttachmentStrip';
 import { CopyButton } from '@goodboy/ui';
+import { ASSISTANT_NAME } from '@goodboy/core/voice';
+import { messageAuthorOf } from '../../../shared/utils/assistantPart/messageAuthorOf';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { useObjectMenuTrigger } from '../../actions/useObjectMenuTrigger';
 import { TranscriptViewingContext } from '../transcriptViewingContext';
@@ -41,6 +43,7 @@ export const UserText = ({
 }: Props) => {
   const clock = formatClock({ at });
   const plainTip = plainNote === undefined ? clock : `${plainNote} · ${clock}`;
+  const { isAssistant, words, added } = messageAuthorOf({ text });
   const atts = attachments ?? [];
   const viewing = useContext(TranscriptViewingContext);
   const menu = useObjectMenuTrigger({
@@ -72,9 +75,17 @@ export const UserText = ({
             />
           )}
           {text.length > 0 && (
-            <ClampedText text={text} className="text-foreground">
-              <Markdown text={text} />
+            <ClampedText text={words} className="text-foreground">
+              <Markdown text={words} />
             </ClampedText>
+          )}
+          {isAssistant && (
+            <span className="text-meta text-muted-foreground">Written by {ASSISTANT_NAME}</span>
+          )}
+          {added !== null && (
+            <span className="text-meta text-muted-foreground">
+              Added by {ASSISTANT_NAME}: {added}
+            </span>
           )}
           {children}
         </div>

@@ -1,3 +1,4 @@
+import { ASSISTANT_NAME } from '@goodboy/core/voice';
 import { Button, ClampedProse } from '@goodboy/ui';
 import { formatClock } from '../../../../../shared/utils/time/formatClock';
 import { formatDayMonth } from '../../../../../shared/utils/time/formatDayMonth';
@@ -37,6 +38,7 @@ export const RunEntry = ({ entry, isLast, isNewDay, page }: Props) => {
     results.files !== null ||
     results.isPushed;
   const clock = formatClock({ at: atMs });
+  const time = isNewDay ? `${formatDayMonth({ at: atMs })}, ${clock}` : clock;
   return (
     <WorkEntryRow
       id={foldKey}
@@ -53,7 +55,8 @@ export const RunEntry = ({ entry, isLast, isNewDay, page }: Props) => {
           <ClampedProse text={answer.written} lines={8} className="text-muted-foreground" />
         )
       }
-      time={isNewDay ? `${formatDayMonth({ at: atMs })}, ${clock}` : clock}
+      time={entry.isByAssistant ? `${ASSISTANT_NAME} wrote · ${time}` : time}
+      note={entry.addedText === null ? null : `Added by ${ASSISTANT_NAME}: ${entry.addedText}`}
       results={
         hasResults ? <WorkEntryResults sessionId={page.session.id} results={results} /> : null
       }
