@@ -1,0 +1,6 @@
+{
+  "build": {
+    "beforeBuildCommand": "pnpm exec vite build --config smoke/vite.config.ts",
+    "frontendDist": "../smoke/dist"
+  }
+}
