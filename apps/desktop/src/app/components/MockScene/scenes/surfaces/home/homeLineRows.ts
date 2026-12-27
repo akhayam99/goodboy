@@ -14,7 +14,7 @@ const LINES: ReadonlyArray<LineParams> = [
   },
   {
     session: 'settlement-rounding',
-    text: "L'arrotondamento è corretto in ledger-core e i totali tornano al centesimo. Resta da capire perché l'esportazione di novembre salta ancora l'ultimo giorno del mese quando il fuso orario del cliente è diverso.",
+    text: 'The rounding is right in ledger-core and the totals add up to the cent. Still open: why the export of November skips the last day of the month when the time zone of the customer differs.',
   },
   {
     session: 'signing-secret',

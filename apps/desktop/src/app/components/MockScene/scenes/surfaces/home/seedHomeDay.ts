@@ -62,7 +62,7 @@ const TASKS: ReadonlyArray<NewTaskRow> = [
     key: 'scene-task-96',
     provider: 'github',
     identifier: '#96',
-    title: 'Aumentare la precisione decimale nelle voci del registro contabile',
+    title: 'Raise the decimal precision of the entries in the accounting ledger',
     context: 'ledger-core',
     isError: false,
     isOpenable: true,
@@ -70,14 +70,14 @@ const TASKS: ReadonlyArray<NewTaskRow> = [
 ];
 
 const TITLES: Readonly<Record<string, string>> = {
-  'settlement-rounding': "Correggere l'arrotondamento dell'esportazione mensile dei pagamenti",
-  'payout-export': 'Aggiornare le notifiche dei bonifici respinti nel centro assistenza',
+  'settlement-rounding': 'Fix the rounding of the monthly payments export',
+  'payout-export': 'Update the notices of refused transfers in the help center',
 };
 
 const CROWD: ReadonlyArray<readonly [string, string, string, ReadonlyArray<string>]> = [
   [
     'invoices',
-    'Die Rechnungen vom November noch einmal abgleichen',
+    'Reconcile the invoices of November once more',
     'Do credit notes count?',
     ['Yes, as invoices', 'No, leave them out'],
   ],
@@ -95,7 +95,7 @@ const CROWD: ReadonlyArray<readonly [string, string, string, ReadonlyArray<strin
   ],
   [
     'retry-window',
-    'Riprovare i pagamenti falliti durante la notte',
+    'Retry the payments that failed during the night',
     'Retry for how long?',
     ['One night', 'Three nights'],
   ],
@@ -121,8 +121,8 @@ const CROWD: ReadonlyArray<readonly [string, string, string, ReadonlyArray<strin
 
 const WORKERS: ReadonlyArray<readonly [string, string, ProviderId]> = [
   ['refunds', 'Replay the refunds of the last quarter', 'cursor'],
-  ['webhooks', 'Webhooks in der richtigen Reihenfolge senden', 'gemini'],
-  ['fees', 'Spostare le commissioni nel nuovo listino', 'opencode'],
+  ['webhooks', 'Send the webhooks in the right order', 'gemini'],
+  ['fees', 'Move the fees to the new price list', 'opencode'],
   ['cron', 'Retire the legacy export cron job for good', 'codex'],
 ];
 
@@ -309,7 +309,7 @@ const seedWork = (): void => {
 const DRAFT_GOAL = 'Show the last day of the month in the statement export of ledger-core';
 
 const LONG_TITLES: Readonly<Record<string, string>> = {
-  'settlement-rounding': "Correggere l'arrotondamento dell'esportazione mensile dei pagamenti",
+  'settlement-rounding': 'Fix the rounding of the monthly payments export',
   'notify-backoff':
     'Warn every merchant of Northwind and Cascadia before a payout hold starts, by email and in the console',
 };

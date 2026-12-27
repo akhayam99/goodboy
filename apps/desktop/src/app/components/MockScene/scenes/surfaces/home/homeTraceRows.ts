@@ -28,9 +28,9 @@ const ROWS: ReadonlyArray<RowParams> = [
   {
     kind: 'opened',
     session: 'checkout-retry',
-    goal: 'Mostrare lo stato dei tentativi nel registro',
+    goal: 'Show the state of each retry in the log',
     hoursAgo: 1.6,
-    title: 'Mostrare lo stato dei tentativi nel registro delle notifiche',
+    title: 'Show the state of each retry in the notification log',
     number: 61,
   },
   {
@@ -66,9 +66,9 @@ const ROWS: ReadonlyArray<RowParams> = [
   {
     kind: 'merged',
     session: 'lockfile-bump',
-    goal: 'Die Rechnungen vom November noch einmal abgleichen',
+    goal: 'Reconcile the invoices of November once more',
     hoursAgo: 5.4,
-    title: 'Die Rechnungen vom November noch einmal abgleichen',
+    title: 'Reconcile the invoices of November once more',
     number: 187,
   },
 ];

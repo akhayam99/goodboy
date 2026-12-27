@@ -62,7 +62,7 @@ const ANSWERS = [
 export const LIFE_QUESTIONS: ReadonlyArray<LifeQuestion> = [
   {
     name: 'life-rounding',
-    goal: "Correggere l'arrotondamento dell'esportazione mensile dei pagamenti per i commercianti con più di una valuta, e allineare il riepilogo che il team amministrativo riceve ogni primo giorno del mese",
+    goal: 'Fix the rounding of the monthly payments export for merchants with more than one currency, and align the summary that the finance team receives on the first day of every month',
     role: 'implementer',
     text: 'The monthly export rounds every line to two decimals and then adds the lines up, while the ledger adds the exact amounts and rounds the total once. For merchants with more than one currency the two numbers can differ by a few cents, and the finance team corrects them by hand on the first day of the month. I can change the export, change the ledger, or keep both and add a line that explains the difference. Two reports from Northwind read the export today and compare it with the statement, so a change of the lines would show up there in the same month. Which of these should I build, and from which month should it count?',
     answers: ANSWERS,
