@@ -39,7 +39,6 @@ type Props = {
   readonly status?: string | null;
   readonly error?: string | null;
   readonly look?: 'page' | 'row';
-  readonly isFramed?: boolean;
   readonly hasOwnFold?: boolean;
   readonly isAlwaysOpen?: boolean;
   readonly foot?: ReactNode;
@@ -70,7 +69,6 @@ export const DecisionAsk = ({
   status = null,
   error = null,
   look = 'page',
-  isFramed = true,
   hasOwnFold = false,
   isAlwaysOpen = false,
   foot = null,
@@ -163,7 +161,6 @@ export const DecisionAsk = ({
   return (
     <DecisionCard
       cardRef={cardRef}
-      isFramed={isFramed}
       asker={asker}
       question={question}
       detail={detail}

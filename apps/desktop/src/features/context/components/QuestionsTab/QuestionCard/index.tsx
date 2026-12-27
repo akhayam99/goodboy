@@ -28,7 +28,6 @@ type Props = {
   readonly isDocked?: boolean;
   readonly look?: 'page' | 'row';
   readonly askerLine?: string;
-  readonly isFramed?: boolean;
   readonly state: QuestionCardState;
   readonly askerName: string | null;
   readonly age: string;
@@ -56,7 +55,6 @@ export const QuestionCard = ({
   isDocked = false,
   look = 'page',
   askerLine = 'The agent asks',
-  isFramed = true,
   state,
   askerName,
   age,
@@ -174,7 +172,6 @@ export const QuestionCard = ({
         parts={parts}
         asker={askerLine}
         look={look}
-        isFramed={isFramed}
         inputMode={inputMode}
         suggestions={suggestions}
         recommended={recommended}
@@ -206,7 +203,7 @@ export const QuestionCard = ({
       style={{ outline: 'none' }}
       className={cn(
         '@container flex min-w-0 flex-col outline-none motion-safe:animate-fade-in',
-        isCompact && isFramed && 'rounded-lg bg-subtle p-default',
+        isCompact && 'rounded-lg bg-subtle p-default',
         isCompact ? 'gap-2' : 'gap-4',
       )}
     >

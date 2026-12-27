@@ -8,6 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useOpenQuestions } from '../../../../../../features/context/components/QuestionsTab/useOpenQuestions';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   importStore,
@@ -82,37 +83,42 @@ describe('the calm Overview scenes', () => {
     await show({ name: 'overview-calm-one' });
 
     const needsYou = within(await screen.findByRole('region', { name: 'Needs you' }, WAIT));
-    needsYou.getByRole('group', { name: 'Which failures should count toward a stuck delivery?' });
+    needsYou.getByRole('article', {
+      name: 'Which failures should count toward a stuck delivery?',
+    });
     needsYou.getByText(/^Implementer asks, .*\. The work in payments-api waits for this\.$/);
     expect(document.querySelectorAll('[data-needs-you-rows]')).toHaveLength(1);
-    expect(filled()).toEqual([]);
+    expect(filled()).toEqual(['Timeouts and 5xx answers']);
   });
 
-  it('answers from the keyboard: a number marks, Enter sends', async () => {
-    const answerOpenQuestions = vi.fn(async () => undefined);
+  it('answers from the keyboard: a number sends, through the hold with Undo', async () => {
     await show({ name: 'overview-calm-one' });
-    const card = await screen.findByRole(
-      'group',
-      { name: 'Which failures should count toward a stuck delivery?' },
-      WAIT,
+    const card = within(
+      await screen.findByRole(
+        'article',
+        { name: 'Which failures should count toward a stuck delivery?' },
+        WAIT,
+      ),
     );
+    const [first] = card.getAllByRole('button');
+    if (first === undefined) {
+      throw new Error('the card must hold an answer');
+    }
+    const holdAnswer = vi.fn(() => true);
     act(() => {
-      useAppStore.setState({ answerOpenQuestions });
+      useAppStore.setState({ holdAnswer });
     });
     const later = performance.now() + 60_000;
     vi.spyOn(performance, 'now').mockReturnValue(later);
 
-    fireEvent.keyDown(card, { key: '2' });
-    fireEvent.keyDown(card, { key: 'Enter' });
+    fireEvent.keyDown(first, { key: '2' });
 
-    await waitFor(() =>
-      expect(answerOpenQuestions).toHaveBeenCalledWith(
-        CALM_SESSION_ID,
-        [expect.objectContaining({ answer: 'Every failed attempt' })],
-        expect.anything(),
-        expect.any(Function),
-      ),
+    expect(holdAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: CALM_SESSION_ID }),
     );
+    expect(Object.values(useOpenQuestions.getState().drafts)).toMatchObject([
+      { selectedSuggestions: ['Every failed attempt'] },
+    ]);
   });
 
   it('holds five kinds of asks in the same block with one question open', async () => {
@@ -122,7 +128,7 @@ describe('the calm Overview scenes', () => {
     needsYou.getByRole('button', { name: 'Answer: How long do we keep the event ids?' });
     needsYou.getByRole('button', { name: 'Allow and continue' });
     needsYou.getByText('Sign in to id.cascadia.dev');
-    expect(needsYou.getAllByRole('radiogroup')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-plain-question]')).toHaveLength(1);
     expect(filled().length).toBeLessThanOrEqual(1);
   });
 

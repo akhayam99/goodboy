@@ -3,6 +3,7 @@ import type { OpenQuestion } from '@goodboy/types';
 import { Markdown } from '@goodboy/ui';
 import { DecisionAsk, DecisionLine } from '../../../../decisions/decisionSurfaces';
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
+import { SENDS_WITH_THE_REST } from '../../../sendsWithTheRest';
 import { QUESTION_DELEGATE_COPY } from '../../../questionDelegate';
 import { SEND_AS_MESSAGE_HINT } from '../AnswerSubmitButton';
 import type { AnswerInputMode } from '../AnswerSubmitButton/answerInputMode';
@@ -16,7 +17,6 @@ type Props = {
   readonly parts: QuestionParts;
   readonly asker: string;
   readonly look: 'page' | 'row';
-  readonly isFramed: boolean;
   readonly inputMode: AnswerInputMode;
   readonly suggestions: ReadonlyArray<string>;
   readonly recommended: string;
@@ -50,7 +50,6 @@ export const QuestionAsk = ({
   parts,
   asker,
   look,
-  isFramed,
   inputMode,
   suggestions,
   recommended,
@@ -78,7 +77,7 @@ export const QuestionAsk = ({
         look={look}
         text={parts.title}
         answer={isHandedOff ? QUESTION_DELEGATE_COPY.recap : deriveDraftAnswer(draft)}
-        note="sends with the rest"
+        note={SENDS_WITH_THE_REST}
         {...(onUndo !== null && { onUndo })}
       />
     );
@@ -102,7 +101,6 @@ export const QuestionAsk = ({
       question={parts.title}
       short={SHORT}
       look={look}
-      isFramed={isFramed}
       detail={
         parts.context === '' ? null : <Markdown text={parts.context} className="break-words" />
       }

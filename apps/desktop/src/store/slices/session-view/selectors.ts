@@ -41,16 +41,10 @@ export const useSessionViewPrefs = (workspaceId: WorkspaceId | null): SessionVie
 export const useSessionStageInfo = (session: Session): SessionStageInfo =>
   useAppStore(useShallow((s) => cachedStageInfoOf({ state: s, session })));
 
-export const useSessionStages = (
+export const useSessionStageInfos = (
   sessions: ReadonlyArray<Session>,
-): Readonly<Record<string, SessionStage>> =>
-  useAppStore(
-    useShallow((s) =>
-      Object.fromEntries(
-        sessions.map((session) => [session.id, cachedStageInfoOf({ state: s, session }).stage]),
-      ),
-    ),
-  );
+): Readonly<Record<string, SessionStageInfo>> =>
+  useAppStore((s) => stageInfosOf({ state: s, sessions }));
 
 const stagesEqual = (
   next: Readonly<Record<SessionId, SessionStage>>,

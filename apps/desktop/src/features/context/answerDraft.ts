@@ -26,6 +26,9 @@ export const answerDraft = {
   },
   filesOf: ({ questionId }: Params): ReadonlyArray<PendingAttachment> =>
     answerDraftFiles.of({ questionId }),
+  isStaged: ({ questionId }: Params): boolean =>
+    useOpenQuestions.getState().staged.includes(questionId),
+  unstage: ({ questionId }: Params): void => useOpenQuestions.getState().unstageAnswer(questionId),
   write: ({ questionId, text }: WriteParams): void =>
     useOpenQuestions.getState().setCustomAnswer(questionId, text),
   drop: ({ questionId }: Params): void => useOpenQuestions.getState().clearDraft(questionId),

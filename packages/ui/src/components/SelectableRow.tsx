@@ -30,7 +30,7 @@ export type SelectableRowProps = {
   readonly isPressed?: boolean;
   readonly testId?: string;
   readonly id?: string;
-  readonly role?: 'option' | 'radio';
+  readonly role?: 'option' | 'radio' | 'checkbox';
   readonly ariaSelected?: boolean;
   readonly isChecked?: boolean;
   readonly isDisabled?: boolean;
