@@ -31,15 +31,15 @@ export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
       if (board === null) {
         throw new Error('the overview has no column');
       }
-      const answers = screen.getAllByRole('button', { name: 'Answer' });
-      for (const answer of answers) {
-        expect(board.contains(answer)).toBe(true);
+      const boxes = screen.getAllByRole('textbox', { name: 'Your own answer' });
+      for (const box of boxes) {
+        expect(board.contains(box)).toBe(true);
       }
-      const [answer] = within(board).getAllByRole('button', { name: 'Answer' });
-      if (answer === undefined) {
-        throw new Error('the question row has no Answer button');
+      const [box] = boxes;
+      if (box === undefined) {
+        throw new Error('the question row has no box for an answer');
       }
-      await click(answer);
+      await click(box);
 
       await lens(null)(ctx);
     },
