@@ -21,7 +21,9 @@ import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
 import { installDemoIpc } from '../../demo/director/installDemoIpc';
 import { StoryReviewScene } from './StoryReviewScene';
 
-beforeAll(importStore, STORE_IMPORT_TIMEOUT_MS);
+beforeAll(async () => {
+  await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
