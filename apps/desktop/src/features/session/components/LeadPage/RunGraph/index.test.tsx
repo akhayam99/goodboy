@@ -432,15 +432,18 @@ describe('the Agents side of a run', () => {
     });
 
     it('says the reason of a denial that has one, never that nobody answered', () => {
-      const reason = 'The scout grants cover it, so it was not run.';
+      const reason =
+        'The scout grants cover it, so it was not run: git status. Continue the agent.';
+      const words =
+        'This agent may run it, but the work went on first, so it was not run. Tell the Lead to try it again.';
       seed();
       render(<Harness view={unansweredView(['git status'], [reason])} />);
       fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
 
-      expect(lines()[0]?.textContent).toBe(`Asked to run git status. ${reason}`);
+      expect(lines()[0]?.textContent).toBe(`Asked to run git status. ${words}`);
       fireEvent.click(agentRows()[0] ?? document.body);
-      expect(document.querySelector('[data-story-line="Not run"]')?.textContent).toContain(reason);
-      expect(screen.queryByText(/Nobody answered/)).toBeNull();
+      expect(document.querySelector('[data-story-line="Not run"]')?.textContent).toContain(words);
+      expect(screen.queryByText(/Nobody answered|Continue the agent/)).toBeNull();
     });
 
     it('claims no silence for several when one of them has a reason', () => {
