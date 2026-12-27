@@ -16,6 +16,7 @@ export type OpenFolderDetail = {
 
 export type WindowEventDetails = {
   readonly 'goodboy:new-session': undefined;
+  readonly 'goodboy:import-session': undefined;
   readonly 'goodboy:reveal-chat': Payload | undefined;
   readonly 'goodboy:open-workspace-switcher': undefined;
   readonly 'goodboy:open-command-palette': undefined;

@@ -1,3 +1,4 @@
+import { liveEventsOf } from '@goodboy/core/session-import';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { reduceTranscript } from '../../../features/chat/utils/transcript-items';
 import type { AppStore } from '../../store';
@@ -20,7 +21,7 @@ export const handoffSourceOutput = ({ state, sessionId, agentId }: Params): Sour
   if (summary !== '') {
     return { name, output: summary };
   }
-  const items = reduceTranscript(state.transcripts[agentId] ?? []);
+  const items = reduceTranscript(liveEventsOf({ events: state.transcripts[agentId] ?? [] }));
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const item = items[index];
     if (item?.kind === 'assistant_text') {

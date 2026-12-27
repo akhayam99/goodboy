@@ -1,3 +1,4 @@
+import { liveEventsOf } from '@goodboy/core/session-import';
 import type { IsoDateTime, TurnEvent } from '@goodboy/types';
 
 export type AssistantMessage = Readonly<{ text: string; at: IsoDateTime }>;
@@ -11,7 +12,7 @@ const isAssistantTextEvent = (
 ): event is Extract<TurnEvent, { kind: 'assistant_text' }> => event.kind === 'assistant_text';
 
 export const lastAssistantMessage = ({ events }: Params): AssistantMessage | null => {
-  const assistantEvents = events.filter(isAssistantTextEvent);
+  const assistantEvents = liveEventsOf({ events }).filter(isAssistantTextEvent);
   const lastEvent = assistantEvents[assistantEvents.length - 1];
   if (lastEvent === undefined) {
     return null;

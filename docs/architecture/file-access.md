@@ -47,6 +47,13 @@ The answers:
 - `denied`: the user may not read it.
 - `invalid_path`: a folder.
 
+## A session file to import
+
+No command reads it. The window reads the file the user picked in the file
+dialog through the `File` object of the page (`readSessionFile.ts`), in blocks
+of 4 MB and up to 200 MB. Goodboy never lists `~/.claude` or `~/.codex` for it,
+and never opens the folder named inside the file.
+
 ## Removing folders
 
 - `session_dir_remove` takes the session id and removes a directory only when

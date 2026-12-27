@@ -1,4 +1,5 @@
 import type { Agent, Session, SessionId, TurnEvent, Workflow, WorkflowRunId } from '@goodboy/types';
+import { liveEventsOf } from '@goodboy/core/session-import';
 import { sessionLanguageTurnRule, type PreferredLanguage } from '@goodboy/core/language';
 
 const FIRST_MESSAGE_MAX_LENGTH = 280;
@@ -13,7 +14,7 @@ type MessageParams = {
 };
 
 export const firstOwnMessageOf = ({ transcript }: MessageParams): string => {
-  for (const event of transcript) {
+  for (const event of liveEventsOf({ events: transcript })) {
     const isOperatorText =
       (event.kind === 'user_text' && event.deliveredBy == null) || event.kind === 'operator_text';
     if (!isOperatorText) {
@@ -28,11 +29,12 @@ export const firstOwnMessageOf = ({ transcript }: MessageParams): string => {
 };
 
 export const sessionOwnWordsOf = ({ session, transcript = [] }: OwnWordsParams): string => {
-  if (session.titleUserEdited) {
+  const isImported = liveEventsOf({ events: transcript }) !== transcript;
+  if (session.titleUserEdited && !isImported) {
     return session.goal.trim();
   }
   const message = firstOwnMessageOf({ transcript });
-  if (message !== '') {
+  if (message !== '' || isImported) {
     return message;
   }
   const goalSlot = session.contextSlots.find((slot) => slot.key === 'goal' && slot.enabled);

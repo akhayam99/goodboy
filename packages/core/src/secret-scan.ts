@@ -15,7 +15,10 @@ const PATTERN_RULES: ReadonlyArray<PatternRule> = [
   { kind: 'gitlab-token', pattern: /\bglpat-[A-Za-z0-9_-]{20,}\b/g },
   { kind: 'aws-access-key', pattern: /\bAKIA[0-9A-Z]{16}\b/g },
   { kind: 'private-key', pattern: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/g },
-  { kind: 'jwt', pattern: /\beyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b/g },
+  {
+    kind: 'jwt',
+    pattern: /\beyJ[A-Za-z0-9_-]{5,8192}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b/g,
+  },
   {
     kind: 'generic-secret',
     pattern: /\b[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET)\s*=\s*["']?([A-Za-z0-9\-_./+]{16,})["']?/g,
@@ -27,23 +30,30 @@ export type SecretMatch = {
   readonly value: string;
 };
 
-export const findSecretMatches = ({
-  text,
-}: {
+export type SecretRange = SecretMatch & {
+  readonly index: number;
+};
+
+type TextParams = {
   readonly text: string;
-}): ReadonlyArray<SecretMatch> => {
-  const matches: Array<SecretMatch> = [];
+};
+
+export const findSecretRanges = ({ text }: TextParams): ReadonlyArray<SecretRange> => {
+  const ranges: Array<SecretRange> = [];
   for (const rule of PATTERN_RULES) {
     for (const match of text.matchAll(rule.pattern)) {
       const value = rule.kind === 'generic-secret' ? match[1] : match[0];
       if (value === undefined || value.length === 0) {
         continue;
       }
-      matches.push({ kind: rule.kind, value });
+      ranges.push({ kind: rule.kind, value, index: match.index + match[0].lastIndexOf(value) });
     }
   }
-  return matches;
+  return ranges;
 };
+
+export const findSecretMatches = ({ text }: TextParams): ReadonlyArray<SecretMatch> =>
+  findSecretRanges({ text }).map(({ kind, value }) => ({ kind, value }));
 
 const digestHex = async ({ text }: { readonly text: string }): Promise<string> => {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

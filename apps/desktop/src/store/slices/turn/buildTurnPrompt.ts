@@ -20,6 +20,7 @@ import { workspacePolicyAvailability } from '../providerLimits/workspacePolicyAv
 import { runProviderPool } from '../../../features/workflows/runProviderPool';
 import { verbosityDirective } from '../../../features/settings/verbosity';
 import { KIND_TO_ROLE } from '../../../features/session/agent-kind';
+import { estimateTokens } from '../../../shared/utils/estimate-tokens';
 import { contextWarningOf } from './contextLoad/contextWarningOf';
 import { lastTurnTokensOf } from './contextLoad/lastTurnTokensOf';
 import { joinDeliveryParts } from '@goodboy/core/auto';
@@ -54,6 +55,7 @@ import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { activePlanOf } from './activePlanOf';
 import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
 import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
+import { importedHistoryBlock } from './importedHistory/importedHistoryBlock';
 import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
 import { isHistoryReplayed } from './priorTurns/isHistoryReplayed';
 import { replayedEventsOf } from './priorTurns/replayedEventsOf';
@@ -272,15 +274,21 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     resumeSessionId,
     isSessionLost,
   });
-  const priorTurns = isReplayed
-    ? buildPriorTurnsBlock({
-        transcripts: replayedEventsOf({
-          provider,
-          events: await fullTranscriptOf({ get, agentId: activeAgentId }),
-        }),
-        maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
-      })
-    : null;
+  const history = isReplayed ? await fullTranscriptOf({ get, agentId: activeAgentId }) : null;
+  const priorTurns =
+    history === null
+      ? null
+      : buildPriorTurnsBlock({
+          transcripts: replayedEventsOf({ provider, events: history }),
+          maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
+        });
+  const importedHistory =
+    history === null
+      ? ''
+      : importedHistoryBlock({
+          transcripts: history,
+          maxTokens: PRIOR_TURNS_BUDGET_TOKENS - estimateTokens(priorTurns?.text ?? ''),
+        });
 
   const agentRowForVerbosity =
     (get().sessionPhaseRuns[sessionId] ?? []).find((r) => r.id === activeAgentId) ?? null;
@@ -300,7 +308,9 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     clusterBoundary,
     currentPlan: currentPlan === null ? '' : renderCurrentPlan(currentPlan),
     goalAttachments: goalAttachmentsBlock,
-    priorTurns: priorTurns?.text ?? '',
+    priorTurns: [importedHistory, priorTurns?.text ?? '']
+      .filter((block) => block !== '')
+      .join('\n\n'),
     verbosity: verbosityHint,
   };
   resolvedPrompt = composeHandoffBody(handoffBodyLayers);

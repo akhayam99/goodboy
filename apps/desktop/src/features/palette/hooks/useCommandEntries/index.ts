@@ -2,7 +2,7 @@ import { pullPaletteRepos } from '../../pullPaletteRepos';
 import { destinationEntryOf } from '../../destinationEntryOf';
 import { footDestinationEntryOf } from '../../footDestinationEntryOf';
 import { useMemo } from 'react';
-import { CircleArrowUp, PanelLeft, Plus, RotateCcw, Smartphone } from '@goodboy/ui/icons';
+import { CircleArrowUp, FileDown, PanelLeft, Plus, RotateCcw, Smartphone } from '@goodboy/ui/icons';
 import { useCurrentInnerColumn } from '@goodboy/ui';
 import type { AgentId, ProjectScript, SessionId, Workflow } from '@goodboy/types';
 import {
@@ -23,6 +23,8 @@ import { switchTheme, useThemeStore } from '../../../../shared/lib/theme';
 import { classifyAgent } from '../../../session/agent-kind';
 import { useLensDestinations } from '../../../session/hooks/useLensDestinations';
 import { requestNewSession } from '../../../session/requestNewSession';
+import { requestSessionImport } from '../../../session-import/requestSessionImport';
+import { SESSION_IMPORT_NAMES } from '../../../session-import/sessionImportNames';
 import { openReportSheet } from '../../../bug-report/openReportSheet';
 import { openSettings } from '../../../settings/openSettings';
 import { openSessionTerminalHere } from '../../../terminal/openSessionTerminalHere';
@@ -272,6 +274,15 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
           icon: Plus,
           shortcut: 'session.new',
           run: requestNewSession,
+        },
+        {
+          key: 'action:import-session',
+          label: SESSION_IMPORT_NAMES.open,
+          kind: 'create',
+          group: 'action',
+          icon: FileDown,
+          secondary: ['Claude Code', 'Codex', 'Resume'],
+          run: requestSessionImport,
         },
         {
           key: 'action:new-chat',

@@ -13,6 +13,10 @@
       "types": "./src/testing/index.ts",
       "default": "./src/testing/index.ts"
     },
+    "./session-import": {
+      "types": "./src/session-import.ts",
+      "default": "./src/session-import.ts"
+    },
     "./weights": {
       "types": "./src/weights.ts",
       "default": "./src/weights.ts"

@@ -152,6 +152,12 @@
           "also": "blank start"
         },
         {
+          "title": "Import a session",
+          "text": "Bring in a conversation from Claude Code or Codex and continue it here, with any provider. You see it before anything is saved.",
+          "group": "Start a task",
+          "also": "import a session"
+        },
+        {
           "title": "Named by Goodboy",
           "text": "A new session gets a short title without you writing one. It is marked until you rename it.",
           "group": "Start a task",

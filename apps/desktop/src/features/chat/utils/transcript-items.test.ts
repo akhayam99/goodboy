@@ -727,6 +727,26 @@ describe('reduceTranscript handoff', () => {
     expect(items[2]).toMatchObject({ kind: 'user_text', text: 'Which two?' });
   });
 
+  it('shows imported messages as messages and the first live one as the handoff', () => {
+    const importedRun = brandId<ProviderRunId>({ value: 'import:codex:mock-1:1' });
+    const items = reduceTranscript([
+      { kind: 'user_text', runId: importedRun, text: 'Why twice?', at: AT },
+      { kind: 'user_text', runId: importedRun, text: 'Answers to your questions', at: AT },
+      { kind: 'assistant_text', runId: importedRun, delta: 'No key.', at: AT },
+      { kind: 'user_text', runId: RUN, text: 'Go on', handoffId: AGENT, at: AT },
+      userText({ text: 'And then?' }),
+    ]);
+
+    expect(items.map((item) => item.kind)).toEqual([
+      'user_text',
+      'user_text',
+      'assistant_text',
+      'handoff',
+      'user_text',
+    ]);
+    expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
+  });
+
   it('keeps the first message rule across an incremental resume', () => {
     const events: TurnEvent[] = [userText({ text: 'Trace the rounding.' })];
     reduceTranscript(events);

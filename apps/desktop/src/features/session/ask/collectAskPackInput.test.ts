@@ -16,6 +16,7 @@ import {
   type SessionId,
   type TurnEvent,
 } from '@goodboy/types';
+import { IMPORT_ID_PREFIX } from '@goodboy/types/session-import';
 import { aSession, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -145,6 +146,31 @@ describe('collectAskPackInput', () => {
     expect(input.live.scripts).toEqual([
       { project: null, name: 'test', outcome: 'failed with exit code 1', output: '2 failed' },
     ]);
+  });
+
+  it('leaves the words of an imported chat out of what an agent said', () => {
+    const agentId = brandId<AgentId>({ value: 'agent-implementer' });
+    const at = brandId<IsoDateTime>({ value: '2026-10-06T14:56:25Z' });
+    const imported = brandId<ProviderRunId>({ value: `${IMPORT_ID_PREFIX}codex:mock-1:0` });
+    const runId = brandId<ProviderRunId>({ value: 'run-1' });
+    useAppStore.setState({
+      sessions: [aSession({ id: SESSION, goal: 'Opaque signup aliases' })],
+      sessionPhaseRuns: { [SESSION]: [anAgent({ id: agentId, sessionId: SESSION })] },
+      transcripts: {
+        [agentId]: [
+          { kind: 'assistant_text', runId: imported, delta: 'Said elsewhere.', at },
+          { kind: 'assistant_text', runId, delta: 'Said here.', at },
+        ],
+      },
+    });
+
+    const input = collectAskPackInput({
+      state: useAppStore.getState(),
+      sessionId: SESSION,
+      rightNow: [],
+    });
+
+    expect(input.agents.map((agent) => agent.transcriptTail)).toEqual(['Said here.']);
   });
 
   it('redacts a whole tool call before it is cut, so no secret fragment crosses the cut', () => {

@@ -1,6 +1,7 @@
 import { PREAMBLE_SLOT_TOTAL_BUDGET, type SlotKey } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
+import { liveEventsOf } from '@goodboy/core/session-import';
 import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
 import type { FigmaFrameAccess } from '../../../features/session/figmaLink/figmaFrameAccess';
 import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
@@ -67,6 +68,7 @@ const PRIOR_TURNS_HEADER = '## prior turns (this conversation, most recent last)
 export const PRIOR_TURNS_BUDGET_TOKENS = 8000;
 
 const PINNED_REQUEST_SHARE = 0.25;
+const LIVE_SHARE_BESIDE_IMPORT = 0.75;
 const CHARS_PER_TOKEN = 4;
 const MARKER_ROOM_CHARS = 60;
 const MIN_KEPT_CHARS = 40;
@@ -96,14 +98,18 @@ type ShortenParams = {
   readonly maxTokens: number;
 };
 
-export type PriorTurns = {
-  readonly text: string;
+type PickedTurns = {
+  readonly body: string;
   readonly carried: number;
   readonly leftOut: number;
   readonly isShortened: boolean;
 };
 
-const NO_PRIOR_TURNS: PriorTurns = { text: '', carried: 0, leftOut: 0, isShortened: false };
+export type PriorTurns = Omit<PickedTurns, 'body'> & {
+  readonly text: string;
+};
+
+const NO_PICKED_TURNS: PickedTurns = { body: '', carried: 0, leftOut: 0, isShortened: false };
 
 const formatLine = ({ line }: LineParams): string =>
   `${line.label}:${startsWithFence({ text: line.text }) ? '\n' : ' '}${line.text}`;
@@ -152,10 +158,10 @@ const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<Prior
     .filter((line) => line.text.length > 0);
 };
 
-export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParams): PriorTurns => {
+export const pickPriorTurns = ({ transcripts, maxTokens }: PriorTurnsParams): PickedTurns => {
   const lines = groupPriorTurns({ transcripts });
   if (lines.length === 0) {
-    return NO_PRIOR_TURNS;
+    return NO_PICKED_TURNS;
   }
 
   const firstUser = lines.findIndex((line) => line.label === 'user');
@@ -191,18 +197,28 @@ export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParam
   }
   const carried = kept.length + (pinned === null ? 0 : 1);
   if (carried === 0) {
-    return { ...NO_PRIOR_TURNS, leftOut: lines.length };
+    return { ...NO_PICKED_TURNS, leftOut: lines.length };
   }
   kept.reverse();
   const leftOut = lines.length - carried;
   const gap = leftOut > 0 ? [`[${leftOut} older turns left out]`] : [];
   const parts = [...(pinned === null ? [] : [pinned]), ...gap, ...kept];
   return {
-    text: `${PRIOR_TURNS_HEADER}\n${parts.join('\n\n')}`,
+    body: parts.join('\n\n'),
     carried,
     leftOut,
     isShortened,
   };
+};
+
+export const buildPriorTurnsBlock = ({ transcripts, maxTokens }: PriorTurnsParams): PriorTurns => {
+  const live = liveEventsOf({ events: transcripts });
+  const hasImported = live.length < transcripts.length;
+  const { body, ...picked } = pickPriorTurns({
+    transcripts: live,
+    maxTokens: hasImported ? Math.floor(maxTokens * LIVE_SHARE_BESIDE_IMPORT) : maxTokens,
+  });
+  return { ...picked, text: body === '' ? '' : `${PRIOR_TURNS_HEADER}\n${body}` };
 };
 
 export const getModelContextWindow = (model: string): number | null => {

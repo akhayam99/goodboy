@@ -275,6 +275,20 @@ All the work of a session lives in one rail entry, **Runs**: the runs a Lead lea
 
 Open an empty session and add the goal, projects and work yourself. **Start blank** opens the session straight on its Overview. The Overview is as wide as Runs, Artifacts and the branch pages, so nothing shifts as you move between them. Once you link an issue, **Write title and goal** drafts both from it for you to review. What you type in its Start field stays there when you leave, until you press Start.
 
+### Import a session
+
+Bring in a conversation from Claude Code or Codex and continue it here. Press ⌘K and pick **Import a session**. Choose the session file of the tool, and a preview shows what comes in before anything is saved.
+
+- Goodboy imports the messages, not the tool calls, the images or the past cost.
+- The project of the original folder is picked for you when the workspace has it. You can pick another one, or none.
+- In a repository the session starts on a new branch. Changes you didn't commit in the original folder don't come along.
+- Values that look like secrets are hidden. The check can miss some, and the preview shows only the first and the last message.
+- A title that asks for a pull request becomes **Imported from Claude Code** or **Imported from Codex**, so an old title never gives an agent that permission.
+- No agent starts by itself. Your next message carries the recent part of the conversation to the model you pick.
+- If you already imported the session, the preview says so and **Open it** takes you there.
+
+A file can hold up to 200 MB. A long conversation keeps your first request and the newest 1,000 messages.
+
 ### Named by Goodboy
 
 Get a short title without writing one. A new session is named for you and marked **Named by Goodboy** until you rename it.
@@ -298,6 +312,7 @@ Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsi
 The state word of an agent row comes from one function, `rowStatesOf` in `features/session/timeline/`. The Overview's Now and Needs you and the Activity run heads read it; nothing else computes a row state.
 
 - Branch Runs tab: `branchWorkTabRegistration` (`features/session`) gives the Branch page its Runs tab, `useBranchWork` reads the branch group of runs once, and `branchWorkCountsOf` turns it into the badge. `components/BranchWork/index.test.tsx` checks that the tab lists one row per run with no other section; `u37-branch-work` is its scene. `placedAgentsOf` puts an agent that recorded no branch on its Lead's tree mount; an older run with no branch stays under **No branch**. Runs and the Overview board both read it. `placedAgentsOf.test.ts` covers two mounts and older rows.
+- Import a session: `SessionImportBridge` (`features/session-import/`) opens the dialog on `goodboy:import-session`. `readSessionFile` reads the picked file in blocks and feeds `createSessionImportReader` (`packages/core/src/session-import/`), which tells the tool from the content. `importSession` creates the session, its title and its rows, or removes what it made (`store.sqlite-session-import.test.ts`). The rows take the time of the import, so the 90 day cleanup counts from there (`imported-turn-event.test.ts`). Permission settings in the file are never read.
 - Agent page menu: `agentHeaderOmitOf` omits Stop and Change model because the page holds both controls. `AgentHeaderActions.test.tsx` caps the menu at six rows in every state and keeps Rename.
 
 This part is for contributors and agents who change the feature.

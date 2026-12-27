@@ -1722,7 +1722,7 @@
     "packages/core/src/review-source/pullRequestPort.ts": 11,
     "packages/core/src/review-source/pullRequestReviewers.ts": 2,
     "packages/core/src/roles.ts": 5,
-    "packages/core/src/secret-scan.ts": 3,
+    "packages/core/src/secret-scan.ts": 2,
     "packages/core/src/settings/resolver.ts": 1,
     "packages/core/src/slug/branchName.ts": 10,
     "packages/core/src/slug/sha256.ts": 7,

@@ -7,6 +7,8 @@ import { createSession } from './createSession';
 import { deleteTask } from './deleteTask';
 import { evictSession } from './evictSession';
 import { assignSessionExternalTask } from './assignSessionExternalTask';
+import { findImportedSession } from './sessionImport/findImportedSession';
+import { importSession } from './sessionImport/importSession';
 import { linkSessionExternalTask } from './linkSessionExternalTask';
 import { moveSessionExternalTask } from './moveSessionExternalTask';
 import { openSessionAgents } from './openSessionAgents';
@@ -43,6 +45,8 @@ export const createSessionsSlice = ({ set, get }: SliceDeps) => {
     reloadSessionWorkflows: reloadSessionWorkflows({ set }),
     bulkUnarchiveTask: bulkUnarchiveTask(set, get),
     createSession: createSession(set, get),
+    importSession: importSession({ set, get }),
+    findImportedSession,
     linkSessionExternalTask: linkSessionExternalTask({ set, get }),
     unlinkSessionExternalTask: unlinkSessionExternalTask({ set, get }),
     assignSessionExternalTask: assignSessionExternalTask({ set, get }),

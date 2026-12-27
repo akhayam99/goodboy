@@ -6,6 +6,7 @@ import {
   type SessionId,
   type TurnEvent,
 } from '@goodboy/types';
+import { IMPORT_ID_PREFIX } from '@goodboy/types/session-import';
 import type { Database } from '../client';
 import { isJsonRecord, parseJsonColumn } from '../shared/parseJsonColumn';
 
@@ -157,7 +158,7 @@ const toTruncatedEvent = ({ event }: SerializeTurnEventParams): TurnEvent => {
   }
 };
 
-const serializeTurnEvent = ({ event }: SerializeTurnEventParams): string | null => {
+export const serializeTurnEvent = ({ event }: SerializeTurnEventParams): string | null => {
   if (event.kind === 'unknown_payload') {
     return null;
   }
@@ -498,9 +499,9 @@ export const listAgentRunIdsForSession = async (
             AND json_valid(payload)
             AND json_type(payload, '$.runId') = 'text'
        )
-      WHERE seen = 1 AND run_id <> '' AND run_id <> 'history'
+      WHERE seen = 1 AND run_id <> '' AND run_id <> 'history' AND run_id NOT LIKE ?
       ORDER BY created_at ASC, event_rowid ASC`,
-    [sessionId],
+    [sessionId, `${IMPORT_ID_PREFIX}%`],
   );
   const result = new Map<AgentId, ProviderRunId[]>();
   for (const row of rows) {

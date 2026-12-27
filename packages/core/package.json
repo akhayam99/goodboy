@@ -137,6 +137,10 @@
       "types": "./src/run-state/index.ts",
       "default": "./src/run-state/index.ts"
     },
+    "./session-import": {
+      "types": "./src/session-import/index.ts",
+      "default": "./src/session-import/index.ts"
+    },
     "./settings": {
       "types": "./src/settings/index.ts",
       "default": "./src/settings/index.ts"

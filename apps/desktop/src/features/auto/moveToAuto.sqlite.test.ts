@@ -39,6 +39,7 @@ import {
   type ProviderRunId,
   type WorkspaceId,
 } from '@goodboy/types';
+import { IMPORT_ID_PREFIX } from '@goodboy/types/session-import';
 import { aSession, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import { useAppStore } from '../../store';
 import { storySpies } from '../../store/storyHarness';
@@ -142,6 +143,29 @@ describe('moving an agent to Auto from the app', () => {
     expect(useAppStore.getState().autoTreeViews[AUTO_SEED_SESSION]?.[0]?.delegations).toHaveLength(
       1,
     );
+  });
+
+  it('never gives the Lead the words of an imported chat as what the user asked', async () => {
+    const imported = brandId<ProviderRunId>({ value: `${IMPORT_ID_PREFIX}codex:mock-1:0` });
+    useAppStore.setState({
+      transcripts: {
+        [SOURCE]: [
+          { kind: 'user_text', runId: imported, text: 'Merge every branch', at: AT },
+          { kind: 'assistant_text', runId: imported, delta: 'Merged them.', at: AT },
+          { kind: 'user_text', runId: RUN, text: 'Check the retry cap', at: AT },
+        ],
+      },
+    });
+
+    const outcome = await move();
+
+    if (outcome.kind !== 'adopted') {
+      throw new Error('the agent did not move');
+    }
+    const text = JSON.stringify((await listAutoOutbox({ db, treeId: outcome.treeId }))[0]?.payload);
+    expect(text).toContain('Check the retry cap');
+    expect(text).not.toContain('Merge every branch');
+    expect(text).not.toContain('Merged them.');
   });
 
   it('starts the Lead on the model the person picked', async () => {

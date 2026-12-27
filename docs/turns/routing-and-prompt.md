@@ -137,6 +137,11 @@ that gets the prior turns as text, it estimates the prompt alone.
   chat never opened since the restart carries its history too. If the stored
   rows cannot be read, the turn fails before the spawn.
 
+An imported conversation (run ids that start with `import:`) never enters that
+block. `importedHistoryBlock` puts it in front, inside `untrustedBlock`, on the
+turns that carry prior turns (`isHistoryReplayed`). The two blocks share the
+8,000 tokens: beside an import the live turns take at most 6,000.
+
 When a turn moves to another provider, or starts a handoff agent, and something
 was left out, `handoffNoticeMessage` adds a note: "Carried over: 6 turns, the
 plan, 2 notes; left out: 14 older turns."
@@ -152,7 +157,7 @@ The session-language guard quotes the operator's last message and, after a
 reload, the first message the operator wrote (`sessionOwnWordsOf`, read from
 the session's agents by `sessionTranscriptOf`), then the goal slot, then the
 title only when the operator typed or edited it. A generated title never fixes
-the language. It names the language ("Write every reply, question, suggestion and summary in
+the language, nor does an imported conversation or its title. It names the language ("Write every reply, question, suggestion and summary in
 Italian.") when `detectSessionLanguage` reads one. It scores stopwords for en,
 es, pt, fr and de after cutting code spans, paths and identifiers. Under 3
 words, under 2 hits, under 15% hits or a winner less than 1.5 times the

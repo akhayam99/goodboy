@@ -21,6 +21,7 @@ import { ShellBridges } from './app/components/ShellBridges';
 import { useHeaderPresence } from './features/calendar/chip/hooks/useHeaderPresence';
 import { ScriptEndToastBridge } from './features/scripts/components/ScriptEndToastBridge';
 import { NewSessionBridge } from './features/session/components/NewSessionBridge';
+import { SessionImportBridge } from './features/session-import/components/SessionImportBridge';
 import { SessionArchiveBridge } from './features/session/components/SessionArchiveBridge';
 import { SessionRefreshBridge } from './features/session/components/SessionRefreshBridge';
 import { RowActionsCueBridge } from './app/components/RowActionsCueBridge';
@@ -204,6 +205,7 @@ export const App = () => {
             <ShellBridges />
             <ScriptEndToastBridge />
             <NewSessionBridge />
+            <SessionImportBridge />
             <SessionArchiveBridge />
             <SessionRefreshBridge />
             <RowActionsCueBridge />

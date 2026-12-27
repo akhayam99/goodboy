@@ -6,6 +6,7 @@ import type {
   SessionId,
   TurnEvent,
 } from '@goodboy/types';
+import { liveEventsOf } from '@goodboy/core/session-import';
 import type { AppStore } from '../../../store/store';
 import { pullRequestKindOf } from '../../../shared/utils/pullRequestKind';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
@@ -123,7 +124,7 @@ const slotValue = ({
 }) => slots.find((slot) => slot.key === key)?.value ?? '';
 
 const transcriptTailOf = ({ events }: { readonly events: ReadonlyArray<TurnEvent> }): string =>
-  events
+  liveEventsOf({ events })
     .flatMap((event) => (event.kind === 'assistant_text' ? [event.delta] : []))
     .join('')
     .slice(-12_000);

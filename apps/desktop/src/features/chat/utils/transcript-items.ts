@@ -14,6 +14,7 @@ import type {
   UserTurnSentVia,
 } from '@goodboy/types';
 import { isOpenQuestionAnswerText } from '@goodboy/core/context';
+import { isImportedRunId } from '@goodboy/core/session-import';
 import { type ArtifactScanState } from '@goodboy/core/artifacts';
 import type { AuthRequiredItem } from '../providerMoves/authRequiredItem';
 import type { ProviderMovedItem } from '../providerMoves/providerMovedItem';
@@ -27,6 +28,7 @@ import { splitArtifactText } from './split-artifact-blocks';
 import { handoffItemOf } from './handoffItemOf';
 import { upsertLeadEdit } from './upsertLeadEdit';
 import { operatorTextItemOf } from './operatorTextItemOf';
+import { sumUsage } from './sumUsage';
 import { userTextItemOf } from './userTextItemOf';
 import { reduceTranscriptTrace } from './transcript-items-trace';
 
@@ -181,37 +183,6 @@ export type TranscriptItem =
       at: IsoDateTime;
     };
 
-type SumUsageParams = {
-  readonly first: ProviderUsage;
-  readonly second: ProviderUsage;
-};
-
-const sessionTotalsOf = ({ first, second }: SumUsageParams): Partial<ProviderUsage> => {
-  const premium = second.sessionPremiumRequests ?? first.sessionPremiumRequests;
-  const nano = second.sessionNanoAiu ?? first.sessionNanoAiu;
-  return {
-    ...(premium !== undefined && { sessionPremiumRequests: premium }),
-    ...(nano !== undefined && { sessionNanoAiu: nano }),
-  };
-};
-
-const sumUsage = ({ first, second }: SumUsageParams): ProviderUsage => ({
-  inputTokens: first.inputTokens + second.inputTokens,
-  outputTokens: first.outputTokens + second.outputTokens,
-  cachedInputTokens: first.cachedInputTokens + second.cachedInputTokens,
-  cacheCreationInputTokens:
-    (first.cacheCreationInputTokens ?? 0) + (second.cacheCreationInputTokens ?? 0),
-  contextTokens: second.contextTokens ?? first.contextTokens,
-  ...(first.premiumRequests !== undefined || second.premiumRequests !== undefined
-    ? { premiumRequests: (first.premiumRequests ?? 0) + (second.premiumRequests ?? 0) }
-    : {}),
-  ...(first.nanoAiu !== undefined || second.nanoAiu !== undefined
-    ? { nanoAiu: (first.nanoAiu ?? 0) + (second.nanoAiu ?? 0) }
-    : {}),
-  ...sessionTotalsOf({ first, second }),
-  estimatedCostUsd: first.estimatedCostUsd + second.estimatedCostUsd,
-});
-
 type PermissionAskFacts = Readonly<{ toolName: string; input: unknown }>;
 
 type ReduceSnapshot = {
@@ -354,6 +325,11 @@ export const reduceTranscript = (
         );
         break;
       case 'user_text':
+        if (isImportedRunId({ runId: event.runId })) {
+          hasUserText = true;
+          items.push(userTextItemOf({ event, stamp: stampOf() }));
+          break;
+        }
         if (event.deliveredBy === 'auto') {
           items.push({
             kind: 'auto_delivery',

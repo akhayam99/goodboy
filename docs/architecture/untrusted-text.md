@@ -25,6 +25,12 @@ roots and no saved session (`meeting_report.rs`), so a line in a call cannot
 start an action. Only the `anthropic` provider is accepted; every other id is
 refused because it has no mode without tools.
 
+A session file imported from Claude Code or Codex may come from someone else.
+`cleanImportedText` hides secrets and breaks our own `<<tag>>` markers before
+the text is shown or stored, and `importedHistoryBlock` quotes it with
+`untrustedBlock`. `liveEventsOf` keeps imported replies out of what one agent
+hands to another, to Ask and to reports.
+
 A mail is stranger text. The builders in
 `apps/desktop/src/features/mail/work/` keep these rules:
 

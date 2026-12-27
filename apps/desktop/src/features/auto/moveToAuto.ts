@@ -5,6 +5,7 @@ import {
   primaryMountIdOf,
   type PickableMount,
 } from '@goodboy/core/auto';
+import { liveEventsOf } from '@goodboy/core/session-import';
 import type { Database } from '@goodboy/db';
 import { formatError } from '@goodboy/ui';
 import {
@@ -125,7 +126,9 @@ export const moveToAuto = async ({
   }
   let events: ReadonlyArray<TurnEvent>;
   try {
-    events = await fullTranscriptOf({ get: useAppStore.getState, agentId });
+    events = liveEventsOf({
+      events: await fullTranscriptOf({ get: useAppStore.getState, agentId }),
+    });
   } catch (error) {
     return { kind: 'failed', message: formatError(error) };
   }
