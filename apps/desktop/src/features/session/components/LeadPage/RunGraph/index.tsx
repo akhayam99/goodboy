@@ -98,7 +98,10 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
     [entries],
   );
   const settledKeys = useHeldValue({ value: settled, isHeld: hold.isHeld });
-  const parts = useMemo(() => workTallyOf({ entries }), [entries]);
+  const parts = useMemo(
+    () => workTallyOf({ entries, leadStoppedBy: agent.stoppedBy ?? null }),
+    [agent.stoppedBy, entries],
+  );
   const onShowRow = useCallback(
     ({ rowKey }: RowParams) => {
       const row = graph.rowByKey.get(rowKey);
@@ -222,7 +225,7 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
             data-run-graph={agent.id}
             className="@container/agents flex flex-col gap-default"
           >
-            <RunSentence parts={parts} onGo={onGo} />
+            {parts.length === 0 ? null : <RunSentence parts={parts} onGo={onGo} />}
             <ol
               {...hold.handlers}
               aria-label="Requests"

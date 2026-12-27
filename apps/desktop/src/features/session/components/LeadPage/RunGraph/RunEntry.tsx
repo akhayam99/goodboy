@@ -7,6 +7,7 @@ import type { WorkEntry } from '../../../work/workTypes';
 import { WorkEntryRow } from '../../WorkEntryRow';
 import { WorkEntryMark } from '../../WorkEntryRow/WorkEntryMark';
 import { WorkEntryResults } from '../../WorkEntryRow/WorkEntryResults';
+import { AnswerLine } from './AnswerLine';
 import { RunAgents } from './RunAgents';
 import { RunAgentsTail } from './RunAgentsTail';
 import { RunStep } from './RunStep';
@@ -45,7 +46,7 @@ export const RunEntry = ({ entry, isLast, isNewDay, page }: Props) => {
       label={entryLabelOf({ entry, title })}
       mark={<WorkEntryMark entry={entry} />}
       title={title}
-      line={answer === null ? fallback : answer.line}
+      line={answer === null ? fallback : <AnswerLine parts={answer.parts} />}
       full={
         answer === null ? (
           fallback === null ? null : (

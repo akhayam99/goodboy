@@ -22,7 +22,6 @@ const QUIET_KINDS: ReadonlySet<TurnEvent['kind']> = new Set([
 export const leadSpeechOf = ({ events, missing }: Params): LeadSpeech => {
   const texts: Array<LeadText> = [];
   const readMs: Array<number> = [];
-  const edits = new Map<string, number>();
   let block: Block | null = null;
   const close = (): void => {
     if (block !== null) {
@@ -50,19 +49,12 @@ export const leadSpeechOf = ({ events, missing }: Params): LeadSpeech => {
     if (event.kind === 'user_text') {
       readMs.push(atMs);
     }
-    if (event.kind === 'lead_edit' && event.state === 'undone') {
-      edits.delete(event.sha);
-    }
-    if (event.kind === 'lead_edit' && event.state !== 'undone') {
-      edits.set(event.sha, atMs);
-    }
   }
   close();
   const [first] = events;
   return {
     texts,
     readMs,
-    editMs: [...edits.values()],
     fromMs: first === undefined ? null : Date.parse(first.at),
     missing,
   };

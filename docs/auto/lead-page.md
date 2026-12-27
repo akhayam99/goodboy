@@ -42,8 +42,12 @@ request to the last, like the chat.
 - **The request** is the person's own words (`messageAuthorOf`). What Fido added shows only in
   the open entry, and a message Fido wrote whole says **Fido wrote** beside its time.
 - **The answer** is the last text the Lead wrote before it read the next request
-  (`leadAnswersOf`). A closed entry starts at its first plain sentence (`answerTextOf`): no
-  commit id, path, command, heading or code. A first sentence of one or two words stays before it. An open entry shows it as it was written.
+  (`leadAnswersOf`). A closed entry starts at its first full sentence (`answerTextOf`): no
+  heading, code block, table or lead-in. A sentence keeps its path, commit id or command as
+  code, cut when long (`answerPartsOf`). Only a sentence made of nothing else is skipped. A
+  first sentence of one or two words stays before it. An open entry shows the whole answer.
+- **After a Stop** every request stays, from every generation of the tree (`requestMessagesOf`),
+  and so does the one that starts the run again.
 - **What an agent wrote for the Lead** stays inside its opened `AgentStory`. The line under an
   agent holds the app's own words, its live phrase or its question (`agentLineOf`). One
   exception says why an agent ended not ok when nothing tried it again: the first plain
@@ -53,13 +57,16 @@ request to the last, like the chat.
   `retireAsks` wrote, for the last run of each agent, once with the tree view. The chat of
   the agent keeps the same sentence where the card was (`UnansweredRecord`). Overview and
   Board don't show it, and it changes no count.
-- **Not ok** reaches the sentence and the mark of an entry only when nothing put it right
-  (`isRepairedOf`): no later try, no later change and no later version of a report. The
+- **Not ok** leaves the sentence and the mark of an entry only when the same work was done
+  again and ended ok (`repairerOf`): its declared retry, or a later agent of that role on the
+  same task. An edit, another agent or the words of the Lead never take the red away. The
   agent keeps its own red mark.
 - **State** has one source, `rowConditionOf`. The ring, the word, the sentence and the folds
   read it. A stopped agent is gray, and one the Lead tried again stays red.
 - **The sentence** (`workTallyOf`) counts from the same entries. A coloured word goes to the
-  first of its kind, and a second press goes to the next.
+  first of its kind, and a second press goes to the next. It says who stopped the run from the
+  Lead's own `stoppedBy`. It says "answered" only when every request has an answer, and
+  nothing about answers while one is still being read.
 - **Open and closed.** An entry that runs, waits or stands alone is open. `useRunFolds` keeps
   it open once it was shown so, and keeps each choice of the person in `Focus.runView.folds`.
   Over eight agents in one place, the done ones fold behind one line. A done step of the plan

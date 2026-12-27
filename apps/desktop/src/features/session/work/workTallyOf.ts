@@ -1,8 +1,9 @@
-import type { PullRequestStateKind } from '@goodboy/types';
+import type { AgentStoppedBy, PullRequestStateKind } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
 import { numberWordOf } from '../../../shared/utils/numberWordOf';
 import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import { rowConditionOf, type RowCondition } from './rowConditionOf';
+import { stoppedTextOf } from './stoppedTextOf';
 import type { WorkEntry, WorkRequest } from './workTypes';
 
 export type WorkTarget = Readonly<{
@@ -20,11 +21,15 @@ export type TallyPart =
       targets: ReadonlyArray<WorkTarget>;
     }>;
 
-type Params = {
+type EntriesParams = {
   readonly entries: ReadonlyArray<WorkEntry>;
 };
 
-type RowsParams = Params & {
+type Params = EntriesParams & {
+  readonly leadStoppedBy?: AgentStoppedBy | null;
+};
+
+type RowsParams = EntriesParams & {
   readonly condition: RowCondition;
 };
 
@@ -108,7 +113,30 @@ const requestPartsOf = ({ requests }: RequestGroupParams): ReadonlyArray<TallyPa
   });
 };
 
-const restOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
+const answersTextOf = ({ entries }: EntriesParams): string | null => {
+  const { length: count } = entries;
+  const isUnknown = entries.some(
+    ({ answer, answerGap }) => answer === null && answerGap !== null && answerGap !== 'below',
+  );
+  if (isUnknown) {
+    return null;
+  }
+  const missing = entries.filter(
+    ({ answer, answerGap }) => answer === null && answerGap !== 'below',
+  ).length;
+  if (missing === 0) {
+    return count === 1
+      ? 'Your request is answered.'
+      : `Your ${numberWordOf({ count })} requests are answered.`;
+  }
+  if (count === 1) {
+    return 'Your request has no answer.';
+  }
+  const verb = missing === 1 ? 'has' : 'have';
+  return `${numberWordAtStartOf({ count: missing })} of your ${numberWordOf({ count })} requests ${verb} no answer.`;
+};
+
+const restOf = ({ entries, leadStoppedBy }: Params): ReadonlyArray<TallyPart> => {
   const last = entries.at(-1);
   if (last === undefined) {
     return [];
@@ -126,24 +154,20 @@ const restOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
       { kind: 'text', text: '.' },
     ];
   }
-  if (last.state === 'stopped') {
-    return [{ kind: 'text', text: 'You stopped it.' }];
+  if (last.isRunStopped) {
+    return [{ kind: 'text', text: stoppedTextOf({ by: leadStoppedBy }) }];
   }
   if (last.state === 'notOk') {
     return [{ kind: 'text', text: "The Lead couldn't go on." }];
   }
-  return [
-    {
-      kind: 'text',
-      text:
-        entries.length === 1
-          ? 'Your request is answered.'
-          : `Your ${numberWordOf({ count: entries.length })} requests are answered.`,
-    },
-  ];
+  const text = answersTextOf({ entries });
+  return text === null ? [] : [{ kind: 'text', text }];
 };
 
-export const workTallyOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
+export const workTallyOf = ({
+  entries,
+  leadStoppedBy = null,
+}: Params): ReadonlyArray<TallyPart> => {
   const parts: Array<TallyPart> = [];
   const asking = rowTargetsOf({ entries, condition: 'needsYou' });
   const leadAsks = entries.filter((entry) => entry.isLeadAsking);
@@ -232,5 +256,5 @@ export const workTallyOf = ({ entries }: Params): ReadonlyArray<TallyPart> => {
       { kind: 'text', text: '. ' },
     );
   }
-  return parts.length === 0 ? restOf({ entries }) : parts;
+  return parts.length === 0 ? restOf({ entries, leadStoppedBy }) : parts;
 };

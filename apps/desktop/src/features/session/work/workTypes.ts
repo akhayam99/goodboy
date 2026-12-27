@@ -1,5 +1,6 @@
 import type { AgentId, MountId, PullRequestStateKind } from '@goodboy/types';
 import type { RunGraphRow } from '../../auto/graph/runGraphTypes';
+import type { AnswerPart } from './answerPartsOf';
 
 export type LeadText = Readonly<{
   startMs: number;
@@ -10,13 +11,13 @@ export type LeadText = Readonly<{
 export type LeadSpeech = Readonly<{
   texts: ReadonlyArray<LeadText>;
   readMs: ReadonlyArray<number>;
-  editMs: ReadonlyArray<number>;
   fromMs: number | null;
   missing: Exclude<WorkAnswerGap, 'below'>;
 }>;
 
 export type WorkAnswer = Readonly<{
   line: string;
+  parts: ReadonlyArray<AnswerPart>;
   written: string;
 }>;
 
@@ -53,6 +54,7 @@ export type WorkResults = Readonly<{
 export type WorkAgent = Readonly<{
   row: RunGraphRow;
   isRepaired: boolean;
+  repairedByKey: string | null;
   helpers: ReadonlyArray<WorkAgent>;
 }>;
 
@@ -75,6 +77,7 @@ export type WorkEntry = Readonly<{
   state: WorkState;
   isLive: boolean;
   isLeadAsking: boolean;
+  isRunStopped: boolean;
   results: WorkResults;
   steps: ReadonlyArray<WorkStep>;
   agents: ReadonlyArray<WorkAgent>;

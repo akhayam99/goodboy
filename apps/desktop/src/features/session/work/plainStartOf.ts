@@ -1,5 +1,5 @@
 import type { AnswerSentence } from './answerSentencesOf';
-import { isPlainSentence } from './isPlainSentence';
+import { isBareSentence } from './isBareSentence';
 
 type Params = {
   readonly sentences: ReadonlyArray<AnswerSentence>;
@@ -20,7 +20,9 @@ const isShort = ({ sentence }: SentenceParams): boolean =>
   sentence.text.split(/\s+/).length <= SHORT_WORDS;
 
 const isFull = ({ sentence }: SentenceParams): boolean =>
-  isPlainSentence({ text: sentence.text }) && !isShort({ sentence });
+  !sentence.text.endsWith(':') &&
+  !isShort({ sentence }) &&
+  !isBareSentence({ text: sentence.text });
 
 export const plainStartOf = ({ sentences }: Params): PlainStart | null => {
   const prose = sentences.findIndex((sentence) => !sentence.isListed && isFull({ sentence }));
@@ -33,6 +35,6 @@ export const plainStartOf = ({ sentences }: Params): PlainStart | null => {
     index > 0 &&
     first !== undefined &&
     isShort({ sentence: first }) &&
-    isPlainSentence({ text: first.text });
+    !isBareSentence({ text: first.text });
   return { opening: isOpened ? [first.text] : [], index };
 };
