@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, type KeyboardEvent } from 'react';
-import { appScrollIntoView, StatusMark, TruncatedText } from '@goodboy/ui';
+import { appScrollIntoView, cn, PRESS_AGAIN, StatusMark, TruncatedText } from '@goodboy/ui';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { hearsKeys } from '../../../../../shared/keyboard/hearsKeys';
 import { useAppStore } from '../../../../../store';
@@ -40,7 +40,7 @@ export const QuestionTurn = ({
   const desk = useContext(DecisionDeskContext);
   const isFocusTarget = useAppStore((state) => state.questionFocusTarget === question.id);
   const clearQuestionFocus = useAppStore((state) => state.clearQuestionFocus);
-  const guard = usePressGuard({ shownKey: question.id });
+  const guard = usePressGuard({ shownKey: question.id, rootRef });
   const menu = useQuestionMenu({ sessionId, question });
   const openRef = useRef(onOpen);
   openRef.current = onOpen;
@@ -81,11 +81,11 @@ export const QuestionTurn = ({
       aria-label={note}
       tabIndex={-1}
       onContextMenu={menu.onContextMenu}
-      onPointerDownCapture={guard.noteDown}
+      onPointerDownCapture={(event) => guard.noteDown({ event })}
       onKeyDownCapture={(event) => guard.noteKey({ event })}
       onClickCapture={(event) => guard.isEarly({ event })}
       onKeyDown={(event) => pressKey({ event })}
-      className="flex min-w-0 flex-col gap-tight outline-none"
+      className={cn('flex min-w-0 flex-col gap-tight outline-none', PRESS_AGAIN)}
     >
       <div className="flex h-8 min-w-0 items-center gap-tight">
         <StatusMark mark={attentionMarkOf({ reason: 'open-question' })} />

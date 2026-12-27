@@ -1,5 +1,6 @@
 import { Button, Tooltip } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
+import { StillPress } from '../../../../../shared/components/StillPress';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
 import { useRequestReading } from '../../../../permissions/commandReading';
 import type { OpenPermissionAsk } from '../../../../permissions/openPermissionAsksOf';
@@ -50,50 +51,52 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary, look = 
   );
   const note = permission.allowRefusal ?? reading.note;
   return (
-    <NeedsYouTile
-      look={look}
-      moveId={`permission:${ask.toolUseId}`}
-      sentKey={null}
-      isPrimary={isPrimary}
-      title={permission.title}
-      meta={look === 'open' ? '' : PERMISSION}
-      actions={null}
-      below={
-        <div className="flex min-w-0 flex-col gap-tight">
-          <CommandToAllow reading={reading} />
-          {note === null ? null : <p className="text-meta text-muted-foreground">{note}</p>}
-          <div className="flex min-w-0 flex-wrap items-center gap-tight">
-            {permission.allowRefusal !== null || reading.showAllLabel === null ? null : (
+    <StillPress>
+      <NeedsYouTile
+        look={look}
+        moveId={`permission:${ask.toolUseId}`}
+        sentKey={null}
+        isPrimary={isPrimary}
+        title={permission.title}
+        meta={look === 'open' ? '' : PERMISSION}
+        actions={null}
+        below={
+          <div className="flex min-w-0 flex-col gap-tight">
+            <CommandToAllow reading={reading} />
+            {note === null ? null : <p className="text-meta text-muted-foreground">{note}</p>}
+            <div className="flex min-w-0 flex-wrap items-center gap-tight">
+              {permission.allowRefusal !== null || reading.showAllLabel === null ? null : (
+                <Button
+                  size="sm"
+                  {...actionButtonLookOf({
+                    verb: reading.showAllLabel,
+                    variant: isPrimary ? 'primary' : 'secondary',
+                  })}
+                  onClick={reading.showAll}
+                >
+                  {reading.showAllLabel}
+                </Button>
+              )}
+              {!permission.canAllow ? null : isKeyAllowed ? (
+                <Tooltip content={permission.allowLabel} shortcut="list.open">
+                  {allow}
+                </Tooltip>
+              ) : (
+                allow
+              )}
               <Button
                 size="sm"
-                {...actionButtonLookOf({
-                  verb: reading.showAllLabel,
-                  variant: isPrimary ? 'primary' : 'secondary',
-                })}
-                onClick={reading.showAll}
+                {...actionButtonLookOf({ verb: DENY, variant: 'quiet' })}
+                disabled={permission.isBusy || !permission.canAct}
+                isBusy={permission.pending === 'deny'}
+                onClick={() => permission.deny({ reason: '' })}
               >
-                {reading.showAllLabel}
+                {DENY}
               </Button>
-            )}
-            {!permission.canAllow ? null : isKeyAllowed ? (
-              <Tooltip content={permission.allowLabel} shortcut="list.open">
-                {allow}
-              </Tooltip>
-            ) : (
-              allow
-            )}
-            <Button
-              size="sm"
-              {...actionButtonLookOf({ verb: DENY, variant: 'quiet' })}
-              disabled={permission.isBusy || !permission.canAct}
-              isBusy={permission.pending === 'deny'}
-              onClick={() => permission.deny({ reason: '' })}
-            >
-              {DENY}
-            </Button>
+            </div>
           </div>
-        </div>
-      }
-    />
+        }
+      />
+    </StillPress>
   );
 };
