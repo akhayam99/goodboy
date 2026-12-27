@@ -90,4 +90,18 @@ describe('groupProjects', () => {
     expect(groups.starred.map((p) => p.name)).toEqual(['storefront-web', 'ledger-core']);
     expect(groups.all.map((p) => p.name)).toEqual(['zeta-tools', 'payments-api', 'admin-console']);
   });
+
+  it('puts the other projects first only when one of them needs you sooner than a starred one', () => {
+    const ledger = project({ id: 'p1', name: 'ledger-core', starred: true });
+    const payments = project({ id: 'p2', name: 'payments-api' });
+    const projects = [ledger, payments];
+
+    expect(groupProjects({ projects }).isAllFirst).toBe(false);
+    expect(
+      groupProjects({ projects, rankOf: ({ project: { id } }) => (id === payments.id ? 0 : null) })
+        .isAllFirst,
+    ).toBe(true);
+    expect(groupProjects({ projects, rankOf: () => 0 }).isAllFirst).toBe(false);
+    expect(groupProjects({ projects: [payments], rankOf: () => 0 }).isAllFirst).toBe(false);
+  });
 });

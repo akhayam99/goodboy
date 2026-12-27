@@ -8,13 +8,13 @@ type Props = {
   readonly status: RepoStatus;
 };
 
-const PULL_ALL_KEY = 'pull-all';
-const PULL_ALL_FROM = 2;
+const PULL_KEY = 'pull';
 
 export const RepoStatusLine = ({ status }: Props) => {
-  const { behind, pullableIds, isChecking, checkedAt, recheck, pull } = status;
+  const { behind, pullable, isChecking, checkedAt, recheck, pull } = status;
   const pressed = usePressed();
-  const isPullingAll = pressed.pressedKey === PULL_ALL_KEY;
+  const [first, ...others] = pullable;
+  const isPulling = pressed.pressedKey === PULL_KEY;
   if (status.rows.size === 0) {
     return null;
   }
@@ -31,20 +31,23 @@ export const RepoStatusLine = ({ status }: Props) => {
       <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
         {repoCheckLineOf({ isChecking, checkedAt })}
       </span>
-      {pullableIds.length >= PULL_ALL_FROM || isPullingAll ? (
+      {first !== undefined || isPulling ? (
         <Button
           size="xs"
           variant="primary"
-          isBusy={isPullingAll}
+          isBusy={isPulling}
           busyLabel="Pulling"
+          className="max-w-64 shrink-0"
           onClick={() =>
             void pressed.press({
-              key: PULL_ALL_KEY,
-              task: () => pull({ projectIds: pullableIds }),
+              key: PULL_KEY,
+              task: () => pull({ projectIds: pullable.map((project) => project.id) }),
             })
           }
         >
-          Pull all
+          <span className="min-w-0 truncate">
+            {first === undefined || others.length > 0 ? 'Pull all' : `Pull ${first.name}`}
+          </span>
         </Button>
       ) : null}
       <IconButton

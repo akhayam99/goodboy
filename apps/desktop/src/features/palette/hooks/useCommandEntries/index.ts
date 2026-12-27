@@ -335,7 +335,12 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       ...repoEntries({
         projects: workspaceProjects,
         statuses: projectGitStatus,
-        pull: (projects) => pullPaletteRepos({ projects, showToast }),
+        pull: (projects) => {
+          if (currentWorkspace === null) {
+            return;
+          }
+          void pullPaletteRepos({ workspaceId: currentWorkspace.id, projects, showToast });
+        },
       }),
     );
 

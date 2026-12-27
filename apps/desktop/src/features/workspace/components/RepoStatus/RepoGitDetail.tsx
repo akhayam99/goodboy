@@ -1,5 +1,8 @@
 import type { Project, WorkspaceGitStatus } from '@goodboy/types';
 import type { RepoStatusRow } from '../../hooks/useRepoStatus';
+import { Button } from '@goodboy/ui';
+import { NAMES } from '../../../../shared/utils/names';
+import { openProjectTerminal } from '../../../terminal/openProjectTerminal';
 import { LazyProjectGitDetail } from '../ProjectGitPill/LazyProjectGitDetail';
 
 type Props = {
@@ -17,6 +20,17 @@ export const RepoGitDetail = ({ project, row, status }: Props) => (
         <span className="text-muted-foreground">{row.facts.tooltip}</span>
       </p>
     )}
+    {row !== undefined && row.rank === null && row.facts.hasTerminal ? (
+      <Button
+        size="xs"
+        variant="secondary"
+        aria-label={`${NAMES.openInTerminal}: ${project.name}`}
+        className="self-start"
+        onClick={() => openProjectTerminal({ project })}
+      >
+        {NAMES.openInTerminal}
+      </Button>
+    ) : null}
     <LazyProjectGitDetail
       project={project}
       status={status}

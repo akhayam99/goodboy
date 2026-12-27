@@ -86,31 +86,12 @@ fn fast_forward_advances_the_branch_to_its_upstream() {
             "merge.autoStash=false".to_string(),
             "merge".to_string(),
             "--ff-only".to_string(),
+            "--no-overwrite-ignore".to_string(),
             "origin/main".to_string(),
         ]]
     );
     std::fs::remove_dir_all(root).unwrap();
     std::fs::remove_dir_all(clone_root).unwrap();
-}
-
-#[test]
-fn fast_forward_refuses_a_dirty_checkout_and_leaves_it_untouched() {
-    let root = init_repo("fast-forward-dirty");
-    commit(&root, "base.txt", "base", "base");
-    push_to_new_remote(&root);
-    std::fs::write(root.join("scratch.txt"), "work in progress").unwrap();
-    let before = git_ok(&root, &["rev-parse", "HEAD"]);
-
-    let refusal =
-        checkout_fast_forward_blocking(root.to_string_lossy().into_owned(), None).unwrap_err();
-
-    assert!(format!("{refusal}").contains("uncommitted changes"));
-    assert_eq!(git_ok(&root, &["rev-parse", "HEAD"]), before);
-    assert_eq!(
-        std::fs::read_to_string(root.join("scratch.txt")).unwrap(),
-        "work in progress"
-    );
-    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[test]
@@ -145,7 +126,7 @@ fn fast_forward_refuses_a_branch_without_an_upstream() {
     let refusal =
         checkout_fast_forward_blocking(root.to_string_lossy().into_owned(), None).unwrap_err();
 
-    assert!(format!("{refusal}").contains("no upstream"));
+    assert!(format!("{refusal}").contains("isn't linked to a branch"));
     std::fs::remove_dir_all(root).unwrap();
 }
 
@@ -197,6 +178,7 @@ fn ff_merge_args_builds_the_flags_that_forbid_a_rebase_or_an_autostash() {
             "merge.autoStash=false",
             "merge",
             "--ff-only",
+            "--no-overwrite-ignore",
             "origin/main",
         ]
     );

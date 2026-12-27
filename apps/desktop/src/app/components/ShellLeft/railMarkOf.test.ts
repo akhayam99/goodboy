@@ -32,11 +32,16 @@ describe('railMarkOf', () => {
   });
 
   it('counts the projects behind on Workspace, quietly and with the pull arrow', () => {
-    const behind = { ...signal, count: 2, isWarning: false, fact: '2 projects are behind' };
+    const behind = {
+      ...signal,
+      count: 2,
+      isWarning: false,
+      fact: '2 repositories behind: ledger-core, payments-api',
+    };
     expect(railMarkOf({ id: 'workspacePage', signal: behind })).toEqual({
       kind: 'count',
       count: 2,
-      name: '2 projects are behind',
+      name: '2 repositories behind: ledger-core, payments-api',
       tone: 'neutral',
       icon: ArrowDownToLine,
     });

@@ -1,6 +1,7 @@
 use super::base::resolve_origin_head;
+use super::base_divergence::{base_upstream_of, BaseUpstream};
 use super::error::WorktreeError;
-use super::fast_forward::checkout_fast_forward_blocking;
+use super::fast_forward::fast_forward_to;
 use super::git::git;
 use super::status::current_branch_name;
 use serde::Serialize;
@@ -61,8 +62,11 @@ pub(super) fn checkout_update_base_blocking(
         return Err(git_error("no base branch is set for this repository"));
     };
     let current = current_branch_name(p);
+    let Some(BaseUpstream { remote, upstream }) = base_upstream_of(p, &base) else {
+        return Err(WorktreeError::NotLinked { branch: base });
+    };
     if current.as_deref() == Some(base.as_str()) {
-        let result = checkout_fast_forward_blocking(checkout_path, token)?;
+        let result = fast_forward_to(checkout_path, Some(upstream), token)?;
         return Ok(BaseUpdateResult {
             base,
             checkout_branch: current,
@@ -75,13 +79,22 @@ pub(super) fn checkout_update_base_blocking(
             "there is no local branch {base} to update"
         )));
     };
-    let refspec = format!("{base}:{base}");
+    let remote_branch = upstream
+        .strip_prefix(&format!("{remote}/"))
+        .unwrap_or(&base);
+    let refspec = format!("{remote_branch}:{base}");
     let fetched = crate::remote_auth::run_git_authenticated(
-        &["fetch", "--no-tags", "origin", &refspec],
+        &["fetch", "--no-tags", &remote, &refspec],
         &checkout_path,
         token,
     )
     .map_err(|error| git_error(error.to_string()))?;
+    if fetched.exit_code != 0 && fetched.stderr.contains("non-fast-forward") {
+        return Err(WorktreeError::BothMoved {
+            branch: base,
+            upstream,
+        });
+    }
     if fetched.exit_code != 0 {
         return Err(git_error(fetched.stderr.trim().to_string()));
     }

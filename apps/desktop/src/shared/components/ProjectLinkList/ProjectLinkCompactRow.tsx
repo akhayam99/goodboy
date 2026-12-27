@@ -131,9 +131,7 @@ export const ProjectLinkCompactRow = ({
         </span>
       </div>
       {state === null || state.note === null || isFolderMissing ? null : (
-        <p className="col-span-5 col-start-3 text-meta text-muted-foreground wrap-anywhere">
-          {state.note}
-        </p>
+        <div className="col-span-5 col-start-3">{state.note}</div>
       )}
       {isEditorOpen ? (
         <div className="col-span-5 col-start-3">

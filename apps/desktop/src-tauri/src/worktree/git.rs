@@ -1,6 +1,6 @@
 use super::branch_name::branch_name_problem;
 use super::error::WorktreeError;
-use crate::proc::git::Git;
+use crate::proc::git::{Git, GitOutput};
 use std::path::Path;
 
 pub(crate) type RunGit<'a> = &'a mut dyn FnMut(&Path, &[&str]) -> Result<String, WorktreeError>;
@@ -117,6 +117,18 @@ pub(crate) fn git_english(cwd: &Path, args: &[&str]) -> Result<String, WorktreeE
         .batch_auth()
         .english()
         .stdout()?)
+}
+
+pub(super) fn git_output_english(cwd: &Path, args: &[&str]) -> Result<GitOutput, WorktreeError> {
+    #[cfg(test)]
+    git_argv_log::record(args);
+
+    Ok(Git::new()
+        .cwd(cwd)
+        .args(args)
+        .batch_auth()
+        .english()
+        .output()?)
 }
 
 #[cfg(test)]

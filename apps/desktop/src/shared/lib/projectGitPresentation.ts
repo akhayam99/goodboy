@@ -1,6 +1,5 @@
 import type { GitUnknownReason, WorkspaceGitStatus } from '@goodboy/types';
-import { isWorkingTreeClean, operationLabel, unknownReasonLabel } from './gitStatus';
-import { dirtyTreeSentence } from './dirtyTreeCopy';
+import { operationLabel, unknownReasonLabel } from './gitStatus';
 
 type ReasonParams = {
   readonly reason: GitUnknownReason;
@@ -45,9 +44,6 @@ export const projectUpdateBlockReasonOf = ({ status }: StatusParams): string | n
   }
   if (status.workingTree.kind === 'unknown') {
     return unknownReasonLabel({ reason: status.workingTree.reason });
-  }
-  if (!isWorkingTreeClean({ workingTree: status.workingTree })) {
-    return dirtyTreeSentence({ count: status.workingTree.changed });
   }
   if (status.upstreamDistance.kind === 'unknown') {
     return unknownReasonLabel({ reason: status.upstreamDistance.reason });

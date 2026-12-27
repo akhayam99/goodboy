@@ -167,8 +167,159 @@ fn refuses_a_base_branch_that_cannot_fast_forward() {
     let refusal = checkout_update_base_blocking(path_of(&fixture), Some("main".to_string()), None)
         .unwrap_err();
 
-    assert!(matches!(refusal, WorktreeError::Git { .. }));
+    assert!(matches!(refusal, WorktreeError::BothMoved { .. }));
     assert_eq!(git_ok(&fixture.copy, &["rev-parse", "main"]), before);
+    clean_up(fixture);
+}
+
+fn pull(fixture: &Fixture) -> Result<super::BaseUpdateResult, WorktreeError> {
+    checkout_update_base_blocking(path_of(fixture), Some("main".to_string()), None)
+}
+
+fn push_file(fixture: &Fixture, file: &str, body: &str) {
+    commit(&fixture.origin, file, body, "new on origin");
+    git_ok(&fixture.origin, &["push", "origin", "main"]);
+}
+
+fn read(fixture: &Fixture, file: &str) -> String {
+    std::fs::read_to_string(fixture.copy.join(file)).unwrap()
+}
+
+#[test]
+fn pulls_under_changed_and_untracked_files_the_new_commits_do_not_touch() {
+    let fixture = fixture("update-base-dirty-apart");
+    push_new_commit(&fixture);
+    std::fs::write(fixture.copy.join("base.txt"), "my edit").unwrap();
+    std::fs::write(fixture.copy.join("staged.txt"), "my staged file").unwrap();
+    git_ok(&fixture.copy, &["add", "staged.txt"]);
+    std::fs::write(fixture.copy.join("notes.txt"), "my notes").unwrap();
+    let status = git_ok(&fixture.copy, &["status", "--porcelain"]);
+
+    let result = pull(&fixture).unwrap();
+
+    assert_eq!(result.commits_pulled, 1);
+    assert!(fixture.copy.join("next.txt").is_file());
+    assert_eq!(read(&fixture, "base.txt"), "my edit");
+    assert_eq!(read(&fixture, "staged.txt"), "my staged file");
+    assert_eq!(read(&fixture, "notes.txt"), "my notes");
+    assert_eq!(git_ok(&fixture.copy, &["status", "--porcelain"]), status);
+    assert_eq!(git_ok(&fixture.copy, &["stash", "list"]), "");
+    clean_up(fixture);
+}
+
+#[test]
+fn names_a_changed_file_in_the_way_and_moves_nothing() {
+    let fixture = fixture("update-base-dirty-collides");
+    push_file(&fixture, "base.txt", "their edit");
+    std::fs::write(fixture.copy.join("base.txt"), "my edit").unwrap();
+    git_ok(&fixture.copy, &["config", "merge.autoStash", "true"]);
+    let before = git_ok(&fixture.copy, &["rev-parse", "HEAD"]);
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(
+        matches!(refusal, WorktreeError::FilesInTheWay { ref files } if files == &["base.txt"])
+    );
+    assert_eq!(git_ok(&fixture.copy, &["rev-parse", "HEAD"]), before);
+    assert_eq!(read(&fixture, "base.txt"), "my edit");
+    assert_eq!(git_ok(&fixture.copy, &["stash", "list"]), "");
+    clean_up(fixture);
+}
+
+#[test]
+fn names_an_untracked_file_in_the_way_and_keeps_it() {
+    let fixture = fixture("update-base-untracked-collides");
+    push_file(&fixture, "caff\u{e8} notes.txt", "theirs");
+    std::fs::write(fixture.copy.join("caff\u{e8} notes.txt"), "mine").unwrap();
+    let before = git_ok(&fixture.copy, &["rev-parse", "HEAD"]);
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(
+        matches!(refusal, WorktreeError::FilesInTheWay { ref files } if files == &["caff\u{e8} notes.txt"])
+    );
+    assert_eq!(git_ok(&fixture.copy, &["rev-parse", "HEAD"]), before);
+    assert_eq!(read(&fixture, "caff\u{e8} notes.txt"), "mine");
+    clean_up(fixture);
+}
+
+#[test]
+fn never_overwrites_an_ignored_file() {
+    let fixture = fixture("update-base-ignored-collides");
+    push_file(&fixture, "local.json", "theirs");
+    std::fs::write(
+        fixture.copy.join(".git").join("info").join("exclude"),
+        "local.json\n",
+    )
+    .unwrap();
+    std::fs::write(fixture.copy.join("local.json"), "mine").unwrap();
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(
+        matches!(refusal, WorktreeError::FilesInTheWay { ref files } if files == &["local.json"])
+    );
+    assert_eq!(read(&fixture, "local.json"), "mine");
+    clean_up(fixture);
+}
+
+#[test]
+fn pulls_a_base_branch_that_has_no_upstream_set_from_the_same_name_on_origin() {
+    let fixture = fixture("update-base-unlinked");
+    git_ok(&fixture.copy, &["branch", "--unset-upstream", "main"]);
+    push_new_commit(&fixture);
+
+    let result = pull(&fixture).unwrap();
+
+    assert_eq!(result.commits_pulled, 1);
+    assert!(fixture.copy.join("next.txt").is_file());
+    clean_up(fixture);
+}
+
+#[test]
+fn pulls_the_base_branch_from_the_remote_it_tracks() {
+    let fixture = fixture("update-base-other-remote");
+    git_ok(&fixture.copy, &["remote", "rename", "origin", "northwind"]);
+    git_ok(
+        &fixture.copy,
+        &[
+            "remote",
+            "add",
+            "origin",
+            fixture.parent.join("gone.git").to_str().unwrap(),
+        ],
+    );
+    git_ok(&fixture.copy, &["checkout", "-b", "mara/ledger-export"]);
+    push_new_commit(&fixture);
+
+    let result = pull(&fixture).unwrap();
+
+    assert_eq!(result.commits_pulled, 1);
+    clean_up(fixture);
+}
+
+#[test]
+fn says_both_moved_when_the_checked_out_base_has_commits_of_its_own() {
+    let fixture = fixture("update-base-both-moved");
+    commit(&fixture.copy, "local.txt", "local", "local only");
+    push_new_commit(&fixture);
+    let before = git_ok(&fixture.copy, &["rev-parse", "main"]);
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(matches!(refusal, WorktreeError::BothMoved { .. }));
+    assert_eq!(git_ok(&fixture.copy, &["rev-parse", "main"]), before);
+    clean_up(fixture);
+}
+
+#[test]
+fn says_a_base_branch_without_a_remote_is_not_linked() {
+    let fixture = fixture("update-base-no-remote");
+    git_ok(&fixture.copy, &["remote", "remove", "origin"]);
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(matches!(refusal, WorktreeError::NotLinked { .. }));
     clean_up(fixture);
 }
 

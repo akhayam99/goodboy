@@ -311,7 +311,17 @@ describe('the sidebar', () => {
       });
     });
 
-    within(rail()).getByRole('button', { name: 'Workspace, 1 project is behind' });
+    const row = within(rail()).getByRole('button', {
+      name: `Workspace, 1 repository behind: ${project.name}`,
+    });
+    expect(tooltipTextOf({ element: row })).toMatch(
+      new RegExp(`^1 repository behind: ${project.name}\\. Workspace\\. `),
+    );
+    useAppStore.getState().navigate({
+      studio: { kind: 'workspace', tab: 'overview', section: null },
+    });
+    fireEvent.click(row);
+    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', tab: 'projects' });
     within(rail()).getByRole('button', { name: 'Switch workspace: Harborline' });
   });
 

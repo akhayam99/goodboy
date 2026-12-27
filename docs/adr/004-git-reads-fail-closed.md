@@ -56,11 +56,15 @@ enables a mutation on one.
 config-blind.** A command whose verb consults user merge or rebase config
 passes `-c pull.rebase=false -c rebase.autoStash=false -c
 merge.autoStash=false` at its own call site. The fast-forward command
-fetches, then runs `merge --ff-only` against the resolved upstream (`@{u}`),
+fetches, then runs `merge --ff-only` against the resolved upstream (`@{u}`,
+or for the base branch the one `base_upstream_of` compared it with),
 verified to be a remote-tracking ref and never a local fallback. It accepts no
 ref, refspec or remote from the UI, and refuses on a detached HEAD, a missing
-upstream, an operation in progress, an unknown working tree or a dirty one.
-The control that calls it stays visible and disabled with the reason.
+upstream, an operation in progress or an unknown working tree. A dirty tree is
+not a reason to refuse: git fast-forwards around changed files and refuses,
+moving nothing, when the new commits touch one. `--no-overwrite-ignore` gives an
+ignored file the same protection. The error names the files
+(`WorktreeError::FilesInTheWay`).
 
 **Git stderr is redacted before it reaches the user.** `worktree::git`
 rewrites any `scheme://credentials@host` in an error to `scheme://***@host`.

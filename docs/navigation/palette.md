@@ -149,7 +149,7 @@ about this session` comes first, opening the Ask pane with the query
 ## Repo rows and New terminal
 
 - The repo rows (`sources/repoEntries.ts`) pull the linked repos' base branch through
-  `checkout_update_base`; each row and toast line names the branch it updates and
+  `pullRepoBases`, so the sidebar count and the project rows follow; each row and toast line names the branch it updates and
   where the checkout stays.
 - New terminal opens a fresh tab in the Terminal dock; in a session it reads "New terminal in this session" and opens on the
   session's folder.
