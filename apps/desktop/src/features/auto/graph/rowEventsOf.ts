@@ -1,3 +1,4 @@
+import { plainSentenceOf } from '../../session/work/plainSentenceOf';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { agentPartOf } from './agentPartOf';
 import type { AgentEvent, AgentEventTone } from './agentEventTypes';
@@ -11,13 +12,11 @@ type Params = {
 };
 
 const VERDICT_TONE = {
-  ok: 'ok',
   not_ok: 'bad',
   blocked: 'warn',
 } as const satisfies Record<string, AgentEventTone>;
 
 const VERDICT_WORDS = {
-  ok: 'said ok',
   not_ok: 'said not ok',
   blocked: 'said it is blocked',
 } as const;
@@ -84,7 +83,9 @@ export const rowEventsOf = ({ row, boundaries }: Params): ReadonlyArray<AgentEve
     });
   }
   const verdict = row.story.verdict;
-  if (verdict !== null) {
+  if (verdict !== null && verdict !== 'ok') {
+    const why = plainSentenceOf({ text: row.story.firstLine ?? '' });
+    const words = VERDICT_WORDS[verdict];
     events.push({
       ...base,
       key: `${row.key}:verdict`,
@@ -92,7 +93,7 @@ export const rowEventsOf = ({ row, boundaries }: Params): ReadonlyArray<AgentEve
       atMs: doneAt,
       tone: VERDICT_TONE[verdict],
       requestIndex: requestIndexOf({ boundaries, at: doneAt }),
-      parts: [subject, { kind: 'text', text: VERDICT_WORDS[verdict] }],
+      parts: [subject, { kind: 'text', text: why === null ? words : `${words}: ${why}` }],
       detail: { kind: 'verdict', verdict },
     });
   }

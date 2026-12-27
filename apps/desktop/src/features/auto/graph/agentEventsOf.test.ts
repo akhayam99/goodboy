@@ -106,7 +106,7 @@ describe('agentEventsOf', () => {
     );
   });
 
-  it('says a verdict with its tone', () => {
+  it('says a verdict only when it is not ok, with its tone', () => {
     const view = gView({
       delegations: [
         gDelegation({ key: 'a', at: AT + 1, role: 'reviewer', result: verdictResult('ok') }),
@@ -122,7 +122,7 @@ describe('agentEventsOf', () => {
       kind: 'verdict',
     });
     const byKey = new Map(events.map((event) => [event.subjectKey, event]));
-    expect(byKey.get('delegation:delegation-a')?.tone).toBe('ok');
+    expect(byKey.has('delegation:delegation-a')).toBe(false);
     expect(sentenceOf({ parts: byKey.get('delegation:delegation-b')?.parts ?? [] })).toBe(
       'Reviewer 2 said not ok',
     );
@@ -312,7 +312,7 @@ describe('agentEventsOf', () => {
   it('says your request and files each event under its request', () => {
     const view = gView({
       delegations: [
-        gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', result: verdictResult('ok') }),
+        gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', result: verdictResult('blocked') }),
         gDelegation({ key: 'b', at: AT + 10_000, runId: 'run-2', result: verdictResult('not_ok') }),
       ],
       messageTimes: [AT + 5_000],

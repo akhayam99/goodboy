@@ -340,7 +340,11 @@ describe('the Agents side of a run', () => {
           result: {
             outcome: 'completed',
             declared: { summary: text, envelope: { verdict, said: text, needs: '', notes: [] } },
-            verified: { changedFiles: [], checks: [] },
+            verified: {
+              changedFiles: [{ path: 'postCredit.ts', ownership: 'attempt' }],
+              changedTotals: { files: 1, added: 12, removed: 3 },
+              checks: [],
+            },
           },
         }),
       ],
@@ -356,6 +360,22 @@ describe('the Agents side of a run', () => {
     fireEvent.click(agentRows()[0] ?? document.body);
 
     expect(document.querySelector('[data-agent-story]')?.textContent).toContain('keeps its key');
+  });
+
+  it('does not repeat the row in the opened story, and says there why it was not ok', () => {
+    seed({ agents: AGENTS.slice(0, 2) });
+    const { rerender } = render(
+      <Harness view={saidView({ said: 'The credit keeps its key.', verdict: 'ok' })} />,
+    );
+    fireEvent.click(agentRows()[0] ?? document.body);
+    const story = () => document.querySelector('[data-agent-story]');
+    expect(story()?.querySelector('[data-story-line="Made"]')).toBeNull();
+    expect(story()?.querySelector('[data-story-line="Did"]')).toBeNull();
+
+    rerender(<Harness view={saidView({ said: 'One credit is missing.', verdict: 'not_ok' })} />);
+    const did = story()?.querySelector('[data-story-line="Did"]')?.textContent;
+    expect(did).toContain('changed 1 file');
+    expect(did).toContain('said not ok: One credit is missing.');
   });
 
   it('says why an agent ended not ok in its first plain sentence, and nothing without one', () => {

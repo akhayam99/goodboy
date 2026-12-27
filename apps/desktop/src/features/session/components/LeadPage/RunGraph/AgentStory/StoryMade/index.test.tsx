@@ -57,7 +57,7 @@ describe('StoryMade', () => {
     screen.getByRole('button', { name: 'Pull request' });
   });
 
-  it('lists files with their totals, reports and questions, and nothing else', () => {
+  it('lists reports and questions, and leaves the files to the row above', () => {
     render(
       <StoryMade
         sessionId={FIXTURE_SESSION}
@@ -71,7 +71,7 @@ describe('StoryMade', () => {
       />,
     );
 
-    expect(screen.getByText(/4 files/).textContent).toContain('+38 -12');
+    expect(screen.queryByText(/4 files/)).toBeNull();
     screen.getByText('1 report');
     screen.getByText('2 questions');
     expect(screen.queryByText('Pushed')).toBeNull();
