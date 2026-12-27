@@ -40,6 +40,7 @@ export const MailFirstRun = ({ workspaceId }: Props) => {
         <div className="flex">
           <Button
             variant="quiet"
+            isFlush
             aria-expanded={isOtherOpen}
             onClick={() => setIsOtherOpen((isOpen) => !isOpen)}
           >
