@@ -53,12 +53,13 @@ export const pressReady = async ({ control }: Params): Promise<void> => {
       async () => {
         const seen = await paintedPlaceOf({ control });
         const isInView = await wheelTo({ page: control.page(), place: seen });
-        const isStill = isInView && seen.x === place.x && seen.y === place.y;
+        const isEnabled = await control.isEnabled();
+        const isStill = isEnabled && isInView && seen.x === place.x && seen.y === place.y;
         stillSamples = isStill ? stillSamples + 1 : 0;
         place = seen;
         return stillSamples;
       },
-      { message: 'the control keeps its place', intervals: [SAMPLE_MS] },
+      { message: 'the control is enabled and keeps its place', intervals: [SAMPLE_MS] },
     )
     .toBeGreaterThanOrEqual(STILL_SAMPLES);
   await control.page().mouse.click(place.x, place.y);

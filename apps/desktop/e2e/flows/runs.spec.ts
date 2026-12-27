@@ -12,10 +12,10 @@ test('start a run from an issue and follow it to its first question', async ({ p
   await openScene({ page, scene: 'story-start', isPlayed: true });
   const main = page.getByRole('main').first();
 
-  await main.getByRole('button', { name: 'Start', exact: true }).click();
+  await pressReady({ control: main.getByRole('button', { name: 'Start', exact: true }) });
   await expect(main.getByRole('heading', { name: 'New session' })).toBeVisible();
   await expect(main.getByRole('textbox', { name: 'Goal' })).toHaveValue(/post(s)? the credit/);
-  await main.getByRole('button', { name: 'Start', exact: true }).click();
+  await pressReady({ control: main.getByRole('button', { name: 'Start', exact: true }) });
 
   await expect(main.getByRole('heading', { name: SESSION, level: 1 })).toBeVisible();
   await expect(main.getByRole('article', { name: QUESTION })).toBeVisible();

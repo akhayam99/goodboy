@@ -12,6 +12,8 @@ const CARD = 'apps/desktop/src/features/workspace/components/StageBoard/StageBoa
 const NOW_LINE = 'apps/desktop/src/shared/components/BoardCard/CardNowLine.tsx';
 const META_LINE = 'apps/desktop/src/shared/components/BoardCard/CardMetaLine.tsx';
 const REQUESTS = 'apps/desktop/src/features/workspace/components/StageBoard/CardRequestsButton.tsx';
+const REQUEST_MARKS =
+  'apps/desktop/src/features/workspace/components/StageBoard/CardRequestMarks.tsx';
 const FACTS = 'apps/desktop/src/features/workspace/components/StageBoard/CardFactsLine.tsx';
 const SHELL = 'apps/desktop/src/shared/components/BoardCard/boardCardShell.ts';
 const OPTION_ROW = 'apps/desktop/src/shared/components/AnswerOptionRow/index.tsx';
@@ -40,11 +42,11 @@ describe('a Board card colours only what says a state', () => {
   });
 
   it('takes the colour of a pull request and of its checks from the one map, on the icon and the word', () => {
-    expect(sourceOf({ path: REQUESTS })).toMatch(/pullRequestStateToneOf\(\{ state \}\)/);
+    expect(sourceOf({ path: REQUEST_MARKS })).toMatch(/pullRequestStateToneOf\(\{ state \}\)/);
     expect(sourceOf({ path: META_LINE })).not.toMatch(
       /text-(success|danger|warning|info|merged|primary)/,
     );
-    for (const path of [REQUESTS, FACTS]) {
+    for (const path of [REQUESTS, REQUEST_MARKS, FACTS]) {
       expect(sourceOf({ path })).not.toMatch(/\b(bg|border|ring)-(success|danger|warning|info)/);
     }
   });

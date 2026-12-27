@@ -234,7 +234,7 @@ frosts are the opaque role and the blur is off. A sticky header draws no `shadow
 gradient band; the only edge is the 1px `border-soft` hairline of
 `ScrollFade edge="line"`, lit once content is scrolled under it. Its block
 padding leaves more room below than above, from the spacing scale (`PANE_RHYTHM.pinnedInset`
-is `pt-3 pb-5` for the pinned back row, whose 24px line holds 4px above its text). Features use the two utilities and never
+is `pt-inset pb-default` for the pinned back row). Features use the two utilities and never
 write their own blur, alpha or shadow.
 
 A clickable card at rest carries two signals together (a fill one step above
@@ -743,18 +743,15 @@ holds the work rail and the property grid on the scale.
 
 A session row in Sessions is drawn in [Rail and work vocabulary](design/rail-and-work.md) → Session row, hover card and switcher.
 
-**The sidebar and every page share one first row.** The frame's first row is
-40px from the top of the page sheet, its controls centred 24px down
-(`PANE_RHYTHM.firstRow`, `h-10` plus `headerInset`), which is also where a
-title row (`headerInset` plus `headerRow`) centres. The sidebar column starts
-1px down for the sheet's edge and holds New session in that
-same 40px row, so its first row and the page's first toolbar or title row have
-one top and one centre on Settings, New session, the session pages, Board,
-Tasks, Workflows, Chat, Impact, Monitoring, the Terminal, the Browser and the
-work pages. Row 1 of a split page (`StudioRailLayout`, the Terminal toolbar, the
-Browser address row and tab list, a studio band) uses the same token, so the
-row grid of a page follows from it. `paneRhythm.test.ts` holds the edges, the
-gaps and the first row.
+**Every page head starts 24px below its page** (`PANE_RHYTHM.headerInset`, the
+`inset` step), whether it opens on the title row, on a back row, on a session
+head or on a studio band (`PANE_RHYTHM.pageBand`), so the title does not jump
+from page to page. A session head that condenses on scroll goes back to 8px
+(`head.condensedInset`). Columns beside the page do not move: the sidebar, a
+rail, a drawer (`drawerInset`) and the Browser address row keep the 40px first
+row, its controls centred 24px down (`PANE_RHYTHM.firstRow`). Row 1 of a split
+page (`StudioRailLayout`, the Terminal toolbar, a detached window's band) uses
+that token too. `paneRhythm.test.ts` holds the edges, the gaps and both rows.
 
 The sidebar is `ShellRail` in its `sidebar` form: one fixed 232px column of rows
 (`SidebarRow`, 32px, the icon, the name, one mark at the end), sectioned by
@@ -848,12 +845,12 @@ read; a page that draws its own `PageHeader` wraps it in `RevealRegion` (with
 the Terminal, which draws no header band (its tab row is one 40 row with Dock)
 and whose output must never resize, so only its rail reveals
 ([styling.md](../../docs/styling.md#a-header-that-steps-aside-while-you-read)).
-The title band of a reading page is 72px: 8 above (`PANE_RHYTHM.headerInset`), a
-32px row (`headerRow`) and 32 below (`below.title`); a tool page passes `rhythm="section"` and has 16 below (`below.section`), 56 in all. A
+The title band of a reading page is 88px: 24 above (`PANE_RHYTHM.headerInset`), a
+32px row (`headerRow`) and 32 below (`below.title`); a tool page passes `rhythm="section"` and has 16 below (`below.section`), 72 in all. A
 meta line adds at least 16 (`headerMeta`, `min-h-4`: a chip taller than a text line grows it), and so does a place page's description line
-(at least 16, `pane-description`), so a band is 72, 88 or 104 (56, 72 or 88 on a tool page) and a tab row or a
+(at least 16, `pane-description`), so a band is 88, 104 or 120 (72, 88 or 104 on a tool page) and a tab row or a
 toolbar adds 36 (`PaneShell`'s `toolbar` prop draws the 36 row, and its `badge` prop
-puts a quiet count chip beside the title, so Tasks is 84). `PageColumn` is 960 wide
+puts a quiet count chip beside the title, so Tasks is 100). `PageColumn` is 960 wide
 plus its gutter and centred on every reading page; the Board, the diff and the
 Terminal use `width="full"` with the same 24 gutter and the title's left edge is the
 column's. `PaneTitleRow` is the only title row and its `h1` the only one at
@@ -1247,9 +1244,10 @@ holds the mechanics.
 
 | Token                                   | Value                              | What it spaces                                                   |
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
+| `PANE_RHYTHM.headerInset`               | `pt-inset` (24)                    | above every page head                                            |
+| `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar and rails                         |
 | `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the title row, then the tabs                                     |
-| `PANE_RHYTHM.head.inset`                | `py-tight` (8)                     | a session head: the same above and below, open and folded        |
+| `PANE_RHYTHM.head.inset`                | `pt-inset pb-tight` (24, 8)        | an open session head; `condensedInset` (8, 8) once it condenses  |
 | `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
 | `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
 | `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |

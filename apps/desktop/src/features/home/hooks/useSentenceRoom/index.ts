@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useState, type RefCallback } from 'react';
 import { SENTENCE_ROOMS, type SentenceRoom } from '../../model/restSentenceOf';
 
 type Params = {
@@ -12,7 +12,7 @@ type Fit = Readonly<{
 }>;
 
 type SentenceFit = Readonly<{
-  sentenceRef: RefObject<HTMLParagraphElement | null>;
+  sentenceRef: RefCallback<HTMLParagraphElement>;
   room: SentenceRoom;
 }>;
 
@@ -20,14 +20,12 @@ const LINE_LIMIT = 4;
 const LINE_PX = 32;
 
 export const useSentenceRoom = ({ text }: Params): SentenceFit => {
-  const sentenceRef = useRef<HTMLParagraphElement | null>(null);
+  const [sentence, setSentence] = useState<HTMLParagraphElement | null>(null);
   const [fit, setFit] = useState<Fit>({ text, width: 0, step: 0 });
-  const isShown = text !== '';
   if (fit.text !== text) {
     setFit({ ...fit, text, step: 0 });
   }
   useLayoutEffect(() => {
-    const sentence = sentenceRef.current;
     if (sentence === null || fit.step >= SENTENCE_ROOMS.length - 1) {
       return;
     }
@@ -36,10 +34,9 @@ export const useSentenceRoom = ({ text }: Params): SentenceFit => {
     if (Math.round(lines) > LINE_LIMIT) {
       setFit((previous) => ({ ...previous, step: previous.step + 1 }));
     }
-  }, [fit]);
+  }, [fit, sentence]);
   useEffect(() => {
-    const sentence = sentenceRef.current;
-    if (!isShown || sentence === null || typeof ResizeObserver === 'undefined') {
+    if (sentence === null || typeof ResizeObserver === 'undefined') {
       return undefined;
     }
     const observer = new ResizeObserver(() => {
@@ -48,6 +45,6 @@ export const useSentenceRoom = ({ text }: Params): SentenceFit => {
     });
     observer.observe(sentence);
     return () => observer.disconnect();
-  }, [isShown]);
-  return { sentenceRef, room: SENTENCE_ROOMS[fit.step] ?? 'full' };
+  }, [sentence]);
+  return { sentenceRef: setSentence, room: SENTENCE_ROOMS[fit.step] ?? 'full' };
 };

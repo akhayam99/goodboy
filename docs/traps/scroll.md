@@ -58,8 +58,10 @@ A card you can press must not move. A question once slid one line down 0.8 s aft
 
 - The sentence above it is written out at once (`useRevealedMarkdown` finishes when `DecisionListContext` counts an ask).
 - The line that says what runs keeps its empty place under the card when it goes away (`useKeptPlace`).
-- After your own message the room under the turn stops shrinking and the chat follows its end (`holdForAsk`), so a sentence that arrives late goes up, not the card down. This holds for a chat that keeps your message in place and for one that follows its end. The room still gives way when the card grows or the view gets shorter, or the top of the card would leave the view above an empty gap.
+- After your own message the room under the turn stops shrinking and the chat follows its end (`holdForAsk`), so a sentence that arrives late goes up, not the card down. This holds for a chat that keeps your message in place and for one that follows its end. When the next question is shorter, the room grows by what the card lost. The room still gives way when the card grows or the view gets shorter, or the top of the card would leave the view above an empty gap.
 - The follow survives rows that are swapped (above).
+
+Below that is a net, `createPlaceWatch`: a pointer press counts only if the control was in the same place, within 4 px, for the last 300 ms. If not, it does nothing and the card dims for a moment (`PRESS_AGAIN`). A flush control draws its press area wider than its box, and a press on that edge counts when the control has not moved. The first refusal is remembered for 3 s: a press on the same control counts once 300 ms have passed since it, so a page that never stops moving cannot lock you out, however fast you press. A parent that notes the press uses `onClick`, not `onClickCapture`, or it notes a refused one too. The keyboard is never held back, and neither is a press right after your own scroll. `DecisionAsk` has it, so has `usePressGuard`, and any other card with a consequence goes in `StillPress`.
 
 ### A scroll decision never keys on an item key
 

@@ -23,17 +23,22 @@ export const BOARD_LANE_SCROLL_MAX_REM = 12.25;
 
 export const BOARD_LANE_FADE_PX = 32;
 
+const PAGE_TOP = 'pt-inset';
+
 export const PANE_RHYTHM = {
   inset: 'px-inset',
-  headerInset: 'pt-2',
+  headerInset: PAGE_TOP,
+  drawerInset: 'pt-tight',
+  pageBand: `h-12 ${PAGE_TOP}`,
   head: {
     block: 'gap-tight',
     rows: 'gap-tight',
-    inset: 'py-tight',
+    inset: `${PAGE_TOP} pb-tight`,
+    condensedInset: 'py-tight',
   },
   levelCards: 'gap-tight',
   contextFrame: 'gap-default',
-  pinnedInset: 'pt-default pb-default',
+  pinnedInset: `${PAGE_TOP} pb-default`,
   pinnedUnderBand: 'pb-default',
   headerRow: 'h-8',
   headerBack: 'h-6',

@@ -746,6 +746,7 @@ export const createHintEngine = ({
       if (pollTimer !== null) {
         view.clearTimeout(pollTimer);
       }
+      scroller.reset();
       results.dispose();
       unsubscribe();
       mutations.disconnect();

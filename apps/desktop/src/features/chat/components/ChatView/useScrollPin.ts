@@ -3,7 +3,10 @@ import { appScrollTo } from '@goodboy/ui';
 import type { AgentId } from '@goodboy/types';
 import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { anchorTopOf } from './anchorTopOf';
+import { cardUnder } from './cardUnder';
 import { createSwapWatch, type SwapWatch } from './createSwapWatch';
+import { isLaterAnchor } from './isLaterAnchor';
+import { overflowKeysOf } from './overflowKeysOf';
 
 const PIN_TOLERANCE_PX = 32;
 const SETTLE_FRAMES = 30;
@@ -15,7 +18,6 @@ export const TRANSCRIPT_FLOOR_PX = 60;
 const ANSWER_SELECTOR = '[data-reveal-answer]';
 const CONTENT_SELECTOR = '[data-scroll-content]';
 const TURN_SELECTOR = '[data-turn]';
-const CARD_SELECTOR = '[data-decision]';
 
 const GESTURE_IDLE_MS = 160;
 const CLAMP_DISTANCE_PX = 0.5;
@@ -38,18 +40,6 @@ type WritePinnedParams = {
 
 type AskParams = {
   readonly isAskOpen: boolean;
-};
-
-type LaterAnchorParams = {
-  readonly anchorKey: string;
-  readonly seen: string | null;
-  readonly openedAtMs: number;
-};
-
-const isLaterAnchor = ({ anchorKey, seen, openedAtMs }: LaterAnchorParams): boolean => {
-  const sentAtMs = Date.parse(anchorKey);
-  const floorMs = seen === null ? openedAtMs : Date.parse(seen);
-  return Number.isFinite(sentAtMs) && Number.isFinite(floorMs) && sentAtMs > floorMs;
 };
 
 type Params = {
@@ -95,20 +85,23 @@ const spacerOf = ({ scroller, turn, last }: SpacerParams): number =>
       TRANSCRIPT_FLOOR_PX,
   );
 
-type FrozenSpacerParams = TurnFitParams & {
-  readonly frozenPx: number;
+type FrozenRoom = {
+  readonly spacerPx: number;
+  readonly cardPx: number;
 };
 
-const frozenSpacerOf = ({ scroller, turn, frozenPx }: FrozenSpacerParams): number => {
-  const turnTop = turn.getBoundingClientRect().top;
-  const card = [...scroller.querySelectorAll<HTMLElement>(CARD_SELECTOR)].find(
-    (each) => each.getBoundingClientRect().top >= turnTop,
-  );
+type FrozenSpacerParams = TurnFitParams & {
+  readonly frozen: FrozenRoom;
+};
+
+const frozenSpacerOf = ({ scroller, turn, frozen }: FrozenSpacerParams): number => {
+  const card = cardUnder({ scroller, turn });
   const content = scroller.querySelector(CONTENT_SELECTOR);
-  if (card === undefined || content === null) {
-    return frozenPx;
+  if (card === null || content === null) {
+    return frozen.spacerPx;
   }
-  return Math.min(frozenPx, spacerOf({ scroller, turn: card, last: content }));
+  const lostPx = Math.max(0, frozen.cardPx - card.getBoundingClientRect().height);
+  return Math.min(frozen.spacerPx + lostPx, spacerOf({ scroller, turn: card, last: content }));
 };
 
 type ClampedTopParams = {
@@ -120,19 +113,6 @@ const clampedTopOf = ({ scroller }: ClampedTopParams): number =>
     Math.max(0, scroller.scrollHeight - scroller.clientHeight),
     Math.max(0, scroller.scrollTop),
   );
-
-type OverflowKeysParams = {
-  readonly scroller: HTMLElement;
-  readonly answers: ReadonlyArray<HTMLElement>;
-};
-
-const overflowKeysOf = ({ scroller, answers }: OverflowKeysParams): ReadonlyArray<string> => {
-  const viewportBottom = scroller.getBoundingClientRect().bottom;
-  return answers
-    .filter((answer) => answer.getBoundingClientRect().bottom > viewportBottom)
-    .map((answer) => answer.dataset['revealAnswer'] ?? '')
-    .filter((key) => key !== '');
-};
 
 export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Params) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -148,7 +128,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const isSpacerOnRef = useRef(false);
   const sentTurnRef = useRef<HTMLElement | null>(null);
   const spacerPxRef = useRef(0);
-  const frozenSpacerRef = useRef<number | null>(null);
+  const frozenSpacerRef = useRef<FrozenRoom | null>(null);
   const seenAnchorRef = useRef<string | null | undefined>(undefined);
   const isLockedRef = useRef(false);
   const ownTopRef = useRef<number | null>(null);
@@ -201,14 +181,14 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     const tail = tailRef.current;
     const turn = sentTurnOf();
     const lastTurn = lastTurnOf();
-    const frozenPx = frozenSpacerRef.current;
+    const frozen = frozenSpacerRef.current;
     const measure = (): number => {
       if (el === null || turn === null || lastTurn === null || !isSpacerOnRef.current) {
         return 0;
       }
-      return frozenPx === null
+      return frozen === null
         ? spacerOf({ scroller: el, turn, last: lastTurn })
-        : frozenSpacerOf({ scroller: el, turn, frozenPx });
+        : frozenSpacerOf({ scroller: el, turn, frozen });
     };
     const spacer = measure();
     spacerPxRef.current = spacer;
@@ -603,13 +583,19 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       if (!isAskOpen || !isAtEnd || spacerPxRef.current === 0) {
         return;
       }
-      frozenSpacerRef.current = spacerPxRef.current;
+      const el = scrollerRef.current;
+      const turn = sentTurnOf();
+      const card = el === null || turn === null ? null : cardUnder({ scroller: el, turn });
+      frozenSpacerRef.current = {
+        spacerPx: spacerPxRef.current,
+        cardPx: card?.getBoundingClientRect().height ?? 0,
+      };
       isLockedRef.current = true;
       clearAnchor();
       writePinned({ isPinned: true });
       applyFollow();
     },
-    [applyFollow, clearAnchor, fitTail, writePinned],
+    [applyFollow, clearAnchor, fitTail, sentTurnOf, writePinned],
   );
 
   const isHolding = useCallback(() => pinnedRef.current || isAnchoredRef.current, []);

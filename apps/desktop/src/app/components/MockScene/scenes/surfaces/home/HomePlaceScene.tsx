@@ -18,6 +18,8 @@ type Props = {
   readonly day: HomeDay;
 };
 
+const QUIET_DAYS: ReadonlyArray<HomeDay> = ['quiet', 'one', 'open'];
+
 export const HomePlaceScene = ({ theme, day }: Props) => {
   const isCalendarConnected = day !== 'nocal' && day !== 'first';
   const [isReady, setIsReady] = useState(false);
@@ -25,7 +27,7 @@ export const HomePlaceScene = ({ theme, day }: Props) => {
   useEffect(() => {
     applyDocumentTheme({ theme });
     const calendar = isCalendarConnected
-      ? calendarSceneAnswerOf({ variant: day === 'quiet' ? 'quiet' : 'live' })
+      ? calendarSceneAnswerOf({ variant: QUIET_DAYS.includes(day) ? 'quiet' : 'live' })
       : null;
     installSceneDatabase({
       fallback: ({ command, payload }) =>

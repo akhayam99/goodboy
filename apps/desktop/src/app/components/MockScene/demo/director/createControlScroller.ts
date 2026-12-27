@@ -60,6 +60,11 @@ export const createControlScroller = ({ view }: Params) => {
 
   const now = (): Moment => ({ at: Date.now(), frame });
 
+  const isReturnOpen = (): boolean => {
+    const to = now();
+    return [...scrolled.values()].some((from) => isSettling({ from, to }));
+  };
+
   const countFrame = (): void => {
     if (isCounting) {
       return;
@@ -68,6 +73,9 @@ export const createControlScroller = ({ view }: Params) => {
     view.requestAnimationFrame(() => {
       isCounting = false;
       frame += 1;
+      if (isReturnOpen()) {
+        countFrame();
+      }
     });
   };
 
@@ -92,7 +100,7 @@ export const createControlScroller = ({ view }: Params) => {
         shown.has(hintId) &&
         isOffscreen &&
         !hasVisitorScrolled &&
-        isSettling({ from: first, to: since });
+        isSettling({ from: first, to: now() });
       if (first !== undefined && !hasPageMovedAway) {
         return 'none';
       }
@@ -112,6 +120,7 @@ export const createControlScroller = ({ view }: Params) => {
       if (!isOffscreen) {
         shown.add(hintId);
       }
+      countFrame();
     },
     leaveToVisitor: (): void => {
       hasVisitorScrolled = true;
