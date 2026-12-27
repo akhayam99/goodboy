@@ -1,10 +1,8 @@
 import type { OpenQuestion, OpenQuestionId, SessionId } from '@goodboy/types';
-import { CHECK_STATE } from '../notifications/errorRecovery';
-import { isReportedError } from '../notifications/reportedError';
-import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
-import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
-import type { SendTurnResult } from '../turn/types';
 import type { SliceDeps } from '../../slice-types';
+import { sendOutTurn } from './sendOutTurn';
+import { tellFailedAfterStart } from './tellFailedAfterStart';
+import { tellNotOut } from './tellNotOut';
 
 export type AnswerDifferentlyParams = {
   readonly sessionId: SessionId;
@@ -42,31 +40,25 @@ export const answerDifferently = ({ get }: SliceDeps) => {
     if (question === undefined || question.answerSource !== 'agent' || content === '') {
       return 'refused';
     }
-    let result: SendTurnResult;
-    try {
-      result = await get().sendTurn({
+    const sent = await sendOutTurn({
+      get,
+      input: {
         sessionId,
         agentId: question.createdByAgentId ?? undefined,
         content: answerDifferentlyMessageOf({ question, text: content }),
-      });
-    } catch (error) {
-      if (!isReportedError(error)) {
-        void get().reportError({ recovery: CHECK_STATE, title: NOT_SENT, error, sessionId });
-      }
-      return 'failed';
-    }
-    const refusal = turnRefusalOf({ result });
-    if (refusal !== null) {
-      void get().emitNotification({
-        kind: 'error',
-        severity: 'warning',
-        title: NOT_SENT,
-        body: turnRefusalMessage({ refusal }),
+      },
+    });
+    if (!sent.isOut) {
+      tellNotOut({
+        get,
         sessionId,
+        title: NOT_SENT,
+        sent,
         coalesceKey: `answer-differently:${question.id}`,
       });
       return 'failed';
     }
+    tellFailedAfterStart({ get, sessionId, failure: sent.failure });
     return 'sent';
   };
 };

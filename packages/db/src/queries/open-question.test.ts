@@ -12,6 +12,7 @@ import {
   insertOpenQuestion,
   listOpenQuestionsForSession,
   listUndeliveredAnswersForSessions,
+  listUndeliveredAnswersOfAgent,
   markOpenQuestionAnswered,
   markOpenQuestionAnswersDelivered,
   markOpenQuestionDismissed,
@@ -222,6 +223,24 @@ describe('open_questions queries', () => {
     const unsent = await listUndeliveredAnswersForSessions({ db, sessionIds: [sessionId] });
 
     expect(unsent.map(({ id }) => id).sort()).toEqual([byAgent, waited].sort());
+  });
+
+  it('lists what an agent never got, also while another question of it is open', async () => {
+    const db = await seed();
+    const claim = { atMs: 1_000, by: 'main:a:1' };
+    const waited = brandId<OpenQuestionId>({ value: 'oq_waited' });
+    const open = brandId<OpenQuestionId>({ value: 'oq_open' });
+    for (const id of [waited, open]) {
+      await insertOpenQuestion(db, { id, sessionId, text: id, suggestedAnswers: [] });
+    }
+    await markOpenQuestionAnswered(db, waited, 'yes', { source: 'user', claim });
+    await moveAnswer({ db, id: waited, move: { to: 'waiting', claim } });
+
+    expect(await listUndeliveredAnswersForSessions({ db, sessionIds: [sessionId] })).toEqual([]);
+    const ofNoAgent = await listUndeliveredAnswersOfAgent({ db, sessionId, agentId: null });
+    expect(ofNoAgent.map(({ id }) => id)).toEqual([waited]);
+    const agentId = brandId<AgentId>({ value: 'agent-next' });
+    expect(await listUndeliveredAnswersOfAgent({ db, sessionId, agentId })).toEqual([]);
   });
 
   it('dismisses only an open question, and restores only a dismissed one', async () => {

@@ -1,4 +1,4 @@
-import type { AgentId, AnswerClaim, OpenQuestion, SessionId } from '@goodboy/types';
+import type { AgentId, AnswerClaim, OpenQuestion, OpenQuestionId, SessionId } from '@goodboy/types';
 import { claimAnswers } from './claimAnswers';
 import { deliverAnswers } from './deliverAnswers';
 import { undeliveredOf } from './undeliveredOf';
@@ -10,6 +10,7 @@ type SendAnswersToSettledAgentsParams = {
   readonly get: GetFn;
   readonly sessionId: SessionId;
   readonly askingAgentIds: ReadonlySet<AskingAgentId>;
+  readonly justAnswered?: ReadonlyArray<OpenQuestionId>;
   readonly freeClaims?: ReadonlyArray<AnswerClaim>;
   readonly onDecided?: () => void;
 };
@@ -22,6 +23,7 @@ export const sendAnswersToSettledAgents = async ({
   get,
   sessionId,
   askingAgentIds,
+  justAnswered,
   freeClaims = NO_CLAIMS,
   onDecided,
 }: SendAnswersToSettledAgentsParams): Promise<void> => {
@@ -29,20 +31,18 @@ export const sendAnswersToSettledAgents = async ({
   if (readError !== undefined) {
     throw new Error(readError);
   }
-  const answered = get().sessionAnsweredQuestions[sessionId] ?? [];
   const failures: unknown[] = [];
   for (const agentId of askingAgentIds) {
     const stillOpen = get().sessionOpenQuestions[sessionId] ?? [];
     if (stillOpen.some((question) => askingAgentOf(question) === agentId)) {
       continue;
     }
-    const undelivered = undeliveredOf({ answered, agentId });
     try {
       const claimed = await claimAnswers({
         get,
         sessionId,
         agentId,
-        questions: undelivered,
+        questions: await undeliveredOf({ get, sessionId, agentId, justAnswered }),
         freeClaims,
       });
       if (claimed !== null) {

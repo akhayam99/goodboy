@@ -58,6 +58,16 @@ vi.mock('@goodboy/db', async () =>
     markOpenQuestionAnswersDelivered,
     markOpenQuestionDismissed,
     listUndeliveredAnswersForSessions: vi.fn(async () => []),
+    listUndeliveredAnswersOfAgent: vi.fn(async ({ agentId }: { agentId: string | null }) =>
+      rows
+        .filter(
+          (row) =>
+            row.status === 'answered' &&
+            row.answerDeliveredAt === undefined &&
+            (row.createdByAgentId ?? null) === agentId,
+        )
+        .map(toQuestion),
+    ),
     moveAnswer: vi.fn(async ({ id, move }: { id: string; move: { to: string } }) => {
       const row = rows.find((candidate) => candidate.id === id);
       return (
