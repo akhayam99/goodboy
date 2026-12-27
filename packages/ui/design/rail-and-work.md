@@ -4,9 +4,8 @@
 
 ## Activity and Needs you
 
-The Activity page draws the run spine (`RunSpine` in `packages/ui/src/components/RunSpine/`,
-see [DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)): one run head per launch, its facts under it, newest
-first. There is no Log tab, no filter and no preset. [docs/concepts/activity.md](../../../docs/concepts/activity.md)
+The Activity page is one list, newest first: an entry for each thing asked, a row for each fact.
+There is no Log tab, no filter and no preset. [docs/concepts/activity.md](../../../docs/concepts/activity.md)
 owns what each row says.
 
 **Needs you** is a block on top of Activity, drawn only while it is not
@@ -336,8 +335,8 @@ pointer turns to a hand, `bg-hover` washes it, and a keyboard focus draws the
 focus ring. The three live in one string, `ROW_INTERACTIVE`
 (`packages/ui/src/rowInteractive.ts`), and a row never copies it. `bg-hover`
 is a `background-image` layer, so a waiting or unread row keeps its tint and
-shows the wash on top of it. `SelectableRow` and the spine run head (`SpineRunHead`) carry the whole
-string on their one clickable element. `InteractiveRow` splits it, because its
+shows the wash on top of it. `SelectableRow` carries the whole string on its
+one clickable element. `InteractiveRow` splits it, because its
 frame is not the control: the frame takes `ROW_HOVER` so the wash stays while
 the pointer is over an inner link or button, and the overlay button that opens
 the row takes the ring. A row that opens nothing carries none of it, and no

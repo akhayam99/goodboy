@@ -1,5 +1,4 @@
-import { Button, ICON_SIZE } from '@goodboy/ui';
-import { agentKindPalette } from '../../agent-kind';
+import { Button } from '@goodboy/ui';
 import type { SpinePart } from '../../timeline/sessionSpineTypes';
 
 type AgentPart = Extract<SpinePart, { kind: 'agent' }>;
@@ -15,23 +14,18 @@ type Props = {
 };
 
 export const ActivityAgentLink = ({ part, onFocusAgent }: Props) => {
-  const palette = part.role === null ? null : agentKindPalette({ kind: part.role });
-  const Icon = part.isSubject && palette !== null ? palette.icon : null;
-  const { agentId } = part;
+  const { agentId, label } = part;
   if (agentId === null) {
-    return <span>{`${part.label} `}</span>;
+    return <span>{`${label} `}</span>;
   }
   return (
     <Button
       variant="quiet"
-      size="xs"
-      title={`Everything ${part.label} did`}
-      onClick={() => onFocusAgent({ agentId, label: part.label })}
+      size="word"
+      title={`Everything ${label} did`}
+      onClick={() => onFocusAgent({ agentId, label })}
     >
-      {Icon === null || palette === null ? null : (
-        <Icon size={ICON_SIZE.control} weight="bold" aria-hidden className={palette.fg} />
-      )}
-      {part.label}
+      {label}
     </Button>
   );
 };

@@ -65,7 +65,6 @@ const SCENE_PREFIXES_WITHOUT_OBJECTS: ReadonlyArray<string> = [
   'onboarding',
   'story-bring',
   'c01-grid',
-  'run-spine',
   'week-grid',
   'u30-tooltips',
 ];
@@ -76,13 +75,13 @@ const ROW_MARKERS = [
   '[data-session-row]',
   '[data-select-id]',
   '[data-list-grid-row]:not([data-row-key="show-all"])',
-  '[data-spine-head]',
+  '[data-run-head]',
   '[data-week-block]',
   '[data-week-all-day]',
 ].join(', ');
 
 const ROWS_WITH_NO_VERB_IN_SOME_STATE =
-  '[data-week-block], [data-week-all-day], [data-meeting-row], [data-spine-head], [data-overview-row] *, [data-workspace-row] *';
+  '[data-week-block], [data-week-all-day], [data-meeting-row], [data-run-head], [data-overview-row] *, [data-workspace-row] *';
 
 const SCENE_IDS = Object.keys(MOCK_SCENES)
   .filter(

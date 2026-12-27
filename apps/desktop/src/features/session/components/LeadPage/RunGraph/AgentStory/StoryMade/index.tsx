@@ -12,22 +12,10 @@ type Props = {
 };
 
 export const StoryMade = ({ sessionId, made }: Props) => {
-  const { changedFileCount, changedTotals, isPushed, pullRequest, reportCount, questionCount } =
-    made;
+  const { isPushed, pullRequest, reportCount, questionCount } = made;
   const prUrl = pullRequest === null ? null : pullRequest.url;
   return (
     <ul className="flex flex-wrap items-center gap-x-default gap-y-tight">
-      {changedFileCount > 0 ? (
-        <li data-made="files">
-          {countWordOf({ count: changedFileCount, noun: 'file' })}
-          {changedTotals === null ? null : (
-            <span className="tabular-nums">
-              <span className="text-success">{` +${changedTotals.added}`}</span>
-              <span className="text-danger">{` -${changedTotals.removed}`}</span>
-            </span>
-          )}
-        </li>
-      ) : null}
       {isPushed ? <li data-made="pushed">Pushed</li> : null}
       {pullRequest === null ? null : (
         <li data-made="pull-request">

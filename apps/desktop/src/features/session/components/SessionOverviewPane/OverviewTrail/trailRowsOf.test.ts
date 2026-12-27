@@ -8,21 +8,25 @@ import {
   AT,
 } from '../../../../auto/testing/runGraphFixtures';
 import { agentEntryOf, eventEntryOf, spineOfFixture } from '../../../testing/spineFixtures';
+import type { WorkEntry } from '../../../work/workTypes';
 import type { SpineItem, SpineRun } from '../../../timeline/sessionSpineTypes';
 import { spineEventOf } from '../../../timeline/spine/spineEventOf';
 import { trailRowsOf } from './trailRowsOf';
 
 const DAY_MS = 86_400_000;
 
+const SOLO = gAgent({ key: 'solo', kind: 'tester' });
+
 const items = spineOfFixture({
   entries: [
     agentEntryOf({ agent: gRootAgent(), kind: 'auto' }),
+    agentEntryOf({ agent: SOLO, kind: 'tester' }),
     eventEntryOf({ id: 'ledger-core', kind: 'pr_created', atMs: AT + 5_000 }),
     eventEntryOf({ id: 'payments-api', kind: 'pr_merged', atMs: AT + 6_000 }),
     eventEntryOf({ id: 'notify-relay', kind: 'worktree_created', atMs: AT + 7_000 }),
   ],
   views: [gView({ delegations: [gDelegation({ key: 'a', at: AT + 1_000 })], messageTimes: [AT] })],
-  agents: [gRootAgent(), gAgent({ key: 'a' })],
+  agents: [gRootAgent(), gAgent({ key: 'a' }), SOLO],
 });
 
 const BASE = { limit: 8, now: AT + 60_000, isWorkTold: true, isAskTold: true };
@@ -51,21 +55,6 @@ const CHATTER = spineEventOf({
   atMs: AT + 3_000,
   parts: [{ kind: 'text', text: 'said ok' }],
 });
-
-const REFUSED = spineEventOf({
-  id: 'refused',
-  atMs: AT + 4_000,
-  parts: [{ kind: 'text', text: 'was refused: same brief twice' }],
-  result: 'refused',
-});
-
-const FOLD = {
-  runId: 'run',
-  requestIndex: 0,
-  agentCount: 1,
-  failedCount: 0,
-  reportCount: 1,
-};
 
 describe('trailRowsOf', () => {
   it('heads each day once and keeps the newest first', () => {
@@ -123,24 +112,38 @@ describe('trailRowsOf', () => {
     },
   );
 
-  it('opens the requests a Lead folded away and shows what each one made', () => {
-    const fold = spineEventOf({
-      id: 'fold',
-      atMs: AT + 2_000,
-      parts: [{ kind: 'text', text: 'Request 1' }],
-      fold: { ...FOLD, hidden: [REPORT, CHATTER, REFUSED] },
-    });
-    const rows = trailRowsOf({
-      ...BASE,
-      items: [runIn({ state: 'done', stateWord: 'Done', runKind: 'lead', events: [fold] })],
-    });
+  it('gives each request one row with the answer and what came out', () => {
+    const [request] = items.flatMap((item) => (item.kind === 'request' ? [item] : []));
+    if (request === undefined) {
+      throw new Error('the fixture holds no request');
+    }
+    const row = (patch: Partial<WorkEntry>) =>
+      trailRowsOf({
+        ...BASE,
+        items: [{ ...request, work: { ...request.work, ...patch } }],
+      }).slice(1);
 
-    expect(rows.flatMap((row) => (row.kind === 'fact' ? [[row.text, row.mark.tone]] : []))).toEqual(
-      [
-        ['Was refused: same brief twice', 'danger'],
-        ['Report created: Credit once', 'neutral'],
-      ],
-    );
+    expect(
+      row({
+        request: 'Fix the credit',
+        state: 'done',
+        answer: {
+          line: 'It is fixed.',
+          parts: [{ kind: 'text', text: 'It is fixed.' }],
+          written: 'It is fixed.',
+        },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        kind: 'request',
+        text: 'Fix the credit',
+        outcome: 'It is fixed.',
+        leadAgentId: request.leadAgentId,
+      }),
+    ]);
+    expect(row({ state: 'running' })).toEqual([]);
+    expect(row({ state: 'needsYou' })).toEqual([]);
+    expect(row({ state: 'notOk' })).toHaveLength(1);
   });
 
   it('puts what a single agent made on its own row', () => {

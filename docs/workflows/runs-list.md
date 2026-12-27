@@ -112,25 +112,19 @@ restored.
   entry, also for a question opened with **Answer**). **Open branch** on a group
   lands on that tab (`openBranchWorkTab`).
 
-### Questions and artifacts by branch
+### Artifacts by branch
 
-Questions and Artifacts group by the same function (`branchKeyedGroupsOf` in
-`branchGroupsOf.ts`) and switch (`useGroupBy`, `GroupBySwitch`). Nothing opens
-them on a given branch group any more; the Runs tab of the Branch page is the
+Artifacts group with `branchKeyedGroupsOf` (`branchGroupsOf.ts`) and the same
+switch (`useGroupBy`, `GroupBySwitch`). Nothing opens them on a given branch group; the Runs tab of the Branch page is the
 way in from a branch.
 
-- A question finds its branches through its asker's own branch, else the
-  asker's descendants, else its run (`questionBranchesOf`). `questionBranchGroupsOf`
-  draws the one question model in every group, so a change moves everywhere.
 - An artifact finds its branches from `ArtifactProvenance.mountIds`
   (`useArtifactMountIds`), else the agent, else the run
   (`artifactBranchesOf`). `groupArtifactRowsByBranch` runs after
   `filterArtifactRows`, keeps the trash apart and leaves the state groups
   untouched.
-- A replicated row has one key per group (`artifactBranchRowKeyOf`,
-  `questionBranchRowKeyOf`). The open question is marked only in its first
-  group.
-- The Runs tab of the Branch page draws no question or artifact group.
+- A replicated row has one key per group (`artifactBranchRowKeyOf`).
+- The Runs tab of the Branch page draws no artifact group.
 
 ## Starting a run
 

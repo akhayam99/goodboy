@@ -27,7 +27,7 @@ A row action that fails leaves the row as it was and writes one line to the log 
 
 #### By branch
 
-With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs and Questions. Goodboy takes the branch from the mounts the artifact was made for, and falls back to its agent, then to its run.
+With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs. Goodboy takes the branch from the mounts the artifact was made for, and falls back to its agent, then to its run.
 
 Each branch or series is its own group, and the groups that need you come first. **No branch** holds what isn't tied to one. An artifact on two branches shows in both, marked **Also on**.
 

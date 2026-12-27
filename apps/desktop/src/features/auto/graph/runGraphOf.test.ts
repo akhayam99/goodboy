@@ -375,59 +375,6 @@ describe('runGraphOf states', () => {
   });
 });
 
-describe('runGraphOf folds', () => {
-  it('folds a finished request of 104 agents into one row with counts', () => {
-    const delegations = Array.from({ length: 104 }, (_, index) =>
-      gDelegation({ key: `n${index}`, at: AT + index, runId: 'run-1', role: 'scout' }),
-    );
-    const agents = delegations.map((delegation) =>
-      gAgent({ key: delegation.id.replace('delegation-', '') }),
-    );
-    const graph = graphOf({ view: gView({ delegations }), agents });
-    expect(graph.counts.agents).toBe(104);
-    expect(graph.items).toHaveLength(1);
-    const item = graph.items[0];
-    expect(item?.kind).toBe('fold');
-    expect(item?.kind === 'fold' ? item.fold.agentCount : 0).toBe(104);
-    expect(item?.kind === 'fold' ? item.fold.countsByState.done : 0).toBe(104);
-  });
-
-  it('keeps the running request open and folds the closed one before it', () => {
-    const graph = graphOf({
-      view: gView({
-        delegations: [
-          gDelegation({ key: 'a', at: AT + 1, runId: 'run-1' }),
-          gDelegation({ key: 'b', at: AT + 30, runId: 'run-2', state: 'running' }),
-          gDelegation({ key: 'c', at: AT + 31, runId: 'run-2', state: 'running' }),
-        ],
-        messageTimes: [AT + 20],
-      }),
-      agents: [
-        gAgent({ key: 'a' }),
-        gAgent({ key: 'b', status: 'running' }),
-        gAgent({ key: 'c', status: 'running' }),
-      ],
-    });
-    expect(graph.items.map((item) => item.kind)).toEqual(['fold', 'row', 'row']);
-  });
-
-  it('does not fold a failure the Lead has not read yet', () => {
-    const view = gView({
-      delegations: [gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', outcome: 'failed' })],
-    });
-    const unread = graphOf({ view, agents: [gAgent({ key: 'a', status: 'failed' })] });
-    expect(unread.items.map((item) => item.kind)).toEqual(['row']);
-    const read = graphOf({
-      view: gView({
-        delegations: [gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', outcome: 'failed' })],
-        results: [gResult({ runId: 'run-2', key: 'a', outcome: 'failed' })],
-      }),
-      agents: [gAgent({ key: 'a', status: 'failed' })],
-    });
-    expect(read.items.map((item) => item.kind)).toEqual(['fold']);
-  });
-});
-
 describe('runGraphOf story', () => {
   it('reads the first line from the envelope, then the summary, then the state word', () => {
     const graph = graphOf({

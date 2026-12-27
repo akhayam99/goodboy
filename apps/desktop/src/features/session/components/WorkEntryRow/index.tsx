@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Reveal, SelectableRow, cn } from '@goodboy/ui';
+import { Reveal, SelectableRow, StatusDot, cn, type SelectableRowProps } from '@goodboy/ui';
 
 type Props = {
   readonly id: string;
@@ -14,6 +14,8 @@ type Props = {
   readonly tail: ReactNode;
   readonly isOpen: boolean;
   readonly isLast: boolean;
+  readonly isUnread?: boolean;
+  readonly menu?: SelectableRowProps['menu'];
   readonly children: ReactNode;
   readonly onToggle: () => void;
 };
@@ -33,6 +35,8 @@ export const WorkEntryRow = ({
   tail,
   isOpen,
   isLast,
+  isUnread = false,
+  menu,
   children,
   onToggle,
 }: Props) => {
@@ -60,9 +64,10 @@ export const WorkEntryRow = ({
             selected={false}
             isExpanded={isOpen}
             ariaControls={bodyId}
-            ariaLabel={label}
+            ariaLabel={isUnread ? `${label}, unread` : label}
             onClick={onToggle}
             dataAttributes={{ 'data-run-head': id }}
+            {...(menu !== undefined && { menu })}
             className="group/entry flex-col gap-0.5 rounded-sm py-0.5 hover:bg-transparent"
           >
             <span className="flex min-w-0 items-baseline gap-default">
@@ -75,7 +80,10 @@ export const WorkEntryRow = ({
               >
                 {title}
               </span>
-              <span className="shrink-0 text-meta tabular-nums text-faint-foreground">{time}</span>
+              <span className="flex shrink-0 items-center gap-tight text-meta tabular-nums text-faint-foreground">
+                {isUnread ? <StatusDot tone="unread" size="sm" /> : null}
+                {time}
+              </span>
             </span>
             {isOpen || line === null ? null : (
               <span

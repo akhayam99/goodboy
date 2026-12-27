@@ -1,8 +1,9 @@
+import type { LeadSpeechEvent } from '@goodboy/db/lead-speech';
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
 import type { LeadSpeech, LeadText } from './workTypes';
 
 type Params = {
-  readonly events: ReadonlyArray<TurnEvent>;
+  readonly events: ReadonlyArray<TurnEvent | LeadSpeechEvent>;
   readonly missing: LeadSpeech['missing'];
 };
 
@@ -13,7 +14,7 @@ type Block = {
   readonly parts: Array<string>;
 };
 
-const QUIET_KINDS: ReadonlySet<TurnEvent['kind']> = new Set([
+const QUIET_KINDS: ReadonlySet<string> = new Set([
   'usage',
   'tool_call_end',
   'provider_session_init',

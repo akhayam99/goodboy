@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { brandId, type AgentId, type SessionId } from '@goodboy/types';
-import type { SpineMenu } from '@goodboy/ui/run-spine';
 import { ObjectMenuTrigger } from '../../../actions/ObjectMenuTrigger';
+import type { ObjectMenuTrigger as ObjectMenuTriggerHandlers } from '../../../actions/types';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly agentId: string | null;
   readonly runId: string;
-  readonly children: (menu: SpineMenu | null) => ReactNode;
+  readonly children: (menu: ObjectMenuTriggerHandlers | null) => ReactNode;
 };
 
 export const ActivityRunMenu = ({ sessionId, agentId, runId, children }: Props) => {

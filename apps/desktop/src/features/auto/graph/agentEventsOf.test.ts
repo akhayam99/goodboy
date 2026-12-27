@@ -106,7 +106,7 @@ describe('agentEventsOf', () => {
     );
   });
 
-  it('says a verdict with its tone', () => {
+  it('says a verdict only when it is not ok, with its tone', () => {
     const view = gView({
       delegations: [
         gDelegation({ key: 'a', at: AT + 1, role: 'reviewer', result: verdictResult('ok') }),
@@ -122,7 +122,7 @@ describe('agentEventsOf', () => {
       kind: 'verdict',
     });
     const byKey = new Map(events.map((event) => [event.subjectKey, event]));
-    expect(byKey.get('delegation:delegation-a')?.tone).toBe('ok');
+    expect(byKey.has('delegation:delegation-a')).toBe(false);
     expect(sentenceOf({ parts: byKey.get('delegation:delegation-b')?.parts ?? [] })).toBe(
       'Reviewer 2 said not ok',
     );
@@ -312,7 +312,7 @@ describe('agentEventsOf', () => {
   it('says your request and files each event under its request', () => {
     const view = gView({
       delegations: [
-        gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', result: verdictResult('ok') }),
+        gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', result: verdictResult('blocked') }),
         gDelegation({ key: 'b', at: AT + 10_000, runId: 'run-2', result: verdictResult('not_ok') }),
       ],
       messageTimes: [AT + 5_000],
@@ -341,70 +341,5 @@ describe('agentEventsOf', () => {
     const times = events.map((event) => event.atMs);
     expect(times).toEqual([...times].sort((first, second) => second - first));
     expect(new Set(events.map((event) => event.key)).size).toBe(events.length);
-  });
-});
-
-describe('request folds', () => {
-  it('count the same states and reports as the graph', () => {
-    const delegations = [
-      gDelegation({
-        key: 'a',
-        at: AT + 1,
-        runId: 'run-1',
-        result: {
-          outcome: 'completed',
-          artifacts: [{ id: 'report-1', title: 'Trace', kind: 'report' }],
-        },
-      }),
-      gDelegation({ key: 'b', at: AT + 2, runId: 'run-1', outcome: 'failed' }),
-      gDelegation({ key: 'c', at: AT + 3, runId: 'run-1', role: 'reviewer' }),
-      gDelegation({
-        key: 'd',
-        at: AT + 30,
-        runId: 'run-2',
-        result: {
-          outcome: 'completed',
-          artifacts: [{ id: 'report-2', title: 'More', kind: 'report' }],
-        },
-      }),
-    ];
-    const view = gView({
-      delegations,
-      results: [
-        gResult({ runId: 'run-2', key: 'b', outcome: 'failed' }),
-        gResult({ runId: 'run-3', key: 'd' }),
-      ],
-      refusals: [gRefusal({ id: 'r1', at: AT + 4, runId: 'run-1' })],
-      messageTimes: [AT + 20],
-    });
-    const graph = graphOf({
-      view,
-      agents: [
-        gAgent({ key: 'a' }),
-        gAgent({ key: 'b', status: 'failed' }),
-        gAgent({ key: 'c' }),
-        gAgent({ key: 'd' }),
-      ],
-    });
-    expect(graph.folds).toHaveLength(2);
-    const sum = (pick: (fold: (typeof graph.folds)[number]) => number): number =>
-      graph.folds.reduce((total, fold) => total + pick(fold), 0);
-    expect(sum((fold) => fold.agentCount)).toBe(graph.counts.agents);
-    expect(sum((fold) => fold.refusedCount)).toBe(graph.counts.refused);
-    expect(sum((fold) => fold.reportCount)).toBe(
-      graph.rows.reduce((total, row) => total + row.story.made.reportCount, 0),
-    );
-    const merged: Record<string, number> = {};
-    for (const fold of graph.folds) {
-      for (const [state, count] of Object.entries(fold.countsByState)) {
-        merged[state] = (merged[state] ?? 0) + count;
-      }
-    }
-    expect(merged).toEqual(graph.counts.byState);
-    const first = graph.folds.find((fold) => fold.requestIndex === 0);
-    expect(first?.countsByState.failed).toBe(1);
-    expect(first?.reportCount).toBe(1);
-    expect(first?.startedAtMs).toBe(AT + 1);
-    expect(first?.endedAtMs).toBeGreaterThanOrEqual(AT + 4);
   });
 });

@@ -18,19 +18,17 @@ const SHARED_STYLE_ROWS: ReadonlyArray<string> = [
   `${CHANGE_TREE}/FolderRow.tsx`,
 ];
 
-const SPINE_ROWS: ReadonlyArray<string> = [
-  'apps/desktop/src/features/session/central/activity/ActivitySpine.tsx',
-  'apps/desktop/src/features/session/central/activity/ActivityRunHead.tsx',
-  'apps/desktop/src/features/session/central/activity/ActivityEventRow.tsx',
+const ENTRY_ROWS: ReadonlyArray<string> = [
   'apps/desktop/src/features/session/central/activity/ActivityFactRow.tsx',
+  'apps/desktop/src/features/session/central/activity/ActivityRunRow.tsx',
   'apps/desktop/src/features/session/central/activity/ActivityVerb.tsx',
-  'packages/ui/src/components/RunSpine/SpineRunHead.tsx',
-  'packages/ui/src/components/RunSpine/SpineEventRow.tsx',
-  'packages/ui/src/components/RunSpine/SpineFactRow.tsx',
+  'apps/desktop/src/features/session/components/LeadPage/RunGraph/RunAgent.tsx',
+  'apps/desktop/src/features/session/components/WorkEntryRow/index.tsx',
 ];
 
-const SPINE_INTERACTIVE_ROWS: ReadonlyArray<string> = [
-  'packages/ui/src/components/RunSpine/SpineRunHead.tsx',
+const ENTRY_INTERACTIVE_ROWS: ReadonlyArray<string> = [
+  'apps/desktop/src/features/session/components/LeadPage/RunGraph/RunAgent.tsx',
+  'apps/desktop/src/features/session/components/WorkEntryRow/index.tsx',
 ];
 
 const OWN_HOVER_LAYER = /hover:bg-hover/;
@@ -52,11 +50,11 @@ describe('a clickable row takes its hover and focus from ROW_INTERACTIVE', () =>
     expect(SHARED_STYLE.test(sourceOf({ path }))).toBe(true);
   });
 
-  it.each(SPINE_INTERACTIVE_ROWS)('%s draws its hover and focus through SelectableRow', (path) => {
+  it.each(ENTRY_INTERACTIVE_ROWS)('%s draws its hover and focus through SelectableRow', (path) => {
     expect(sourceOf({ path })).toMatch(/SelectableRow/);
   });
 
-  it.each(SPINE_ROWS)('%s carries no copy of the hover layer or the ring', (path) => {
+  it.each(ENTRY_ROWS)('%s carries no copy of the hover layer or the ring', (path) => {
     const source = sourceOf({ path });
 
     expect(OWN_HOVER_LAYER.test(source)).toBe(false);
