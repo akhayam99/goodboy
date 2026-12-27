@@ -37,7 +37,34 @@
 
 .navBrand {
   justify-self: start;
+}
+
+.navBrand .logo {
+  position: relative;
+  height: 48px;
   padding: 0 20px 0 12px;
+  border-radius: 999px;
+}
+
+.navBrand .logo::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+.navBrand .logo > * {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .navBrand .logo:hover::before {
+    opacity: 1;
+  }
 }
 
 .navLinks {
@@ -179,12 +206,9 @@
       box-shadow 0.3s ease-out;
   }
 
-  :root[data-rail-near] .navBrand {
-    padding-inline: 8px;
-  }
-
   :root[data-rail-near] .navBrand .logo {
     gap: 0;
+    padding-inline: 8px;
   }
 
   :root[data-rail-near] .navBrand .logoWord {

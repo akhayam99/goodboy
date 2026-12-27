@@ -73,7 +73,7 @@
 @media (min-width: 760px) {
   .rolesShell {
     gap: 48px;
-    padding-block: 112px 28px;
+    padding-block: 112px 96px;
   }
 
   .rolesTitle {
@@ -84,5 +84,11 @@
   .roles {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 48px 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rolesShell {
+    padding-bottom: 128px;
   }
 }
