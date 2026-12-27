@@ -12,6 +12,14 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.6
+
+This release updates the libraries Goodboy is built on and closes known security issues in them.
+
+### Fixed
+- Fixed known security issues in the libraries behind your local database, the connection to your iPhone and web addresses. <!-- gb area=app pr=0 -->
+- Fixed the list of certificate authorities Goodboy trusts, which still had one that is no longer safe. A server that uses a retired authority is now refused. <!-- gb area=app pr=0 -->
+
 ## Goodboy v0.68.5
 
 This release shows on Home what you left when nothing waits for you, and gives every page more room above its title.
