@@ -1056,7 +1056,7 @@
           "id": "lead",
           "title": "Lead",
           "copy": "A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your level of initiative says so.",
-          "image": null,
+          "image": "agents-run",
           "isNew": false
         },
         {
