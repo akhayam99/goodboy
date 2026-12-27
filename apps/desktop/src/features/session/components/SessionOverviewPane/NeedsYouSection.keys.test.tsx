@@ -113,6 +113,8 @@ const panelGone = (): Promise<void> =>
 const closeWithEscape = async (): Promise<void> => {
   await userEvent.keyboard('{Escape}');
   await panelGone();
+  const opener = screen.getByRole('button', { name: /^Notes/ });
+  await waitFor(() => expect(document.activeElement).toBe(opener));
 };
 
 beforeAll(async () => {
