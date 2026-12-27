@@ -68,8 +68,8 @@ Versions are the ones in `apps/desktop/src-tauri/Cargo.lock`. All three are
 past the 6 month release gap. That rule blocks new dependencies. For crates we
 already ship, a gap on a mature crate with wide use is a watch, not a removal.
 
-- **`snow` 0.9.6** (Noise protocol for the companion bridge handshake): keep,
-  watch. Latest 0.10.0 (July 2025), 27M downloads. It is cryptography, which we
+- **`snow` 0.9.7** (Noise protocol for the companion bridge handshake): keep,
+  watch. Latest 0.10.3 (1 December 2026), 27M downloads. It is cryptography, which we
   never write in-house, and it is the reference Rust implementation of Noise.
   Move to 0.10 in a separate PR. Replace it if a security issue goes unanswered.
 - **`portable-pty` 0.9.0** (the terminal, project scripts and provider login
