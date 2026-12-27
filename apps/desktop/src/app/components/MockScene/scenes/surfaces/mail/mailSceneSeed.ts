@@ -32,6 +32,7 @@ export type MailSceneVariant =
   | 'connect'
   | 'connect-none'
   | 'connect-denied'
+  | 'connect-exposed'
   | 'accounts-one'
   | 'accounts-three'
   | 'accounts-seven'
@@ -384,6 +385,9 @@ const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
 export const installMailScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
     if (command === 'mail_mac_state') {
+      if (variant === 'connect-exposed') {
+        return 'exposed';
+      }
       return variant === 'connect-denied' ? 'denied' : 'unasked';
     }
     if (command === 'mail_mac_accounts') {

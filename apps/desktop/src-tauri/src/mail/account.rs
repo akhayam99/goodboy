@@ -8,7 +8,7 @@ use super::dial::{BoxStream, Dialer, TlsDialer};
 use super::endpoint::{checked_endpoint, Endpoint};
 use super::error::MailError;
 use super::imap::session::Session;
-use super::mac::bridge::{denied, MacAccess, MacAsk, MacMail, MacScript};
+use super::mac::bridge::{blocked_by, denied, MacAccess, MacAsk, MacMail, MacScript};
 use super::mac::line::MacLine;
 use super::mac::native::NativeMail;
 use super::vault::{key_of, read_secret, Keychain, PasswordVault};
@@ -88,7 +88,9 @@ pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailErro
     blocking(move || {
         let _turn = turn;
         let is_asking = ask.script == MacScript::Accounts;
-        if !is_asking && mac.access()? == MacAccess::Unasked {
+        let access = mac.access()?;
+        blocked_by(access)?;
+        if !is_asking && access == MacAccess::Unasked {
             return Err(denied());
         }
         let started = std::time::Instant::now();

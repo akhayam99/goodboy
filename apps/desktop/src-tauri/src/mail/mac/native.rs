@@ -3,12 +3,13 @@ use std::time::{Duration, Instant};
 
 use super::access::access_of;
 use super::bridge::{fault_of, silent, MacAccess, MacAsk, MacMail};
-use super::talk::{is_offered, run, status, was_used, TalkFault};
+use super::talk::{end, is_offered, own_status, run, status, was_used, TalkFault};
 use crate::mail::error::MailError;
 use crate::proc::probe;
 
 const OPEN_WAIT: Duration = Duration::from_secs(15);
 const OPEN_POLL: Duration = Duration::from_millis(200);
+const ALLOWED: i32 = 0;
 const STATUS_WAIT: Duration = Duration::from_secs(5);
 
 pub(crate) struct NativeMail;
@@ -30,6 +31,10 @@ fn error_of(fault: TalkFault) -> MailError {
 fn access_now() -> Result<MacAccess, MailError> {
     if !is_offered() {
         return Ok(MacAccess::Unsupported);
+    }
+    if own_status(STATUS_WAIT) == Some(ALLOWED) {
+        end();
+        return Ok(MacAccess::Exposed);
     }
     status(STATUS_WAIT)
         .map(|status| access_of(Some(status)))

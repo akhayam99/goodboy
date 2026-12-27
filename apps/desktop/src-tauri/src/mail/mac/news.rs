@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use super::accounts::access_with;
 use super::boxes::{mailboxes, pick};
-use super::bridge::{denied, MacAccess, MacAsk, MacScript};
+use super::bridge::{denied, exposed, MacAccess, MacAsk, MacScript};
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
 use crate::mail::error::MailError;
@@ -16,6 +16,7 @@ pub(crate) async fn newest_of(
 ) -> Result<Option<String>, MailError> {
     match access_with(deps).await? {
         MacAccess::Ready => {}
+        MacAccess::Exposed => return Err(exposed()),
         MacAccess::Denied | MacAccess::Unasked => return Err(denied()),
         MacAccess::Closed | MacAccess::Unsupported => return Ok(None),
     }

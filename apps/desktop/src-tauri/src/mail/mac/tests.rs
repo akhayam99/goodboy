@@ -344,6 +344,19 @@ async fn a_forged_report_is_not_believed_when_the_server_is_unknown() {
     assert!(!mail.is_verified && !mail.is_reported && mail.signed_by.is_none());
 }
 
+#[tokio::test]
+async fn nothing_is_read_while_agents_could_use_mail_too() {
+    let mac = FakeMail::new(MacAccess::Exposed, Box::new(mailbox));
+    let deps = deps_of(mac.clone());
+    let accounts = mac_accounts_with(&deps).await.unwrap_err();
+    assert_eq!(accounts.kind(), "mac_exposed");
+    let list = list_with(request(), &deps).await;
+    assert_eq!(list.failed_accounts[0].kind, "mac_exposed");
+    let draft = put_draft_with(answer("mara@harborline.example"), &deps).await;
+    assert_eq!(draft.unwrap_err().kind(), "mac_exposed");
+    assert!(mac.asked.lock().unwrap().is_empty());
+}
+
 #[test]
 fn a_fault_of_mail_says_what_happened() {
     for (number, kind) in [

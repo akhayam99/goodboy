@@ -1,6 +1,8 @@
 import type { MailFailureKind, WorkspaceId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
+import { MAIL_MAC_COPY } from '../../connect/mailMacCopy';
+import { MailMacSettingsButton } from '../../connect/MailMacSettingsButton';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { useAppStore } from '../../../../store';
 
@@ -16,8 +18,8 @@ const REASONS: Readonly<Partial<Record<MailFailureKind, string>>> = {
   network: 'You look offline, or the server is unreachable.',
   timeout: 'The server took too long to answer.',
   refused: 'The server refused the request.',
-  mac_denied:
-    "macOS doesn't let Goodboy use Mail. Open Mail accounts and press Use the mail of this Mac.",
+  mac_denied: "macOS doesn't let Goodboy Mail use Mail. Turn it on in System Settings.",
+  mac_exposed: `${MAIL_MAC_COPY.exposedTitle} ${MAIL_MAC_COPY.exposedBody}`,
   mac_mail: "Mail didn't answer. It may still be bringing in your mail.",
   mac_closed: 'Mail is closed on this Mac. Retry opens it.',
   mac_gone:
@@ -69,7 +71,20 @@ export const MailProblems = ({ workspaceId, now, onRetry }: Props) => {
             accounts?.find((account) => account.id === failure.accountId)?.address ?? 'a mailbox'
           }`}
           body={REASONS[failure.kind] ?? failure.message}
-          actions={retry}
+          actions={
+            failure.kind === 'mac_denied' || failure.kind === 'mac_exposed' ? (
+              <>
+                <MailMacSettingsButton
+                  pane="automation"
+                  label="Open System Settings"
+                  emphasis="secondary"
+                />
+                {retry}
+              </>
+            ) : (
+              retry
+            )
+          }
         />
       ))}
     </div>

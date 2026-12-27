@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::time::Duration;
 
-use super::bridge::{denied, MacAccess, MacAsk, MacScript};
+use super::bridge::{blocked_by, MacAccess, MacAsk, MacScript};
 use super::line::MacLine;
 use super::records::Mark;
 use crate::mail::account::{blocking, mac_run, Deps};
@@ -26,10 +26,8 @@ pub(crate) async fn wake_with(deps: &Deps) -> Result<bool, MailError> {
         if has_opened {
             cache.mail_was_opened();
         }
-        match mac.access()? {
-            MacAccess::Denied => Err(denied()),
-            _ => Ok(has_opened),
-        }
+        blocked_by(mac.access()?)?;
+        Ok(has_opened)
     })
     .await
 }

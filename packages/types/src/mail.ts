@@ -19,7 +19,7 @@ export type MailMacAccount = Readonly<{
   host: string;
 }>;
 
-export type MailMacState = 'ready' | 'closed' | 'unasked' | 'denied' | 'unsupported';
+export type MailMacState = 'ready' | 'closed' | 'unasked' | 'denied' | 'exposed' | 'unsupported';
 
 export type MailMacPane = 'accounts' | 'automation';
 
@@ -38,6 +38,7 @@ export const MAIL_FAILURE_KINDS = [
   'keychain',
   'refused',
   'mac_denied',
+  'mac_exposed',
   'mac_mail',
   'mac_closed',
   'mac_gone',

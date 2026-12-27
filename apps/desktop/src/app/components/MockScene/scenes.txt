@@ -610,6 +610,7 @@ mail-accounts-three
 mail-check
 mail-connect
 mail-connect-denied
+mail-connect-exposed
 mail-connect-none
 mail-draft
 mail-empty

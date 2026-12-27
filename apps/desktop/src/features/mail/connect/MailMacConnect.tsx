@@ -3,6 +3,7 @@ import { Button, Notice } from '@goodboy/ui';
 import type { ReactNode } from 'react';
 import { useMailMacConnect } from '../hooks/useMailMacConnect';
 import { MAIL_MAC_COPY } from './mailMacCopy';
+import { MailMacBlocked } from './MailMacBlocked';
 import { MailMacSettingsButton } from './MailMacSettingsButton';
 
 type Props = {
@@ -20,7 +21,10 @@ export const MailMacConnect = ({
   hasHint = false,
   beside,
 }: Props) => {
-  const { phase, connect } = useMailMacConnect({ workspaceId, isRefused: access === 'denied' });
+  const { phase, connect } = useMailMacConnect({
+    workspaceId,
+    blocked: access === 'denied' || access === 'exposed' ? access : null,
+  });
   const isWaiting = phase.kind === 'waiting';
   const isButtonShown = isWaiting || phase.kind === 'idle' || phase.kind === 'all-connected';
   const line = {
@@ -29,6 +33,7 @@ export const MailMacConnect = ({
     'all-connected': [MAIL_MAC_COPY.allConnected],
     none: [],
     denied: [],
+    exposed: [],
     failed: [],
   }[phase.kind];
 
@@ -55,30 +60,12 @@ export const MailMacConnect = ({
           }
         />
       ) : null}
-      {phase.kind === 'denied' ? (
-        <Notice
-          tone="warning"
-          placement="inline"
-          role="status"
-          title={MAIL_MAC_COPY.denied}
-          actions={
-            <>
-              <MailMacSettingsButton
-                pane="automation"
-                label="Open System Settings"
-                emphasis={emphasis}
-              />
-              <Button
-                size="sm"
-                variant="quiet"
-                isBusy={isWaiting}
-                busyLabel="Connecting"
-                onClick={() => void connect()}
-              >
-                Retry
-              </Button>
-            </>
-          }
+      {phase.kind === 'denied' || phase.kind === 'exposed' ? (
+        <MailMacBlocked
+          reason={phase.kind}
+          emphasis={emphasis}
+          isBusy={isWaiting}
+          onRetry={() => void connect()}
         />
       ) : null}
       {phase.kind === 'failed' ? (

@@ -27,6 +27,7 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   connect: [],
   'connect-none': ['Use the mail of this Mac'],
   'connect-denied': [],
+  'connect-exposed': [],
   'accounts-one': [],
   'accounts-three': [],
   'accounts-seven': [],

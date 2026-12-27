@@ -39,7 +39,8 @@ const USE = { name: 'Use the mail of this Mac' };
 const OTHER = { name: 'Connect another way' };
 const FORM = { name: 'Connect a mailbox' };
 const NO_ACCOUNT = 'Mail has no account on this Mac yet.';
-const REFUSED = "macOS didn't let Goodboy use Mail.";
+const REFUSED = "macOS didn't allow the use of Mail.";
+const EXPOSED = 'Agents can control Mail too.';
 
 type Handlers = Readonly<Record<string, unknown>>;
 
@@ -134,7 +135,7 @@ describe('the first run of Mail on a Mac', () => {
     firstRun();
 
     await screen.findByRole('button', USE);
-    screen.getByText(/macOS asks to let Goodboy control Mail/);
+    screen.getByText(/macOS names a small app, Goodboy Mail/);
     expect(screen.queryByRole('form', FORM)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', OTHER));
@@ -265,6 +266,30 @@ describe('the first run of Mail on a Mac', () => {
       expect(callsOf({ name: 'mail_mac_settings' }).map((call) => call.args)).toEqual([
         { pane: 'automation' },
       ]),
+    );
+  });
+
+  it('connects nothing while agents could use Mail, and goes on once that is off', async () => {
+    let isExposed = true;
+    stubMac({
+      handlers: {
+        mail_mac_state: 'exposed',
+        mail_mac_accounts: () =>
+          isExposed ? Promise.reject({ kind: 'mac_exposed', message: 'exposed' }) : [WORK],
+      },
+    });
+    render(<MailFirstRun workspaceId={harborline} />);
+
+    await screen.findByText(EXPOSED);
+    expect(screen.queryByRole('button', USE)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText(EXPOSED);
+    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+
+    isExposed = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await vi.waitFor(async () =>
+      expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toHaveLength(1),
     );
   });
 

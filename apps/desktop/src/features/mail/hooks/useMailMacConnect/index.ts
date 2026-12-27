@@ -5,13 +5,13 @@ import { mailMacPhaseOf, type MailMacPhase } from '../../connect/mailMacPhaseOf'
 
 type Params = {
   readonly workspaceId: WorkspaceId;
-  readonly isRefused: boolean;
+  readonly blocked: 'denied' | 'exposed' | null;
 };
 
 const ASK_AGAIN_MS = 3_000;
 
-export const useMailMacConnect = ({ workspaceId, isRefused }: Params) => {
-  const [phase, setPhase] = useState<MailMacPhase>({ kind: isRefused ? 'denied' : 'idle' });
+export const useMailMacConnect = ({ workspaceId, blocked }: Params) => {
+  const [phase, setPhase] = useState<MailMacPhase>({ kind: blocked ?? 'idle' });
   const isAwaitingAccount = phase.kind === 'none';
   const isHere = useRef(true);
 

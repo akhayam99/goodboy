@@ -12,10 +12,20 @@ pub(crate) enum TalkFault {
     Absent,
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+const TRIED_ON: [u32; 1] = [27];
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn major_of(version: &str) -> Option<u32> {
+    version.split('.').next()?.parse().ok()
+}
+
 #[cfg(target_os = "macos")]
 mod helper {
     use std::path::PathBuf;
-    use std::sync::Mutex;
+    use std::process::Command;
+    use std::sync::{LazyLock, Mutex};
+    use std::time::Instant;
 
     use goodboy_mail_wire::client::{Line, LineError};
     use goodboy_mail_wire::launch::start;
@@ -23,7 +33,9 @@ mod helper {
     use goodboy_mail_wire::place::{copy_in, ready, shipped_in};
     use goodboy_mail_wire::rule::{mail_rule, APP_ID};
 
-    use super::{Duration, MacScript, TalkFault};
+    use super::{major_of, Duration, MacScript, TalkFault, TRIED_ON};
+    use crate::app_platform::os_version;
+    use crate::proc::probe;
     use crate::util::lock_or_recover;
 
     static LINE: Mutex<Option<Line>> = Mutex::new(None);
@@ -92,8 +104,26 @@ mod helper {
         }
     }
 
+    fn is_tried_here() -> bool {
+        static MAJOR: LazyLock<Option<u32>> = LazyLock::new(|| major_of(&os_version()?));
+        MAJOR.is_some_and(|major| TRIED_ON.contains(&major))
+    }
+
     pub(crate) fn is_offered() -> bool {
-        shipped().is_some()
+        is_tried_here() && shipped().is_some()
+    }
+
+    pub(crate) fn own_status(limit: Duration) -> Option<i32> {
+        let mut command = Command::new(shipped()?.join("Contents/MacOS/goodboy-mail"));
+        command.arg("--status");
+        let said = probe::run(command, Instant::now() + limit).ok()?;
+        said.stdout.trim().parse().ok()
+    }
+
+    pub(crate) fn end() {
+        if let Some(line) = lock_or_recover(&LINE).take() {
+            line.end();
+        }
     }
 
     pub(crate) fn was_used() -> bool {
@@ -132,6 +162,12 @@ mod helper {
         false
     }
 
+    pub(crate) fn own_status(_limit: Duration) -> Option<i32> {
+        None
+    }
+
+    pub(crate) fn end() {}
+
     pub(crate) fn status(_limit: Duration) -> Result<i32, TalkFault> {
         Err(TalkFault::Absent)
     }
@@ -145,4 +181,24 @@ mod helper {
     }
 }
 
-pub(crate) use helper::{is_offered, run, status, was_used};
+pub(crate) use helper::{end, is_offered, own_status, run, status, was_used};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_button_shows_only_where_the_hand_test_passed() {
+        assert_eq!(major_of("27.2"), Some(27));
+        assert_eq!(major_of("27"), Some(27));
+        assert!(!TRIED_ON.contains(&major_of("26.4.1").unwrap()));
+        assert_eq!(major_of(""), None);
+    }
+
+    #[test]
+    fn a_build_without_the_signed_helper_offers_nothing() {
+        assert!(!is_offered());
+        assert_eq!(own_status(Duration::from_secs(1)), None);
+        end();
+    }
+}
