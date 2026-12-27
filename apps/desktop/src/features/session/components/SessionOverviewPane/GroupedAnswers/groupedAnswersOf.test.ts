@@ -24,6 +24,12 @@ describe('groupedAnswersOf', () => {
     expect(groupedAnswersOf({ answered: [saved], open: [asked()] })).toEqual([saved]);
   });
 
+  it('leaves out an old answer its agent went past, which never goes out', () => {
+    expect(
+      groupedAnswersOf({ answered: [answered({ isAnswerLeftBehind: true })], open: [asked()] }),
+    ).toEqual([]);
+  });
+
   it('leaves out one that reached the agent, and one with nothing left to wait for', () => {
     expect(
       groupedAnswersOf({ answered: [answered({ answerDeliveredAt: AT })], open: [asked()] }),

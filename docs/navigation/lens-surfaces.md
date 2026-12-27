@@ -188,6 +188,8 @@ it waits for the other answers of its agent, its line keeps **Undo**, which call
 while the agent has not started on the answer (`answer_delivered_at` is still
 empty) and says "The agent already started on your answer" when it has; the
 reopen is one conditional update, so a turn that starts at the same moment wins.
+An old answer its agent went past never goes out (`isAnswerLeftBehind`, read with
+the answers), so it shows as answered, with no **sends with the rest**.
 A question an agent is answering reads **Handed off**, and an archived session
 shows the text with no field. Every other door (the run header and next action **Answer**, an Activity row,
 a search hit, a notification) calls `openQuestion`, which sets

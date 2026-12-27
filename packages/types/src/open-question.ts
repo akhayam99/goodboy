@@ -39,5 +39,6 @@ export type OpenQuestion = Readonly<{
   answerDeliveredAt?: IsoDateTime;
   answerClaim?: AnswerClaim;
   answerError?: string;
+  isAnswerLeftBehind?: boolean;
   dismissedAt?: IsoDateTime;
 }>;
