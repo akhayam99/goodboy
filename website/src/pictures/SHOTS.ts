@@ -32,7 +32,7 @@ export const SHOTS = {
     width: 2080,
     height: 1238,
     phone: { width: 800, height: 800 },
-    alt: 'Six agents of one task on their own models: an Implementer started two of them, and a Debugger fixes the test that failed',
+    alt: 'The agents of one task at work, with two helpers under the Implementer that started them',
   },
   fix: {
     width: 2080,
@@ -44,7 +44,7 @@ export const SHOTS = {
     width: 2080,
     height: 1304,
     phone: { width: 800, height: 852 },
-    alt: 'The board with open, running, in review and done tasks',
+    alt: 'The board, with every task under its stage',
   },
   models: {
     width: 2080,
@@ -62,7 +62,7 @@ export const SHOTS = {
     width: 2080,
     height: 1362,
     phone: { width: 800, height: 1424 },
-    alt: 'The next days in the calendar beside the report of a call',
+    alt: 'The report of a call in the calendar, with its summary, decisions and actions',
   },
   browser: {
     width: 2080,
@@ -74,7 +74,7 @@ export const SHOTS = {
     width: 2080,
     height: 1572,
     phone: { width: 800, height: 640 },
-    alt: 'The Context page of a session: the goal, where it stands and the decisions every agent reads',
+    alt: 'The Context page every agent of a session reads, with the goal and where it stands',
   },
   storage: {
     width: 2080,
