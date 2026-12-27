@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useMemo } from 'react';
 import { AnchoredPopover, Button, cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
@@ -10,6 +10,8 @@ import { LeadLimitForm } from '../../chat/LeadLimitForm';
 import { leadLimitFiguresOf } from '../../chat/leadLimitFiguresOf';
 import { spentOfLimitTextOf } from '../../chat/spentOfLimitTextOf';
 import { leadSpendToneOf } from '../leadSpendToneOf';
+import { CoverageNotice } from '../../../../shared/components/CoverageNotice';
+import { turnCoverageOf } from '../../../budget/turnCoverageOf';
 import type { LeadSpendFigures } from '../../../session/glance/leadSpendRowsOf';
 
 type Props = {
@@ -32,6 +34,8 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
       (state.autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)?.tree
         .turnsUsed ?? 0,
   );
+  const telemetry = useAppStore((state) => state.sessionTelemetry[sessionId]);
+  const coverage = useMemo(() => turnCoverageOf({ records: telemetry ?? [] }), [telemetry]);
   const chipText = spentOfLimitTextOf({ facts });
   const tone = leadSpendToneOf({ facts });
 
@@ -95,6 +99,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
           ))}
         </ul>
       )}
+      {facts.capUsd === null ? null : <CoverageNotice counts={coverage} />}
       {facts.capUsd === null ? null : (
         <LeadBudgetRaiseForm
           treeId={treeId}
