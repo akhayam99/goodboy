@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::time::Duration;
 
 use chrono::{Local, NaiveDateTime, TimeZone};
@@ -16,10 +16,11 @@ use crate::mail::message::{message_of, RawMail};
 use crate::mail::mime::parts::{parts_of, Part};
 use crate::mail::wire::{MailAccount, MailBoxName, MailMessage};
 
-const LIMIT: Duration = Duration::from_secs(30);
+const LIMIT: Duration = Duration::from_secs(40);
 const MAX_PER_BOX: usize = 500;
-const BATCH: usize = 10;
-const SOURCE_BYTES: usize = 400 * 1000;
+const MAX_BATCH: usize = 25;
+const BATCH_BYTES: u64 = 2_000_000;
+const SOURCE_BYTES: u64 = 3_000_000;
 const PART_BYTES: usize = 16 * 1024;
 const LISTED_CHARS: usize = 20 * 1000;
 
@@ -29,9 +30,15 @@ pub(crate) struct Gained {
     pub is_complete: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Row {
+    pub uid: u32,
+    pub at: i64,
+    pub size: u64,
+}
+
 struct Listed {
-    dates: HashMap<u32, i64>,
-    order: Vec<u32>,
+    rows: Vec<Row>,
     is_cut: bool,
 }
 
@@ -61,27 +68,44 @@ fn listed_of(records: &[Vec<&str>], since: i64) -> Result<Listed, MailError> {
         .and_then(|fields| fields.first())
         .and_then(|count| count.trim().parse().ok())
         .ok_or_else(super::bridge::silent)?;
-    let mut found: Vec<(u32, i64)> = records
+    let mut rows: Vec<Row> = records
         .iter()
         .skip(1)
         .filter_map(|fields| {
-            let [uid, moment] = fields.as_slice() else {
+            let [uid, moment, size] = fields.as_slice() else {
                 return None;
             };
-            Some((uid.trim().parse().ok()?, local_ms(moment)?))
+            Some(Row {
+                uid: uid.trim().parse().ok()?,
+                at: local_ms(moment)?,
+                size: size.trim().parse().unwrap_or(SOURCE_BYTES),
+            })
         })
         .collect();
-    if found.is_empty() && total > 0 {
+    if rows.is_empty() && total > 0 {
         return Err(super::bridge::silent());
     }
-    let is_cut = total > found.len() && found.iter().all(|(_, at)| *at >= since);
-    found.retain(|(_, at)| *at >= since);
-    found.sort_by_key(|(uid, at)| std::cmp::Reverse((*at, *uid)));
-    Ok(Listed {
-        order: found.iter().map(|(uid, _)| *uid).collect(),
-        dates: found.into_iter().collect(),
-        is_cut,
-    })
+    let is_cut = total > rows.len() && rows.iter().all(|row| row.at >= since);
+    rows.retain(|row| row.at >= since);
+    rows.sort_by_key(|row| std::cmp::Reverse((row.at, row.uid)));
+    Ok(Listed { rows, is_cut })
+}
+
+pub(super) fn batches_of(rows: &[Row]) -> Vec<Vec<Row>> {
+    let mut batches: Vec<Vec<Row>> = Vec::new();
+    let mut weight = 0;
+    for row in rows {
+        let is_full = weight + row.size > BATCH_BYTES;
+        match batches.last_mut() {
+            Some(batch) if !is_full && batch.len() < MAX_BATCH => batch.push(*row),
+            _ => {
+                batches.push(vec![*row]);
+                weight = 0;
+            }
+        }
+        weight += row.size;
+    }
+    batches
 }
 
 async fn newest(deps: &Deps, place: &Place<'_>, since: i64) -> Result<Listed, MailError> {
@@ -211,8 +235,7 @@ pub(crate) async fn mails_ask(
 struct Plan {
     mailbox: MailBoxName,
     name: String,
-    dates: HashMap<u32, i64>,
-    wanted: Vec<u32>,
+    batches: Vec<Vec<Row>>,
 }
 
 pub(crate) struct Reading<'a> {
@@ -239,18 +262,18 @@ impl Reading<'_> {
             let listed = newest(self.deps, &place, self.since).await?;
             let cache = self.cache.mailbox(mailbox);
             cache.renew(Some(1));
-            cache.retain(&listed.order);
+            let uids: Vec<u32> = listed.rows.iter().map(|row| row.uid).collect();
+            cache.retain(&uids);
             cache.is_cut = listed.is_cut;
-            let wanted = listed
-                .order
+            let wanted: Vec<Row> = listed
+                .rows
                 .into_iter()
-                .filter(|uid| cache.is_wanted(*uid))
+                .filter(|row| cache.is_wanted(row.uid))
                 .collect();
             plans.push(Plan {
                 mailbox,
                 name,
-                dates: listed.dates,
-                wanted,
+                batches: batches_of(&wanted),
             });
         }
         if plans.is_empty() {
@@ -261,16 +284,17 @@ impl Reading<'_> {
         Ok(plans)
     }
 
-    async fn take(&mut self, mac_id: &str, plan: &Plan, uids: &[u32]) -> Result<(), MailError> {
+    async fn take(&mut self, mac_id: &str, plan: &Plan, batch: &[Row]) -> Result<bool, MailError> {
         let place = Place {
             mac_id,
             name: &plan.name,
         };
-        let (mark, answer) = mails_ask(self.deps, &place, uids, LISTED_CHARS).await?;
-        let mut missing: HashSet<u32> = uids.iter().copied().collect();
+        let uids: Vec<u32> = batch.iter().map(|row| row.uid).collect();
+        let (mark, answer) = mails_ask(self.deps, &place, &uids, LISTED_CHARS).await?;
+        let mut waiting: HashMap<u32, i64> = batch.iter().map(|row| (row.uid, row.at)).collect();
         for fields in mark.records(&answer) {
             let uid = fields.first().and_then(|uid| uid.trim().parse().ok());
-            let Some((uid, at)) = uid.and_then(|uid| Some((uid, *plan.dates.get(&uid)?))) else {
+            let Some((uid, at)) = uid.and_then(|uid| Some((uid, waiting.remove(&uid)?))) else {
                 continue;
             };
             let frame = Frame {
@@ -279,18 +303,20 @@ impl Reading<'_> {
                 uid,
                 at,
             };
-            let Some(mail) = mail_of(&frame, &fields) else {
-                continue;
-            };
-            if missing.remove(&uid) {
-                self.cache.mailbox(plan.mailbox).keep(mail);
+            let cache = self.cache.mailbox(plan.mailbox);
+            match mail_of(&frame, &fields) {
+                Some(mail) => cache.keep(mail),
+                None => cache.skip(uid),
             }
         }
-        for uid in missing {
-            self.cache.mailbox(plan.mailbox).skip(uid);
+        let is_silent = waiting.len() == batch.len();
+        if is_silent {
+            for uid in uids {
+                self.cache.mailbox(plan.mailbox).skip(uid);
+            }
         }
-        self.gained.count += uids.len();
-        Ok(())
+        self.gained.count += 1;
+        Ok(is_silent || waiting.is_empty())
     }
 
     pub(crate) async fn run(&mut self) -> Result<(), MailError> {
@@ -300,22 +326,23 @@ impl Reading<'_> {
         let plans = self.plans(mac_id).await?;
         let most = plans
             .iter()
-            .map(|plan| plan.wanted.len().div_ceil(BATCH))
+            .map(|plan| plan.batches.len())
             .max()
             .unwrap_or_default();
+        let mut has_all = true;
         for round in 0..most {
             for plan in &plans {
-                let Some(uids) = plan.wanted.chunks(BATCH).nth(round) else {
+                let Some(batch) = plan.batches.get(round) else {
                     continue;
                 };
                 if self.gained.count > 0 && started.elapsed() >= self.deps.limits.slice {
                     return Ok(());
                 }
-                self.take(mac_id, plan, uids).await?;
+                has_all &= self.take(mac_id, plan, batch).await?;
                 self.cache.trim(self.deps.limits.cache_bytes);
             }
         }
-        self.gained.is_complete = true;
+        self.gained.is_complete = has_all;
         Ok(())
     }
 }

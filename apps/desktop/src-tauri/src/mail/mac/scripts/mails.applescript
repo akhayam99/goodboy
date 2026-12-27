@@ -3,15 +3,16 @@ on run argv
 	set most to (item 4 of argv) as integer
 	set textMost to (item 5 of argv) as integer
 	set out to {}
-	with timeout of 25 seconds
-		tell application "Mail"
-			set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
-			repeat with place from 6 to count of argv
-				set wanted to item place of argv
-				try
+	set startedAt to current date
+	tell application "Mail"
+		set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
+		repeat with place from 6 to count of argv
+			if (current date) - startedAt > 12 then exit repeat
+			set wanted to item place of argv
+			try
+				with timeout of 10 seconds
 					set m to «class mssg» id (wanted as integer) of box
-					set size to message size of m
-					if size ≤ most then
+					if (message size of m) ≤ most then
 						set end of out to wanted & mark & "f" & "source" & mark & "f" & (source of m)
 					else
 						set body to ""
@@ -27,12 +28,13 @@ on run argv
 						end try
 						set end of out to wanted & mark & "f" & "parts" & mark & "f" & (all headers of m) & mark & "f" & body & files
 					end if
-				on error number problem
-					if problem is -1743 or problem is -600 or problem is -609 or problem is -1712 then error number problem
-				end try
-			end repeat
-		end tell
-	end timeout
+				end timeout
+			on error number problem
+				if problem is -1743 or problem is -600 or problem is -609 then error number problem
+				set end of out to wanted & mark & "f" & "missed"
+			end try
+		end repeat
+	end tell
 	set AppleScript's text item delimiters to mark & "r"
 	return out as text
 end run

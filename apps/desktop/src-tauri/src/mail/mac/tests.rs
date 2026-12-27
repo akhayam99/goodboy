@@ -3,7 +3,7 @@ use std::time::Duration;
 use super::accounts::mac_accounts_with;
 use super::boxes::pick;
 use super::bridge::{fault_of, MacAccess, MacAsk, MacScript};
-use super::read::receiver_of;
+use super::read::{batches_of, receiver_of, Row};
 use super::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::draft::put_draft_with;
 use crate::mail::error::MailError;
@@ -38,12 +38,12 @@ fn mailbox(ask: &MacAsk) -> Result<String, MailError> {
             ask,
             &[
                 &["3"],
-                &["11", "2026-12-26T09:00:00"],
-                &["12", "2026-12-26T10:00:00"],
-                &["9", "2020-01-01T10:00:00"],
+                &["11", "2026-12-26T09:00:00", "900"],
+                &["12", "2026-12-26T10:00:00", "4200000"],
+                &["9", "2020-01-01T10:00:00", "900"],
             ],
         ),
-        MacScript::Newest => joined(ask, &[&["1"], &["21", "2026-12-26T11:00:00"]]),
+        MacScript::Newest => joined(ask, &[&["1"], &["21", "2026-12-26T11:00:00", "500"]]),
         MacScript::Mails if is_inbox => joined(
             ask,
             &[
@@ -175,7 +175,79 @@ async fn a_mail_that_never_answers_is_tried_twice_and_the_rest_stays() {
         let list = list_with(request(), &deps).await;
         assert!(list.items.is_empty() && list.failed_accounts.is_empty());
     }
-    assert_eq!(mac.count(MacScript::Mails), 4);
+    let batches = 3;
+    assert_eq!(mac.count(MacScript::Mails), batches * 2);
+}
+
+fn big_box(ask: &MacAsk) -> Result<String, MailError> {
+    let is_inbox = ask.args.get(2).is_some_and(|name| name == "INBOX");
+    let mark = ask.args[0].clone();
+    let rows = |rows: Vec<String>| rows.join(&format!("{mark}r"));
+    let field = format!("{mark}f");
+    Ok(match ask.script {
+        MacScript::Newest if is_inbox => {
+            let mut lines = vec!["6000".to_string()];
+            lines.extend((0..500).map(|index| {
+                let minute = index % 60;
+                let hour = index / 60;
+                format!(
+                    "{}{field}2026-12-26T{hour:02}:{minute:02}:00{field}30000",
+                    9_000 - index
+                )
+            }));
+            rows(lines)
+        }
+        MacScript::Newest => "0".to_string(),
+        MacScript::Mails => rows(
+            ask.args[5..]
+                .iter()
+                .take(20)
+                .map(|uid| match uid.as_str() {
+                    "8900" => format!("{uid}{field}missed"),
+                    _ => format!("{uid}{field}source{field}Message-ID: <{uid}@acme.example>\n\nHi"),
+                })
+                .collect(),
+        ),
+        _ => return mailbox(ask),
+    })
+}
+
+#[tokio::test]
+async fn a_box_of_thousands_gives_its_newest_five_hundred_and_says_it_is_cut() {
+    let mac = FakeMail::new(MacAccess::Ready, Box::new(big_box));
+    let deps = deps_of(mac.clone());
+    let mut reads = 0;
+    let list = loop {
+        let list = list_with(request(), &deps).await;
+        reads += 1;
+        assert!(reads < 10, "a read never ends");
+        if !list.is_partial {
+            break list;
+        }
+    };
+    assert!(list.is_cut && list.failed_accounts.is_empty());
+    assert_eq!(list.items.len(), 499);
+    assert!(list.items.iter().all(|mail| mail.uid != 8_900));
+}
+
+#[test]
+fn a_batch_ends_by_weight_and_a_huge_mail_goes_alone() {
+    let row = |uid: u32, size: u64| Row { uid, at: 0, size };
+    let rows = [
+        row(1, 900_000),
+        row(2, 900_000),
+        row(3, 900_000),
+        row(4, 9_000_000),
+        row(5, 10),
+    ];
+    let shape: Vec<Vec<u32>> = batches_of(&rows)
+        .iter()
+        .map(|batch| batch.iter().map(|row| row.uid).collect())
+        .collect();
+    assert_eq!(shape, [vec![1, 2], vec![3], vec![4], vec![5]]);
+    let many: Vec<Row> = (0..60).map(|uid| row(uid, 1)).collect();
+    let counts: Vec<usize> = batches_of(&many).iter().map(Vec::len).collect();
+    assert_eq!(counts, [25, 25, 10]);
 }
 
 #[tokio::test]

@@ -19,10 +19,11 @@ on run argv
 				end if
 				set allIds to id of messages firstPlace thru lastPlace of box
 				set allDates to date received of messages firstPlace thru lastPlace of box
-				if (count of allIds) is (count of allDates) then
+				set allSizes to message size of messages firstPlace thru lastPlace of box
+				if (count of allIds) is (count of allDates) and (count of allIds) is (count of allSizes) then
 					repeat with place from 1 to count of allIds
 						set moment to ((item place of allDates) as «class isot») as string
-						set end of out to ((item place of allIds) as text) & mark & "f" & moment
+						set end of out to ((item place of allIds) as text) & mark & "f" & moment & mark & "f" & ((item place of allSizes) as text)
 					end repeat
 				end if
 			end if
