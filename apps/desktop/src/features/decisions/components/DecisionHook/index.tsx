@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp } from '@goodboy/ui/icons';
 import { Button, FLOATING_SURFACE, ICON_SIZE, StatusDot, appScrollIntoView, cn } from '@goodboy/ui';
+import { releaseFollowAt } from '../../../chat/releaseFollowAt';
 import type { OffscreenDecision } from '../../hooks/useDecisionOffscreen';
 
 type Props = {
@@ -13,6 +14,7 @@ export const DecisionHook = ({ decision, moreCount, onSuspendAnchor }: Props) =>
   const Arrow = isAbove ? ArrowUp : ArrowDown;
   const go = () => {
     onSuspendAnchor();
+    releaseFollowAt({ element: view.element });
     appScrollIntoView({ element: view.element, behavior: 'smooth', block: 'center' });
     view.element.focus({ preventScroll: true });
   };

@@ -8,6 +8,7 @@ import {
   appScrollIntoView,
 } from '@goodboy/ui';
 import type { OpenQuestionId } from '@goodboy/types';
+import { releaseFollowAt } from '../../../releaseFollowAt';
 
 type Props = {
   readonly count: number;
@@ -20,6 +21,7 @@ const waitingLabel = ({ count }: { readonly count: number }): string =>
 export const QuestionWaitingPill = ({ count, questionId }: Props) => {
   const jump = () => {
     const anchor = document.querySelector(`[data-oq-anchor="${questionId}"]`);
+    releaseFollowAt({ element: anchor });
     appScrollIntoView({ element: anchor, behavior: 'smooth', block: 'center' });
     const door =
       anchor?.querySelector<HTMLElement>('[data-answer]') ??

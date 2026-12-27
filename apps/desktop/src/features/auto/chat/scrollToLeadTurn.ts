@@ -1,3 +1,5 @@
+import { releaseFollowAt } from '../../chat/releaseFollowAt';
+
 const MAX_FRAMES = 90;
 
 type Params = {
@@ -16,6 +18,7 @@ const findTurn = ({ runId }: Params): Element | null =>
 const tryScroll = ({ runId, frame }: FrameParams): void => {
   const target = findTurn({ runId });
   if (target !== null) {
+    releaseFollowAt({ element: target });
     target.scrollIntoView({ block: 'center', behavior: 'smooth' });
     return;
   }

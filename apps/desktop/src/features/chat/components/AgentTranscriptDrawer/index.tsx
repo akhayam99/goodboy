@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { DrawerFrame, cn, PANE_RHYTHM, appScrollIntoView } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
+import { releaseFollowAt } from '../../releaseFollowAt';
 import { useAppStore, useTranscript } from '../../../../store';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
@@ -69,8 +70,10 @@ export const AgentTranscriptDrawer = ({
     if (turn === null) {
       return;
     }
+    const heading = bodyRef.current?.querySelector(`[data-turn-heading="${turn}"]`);
+    releaseFollowAt({ element: heading });
     appScrollIntoView({
-      element: bodyRef.current?.querySelector(`[data-turn-heading="${turn}"]`),
+      element: heading,
       behavior: 'smooth',
       block: 'start',
     });

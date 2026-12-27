@@ -38,6 +38,7 @@ import { ChatImageLoaderProvider } from './ChatImageLoaderProvider';
 import { firstUnseenRowKeyOf } from './firstUnseenRowKeyOf';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { revealPacer } from '../../reveal/revealPacer';
+import { releaseFollowAt } from '../../releaseFollowAt';
 import { TRANSCRIPT_FLOOR_PX, useScrollPin } from './useScrollPin';
 import { anchorKeyOf } from './anchorKeyOf';
 import { DecisionScope } from '../../../decisions/decisionSurfaces';
@@ -403,6 +404,7 @@ export const ChatView = ({
     const node = document.querySelector(`[data-oq-anchor="${target.questionId}"]`);
     if (node) {
       suspendAnchor();
+      releaseFollowAt({ element: node });
       appScrollIntoView({ element: node, behavior: 'smooth', block: 'center' });
       clearOpenQuestionScroll();
       return;
