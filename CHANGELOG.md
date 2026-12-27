@@ -21,7 +21,7 @@ This version updates your data in one direction. To go back to 0.68, restore the
 ### New
 
 #### Use the mail of this Mac
-<!-- gb area=app image=mail-of-this-mac pr=2960 -->
+<!-- gb area=app image=mail-of-this-mac pr=2993 -->
 
 You can now connect your mail with one button. Press ⌘K, type Mail and press **Use the mail of this Mac**. macOS asks once, then every account that is on in Mail shows up, work accounts included, with no password to type. The button shows on macOS 27.
 
