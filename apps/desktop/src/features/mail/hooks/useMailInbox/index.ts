@@ -122,9 +122,13 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     view: computed?.workspaceId === workspaceId ? computed.view : null,
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
-    isWaking: inbox?.list?.isWaking === true && messages.length === 0 && !hasFailed,
+    isWaking: inbox?.list?.isWaking === true && !hasInboxMail && !hasFailed,
     isBusy: inbox?.list?.isBusy === true,
-    isReadWhole: !hasFailed && inbox?.list?.isPartial === false && (missed === 0 || hasInboxMail),
+    isReadWhole:
+      !hasFailed &&
+      inbox?.list?.isPartial === false &&
+      !inbox.list.isWaking &&
+      (missed === 0 || hasInboxMail),
     isPartial: inbox?.list?.isPartial === true,
     hasFailed,
     sentMissing: inbox?.list?.sentMissing ?? NO_ACCOUNTS,

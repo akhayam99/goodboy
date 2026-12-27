@@ -8,7 +8,7 @@ use crate::mail::draft::put_draft_with;
 use crate::mail::error::MailError;
 use crate::mail::list::list_with;
 use crate::mail::mac::bridge::{fault_of, MacAccess, MacAsk, MacScript};
-use crate::mail::mac::news::newest_of;
+use crate::mail::mac::news::{newest_of, News};
 use crate::mail::mac::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::text::text_with;
 use crate::mail::wire::{MailBoxName, MailList, MailListRequest};
@@ -200,4 +200,55 @@ async fn a_mail_that_never_comes_is_left_for_later_and_the_others_come() {
     let asked = mac.count(MacScript::Mails);
     read(&deps).await;
     assert_eq!(mac.count(MacScript::Mails), asked);
+}
+
+#[tokio::test]
+async fn an_inbox_that_never_lists_ends_in_a_failure_that_can_be_retried() {
+    let is_small = Arc::new(AtomicBool::new(false));
+    let small = is_small.clone();
+    let mac = timed(move |ask| match ask.script {
+        MacScript::Newest if !small.load(Ordering::SeqCst) => Err(fault_of(ask.script, -1712)),
+        _ => account(ask),
+    });
+    let deps = deps_of(mac.clone());
+    for _ in 0..2 {
+        let list = read(&deps).await;
+        assert!(list.is_busy && list.failed_accounts.is_empty());
+        assert!(read(&deps).await.failed_accounts.is_empty());
+        mac.pass(Duration::from_millis(list.wait_ms));
+    }
+    let list = read(&deps).await;
+    assert_eq!(list.failed_accounts[0].kind, "timeout");
+    assert!(!list.is_busy && !list.is_partial);
+    assert_eq!((list.wait_ms, mac.count(MacScript::Newest)), (0, 3));
+
+    is_small.store(true, Ordering::SeqCst);
+    mac.pass(Duration::from_secs(300));
+    let list = read(&deps).await;
+    assert!(list.failed_accounts.is_empty() && !list.items.is_empty());
+}
+
+#[tokio::test]
+async fn a_sent_folder_that_never_answers_does_not_stop_the_news_of_the_inbox() {
+    let arrived = Arc::new(AtomicUsize::new(1));
+    let total = arrived.clone();
+    let mac = timed(move |ask| match ask.script {
+        MacScript::Newest if ask.args[2] == "Sent" => Err(fault_of(ask.script, -1712)),
+        MacScript::Newest => Ok(total.load(Ordering::SeqCst).to_string()),
+        _ => account(ask),
+    });
+    let deps = deps_of(mac.clone());
+    let robin = mac_account("robin@acme.example");
+    let mut seen = News::default();
+    assert!(!seen.follow(newest_of(&deps, &robin).await.unwrap().unwrap()));
+    for count in 2..=4 {
+        mac.pass(Duration::from_secs(60));
+        arrived.store(count, Ordering::SeqCst);
+        assert!(seen.follow(newest_of(&deps, &robin).await.unwrap().unwrap()));
+    }
+    let asked = mac.asked.lock().unwrap();
+    let sent = asked
+        .iter()
+        .filter(|(script, args)| *script == MacScript::Newest && args[2] == "Sent");
+    assert_eq!(sent.count(), 1);
 }

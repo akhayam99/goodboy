@@ -78,14 +78,25 @@ pub(crate) async fn newest_of(
     let folders = folders_of(deps, mac_id).await?;
     let mut news = News::default();
     let mut trouble = None;
+    let slot = deps.cache.slot(&account.id);
     for mailbox in [MailBoxName::Inbox, MailBoxName::Sent] {
         let Some(name) = folders.path_of(mailbox) else {
             continue;
         };
+        let is_sent = mailbox == MailBoxName::Sent;
+        if is_sent && slot.state.lock().await.mailbox(mailbox).is_resting() {
+            news.sent = Look::Lost;
+            continue;
+        }
+        let has_inbox = matches!(news.inbox, Look::Read(_));
         let look = match look_at(deps, mac_id, name).await {
             Ok(answer) => Look::Read(answer),
             Err(error) if error.is_of_one_folder() => {
                 trouble = trouble.or(Some(error));
+                Look::Lost
+            }
+            Err(MailError::Timeout(_)) if is_sent && has_inbox => {
+                slot.state.lock().await.mailbox(mailbox).run_out();
                 Look::Lost
             }
             Err(error) => return Err(error),

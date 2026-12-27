@@ -242,7 +242,7 @@ fn snapshot(
             MailSource::Imap => 0,
             MailSource::Mac => cache.missed(),
         },
-        is_waking: cache.is_waking(deps.cache.is_mail_waking()),
+        is_waking: last.failure.is_none() && cache.is_waking(deps.cache.is_mail_waking()),
         is_sent_missing: cache.is_sent_missing(),
         is_busy,
         wait: match is_waiting {
@@ -339,7 +339,12 @@ async fn refresh(
         Ok(Err(MailError::Timeout(_) | MailError::MacBusy(_)))
     );
     let is_busy = account.source == MailSource::Mac && deps.cache.busy().is_set();
-    if has_run_out && is_busy {
+    let has_script_run_out = matches!(read.ended, Ok(Err(MailError::Timeout(_))));
+    if has_script_run_out && is_busy {
+        cache.count_fault(read.gained > 0);
+    }
+    let has_given_up = has_script_run_out && cache.has_too_many_faults();
+    if has_run_out && is_busy && !has_given_up {
         return LastRead {
             since,
             is_partial: true,
@@ -355,7 +360,7 @@ async fn refresh(
         Err(_) if read.gained > 0 && !is_nothing_read => None,
         Err(_) => Some(MailError::Timeout(read.server)),
     };
-    if is_nothing_read && want.can_open_mail {
+    if is_nothing_read && (want.can_open_mail || account.source == MailSource::Imap) {
         cache.forget_tries();
     }
     let Some(error) = failure else {

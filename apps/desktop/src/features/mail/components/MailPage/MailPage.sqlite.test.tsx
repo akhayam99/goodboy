@@ -408,6 +408,29 @@ describe('the Mail app behind the page', () => {
     expect(screen.queryByText('Nothing needs you')).toBeNull();
   });
 
+  it.each([
+    { mail: SENT, shown: 'Mail is still loading your messages.' },
+    { mail: CODE, shown: 'Put away' },
+  ])(
+    'never says that nothing needs you while Mail is still opening: $shown',
+    async ({ mail, shown }) => {
+      stubMail({
+        handlers: {
+          mail_mac_accounts: [MAC],
+          mail_list: () => ({
+            ...listed({ items: [{ ...mail(), accountId: macAccountId() }] }),
+            isWaking: true,
+          }),
+        },
+      });
+      await connectMac();
+      render(<Page workspaceId={harborline} />);
+
+      await screen.findByText(shown, undefined, WAIT);
+      expect(screen.queryByText('Nothing needs you')).toBeNull();
+    },
+  );
+
   it('watches the new account of Mail after a reconnect', async () => {
     const watched: Array<string | null> = [];
     const handlers = {

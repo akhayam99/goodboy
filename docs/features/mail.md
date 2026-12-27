@@ -58,7 +58,7 @@ If the page says **Agents can control Mail too**, a permission went to Goodboy i
 
 Mail has to be open for new mail to arrive. When it is closed and you open this page, Goodboy opens it in the background, with no window. Nothing else opens it, not the start of Goodboy and not a change of workspace. If you quit Mail while the page is open, it stays closed until you press **Retry** or come back to the page.
 
-While Mail is still starting, the page says it is loading and looks again. When Mail stops answering, the page says **Mail is busy**, and Goodboy waits before it asks again. When Mail can't give one folder, the page shows the rest and says what is missing. A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
+While Mail is still starting, the page says it is loading and looks again. When Mail stops answering, the page says **Mail is busy**, and Goodboy waits before it asks again. After three tries with nothing read, it shows **Retry**. When Mail can't give one folder, the page shows the rest and says what is missing. A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
 
 The button shows on macOS 27. **Connect another way** is for Linux, for other versions of macOS, or for an account that is not in Mail. It takes the address, an app password and the server, over IMAP. The page says where to make an app password for Google and Apple, and fills in the server for Gmail and iCloud. Microsoft accounts and work Google accounts connect through Mail only.
 

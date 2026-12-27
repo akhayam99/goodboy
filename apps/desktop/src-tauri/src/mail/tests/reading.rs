@@ -302,3 +302,24 @@ async fn measure_a_thousand_mails_fifty_milliseconds_away() {
     listed(&account, &deps).await;
     eprintln!("a read with nothing new: {:?}", again.elapsed());
 }
+
+#[tokio::test]
+async fn a_mailbox_that_gives_no_mail_fails_at_every_quiet_read() {
+    let server = FakeServer::start(Script {
+        fault: Some(Fault::RefuseUid(1)),
+        ..inbox_of(1..=1)
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let account = connected(&deps).await;
+    for read in 1..=4 {
+        let request = MailListRequest {
+            accounts: vec![account.clone()],
+            since: 0,
+            can_open_mail: false,
+        };
+        let list = list_with(request, &deps).await;
+        assert!(list.items.is_empty());
+        assert_eq!(list.failed_accounts.len(), 1, "read {read}");
+    }
+}

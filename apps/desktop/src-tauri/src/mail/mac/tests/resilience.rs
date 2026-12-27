@@ -393,3 +393,16 @@ async fn a_mail_sent_from_somewhere_else_is_news_too() {
         .filter(|(script, _)| *script == MacScript::Newest);
     assert!(looks.all(|(_, args)| args[3] == "0"), "a look lists mails");
 }
+
+#[tokio::test]
+async fn a_mail_that_quits_after_an_empty_look_is_not_opening() {
+    let mac = FakeMail::new(MacAccess::Ready, Box::new(empty_box));
+    let deps = deps_of(mac.clone());
+    let mut quiet = request(vec![mac_account("robin@acme.example")]);
+    quiet.can_open_mail = false;
+    assert!(list_with(quiet.clone(), &deps).await.is_waking);
+    *mac.access.lock().unwrap() = MacAccess::Closed;
+    let list = list_with(quiet, &deps).await;
+    assert_eq!(list.failed_accounts[0].kind, "mac_closed");
+    assert!(!list.is_waking);
+}

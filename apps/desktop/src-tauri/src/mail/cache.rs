@@ -287,11 +287,19 @@ impl AccountCache {
         if !self.is_filling() || self.is_empty() || !can_pass {
             return false;
         }
+        self.count_fault(has_gained);
+        !self.has_too_many_faults()
+    }
+
+    pub(crate) fn count_fault(&mut self, has_gained: bool) {
         self.faults = match has_gained {
             true => 1,
             false => self.faults.saturating_add(1),
         };
-        self.faults < MAX_FAULTS
+    }
+
+    pub(crate) fn has_too_many_faults(&self) -> bool {
+        self.faults >= MAX_FAULTS
     }
 
     pub(crate) fn forget_tries(&mut self) {
