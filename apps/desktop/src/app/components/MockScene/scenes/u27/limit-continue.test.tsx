@@ -12,17 +12,17 @@ describe('limit continue scene', () => {
 
     expect(screen.queryByText('Stopped')).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeNull();
-    expect(await screen.findByRole('button', { name: /^Continue at / })).not.toBeNull();
+    expect(await screen.findByRole('button', { name: /^Continue (\w+ )?at / })).not.toBeNull();
   });
 
   it('turns the button into a cancellable plan on the click', async () => {
     const Scene = U27_LIMIT_CONTINUE_SCENES['limit-continue'];
     render(<Scene />);
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Continue at / }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Continue (\w+ )?at / }));
 
-    expect(screen.queryByText(/^Continues at .* while the app stays open$/)).not.toBeNull();
+    expect(screen.queryByText(/^Continues .*, or when you next open the app$/)).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: /^Continue at / })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /^Continue (\w+ )?at / })).not.toBeNull();
   });
 });

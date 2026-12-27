@@ -1,18 +1,24 @@
+import { deleteAgentLimitContinuations } from '@goodboy/db';
+import { tauriDatabase } from '../../../shared/lib/db';
 import { keepLimitStops } from './keepLimitStops';
-import { limitTimers } from './limitTimers';
+import { limitStopReads } from './limitStopReads';
 import type { ClearAgentLimitStopsParams, LimitStopsDeps } from './types';
 
 export const clearAgentLimitStops = ({ set, get }: LimitStopsDeps) => {
-  return ({ agentId }: ClearAgentLimitStopsParams): void => {
-    const stale = Object.values(get().limitStops).filter((stop) => stop.agentId === agentId);
-    if (stale.length === 0) {
+  return async ({ agentId }: ClearAgentLimitStopsParams): Promise<void> => {
+    const stop = Object.values(get().limitStops).find((entry) => entry.agentId === agentId);
+    if (stop === undefined) {
       return;
     }
-    for (const stop of stale) {
-      limitTimers.stop({ runId: stop.runId });
+    limitStopReads.claim();
+    try {
+      await deleteAgentLimitContinuations({ db: tauriDatabase, agentId });
+    } catch (error) {
+      console.warn('forgetting the continue of an agent with a new turn failed', error);
     }
+    limitStopReads.claim();
     set((state) => ({
-      limitStops: keepLimitStops({ stops: state.limitStops, withoutAgentId: agentId }),
+      limitStops: keepLimitStops({ stops: state.limitStops, withoutRunId: stop.runId }),
     }));
   };
 };

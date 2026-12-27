@@ -5,6 +5,7 @@ import type {
   ProviderId,
   ProviderRunId,
   SessionId,
+  WorkspaceId,
 } from '@goodboy/types';
 import type { SendTurnInput } from '../turn/types';
 
@@ -21,8 +22,10 @@ export type LimitStop = Readonly<{
 
 export type LimitStopsState = {
   readonly limitStops: Readonly<Record<ProviderRunId, LimitStop>>;
+  readonly limitStopsWorkspaceId: WorkspaceId | null;
 };
 
 export const limitStopsInitialState: LimitStopsState = {
   limitStops: {},
+  limitStopsWorkspaceId: null,
 };

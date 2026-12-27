@@ -204,6 +204,38 @@ instead of a fan-out container with an unfinished child, skips an agent a
 second click is already resuming, and reports a failure only after trying the
 rest.
 
+### A continue after a usage limit
+
+The offer and the click live in `limit_continuations`, one row per agent
+(`offered`, `scheduled`, `starting`), so they survive a restart, a sleep and a
+workspace switch. No timer waits for the reset: `startDueLimitStops` looks at
+the clock when a workspace loads, every 30 seconds and when the window gets
+focus (`app/hooks/useLimitContinueClock`). It starts a `scheduled` row one minute after
+its reset, only in a window that shows the row's workspace, and only once the
+provider sign-ins are read.
+
+- One window starts it. `claimLimitContinuation` moves the row to `starting`
+  in one statement that also checks the agent did not run again, was not
+  finished or stopped by hand, and that its session is neither deleted nor
+  archived.
+- `onStarted` deletes the row. A refusal or an error before that puts it back
+  to `offered` and says why. Nothing is retried on its own.
+- A row left `starting` by an earlier launch, or for 10 minutes, goes back to
+  `offered`: the turn may have started, so a person decides.
+- More than 24 hours after the reset (or after the click, if later) the row
+  goes back to `offered` with a notice.
+- The stored request never holds `force`, the one time permissions or the
+  answers to asks. A resumed turn passes the budget check like any other.
+- With `limits.continue_on_reset` on (**Continue after a usage limit**, off by
+  default), `recordLimitStop` writes the row `scheduled` at once when the reset
+  is within 24 hours. The Lead and the agents it started stay `offered`
+  (`isStartedOnItsOwn`). `automatic_starts` counts the starts in a row without
+  a click; after 3 the row is `offered` with a notice. Every check reads the
+  setting again, and with it off these rows go back to `offered`. These starts always send
+  the stored request, never the fuller one still in memory.
+- The main window says once per launch when a due row belongs to another
+  workspace.
+
 ### An Auto child never gets a plain turn
 
 Continue on an agent Auto started goes through Auto (`autoRetryRouteOf`): it

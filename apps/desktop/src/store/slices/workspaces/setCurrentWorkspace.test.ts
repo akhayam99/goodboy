@@ -213,6 +213,7 @@ const harness = (initial: Partial<AppStore> = {}): Harness => {
     currentSessionId: null,
     loadIntegrations: vi.fn(async () => undefined),
     loadWorkspaceOverrides: vi.fn(),
+    openLimitStops: vi.fn(async () => undefined),
     refreshUnreadWorkspaces: vi.fn(),
     loadDormantSpend: vi.fn(async () => undefined),
     setCurrentSession: vi.fn(async () => undefined),

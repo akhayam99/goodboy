@@ -177,13 +177,6 @@ describe('sendTurn keeps the executed combo across a retry', () => {
   it('repeats the fast combo when the continue after a usage limit fires', async () => {
     setup();
     useAppStore.setState({ limitStops: {} });
-    const scheduled: Array<() => void> = [];
-    const timerSpy = vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
-      handler: () => void,
-    ) => {
-      scheduled.push(handler);
-      return 0;
-    }) as never);
     storySpies.runTurn.mockImplementationOnce(async function* () {
       throw new Error(USAGE_LIMIT_MESSAGE);
     });
@@ -197,16 +190,29 @@ describe('sendTurn keeps the executed combo across a retry', () => {
       }),
     ).rejects.toThrow('usage limit');
 
-    expect(scheduled).toHaveLength(0);
     const [stop] = Object.values(useAppStore.getState().limitStops);
     if (stop === undefined) {
       throw new Error('expected a limit stop');
     }
-    useAppStore.getState().continueAfterLimit({ runId: stop.runId });
-    timerSpy.mockRestore();
+    const dbMod = await import('@goodboy/db');
+    vi.mocked(dbMod.listLimitContinuations).mockResolvedValueOnce([
+      {
+        id: stop.runId,
+        agentId: stop.agentId,
+        sessionId: stop.sessionId,
+        provider: stop.provider,
+        resetAtMs: 0,
+        state: 'scheduled',
+        payload: '',
+        automaticStarts: 0,
+        updatedAtMs: Date.now(),
+        isSuperseded: false,
+        isAgentRunning: false,
+      },
+    ]);
+    useAppStore.setState({ limitStopsWorkspaceId: WORKSPACE_ID });
+    await useAppStore.getState().continueAfterLimit({ runId: stop.runId });
 
-    expect(scheduled).toHaveLength(1);
-    scheduled[0]?.();
     await vi.waitFor(() => {
       expect(storySpies.runTurn).toHaveBeenCalledTimes(2);
     });

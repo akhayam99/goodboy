@@ -80,4 +80,29 @@ describe('parseUsageLimitResetAt', () => {
       }),
     ).toBe(NOW + 130 * 60 * 1000);
   });
+
+  describe('the reset texts Claude Code documents without a time zone', () => {
+    const THURSDAY = new Date(2026, 11, 31, 9, 0, 0).getTime();
+
+    it.each([
+      ["You've hit your session limit · resets 3:45pm", new Date(2026, 11, 31, 15, 45, 0, 0)],
+      ["You've hit your session limit · resets 3pm", new Date(2026, 11, 31, 15, 0, 0, 0)],
+      ["You've hit your session limit · resets 12:30am", new Date(2027, 0, 1, 0, 30, 0, 0)],
+      ["You've hit your weekly limit · resets Mon 12:00am", new Date(2027, 0, 4, 0, 0, 0, 0)],
+      ["You've hit your weekly limit · resets Thu 3:45pm", new Date(2026, 11, 31, 15, 45, 0, 0)],
+      ["You've hit your weekly limit · resets Thu 8:00am", new Date(2027, 0, 7, 8, 0, 0, 0)],
+    ])('reads %s', (message, expected) => {
+      expect(parseUsageLimitResetAt({ message, nowMs: THURSDAY })).toBe(expected.getTime());
+    });
+
+    it.each([
+      "You've hit your session limit · resets 13:45pm",
+      "You've hit your session limit · resets 3:75pm",
+      "You've hit your session limit · resets soon",
+      "You've hit your session limit · resets 3pm UTC",
+      "You've hit your session limit · resets 3pm (Mock/Zone)",
+    ])('reads no time from %s', (message) => {
+      expect(parseUsageLimitResetAt({ message, nowMs: THURSDAY })).toBeNull();
+    });
+  });
 });

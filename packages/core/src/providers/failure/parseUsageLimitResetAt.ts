@@ -37,6 +37,15 @@ const DATED_PATTERN =
 
 const ZONED_PATTERN = /\bresets\s+([^()\n]{1,40}\([^()\n]{1,40}\))/i;
 
+const LOCAL_PATTERN =
+  /\bresets\s+(?:(sun|mon|tue|wed|thu|fri|sat)\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i;
+
+const NAMED_ZONE = /^\s*(?:\(|(?:UTC|GMT|[ACEMP][SD]?T|CEST|BST|JST|IST)\b)/;
+
+const WEEKDAYS: ReadonlyArray<string> = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+const DAYS_PER_WEEK = 7;
+
 const SPAN_PATTERN =
   /\breset in\s+(?:(\d{1,3})\s+days?)?\s*(?:(\d{1,3})\s+hours?)?\s*(?:(\d{1,3})\s+minutes?)?/i;
 
@@ -88,6 +97,32 @@ const zonedResetOf = ({ message, nowMs }: TextParams): number | null => {
   return nextDay ?? at + DAY_MS;
 };
 
+const localResetOf = ({ message, nowMs }: TextParams): number | null => {
+  const match = LOCAL_PATTERN.exec(message);
+  const clock = resetClockOf({
+    hourText: match?.[2],
+    minuteText: match?.[3] ?? '0',
+    meridiem: match?.[4],
+  });
+  if (match === null || clock === null) {
+    return null;
+  }
+  if (NAMED_ZONE.test(message.slice(match.index + match[0].length))) {
+    return null;
+  }
+  const weekday = match[1] === undefined ? null : WEEKDAYS.indexOf(match[1].toLowerCase());
+  const candidate = new Date(nowMs);
+  candidate.setHours(clock.hour, clock.minute, 0, 0);
+  if (weekday !== null) {
+    const daysAhead = (weekday - candidate.getDay() + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+    candidate.setDate(candidate.getDate() + daysAhead);
+  }
+  if (candidate.getTime() <= nowMs) {
+    candidate.setDate(candidate.getDate() + (weekday === null ? 1 : DAYS_PER_WEEK));
+  }
+  return candidate.getTime();
+};
+
 const spanResetOf = ({ message, nowMs }: TextParams): number | null => {
   const match = SPAN_PATTERN.exec(message);
   const minutes =
@@ -118,5 +153,6 @@ const clockResetOf = ({ message, nowMs }: TextParams): number | null => {
 export const parseUsageLimitResetAt = ({ message, nowMs = Date.now() }: Params): number | null =>
   datedResetOf({ message, nowMs }) ??
   zonedResetOf({ message, nowMs }) ??
+  localResetOf({ message, nowMs }) ??
   spanResetOf({ message, nowMs }) ??
   clockResetOf({ message, nowMs });

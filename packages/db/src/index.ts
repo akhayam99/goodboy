@@ -284,6 +284,7 @@ export {
   stopGhostAgent,
   stopGhostAgents,
 } from './queries/turn-admission';
+export * from './queries/limit-continuation';
 export {
   listAgentsForSessions,
   listProviderSessionIds,
@@ -363,11 +364,7 @@ export * from './queries/worktree-root';
 export { insertSessionEvent, listSessionEvents } from './queries/session-event';
 export { listWorkspaceTrace, type WorkspaceTraceEntry } from './queries/workspace-trace';
 export { listSlotsOfSessions } from './queries/slots-of-sessions';
-export {
-  listProviderCredentials,
-  insertProviderCredential,
-  deleteProviderCredential,
-} from './queries/provider-credential';
+export * from './queries/provider-credential';
 export { getGithubPrCache, upsertGithubPrCache } from './queries/github-pr-cache';
 export {
   insertDiffComment,

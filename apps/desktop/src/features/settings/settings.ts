@@ -27,3 +27,4 @@ export const SETTING_SHORTCUT_OVERRIDES = 'shortcuts.overrides';
 export const SETTING_CONTEXT_LEARNINGS = 'context.learnings';
 export const SETTING_CHAT_IMAGES = 'chat.images';
 export const SETTING_REPO_CHECK_MINUTES = 'repos.checkMinutes';
+export const SETTING_LIMIT_CONTINUE_ON_RESET = 'limits.continue_on_reset';

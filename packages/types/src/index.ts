@@ -261,6 +261,7 @@ export type { OpenCodeRouting, ProviderKind } from './provider-catalog';
 export type { ProviderCredential } from './provider-credential';
 export type * from './custom-provider';
 export type * from './acp-agent';
+export * from './limit-continuation';
 export type * from './voice-history';
 export type * from './voice-thread';
 export type * from './provider-commands';
@@ -281,13 +282,7 @@ export type {
   BudgetAlert,
 } from './budget';
 export type { TelemetrySummary } from './telemetry-period';
-export type {
-  ProviderLimitStatus,
-  ProviderLimitWindow,
-  ProviderLimitWindowKind,
-  ProviderLimits,
-  CodexResetCredits,
-} from './provider-limits';
+export type * from './provider-limits';
 export type {
   Agent,
   AgentEffort,

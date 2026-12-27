@@ -134,6 +134,38 @@ describe('classifyProviderError', () => {
         kind: 'usage_limit',
       });
     });
+
+    it.each([
+      [
+        "You've hit your session limit · resets 3:45pm",
+        new Date(2026, 6, 30, 15, 45, 0, 0).getTime(),
+      ],
+      [
+        "You've hit your weekly limit · resets Mon 12:00am",
+        new Date(2026, 7, 3, 0, 0, 0, 0).getTime(),
+      ],
+    ])('classifies the Claude text %s', (message, resetAtMs) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(BASE_NOW);
+
+      expect(classifyProviderError({ message })).toEqual({ kind: 'usage_limit', resetAtMs });
+    });
+
+    it("classifies Claude's session limit without a reset time", () => {
+      expect(classifyProviderError({ message: "You've hit your session limit" })).toEqual({
+        kind: 'usage_limit',
+      });
+    });
+
+    it.each([
+      "You've used 85% of your session limit · resets 3:45pm",
+      "You've hit your team's shared budget · ask your admin to raise it",
+      'Login reached its time limit · Please run /login',
+      'The session limit resets 3:45pm',
+      'Context limit reached · /compact or /clear to continue',
+    ])('leaves %s out of the usage limits', (message) => {
+      expect(classifyProviderError({ message }).kind).not.toBe('usage_limit');
+    });
   });
 
   it.each([

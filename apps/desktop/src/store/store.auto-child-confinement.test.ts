@@ -886,9 +886,24 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
       rootAgentId,
       sessionId,
     });
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.mocked(dbMod.listLimitContinuations).mockResolvedValueOnce([
+      {
+        id: runId,
+        agentId,
+        sessionId,
+        provider: 'anthropic',
+        resetAtMs: 0,
+        state: 'scheduled',
+        payload: '',
+        automaticStarts: 0,
+        updatedAtMs: Date.now(),
+        isSuperseded: false,
+        isAgentRunning: false,
+      },
+    ]);
+    useAppStore.setState({ limitStopsWorkspaceId: WS_ID, authResults: {} });
     try {
-      useAppStore.getState().recordLimitStop({
+      await useAppStore.getState().recordLimitStop({
         stop: {
           runId,
           agentId,
@@ -907,13 +922,12 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
           },
         },
       });
-      useAppStore.getState().continueAfterLimit({ runId });
-      await vi.advanceTimersByTimeAsync(1_000);
+      await useAppStore.getState().continueAfterLimit({ runId });
       await vi.waitFor(() =>
         expect(useAppStore.getState().limitStops[runId]).toMatchObject({ isScheduled: false }),
       );
     } finally {
-      vi.useRealTimers();
+      useAppStore.setState({ limitStopsWorkspaceId: null });
     }
   };
 
