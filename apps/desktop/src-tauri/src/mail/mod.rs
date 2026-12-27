@@ -11,6 +11,7 @@ mod error;
 mod imap;
 mod list;
 mod load;
+pub(crate) mod mac;
 mod message;
 mod mime;
 mod text;

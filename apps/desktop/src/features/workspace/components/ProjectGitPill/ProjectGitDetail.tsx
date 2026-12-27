@@ -2,7 +2,7 @@ import { TriangleAlert, ArrowDown, ArrowUp, Check, GitMerge, Pencil } from '@goo
 import { Button, ICON_SIZE, SkeletonRow } from '@goodboy/ui';
 import type { Project, WorkspaceGitStatus } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
+import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { initRepo } from '../../../../shared/lib/repo';
 import {
@@ -121,7 +121,7 @@ export const ProjectGitDetail = ({ project, status, isPullElsewhere = false }: P
         void reportError({
           title: `Couldn't fast-forward ${project.name}`,
           error,
-          recovery: NOTHING_CHANGED,
+          recovery: CHECK_STATE,
           workspaceId: project.workspaceId,
           retry: onPull,
         });

@@ -1,12 +1,17 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, Instant};
 
 use super::error::MailError;
 use super::wire::{MailAccount, MailBoxName, MailMessage};
 use crate::util::lock_or_recover;
 
 const MAX_TRIES: u8 = 2;
+const QUICK_TRIES: u8 = 3;
+const WAKING: Duration = Duration::from_secs(60);
+const TRUSTED_LOOKS: u8 = 2;
+const TRY_AGAIN: Duration = Duration::from_secs(5 * 60);
 const FIXED_WEIGHT: usize = 256;
 
 static SHARED: LazyLock<Arc<MailCache>> = LazyLock::new(Arc::default);
@@ -14,6 +19,7 @@ static SHARED: LazyLock<Arc<MailCache>> = LazyLock::new(Arc::default);
 #[derive(Default)]
 pub(crate) struct MailCache {
     slots: Mutex<HashMap<String, Arc<Slot>>>,
+    mac_opened: Mutex<Option<Instant>>,
 }
 
 #[derive(Default)]
@@ -34,6 +40,14 @@ impl MailCache {
             .clone()
     }
 
+    pub(crate) fn mail_was_opened(&self) {
+        *lock_or_recover(&self.mac_opened) = Some(Instant::now());
+    }
+
+    pub(crate) fn is_mail_waking(&self) -> bool {
+        lock_or_recover(&self.mac_opened).is_some_and(|opened| opened.elapsed() < WAKING)
+    }
+
     pub(crate) fn forget(&self, account_id: &str) {
         lock_or_recover(&self.slots).remove(account_id);
     }
@@ -46,12 +60,23 @@ pub(crate) struct LastRead {
     pub is_partial: bool,
 }
 
+impl LastRead {
+    pub(crate) fn found_mail_closed(&self) -> bool {
+        matches!(self.failure, Some(MailError::MacClosed(_)))
+    }
+}
+
+struct Tried {
+    count: u8,
+    last: Instant,
+}
+
 #[derive(Default)]
 pub(crate) struct BoxCache {
     validity: Option<u32>,
     mails: BTreeMap<u32, MailMessage>,
     over: HashSet<u32>,
-    tries: HashMap<u32, u8>,
+    tries: HashMap<u32, Tried>,
     pub is_cut: bool,
 }
 
@@ -76,7 +101,30 @@ impl BoxCache {
     pub(crate) fn is_wanted(&self, uid: u32) -> bool {
         !self.mails.contains_key(&uid)
             && !self.over.contains(&uid)
-            && self.tries.get(&uid).is_none_or(|tries| *tries < MAX_TRIES)
+            && self
+                .tries
+                .get(&uid)
+                .is_none_or(|tried| tried.count < MAX_TRIES)
+    }
+
+    pub(crate) fn is_due(&self, uid: u32) -> bool {
+        !self.mails.contains_key(&uid)
+            && !self.over.contains(&uid)
+            && self
+                .tries
+                .get(&uid)
+                .is_none_or(|tried| tried.count < QUICK_TRIES || tried.last.elapsed() >= TRY_AGAIN)
+    }
+
+    pub(crate) fn tries_of(&self, uid: u32) -> u8 {
+        self.tries.get(&uid).map_or(0, |tried| tried.count)
+    }
+
+    pub(crate) fn uid_of(&self, id: &str) -> Option<u32> {
+        self.mails
+            .values()
+            .find(|mail| mail.id == id)
+            .map(|mail| mail.uid)
     }
 
     pub(crate) fn keep(&mut self, message: MailMessage) {
@@ -85,8 +133,9 @@ impl BoxCache {
     }
 
     pub(crate) fn skip(&mut self, uid: u32) {
-        let tries = self.tries.entry(uid).or_default();
-        *tries = tries.saturating_add(1);
+        let count = self.tries_of(uid).saturating_add(1);
+        let last = Instant::now();
+        self.tries.insert(uid, Tried { count, last });
     }
 }
 
@@ -95,6 +144,7 @@ struct Identity {
     address: String,
     host: String,
     port: u16,
+    mac_id: Option<String>,
 }
 
 #[derive(Default)]
@@ -103,6 +153,7 @@ pub(crate) struct AccountCache {
     inbox: BoxCache,
     sent: BoxCache,
     pub last: Option<LastRead>,
+    empty_looks: u8,
 }
 
 fn weight_of(mail: &MailMessage) -> usize {
@@ -136,6 +187,7 @@ impl AccountCache {
             address: account.address.clone(),
             host: account.host.clone(),
             port: account.port,
+            mac_id: account.mac_id.clone(),
         };
         if self.identity.as_ref() == Some(&identity) {
             return;
@@ -191,6 +243,21 @@ impl AccountCache {
             .filter(|mail| mail.at >= since)
             .cloned()
             .collect()
+    }
+
+    pub(crate) fn looked(&mut self, is_inbox_empty: bool) {
+        self.empty_looks = match is_inbox_empty {
+            true => self.empty_looks.saturating_add(1),
+            false => 0,
+        };
+    }
+
+    pub(crate) fn is_waking(&self, is_mail_waking: bool) -> bool {
+        self.empty_looks > 0 && (is_mail_waking || self.empty_looks < TRUSTED_LOOKS)
+    }
+
+    pub(crate) fn missed(&self) -> usize {
+        self.inbox.tries.len() + self.sent.tries.len()
     }
 
     pub(crate) fn is_cut(&self) -> bool {

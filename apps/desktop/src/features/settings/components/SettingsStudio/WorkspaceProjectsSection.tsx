@@ -19,6 +19,7 @@ import {
   RepoGitDetail,
   RepoStateAction,
   RepoStateMark,
+  RepoStateNote,
   RepoStatusLine,
   useRepoStatus,
 } from '../../../workspace/repoStatusSurfaces';
@@ -127,7 +128,10 @@ export const WorkspaceProjectsSection = ({
                     onRetry={repoStatus.recheck}
                   />
                 ),
-                note: row.facts.note,
+                note:
+                  row.facts.note === null ? null : (
+                    <RepoStateNote project={project} facts={row.facts} />
+                  ),
               };
         }}
         isRowInitiallyOpen={({ project }) =>

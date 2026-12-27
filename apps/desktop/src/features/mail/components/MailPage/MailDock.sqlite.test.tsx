@@ -45,6 +45,8 @@ const BOX: MailAccount = {
   address: 'robin@harborline.example',
   host: 'imap.harborline.example',
   port: 993,
+  source: 'imap',
+  macId: null,
   createdAt: 10,
 };
 const HOUR_MS = 3_600_000;
@@ -88,7 +90,14 @@ const show = async ({ items }: OpenParams) => {
   stubStoryInvoke({
     mail_connect: BOX,
     mail_watch: undefined,
-    mail_list: { items, failedAccounts: [], isCut: false, isPartial: false },
+    mail_list: {
+      items,
+      failedAccounts: [],
+      isCut: false,
+      isPartial: false,
+      missed: 0,
+      isWaking: false,
+    },
     mail_sender_logo: { domain: 'x', logo: null },
     mail_put_draft: (args: unknown) => {
       drafts.push(args);

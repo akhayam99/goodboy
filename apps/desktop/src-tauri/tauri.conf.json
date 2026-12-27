@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Goodboy",
-  "version": "0.68.6",
+  "version": "0.69.0",
   "identifier": "com.goodboy.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -58,7 +58,8 @@
       "entitlements": "./Entitlements.plist",
       "files": {
         "MacOS/goodboy-transcribe": "helpers/transcribe/dist/goodboy-transcribe",
-        "MacOS/goodboy-speak": "helpers/speak/dist/goodboy-speak"
+        "MacOS/goodboy-speak": "helpers/speak/dist/goodboy-speak",
+        "Helpers/Goodboy Mail.app": "helpers/mail/dist/Goodboy Mail.app"
       }
     },
     "linux": {

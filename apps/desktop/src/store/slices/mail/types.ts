@@ -11,6 +11,7 @@ import type {
 
 export type LoadMailParams = {
   readonly workspaceId: WorkspaceId;
+  readonly canOpenMail: boolean;
 };
 
 export type ConnectMailAccountParams = {
@@ -26,13 +27,29 @@ export type MailConnectOutcome =
       readonly message: string;
     };
 
+export type ConnectMacMailParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly isStillWanted?: () => boolean;
+};
+
+export type MacMailOutcome =
+  | { readonly kind: 'connected'; readonly count: number }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'dropped' }
+  | {
+      readonly kind: 'failed';
+      readonly reason: MailFailureKind | 'not_saved';
+      readonly message: string;
+    };
+
 export type DisconnectMailAccountParams = {
   readonly accountId: MailAccountId;
 };
 
-export type SetWorkspaceMailAccountsParams = {
+export type ShowMailAccountParams = {
   readonly workspaceId: WorkspaceId;
-  readonly accountIds: ReadonlyArray<MailAccountId>;
+  readonly accountId: MailAccountId;
+  readonly isShown: boolean;
 };
 
 export type MarkMailRowParams = {

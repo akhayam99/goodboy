@@ -2,9 +2,10 @@ use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::Ordering;
 
 use tokio::task::JoinSet;
+use tokio::time::error::Elapsed;
 use tokio::time::{timeout, Instant};
 
-use super::account::{checked_account, open, Deps};
+use super::account::{checked_account, mac_id_of, open, Deps};
 use super::boxes::find_boxes;
 use super::cache::{AccountCache, LastRead};
 use super::dial::BoxStream;
@@ -13,8 +14,12 @@ use super::imap::date::search_date;
 use super::imap::fetch::search_since;
 use super::imap::session::Session;
 use super::load::{load, Chunk, Loaded};
+use super::mac::bridge::silent;
+use super::mac::line::MacLine;
+use super::mac::read::{Gained, Reading as MacReading};
 use super::wire::{
     MailAccount, MailAccountFailure, MailBoxName, MailList, MailListRequest, MailMessage,
+    MailSource,
 };
 
 const MAX_ACCOUNTS: usize = 20;
@@ -210,23 +215,50 @@ struct AccountRead {
     failure: Option<MailError>,
     is_partial: bool,
     is_cut: bool,
+    missed: usize,
+    is_waking: bool,
 }
 
-fn snapshot(cache: &AccountCache, last: &LastRead, since: i64) -> AccountRead {
+fn snapshot(
+    cache: &AccountCache,
+    last: &LastRead,
+    want: Want,
+    source: MailSource,
+    is_mail_waking: bool,
+) -> AccountRead {
     AccountRead {
-        items: cache.items(since),
+        items: cache.items(want.since),
         failure: last.failure.clone(),
         is_partial: last.is_partial,
         is_cut: cache.is_cut(),
+        missed: match source {
+            MailSource::Imap => 0,
+            MailSource::Mac => cache.missed(),
+        },
+        is_waking: cache.is_waking(is_mail_waking),
     }
 }
 
-async fn refresh(
+#[derive(Debug, Clone, Copy)]
+struct Want {
+    since: i64,
+    can_open_mail: bool,
+}
+
+struct Outcome {
+    ended: Result<Result<(), MailError>, Elapsed>,
+    gained: usize,
+    is_complete: bool,
+    trouble: Option<MailError>,
+    server: String,
+}
+
+async fn read_imap(
     deps: &Deps,
     account: &MailAccount,
     cache: &mut AccountCache,
     since: i64,
-) -> LastRead {
+) -> Outcome {
     let mut progress = Progress::default();
     let mut reading = Reading {
         link: Link {
@@ -241,30 +273,84 @@ async fn refresh(
         since,
     };
     let ended = timeout(deps.limits.account, reading.run()).await;
-    let is_nothing_read = cache.is_empty() && progress.trouble.is_some();
-    let failure = match ended {
+    Outcome {
+        ended,
+        gained: progress.gained,
+        is_complete: progress.is_complete,
+        trouble: progress.trouble,
+        server: account.host.clone(),
+    }
+}
+
+async fn read_mac(
+    deps: &Deps,
+    account: &MailAccount,
+    cache: &mut AccountCache,
+    want: Want,
+) -> Outcome {
+    let mut gained = Gained::default();
+    let deps = deps.on(MacLine::default());
+    let mut reading = MacReading {
+        deps: &deps,
+        account,
+        cache,
+        gained: &mut gained,
+        since: want.since,
+        can_open_mail: want.can_open_mail,
+    };
+    let ended = timeout(deps.limits.mac_wait, reading.run()).await;
+    let trouble = (cache.missed() > 0).then(silent);
+    Outcome {
+        ended,
+        gained: gained.count,
+        is_complete: gained.is_complete,
+        trouble,
+        server: "Mail".to_string(),
+    }
+}
+
+async fn refresh(
+    deps: &Deps,
+    account: &MailAccount,
+    cache: &mut AccountCache,
+    want: Want,
+) -> LastRead {
+    let since = want.since;
+    let read = match account.source {
+        MailSource::Imap => read_imap(deps, account, cache, since).await,
+        MailSource::Mac => read_mac(deps, account, cache, want).await,
+    };
+    let is_nothing_read = cache.is_empty() && read.trouble.is_some();
+    let failure = match read.ended {
         Ok(Err(error)) => Some(error),
-        Ok(Ok(())) if is_nothing_read => progress.trouble.clone(),
+        Ok(Ok(())) if is_nothing_read => read.trouble.clone(),
         Ok(Ok(())) => None,
-        Err(_) if progress.gained > 0 && !is_nothing_read => None,
-        Err(_) => Some(MailError::Timeout(account.host.clone())),
+        Err(_) if read.gained > 0 && !is_nothing_read => None,
+        Err(_) => Some(MailError::Timeout(read.server)),
     };
     if is_nothing_read {
         cache.forget_tries();
     }
     LastRead {
         since,
-        is_partial: failure.is_none() && !progress.is_complete,
+        is_partial: failure.is_none() && !read.is_complete,
         failure,
+    }
+}
+
+fn check(account: &MailAccount) -> Result<(), MailError> {
+    match account.source {
+        MailSource::Imap => checked_account(account).map(|_| ()),
+        MailSource::Mac => mac_id_of(account).map(|_| ()),
     }
 }
 
 async fn read_account(
     deps: Deps,
     account: MailAccount,
-    since: i64,
+    want: Want,
 ) -> Result<AccountRead, MailError> {
-    checked_account(&account)?;
+    check(&account)?;
     let slot = deps.cache.slot(&account.id);
     let seen = slot.finished.load(Ordering::SeqCst);
     let mut cache = slot.state.lock().await;
@@ -273,12 +359,15 @@ async fn read_account(
         .last
         .as_ref()
         .filter(|_| slot.finished.load(Ordering::SeqCst) != seen)
-        .filter(|last| last.since.abs_diff(since) < SAME_SINCE_MS);
+        .filter(|last| last.since.abs_diff(want.since) < SAME_SINCE_MS)
+        .filter(|last| !want.can_open_mail || !last.found_mail_closed());
+    let is_waking = deps.cache.is_mail_waking();
     if let Some(last) = shared {
-        return Ok(snapshot(&cache, last, since));
+        return Ok(snapshot(&cache, last, want, account.source, is_waking));
     }
-    let last = refresh(&deps, &account, &mut cache, since).await;
-    let read = snapshot(&cache, &last, since);
+    let last = refresh(&deps, &account, &mut cache, want).await;
+    let is_waking = deps.cache.is_mail_waking();
+    let read = snapshot(&cache, &last, want, account.source, is_waking);
     cache.last = Some(last);
     slot.finished.fetch_add(1, Ordering::SeqCst);
     Ok(read)
@@ -301,9 +390,13 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         .filter(|account| seen.insert(account.id.clone()))
         .take(MAX_ACCOUNTS)
         .collect();
+    let want = Want {
+        since: request.since,
+        can_open_mail: request.can_open_mail,
+    };
     let mut tasks = JoinSet::new();
     for (index, account) in accounts.iter().enumerate() {
-        let read = read_account(deps.clone(), account.clone(), request.since);
+        let read = read_account(deps.clone(), account.clone(), want);
         tasks.spawn(async move { (index, read.await) });
     }
     let mut results = BTreeMap::new();
@@ -318,6 +411,8 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         failed_accounts: Vec::new(),
         is_cut: false,
         is_partial: false,
+        missed: 0,
+        is_waking: false,
     };
     for (index, account) in accounts.iter().enumerate() {
         let lost = || Err(MailError::Failed("the mail task stopped".to_string()));
@@ -326,6 +421,8 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
                 list.items.extend(read.items);
                 list.is_cut = list.is_cut || read.is_cut;
                 list.is_partial = list.is_partial || read.is_partial;
+                list.missed += read.missed;
+                list.is_waking = list.is_waking || read.is_waking;
                 if let Some(error) = read.failure {
                     list.failed_accounts.push(failure_of(account, &error));
                 }

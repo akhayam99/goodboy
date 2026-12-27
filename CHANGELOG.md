@@ -12,6 +12,33 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.0
+
+This release connects your mail with one button on a Mac, and pulls a repository even when you have changed files in it.
+
+This version updates your data in one direction. To go back to 0.68, restore the backup Goodboy made before updating.
+
+### New
+
+#### Use the mail of this Mac
+<!-- gb area=app image=mail-of-this-mac pr=2993 -->
+
+You can now connect your mail with one button. Press ⌘K, type Mail and press **Use the mail of this Mac**. macOS asks once, then every account that is on in Mail shows up, work accounts included, with no password to type. The button shows on macOS 27.
+
+macOS asks for Goodboy Mail, a small app inside Goodboy that only reads mail and saves the drafts you ask for. You can take your yes back in System Settings › Privacy & Security › Automation.
+
+This is a first version, so Mail opens only from ⌘K for now. We wanted mail to connect the way your calendar does. On other versions of macOS and on Linux, connect with an app password.
+
+### Improved
+
+#### Pull from where you see it
+<!-- gb area=app pr=2993 -->
+
+When a repository is behind, press **Workspace** in the sidebar and its **Pull** is on top of Projects, with its name on it. The Overview has it on the row too.
+
+### Fixed
+- Fixed Pull missing when a repository had changed files. It now pulls around them, and names the files in the way when it can't. <!-- gb area=app pr=2993 -->
+
 ## Goodboy v0.68.6
 
 This release updates the libraries Goodboy is built on and closes known security issues in them.

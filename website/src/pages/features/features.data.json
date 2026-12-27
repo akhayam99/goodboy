@@ -424,7 +424,7 @@
         },
         {
           "title": "Connect a mailbox",
-          "text": "Connect a mailbox with its address and an app password, over IMAP.",
+          "text": "Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.",
           "group": "Mail",
           "also": "connect a mailbox"
         },

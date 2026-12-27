@@ -5,6 +5,7 @@ import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
 import { AccountsCard } from './AccountsCard';
 import { MonthCard } from './MonthCard';
+import { aRepoStatus } from '../../../../features/workspace/testing/aRepoStatus';
 import { ProjectsCard } from './ProjectsCard';
 import { ProvidersCard } from './ProvidersCard';
 import { PullRequestsCard } from './PullRequestsCard';
@@ -68,7 +69,7 @@ describe('the Overview cards', () => {
     const { container } = render(
       <>
         <ProjectsCard
-          behindLine={null}
+          repoStatus={aRepoStatus()}
           projects={[LEDGER_CORE, NOTIFY_RELAY]}
           work={{}}
           onOpen={noop}
@@ -140,7 +141,7 @@ describe('the Overview cards', () => {
     render(
       <>
         <ProjectsCard
-          behindLine={null}
+          repoStatus={aRepoStatus()}
           projects={[LEDGER_CORE]}
           work={{}}
           onOpen={noop}

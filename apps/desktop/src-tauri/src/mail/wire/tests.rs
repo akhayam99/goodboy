@@ -11,6 +11,8 @@ fn account_json() -> serde_json::Value {
         "host": "imap.acme.example",
         "port": 993,
         "createdAt": 1_766_600_000_000_i64,
+        "source": "imap",
+        "macId": null,
     })
 }
 
@@ -91,14 +93,37 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
             }],
             is_cut: false,
             is_partial: true,
+            missed: 2,
+            is_waking: false,
         },
         json!({
             "items": [message_json()],
             "failedAccounts": [{"accountId": "a2", "kind": "network", "message": "down"}],
             "isCut": false,
             "isPartial": true,
+            "missed": 2,
+            "isWaking": false,
         }),
     );
+}
+
+#[test]
+fn wire_shape_of_an_account_of_the_mail_app() {
+    let mut account = account_json();
+    account["source"] = json!("mac");
+    account["macId"] = json!("AAAA-1");
+    account["port"] = json!(0);
+    assert_wire_roundtrip::<MailAccount>(account);
+    assert_wire_value(
+        &MailMacAccount {
+            mac_id: "AAAA-1".to_string(),
+            address: "ana@acme.example".to_string(),
+            host: "imap.acme.example".to_string(),
+        },
+        json!({"macId": "AAAA-1", "address": "ana@acme.example", "host": "imap.acme.example"}),
+    );
+    let pane: MailMacPane = serde_json::from_value(json!("automation")).unwrap();
+    assert_eq!(pane, MailMacPane::Automation);
 }
 
 #[test]
@@ -122,8 +147,10 @@ fn wire_shape_of_the_requests() {
     }))
     .unwrap();
     assert_eq!((connect.port, connect.password.as_str()), (993, "p"));
-    let list: MailListRequest =
-        serde_json::from_value(json!({"accounts": [account_json()], "since": 4})).unwrap();
+    let list: MailListRequest = serde_json::from_value(
+        json!({"accounts": [account_json()], "since": 4, "canOpenMail": true}),
+    )
+    .unwrap();
     assert_eq!((list.accounts.len(), list.since), (1, 4));
     let draft: MailDraftRequest = serde_json::from_value(json!({
         "account": account_json(),

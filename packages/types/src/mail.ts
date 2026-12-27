@@ -1,12 +1,27 @@
 export type MailAccountId = string & { readonly __brand: 'MailAccountId' };
 
+export const MAIL_ACCOUNT_SOURCES = ['imap', 'mac'] as const;
+export type MailAccountSource = (typeof MAIL_ACCOUNT_SOURCES)[number];
+
 export type MailAccount = Readonly<{
   id: MailAccountId;
   address: string;
   host: string;
   port: number;
+  source: MailAccountSource;
+  macId: string | null;
   createdAt: number;
 }>;
+
+export type MailMacAccount = Readonly<{
+  macId: string;
+  address: string;
+  host: string;
+}>;
+
+export type MailMacState = 'ready' | 'closed' | 'unasked' | 'denied' | 'exposed' | 'unsupported';
+
+export type MailMacPane = 'accounts' | 'automation';
 
 export type MailConnectRequest = Readonly<{
   address: string;
@@ -22,6 +37,12 @@ export const MAIL_FAILURE_KINDS = [
   'timeout',
   'keychain',
   'refused',
+  'mac_denied',
+  'mac_exposed',
+  'mac_unchecked',
+  'mac_mail',
+  'mac_closed',
+  'mac_gone',
   'failed',
 ] as const;
 export type MailFailureKind = (typeof MAIL_FAILURE_KINDS)[number];
@@ -71,6 +92,7 @@ export type MailMessage = Readonly<{
 export type MailListRequest = Readonly<{
   accounts: ReadonlyArray<MailAccount>;
   since: number;
+  canOpenMail: boolean;
 }>;
 
 export type MailList = Readonly<{
@@ -78,6 +100,8 @@ export type MailList = Readonly<{
   failedAccounts: ReadonlyArray<MailAccountFailure>;
   isCut: boolean;
   isPartial: boolean;
+  missed: number;
+  isWaking: boolean;
 }>;
 
 export type MailDraftRequest = Readonly<{

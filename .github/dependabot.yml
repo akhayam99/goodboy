@@ -66,6 +66,8 @@ updates:
     directories:
       - '/apps/desktop/src-tauri/helpers/transcribe'
       - '/apps/desktop/src-tauri/helpers/speak'
+      - '/apps/desktop/src-tauri/helpers/mail'
+      - '/apps/desktop/src-tauri/helpers/mail-wire'
     schedule:
       interval: weekly
       day: monday

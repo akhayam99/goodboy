@@ -4,6 +4,14 @@ use serde::{Deserialize, Serialize};
 
 pub(crate) use super::mime::invite::MailInvite;
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum MailSource {
+    #[default]
+    Imap,
+    Mac,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MailAccount {
@@ -12,6 +20,23 @@ pub(crate) struct MailAccount {
     pub host: String,
     pub port: u16,
     pub created_at: i64,
+    pub source: MailSource,
+    pub mac_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MailMacAccount {
+    pub mac_id: String,
+    pub address: String,
+    pub host: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum MailMacPane {
+    Accounts,
+    Automation,
 }
 
 #[derive(Clone, Deserialize)]
@@ -83,6 +108,7 @@ pub(crate) struct MailMessage {
 pub(crate) struct MailListRequest {
     pub accounts: Vec<MailAccount>,
     pub since: i64,
+    pub can_open_mail: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -92,6 +118,8 @@ pub(crate) struct MailList {
     pub failed_accounts: Vec<MailAccountFailure>,
     pub is_cut: bool,
     pub is_partial: bool,
+    pub missed: usize,
+    pub is_waking: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

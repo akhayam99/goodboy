@@ -7,13 +7,17 @@ import {
 } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import type { Database } from '../client';
+import { migrations } from '../migrations/index';
+import { migrate } from '../migrations/runner';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
   addMailAccount,
+  addMailAccounts,
   addMailHide,
   dropMailHide,
   dropMailMark,
   eraseMailData,
+  hasChosenMailAccounts,
   listMailAccounts,
   listMailHides,
   listMailMarks,
@@ -21,7 +25,7 @@ import {
   pruneMailMarks,
   putMailMark,
   removeMailAccount,
-  setMailWorkspaceAccounts,
+  showMailAccount,
 } from './mail';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
@@ -34,6 +38,8 @@ const WORK: MailAccount = {
   address: 'robin@harborline.example',
   host: 'imap.harborline.example',
   port: 993,
+  source: 'imap',
+  macId: null,
   createdAt: 10,
 };
 
@@ -42,6 +48,8 @@ const HOME: MailAccount = {
   address: 'robin@cascadia.example',
   host: 'imap.cascadia.example',
   port: 993,
+  source: 'imap',
+  macId: null,
   createdAt: 20,
 };
 
@@ -106,21 +114,33 @@ describe('mail account queries', () => {
     ]);
   });
 
-  it('replaces the accounts of one workspace and skips an unknown one', async () => {
+  it('shows and hides one account of one workspace and skips an unknown one', async () => {
     const db = await seed();
     await addMailAccount({ db, account: WORK, workspaceId: HARBORLINE });
     await addMailAccount({ db, account: HOME, workspaceId: NORTHWIND });
 
-    await setMailWorkspaceAccounts({
-      db,
-      workspaceId: HARBORLINE,
-      accountIds: [HOME.id, brandId<MailAccountId>({ value: 'box-gone' })],
-    });
+    const gone = brandId<MailAccountId>({ value: 'box-gone' });
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: HOME.id, isShown: true });
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: gone, isShown: true });
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: WORK.id, isShown: false });
 
     expect(await listMailWorkspaceAccounts({ db })).toEqual([
       { workspaceId: HARBORLINE, accountId: HOME.id },
       { workspaceId: NORTHWIND, accountId: HOME.id },
     ]);
+  });
+
+  it('remembers that a workspace chose its accounts until the mail data is erased', async () => {
+    const db = await seed();
+    await addMailAccount({ db, account: WORK, workspaceId: HARBORLINE });
+    expect(await hasChosenMailAccounts({ db, workspaceId: HARBORLINE })).toBe(false);
+
+    await showMailAccount({ db, workspaceId: HARBORLINE, accountId: WORK.id, isShown: false });
+
+    expect(await hasChosenMailAccounts({ db, workspaceId: HARBORLINE })).toBe(true);
+    expect(await hasChosenMailAccounts({ db, workspaceId: NORTHWIND })).toBe(false);
+    await eraseMailData({ db });
+    expect(await hasChosenMailAccounts({ db, workspaceId: HARBORLINE })).toBe(false);
   });
 });
 
@@ -205,5 +225,40 @@ describe('mail hide queries', () => {
       await listMailMarks({ db }),
       await listMailHides({ db }),
     ]).toEqual([[], [], [], []]);
+  });
+});
+
+describe('accounts of the Mail app', () => {
+  it('keeps the accounts saved before the source column, as imap accounts', async () => {
+    const db = await makeMigratedTestDatabase({ throughVersion: 268 });
+    await db.execute(
+      'INSERT INTO mail_accounts (id, address, host, port, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [WORK.id, WORK.address, WORK.host, WORK.port, WORK.createdAt, WORK.createdAt],
+    );
+
+    await migrate(db, migrations);
+
+    expect(await listMailAccounts({ db })).toEqual([WORK]);
+  });
+
+  it('saves a mac account with the id it has in Mail', async () => {
+    const db = await seed();
+    const mac: MailAccount = { ...HOME, source: 'mac', macId: 'mail-account-7', host: '', port: 0 };
+
+    await addMailAccounts({ db, accounts: [WORK, mac], workspaceId: HARBORLINE });
+
+    expect(await listMailAccounts({ db })).toEqual([WORK, mac]);
+    expect(await listMailWorkspaceAccounts({ db })).toHaveLength(2);
+  });
+
+  it('saves none of the accounts when one of them cannot be saved', async () => {
+    const db = await seed();
+    const twin = { ...WORK, id: brandId<MailAccountId>({ value: 'box-twin' }) };
+
+    await expect(
+      addMailAccounts({ db, accounts: [WORK, twin], workspaceId: HARBORLINE }),
+    ).rejects.toThrow();
+
+    expect(await listMailAccounts({ db })).toEqual([]);
   });
 });

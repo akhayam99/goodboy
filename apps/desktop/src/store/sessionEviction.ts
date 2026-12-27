@@ -482,6 +482,7 @@ export const NON_SESSION_STATE_KEYS = [
   'calendarEventsError',
   'mailAccounts',
   'mailWorkspaceAccounts',
+  'mailWelcomes',
   'mailInboxes',
   'mailMarks',
   'mailHides',

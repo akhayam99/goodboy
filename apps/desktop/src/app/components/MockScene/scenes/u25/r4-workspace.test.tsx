@@ -109,7 +109,7 @@ describe('the round 4 workspace scenes', () => {
       'risk-models',
     ]);
     const updates = screen.getByRole('group', { name: 'Updates from origin' });
-    within(updates).getByText('3 projects are behind');
+    within(updates).getByText('3 repositories behind');
     within(updates).getByRole('button', { name: 'Pull all' });
     expect(screen.getAllByRole('searchbox')).toHaveLength(1);
   });

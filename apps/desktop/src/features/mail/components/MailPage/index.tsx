@@ -4,17 +4,20 @@ import { Search } from '@goodboy/ui/icons';
 import { useCallback, useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
+import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useMailActions } from '../../hooks/useMailActions';
 import { useMailInbox } from '../../hooks/useMailInbox';
+import { useMailOpening } from '../../hooks/useMailOpening';
 import { useMailSelection } from '../../hooks/useMailSelection';
 import { mailBoardOf } from '../../view/mailBoardOf';
 import type { MailPileName, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
 import { MailAccountsButton } from '../../connect/MailAccountsButton';
 import { MailFirstRun } from '../../connect/MailFirstRun';
+import { MailWelcome } from '../../connect/MailWelcome';
 import { MailHome } from '../MailHome';
 import { MailWrittenDomainsContext } from '../MailWrittenDomainsContext';
 import { MailReader } from '../MailReader';
@@ -30,6 +33,7 @@ const NO_ZONES: ReadonlyArray<MailZone> = [];
 
 export const MailPage = ({ workspaceId }: Props) => {
   const read = useMailInbox({ workspaceId });
+  const isOpening = useMailOpening({ workspaceId, hasMailbox: read.shownCount > 0 });
   const actions = useMailActions();
   const hides = useAppStore((state) => state.mailHides);
   const [search, setSearch] = useState<string | null>(null);
@@ -184,34 +188,52 @@ export const MailPage = ({ workspaceId }: Props) => {
             </>
           ) : null}
           {isUnconnected || isUnshown || read.accounts === null ? null : (
-            <>
-              <MailProblems workspaceId={workspaceId} now={read.now} onRetry={read.reload} />
-              {board === null ? (
-                <SkeletonRows label="Reading your mail" count={4} />
-              ) : (
-                <MailWrittenDomainsContext.Provider value={writtenDomains}>
-                  <>
-                    <MailHome
-                      board={board}
-                      folded={folded}
-                      openPile={openPile}
-                      cursor={cursor}
-                      actions={actions}
-                      onOpen={selection.open}
-                      onToggleZone={toggleZone}
-                      onTogglePile={(name) =>
-                        setOpenPile((current) => (current === name ? null : name))
-                      }
-                    />
-                    {read.isCut ? (
-                      <p className="text-meta text-muted-foreground">
-                        Older mail of the last 30 days isn't shown
-                      </p>
-                    ) : null}
-                  </>
-                </MailWrittenDomainsContext.Provider>
-              )}
-            </>
+            <div className="flex min-w-0 flex-col gap-section">
+              <MailWelcome workspaceId={workspaceId} />
+              <div className="flex min-w-0 flex-col gap-default">
+                <MailProblems
+                  workspaceId={workspaceId}
+                  now={read.now}
+                  isReading={isOpening}
+                  onRetry={read.reload}
+                />
+                {read.isWaking ? (
+                  <p role="status" className="text-prose text-muted-foreground">
+                    Mail is still loading your messages.
+                  </p>
+                ) : null}
+                {board === null || read.isWaking ? (
+                  <SkeletonRows label="Reading your mail" count={4} />
+                ) : (
+                  <MailWrittenDomainsContext.Provider value={writtenDomains}>
+                    <>
+                      <MailHome
+                        board={board}
+                        folded={folded}
+                        openPile={openPile}
+                        cursor={cursor}
+                        actions={actions}
+                        onOpen={selection.open}
+                        onToggleZone={toggleZone}
+                        onTogglePile={(name) =>
+                          setOpenPile((current) => (current === name ? null : name))
+                        }
+                      />
+                      {read.missed > 0 ? (
+                        <p role="status" className="text-meta text-muted-foreground">
+                          {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}
+                        </p>
+                      ) : null}
+                      {read.isCut ? (
+                        <p className="text-meta text-muted-foreground">
+                          Older mail of the last 30 days isn't shown
+                        </p>
+                      ) : null}
+                    </>
+                  </MailWrittenDomainsContext.Provider>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </PaneShell>

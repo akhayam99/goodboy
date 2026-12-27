@@ -9,11 +9,12 @@ import { MailPasswordHelp } from './MailPasswordHelp';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly onConnected?: () => void;
+  readonly submitVariant?: 'primary' | 'secondary';
 };
 
 const PORT = 993;
 
-export const MailConnectForm = ({ workspaceId, onConnected }: Props) => {
+export const MailConnectForm = ({ workspaceId, onConnected, submitVariant = 'primary' }: Props) => {
   const [address, setAddress] = useState('');
   const [typedHost, setTypedHost] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +93,13 @@ export const MailConnectForm = ({ workspaceId, onConnected }: Props) => {
       <MailPasswordHelp />
       <FieldError id={`${id}-error`} error={error} />
       <div className="flex min-w-0 justify-end">
-        <Button type="submit" isBusy={isBusy} busyLabel="Connecting" disabled={!isComplete}>
+        <Button
+          type="submit"
+          variant={submitVariant}
+          isBusy={isBusy}
+          busyLabel="Connecting"
+          disabled={!isComplete}
+        >
           Connect mailbox
         </Button>
       </div>

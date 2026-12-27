@@ -38,7 +38,7 @@ fn clean_version(raw: &str) -> Option<String> {
 }
 
 #[cfg(target_os = "macos")]
-fn os_version() -> Option<String> {
+pub(crate) fn os_version() -> Option<String> {
     let output = std::process::Command::new("/usr/bin/sw_vers")
         .arg("-productVersion")
         .output()

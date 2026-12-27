@@ -20,5 +20,7 @@ export const mailListKeptOf = ({ previous, listed, shownIds, since }: Params): M
     failedAccounts: listed.failedAccounts.filter((failure) => shownIds.has(failure.accountId)),
     isCut: listed.isCut || (failed.size > 0 && previous?.isCut === true),
     isPartial: listed.isPartial,
+    missed: listed.missed,
+    isWaking: listed.isWaking,
   };
 };

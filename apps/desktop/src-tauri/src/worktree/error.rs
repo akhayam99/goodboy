@@ -1,3 +1,4 @@
+use super::files_in_the_way::files_in_the_way_sentence;
 use crate::proc::git::GitError;
 use thiserror::Error;
 
@@ -13,6 +14,20 @@ pub enum WorktreeError {
     NoCommit(String),
     #[error("git failed: {message}")]
     Git { message: String },
+    #[error("{}", files_in_the_way_sentence(.files))]
+    FilesInTheWay { files: Vec<String> },
+    #[error(
+        "The pull stopped halfway and may have left new files in this folder. Check git status in the terminal, then pull again."
+    )]
+    PullStoppedHalfway,
+    #[error(
+        "{branch} and {upstream} both have new commits. Merge or rebase {branch} in the terminal, then pull again."
+    )]
+    BothMoved { branch: String, upstream: String },
+    #[error(
+        "{branch} isn't linked to a branch on a remote. Push it or link it in the terminal, then pull again."
+    )]
+    NotLinked { branch: String },
     #[error("{code}")]
     Reason { code: String },
     #[error(
@@ -68,6 +83,10 @@ impl WorktreeError {
             WorktreeError::NoRepository(_) => "no_repository",
             WorktreeError::NoCommit(_) => "no_commit",
             WorktreeError::Git { .. } => "git",
+            WorktreeError::FilesInTheWay { .. } => "files_in_the_way",
+            WorktreeError::PullStoppedHalfway => "pull_stopped_halfway",
+            WorktreeError::BothMoved { .. } => "both_moved",
+            WorktreeError::NotLinked { .. } => "not_linked",
             WorktreeError::Reason { .. } => "reason",
             WorktreeError::BranchInUse { .. } => "branch_in_use",
             WorktreeError::BranchNotFound { .. } => "branch_not_found",

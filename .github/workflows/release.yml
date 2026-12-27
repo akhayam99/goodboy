@@ -102,6 +102,19 @@ jobs:
             exit 1
           fi
 
+      - name: build goodboy mail (universal)
+        working-directory: apps/desktop/src-tauri/helpers/mail
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '13.0'
+        run: |
+          set -euo pipefail
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+          lipo -create -output "$RUNNER_TEMP/goodboy-mail" \
+            target/aarch64-apple-darwin/release/goodboy-mail \
+            target/x86_64-apple-darwin/release/goodboy-mail
+          bundle/assemble.sh "$RUNNER_TEMP/goodboy-mail"
+
       - name: build the unsigned app
         env:
           GOODBOY_BUILD_SHA: ${{ github.sha }}
@@ -188,6 +201,9 @@ jobs:
           place "$binaries/goodboy-desktop" target/universal-apple-darwin/release/goodboy-desktop
           place "$binaries/goodboy-transcribe" helpers/transcribe/dist/goodboy-transcribe
           place "$binaries/goodboy-speak" helpers/speak/dist/goodboy-speak
+          mail="$RUNNER_TEMP/unsigned/Goodboy.app/Contents/Helpers/Goodboy Mail.app"
+          place "$mail/Contents/MacOS/goodboy-mail" "$RUNNER_TEMP/goodboy-mail"
+          helpers/mail/bundle/assemble.sh "$RUNNER_TEMP/goodboy-mail"
 
       - name: fetch the tauri cli of the lock file
         run: node scripts/fetch-tauri-cli.mjs "$RUNNER_TEMP/tauri-cli"
@@ -243,6 +259,9 @@ jobs:
             codesign --force --timestamp --options runtime --keychain "$keychain" --sign "$APPLE_SIGNING_IDENTITY" "$helper"
             codesign --verify --strict --verbose=2 "$helper"
           done
+          mail="apps/desktop/src-tauri/helpers/mail/dist/Goodboy Mail.app"
+          codesign --force --timestamp --options runtime --entitlements apps/desktop/src-tauri/helpers/mail/bundle/Entitlements.plist --keychain "$keychain" --sign "$APPLE_SIGNING_IDENTITY" "$mail"
+          codesign --verify --strict --verbose=2 "$mail"
 
       - name: bundle, sign and notarize
         working-directory: apps/desktop
@@ -267,6 +286,32 @@ jobs:
           codesign --verify --deep --strict --verbose=2 -R"$SIGNED_BY_US" "$bundle/macos/Goodboy.app"
           xcrun stapler validate "$bundle/macos/Goodboy.app"
           codesign --verify --strict --verbose=2 -R"$SIGNED_BY_US" "$bundle"/dmg/*.dmg
+
+      - name: check that only goodboy mail may talk to mail
+        env:
+          MAIL_IS_OURS: '=identifier "com.goodboy.desktop.mail" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "M3R9H4QX65"'
+        run: |
+          set -euo pipefail
+          app=apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Goodboy.app
+          mail="$app/Contents/Helpers/Goodboy Mail.app"
+          rights=com.apple.security.automation.apple-events
+          codesign --verify --strict --verbose=2 -R"$MAIL_IS_OURS" "$mail"
+          codesign -d --entitlements - --xml "$mail" > "$RUNNER_TEMP/mail.plist"
+          expected='{"com.apple.security.automation.apple-events":true}'
+          actual="$(plutil -convert json -o - "$RUNNER_TEMP/mail.plist")"
+          if [ "$actual" != "$expected" ]; then
+            echo "goodboy mail has other rights: $actual" >&2
+            exit 1
+          fi
+          while IFS= read -r -d '' program; do
+            if [ "$program" = "$mail/Contents/MacOS/goodboy-mail" ]; then
+              continue
+            fi
+            if codesign -d --entitlements - --xml "$program" 2>/dev/null | grep -q "$rights"; then
+              echo "$program may control other apps, only goodboy mail should" >&2
+              exit 1
+            fi
+          done < <(find "$app/Contents" -type f -perm +111 -print0)
 
       - name: write the draft release
         env:

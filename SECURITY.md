@@ -49,7 +49,7 @@ Apart from signing in to a provider, Goodboy goes online in seven cases:
 
 - A calendar link you added is read over https from its own host, at most once every 15 minutes while Calendar needs it. See **Your calendar**
 
-- A mailbox you connected is read over TLS from its own server while Goodboy is open on a workspace that shows it. See **Your mail**
+- A mailbox you connected with an app password is read over TLS from its own server while Goodboy is open on a workspace that shows it. An account of the Mail app is read through that app. See **Your mail**
 
 - A release build checks for its own updates against a published list of versions (the manifest). This, the speech model download and a mail sender's logo below are the only requests Goodboy makes without you asking, and the update check only when no provider is connected. Goodboy verifies an update before it installs it, and downloads that release's changelog pictures in the background at the same time, cached under `~/.goodboy/cache/changelog` (30 MB cap, oldest release evicted first)
 - Some actions send one request each, and only because you clicked them. These are opening **What's new** (it fetches release dates only, and downloads a picture for the release you are viewing if it is not already cached; the notes themselves are packaged with the app), pressing **Load image** on an image inside rendered Markdown, and sending a bug report. A reviewer's or commenter's picture is the one exception to "only because you clicked": Goodboy fetches it from Rust, never from the page's webview, over https only, from the address your provider's own data names, and only once per address per run. A refused or failed picture shows a letter on a colour instead, and Goodboy does not ask again until the next run. While you type a report with GitHub connected, the sheet also searches the open Goodboy issues for a match, half a second after you stop typing
@@ -61,11 +61,23 @@ A page in a browser tab is not a Goodboy request. It talks to its own site, like
 
 ### Your mail
 
-Mail is off until you connect a mailbox with an app password. Goodboy signs in over IMAP with TLS, checks the certificate, and reads your inbox and sent mail of the last 30 days without marking anything read.
+Mail is off until you connect a mailbox. Goodboy reads your inbox and sent mail of the last 30 days without marking anything read, in one of two ways:
 
-- The password lives in your system's password store, never in the database, a log, an error or an event
-- Subjects and texts stay in memory. The database keeps the address and server of each mailbox, what you marked done or later, and what you hid, including the address of a hidden sender. What you make from a mail is kept like the rest of your work: a note holds the sender and the subject or amount, and a session or a check holds its goal or question, plus the mail when you add it
+- **The Mail app of your Mac.** A small app of its own, **Goodboy Mail**, reads for Goodboy. macOS asks once if Goodboy Mail can control Mail. Agents, shells and terminals count as Goodboy for macOS, so Goodboy Mail runs outside Goodboy to keep the yes apart from them. This is new, and we are still checking it by hand on macOS 27.
+  - macOS has no read only form of this permission. Goodboy Mail knows six fixed scripts that read accounts and mails and save a draft, and a test in the repository fails if one of them learns to send, move, flag or delete
+  - It is signed by us, and Goodboy checks that before it runs it. It checks the signature of the sender on every message, and it runs a script only while Apple's own Mail is open. It obeys the signed Goodboy and nobody else, and Goodboy checks its answers the same way
+  - Goodboy keeps a copy of it in `~/Library/Application Support/com.goodboy.desktop`, checks the signature of the copy before each start and replaces a copy that was touched
+  - Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page or press **Retry**
+  - You can take the permission back in System Settings › Privacy & Security › Automation, under Goodboy Mail
+- **An app password.** Goodboy signs in over IMAP with TLS and checks the certificate
+
+For both:
+
+- An app password lives in your system's password store, never in the database, a log, an error or an event
+- Subjects and texts stay in memory. The database keeps the address and server of each mailbox, which workspaces show it, what you marked done or later, and what you hid, including the address of a hidden sender. What you make from a mail is kept like the rest of your work: a note holds the sender and the subject or amount, and a session or a check holds its goal or question, plus the mail when you add it
 - Nothing in your mailbox is sent, moved, flagged or deleted. The one write is a draft, saved to your drafts folder when you ask for it
+- An agent can still make macOS ask if **Goodboy** may control Mail. Say no: a yes there would let every program in Goodboy use Mail. Goodboy looks for such a yes before it reads, stops reading when it finds one and tells you where to turn it off
+- Full Disk Access, Accessibility or Screen Recording given to Goodboy reach further than any of this, mail included. Goodboy doesn't need them to read your mail
 - No image, link or attachment of a mail is loaded. A link opens only after you confirm it
 - A mail with a code or a sign-in link stays closed until you press **Show text**, keeps its subject out of the lists and never reaches a provider
 - Sorting and the sender check run on your computer. Opening a mail sends nothing to a provider

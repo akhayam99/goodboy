@@ -45,6 +45,8 @@ const BOX: MailAccount = {
   address: 'robin@harborline.example',
   host: 'imap.harborline.example',
   port: 993,
+  source: 'imap',
+  macId: null,
   createdAt: 10,
 };
 
@@ -117,6 +119,8 @@ const listed = ({ items }: ListParams): MailList => ({
   failedAccounts: [],
   isCut: false,
   isPartial: false,
+  missed: 0,
+  isWaking: false,
 });
 
 type Handlers = Readonly<Record<string, unknown>>;
@@ -198,6 +202,111 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+});
+
+type ListArgs = { readonly request: { readonly canOpenMail: boolean } };
+
+type WatchArgs = { readonly accounts: ReadonlyArray<MailAccount> };
+
+const MAC = {
+  macId: 'mail-account-1',
+  address: 'robin@harborline.example',
+  host: 'imap.harborline.example',
+};
+
+const connectMac = () => useAppStore.getState().connectMacMail({ workspaceId: harborline });
+
+const macAccountId = (): MailAccountId => {
+  const account = useAppStore.getState().mailAccounts?.[0];
+  if (account === undefined) {
+    throw new Error('no account of the Mac');
+  }
+  return account.id;
+};
+
+describe('the Mail app behind the page', () => {
+  it('may be opened by the page and never by what runs beside it', async () => {
+    const opens: Array<boolean> = [];
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: ({ request }: ListArgs) => {
+          opens.push(request.canOpenMail);
+          return listed({ items: [ASK()] });
+        },
+      },
+    });
+    await connectMac();
+    const beside = render(<MailBridge />);
+    await waitFor(() => expect(opens).toEqual([false]), WAIT);
+    beside.unmount();
+
+    render(<MailPage workspaceId={harborline} />);
+
+    await waitFor(() => expect(opens).toEqual([false, true]), WAIT);
+  });
+
+  it('says it is trying while the page opens Mail', async () => {
+    const answers: Array<(value: MailList) => void> = [];
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: ({ request }: ListArgs) =>
+          request.canOpenMail
+            ? new Promise<MailList>((resolve) => {
+                answers.push(resolve);
+              })
+            : {
+                ...listed({ items: [] }),
+                failedAccounts: [
+                  {
+                    accountId: macAccountId(),
+                    kind: 'mac_closed',
+                    message: 'Mail is closed',
+                  },
+                ],
+              },
+      },
+    });
+    await connectMac();
+    await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
+
+    render(
+      <ToastProvider>
+        <MailPage workspaceId={harborline} />
+      </ToastProvider>,
+    );
+
+    await screen.findByRole('button', { name: /Retrying/ }, WAIT);
+    await waitFor(() => expect(answers).toHaveLength(1), WAIT);
+    await act(async () =>
+      answers[0]?.(listed({ items: [{ ...ASK(), accountId: macAccountId() }] })),
+    );
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    expect(screen.queryByRole('button', { name: /Retry/ })).toBeNull();
+  });
+
+  it('watches the new account of Mail after a reconnect', async () => {
+    const watched: Array<string | null> = [];
+    const handlers = {
+      mail_watch: ({ accounts }: WatchArgs) => {
+        watched.push(...accounts.map((account) => account.macId));
+      },
+    };
+    stubMail({ handlers: { ...handlers, mail_mac_accounts: [MAC] } });
+    await connectMac();
+    render(<MailBridge />);
+    await waitFor(() => expect(watched).toEqual(['mail-account-1']), WAIT);
+
+    stubMail({
+      handlers: { ...handlers, mail_mac_accounts: [{ ...MAC, macId: 'mail-account-9' }] },
+    });
+    await act(async () => {
+      await connectMac();
+    });
+
+    await waitFor(() => expect(watched).toEqual(['mail-account-1', 'mail-account-9']), WAIT);
+  });
 });
 
 describe('the mail page', () => {
@@ -300,7 +409,9 @@ describe('the mail page', () => {
       },
     });
 
-    await act(() => useAppStore.getState().loadMail({ workspaceId: harborline }));
+    await act(() =>
+      useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: true }),
+    );
 
     await screen.findByText("Couldn't read your mail", undefined, WAIT);
     screen.getByRole('button', { name: /^Open Nora Vale/ });
@@ -441,7 +552,7 @@ describe('the mail page', () => {
     cleanup();
     await useAppStore
       .getState()
-      .setWorkspaceMailAccounts({ workspaceId: northwind, accountIds: [BOX.id] });
+      .showMailAccount({ workspaceId: northwind, accountId: BOX.id, isShown: true });
     stubMail({ items: [] });
     useAppStore.setState({ currentWorkspaceId: northwind });
 

@@ -11,6 +11,8 @@ fn request(subject: &str, text: &str) -> MailDraftRequest {
             host: "imap.acme.example".to_string(),
             port: 993,
             created_at: 0,
+            source: MailSource::Imap,
+            mac_id: None,
         },
         to: "bo@northwind.example".to_string(),
         subject: subject.to_string(),

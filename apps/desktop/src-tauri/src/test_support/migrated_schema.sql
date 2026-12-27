@@ -1728,7 +1728,7 @@ CREATE TABLE mail_accounts (
   port INTEGER NOT NULL,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
-);
+, source TEXT NOT NULL DEFAULT 'imap' CHECK (source IN ('imap', 'mac')), mac_id TEXT);
 
 CREATE TABLE mail_workspace_accounts (
   id TEXT PRIMARY KEY,

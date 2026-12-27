@@ -1,4 +1,4 @@
-import type { ProjectId, WorkspaceId } from '@goodboy/types';
+import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import {
   pullBaseInRepos,
   type PullOutcome,
@@ -11,6 +11,10 @@ import type { GetFn, SetFn } from './types';
 type Input = {
   readonly workspaceId: WorkspaceId;
   readonly projectIds: ReadonlyArray<ProjectId>;
+};
+
+type ReadAgainParams = {
+  readonly project: Project;
 };
 
 type MarkParams = {
@@ -40,15 +44,24 @@ export const pullRepoBases = (set: SetFn, get: GetFn) => {
     }
     const outcomes = await pullBaseInRepos({ projects });
     for (const outcome of outcomes) {
+      if (outcome.kind === 'updated') {
+        continue;
+      }
       markPull({
         set,
         projectId: outcome.projectId,
-        pull: outcome.kind === 'updated' ? null : { kind: 'refused', reason: outcome.reason },
+        pull: { kind: 'refused', reason: outcome.reason },
       });
     }
-    await Promise.all(
-      projects.map((project) => readRepoDivergence({ set, get, project, maxAgeMs: 0 })),
-    );
+    const readAgain = async ({ project }: ReadAgainParams): Promise<void> => {
+      await readRepoDivergence({ set, get, project, maxAgeMs: 0 });
+      if (outcomes.some(({ kind, projectId }) => kind === 'updated' && projectId === project.id)) {
+        markPull({ set, projectId: project.id, pull: null });
+      }
+    };
+    for (const project of projects) {
+      void readAgain({ project });
+    }
     return outcomes;
   };
 };

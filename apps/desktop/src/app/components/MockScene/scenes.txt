@@ -608,8 +608,14 @@ linkwork-star
 listbox
 live-edit-after
 live-edit-conflict
+mail-accounts-one
+mail-accounts-seven
+mail-accounts-three
 mail-check
 mail-connect
+mail-connect-denied
+mail-connect-exposed
+mail-connect-none
 mail-draft
 mail-empty
 mail-failed
@@ -621,6 +627,7 @@ mail-open
 mail-pile
 mail-session
 mail-unsigned
+mail-waking
 meeting-notes
 meeting-report
 meeting-transcript

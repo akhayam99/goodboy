@@ -1,6 +1,6 @@
 [package]
 name = "goodboy-desktop"
-version = "0.68.6"
+version = "0.69.0"
 description = "Goodboy desktop app"
 authors = ["Amin Khayam"]
 license = "MIT"
@@ -78,6 +78,7 @@ nix = { version = "0.31", default-features = false, features = ["net"] }
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = { version = "0.6", features = ["exception"] }
 block2 = "0.6"
+goodboy-mail-wire = { path = "helpers/mail-wire", features = ["goodboy"] }
 core-foundation-sys = "0.8"
 cpal = "0.18.2"
 

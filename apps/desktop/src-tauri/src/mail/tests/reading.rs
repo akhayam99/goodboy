@@ -11,6 +11,7 @@ async fn listed(account: &MailAccount, deps: &Deps) -> MailList {
     let request = MailListRequest {
         accounts: vec![account.clone()],
         since: 0,
+        can_open_mail: true,
     };
     list_with(request, deps).await
 }
@@ -179,6 +180,7 @@ async fn one_oversize_refused_or_broken_mail_costs_only_itself() {
         assert!(list.failed_accounts.is_empty());
         assert_eq!(uids(&list), vec![1, 3, 4]);
         assert!(!list.is_partial);
+        assert_eq!(list.missed, 0);
     }
 }
 

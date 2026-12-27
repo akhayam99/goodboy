@@ -292,6 +292,22 @@ describe('the palette pull entries', () => {
     expect(labels).toContain('Pull main in notify-relay');
   });
 
+  it('pulls through the store, so the badge and the row follow', async () => {
+    const ledger = aProject({ workspaceId: WORKSPACE_ID, name: 'ledger-core', baseBranch: 'main' });
+    const pullRepoBases = vi.fn(async () => []);
+    useAppStore.setState({ projects: [ledger], pullRepoBases });
+    const { result } = renderHook(() => useCommandEntries(), { wrapper });
+
+    await act(async () => {
+      result.current.find((entry) => entry.label === 'Pull main in ledger-core')?.run();
+    });
+
+    expect(pullRepoBases).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE_ID,
+      projectIds: [ledger.id],
+    });
+  });
+
   it('keeps the pull rows out of the empty list, found only by typing', () => {
     useAppStore.setState({
       projects: [

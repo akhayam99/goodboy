@@ -17,6 +17,7 @@ mod exclude;
 mod fast_forward;
 mod file_restore;
 mod file_sides;
+mod files_in_the_way;
 mod folder;
 mod foreign;
 mod git;

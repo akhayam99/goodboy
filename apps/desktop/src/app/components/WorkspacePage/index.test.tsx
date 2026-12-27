@@ -167,6 +167,57 @@ describe('the Workspace page', () => {
     );
   });
 
+  it('pulls from the row of the project on the Overview, and keeps a refusal there', async () => {
+    const project = aProject({
+      workspaceId: WORKSPACE_ID,
+      name: 'payments-api',
+      kind: 'repo',
+      rootPath: '/work/payments-api',
+      baseBranch: 'main',
+    });
+    const refusal =
+      'The new commits also change a.ts, b.ts, c.ts and 2 more. Commit or move your copies, then pull again.';
+    stubStoryInvoke({
+      budget_rule_list: () => [],
+      budget_alerts_list: () => [],
+      project_git_status: null,
+    });
+    useAppStore.setState({
+      projects: [project],
+      checkRepoDivergence: async () => 'skipped',
+      loadProjectGitStatus: async () => undefined,
+      pullRepoBases: async () => {
+        useAppStore.setState({ repoPull: { [project.id]: { kind: 'refused', reason: refusal } } });
+        return [];
+      },
+      repoDivergence: {
+        [project.id]: {
+          state: 'behind',
+          base: 'main',
+          upstream: 'origin/main',
+          ahead: 0,
+          behind: 1,
+          checkoutBranch: 'main',
+          uncommitted: 16,
+          message: null,
+        },
+      },
+    });
+    open({ tab: 'overview' });
+    render(
+      <ToastProvider>
+        <Harness />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pull main in payments-api' }, WAIT));
+
+    const alert = await screen.findByText(refusal, { selector: '[role="alert"]' }, WAIT);
+    expect(alert.closest('[data-overview-row]')).not.toBeNull();
+    screen.getByRole('button', { name: 'Open in Terminal: payments-api' });
+    screen.getByRole('button', { name: 'Pull main in payments-api' });
+  });
+
   it('opens on Overview when the address names no tab', async () => {
     open({ tab: null });
     render(<Harness />);

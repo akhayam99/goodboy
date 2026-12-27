@@ -281,6 +281,9 @@ fn trusted_reports(headers: &Headers, imap_host: &str) -> Vec<Report> {
 }
 
 pub(crate) fn verdict_of(headers: &Headers, imap_host: &str, from: &str) -> Verdict {
+    if imap_host.is_empty() {
+        return Verdict::default();
+    }
     let reports = trusted_reports(headers, imap_host);
     let first_reporting = |method: &str| {
         reports.iter().find(|report| {

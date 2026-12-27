@@ -278,6 +278,11 @@ download when you turn on **Read answers aloud** in Settings. CI checks it in th
 measurements are in its
 [DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/speak/DEPENDENCIES.md).
 
+`apps/desktop/src-tauri/helpers/mail` is Goodboy Mail, the small app that talks
+to the Mail app, and `helpers/mail-wire` holds the messages between the two. They
+use `serde`, `serde_json`, `objc2`, `block2`, `core-foundation-sys` and `libc`,
+all already in the app. The `macos pr` workflow checks both.
+
 The app plays the sound with `cpal` 0.18.2 (Apache-2.0, RustAudio), a direct
 dependency of `goodboy-desktop` on macOS only. It reaches CoreAudio through
 `coreaudio-rs`, `dasp_sample`, `mach2` and `objc2` crates, each offered under

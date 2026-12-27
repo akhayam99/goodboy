@@ -1,0 +1,72 @@
+use std::time::Duration;
+
+use serde::Serialize;
+
+use crate::mail::error::MailError;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum MacAccess {
+    Ready,
+    Closed,
+    Unasked,
+    Denied,
+    Exposed,
+    Unsupported,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MacScript {
+    Accounts,
+    Boxes,
+    Newest,
+    Mails,
+    Open,
+    Draft,
+}
+
+pub(crate) struct MacAsk {
+    pub script: MacScript,
+    pub args: Vec<String>,
+    pub limit: Duration,
+}
+
+pub(crate) trait MacMail: Send + Sync {
+    fn access(&self) -> Result<MacAccess, MailError>;
+    fn wake(&self) -> Result<bool, MailError>;
+    fn run(&self, ask: &MacAsk) -> Result<String, MailError>;
+}
+
+pub(crate) fn denied() -> MailError {
+    MailError::MacDenied("macOS didn't allow the use of Mail".to_string())
+}
+
+pub(crate) fn exposed() -> MailError {
+    MailError::MacExposed("agents could use Mail too".to_string())
+}
+
+pub(crate) fn blocked_by(access: MacAccess) -> Result<(), MailError> {
+    match access {
+        MacAccess::Denied => Err(denied()),
+        MacAccess::Exposed => Err(exposed()),
+        _ => Ok(()),
+    }
+}
+
+pub(crate) fn silent() -> MailError {
+    MailError::MacMail("Mail didn't answer".to_string())
+}
+
+pub(crate) fn closed() -> MailError {
+    MailError::MacClosed("Mail is closed".to_string())
+}
+
+pub(crate) fn fault_of(number: i32) -> MailError {
+    match number {
+        -1743 | -1744 => denied(),
+        -600 | -609 => closed(),
+        -1712 => MailError::Timeout("Mail".to_string()),
+        -1728 | -1719 => MailError::MacGone("Mail doesn't have this account any more".to_string()),
+        _ => silent(),
+    }
+}

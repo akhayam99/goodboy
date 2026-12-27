@@ -45,7 +45,7 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
       workspacePage: doorSignalOf({
         kind: 'workspacePage',
         count: behind.behindCount,
-        reasons: [behind.name],
+        reasons: [behind.sentence],
       }),
       connections: doorSignalOf({
         kind: 'connections',
@@ -59,7 +59,7 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
       hasUnread,
       connectionsAttention,
       behind.behindCount,
-      behind.name,
+      behind.sentence,
     ],
   );
 };

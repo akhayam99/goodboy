@@ -4,7 +4,7 @@ use super::error::MailError;
 use super::imap::session::{Part, Session};
 use super::imap::value::Value;
 
-const SENT_NAMES: [&str; 8] = [
+pub(crate) const SENT_NAMES: [&str; 33] = [
     "sent",
     "sent mail",
     "sent messages",
@@ -13,6 +13,31 @@ const SENT_NAMES: [&str; 8] = [
     "inviata",
     "inviati",
     "elementi inviati",
+    "messaggi inviati",
+    "gesendet",
+    "gesendete elemente",
+    "gesendete objekte",
+    "gesendete nachrichten",
+    "envoyés",
+    "messages envoyés",
+    "éléments envoyés",
+    "courrier envoyé",
+    "enviados",
+    "mensajes enviados",
+    "elementos enviados",
+    "correo enviado",
+    "e-mails enviados",
+    "itens enviados",
+    "mensagens enviadas",
+    "verzonden",
+    "verzonden items",
+    "verzonden berichten",
+    "skickat",
+    "skickade objekt",
+    "sendt",
+    "sendte elementer",
+    "sendt post",
+    "wysłane",
 ];
 const DRAFT_NAMES: [&str; 3] = ["drafts", "draft", "bozze"];
 
