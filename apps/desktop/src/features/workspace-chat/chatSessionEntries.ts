@@ -1,29 +1,21 @@
-import type { ChatSessionLink, Session, SessionStage } from '@goodboy/types';
+import type { ChatSessionLink, Session, SessionStageInfo } from '@goodboy/types';
 
 export type ChatSessionEntry = {
   readonly link: ChatSessionLink;
   readonly session: Session;
-  readonly stage: SessionStage;
+  readonly info: SessionStageInfo | undefined;
 };
 
 type Params = {
   readonly links: ReadonlyArray<ChatSessionLink>;
   readonly sessions: ReadonlyArray<Session>;
-  readonly stages: Readonly<Record<string, SessionStage>>;
-};
-
-const URGENCY: Record<SessionStage, number> = {
-  attention: 4,
-  running: 3,
-  review: 2,
-  building: 1,
-  done: 0,
+  readonly infos: Readonly<Record<string, SessionStageInfo>>;
 };
 
 export const chatSessionEntries = ({
   links,
   sessions,
-  stages,
+  infos,
 }: Params): ReadonlyArray<ChatSessionEntry> => {
   const byId = new Map(sessions.map((session) => [session.id, session]));
   return links.flatMap((link): ReadonlyArray<ChatSessionEntry> => {
@@ -31,17 +23,6 @@ export const chatSessionEntries = ({
     if (session === undefined || session.deletedAt !== undefined) {
       return [];
     }
-    return [{ link, session, stage: stages[session.id] ?? 'building' }];
+    return [{ link, session, info: infos[session.id] }];
   });
 };
-
-export const mostUrgentStage = ({
-  entries,
-}: {
-  readonly entries: ReadonlyArray<ChatSessionEntry>;
-}): SessionStage | null =>
-  entries.reduce<SessionStage | null>(
-    (urgent, entry) =>
-      urgent === null || URGENCY[entry.stage] > URGENCY[urgent] ? entry.stage : urgent,
-    null,
-  );

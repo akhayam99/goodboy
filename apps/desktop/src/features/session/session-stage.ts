@@ -5,6 +5,7 @@ import type { SessionAttentionReason, SessionStage, SessionStageInfo } from '@go
 import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { couldntFixWords, needsYouWords, pushFailedWords } from '../resolve/notes/attentionWords';
 import { NAMES } from '../../shared/utils/names';
+import { lowerFirst } from '../../shared/utils/lowerFirst';
 import { PULL_REQUEST_PRESENTATION } from '../../shared/utils/pullRequestPresentation';
 import type { StatePresentation } from '../../shared/utils/statePresentation';
 import { WORK_STATE_TONE } from '../../shared/utils/workStateTone';
@@ -143,6 +144,15 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
     words: 'A browser tab needs you',
     isBlocking: true,
   }),
+};
+
+type LoudParams = {
+  readonly reason: SessionAttentionReason;
+};
+
+export const isLoudReason = ({ reason }: LoudParams): boolean => {
+  const { tone } = ATTENTION_REASON_META[reason];
+  return tone === 'warning' || tone === 'danger';
 };
 
 type AttentionCounts = Pick<
@@ -287,14 +297,18 @@ export const describeSessionStage = ({
   reason,
   attention,
   prState,
+  ...counts
 }: SessionStageInfo): StatePresentation => {
   const meta = SESSION_STAGE_META[stage];
   const given = reason === '' ? null : reason;
 
   if (attention !== null) {
     const attentionMeta = ATTENTION_REASON_META[attention];
+    const isQuiet = stage === 'attention' && !isLoudReason({ reason: attention });
     return {
-      label: meta.label,
+      label: isQuiet
+        ? lowerFirst({ text: attentionWordsOf({ reason: attention, counts }) })
+        : meta.label,
       reason: given ?? attentionMeta.reason,
       tone: attentionMeta.tone,
       icon: CONCEPT_ICONS[attentionMeta.icon],
@@ -318,3 +332,10 @@ export const describeSessionStage = ({
     icon: SESSION_STAGE_ICON[stage],
   };
 };
+
+type KnownParams = {
+  readonly info: SessionStageInfo | undefined;
+};
+
+export const knownStageOf = ({ info }: KnownParams): StatePresentation =>
+  info === undefined ? describeStageBucket({ stage: 'building' }) : describeSessionStage(info);

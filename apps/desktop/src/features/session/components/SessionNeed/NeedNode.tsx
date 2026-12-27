@@ -34,6 +34,8 @@ export const NeedNode = ({
           sessionId={sessionId}
           question={item.question}
           isGone={isGone}
+          headingLevel={2}
+          onDismiss={null}
           onSent={onSent}
           onLeave={onLeave}
         />

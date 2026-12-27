@@ -1,24 +1,28 @@
-import { useCallback, type MouseEvent } from 'react';
-import { Button, cn, ICON_SIZE, Markdown } from '@goodboy/ui';
+import { useCallback } from 'react';
+import { Button, cn, ICON_SIZE, KeyHint, Markdown } from '@goodboy/ui';
 import { CircleAlert } from '@goodboy/ui/icons';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { AnswerOptionRow } from '../../../../../shared/components/AnswerOptionRow';
+import { formatCombo } from '../../../../../shared/keyboard/formatCombo';
 import { useDeskDecision } from '../../../../decisions/decisionSurfaces';
 import { useQuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
+import { plainText } from '../../../../../shared/utils/plainText';
 import { answersShownOf } from '../../../answersShownOf';
 import { questionParts } from '../../../questionParts';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
 import { inputModeOf } from '../QuestionCard/inputModeOf';
 import { isDraftReady, PERSON_ANSWERS, useOpenQuestions } from '../useOpenQuestions';
-import { AnswerRow } from './AnswerRow';
-import { areShortAnswers } from './areShortAnswers';
+import { HandOff } from './HandOff';
 import { OwnAnswer } from './OwnAnswer';
+import { QuestionAnswers } from './QuestionAnswers';
+import { QuestionOffers } from './QuestionOffers';
 
 type Props = {
   readonly question: OpenQuestion;
   readonly sessionId: SessionId;
   readonly isGone: boolean;
+  readonly headingLevel: 2 | 3;
+  readonly onDismiss: (() => void) | null;
   readonly onSent: () => void;
   readonly onLeave: () => void;
 };
@@ -27,13 +31,18 @@ type AnswerParams = {
   readonly answer: string;
 };
 
-type PressParams = AnswerParams & {
-  readonly event: MouseEvent<HTMLElement>;
-};
-
 const HEADING_LETTERS = 140;
 
-export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: Props) => {
+export const PlainQuestion = ({
+  question,
+  sessionId,
+  isGone,
+  headingLevel,
+  onDismiss,
+  onSent,
+  onLeave,
+}: Props) => {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const draft = useOpenQuestions((state) => state.drafts[question.id]);
   const toggleSuggestion = useOpenQuestions((state) => state.toggleSuggestion);
   const toggleCustomField = useOpenQuestions((state) => state.toggleCustomField);
@@ -42,12 +51,14 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
   const holdAnswer = useAppStore((state) => state.holdAnswer);
   const failure = useAppStore((state) => state.failedAnswers[question.id] ?? null);
   const delegate = useQuestionDelegateControls({ sessionId, question });
-  const { title, context } = questionParts({ text: question.text });
+  const { title: written, context } = questionParts({ text: question.text });
+  const title = plainText({ text: written });
   const recommended = question.recommendedAnswer?.trim() ?? '';
   const answers = answersShownOf({ question });
   const mode = inputModeOf({ question, suggestions: answers });
   const isDelegated = delegate.delegateState === 'running';
-  const isInert = isGone || isDelegated;
+  const isHandedOff = !isGone && delegate.delegateState === 'chosen';
+  const isInert = isGone || isDelegated || isHandedOff;
   const own = draft?.customAnswer ?? '';
   const selected = draft?.selectedSuggestions ?? [];
   const canSendMany = mode === 'many' && isDraftReady(draft);
@@ -64,11 +75,6 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
       send();
     }
   };
-  const press = ({ event, answer: picked }: PressParams): void => {
-    if (event.detail <= 1) {
-      pick({ answer: picked });
-    }
-  };
   const sendOwn = (): void => {
     if (own.trim() === '') {
       return;
@@ -77,6 +83,11 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
       toggleCustomField(question.id, 'one');
     }
     send();
+  };
+  const answer = (): void => {
+    if (canSendMany) {
+      send();
+    }
   };
   const { cardRef } = useDeskDecision({
     id: `question:${question.id}`,
@@ -94,7 +105,7 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
         }
       },
       clear: () => undefined,
-      answer: send,
+      answer,
     },
   });
 
@@ -106,7 +117,7 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
       className="flex min-w-0 flex-col gap-default"
     >
       <div dir="auto" className="flex min-w-0 flex-col gap-tight">
-        <h2
+        <Heading
           className={cn(
             'min-w-0 wrap-anywhere',
             title.length > HEADING_LETTERS ? 'text-prose' : 'text-title',
@@ -114,7 +125,7 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
           )}
         >
           {title}
-        </h2>
+        </Heading>
         {context === '' ? null : <Markdown text={context} className="break-words" />}
       </div>
       {failure === null || isGone ? null : (
@@ -129,53 +140,18 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
           onTakeBack={delegate.onTakeBackDelegate}
         />
       ) : null}
-      {isInert || answers.length === 0 ? null : mode === 'many' ? (
-        <div role="group" aria-label="Pick one or more answers" className="flex flex-col">
-          {answers.map((entry, index) => (
-            <AnswerOptionRow
-              key={entry}
-              label={entry}
-              keyHint={index + 1}
-              mode="many"
-              selected={selected.includes(entry)}
-              recommended={entry === recommended}
-              onToggle={() => pick({ answer: entry })}
-            />
-          ))}
-        </div>
-      ) : areShortAnswers({ answers }) ? (
-        <div role="group" aria-label="Answers" className="flex min-w-0 flex-wrap gap-tight">
-          {answers.map((entry) => (
-            <Button
-              key={entry}
-              dir="auto"
-              size="md"
-              variant={entry === recommended && own.trim() === '' ? 'primary' : 'secondary'}
-              className="h-auto min-h-8 max-w-full py-1 wrap-anywhere whitespace-normal"
-              {...(entry === recommended && { title: 'Recommended' })}
-              onClick={(event) => press({ event, answer: entry })}
-            >
-              {entry}
-            </Button>
-          ))}
-        </div>
-      ) : (
-        <div
-          role="group"
-          aria-label="Answers"
-          className="relative -left-3 flex w-[calc(100%+24px)] flex-col gap-0.5"
-        >
-          {answers.map((entry, index) => (
-            <AnswerRow
-              key={entry}
-              answer={entry}
-              number={index + 1}
-              isRecommended={entry === recommended}
-              isDisabled={false}
-              onSend={(event) => press({ event, answer: entry })}
-            />
-          ))}
-        </div>
+      {isHandedOff ? (
+        <HandOff sessionId={sessionId} question={question} delegate={delegate} />
+      ) : null}
+      {isInert || answers.length === 0 ? null : (
+        <QuestionAnswers
+          answers={answers}
+          recommended={recommended}
+          picked={mode === 'many' ? selected : null}
+          hasOwnText={own.trim() !== ''}
+          onPick={pick}
+          onAnswer={answer}
+        />
       )}
       {isInert ? null : (
         <OwnAnswer
@@ -189,13 +165,25 @@ export const PlainQuestion = ({ question, sessionId, isGone, onSent, onLeave }: 
           onLeave={onLeave}
         />
       )}
-      {mode === 'many' && !isInert ? (
-        <span className="flex">
-          <Button size="md" disabled={!canSendMany} onClick={send}>
-            Answer
-          </Button>
-        </span>
-      ) : null}
+      {isInert || (mode !== 'many' && onDismiss === null) ? null : (
+        <div className="flex min-w-0 flex-wrap items-center gap-default">
+          {mode === 'many' ? (
+            <Button size="md" disabled={!canSendMany} onClick={answer}>
+              Answer
+              <KeyHint keys={formatCombo({ combo: 'Enter' })} isOnTone={canSendMany} />
+            </Button>
+          ) : null}
+          {onDismiss === null ? null : (
+            <QuestionOffers
+              sessionId={sessionId}
+              question={question}
+              delegate={delegate}
+              hasAnswer={isDraftReady(draft)}
+              onDismiss={onDismiss}
+            />
+          )}
+        </div>
+      )}
     </article>
   );
 };

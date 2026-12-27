@@ -322,7 +322,7 @@ describe('Overview capabilities from the session Overview', () => {
     expect(screen.queryByRole('button', { name: /^Start$/ })).toBeNull();
   });
 
-  it('keeps the exact ask in front: the Needs you tile holds the question and its Answer, no drawer', async () => {
+  it('keeps the exact ask in front: the Needs you tile holds the question and its answers, no drawer', async () => {
     await mountScene({ name: 'c05-overview-running' });
 
     const column = present({
@@ -333,7 +333,8 @@ describe('Overview capabilities from the session Overview', () => {
       value: column.querySelector<HTMLElement>('[data-needs-you-question]'),
       what: 'the question tile',
     });
-    within(tile).getByRole('button', { name: 'Answer' });
+    expect(tile.querySelectorAll('[data-answer]').length).toBeGreaterThan(0);
+    within(tile).getByRole('textbox', { name: 'Your own answer' });
     expect(useAppStore.getState().drawer ?? null).toBeNull();
   });
 

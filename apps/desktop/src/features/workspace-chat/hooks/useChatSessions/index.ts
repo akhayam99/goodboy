@@ -1,11 +1,8 @@
 import { useMemo } from 'react';
-import type { ChatId, ChatSessionLink, Session, SessionStage } from '@goodboy/types';
-import { useAppStore, useSessionStages } from '../../../../store';
-import {
-  chatSessionEntries,
-  mostUrgentStage,
-  type ChatSessionEntry,
-} from '../../chatSessionEntries';
+import type { ChatId, ChatSessionLink, Session } from '@goodboy/types';
+import { useAppStore, useSessionStageInfos } from '../../../../store';
+import { stageUrgencyOf } from '../../stageUrgencyOf';
+import { chatSessionEntries, type ChatSessionEntry } from '../../chatSessionEntries';
 
 type Params = {
   readonly chatId: ChatId | null;
@@ -13,7 +10,7 @@ type Params = {
 
 export type ChatSessions = {
   readonly entries: ReadonlyArray<ChatSessionEntry>;
-  readonly stage: SessionStage | null;
+  readonly lead: ChatSessionEntry | null;
 };
 
 const NO_LINKS: ReadonlyArray<ChatSessionLink> = [];
@@ -28,9 +25,12 @@ export const useChatSessions = ({ chatId }: Params): ChatSessions => {
     const ids = new Set<string>(links.map((link) => link.sessionId));
     return sessions.filter((session) => ids.has(session.id));
   }, [links, sessions]);
-  const stages = useSessionStages(linked);
+  const infos = useSessionStageInfos(linked);
   return useMemo(() => {
-    const entries = chatSessionEntries({ links, sessions: linked, stages });
-    return { entries, stage: mostUrgentStage({ entries }) };
-  }, [links, linked, stages]);
+    const entries = chatSessionEntries({ links, sessions: linked, infos });
+    const [lead = null] = [...entries].sort(
+      (a, b) => stageUrgencyOf({ info: a.info }) - stageUrgencyOf({ info: b.info }),
+    );
+    return { entries, lead };
+  }, [links, linked, infos]);
 };

@@ -1,21 +1,21 @@
 import { Layers } from '@goodboy/ui/icons';
 import { AnchoredPopover, cn, ICON_SIZE, StatusDot, useDropdown, FOCUS_RING } from '@goodboy/ui';
-import type { SessionId, SessionStage } from '@goodboy/types';
+import type { SessionId } from '@goodboy/types';
 
 import { pluralize } from '../../../../shared/utils/pluralize';
-import { STAGE_TONE } from '../../../session/session-stage';
+import { knownStageOf } from '../../../session/session-stage';
 import type { ChatSessionEntry } from '../../chatSessionEntries';
 import { ChatSessionRow } from './ChatSessionRow';
 
 type Props = {
   readonly entries: ReadonlyArray<ChatSessionEntry>;
-  readonly stage: SessionStage;
+  readonly lead: ChatSessionEntry;
   readonly onOpen: (sessionId: SessionId) => void;
 };
 
 const CHAT_SESSIONS_LABEL = 'Linked sessions';
 
-export const ChatSessionsChip = ({ entries, stage, onOpen }: Props) => {
+export const ChatSessionsChip = ({ entries, lead, onOpen }: Props) => {
   const dropdown = useDropdown({
     align: 'start',
     width: 'w-96 max-w-[calc(100vw-2rem)]',
@@ -49,7 +49,11 @@ export const ChatSessionsChip = ({ entries, stage, onOpen }: Props) => {
             className="text-faint-foreground @max-xl/chat:hidden"
           />
           {label}
-          <StatusDot tone={STAGE_TONE[stage]} size="sm" pulsing={stage === 'running'} />
+          <StatusDot
+            tone={knownStageOf({ info: lead.info }).tone}
+            size="sm"
+            pulsing={lead.info?.stage === 'running'}
+          />
         </button>
       }
     >

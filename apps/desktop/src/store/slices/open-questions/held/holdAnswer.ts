@@ -28,7 +28,8 @@ export const holdAnswer = ({ set, get }: SliceDeps) => {
     if (answer === '' || heldAnswers.some((entry) => entry.questionId === questionId)) {
       return false;
     }
-    for (const earlier of heldAnswers) {
+    get().holdStagedAnswers({ sessionId, question });
+    for (const earlier of get().heldAnswers) {
       void get().sendHeldAnswer({ questionId: earlier.questionId });
     }
     const entry: HeldAnswer = {

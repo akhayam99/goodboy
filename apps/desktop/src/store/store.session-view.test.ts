@@ -379,7 +379,7 @@ describe('deriveSessionStage', () => {
     });
     expect(info).toMatchObject({
       stage: 'attention',
-      reason: 'Unread reply',
+      reason: 'New reply',
       attention: 'unread-reply',
       addsFact: true,
       prState: null,
@@ -511,7 +511,7 @@ describe('deriveSessionStage', () => {
     });
     expect(unread).toMatchObject({
       stage: 'attention',
-      reason: 'Unread reply',
+      reason: 'New reply',
       attention: 'unread-reply',
       addsFact: true,
       prState: null,

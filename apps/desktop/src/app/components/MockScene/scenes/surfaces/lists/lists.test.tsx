@@ -127,14 +127,13 @@ describe('the u31 lists scenes', () => {
     }
   });
 
-  it('u31-question-card is the card of the chat with four choices and who asks above', async () => {
+  it('u31-question-card is the card of the Overview with its answers and who asks above', async () => {
     mount({ name: 'u31-question-card' });
 
-    const card = await screen.findByRole('group', { name: /./ }, WAIT);
-    expect(card.getAttribute('data-decision')).toMatch(/^question:/);
-    expect(within(card).getAllByRole('radio')).toHaveLength(4);
+    const card = await screen.findByRole('group', { name: 'Implementer asks, 14m ago' }, WAIT);
+    expect(card.querySelectorAll('[data-answer]')).toHaveLength(3);
     within(card).getByText('Implementer asks, 14m ago');
-    within(card).getByRole('button', { name: /^Answer/ });
+    within(card).getByRole('textbox', { name: 'Your own answer' });
     within(card).getByRole('button', { name: 'Let an agent decide' });
   });
 });

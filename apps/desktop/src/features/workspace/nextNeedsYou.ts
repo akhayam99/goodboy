@@ -8,6 +8,7 @@ import type {
 import type { AppStore } from '../../store/store';
 import { sessionMatchesProjectFilter } from '../../store/slices/sessionFilters/sessionMatchesProjectFilter';
 import { onScreenSessionsOf } from '../../shared/utils/onScreenSessionsOf';
+import { attentionCountOf } from '../../store/slices/session-view/attentionCountOf';
 import { sortAndGroupSessions } from '../../store/slices/session-view/sortAndGroupSessions';
 import { stageInfoOf } from '../../store/slices/session-view/stageInfoOf';
 
@@ -58,7 +59,7 @@ export const nextNeedsYou = ({ state }: Params): NeedsYouTarget | null => {
   const outside: Session[] = [];
   for (const session of onScreenSessionsOf({ state })) {
     const info = stageInfoOf(state, session);
-    if (info.stage !== 'attention') {
+    if (attentionCountOf({ items: [{ id: session.id, info }] }).count === 0) {
       continue;
     }
     reasons.set(session.id, info.attention);

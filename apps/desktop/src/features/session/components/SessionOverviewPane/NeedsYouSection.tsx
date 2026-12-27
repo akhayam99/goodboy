@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SectionLabel } from '@goodboy/ui';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
-import { useOpenQuestions } from '../../../context/components/QuestionsTab/useOpenQuestions';
+import { useStagedQuestionIds } from '../../../context/questionCardSurfaces';
 import { useAppStore } from '../../../../store';
 import type { DecisionList } from '../../../decisions/decisionListContext';
 import {
@@ -21,6 +21,8 @@ import { NeedsYouLead } from './NeedsYouLead';
 import { NeedsYouPermission } from './NeedsYouPermission';
 import { NeedsYouUnsent } from './NeedsYouUnsent';
 import { NeedsYouQuestion } from './NeedsYouQuestion';
+import { focusAnswer } from './NeedsYouQuestion/focusAnswer';
+import { GroupedAnswers } from './GroupedAnswers';
 import type { NeedsYouItem } from './needsYouItemsOf';
 import { useActedSlots } from './useActedSlots';
 
@@ -39,8 +41,6 @@ type NodeParams = {
   readonly slot: HeldSlot<NeedsYouItem>;
   readonly index: number;
 };
-
-const OPEN_CARD = '[data-needs-you-question] [data-decision]';
 
 const SCROLLER = '[data-scroll-viewport]';
 
@@ -64,7 +64,8 @@ export const NeedsYouSection = ({
   const rowsRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLElement | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
-  const staged = useOpenQuestions((state) => state.staged);
+  const staged = useStagedQuestionIds({});
+  const heldAnswers = useAppStore((state) => state.heldAnswers);
   const focusTarget = useAppStore((state) => state.questionFocusTarget);
   const desk = useDecisionDesk({ scope: `overview:${sessionId}` });
   const questions = questionsOf({ slots });
@@ -72,7 +73,13 @@ export const NeedsYouSection = ({
   if (wanted !== undefined && chosenId !== wanted.id) {
     setChosenId(wanted.id);
   }
-  const waiting = questions.filter((question) => !staged.includes(question.id));
+  const goneIds = new Set(slots.filter(({ isGone }) => isGone).map(({ item }) => item.id));
+  const waiting = questions.filter(
+    ({ id }) =>
+      !goneIds.has(`${QUESTION_ID}${id}`) &&
+      !staged.includes(id) &&
+      !heldAnswers.some((entry) => entry.questionId === id),
+  );
   const openId = (waiting.find((question) => question.id === chosenId) ?? waiting[0])?.id ?? null;
   const list = useMemo(
     (): DecisionList => ({
@@ -97,12 +104,12 @@ export const NeedsYouSection = ({
     if (active !== null && active !== document.body) {
       return;
     }
-    rowsRef.current?.querySelector<HTMLElement>(OPEN_CARD)?.focus({ preventScroll: true });
+    focusAnswer({ root: rowsRef.current });
   }, [hasFrontQuestion, openId]);
 
   useEffect(() => {
     if (chosenId !== null) {
-      rowsRef.current?.querySelector<HTMLElement>(OPEN_CARD)?.focus({ preventScroll: true });
+      focusAnswer({ root: rowsRef.current });
     }
   }, [chosenId]);
 
@@ -131,10 +138,10 @@ export const NeedsYouSection = ({
             question={item.question}
             note={noteById.get(item.question.id) ?? ''}
             isOpen={item.question.id === openId}
-            isStaged={staged.includes(item.question.id)}
             isGone={isGone}
             isActed={actedIds.has(item.id)}
             onOpen={() => setChosenId(item.question.id)}
+            onSent={() => markActed({ id: item.id })}
           />
         );
       case 'permission':
@@ -174,9 +181,10 @@ export const NeedsYouSection = ({
       <div
         ref={rowsRef}
         data-needs-you-rows=""
-        className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default"
+        className="flex min-w-0 flex-col gap-default rounded-frame bg-subtle px-inset pt-default pb-inset"
       >
         <DecisionScope desk={desk} list={list}>
+          <GroupedAnswers sessionId={sessionId} shownIds={questions.map(({ id }) => id)} />
           {slots.map((slot, index) => (
             <div
               key={slot.item.id}
