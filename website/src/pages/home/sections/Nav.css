@@ -15,18 +15,12 @@
   gap: 12px;
 }
 
-.navPill,
-.navBrand .logoWord {
+.navPill {
   position: relative;
   display: flex;
   align-items: center;
   height: 48px;
   border-radius: 999px;
-}
-
-.navPill,
-.navBrand .logoMark,
-.navBrand .logoWord {
   background: rgb(14 20 28 / 0.28);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -37,23 +31,40 @@
     box-shadow 0.3s ease-out;
 }
 
-.nav.scrolled .navPill,
-.nav.scrolled .navBrand .logoMark,
-.nav.scrolled .navBrand .logoWord {
+.nav.scrolled .navPill {
   background: rgb(18 25 34 / 0.62);
 }
 
 .navBrand {
   justify-self: start;
-  pointer-events: auto;
 }
 
 .navBrand .logo {
-  gap: 6px;
+  position: relative;
+  height: 48px;
+  padding: 0 20px 0 12px;
+  border-radius: 999px;
 }
 
-.navBrand .logoWord {
-  padding: 0 20px;
+.navBrand .logo::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+.navBrand .logo > * {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .navBrand .logo:hover::before {
+    opacity: 1;
+  }
 }
 
 .navLinks {
@@ -183,27 +194,29 @@
     overflow: clip;
     transition:
       max-width 0.4s var(--ease-settle),
-      padding 0.4s var(--ease-settle),
-      opacity 0.2s ease-out,
-      background 0.3s ease-out;
+      opacity 0.2s ease-out;
   }
 
+  .navBrand,
   .navBrand .logo {
-    transition: gap 0.4s var(--ease-settle);
+    transition:
+      padding 0.4s var(--ease-settle),
+      gap 0.4s var(--ease-settle),
+      background 0.3s ease-out,
+      box-shadow 0.3s ease-out;
   }
 
   :root[data-rail-near] .navBrand .logo {
     gap: 0;
+    padding-inline: 8px;
   }
 
   :root[data-rail-near] .navBrand .logoWord {
     max-width: 0;
-    padding-inline: 0;
     opacity: 0;
   }
 
-  :root[data-rail-docked] .nav .navBrand .logoMark,
-  :root[data-rail-docked] .nav .navBrand .logoWord,
+  :root[data-rail-docked] .nav .navBrand,
   :root[data-rail-docked] .nav .navMenuButton {
     background: transparent;
     -webkit-backdrop-filter: none;

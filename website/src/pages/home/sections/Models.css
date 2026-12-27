@@ -1,7 +1,7 @@
 .modelsShell {
   display: grid;
   gap: 32px;
-  padding-block: 72px;
+  padding-block: 40px 24px;
 }
 
 .modelsHead {
@@ -13,18 +13,12 @@
 
 .modelsShot {
   min-width: 0;
-  overflow: hidden;
-  border-radius: 12px;
 }
 
 @media (min-width: 760px) {
   .modelsShell {
-    gap: 64px;
-    padding-block: 128px;
-  }
-
-  .modelsShot {
-    overflow: visible;
+    gap: 56px;
+    padding-block: 88px;
   }
 }
 
@@ -43,4 +37,13 @@
     line-height: 51px;
     letter-spacing: -0.04em;
   }
+}
+
+.models .land::after {
+  background: rgb(8 16 28 / 0.56);
+}
+
+.models .homeLead,
+.models .ctaNote {
+  color: rgb(255 255 255 / 0.92);
 }

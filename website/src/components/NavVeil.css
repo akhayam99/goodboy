@@ -2,25 +2,74 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 48;
-  height: calc(var(--nav-height) + 20px);
-  background: rgb(11 15 20 / 0.62);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(#000 44%, transparent);
-  mask-image: linear-gradient(#000 44%, transparent);
-  opacity: 0;
+  height: calc(var(--nav-height) + 64px);
   pointer-events: none;
-  transition: opacity 0.3s ease-out;
 }
 
-.navVeil[data-shown] {
+.navVeil::before,
+.navVeil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+
+.navVeil::before {
+  background: rgb(9 13 19 / 0.46);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(
+    #000,
+    rgb(0 0 0 / 0.92) 36%,
+    rgb(0 0 0 / 0.6) 58%,
+    rgb(0 0 0 / 0.2) 80%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    #000,
+    rgb(0 0 0 / 0.92) 36%,
+    rgb(0 0 0 / 0.6) 58%,
+    rgb(0 0 0 / 0.2) 80%,
+    transparent
+  );
+}
+
+.navVeil::after {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(#000 36%, rgb(0 0 0 / 0.5) 56%, transparent 78%);
+  mask-image: linear-gradient(#000 36%, rgb(0 0 0 / 0.5) 56%, transparent 78%);
+}
+
+.navVeil[data-shown]::before,
+.navVeil[data-shown]::after {
   opacity: 1;
 }
 
+@supports (animation-timeline: scroll()) {
+  .navVeil[data-shown]::before,
+  .navVeil[data-shown]::after {
+    animation: nav-veil-in linear both;
+    animation-timeline: scroll();
+    animation-range: 0 140px;
+  }
+}
+
 @media (max-width: 860px), (hover: none) and (pointer: coarse) {
-  .navVeil {
-    background: rgb(11 15 20 / 0.82);
+  .navVeil::before {
+    background: rgb(9 13 19 / 0.84);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  .navVeil::after {
+    content: none;
+  }
+}
+
+@keyframes nav-veil-in {
+  from {
+    opacity: 0;
   }
 }

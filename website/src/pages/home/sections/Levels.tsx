@@ -25,13 +25,12 @@ export const Levels = () => {
   const pickStyle: PickStyle = { '--pick': index };
 
   return (
-    <section className="levels" id="levels" aria-labelledby="levels-title">
+    <section className="levels" id="levels" data-layout="imageStart" aria-labelledby="levels-title">
       <div className="shell levelsShell">
         <SectionHead
           headingId="levels-title"
-          title="You decide how much your agents ask you"
-          rest="and you can change it for every task"
-          lead="Pick one of five levels, and set a spending limit if you want one. If the work gets that far, it pauses and asks you."
+          title="Decide how often agents ask you"
+          lead="Pick one of five levels for each task, and set a spending limit if you want one."
           href={`${SITE.features}#workflows`}
           about="levels and limits"
         />
@@ -59,6 +58,9 @@ export const Levels = () => {
           </div>
           {level === undefined ? null : (
             <div className="levelsPanel" id={PANEL_ID} role="tabpanel" aria-label={level.name}>
+              <b className="levelsPicked" aria-hidden="true">
+                {level.name}
+              </b>
               <p className="levelsText" key={level.name}>
                 {level.text}
               </p>
