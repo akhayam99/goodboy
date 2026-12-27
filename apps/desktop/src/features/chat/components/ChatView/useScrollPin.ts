@@ -18,6 +18,7 @@ const TURN_SELECTOR = '[data-turn]';
 const CARD_SELECTOR = '[data-decision]';
 
 const GESTURE_IDLE_MS = 160;
+const JUMP_START_FRAMES = 12;
 const CLAMP_DISTANCE_PX = 0.5;
 const POINTER_END_EVENTS = ['pointerup', 'pointercancel'] as const;
 const NON_SCROLL_TARGET_SELECTOR = 'button, a, input, textarea, select';
@@ -95,20 +96,38 @@ const spacerOf = ({ scroller, turn, last }: SpacerParams): number =>
       TRANSCRIPT_FLOOR_PX,
   );
 
-type FrozenSpacerParams = TurnFitParams & {
-  readonly frozenPx: number;
+type FrozenRoom = {
+  readonly spacerPx: number;
+  readonly cardPx: number;
 };
 
-const frozenSpacerOf = ({ scroller, turn, frozenPx }: FrozenSpacerParams): number => {
+const cardUnder = ({ scroller, turn }: TurnFitParams): HTMLElement | null => {
   const turnTop = turn.getBoundingClientRect().top;
-  const card = [...scroller.querySelectorAll<HTMLElement>(CARD_SELECTOR)].find(
-    (each) => each.getBoundingClientRect().top >= turnTop,
+  return (
+    [...scroller.querySelectorAll<HTMLElement>(CARD_SELECTOR)].find(
+      (each) => each.getBoundingClientRect().top >= turnTop,
+    ) ?? null
   );
+};
+
+type CardParams = {
+  readonly card: HTMLElement | null;
+};
+
+const cardHeightOf = ({ card }: CardParams): number => card?.getBoundingClientRect().height ?? 0;
+
+type FrozenSpacerParams = TurnFitParams & {
+  readonly frozen: FrozenRoom;
+};
+
+const frozenSpacerOf = ({ scroller, turn, frozen }: FrozenSpacerParams): number => {
+  const card = cardUnder({ scroller, turn });
   const content = scroller.querySelector(CONTENT_SELECTOR);
-  if (card === undefined || content === null) {
-    return frozenPx;
+  if (card === null || content === null) {
+    return frozen.spacerPx;
   }
-  return Math.min(frozenPx, spacerOf({ scroller, turn: card, last: content }));
+  const lostPx = Math.max(0, frozen.cardPx - cardHeightOf({ card }));
+  return Math.min(frozen.spacerPx + lostPx, spacerOf({ scroller, turn: card, last: content }));
 };
 
 type ClampedTopParams = {
@@ -138,6 +157,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tailRef = useRef<HTMLDivElement>(null);
   const settleFrame = useRef<number | null>(null);
+  const jumpFrame = useRef<number | null>(null);
   const [pinned, setPinned] = useState(true);
   const [isBehind, setIsBehind] = useState(false);
   const pinnedRef = useRef(true);
@@ -148,7 +168,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const isSpacerOnRef = useRef(false);
   const sentTurnRef = useRef<HTMLElement | null>(null);
   const spacerPxRef = useRef(0);
-  const frozenSpacerRef = useRef<number | null>(null);
+  const frozenSpacerRef = useRef<FrozenRoom | null>(null);
   const seenAnchorRef = useRef<string | null | undefined>(undefined);
   const isLockedRef = useRef(false);
   const ownTopRef = useRef<number | null>(null);
@@ -178,6 +198,13 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     }
   }, []);
 
+  const stopJumpWatch = useCallback(() => {
+    if (jumpFrame.current !== null) {
+      cancelAnimationFrame(jumpFrame.current);
+      jumpFrame.current = null;
+    }
+  }, []);
+
   const clearAnchor = useCallback(() => {
     isAnchoredRef.current = false;
     isTurnAnchorRef.current = false;
@@ -201,14 +228,14 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     const tail = tailRef.current;
     const turn = sentTurnOf();
     const lastTurn = lastTurnOf();
-    const frozenPx = frozenSpacerRef.current;
+    const frozen = frozenSpacerRef.current;
     const measure = (): number => {
       if (el === null || turn === null || lastTurn === null || !isSpacerOnRef.current) {
         return 0;
       }
-      return frozenPx === null
+      return frozen === null
         ? spacerOf({ scroller: el, turn, last: lastTurn })
-        : frozenSpacerOf({ scroller: el, turn, frozenPx });
+        : frozenSpacerOf({ scroller: el, turn, frozen });
     };
     const spacer = measure();
     spacerPxRef.current = spacer;
@@ -302,8 +329,9 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     sentTurnRef.current = null;
     seenAnchorRef.current = undefined;
     openedAtRef.current = Date.now();
+    stopJumpWatch();
     fitTail();
-  }, [agentId, writePinned, clearAnchor, fitTail]);
+  }, [agentId, writePinned, clearAnchor, fitTail, stopJumpWatch]);
 
   useEffect(() => {
     if (anchorKey === undefined) {
@@ -486,14 +514,36 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   );
 
   const releaseFollow = useCallback(() => {
+    const el = scrollerRef.current;
+    const wasPinned = pinnedRef.current;
+    const wasLocked = isLockedRef.current;
+    const releasedTop = el === null ? null : clampedTopOf({ scroller: el });
     stopSettling();
+    stopJumpWatch();
     clearAnchor();
     isLockedRef.current = false;
-    lastTopRef.current =
-      scrollerRef.current === null ? null : clampedTopOf({ scroller: scrollerRef.current });
+    lastTopRef.current = releasedTop;
     ownTopRef.current = null;
     writePinned({ isPinned: false });
-  }, [stopSettling, writePinned, clearAnchor]);
+    if (el === null || !wasPinned) {
+      return;
+    }
+    let frames = 0;
+    const tick = () => {
+      jumpFrame.current = null;
+      if (isAnchoredRef.current || clampedTopOf({ scroller: el }) !== releasedTop) {
+        return;
+      }
+      frames += 1;
+      if (frames < JUMP_START_FRAMES) {
+        jumpFrame.current = requestAnimationFrame(tick);
+        return;
+      }
+      isLockedRef.current = wasLocked;
+      writePinned({ isPinned: true });
+    };
+    jumpFrame.current = requestAnimationFrame(tick);
+  }, [stopSettling, stopJumpWatch, writePinned, clearAnchor]);
 
   const userInput = useMemo(
     () => ({ onInput: onUserScroll, onPointerDown, onRelease: releaseFollow }),
@@ -502,6 +552,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
 
   useEffect(
     () => () => {
+      stopJumpWatch();
       if (holdTimerRef.current !== null) {
         clearTimeout(holdTimerRef.current);
       }
@@ -510,7 +561,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
         window.removeEventListener(name, releasePress);
       }
     },
-    [releaseGesture, releasePress],
+    [releaseGesture, releasePress, stopJumpWatch],
   );
 
   const onScroll = useCallback(() => {
@@ -603,13 +654,19 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       if (!isAskOpen || !isAtEnd || spacerPxRef.current === 0) {
         return;
       }
-      frozenSpacerRef.current = spacerPxRef.current;
+      const el = scrollerRef.current;
+      const turn = sentTurnOf();
+      const card = el === null || turn === null ? null : cardUnder({ scroller: el, turn });
+      frozenSpacerRef.current = {
+        spacerPx: spacerPxRef.current,
+        cardPx: cardHeightOf({ card }),
+      };
       isLockedRef.current = true;
       clearAnchor();
       writePinned({ isPinned: true });
       applyFollow();
     },
-    [applyFollow, clearAnchor, fitTail, writePinned],
+    [applyFollow, clearAnchor, fitTail, sentTurnOf, writePinned],
   );
 
   const isHolding = useCallback(() => pinnedRef.current || isAnchoredRef.current, []);

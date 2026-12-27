@@ -567,6 +567,7 @@ describe('useScrollPin send anchor', () => {
   it.each([
     { name: 'grows', after: { cardHeight: 440, clientHeight: 700 }, top: 40 },
     { name: 'is seen in a shorter view', after: { cardHeight: 200, clientHeight: 400 }, top: 40 },
+    { name: 'gets shorter', after: { cardHeight: 100 }, top: 140 },
     { name: 'gets a sentence above it', after: { sentence: 40 }, top: 140 },
   ])('keeps an open card in the view when it $name', ({ after, top }) => {
     const { box, card, result, cardTop } = openCard();
