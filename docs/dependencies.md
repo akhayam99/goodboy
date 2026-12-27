@@ -189,6 +189,13 @@ reader (`apps/desktop/src-tauri/src/mail/dial.rs`), which speaks IMAP over TLS. 
 in the lock file through `reqwest`, so this adds zero new crates. The IMAP
 client and the MIME reader are ours.
 
+`webpki-roots` is the list of certificate authorities for mail and for every call
+our code makes with `reqwest` 0.12: they never read the list of the system. An
+update can drop one. 1.0.12 no longer has DigiCert Trusted Root G4, Atos
+TrustedRoot 2011, Certigna Root CA, SecureSign Root CA12, both Buypass roots, two
+of QuoVadis and three of emSign. A server whose chain ends at one of them, such
+as a self-hosted GitLab, is refused.
+
 The mail sender check (`mail_sender/`) takes four crates that were already in
 `Cargo.lock`, at the locked versions, so no new crate is compiled for it except
 where a feature adds code: `rustls-webpki` 0.103 (`ring`, verifies a mark
