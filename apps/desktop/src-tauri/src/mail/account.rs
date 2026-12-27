@@ -88,7 +88,7 @@ pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailErro
     blocking(move || {
         let _turn = turn;
         let is_asking = ask.script == MacScript::Accounts;
-        if !is_asking && mac.access() == MacAccess::Unasked {
+        if !is_asking && mac.access()? == MacAccess::Unasked {
             return Err(denied());
         }
         let started = std::time::Instant::now();

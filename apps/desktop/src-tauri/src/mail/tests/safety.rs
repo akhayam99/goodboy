@@ -99,3 +99,19 @@ fn no_mail_code_can_change_or_select_a_mailbox() {
     }
     assert!(offenders.is_empty(), "{offenders:?}");
 }
+
+#[test]
+fn the_command_line_of_the_agents_never_names_the_mail_helper() {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    for folder in ["query_bridge", "bridge"] {
+        let mut files = Vec::new();
+        rust_files(&source.join(folder), &mut files);
+        assert!(!files.is_empty(), "{folder}");
+        for path in files {
+            let text = std::fs::read_to_string(&path).unwrap();
+            for name in ["goodboy_mail", "mail::", "MacMail", "NativeMail"] {
+                assert!(!text.contains(name), "{} {name}", path.display());
+            }
+        }
+    }
+}

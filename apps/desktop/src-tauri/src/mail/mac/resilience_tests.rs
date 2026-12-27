@@ -159,11 +159,6 @@ fn the_inbox_is_the_one_of_the_account_and_not_a_folder_with_its_name() {
 }
 
 #[test]
-fn the_list_never_asks_mail_to_draw_the_text() {
-    assert!(!MacScript::Mails.text().contains("content of"));
-}
-
-#[test]
 fn a_hostile_mail_is_parsed_in_a_moment() {
     let deep = (0..5_000).fold(String::new(), |mail, level| {
         format!("{mail}Content-Type: multipart/mixed; boundary=b{level}\n\n--b{level}\n")

@@ -15,7 +15,7 @@ const ANY_PORT: u16 = 993;
 
 pub(crate) async fn access_with(deps: &Deps) -> Result<MacAccess, MailError> {
     let mac = deps.mac.clone();
-    blocking(move || Ok(mac.access())).await
+    blocking(move || mac.access()).await
 }
 
 pub(crate) async fn wake_with(deps: &Deps) -> Result<bool, MailError> {
@@ -26,7 +26,7 @@ pub(crate) async fn wake_with(deps: &Deps) -> Result<bool, MailError> {
         if has_opened {
             cache.mail_was_opened();
         }
-        match mac.access() {
+        match mac.access()? {
             MacAccess::Denied => Err(denied()),
             _ => Ok(has_opened),
         }

@@ -41,8 +41,8 @@ impl FakeMail {
 }
 
 impl MacMail for FakeMail {
-    fn access(&self) -> MacAccess {
-        *self.access.lock().unwrap()
+    fn access(&self) -> Result<MacAccess, MailError> {
+        Ok(*self.access.lock().unwrap())
     }
 
     fn wake(&self) -> Result<bool, MailError> {

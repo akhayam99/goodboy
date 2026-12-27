@@ -20,8 +20,6 @@ pub(crate) mod interface_addresses;
 #[cfg(target_os = "macos")]
 pub(crate) mod key_monitor;
 #[cfg(target_os = "macos")]
-pub(crate) mod mail_automation;
-#[cfg(target_os = "macos")]
 pub(crate) mod passkey_enclave;
 #[cfg(target_os = "macos")]
 pub(crate) mod passkey_handler;

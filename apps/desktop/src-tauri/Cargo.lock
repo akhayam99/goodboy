@@ -1706,6 +1706,7 @@ dependencies = [
  "cpal",
  "dirs",
  "flate2",
+ "goodboy-mail-wire",
  "keyring",
  "libc",
  "log",
@@ -1738,6 +1739,18 @@ dependencies = [
  "tokio-rustls",
  "webpki-roots",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "goodboy-mail-wire"
+version = "0.1.0"
+dependencies = [
+ "block2",
+ "core-foundation-sys",
+ "libc",
+ "objc2",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

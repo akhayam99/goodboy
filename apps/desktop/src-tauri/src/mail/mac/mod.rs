@@ -8,6 +8,7 @@ pub(crate) mod native;
 pub(crate) mod news;
 pub(crate) mod read;
 mod records;
+mod talk;
 pub(crate) mod text;
 
 #[cfg(test)]
