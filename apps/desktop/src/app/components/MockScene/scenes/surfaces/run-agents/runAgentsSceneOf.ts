@@ -1,4 +1,4 @@
-import { leadPlanOwnerIdOf, parseAutoDelegationRole } from '@goodboy/core/auto';
+import { parseAutoDelegationRole } from '@goodboy/core/auto';
 import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import type { AutoArtifactLedgerRow, AutoDelegation } from '@goodboy/db';
 import {
@@ -16,6 +16,7 @@ import {
 } from '@goodboy/types';
 import {
   aDelegation,
+  aLeadPlan,
   anArtifactRow,
   aView,
 } from '../../../../../../features/auto/testing/autoViewFixtures';
@@ -191,29 +192,8 @@ const reportOf = ({ run, ask, agent }: AgentParams): ReadonlyArray<AutoArtifactL
   ];
 };
 
-const planOf = ({ run }: RunParams): ReadonlyArray<AutoArtifactLedgerRow> => {
-  if (run.steps.length === 0) {
-    return [];
-  }
-  const base = anArtifactRow({
-    id: 'mock-work-plan',
-    kind: 'plan',
-    title: run.title,
-    sourceText: run.steps.map((step, index) => `- ${index + 1} ${step}: done`).join('\n'),
-  });
-  return [
-    {
-      ...base,
-      artifact: {
-        ...base.artifact,
-        approvalState: 'approved',
-        ownerDelegationId: brandId<AutoDelegationId>({
-          value: leadPlanOwnerIdOf({ artifactId: base.artifact.artifactId }),
-        }),
-      },
-    },
-  ];
-};
+const planOf = ({ run }: RunParams): ReadonlyArray<AutoArtifactLedgerRow> =>
+  run.steps.length === 0 ? [] : [aLeadPlan({ steps: run.steps, title: run.title })];
 
 const eventsOf = ({ run }: RunParams): ReadonlyArray<TurnEvent> =>
   run.asks.flatMap((ask, index): ReadonlyArray<TurnEvent> => {

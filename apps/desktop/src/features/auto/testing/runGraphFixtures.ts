@@ -65,6 +65,7 @@ type DelegationParams = {
   readonly isAdopted?: boolean;
   readonly closed?: 'done' | 'skipped' | 'discarded';
   readonly settledAt?: number | null;
+  readonly step?: string;
 };
 
 export const gDelegation = ({
@@ -81,6 +82,7 @@ export const gDelegation = ({
   isAdopted = false,
   closed,
   settledAt = at + 1_000,
+  step,
 }: DelegationParams): AutoDelegation => {
   const base = aDelegation({
     key,
@@ -99,6 +101,7 @@ export const gDelegation = ({
     isAdopted,
     request: {
       ...base.request,
+      ...(step === undefined ? {} : { step }),
       ...(closed === undefined ? {} : { closed: { as: closed, reason: 'closed by Robin Hale' } }),
     },
     ...(runId === null ? {} : { spawnedByRunId: runId }),

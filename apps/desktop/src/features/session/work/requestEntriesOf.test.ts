@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Agent } from '@goodboy/types';
 import { withAssistantPart } from '../../../shared/utils/assistantPart/withAssistantPart';
 import type { AutoReadMessage, AutoTreeView } from '../../../store/slices/auto-view/state';
+import { aLeadPlan } from '../../auto/testing/autoViewFixtures';
 import {
   AT,
   gAgent,
@@ -386,6 +387,28 @@ describe('requestEntriesOf', () => {
       'Two agents are at work and one waits. One agent ended not ok.',
     );
     expect(entries[0]?.state).toBe('running');
+  });
+
+  it('leaves a later answered request alone while the agents of the first go on', () => {
+    const view: AutoTreeView = {
+      ...gView({
+        delegations: [
+          gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', state: 'running', step: '1' }),
+        ],
+      }),
+      artifacts: [aLeadPlan({ steps: ['Count the calls', 'Write it down'] })],
+      requests: [ask({ minute: 10, text: 'And who is over it today?' })],
+    };
+    const agents = [gAgent({ key: 'a', status: 'running' })];
+    const answered = [[11, 'Two tenants are over it.']] as const;
+
+    const [first, second] = entriesOf({ view, agents, mood: 'live', said: answered });
+    expect([first?.state, second?.state]).toEqual(['running', 'done']);
+    expect(first?.steps.map(({ title }) => title)).toEqual(['Count the calls', 'Write it down']);
+    expect(second?.steps).toEqual([]);
+
+    const waiting = entriesOf({ view, agents, mood: 'live' });
+    expect(waiting.map(({ state }) => state)).toEqual(['running', 'running']);
   });
 
   it('says a run of plain answers in one sentence', () => {
