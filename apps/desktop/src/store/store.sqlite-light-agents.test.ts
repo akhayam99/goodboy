@@ -15,6 +15,7 @@ import {
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySpies,
   storySqlite,
   stubStoryInvoke,
   type StoryStore,
@@ -328,5 +329,56 @@ describe('opening a session replaces its light rows with full rows', () => {
     await useAppStore.getState().openSessionAgents({ sessionId: RELAY_ID });
     expect(useAppStore.getState().sessionAgentsError[RELAY_ID]).toBeUndefined();
     expect(textsOf({ sessionId: RELAY_ID })).toHaveLength(3);
+  });
+
+  describe('a session whose agents were never read', () => {
+    const forgetAgents = (): void =>
+      useAppStore.setState((state) => {
+        const sessionPhaseRuns = { ...state.sessionPhaseRuns };
+        const lightAgentSessions = { ...state.lightAgentSessions };
+        Reflect.deleteProperty(sessionPhaseRuns, RELAY_ID);
+        Reflect.deleteProperty(lightAgentSessions, RELAY_ID);
+        return { sessionPhaseRuns, lightAgentSessions };
+      });
+
+    const locked = new Error('database is locked');
+
+    it('keeps the reason when the first read fails, and forgets it once they are read', async () => {
+      await launch();
+      const known = rowsOf({ sessionId: RELAY_ID });
+      forgetAgents();
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      storySpies.invokeAgentList.mockRejectedValueOnce(locked);
+
+      await useAppStore.getState().setCurrentSession(RELAY_ID);
+      await vi.waitFor(() => {
+        expect(useAppStore.getState().sessionAgentsError[RELAY_ID]).toBe('database is locked');
+      });
+      logged.mockRestore();
+
+      storySpies.invokeAgentList.mockResolvedValueOnce([...known]);
+      await useAppStore.getState().loadPhaseRunsForSession(RELAY_ID);
+      expect(useAppStore.getState().sessionAgentsError[RELAY_ID]).toBeUndefined();
+      expect(rowsOf({ sessionId: RELAY_ID })).toEqual(known);
+    });
+
+    it('keeps the reason when Retry fails too, and still tells its caller', async () => {
+      await launch();
+      forgetAgents();
+      storySpies.invokeAgentList.mockRejectedValueOnce(locked);
+
+      await expect(useAppStore.getState().loadPhaseRunsForSession(RELAY_ID)).rejects.toBe(locked);
+      expect(useAppStore.getState().sessionAgentsError[RELAY_ID]).toBe('database is locked');
+    });
+
+    it('leaves the page alone when a later read fails and the agents are known', async () => {
+      await launch();
+      await openAndWait({ sessionId: RELAY_ID });
+      storySpies.invokeAgentList.mockRejectedValueOnce(locked);
+
+      await expect(useAppStore.getState().loadPhaseRunsForSession(RELAY_ID)).rejects.toBe(locked);
+      expect(useAppStore.getState().sessionAgentsError[RELAY_ID]).toBeUndefined();
+      expect(rowsOf({ sessionId: RELAY_ID })).toHaveLength(3);
+    });
   });
 });
