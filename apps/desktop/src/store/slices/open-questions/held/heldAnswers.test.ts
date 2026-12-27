@@ -32,7 +32,6 @@ import {
   type StoryStore,
 } from '../../../storyHarness';
 import { answerDraft } from '../../../../features/context/answerDraft';
-import { useOpenQuestions } from '../../../../features/context/components/QuestionsTab/useOpenQuestions';
 import { openQuestionFor } from '../../../../features/workspace/testing/sessionColumn';
 import { stageInfoOf } from '../../session-view/stageInfoOf';
 import { OpenQuestionDeliveryError } from '../openQuestionDeliveryError';
@@ -238,9 +237,7 @@ describe('several answers ticked on one question', () => {
     suggestedAnswers: ['Each line', 'The tax', 'The refund'],
   };
   const answerTwo = (): void => {
-    const { toggleSuggestion } = useOpenQuestions.getState();
-    toggleSuggestion(several.id, 'Each line', 'many');
-    toggleSuggestion(several.id, 'The tax', 'many');
+    answerDraft.takeBack({ questionId: several.id, ticks: ['Each line', 'The tax'] });
     store.getState().holdAnswer({ sessionId: session.id, question: several });
   };
 
