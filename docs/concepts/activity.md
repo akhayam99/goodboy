@@ -22,7 +22,7 @@ memory only, until you leave the session.
 
 The Activity page is one list, newest first, grouped by day (the first day reads
 "Today, now"). The page head holds the title, **Mark as read**, the project filter and the
-search. Questions sit above the list (`QuestionsPane`).
+search. What waits for you sits above the list (`ActivityNeeds`).
 
 - A **request** is one entry for each thing you asked a Lead, at the time you asked it. It is
   the same entry as on the Agents side of the run
@@ -32,9 +32,14 @@ search. Questions sit above the list (`QuestionsPane`).
   lists its agents and its outputs, each with one verb.
 - A **fact** is one muted row: a pull request, a branch, a link or unlink, a workflow or
   script run, a learning. A fact with a verb carries it outside the text. A pull request that
-  an entry already shows is not said again (`withoutToldFactsOf`).
+  an entry already shows is not said again when it opens (`withoutToldFactsOf`). Its merge,
+  close or approval is a row on its own day.
 - What belongs to a request stands inside its open entry: the decisions its agents changed,
-  the questions you answered, a wireframe, a branch step.
+  the questions you answered, a learning, a branch step.
+- The Overview row of a request shows what it made too (`trailResultsOf`): pull requests,
+  reports, plans, wireframes, files, a push, a rewrite, a learning. The first has its name,
+  the next two an icon.
+- An entry that waits for you is always on the first page, however old (`spinePageOf`).
 - Decisions follow one rule. A change with an author is one line, "Implementer 4 changed 3
   decisions". Other consolidations fold into one line per day ("Context consolidated 61
   times") with the reasons behind a toggle. A change with an empty diff is not shown.
@@ -43,14 +48,15 @@ search. Questions sit above the list (`QuestionsPane`).
 - Clicking an agent name keeps only what that agent worked on, "Everything Implementer 4 did
   in <title>", with an x to clear it. The choice lives in `Focus.activityAgent`, so reload
   restores it.
-- Search reads your words, the answers (yours too), and each agent by role, number and task. It opens the
+- Search reads the state, your words, the answers (yours too), and each agent by role, number and task. It opens the
   entry that holds the hit. The project filter shows only with two or more projects. An entry
   whose agents all work in other projects hides.
 - A closed entry that waits for you says the question (`entryQuestionOf`). A dot beside its
-  time says an agent in it finished since you last looked. **Mark as read** clears it.
+  time says an agent in it finished since you last looked. **Mark as read** clears it. Under
+  a search or a filter it marks only what is shown (`shownAgentIdsOf`).
 
 The answer of a Lead is read with one query over the index of its events
-(`listLeadSpeechEvents`), never by loading its chat. `useLeadSpeeches` reads it again when the
+(`listLeadSpeech`), never by loading its chat. `useLeadSpeeches` reads it again when the
 run changes, and uses the chat when it is already in memory.
 
 Counts come from `requestEntriesOf` and time from the delegation clock. `sessionSpineOf`

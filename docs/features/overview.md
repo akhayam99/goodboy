@@ -87,7 +87,7 @@ Follow what happened in a session in one list. **Activity** on the Overview show
 - Rows go newest first, and a search box finds one.
 - When the session has two projects or more, you can filter by project.
 - The log shows the newest 50 rows, and **Show 50 older entries** adds the next 50.
-- A dot beside the time marks an entry with something new. **Mark as read** clears the dots.
+- A dot beside the time marks an entry with something new. **Mark as read** clears the dots of the rows shown.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-dark.webp">

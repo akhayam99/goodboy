@@ -5,19 +5,21 @@ import type { MountId, Session, SessionId, SessionProjectMount } from '@goodboy/
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { agentHasUnread } from '../../../../store/slices/agents/agentHasUnread';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
-import { QuestionsPane } from '../../components/SessionWorkspace/parts/QuestionsPane';
 import { TimelineEmpty } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineEmpty';
 import { TimelineSkeleton } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineSkeleton';
 import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useWorkEvents } from '../../hooks/useWorkEvents';
+import { entryTitleOf } from '../../work/entryTitleOf';
 import { ActivityFocusChip } from '../activity/ActivityFocusChip';
+import { ActivityNeeds } from '../activity/ActivityNeeds';
 import { ActivityList } from '../activity/ActivityList';
 import { useActivitySpine } from '../activity/hooks/useActivitySpine';
 import { useAgentFocus } from '../activity/hooks/useAgentFocus';
 import { ActivityProjectFilter } from './ActivityProjectFilter';
 import { LOG_PAGE_ROWS, logPageOf } from './logPageOf';
 import { renderedUpToOf } from './renderedUpToOf';
+import { shownAgentIdsOf } from './shownAgentIdsOf';
 import { spinePageOf } from './spinePageOf';
 import { workEntriesOf } from './workEntriesOf';
 
@@ -80,7 +82,7 @@ export const LogPane = ({ session }: Props) => {
     }
     for (const item of items) {
       if (item.kind === 'request') {
-        return item.work.request ?? item.entry.agent.name;
+        return entryTitleOf({ entry: item.work });
       }
       if (item.kind === 'run') {
         return item.title;
@@ -165,7 +167,11 @@ export const LogPane = ({ session }: Props) => {
               task: () =>
                 renderedUpTo === null
                   ? Promise.resolve()
-                  : markAllAgentsSeen({ sessionId, seenUpTo: renderedUpTo }),
+                  : markAllAgentsSeen({
+                      sessionId,
+                      seenUpTo: renderedUpTo,
+                      ...((isFiltered || isSearching) && { onlyIds: shownAgentIdsOf({ items }) }),
+                    }),
             })
           }
         >
@@ -193,7 +199,7 @@ export const LogPane = ({ session }: Props) => {
   return (
     <PaneShell page="activity" title={NAMES.activitySection} actions={controls}>
       <div className="flex min-w-0 flex-col gap-default">
-        <QuestionsPane session={session} />
+        <ActivityNeeds session={session} />
         <section aria-label="Log entries" className="@container/activity flex flex-col gap-tight">
           {focus !== null && focusRunTitle !== null ? (
             <ActivityFocusChip

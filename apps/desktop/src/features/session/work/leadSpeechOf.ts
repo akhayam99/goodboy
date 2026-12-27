@@ -1,9 +1,8 @@
-import type { LeadSpeechEvent } from '@goodboy/db/lead-speech';
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
 import type { LeadSpeech, LeadText } from './workTypes';
 
 type Params = {
-  readonly events: ReadonlyArray<TurnEvent | LeadSpeechEvent>;
+  readonly events: ReadonlyArray<TurnEvent>;
   readonly missing: LeadSpeech['missing'];
 };
 

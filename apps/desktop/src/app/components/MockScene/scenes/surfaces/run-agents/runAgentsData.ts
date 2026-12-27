@@ -10,6 +10,8 @@ export type RunAgentSpec = Readonly<{
   step?: number;
   files?: readonly [count: number, added: number, removed: number];
   report?: string;
+  plan?: string;
+  permission?: string;
   tool?: Readonly<{ name: string; input: Readonly<Record<string, string>> }>;
   model?: 'other';
   replaces?: string;
@@ -433,9 +435,22 @@ const FORTY: RunSpec = {
   ],
 };
 
+const WAITING: RunSpec = {
+  ...RUNNING,
+  asks: RUNNING.asks.map((ask) => ({
+    ...ask,
+    agents: ask.agents.map((agent) => ({
+      ...agent,
+      ...(agent.number === '7' && { permission: 'pnpm --filter payments-api test:limits' }),
+      ...(agent.number === '3' && { plan: 'A limit for each tenant' }),
+    })),
+  })),
+};
+
 export const RUN_AGENTS_DATA = {
   finished: FINISHED,
   running: RUNNING,
+  waiting: WAITING,
   small: SMALL,
   forty: FORTY,
 } as const satisfies Readonly<Record<string, RunSpec>>;

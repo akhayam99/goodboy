@@ -24,7 +24,6 @@ import { decisionsOf } from './spine/decisionsOf';
 import { factOf } from './spine/factOf';
 import { historyOf } from './spine/historyOf';
 import { plainRunOf } from './spine/plainRunOf';
-import { outputEventOf } from './spine/outputEventOf';
 import { requestItemsOf } from './spine/requestItemsOf';
 import { withoutToldFactsOf } from './spine/withoutToldFactsOf';
 import type { SpineContext, SpineLeadRun } from './spine/spineContext';
@@ -269,13 +268,6 @@ export const sessionSpineOf = ({
       continue;
     }
     if (entry.kind === 'plan' || entry.kind === 'artifact' || entry.kind === 'learning') {
-      const isCovered =
-        runId !== null &&
-        leadByRunId.has(runId) &&
-        (entry.kind === 'plan' || (entry.kind === 'artifact' && entry.artifact.kind === 'report'));
-      if (isCovered) {
-        continue;
-      }
       if (runId !== null) {
         outputsByRun.set(runId, [...(outputsByRun.get(runId) ?? []), entry]);
         continue;
@@ -300,12 +292,8 @@ export const sessionSpineOf = ({
           lead,
           speech: speechByLeadId.get(entry.agent.id),
           known,
-          laneEvents: [
-            ...laneEventsOf({ id: entry.id }),
-            ...(outputsByRun.get(entry.id) ?? []).map((output) =>
-              outputEventOf({ runId: entry.id, output }),
-            ),
-          ],
+          laneEvents: laneEventsOf({ id: entry.id }),
+          outputs: outputsByRun.get(entry.id) ?? [],
           turnByAgentId,
           openQuestions,
           questionByAgentId,

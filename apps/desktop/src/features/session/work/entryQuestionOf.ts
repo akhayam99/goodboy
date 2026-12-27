@@ -17,5 +17,11 @@ export const entryQuestionOf = ({ entry, leadId, questionByAgentId }: Params): s
     ...entry.rows.flatMap(({ row }) => row.agentId ?? []),
   ];
   const question = askers.flatMap((id) => questionByAgentId.get(id) ?? [])[0];
-  return question === undefined ? null : questionParts({ text: question.text }).title;
+  if (question !== undefined) {
+    return questionParts({ text: question.text }).title;
+  }
+  const waiting = entry.rows.find(({ row }) => row.stateKey === 'needs_approval');
+  return waiting === undefined
+    ? null
+    : `${waiting.row.noun} ${waiting.row.number} waits for your permission.`;
 };

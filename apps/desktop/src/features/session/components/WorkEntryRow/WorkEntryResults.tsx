@@ -29,10 +29,9 @@ type FilesParams = {
 };
 
 const DiffIcon = CONCEPT_ICONS.diff;
-const ReportIcon = CONCEPT_ICONS.report;
 
 export const WorkEntryResults = ({ sessionId, results }: Props) => {
-  const { requests, files, reports, isPushed } = results;
+  const { requests, files, artifacts, isPushed } = results;
   const openRequest = ({ request, event }: RequestParams) => {
     if (request.mountId !== null) {
       useAppStore.getState().navigate({
@@ -95,21 +94,27 @@ export const WorkEntryResults = ({ sessionId, results }: Props) => {
           )}
         </Button>
       )}
-      {reports.map((report) => (
-        <Button
-          key={report.id}
-          variant="secondary"
-          size="sm"
-          intent={actionIntentOf({ verb: 'open' })}
-          className="max-w-75"
-          onClick={() =>
-            openArtifactPage({ sessionId, artifactId: brandId<ArtifactId>({ value: report.id }) })
-          }
-        >
-          <ReportIcon size={ICON_SIZE.row} aria-hidden />
-          <span className="min-w-0 truncate">{report.title}</span>
-        </Button>
-      ))}
+      {artifacts.map((artifact) => {
+        const Icon = CONCEPT_ICONS[artifact.kind];
+        return (
+          <Button
+            key={artifact.id}
+            variant="secondary"
+            size="sm"
+            intent={actionIntentOf({ verb: 'open' })}
+            className="max-w-75"
+            onClick={() =>
+              openArtifactPage({
+                sessionId,
+                artifactId: brandId<ArtifactId>({ value: artifact.id }),
+              })
+            }
+          >
+            <Icon size={ICON_SIZE.row} aria-hidden />
+            <span className="min-w-0 truncate">{artifact.title}</span>
+          </Button>
+        );
+      })}
       {isPushed && requests.length === 0 ? (
         <span className="text-meta text-muted-foreground">Pushed</span>
       ) : null}

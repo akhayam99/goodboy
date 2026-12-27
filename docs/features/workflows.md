@@ -132,7 +132,7 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 
 #### Questions in the Activity
 
-The Activity page starts with **Needs you**: every question that waits. A row goes to that question, where you answer it. Below it one quiet line says how many were answered, and a click lists them with the answer in gray. A session has no Questions tab, and nothing shows here until an agent has asked something.
+The Activity page starts with **Needs you**: every question that waits, and every permission, plan or OK. A row goes to the place where you answer it. Below it one quiet line says how many were answered, and a click lists them with the answer in gray. A session has no Questions tab, and nothing shows here until an agent has asked something.
 
 - Every way to a question lands on the Overview with the question open. **Close** goes back to where you came from, even after the last answer.
 - The role in the drawer title ("Implementer asks") opens the agent that asked, or its run step when it asked inside a run. **Open the agent that asks** in a row's right click menu does the same.

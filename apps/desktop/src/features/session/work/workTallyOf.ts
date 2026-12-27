@@ -186,7 +186,9 @@ export const workTallyOf = ({
     })),
   );
   const reports = entries.flatMap((entry) =>
-    entry.results.reports.map(() => ({ entryIndex: entry.index, rowKey: null })),
+    entry.results.artifacts
+      .filter(({ kind }) => kind === 'report')
+      .map(() => ({ entryIndex: entry.index, rowKey: null })),
   );
   if (asking.length > 0 || leadAsks.length > 0) {
     const count = asking.length;

@@ -8,8 +8,11 @@ import type {
   SpineState,
 } from '../../../timeline/sessionSpineTypes';
 import { entryFallbackOf } from '../../../work/entryFallbackOf';
+import { entryTitleOf } from '../../../work/entryTitleOf';
 import type { WorkEntry } from '../../../work/workTypes';
+import { eventWordsOf } from './eventWordsOf';
 import { trailMarkOfEntry, trailMarkOfResult, type TrailMark } from './trailMarkOf';
+import { trailResultsOf, type TrailResult } from './trailResultsOf';
 
 type TrailBase = Readonly<{
   id: string;
@@ -33,7 +36,12 @@ export type TrailFactRow = TrailBase &
   Readonly<{ kind: 'fact'; mark: TrailMark; entry: TimelineTopLevelEntry | null }>;
 
 export type TrailRequestRow = TrailBase &
-  Readonly<{ kind: 'request'; work: WorkEntry; leadAgentId: string }>;
+  Readonly<{
+    kind: 'request';
+    work: WorkEntry;
+    leadAgentId: string;
+    results: ReadonlyArray<TrailResult>;
+  }>;
 
 export type TrailItemRow = TrailRunRow | TrailFactRow | TrailRequestRow;
 
@@ -85,18 +93,12 @@ const eventRowOf = ({ event }: EventParams): ReadonlyArray<TrailFactRow> => {
     return [];
   }
   const subject = event.parts.find((part) => part.kind === 'agent' && part.isSubject);
-  const said = event.parts
-    .filter((part) => part !== subject)
-    .map((part) => (part.kind === 'agent' ? part.label : part.text))
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .replace(/^[:\s]+/, '');
   return [
     {
       kind: 'fact',
       id: event.id,
       atMs: event.atMs,
-      text: `${said.charAt(0).toUpperCase()}${said.slice(1)}`,
+      text: eventWordsOf({ event }),
       outcome: null,
       agentId: event.subjectAgentId,
       who: subject?.kind === 'agent' ? subject.label : null,
@@ -140,9 +142,10 @@ const requestRowsOf = ({
   isAskTold,
 }: RequestParams): ReadonlyArray<TrailRequestRow> => {
   const { work, entry } = request;
+  const results = trailResultsOf({ request });
   const isToldAlready =
     (work.state === 'running' && isWorkTold) || (work.state === 'needsYou' && isAskTold);
-  if (isToldAlready) {
+  if (isToldAlready && results.length === 0) {
     return [];
   }
   return [
@@ -150,7 +153,7 @@ const requestRowsOf = ({
       kind: 'request',
       id: request.id,
       atMs: request.atMs,
-      text: work.request ?? entry.agent.name,
+      text: entryTitleOf({ entry: work }),
       outcome:
         request.question ??
         work.answer?.line ??
@@ -158,6 +161,7 @@ const requestRowsOf = ({
       agentId: request.leadAgentId,
       who: null,
       work,
+      results,
       leadAgentId: request.leadAgentId,
     },
   ];

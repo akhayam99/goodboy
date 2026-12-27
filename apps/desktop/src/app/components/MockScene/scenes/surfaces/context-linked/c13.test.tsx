@@ -57,7 +57,7 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
         return;
       }
       if (name === 'u36-p19b-questions-waiting') {
-        const list = await screen.findByRole('list', { name: 'Waiting questions' });
+        const list = await screen.findByRole('list', { name: 'What waits for you' });
         const first = within(list).getAllByRole('button')[0];
         expect(document.activeElement).toBe(first);
         expect(first?.getAttribute('aria-label')).toContain(' · ');

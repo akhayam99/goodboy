@@ -812,6 +812,7 @@ run-activity-finished
 run-activity-finished-light
 run-activity-running
 run-activity-running-light
+run-activity-waiting
 run-agents-finished
 run-agents-finished-light
 run-agents-forty
@@ -856,6 +857,7 @@ run-head-menu
 run-head-menu-light
 run-overview-finished
 run-overview-finished-light
+run-overview-waiting
 run-page-agent
 run-page-agent-light
 run-page-done

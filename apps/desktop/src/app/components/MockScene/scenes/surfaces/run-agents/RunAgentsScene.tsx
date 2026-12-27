@@ -73,6 +73,7 @@ const propsOf = ({ run }: RunParams) => ({
 const PROPS = {
   finished: propsOf({ run: RUN_AGENTS_DATA.finished }),
   running: propsOf({ run: RUN_AGENTS_DATA.running }),
+  waiting: propsOf({ run: RUN_AGENTS_DATA.waiting }),
   small: propsOf({ run: RUN_AGENTS_DATA.small }),
   forty: propsOf({ run: RUN_AGENTS_DATA.forty }),
 } as const satisfies Readonly<Record<RunAgentsVariant, ReturnType<typeof propsOf>>>;

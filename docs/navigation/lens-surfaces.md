@@ -149,7 +149,9 @@ top of the Activity page (`QuestionsPane`, drawn by `ActivityPage` above the lis
 (`parts/QuestionsGrid`), then a quiet line such as **2 questions answered**
 (`questionGroupsOf` in `questionsLensModel`). It draws nothing while the questions
 load and nothing when the session has no question; a load failure shows
-`ContextLoadFailure` with Retry. A question an agent is answering stays under Needs
+`ContextLoadFailure` with Retry. The other things that wait for you, a permission, a
+plan, an OK of the Lead, are rows of the same group: `ActivityNeeds` takes them from the
+model of the Overview, so both show the same ones (`waitRowsOf`). A question an agent is answering stays under Needs
 you and says so in gray. A stored address of the old Questions page lands on the
 Overview (`withoutRemovedPages`).
 
