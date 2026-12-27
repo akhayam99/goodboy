@@ -30,6 +30,8 @@ type DecisionParams = {
   readonly decidedBy: 'engine' | 'user';
   readonly decision?: 'allow' | 'deny';
   readonly runId?: ProviderRunId;
+  readonly isUnanswered?: boolean;
+  readonly reason?: string;
 };
 
 type RequestParams = {
@@ -98,7 +100,14 @@ describe('listUnansweredRequests', () => {
       },
     });
 
-  const decide = ({ toolUseId, decidedBy, decision = 'deny', runId = RUN }: DecisionParams) =>
+  const decide = ({
+    toolUseId,
+    decidedBy,
+    decision = 'deny',
+    runId = RUN,
+    isUnanswered,
+    reason,
+  }: DecisionParams) =>
     save({
       id: `answer-${toolUseId}`,
       atMs: ENDED_MS + 12_000,
@@ -110,20 +119,40 @@ describe('listUnansweredRequests', () => {
         scope: 'once',
         ruleId: null,
         decidedBy,
+        ...(isUnanswered === undefined ? {} : { isUnanswered }),
+        ...(reason === undefined ? {} : { reason }),
         at: isoAt(ENDED_MS + 12_000),
       },
     });
 
-  it('lists what the app denied because nobody answered, whole and in order', async () => {
+  it('lists what the app denied, whole, in order, and whether nobody answered or why', async () => {
     const long = `pnpm db:migrate ${'--dry-run '.repeat(60)}`.trim();
     await request({ toolUseId: 'one', command: long });
     await request({ toolUseId: 'two', command: 'pnpm test' });
-    await decide({ toolUseId: 'one', decidedBy: 'engine' });
-    await decide({ toolUseId: 'two', decidedBy: 'engine' });
+    await decide({ toolUseId: 'one', decidedBy: 'engine', isUnanswered: true });
+    await decide({
+      toolUseId: 'two',
+      decidedBy: 'engine',
+      reason: 'The scout grants cover it, so it was not run.',
+    });
 
     expect(await listUnansweredRequests({ db, treeId: TREE })).toEqual([
-      { agentId: CHILD, toolUseId: 'one', toolName: 'Bash', input: { command: long } },
-      { agentId: CHILD, toolUseId: 'two', toolName: 'Bash', input: { command: 'pnpm test' } },
+      {
+        agentId: CHILD,
+        toolUseId: 'one',
+        toolName: 'Bash',
+        input: { command: long },
+        isUnanswered: true,
+        reason: null,
+      },
+      {
+        agentId: CHILD,
+        toolUseId: 'two',
+        toolName: 'Bash',
+        input: { command: 'pnpm test' },
+        isUnanswered: false,
+        reason: 'The scout grants cover it, so it was not run.',
+      },
     ]);
   });
 

@@ -376,13 +376,18 @@ describe('the Agents side of a run', () => {
 
   describe('a request nobody answered', () => {
     const LONG = `pnpm db:migrate ${'--dry-run '.repeat(60)}`.trim();
-    const unansweredView = (commands: ReadonlyArray<string>): AutoTreeView => ({
+    const unansweredView = (
+      commands: ReadonlyArray<string>,
+      reasons: ReadonlyArray<string> = [],
+    ): AutoTreeView => ({
       ...VIEW,
       unanswered: commands.map((command, index) => ({
         agentId: AGENTS[1]?.id ?? root.id,
         toolUseId: `tool-${index}`,
         toolName: 'Bash',
         input: { command },
+        isUnanswered: reasons[index] === undefined,
+        reason: reasons[index] ?? null,
       })),
     });
     const lines = () => [...document.querySelectorAll('[data-run-unanswered]')];
@@ -424,6 +429,32 @@ describe('the Agents side of a run', () => {
         LONG,
         'pnpm test',
       ]);
+    });
+
+    it('says the reason of a denial that has one, never that nobody answered', () => {
+      const reason = 'The scout grants cover it, so it was not run.';
+      seed();
+      render(<Harness view={unansweredView(['git status'], [reason])} />);
+      fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
+
+      expect(lines()[0]?.textContent).toBe(`Asked to run git status. ${reason}`);
+      fireEvent.click(agentRows()[0] ?? document.body);
+      expect(document.querySelector('[data-story-line="Not run"]')?.textContent).toContain(reason);
+      expect(screen.queryByText(/Nobody answered/)).toBeNull();
+    });
+
+    it('claims no silence for several when one of them has a reason', () => {
+      seed();
+      render(
+        <Harness
+          view={unansweredView(['git status', 'pnpm test'], ['The scout grants cover it.'])}
+        />,
+      );
+      fireEvent.click(entryHead({ text: 'Why does a retried webhook' }));
+
+      expect(lines()[0]?.textContent).toBe(
+        'Asked to run git status and 1 more. They were not run.',
+      );
     });
 
     it('says nothing when every request had an answer', () => {

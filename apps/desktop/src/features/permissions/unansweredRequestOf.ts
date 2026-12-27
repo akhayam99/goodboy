@@ -3,6 +3,8 @@ import { toolClassOf, type ToolClass } from '@goodboy/core/permissions';
 type Request = Readonly<{
   toolName: string;
   call: string | null;
+  isUnanswered: boolean;
+  reason: string | null;
 }>;
 
 type Params = {
@@ -30,12 +32,20 @@ export const unansweredRequestOf = ({ requests }: Params): UnansweredWords | nul
   const kind = toolClassOf({ toolName: first.toolName });
   const more = requests.length - 1;
   const isOneKind = requests.every(({ toolName }) => toolClassOf({ toolName }) === kind);
-  const what = more === 0 ? 'it was' : 'they were';
+  const others = more === 0 ? '' : ` and ${more} more`;
+  const notDone = `${more === 0 ? 'was' : 'were'} not ${isOneKind ? VERB[kind].done : 'done'}.`;
+  const it = more === 0 ? 'it' : 'they';
+  const whyOf = (): string => {
+    if (requests.every(({ isUnanswered }) => isUnanswered)) {
+      return `Nobody answered, so ${it} ${notDone}`;
+    }
+    return more === 0 && first.reason !== null
+      ? first.reason
+      : `${more === 0 ? 'It' : 'They'} ${notDone}`;
+  };
   return {
     asked: VERB[kind].asked,
     call: first.call ?? first.toolName,
-    outcome: `${more === 0 ? '' : ` and ${more} more`}. Nobody answered, so ${what} not ${
-      isOneKind ? VERB[kind].done : 'done'
-    }.`,
+    outcome: `${others}. ${whyOf()}`,
   };
 };

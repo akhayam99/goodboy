@@ -18,7 +18,13 @@ export const PermissionRecordLine = ({ item, sessionId, agentId }: Props) => {
   const isStopped = useIsStoppedBeforeAnswer({ item, agentId });
   if (item.decidedBy === 'engine') {
     return (
-      <UnansweredRecord toolName={item.toolName} subject={item.subject} call={item.call ?? null} />
+      <UnansweredRecord
+        toolName={item.toolName}
+        subject={item.subject}
+        call={item.call ?? null}
+        isUnanswered={item.isUnanswered === true}
+        reason={item.reason ?? null}
+      />
     );
   }
   const Icon = item.decision === 'allow' ? Check : X;

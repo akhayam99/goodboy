@@ -8,8 +8,10 @@ type Props = {
 
 export const RunAgentUnanswered = ({ requests }: Props) => {
   const words = unansweredRequestOf({
-    requests: requests.map(({ toolName, input }) => ({
+    requests: requests.map(({ toolName, input, isUnanswered, reason }) => ({
       toolName,
+      isUnanswered,
+      reason,
       call: permissionSubjectOf({ toolName, input }),
     })),
   });
@@ -25,7 +27,15 @@ export const RunAgentUnanswered = ({ requests }: Props) => {
       <code className="min-w-0 truncate text-code @max-[480px]/agents:inline @max-[480px]/agents:wrap-anywhere @max-[480px]/agents:whitespace-normal">
         {words.call}
       </code>
-      <span className="shrink-0">{words.outcome}</span>
+      <span
+        className={
+          requests[0]?.isUnanswered === true || requests.length > 1
+            ? 'shrink-0'
+            : 'min-w-0 truncate @max-[480px]/agents:inline @max-[480px]/agents:whitespace-normal'
+        }
+      >
+        {words.outcome}
+      </span>
     </span>
   );
 };
