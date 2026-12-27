@@ -91,10 +91,10 @@ Follow what happened in a session in one list. **Activity** on the Overview show
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The Overview of Per-tenant limits on payouts with its Activity and a search box: under Today, now, Harden retries in payments-api running with its Implementer and Reviewer, Fix the duplicate credit on retried webhooks waiting on its agents with each step and a refused Tester, then Add the limit check to payout creation running and Write the tests first done, with links to open them">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The Activity page of a session: each thing you asked with its answer, its files, reports or pull request, and the agents that did it">
 </picture>
 
-<sub>Screenshot from Goodboy 0.68.0</sub>
+<sub>Screenshot from Goodboy 0.68.2</sub>
 
 ### Cards
 
