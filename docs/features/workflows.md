@@ -180,4 +180,5 @@ Bring custom workflows over from your other workspaces with **Import** on the **
 
 This part is for contributors and agents who change the feature.
 
+- The time of a question: `insertOpenQuestion` never dates it before its request (`turnAskedAtMsOf`), even when the clock goes back. The chat places its card by that time.
 - Re-asked questions: `autoPopulateContext` calls `supersedeEarlierBlockingQuestions`. It closes the agent's open blocking questions from earlier turns of the run. They become answered with `[resolved by agent]`, already delivered. No schema change. A question of the same turn stays.

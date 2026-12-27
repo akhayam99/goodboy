@@ -40,6 +40,23 @@ async function seed() {
 }
 
 describe('open_questions queries', () => {
+  it.each([
+    { shift: 0, name: 'at the same millisecond as' },
+    { shift: 60_000, name: 'a minute before, on a clock that went back,' },
+  ])('never dates a question $name the request it answers', async ({ shift }) => {
+    const db = await seed();
+    const askedAfterMs = Date.now() + shift;
+    const { question } = await insertOpenQuestion(db, {
+      id: brandId<OpenQuestionId>({ value: 'oq_after' }),
+      sessionId,
+      text: 'keep the alias',
+      suggestedAnswers: [],
+      askedAfterMs,
+    });
+
+    expect(Date.parse(question.createdAt)).toBeGreaterThan(askedAfterMs);
+  });
+
   it('isBlocking round-trips and defaults to false', async () => {
     const db = await seed();
     await insertOpenQuestion(db, {

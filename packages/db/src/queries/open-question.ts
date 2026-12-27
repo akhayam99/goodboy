@@ -103,6 +103,7 @@ export type InsertOpenQuestionInput = {
   readonly selectMode?: OpenQuestionSelectMode;
   readonly isBlocking?: boolean;
   readonly turnOrdinal?: number;
+  readonly askedAfterMs?: number | undefined;
 };
 
 export type InsertOpenQuestionResult = {
@@ -114,7 +115,7 @@ export const insertOpenQuestion = async (
   db: Database,
   input: InsertOpenQuestionInput,
 ): Promise<InsertOpenQuestionResult> => {
-  const now = Date.now();
+  const now = Math.max(Date.now(), (input.askedAfterMs ?? 0) + 1);
   await db.execute(
     `INSERT OR IGNORE INTO open_questions
        (id, session_id, workflow_id, workflow_run_id, created_by_step_ordinal, owned_by_step_ordinal,
