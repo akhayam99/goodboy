@@ -3,6 +3,7 @@ import type { LeadSpeech, LeadText } from './workTypes';
 
 type Params = {
   readonly events: ReadonlyArray<TurnEvent>;
+  readonly missing: LeadSpeech['missing'];
 };
 
 type Block = {
@@ -18,7 +19,7 @@ const QUIET_KINDS: ReadonlySet<TurnEvent['kind']> = new Set([
   'provider_session_init',
 ]);
 
-export const leadSpeechOf = ({ events }: Params): LeadSpeech => {
+export const leadSpeechOf = ({ events, missing }: Params): LeadSpeech => {
   const texts: Array<LeadText> = [];
   const readMs: Array<number> = [];
   const edits = new Map<string, number>();
@@ -57,5 +58,12 @@ export const leadSpeechOf = ({ events }: Params): LeadSpeech => {
     }
   }
   close();
-  return { texts, readMs, editMs: [...edits.values()] };
+  const [first] = events;
+  return {
+    texts,
+    readMs,
+    editMs: [...edits.values()],
+    fromMs: first === undefined ? null : Date.parse(first.at),
+    missing,
+  };
 };

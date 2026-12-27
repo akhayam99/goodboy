@@ -2,6 +2,7 @@ import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, OpenQuestion } from '@goodboy/types';
 import { delegationReasonTextOf } from '../../../../auto/delegationReasonTextOf';
 import type { RunGraph, RunGraphRow } from '../../../../auto/graph/runGraphTypes';
+import { plainSentenceOf } from '../../../work/plainSentenceOf';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 
 type Params = {
@@ -16,6 +17,13 @@ type Params = {
 export type AgentLine = Readonly<{
   text: string | null;
 }>;
+
+type SaidParams = Pick<Params, 'row'>;
+
+const saidOf = ({ row }: SaidParams): string | null =>
+  row.kind === 'refusal' || row.replacedByKey !== null || row.story.firstLine === null
+    ? null
+    : plainSentenceOf({ text: row.story.firstLine });
 
 type RepairParams = Pick<Params, 'row' | 'graph' | 'isRepaired'>;
 
@@ -41,7 +49,7 @@ export const agentLineOf = ({
     case 'needsYou':
       return { text: question?.text ?? reason };
     case 'notOk': {
-      const why = row.refusal?.reason ?? reason;
+      const why = row.refusal?.reason ?? reason ?? saidOf({ row });
       const repair = repairTextOf({ row, graph, isRepaired });
       const text = [why, repair].filter((part) => part !== null).join(' ');
       return { text: text === '' ? null : text };

@@ -109,7 +109,7 @@ export const workEntriesOf = ({
       atMs: message === null ? view.tree.createdAt : message.createdAt,
       request: plainTextOf({ text: message === null ? view.rootAsk : message.text }),
       answer: said.answer,
-      isAnsweredBelow: said.isAnsweredBelow,
+      answerGap: said.gap,
       state: stateOf({ rows: flat, mood, isLast, answer: said }),
       isLive,
       isLeadAsking:

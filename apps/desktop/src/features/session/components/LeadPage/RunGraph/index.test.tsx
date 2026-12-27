@@ -323,37 +323,54 @@ describe('the Agents side of a run', () => {
     expect(document.activeElement).toBe(second);
   });
 
-  it('never shows what an agent wrote for the Lead outside its opened story', () => {
-    const note = 'Branch hl/fix-credit at 4f67ace72a, pnpm test exit 0.';
-    const view: AutoTreeView = {
-      ...gView({
-        delegations: [
-          gDelegation({
-            key: 'a',
-            role: 'implementer',
-            at: AT + MINUTE,
-            runId: 'run-1',
-            result: {
-              outcome: 'completed',
-              declared: {
-                summary: note,
-                envelope: { verdict: 'not_ok', said: note, needs: '', notes: [] },
-              },
-              verified: { changedFiles: [], checks: [] },
-            },
-          }),
-        ],
-      }),
-      rootAsk: 'Fix the credit',
-    };
+  type SaidViewParams = {
+    readonly said: string;
+    readonly verdict: 'ok' | 'not_ok';
+  };
+
+  const saidView = ({ said: text, verdict }: SaidViewParams): AutoTreeView => ({
+    ...gView({
+      delegations: [
+        gDelegation({
+          key: 'a',
+          role: 'implementer',
+          at: AT + MINUTE,
+          runId: 'run-1',
+          result: {
+            outcome: 'completed',
+            declared: { summary: text, envelope: { verdict, said: text, needs: '', notes: [] } },
+            verified: { changedFiles: [], checks: [] },
+          },
+        }),
+      ],
+    }),
+    rootAsk: 'Fix the credit',
+  });
+
+  it('keeps what an agent that ended ok wrote for the Lead inside its opened story', () => {
     seed({ agents: AGENTS.slice(0, 2) });
-    render(<Harness view={view} />);
+    render(<Harness view={saidView({ said: 'The credit keeps its key.', verdict: 'ok' })} />);
+    expect(document.body.textContent).not.toContain('keeps its key');
+
+    fireEvent.click(agentRows()[0] ?? document.body);
+
+    expect(document.querySelector('[data-agent-story]')?.textContent).toContain('keeps its key');
+  });
+
+  it('says why an agent ended not ok in its first plain sentence, and nothing without one', () => {
+    const note = 'Branch hl/fix-credit at 4f67ace72a.';
+    seed({ agents: AGENTS.slice(0, 2) });
+    const { rerender } = render(
+      <Harness
+        view={saidView({ said: `${note} One credit is missing. See it.`, verdict: 'not_ok' })}
+      />,
+    );
+    const line = () => document.querySelector('[data-run-line]')?.textContent;
+    expect(line()).toBe('Not okOne credit is missing.');
+
+    rerender(<Harness view={saidView({ said: note, verdict: 'not_ok' })} />);
+    expect(line()).toBe('Not ok');
     expect(document.body.textContent).not.toContain('4f67ace72a');
-
-    const [row] = agentRows();
-    fireEvent.click(row ?? document.body);
-
-    expect(document.querySelector('[data-agent-story]')?.textContent).toContain('4f67ace72a');
   });
 
   it('says why a refused agent was not started, in plain words, with no code', () => {
@@ -373,7 +390,9 @@ describe('the Agents side of a run', () => {
 
     expect(document.querySelector('[data-run-line]')).not.toBeNull();
     expect(document.body.textContent).toContain(QUESTION.text);
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    const answer = screen.getByRole('button', { name: 'Answer' });
+    expect(answer.className).toContain('bg-primary');
+    fireEvent.click(answer);
     expect(currentStack(useAppStore.getState()).entries.length).toBeGreaterThan(0);
 
     act(() => seed({ questions: [] }));
@@ -408,6 +427,16 @@ describe('the Agents side of a run', () => {
 
     rerender(<Harness view={view} />);
     expect(document.body.textContent).toContain('The Lead wrote no answer.');
+  });
+
+  it('reads the chat of the Lead when the page opens on this side', () => {
+    const load = vi.fn(async () => undefined);
+    seed({ agents: [root] });
+    useAppStore.setState({ transcripts: {}, loadAgentTranscript: load });
+    render(<Harness view={{ ...gView({}), rootAsk: 'Trace the credit' }} />);
+
+    expect(load).toHaveBeenCalledWith(FIXTURE_SESSION, root.id, { isSelecting: true });
+    expect(document.body.textContent).toContain('Reading the answer.');
   });
 
   it('shows every agent of a finished request, and folds the done ones while others work', () => {

@@ -41,9 +41,11 @@ request to the last, like the chat.
   reads the tree view, the graph of `runGraphOf` and the Lead's transcript (`leadSpeechOf`).
 - **The answer** is the last text the Lead wrote before it read the next request
   (`leadAnswersOf`). A closed entry starts at its first plain sentence (`answerTextOf`): no
-  commit id, path, command, heading or code. An open entry shows it as it was written.
+  commit id, path, command, heading or code. A first sentence of one or two words stays before it. An open entry shows it as it was written.
 - **What an agent wrote for the Lead** stays inside its opened `AgentStory`. The line under an
-  agent holds only the app's words, its live phrase or its question (`agentLineOf`).
+  agent holds the app's own words, its live phrase or its question (`agentLineOf`). One
+  exception says why an agent ended not ok when nothing tried it again: the first plain
+  sentence of what it said (`plainSentenceOf`), or nothing.
 - **Not ok** reaches the sentence and the mark of an entry only when nothing put it right
   (`isRepairedOf`): no later try, no later change and no later version of a report. The
   agent keeps its own red mark.

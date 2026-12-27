@@ -111,7 +111,11 @@ export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
       </RunGraphRowMenu>
       {agentId !== null && condition === 'needsYou' ? (
         <div className="flex min-w-0 pt-1 pb-tight pl-8 empty:hidden">
-          <RunGraphAnswer sessionId={session.id} agentId={agentId} />
+          <RunGraphAnswer
+            sessionId={session.id}
+            agentId={agentId}
+            isFirst={page.firstAskerId === agentId}
+          />
         </div>
       ) : null}
       <Reveal open={isOpen} id={storyId} className="min-w-0 pt-1 pb-tight pl-8">

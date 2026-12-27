@@ -23,9 +23,19 @@ type SaidParams = {
   readonly said?: ReadonlyArray<readonly [number, string]>;
   readonly edits?: ReadonlyArray<number>;
   readonly reads?: ReadonlyArray<number>;
+  readonly from?: number;
+  readonly missing?: LeadSpeech['missing'];
 };
 
-const speechOf = ({ said = [], edits = [], reads = [] }: SaidParams): LeadSpeech => ({
+const speechOf = ({
+  said = [],
+  edits = [],
+  reads = [],
+  from,
+  missing = 'gone',
+}: SaidParams): LeadSpeech => ({
+  fromMs: from === undefined ? null : AT + from * MINUTE,
+  missing,
   texts: said.map(([minute, text]) => ({
     startMs: AT + minute * MINUTE,
     endMs: AT + minute * MINUTE,
@@ -156,7 +166,7 @@ describe('workEntriesOf', () => {
       ],
     });
 
-    expect(entries.map(({ isAnsweredBelow }) => isAnsweredBelow)).toEqual([false, true, false]);
+    expect(entries.map(({ answerGap }) => answerGap)).toEqual([null, 'below', null]);
     expect(entries.map(({ answer }) => answer?.line ?? null)).toEqual([
       'The first part is ready.',
       null,
@@ -181,6 +191,26 @@ describe('workEntriesOf', () => {
       'It is renamed everywhere.',
     ]);
   });
+
+  it.each(['reading', 'gone'] as const)(
+    'does not say there was no answer while that part of the chat is %s',
+    (missing) => {
+      const view = {
+        ...gView({}),
+        requests: [ask({ minute: 10, text: 'Rename it' }), ask({ minute: 20, text: 'Test it' })],
+      };
+      const entries = entriesOf({
+        view,
+        missing,
+        from: 20,
+        reads: [20],
+        said: [[21, 'It is tested.']],
+      });
+
+      expect(entries.map(({ answerGap }) => answerGap)).toEqual([missing, missing, null]);
+      expect(entries.at(-1)?.answer?.line).toBe('It is tested.');
+    },
+  );
 
   it('is red when nobody put it right', () => {
     const view = gView({

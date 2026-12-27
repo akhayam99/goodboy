@@ -8,6 +8,7 @@ import { usePointerHold } from '../../../../../shared/hooks/usePointerHold';
 import { useRowFocusKeys } from '../../../../../shared/hooks/useRowFocusKeys';
 import { AutoWorkTime } from '../../../../auto/chat/AutoWorkTime';
 import type { RunGraphModel } from '../../../../auto/graph/runGraphTypes';
+import { useTranscriptLoad } from '../../../../chat/components/ChatView/useTranscriptLoad';
 import type { RunView } from '../../../hooks/useRunView';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 import { useWorkEntries } from '../../../work/useWorkEntries';
@@ -49,6 +50,12 @@ const HIT_MS = 2_000;
 export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: Props) => {
   const { graph, events } = model;
   const { openKey, storyAgentId, requestIndex, showChat } = runView;
+  useTranscriptLoad({
+    sessionId: session.id,
+    agentId: agent.id,
+    isActive: true,
+    isSelecting: true,
+  });
   const entries = useWorkEntries({ sessionId: session.id, view, graph });
   const agents = useAppStore((state) => state.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
   const questions = useSessionOpenQuestions(session.id);
@@ -143,6 +150,26 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
   useEscapeLayer(() => folds.setStory({ storyKey: null }), storyKey !== null);
   useRowFocusKeys({ containerRef: contentRef, rowSelector: '[data-run-head]' });
   useSteadyScroll({ viewportRef, contentRef, isLive: entries.at(-1)?.isLive === true });
+  const questionByAgentId = useMemo(
+    () =>
+      new Map<AgentId, OpenQuestion>(
+        questions.flatMap((question) =>
+          question.status === 'open' && question.createdByAgentId !== undefined
+            ? [[question.createdByAgentId, question] as const]
+            : [],
+        ),
+      ),
+    [questions],
+  );
+  const firstAskerId =
+    entries
+      .flatMap(({ rows }) => rows)
+      .find(
+        ({ row }) =>
+          row.agentId !== null &&
+          rowConditionOf({ row }) === 'needsYou' &&
+          questionByAgentId.has(row.agentId),
+      )?.row.agentId ?? null;
   const page = useMemo(
     (): RunPage => ({
       session,
@@ -152,13 +179,8 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
       events,
       delegationById: new Map(view.delegations.map((delegation) => [delegation.id, delegation])),
       agentById: new Map<AgentId, Agent>(agents.map((one) => [one.id, one])),
-      questionByAgentId: new Map<AgentId, OpenQuestion>(
-        questions.flatMap((question) =>
-          question.status === 'open' && question.createdByAgentId !== undefined
-            ? [[question.createdByAgentId, question] as const]
-            : [],
-        ),
-      ),
+      questionByAgentId,
+      firstAskerId,
       usualModel: usualModelOf({ rows: graph.rows }),
       leadPhrase,
       storyKey,
@@ -172,12 +194,13 @@ export const RunGraph = ({ session, agent, view, model, runView, leadPhrase }: P
       agent,
       agents,
       events,
+      firstAskerId,
       folds,
       graph,
       hitKey,
       leadPhrase,
       onShowRow,
-      questions,
+      questionByAgentId,
       session,
       settledKeys,
       showChat,

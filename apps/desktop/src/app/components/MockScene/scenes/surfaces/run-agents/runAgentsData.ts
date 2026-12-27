@@ -55,7 +55,7 @@ const FINISHED: RunSpec = {
       text: 'Why does a retried webhook post a second credit? Fix it, and add a test that sends the same event more than once.',
       at: '09:12',
       answer:
-        'Pushed as 4f2c91e to `hl/fix-duplicate-credit`.\n\nA retry sends the same event with a new delivery id, and we compared the delivery id. Now each credit keeps the event id and a second one is refused.\n\n- The check runs in the same transaction as the credit.\n- The test sends one event three times and finds one credit.',
+        'Fixed. Pushed as 4f2c91e to `hl/fix-duplicate-credit`.\n\nA retry sends the same event with a new delivery id, and we compared the delivery id. Now each credit keeps the event id and a second one is refused.\n\n- The check runs in the same transaction as the credit.\n- The test sends one event three times and finds one credit.',
       agents: [
         {
           number: '1',
@@ -386,7 +386,10 @@ const fortyAgents = (): ReadonlyArray<RunAgentSpec> =>
       number: String(number),
       role: FORTY_ROLES[index % FORTY_ROLES.length] ?? 'scout',
       task: tasks[index % tasks.length] ?? merchant,
-      said: 'The totals match the statement of the last twelve months.',
+      said:
+        state === 'notOk'
+          ? 'Read 4f2c91e. The statement of March is missing, so this merchant could not be compared.'
+          : 'The totals match the statement of the last twelve months.',
       minutes: 3 + ((index * 7) % 19),
       state,
       ...(state === 'done' && index % 3 === 0 && { files: [3, 40 + index, 12] as const }),

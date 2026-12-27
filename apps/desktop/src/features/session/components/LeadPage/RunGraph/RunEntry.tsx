@@ -26,7 +26,7 @@ export const RunEntry = ({ entry, isLast, isNewDay, page }: Props) => {
   const foldKey = runFoldKeys.entry({ index });
   const isOpen = page.folds.isOpenOf({ key: foldKey });
   const onToggle = () => page.folds.setFold({ key: foldKey, isOpen: !isOpen });
-  const title = entry.request ?? page.lead.name;
+  const title = entry.request ?? page.session.goal;
   const fallback =
     answer === null
       ? entryFallbackOf({ entry, leadPhrase: page.leadPhrase, lead: page.lead })
@@ -82,10 +82,10 @@ export const RunEntry = ({ entry, isLast, isNewDay, page }: Props) => {
       {agents.length === 0 ? null : <RunAgents groupKey={foldKey} agents={agents} page={page} />}
       <div className="flex">
         <Button
-          variant={entry.isLeadAsking ? 'secondary' : 'ghost'}
+          variant={entry.isLeadAsking ? 'primary' : 'ghost'}
           size={entry.isLeadAsking ? 'sm' : 'xs'}
           isFlush={!entry.isLeadAsking}
-          intent={actionIntentOf({ verb: entry.isLeadAsking ? 'answer' : 'open' })}
+          {...(!entry.isLeadAsking && { intent: actionIntentOf({ verb: 'open' }) })}
           onClick={page.onShowChat}
         >
           {entry.isLeadAsking ? 'Answer in the chat' : 'Read it in the chat'}

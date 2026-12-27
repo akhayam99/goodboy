@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { answerTextOf } from './answerTextOf';
+import { plainSentenceOf } from './plainSentenceOf';
 
 type LineParams = {
   readonly text: string;
@@ -32,6 +33,11 @@ describe('answerTextOf', () => {
 
   it.each([
     ['No. It never writes a credit.', 'No. It never writes a credit.'],
+    [
+      'Not needed. Run `pnpm test`. It never writes a credit.',
+      'Not needed. It never writes a credit.',
+    ],
+    ['Unfortunately. Pushed 4f67ace72a. One is missing now.', 'Unfortunately. One is missing now.'],
     [
       'Done.\n\nPushed 4f67ace72a.\n\nThe double credit is gone.',
       'Done. The double credit is gone.',
@@ -66,5 +72,17 @@ describe('answerTextOf', () => {
   it('has nothing to say of an answer that is only code', () => {
     expect(answerTextOf({ text: '```ts\nconst id = 1;\n```' })).toBeNull();
     expect(answerTextOf({ text: '   ' })).toBeNull();
+  });
+});
+
+describe('plainSentenceOf', () => {
+  it('gives the one plain sentence of what an agent said', () => {
+    const text = 'Read 4f67ace72a. The statement of March is missing. The rest matches.';
+    expect(plainSentenceOf({ text })).toBe('The statement of March is missing.');
+  });
+
+  it('gives nothing when nothing is plain', () => {
+    expect(plainSentenceOf({ text: 'Merged as 4f67ace72a.' })).toBeNull();
+    expect(plainSentenceOf({ text: 'Not ok.' })).toBeNull();
   });
 });

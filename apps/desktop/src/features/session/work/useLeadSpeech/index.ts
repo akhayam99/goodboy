@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo } from 'react';
 import type { AgentId } from '@goodboy/types';
-import { useTranscript } from '../../../../store';
+import { useAppStore, useTranscript } from '../../../../store';
 import { leadSpeechOf } from '../leadSpeechOf';
 import type { LeadSpeech } from '../workTypes';
 
@@ -10,5 +10,15 @@ type Params = {
 
 export const useLeadSpeech = ({ agentId }: Params): LeadSpeech => {
   const events = useDeferredValue(useTranscript(agentId));
-  return useMemo(() => leadSpeechOf({ events }), [events]);
+  const missing = useAppStore((state): LeadSpeech['missing'] => {
+    if (state.transcripts[agentId] === undefined) {
+      return 'reading';
+    }
+    const gap = state.transcriptGaps[agentId];
+    if (gap === undefined) {
+      return 'gone';
+    }
+    return gap === 'failed' ? 'failed' : 'reading';
+  });
+  return useMemo(() => leadSpeechOf({ events, missing }), [events, missing]);
 };

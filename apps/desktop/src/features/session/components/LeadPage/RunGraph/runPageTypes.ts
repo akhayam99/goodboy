@@ -18,6 +18,7 @@ export type RunPage = Readonly<{
   delegationById: ReadonlyMap<string, AutoDelegation>;
   agentById: ReadonlyMap<AgentId, Agent>;
   questionByAgentId: ReadonlyMap<AgentId, OpenQuestion>;
+  firstAskerId: AgentId | null;
   usualModel: string | null;
   leadPhrase: string | null;
   storyKey: string | null;

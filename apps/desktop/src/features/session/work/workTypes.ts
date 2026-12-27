@@ -11,12 +11,16 @@ export type LeadSpeech = Readonly<{
   texts: ReadonlyArray<LeadText>;
   readMs: ReadonlyArray<number>;
   editMs: ReadonlyArray<number>;
+  fromMs: number | null;
+  missing: Exclude<WorkAnswerGap, 'below'>;
 }>;
 
 export type WorkAnswer = Readonly<{
   line: string;
   written: string;
 }>;
+
+export type WorkAnswerGap = 'reading' | 'failed' | 'gone' | 'below';
 
 export type WorkState = 'needsYou' | 'running' | 'notOk' | 'stopped' | 'done';
 
@@ -65,7 +69,7 @@ export type WorkEntry = Readonly<{
   atMs: number;
   request: string | null;
   answer: WorkAnswer | null;
-  isAnsweredBelow: boolean;
+  answerGap: WorkAnswerGap | null;
   state: WorkState;
   isLive: boolean;
   isLeadAsking: boolean;
