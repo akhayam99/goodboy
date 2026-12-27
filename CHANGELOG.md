@@ -12,6 +12,13 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.3
+
+This release fixes the page of a pull request, which squeezed its description at some widths of the window.
+
+### Fixed
+- Fixed a pull request page that squeezed its description at some widths of the window. <!-- gb area=review -->
+
 ## Goodboy v0.68.2
 
 This release shows a session as what you asked and what came of it, on the Activity page and on the Overview.
