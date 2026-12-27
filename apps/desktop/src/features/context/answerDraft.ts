@@ -11,9 +11,14 @@ type WriteParams = Params & {
   readonly text: string;
 };
 
+type TakeBackParams = Params & {
+  readonly ticks: ReadonlyArray<string>;
+};
+
 type DraftAnswer = Readonly<{
   answer: string;
   ownText: string;
+  picks: ReadonlyArray<string>;
 }>;
 
 export const answerDraft = {
@@ -22,14 +27,15 @@ export const answerDraft = {
     return {
       answer: deriveDraftAnswer(draft),
       ownText: draft?.showCustomField === true ? draft.customAnswer.trim() : '',
+      picks: draft?.selectedSuggestions ?? [],
     };
   },
   filesOf: ({ questionId }: Params): ReadonlyArray<PendingAttachment> =>
     answerDraftFiles.of({ questionId }),
   write: ({ questionId, text }: WriteParams): void =>
     useOpenQuestions.getState().setCustomAnswer(questionId, text),
-  dropPicks: ({ questionId }: Params): void =>
-    useOpenQuestions.getState().dropPicks({ questionId }),
+  takeBack: ({ questionId, ticks }: TakeBackParams): void =>
+    useOpenQuestions.getState().takeBack({ questionId, ticks }),
   drop: ({ questionId }: Params): void => useOpenQuestions.getState().clearDraft(questionId),
   settle: ({ questionId }: Params): void => {
     useOpenQuestions.getState().flashAnswered([questionId]);

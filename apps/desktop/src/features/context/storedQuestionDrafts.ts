@@ -58,6 +58,7 @@ const questionDraftOf = ({ value }: ValueParams): QuestionDraft | null => {
   }
   return {
     selectedSuggestions: suggestions,
+    ...(value['hasUndoneTicks'] === true && { hasUndoneTicks: true }),
     customAnswer: value['customAnswer'],
     showCustomField: value['showCustomField'],
     answerIntent,

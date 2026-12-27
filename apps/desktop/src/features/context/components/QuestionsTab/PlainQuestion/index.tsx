@@ -12,7 +12,7 @@ import { answersShownOf } from '../../../answersShownOf';
 import { questionParts } from '../../../questionParts';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
 import { inputModeOf } from '../../../inputModeOf';
-import { isDraftReady, PERSON_ANSWERS, useOpenQuestions } from '../useOpenQuestions';
+import { isDraftReady, messageTextOf, PERSON_ANSWERS, useOpenQuestions } from '../useOpenQuestions';
 import { useLastWords } from '../../../../../shared/hooks/useLastWords';
 import { HandOff } from './HandOff';
 import { OwnAnswer } from './OwnAnswer';
@@ -213,7 +213,7 @@ export const PlainQuestion = ({
             <QuestionOffers
               question={question}
               delegate={delegate}
-              hasAnswer={isDraftReady(draft)}
+              hasAnswer={messageTextOf({ draft }) !== ''}
               isSending={isSendingMessage}
               onSendAsMessage={() => lastWords.submit({ mode: 'message' })}
               onDismiss={onDismiss}

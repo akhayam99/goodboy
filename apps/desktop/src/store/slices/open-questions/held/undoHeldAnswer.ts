@@ -16,7 +16,7 @@ export const undoHeldAnswer = ({ set, get }: SliceDeps) => {
     if (!sentAnswers.has({ entry })) {
       return false;
     }
-    const { questionId, sessionId, ownText } = entry;
+    const { questionId, sessionId, ownText, ticks } = entry;
     const result = await get().takeAnswerBack({ sessionId, questionIds: [questionId] });
     if (result !== 'reopened') {
       return false;
@@ -24,6 +24,7 @@ export const undoHeldAnswer = ({ set, get }: SliceDeps) => {
     if (ownText !== '') {
       answerDraft.write({ questionId, text: ownText });
     }
+    answerDraft.takeBack({ questionId, ticks });
     set({ undoneAnswer: { questionId, sessionId, atMs: Date.now() } });
     return true;
   };

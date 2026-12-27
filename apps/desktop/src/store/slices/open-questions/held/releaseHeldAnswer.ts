@@ -14,7 +14,7 @@ export const releaseHeldAnswer = ({ set, get, entry }: Params): boolean => {
     return false;
   }
   removeHeldAnswer({ set, questionId });
-  answerDraft.dropPicks({ questionId });
+  answerDraft.takeBack({ questionId, ticks: entry.ticks });
   set({ undoneAnswer: { questionId, sessionId, atMs: Date.now() } });
   return true;
 };

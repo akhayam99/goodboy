@@ -21,6 +21,7 @@ export const PERSON_ANSWERS: AnswerIntent = { kind: 'person' };
 
 export type QuestionDraft = {
   selectedSuggestions: ReadonlyArray<string>;
+  hasUndoneTicks?: boolean;
   customAnswer: string;
   showCustomField: boolean;
   answerIntent: AnswerIntent;
@@ -29,8 +30,9 @@ export type QuestionDraft = {
 const isDelegatedDraft = (draft: QuestionDraft | undefined): boolean =>
   draft?.answerIntent.kind === 'agent';
 
-type DropPicksParams = {
+type TakeBackParams = {
   readonly questionId: OpenQuestionId;
+  readonly ticks: ReadonlyArray<string>;
 };
 
 type OpenQuestionsUiState = {
@@ -42,7 +44,7 @@ type OpenQuestionsUiState = {
   ) => void;
   setCustomAnswer: (questionId: OpenQuestionId, text: string) => void;
   toggleCustomField: (questionId: OpenQuestionId, mode?: OpenQuestionSelectMode) => void;
-  dropPicks: (params: DropPicksParams) => void;
+  takeBack: (params: TakeBackParams) => void;
   setAnswerIntent: (questionId: OpenQuestionId, intent: AnswerIntent) => void;
   clearDraft: (questionId: OpenQuestionId) => void;
   flashAnswered: (ids: ReadonlyArray<OpenQuestionId>) => void;
@@ -66,6 +68,13 @@ export const deriveDraftAnswer = (draft: QuestionDraft | undefined): string => {
     custom.length > 0 ? [...draft.selectedSuggestions, custom] : draft.selectedSuggestions;
   return parts.join(', ');
 };
+
+type MessageTextParams = {
+  readonly draft: QuestionDraft | undefined;
+};
+
+export const messageTextOf = ({ draft }: MessageTextParams): string =>
+  deriveDraftAnswer(draft?.hasUndoneTicks === true ? { ...draft, selectedSuggestions: [] } : draft);
 
 export const isDraftReady = (draft: QuestionDraft | undefined): boolean =>
   isDelegatedDraft(draft) || deriveDraftAnswer(draft).length > 0;
@@ -98,7 +107,7 @@ export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
     const next = alreadySelected
       ? draft.selectedSuggestions.filter((s) => s !== suggestion)
       : [...draft.selectedSuggestions, suggestion];
-    drafts[questionId] = { ...draft, selectedSuggestions: next };
+    drafts[questionId] = { ...draft, selectedSuggestions: next, hasUndoneTicks: false };
     set(withStored({ drafts, questionId }));
   },
 
@@ -121,15 +130,17 @@ export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
     set(withStored({ drafts, questionId }));
   },
 
-  dropPicks: ({ questionId }) => {
+  takeBack: ({ questionId, ticks }) => {
     const drafts = { ...get().drafts };
-    const draft = drafts[questionId];
-    if (draft === undefined) {
+    const known = drafts[questionId];
+    if (known === undefined && ticks.length === 0) {
       return;
     }
+    const draft = known ?? emptyDraft();
     drafts[questionId] = {
       ...draft,
-      selectedSuggestions: [],
+      selectedSuggestions: ticks,
+      hasUndoneTicks: ticks.length > 0,
       showCustomField: draft.customAnswer !== '',
     };
     set(withStored({ drafts, questionId }));

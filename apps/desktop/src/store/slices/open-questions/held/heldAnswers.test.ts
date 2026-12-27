@@ -32,6 +32,7 @@ import {
   type StoryStore,
 } from '../../../storyHarness';
 import { answerDraft } from '../../../../features/context/answerDraft';
+import { useOpenQuestions } from '../../../../features/context/components/QuestionsTab/useOpenQuestions';
 import { openQuestionFor } from '../../../../features/workspace/testing/sessionColumn';
 import { stageInfoOf } from '../../session-view/stageInfoOf';
 import { OpenQuestionDeliveryError } from '../openQuestionDeliveryError';
@@ -227,6 +228,35 @@ describe('a held answer', () => {
 
     expect(takeAnswerBack).toHaveBeenCalledTimes(1);
     expect(draftOf()).toBe('Only the total');
+  });
+});
+
+describe('several answers ticked on one question', () => {
+  const several: OpenQuestion = {
+    ...first,
+    selectMode: 'many',
+    suggestedAnswers: ['Each line', 'The tax', 'The refund'],
+  };
+  const answerTwo = (): void => {
+    const { toggleSuggestion } = useOpenQuestions.getState();
+    toggleSuggestion(several.id, 'Each line', 'many');
+    toggleSuggestion(several.id, 'The tax', 'many');
+    store.getState().holdAnswer({ sessionId: session.id, question: several });
+  };
+
+  it('come back with Undo, also after they were sent and before the agent started', async () => {
+    const takeAnswerBack = vi.fn(async () => 'reopened' as const);
+    store.setState({ takeAnswerBack });
+    answerTwo();
+    await passHold();
+    expect(sentTexts()).toEqual(['Each line, The tax']);
+    expect(answerDraft.of({ questionId: several.id }).picks).toEqual([]);
+
+    expect(await undo()).toBe(true);
+
+    expect(answerDraft.of({ questionId: several.id }).picks).toEqual(['Each line', 'The tax']);
+    await passHold();
+    expect(sentTexts()).toEqual(['Each line, The tax']);
   });
 });
 
