@@ -8,5 +8,6 @@ export { DecisionScope } from './DecisionScope';
 export { useDecisionDesk } from './hooks/useDecisionDesk';
 export { useDecisionRows } from './hooks/useDecisionRows';
 export { useDeskDecision } from './hooks/useDeskDecision';
+export { useKeysGivenBack } from './hooks/useKeysGivenBack';
 export { useDeskField } from './hooks/useDeskField';
 export { useDecisionOffscreen } from './hooks/useDecisionOffscreen';

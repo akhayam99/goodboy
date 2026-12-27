@@ -9,6 +9,7 @@ import {
   DecisionScope,
   useDecisionDesk,
   useDecisionOffscreen,
+  useKeysGivenBack,
 } from '../../../decisions/decisionSurfaces';
 import { NAMES } from '../../../../shared/utils/names';
 import { useRegionName } from '../../../../shared/hooks/useRegionName';
@@ -96,6 +97,16 @@ export const NeedsYouSection = ({
     scrollerRef.current = rowsRef.current?.closest<HTMLElement>(SCROLLER) ?? null;
   });
   useDecisionOffscreen({ desk, scrollerRef });
+
+  useKeysGivenBack({
+    onKeyDown: ({ event }) => {
+      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
+      const isAsking = hasFrontQuestion && openId !== null && !event.repeat;
+      if (isAsking && desk.press({ key: event.key, hasModifier })) {
+        event.preventDefault();
+      }
+    },
+  });
 
   useEffect(() => {
     const isCovered = keyOwnerOf({ state: useAppStore.getState() }) === 'overlay';

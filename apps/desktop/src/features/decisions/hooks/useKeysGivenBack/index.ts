@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { listenToLeftKeys } from '../../../../shared/keyboard/dispatcher';
 import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
 import { useAppStore } from '../../../../store';
-import { DECISION_KEYS_AFTER_MS } from '../../../decisions/decisionKeyActionOf';
+import { DECISION_KEYS_AFTER_MS } from '../../decisionKeyActionOf';
 
 type KeyParams = {
   readonly event: KeyboardEvent;
@@ -43,7 +43,7 @@ export const useKeysGivenBack = ({ onKeyDown }: Params): void => {
         onLeftKey: ({ event }) => {
           const isReady =
             closedAt !== null && performance.now() - closedAt >= DECISION_KEYS_AFTER_MS;
-          if (isReady && isLeftForTheCard({ event })) {
+          if (isReady && !event.defaultPrevented && isLeftForTheCard({ event })) {
             latest.current({ event });
           }
         },
