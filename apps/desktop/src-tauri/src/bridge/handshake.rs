@@ -551,6 +551,73 @@ mod tests {
         Some((buf[0], body))
     }
 
+    const SNOW_096_MAC_PUBLIC: &str =
+        "7b4e909bbe7ffe44c465a220037d608ee35897d31ef972f07f74892cb0f73f13";
+    const SNOW_096_PHONE_HELLO: &str = "7b0d47d93427f8311160781c7c733fd89f88970aef490d8aa0ee19a4cb8a1b1457ea57842cd6d14fe9da8b020b38109b878d00286ac320197818285f68eb54cc04a9042730cdef107c3f078545a1d1965ea1dcf81f95dae4c118f42b0ba1ecb9f8f1f1d3f977cd4805361fce7f02b81ba50e";
+    const SNOW_096_MAC_ANSWER: &str = "ff2ee45601ec1b67310c7790404585ae697331eee1c1f8cf2419731c1fff3e6bf0ec87248506efb4cbc5da8999ecb673";
+    const SNOW_096_PHONE_PROOF: &str = "5f69c643573ac00e22c86da485ce30709be58b3a0a68cbb139ca05d34d941137f6c2df954f856eb530ae0daebb684f7b10955c692bf83f3c967654ea50279289";
+    const SNOW_096_HASH: &str = "b90e4f34d07babe57629bbabd383a1f23726c4c8addb2010a91ee4e6e09a5100";
+    const SNOW_096_PING: &str = "50399f196bf5c5426ec82f4d41002a468a4d4276073b833e2207cae095";
+
+    fn hex(bytes: &[u8]) -> String {
+        bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    }
+
+    fn unhex(text: &str) -> Vec<u8> {
+        text.as_bytes()
+            .chunks(2)
+            .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn a_mac_answers_a_phone_that_still_has_snow_096_with_the_same_bytes() {
+        let mut mac = snow::Builder::new(noise_params())
+            .local_private_key(&[0x11; 32])
+            .fixed_ephemeral_key_for_testing_only(&[0x44; 32])
+            .build_responder()
+            .unwrap();
+        let mut buf = vec![0u8; NOISE_MAX];
+
+        let len = mac
+            .read_message(&unhex(SNOW_096_PHONE_HELLO), &mut buf)
+            .unwrap();
+        assert_eq!(buf[..len], v2_hello(None, "Harborline iPhone"));
+        let len = mac.write_message(&[], &mut buf).unwrap();
+        assert_eq!(hex(&buf[..len]), SNOW_096_MAC_ANSWER);
+        mac.read_message(&unhex(SNOW_096_PHONE_PROOF), &mut buf)
+            .unwrap();
+        assert_eq!(hex(mac.get_handshake_hash()), SNOW_096_HASH);
+
+        let mut transport = mac.into_transport_mode().unwrap();
+        let len = transport
+            .write_message(b"\x01{\"at\":\"now\"}", &mut buf)
+            .unwrap();
+        assert_eq!(hex(&buf[..len]), SNOW_096_PING);
+    }
+
+    #[test]
+    fn a_phone_opens_and_proves_itself_with_the_bytes_of_snow_096() {
+        let mut phone = snow::Builder::new(noise_params())
+            .local_private_key(&[0x22; 32])
+            .remote_public_key(&unhex(SNOW_096_MAC_PUBLIC))
+            .fixed_ephemeral_key_for_testing_only(&[0x33; 32])
+            .build_initiator()
+            .unwrap();
+        let mut buf = vec![0u8; NOISE_MAX];
+
+        let len = phone
+            .write_message(&v2_hello(None, "Harborline iPhone"), &mut buf)
+            .unwrap();
+        assert_eq!(hex(&buf[..len]), SNOW_096_PHONE_HELLO);
+        phone
+            .read_message(&unhex(SNOW_096_MAC_ANSWER), &mut buf)
+            .unwrap();
+        let len = phone.write_message(&[], &mut buf).unwrap();
+        assert_eq!(hex(&buf[..len]), SNOW_096_PHONE_PROOF);
+        assert_eq!(hex(phone.get_handshake_hash()), SNOW_096_HASH);
+    }
+
     #[tokio::test]
     async fn a_tampered_last_message_ends_its_own_connection_and_nothing_else() {
         let desktop = Desktop::new("tampered", TokenStore::new());
