@@ -350,6 +350,11 @@ pane is under 720px wide. The gutter switch is a container query on the pane
 (`@container` on the `PaneShell` root, `@max-[720px]:` on the column), never a
 media query on the window, because the space that counts is the pane's.
 
+An element with `@container` never carries an `@[...]:` class for that container:
+it follows the container outside it, while its children follow this one, and
+between the two widths they disagree. Put `@container` on a wrapper.
+`container-never-asks-itself.test.ts` finds the pair.
+
 The reading column is 960 wide (`--column-max`) plus its two gutters, centred,
 one column for every reading page. The title's left edge is the
 column's left edge. The Board, the diff and the Terminal are full width with the
