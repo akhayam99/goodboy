@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../../store';
 import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 import type { ConversationDecision } from '../../../../decisions/conversationDecision';
 import type { DecisionDesk } from '../../../../decisions/decisionDesk';
+import { deskKeyOf } from '../../../../decisions/deskKeyOf';
 import type { DecisionList } from '../../../../decisions/decisionListContext';
 import {
   useDecisionDesk,
@@ -43,10 +44,12 @@ export const useConversationDecisions = ({
   const rows = useDecisionRows({ desk, decisions, wantedId });
   const { openId } = rows.list;
   useKeysGivenBack({
+    canHear: ({ event }) =>
+      openId?.startsWith('question:') === true &&
+      !event.repeat &&
+      desk.canHear(deskKeyOf({ event })),
     onKeyDown: ({ event }) => {
-      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
-      const isQuestionOpen = openId?.startsWith('question:') === true && !event.repeat;
-      if (isQuestionOpen && desk.press({ key: event.key, hasModifier })) {
+      if (desk.press(deskKeyOf({ event }))) {
         event.preventDefault();
       }
     },

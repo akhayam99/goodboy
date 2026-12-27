@@ -125,7 +125,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
       event.preventDefault();
     }
   };
-  useKeysGivenBack({ onKeyDown });
+  useKeysGivenBack({ canHear: () => open !== null, onKeyDown });
   const isBehindShown =
     behind !== null && model.rest.some((part) => part.kind === 'door' && part.door === behind);
   const now = ahead.rows.find((row) => row.kind === 'meeting' && row.meeting.isNow);

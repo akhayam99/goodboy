@@ -64,7 +64,8 @@ export const QuestionTurn = ({
       return;
     }
     const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
-    if (desk?.press({ key: event.key, hasModifier }) === true) {
+    const id = `question:${question.id}`;
+    if (desk?.press({ id, key: event.key, hasModifier }) === true) {
       event.preventDefault();
     }
   };

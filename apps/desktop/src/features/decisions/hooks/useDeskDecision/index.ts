@@ -73,7 +73,7 @@ export const useDeskDecision = ({ id, short, isOpen, hasMark, decision }: Params
     (listener: () => void) => desk?.subscribe({ listener }) ?? (() => undefined),
     [desk],
   );
-  useEscapeLayer(() => desk?.clear(), desk !== null && isOpen && hasMark);
+  useEscapeLayer(() => desk?.clear({ id }), desk !== null && isOpen && hasMark);
 
   const isFieldEmpty = useSyncExternalStore(subscribe, () => desk?.isFieldEmpty() ?? true);
 
@@ -94,7 +94,7 @@ export const useDeskDecision = ({ id, short, isOpen, hasMark, decision }: Params
       if (isPressOfButton({ event })) {
         return;
       }
-      if (desk.press({ key: event.key, hasModifier, isOnCard: true })) {
+      if (desk.press({ id, key: event.key, hasModifier, isOnCard: true })) {
         event.preventDefault();
         event.stopPropagation();
         return;
@@ -103,7 +103,7 @@ export const useDeskDecision = ({ id, short, isOpen, hasMark, decision }: Params
         desk.focusField();
       }
     },
-    [desk],
+    [desk, id],
   );
 
   const isFidoFirst = useAppStore((state) => isFidoAsking({ state }));
