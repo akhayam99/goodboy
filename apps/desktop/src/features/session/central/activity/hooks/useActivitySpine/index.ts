@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Session, SessionProjectMount, TelemetryRecord } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../../../store';
+import { useAgentRoutings } from '../../../../../../shared/hooks/useAgentRoutings';
 import { useDayClock } from '../../../../../../shared/hooks/useDayClock';
 import { useSessionRunHistory } from '../../../../../../shared/hooks/useSessionRunHistory';
 import { agentSpendById } from '../../../../../../shared/utils/agentSpendById';
@@ -47,6 +48,14 @@ export const useActivitySpine = ({
   const speechByLeadId = useLeadSpeeches({ views: work.autoTrees });
   const known = useKnownRequests({ sessionId });
   const { agents, events, liveAgentIds, settledStopIds } = work;
+  const childIds = useMemo(
+    () =>
+      work.autoTrees.flatMap(({ delegations }) =>
+        delegations.map(({ childAgentId }) => childAgentId),
+      ),
+    [work.autoTrees],
+  );
+  const routingByAgentId = useAgentRoutings({ sessionId, agentIds: childIds });
   const spendByAgentId = useMemo(
     () => agentSpendById({ records: telemetry, agents, agentRunHistory }),
     [agentRunHistory, agents, telemetry],
@@ -75,6 +84,7 @@ export const useActivitySpine = ({
         jobFactsByAgentId: work.jobFactsByAgentId,
         autoFactsByAgentId: work.autoFactsByAgentId,
         endedAgentIds: work.endedAgentIds,
+        routingByAgentId,
         unreadAgentIds: work.unreadAgentIds,
         mounts,
         speechByLeadId,
@@ -88,6 +98,7 @@ export const useActivitySpine = ({
       mounts,
       now,
       openQuestions,
+      routingByAgentId,
       speechByLeadId,
       spendByAgentId,
       work.autoFactsByAgentId,

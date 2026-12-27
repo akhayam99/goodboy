@@ -1,6 +1,7 @@
 import type { Agent, AgentId, OpenQuestion, SessionProjectMount, TurnState } from '@goodboy/types';
 import type { AutoRowFacts } from '../../auto/autoRowFacts';
 import { runGraphOf } from '../../auto/graph/runGraphOf';
+import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import type { JobActivityFacts } from '../../../store/slices/history/jobFactsByAgentId';
 import type { RowState } from '../../workTreeModel/rowState';
@@ -41,6 +42,7 @@ type Params = {
   readonly jobFactsByAgentId: ReadonlyMap<string, JobActivityFacts>;
   readonly autoFactsByAgentId: ReadonlyMap<string, AutoRowFacts>;
   readonly endedAgentIds: ReadonlySet<string>;
+  readonly routingByAgentId?: ReadonlyMap<AgentId, AgentRouting>;
   readonly unreadAgentIds: ReadonlySet<string>;
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly speechByLeadId: ReadonlyMap<string, LeadSpeech>;
@@ -157,6 +159,7 @@ export const sessionSpineOf = ({
   known,
   now,
   gitlabHosts,
+  routingByAgentId,
 }: Params): ReadonlyArray<SpineItem> => {
   const agentEntries = entries.filter(
     (entry): entry is TimelineAgentEntry => entry.kind === 'agent',
@@ -180,6 +183,9 @@ export const sessionSpineOf = ({
       questionRecord[id] = [...(questionRecord[id] ?? []), question];
     }
   }
+  const endedIds: ReadonlySet<AgentId> = new Set(
+    agents.flatMap(({ id }) => (endedAgentIds.has(id) ? [id] : [])),
+  );
   for (const view of autoViews) {
     const entry = entryById.get(view.tree.rootAgentId);
     if (entry === undefined) {
@@ -191,6 +197,8 @@ export const sessionSpineOf = ({
       turnByAgentId: turnRecord,
       openQuestionsByAgentId: questionRecord,
       spendByAgentId,
+      endedAgentIds: endedIds,
+      ...(routingByAgentId === undefined ? {} : { routingByAgentId }),
       ...(gitlabHosts === undefined ? {} : { gitlabHosts }),
     });
     leadByRunId.set(entry.id, { runId: entry.id, view, graph });
