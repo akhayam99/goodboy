@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { FindBar, appScrollIntoView } from '@goodboy/ui';
 import { findSources } from '../../../shared/lib/findSources';
 import { useAppStore } from '../../../store';
+import { releaseFollowAt } from '../../chat/releaseFollowAt';
 import { findSummaryOf } from '../../../shared/utils/findSummaryOf';
 import type { ViewFind } from '../../../store/slices/search-index/state';
 import { captureLocation } from '../../../store/slices/navigation/captureLocation';
@@ -58,6 +59,7 @@ type RangeParams = {
 
 const revealRange = ({ range }: RangeParams): void => {
   const element = range.startContainer.parentElement;
+  releaseFollowAt({ element });
   appScrollIntoView({
     element,
     block: 'center',

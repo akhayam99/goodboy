@@ -46,9 +46,20 @@ Wrapped lines and threads still miss the estimate, so `DiffView` also runs `useS
 
 ### The engine moves the view up too
 
-WebKit, the engine of the app on a Mac, reports a scroll the reader never made: when rows are swapped it lowers `scrollTop` for the shorter content, and tells the page once the content has grown again. The pin read that as the reader going up and stopped following, so a plan to approve landed below the screen. An upward move with no gesture behind it, while the content height changed, is now the engine's: `onScroll` follows again (`isLayoutMove`). The same walk in Chrome kept its place, so check a change here in WebKit or in the unit test.
+WebKit, the engine of the app on a Mac, reports a scroll the reader never made: when rows are swapped it lowers `scrollTop` for the shorter content, and tells the page once the content has grown again, at times to the very same height. The pin read that as the reader going up and stopped following, so a plan to approve landed below the screen. An upward move with no gesture behind it, while the content height changed or rows were swapped in the last frame (`createSwapWatch`), is now the engine's: `onScroll` follows again (`isLayoutMove`). The same walk in Chrome kept its place, so check a change here in WebKit or in the unit test.
 
 So a jump the app makes to an earlier row goes through `jumpToChatRow`, which lets go of the end first. Without it a height change halfway through the jump pulls the view back to the end.
+
+### An open ask keeps its place
+
+A card you can press must not move. A question once slid one line down 0.8 s after it landed, and a press meant for the second answer would have sent the first. Four things keep it still, and `apps/desktop/e2e/demo/still.spec.ts` watches the card for two seconds in both engines:
+
+- The sentence above it is written out at once (`useRevealedMarkdown` finishes when `DecisionListContext` counts an ask).
+- The line that says what runs keeps its empty place under the card when it goes away (`useKeptPlace`).
+- After your own message the room under the turn stops shrinking and the chat follows its end (`holdForAsk`), so a sentence that arrives late goes up, not the card down.
+- The follow survives rows that are swapped (above).
+
+Below that is a net, `createPlaceWatch`: a pointer press counts only if the control was in the same place, within 4 px, for the last 300 ms. If not, it does nothing and the card dims for a moment (`PRESS_AGAIN`). The keyboard is never held back, and neither is a press right after your own scroll. `DecisionAsk` has it, so has `usePressGuard`, and any other card with a consequence goes in `StillPress`.
 
 ### A scroll decision never keys on an item key
 

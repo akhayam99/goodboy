@@ -3,6 +3,7 @@ import { appScrollTo } from '@goodboy/ui';
 import type { AgentId } from '@goodboy/types';
 import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { anchorTopOf } from './anchorTopOf';
+import { createSwapWatch, type SwapWatch } from './createSwapWatch';
 
 const PIN_TOLERANCE_PX = 32;
 const SETTLE_FRAMES = 30;
@@ -32,6 +33,10 @@ type OverflowParams = {
 
 type WritePinnedParams = {
   readonly isPinned: boolean;
+};
+
+type AskParams = {
+  readonly isAskOpen: boolean;
 };
 
 type LaterAnchorParams = {
@@ -126,6 +131,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const isSpacerOnRef = useRef(false);
   const sentTurnRef = useRef<HTMLElement | null>(null);
   const spacerPxRef = useRef(0);
+  const isSpacerFrozenRef = useRef(false);
   const seenAnchorRef = useRef<string | null | undefined>(undefined);
   const isLockedRef = useRef(false);
   const ownTopRef = useRef<number | null>(null);
@@ -135,6 +141,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
   const observedRef = useRef<Element | null>(null);
+  const swapWatchRef = useRef<SwapWatch | null>(null);
   const overflowRef = useRef(onRevealOverflow);
   overflowRef.current = onRevealOverflow;
 
@@ -172,6 +179,9 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
   }, [lastTurnOf]);
 
   const fitTail = useCallback(() => {
+    if (isSpacerFrozenRef.current) {
+      return;
+    }
     const el = scrollerRef.current;
     const tail = tailRef.current;
     const turn = sentTurnOf();
@@ -261,6 +271,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     isLockedRef.current = false;
     ownTopRef.current = null;
     isSpacerOnRef.current = false;
+    isSpacerFrozenRef.current = false;
     sentTurnRef.current = null;
     seenAnchorRef.current = undefined;
     openedAtRef.current = Date.now();
@@ -288,6 +299,7 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       return;
     }
     isSpacerOnRef.current = true;
+    isSpacerFrozenRef.current = false;
     sentTurnRef.current = lastTurnOf();
     isTurnAnchorRef.current = true;
     isAnchoredRef.current = true;
@@ -319,12 +331,16 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     observer.observe(el);
     observerRef.current = observer;
     observedRef.current = content;
+    swapWatchRef.current?.dispose();
+    swapWatchRef.current = createSwapWatch({ content });
   }, [onContentResize]);
 
   useEffect(
     () => () => {
       observerRef.current?.disconnect();
       observerRef.current = null;
+      swapWatchRef.current?.dispose();
+      swapWatchRef.current = null;
       observedRef.current = null;
     },
     [],
@@ -482,7 +498,10 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
       return;
     }
     const isLayoutMove =
-      isUp && !isUserInput && lastHeight !== null && el.scrollHeight !== lastHeight;
+      isUp &&
+      !isUserInput &&
+      ((lastHeight !== null && el.scrollHeight !== lastHeight) ||
+        swapWatchRef.current?.hasSwapped() === true);
     if (isLayoutMove && (pinnedRef.current || isAnchoredRef.current)) {
       applyFollow();
       return;
@@ -519,9 +538,26 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     isLockedRef.current = true;
     ownTopRef.current = null;
     isSpacerOnRef.current = false;
+    isSpacerFrozenRef.current = false;
     fitTail();
     appScrollTo({ viewport: el, top: el.scrollHeight, behavior: 'smooth' });
   }, [clearAnchor, fitTail]);
+
+  const holdForAsk = useCallback(
+    ({ isAskOpen }: AskParams) => {
+      isSpacerFrozenRef.current = false;
+      fitTail();
+      if (!isAskOpen || !isTurnAnchorRef.current || spacerPxRef.current === 0) {
+        return;
+      }
+      isSpacerFrozenRef.current = true;
+      isLockedRef.current = true;
+      clearAnchor();
+      writePinned({ isPinned: true });
+      applyFollow();
+    },
+    [applyFollow, clearAnchor, fitTail, writePinned],
+  );
 
   const isHolding = useCallback(() => pinnedRef.current || isAnchoredRef.current, []);
 
@@ -536,5 +572,6 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
     userInput,
     jumpToLatest,
     isHolding,
+    holdForAsk,
   };
 };

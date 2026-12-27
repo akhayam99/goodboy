@@ -160,17 +160,17 @@ export const ChatView = ({
     () => (isTranscriptReady ? anchorKeyOf({ items: deferredItems }) : undefined),
     [isTranscriptReady, deferredItems],
   );
-  const { scrollerRef, tailRef, pinned, isBehind, onScroll, userInput, jumpToLatest, isHolding } =
-    useScrollPin({
-      deps: [deferredItems, agentQuestionCount],
-      agentId: selectedAgentId,
-      anchorKey,
-      onRevealOverflow: ({ keys }) => {
-        for (const key of keys) {
-          revealPacer.flush({ key });
-        }
-      },
-    });
+  const pin = useScrollPin({
+    deps: [deferredItems, agentQuestionCount],
+    agentId: selectedAgentId,
+    anchorKey,
+    onRevealOverflow: ({ keys }) => {
+      for (const key of keys) {
+        revealPacer.flush({ key });
+      }
+    },
+  });
+  const { scrollerRef, isHolding } = pin;
   const [tailSlot, setTailSlot] = useState<HTMLElement | null>(null);
   const fadeHostRef = useRef<HTMLDivElement>(null);
 
@@ -263,7 +263,7 @@ export const ChatView = ({
     [phaseRuns, selectedAgentId],
   );
 
-  useTranscriptViewport({ hostRef: fadeHostRef, scrollerRef, onScroll, userInput });
+  useTranscriptViewport({ hostRef: fadeHostRef, pin, isAskOpen: list.count > 0 });
 
   const { suspend: suspendAnchor } = useTranscriptAnchor({ scrollerRef, isHolding });
 
@@ -495,7 +495,7 @@ export const ChatView = ({
                     <ChatTailSlot slotRef={setTailSlot} />
                   </ul>
                   <div
-                    ref={tailRef}
+                    ref={pin.tailRef}
                     aria-hidden
                     data-transcript-tail=""
                     style={{ height: TRANSCRIPT_FLOOR_PX }}
@@ -509,11 +509,11 @@ export const ChatView = ({
             scrollerRef={scrollerRef}
             waitingHere={waitingHere}
             isAskInDock={isAskInDock}
-            isPinned={pinned}
+            isPinned={pin.pinned}
             isStepsOnly={mode === 'steps'}
-            isBehind={isBehind}
+            isBehind={pin.isBehind}
             onSuspendAnchor={suspendAnchor}
-            onJump={jumpToLatest}
+            onJump={pin.jumpToLatest}
           />
         </div>
         {hasComposer &&

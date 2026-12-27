@@ -4,7 +4,7 @@ import { useAppStore, useTranscript } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 import { reduceTranscript } from '../../../../chat/utils/transcript-items';
-import { AutoLiveRowView } from '../../AutoLiveRowView';
+import { AutoLivePlace } from '../../AutoLivePlace';
 import { autoLiveRowOf } from '../../autoLiveRowOf';
 
 type Params = {
@@ -13,7 +13,7 @@ type Params = {
 };
 
 export type AutoLiveRow = Readonly<{
-  phrase: string;
+  phrase: string | null;
   insertion: TranscriptInsertion;
 }>;
 
@@ -32,15 +32,12 @@ export const useAutoLiveRow = ({ agent, view }: Params): AutoLiveRow | null => {
       lastItem,
       project: null,
     });
-    if (facts === null) {
-      return null;
-    }
     return {
-      phrase: facts.phrase,
+      phrase: facts?.phrase ?? null,
       insertion: {
         key: `auto-live-${view.tree.id}`,
         beforeMs: null,
-        node: <AutoLiveRowView facts={facts} />,
+        node: <AutoLivePlace facts={facts} />,
       },
     };
   }, [view, rootTurn, agent, lastItem]);
