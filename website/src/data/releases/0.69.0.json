@@ -1,7 +1,7 @@
 {
   "version": "0.69.0",
   "date": "2026-12-27",
-  "summary": "This release connects your mail with one button on a Mac, from the accounts you already have in the Mail app.",
+  "summary": "This release connects your mail with one button on a Mac, and pulls a repository even when you have changed files in it.",
   "new": [
     {
       "title": "Use the mail of this Mac",

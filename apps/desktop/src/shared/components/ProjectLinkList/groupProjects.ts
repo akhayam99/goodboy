@@ -15,7 +15,6 @@ type Params = {
 export type ProjectGroups = {
   readonly starred: ReadonlyArray<Project>;
   readonly all: ReadonlyArray<Project>;
-  readonly isAllFirst: boolean;
 };
 
 const noRankOf: ProjectRankOf = () => null;
@@ -26,13 +25,8 @@ export const groupProjects = ({ projects, rankOf = noRankOf }: Params): ProjectG
   const ordered = [...starredProjectsFirst({ projects, inside: 'name' })].sort(
     (first, second) => placeOf({ project: first }) - placeOf({ project: second }),
   );
-  const starred = ordered.filter((project) => project.starredAt !== undefined);
-  const all = ordered.filter((project) => project.starredAt === undefined);
-  const [firstStarred] = starred;
-  const [firstOther] = all;
-  const isAllFirst =
-    firstStarred !== undefined &&
-    firstOther !== undefined &&
-    placeOf({ project: firstOther }) < placeOf({ project: firstStarred });
-  return { starred, all, isAllFirst };
+  return {
+    starred: ordered.filter((project) => project.starredAt !== undefined),
+    all: ordered.filter((project) => project.starredAt === undefined),
+  };
 };

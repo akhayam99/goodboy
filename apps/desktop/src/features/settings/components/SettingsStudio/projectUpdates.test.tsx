@@ -364,15 +364,6 @@ describe('the updates on the list of projects', () => {
     await waitFor(() => expect(callsOf({ command: 'checkout_update_base' })).toHaveLength(1));
   });
 
-  it('puts a project that is behind above the starred ones', async () => {
-    await mount({
-      projects: [{ ...LEDGER, starredAt: LEDGER.createdAt }, PAYMENTS],
-      answers: { [PAYMENTS.rootPath]: reportOf({ state: 'behind', behind: 3 }) },
-    });
-
-    expect(rowNames()).toEqual(['payments-api', 'ledger-core']);
-  });
-
   it('says a feature checkout stays where it is when main is pulled', async () => {
     await mount({
       projects: [PAYMENTS],

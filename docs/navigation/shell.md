@@ -261,8 +261,7 @@ window, so words only drop under zoom.
   **Pull** or **Retry**, and the reason under it with **Open in Terminal** when a pull
   can't do it (`RepoStateMark`, `RepoStateAction`, `RepoStateNote`, `useRepoStatus`);
   an up to date one carries nothing. The projects that need something come first in
-  their group (`repoAttentionRankOf`), and the other projects go above the starred
-  ones when one of them needs it sooner (`groupProjects`). One line on top
+  their group (`repoAttentionRankOf`), and starred ones stay first. One line on top
   (`RepoStatusLine`) says how many are behind, when it was checked, **Pull** with the
   name of the only one that can pull or **Pull all**, and **Check now**. The fold of a row holds the rest
   (`RepoGitDetail`). The **Workspace** row of the sidebar carries a quiet chip, a blue

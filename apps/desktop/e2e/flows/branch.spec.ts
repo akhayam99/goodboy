@@ -67,7 +67,7 @@ test('read the same edit in 212 files once, and mark them all with one press', a
   await openScene({ page, scene: 'changes-300-files-mixed' });
   await page.getByRole('tab', { name: '300 left' }).waitFor();
   const card = page.getByRole('region', { name: 'The same edit in 212 files' });
-  await card.getByRole('checkbox', { name: 'Viewed, all 212' }).check();
+  await pressReady({ control: card.getByRole('checkbox', { name: 'Viewed, all 212' }) });
 
   await expect(page.getByRole('tab', { name: '88 left' })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Show the 212 files' })).toHaveCount(0);
