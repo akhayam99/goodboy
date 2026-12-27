@@ -18,12 +18,12 @@ This release reads the mail of this Mac when folders sit inside other folders, a
 
 ### Fixed
 
-- Fixed Mail on a Mac showing no mail for accounts that keep sent mail inside another folder, such as Gmail. <!-- gb area=app pr=0 -->
-- Fixed one folder that can't be read hiding all the others. The list shows, and a line says that sent mail is missing. <!-- gb area=app pr=0 -->
-- Fixed the Mail page saying "Nothing needs you" when it had not read your mail. <!-- gb area=app pr=0 -->
-- Fixed every problem with Mail reading "Mail didn't answer". The page now says what happened and what to do. <!-- gb area=app pr=0 -->
-- Fixed a mail that Mail had not downloaded showing as an empty one. It is counted as missing and asked for again. <!-- gb area=app pr=0 -->
-- Fixed mails getting the date of another one when new mail arrived during the read. <!-- gb area=app pr=0 -->
+- Fixed Mail on a Mac showing no mail for accounts that keep sent mail inside another folder, such as Gmail. <!-- gb area=app pr=2995 -->
+- Fixed one folder that can't be read hiding all the others. The list shows, and a line says that sent mail is missing. <!-- gb area=app pr=2995 -->
+- Fixed the Mail page saying "Nothing needs you" when it had not read your mail. <!-- gb area=app pr=2995 -->
+- Fixed every problem with Mail reading "Mail didn't answer". The page now says what happened and what to do. <!-- gb area=app pr=2995 -->
+- Fixed a mail that Mail had not downloaded showing as an empty one. It is counted as missing and asked for again. <!-- gb area=app pr=2995 -->
+- Fixed mails getting the date of another one when new mail arrived during the read. <!-- gb area=app pr=2995 -->
 
 ## Goodboy v0.69.0
 
