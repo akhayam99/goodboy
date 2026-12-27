@@ -21,4 +21,5 @@ export const waitingStepOf = ({ index, step }: Params): PlanStep => ({
   inverse: null,
   seen: null,
   ...(step.onlyIf === undefined ? {} : { onlyIf: step.onlyIf }),
+  ...(step.isReworded === true ? { isReworded: true } : {}),
 });

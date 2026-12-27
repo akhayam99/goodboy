@@ -1,4 +1,5 @@
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { messageAuthorOf } from '../../../shared/utils/assistantPart/messageAuthorOf';
 import { plainTextOf } from '../../auto/chat/plainTextOf';
 import { requestBoundariesOf } from '../../auto/graph/requestBoundariesOf';
 import type { RunGraph, RunGraphRow } from '../../auto/graph/runGraphTypes';
@@ -82,6 +83,8 @@ export const requestEntriesOf = ({
   return answers.map((said, index): WorkEntry => {
     const isLast = index === answers.length - 1;
     const message = index === 0 ? null : (requests[index - 1] ?? null);
+    const text = message === null ? view.rootAsk : message.text;
+    const author = text === null || text === undefined ? null : messageAuthorOf({ text });
     const rows: ReadonlyArray<RunGraphRow> = rowsByIndex.get(index) ?? [];
     const isMoving = rows.some((row) =>
       ['needsYou', 'running', 'waiting'].includes(rowConditionOf({ row })),
@@ -107,7 +110,9 @@ export const requestEntriesOf = ({
       key: `request:${index}`,
       index,
       atMs: message === null ? view.tree.createdAt : message.createdAt,
-      request: plainTextOf({ text: message === null ? view.rootAsk : message.text }),
+      request: plainTextOf({ text: author === null ? null : author.words }),
+      addedText: author === null ? null : author.added,
+      isByAssistant: author?.isAssistant === true,
       answer: said.answer,
       answerGap: said.gap,
       state: entryStateOf({ rows: flat, mood, isLast, answer: said }),

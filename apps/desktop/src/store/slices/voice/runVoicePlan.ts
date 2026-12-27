@@ -206,7 +206,9 @@ const gateStep = ({
   const risk = riskOf({ command });
   const isLeaving = command.isLeaving?.({ args, state }) === true;
   const isSaid =
-    run.said !== undefined && command.isSaid?.({ args, state, said: run.said }) === true;
+    step.isReworded !== true &&
+    run.said !== undefined &&
+    command.isSaid?.({ args, state, said: run.said }) === true;
   const isFree = risk === 'read' || command.canRunAfterOutsideText === true;
   const isForcedNow = run.isTainted?.() === true && (!isFree || isLeaving);
   const isForcedByMemory =

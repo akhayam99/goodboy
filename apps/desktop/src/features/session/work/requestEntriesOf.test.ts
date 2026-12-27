@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Agent } from '@goodboy/types';
+import { withAssistantPart } from '../../../shared/utils/assistantPart/withAssistantPart';
 import type { AutoReadMessage, AutoTreeView } from '../../../store/slices/auto-view/state';
 import {
   AT,
@@ -147,6 +148,26 @@ describe('requestEntriesOf', () => {
     ]);
     expect(entries[1]?.request).toBe('And the same in notify-relay?');
     expect(entries.map(({ state }) => state)).toEqual(['done', 'done']);
+  });
+
+  it('keeps the words of the person apart from what Fido added or wrote', () => {
+    const view = {
+      ...gView({}),
+      rootAsk: withAssistantPart({
+        words: 'Fix it',
+        part: 'the retry in ledger-core',
+        isWhole: false,
+      }),
+      requests: [
+        ask({ minute: 10, text: withAssistantPart({ words: '', part: 'Test it', isWhole: true }) }),
+      ],
+    };
+    const entries = entriesOf({ view });
+
+    expect(entries).toMatchObject([
+      { request: 'Fix it', addedText: 'the retry in ledger-core', isByAssistant: false },
+      { request: 'Test it', addedText: null, isByAssistant: true },
+    ]);
   });
 
   it('says of two requests read together that the first is answered below', () => {

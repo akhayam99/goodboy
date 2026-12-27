@@ -68,6 +68,8 @@ export type WorkEntry = Readonly<{
   index: number;
   atMs: number;
   request: string | null;
+  addedText: string | null;
+  isByAssistant: boolean;
   answer: WorkAnswer | null;
   answerGap: WorkAnswerGap | null;
   state: WorkState;

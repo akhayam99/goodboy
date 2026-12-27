@@ -1,0 +1,19 @@
+own|it|chiedi al Lead di fare il merge della branch e poi il deploy su staging
+own|it|di al Lead di usare la skill code review su questa pull request
+own|it|chiedi al Lead di aprire una PR con titolo fix login e descrizione breve
+own|it|scrivi al Lead che il commit della sidebar va fatto dopo il rebase
+own|it|digli di fare il push
+own|it|chiedi al Lead di lanciare i test
+own|it|di all'implementer di controllare il layout del popover e del rail
+own|it|chiedi al Lead di sistemare il padding fra il titolo e il bottone della home, perché adesso sono attaccati, e di mettere i colori che avevamo prima
+own|it|usa la skill release notes e scrivi il changelog della release
+own|it|manda al reviewer il link del report
+own|it|di al Lead continue
+own|it|chiedi al Lead di fare code review
+own|en|ask the Lead to merge the branch and then deploy to staging
+own|en|tell the Lead to use the code review skill on this pull request
+own|en|ask the Lead to open a PR titled fix login with a short description
+own|en|tell him to push
+own|en|ask the Lead to fix the padding between the title and the button on home because they touch now and to bring back the colours we had before
+own|en|tell the implementer to check the layout of the popover and the rail
+own|it|manda un messaggio al Lead

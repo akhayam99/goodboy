@@ -33,7 +33,7 @@ export const sessionStartRunOf = ({ ports }: Params): AnyVoiceCommand =>
       page: 'anywhere',
       args: {
         session: { kind: 'session', isScreenDefault: true },
-        goal: { kind: 'text' },
+        goal: { kind: 'text', ownWords: 'goal' },
         workflow: { kind: 'workflow', isOptional: true },
       },
       effect: 'spend',

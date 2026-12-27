@@ -6,6 +6,7 @@ type Props = {
   readonly label: string;
   readonly mark: ReactNode;
   readonly title: string;
+  readonly note: string | null;
   readonly line: ReactNode;
   readonly full: ReactNode;
   readonly time: string;
@@ -24,6 +25,7 @@ export const WorkEntryRow = ({
   label,
   mark,
   title,
+  note,
   line,
   full,
   time,
@@ -84,6 +86,11 @@ export const WorkEntryRow = ({
               </span>
             )}
           </SelectableRow>
+          {isOpen && note !== null ? (
+            <p data-work-note="" className="text-meta wrap-anywhere text-muted-foreground">
+              {note}
+            </p>
+          ) : null}
           {isOpen && full !== null ? <div className="min-w-0">{full}</div> : null}
         </div>
         {results === null && tail === null ? null : (

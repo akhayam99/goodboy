@@ -562,6 +562,10 @@ final do calls. One invalid answer gets one retry with the reason.
   the memory then keep the fixed sentence and a `heard` item keeps the raw
   words. The shortlist, the control lane and `settleGuessedSteps` read the raw
   words, so a fix never picks a command or skips a yes.
+- **Own words.** An arg with `ownWords` never keeps the text of the model.
+  `withOwnWords` cuts it from the raw phrase, or from one of the three before it
+  when the phrase is only a yes. The model may add a `note` on `lead.send` and
+  `agent.message`; it goes under the words with the name of the assistant.
 - **Turn items** sit on `voiceLoop` for the UI: `read` (tool, label, one-line
   conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
   (markdown, refs, `asOf`), `heard` and `end`. Reads have no number and no undo. The
