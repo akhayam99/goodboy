@@ -2230,10 +2230,19 @@ WHERE q.status = 'answered'
     OR (
       a.id IS NOT NULL
       AND a.done_at IS NULL
-      AND COALESCE(a.last_finished_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
       AND (
-        q.answer_claimed_at IS NOT NULL
-        OR COALESCE(a.started_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+        (
+          a.status <> 'skipped'
+          AND q.answer_claimed_at IS NULL
+          AND q.answer_waited_at >= COALESCE(q.answer_failed_at, 0)
+        )
+        OR (
+          COALESCE(a.last_finished_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+          AND (
+            q.answer_claimed_at IS NOT NULL
+            OR COALESCE(a.started_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+          )
+        )
       )
     )
   )

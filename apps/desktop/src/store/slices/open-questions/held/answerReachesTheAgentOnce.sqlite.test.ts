@@ -55,6 +55,7 @@ import {
   insertWorkspace,
   listUndeliveredAnswersForSessions,
   markOpenQuestionDismissed,
+  markOpenQuestionsResolvedByText,
   moveAnswer,
   type Database,
 } from '@goodboy/db';
@@ -176,6 +177,11 @@ const hold = ({ id, text, window = main() }: HoldParams): boolean => {
   window.draft.write({ questionId: id, text });
   return window.store.getState().holdAnswer({ sessionId: session.id, question });
 };
+
+const undeliveredIds = async (): Promise<ReadonlyArray<string>> =>
+  (await listUndeliveredAnswersForSessions({ db: shared.db, sessionIds: [session.id] })).map(
+    ({ id }) => id,
+  );
 
 const ask = async (id: OpenQuestionId, text: string): Promise<void> => {
   await insertOpenQuestion(shared.db, {
@@ -556,6 +562,7 @@ describe('an answer that is saved and not delivered', () => {
   };
 
   const flag = async (target: StoryStore): Promise<void> => {
+    target.setState({ sessionOpenQuestions: {} });
     await target.getState().loadSessionOpenQuestions(session.id);
     await target.getState().loadSessionAnsweredQuestions(session.id);
   };
@@ -569,11 +576,6 @@ describe('an answer that is saved and not delivered', () => {
       .getState()
       .retryOpenQuestionDelivery({ sessionId: session.id, attemptId: pending.attemptId });
   };
-
-  const undeliveredIds = async (): Promise<ReadonlyArray<string>> =>
-    (await listUndeliveredAnswersForSessions({ db: shared.db, sessionIds: [session.id] })).map(
-      ({ id }) => id,
-    );
 
   it('Send again pressed twice in one window starts one turn', async () => {
     await save();
@@ -880,6 +882,7 @@ describe('an answer saved before', () => {
          answered_at = ?, answer_claimed_at = ?, answer_claimed_by = ? WHERE id = ?`,
       [Date.now(), claim?.atMs ?? null, claim?.by ?? null, Q1],
     );
+    store.setState({ sessionOpenQuestions: {} });
     await store.getState().loadSessionOpenQuestions(session.id);
     await store.getState().loadSessionAnsweredQuestions(session.id);
   };
@@ -945,5 +948,240 @@ describe('an answer saved before', () => {
     expect(other.store.getState().pendingOpenQuestionDeliveries[session.id]?.error).toBe(
       'every account is full',
     );
+  });
+});
+
+describe('an answer that waits for its group goes out once, however the rest closes', () => {
+  const firstWaits = async (): Promise<void> => {
+    await ask(Q2, 'And from which month?');
+    await store.getState().loadSessionOpenQuestions(session.id);
+    hold({ id: Q1, text: 'Only the total' });
+    await pass(HOLD);
+    expect(turns).toHaveLength(0);
+  };
+
+  const agentRan = async (): Promise<void> => {
+    vi.setSystemTime(Date.now() + 60_000);
+    await shared.db.execute('UPDATE agents SET started_at = ?, last_finished_at = ? WHERE id = ?', [
+      Date.now() - 30_000,
+      Date.now(),
+      ASKER,
+    ]);
+  };
+
+  const dismissSecond = async (): Promise<void> => {
+    await store.getState().dismissOpenQuestion(session.id, questionOf({ id: Q2 }));
+    await pass(0);
+  };
+
+  const sendSecondAsMessage = (): Promise<boolean> =>
+    store.getState().sendQuestionAsMessage({
+      sessionId: session.id,
+      question: questionOf({ id: Q2 }),
+      text: 'Ask Robin',
+    });
+
+  const expectSentOnce = async (): Promise<void> => {
+    await startAll();
+    await pass(HOLD);
+    await startAll();
+    expect(timesStartedWith('Only the total')).toBe(1);
+    expect((await saved(Q1))?.answerDeliveredAt).toBeDefined();
+    expect(await undeliveredIds()).toEqual([]);
+    await store.getState().followSessionOpenQuestions(session.id);
+    await store.getState().loadSessionAnsweredQuestions(session.id);
+    expect(attention(store)).not.toBe('open-question');
+  };
+
+  it('answered: both go in one turn', async () => {
+    await firstWaits();
+    hold({ id: Q2, text: 'January' });
+    await pass(HOLD);
+
+    expect(turns).toHaveLength(1);
+    await expectSentOnce();
+    expect(started[0]).toContain('January');
+  });
+
+  it('dismissed: it goes at once, and nothing says it is not sent meanwhile', async () => {
+    await firstWaits();
+    await dismissSecond();
+
+    expect(turns).toHaveLength(1);
+    await store.getState().loadUnsentAnswers();
+    expect(attention(store)).toBeNull();
+    await expectSentOnce();
+  });
+
+  it('dismissed and brought back: it is not sent a second time', async () => {
+    await firstWaits();
+    const second = questionOf({ id: Q2 });
+    await dismissSecond();
+    await store.getState().restoreDismissedOpenQuestion(session.id, second);
+    await startAll();
+    hold({ id: Q2, text: 'January' });
+    await pass(HOLD);
+    await startAll();
+
+    expect(timesStartedWith('Only the total')).toBe(1);
+    expect(timesStartedWith('January')).toBe(1);
+  });
+
+  it('sent as a message: the answer goes first, in the same turn', async () => {
+    await firstWaits();
+    const sending = sendSecondAsMessage();
+    await pass(0);
+    expect(turns).toHaveLength(1);
+    turns.shift()?.start();
+    await agentRan();
+    expect(await sending).toBe(true);
+
+    await expectSentOnce();
+    expect(started).toHaveLength(1);
+    expect(started[0]?.indexOf('Only the total')).toBeLessThan(
+      started[0]?.indexOf('Ask Robin') ?? -1,
+    );
+  });
+
+  it('sent as a message within the five seconds of the first: still one turn', async () => {
+    await ask(Q2, 'And from which month?');
+    await store.getState().loadSessionOpenQuestions(session.id);
+    hold({ id: Q1, text: 'Only the total' });
+    const sending = sendSecondAsMessage();
+    await pass(0);
+    expect(turns).toHaveLength(1);
+    turns.shift()?.start();
+    await sending;
+
+    await expectSentOnce();
+    expect(started).toHaveLength(1);
+    expect(started[0]).toContain('Ask Robin');
+  });
+
+  it('a message that is refused leaves the answer waiting, and the next closing sends it', async () => {
+    await firstWaits();
+    const { sendTurn } = store.getState();
+    store.setState({ sendTurn: async () => ({ blockedOverBudget: true }) });
+    expect(await sendSecondAsMessage()).toBe(false);
+    expect((await saved(Q1))?.answerClaim).toBeUndefined();
+    expect((await saved(Q1))?.answerDeliveredAt).toBeUndefined();
+    store.setState({ sendTurn });
+
+    await dismissSecond();
+    await expectSentOnce();
+  });
+
+  it('withdrawn by the agent itself: it goes when the turn has landed', async () => {
+    await firstWaits();
+    await agentRan();
+    await markOpenQuestionsResolvedByText(shared.db, session.id, ['And from which month?']);
+    await store.getState().loadSessionOpenQuestions(session.id);
+    await pass(0);
+
+    expect(turns).toHaveLength(1);
+    await expectSentOnce();
+  });
+
+  it('decided by an agent: both go in one turn', async () => {
+    const decider = buildStoryAgent({
+      id: OTHER,
+      sessionId: session.id,
+      name: 'answer: And from which month?',
+      status: 'running',
+      ordinal: 1,
+      sourceKind: 'open_question',
+      sourceThreadId: Q2,
+    });
+    await insertAgent(shared.db, decider);
+    await firstWaits();
+    store.setState((state) => ({
+      sessionPhaseRuns: {
+        ...state.sessionPhaseRuns,
+        [session.id]: [...(state.sessionPhaseRuns[session.id] ?? []), decider],
+      },
+    }));
+    void store.getState().resolveQuestionDelegate({
+      sessionId: session.id,
+      agentId: OTHER,
+      assistantText: '<<oq-answer>>January<</oq-answer>>',
+    });
+    await pass(0);
+
+    expect(turns).toHaveLength(1);
+    await expectSentOnce();
+    expect(started[0]).toContain('January');
+  });
+
+  it('closed in another window: that window sends, and this one does not send too', async () => {
+    await firstWaits();
+    vi.useRealTimers();
+    const other = await secondWindow();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    await other.store
+      .getState()
+      .dismissOpenQuestion(session.id, questionOf({ id: Q2, window: other }));
+    await store.getState().followSessionOpenQuestions(session.id);
+    await store.getState().loadSessionAnsweredQuestions(session.id);
+    await pass(0);
+
+    expect(turns).toHaveLength(1);
+    await expectSentOnce();
+  });
+
+  it('closed right before the app went: the next start shows it, and Send again sends it', async () => {
+    await firstWaits();
+    await agentRan();
+    await markOpenQuestionDismissed(shared.db, Q2);
+    vi.useRealTimers();
+    const next = await secondWindow();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+
+    expect(attention(next.store)).toBe('open-question');
+    const attemptId = next.store.getState().pendingOpenQuestionDeliveries[session.id]?.attemptId;
+    void next.store
+      .getState()
+      .retryOpenQuestionDelivery({ sessionId: session.id, attemptId: attemptId ?? '' });
+    await pass(0);
+    expect(turns).toHaveLength(1);
+    await expectSentOnce();
+  });
+
+  it('stays where it is while a third question is open, a message included', async () => {
+    const third = brandId<OpenQuestionId>({ value: 'question-three' });
+    await ask(third, 'And in which currency?');
+    await firstWaits();
+    const sending = sendSecondAsMessage();
+    await pass(0);
+    turns.shift()?.start();
+    await sending;
+    await pass(0);
+
+    expect(timesStartedWith('Ask Robin')).toBe(1);
+    expect(timesStartedWith('Only the total')).toBe(0);
+    await store.getState().dismissOpenQuestion(session.id, questionOf({ id: third }));
+    await pass(0);
+    await expectSentOnce();
+  });
+
+  it('says so when the agent does not start, and keeps it', async () => {
+    await firstWaits();
+    store.setState({ sendTurn: async () => Promise.reject(new Error('every account is full')) });
+    await dismissSecond();
+
+    expect(attention(store)).toBe('open-question');
+    expect(told).toContain("Your answer is saved, but the agent didn't get it");
+    expect((await saved(Q1))?.answerError).toBe('every account is full');
+  });
+
+  it('does not start again an agent that was called off', async () => {
+    await firstWaits();
+    await shared.db.execute(
+      "UPDATE agents SET status = 'skipped', last_finished_at = ? WHERE id = ?",
+      [Date.now() + 1, ASKER],
+    );
+    await dismissSecond();
+
+    expect(turns).toHaveLength(0);
+    expect(attention(store)).toBeNull();
   });
 });

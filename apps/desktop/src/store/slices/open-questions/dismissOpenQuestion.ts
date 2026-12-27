@@ -28,8 +28,8 @@ export const settleDismissedQuestion = async ({
     await get().loadSessionAnsweredQuestions(sessionId);
     return;
   }
-  announceSessionFact({ kind: 'open-question', sessionId });
   storedQuestionDrafts.forget({ questionIds: [question.id] });
+  await get().loadSessionOpenQuestions(sessionId);
   set((state) => ({
     sessionOpenQuestions: {
       ...state.sessionOpenQuestions,
@@ -38,7 +38,7 @@ export const settleDismissedQuestion = async ({
       ),
     },
   }));
-  await get().loadSessionOpenQuestions(sessionId);
+  announceSessionFact({ kind: 'open-question', sessionId });
   await get().loadSessionDismissedQuestions(sessionId);
   await get().recordSessionEvent({
     sessionId,
