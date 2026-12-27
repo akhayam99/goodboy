@@ -9,6 +9,7 @@ export type LaneMember = Readonly<{
 
 export type LaneCluster = Readonly<{
   startMinute: number;
+  endMinute: number;
   laneCount: number;
   members: ReadonlyArray<LaneMember>;
 }>;
@@ -54,6 +55,7 @@ type ClosedParams = {
 
 const closedOf = ({ cluster }: ClosedParams): LaneCluster => ({
   startMinute: cluster.startMinute,
+  endMinute: cluster.endMinute,
   laneCount: cluster.laneEnds.length,
   members: cluster.members,
 });

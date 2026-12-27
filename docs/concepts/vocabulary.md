@@ -82,6 +82,12 @@ folder` as labels.
 - **Limit** is the most a provider, a run or a session may spend, everywhere it
   shows. The `budget-cap` kind id stays, and stored notifications keep their
   text.
+- **Fido** (`NAMES.assistant`) is who you talk to: the assistant that listens and
+  runs the app, in the dock, by voice or typed. **Goodboy** is the app. A line
+  about the window, the permissions of the Mac, updates or the agents says
+  Goodboy; a line about what was heard, asked or answered says Fido. The chat of
+  the workspace and **Ask** are not Fido. **Voice and meetings** is the settings of the speech.
+  The name is never in capitals, and the sign in key of a site is a **passkey**.
 - **Your job** is the About you field; **Role** is what an agent plays.
 - A reply is a reply on screen; turn stays in usage detail only.
 
@@ -95,7 +101,7 @@ the rest of the app:
 | mount, branch mount              | branch (repo), plain folder                              |
 | mount a project                  | Mount a project in a session, Add project in a workspace |
 | fork a mount                     | New branch                                               |
-| unmount                          | Unmount for a project, Close branch for one branch       |
+| unmount                          | Remove from session, or Close branch for one branch      |
 | spawn                            | Start (an agent, a reviewer, an implementer)             |
 | handoff                          | Suggested next: Implementer, the next brief              |
 | cluster                          | part (in a plan), subagent (once it runs)                |
@@ -192,19 +198,18 @@ The retired labels fail the retired names guard.
 A button or menu entry takes its verb from this table, and the old verb stays a
 ⌘K alias:
 
-| Verb                    | Means                                                 | Retired                                |
-| ----------------------- | ----------------------------------------------------- | -------------------------------------- |
-| **Delete**              | The object is gone (Undo where it can be)             | Wipe (now **Delete all data**)         |
-| **Remove**              | Taken out of a list, it still exists elsewhere        | Detach                                 |
-| **Unmount**             | A project leaves the session, Undo mounts it again    | Detach                                 |
-| **Remove from session** | A closed or deleted branch leaves the list, with Undo | Unmount                                |
-| **Unlink**              | Removes a task link, keeps the task in its tool       | Remove link on a task                  |
-| **Archive**             | Hidden, restorable                                    | Discard on a run (now **Archive run**) |
-| **Disconnect**          | Cuts the tie to an account, a tool or a workspace     |                                        |
-| **Stop**                | Ends what is running and keeps what it wrote          | Close workflow (now **Stop run**)      |
-| **Dismiss**             | Hides a notification or a suggestion                  |                                        |
-| **Clear**               | Resets filters or a selection                         |                                        |
-| **Retry**               | Runs a failed action again                            | Try again                              |
+| Verb                    | Means                                             | Retired                                |
+| ----------------------- | ------------------------------------------------- | -------------------------------------- |
+| **Delete**              | The object is gone (Undo where it can be)         | Wipe (now **Delete all data**)         |
+| **Remove**              | Taken out of a list, it still exists elsewhere    | Detach                                 |
+| **Remove from session** | A project or a closed branch leaves, with Undo    | Unmount, Detach                        |
+| **Unlink**              | Removes a task link, keeps the task in its tool   | Remove link on a task                  |
+| **Archive**             | Hidden, restorable                                | Discard on a run (now **Archive run**) |
+| **Disconnect**          | Cuts the tie to an account, a tool or a workspace |                                        |
+| **Stop**                | Ends what is running and keeps what it wrote      | Close workflow (now **Stop run**)      |
+| **Dismiss**             | Hides a notification or a suggestion              |                                        |
+| **Clear**               | Resets filters or a selection                     |                                        |
+| **Retry**               | Runs a failed action again                        | Try again                              |
 
 - **Discard** stays for a draft you abandon. **Close** stays for a panel and for
   sending an agent away without deleting it. **Check again** only re-reads a
@@ -213,7 +218,7 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   and **Re-link** on the Activity event. **Remove link** stays for a project's
   link in Settings. Moving a task between the session and its branches never
   says unlink (**Move to session**, **Take off project / branch**), and its
-  toast names the new place. **Link work** is the single linking entry.
+  toast names the new place. **Link a task** is the single linking entry.
 - **Stop** is the one name for ending a running turn, in the message box, the menu of
   the head, the right click menu and Search or run. While the process
   exits it reads **Stopping**, and after 5 seconds **Still stopping** with

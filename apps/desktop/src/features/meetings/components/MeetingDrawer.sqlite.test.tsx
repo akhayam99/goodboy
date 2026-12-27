@@ -418,7 +418,7 @@ describe('the meeting drawer', () => {
 });
 
 describe('the meeting drawer after a delete', () => {
-  it('shows the meetings in the notes drawer and stays on the calendar', async () => {
+  it('shows the meetings in their drawer and stays on the calendar', async () => {
     const northwind = await meetingOf({ event: NORTHWIND });
     await seedTranscript({ meetingId: northwind });
     useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
@@ -433,8 +433,8 @@ describe('the meeting drawer after a delete', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Show meetings' }));
 
     expect(useAppStore.getState().drawer).toMatchObject({
-      kind: 'calendar-notes',
-      payload: { tab: 'meetings' },
+      kind: 'calendar-meetings',
+      payload: null,
     });
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
   });

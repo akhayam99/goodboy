@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   CAL_LANE_MIN_PX,
+  CAL_LINE_BESIDE_PX,
+  CAL_LINE_BESIDE_WIDE_PX,
+  CAL_MORE_GAP_PX,
   CAL_MORE_NARROW_PX,
   CAL_MORE_WIDE_PX,
   CAL_STACK_DROP_PX,
@@ -8,7 +11,7 @@ import {
   CAL_STACK_OFFSET_PX,
 } from '../../calendarGeometry';
 import { blockLayoutOf, laneBoxOf, moreChipLeftOf } from './blockLayoutOf';
-import type { WeekGridBlock } from './types';
+import type { WeekGridBlock, WeekGridLine } from './types';
 
 type BlockParams = {
   readonly key: string;
@@ -108,7 +111,7 @@ describe('blockLayoutOf in lanes', () => {
           overlap: 'lanes',
           lane: place.lane,
           lanes: place.lanes,
-          hasMore: place.hasMore,
+          reservePx: place.reservePx,
           isNarrow: place.isNarrow,
         });
         const width = /^calc\(\(100% - (\d+)px\) \/ (\d+)\)$/.exec(box.width);
@@ -254,5 +257,76 @@ describe('blockLayoutOf in a stack', () => {
 
     expect(layout.placed.get('a')?.width).toBe(COLUMN - 4);
     expect(layout.placed.get('b')?.width).toBe(COLUMN - 4);
+  });
+});
+
+type LineParams = {
+  readonly key: string;
+  readonly minute: number;
+};
+
+const lineOf = ({ key, minute }: LineParams): WeekGridLine => ({
+  key,
+  title: key,
+  minute,
+  tooltip: key,
+  ariaLabel: key,
+});
+
+describe('a reminder line in a day', () => {
+  it('takes the whole column where no meeting is', () => {
+    const layout = blockLayoutOf({
+      blocks: [blockOf({ key: 'a', start: 600, end: 660 })],
+      lines: [lineOf({ key: 'before', minute: 578 }), lineOf({ key: 'after', minute: 660 })],
+      columnWidth: COLUMN,
+      lanesMax: 2,
+      overlap: 'stack',
+    });
+
+    expect(layout.lines.map(({ widthPx, dropPx }) => [widthPx, dropPx])).toEqual([
+      [null, 0],
+      [null, 0],
+    ]);
+    expect(layout.placed.get('a')?.width).toBe(COLUMN - 4);
+  });
+
+  it.each([
+    ['a week column', COLUMN, CAL_LINE_BESIDE_PX],
+    ['a day column', WIDE_DAY, CAL_LINE_BESIDE_WIDE_PX],
+  ])('stands beside a meeting in %s, which makes room for it', (_, columnWidth, beside) => {
+    const layout = blockLayoutOf({
+      blocks: [
+        blockOf({ key: 'a', start: 600, end: 660 }),
+        { ...blockOf({ key: 'focus', start: 560, end: 700 }), isBand: true },
+      ],
+      lines: [lineOf({ key: 'call', minute: 630 })],
+      columnWidth,
+      lanesMax: 2,
+      overlap: 'stack',
+    });
+
+    expect(layout.lines[0]?.widthPx).toBe(beside);
+    for (const key of ['a', 'focus']) {
+      const place = layout.placed.get(key);
+      expect((place?.left ?? 0) + (place?.width ?? 0)).toBe(
+        columnWidth - 2 - beside - CAL_MORE_GAP_PX,
+      );
+    }
+  });
+
+  it('never pushes a meeting into the chip, and stands under the chip', () => {
+    const blocks = [
+      blockOf({ key: 'a', start: 600, end: 660 }),
+      blockOf({ key: 'b', start: 600, end: 660 }),
+      blockOf({ key: 'c', start: 600, end: 660 }),
+    ];
+    const fit = { columnWidth: COLUMN, lanesMax: 2, overlap: 'stack' } as const;
+    const lines = [lineOf({ key: 'one', minute: 600 }), lineOf({ key: 'two', minute: 621 })];
+    const layout = blockLayoutOf({ blocks, lines, ...fit });
+
+    expect([...layout.placed.keys()]).toEqual([...blockLayoutOf({ blocks, ...fit }).placed.keys()]);
+    const tops = layout.lines.map(({ line, dropPx }) => ((line.minute - 600) / 60) * 64 + dropPx);
+    expect(tops[0]).toBeCloseTo(22, 6);
+    expect(tops[1]).toBeCloseTo(46, 6);
   });
 });

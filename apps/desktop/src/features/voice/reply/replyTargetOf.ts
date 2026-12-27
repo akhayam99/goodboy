@@ -1,5 +1,7 @@
 import type { VoiceHeard } from '../../../store/slices/voice/state';
 import type { AppStore } from '../../../store/store';
+import { homeAloudOf } from '../../home/voice/homeAloudOf';
+import { homeDeck } from '../../home/voice/homeDeck';
 import { isAnsweredAfterAsk } from '../isAnsweredAfterAsk';
 import { isTurnHere } from '../isTurnHere';
 import { openChoiceOf } from '../openChoiceOf';
@@ -18,6 +20,7 @@ export type ReplyTarget = {
   readonly markdown: string;
   readonly language: string | null;
   readonly isAsk: boolean;
+  readonly isWhole?: boolean;
 };
 
 type Params = {
@@ -33,7 +36,7 @@ type LanguageParams = Params & {
   readonly language: string | null;
 };
 
-type Line = Pick<ReplyTarget, 'key' | 'markdown' | 'isAsk'>;
+type Line = Pick<ReplyTarget, 'key' | 'markdown' | 'isAsk' | 'isWhole'>;
 
 const RUN_STARTS: ReadonlySet<string> = new Set(['session.start', 'session.startRun']);
 
@@ -74,6 +77,10 @@ const turnLineOf = ({ state, heard, language }: HeardParams): Line | null => {
   }
   if (turn.steps.some((step) => step.status === 'done' && RUN_STARTS.has(step.commandId))) {
     return { ...line, markdown: sentences?.started ?? '' };
+  }
+  if (turn.steps.some((step) => step.status === 'done' && step.commandId === 'home.read')) {
+    const card = homeDeck.card({ state });
+    return card === null ? null : { ...line, markdown: homeAloudOf({ card }), isWhole: true };
   }
   const headline = language === 'en' ? answerHeadlineOf({ turn }) : null;
   return headline === null ? null : { ...line, markdown: headline };

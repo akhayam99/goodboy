@@ -21,10 +21,6 @@ import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
 import { MOCK_SCENES } from '../../registry';
 import { U25_R4_WORKSPACE_SCENES } from './r4-workspace';
 
-beforeAll(async () => {
-  await import('../../../../../features/workspace/components/RepoEntry/RepoEntryPanel');
-});
-
 const SETTLE_MS = 2_000;
 
 const NAMES = [
@@ -70,13 +66,13 @@ const mount = async ({ name }: MountParams): Promise<Element> => {
   return container;
 };
 
-type DialogParams = {
-  readonly dialog: HTMLElement;
+type SectionParams = {
+  readonly section: HTMLElement;
 };
 
-const rowNames = ({ dialog }: DialogParams): ReadonlyArray<string | null> =>
-  Array.from(dialog.querySelectorAll('[data-repo-row]')).map((row) =>
-    row.getAttribute('data-repo-row'),
+const rowNames = ({ section }: SectionParams): ReadonlyArray<string | null> =>
+  Array.from(section.querySelectorAll('[data-project-row]')).map((row) =>
+    row.getAttribute('data-project-row'),
   );
 
 describe('the round 4 workspace scenes', () => {
@@ -91,35 +87,31 @@ describe('the round 4 workspace scenes', () => {
     await mount({ name: 'r4-workspace-switcher' });
 
     const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
-    expect(
-      within(dialog).getByRole('region', { name: 'Current workspace: Harborline' }),
-    ).toBeDefined();
+    within(dialog).getByRole('button', { name: 'Harborline, the workspace you are in' });
     const rows = Array.from(dialog.querySelectorAll('[data-workspace-row]')).map((row) =>
       row.getAttribute('data-workspace-row'),
     );
     expect(rows).toEqual(['Northwind', 'Acme', 'Cascadia']);
-    expect(within(dialog).getByRole('button', { name: 'Add project' })).toBeDefined();
+    within(dialog).getByRole('button', {
+      name: 'Switch to Northwind, 1 session needs you: Question for you',
+    });
     expect(within(dialog).getByRole('button', { name: 'Reconnect Cascadia' })).toBeDefined();
   });
 
-  it('r4-repos-mix lists attention first and folds the 18 up to date', async () => {
+  it('r4-repos-mix lists every project once, with the ones that need something first', async () => {
     await mount({ name: 'r4-repos-mix' });
 
-    const dialog = screen.getByRole('region', { name: 'Projects' });
-    expect(rowNames({ dialog })).toEqual([
-      'payments-api',
+    const starred = screen.getByRole('region', { name: 'Starred' });
+    expect(rowNames({ section: starred }).slice(0, 4)).toEqual([
       'ledger-core',
+      'payments-api',
       'notify-relay',
       'risk-models',
     ]);
-    const line = dialog.querySelector<HTMLElement>('[data-testid="repo-quiet"] > button');
-    expect(line?.textContent).toBe('18 up to date');
-    expect(within(dialog).getByRole('button', { name: 'Pull all' })).toBeDefined();
-    if (line === null) {
-      throw new Error('no quiet line');
-    }
-    fireEvent.click(line);
-    expect(rowNames({ dialog })).toHaveLength(22);
+    const updates = screen.getByRole('group', { name: 'Updates from origin' });
+    within(updates).getByText('3 projects are behind');
+    within(updates).getByRole('button', { name: 'Pull all' });
+    expect(screen.getAllByRole('searchbox')).toHaveLength(1);
   });
 
   it.each(NAMES)('%s has no accessibility violation', async (name) => {

@@ -5,5 +5,5 @@ export const CONTEXT_SECTION_LABEL: Readonly<Record<ContextDrawerSection, string
   goal: NAMES.goal,
   decisions: NAMES.decisions,
   summary: 'Summary',
-  explanations: 'Explanations',
+  explanations: 'Explained to you',
 };

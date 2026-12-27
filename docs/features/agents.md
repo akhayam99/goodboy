@@ -28,7 +28,7 @@ You can keep writing while an answer runs. **Enter** adds your message to a tray
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-light.webp" alt="Chat in Harborline, with the places rail on the left and the chat list beside it, grouped by Pinned, Today, This week and Earlier, and the chat What changed in payments-api this week open at its end: an agent result on hl/refund-rounding-test from an implementer and a tester, a question about a separate pull request, the answer Its own pull request, please, and Done, above a read only message box">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Ask in a session
 
@@ -329,7 +329,7 @@ Do more from the message box. The **+**, named **Add to message**, opens **Attac
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-light.webp" alt="The message box of a chat with the plus menu open, listing Attach files, Add Figma design and Run a script ($), next to Edits: Ask first and the GPT-5.6 Sol model">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Attach files
 
@@ -525,7 +525,7 @@ Let three helpers work on your history, your branches and your pull request text
 
 ### One language per session
 
-Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Workspace › Rules › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries and Ask. It never translates your own words, your code or your commit messages.
+Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Workspace › Rules › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries, Ask and the line that opens the Overview. It never translates your own words, your code or your commit messages.
 
 ## Under the hood
 

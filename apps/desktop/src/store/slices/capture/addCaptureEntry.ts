@@ -19,12 +19,15 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
     workspaceId,
     kind,
     text,
+    body = '',
     trigger,
     dueAt,
+    repeatRule = null,
     target,
     meeting,
     repoPath,
     isUndoable,
+    isCutShort = false,
   }: AddCaptureEntryParams): Promise<CommitResult<ReminderEntry>> => {
     const trimmed = text.trim();
     if (trimmed === '') {
@@ -36,7 +39,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
       workspaceId,
       kind,
       text: trimmed,
-      body: '',
+      body,
       trigger,
       dueAt,
       offsetMs: meeting === null ? null : Math.max(0, createdAt - meeting.startAt),
@@ -45,6 +48,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
       repoPath,
       snoozedUntil: null,
       doneAt: null,
+      repeatRule,
       createdAt,
     };
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
@@ -83,7 +87,7 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
     const entry = result.value;
     putCaptureEntry({ set, entry });
     if (isUndoable) {
-      const saved = captureSavedMessageOf({ entry, now: createdAt });
+      const saved = captureSavedMessageOf({ entry, now: createdAt, isCutShort });
       get().undoable({
         title: saved.title,
         message: saved.message,
@@ -95,7 +99,6 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
             reminderId: entry.id,
           });
           if (isRemoved) {
-            captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
             removeCaptureEntry({ set, workspaceId, entryId: entry.id });
           }
           return isRemoved;

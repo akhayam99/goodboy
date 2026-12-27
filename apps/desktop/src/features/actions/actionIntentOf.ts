@@ -31,6 +31,7 @@ const CAUTION_VERBS: ReadonlySet<string> = new Set([
 const DESTRUCTIVE_VERBS: ReadonlySet<string> = new Set([
   'mount.cleanUp',
   'project.detach',
+  'project.closeAndDetach',
   'port.forceStop',
   'archive and remove',
   'clear site data',

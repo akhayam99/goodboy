@@ -105,8 +105,6 @@ export const useAppOverlays = ({
 
   const openConnections = useCallback(() => openDestination({ id: 'connections' }), []);
 
-  const openImpact = useCallback(() => openDestination({ id: 'impact' }), []);
-
   const openShortcutHelp = useCallback(
     () => goTo({ overlay: { kind: 'settings', focus: { scope: 'app', section: 'shortcuts' } } }),
     [goTo],
@@ -195,7 +193,6 @@ export const useAppOverlays = ({
     openSettings,
     openShortcutHelp,
     openNewChat,
-    openImpact,
     studio,
     layers,
   };

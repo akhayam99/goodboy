@@ -1,6 +1,7 @@
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { useAppStore } from '../../../store';
 import type { VoicePorts } from '../../commands/voicePorts';
+import { ASSISTANT_NAME } from '../../voice/ASSISTANT_NAME';
 import { openAssistantChat } from '../../voice/openAssistantChat';
 import type { PhraseKind } from '../../voice/phraseKindOf';
 import type { PaletteEntry } from '../types';
@@ -9,7 +10,7 @@ export const VOICE_PHRASE_KEY = 'voice:phrase';
 
 const LABEL_PREFIX: Readonly<Record<PhraseKind, string>> = {
   do: 'Do it',
-  ask: 'Ask Goodboy',
+  ask: `Ask ${ASSISTANT_NAME}`,
 };
 
 type Params = {

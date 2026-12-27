@@ -32,6 +32,24 @@ describe('describeSessionStage', () => {
     expect(approved.reason).not.toBe(errored.reason);
   });
 
+  it('says needs you only for what waits for the person, and the rest in its own words', () => {
+    const labelOf = (attention: SessionAttentionReason) =>
+      describeSessionStage(info({ stage: 'attention', attention })).label;
+
+    expect(labelOf('open-question')).toBe('needs you');
+    expect(labelOf('ci-failed')).toBe('needs you');
+    expect(labelOf('unread-reply')).toBe('new reply');
+    expect(labelOf('pr-approved')).toBe('ready to merge');
+  });
+
+  it('says a new reply one time in a sentence', () => {
+    const presentation = describeSessionStage(
+      info({ stage: 'attention', attention: 'unread-reply', reason: 'New reply' }),
+    );
+
+    expect(stateDescription({ presentation })).toBe('new reply');
+  });
+
   it('describes a session in the merge queue as in review, in amber and its own words', () => {
     const queued = describeSessionStage(
       info({ stage: 'review', attention: 'pr-queued', reason: 'PR #327 in the merge queue' }),

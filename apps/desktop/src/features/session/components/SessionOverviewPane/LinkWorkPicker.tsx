@@ -1,24 +1,16 @@
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { TriangleAlert, Search } from '@goodboy/ui/icons';
-import {
-  cn,
-  Divider,
-  EmptyLine,
-  Eyebrow,
-  ICON_SIZE,
-  Kbd,
-  PopoverPin,
-  SegmentedTabs,
-  SkeletonRow,
-} from '@goodboy/ui';
+import { Divider, EmptyLine, ICON_SIZE, PopoverPin, SegmentedTabs, SkeletonRow } from '@goodboy/ui';
 import type { SessionExternalTaskProvider } from '@goodboy/types';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import type { LaunchExternalTask } from '../../../inbox/launchSpecFor';
 
-import { useNow } from '../../../../shared/hooks/useNow';
-import { formatAge } from '../../../../shared/utils/time/formatAge';
+import { LinkWorkKeys } from './LinkWorkKeys';
+import { LinkWorkOptions } from './LinkWorkOptions';
+import { linkOptionIdOf } from './linkOptionIdOf';
+import { linkedKeyStyleOf } from './linkedKeyStyleOf';
 import { LinkScopePreview } from './LinkScopePreview';
-import { LINKED_LABEL, relationFor, type LinkChoice } from './linkScope';
+import { relationFor, type LinkChoice } from './linkScope';
 import { starIdentityOfTask, starKey } from '../../../integrations/starred/starredIssueOf';
 import {
   LINK_WORK_PROVIDER_LABEL,
@@ -41,24 +33,19 @@ type Props = {
   readonly isLoading: boolean;
   readonly isLinking: boolean;
   readonly error: string | null;
+  readonly lead?: ReactNode;
+  readonly leadKeys?: ReadonlyArray<string>;
+  readonly isLeadFirst?: boolean;
   readonly onLink: (task: LaunchExternalTask, choice: LinkChoice) => void;
   readonly onStar: (task: LaunchExternalTask) => void;
   readonly onClose: () => void;
 };
 
-const SECTION_TITLE: Readonly<Record<LinkWorkRow['section'], string>> = {
-  inbox: 'From Tasks',
-  results: 'Results',
-  paste: 'Paste',
-};
+const NONE_ACTIVE = -1;
+
+const NO_KEYS: ReadonlyArray<string> = [];
 
 const LIST_FORMAT = new Intl.ListFormat('en', { type: 'disjunction' });
-
-const KEY_HINTS = [
-  ['↑↓', 'move'],
-  ['Enter', 'link'],
-  ['Esc', 'close'],
-] as const;
 
 const ALL_TRACKERS = LIST_FORMAT.format(Object.values(LINK_WORK_PROVIDER_LABEL));
 
@@ -70,19 +57,6 @@ const placeholderOf = ({
   sources.length === 0
     ? 'Paste a link to an issue'
     : `Search ${LIST_FORMAT.format(sources.map((source) => LINK_WORK_PROVIDER_LABEL[source]))} or paste a link`;
-
-const rowMeta = ({ row, now }: { readonly row: LinkWorkRow; readonly now: number }): string => {
-  if (row.isLinked) {
-    return LINKED_LABEL;
-  }
-  if (row.section === 'inbox') {
-    return formatAge({ from: row.updatedAt, now });
-  }
-  if (row.section === 'paste') {
-    return 'Link this URL';
-  }
-  return row.status;
-};
 
 export const LinkWorkPicker = ({
   query,
@@ -96,17 +70,21 @@ export const LinkWorkPicker = ({
   isLoading,
   isLinking,
   error,
+  lead,
+  leadKeys = NO_KEYS,
+  isLeadFirst = false,
   onLink,
   onStar,
   onClose,
 }: Props) => {
-  const now = useNow(30_000);
   const listId = useId();
   const [pickedSource, setSource] = useState<LinkWorkSource | null>(null);
   const source: LinkWorkSource =
     pickedSource ??
     (initialSource !== undefined && sources.includes(initialSource) ? initialSource : 'all');
-  const [activeIndex, setActiveIndex] = useState(0);
+  const isQueryEmpty = query.trim() === '';
+  const restIndex = isLeadFirst && isQueryEmpty ? NONE_ACTIVE : 0;
+  const [activeIndex, setActiveIndex] = useState(restIndex);
   const [isClosing, setIsClosing] = useState(true);
   const view = useMemo(
     () => linkWorkView({ query, source, items, lookedUp, linkedKeys }),
@@ -116,15 +94,13 @@ export const LinkWorkPicker = ({
   const active = rows[Math.min(activeIndex, rows.length - 1)] ?? null;
 
   useEffect(() => {
-    setActiveIndex(0);
-  }, [query, source]);
+    setActiveIndex(restIndex);
+  }, [query, restIndex, source]);
 
   const isStarred = (row: LinkWorkRow): boolean => {
     const identity = starIdentityOfTask({ task: row.task });
     return identity !== null && starredKeys.has(starKey(identity));
   };
-
-  const optionId = (key: string): string => `${listId}-${key}`;
 
   const link = (row: LinkWorkRow | null): void => {
     if (row === null || isLinking || row.isLinked) {
@@ -149,17 +125,12 @@ export const LinkWorkPicker = ({
       case 'ArrowUp':
         event.preventDefault();
         setActiveIndex((index) =>
-          rows.length === 0 ? 0 : (index - 1 + rows.length) % rows.length,
+          rows.length === 0 ? 0 : (Math.max(index, 0) - 1 + rows.length) % rows.length,
         );
         return;
       case 'Enter':
         event.preventDefault();
         link(active);
-        return;
-      case 'Escape':
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
         return;
       default:
         return;
@@ -188,7 +159,9 @@ export const LinkWorkPicker = ({
             aria-label="Search work to link"
             aria-expanded
             aria-controls={listId}
-            aria-activedescendant={active === null ? undefined : optionId(active.key)}
+            aria-activedescendant={
+              active === null ? undefined : linkOptionIdOf({ listId, key: active.key })
+            }
             aria-autocomplete="list"
             autoComplete="off"
             spellCheck={false}
@@ -218,14 +191,20 @@ export const LinkWorkPicker = ({
         ) : null}
         <Divider />
       </PopoverPin>
-      <div className="p-1">
+      <div
+        style={linkedKeyStyleOf({
+          keys: [...(isQueryEmpty ? leadKeys : NO_KEYS), ...rows.map((row) => row.task.identifier)],
+        })}
+        className="flex flex-col gap-1 p-1"
+      >
+        {lead === undefined ? null : <div hidden={!isQueryEmpty}>{lead}</div>}
         {view.kind === 'unknownLink' ? (
           <p className="px-3 py-2 text-meta text-muted-foreground">
             {`Supported links: ${Object.values(LINK_WORK_PROVIDER_LABEL).join(', ')}.`}
           </p>
         ) : rows.length === 0 && isLoading ? (
           <SkeletonRow label="Loading your tasks" />
-        ) : rows.length === 0 && query.trim() === '' ? (
+        ) : rows.length === 0 && isQueryEmpty ? (
           <EmptyLine className="justify-center px-3 py-default text-center">
             Paste a link or search
           </EmptyLine>
@@ -235,51 +214,13 @@ export const LinkWorkPicker = ({
             <span className="text-faint-foreground">Paste a link to attach anything else.</span>
           </p>
         ) : (
-          <ul id={listId} role="listbox" aria-label="Work to link" className="flex flex-col">
-            {rows.flatMap((row, index) => [
-              ...(index === 0 || rows[index - 1]?.section !== row.section
-                ? [
-                    <li
-                      key={`section:${row.section}`}
-                      role="presentation"
-                      className="flex h-7 items-end px-3"
-                    >
-                      <Eyebrow label={SECTION_TITLE[row.section]} />
-                    </li>,
-                  ]
-                : []),
-              <li
-                key={row.key}
-                id={optionId(row.key)}
-                role="option"
-                aria-selected={row.key === active?.key}
-                aria-label={
-                  row.section === 'paste'
-                    ? `Link ${row.task.identifier}`
-                    : `${row.task.title} (${row.task.identifier})`
-                }
-                className={cn(
-                  'flex h-9 cursor-pointer items-center gap-tight rounded-sm px-3 text-body',
-                  row.key === active?.key ? 'bg-selected' : 'hover:bg-hover',
-                )}
-                onMouseMove={() => setActiveIndex(index)}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  setActiveIndex(index);
-                  link(row);
-                }}
-              >
-                <IntegrationGlyph provider={row.task.provider} size="xs" />
-                <span className="w-32 shrink-0 truncate text-code text-muted-foreground">
-                  {row.task.identifier}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-foreground">{row.task.title}</span>
-                <span className="shrink-0 text-meta text-faint-foreground">
-                  {rowMeta({ row, now })}
-                </span>
-              </li>,
-            ])}
-          </ul>
+          <LinkWorkOptions
+            listId={listId}
+            rows={rows}
+            activeKey={active?.key ?? null}
+            onPoint={setActiveIndex}
+            onPick={(row) => link(row)}
+          />
         )}
       </div>
       <PopoverPin edge="end">
@@ -305,14 +246,7 @@ export const LinkWorkPicker = ({
           </p>
         ) : null}
         <Divider />
-        <div className="flex items-center gap-default bg-muted px-3 py-2 text-meta text-faint-foreground">
-          {KEY_HINTS.map(([key, word]) => (
-            <span key={word} className="flex items-center gap-tight">
-              <Kbd look="cap">{key}</Kbd>
-              {word}
-            </span>
-          ))}
-        </div>
+        <LinkWorkKeys />
       </PopoverPin>
     </>
   );

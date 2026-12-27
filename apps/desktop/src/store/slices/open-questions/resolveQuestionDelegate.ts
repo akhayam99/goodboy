@@ -70,10 +70,15 @@ export const resolveQuestionDelegate = (set: SetFn, get: GetFn) => {
         completedAt: new Date().toISOString() as IsoDateTime,
       });
       await refreshRuns({ set, get, sessionId });
-      await markOpenQuestionAnswered(tauriDatabase, question.id, answer, {
+      const isTaken = await markOpenQuestionAnswered(tauriDatabase, question.id, answer, {
         source: 'agent',
         agentId,
       });
+      if (isTaken === false) {
+        await get().loadSessionOpenQuestions(sessionId);
+        await get().loadSessionAnsweredQuestions(sessionId);
+        return;
+      }
       const slotChanged = await removeQuestionsFromSlot(tauriDatabase, sessionId, [question.text]);
       await get().loadSessionOpenQuestions(sessionId);
       await get().loadSessionAnsweredQuestions(sessionId);
@@ -88,6 +93,7 @@ export const resolveQuestionDelegate = (set: SetFn, get: GetFn) => {
         get,
         sessionId,
         askingAgentIds: new Set([askingAgentId]),
+        justAnswered: [question.id],
       });
       return;
     }

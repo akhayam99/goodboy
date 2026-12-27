@@ -1,3 +1,4 @@
+import { openQuestionFor } from '../../../features/workspace/testing/sessionColumn';
 import { describe, expect, it } from 'vitest';
 import { brandId, type SessionId } from '@goodboy/types';
 import { aDelegation, aView, FIXTURE_NOW } from '../../../features/auto/testing/autoViewFixtures';
@@ -17,11 +18,14 @@ describe('workspaceFactsPatchOf', () => {
         sessionDismissedNextSteps: {},
         autoTreeViews: {},
         autoClockAt: 0,
+        pendingOpenQuestionDeliveries: {},
       },
       facts: {
         sessionOpenQuestions: {},
         sessionDismissedNextSteps: {},
         autoTreeViews: { [SESSION]: [WAITING] },
+        sessionIds: [SESSION],
+        undeliveredAnswers: [],
         error: null,
       },
       now: FIXTURE_NOW + 61_000,
@@ -37,11 +41,14 @@ describe('workspaceFactsPatchOf', () => {
         sessionDismissedNextSteps: {},
         autoTreeViews: { [SESSION]: [WAITING] },
         autoClockAt: 0,
+        pendingOpenQuestionDeliveries: {},
       },
       facts: {
         sessionOpenQuestions: {},
         sessionDismissedNextSteps: {},
         autoTreeViews: { [SESSION]: [] },
+        sessionIds: [SESSION],
+        undeliveredAnswers: [],
         error: null,
       },
       now: FIXTURE_NOW,
@@ -49,5 +56,35 @@ describe('workspaceFactsPatchOf', () => {
 
     expect(patch.autoTreeViews[SESSION]).toEqual([]);
     expect(patch.autoClockAt).toBe(0);
+  });
+
+  it('brings back an answer that was saved and never reached its agent', () => {
+    const question = {
+      ...openQuestionFor({ sessionId: SESSION }),
+      status: 'answered' as const,
+      userAnswer: 'Only the total',
+    };
+    const patch = workspaceFactsPatchOf({
+      state: {
+        sessionOpenQuestions: {},
+        sessionDismissedNextSteps: {},
+        autoTreeViews: {},
+        autoClockAt: 0,
+        pendingOpenQuestionDeliveries: {},
+      },
+      facts: {
+        sessionOpenQuestions: {},
+        sessionDismissedNextSteps: {},
+        autoTreeViews: {},
+        sessionIds: [SESSION],
+        undeliveredAnswers: [question],
+        error: null,
+      },
+      now: FIXTURE_NOW,
+    });
+
+    expect(patch.pendingOpenQuestionDeliveries[SESSION]?.pairs).toEqual([
+      { id: question.id, text: question.text, answer: 'Only the total' },
+    ]);
   });
 });

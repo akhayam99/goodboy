@@ -32,10 +32,10 @@ const bodyOf = ({ page, seeded }: BodyParams): ReactNode => {
           question={question}
           note="Implementer asks, 14m ago"
           isOpen
-          isStaged={false}
           isGone={false}
           isActed={false}
           onOpen={() => undefined}
+          onSent={() => undefined}
         />
       ))}
     </div>

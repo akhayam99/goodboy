@@ -107,10 +107,10 @@ Each provider has its own page in **Accounts** with its usage first, then a mont
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-light.webp" alt="The Claude page in Accounts: a warning that Claude is about to run out, Usage with a 5-hour window at 85% used and a Weekly bar at 48% used, Models in the picker showing Haiku, Sonnet, Opus and Fable, and the Account group">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-light.webp" alt="The Claude page in Accounts: a warning that it's about to run out, both usage windows, the monthly limit, the models and the account">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Update the provider CLI
 
@@ -121,7 +121,7 @@ When a model needs a newer provider CLI, the provider page says so and one butto
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-cli-update-light.webp" alt="The Account group at the foot of the Claude page: the signed in account with Max plan, an Update needed badge, and a banner reading Fable 5.2, Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 need a newer Claude CLI, You have Claude CLI 2.1.260, Update to 2.1.354 or newer, with an Update Claude CLI button and a collapsed Permissions row">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Permissions for each provider
 
@@ -146,10 +146,10 @@ Where a tool is missing, the same steps open there: in a chat whose agent needs 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-light.webp" alt="The GitHub page in Accounts: what GitHub does in Harborline (Your pull requests, Reviews waiting on you and Issues in Tasks), the all workspaces account connected as harborline-bot with a personal API key, and Use a different key for Harborline">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-light.webp" alt="The GitHub page in Accounts: what it does in Harborline, the account connected with a token, and Use another account in Harborline">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### About you
 
@@ -157,10 +157,10 @@ Tell agents once who you are and how you like to work, in four short fields. **S
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-light.webp" alt="The About you page in the workspace Rules tab: Your job (Tech Lead, Backend Engineer), About your work, How agents should work with you, Explain more when it touches (Rust, Database migrations, Idempotency), the Explanations count with Open and a See who reads what link">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-light.webp" alt="About you in the Rules tab: your name, your job, what you work on, the topics to explain more about, and See who reads what">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### iPhone
 
@@ -202,7 +202,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 #### Voice and meetings
 
-How you talk to Goodboy, and what happens when a call starts: the offer to transcribe, the language of your calls and the transcripts on this Mac.
+How you talk to Fido, and what happens when a call starts: the offer to transcribe, the language of your calls and the transcripts on this Mac.
 
 #### Updates and backup
 

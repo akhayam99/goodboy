@@ -85,6 +85,8 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       navigation: {},
       currentSessionId: null,
       appStudio: null,
+      notesPanel: { isOpen: false, entryId: null },
+      captureEntries: [],
       sessionDrafts: {},
       settings: {} as Record<string, string>,
       saveSetting: vi.fn(async () => undefined),
@@ -209,7 +211,7 @@ describe('AppTopBar', () => {
     const center = zoneOf({ container, name: 'center' });
     const nav = center.querySelector('[data-nav-cluster]') as HTMLElement;
     const search = screen.getByRole('button', { name: /^Search/ });
-    const pen = screen.getByRole('button', { name: /^Jot a todo/ });
+    const pen = screen.getByRole('button', { name: /^Notes/ });
     const end = zoneOf({ container, name: 'end' });
     const bell = screen.getByTestId('notification-center');
     const after = Node.DOCUMENT_POSITION_FOLLOWING;

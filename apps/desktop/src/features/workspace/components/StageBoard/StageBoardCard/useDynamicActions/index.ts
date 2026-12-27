@@ -92,7 +92,7 @@ export const useDynamicActions = (
         key: 'unread',
         icon: MessageSquare,
         tone: 'primary',
-        label: 'unread reply',
+        label: 'new reply',
         onClick: () => nav.openUnreadReply(session),
       });
     }

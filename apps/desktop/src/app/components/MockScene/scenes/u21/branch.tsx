@@ -220,7 +220,7 @@ const BranchU21Scene = () => {
 
   return (
     <main className="h-screen overflow-hidden bg-background text-foreground">
-      <WorktreeSceneColumn session={SESSION}>
+      <WorktreeSceneColumn>
         <BranchPage session={SESSION} workingDir={FIX_PATH} />
       </WorktreeSceneColumn>
     </main>

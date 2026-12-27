@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { doingTextOf } from './doingTextOf';
 
-describe('what Goodboy does now', () => {
+describe('what Fido does now', () => {
   it.each([
     ['Merge payments-api#318', 'Merging payments-api#318'],
     ['Run the tests in ledger-core', 'Running the tests in ledger-core'],

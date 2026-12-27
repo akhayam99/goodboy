@@ -53,13 +53,13 @@ find the same text.
 
 ### Session
 
-| Page                                            | Open it when you change                                                                          |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [session-rail.md](navigation/session-rail.md)   | the page tabs, the head and title row, the back button, Esc, switching sessions, the Board model |
-| [projects-card.md](navigation/projects-card.md) | the Projects, Folder and Linked cards, a branch row, Rebase all                                  |
-| [lens-surfaces.md](navigation/lens-surfaces.md) | the Overview, Activity, Runs, Questions, Artifacts, an issue, an agent, files                    |
-| [session-tools.md](navigation/session-tools.md) | the right rail, a tool's state and signal, the Run menu                                          |
-| [terminal.md](navigation/terminal.md)           | the terminal in the dock and the Terminal page                                                   |
+| Page                                                                        | Open it when you change                                                                          |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [session-rail.md](navigation/session-rail.md)                               | the page tabs, the head and title row, the back button, Esc, switching sessions, the Board model |
+| [linked-tasks-and-rebase-all.md](navigation/linked-tasks-and-rebase-all.md) | linked tasks, dragging a task onto a branch, Rebase all, mounting a project                      |
+| [lens-surfaces.md](navigation/lens-surfaces.md)                             | the Overview, Activity, Runs, Questions, Artifacts, an issue, an agent, files                    |
+| [session-tools.md](navigation/session-tools.md)                             | the right rail, a tool's state and signal, the Run menu                                          |
+| [terminal.md](navigation/terminal.md)                                       | the terminal in the dock and the Terminal page                                                   |
 
 ### Drawer and dock
 

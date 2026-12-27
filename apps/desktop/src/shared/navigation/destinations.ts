@@ -16,7 +16,7 @@ export type DestinationId =
   | 'calendar'
   | 'workspacePage'
   | 'voice'
-  | 'yourList'
+  | 'notes'
   | 'connections'
   | 'impact'
   | 'terminal'
@@ -80,6 +80,7 @@ export const PLACE_ORDER = [
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
 export const RAIL_ORDER = [
+  'home',
   'board',
   'inbox',
   'chat',
@@ -89,7 +90,6 @@ export const RAIL_ORDER = [
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
 export const CHORD_PLACE_ORDER = [
-  'home',
   ...RAIL_ORDER,
   'settings',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
@@ -107,7 +107,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     label: NAMES.home,
     icon: CONCEPT_ICONS.home,
     menuId: 'menu.home',
-    home: 'workspace',
+    home: 'column',
     scope: 'workspace',
     aliases: ['Go to Home', 'Dashboard'],
     group: 'daily',
@@ -165,7 +165,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: ['Meetings'],
     group: 'daily',
-    meaning: 'Your time: meetings, notes and your own list.',
+    meaning: 'Your time: meetings and reminders.',
   },
   {
     id: 'workspacePage',
@@ -180,21 +180,23 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'voice',
-    label: NAMES.voiceControl,
+    label: NAMES.assistant,
     icon: CONCEPT_ICONS.voice,
     home: 'palette',
     scope: 'workspace',
-    aliases: ['voce'],
+    aliases: ['Voice', 'voce', 'Goodboy'],
     group: 'daily',
     meaning: 'Say or type what you want done, then confirm or undo.',
   },
   {
-    id: 'yourList',
-    label: NAMES.yourList,
-    icon: CONCEPT_ICONS.yourList,
+    id: 'notes',
+    label: NAMES.notes,
+    paletteLabel: 'Notes and reminders',
+    icon: CONCEPT_ICONS.notes,
     home: 'topBar',
     scope: 'workspace',
-    aliases: ['Todos', 'Notes', 'Reminders'],
+    aliases: ['Todos', 'Reminders', 'Your list', 'Promemoria', 'Note', 'Appunti'],
+    shortcutId: 'capture.open',
   },
   {
     id: 'connections',

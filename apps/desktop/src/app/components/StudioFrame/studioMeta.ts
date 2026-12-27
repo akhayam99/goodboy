@@ -135,15 +135,6 @@ export const STUDIO_META = {
     page: 'workspace',
     skeleton: { shape: 'rows', hasRail: false },
   },
-  yourList: {
-    icon: CONCEPT_ICONS.yourList,
-    tone: CONCEPT_TONE.yourList,
-    title: NAMES.yourList,
-    close: 'none',
-    tier: 'column',
-    page: 'yourList',
-    skeleton: { shape: 'rows', hasRail: false },
-  },
   calendarMeeting: {
     icon: CONCEPT_ICONS.meetings,
     tone: CONCEPT_TONE.meetings,

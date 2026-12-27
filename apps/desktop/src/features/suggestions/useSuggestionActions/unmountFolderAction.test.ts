@@ -51,7 +51,7 @@ const conflict = () => Object.assign(new Error('the mount changed'), { code: 're
 describe('unmountFolderAction', () => {
   it('asks to confirm, then unmounts that mount of that session', async () => {
     const { action, unmount } = setup();
-    expect(action?.label).toBe('Unmount');
+    expect(action?.label).toBe('Remove from session');
     expect(action?.requiresConfirm).toBe(true);
     await action?.run();
     expect(unmount).toHaveBeenCalledWith({ sessionId, mountId });
@@ -63,7 +63,7 @@ describe('unmountFolderAction', () => {
         throw new Error('a terminal is open in the folder');
       },
     });
-    expect(action?.failureTitle).toBe("Couldn't unmount notify-relay");
+    expect(action?.failureTitle).toBe("Couldn't remove notify-relay from the session");
     await expect(action?.run()).rejects.toThrow('a terminal is open in the folder');
     await expect(action?.run()).rejects.toThrow('a terminal is open in the folder');
     expect(unmount).toHaveBeenCalledTimes(2);
@@ -75,7 +75,7 @@ describe('unmountFolderAction', () => {
     await action?.run();
 
     expect(undoable).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Unmounted notify-relay.' }),
+      expect.objectContaining({ message: 'Removed notify-relay from the session.' }),
     );
     expect(await undos[0]?.()).toBe(true);
     expect(attach).toHaveBeenCalledWith({ sessionId, mountId, expectedRevision: 4 });

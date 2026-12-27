@@ -19,8 +19,6 @@
   "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowList/WorkflowListRow.tsx": 1,
   "apps/desktop/src/features/workspace-chat/components/ChatList/index.tsx": 1,
   "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatEmpty.tsx": 1,
-  "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryRow.tsx": 1,
-  "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/OtherWorkspaceRow.tsx": 1,
   "apps/desktop/src/shared/components/Conversation/ResolvedThreadRow.tsx": 1,
   "apps/desktop/src/shared/components/NewWorkspaceForm/DropZone.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/index.tsx": 1,

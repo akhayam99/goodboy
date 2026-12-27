@@ -221,7 +221,7 @@ diverged from origin` with **Push over origin** when origin moved on its own,
   up when an agent asked more than once)
 - the next script after a turn (`next-script`: a changed migration, lockfile or
   schema, `nextScriptRulesOf`)
-- **Unmount** a folder no turn touched for seven days (`unmount-folder`)
+- **Remove from session** a folder no turn touched for seven days (`unmount-folder`)
 - close a worktree (`close-worktree`: a merged pull request at once, or a clean
   worktree with nothing to push, no pull request and no change for seven days)
 - **Archive this session** once its branches are merged or closed and nothing is

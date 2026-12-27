@@ -77,6 +77,7 @@ const FAST_LOCAL_WRITES: ReadonlyArray<Exception> = [
       'artifact.deletePermanently',
       'artifact.restore',
       'captureLine.delete',
+      'captureLine.done',
       'chat.delete',
       'chats.delete',
       'mount.forget',

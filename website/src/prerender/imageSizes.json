@@ -79,6 +79,14 @@
     "width": 2376,
     "height": 1572
   },
+  "features/board-home-dark.webp": {
+    "width": 2424,
+    "height": 1437
+  },
+  "features/board-home-light.webp": {
+    "width": 2424,
+    "height": 1437
+  },
   "features/board-stage-dark.webp": {
     "width": 3888,
     "height": 1288
@@ -87,13 +95,21 @@
     "width": 3888,
     "height": 1288
   },
+  "features/capture-notes-dark.webp": {
+    "width": 3912,
+    "height": 2052
+  },
+  "features/capture-notes-light.webp": {
+    "width": 3912,
+    "height": 2052
+  },
   "features/context-decisions-dark.webp": {
-    "width": 3024,
-    "height": 2130
+    "width": 2952,
+    "height": 1260
   },
   "features/context-decisions-light.webp": {
-    "width": 3024,
-    "height": 2130
+    "width": 2952,
+    "height": 1260
   },
   "features/context-drawer-dark.webp": {
     "width": 3408,
@@ -104,12 +120,12 @@
     "height": 1828
   },
   "features/context-summary-dark.webp": {
-    "width": 3024,
-    "height": 984
+    "width": 2952,
+    "height": 1062
   },
   "features/context-summary-light.webp": {
-    "width": 3024,
-    "height": 984
+    "width": 2952,
+    "height": 1062
   },
   "features/history-backups-dark.webp": {
     "width": 4872,
@@ -225,11 +241,11 @@
   },
   "features/overview-session-dark.webp": {
     "width": 3912,
-    "height": 2592
+    "height": 3012
   },
   "features/overview-session-light.webp": {
     "width": 3912,
-    "height": 2592
+    "height": 3012
   },
   "features/providers-codex-reset-dark.webp": {
     "width": 3912,
@@ -312,12 +328,12 @@
     "height": 3192
   },
   "features/review-write-dark.webp": {
-    "width": 3912,
-    "height": 2472
+    "width": 2622,
+    "height": 2052
   },
   "features/review-write-light.webp": {
-    "width": 3912,
-    "height": 2472
+    "width": 2622,
+    "height": 2052
   },
   "features/search-command-palette-dark.webp": {
     "width": 3912,
@@ -536,12 +552,12 @@
     "height": 1572
   },
   "features/workspace-repo-status-dark.webp": {
-    "width": 1224,
-    "height": 1899
+    "width": 3144,
+    "height": 1116
   },
   "features/workspace-repo-status-light.webp": {
-    "width": 1224,
-    "height": 1899
+    "width": 3144,
+    "height": 1116
   },
   "features/workspace-several-projects-dark.webp": {
     "width": 3912,
@@ -553,11 +569,11 @@
   },
   "features/workspace-starred-dark.webp": {
     "width": 3372,
-    "height": 2472
+    "height": 2682
   },
   "features/workspace-starred-light.webp": {
     "width": 3372,
-    "height": 2472
+    "height": 2682
   },
   "features/workspace-worktrees-dark.webp": {
     "width": 3912,

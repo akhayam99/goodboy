@@ -27,9 +27,8 @@ Pushing, the push fix agent and stale dependencies are in
 
 ## Frame
 
-- The page is the centre of the Projects tree (Context tab): one detail with no
-  rail of its own. The branch's tree row has no rows under it, only one pill
-  ([projects-card.md](projects-card.md#the-current-branch)).
+- The page is one detail with no rail of its own. A row of Branches on the Overview
+  opens it.
 - **One tab row per page**: its sections are the page tabs under its title
   (`BranchTabStrip`, on `PageTabs`). In a session the head starts with
   the back button, on its own row, in place of the session tabs
@@ -80,7 +79,7 @@ A move on a branch opens the tab the fact names (`tabForFactOf`):
 - A GitLab or Bitbucket merge request keeps the `pr` page (the old studio stays
   reachable from its strip until the host cleanup); a session without a branch
   keeps its file versions (page id `files`).
-- The page shows one branch, chosen in the Projects tree; there are no worktree
+- The page shows one branch, chosen in Branches on the Overview; there are no worktree
   tabs. Every rewrite takes the shown mount's `mountId`, never the active mount.
 
 ## One mount, one answer
@@ -144,12 +143,10 @@ session and takes the same words from `session-stage.ts`.
   on this Mac stays.
 - The line is a `status` region that speaks only when the kind changes (`VerdictStatus`).
 
-**There is no branch switcher in the header.** Choosing a branch in the Projects
-tree (`SessionLevel/WorktreeRow`) makes it the active mount and replaces the address
-with its landing tab (`switchBranchMount`), so the header and body follow and
-nothing of the old branch carries over. A new branch is the `+` on its folder row
-(`project.newBranch`), opening the new branch form (`forkMount` lands on the new
-worktree); a folder project cannot fork.
+**There is no branch switcher in the header.** Choosing a branch in Branches on the
+Overview opens its own page (`tabForFactOf`), so nothing of the old branch carries
+over. A new branch is **New branch** in the menu of a branch (`project.newBranch`),
+opening the new branch form (`forkMount` lands on the new worktree); a folder project cannot fork.
 
 ### What a branch says about its remote
 
@@ -351,7 +348,7 @@ Every "go to the branch" door lands through `branchLandingTabOf`
 `Pull request` when the active mount has a pull request, else `Changes`; then the
 door resolver drops a section the state lacks.
 
-- A Projects tree row, `⌥⌘1`, a mount's `Open PR`, the Board's
+- A row of Branches, `⌥⌘1`, a mount's `Open PR`, the Board's
   pull request chip, an approved or changes-requested mark and `Create PR` land on
   `Pull request`.
 - A comment, a thread, a fix run, a note, ⌥⌘R and a draft comments chip name

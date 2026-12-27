@@ -33,6 +33,10 @@
       "types": "./src/queries/addContextSlotListEntry.ts",
       "default": "./src/queries/addContextSlotListEntry.ts"
     },
+    "./write-standing": {
+      "types": "./src/queries/write-standing.ts",
+      "default": "./src/queries/write-standing.ts"
+    },
     "./write-context-slot-quietly": {
       "types": "./src/queries/write-context-slot-quietly.ts",
       "default": "./src/queries/write-context-slot-quietly.ts"

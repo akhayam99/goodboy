@@ -1,5 +1,6 @@
 import type {
   AgentId,
+  AnswerClaim,
   IsoDateTime,
   OpenQuestion,
   OpenQuestionId,
@@ -33,6 +34,9 @@ type OpenQuestionRow = {
   created_at: number;
   answered_at: number | null;
   answer_delivered_at: number | null;
+  answer_claimed_at: number | null;
+  answer_claimed_by: string | null;
+  answer_error: string | null;
   dismissed_at: number | null;
 };
 
@@ -74,6 +78,11 @@ const toOpenQuestion = (row: OpenQuestionRow): OpenQuestion => {
     answerDeliveredAt: row.answer_delivered_at
       ? (new Date(row.answer_delivered_at).toISOString() as IsoDateTime)
       : undefined,
+    ...(row.answer_claimed_at !== null &&
+      row.answer_claimed_by !== null && {
+        answerClaim: { atMs: row.answer_claimed_at, by: row.answer_claimed_by },
+      }),
+    ...(row.answer_error !== null && { answerError: row.answer_error }),
     dismissedAt: row.dismissed_at
       ? (new Date(row.dismissed_at).toISOString() as IsoDateTime)
       : undefined,
@@ -213,6 +222,7 @@ export const getOpenQuestionById = async ({
 export type OpenQuestionAnswerProvenance = Readonly<{
   source: 'user' | 'agent';
   agentId?: AgentId;
+  claim?: AnswerClaim;
 }>;
 
 export const markOpenQuestionAnswered = async (
@@ -220,17 +230,28 @@ export const markOpenQuestionAnswered = async (
   id: OpenQuestionId,
   userAnswer: string,
   provenance?: OpenQuestionAnswerProvenance,
-): Promise<void> => {
+): Promise<boolean> => {
   const now = Date.now();
   const source = provenance?.source ?? 'user';
   const answeredByAgentId = source === 'agent' ? (provenance?.agentId ?? null) : null;
-  await db.execute(
+  const { rowsAffected } = await db.execute(
     `UPDATE open_questions
      SET status = 'answered', user_answer = ?, answered_at = ?, answer_source = ?,
-         answered_by_agent_id = ?
-     WHERE id = ?`,
-    [userAnswer, now, source, answeredByAgentId, id],
+         answered_by_agent_id = ?, answer_waited_at = ?, answer_claimed_at = ?,
+         answer_claimed_by = ?, answer_failed_at = NULL, answer_error = NULL
+     WHERE id = ? AND status = 'open'`,
+    [
+      userAnswer,
+      now,
+      source,
+      answeredByAgentId,
+      provenance?.claim === undefined ? now : null,
+      provenance?.claim?.atMs ?? null,
+      provenance?.claim?.by ?? null,
+      id,
+    ],
   );
+  return rowsAffected > 0;
 };
 
 export type MarkOpenQuestionAnswersDeliveredParams = {
@@ -242,25 +263,144 @@ export const markOpenQuestionAnswersDelivered = async ({
   db,
   ids,
 }: MarkOpenQuestionAnswersDeliveredParams): Promise<void> => {
-  if (ids.length === 0) {
-    return;
+  for (const id of ids) {
+    await moveAnswer({ db, id, move: { to: 'delivered' } });
   }
-  const placeholders = ids.map(() => '?').join(', ');
-  await db.execute(
-    `UPDATE open_questions SET answer_delivered_at = ? WHERE id IN (${placeholders}) AND status = 'answered' AND answer_delivered_at IS NULL`,
-    [Date.now(), ...ids],
+};
+
+export type AnswerMove =
+  | { readonly to: 'claimed'; readonly claim: AnswerClaim; readonly over: AnswerClaim | null }
+  | { readonly to: 'waiting'; readonly claim: AnswerClaim }
+  | { readonly to: 'not-sent'; readonly claim: AnswerClaim; readonly error: string }
+  | { readonly to: 'delivered' }
+  | { readonly to: 'open' };
+
+type MoveAnswerParams = {
+  readonly db: Database;
+  readonly id: OpenQuestionId;
+  readonly move: AnswerMove;
+};
+
+type MoveSql = Readonly<{
+  set: string;
+  from: string;
+  params: ReadonlyArray<string | number>;
+  fromParams: ReadonlyArray<string | number>;
+}>;
+
+type MoveParams = Pick<MoveAnswerParams, 'move'>;
+
+const NO_MARKS =
+  'answer_waited_at = NULL, answer_claimed_at = NULL, answer_claimed_by = NULL, answer_failed_at = NULL, answer_error = NULL';
+
+const IS_CLAIM = 'answer_claimed_at = ? AND answer_claimed_by = ?';
+
+const moveSqlOf = ({ move }: MoveParams): MoveSql => {
+  switch (move.to) {
+    case 'claimed':
+      return {
+        set: 'answer_claimed_at = ?, answer_claimed_by = ?, answer_error = NULL',
+        params: [move.claim.atMs, move.claim.by],
+        from: move.over === null ? 'answer_claimed_at IS NULL' : IS_CLAIM,
+        fromParams: move.over === null ? [] : [move.over.atMs, move.over.by],
+      };
+    case 'waiting':
+      return {
+        set: 'answer_waited_at = ?, answer_claimed_at = NULL, answer_claimed_by = NULL, answer_error = NULL',
+        params: [Date.now()],
+        from: IS_CLAIM,
+        fromParams: [move.claim.atMs, move.claim.by],
+      };
+    case 'not-sent':
+      return {
+        set: 'answer_claimed_at = NULL, answer_claimed_by = NULL, answer_failed_at = ?, answer_error = ?',
+        params: [Date.now(), move.error],
+        from: IS_CLAIM,
+        fromParams: [move.claim.atMs, move.claim.by],
+      };
+    case 'delivered':
+      return {
+        set: `${NO_MARKS}, answer_delivered_at = ?`,
+        params: [Date.now()],
+        from: '1 = 1',
+        fromParams: [],
+      };
+    case 'open':
+      return {
+        set: `${NO_MARKS}, status = 'open', user_answer = NULL, answered_at = NULL, answer_source = NULL, answered_by_agent_id = NULL`,
+        params: [],
+        from: 'answer_claimed_at IS NULL',
+        fromParams: [],
+      };
+    default: {
+      const exhaustive: never = move;
+      return exhaustive;
+    }
+  }
+};
+
+export const moveAnswer = async ({ db, id, move }: MoveAnswerParams): Promise<boolean> => {
+  const { set, from, params, fromParams } = moveSqlOf({ move });
+  const { rowsAffected } = await db.execute(
+    `UPDATE open_questions SET ${set}
+     WHERE id = ? AND status = 'answered' AND answer_delivered_at IS NULL AND ${from}`,
+    [...params, id, ...fromParams],
   );
+  return rowsAffected > 0;
+};
+
+type UndeliveredParams = {
+  readonly db: Database;
+  readonly sessionIds: ReadonlyArray<SessionId>;
+};
+
+export const listUndeliveredAnswersForSessions = async ({
+  db,
+  sessionIds,
+}: UndeliveredParams): Promise<ReadonlyArray<OpenQuestion>> => {
+  if (sessionIds.length === 0) {
+    return [];
+  }
+  const rows = await db.select<OpenQuestionRow>(
+    `SELECT q.* FROM open_questions q
+     JOIN unsent_answers u ON u.id = q.id
+     WHERE u.session_id IN (${sessionIds.map(() => '?').join(', ')})
+     ORDER BY q.answered_at ASC, q.id ASC`,
+    sessionIds,
+  );
+  return rows.map(toOpenQuestion);
+};
+
+type UndeliveredOfAgentParams = {
+  readonly db: Database;
+  readonly sessionId: SessionId;
+  readonly agentId: AgentId | null;
+};
+
+export const listUndeliveredAnswersOfAgent = async ({
+  db,
+  sessionId,
+  agentId,
+}: UndeliveredOfAgentParams): Promise<ReadonlyArray<OpenQuestion>> => {
+  const rows = await db.select<OpenQuestionRow>(
+    `SELECT q.* FROM open_questions q
+     JOIN undelivered_answers u ON u.id = q.id
+     WHERE u.session_id = ? AND u.created_by_agent_id IS ?
+     ORDER BY q.answered_at ASC, q.id ASC`,
+    [sessionId, agentId],
+  );
+  return rows.map(toOpenQuestion);
 };
 
 export const markOpenQuestionDismissed = async (
   db: Database,
   id: OpenQuestionId,
-): Promise<void> => {
-  const now = Date.now();
-  await db.execute(
-    `UPDATE open_questions SET status = 'dismissed', dismissed_at = ? WHERE id = ?`,
-    [now, id],
+): Promise<boolean> => {
+  const { rowsAffected } = await db.execute(
+    `UPDATE open_questions SET status = 'dismissed', dismissed_at = ? WHERE id = ? AND status = 'open'`,
+    [Date.now(), id],
   );
+  return rowsAffected > 0;
 };
 
 type SupersedeEarlierBlockingQuestionsParams = {
@@ -306,9 +446,10 @@ export const supersedeEarlierBlockingQuestions = async ({
 };
 
 export const restoreOpenQuestion = async (db: Database, id: OpenQuestionId): Promise<void> => {
-  await db.execute(`UPDATE open_questions SET status = 'open', dismissed_at = NULL WHERE id = ?`, [
-    id,
-  ]);
+  await db.execute(
+    `UPDATE open_questions SET status = 'open', dismissed_at = NULL WHERE id = ? AND status = 'dismissed'`,
+    [id],
+  );
 };
 
 type ReopenUndeliveredAnswerParams = {
@@ -316,19 +457,10 @@ type ReopenUndeliveredAnswerParams = {
   readonly id: OpenQuestionId;
 };
 
-export const reopenUndeliveredAnswer = async ({
+export const reopenUndeliveredAnswer = ({
   db,
   id,
-}: ReopenUndeliveredAnswerParams): Promise<boolean> => {
-  const { rowsAffected } = await db.execute(
-    `UPDATE open_questions
-     SET status = 'open', user_answer = NULL, answered_at = NULL, answer_source = NULL,
-         answered_by_agent_id = NULL
-     WHERE id = ? AND status = 'answered' AND answer_delivered_at IS NULL`,
-    [id],
-  );
-  return rowsAffected > 0;
-};
+}: ReopenUndeliveredAnswerParams): Promise<boolean> => moveAnswer({ db, id, move: { to: 'open' } });
 
 function normalizeForMatch(s: string): string {
   return s

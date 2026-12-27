@@ -1,6 +1,6 @@
 import { PROVIDER_IDS } from '@goodboy/types';
 import { countNoun } from '../../../../shared/utils/countNoun';
-import { limitRowsOf } from '../../../home/widgets/ProviderLimits/limitRowsOf';
+import { limitRowsOf } from '../../../providers/limits/limitRowsOf';
 import { usageWindowFactsOf } from '../../../providers/limits/usageWindowFactsOf';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
 import type { LookBase } from './lookParams';

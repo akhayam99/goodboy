@@ -23,6 +23,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/session/components/StartForm/StartGuidanceChip.tsx': ['document'],
   'features/session/components/SessionKickoff/StartTaskField.tsx': ['message'],
   'features/context/components/QuestionsTab/CustomAnswerField/index.tsx': ['message'],
+  'features/context/components/QuestionsTab/PlainQuestion/OwnAnswer.tsx': ['message'],
   'features/context/components/QuestionsTab/QuestionCard/QuestionAnswerInput.tsx': ['message'],
   'features/context/components/QuestionsTab/DelegateAnswerRow/index.tsx': ['document'],
   'features/chat/components/ChatView/AnswerDifferently.tsx': ['message'],
@@ -68,8 +69,7 @@ const NOT_AGENT: Readonly<Record<string, string>> = {
   'features/scripts/components/ScriptEditor/index.tsx': 'a shell script',
   'features/mail/components/MailReader/MailDock/MailDockDraft.tsx': 'a mail draft, read by people',
   'features/meetings/components/MeetingNoteForm.tsx': 'a note kept on a meeting, read by you',
-  'features/capture/components/CaptureLineOpen/CaptureLineEdit.tsx':
-    'a note, a todo or a reminder you jotted, read by you',
+  'features/capture/components/NotesPanel/NoteField.tsx': 'a note kept for yourself, read by you',
   'features/settings/components/SettingsStudio/ReplyStyleNoteField.tsx': 'a setting',
   'features/settings/components/SettingsStudio/ReplyTemplateField.tsx': 'a setting',
   'features/artifacts/components/ArtifactShell/ArtifactDocumentShell.tsx':

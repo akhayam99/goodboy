@@ -103,6 +103,7 @@ export const MountActionsMenu = ({
   const blockers = BLOCKER_CODES.filter((code) => blockerKey.split(',').includes(code));
   const { showToast } = useToast();
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isWorkKept, setIsWorkKept] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [stage, setStage] = useState<string | null>(null);
   const [assessments, setAssessments] = useState<ReadonlyArray<MountAssessment> | null>(null);
@@ -164,7 +165,8 @@ export const MountActionsMenu = ({
   useProjectDetachRequest({
     projectKey,
     canTake: detachTargets.length > 0,
-    onRequest: () => {
+    onRequest: ({ isWorkKept: isKept }) => {
+      setIsWorkKept(isKept);
       setIsConfirming(true);
       assess();
     },
@@ -186,7 +188,7 @@ export const MountActionsMenu = ({
       const summary = summarizeDetachOutcomes({ outcomes });
       if (summary === 'failed') {
         fail({
-          title: `Couldn't unmount ${projectName}`,
+          title: `Couldn't remove ${projectName} from the session`,
           error: detachFailureMessage({ outcomes }),
         });
         assess();
@@ -210,7 +212,7 @@ export const MountActionsMenu = ({
       });
       setIsConfirming(false);
     } catch (error) {
-      fail({ title: `Couldn't unmount ${projectName}`, error });
+      fail({ title: `Couldn't remove ${projectName} from the session`, error });
     } finally {
       setIsBusy(false);
       setStage(null);
@@ -230,6 +232,7 @@ export const MountActionsMenu = ({
         isRepoProject,
         blockers,
         assessments,
+        isWorkKept,
       })}
       isOpen={isConfirming}
       isBusy={isBusy}
@@ -244,8 +247,8 @@ export const MountActionsMenu = ({
             variant="ghost"
             icon={Unlink}
             iconSize={ICON_SIZE.row}
-            label={`${NAMES.unmount} ${projectName}`}
-            tooltip={NAMES.unmount}
+            label={`Remove ${projectName} from the session`}
+            tooltip={NAMES.removeFromSession}
             aria-haspopup="dialog"
             onClick={() => {
               setIsConfirming(true);

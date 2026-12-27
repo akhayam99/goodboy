@@ -554,33 +554,26 @@ export const clickBackArrow = async (): Promise<void> => {
 export const terminalDocked = async (): Promise<HTMLElement> =>
   screen.findByRole('region', { name: 'Terminal' }, WAIT);
 
-const LEVEL = '[data-level-layer="session"]';
-
 const sessionTab = (label: RegExp): HTMLElement =>
   within(screen.getByRole('tablist', { name: 'Session pages' })).getByRole('tab', { name: label });
 
-export const sessionLevel = async (): Promise<HTMLElement> => {
-  if (document.querySelector(LEVEL) === null) {
-    await click(await waitFor(() => sessionTab(/^Context/), WAIT));
+export const sessionBranches = async (): Promise<HTMLElement> => {
+  if (screen.queryByRole('region', { name: 'Branches' }) === null) {
+    await click(await waitFor(() => sessionTab(/^Overview/), WAIT));
   }
-  await waitFor(() => expect(document.querySelector(LEVEL)).not.toBeNull(), WAIT);
-  const level = document.querySelector<HTMLElement>(LEVEL);
-  if (level === null) {
-    throw new Error('the session shows no Projects and Linked cards');
-  }
-  return level;
+  return screen.findByRole('region', { name: 'Branches' }, WAIT);
 };
 
 export const openCrumb = async (label: RegExp): Promise<void> => {
   if (label.test('Branch')) {
-    if (document.querySelector(`${LEVEL} [data-worktree-current]`)) {
+    if (screen.queryByRole('tablist', { name: 'Branch pages' }) !== null) {
       return;
     }
-    const level = within(await sessionLevel());
-    const projects = within(level.getByRole('group', { name: 'Projects' }));
-    const [first] = projects.getAllByRole('button').filter((row) => row.closest('li') !== null);
-    if (first === undefined) {
-      throw new Error('the session level lists no worktree');
+    const first = (await sessionBranches()).querySelector<HTMLElement>(
+      '[data-branch-row] [data-list-grid-row]',
+    );
+    if (first === null) {
+      throw new Error('the Overview lists no branch');
     }
     await click(first);
     return;
@@ -606,11 +599,11 @@ export const openWorktreeEntry = async (name: RegExp): Promise<void> => {
 };
 
 export const openWorktreeMenu = async (): Promise<void> => {
-  const level = await sessionLevel();
-  const trigger = level.querySelector<HTMLElement>('[data-worktree-actions] button');
-  const row = trigger?.closest('[data-worktree-actions]')?.parentElement ?? null;
+  const row = (await sessionBranches()).querySelector<HTMLElement>(
+    '[data-branch-row] [data-list-grid-row]',
+  );
   if (row === null) {
-    throw new Error('the current branch row draws no menu button');
+    throw new Error('the Overview lists no branch');
   }
   fireEvent.contextMenu(row);
   await settle();
@@ -853,7 +846,6 @@ export const installNavigationHooks = (): void => {
   }, STORE_IMPORT_TIMEOUT_MS);
   beforeEach(async () => {
     await resetStoryStore();
-    localStorage.removeItem(STORAGE_KEYS.sessionRailTreeOpen);
     consoleErrors = [];
     insertedAgents.clear();
     calls = new Set();

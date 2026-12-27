@@ -33,7 +33,7 @@ Connect your trackers, code hosts and Slack once. Their work lands in one list c
 
 [More on tasks and your tools](docs/features/inbox.md)
 
-<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a><a id="initiative"></a>
+<a id="start-a-run"></a><a id="what-auto-chose-and-change"></a><a id="one-start-form"></a><a id="the-kind-chip"></a><a id="the-model-of-a-run"></a><a id="the-new-session-page"></a><a id="start-on-a-task"></a><a id="start-from-a-task"></a><a id="how-do-you-want-to-start"></a><a id="pick-up-a-task-with-a-drafted-brief"></a><a id="review-a-pull-request"></a><a id="run-a-workflow"></a><a id="ask-an-agent"></a><a id="start-an-agent"></a><a id="start-more-work-in-a-session"></a><a id="start-blank"></a><a id="named-by-goodboy"></a><a id="undo-an-unlink"></a><a id="move-an-issue-between-the-session-and-a-branch"></a><a id="start-one-session-from-several-issues"></a><a id="star-an-issue-from-link-work"></a><a id="star-an-issue-from-link-a-task"></a><a id="the-start-work-composer"></a><a id="permission-rows"></a><a id="initiative"></a>
 
 ## Start a task
 
@@ -66,7 +66,7 @@ Open a session to see what it is for, what needs you and what happened so far.
 
 The board shows every session of a workspace in lanes by stage, with what waits on you at the top of Running, so you see where each task stands and which ones need you. Sessions move between lanes by themselves as their work changes.
 
-- **Home**: Home is the first page of a workspace: what needs you, what runs and how much is left, with the usage of your providers.
+- **Home**: Home is the first page of a workspace: what waits for you, what works now, what comes today and what happened since yesterday.
 - **Needs you**: See what waits on you at the top of the Running lane.
 - **Merge train**: Merge several pull requests, across sessions and repositories, with one gesture.
 - **Stage board**: See where each task stands without moving cards around.
@@ -161,10 +161,10 @@ Plans, reports and wireframes live next to the task, not inside a chat. You can 
 What one agent learns, the next one reads. The goal, decisions and a running summary travel with the session, so a new agent starts informed instead of from a blank chat.
 
 - **Decisions**: Record a decision once for the roles that receive it.
-- **Running summary**: After a reply, the Context tab opens on the State, so you see where things stand.
-- **Context tab**: The Context tab holds the goal, decisions, summary and explanations, with Projects and Linked beside them, and Copy context copies them.
-- **Who receives what**: Change visibility in the card menu shows which roles receive each part of the context.
-- **Explanations**: The Explanations card shows what agents explained about the topics you follow.
+- **Running summary**: After a reply, the summary says where the work stands, for you and for the next agent.
+- **Context tab**: The Context tab is one page, the one agents read with every message.
+- **Who receives what**: Pick a role above the page to read it as that agent does.
+- **Explanations**: Explained to you sits under the page and shows what agents explained about the topics you follow.
 
 [More on shared context](docs/features/context.md)
 
@@ -193,7 +193,7 @@ A workspace keeps your folders together, and one session can work across several
 - **Workspace with several folders**: Keep your repos together as one workspace, and let one session work across several of them.
 - **Worktrees**: Let agents edit in parallel without touching your checkout.
 - **New worktrees start usable**: A new worktree is a clean checkout, so the folder settings carry what it lacks.
-- **Repo status across folders**: See which repos have something to pull, in the workspace switcher at the top of the sidebar.
+- **Repo status across folders**: See which repos have something to pull, on Workspace › Projects.
 - **Monitoring**: See what runs on this Mac, grouped by session, and stop what you don't need.
 
 [More on workspaces and folders](docs/features/workspace.md)
@@ -286,7 +286,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 
 - **The Meetings page**: Meetings lists every meeting that holds notes, a transcript or a report, newest first.
 - **The meeting page**: Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it.
-- **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
+- **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in your notes too.
 - **Transcript**: The Transcript tab starts with a find field that keeps only the lines that match, in every call.
 - **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
 - **Settings**: Settings has a Meetings group for the call prompt, the speech model, the transcription language and your transcripts.
@@ -320,31 +320,36 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 
 [More on transcription](docs/features/transcription.md)
 
-<a id="the-pen"></a><a id="your-list"></a><a id="reminders"></a>
+<a id="the-pen"></a><a id="what-it-understood"></a><a id="it-repeats"></a><a id="find-a-note"></a><a id="your-notes"></a><a id="an-open-note"></a><a id="in-the-calendar"></a><a id="reminders"></a>
 
-## Capture and Your list
+## Notes and reminders
 
-Jot a todo, a note or a reminder from the top bar, and find it again on one page.
+Write a note from the top bar, and find it again in the same box.
 
-- **The pen**: The pen sits right of the search in the top bar.
-- **Your list**: Your list opens from Notes in the Calendar head, in a drawer that shows how many reminders are due.
+- **The pen**: The pen sits right of the search in the top bar and opens your notes, with one box to write and to find.
+- **What it understood**: The words that make the date are lit in the text, and the day and the hour show under it before you save.
+- **It repeats**: Say it in the note: "every Monday at 9 check the backups", "ogni primo del mese fattura".
+- **Find a note**: Type in the same box, and what you already wrote about it shows below, also from inside a long note.
+- **Your notes**: With the box empty you see your notes: Late, Today, Later, Notes and what is done.
+- **An open note**: Press a note to read all of it in the same place and change it, and it saves while you type.
+- **In the Calendar**: A note with an hour stands in the week and in the day, at its hour, with a bell.
 - **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
 
-[More on capture](docs/features/capture.md)
+[More on notes](docs/features/capture.md)
 
-<a id="one-chat"></a><a id="click-and-it-listens"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="answers-read-aloud"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
+<a id="one-chat"></a><a id="click-and-it-listens"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="answers-read-aloud"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="fido-in-the-dock"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
 
 ## Voice control
 
 Say or type what you want done, check the steps, confirm and undo.
 
-- **One chat**: Goodboy is one chat, in the dock.
+- **One chat**: Fido is the assistant that listens and runs the app for you.
 - **Click and it listens**: Click the microphone next to Search or run, or tap ⌃ Space.
 - **Hold to talk**: On a Mac, hold fn while Goodboy is in front.
 - **Dictate into a field**: Put the cursor in a text field and hold fn.
-- **Ask a question**: Ask Goodboy about your work and it answers in one short line.
+- **Ask a question**: Ask Fido about your work and it answers in one short line.
 - **Confirm and undo**: Each step is a row with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
-- **Goodboy in the dock**: Goodboy is the last tool in the dock rail.
+- **Fido in the dock**: Fido is the last tool in the dock rail.
 
 [More on voice control](docs/features/voice.md)
 

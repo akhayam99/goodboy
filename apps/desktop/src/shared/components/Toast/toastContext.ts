@@ -10,6 +10,7 @@ export type ShowToastParams = {
   readonly title?: string;
   readonly context?: string;
   readonly persist?: boolean;
+  readonly durationMs?: number;
   readonly action?: ToastAction;
   readonly onDismiss?: () => void;
 };
@@ -50,8 +51,13 @@ export type RemoveNotificationIdsParams = {
   readonly ids: ReadonlySet<string>;
 };
 
+export type RemoveToastParams = {
+  readonly dedupeKey: string;
+};
+
 export type ToastContextValue = {
   showToast: ShowToast;
+  removeToast: (params: RemoveToastParams) => void;
   previewNotification: (params: PreviewNotificationParams) => void;
   removeNotificationIds: (params: RemoveNotificationIdsParams) => void;
   showCalendarNotice: (params: ShowCalendarNoticeParams) => void;

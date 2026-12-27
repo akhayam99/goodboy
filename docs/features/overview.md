@@ -14,7 +14,7 @@ A Lead, agent, branch, pull request, diff, review or artifact page has its own h
 
 **Close** at the right end of the title row on a tab, or ⌘W on a tab, leaves the session for Home. It stops nothing and archives nothing, so the session stays on the Board and an agent keeps running. Back opens the session again where you left it. Escape doesn't close it.
 
-One line under the title starts with the state of the session, in its colour. Then it says where the session came from, what it cost and how long its agents worked. It reads like **Needs you · HBL-412 · $3.47 of $10.00 · 5h 48m of agent time**. The key opens the task, and a right click on it holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. The spend opens its limit.
+One line under the title starts with the state of the session, in its colour. Then it says where the session came from, what it cost and how long its agents worked. It reads like **Needs you · HBL-412 · $3.47 of $10.00 · 5h 48m of agent time**. **Needs you** stands only for what waits for you: a session with nothing but an unread reply says **New reply**. The key opens the task, and a right click on it holds **Open in Linear**, or the tracker the task lives in. With more linked tasks, **+2** opens the list under the line. The small **+** beside it links another task, and with none it says **Link a task**. The spend opens its limit.
 
 Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show a count. There is no Changes tab, because changes belong to a branch and its pull request. They open from the row of the branch under **Branches**.
 
@@ -22,9 +22,9 @@ Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions*
 
 #### What the Overview shows
 
-The goal opens the page when it says more than the title. The page opens once what it needs from the session is read. The Overview then reads top to bottom, always in this order:
+The page opens with one line on where the session stands, such as **The double credit is fixed. Support can't see yet why a delivery waits.** It is in the language you use in the session, and its age stands at the right. The goal is one line under it, and a click opens it whole. Until a first summary says where things stand, the goal opens the page. The page opens once what it needs from the session is read. The Overview then reads top to bottom, always in this order:
 
-- **Needs you** is the one filled block of the page, and it holds everything that waits for you. A question shows its answers in place, with who asks, since when and what waits for it. It is the same card as in the chat, with the same keys. With more than one, the first is open and each other one is a line with **Answer**.
+- **Needs you** is the one filled block of the page, and it holds everything that waits for you. A question shows its answers in place, with who asks, since when and what waits for it. It is the card of [Home](board.md#answer-a-request), with the same keys: press an answer to send it, or write your own. **Undo** takes it back for five seconds. **Let an agent decide** and **Dismiss question** stand under it. With more than one, the first is open and each other one is a line with **Answer**.
 - **Now** lists each agent at work once, on a branch or not, with what it does right now and for how long. It shows three rows and **N more**, and a click on a row opens that agent.
 - **Next** holds the next steps, three at first and the rest behind **N more**.
 - **Branches** has one row per branch of the session.
@@ -34,7 +34,9 @@ Everything below Needs you is a plain row on one left edge. A section with nothi
 
 #### What waits for you
 
-A Lead that waits on a permission gets one row, with the whole command, **Allow and continue** and **Deny**. A command longer than 12 lines asks for **Show all** first. A site that waits for your sign in says **Sign in to** and its name, with **Open the tab**. Anything else a Lead waits for, such as your yes to start an agent or to push, or a limit it reached, is a row with **Open the Lead**. An answered question folds to a line with **Undo** until the answers are sent.
+A Lead that waits on a permission gets one row, with the whole command, **Allow and continue** and **Deny**. A command longer than 12 lines asks for **Show all** first. A site that waits for your sign in says **Sign in to** and its name, with **Open the tab**. Anything else a Lead waits for, such as your yes to start an agent or to push, or a limit it reached, is a row with **Open the Lead**.
+
+An answered question folds to a line until it goes out. While its agent still waits for another answer, the line says **sends with the rest** and keeps **Undo**. It goes out when the last question closes, dismissed or sent as a message too.
 
 A question also opens in place in the dock, the chat and a document. A question of an older run with no asker opens on the Overview.
 
@@ -46,7 +48,7 @@ What arrives never moves what is under your pointer. A new item in the section y
 
 You can tell where a task stands from the page alone, without a raw diff or a file list.
 
-1. **The goal.** The page opens on what the task is for, in the words you gave it.
+1. **Where it stands.** The first line says what is done and what is missing, and the goal under it says what the task is for.
 2. **What waits for you.** **Needs you** comes next, and each move says why in words.
 3. **Where each branch stands.** Every row under **Branches** says the state of its pull request in its colour.
 4. **What it costs.** The line under the title adds up the spend and the time of every agent.
@@ -59,10 +61,10 @@ An archived session keeps the same overview, read only. Its branches and their p
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-light.webp" alt="The overview of Stop retried webhooks posting a second credit: the goal, that payments-api credits a redelivered event once and ledger-core shows one posting per event id, the facts line with HBL-412, $3.47 and 5h 48m agent time, Needs you with a blocking question, Which failures should count toward a stuck delivery, with six choices and Answer, then Next with Review the payments-api worktree and Open Storage">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-light.webp" alt="A session on its Overview: where it stands, the goal, a question with five answers and your own, the next step and the branches">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Refresh a session
 
@@ -92,7 +94,7 @@ Follow what happened in a session in one list. **Activity** on the Overview show
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The Overview of Per-tenant limits on payouts with its Activity and a search box: under Today, now, Harden retries in payments-api running with its Implementer and Reviewer, Fix the duplicate credit on retried webhooks waiting on its agents with each step and a refused Tester, then Add the limit check to payout creation running and Write the tests first done, with links to open them">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Cards
 
@@ -115,9 +117,9 @@ When Goodboy can't read the pull requests, one line above the rows says so, with
 
 #### The branch menu
 
-A right click on a row, or its **⋯**, opens the menu of the branch. From there you open its pull request, or open the branch in your editor or in the terminal. You also copy its name or its path, or close it. Rebase, Push and Create PR are buttons on the row. The entry with the name of the project holds **New branch**, **Worktrees** and **Unmount**.
+A right click on a row, or its **⋯**, opens the menu of the branch. From there you open its pull request, or open the branch in your editor or in the terminal. You also copy its name or its path, or close it. Rebase, Push and Create PR are buttons on the row. The entry with the name of the project holds **New branch**, **Worktrees** and **Remove from session**.
 
-**Unmount** stays off while a branch of the project is attached. It says "You can't unmount a project while branches are attached. Close them first."
+While a branch of the project is attached, that entry is **Close branch and remove from session**, one act. It asks first, deletes a clean worktree and keeps every folder with work in it.
 
 **Close branch** is red and asks first, inside the menu. A clean branch offers **Remove the folder** and **Keep the folder**. A branch with uncommitted changes or commits not pushed says so and offers only **Keep the folder**. The branch and any pull request stay. When the folder can't be removed, the branch stays attached and a message says why.
 
@@ -176,7 +178,7 @@ Next never merges. You merge on the pull request page when you choose. After the
 - Once a pull request merges, **Remove the payments-api worktree** is offered with the reason and its size (`#418 merged · 412 MB`). Goodboy never offers a worktree that a running agent or a working Lead still uses. A Lead that answered and waits for you, or is done, doesn't count, and neither does a finished agent.
 - When the last branch is merged or closed and a linked Linear or Jira item isn't done, **Move HBL-412 to Done** is offered. The toast has **Undo**.
 - **Archive this session** shows with the reason "All branches merged". It needs every branch merged or closed and nothing running, waiting or asking. The toast offers **Undo**.
-- A folder no turn touched for 7 days offers **Unmount**. A clean worktree with nothing to push, no pull request and no change for 7 days offers **Remove the ledger-core worktree**.
+- A folder no turn touched for 7 days offers **Remove from session**. A clean worktree with nothing to push, no pull request and no change for 7 days offers **Remove the ledger-core worktree**.
 
 #### Agents that go quiet
 
@@ -233,23 +235,25 @@ This part is for contributors and agents who change the feature.
 - Session head: `SessionHead` (`app/components/SessionHead`) is drawn once by `SessionWorkspace` through `SessionHeadContext`. It draws the tabs on a tab view (`isTabView`) and one `BackButton` otherwise. The button, Esc and ⌘↑ read `backOf`. The `session.ask` verb opens the Ask pane from the palette.
 - Close a session: `SessionCloseButton` calls `closeSession` (`store/slices/navigation/`), which runs `upTo` with the Home place; `closePlaceOf` is the parent a session tab takes for ⌘↑ and ⌘W. `closeSession.test.ts` pins Back, no archive and the id it names.
 - Reading order: `CentralColumn` draws `NeedsYouSection`, `NowSection`, `NextSection`, `BranchList`, `FolderCard`, `UnassignedNotes` and `OverviewLog`, spaced with `PANE_RHYTHM.stack`. `CentralColumn.readingOrder.test.tsx` pins the order.
-- Facts: `SessionHead` draws `OverviewFacts` as the details line of the title row, on every tab, so the head keeps one height. `OverviewTicket` reads `sessionExternalTasks` with no fetch and names the first session part-of task. Its menu is the `task` kind, and `+N` opens the `context` lens (`OverviewFacts/index.test.tsx`). Then come `SessionCostChip`, the one spend number, and the agent time of `sessionAgentTimeOf` (`useSessionAgentTime`), which adds the measured turns of each agent (`sessionTurnSpans`) and the one it works on. An agent with no measured turn counts from its start to its end, or to where it was stopped.
+- Facts: `SessionHead` draws `OverviewFacts` as the details line of the title row, on every tab, so the head keeps one height. `LinkedWork` reads the tasks with no fetch and names the first session part-of task (`originOf`). Its menu is the `task` kind, and `+N` and `+` open one list (`OverviewFacts/index.test.tsx`, `LinkedWork/index.test.tsx`). Then come `SessionCostChip`, the one spend number, and the agent time of `sessionAgentTimeOf` (`useSessionAgentTime`), which adds the measured turns of each agent (`sessionTurnSpans`) and the one it works on. An agent with no measured turn counts from its start to its end, or to where it was stopped.
+- Where it stands: `WhereWeAre` draws the line of `useStanding`, the sentence the summary call writes for the person (`standingOf`). A summary from before it gives the first line of its State. With neither, the goal stays whole (`WhereWeAre/index.test.tsx`). `GoalLine` opens the goal in place.
 - Goal: `GoalTeaser` reads the goal as flat text (`flatGoalOf`), so a goal of only spaces or markup that renders to nothing counts as no goal. `isGoalRepeated` leaves out a goal that says the title again with other endings. `useGoalOffer` decides the offer from linked work, and `GoalOfferRow` draws it as the last row of Next. Its button sends `writeGoalFromWorkEvent`, which `GoalTeaser` answers with the proposal.
 - Permission wait: `useSessionPermissionAsk` finds the first agent with an open ask through `openPermissionAsksOf`. `NeedsYouSection` draws it as `NeedsYouPermission`, whose button runs `usePermissionAsk().allow` once `CommandToAllow` shows all of it. `needsYouItemsOf` drops the `approve-tool` move of the same agent, so one command is asked once. A blocked agent with no transcript loads it first. `NeedsYouPermission/index.test.tsx` and the `lead-permission-wait` scene cover it.
 - Moves: `overviewMovesOf` splits the cards once. Band 0 goes to Needs you and the others to Next, where `NEXT_LIMIT` folds the list. `needsYouItemsOf` puts moves, questions, the permission and the browser ask in one list. `MoveCard` draws a move in two densities, `needs` for a Needs you row (`needsYouLinesOf` words its title and meta line) and `row` elsewhere. Tones come from `STAGE_TONE`.
-- Questions: `NeedsYouSection` opens the first question that is not staged, the one you chose, or the one `questionFocusTarget` names. The card is `LiveQuestionCard` with `isDocked`, so `DecisionAsk` draws it with no frame. The section is a `DecisionScope` with its own desk, which gives it the keys of the chat. `questionNoteOf` words who asks, since when and what waits. `NeedsYouSection.rows.test.tsx` covers it.
+- Questions: `NeedsYouSection` opens the first question with no answer yet, the one you chose, or the one `questionFocusTarget` names, and focuses its first answer. The card is `PlainQuestion`, the one of Home, in `QuestionTurn`. It answers through `holdAnswer`, and `usePressGuard` drops an early press. `GroupedAnswers` draws the saved answers that wait for their group. The section is a `DecisionScope` with its own desk, which gives it the number keys. `questionNoteOf` words who asks, since when and what waits. `NeedsYouSection.rows.test.tsx` covers it.
 - Lead that waits: `leadWaitsOf` gives a row to each ask of `leadAsksOf`, to a limit, and to a Lead `autoTreeWordOf` says waits while no other row tells of it. `BoardLead.isPlanWaiting` keeps a plan apart from a permission in `branchFactsFor`.
 - No branch: work with no branch has a row in Now, Needs you, Next or Activity (`CentralColumn.noBranch.test.tsx`).
 - Now: `useSessionWork` reads `live_work` through `readLiveWork` and `listenWorkChanged`, at most once a second. `liveGroupsOf` keeps the latest delegation of an agent the Lead retried. `nowRowsOf` lists each live agent once, says **Working** for a run with no live turn, and turns `agentWriterWait` into a wait line. `nowItemsOf` puts the waits first, and `NowSection` folds at `NOW_LIMIT`.
 - Branch row: `branchRowOf` owns the state word of a row, its tone, the branch tab it opens (`tabForFactOf`) and the hover facts. It knows the branch only, never asks or runs. The first rung that matches wins: settled, stopped, then the rung of the branch state. `branchRowOf.test.ts` and the `u50-branch-rows` scene cover it.
 - Branch list: `branchListOf` flattens the groups of `branchBoardOf` into one list of `BranchRow`, on `BRANCH_LIST_COLUMNS`. The runs leave below 760 px, the project below 560 px, the files below 520 px and the lines below 440 px. `BranchRowState` draws the request icon (`requestStateOf`, `pullRequestStateToneOf`) and the word in its tone (`WORK_STATE_TONE`). Lines come from `useMountDiffStats` and runs from `branchWorkCountsOf`, the owners of the two tabs.
+- Runs on a branch: `RebaseAllCard` is the line above the rows. `useBranchRunWord` puts the word of a running rebase or push in the state column, through `branchRunWordOf`. A live row takes a dropped task. Tested in `BranchList/branchRuns.test.tsx`.
 - Failed reads: `FailedReads` draws one line for every mount in `failedMountIds` and stays, busy, while `retryingMountIds` holds one (`FailedReads/index.test.tsx`).
 - Activity: `OverviewTrail` draws the newest eight rows of `useActivitySpine` (`trailRowsOf`), deferred like `LogPane`. A lane event has a row when it made something (`SpineEvent.result`). A run that works or needs you is left to the sections above when they have a row. `trailMarkOf` picks the icon and tone of each row. `AgentWho` shows the provider that ran (`useAgentRouting`), with the model name when the title only says the role.
 - Deleted branch row: a removed mount keeps its row through `buildMountRows`, which falls back to the stored link (`storedRequestOf`) when no live request is cached. `BranchRowState` makes the number a link (`openLink`) on a settled row, and `ReopenBranch` offers `mount.reopen` (`fetchableRequestOf`). `loadWorkspaceMountHistory` and `loadMountHistory` read the detached mounts and their links, whatever their disk state. Tested in `BranchList/index.test.tsx` and `loadSessionMounts.test.ts`.
-- Project verbs: the menu of a branch row takes a `related` target (`useRelatedEntry`), drawn as one submenu with the `project` actions. `ProjectPopovers` holds the hidden hosts of Unmount, New branch and Worktrees, one set per session project (`sessionProjectIdsOf`), so a project with every worktree closed still hears `PROJECT_DETACH_EVENT`. Tests: `BranchList/projectMenu.test.tsx` and `BranchList/projectRemoval.test.tsx`.
-- Mount and Unmount: `announceUnmount` gives the Unmount toast its Undo through `remountAfterUnmount` when the project had one mount (`ProjectMountRows/unmountUndo.test.tsx`). `useMountRowMenu` turns Unmount off while a branch of a repo project is attached, with `UNMOUNT_BLOCKED_REASON` as its reason.
+- Project verbs: the menu of a branch row takes a `related` target (`useRelatedEntry`), drawn as one submenu with the `project` actions. `ProjectPopovers` holds the hidden hosts of Remove from session, New branch and Worktrees, one set per session project (`sessionProjectIdsOf`), so a project with every worktree closed still hears `PROJECT_DETACH_EVENT`. Tests: `BranchList/projectMenu.test.tsx` and `BranchList/projectRemoval.test.tsx`.
+- Mount and remove a project: `announceUnmount` gives the toast its Undo through `remountAfterUnmount` when the project had one mount (`ProjectMountRows/unmountUndo.test.tsx`). While a branch is attached the menu holds `project.closeAndDetach` in place of `project.detach`. It opens the same question with `isWorkKept`, so `buildDetachPlan` keeps every folder with work in it. `NewBranchButton` heads Branches.
 - Close branch: `mountCloseConfirm` picks the outcomes from `hasWorkOnlyInFolderOf`. **Keep the folder** is `mount.closeKeepFolder` (`closeMountKeepingFolder`); **Remove the folder** calls `unmountMount` with `onKeptFolder: 'refuse'`, so a folder git keeps leaves the row as it was (`actions/kinds/mount.close.test.ts`, `BranchList/projectMenu.test.tsx`). `MountProjectAction` heads the Branches section and the folder section. `mountPickerGroups` orders the picker. `mountWithUndo` mounts with Undo, and Undo takes a folder added by Choose a folder… out of the workspace again (`ProjectMountRows/chooseFolder.test.tsx`).
-- Branch menu: `useMountRowMenu` (the `mount` target from `useMountMenuTarget` and `useObjectMenuTrigger`) and `MountRowMenuButton` serve both `BranchRow` and the rail's `WorktreeRow`, so the two rows list the same verbs (`BranchList/rowMenu.test.tsx`).
+- Branch menu: `useMountRowMenu` (the `mount` target from `useMountMenuTarget` and `useObjectMenuTrigger`) and `MountRowMenuButton` serve `BranchRow` (`BranchList/rowMenu.test.tsx`).
 - Overlap: `BranchRowState` draws the word through `OverlapCard`, which holds the hover facts and the merge order. The read and the order live in [mounts.md](../mounts.md#overlaps-between-mounts).
 - `overlapCautionOf` gives the caution when another branch of the group is ready to land. `useOverlapCaution` (beside `BranchRow`) reads the pull request of the others, and `branchRowOf` puts the sentence in the hover facts of the ready rung only.
 - `mount.mergeOrder` has no row in the menu: the overlap word opens the card. Voice calls `requestOverlapCard`, and the card of that mount opens.

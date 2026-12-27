@@ -86,7 +86,7 @@ describe('the right click list of a session', () => {
       'Copy',
       'Mark as unread',
       'Start…',
-      'Link work',
+      'Link a task',
       'Set limit…',
       'Ask about this session',
       'Refresh session',

@@ -1,380 +1,381 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { IsoDateTime, Workspace, WorkspaceId } from '@goodboy/types';
-import { aWorkspace } from '@goodboy/types/testing';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { brandId, type IsoDateTime, type Workspace, type WorkspaceId } from '@goodboy/types';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  buildStoryWorkspace,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
 import type { OpenWorkspaceResult } from '../../../../store/slices/presence/openWorkspace';
-
-const { state } = vi.hoisted(() => ({
-  state: {
-    workspaces: [] as ReadonlyArray<Workspace>,
-    disconnectedWorkspaces: [] as ReadonlyArray<Workspace>,
-    projects: [] as ReadonlyArray<{
-      id: string;
-      workspaceId: string;
-      kind: string;
-      rootPath: string;
-    }>,
-    currentWorkspace: null as Workspace | null,
-    windowPresence: {} as Record<string, WorkspaceId | null>,
-    running: 0,
-    attention: new Map<
-      string,
-      {
-        count: number;
-        tone: 'danger' | 'warning';
-        reasonWords: ReadonlyArray<string>;
-      }
-    >(),
-    openWorkspace: vi.fn<() => Promise<OpenWorkspaceResult>>(async () => ({ kind: 'opened' })),
-    switchWorkspaceHere: vi.fn(async () => undefined),
-    reconnectWorkspaceById: vi.fn(async () => undefined),
-    loadDisconnectedWorkspaces: vi.fn(async () => undefined),
-    navigate: vi.fn(),
-  },
-}));
-
-vi.mock('../../../../store', () => {
-  const useAppStore = (
-    selector: (s: {
-      openWorkspace: typeof state.openWorkspace;
-      switchWorkspaceHere: typeof state.switchWorkspaceHere;
-      reconnectWorkspaceById: typeof state.reconnectWorkspaceById;
-      loadDisconnectedWorkspaces: typeof state.loadDisconnectedWorkspaces;
-      projects: typeof state.projects;
-      windowPresence: typeof state.windowPresence;
-    }) => unknown,
-  ) =>
-    selector({
-      openWorkspace: state.openWorkspace,
-      switchWorkspaceHere: state.switchWorkspaceHere,
-      reconnectWorkspaceById: state.reconnectWorkspaceById,
-      loadDisconnectedWorkspaces: state.loadDisconnectedWorkspaces,
-      projects: state.projects,
-      windowPresence: state.windowPresence,
-    });
-  useAppStore.getState = () => ({ navigate: state.navigate });
-  return {
-    useAppStore,
-    useWorkspaces: () => state.workspaces,
-    useDisconnectedWorkspaces: () => state.disconnectedWorkspaces,
-    useCurrentWorkspace: () => state.currentWorkspace,
-    useWorkspaceHasUnread: () => false,
-    useWorkspaceAttentionEntry: ({ workspaceId }: { readonly workspaceId: string }) =>
-      state.attention.get(workspaceId) ?? null,
-    useRunningHere: () => state.running,
-  };
-});
-
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { ToastProvider } from '../../../../shared/components/Toast';
 import { WorkspaceSwitcher } from './index';
 
-type DigitParams = {
+type NamedParams = {
   readonly name: string;
+  readonly day?: number;
 };
 
-beforeEach(() => {
-  state.navigate.mockClear();
-  state.workspaces = [
-    { id: 'ws-a', name: 'alpha', slug: 'alpha' } as Workspace,
-    { id: 'ws-b', name: 'bravo', slug: 'bravo' } as Workspace,
-  ];
-  state.disconnectedWorkspaces = [];
-  state.projects = [
-    { id: 'proj-a', workspaceId: 'ws-a', kind: 'repo', rootPath: '/repos/alpha' },
-    { id: 'proj-b', workspaceId: 'ws-b', kind: 'repo', rootPath: '/repos/bravo' },
-  ];
-  state.currentWorkspace = state.workspaces[0] ?? null;
-  state.windowPresence = {};
-  state.running = 0;
-  state.attention = new Map();
-  state.openWorkspace = vi.fn(async () => ({ kind: 'opened' as const }));
-  state.switchWorkspaceHere = vi.fn(async () => undefined);
-  state.reconnectWorkspaceById = vi.fn(async () => undefined);
-  state.loadDisconnectedWorkspaces = vi.fn(async () => undefined);
-});
-afterEach(() => {
-  cleanup();
-  document.body.innerHTML = '';
+const workspaceOf = ({ name, day = 1 }: NamedParams): Workspace => ({
+  ...buildStoryWorkspace({
+    id: brandId<WorkspaceId>({ value: `ws-${name}` }),
+    name,
+    slug: name.toLowerCase(),
+  }),
+  lastAccessedAt: brandId<IsoDateTime>({
+    value: `2026-11-${String(day).padStart(2, '0')}T10:00:00.000Z`,
+  }),
 });
 
-describe('WorkspaceSwitcher', () => {
-  it('says how many sessions need you in another workspace, and why', () => {
-    state.attention = new Map([
-      [
-        'ws-b',
-        { count: 2, tone: 'warning', reasonWords: ['1 question for you', 'Checks failing'] },
-      ],
-    ]);
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+const HARBORLINE = workspaceOf({ name: 'Harborline', day: 28 });
+const NORTHWIND = workspaceOf({ name: 'Northwind', day: 20 });
+const ACME = workspaceOf({ name: 'Acme', day: 10 });
+const CASCADIA = workspaceOf({ name: 'Cascadia', day: 2 });
 
-    const row = screen.getByRole('button', { name: 'Switch to bravo, 2 sessions need you' });
-    expect(row.textContent).toContain('2 sessions need you');
-    expect(row.textContent).toContain('1 question for you, Checks failing');
-    expect(
-      row.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention'),
-    ).toBe('warning');
+let useAppStore: StoryStore;
+let openWorkspace = vi.fn<() => Promise<OpenWorkspaceResult>>();
+let switchWorkspaceHere = vi.fn(async () => undefined);
+let reconnectWorkspaceById = vi.fn(async () => undefined);
+
+type SeedParams = {
+  readonly workspaces?: ReadonlyArray<Workspace>;
+  readonly disconnected?: ReadonlyArray<Workspace>;
+};
+
+const seed = ({
+  workspaces = [HARBORLINE, NORTHWIND, ACME],
+  disconnected = [],
+}: SeedParams = {}): void => {
+  act(() => {
+    useAppStore.setState({
+      workspaces,
+      disconnectedWorkspaces: disconnected,
+      currentWorkspaceId: HARBORLINE.id,
+      loadDisconnectedWorkspaces: async () => undefined,
+      openWorkspace,
+      switchWorkspaceHere,
+      reconnectWorkspaceById,
+    });
   });
+};
 
-  it('says it in red when what waits is broken, and in the singular for one session', () => {
-    state.attention = new Map([
-      ['ws-b', { count: 1, tone: 'danger', reasonWords: ['Checks failing'] }],
-    ]);
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+const mount = () => {
+  const onClose = vi.fn();
+  render(
+    <ToastProvider>
+      <WorkspaceSwitcher onClose={onClose} />
+    </ToastProvider>,
+  );
+  return onClose;
+};
 
-    const row = screen.getByRole('button', { name: 'Switch to bravo, 1 session needs you' });
-    expect(
-      row.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention'),
-    ).toBe('danger');
-  });
+const twelve = (): ReadonlyArray<Workspace> => [
+  HARBORLINE,
+  ...Array.from({ length: 11 }, (_, index) =>
+    workspaceOf({ name: `Acme${index + 1}`, day: 27 - index }),
+  ),
+];
 
-  it('keeps the folder line and no number for a workspace that waits on nothing', () => {
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+const focused = (): string | null | undefined => document.activeElement?.getAttribute('aria-label');
 
-    const row = screen.getByRole('button', { name: 'Switch to bravo' });
-    expect(row.querySelector('[data-workspace-attention]')).toBeNull();
-    expect(row.textContent).toContain('1 project');
-  });
-
-  it('lists other workspaces and opens one on click', async () => {
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
-    fireEvent.click(screen.getByText('bravo'));
-    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(state.openWorkspace).toHaveBeenCalledWith({ id: 'ws-b', title: 'bravo' });
-  });
-
-  it.each([{ metaKey: true }, { ctrlKey: true }])(
-    'opens the picked workspace in a new window on %o and Enter',
-    async (modifier) => {
-      const onClose = vi.fn();
-      render(<WorkspaceSwitcher onClose={onClose} />);
-
-      fireEvent.keyDown(screen.getByPlaceholderText('Search workspaces'), {
-        key: 'Enter',
-        ...modifier,
-      });
-
-      await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-      expect(state.openWorkspace).toHaveBeenCalledWith({
-        id: 'ws-b',
-        title: 'bravo',
-        target: 'new-window',
-      });
-    },
+const rowNames = (): ReadonlyArray<string | null> =>
+  Array.from(document.querySelectorAll('[data-workspace-row]'), (row) =>
+    row.getAttribute('data-workspace-row'),
   );
 
-  it('numbers the rows with the keys that open them, most recent first', () => {
-    state.workspaces = [
-      aWorkspace({ name: 'alpha', lastAccessedAt: '2026-09-01T10:00:00Z' as IsoDateTime }),
-      aWorkspace({ name: 'bravo', lastAccessedAt: '2026-09-02T10:00:00Z' as IsoDateTime }),
-      aWorkspace({ name: 'charlie', lastAccessedAt: '2026-09-03T10:00:00Z' as IsoDateTime }),
-      aWorkspace({ name: 'delta', lastAccessedAt: '2026-09-04T10:00:00Z' as IsoDateTime }),
-    ];
-    state.currentWorkspace = state.workspaces[0] ?? null;
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+const fieldBox = (): HTMLElement | null =>
+  screen.getByRole('searchbox', { name: 'Search workspaces' }).closest('.sr-only');
 
-    const digits = ({ name }: DigitParams): string =>
-      screen.getByText(name).closest('[data-workspace-row]')?.querySelector('kbd')?.textContent ??
-      '';
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
-    expect(digits({ name: 'delta' })).toBe(shortcutGlyphs('workspace.1'));
-    expect(digits({ name: 'charlie' })).toBe(shortcutGlyphs('workspace.2'));
-    expect(digits({ name: 'bravo' })).toBe(shortcutGlyphs('workspace.3'));
+beforeEach(async () => {
+  await resetStoryStore();
+  openWorkspace = vi.fn(async () => ({ kind: 'opened' as const }));
+  switchWorkspaceHere = vi.fn(async () => undefined);
+  reconnectWorkspaceById = vi.fn(async () => undefined);
+});
+
+afterEach(cleanup);
+
+describe('what the workspace popover holds', () => {
+  it('holds workspaces only: this one, the others by last use, the disconnected, and two actions', () => {
+    seed({ disconnected: [CASCADIA] });
+    mount();
+
+    screen.getByRole('button', { name: 'Harborline, the workspace you are in' });
+    expect(rowNames()).toEqual(['Northwind', 'Acme', 'Cascadia']);
+    const names = screen.getAllByRole('button').map((button) => button.textContent);
+    expect(names.slice(-2)).toEqual(['New workspace', 'Workspace settings']);
+    for (const gone of ['Home', 'Impact', 'Add project', 'Manage folders', 'Projects', 'Pull']) {
+      expect(screen.queryByText(gone)).toBeNull();
+    }
   });
 
-  it('hides the numbers while a search narrows the list', () => {
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+  it('works with this workspace alone', () => {
+    seed({ workspaces: [HARBORLINE] });
+    const onClose = mount();
 
-    fireEvent.change(screen.getByPlaceholderText('Search workspaces'), {
-      target: { value: 'bra' },
-    });
-
-    expect(
-      screen.getByText('bravo').closest('[data-workspace-row]')?.querySelector('kbd')?.textContent,
-    ).not.toBe(shortcutGlyphs('workspace.1'));
-  });
-
-  it('opens the picked workspace here on a bare Enter', async () => {
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
-
-    fireEvent.keyDown(screen.getByPlaceholderText('Search workspaces'), {
-      key: 'Enter',
-    });
-
-    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(state.openWorkspace).toHaveBeenCalledWith({ id: 'ws-b', title: 'bravo' });
-  });
-
-  it('shows an inline confirm instead of switching when opening asks for one', async () => {
-    state.openWorkspace = vi.fn(async () => ({ kind: 'needs-confirm' as const, running: 2 }));
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
-    fireEvent.click(screen.getByText('bravo'));
-
-    expect(await screen.findByText('2 sessions are active in alpha.')).toBeDefined();
-    expect(onClose).not.toHaveBeenCalled();
-
-    const openInNewWindowButtons = screen.getAllByRole('button', { name: 'Open in new window' });
-    fireEvent.click(openInNewWindowButtons[openInNewWindowButtons.length - 1]!);
-    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(state.openWorkspace).toHaveBeenCalledWith({
-      id: 'ws-b',
-      title: 'bravo',
-      target: 'new-window',
-    });
-  });
-
-  it('stops the active sessions and switches here from the confirm', async () => {
-    state.openWorkspace = vi.fn(async () => ({ kind: 'needs-confirm' as const, running: 1 }));
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
-    fireEvent.click(screen.getByText('bravo'));
-
-    fireEvent.click(await screen.findByText('Stop them and open here'));
-    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(state.switchWorkspaceHere).toHaveBeenCalledWith({ id: 'ws-b', title: 'bravo' });
-  });
-
-  it('filters other workspaces by query', () => {
-    state.workspaces = [
-      ...state.workspaces,
-      { id: 'ws-c', name: 'charlie', slug: 'charlie' } as Workspace,
-    ];
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
-    expect(screen.getByText('bravo')).not.toBeNull();
-    expect(screen.getByText('charlie')).not.toBeNull();
-
-    fireEvent.change(screen.getByPlaceholderText('Search workspaces'), {
-      target: { value: 'brav' },
-    });
-
-    expect(screen.getByText('bravo')).not.toBeNull();
-    expect(screen.queryByText('charlie')).toBeNull();
-  });
-
-  it('shows no empty row when the current workspace is the only one', () => {
-    state.workspaces = [aWorkspace({ name: 'alpha' })];
-    state.currentWorkspace = state.workspaces[0] ?? null;
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
-
-    expect(screen.queryByText(/No workspaces/)).toBeNull();
-    expect(screen.queryByText(/No other workspaces/)).toBeNull();
-    expect(screen.getByText('alpha')).toBeDefined();
-  });
-
-  it('says No other workspaces match when a search finds none', () => {
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
-
-    fireEvent.change(screen.getByPlaceholderText('Search workspaces'), {
-      target: { value: 'zzz' },
-    });
-
-    expect(screen.getByText('No other workspaces match')).toBeDefined();
-  });
-
-  it('opens New workspace through the one door event, closing the popover', () => {
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
-    fireEvent.click(screen.getByRole('button', { name: 'New workspace' }));
-    expect(state.navigate).toHaveBeenCalledWith({ studio: { kind: 'addWorkspace' } });
+    expect(rowNames()).toEqual([]);
+    expect(focused()).toBe('Harborline, the workspace you are in');
+    fireEvent.click(screen.getByRole('button', { name: 'Harborline, the workspace you are in' }));
     expect(onClose).toHaveBeenCalledOnce();
+    expect(openWorkspace).not.toHaveBeenCalled();
   });
 
-  it('opens the Workspace overview from the current row gear, closing the popover', () => {
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
+  it('opens New workspace and Workspace settings, and closes', () => {
+    seed();
+    const navigate = vi.fn();
+    act(() => useAppStore.setState({ navigate }));
+    const onClose = mount();
 
-    fireEvent.click(screen.getByLabelText('Open Workspace'));
-    expect(state.navigate).toHaveBeenCalledWith({
+    fireEvent.click(screen.getByRole('button', { name: 'New workspace' }));
+    expect(navigate).toHaveBeenLastCalledWith({ studio: { kind: 'addWorkspace' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Workspace settings' }));
+    expect(navigate).toHaveBeenLastCalledWith({
       studio: { kind: 'workspace', tab: 'overview', section: null },
     });
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('offers no current-workspace row or manage-folders action without a workspace', () => {
-    state.currentWorkspace = null;
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
-    expect(screen.queryByLabelText('Open Workspace')).toBeNull();
-    expect(screen.queryByText('Manage folders')).toBeNull();
+  it('reconnects a disconnected workspace in place', async () => {
+    seed({ disconnected: [CASCADIA] });
+    const onClose = mount();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reconnect Cascadia' }));
+
+    await waitFor(() => expect(reconnectWorkspaceById).toHaveBeenCalledWith(CASCADIA.id));
+    expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('lists disconnected workspaces in the same list, each with Reconnect one click away', () => {
-    state.disconnectedWorkspaces = [
-      { id: 'ws-c', name: 'cascadia', slug: 'cascadia' } as Workspace,
-    ];
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+  it('keeps a very long name whole for the tooltip and the screen reader', () => {
+    const long = workspaceOf({ name: 'northwind_internal_tools_and_everything_else_2026', day: 9 });
+    seed({ workspaces: [HARBORLINE, long] });
+    mount();
 
-    const rows = Array.from(document.querySelectorAll('[data-workspace-row]')).map((row) =>
-      row.getAttribute('data-workspace-row'),
+    const row = screen.getByRole('button', { name: `Switch to ${long.name}` });
+    expect(row.querySelector('[data-truncated-text]')?.textContent).toBe(long.name);
+  });
+});
+
+describe('what waits in the other workspaces', () => {
+  it('says what waits in words, with the yellow dot, and says the number to a screen reader', () => {
+    seed();
+    act(() => {
+      useAppStore.setState({
+        attentionFromDatabase: {
+          [NORTHWIND.id]: {
+            count: 2,
+            tone: 'danger',
+            reasonWords: ['1 question for you', 'Checks failing'],
+          },
+        },
+      });
+    });
+    mount();
+
+    const row = screen.getByRole('button', {
+      name: 'Switch to Northwind, 2 sessions need you: 1 question for you, Checks failing',
+    });
+    expect(row.textContent).toContain('1 question for you, Checks failing');
+    expect(row.querySelector('[data-workspace-wait]')?.getAttribute('data-workspace-wait')).toBe(
+      'warning',
     );
-    expect(rows).toEqual(['bravo', 'cascadia']);
-    fireEvent.click(screen.getByRole('button', { name: 'Reconnect cascadia' }));
-    expect(state.reconnectWorkspaceById).toHaveBeenCalledWith('ws-c');
+    screen.getByRole('button', { name: 'Switch to Acme' });
   });
 
-  it('keeps the current workspace on top, apart from the list of the others', () => {
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+  it('says a workspace is in another window, also when something waits there', () => {
+    seed();
+    act(() => {
+      useAppStore.setState({
+        windowPresence: { 'win-acme': ACME.id, 'win-northwind': NORTHWIND.id },
+        attentionFromWindows: {
+          [NORTHWIND.id]: { count: 1, tone: 'warning', reasonWords: ['1 question for you'] },
+        },
+      });
+    });
+    mount();
 
-    const current = screen.getByRole('region', { name: 'Current workspace: alpha' });
-    expect(current.querySelector('[data-workspace-tile]')?.textContent).toBe('A');
-    expect(current.compareDocumentPosition(screen.getByText('bravo'))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(screen.queryByRole('button', { name: 'Switch to alpha' })).toBeNull();
+    screen.getByRole('button', { name: 'Switch to Acme, in another window' });
+    screen.getByRole('button', {
+      name: 'Switch to Northwind, 1 session needs you: 1 question for you, in another window',
+    });
   });
 
-  it('switches to another workspace with one click on its row', async () => {
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
+  it('says there is new activity when nothing waits', () => {
+    seed();
+    act(() => useAppStore.setState({ unreadWorkspaceIds: new Set([ACME.id]) }));
+    mount();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to bravo' }));
+    screen.getByRole('button', { name: 'Switch to Acme, new activity' });
+  });
+});
 
-    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(state.openWorkspace).toHaveBeenCalledWith({ id: 'ws-b', title: 'bravo' });
+describe('opening another workspace', () => {
+  it('switches with one click and closes', async () => {
+    seed();
+    const onClose = mount();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Northwind' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(openWorkspace).toHaveBeenCalledWith({ id: NORTHWIND.id, title: 'Northwind' });
   });
 
-  it('opens another workspace in a new window from its row in one click', async () => {
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
+  it('opens one in a new window from its row and from the row menu key', async () => {
+    seed();
+    const onClose = mount();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open bravo in a new window' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Acme in a new window' }));
 
-    await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(state.openWorkspace).toHaveBeenCalledWith({
-      id: 'ws-b',
-      title: 'bravo',
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(openWorkspace).toHaveBeenCalledWith({
+      id: ACME.id,
+      title: 'Acme',
       target: 'new-window',
     });
   });
 
-  it('opens the workspace folders from Manage folders in one click', () => {
-    const onClose = vi.fn();
-    render(<WorkspaceSwitcher onClose={onClose} />);
+  it('shows the key of each row, most recent first', () => {
+    seed();
+    mount();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Manage folders' }));
+    const keys = Array.from(
+      document.querySelectorAll('[data-workspace-row] kbd'),
+      (key) => key.textContent,
+    );
+    expect(keys).toEqual([shortcutGlyphs('workspace.1'), shortcutGlyphs('workspace.2')]);
+  });
 
-    expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'workspace', tab: 'projects', section: null },
+  it('asks first while agents are at work, and Escape goes back to the row', async () => {
+    openWorkspace = vi.fn(async () => ({ kind: 'needs-confirm' as const, running: 3 }));
+    seed();
+    const onClose = mount();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Northwind' }));
+    await screen.findByText('Agents are at work in 3 sessions of Harborline.');
+    expect(document.activeElement?.textContent).toBe('Open in a new window');
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByText(/Agents are at work/)).toBeNull());
+    expect(focused()).toBe('Switch to Northwind');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps the agents going in a new window, or stops them and switches', async () => {
+    openWorkspace = vi.fn(async () => ({ kind: 'needs-confirm' as const, running: 1 }));
+    seed();
+    const onClose = mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Northwind' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open in a new window' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(openWorkspace).toHaveBeenLastCalledWith({
+      id: NORTHWIND.id,
+      title: 'Northwind',
+      target: 'new-window',
     });
-    expect(onClose).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop them and switch' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
+    expect(switchWorkspaceHere).toHaveBeenCalledWith({ id: NORTHWIND.id, title: 'Northwind' });
+  });
+});
+
+describe('the keys of the popover', () => {
+  it('starts on the workspace used last, and the arrows, Home and End move through every row', async () => {
+    const user = userEvent.setup();
+    seed({ disconnected: [CASCADIA] });
+    mount();
+
+    expect(focused()).toBe('Switch to Northwind');
+    await user.keyboard('{ArrowDown}');
+    expect(focused()).toBe('Switch to Acme');
+    await user.keyboard('{ArrowDown}');
+    expect(focused()).toBe('Reconnect Cascadia');
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement?.textContent).toBe('New workspace');
+    await user.keyboard('{End}');
+    expect(document.activeElement?.textContent).toBe('Workspace settings');
+    await user.keyboard('{Home}');
+    expect(focused()).toBe('Harborline, the workspace you are in');
   });
 
-  it('says New workspace once and keeps no project door', () => {
-    render(<WorkspaceSwitcher onClose={vi.fn()} />);
+  it('opens with Enter, and in a new window with the submit chord', async () => {
+    const user = userEvent.setup();
+    seed();
+    const onClose = mount();
 
-    expect(screen.getAllByRole('button', { name: 'New workspace' })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /^Add project/ })).toBeDefined();
-    expect(screen.queryByText('Start a new project')).toBeNull();
-    expect(screen.queryByText('Open a folder')).toBeNull();
-    expect(screen.queryByText('Link a repository')).toBeNull();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(openWorkspace).toHaveBeenLastCalledWith({ id: NORTHWIND.id, title: 'Northwind' });
+
+    await user.keyboard('{Meta>}{Enter}{/Meta}');
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
+    expect(openWorkspace).toHaveBeenCalledTimes(2);
+    expect(openWorkspace).toHaveBeenLastCalledWith({
+      id: NORTHWIND.id,
+      title: 'Northwind',
+      target: 'new-window',
+    });
   });
 
-  it('renders panel content only, leaving anchoring to the popover primitive', () => {
-    const { container } = render(<WorkspaceSwitcher onClose={vi.fn()} />);
-    expect(container.querySelector('.fixed')).toBeNull();
-    expect(screen.getByPlaceholderText('Search workspaces')).toBeDefined();
+  it('shows no field below seven workspaces, and typing finds one all the same', async () => {
+    const user = userEvent.setup();
+    seed();
+    const onClose = mount();
+    expect(fieldBox()).not.toBeNull();
+
+    await user.keyboard('acm');
+
+    expect(fieldBox()).toBeNull();
+    expect(rowNames()).toEqual(['Acme']);
+    expect(screen.getByRole('status').textContent).toBe('1 workspace found. Enter opens Acme.');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(openWorkspace).toHaveBeenLastCalledWith({ id: ACME.id, title: 'Acme' });
+  });
+
+  it('shows the field from seven workspaces up, with the focus in it', async () => {
+    const user = userEvent.setup();
+    seed({ workspaces: twelve() });
+    mount();
+
+    expect(fieldBox()).toBeNull();
+    expect(focused()).toBe('Search workspaces');
+    expect(rowNames()).toHaveLength(11);
+    await user.keyboard('{ArrowDown}');
+    expect(focused()).toBe('Switch to Acme2');
+    await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
+    expect(focused()).toBe('Search workspaces');
+  });
+
+  it('finds a disconnected workspace too, and says when nothing matches', async () => {
+    const user = userEvent.setup();
+    seed({ disconnected: [CASCADIA] });
+    mount();
+
+    await user.keyboard('casc');
+    expect(rowNames()).toEqual(['Cascadia']);
+    await user.keyboard('zzz');
+    screen.getByText('No other workspaces match', { selector: ':not([role="status"])' });
   });
 });

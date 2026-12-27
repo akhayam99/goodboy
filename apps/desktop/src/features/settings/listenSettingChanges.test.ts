@@ -7,7 +7,7 @@ import { aWorkspace } from '@goodboy/types/testing';
 type WorkspaceChange = {
   readonly kind: 'workspace';
   readonly workspaceId: WorkspaceId;
-  readonly key: 'auto.level' | 'overrides' | 'permissionDefault' | 'profile';
+  readonly key: 'auto.level' | 'notes' | 'overrides' | 'permissionDefault' | 'profile';
 };
 
 type BusChange = { readonly kind: 'setting'; readonly key: string } | WorkspaceChange;
@@ -168,6 +168,23 @@ describe('a setting saved in another window', () => {
 
     await vi.waitFor(() =>
       expect(useAppStore.getState().workspaces[0]?.defaultPermissionMode).toBe('plan'),
+    );
+  });
+
+  it('reads the notes of that workspace again when another window wrote one', async () => {
+    const loadCaptureEntries = vi.fn(async (): Promise<void> => undefined);
+    useAppStore.setState({ loadCaptureEntries });
+    await listenSettingChanges();
+
+    bus.handlers.forEach((handler) =>
+      handler({ kind: 'workspace', workspaceId: HARBORLINE, key: 'notes' }),
+    );
+
+    await vi.waitFor(() =>
+      expect(loadCaptureEntries).toHaveBeenCalledWith({
+        workspaceId: HARBORLINE,
+        doneSince: expect.any(Number),
+      }),
     );
   });
 

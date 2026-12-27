@@ -26,7 +26,7 @@ Spend a free Codex reset at the right moment. When Codex offers one, its page sh
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-codex-reset-light.webp" alt="The Codex provider page, Usage group: 5-hour window 41% used, Weekly 58% used, a row reading 1 free reset that expires Oct 3 with the Use reset button, and Open in Impact">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Fallback when a limit is hit
 
@@ -62,7 +62,7 @@ The models that are off sit under **Off**, with **Turn on**. Only the newest ver
 
 #### Who works with what
 
-**The Lead** is the model the Lead runs on, and **New chats** is the model a new chat starts with. **Goodboy, when you speak** is the model that answers your voice. Each one ends in **Back to Auto**.
+**The Lead** is the model the Lead runs on, and **New chats** is the model a new chat starts with. **Fido, when you speak** is the model that answers your voice. Each one ends in **Back to Auto**.
 
 #### How the Lead picks
 
@@ -101,7 +101,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open over the Models tab of the workspace: Auto with what it resolves to now, Claude · Haiku 5.5 · Medium, then the provider icons, the models Haiku, Sonnet, Opus and Fable, and Effort from Low to Max with Medium picked">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Impact
 
@@ -125,4 +125,4 @@ Set a monthly cap per provider and hear about it before you reach it. In **Spend
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-monthly-cap-light.webp" alt="Impact, Spend, Claude: $151.72 spent in 30 days, then Claude this month at 89% of the limit with Spent this month $151.72, Limit $170.00 and Left $18.28, the Monthly limit form with a $170 limit, Warn at 80 percent, Remove limit and Save limit, and the By model table with Sonnet 5, Opus 5 and Haiku 4.5">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>

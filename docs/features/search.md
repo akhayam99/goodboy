@@ -10,7 +10,7 @@ Move between your places from the rail on the left, in one even column, with set
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
 - **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
-- The run rules, once called **Lead and workflows**, are **Rules › Initiative** on the Workspace page, and **Impact** opens from the workspace menu or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
+- The run rules, once called **Lead and workflows**, are **Rules › Initiative** on the Workspace page. **Impact** opens from **This month** on the same page, or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
 - **Reset panel layout**, in the menu bar and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
@@ -67,7 +67,7 @@ Reach any screen without the mouse. **⌘K** opens a window where a few letters 
 
 ### Search or run
 
-Press **⌘K**, or click **Search or run** in the top bar, to act on what you're looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. When the text reads like a phrase, such as `open the settings`, a **Do it** row sends it to [Voice control](voice.md#from-any-page). A question gets an **Ask Goodboy** row, first when Goodboy can answer it. Delete stays out of the default list, but typing its name finds it.
+Press **⌘K**, or click **Search or run** in the top bar, to act on what you're looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. When the text reads like a phrase, such as `open the settings`, a **Do it** row sends it to [Voice control](voice.md#from-any-page). A question gets an **Ask Fido** row, first when Fido can answer it. Delete stays out of the default list, but typing its name finds it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-dark.webp">

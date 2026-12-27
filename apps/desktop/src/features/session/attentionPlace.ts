@@ -28,6 +28,7 @@ import {
 } from '../../store/slices/session-view/autoRoots/autoWaitRootsOf';
 import { heldFirstRootsOf } from '../../store/slices/session-view/autoRoots/heldFirstRootsOf';
 import { questionOwnPlace } from './questionOwnPlace';
+import { askedQuestionsOf } from '../../store/slices/open-questions/held/askedQuestionsOf';
 import { waitingQuestionsOf } from './waitingQuestionsOf';
 import { attentionThreadMountIdOf, type AttentionThreadState } from './attentionThreadMountIdOf';
 
@@ -148,7 +149,7 @@ export const attentionPlace = ({
   }
   if (reason === 'open-question') {
     const [waiting] = waitingQuestionsOf({
-      questions: state.sessionOpenQuestions?.[sessionId] ?? [],
+      questions: askedQuestionsOf({ state, sessionId }),
       agents: state.sessionPhaseRuns[sessionId] ?? [],
     });
     return questionOwnPlace({ sessionId, question: waiting });

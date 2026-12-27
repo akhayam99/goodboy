@@ -16,7 +16,10 @@ export const AppQuitSheet = () => {
     let isCurrent = true;
     let stop: () => void = () => undefined;
     void listenAppQuit({
-      onAsk: ({ count: asked }) => setCount(asked),
+      onAsk: ({ count: asked }) => {
+        void useAppStore.getState().settleHeldAnswers();
+        setCount(asked);
+      },
       onStop: async () => {
         const stopped = await stopWork({
           getState: useAppStore.getState,

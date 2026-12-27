@@ -340,13 +340,13 @@ describe('the calendar head', () => {
     relaunch();
     showPage();
 
-    await screen.findByRole('button', { name: /Your list/ });
+    await screen.findByRole('button', { name: 'Meetings' });
     expect(document.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
     expect(document.querySelector('[data-slot="pane-description"]')).toBeNull();
     expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
     expect(document.querySelector('[data-slot="pane-toolbar"]')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Month' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Meetings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Your list|Notes/ })).toBeNull();
     expect(screen.queryByLabelText('Add a reminder')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Calendars' })).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Today' })).not.toBeNull();

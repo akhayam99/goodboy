@@ -3,16 +3,8 @@ import type { AgentRole } from '@goodboy/types';
 import { ROLE_SLOTS } from '../context/slotRouting';
 import { ROLE_LABEL } from './agent-kind';
 
-export type VisibilityChip = {
-  readonly key: string;
-  readonly label: string;
-  readonly isReading: boolean;
-};
-
 export type Visibility = {
   readonly summary: string;
-  readonly hasYou: boolean;
-  readonly chips: ReadonlyArray<VisibilityChip>;
   readonly note: string;
 };
 
@@ -34,8 +26,6 @@ const GROUP_ORDER: ReadonlyArray<AgentRole> = [
   'wireframe',
   'rewriter',
 ];
-
-const GROUP_SHOWN = 3;
 
 const readsEverything = ({ role }: { readonly role: AgentRole }): boolean =>
   SLOT_KEYS.every((slot) => ROLE_SLOTS[role].includes(slot));
@@ -61,43 +51,16 @@ const SINGLES: ReadonlyArray<AgentRole> = [
 
 export const SHOWN_ROLES: ReadonlyArray<AgentRole> = [...SINGLES, ...GROUPED];
 
-type RolesParams = {
-  readonly roles: ReadonlyArray<AgentRole>;
+type SlotParams = {
+  readonly slot: SlotKey;
 };
 
-export const rolesLabelOf = ({ roles }: RolesParams): string => {
-  const shown = roles.slice(0, GROUP_SHOWN).map((role) => ROLE_LABEL[role]);
-  const rest = roles.length - shown.length;
-  return rest > 0 ? `${shown.join(', ')} +${rest}` : shown.join(', ');
-};
-
-const groupLabel = (): string => rolesLabelOf({ roles: GROUPED });
-
-const chipsFor = ({ slot }: { readonly slot: SlotKey | null }): ReadonlyArray<VisibilityChip> => [
-  ...SINGLES.map((role) => ({
-    key: role,
-    label: ROLE_LABEL[role],
-    isReading: slot !== null && ROLE_SLOTS[role].includes(slot),
-  })),
-  ...(GROUPED.length === 0
-    ? []
-    : [{ key: 'everything', label: groupLabel(), isReading: slot !== null }]),
-];
-
-export const slotVisibility = ({ slot }: { readonly slot: SlotKey }): Visibility => {
-  const chips = chipsFor({ slot });
-  const left = chips.filter((chip) => !chip.isReading).map((chip) => chip.label);
+export const slotVisibility = ({ slot }: SlotParams): Visibility => {
+  const left = SINGLES.filter((role) => !ROLE_SLOTS[role].includes(slot)).map(
+    (role) => ROLE_LABEL[role],
+  );
   return {
     summary: left.length === 0 ? 'All roles' : `All roles except ${left.join(', ')}`,
-    hasYou: false,
-    chips,
     note: slot === 'goal' ? 'Agents only.' : 'Agents only. Lead children read only their brief.',
   };
 };
-
-export const youOnlyVisibility = (): Visibility => ({
-  summary: 'You only',
-  hasYou: true,
-  chips: chipsFor({ slot: null }),
-  note: 'You only.',
-});

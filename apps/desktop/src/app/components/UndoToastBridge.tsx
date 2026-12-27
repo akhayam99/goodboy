@@ -4,11 +4,18 @@ import { useToast } from '../../shared/components/Toast';
 import { useShortcut } from '../../shared/keyboard/useShortcut';
 
 export const UndoToastBridge = () => {
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
   useShortcut('app.undo', () => void useAppStore.getState().undoLastOperation({}));
   useEffect(() => {
     const flush = () => {
-      const { undoNotices, clearUndoNotices } = useAppStore.getState();
+      const { undoNotices, clearUndoNotices, hiddenUndoIds, clearHiddenUndos } =
+        useAppStore.getState();
+      if (hiddenUndoIds.length > 0) {
+        clearHiddenUndos();
+        for (const dedupeKey of hiddenUndoIds) {
+          removeToast({ dedupeKey });
+        }
+      }
       if (undoNotices.length === 0) {
         return;
       }
@@ -20,6 +27,6 @@ export const UndoToastBridge = () => {
     const unsubscribe = useAppStore.subscribe(flush);
     flush();
     return unsubscribe;
-  }, [showToast]);
+  }, [removeToast, showToast]);
   return null;
 };

@@ -95,6 +95,7 @@ export type ReminderEntry = Readonly<{
   repoPath: string | null;
   snoozedUntil: number | null;
   doneAt: number | null;
+  repeatRule: string | null;
   createdAt: number;
 }>;
 

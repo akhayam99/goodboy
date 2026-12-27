@@ -663,5 +663,12 @@
     "count": 3,
     "reason": "0.67.6 takes the words of the settings and actions plan pages of 25 December: Tone, Read answers aloud, You speak, Review replies, Storage, Updates and backup, Give to the Lead, Remove from session. It drops Command status and Stop all running agents, which nothing reads",
     "release": "0.67.6"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "0.68.0: the owner chose Fido for the assistant on 26 December. The Voice place and Your list go away as names, Unmount becomes Remove from session as in the settings plan of 25 December, and the phrases that call the assistant Goodboy are retired",
+    "release": "0.68.0"
   }
 ]

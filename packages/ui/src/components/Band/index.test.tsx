@@ -5,7 +5,6 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import {
   Band,
   BandRow,
-  BandStack,
   STRIPED_BLOCK_LIST,
   STRIPED_LIST,
   STRIPED_ROW,
@@ -151,18 +150,15 @@ describe('Band', () => {
     quiet.mockRestore();
   });
 
-  it('stacks sibling bands 8px apart and rounds rows concentric to the band', () => {
+  it('rounds rows concentric to the band', () => {
     render(
-      <BandStack className="probe">
-        <Band variant="card">
-          <BandRow isInteractive>Scout</BandRow>
-        </Band>
-      </BandStack>,
+      <Band variant="card">
+        <BandRow isInteractive>Scout</BandRow>
+      </Band>,
     );
 
     expect(screen.getByText('Scout').className).toContain('rounded-sm');
     expect(screen.getByText('Scout').className).toContain('hover:before:bg-hover');
-    expect(bandOf('Scout').parentElement?.className).toContain('gap-tight');
   });
 
   it('stripes even rows on fill and rounds the ends of a striped row', () => {

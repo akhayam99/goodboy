@@ -351,7 +351,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   {
     id: 'mount.putTaskOnBranch',
     slot: () => 'chip',
-    label: 'Link work to this branch',
+    label: 'Link a task to this branch',
     icon: ListPlus,
     group: 'act',
     placement: 'palette',

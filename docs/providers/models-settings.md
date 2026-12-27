@@ -70,7 +70,7 @@ move, then the shipped exception, then its cost). A model has one place: a colum
 
 **The Lead** writes `roleModels.auto`, narrowed to the providers the Lead runs
 on, with no effort control. **New chats** is the chat default
-(`useChatDefaultModel`). **Goodboy, when you speak** is the task model
+(`useChatDefaultModel`). **Fido, when you speak** is the task model
 `voice_coordinator`, the same value as the picker in its panel (`VoiceRoutingPicker`).
 All three end in **Back to Auto**. The row Agents has no control: it says how the Lead
 picks.

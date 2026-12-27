@@ -15,12 +15,12 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     lead: placeMeaning({ id: 'home' }),
     points: [
       {
-        term: 'First cards',
-        desc: 'Home starts with Sessions to finish, Needs you and Tasks for you. A calendar adds Next up.',
+        term: 'What waits',
+        desc: 'The first thing that waits for you stands open, with its action in place. The next ones stand beside it.',
       },
       {
-        term: 'More cards',
-        desc: 'Running now, provider usage and Spend stay in the catalog, hidden until you add them.',
+        term: 'Your day',
+        desc: 'Under it stand the sessions at work, what comes today and what happened since yesterday.',
       },
     ],
     links: [],
@@ -69,7 +69,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.tasks,
-        desc: 'Issues, pull requests, threads and errors in one list, opening on For you: assigned to you, starred or linked to your sessions. Filters narrows by source, type and folder, and a row opens in the pane on the right.',
+        desc: 'Issues, pull requests, threads and errors in one list, opening on For you: assigned to you, starred or linked to your sessions. Filters narrows by source, type and folder.',
       },
       {
         term: 'Start from anything',
@@ -163,8 +163,12 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'A click on a meeting opens a drawer beside the week with Join call and Copy link.',
       },
       {
-        term: 'Notes',
-        desc: 'Opens from the Calendar head, with Meetings and Your list.',
+        term: 'Meetings',
+        desc: 'Opens from the Calendar head and lists the calls with notes, a transcript or a report.',
+      },
+      {
+        term: 'Reminders',
+        desc: 'A note with an hour stands in the week at its hour. A click opens it under the pen.',
       },
       {
         term: 'Connect a calendar',
@@ -196,7 +200,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'voice',
     group: 'places',
     place: 'voice',
-    title: NAMES.voice,
+    title: NAMES.assistant,
     lead: `${placeMeaning({ id: 'voice' })} The sound never leaves your Mac and is never saved.`,
     points: [
       {

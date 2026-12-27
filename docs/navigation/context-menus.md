@@ -56,8 +56,8 @@ read the same list, so a verb never lives on one surface only.
 - **Blocked verbs stay**, dimmed on one line, the reason as the tooltip and the
   row's description, doing nothing when chosen. A verb that does not apply to the
   state is not shown.
-- **Every menu renders through `AppMenuList`**, or `AppContextMenu` when it opens at a
-  point (radio entries for pickers, items for verbs); only `packages/ui` primitives write `role="menu"`, `menuitem`,
+- **Every menu renders through `AppMenuList`**
+  (radio entries for pickers, items for verbs); only `packages/ui` primitives write `role="menu"`, `menuitem`,
   `menuitemradio` or `menuitemcheckbox`.
 
 ## What each object offers
@@ -81,7 +81,7 @@ read the same list, so a verb never lives on one surface only.
 | A workflow       | Start a run, Duplicate, Undo changes (its page); bar; Delete (yours)                                                                                            |
 | A terminal tab   | Restart (once ended) or Send last output, Rename, Split right, Split down, Copy path; bar; Close tab                                                            |
 | A commit         | Reword, Combine (two), Copy SHA; bar; Drop commit. Move up, Move down and Copy subject are in ⌘K                                                                |
-| The Goodboy chat | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen                             |
+| The Fido chat    | New topic (only while a topic is open), Clear conversation (confirmed, only with a workspace), then the panel entries without Widen                             |
 
 - The session's asks setting is the default of a run started without its own and of
   agents outside a workflow; the Runs header has no switch.
@@ -111,12 +111,12 @@ The handlers live in the kind (`startRebaseTarget`,
 
 ### Linked tasks
 
-A linked task is one row of the session's Linked group (`LinkedTaskRow`): a click
-opens it, a drag moves it, and Open in Linear (its tracker), Unlink, Move to and
-Remove from this branch sit in its right click menu (⇧F10), with no kebab or hover
-control. `Link work to this branch` (`mount.putTaskOnBranch`) sits on the Overview
-branch row and in the Projects tree row menu; Link work is the single entry for
-linking work. Moving is one verb, `Move to`, in the row's menu, the focused issue's
+A linked task is one row of the list behind `+N` and `+` on the Overview
+(`LinkedTaskRow`): a click opens it, a drag moves it, and Unlink shows on hover and on
+focus. Open in Linear (its tracker), Unlink, Move to and Remove from this branch sit in
+its right click menu (⇧F10), with no kebab. `Link a task to this branch`
+(`mount.putTaskOnBranch`) is in Search or run, past the six rows of the branch menu; Link a task is the single
+entry for linking. Moving is one verb, `Move to`, in the row's menu, the focused issue's
 `Linked to` row and the palette.
 
 ### The session menu
@@ -294,7 +294,7 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
   (`inline-confirm-placement.baseline.json` is empty).
 - **A verb that loses work confirms on its button**: Delete, Delete permanently,
   Discard, Close run, Merge ("Merge #318 into main?"), Close pull request ("Close
-  #318 without merging?"), Close branch, Unmount, Abort rebase,
+  #318 without merging?"), Close branch, Remove from session, Abort rebase,
   Restore a backup, and a pull request review draft. A storage worktree's Remove
   keeps its detailed confirm in its own menu. Remove from session asks only when a kept
   folder goes too, because Undo does not bring that folder back.
@@ -312,7 +312,7 @@ Every object row answers right click with its object menu, never the webview's.
   puts the focus back on the row.
 - A terminal tab takes `terminalTab`, a Needs you card and the session title row
   `session`, an agent row on Activity, in the run graph and in a sent work line
-  `agent`, and a Your list line `captureLine`.
+  `agent`, and a note `captureLine`.
 - A row whose object has verbs elsewhere takes that kind: a changed tree file
   `diffFile` like the diff file header, a review or fix comment row
   `reviewComment`, a Context question card `question`, a check run `checkRun`, a

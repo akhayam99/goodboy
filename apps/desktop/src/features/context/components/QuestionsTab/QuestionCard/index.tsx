@@ -19,6 +19,7 @@ import { questionCardKeyDownOf } from './questionCardKeyDownOf';
 import { questionDoneLabel } from './questionDoneLabel';
 import { questionMenuOf } from './questionMenuOf';
 import { RESOLVED_BY_AGENT } from './resolvedByAgent';
+import { useCardSends } from './useCardSends';
 
 export type QuestionCardState = 'open' | 'staged' | 'answered' | 'dismissed';
 
@@ -28,7 +29,6 @@ type Props = {
   readonly isDocked?: boolean;
   readonly look?: 'page' | 'row';
   readonly askerLine?: string;
-  readonly isFramed?: boolean;
   readonly state: QuestionCardState;
   readonly askerName: string | null;
   readonly age: string;
@@ -56,7 +56,6 @@ export const QuestionCard = ({
   isDocked = false,
   look = 'page',
   askerLine = 'The agent asks',
-  isFramed = true,
   state,
   askerName,
   age,
@@ -100,6 +99,14 @@ export const QuestionCard = ({
   const showsAnswerLine =
     state === 'answered' && answerText.length > 0 && answerText !== RESOLVED_BY_AGENT;
 
+  const { lastWords, submit, sendAsMessage } = useCardSends({
+    questionId: question.id,
+    text: draft?.customAnswer ?? '',
+    canAnswer,
+    onAnswer,
+    onSendAsMessage,
+  });
+
   const dismiss = isOpen && !question.isBlocking && !isWaiting ? onDismiss : null;
   const menuEntries =
     isCompact || !isOpen || isWaiting
@@ -107,7 +114,7 @@ export const QuestionCard = ({
       : questionMenuOf({
           delegateState: delegate.delegateState,
           onChooseDelegate: delegate.onChooseDelegate,
-          onSendAsMessage: isHandedOff ? null : onSendAsMessage,
+          onSendAsMessage: isHandedOff ? null : sendAsMessage,
           isSendReady: canAnswer,
           onDismiss: dismiss,
         });
@@ -131,13 +138,6 @@ export const QuestionCard = ({
 
   const focusCard = () => articleRef.current?.focus({ preventScroll: true });
 
-  const submit = () => {
-    if (!canAnswer) {
-      return;
-    }
-    onAnswer();
-  };
-
   const handleKeyDown = questionCardKeyDownOf({
     isActive: isOpen && !isWaiting,
     suggestions: inputMode === 'text' || isHandedOff ? null : suggestions,
@@ -159,6 +159,7 @@ export const QuestionCard = ({
       isSettled={state === 'staged'}
       isHandedOff={isHandedOff}
       isCompact={isCompact}
+      lastWords={lastWords}
       onToggleSuggestion={onToggleSuggestion}
       onToggleCustomField={onToggleCustomField}
       onSetCustomAnswer={onSetCustomAnswer}
@@ -174,7 +175,6 @@ export const QuestionCard = ({
         parts={parts}
         asker={askerLine}
         look={look}
-        isFramed={isFramed}
         inputMode={inputMode}
         suggestions={suggestions}
         recommended={recommended}
@@ -187,7 +187,7 @@ export const QuestionCard = ({
         onToggleCustomField={onToggleCustomField}
         onClear={onClear}
         onAnswer={submit}
-        onSendAsMessage={onSendAsMessage}
+        onSendAsMessage={sendAsMessage}
         onUndo={onUndo}
         onDismiss={dismiss}
       />
@@ -206,7 +206,7 @@ export const QuestionCard = ({
       style={{ outline: 'none' }}
       className={cn(
         '@container flex min-w-0 flex-col outline-none motion-safe:animate-fade-in',
-        isCompact && isFramed && 'rounded-lg bg-subtle p-default',
+        isCompact && 'rounded-lg bg-subtle p-default',
         isCompact ? 'gap-2' : 'gap-4',
       )}
     >
@@ -237,7 +237,7 @@ export const QuestionCard = ({
             isHandOff={isHandedOff}
             onAnswer={submit}
             onSkip={onSkip}
-            onSendAsMessage={hasMenu ? null : onSendAsMessage}
+            onSendAsMessage={hasMenu ? null : sendAsMessage}
           />
         </>
       )}

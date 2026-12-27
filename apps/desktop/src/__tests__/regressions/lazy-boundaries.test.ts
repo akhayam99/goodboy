@@ -138,7 +138,7 @@ describe('lazy boundaries', () => {
     expect(declared.flatMap(({ running }) => running)).toEqual(['./src/useLastFocused/index.ts']);
   });
 
-  it('starts the app without the board, the voice command map, the Goodboy pane or a store flow that waits for a press', () => {
+  it('starts the app without the board, the voice command map, the Fido pane or a store flow that waits for a press', () => {
     const targetsByFile = new Map<string, Array<string>>();
     for (const edge of edges) {
       const targets = targetsByFile.get(moduleOf({ path: edge.file })) ?? [];
@@ -157,8 +157,12 @@ describe('lazy boundaries', () => {
       join(DESKTOP_SRC, 'features', 'workspace', 'components', 'StageBoard', 'WorkspaceBoard'),
       join(DESKTOP_SRC, 'features', 'commands', 'map', 'commandMap'),
       join(DESKTOP_SRC, 'features', 'voice', 'components', 'AssistantPane'),
+      join(DESKTOP_SRC, 'features', 'connect', 'tools', 'GithubConnect'),
+      join(DESKTOP_SRC, 'features', 'integrations', 'starred', 'refreshStarredIssues'),
       ...[
         'artifacts/artifactAgentActions',
+        'ask/askActions',
+        'ask/sendAskQuestion',
         'cleanup/cleanupActions',
         'folder-writes/folderWriteActions',
         'github/openRequestActions',
@@ -167,6 +171,8 @@ describe('lazy boundaries', () => {
         'history/applyHistoryDraft',
         'resolve/publication/publicationActions',
         'resolve/publication/publishConversations',
+        'storage/storageActions',
+        'workflowStudio/workflowDraftActions',
       ].map((path) => join(DESKTOP_SRC, 'store', 'slices', ...path.split('/'))),
     ];
     expect(onDemand.filter((path) => reached.has(path))).toEqual([]);

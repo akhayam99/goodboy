@@ -124,7 +124,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.forget',
-    verb: 'Unmount',
+    verb: 'Remove',
     effect: 'delete',
     risk: 'confirm',
     undo: 'toast',
@@ -136,7 +136,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.removeGone',
-    verb: 'Unmount the deleted branch',
+    verb: 'Remove the deleted branch',
     effect: 'delete',
     risk: 'confirm',
     phrases: {
@@ -247,7 +247,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.putTaskOnBranch',
-    verb: 'Link work to',
+    verb: 'Link a task to',
     effect: 'navigate',
     shouldOpenSession: true,
     phrases: {

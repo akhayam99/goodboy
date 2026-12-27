@@ -1,3 +1,4 @@
+import { askedQuestionsBySession } from '../../../store/slices/open-questions/held/askedQuestionsOf';
 import { needsYouOf } from '../../board/needsYou/needsYouOf';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { workspaceReposOf } from '../../../store/slices/repo-divergence/workspaceReposOf';
@@ -26,7 +27,7 @@ export const nextMoveAnswerOf = ({ state, now }: Params): Answer => {
   const [move] = needsYouOf({
     sessions,
     infos: stageInfosOf({ state, sessions }),
-    openQuestions: state.sessionOpenQuestions,
+    openQuestions: askedQuestionsBySession({ state }),
   }).moves;
   if (move !== undefined) {
     const goal = sessionById(state.sessions, move.sessionId)?.goal ?? null;

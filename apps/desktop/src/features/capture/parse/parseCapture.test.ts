@@ -18,7 +18,10 @@ type ParseParams = {
   readonly now?: number;
 };
 
-const parse = ({ text, now = NOW }: ParseParams) => parseCapture({ text, now });
+const parse = ({ text, now = NOW }: ParseParams) => {
+  const result = parseCapture({ text, now });
+  return { ...result, lit: result.spans.map(({ start, end }) => text.slice(start, end)) };
+};
 
 describe('parseCapture english', () => {
   it('reads tomorrow with a 10am clock and drops the date words', () => {
@@ -26,7 +29,7 @@ describe('parseCapture english', () => {
     expect(result.kind).toBe('reminder');
     expect(result.text).toBe('ping Teo about notify-relay');
     expect(result.dueAt).toBe(at({ day: 3, hour: 10 }));
-    expect(result.struck).toEqual(['tomorrow', '10am']);
+    expect(result.lit).toEqual(['tomorrow', '10am']);
   });
 
   it('keeps the date words in the full text', () => {
@@ -37,19 +40,16 @@ describe('parseCapture english', () => {
 
   it('reads "tomorrow at 9" and a repo token', () => {
     const result = parse({ text: 'tomorrow at 9 review #payments-api' });
-    expect(result.text).toBe('review');
+    expect(result.text).toBe('review #payments-api');
     expect(result.links).toEqual({ meeting: null, repo: 'payments-api' });
     expect(result.dueAt).toBe(at({ day: 3, hour: 9 }));
-    expect(result.clockAmbiguity).toEqual({
-      morningAt: at({ day: 3, hour: 9 }),
-      eveningAt: at({ day: 3, hour: 21 }),
-    });
+    expect(result.clockAmbiguity).toBeNull();
   });
 
   it('reads "remind me in 2 hours to" as a reminder two hours out', () => {
     const result = parse({ text: 'remind me in 2 hours to check #ledger-core CI' });
     expect(result.kind).toBe('reminder');
-    expect(result.text).toBe('check CI');
+    expect(result.text).toBe('check #ledger-core CI');
     expect(result.dueAt).toBe(at({ day: 2, hour: 13, minute: 20 }));
   });
 
@@ -93,13 +93,13 @@ describe('parseCapture english', () => {
     );
   });
 
-  it('moves a time already past today to tomorrow only when no day was given', () => {
+  it('moves an hour that has passed today to tomorrow, and says so', () => {
     const moved = parse({ text: 'standup notes by 08:00' });
     expect(moved.dueAt).toBe(at({ day: 3, hour: 8 }));
     expect(moved.isDueMoved).toBe(true);
-    const kept = parse({ text: 'standup notes today at 08:00' });
-    expect(kept.dueAt).toBe(at({ day: 2, hour: 8 }));
-    expect(kept.isDueMoved).toBe(false);
+    const today = parse({ text: 'standup notes today at 08:00' });
+    expect(today.dueAt).toBe(at({ day: 3, hour: 8 }));
+    expect(today.isDueMoved).toBe(true);
   });
 
   it('moves the same weekday to next week when its time passed', () => {
@@ -111,7 +111,7 @@ describe('parseCapture english', () => {
   it('makes a note of "note:" and keeps every word', () => {
     const result = parse({ text: 'note: Acme wants SSO before Q1 on friday @onboarding' });
     expect(result.kind).toBe('note');
-    expect(result.text).toBe('Acme wants SSO before Q1 on friday');
+    expect(result.text).toBe('Acme wants SSO before Q1 on friday @onboarding');
     expect(result.dueAt).toBeNull();
     expect(result.links).toEqual({ meeting: 'onboarding', repo: null });
   });
@@ -132,10 +132,10 @@ describe('parseCapture italian', () => {
   it('reads "domani alle 9" with a repo token', () => {
     const result = parse({ text: 'domani alle 9 rivedere #payments-api' });
     expect(result.kind).toBe('reminder');
-    expect(result.text).toBe('rivedere');
+    expect(result.text).toBe('rivedere #payments-api');
     expect(result.dueAt).toBe(at({ day: 3, hour: 9 }));
     expect(result.links.repo).toBe('payments-api');
-    expect(result.struck).toEqual(['domani', 'alle 9']);
+    expect(result.lit).toEqual(['domani', 'alle 9']);
   });
 
   it('reads "alle 9 e mezza", "ore 9" and "ore 9:30"', () => {
@@ -187,7 +187,10 @@ describe('parseCapture italian', () => {
     expect(parse({ text: 'stasera cena' }).dueAt).toBe(at({ day: 2, hour: 20 }));
     expect(parse({ text: 'stasera alle 9 cena' }).dueAt).toBe(at({ day: 2, hour: 21 }));
     expect(parse({ text: 'domattina chiamare Northwind' }).dueAt).toBe(at({ day: 3, hour: 9 }));
-    expect(parse({ text: 'stamattina chiamare Northwind' }).dueAt).toBe(at({ day: 2, hour: 9 }));
+    expect(parse({ text: 'stamattina chiamare Northwind' }).dueAt).toBeNull();
+    expect(
+      parse({ text: 'stamattina chiamare Northwind', now: at({ day: 2, hour: 7 }) }).dueAt,
+    ).toBe(at({ day: 2, hour: 9 }));
     expect(parse({ text: 'domattina alle 8 chiamare Northwind' }).dueAt).toBe(
       at({ day: 3, hour: 8 }),
     );
@@ -266,7 +269,7 @@ describe('parseCapture italian', () => {
     });
     expect(parse({ text: 'nota: Northwind vuole i log ogni settimana @roadmap' })).toMatchObject({
       kind: 'note',
-      text: 'Northwind vuole i log ogni settimana',
+      text: 'Northwind vuole i log ogni settimana @roadmap',
       links: { meeting: 'roadmap', repo: null },
     });
   });
@@ -274,7 +277,7 @@ describe('parseCapture italian', () => {
   it('reads a spelled hour after a lead word and the spoken one', () => {
     expect(parse({ text: 'domani alle nove riunione' }).dueAt).toBe(at({ day: 3, hour: 9 }));
     expect(parse({ text: "domani all'una e mezza riunione" }).dueAt).toBe(
-      at({ day: 3, hour: 1, minute: 30 }),
+      at({ day: 3, hour: 13, minute: 30 }),
     );
   });
 });
@@ -294,7 +297,8 @@ describe('parseCapture ambiguity and defaults', () => {
   it('does not call an explicit 24 hour, am, pm or minute clock ambiguous', () => {
     expect(parse({ text: 'alle 17 chiamare' }).clockAmbiguity).toBeNull();
     expect(parse({ text: 'at 5pm call' }).clockAmbiguity).toBeNull();
-    expect(parse({ text: 'alle 5:30 chiamare' }).clockAmbiguity).toBeNull();
+    expect(parse({ text: 'alle 05:30 chiamare' }).clockAmbiguity).toBeNull();
+    expect(parse({ text: 'alle 9:30 chiamare' }).clockAmbiguity).toBeNull();
     expect(parse({ text: 'alle 12 chiamare' }).clockAmbiguity).toBeNull();
   });
 
@@ -312,7 +316,7 @@ describe('parseCapture ambiguity and defaults', () => {
   it('keeps the first link of each kind and leaves the others as text', () => {
     const result = parse({ text: 'review #payments-api #ledger-core #123 @Harborline' });
     expect(result.links).toEqual({ meeting: 'Harborline', repo: 'payments-api' });
-    expect(result.text).toBe('review #ledger-core #123');
+    expect(result.text).toBe('review #payments-api #ledger-core #123 @Harborline');
   });
 });
 
@@ -328,7 +332,7 @@ describe('parseCapture input safety', () => {
     ];
     const result = parse({ text: words.join(' ') });
     expect(result).toMatchObject({ kind: 'todo', dueAt: null, text: words.join(' ') });
-    expect(result.struck).toEqual([]);
+    expect(result.lit).toEqual([]);
     const lead = parse({ text: `tra ${words.join(' tra ')} in constructor at toString` });
     expect(lead.kind).toBe('todo');
   });
@@ -336,13 +340,13 @@ describe('parseCapture input safety', () => {
   it('splits on tab, no-break space and runs of whitespace', () => {
     const result = parse({ text: 'domani\talle 9 rivedere\n  #payments-api' });
     expect(result.dueAt).toBe(at({ day: 3, hour: 9 }));
-    expect(result.text).toBe('rivedere');
+    expect(result.text).toBe('rivedere\n  #payments-api');
   });
 
   it('normalises to NFC and accepts the decomposed and the unaccented form', () => {
     const decomposed = 'venerdì demo';
     expect(parse({ text: decomposed }).dueAt).toBe(at({ day: 4, hour: 9 }));
-    expect(parse({ text: decomposed }).struck).toEqual(['venerdì'.normalize('NFC')]);
+    expect(parse({ text: decomposed }).lit).toEqual([decomposed.slice(0, -' demo'.length)]);
   });
 
   it('accepts a typographic apostrophe in "un’ora"', () => {

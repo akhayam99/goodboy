@@ -38,8 +38,6 @@ import { useHoverCardTarget } from '../SessionHoverCard/useHoverCardTarget';
 import { useClearSessionFilters } from './useClearSessionFilters';
 import { NeedsYouCards } from './NeedsYouCards';
 import { useNeedsYou } from './NeedsYouCards/useNeedsYou';
-import { ReminderNeedsYouCards } from '../../../calendar/reminders/ReminderNeedsYouCards';
-import { useDueReminders } from '../../../calendar/reminders/ReminderNeedsYouCards/useDueReminders';
 import { useBoardByStage } from './useBoardByStage';
 
 type Props = {
@@ -81,7 +79,6 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
     [sessions, unplaced],
   );
   const { cards: needsYouCards } = useNeedsYou({ sessions: placed, infos });
-  const dueReminders = useDueReminders({});
   const stripIds = useMemo(
     () => new Set<string>(needsYouCards.map((card) => card.sessionId)),
     [needsYouCards],
@@ -194,18 +191,15 @@ export const StageBoard = ({ workspaceId, sessions }: Props) => {
                 unplaced={unplaced}
                 archived={projectArchived}
                 needsYou={
-                  <>
-                    <NeedsYouCards
-                      workspaceId={workspaceId}
-                      sessions={sessions}
-                      cards={needsYouCards}
-                      onCardEnter={hover.enter}
-                      onCardLeave={hover.leave}
-                    />
-                    <ReminderNeedsYouCards reminders={dueReminders} />
-                  </>
+                  <NeedsYouCards
+                    workspaceId={workspaceId}
+                    sessions={sessions}
+                    cards={needsYouCards}
+                    onCardEnter={hover.enter}
+                    onCardLeave={hover.leave}
+                  />
                 }
-                needsYouCount={needsYouCards.length + dueReminders.length}
+                needsYouCount={needsYouCards.length}
                 isArchivedLoading={archivedList === undefined}
                 nav={nav}
                 selection={selection}

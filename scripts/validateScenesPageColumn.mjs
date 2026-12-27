@@ -6,7 +6,6 @@ export const PAGE_COLUMN_SCENES = [
   { scene: 'board', kind: 'full' },
   { scene: 'meetings-list', kind: 'reading' },
   { scene: 'meeting-transcript', kind: 'reading' },
-  { scene: 'your-list', kind: 'reading' },
 ];
 export const PAGE_COLUMN_WIDTHS = [1440, 1920];
 export const PAGE_COLUMN_READY = '[data-page-header]';

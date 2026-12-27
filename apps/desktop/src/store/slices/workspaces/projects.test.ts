@@ -136,6 +136,7 @@ const harness = (initial: Record<string, unknown>): Harness => {
     sessions: [],
     terminalSessions: {},
     archivedSessions: {},
+    captureEntries: [],
     workspaceIntegrations: {},
     projectScripts: {},
     workspaceOverrides: {},

@@ -67,10 +67,10 @@ A failed export or import goes to the log with **Retry**. A file that moved says
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-light.webp" alt="Settings › Updates and backup, Export: checkboxes for Workspaces, Projects, Folder paths (off), About you, Workflows you made, Workflows the orchestrator wrote (off), Saved scripts, Permission rules, Limits, Linked integrations and App preferences, a collapsed Never included row, the Export button, and below it Import a backup with Choose file">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-light.webp" alt="Updates and backup in Settings with Choose what's inside open: a checkbox for each kind of data, folder paths and orchestrator workflows off">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Backup before a data update
 
@@ -104,10 +104,10 @@ Get updates in the background, then see what is new. When one is ready, the Upda
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-updates-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-updates-light.webp" width="564" alt="The Update button at the foot of the places rail with its card open: Goodboy 0.67.2 is ready, Nothing is running, What's new, and the buttons Later and Restart now">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-updates-light.webp" width="564" alt="The Update button at the foot of the sidebar with its card open: a new version is ready, What's new, Later and Restart now">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Changelog in the app
 
@@ -119,10 +119,10 @@ Read release notes inside the app, in the **What's new** tab of Help, searchable
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-changelog-update-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-changelog-update-light.webp" alt="What's new in help with a search box and the releases from 0.67.1 down to 0.66.4 in a list, and Goodboy 0.67.1 open on the right, marked Installed, with its new features and improvements">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-changelog-update-light.webp" alt="What's new with a search box, the releases in a list from 0.68.0 down, and Goodboy 0.68.0 open on the right, marked Installed">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Before and after pictures
 

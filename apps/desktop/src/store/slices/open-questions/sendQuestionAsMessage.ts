@@ -1,11 +1,11 @@
-import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
+import { answersToTakeAlong } from './answersToTakeAlong';
+import { finishAnswers } from './finishAnswers';
 import { cancelQuestionDelegates } from './cancelQuestionDelegates';
 import { settleDismissedQuestion } from './dismissOpenQuestion';
-import { isReportedError } from '../notifications/reportedError';
-import type { SendTurnResult } from '../turn/types';
-import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
-import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
+import { sendOutTurn } from './sendOutTurn';
+import { tellFailedAfterStart } from './tellFailedAfterStart';
+import { tellNotOut } from './tellNotOut';
 import type { GetFn, SetFn } from './types';
 
 type Params = {
@@ -14,6 +14,8 @@ type Params = {
   readonly text: string;
 };
 
+const NOT_SENT = "The message didn't send";
+
 export const sendQuestionAsMessage = (set: SetFn, get: GetFn) => {
   return async ({ sessionId, question, text }: Params): Promise<boolean> => {
     const agentId = question.createdByAgentId;
@@ -21,31 +23,33 @@ export const sendQuestionAsMessage = (set: SetFn, get: GetFn) => {
     if (agentId == null || content.length === 0) {
       return false;
     }
-    let result: SendTurnResult;
-    try {
-      result = await get().sendTurn({ sessionId, agentId, content });
-    } catch (error) {
-      if (!isReportedError(error)) {
-        void get().reportError({
-          recovery: CHECK_STATE,
-          title: "The message didn't send",
-          error,
-          sessionId,
-        });
-      }
-      return false;
-    }
-    const refusal = turnRefusalOf({ result });
-    if (refusal !== null) {
-      void get().emitNotification({
-        kind: 'error',
-        severity: 'warning',
-        title: "The message didn't send",
-        body: turnRefusalMessage({ refusal }),
+    const claimed = await answersToTakeAlong({ get, sessionId, agentId, question });
+    const sent = await sendOutTurn({
+      get,
+      input: {
         sessionId,
+        agentId,
+        content: claimed === null ? content : `${claimed.text}\n\n${content}`,
+        ...(claimed !== null && {
+          onStarted: claimed.start,
+          ...(claimed.attachments.length > 0 && { attachments: claimed.attachments }),
+        }),
+      },
+    });
+    if (!sent.isOut) {
+      await claimed?.giveBack({ move: 'waiting', error: '' });
+      tellNotOut({
+        get,
+        sessionId,
+        title: NOT_SENT,
+        sent,
         coalesceKey: `question-message-refused:${question.id}`,
       });
       return false;
+    }
+    tellFailedAfterStart({ get, sessionId, failure: sent.failure });
+    if (claimed !== null) {
+      await finishAnswers({ get, sessionId, claimed });
     }
     await cancelQuestionDelegates({ set, get, sessionId, questionIds: [question.id] });
     const stillOpen = (get().sessionOpenQuestions[sessionId] ?? []).some(

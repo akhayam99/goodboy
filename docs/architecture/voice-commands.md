@@ -36,12 +36,28 @@ A command that depends on the state it finds can also ask at run time
 `afterMerge` or `resolveOnGithub` always asks, and its undo does not
 (`canUndoUnasked`).
 
-One command can skip the question it would ask: `canRunWhenSaid`, on
-`session.start` and `session.startRun` only. `saidStepOf` confirms the step by
+A command can skip the question it would ask: `canRunWhenSaid`, on
+`session.start`, `session.startRun` and `home.answer` only. `saidStepOf` confirms the step by
 the phrase itself when the phrase was held or typed (`isOpenMic` is false) and
 `isSaid` finds the goal in the words of the person. A goal with words nobody
 said, an open microphone or a plan with no phrase asks as before. Never set it
-on a command that merges, pushes, sends, deletes or allows.
+on a command that merges, pushes, deletes or allows.
+
+`home.answer` is the only command that sends and may skip the question. All of
+these must hold:
+
+- The talk key was held. `isHeldKeyOnly` makes `saidStepOf` ask for
+  `isHeldKey`, which `startPlan` sets for a held phrase only. A typed phrase, an
+  open microphone and a step the model chose all ask.
+- The words are one answer of the card, all of it, or its place
+  (`replyOptionOf`). Part of one answer asks for a yes, and part of two asks
+  which one.
+- The card was in view for `DECISION_KEYS_AFTER_MS` before the words began
+  (`inViewSinceMs` and the `startedAtMs` of the phrase).
+- The answer goes to `holdAnswer`, so Undo works for five seconds.
+
+`homeRouteOf` matches the words on this Mac before any model reads them.
+`lead.answer`, `lead.allow` and `plan.approve` ask as before.
 
 A command can hand its step to another command once the arguments are resolved
 (`movesTo`, applied by `settledCommandOf` before `pre`). `record.launch` on an
@@ -113,7 +129,8 @@ plan, a heard phrase or a history row. `hearTranscript` routes each transcript
 to `hearDictation`, which keeps the capture of its own hold (a late answer from
 another capture is dropped), writes the text through the field's setter only
 and ends the hold on a final, an Esc or a fault. A failed final puts the old
-text back and shows the error as a failed line. A final that arrives after the field left the page (a session change unmounts its box) writes nothing anywhere and shows the same line. The field carries `data-dictating` while its hold runs, and `PromptField` reads Listening in place of its placeholder.
+text back and shows the error as a failed line. A field that waits to
+save (`awaitLastWords`) keeps the text it has, and no line shows. A final that arrives after the field left the page (a session change unmounts its box) writes nothing anywhere and shows the same line. The field carries `data-dictating` while its hold runs, and `PromptField` reads Listening in place of its placeholder.
 
 The history is one `voice_turns` row per phrase, written at the start of the
 tool loop, after each round and after each outcome through `writeTurn`, the one
@@ -428,7 +445,7 @@ order picks for `voice_coordinator`; speed never changes it. One function,
 `voiceModelOf` (`apps/desktop/src/store/slices/voice/voiceModelOf.ts`), resolves that model for
 the loop, the spare, the folds and the model picker, and `voiceWorkspaceIdOf`, in a file of its own,
 gives the look tools the same workspace: the open session's workspace, else
-the phrase's, else the current one. A phrase said on the Board, Home or the Goodboy
+the phrase's, else the current one. A phrase said on the Board, Home or the Fido
 chat follows the order of its workspace, never a default provider. Each provider
 carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
@@ -480,7 +497,7 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 - **A spare hides the start.** `createWarmPool` keeps at most one spare process,
   keyed by provider, model, effort and system prompt (`voiceSystemPromptOf`
   needs no do tool, so it is known before a phrase). A spare starts
-  only on intent: `useVoiceSpare` when the Goodboy pane opens,
+  only on intent: `useVoiceSpare` when the Fido pane opens,
   `useVoiceControl` on the hold, and a phrase that ends closes its process and
   asks for the next spare. App start spawns nothing. A model change replaces
   the spare on the next start. The spare closes after 10 idle minutes and when

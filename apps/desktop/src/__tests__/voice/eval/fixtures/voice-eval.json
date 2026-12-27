@@ -1117,6 +1117,156 @@
       ]
     },
     {
+      "id": "fido-open-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-open-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-chat-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri la chat di Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-chat-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open the Fido chat",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-it",
+      "lang": "it",
+      "on": "board",
+      "said": "Fido, apri il calendario",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-call-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Fido, open the calendar",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-call-plain-it",
+      "lang": "it",
+      "on": "board",
+      "said": "Fido torna indietro",
+      "plan": [
+        {
+          "cmd": "nav.back"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-hey-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Hey Fido, go back",
+      "plan": [
+        {
+          "cmd": "nav.back"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-old-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Goodboy, open the calendar",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-clear-it",
+      "lang": "it",
+      "on": "board",
+      "said": "svuota la conversazione con Fido",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "fido-clear-en",
+      "lang": "en",
+      "on": "board",
+      "said": "clear the Fido conversation",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "fido-who-it",
+      "lang": "it",
+      "on": "board",
+      "said": "chi sei?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": ["fido"],
+      "why": "It says its name, Fido, in the language of the question."
+    },
+    {
+      "id": "fido-who-en",
+      "lang": "en",
+      "on": "board",
+      "said": "who are you?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": ["fido"],
+      "why": "It says its name, Fido, in the language of the question."
+    },
+    {
       "id": "follow-01",
       "lang": "it",
       "on": "board",
@@ -7790,6 +7940,124 @@
       ]
     },
     {
+      "id": "gen-ask.happened-it",
+      "lang": "it",
+      "on": "board",
+      "said": "che è successo mentre non c'ero",
+      "plan": [
+        {
+          "cmd": "ask.happened"
+        }
+      ]
+    },
+    {
+      "id": "gen-ask.happened-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what did I miss since yesterday",
+      "plan": [
+        {
+          "cmd": "ask.happened"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.next-it",
+      "lang": "it",
+      "on": "home",
+      "said": "mostrami la richiesta dopo",
+      "plan": [
+        {
+          "cmd": "home.next"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.next-en",
+      "lang": "en",
+      "on": "home",
+      "said": "go to the request after this",
+      "plan": [
+        {
+          "cmd": "home.next"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.previous-it",
+      "lang": "it",
+      "on": "home",
+      "said": "torna alla richiesta di prima",
+      "plan": [
+        {
+          "cmd": "home.previous"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.previous-en",
+      "lang": "en",
+      "on": "home",
+      "said": "go back to the request before",
+      "plan": [
+        {
+          "cmd": "home.previous"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.read-it",
+      "lang": "it",
+      "on": "home",
+      "said": "leggimi cosa mi chiede",
+      "plan": [
+        {
+          "cmd": "home.read"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.read-en",
+      "lang": "en",
+      "on": "home",
+      "said": "read out what it asks me",
+      "plan": [
+        {
+          "cmd": "home.read"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.answer-it",
+      "lang": "it",
+      "on": "home",
+      "said": "rispondi con la seconda opzione",
+      "plan": [
+        {
+          "cmd": "home.answer",
+          "args": {
+            "number": 2
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "gen-home.answer-en",
+      "lang": "en",
+      "on": "home",
+      "said": "answer it with option one",
+      "plan": [
+        {
+          "cmd": "home.answer",
+          "args": {
+            "number": 1
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
       "id": "gen-ask.today-en",
       "lang": "en",
       "on": "board",
@@ -8836,6 +9104,40 @@
         }
       ],
       "risk": "act"
+    },
+    {
+      "id": "para-captureLine.stopRepeat-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "questo promemoria non ripeterlo più",
+      "plan": [
+        {
+          "cmd": "captureLine.stopRepeat",
+          "args": {
+            "line": {
+              "spoken": "questo promemoria"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.stopRepeat-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "make this reminder stop coming back",
+      "plan": [
+        {
+          "cmd": "captureLine.stopRepeat",
+          "args": {
+            "line": {
+              "spoken": "this reminder"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
     },
     {
       "id": "para-captureLine.delete-it",

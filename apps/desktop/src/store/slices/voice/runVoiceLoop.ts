@@ -108,6 +108,7 @@ export const runVoiceLoop =
   ({ set, get, latest, planPorts, runs }: Deps) =>
   async ({
     text: said,
+    wholeText = said,
     language,
     ports,
     context,
@@ -143,7 +144,7 @@ export const runVoiceLoop =
     let isFinal = false;
     let lastLookAt: number | null = null;
     let planId: string | null = null;
-    let shown = said;
+    let shown = wholeText;
     const results: Array<VoiceToolResult> = [];
     const phrase = createVoicePhrase({ pool: voiceWarmPool });
     let sentResults: number | undefined;
@@ -268,11 +269,10 @@ export const runVoiceLoop =
       const isFixable = answer.kind === 'calls' || answer.kind === 'ask' || answer.kind === 'say';
       const fixed =
         source === 'voice' && isFixable ? heardFixOf({ raw: said, heard: answer.heard }) : null;
-      if (fixed === null) {
-        return;
+      if (fixed !== null) {
+        shown = fixed;
+        add({ items: [{ kind: 'heard', raw: wholeText }] });
       }
-      shown = fixed;
-      add({ items: [{ kind: 'heard', raw: said }] });
     };
 
     const lookRound = ({ answer }: CallsParams): void => {
@@ -603,7 +603,7 @@ export const runVoiceLoop =
       voiceWorkingBy: null,
       voiceLoop: {
         id: heardId,
-        said,
+        said: wholeText,
         planId: null,
         status: 'working',
         round: 0,

@@ -21,6 +21,22 @@ export const CAPTURE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     },
   }),
   captureLineCommand({
+    actionId: 'captureLine.stopRepeat',
+    verb: 'Stop repeating',
+    effect: 'write',
+    risk: 'act',
+    undo: 'toast',
+    restoredText: 'It repeats again',
+    unchanged: 'The reminder did not change.',
+    phrases: {
+      it: ['smetti di ripetere il promemoria'],
+      en: ['stop repeating the reminder'],
+      es: ['deja de repetir el recordatorio'],
+      fr: ['arrête de répéter le rappel'],
+      de: ['wiederhole die Erinnerung nicht mehr'],
+    },
+  }),
+  captureLineCommand({
     actionId: 'captureLine.delete',
     verb: 'Delete',
     effect: 'delete',

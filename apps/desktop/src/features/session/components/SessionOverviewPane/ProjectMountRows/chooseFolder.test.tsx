@@ -132,7 +132,7 @@ const mountsOf = ({ projectId }: { readonly projectId: ProjectId | undefined }) 
 const chooseFolder = async () => {
   render(
     <ToastProvider>
-      <MountProjectAction sessionId={sessionId} workspaceId={WORKSPACE_ID} presentation="button" />
+      <MountProjectAction sessionId={sessionId} workspaceId={WORKSPACE_ID} />
     </ToastProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Mount a project' }));

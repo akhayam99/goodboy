@@ -4,7 +4,7 @@ import type { Project, WorkspaceGitStatus } from '@goodboy/types';
 import { cn, ICON_SIZE, ROW_INTERACTIVE, TEXT_ROLE, Tooltip, TruncatedText } from '@goodboy/ui';
 
 import { ProjectRowEditor } from './ProjectRowEditor';
-import { PROJECT_ROW_GRID } from './projectRowGrid';
+import type { ProjectRowState } from './projectRowState';
 import { ProjectStarToggle } from './ProjectStarToggle';
 
 const NO_DESCRIPTION = 'No description';
@@ -18,6 +18,7 @@ type Props = {
   readonly scripts?: ReactNode;
   readonly isInitiallyOpen?: boolean;
   readonly isFocused?: boolean;
+  readonly state?: ProjectRowState | null;
   readonly onUnlink: (params: { readonly project: Project }) => Promise<void>;
 };
 
@@ -30,6 +31,7 @@ export const ProjectLinkCompactRow = ({
   scripts,
   isInitiallyOpen = false,
   isFocused = false,
+  state = null,
   onUnlink,
 }: Props) => {
   const [isEditorOpen, setIsEditorOpen] = useState(isInitiallyOpen);
@@ -61,7 +63,8 @@ export const ProjectLinkCompactRow = ({
   return (
     <li
       ref={rowRef}
-      className={cn('col-span-full grid grid-cols-subgrid gap-y-1', PROJECT_ROW_GRID)}
+      data-project-row={project.name}
+      className="col-span-full grid grid-cols-subgrid gap-y-1"
     >
       <div
         onClick={toggleEditor}
@@ -70,7 +73,7 @@ export const ProjectLinkCompactRow = ({
           ROW_INTERACTIVE,
         )}
       >
-        <div className="col-start-2 flex">
+        <div className="flex">
           <ProjectStarToggle project={project} busy={busy} />
         </div>
         <KindIcon
@@ -107,6 +110,17 @@ export const ProjectLinkCompactRow = ({
             <span className={cn('text-meta', TEXT_ROLE.hint)}>{NO_DESCRIPTION}</span>
           )}
         </span>
+        {isFolderMissing ? (
+          <span className="flex shrink-0 items-center gap-1 text-meta text-warning">
+            <TriangleAlert size={ICON_SIZE.control} aria-hidden />
+            Folder not found
+          </span>
+        ) : (
+          <span className="flex shrink-0">{state?.mark}</span>
+        )}
+        <span className="flex shrink-0" onClick={(event) => event.stopPropagation()}>
+          {isFolderMissing ? null : state?.action}
+        </span>
         <span className="flex shrink-0 items-center gap-2">
           {badge}
           {project.baseBranch != null && project.baseBranch !== '' ? (
@@ -115,18 +129,14 @@ export const ProjectLinkCompactRow = ({
             </span>
           ) : null}
         </span>
-        {isFolderMissing ? (
-          <span className="flex shrink-0 items-center gap-1 text-meta text-warning">
-            <TriangleAlert size={ICON_SIZE.control} aria-hidden />
-            Folder not found
-          </span>
-        ) : (
-          <span />
-        )}
-        <span />
       </div>
+      {state === null || state.note === null || isFolderMissing ? null : (
+        <p className="col-span-5 col-start-3 text-meta text-muted-foreground wrap-anywhere">
+          {state.note}
+        </p>
+      )}
       {isEditorOpen ? (
-        <div className="col-span-6 col-start-4">
+        <div className="col-span-5 col-start-3">
           <ProjectRowEditor
             project={project}
             busy={busy}

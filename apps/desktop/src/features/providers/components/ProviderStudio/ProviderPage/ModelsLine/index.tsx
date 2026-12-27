@@ -30,6 +30,7 @@ export const ModelsLine = ({ providerId }: Props) => {
     <Band label="Models" ariaLabel="Models" headingLevel={2} inset="content">
       <SettingRow
         label={`${shown} of ${total} models are on`}
+        isPageWide
         help={`${shown === total ? 'In every workspace.' : 'The others stay out of every picker.'}${missing}`}
       >
         <Button

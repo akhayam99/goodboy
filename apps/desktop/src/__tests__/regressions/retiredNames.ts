@@ -133,8 +133,9 @@ const SHARED: ReadonlyArray<RetiredName> = [
   {
     id: 'detach-project',
     pattern: /\bDetach(?:ed)? (?:project|and|a project|details)\b/,
-    use: NAMES.unmount,
+    use: NAMES.removeFromSession,
   },
+  { id: 'unmount', pattern: /\bUnmount(?:ed)?\b/, use: NAMES.removeFromSession },
   {
     id: 'wipe-local-database',
     pattern: /\bWipe (?:local database|every workspace)\b|\bLocal data wiped\b/,
@@ -302,12 +303,6 @@ const SHARED: ReadonlyArray<RetiredName> = [
   { id: 'profile', pattern: /^(?:Your profile|Profile)$/, use: NAMES.aboutYou },
   { id: 'start-transcript', pattern: /\bStart transcript\b/, use: NAMES.startTranscribing },
   { id: 'pause-me', pattern: /\bPause me\b/, use: NAMES.muteMic },
-  {
-    id: 'notes-for-your-list',
-    pattern: /^Notes$/,
-    use: NAMES.yourList,
-    allowedPaths: /^(?!features\/(?:calendar|meetings)\/)/,
-  },
   {
     id: 'idle-chat-group',
     pattern: /^Idle$/,

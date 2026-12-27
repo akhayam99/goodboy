@@ -70,7 +70,10 @@ const show = (question: OpenQuestion) =>
 
 beforeEach(async () => {
   await resetStoryStore();
-  sendTurn = vi.fn<State['sendTurn']>(async () => ({ blockedOverBudget: false }));
+  sendTurn = vi.fn<State['sendTurn']>(async ({ onStarted }) => {
+    onStarted?.();
+    return { blockedOverBudget: false };
+  });
   useAppStore.setState({
     sendTurn,
     sessionPhaseRuns: {

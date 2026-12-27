@@ -60,13 +60,7 @@ const mount = async (name: SceneName): Promise<void> => {
   await advance();
 };
 
-const level = () => {
-  const layer = document.querySelector<HTMLElement>('[data-level-layer="session"]');
-  if (layer === null) {
-    throw new Error('the scene shows no session level');
-  }
-  return within(layer);
-};
+const branches = () => within(screen.getByRole('region', { name: 'Branches' }));
 
 const SESSION_ROWS_SCENE = 'c04-session-worktrees';
 
@@ -76,11 +70,13 @@ const entry = async (name: RegExp): Promise<void> => {
 };
 
 const worktreeMenu = async (): Promise<ReadonlyArray<string>> => {
-  const [dots] = level().getAllByRole('button', { name: /actions$/ });
+  const [dots] = branches().getAllByRole('button', { name: /actions$/ });
   if (dots === undefined) {
-    throw new Error('the session level draws no worktree menu');
+    throw new Error('Branches draws no menu');
   }
-  fireEvent.contextMenu(dots.closest('[data-worktree-actions]')?.parentElement ?? dots);
+  fireEvent.contextMenu(
+    dots.closest('[data-branch-row]')?.querySelector('[data-list-grid-row]') ?? dots,
+  );
   await advance();
   return screen.getAllByRole('menuitem').map((item) => item.textContent ?? '');
 };
@@ -103,11 +99,14 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(BRANCH_TAB_REGISTRY.files.shortcut).toBe('lens.files');
   });
 
-  it('the branches of the session are the tree rows, with New branch on the folder', async () => {
+  it('the branches of the session are the rows of Branches, each with its project', async () => {
     await mount('c04-session-worktrees');
 
-    expect(screen.getByRole('button', { name: 'New branch in payments-api' })).toBeDefined();
-    expect(screen.getByRole('list', { name: 'ledger-core worktrees' })).toBeDefined();
+    const rows = [...document.querySelectorAll('[data-branch-row]')].map(
+      (row) => row.textContent ?? '',
+    );
+    expect(rows.some((row) => row.includes('payments-api'))).toBe(true);
+    expect(rows.some((row) => row.includes('ledger-core'))).toBe(true);
     expect(document.querySelector('[data-testid="branch-switcher"]')).toBeNull();
   });
 
@@ -192,7 +191,6 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(rail.getByRole('navigation', { name: 'Changed files' })).toBeDefined();
     rail.getByRole('tab', { name: /left$/ });
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
-    expect(document.querySelector('[data-level-layer="session"]')).toBeNull();
   });
 
   it('Commits and Checks open their bodies from their entries', async () => {
@@ -220,7 +218,7 @@ describe('branch actions from the branch row', () => {
     expect(labels.some((label) => /Switch branch/.test(label))).toBe(false);
   });
 
-  it('Mount a project on the card and New branch on each repo row stay one click away', async () => {
+  it('Mount a project is one click away and New branch sits in the menu of a branch', async () => {
     await mount('c04-session-worktrees');
 
     fireEvent.click(screen.getByRole('button', { name: 'Mount a project' }));
@@ -230,7 +228,9 @@ describe('branch actions from the branch row', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     await advance();
 
-    fireEvent.click(screen.getByRole('button', { name: 'New branch in payments-api' }));
+    expect((await worktreeMenu()).some((label) => /^payments-api$/.test(label))).toBe(true);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'payments-api' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^New branch/ }));
     await advance();
     expect(screen.getByRole('dialog', { name: 'New branch in payments-api' })).toBeDefined();
   });

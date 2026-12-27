@@ -10,6 +10,6 @@ export const RETIRED: ReadonlyArray<RetiredName> = [
   {
     id: 'detach-anyway',
     pattern: /\bDetach anyway\b/,
-    use: NAMES.unmountAnyway,
+    use: NAMES.removeFromSession,
   },
 ];

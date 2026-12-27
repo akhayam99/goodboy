@@ -2,6 +2,7 @@ import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { CONTROL_ONLY } from '../../../features/commands/controlOnly';
 import { liveThreadIdOf } from '../../../features/voice/thread/liveThreadIdOf';
 import { turnPlaceOf } from '../../../features/voice/turnPlaceOf';
+import { withoutCallOf } from '../../../features/voice/withoutCallOf';
 import { LOOP_KEY } from './loopKey';
 import { PLAN_KEY } from './planKey';
 import type { LoopRuns } from './loopRuns';
@@ -54,8 +55,9 @@ export const startPlan =
       focus,
       workspaceId,
       isOpenMic,
+      isHeldKey: source === 'voice' && !isOpenMic,
       threadId: workspaceId === null ? null : get().ensureVoiceTopic({ workspaceId }),
-      ...(origin === 'user' ? { said: utterance } : {}),
+      ...(origin === 'user' ? { said: withoutCallOf({ text: utterance }) } : {}),
     };
     planPorts.save({ planId, run });
     seedPlan({

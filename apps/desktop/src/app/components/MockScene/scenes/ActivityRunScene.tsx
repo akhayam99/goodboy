@@ -4,8 +4,6 @@ import { useAppStore } from '../../../../store';
 import type { ContextDrawerSection } from '../../../../store/slices/drawer/state';
 import { LogPane } from '../../../../features/session/central/log/LogPane';
 import { ContextTab } from '../../../../features/session/components/ContextTab';
-import { ContextCardsContext } from '../../../../features/session/contextCardsContext';
-import { SessionContextCards } from '../../SessionContextCards';
 import { SessionOverviewPane } from '../../../../features/session/components/SessionOverviewPane';
 import { SessionWorkspace } from '../../../../features/session/components/SessionWorkspace';
 import {
@@ -191,9 +189,7 @@ export const ActivityRunScene = ({
       hasOwnFrame={renderMain !== undefined}
       main={
         contextSection !== undefined ? (
-          <ContextCardsContext.Provider value={SessionContextCards}>
-            <ContextTab session={session} />
-          </ContextCardsContext.Provider>
+          <ContextTab session={session} />
         ) : renderMain !== undefined ? (
           renderMain({ session })
         ) : isPageFollowed ? (

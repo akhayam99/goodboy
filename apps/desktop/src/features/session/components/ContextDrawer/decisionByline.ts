@@ -58,6 +58,11 @@ export const activeDecisionByline = ({
     .filter((part): part is string => part !== null)
     .join(' · ');
 
+type ShortParams = Pick<BylineParams, 'decision' | 'agentNames' | 'nowMs'>;
+
+export const shortDecisionByline = ({ decision, agentNames, nowMs }: ShortParams): string =>
+  `${decisionAuthorLabel({ author: decision.author, agentId: decision.agentId, agentNames })}, ${decisionAge({ iso: decision.createdAt, nowMs })}`;
+
 type ClosedParams = {
   readonly decision: SessionDecision;
   readonly agentNames: AgentNames;
@@ -97,11 +102,3 @@ export const closedDecisionByline = ({
     closer,
   };
 };
-
-type BaselineParams = {
-  readonly iso: string | null;
-  readonly baseline: string | null | undefined;
-};
-
-export const isAfterBaseline = ({ iso, baseline }: BaselineParams): boolean =>
-  iso !== null && typeof baseline === 'string' && iso > baseline;

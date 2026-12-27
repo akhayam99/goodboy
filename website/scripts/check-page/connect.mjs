@@ -6,12 +6,18 @@ export const connect = async ({ socketUrl }) => {
   await new Promise((done) => socket.addEventListener('open', done));
   const pending = new Map();
   const errors = [];
+  const listeners = [];
   let nextId = 0;
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(event.data);
     const pageError = readPageError({ message });
     if (pageError !== null) {
       errors.push(pageError);
+    }
+    for (const { method, listener } of listeners) {
+      if (method === message.method) {
+        listener(message.params);
+      }
     }
     if (message.id === undefined || !pending.has(message.id)) {
       return;
@@ -41,5 +47,6 @@ export const connect = async ({ socketUrl }) => {
       .splice(0)
       .filter(({ url }) => !isThirdParty({ url, pageOrigin }))
       .map(({ text }) => text);
-  return { send, evaluate, takeErrors, close: () => socket.close() };
+  const on = (method, listener) => listeners.push({ method, listener });
+  return { send, on, evaluate, takeErrors, close: () => socket.close() };
 };

@@ -1,38 +1,28 @@
 import type { ReminderKind } from '@goodboy/types';
-import { captureDefaultDueOf } from './captureDefaultDueOf';
-import type { ParsedCapture } from './parse/captureParseTypes';
+import type { NoteDue } from './noteDueOf';
+import type { ParsedCapture, TextSpan } from './parse/captureParseTypes';
 
 export type CaptureDraft = Readonly<{
-  kind: ReminderKind;
+  kind: Extract<ReminderKind, 'todo' | 'reminder'>;
   text: string;
   dueAt: number | null;
-  struck: ReadonlyArray<string>;
-  isDueMoved: boolean;
-  isDueDefaulted: boolean;
-  clockAmbiguity: ParsedCapture['clockAmbiguity'];
+  repeatRule: string | null;
+  spans: ReadonlyArray<TextSpan>;
   meetingWord: string | null;
   repoWord: string | null;
 }>;
 
 type Params = {
   readonly parsed: ParsedCapture;
-  readonly kindOverride: ReminderKind | null;
-  readonly now: number;
+  readonly due: Pick<NoteDue, 'at' | 'repeatRule'> | null;
 };
 
-export const captureDraftOf = ({ parsed, kindOverride, now }: Params): CaptureDraft => {
-  const kind = kindOverride ?? parsed.kind;
-  const isTimed = kind === 'reminder';
-  const dueAt = isTimed ? (parsed.dueAt ?? captureDefaultDueOf({ now })) : null;
-  return {
-    kind,
-    text: isTimed ? parsed.text : parsed.fullText,
-    dueAt,
-    struck: isTimed ? parsed.struck : [],
-    isDueMoved: isTimed && parsed.isDueMoved,
-    isDueDefaulted: isTimed && (parsed.isDueDefaulted || parsed.dueAt === null),
-    clockAmbiguity: isTimed ? parsed.clockAmbiguity : null,
-    meetingWord: parsed.links.meeting,
-    repoWord: parsed.links.repo,
-  };
-};
+export const captureDraftOf = ({ parsed, due }: Params): CaptureDraft => ({
+  kind: due === null ? 'todo' : 'reminder',
+  text: due === null ? parsed.fullText : parsed.text,
+  dueAt: due?.at ?? null,
+  repeatRule: due?.repeatRule ?? null,
+  spans: due === null ? [] : parsed.spans,
+  meetingWord: parsed.links.meeting,
+  repoWord: parsed.links.repo,
+});

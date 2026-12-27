@@ -18,7 +18,7 @@ export type DetachPlan =
   | { readonly kind: 'checking' }
   | {
       readonly kind: 'keep';
-      readonly reason: 'folder' | 'blocked' | 'unavailable' | 'unverified';
+      readonly reason: 'folder' | 'blocked' | 'unavailable' | 'unverified' | 'work';
       readonly lines: ReadonlyArray<string>;
       readonly details: DetachDetails;
     }
@@ -42,6 +42,7 @@ export type BuildDetachPlanParams = {
   readonly isRepoProject: boolean;
   readonly blockers: ReadonlyArray<MountCleanupBlocker>;
   readonly assessments: ReadonlyArray<MountAssessment> | null;
+  readonly isWorkKept?: boolean;
 };
 
 export const CHECKING_STATUS = 'Checking files and commits';
@@ -113,6 +114,11 @@ type Measured = {
   readonly ignoredFiles: number;
   readonly ignoredFileSamples: ReadonlyArray<string>;
   readonly integration: BranchIntegration;
+};
+
+type KeptWorkParams = {
+  readonly measured: ReadonlyArray<Measured>;
+  readonly projectName: string;
 };
 
 type MountRiskParams = {
@@ -394,12 +400,20 @@ const unavailableLine = ({
   return `Couldn't check that ${unread.length} of ${total} worktrees in ${projectName} are safe to remove. Removing them keeps every directory.`;
 };
 
+const keptWorkLine = ({ measured, projectName }: KeptWorkParams): string => {
+  const only = measured[0];
+  return measured.length === 1 && only !== undefined
+    ? `${only.branch} has work that is only on this Mac. Its folder stays at ${only.path}.`
+    : `${projectName} has work that is only on this Mac. Its folders stay on disk.`;
+};
+
 export const buildDetachPlan = ({
   projectName,
   worktreePath,
   isRepoProject,
   blockers,
   assessments,
+  isWorkKept = false,
 }: BuildDetachPlanParams): DetachPlan => {
   if (blockers.length > 0) {
     return {
@@ -413,7 +427,9 @@ export const buildDetachPlan = ({
     return {
       kind: 'keep',
       reason: 'folder',
-      lines: [`Unmount ${projectName}; its folder at ${worktreePath} will stay on disk.`],
+      lines: [
+        `${projectName} leaves the session, and its folder at ${worktreePath} stays on disk.`,
+      ],
       details: NO_DETAILS,
     };
   }
@@ -471,6 +487,20 @@ export const buildDetachPlan = ({
   const ignoredLine = ignoredFilesLine({ measured });
   const integration = integrationLine({ measured });
   const unmerged = unmergedOf({ measured: presentOf({ measured }) });
+  if (isWorkKept) {
+    return {
+      kind: 'keep',
+      reason: 'work',
+      lines: [keptWorkLine({ measured, projectName }), retentionLine({ measured })],
+      details: {
+        totals: [],
+        worktrees:
+          measured.length === 1
+            ? []
+            : measured.map((entry) => perWorktreeDetail({ measured: entry })),
+      },
+    };
+  }
   return {
     kind: 'risky',
     lines: [
@@ -506,13 +536,13 @@ export const detachActionFor = ({ plan }: { readonly plan: DetachPlan }): Detach
     case 'keep':
       return plan.reason === 'blocked'
         ? null
-        : { label: 'Unmount and keep files', disposition: 'keep-files', role: 'primary' };
+        : { label: 'Remove and keep files', disposition: 'keep-files', role: 'primary' };
     case 'missing':
-      return { label: 'Unmount and remove worktree', disposition: 'remove-clean', role: 'primary' };
+      return { label: 'Remove and delete worktree', disposition: 'remove-clean', role: 'primary' };
     case 'safe':
-      return { label: 'Unmount and remove worktree', disposition: 'remove-clean', role: 'primary' };
+      return { label: 'Remove and delete worktree', disposition: 'remove-clean', role: 'primary' };
     case 'risky':
-      return { label: 'Unmount and delete files', disposition: 'delete-files', role: 'danger' };
+      return { label: 'Remove and delete files', disposition: 'delete-files', role: 'danger' };
   }
 };
 
@@ -529,11 +559,11 @@ export const detachOutcomeMessage = ({
 }): string => {
   switch (kind) {
     case 'removed':
-      return `Unmounted ${projectName} and removed its worktree.`;
+      return `Removed ${projectName} from the session and deleted its worktree.`;
     case 'missing':
-      return `Unmounted ${projectName}. Its directory was already absent.`;
+      return `Removed ${projectName} from the session. Its folder was already gone.`;
     case 'kept':
-      return `Unmounted ${projectName}. Files remain at ${worktreePath}.`;
+      return `Removed ${projectName} from the session. Files remain at ${worktreePath}.`;
     case 'failed':
       return "Couldn't finish removing the worktree. It stays in the session. Check again before you retry.";
   }

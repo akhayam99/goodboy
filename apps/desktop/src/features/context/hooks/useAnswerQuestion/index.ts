@@ -1,12 +1,14 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback } from 'react';
 import type { Agent, OpenQuestion, OpenQuestionId, SessionId } from '@goodboy/types';
-import { useAppStore, useSessionOpenQuestions } from '../../../../store';
+import { useAppStore } from '../../../../store';
 import type { PersistedAnswers } from '../../../../store/slices/open-questions/answerOpenQuestions';
+import { askedQuestionsOf } from '../../../../store/slices/open-questions/held/askedQuestionsOf';
 import { answerFiles } from '../../../../store/slices/open-questions/answerFiles';
 import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import { answerDraftFiles } from '../../components/QuestionsTab/answerDraftFiles';
 import { OpenQuestionDeliveryError } from '../../../../store/slices/open-questions/openQuestionDeliveryError';
+import { QuestionNotAskedError } from '../../../../store/slices/open-questions/questionNotAskedError';
 import type { QuestionDelegateRequest } from '../../../../store/slices/open-questions/spawnQuestionDelegates';
 import { partitionDelegatedQuestions } from '../../questionDelegate';
 import {
@@ -59,10 +61,10 @@ const delegateRequestsFor = ({
   });
 
 export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQuestionControls => {
-  const openQuestions = useSessionOpenQuestions(sessionId);
   const agents = useAppStore((state) => state.sessionPhaseRuns?.[sessionId] ?? NO_AGENTS);
   const answerOpenQuestions = useAppStore((state) => state.answerOpenQuestions);
   const spawnQuestionDelegates = useAppStore((state) => state.spawnQuestionDelegates);
+  const noteAnswerLost = useAppStore((state) => state.noteAnswerLost);
   const reportError = useAppStore((state) => state.reportError);
   const stageAnswer = useOpenQuestions((state) => state.stageAnswer);
   const unstageAnswer = useOpenQuestions((state) => state.unstageAnswer);
@@ -77,7 +79,9 @@ export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQue
       }
       stageAnswer(question.id);
       const nowStaged = staged.includes(question.id) ? staged : [...staged, question.id];
-      const open = openQuestions.filter((candidate) => candidate.status === 'open');
+      const open = askedQuestionsOf({ state: useAppStore.getState(), sessionId }).filter(
+        (candidate) => candidate.status === 'open',
+      );
       const { answerable } = partitionDelegatedQuestions({ questions: open, agents });
       const askerId = askerOf(question);
       const fromStore = askerQuestions({ questions: answerable, askerId });
@@ -114,6 +118,14 @@ export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQue
         }
         await answerOpenQuestions(sessionId, pairs, askerId, onPersisted);
       } catch (cause) {
+        if (cause instanceof QuestionNotAskedError) {
+          for (const pair of pairs) {
+            clearDraft(pair.id);
+            answerDraftFiles.clear({ questionId: pair.id });
+            noteAnswerLost({ ownText: pair.answer });
+          }
+          return;
+        }
         if (!(cause instanceof OpenQuestionDeliveryError)) {
           unstageAnswer(question.id);
           void reportError({
@@ -140,8 +152,8 @@ export const useAnswerQuestion = ({ sessionId, onPersisted }: Params): AnswerQue
       answerOpenQuestions,
       clearDraft,
       flashAnswered,
+      noteAnswerLost,
       onPersisted,
-      openQuestions,
       reportError,
       sessionId,
       spawnQuestionDelegates,

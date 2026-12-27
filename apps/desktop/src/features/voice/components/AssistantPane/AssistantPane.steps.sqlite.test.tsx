@@ -107,7 +107,7 @@ const typeAndSend = ({ text }: { readonly text: string }): void => {
 const asked = (): HTMLElement | null =>
   document.querySelector<HTMLElement>('[data-voice-card="message"]');
 
-describe('what Goodboy does, in the chat', () => {
+describe('what Fido does, in the chat', () => {
   it('shows every step at once and asks at the place of the step', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({

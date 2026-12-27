@@ -11,6 +11,7 @@ import { WORKSPACE_ID, seedBoardScene } from './BoardScene';
 import { sceneParam } from './audit/sceneParams';
 import { SETTINGS_STORAGE_FOLDERS } from './audit/settingsSeed';
 import { shellArrangement } from '../../../shellArrangement';
+import { useSidebarHidden } from '../../../hooks/useSidebarHidden';
 import { useShellRight } from '../../../hooks/useShellRight';
 import { useSceneShell } from './useSceneShell';
 import { studioOnlyNavigate } from './studioOnlyNavigate';
@@ -76,6 +77,7 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
   const arrangement = shellArrangement({ hasWorkspace: true });
   const shell = useSceneShell({});
   const shellRight = useShellRight({});
+  const { isHidden: isSidebarHidden } = useSidebarHidden();
 
   return (
     <>
@@ -94,14 +96,16 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
           topBar={toolbar.topBar}
           footer={toolbar.footer}
           leftRail={
-            <ShellLeft
-              arrangement={arrangement}
-              workspaceId={WORKSPACE_ID}
-              actions={shell.actions}
-              {...(shell.isStudioOpen || currentSession !== null
-                ? {}
-                : { placeOverride: 'board' as const })}
-            />
+            isSidebarHidden ? null : (
+              <ShellLeft
+                arrangement={arrangement}
+                workspaceId={WORKSPACE_ID}
+                actions={shell.actions}
+                {...(shell.isStudioOpen || currentSession !== null
+                  ? {}
+                  : { placeOverride: 'board' as const })}
+              />
+            )
           }
           main={
             currentSession === null ? (

@@ -1,3 +1,4 @@
+import { askedQuestionsOf } from '../open-questions/held/askedQuestionsOf';
 import type { Agent, Session, SessionId, SessionStageInfo } from '@goodboy/types';
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import type { AppState } from '../../types';
@@ -46,6 +47,8 @@ export type StageInfoState = Pick<
   Partial<
     Pick<
       AppState,
+      | 'heldAnswers'
+      | 'pendingOpenQuestionDeliveries'
       | 'sessionResolveThreads'
       | 'sessionResolveAttempts'
       | 'phaseTemplates'
@@ -63,12 +66,19 @@ export type StageInfoState = Pick<
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 
 function countOpenQuestions(state: StageInfoState, sessionId: SessionId): number {
-  const questions = state.sessionOpenQuestions[sessionId];
-  if (!questions) {
-    return 0;
-  }
-  return questions.filter((q) => q.status === 'open').length;
+  return (
+    askedQuestionsOf({ state, sessionId }).filter((question) => question.status === 'open').length +
+    unsentAnswersCountOf({ state, sessionId })
+  );
 }
+
+type UnsentParams = {
+  readonly state: StageInfoState;
+  readonly sessionId: SessionId;
+};
+
+const unsentAnswersCountOf = ({ state, sessionId }: UnsentParams): number =>
+  state.pendingOpenQuestionDeliveries?.[sessionId]?.pairs.length ?? 0;
 
 function sessionHasRunIn(state: StageInfoState, sessionId: SessionId): boolean {
   const runs = state.sessionPhaseRuns[sessionId];
@@ -87,13 +97,14 @@ export const stageInfoOf = (
   const { staged, request, work, requestFetch, outside } =
     branch ?? branchFactsOf({ state, sessionId });
   const live = liveWorkOfSession({ state, session });
+  const threads = liveThreadsOf({
+    state,
+    sessionId,
+    threads: state.sessionResolveThreads?.[sessionId] ?? [],
+  });
   const attention = resolveAttentionOf({
-    threads: liveThreadsOf({
-      state,
-      sessionId,
-      threads: state.sessionResolveThreads?.[sessionId] ?? [],
-    }),
-    attempts: state.sessionResolveAttempts?.[sessionId] ?? [],
+    threads,
+    attempts: threads.length === 0 ? [] : (state.sessionResolveAttempts?.[sessionId] ?? []),
   });
   const agents = state.sessionPhaseRuns[sessionId] ?? NO_AGENTS;
   let knownSettle: SessionSettle | null = null;
@@ -153,12 +164,14 @@ export const stageInfoOf = (
         isRunLive: live.isRunning || live.isBlocked,
       }),
     deferredReasons: deferredReasonsOf({
-      dismissed: state.sessionDismissedNextSteps?.[sessionId],
+      dismissed: request.pr === null ? undefined : state.sessionDismissedNextSteps?.[sessionId],
       pr: request.pr,
     }),
   });
+  const unsentAnswerCount = unsentAnswersCountOf({ state, sessionId });
   return {
     ...info,
+    ...(unsentAnswerCount > 0 && { unsentAnswerCount }),
     ...(live.runningCount > 0 && { runningCount: live.runningCount }),
     attentionSince: attentionSinceOf({ state, session, outside, reason: info.attention }),
   };

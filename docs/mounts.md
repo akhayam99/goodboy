@@ -334,7 +334,7 @@ before projecting it as writable. Disk states:
   uses keeps the older close, which detaches even when the folder stays.
 - **Remove** removes the worktree of a mount whose work is complete, from its
   row or, for archived sessions, from storage settings, and keeps the row.
-- **Unmount** (`detachProject`) takes a project out of the session: every mount
+- **Remove from session** on a project (`detachProject`) takes a project out of the session: every mount
   of that project is cleaned up per the chosen disposition and its row deleted,
   unless the mount has a pull request (a stored `mount_pr_links` row or live
   host data). That row is the record of the work: it stays, detached, with its
@@ -342,8 +342,8 @@ before projecting it as writable. Disk states:
   link. Undo then attaches that same mount (`attachMount`) instead of creating
   a second one. Each mount is its own removal; one that fails is reported with its reason, the
   rest still go, and the write destination is always handed over afterwards.
-  The confirm offers Unmount and keep files, Unmount and remove worktree, or
-  Unmount and delete files for unsaved work. When the project had one mount, the
+  The confirm asks "Remove ledger-core from the session?" and offers Remove and keep
+  files, Remove and delete worktree, or Remove and delete files for unsaved work. When the project had one mount, the
   toast carries Undo (`announceUnmount`): `remountAfterUnmount` mounts the
   project again, on the kept folder when the files stayed, otherwise on the
   same branch in a new worktree. A failed Undo leaves the project unmounted and
@@ -367,8 +367,8 @@ before projecting it as writable. Disk states:
   only when a kept folder goes too: `restoreMountRow`
   puts the deleted row back as it was. A deleted branch whose kept folder was
   removed comes back without it, and the toast says so.
-- **Unmount** on an idle folder (the next step) offers Undo, which attaches the
-  same mount again at the revision the unmount left (`attachMount`).
+- **Remove from session** on an idle folder (the next step) offers Undo, which attaches
+  the same mount again at the revision the removal left (`attachMount`).
 
 Removal always goes through the checked Rust removal boundary: safe mode
 refuses dirty work, locks and open users, and local branches are preserved.
@@ -492,7 +492,7 @@ only talked holds nothing. The primary mount is never read. The hold is read
 again from the database right before a folder moves or goes, after a merge too
 (`leadHoldBlockOf`, `readHeldMountIds`); state that cannot be read keeps the
 folder. A worktree in use
-is offered only once its pull request is merged. Unmount keeps its own removal,
+is offered only once its pull request is merged. Remove from session keeps its own removal,
 since it is the act itself. `Not now` hides the row with Undo
 (the proposal stays pending, keyed by its request ids). Paths that
 outlive their row move to `retained_worktree_paths` and are probed later;
@@ -575,18 +575,9 @@ turn already carries `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`,
   agent on that mount finishes it), `Open in Terminal`, and `Abort rebase`
   behind an inline confirm (`worktree_abort_rebase`, which refuses when no
   rebase is stopped).
-- **A worktree names its layers under its row.** The current branch row of the Projects tree in the
-  Context tab holds the code host layers as entries: Pull request with its number,
-  Files with the diff count (`useMountDiffStats`, read from
-  `sessionWorktreeRecords`, which `applyMountViews` rewrites on every mount
-  change, so a branch attached or forked while the session is open counts at
-  once) and Comments while review comments wait. `Rewrite history` sits in the
-  row menu of the tree.
-- **Finished worktrees fold into `N finished`.** A row is finished when its
-  request merged or closed (`isCompletedRequest` in `buildMountRows`,
-  `mountRowModel.ts`); the session level folds those rows under one
-  `N finished` row per project. Ancestry never decides it, so a row never moves
-  when its worktree status arrives.
+- **A finished worktree is one whose request merged or closed**
+  (`isCompletedRequest` in `buildMountRows`, `mountRowModel.ts`). Ancestry never
+  decides it, so a row never moves when its worktree status arrives.
 - **A GitLab row reads the same facts as a GitHub one.** `refreshSessionMr`
   fills the `gitlab` entry of `mountRequests` per mount and, for an open merge request only, reads it
   once more (`gitlab_get_mr`: the head pipeline and the merge status) with its
@@ -772,11 +763,8 @@ action the user can see, or allows one on a mount the user sees as gone.
 ## Worktree rows and the Overview notices
 
 The Overview shows one block per project ([features/overview.md](features/overview.md)).
-In the Context tab a worktree is a one line row of the
-Projects tree (`WorktreeRow`: state glyph, the pull request
-title or the branch, at most one chip: failing, conflict or behind). A branch
-is one row with no rows under it; its pages (Pull request, Comments, Changes,
-Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, a right click, Shift+F10) holds the
+A branch is one row of its Branches section, whose pages (Pull request, Comments,
+Changes, Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, a right click, Shift+F10) holds the
 `mount` kind of the action registry (`features/actions/kinds/mount.ts`). The
 rows per state are in [context-menus.md](navigation/context-menus.md#what-each-object-offers).
 The delete of a merged branch offers Close branch instead in its confirm
@@ -816,9 +804,8 @@ task's own project, `isCopy` keeps the source): it computes the next rows of tha
 task and writes them once, so one Undo restores the exact rows, including
 removing a generated session row. `assignSessionExternalTask` and
 `takeOffSessionExternalTask` are thin callers of it. A task of another project is
-refused. **Link work to this branch** (the `mount.putTaskOnBranch` label in a
-mount menu) opens the put on a branch picker anchored under the branch row of
-the tree. `forkMount` takes `taskIdentifier` and `taskTitle` so a
+refused. **Link a task to this branch** (`mount.putTaskOnBranch`, in
+Search or run) opens the put on a branch picker anchored at the branch row. `forkMount` takes `taskIdentifier` and `taskTitle` so a
 worktree made for a task is named `{prefix}/{task-id}-{slug}`. The Linked rows,
 the Board card and the sidebar dedupe by provider and external id
 (`distinctTasks`); a task only placed on a branch is a Linked row too, named

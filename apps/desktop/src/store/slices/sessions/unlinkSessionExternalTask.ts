@@ -15,21 +15,21 @@ export const unlinkSessionExternalTask = ({ set, get }: Params) => {
     externalId: string,
     projectId?: ProjectId,
     branchLink?: string,
-  ): Promise<void> => {
+  ): Promise<string | null> => {
     const key = taskIdentityKey({ task: { provider, externalId, projectId } });
     const before = (get().sessionExternalTasks[sessionId] ?? []).filter(
       (row) => taskIdentityKey({ task: row }) === key,
     );
     const task = before[0];
     if (task === undefined) {
-      return;
+      return null;
     }
     const after =
       branchLink === undefined
         ? []
         : before.filter((row) => row.scope !== 'branch' || row.branch !== branchLink);
     if (after.length === before.length) {
-      return;
+      return null;
     }
     const isCommitted = await replaceTaskLinks({
       set,
@@ -70,5 +70,6 @@ export const unlinkSessionExternalTask = ({ set, get }: Params) => {
         taskOperation: { id, before, after },
       },
     });
+    return id;
   };
 };

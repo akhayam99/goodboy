@@ -71,7 +71,7 @@ const REASON_TEXT: Record<SessionAttentionReason, (params: ReasonTextParams) => 
     couldntFixWords({ comments: fixCouldntFixCount, notes: noteCouldntFixCount }),
   'pr-queued': ({ label }) => `${label} in the merge queue`,
   'pr-approved': ({ label }) => `${label} is ready to merge`,
-  'unread-reply': () => 'Unread reply',
+  'unread-reply': () => ATTENTION_REASON_META['unread-reply'].words,
   'run-stopped': ({ stoppedRunWord }) =>
     stoppedRunWord ?? ATTENTION_REASON_META['run-stopped'].words,
   'run-paused-at-limit': () => ATTENTION_REASON_META['run-paused-at-limit'].words,

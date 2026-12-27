@@ -1,4 +1,6 @@
 export { cn } from './cn';
+export { growToContent } from './growToContent';
+export { keepCaretVisible } from './keepCaretVisible';
 export { TYPE_ROLES } from './typeRoles';
 export { PAGE_TITLE_CLASS } from './pageTitleClass';
 export { SHEET_CLASSES, type ResizeActivity, type SheetEdge } from './sheet';
@@ -242,7 +244,6 @@ export { SidebarSection } from './components/ShellRail/SidebarSection';
 export { PinnedRow } from './components/ShellRail/PinnedRow';
 export type { ShellRailMark } from './components/ShellRail/shellRailMark';
 export { SIDEBAR_ROW_CLASS, SIDEBAR_TEXT_ROW_CLASS } from './components/ShellRail/sidebarRowClass';
-export { SHELL_RAIL_POPOVER } from './components/ShellRail/shellRailPopover';
 export { TOOL_RAIL_WIDTH_PX, SHELL_RAIL_FOOT_PX } from './components/ShellRail/shellRailGeometry';
 export { useShellRailForm } from './components/ShellRail/useShellRailForm';
 export { IconButton, type IconButtonProps, type IconButtonSize } from './components/IconButton';
@@ -305,6 +306,7 @@ export { exitSnapshotOf, mountExitSnapshot, type ExitSnapshot } from './exitSnap
 export { PaneShell } from './components/PaneShell';
 export { PaneTitleRow } from './components/PaneShell/PaneTitleRow';
 export { PageTitle } from './components/PaneShell/PageTitle';
+export { PageSentence } from './components/PaneShell/PageSentence';
 export { PageHeadSlotContext } from './components/PaneShell/pageHeadSlotContext';
 export { PageHeader, type PageHeaderProps } from './components/PaneShell/PageHeader';
 export { PageSkeleton } from './components/PaneShell/PageSkeleton';
@@ -342,7 +344,6 @@ export { SectionHeader, type SectionHeaderProps } from './components/SectionHead
 export {
   Band,
   BandRow,
-  BandStack,
   BAND_ROW_CLASS,
   STRIPED_BLOCK_LIST,
   STRIPED_LIST,
@@ -383,6 +384,7 @@ export { Ring, type RingProps, type RingTone } from './components/Ring';
 export { Meter, type MeterProps, type MeterSize } from './components/Meter';
 export { HeardText } from './components/HeardText';
 export { METER_TRACK } from './meterTrack';
+export { SentenceWord } from './components/SentenceWord';
 export { SelectableRow, type SelectableRowProps } from './components/SelectableRow';
 export { ActionSlotSkeleton } from './components/ActionSlotSkeleton';
 export { Skeleton } from './components/Skeleton';
@@ -478,6 +480,7 @@ export type {
   WeekGridBlock,
   WeekGridDay,
   WeekGridJoinParams,
+  WeekGridLine,
   WeekGridMarksParams,
   WeekGridMoreRenderParams,
   WeekGridPhase,
@@ -583,6 +586,7 @@ export {
   CAL_GUTTER_PX,
   CAL_HOUR_PX,
   CAL_LANE_MIN_PX,
+  CAL_LINE_MINUTES,
   calendarFitOf,
   type CalendarDaysShown,
   type CalendarFit,

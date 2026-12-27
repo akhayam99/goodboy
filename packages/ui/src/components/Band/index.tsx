@@ -4,7 +4,6 @@ import { SectionHeader } from '../SectionHeader';
 import { BandDepthContext, useBandDepthGuard } from './bandDepth';
 
 export { BandRow, BAND_ROW_CLASS } from './BandRow';
-export { BandStack } from './BandStack';
 export {
   STRIPED_BLOCK_LIST,
   STRIPED_LIST,

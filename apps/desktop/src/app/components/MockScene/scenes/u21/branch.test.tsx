@@ -52,25 +52,6 @@ const expectNoErrorNotice = (): void => {
 };
 
 describe('the u21 branch scenes', () => {
-  it('lists three branches of two repos in the tree, the current one open', async () => {
-    renderScene('branch-description-open');
-
-    await screen.findByRole('region', { name: 'Description' }, { timeout: 3_000 });
-    await waitForSettledReads();
-    expectNoErrorNotice();
-
-    const level = within(screen.getByRole('complementary', { name: 'Worktree level' }));
-    expect(level.getByRole('list', { name: 'payments-api worktrees' })).toBeDefined();
-    expect(level.getByRole('list', { name: 'ledger-core worktrees' })).toBeDefined();
-    const payments = within(level.getByRole('list', { name: 'payments-api worktrees' }));
-    expect(payments.getAllByRole('button', { name: /branch hl[/]/ })).toHaveLength(2);
-    expect(level.getByRole('button', { name: /#318/ }).getAttribute('aria-current')).toBe('page');
-    expect(level.getByRole('button', { name: /#331/ }).textContent).toContain(
-      'Retry credit notes through the same guard',
-    );
-    expect(level.getByRole('button', { name: /^hl[/]ledger-posting-dedupe/ })).toBeDefined();
-  });
-
   it('shows the description on the pull request tab with its text and one visible Edit', async () => {
     renderScene('branch-description-open');
 

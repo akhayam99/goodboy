@@ -26,6 +26,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { dayStartOf } from '../../calendar/dayStartOf';
+import { noteEntryOf } from '../../capture/testing/noteEntryOf';
 import type { Answer } from '../answer';
 import type { AnyVoiceCommand } from '../voiceCommand';
 
@@ -96,6 +97,25 @@ describe('ask.today', () => {
     expect(
       storySpies.tauriInvoke.mock.calls.filter(([name]) => name === 'calendar_list_events'),
     ).toHaveLength(1);
+  });
+
+  it('counts what is late and what is due today, and sends it to Notes', async () => {
+    const today = dayStartOf({ at: Date.now() });
+    stubStoryInvoke({ calendar_list_events: { items: [], failedSources: [] } });
+    store.setState({
+      captureEntries: [
+        noteEntryOf({ id: 'late', text: 'Reply to Mara', dueAt: today - 60_000 }),
+        noteEntryOf({ id: 'tomorrow', dueAt: dayStartOf({ at: today, dayOffset: 1 }) }),
+        noteEntryOf({ id: 'no-hour' }),
+      ],
+    });
+
+    const step = await ask();
+
+    const answer = step?.outcome?.isOk === true ? step.outcome.answer : undefined;
+    expect(answer?.items.map(({ label, target }) => ({ label, target }))).toEqual([
+      { label: 'Reply to Mara', target: { kind: 'place', place: 'notes' } },
+    ]);
   });
 
   it('fails with the reason and keeps the step open to retry when the fetch fails', async () => {

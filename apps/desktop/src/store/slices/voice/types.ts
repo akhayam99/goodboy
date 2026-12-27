@@ -47,6 +47,7 @@ export type CoordinateParams = {
 };
 
 export type LoopParams = CoordinateParams & {
+  readonly wholeText?: string;
   readonly heardId: string;
   readonly source: VoiceHistorySource;
   readonly focus: ReadonlyArray<VoiceFocusRef>;

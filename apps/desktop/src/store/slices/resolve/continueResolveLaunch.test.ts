@@ -376,7 +376,12 @@ describe('answerQuestions', () => {
       '- the question you asked:\n> Alias the export or rename it?',
     );
     expect(String(input.content)).toContain('- the answer:\n> Alias it');
-    expect(h.answered).toHaveBeenCalledWith(expect.anything(), 'q-1', 'Alias it');
+    expect(h.answered).toHaveBeenCalledWith(
+      expect.anything(),
+      'q-1',
+      'Alias it',
+      expect.objectContaining({ source: 'user' }),
+    );
     expect(h.removeFromSlot).toHaveBeenCalledWith(expect.anything(), SESSION_ID, [
       'Alias the export or rename it?',
     ]);
@@ -473,7 +478,12 @@ describe('answerQuestions', () => {
     startTurn();
     await pending;
 
-    expect(h.answered).toHaveBeenCalledWith(expect.anything(), 'q-1', 'Alias it');
+    expect(h.answered).toHaveBeenCalledWith(
+      expect.anything(),
+      'q-1',
+      'Alias it',
+      expect.objectContaining({ source: 'user' }),
+    );
     expect(h.delivered).toHaveBeenCalledWith({ db: expect.anything(), ids: ['q-1'] });
   });
 

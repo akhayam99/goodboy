@@ -2,14 +2,14 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { useEffect, useState } from 'react';
 import { Button, EmptyLine, Skeleton, Textarea } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
+import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
-import { ContextSection } from './ContextSection';
-import { KeyLineList } from './KeyLineList';
-import { summaryItems } from './summaryItems';
+import { ContextPart } from './ContextPart';
+import { ContextProse } from './ContextProse';
+import { SlotSourceActions } from './SlotSourceActions';
 import { GoalAttachmentsStrip } from '../../../context/components/ContextPanel/strips/GoalAttachmentsStrip';
 import { WriteFromWorkButton } from './WriteFromWorkButton';
 import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
-import type { Visibility } from '../../roleVisibility';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -17,7 +17,7 @@ type Props = {
   readonly historyCount: number;
   readonly isLoading: boolean;
   readonly isLocked: boolean;
-  readonly visibility: Visibility | null;
+  readonly notFor: string | null;
   readonly onOpenVersions: () => void;
 };
 
@@ -27,7 +27,7 @@ export const GoalTab = ({
   historyCount,
   isLoading,
   isLocked,
-  visibility,
+  notFor,
   onOpenVersions,
 }: Props) => {
   const upsertSessionSlot = useAppStore((state) => state.upsertSessionSlot);
@@ -64,34 +64,30 @@ export const GoalTab = ({
     }
   };
 
+  const menu = (
+    <SlotSourceActions
+      label={NAMES.goal}
+      isLocked={isLocked}
+      historyCount={historyCount}
+      onEdit={() => setIsEditing(true)}
+      onOpenVersions={onOpenVersions}
+    />
+  );
+
   if (isLoading) {
     return (
-      <ContextSection
-        section="goal"
-        visibility={visibility}
-        isLocked
-        historyCount={0}
-        onEdit={() => setIsEditing(true)}
-        onOpenVersions={onOpenVersions}
-      >
+      <ContextPart part="goal" title={NAMES.goal} notFor={notFor}>
         <div role="status" aria-label="Loading goal" className="flex flex-col gap-2">
           <Skeleton className="h-4 w-3/5" />
           <Skeleton className="h-4 w-4/5" />
         </div>
-      </ContextSection>
+      </ContextPart>
     );
   }
 
   if (isEditing) {
     return (
-      <ContextSection
-        section="goal"
-        visibility={visibility}
-        isLocked
-        historyCount={0}
-        onEdit={() => setIsEditing(true)}
-        onOpenVersions={onOpenVersions}
-      >
+      <ContextPart part="goal" title={NAMES.goal} notFor={notFor}>
         <Textarea
           autoFocus
           disabled={isSaving}
@@ -124,20 +120,13 @@ export const GoalTab = ({
             Save
           </Button>
         </div>
-      </ContextSection>
+      </ContextPart>
     );
   }
 
   if (value.trim() === '') {
     return (
-      <ContextSection
-        section="goal"
-        visibility={visibility}
-        isLocked={isLocked}
-        historyCount={historyCount}
-        onEdit={() => setIsEditing(true)}
-        onOpenVersions={onOpenVersions}
-      >
+      <ContextPart part="goal" title={NAMES.goal} notFor={notFor} menu={menu}>
         <EmptyLine
           action={
             <WriteFromWorkButton
@@ -162,25 +151,18 @@ export const GoalTab = ({
         {isLocked ? (
           <p className="text-meta text-faint-foreground">Editing opens when the update finishes.</p>
         ) : null}
-      </ContextSection>
+      </ContextPart>
     );
   }
 
   return (
-    <ContextSection
-      section="goal"
-      visibility={visibility}
-      isLocked={isLocked}
-      historyCount={historyCount}
-      onEdit={() => setIsEditing(true)}
-      onOpenVersions={onOpenVersions}
-    >
-      <KeyLineList items={summaryItems({ body: value })} label="Goal" />
+    <ContextPart part="goal" title={NAMES.goal} notFor={notFor} menu={menu}>
+      <ContextProse text={value} className="text-foreground" />
       <WriteFromWorkButton sessionId={sessionId} isLocked={isLocked} />
       <GoalAttachmentsStrip owner={{ type: 'session', id: sessionId }} />
       {isLocked ? (
         <p className="text-meta text-faint-foreground">Editing opens when the update finishes.</p>
       ) : null}
-    </ContextSection>
+    </ContextPart>
   );
 };

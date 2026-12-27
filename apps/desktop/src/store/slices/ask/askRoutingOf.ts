@@ -1,5 +1,5 @@
 import { providersAtLimit } from '@goodboy/core/providers';
-import type { SessionId } from '@goodboy/types';
+import type { ChatId, SessionId } from '@goodboy/types';
 import { defaultChatModel } from '../../../features/conversation/defaultChatModel';
 import type { AppStore } from '../../store';
 import { selectBlockedModels } from '../providers/selectBlockedModels';
@@ -9,12 +9,16 @@ import type { AskRouting } from './state';
 type Params = {
   readonly state: AppStore;
   readonly sessionId: SessionId;
+  readonly threadId?: ChatId | null;
 };
 
 const ASK_DEFAULT_EFFORT = 'low';
 
-export const askRoutingOf = ({ state, sessionId }: Params): AskRouting => {
-  const threadId = state.askThreadId[sessionId] ?? null;
+export const askRoutingOf = ({
+  state,
+  sessionId,
+  threadId = state.askThreadId[sessionId] ?? null,
+}: Params): AskRouting => {
   const thread = (state.askThreads[sessionId] ?? []).find((candidate) => candidate.id === threadId);
   if (thread !== undefined) {
     return { provider: thread.provider, model: thread.model, effort: thread.effort };

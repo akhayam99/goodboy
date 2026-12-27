@@ -15,7 +15,7 @@ export const APP_SECTIONS = [
     id: 'voice',
     label: 'Voice and meetings',
     concept: 'voice',
-    searchAliases: ['Voice', 'Speech', 'Microphone', 'Meetings', 'Transcripts'],
+    searchAliases: ['Voice', 'Speech', 'Microphone', 'Meetings', 'Transcripts', NAMES.assistant],
   },
   {
     id: 'devtools',

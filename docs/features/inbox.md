@@ -46,7 +46,7 @@ Click a row or press **Enter** to open it in the pane on the right, and move wit
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-list-light.webp" alt="The Tasks page with the For you and All switch, the search box, the filter button and Group by Source, listing 10 items from Linear, GitHub, Jira, Sentry and Slack, with Linear issue CAS-231 open on the right with Start, Link to a session and its conversation">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Find any issue by code or link
 
@@ -57,7 +57,7 @@ Paste `HBL-412`, `#318` or a link in the search box and open the issue, even whe
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-lookup-light.webp" alt="The Tasks search box holding HBL-412, with the Linear issue Retried webhooks post a second credit listed under Found by search above the Starred, Linear and Slack groups, and its details open on the right with Start, Link to a session and its conversation">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Starred issues
 
@@ -69,7 +69,7 @@ Press **Start** on an issue or an error, or **Start from HBL-412** from the row'
 
 ### Link an item to a session
 
-Attach a task to work that already exists with **Link to a session**, under the properties of the item, or use **Link work** (or **L**) in a session's Overview header. A link closes the task when its pull request merges, and **Don’t close** turns that into "Part of" in the pull request body. **Unlink** has an Undo for about 10 seconds.
+Attach a task to work that already exists with **Link to a session**, under the properties of the item. In a session, use **Link a task** or **L**. A link closes the task when its pull request merges, and **Don’t close** turns that into "Part of" in the pull request body. **Unlink** has an Undo for about 10 seconds.
 
 ### Trackers
 
@@ -80,7 +80,7 @@ Read Sentry errors with stack trace, breadcrumbs and tags inside Goodboy, and fi
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-light.webp" alt="Tasks grouped by source, with 7 Sentry errors above 6 Linear issues, and DuplicateChargeError: charge already captured for order open on the right, showing status Unresolved, culprit settle_batch, 42 events, 9 users, Start and a 2 frame stack trace">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Code hosts
 
@@ -108,7 +108,7 @@ Approve what goes out in Slack from where you already are. Under **Ask first**, 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-reply-light.webp" alt="An agent chat with a card titled Reply ready for #payments-oncall, marked Needs you, quoting Omar T. and holding a drafted answer about payments-api #318 and notify-relay #57, with the buttons Send, Edit and Discard above the message box">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Slack signature
 

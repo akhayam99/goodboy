@@ -45,10 +45,6 @@ import { DRAWER_KINDS } from '../../store/slices/drawer/drawerKinds';
 import { UNSAVED_DRAWER_KINDS } from '../../store/slices/drawer/unsavedDrawerKinds';
 import { IPHONE_SETTINGS_PLACE } from '../../features/settings/iphoneSettingsPlace';
 import { listWindowLayouts } from '../../features/workspace/windowLayout';
-import { DEFAULT_HOME_ENTRIES } from '../../features/home/layout/defaultHomeLayout';
-import { useHomeLayout } from '../../features/home/hooks/useHomeLayout';
-import { useLevelCardFold } from '../../app/components/SessionRail/SessionLevel/useLevelCardFold';
-import { useRailTreeOpen } from '../../app/components/SessionRail/SessionLevel/useRailTreeOpen';
 import { PREVIOUS_BUILD_BLOBS } from './previousBuildBlobs';
 import { READER_DRAWER_STORAGE_KEY, RIGHT_DRAWER_STORAGE_KEY } from '@goodboy/ui';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
@@ -73,8 +69,6 @@ const RETIRED_DRAWER_KINDS: ReadonlyArray<string> = [
 const FORMER_KEYS = {
   sidebarCollapsed: 'goodboy:sessions-sidebar-collapsed',
   sidebarWidth: 'goodboy:left-sidebar-width:v3',
-  sessionRailFoldedCards: 'goodboy:session-rail-folded-cards:v1',
-  sessionRailTreeOpen: 'goodboy:session-rail-tree-open:v1',
 } as const;
 
 const SAVED_SCROLL: Readonly<Record<string, Readonly<Record<string, number>>>> = {
@@ -227,7 +221,13 @@ describe('layouts saved by the previous build', () => {
     },
   );
 
-  it('folds a saved Voice page to the Goodboy chat, wide', async () => {
+  it('opens the Calendar for a saved Your list page', async () => {
+    const entry = PREVIOUS_BUILD_BLOBS.yourListStudio;
+
+    expect((await restoredFrom({ entry })).appStudio).toEqual(entry.expected);
+  });
+
+  it('folds a saved Voice page to the Fido chat, wide', async () => {
     const state = await restoredFrom({ entry: PREVIOUS_BUILD_BLOBS.voiceStudio });
 
     expect(state.appStudio).toBeNull();
@@ -318,92 +318,6 @@ describe('layouts saved by the previous build', () => {
   });
 });
 
-describe('the Home saved by the previous build', () => {
-  const OLD_HOME = JSON.stringify({
-    v: 1,
-    widgets: [
-      { id: 'needsYou', size: 'M' },
-      { id: 'workflowRules', size: 'M' },
-      { id: 'workspaceSetup', size: 'S' },
-      { id: 'runningNow', size: 'S' },
-      { id: 'spend', size: 'M' },
-    ],
-  });
-
-  it('boots on the cards it still has, in the saved order and sizes, and drops the two that left', () => {
-    useAppStore.setState({
-      workspaceValues: { [WS]: { 'home.layout': OLD_HOME } },
-    });
-
-    const { result } = renderHook(() => useHomeLayout({ workspaceId: WS }));
-
-    expect(result.current.entries).toEqual([
-      { id: 'needsYou', size: 'M' },
-      { id: 'runningNow', size: 'S' },
-      { id: 'spend', size: 'M' },
-    ]);
-  });
-
-  it('boots on the default cards when the saved Home cannot be read', () => {
-    useAppStore.setState({ workspaceValues: { [WS]: { 'home.layout': '{"v":' } } });
-
-    const { result } = renderHook(() => useHomeLayout({ workspaceId: WS }));
-
-    expect(result.current.entries).toEqual(DEFAULT_HOME_ENTRIES);
-  });
-});
-
-describe('fold states saved by the previous build', () => {
-  it('reads the folded cards of the session level and ignores a name it does not know', () => {
-    localStorage.setItem(
-      FORMER_KEYS.sessionRailFoldedCards,
-      JSON.stringify(['projects', 'folder', 'former-card']),
-    );
-
-    expect(renderHook(() => useLevelCardFold({ card: 'projects' })).result.current.isOpen).toBe(
-      false,
-    );
-    expect(renderHook(() => useLevelCardFold({ card: 'folder' })).result.current.isOpen).toBe(
-      false,
-    );
-    expect(renderHook(() => useLevelCardFold({ card: 'linked' })).result.current.isOpen).toBe(true);
-  });
-
-  it('reads the tree choices of a session and leaves the other sessions their defaults', () => {
-    localStorage.setItem(
-      FORMER_KEYS.sessionRailTreeOpen,
-      JSON.stringify({ [SESSION]: { 'project:ledger-core': false, 'finished:all': 'x' } }),
-    );
-    const node = { kind: 'project', id: 'ledger-core', isOpenByDefault: true } as const;
-    const finished = { kind: 'finished', id: 'all', isOpenByDefault: true } as const;
-
-    const own = renderHook(() => useRailTreeOpen({ sessionId: SESSION })).result.current;
-    const other = renderHook(() =>
-      useRailTreeOpen({ sessionId: brandId<SessionId>({ value: 'session-notify-relay' }) }),
-    ).result.current;
-
-    expect(own.isOpen(node)).toBe(false);
-    expect(own.isOpen(finished)).toBe(true);
-    expect(other.isOpen(node)).toBe(true);
-  });
-
-  it('falls back to the defaults on a value no build wrote', () => {
-    localStorage.setItem(FORMER_KEYS.sessionRailFoldedCards, '{');
-    localStorage.setItem(FORMER_KEYS.sessionRailTreeOpen, '[');
-
-    expect(renderHook(() => useLevelCardFold({ card: 'projects' })).result.current.isOpen).toBe(
-      true,
-    );
-    expect(
-      renderHook(() => useRailTreeOpen({ sessionId: SESSION })).result.current.isOpen({
-        kind: 'project',
-        id: 'ledger-core',
-        isOpenByDefault: true,
-      }),
-    ).toBe(true);
-  });
-});
-
 describe('the dock grid on a database the previous build left', () => {
   it('keeps the Terminal dock of a saved layout on a session that saved no grid', async () => {
     const stop = watchWindowDockGrid({ store: useAppStore, delayMs: 0 });
@@ -455,7 +369,6 @@ describe('the sidebar a 0.39 build saved', () => {
             openConnections: noop,
             openCalendar: noop,
             openWorkspacePage: noop,
-            openImpact: noop,
             openSettings: noop,
             openChangelog: noop,
           },

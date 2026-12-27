@@ -43,7 +43,6 @@ import type { ColumnActions } from '../ShellLeft/columnDoors';
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
 import { ShellLeft } from '../ShellLeft';
 import { shellArrangement } from '../../shellArrangement';
-import { SessionContextCards } from '../SessionContextCards';
 import { SessionFrame } from './SessionFrame';
 import { SessionHead } from '../SessionHead';
 
@@ -69,7 +68,6 @@ const actions = (): ColumnActions => ({
   openConnections: vi.fn(),
   openWorkspacePage: vi.fn(),
   openCalendar: vi.fn(),
-  openImpact: vi.fn(),
   openSettings: vi.fn(),
   openChangelog: vi.fn(),
 });
@@ -141,9 +139,6 @@ const Shell = ({ place = null }: MountParams) => {
       {current === null ? null : (
         <SessionFrame session={current}>
           <SessionHead session={current} />
-          <PaneShell title="Context" scroll="self">
-            <SessionContextCards session={current} />
-          </PaneShell>
         </SessionFrame>
       )}
     </ToastProvider>
@@ -165,171 +160,6 @@ const rail = (): HTMLElement => elementOf('[data-session-head] [data-session-act
 const titleRow = (): HTMLElement => elementOf('[data-session-head] [data-slot="pane-title-row"]');
 
 const sessionLayer = (): HTMLElement => elementOf('[data-level-layer="session"]');
-
-describe('the session level projects and linked work', () => {
-  it('lists each worktree under its project with its pull request number, and opens its branch', async () => {
-    seed();
-    const payments = mountOf({ session: open, project: paymentsApi });
-    const ledger = mountOf({ session: open, project: ledgerCore });
-    useAppStore.setState({
-      sessionProjectMounts: { [openId]: [payments, ledger] },
-      mountGithub: { [payments.mountId]: mountGithubOf({ mount: payments, number: 418 }) },
-      setSessionActiveMount: vi.fn(async () => undefined),
-    });
-    stubStoryInvoke({
-      worktree_status: () => worktreeStatusOf({}),
-      worktree_remote_url: () => 'git@github.com:harborline/payments-api.git',
-      detect_editors: () => [],
-    });
-    mountColumn();
-
-    const projects = within(within(sessionLayer()).getByRole('group', { name: 'Projects' }));
-    expect(within(sessionLayer()).queryByRole('group', { name: 'Folders' })).toBeNull();
-    const paymentsRows = within(projects.getByRole('list', { name: 'payments-api worktrees' }));
-    const worktree = paymentsRows.getByRole('button', { name: /#418/ });
-    expect(worktree.textContent?.startsWith('#418 ')).toBe(true);
-    expect(worktree.getAttribute('aria-label')).toContain(`branch goodboy/${openId}`);
-    projects.getByRole('list', { name: 'ledger-core worktrees' });
-
-    await act(async () => {
-      fireEvent.click(worktree);
-    });
-
-    expect(useAppStore.getState().activeLens[openId]).toBe('branch');
-    expect(useAppStore.getState().diffMountPath[openId]).toBe(payments.worktreePath);
-  });
-
-  it('lists the linked work with its key and title, and keeps Link work at the label', () => {
-    seed();
-    useAppStore.setState({
-      sessionExternalTasks: {
-        [openId]: [
-          {
-            sessionId: openId,
-            provider: 'linear',
-            externalId: 'ext-nw-142',
-            identifier: 'NW-142',
-            title: 'Retry webhook deliveries on a 502',
-            url: 'https://linear.app/northwind/issue/NW-142',
-            createdAt: brandedId<IsoDateTime>({ value: '2026-10-05T09:00:00.000Z' }),
-          },
-        ],
-      },
-    });
-    mountColumn();
-
-    const linked = within(within(sessionLayer()).getByRole('group', { name: 'Linked' }));
-    expect(linked.getByRole('button', { name: 'Open NW-142' }).textContent).toBe(
-      'NW-142Retry webhook deliveries on a 502',
-    );
-    linked.getByRole('button', { name: 'Link work' });
-  });
-
-  it('starts every linked title on one edge and keeps a long key whole, cut at the end by the column', () => {
-    seed();
-    useAppStore.setState({
-      sessionExternalTasks: {
-        [openId]: [
-          {
-            sessionId: openId,
-            provider: 'sentry',
-            externalId: 'ext-sentry',
-            identifier: 'PAYMENTS-API-3F2',
-            title: 'DuplicateCreditError in applyWebhook',
-            url: 'https://sentry.io/acme/payments-api/issues/3F2',
-            createdAt: brandedId<IsoDateTime>({ value: '2026-10-05T09:00:00.000Z' }),
-          },
-        ],
-      },
-    });
-    mountColumn();
-
-    const key = sessionLayer().querySelector('[data-linked-key]');
-    expect(key?.textContent).toBe('PAYMENTS-API-3F2');
-  });
-
-  it('draws the Projects card and the Linked card as the same band with the same head row', () => {
-    seed();
-    const payments = mountOf({ session: open, project: paymentsApi });
-    useAppStore.setState({
-      sessionProjectMounts: { [openId]: [payments] },
-      sessionExternalTasks: {
-        [openId]: [
-          {
-            sessionId: openId,
-            provider: 'linear',
-            externalId: 'ext-nw-142',
-            identifier: 'NW-142',
-            title: 'Retry webhook deliveries on a 502',
-            url: 'https://linear.app/northwind/issue/NW-142',
-            createdAt: brandedId<IsoDateTime>({ value: '2026-10-05T09:00:00.000Z' }),
-          },
-        ],
-      },
-    });
-    stubStoryInvoke({
-      worktree_status: () => worktreeStatusOf({}),
-      worktree_remote_url: () => 'git@github.com:harborline/payments-api.git',
-      detect_editors: () => [],
-    });
-    mountColumn();
-
-    const cards = Array.from(sessionLayer().querySelectorAll<HTMLElement>('[data-level-card]'));
-    expect(cards.map((card) => card.getAttribute('data-level-card'))).toEqual(
-      expect.arrayContaining(['Projects', 'Linked']),
-    );
-    const projects = within(sessionLayer()).getByRole('group', { name: 'Projects' });
-    const linked = within(sessionLayer()).getByRole('group', { name: 'Linked' });
-    expect(projects.getAttribute('data-level-card')).toBe('Projects');
-    expect(linked.getAttribute('data-level-card')).toBe('Linked');
-    const bands = [projects, linked].map((card) => card.querySelector('[data-band]'));
-    expect(bands.map((band) => band?.className)).toEqual([
-      bands[0]?.className,
-      bands[0]?.className,
-    ]);
-    expect(projects.querySelector('[data-context-head]')).not.toBeNull();
-    expect(linked.querySelector('[data-context-head]')).not.toBeNull();
-  });
-
-  it('lists a pull request once: a worktree that owns it hides the same number from Linked', () => {
-    seed();
-    const payments = mountOf({ session: open, project: paymentsApi });
-    useAppStore.setState({
-      sessionProjectMounts: { [openId]: [payments] },
-      mountGithub: { [payments.mountId]: mountGithubOf({ mount: payments, number: 418 }) },
-      sessionGithub: {
-        [openId]: {
-          ...mountGithubOf({ mount: payments, number: 418 }),
-          pr: null,
-          linkedIssues: [
-            {
-              number: 418,
-              title: 'Retry webhook deliveries',
-              url: 'https://github.com/harborline/payments-api/issues/418',
-              closes: true,
-            },
-            {
-              number: 418,
-              title: 'Same number in another repository',
-              url: 'https://github.com/harborline/notify-relay/issues/418',
-              closes: false,
-            },
-          ],
-        },
-      },
-    });
-    stubStoryInvoke({
-      worktree_status: () => worktreeStatusOf({}),
-      worktree_remote_url: () => 'git@github.com:harborline/payments-api.git',
-      detect_editors: () => [],
-    });
-    mountColumn();
-
-    const linked = within(within(sessionLayer()).getByRole('group', { name: 'Linked' }));
-    expect(linked.getAllByRole('button', { name: 'Open issue #418' })).toHaveLength(1);
-    linked.getByText('Same number in another repository');
-  });
-});
 
 const openSessionMenu = (): HTMLElement => {
   fireEvent.click(
@@ -354,7 +184,6 @@ describe('the session rail top row and its menu', () => {
   it('holds only the session menu in the title row, with no foot', () => {
     seed();
     mountColumn();
-    expect(sessionLayer().querySelector('[data-level-identity]')).toBeNull();
     const top = within(rail());
 
     expect(top.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
@@ -451,7 +280,7 @@ describe('the session rail top row and its menu', () => {
       expect(label).toMatch(/^(Rename|Pin|Unpin|Stop|Open beside|Archive)/);
     }
     expect(
-      labels.some((label) => /^(Link work|Copy|Set limit|Ask about|Refresh)/.test(label)),
+      labels.some((label) => /^(Link a task|Copy|Set limit|Ask about|Refresh)/.test(label)),
     ).toBe(false);
   });
 

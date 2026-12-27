@@ -41,9 +41,9 @@ When a synced event covers at least half of the call, the drawer asks **Attach t
 
 A notice names a calendar or a link that can't be read, and **Retry** reads it again while the other calendars still show. A link with far too many events counts as one that can't be read. When macOS has closed access, **Reconnect** asks again or points to System Settings. When every meeting sits in a hidden calendar, **Choose calendars** opens the list.
 
-#### Notes and your list
+#### Reminders and meetings
 
-The pen in the top bar jots a todo, a note or a reminder. **Notes** in the Calendar head opens a drawer beside the week with two tabs. **Your list** shows your lines and how many are due, and a box checks a line off, with **Undo**. **Meetings** lists the meetings that hold notes, a transcript or a report. [Capture](capture.md) says how to write them.
+A note with an hour stands in the week at its hour, with a bell. Press it to open it under the pen. [Notes and reminders](capture.md) says how to write one. **Meetings** in the head opens a drawer beside the week with the meetings that hold notes, a transcript or a report.
 
 ### Before a call
 
@@ -106,4 +106,4 @@ While that offer is on and this Mac can transcribe, Goodboy asks macOS once a se
 - The call chip, transcript: `runTranscribeAction` starts it, `resumeTranscribeAfterModel` starts it after a download only if the call is still on, and `endChipCall` releases the held notifications.
 - The call chip, traps: a reminder decision stays hidden while the main window is in front, because the toast shows it. A transcript needs a visible sign that it runs, so after five failed tries to open the chip the capture stops. Closing the chip yourself doesn't stop it. A window near the middle keeps the side it was dragged to, so it doesn't jump when a card becomes a pill. A call with no event is known by its key (`isAdHocMeetingOf`), since a missing link doesn't prove it.
 - Permissions: `useCalendarAccess` and `useGuestPhotos` read the macOS state when a page opens and never ask. Goodboy never asks the system for an email field, and `guestOf` reads the name out of an address.
-- Your day and your week, notes: `NotesDrawer` shows `MeetingsDrawerList` and `YourListDrawerList`, and the count reads `useDueReminders`. The drawer kinds are in [drawer-kinds.md](../navigation/drawer-kinds.md#calendar-drawers).
+- Your day and your week, reminders: `calendarLinesOf` turns the notes of the workspace into the lines of a day, and `openCalendarLine` opens one in the panel. `CalendarMeetingsDrawer` shows `MeetingsDrawerList`. The drawer kinds are in [drawer-kinds.md](../navigation/drawer-kinds.md#calendar-drawers).

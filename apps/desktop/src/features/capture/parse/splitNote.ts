@@ -1,25 +1,24 @@
 import type { CaptureToken } from './captureParseTypes';
 import { NOTE_PREFIXES } from './captureVocabulary';
+import { tokenizeCapture } from './tokenizeCapture';
 
 type Params = {
-  readonly tokens: ReadonlyArray<CaptureToken>;
+  readonly text: string;
 };
 
 type Split = {
   readonly isNote: boolean;
-  readonly body: ReadonlyArray<CaptureToken>;
+  readonly start: number;
+  readonly tokens: ReadonlyArray<CaptureToken>;
 };
 
-export const splitNote = ({ tokens }: Params): Split => {
+export const splitNote = ({ text }: Params): Split => {
+  const tokens = tokenizeCapture({ text });
   const first = tokens[0];
-  const prefix = NOTE_PREFIXES.find((candidate) => first?.key.startsWith(candidate) === true);
+  const opening = first?.text.toLowerCase() ?? '';
+  const prefix = NOTE_PREFIXES.find((candidate) => opening.startsWith(candidate));
   if (first === undefined || prefix === undefined) {
-    return { isNote: false, body: tokens };
+    return { isNote: false, start: 0, tokens };
   }
-  const glued = first.text.slice(prefix.length);
-  const rest = tokens.slice(1);
-  return {
-    isNote: true,
-    body: glued === '' ? rest : [{ text: glued, key: glued.toLowerCase() }, ...rest],
-  };
+  return { isNote: true, start: first.start + prefix.length, tokens: tokens.slice(1) };
 };

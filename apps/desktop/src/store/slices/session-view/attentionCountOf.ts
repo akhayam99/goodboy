@@ -1,5 +1,5 @@
-import type { SessionAttentionReason, SessionStageInfo } from '@goodboy/types';
-import { ATTENTION_REASON_META } from '../../../features/session/session-stage';
+import type { SessionStageInfo } from '@goodboy/types';
+import { ATTENTION_REASON_META, isLoudReason } from '../../../features/session/session-stage';
 import { attentionReasonsOf } from './attentionReasonsOf';
 
 type AttentionTone = 'danger' | 'warning';
@@ -26,17 +26,9 @@ type InfoParams = {
 
 const NOTHING: AttentionCount = { count: 0, quietCount: 0, tone: null, countedIds: [] };
 
-type ReasonParams = {
-  readonly reason: SessionAttentionReason;
-};
-
-const isLoud = ({ reason }: ReasonParams): boolean => {
-  const { tone } = ATTENTION_REASON_META[reason];
-  return tone === 'warning' || tone === 'danger';
-};
-
 const isCounted = ({ info }: InfoParams): boolean =>
-  info.stage === 'attention' && attentionReasonsOf({ info }).some((reason) => isLoud({ reason }));
+  info.stage === 'attention' &&
+  attentionReasonsOf({ info }).some((reason) => isLoudReason({ reason }));
 
 const isQuiet = ({ info }: InfoParams): boolean =>
   info.stage === 'attention' && !isCounted({ info });

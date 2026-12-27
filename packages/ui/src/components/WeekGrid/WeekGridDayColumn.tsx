@@ -5,11 +5,13 @@ import type { ReactNode } from 'react';
 import type {
   WeekGridDay,
   WeekGridJoinParams,
+  WeekGridLineParams,
   WeekGridMarksParams,
   WeekGridMoreRenderParams,
   WeekGridSelectParams,
 } from './types';
 import { WeekGridBlockItem } from './WeekGridBlockItem';
+import { WeekGridLineItem } from './WeekGridLineItem';
 import { WeekGridMoreChip } from './WeekGridMoreChip';
 
 type Props = {
@@ -25,6 +27,7 @@ type Props = {
   readonly overlap: CalendarOverlap;
   readonly onJoin: ((params: WeekGridJoinParams) => void) | null;
   readonly renderMarks: ((params: WeekGridMarksParams) => ReactNode) | null;
+  readonly onSelectLine: ((params: WeekGridLineParams) => void) | null;
 };
 
 const HOUR_MINUTES = 60;
@@ -46,8 +49,15 @@ export const WeekGridDayColumn = ({
   overlap,
   onJoin,
   renderMarks,
+  onSelectLine,
 }: Props) => {
-  const layout = blockLayoutOf({ blocks: day.blocks, columnWidth, lanesMax, overlap });
+  const layout = blockLayoutOf({
+    blocks: day.blocks,
+    lines: onSelectLine === null ? [] : day.lines,
+    columnWidth,
+    lanesMax,
+    overlap,
+  });
   const nowTop =
     nowMinute === null ? null : ((nowMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
   return (
@@ -104,6 +114,16 @@ export const WeekGridDayColumn = ({
             />
           );
         })}
+        {onSelectLine === null
+          ? null
+          : layout.lines.map((place) => (
+              <WeekGridLineItem
+                key={place.line.key}
+                place={place}
+                fromMinute={fromMinute}
+                onSelect={onSelectLine}
+              />
+            ))}
         {layout.more.map((chip) => (
           <WeekGridMoreChip
             key={chip.key}

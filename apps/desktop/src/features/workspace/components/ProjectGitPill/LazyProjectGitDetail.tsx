@@ -9,10 +9,11 @@ const Detail = lazy(() =>
 type Props = {
   readonly project: Project;
   readonly status: WorkspaceGitStatus | null;
+  readonly isPullElsewhere?: boolean;
 };
 
-export const LazyProjectGitDetail = ({ project, status }: Props) => (
+export const LazyProjectGitDetail = ({ project, status, isPullElsewhere = false }: Props) => (
   <Suspense fallback={<SkeletonRow label="Reading git status" />}>
-    <Detail project={project} status={status} />
+    <Detail project={project} status={status} isPullElsewhere={isPullElsewhere} />
   </Suspense>
 );

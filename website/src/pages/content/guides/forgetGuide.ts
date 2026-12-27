@@ -120,7 +120,7 @@ export const FORGET_GUIDE = {
       heading: 'How Goodboy keeps it for you',
       paragraphs: [
         'Goodboy keeps the goal, the decisions and a running summary with the session, so a new agent starts informed instead of from a blank chat. Each decision is recorded once with its reason, and the summary lists what comes next and what the work learned.',
-        "A step on a model that doesn't keep the conversation gets the earlier turns as at most 8,000 estimated tokens, with your original request. The Context tab shows how full each running agent's context is.",
+        "A step on a model that doesn't keep the conversation gets the earlier turns as at most 8,000 estimated tokens, with your original request. The Overview shows how full the context of each running agent is, in the card of its model mark.",
       ],
       figure: 'context',
       links: [

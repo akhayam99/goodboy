@@ -1,10 +1,11 @@
+import { NAMES } from '../utils/names';
 import type { ShortcutEntry } from './registry';
 
 export const VOICE_SHORTCUTS = {
   'assistant.open': {
     combo: 'cmd+KeyJ',
     offMacCombo: 'ctrl+shift+alt+KeyG',
-    label: 'Open or close Goodboy',
+    label: `Open or close ${NAMES.assistant}`,
     plane: 'app',
     group: 'general',
   },

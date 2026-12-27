@@ -46,7 +46,7 @@ import { InboxStudio } from '../../features/inbox/components/InboxStudio';
 import type { InboxProvider, InboxRecord } from '../../features/inbox/types';
 import { useInboxLinkedSessions } from '../../features/inbox/useInboxLinkedSessions';
 import { LinkIssueAction } from '../../features/session/components/SessionOverviewPane/LinkIssueAction';
-import { LevelLinked } from '../../app/components/SessionRail/SessionLevel/LevelLinked';
+import { LinkedWork } from '../../features/session/components/LinkedWork';
 
 beforeAll(async () => {
   await import('../../features/session/components/SessionOverviewPane/LinkWorkPanel');
@@ -429,7 +429,7 @@ const surfaces = (session: Session, entry: ProviderCase, extra: ReactNode = null
   <>
     <section aria-label="Session">
       {extra}
-      <LevelLinked session={session} isActive />
+      <LinkedWork session={session} />
     </section>
     <InboxItem record={entry.record} workspaceId={WORKSPACE_ID} />
   </>
@@ -449,8 +449,8 @@ const expectLinked = async (session: Session, entry: ProviderCase): Promise<void
   within(sessionRegion).getByRole('button', {
     name:
       entry.provider === 'sentry'
-        ? `Open ${entry.identifier} in Tasks`
-        : `Open ${entry.identifier}`,
+        ? new RegExp(`^Open ${entry.identifier} in Tasks, `)
+        : new RegExp(`^Open ${entry.identifier}, `),
   });
   const inboxRegion = screen.getByRole('region', { name: 'Task' });
   within(inboxRegion).getByRole('button', { name: /Open session/ });
@@ -589,8 +589,8 @@ describe('tasks and sessions on the real store', () => {
       }
 
       await mount(surfaces(session, entry));
-      fireEvent.click(screen.getByRole('button', { name: 'Link work' }));
-      const dialog = await screen.findByRole('dialog', { name: 'Link work' });
+      fireEvent.click(screen.getByRole('button', { name: 'Link a task' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Linked tasks' });
       const picker = await within(dialog).findByRole('combobox');
       fireEvent.focus(picker);
       fireEvent.click(picker);
@@ -631,8 +631,8 @@ describe('tasks and sessions on the real store', () => {
     stubActions({ loadProjectSentryLinks: vi.fn(async () => undefined) });
 
     await mount(<LinkIssueAction session={session} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Link work' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Link work' });
+    fireEvent.click(screen.getByRole('button', { name: 'Link a task' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Link a task' });
     const picker = within(dialog).getByRole('combobox');
     fireEvent.focus(picker);
     fireEvent.click(picker);
@@ -678,8 +678,8 @@ describe('tasks and sessions on the real store', () => {
       };
 
       await mount(surfaces(session, entry));
-      fireEvent.click(screen.getByRole('button', { name: 'Link work' }));
-      const dialog = await screen.findByRole('dialog', { name: 'Link work' });
+      fireEvent.click(screen.getByRole('button', { name: 'Link a task' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Linked tasks' });
       const picker = await within(dialog).findByRole('combobox');
       fireEvent.focus(picker);
       fireEvent.change(picker, { target: { value } });
@@ -718,8 +718,8 @@ describe('tasks and sessions on the real store', () => {
         />
       </>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Link work' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Link work' });
+    fireEvent.click(screen.getByRole('button', { name: 'Link a task' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Link a task' });
     const picker = within(dialog).getByRole('combobox');
     fireEvent.focus(picker);
     fireEvent.click(picker);

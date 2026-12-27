@@ -77,13 +77,17 @@ export const WORKSPACE_SWITCH_ROWS: ReadonlyArray<Row> = [
     seed: 'switch',
     open: async () => {
       await switchTo('Northwind');
-      const confirm = await screen.findByRole('group', { name: /active in Harborline/ }, WAIT);
-      expect(confirm.textContent).toMatch(/Stop them and open here/);
+      const confirm = await screen.findByRole(
+        'group',
+        { name: /at work in .* of Harborline/ },
+        WAIT,
+      );
+      expect(confirm.textContent).toMatch(/Stop them and switch/);
       expect(useAppStore.getState().currentWorkspaceId).toBe(HARBORLINE_ID);
       await clickButton(/^Cancel$/);
     },
     lands: async () => {
-      expect(screen.queryByRole('group', { name: /active in Harborline/ })).toBeNull();
+      expect(screen.queryByRole('group', { name: /at work in .* of Harborline/ })).toBeNull();
       expect(useAppStore.getState().currentWorkspaceId).toBe(HARBORLINE_ID);
       expect(
         useAppStore.getState().sessions.some((session) => session.state.kind === 'running'),

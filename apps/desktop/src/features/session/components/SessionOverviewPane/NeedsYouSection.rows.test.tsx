@@ -177,10 +177,11 @@ const showQuestions = ({ hasMove }: ShowQuestionsParams) => {
 };
 
 describe('NeedsYouSection, questions as the front of the section', () => {
-  it('focuses the first question tile from a cold Overview so a number key and Enter answer it', () => {
+  it('focuses the first answer from a cold Overview', () => {
     showQuestions({ hasMove: false });
 
-    const first = document.querySelector('[data-needs-you-question="oq-1"] [data-decision]');
+    const first = document.querySelector('[data-needs-you-question="oq-1"] [data-answer="1"]');
+    expect(first).not.toBeNull();
     expect(document.activeElement).toBe(first);
   });
 
@@ -203,15 +204,15 @@ describe('NeedsYouSection, questions as the front of the section', () => {
 });
 
 const cardsShown = (): ReadonlyArray<string | null> =>
-  [...document.querySelectorAll('[data-decision]')].map((card) =>
-    card.getAttribute('data-decision'),
+  [...document.querySelectorAll('[data-plain-question]')].map((card) =>
+    card.getAttribute('data-plain-question'),
   );
 
 describe('NeedsYouSection with several questions', () => {
   it('opens one question and keeps the next one as a line that says who asks', () => {
     showQuestions({ hasMove: false });
 
-    expect(cardsShown()).toEqual(['question:oq-1']);
+    expect(cardsShown()).toEqual(['oq-1']);
     const folded = document.querySelector<HTMLElement>('[data-needs-you-question="oq-2"]');
     expect(folded?.textContent).toContain('Which queue does oq-2 use?');
     expect(folded?.textContent).toContain('Implementer asks, 14m ago');
@@ -222,8 +223,8 @@ describe('NeedsYouSection with several questions', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer: Which queue does oq-2 use?' }));
 
-    expect(cardsShown()).toEqual(['question:oq-2']);
-    expect(document.activeElement?.getAttribute('data-decision')).toBe('question:oq-2');
+    expect(cardsShown()).toEqual(['oq-2']);
+    expect(document.activeElement?.closest('[data-plain-question="oq-2"]')).not.toBeNull();
   });
 
   it('opens the question a search or a notification points at', () => {
@@ -233,7 +234,7 @@ describe('NeedsYouSection with several questions', () => {
       store.setState({ questionFocusTarget: QUESTIONS[1]?.id ?? null });
     });
 
-    expect(cardsShown()).toEqual(['question:oq-2']);
+    expect(cardsShown()).toEqual(['oq-2']);
   });
 
   it('goes on to the next question once one is answered, and the answer can still change', () => {
@@ -242,12 +243,12 @@ describe('NeedsYouSection with several questions', () => {
     act(() => {
       useOpenQuestions.setState({ staged: QUESTIONS.slice(0, 1).map((question) => question.id) });
     });
-    expect(cardsShown()).toEqual(['question:oq-2']);
+    expect(cardsShown()).toEqual(['oq-2']);
     const answered = document.querySelector<HTMLElement>('[data-needs-you-question="oq-1"]');
     expect(answered?.textContent).toContain('sends with the rest');
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(cardsShown()).toEqual(['question:oq-1']);
+    expect(cardsShown()).toEqual(['oq-1']);
   });
 });
 

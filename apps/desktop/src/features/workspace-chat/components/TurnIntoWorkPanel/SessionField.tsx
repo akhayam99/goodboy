@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Listbox } from '@goodboy/ui';
 import type { Project, Session, SessionId } from '@goodboy/types';
-import { useProjectMountsForSessions, useSessionStages } from '../../../../store';
+import { useProjectMountsForSessions, useSessionStageInfos } from '../../../../store';
 import { sessionPickerOptions } from './sessionPickerOptions';
 
 type Props = {
@@ -12,18 +12,18 @@ type Props = {
 };
 
 export const SessionField = ({ sessions, projects, value, onChange }: Props) => {
-  const stages = useSessionStages(sessions);
+  const infos = useSessionStageInfos(sessions);
   const mounts = useProjectMountsForSessions({ sessions });
   const options = useMemo(
     () =>
       sessionPickerOptions({
         sessions,
-        stages,
+        infos,
         mounts,
         projectNames: new Map(projects.map((project) => [project.id, project.name])),
         nowMs: Date.now(),
       }),
-    [sessions, stages, mounts, projects],
+    [sessions, infos, mounts, projects],
   );
   return (
     <Listbox

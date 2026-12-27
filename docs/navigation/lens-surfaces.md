@@ -45,7 +45,7 @@
   from one function. Every session offers **Open Context** (⌘⌥C) and Changes. Diff
   and the other branch lenses need a branch; Pull request is listed on every code
   host; a tool lens appears once its tool is connected. Provider entries open
-  **Link work** on that provider and the Context tab, not on an archived session; a
+  **Link a task** on that provider and the Overview, not on an archived session; a
   provider list address restores to Overview. Linked records keep their lenses in
   the palette.
 
@@ -53,7 +53,7 @@
 
 The Overview is the reference page: it shows the whole surface grammar on one
 screen, so read it before designing a new surface. One column on the 960 column of
-the session pages (`PAGE_MEASURE.overview`): goal, Needs you, Now, Next, Branches,
+the session pages (`PAGE_MEASURE.overview`): where it stands, Needs you, Now, Next, Branches,
 Activity.
 
 - **Rhythm.** Each section has an eyebrow label and at most one primary. Sections
@@ -64,8 +64,10 @@ Activity.
   quiet action row (link an issue, start a run, attach a workflow), so an empty
   session reads as a young version of the same document. Finished work collapses
   into one summary row per category.
-- **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal) and
-  shows only when it says more than the title. Ticket, spend and agent time are the
+- **Where it stands** opens the page (`WhereWeAre`): one line with its age, then the
+  goal in one line that opens in place. With no summary yet the goal reads as prose
+  (`GoalTeaser`) and opens the Context tab. It shows only when it says more than the
+  title. Ticket, spend and agent time are the
   details line of the session head (`OverviewFacts`), not a part of the page.
 - **Notices** (`OverviewNotices`) are the first rows of Next and hold what a worktree
   asks you to decide
@@ -92,8 +94,8 @@ published yet` with Publish (`LapPublishNotice`; Retry when the remote did not
 activity`.
 - **Arrivals.** Nothing moves under the pointer, and what a held section keeps back is
   named by `ArrivalPill` (`sectionHoldOf`).
-- Projects, Linked work and Artifacts live on the Context tab. Mount a project sits
-  on the Projects card and on the Overview Branches head.
+- Linked tasks sit in the details line, projects and Rebase all in Branches
+  ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md)). The Context tab holds none of them.
 
 ### Activity is a page under the Overview
 
@@ -252,7 +254,7 @@ time as a tree (`role="tree"`).
 - The view menu (`DiffViewSelector`) names the project and, with two or more
   mounts, lists their branches grouped by project.
 - **A pick is view only.** It sets `exploreMountPath` in the session-view slice,
-  never calls `switchBranchMount` or `setSessionActiveMount`, and no agent run moves
+  never calls `setSessionActiveMount`, and no agent run moves
   it. Until you pick, the tree follows the write destination (`selectExploreMount`
   in `features/explore`, on `resolveWriteDestination`). A worktree that lost its
   files reads "This worktree is gone".

@@ -58,6 +58,7 @@ import type { ReactNode } from 'react';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
+  buildStoryWorkspace,
   importStore,
   resetStoryStore,
   type StoryStore,
@@ -90,6 +91,12 @@ const rounding = sessionOf({ goal: 'Round settlement totals in ledger-core' });
 const webhook = sessionOf({ goal: 'Sign webhooks in payments-api' });
 const quiet = sessionOf({ goal: 'Tidy the ledger-core readme' });
 const SESSIONS = [retry, rounding, webhook, quiet];
+
+const OTHERS = [
+  harborline,
+  buildStoryWorkspace({ id: NORTHWIND, name: 'Northwind', slug: 'northwind' }),
+  buildStoryWorkspace({ id: ACME, name: 'Acme', slug: 'acme' }),
+];
 
 let store: StoryStore;
 
@@ -168,6 +175,7 @@ describe('the dock badge', () => {
     ask([retry]);
     act(() =>
       store.setState({
+        workspaces: OTHERS,
         attentionFromDatabase: { [NORTHWIND]: entryOf({ count: 2 }) },
         attentionFromWindows: { [ACME]: entryOf({ count: 4 }) },
         windowPresence: { 'win-acme': ACME },
@@ -191,7 +199,12 @@ describe('the dock badge', () => {
   });
 
   it('follows the other workspaces down to nothing', async () => {
-    act(() => store.setState({ attentionFromDatabase: { [NORTHWIND]: entryOf({ count: 2 }) } }));
+    act(() =>
+      store.setState({
+        workspaces: OTHERS,
+        attentionFromDatabase: { [NORTHWIND]: entryOf({ count: 2 }) },
+      }),
+    );
     mount();
     await waitFor(() => expect(tauri.setBadgeCount).toHaveBeenLastCalledWith(2));
 

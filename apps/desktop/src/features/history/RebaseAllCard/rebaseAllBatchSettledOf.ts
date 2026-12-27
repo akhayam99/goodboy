@@ -1,12 +1,14 @@
-import type { WorktreeStatus } from '@goodboy/types';
-import type { MountRowView } from '../../../store/slices/project-mounts/mountRowModel';
+import type { MountId, WorktreeStatus } from '@goodboy/types';
 import type { RebaseAllRun } from '../../../store/slices/rebaseAll/types';
 import { isRebaseStopSettled } from '../isRebaseStopSettled';
 
+type MountParams = {
+  readonly mountId: MountId;
+};
+
 type Params = {
   readonly run: RebaseAllRun | null;
-  readonly rows: ReadonlyArray<MountRowView>;
-  readonly statuses: ReadonlyMap<string, WorktreeStatus>;
+  readonly statusOf: (params: MountParams) => WorktreeStatus | null;
 };
 
 type SettledParams = {
@@ -16,15 +18,11 @@ type SettledParams = {
 export const isRebasedBranchSettled = ({ status }: SettledParams): boolean =>
   isRebaseStopSettled({ status, head: null });
 
-export const rebaseAllBatchSettledOf = ({ run, rows, statuses }: Params): boolean => {
+export const rebaseAllBatchSettledOf = ({ run, statusOf }: Params): boolean => {
   if (run === null) {
     return true;
   }
   return run.branches
     .filter((branch) => branch.state === 'auto')
-    .every((branch) => {
-      const row = rows.find((candidate) => candidate.mountId === branch.mountId);
-      const path = row?.worktreePath ?? null;
-      return isRebasedBranchSettled({ status: path === null ? undefined : statuses.get(path) });
-    });
+    .every(({ mountId }) => isRebasedBranchSettled({ status: statusOf({ mountId }) ?? undefined }));
 };

@@ -1,4 +1,5 @@
 import { untrustedBlock } from '../untrustedBlock';
+import { ASSISTANT_NAME } from './ASSISTANT_NAME';
 import { contextBlockOf } from './contextBlockOf';
 import { toolLinesOf } from './tools/toolLinesOf';
 import { VOICE_LOOP_LIMITS } from './voiceLoopLimits';
@@ -6,8 +7,8 @@ import type { VoiceToolResult, VoiceTurnInput } from './voiceTurnTypes';
 import type { VoicePrompt } from './voiceTypes';
 
 const SYSTEM_RULES = [
-  'You are Goodboy, the assistant in a desktop coding app. You answer one sentence a developer said, in short rounds.',
-  'Asked who you are: Goodboy, on the providers they connected, in their order. Never a model or its maker.',
+  `You are ${ASSISTANT_NAME}, the assistant of Goodboy, a desktop coding app. You answer one sentence a developer said, in short rounds.`,
+  `Asked who you are: I'm ${ASSISTANT_NAME}, in their language, on their providers, in their order. Never a model or its maker.`,
   'Each round you answer with one JSON object, no prose, no code fence.',
   'Shape: {"calls":[{"tool":"<tool name>","args":{"<arg name>":<value>}}],"final":true}.',
   'Look tools only read, do tools change something.',

@@ -102,7 +102,7 @@ const INBOX_ITEMS: ReadonlyArray<LinkWorkItem> = [
   }),
 ];
 
-const trigger = () => screen.getByRole('button', { name: 'Link work' });
+const trigger = () => screen.getByRole('button', { name: 'Link a task' });
 
 const search = () => screen.getByRole('combobox', { name: 'Search work to link' });
 
@@ -127,7 +127,7 @@ describe('LinkIssueAction', () => {
   it('names the action on the chip and keeps its L shortcut in the tooltip', async () => {
     render(<LinkIssueAction session={session} />);
 
-    expect(trigger().textContent).toBe('Link work');
+    expect(trigger().textContent).toBe('Link a task');
     expect(tooltipTextOf({ element: trigger() })).toContain('L');
   });
 
@@ -273,11 +273,11 @@ describe('LinkIssueAction', () => {
     expect(optionNames()).toEqual([]);
   });
 
-  it('opens under the chip with its right edges aligned', async () => {
+  it('opens under the chip with its left edges aligned', async () => {
     const rectOf = (element: Element): DOMRect => {
-      const selector = 'button[aria-label="Link work"]';
+      const selector = 'button[aria-label="Link a task"]';
       const isTrigger = element.matches(selector) || element.querySelector(selector) !== null;
-      const left = isTrigger ? 900 : 0;
+      const left = isTrigger ? 300 : 0;
       const width = isTrigger ? 120 : 480;
       return {
         x: left,
@@ -301,8 +301,8 @@ describe('LinkIssueAction', () => {
     fireEvent.click(trigger());
     await panelReady();
 
-    const panel = screen.getByRole('dialog', { name: 'Link work' });
-    expect(panel.style.left).toBe('540px');
+    const panel = screen.getByRole('dialog', { name: 'Link a task' });
+    expect(panel.style.left).toBe('300px');
     spy.mockRestore();
   });
 });

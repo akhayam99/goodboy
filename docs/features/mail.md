@@ -38,7 +38,7 @@ The panel at the bottom of a mail offers the one job it calls for.
 
 **Start a session** opens a line for the goal. The mail goes with it only if you turn on **Add the text of the mail**.
 
-**Review** starts the reviewer on a GitHub pull request. **Add to Your list** adds a bill with a reminder two days before.
+**Review** starts the reviewer on a GitHub pull request. **Add to Notes** adds a bill with a reminder two days before.
 
 ### Check sender
 

@@ -1,18 +1,31 @@
 import { useEffect, useState } from 'react';
 import { mockSceneIpc } from './mockSceneIpc';
-import type { SessionExternalTask } from '@goodboy/types';
+import { useSceneClicks } from './audit/useSceneClicks';
+import { linkedTasksOf } from './linkedTasksOf';
+import { workspaceTrackerBindings } from './workspaceInboxSeed';
 import { useAppStore } from '../../../../store';
 import { SessionOverviewPane } from '../../../../features/session/components/SessionOverviewPane';
 import { SESSION, finishActivityRuns, seedActivityRunScene } from './activityRunSeed';
-import { SessionContextCards } from '../../SessionContextCards';
 import { ShellFrame, seedShellChrome } from './shellChrome';
 
+type TaskLinksState = 'idle' | 'none' | 'open' | 'undo';
+
 type Props = {
-  readonly state?: 'idle' | 'hover' | 'undo';
-  readonly isCardsShown?: boolean;
+  readonly state?: TaskLinksState;
 };
 
-export const TaskLinksScene = ({ state = 'idle', isCardsShown = false }: Props) => {
+const CLICK_MS = 250;
+
+const CLICKS: Readonly<Record<TaskLinksState, ReadonlyArray<string>>> = {
+  idle: [],
+  none: ['Link a task'],
+  open: ['Show all', 'Earlier'],
+  undo: ['Show all', 'Unlink HBL-398'],
+};
+
+const { tasks, issues } = linkedTasksOf({ sessionId: SESSION.id });
+
+export const TaskLinksScene = ({ state = 'idle' }: Props) => {
   const [isReady, setIsReady] = useState(false);
   useEffect(() => {
     seedActivityRunScene();
@@ -35,6 +48,9 @@ export const TaskLinksScene = ({ state = 'idle', isCardsShown = false }: Props) 
             : [],
         };
       }
+      if (command === 'linear_fetch_assigned_issues') {
+        return issues;
+      }
       if (command === 'db_select') {
         return [];
       }
@@ -43,44 +59,29 @@ export const TaskLinksScene = ({ state = 'idle', isCardsShown = false }: Props) 
       }
       return null;
     });
-    const mounts = useAppStore.getState().sessionProjectMounts[SESSION.id] ?? [];
-    const first = mounts[0];
-    if (first === undefined) {
-      return;
-    }
-    const task: SessionExternalTask = {
-      sessionId: SESSION.id,
-      projectId: first.projectId,
-      provider: 'linear',
-      externalId: 'mock-nw-142',
-      identifier: 'NW-142',
-      title: 'Reconcile duplicate refunds',
-      url: 'https://linear.app/northwind/issue/NW-142',
-      createdAt: SESSION.createdAt,
-    };
-    const placements = mounts
-      .filter((mount) => mount.projectId === first.projectId && mount.branch !== '')
-      .slice(0, 2)
-      .map((mount): SessionExternalTask => ({ ...task, scope: 'branch', branch: mount.branch }));
-    useAppStore.setState({
-      sessionExternalTasks: { [SESSION.id]: [task, ...placements] },
-      sessionEvents: { [SESSION.id]: [] },
+    const { workspaceId, id: sessionId } = SESSION;
+    useAppStore.setState((current) => ({
+      sessionExternalTasks: { [sessionId]: state === 'none' ? [] : tasks },
+      sessionGithub: {},
+      sessionEvents: { [sessionId]: [] },
+      workspaceIntegrations: {
+        ...current.workspaceIntegrations,
+        [workspaceId]: workspaceTrackerBindings({ workspaceId, now: SESSION.createdAt }).filter(
+          (binding) => binding.provider === 'linear',
+        ),
+      },
       undoStack: [],
       undoNotices: [],
-    });
-    if (state === 'undo') {
-      void useAppStore
-        .getState()
-        .unlinkSessionExternalTask(SESSION.id, task.provider, task.externalId, task.projectId);
-    }
+    }));
     setIsReady(true);
   }, [state]);
-  useEffect(() => {
-    if (!isReady || state !== 'hover') {
-      return;
-    }
-    document.querySelector<HTMLButtonElement>('button[aria-label^="Open NW-142"]')?.focus();
-  }, [isReady, state]);
+  useSceneClicks({
+    isReady: isReady && state !== 'idle',
+    labels: CLICKS[state],
+    selector: 'button',
+    match: 'prefix',
+    intervalMs: CLICK_MS,
+  });
   if (!isReady) {
     return null;
   }
@@ -88,16 +89,5 @@ export const TaskLinksScene = ({ state = 'idle', isCardsShown = false }: Props) 
     ...SESSION,
     state: { kind: 'idle', lastActivityAt: SESSION.updatedAt },
   } satisfies typeof SESSION;
-  return (
-    <ShellFrame
-      session={session}
-      main={
-        isCardsShown ? (
-          <SessionContextCards session={session} />
-        ) : (
-          <SessionOverviewPane session={session} />
-        )
-      }
-    />
-  );
+  return <ShellFrame session={session} main={<SessionOverviewPane session={session} />} />;
 };

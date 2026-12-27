@@ -164,7 +164,7 @@ export const WeekGridBlockItem = ({
     overlap: place.overlap,
     lane: place.lane,
     lanes: place.lanes,
-    hasMore: place.hasMore,
+    reservePx: place.reservePx,
     isNarrow: place.isNarrow,
   });
   const fill = isSelected ? look.selectedBackground : look.background;

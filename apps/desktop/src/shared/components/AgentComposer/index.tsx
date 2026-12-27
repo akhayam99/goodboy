@@ -2,6 +2,7 @@ import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject
 
 import { cn } from '@goodboy/ui';
 import type { DictationTargetName } from '../../dictation/dictationTargets';
+import type { LastWordsField } from '../../dictation/lastWords';
 import { PromptField, type PromptFieldFiles, type PromptSubmitMode } from '../PromptField';
 import type { PromptFieldKind } from '../PromptField/promptKeyAction';
 import type { PromptKeyLabels } from '../PromptField/keyHintsOf';
@@ -70,6 +71,7 @@ type Props = {
   readonly id?: string;
   readonly onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
   readonly dictationTarget?: DictationTargetName;
+  readonly lastWords?: LastWordsField;
 };
 
 type NounParams = {
@@ -120,6 +122,7 @@ export const AgentComposer = ({
   id,
   onKeyDown,
   dictationTarget,
+  lastWords,
 }: Props) => {
   const { isStreaming, isStopping, canQueue = false, onStop } = stream;
   const [sendNotice, setSendNotice] = useState<string | null>(null);
@@ -179,6 +182,7 @@ export const AgentComposer = ({
       keyLabels={keyLabels}
       id={id}
       dictationTarget={dictationTarget}
+      lastWords={lastWords}
       disabled={isDisabled}
       onKeyDown={(event) => {
         onKeyDown?.(event);

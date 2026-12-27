@@ -12,7 +12,7 @@ import { WORKSPACE_ID } from '../../BoardScene';
 import { dayStartOf } from '../../../../../../features/calendar/dayStartOf';
 
 export type CalendarSceneVariant =
-  'day' | 'live' | 'open' | 'late' | 'week' | 'empty' | 'busy' | 'quiet';
+  'day' | 'live' | 'open' | 'late' | 'week' | 'reminders' | 'empty' | 'busy' | 'quiet';
 
 type ReminderRow = {
   readonly id: string;
@@ -389,6 +389,56 @@ const reminderRowsOf = ({ now }: NowParams): Array<ReminderRow> => [
   },
 ];
 
+type HourRowParams = NowParams & {
+  readonly id: string;
+  readonly text: string;
+  readonly day: number;
+  readonly hour: number;
+  readonly minute?: number;
+};
+
+const hourRowOf = ({ now, id, text, ...clock }: HourRowParams): ReminderRow => ({
+  id,
+  workspace_id: WORKSPACE_ID,
+  kind: 'reminder',
+  body: '',
+  text,
+  trigger_kind: 'time',
+  due_at: clockOf({ anchor: dayStartOf({ at: now }), ...clock }),
+  offset_ms: null,
+  target_kind: null,
+  target_id: null,
+  meeting_id: null,
+  repo_path: null,
+  snoozed_until: null,
+  done_at: null,
+  created_at: now - DAY_MS,
+});
+
+const MORNING_TEXTS: ReadonlyArray<string> = [
+  'Answer Mara on the rollout dates',
+  'Close the old branches of ledger-core',
+  'Update the runbook for the relay',
+  'Tell Dov that the certificate was renewed',
+];
+
+const hourRowsOf = ({ now }: NowParams): Array<ReminderRow> => [
+  ...MORNING_TEXTS.map((text, index) =>
+    hourRowOf({ now, id: `scene-reminder-morning-${index}`, text, day: 1, hour: 9 }),
+  ),
+  hourRowOf({ now, id: 'scene-reminder-key', text: 'Renew the relay key', day: 1, hour: 18 }),
+  hourRowOf({
+    now,
+    id: 'scene-reminder-dates',
+    text: 'Bring the rollout dates',
+    day: 2,
+    hour: 11,
+    minute: 15,
+  }),
+  hourRowOf({ now, id: 'scene-reminder-audit', text: 'Ask about the audit', day: 2, hour: 14 }),
+  hourRowOf({ now, id: 'scene-reminder-export', text: 'Look at the export', day: 3, hour: 11 }),
+];
+
 type PayloadParams = {
   readonly payload: InvokeArgs | undefined;
 };
@@ -425,7 +475,11 @@ export const calendarSceneAnswerOf = ({ variant }: Params): IpcHandler => {
   const now = Date.now();
   const isEmpty = variant === 'empty';
   const events = eventsOf({ variant, now });
-  const reminders = isEmpty ? [] : reminderRowsOf({ now });
+  const reminders = isEmpty
+    ? []
+    : variant === 'reminders'
+      ? hourRowsOf({ now })
+      : reminderRowsOf({ now });
 
   return (command, payload) => {
     const sql = (payloadString({ payload, key: 'sql' }) ?? '').replace(/\s+/g, ' ');

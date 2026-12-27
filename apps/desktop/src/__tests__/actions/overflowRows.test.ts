@@ -574,7 +574,6 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/auto/decisions/LeadPlanDecision/PlanCommentsDecision.tsx': ['planComments'],
   'features/branch/components/BranchHeader/BranchOverflow.tsx': ['pullRequest', 'diff', 'item'],
   'features/browser/components/BrowserPane/BrowserMoreMenu.tsx': ['browserTab', 'item'],
-  'features/capture/components/YourListPage/YourListRow.tsx': ['captureLine'],
   'features/diff/components/DiffView/FileHeader.tsx': ['diffFile'],
   'features/diff/components/DiffView/ThreadMenu.tsx': ['reviewComment'],
   'features/history/components/CommitsHistory/HistoryRowActions.tsx': ['commit'],

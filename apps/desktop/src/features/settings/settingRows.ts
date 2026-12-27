@@ -269,7 +269,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     label: NAMES.speechLanguage,
     help: SPEECH_LANGUAGE_HELP,
     page: VOICE,
-    band: 'Talking to Goodboy',
+    band: `Talking to ${NAMES.assistant}`,
     formerNames: [
       ...formerNamesOf(NAMES.speechLanguage),
       'Voice language',
@@ -281,7 +281,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     label: NAMES.replyVoice,
     help: 'Reads aloud the answers to what you say.',
     page: VOICE,
-    band: 'Talking to Goodboy',
+    band: `Talking to ${NAMES.assistant}`,
     formerNames: [...formerNamesOf(NAMES.replyVoice), 'Spoken answers'],
   }),
   row({
@@ -533,8 +533,8 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   row({
     key: 'voice-model',
-    label: 'Goodboy, when you speak',
-    help: 'The model that answers when you speak to Goodboy.',
+    label: `${NAMES.assistant}, when you speak`,
+    help: `The model that answers when you speak to ${NAMES.assistant}.`,
     page: MODELS,
     band: 'Who works with what',
     formerNames: ['Voice model', 'Assistant model'],

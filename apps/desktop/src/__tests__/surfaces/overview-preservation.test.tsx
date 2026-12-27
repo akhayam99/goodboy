@@ -27,6 +27,10 @@ const SETTLE_MS = 2_000;
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
+  await import('../../features/session/components/SessionOverviewPane/LinkWorkPanel');
+});
+
+beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
@@ -318,7 +322,7 @@ describe('Overview capabilities from the session Overview', () => {
     expect(screen.queryByRole('button', { name: /^Start$/ })).toBeNull();
   });
 
-  it('keeps the exact ask in front: the Needs you tile holds the question and its Answer, no drawer', async () => {
+  it('keeps the exact ask in front: the Needs you tile holds the question and its answers, no drawer', async () => {
     await mountScene({ name: 'c05-overview-running' });
 
     const column = present({
@@ -329,7 +333,8 @@ describe('Overview capabilities from the session Overview', () => {
       value: column.querySelector<HTMLElement>('[data-needs-you-question]'),
       what: 'the question tile',
     });
-    within(tile).getByRole('button', { name: 'Answer' });
+    expect(tile.querySelectorAll('[data-answer]').length).toBeGreaterThan(0);
+    within(tile).getByRole('textbox', { name: 'Your own answer' });
     expect(useAppStore.getState().drawer ?? null).toBeNull();
   });
 
@@ -364,11 +369,12 @@ describe('Overview capabilities from the session Overview', () => {
     expect(screen.queryByRole('region', { name: 'Next steps' })).toBeNull();
   });
 
-  it('keeps the move of a task onto a branch by drag, now onto a worktree row of the sidebar', async () => {
+  it('keeps the move of a task onto a branch by drag, from the linked tasks onto a row of Branches', async () => {
     await mountScene({ name: 'taskdrag-overbranch' });
+    await advance();
 
     const aimed = document.querySelector('[data-scene-aim]');
     expect(aimed?.getAttribute('data-task-drop')).toBe('branch');
-    expect(aimed?.closest('[data-level-layer="session"]')).not.toBeNull();
+    expect(aimed?.closest('[data-overview-section="branches"]')).not.toBeNull();
   });
 });

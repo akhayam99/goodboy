@@ -1,13 +1,5 @@
 import { Suspense, useMemo, useState } from 'react';
-import { FolderPlus } from '@goodboy/ui/icons';
-import {
-  AnchoredPopover,
-  Button,
-  ICON_SIZE,
-  IconButton,
-  useDropdown,
-  SkeletonRows,
-} from '@goodboy/ui';
+import { AnchoredPopover, Button, useDropdown, SkeletonRows } from '@goodboy/ui';
 import type { SessionEvent, SessionId, WorkspaceId } from '@goodboy/types';
 import { pendingMountProposals } from '../../../../../store/slices/project-mounts/materializationProposals';
 import { useShallow } from 'zustand/react/shallow';
@@ -16,7 +8,6 @@ import { useRecentProjectIds } from '../../../../../shared/components/ProjectPic
 
 import { NAMES } from '../../../../../shared/utils/names';
 import { lazyNamed } from '../../../../../shared/lib/lazyNamed';
-import { LevelAddTrigger } from '../../../../../shared/components/LevelAddTrigger';
 import { isProjectInFirstLap } from '../../../../../store/slices/bootstrap/firstLap';
 
 const MountProjectList = lazyNamed({
@@ -27,14 +18,13 @@ const MountProjectList = lazyNamed({
 type Props = {
   readonly sessionId: SessionId;
   readonly workspaceId: WorkspaceId;
-  readonly presentation?: 'icon' | 'button' | 'add';
 };
 
 const LABEL = NAMES.mountAProject;
 
 const NO_EVENTS: ReadonlyArray<SessionEvent> = [];
 
-export const MountProjectAction = ({ sessionId, workspaceId, presentation = 'icon' }: Props) => {
+export const MountProjectAction = ({ sessionId, workspaceId }: Props) => {
   const dropdown = useDropdown({ align: 'end', width: 'w-80', expectedHeight: 320 });
   const [isComplete, setIsComplete] = useState(false);
   const availableProjects = useAppStore(
@@ -70,33 +60,17 @@ export const MountProjectAction = ({ sessionId, workspaceId, presentation = 'ico
       anchorClassName="shrink-0"
       bodyClassName="max-h-80"
       trigger={
-        presentation === 'add' ? (
-          <LevelAddTrigger ariaLabel={LABEL} isExpanded={dropdown.open} onClick={toggle} />
-        ) : presentation === 'icon' ? (
-          <IconButton
-            size="xs"
-            variant="ghost"
-            icon={FolderPlus}
-            iconSize={ICON_SIZE.row}
-            label={LABEL}
-            aria-haspopup="dialog"
-            aria-expanded={dropdown.open}
-            onClick={toggle}
-            className="shrink-0"
-          />
-        ) : (
-          <Button
-            variant="quiet"
-            size="sm"
-            isFlush
-            aria-label={LABEL}
-            aria-haspopup="dialog"
-            aria-expanded={dropdown.open}
-            onClick={toggle}
-          >
-            {LABEL}
-          </Button>
-        )
+        <Button
+          variant="quiet"
+          size="sm"
+          isFlush
+          aria-label={LABEL}
+          aria-haspopup="dialog"
+          aria-expanded={dropdown.open}
+          onClick={toggle}
+        >
+          {LABEL}
+        </Button>
       }
     >
       {isComplete ? null : (

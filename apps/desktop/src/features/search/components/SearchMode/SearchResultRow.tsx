@@ -5,7 +5,7 @@ import { formatAge } from '../../../../shared/utils/time/formatAge';
 
 import { SEARCH_KIND_META } from '../../searchKindMeta';
 import { hitCrumb, hitHeadline } from '../../hitLabels';
-import { MarkedText } from './MarkedText';
+import { MarkedText } from '../../../../shared/components/MarkedText';
 import { useNow } from '../../../../shared/hooks/useNow';
 
 type Props = {

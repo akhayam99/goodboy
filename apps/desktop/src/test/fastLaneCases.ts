@@ -21,6 +21,8 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   { id: 'nav-06', said: 'cerca double credit', commandId: 'search.run', slots: ['query'] },
   { id: 'nav-07', said: 'show the review tab', commandId: 'session.lens', slots: ['lens'] },
   { id: 'nav-08', said: 'apri cerca o esegui', commandId: 'palette.open' },
+  { id: 'fido-open', said: 'apri Fido', commandId: 'assistant.open' },
+  { id: 'fido-open-heard', said: 'Aprefido.', commandId: 'assistant.open' },
   { id: 'nav-09', said: 'apri gli account', commandId: 'place.open', slots: ['place'] },
   { id: 'nav-10', said: 'go to workflows', commandId: 'place.open', slots: ['place'] },
   { id: 'nav-11', said: 'vai al contesto', commandId: 'session.lens', slots: ['lens'] },

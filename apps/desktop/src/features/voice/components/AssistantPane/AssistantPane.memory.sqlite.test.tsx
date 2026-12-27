@@ -90,7 +90,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('the Goodboy pane and the memory of the conversation', () => {
+describe('the Fido pane and the memory of the conversation', () => {
   it('never shows a tool id for a read, also one saved by an older build', () => {
     seedTurn({
       id: 'turn-old-read',

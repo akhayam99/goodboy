@@ -10,7 +10,7 @@ export const TaskMoveMenuScene = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   useEffect(() => {
     const interval = window.setInterval(() => {
-      const chip = document.querySelector<HTMLElement>('button[aria-label^="Open NW-142"]');
+      const chip = document.querySelector<HTMLElement>('button[aria-label^="Open HBL-412"]');
       if (chip === null) {
         return;
       }
@@ -35,5 +35,5 @@ export const TaskMoveMenuScene = () => {
     match: 'prefix',
     intervalMs: CLICK_MS,
   });
-  return <TaskLinksScene isCardsShown />;
+  return <TaskLinksScene />;
 };

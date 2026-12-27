@@ -34,7 +34,7 @@ import { settleAskRoutingWrite } from './askRoutingWrites';
 import { advanceAskThread } from './askThreadOrder';
 import { isAskStreaming } from './isAskStreaming';
 import { recordAskUsage } from './recordAskUsage';
-import type { GetFn, SendAskQuestionParams, SetFn } from './types';
+import type { GetFn, AskOnThreadParams, SetFn } from './types';
 
 type PatchParams = {
   readonly set: SetFn;
@@ -57,6 +57,7 @@ type EnsureParams = {
   readonly set: SetFn;
   readonly get: GetFn;
   readonly sessionId: SessionId;
+  readonly threadId: ChatId | null;
   readonly question: string;
   readonly at: IsoDateTime;
 };
@@ -65,11 +66,11 @@ const ensureThread = async ({
   set,
   get,
   sessionId,
+  threadId: currentId,
   question,
   at,
 }: EnsureParams): Promise<AskThread | null> => {
   const state = get();
-  const currentId = state.askThreadId[sessionId] ?? null;
   const current = (state.askThreads[sessionId] ?? []).find((thread) => thread.id === currentId);
   if (current !== undefined) {
     return current;
@@ -78,7 +79,7 @@ const ensureThread = async ({
   if (session === undefined) {
     return null;
   }
-  const routing = askRoutingOf({ state, sessionId });
+  const routing = askRoutingOf({ state, sessionId, threadId: currentId });
   const thread: AskThread = {
     id: crypto.randomUUID() as ChatId,
     workspaceId: session.workspaceId,
@@ -143,7 +144,7 @@ const startingSessions = new Set<SessionId>();
 
 export const sendAskQuestion =
   (set: SetFn, get: GetFn) =>
-  async ({ sessionId, question, rightNow }: SendAskQuestionParams): Promise<boolean> => {
+  async ({ sessionId, threadId, question, rightNow }: AskOnThreadParams): Promise<boolean> => {
     const text = question.trim();
     if (
       text === '' ||
@@ -154,13 +155,18 @@ export const sendAskQuestion =
     }
     const at = isoNow();
     startingSessions.add(sessionId);
-    const thread = await ensureThread({ set, get, sessionId, question: text, at }).finally(() =>
-      startingSessions.delete(sessionId),
-    );
+    const thread = await ensureThread({
+      set,
+      get,
+      sessionId,
+      threadId,
+      question: text,
+      at,
+    }).finally(() => startingSessions.delete(sessionId));
     if (thread === null || isAskStreaming({ state: get(), sessionId })) {
       return false;
     }
-    const routing = askRoutingOf({ state: get(), sessionId });
+    const routing = askRoutingOf({ state: get(), sessionId, threadId: thread.id });
     const history = get().askMessages[thread.id] ?? [];
     const asked = draftChatMessage({
       chatId: thread.id,

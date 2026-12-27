@@ -11,7 +11,8 @@ import {
 } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
-import { LinkedTaskRow } from '../../../../app/components/SessionRail/SessionLevel/LinkedTaskRow';
+import { useTaskDrag } from '../../hooks/useTaskDrag';
+import { LinkedTaskRow } from '../LinkedWork/LinkedTaskRow';
 import { SessionDropPill } from '../SessionOverviewPane/SessionDropPill';
 import { TaskDragLayer } from '../SessionOverviewPane/TaskDragLayer';
 import {
@@ -83,6 +84,24 @@ const storedLinks = () =>
     sql: 'SELECT scope, branch FROM session_external_tasks ORDER BY scope, branch',
   });
 
+const started = vi.fn();
+
+const DraggedRow = ({ task }: { readonly task: SessionExternalTask }) => {
+  const drag = useTaskDrag({ sessionId: SESSION_ID, isEnabled: true, onStart: started });
+  return (
+    <LinkedTaskRow
+      sessionId={SESSION_ID}
+      task={task}
+      branches={['hl/ledger-rounding']}
+      record={null}
+      isUnlinking={false}
+      onOpened={() => undefined}
+      onUnlink={() => undefined}
+      onPress={drag.onPointerDown}
+    />
+  );
+};
+
 const renderStage = ({ branch }: { readonly branch: string | null }) => {
   render(
     <ToastProvider>
@@ -107,11 +126,8 @@ const renderStage = ({ branch }: { readonly branch: string | null }) => {
         data-task-project={PAYMENTS.id}
         data-task-branch="hl/ledger-rounding"
       />
-      <LinkedTaskRow
-        sessionId={SESSION_ID}
+      <DraggedRow
         task={branch === null ? { ...TASK, scope: 'session', branch: undefined } : TASK}
-        branches={['hl/ledger-rounding']}
-        isShown={false}
       />
     </ToastProvider>,
   );

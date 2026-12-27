@@ -51,7 +51,6 @@ import {
   lens,
   openCrumb,
   openPalette,
-  sessionLevel,
   settle,
   useAppStore,
   visible,
@@ -281,7 +280,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'capture.open',
-    lands: () => visible('dialog', /^Jot a todo, note or reminder/),
+    lands: () => visible('dialog', 'Notes'),
   }),
   pressRow({
     id: 'search.open',
@@ -502,7 +501,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await pressed('app.close', document.body);
     },
     lands: async () => {
-      await heading('Home');
+      await heading(/^Home\. /);
       expect(useAppStore.getState().currentSessionId).toBeNull();
     },
   }),
@@ -513,13 +512,13 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await openCrumb(/^Artifacts/);
       await press('nav.up')();
     },
-    lands: () => heading('Home'),
+    lands: () => heading(/^Home\. /),
   }),
   keyRow({
     id: 'nav.up',
     note: 'on the Overview goes up to Home',
     open: press('nav.up'),
-    lands: () => heading('Home'),
+    lands: () => heading(/^Home\. /),
   }),
   keyRow({
     id: 'nav.up',
@@ -1185,13 +1184,12 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'session.linkWork',
-    note: 'on the Context tab, where the Linked card lives',
+    note: 'on the Overview, in the line under the title',
     open: async () => {
-      await sessionLevel();
       await settle();
       await pressed('session.linkWork', document.body);
     },
-    lands: () => visible('dialog', 'Link work'),
+    lands: () => visible('dialog', 'Linked tasks'),
   }),
   keyRow({
     id: 'lens.explore',

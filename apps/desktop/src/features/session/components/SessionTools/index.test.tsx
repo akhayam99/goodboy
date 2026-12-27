@@ -50,8 +50,8 @@ type ToolName = 'terminal' | 'browser' | 'ask' | 'monitoring' | 'assistant';
 
 const toggle = (name: ToolName) => screen.getByTestId(`pane-toggle-${name}`);
 
-const RAIL_TEXT = 'TerminalBrowserMonitoringAskGoodboy';
-const RAIL_TEXT_NO_SESSION = 'TerminalBrowserMonitoringGoodboy';
+const RAIL_TEXT = 'TerminalBrowserMonitoringAskFido';
+const RAIL_TEXT_NO_SESSION = 'TerminalBrowserMonitoringFido';
 
 const drawerKind = () => useAppStore.getState().drawer?.kind ?? null;
 
@@ -104,7 +104,7 @@ describe('SessionTools', () => {
       'Browser',
       'Monitoring',
       'Ask',
-      'Goodboy',
+      'Fido',
     ]);
     expect(buttons.every((button) => button.querySelector('svg') !== null)).toBe(true);
     expect(within(toolbar).queryByRole('separator')).toBeNull();
@@ -112,7 +112,7 @@ describe('SessionTools', () => {
     expect(toolbar.textContent).toBe(RAIL_TEXT);
   });
 
-  it('swaps Ask for Goodboy outside a session, every tool ready', () => {
+  it('swaps Ask for Fido outside a session, every tool ready', () => {
     render(<SessionTools sessionId={null} />);
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
     expect(

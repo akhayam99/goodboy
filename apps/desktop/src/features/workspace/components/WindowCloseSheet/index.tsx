@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '../../../../store';
 import { endedWaitingRunsOf } from '../../../../store/runtime/live-work/endedWaitingRunsOf';
 import { liveWorkCountOf } from '../../../../store/runtime/live-work/liveWorkCountOf';
+import { startingAnswers } from '../../../../store/slices/open-questions/startingAnswers';
 import { stopWork } from '../../../../store/runtime/live-work/stopWork';
 import { currentPlatform } from '../../../../shared/platform';
 import { closeWindowNow, isMainWindow } from '../../window';
@@ -29,8 +30,11 @@ export const WindowCloseSheet = ({ initialAsk = null }: Props) => {
           if (isMainWindow() && currentPlatform() === 'darwin') {
             return 'hide';
           }
+          await useAppStore.getState().settleHeldAnswers();
           const keptRuns = await endedWaitingRunsOf({ state: useAppStore.getState() });
-          const { agents } = liveWorkCountOf({ state: useAppStore.getState(), keptRuns });
+          const agents =
+            liveWorkCountOf({ state: useAppStore.getState(), keptRuns }).agents +
+            startingAnswers.count();
           if (agents === 0) {
             return 'close';
           }

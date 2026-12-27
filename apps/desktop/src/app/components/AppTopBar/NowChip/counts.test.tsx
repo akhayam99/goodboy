@@ -62,7 +62,6 @@ const ACTIONS: ColumnActions = {
   openConnections: noop,
   openCalendar: noop,
   openWorkspacePage: noop,
-  openImpact: noop,
   openSettings: noop,
   openChangelog: noop,
 };

@@ -51,6 +51,6 @@ describe('the voice from any page scenes', () => {
 
     const matches = await screen.findAllByText(text, { exact: false }, WAIT);
     expect(matches.length).toBeGreaterThan(0);
-    expect(screen.queryByRole('heading', { name: NAMES.voiceControl })).toBeNull();
+    expect(screen.queryByRole('heading', { name: NAMES.assistant })).toBeNull();
   });
 });

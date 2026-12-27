@@ -69,7 +69,7 @@ under `plugin:figma:figma`, whose tools Claude names `mcp__plugin_figma_figma__*
 
 ### The Figma link is a context slot row that is not a slot key
 
-`figma_frame` lives in `context_slots` next to the five `SLOT_KEYS`. `serializeSlotsBudgeted` and the drawer read by key, so they never show it. Write it only with `setSessionFigmaFrame`: `upsertSessionSlot` would add history rows that the Context tab counts.
+`figma_frame` lives in `context_slots` next to the five `SLOT_KEYS`, and so does `standing`, the line for the person ([context-updates.md](../turns/context-updates.md#the-line-for-the-person)). `budgetedSlotsOf` and the drawer read by key, so they never show it. Write it only with `setSessionFigmaFrame`: `upsertSessionSlot` would add history rows that the Context tab counts.
 
 ### Goodboy's own Figma read is a hidden browser tab, not an API
 

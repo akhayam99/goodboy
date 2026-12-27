@@ -43,7 +43,7 @@ The **+** on the card adds another workspace folder, or connects a new repo or f
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-light.webp" alt="A Harborline session on its Overview: Split the ledger reconciliation rewrite with $10.29 and 4h 24m of agent time, Next with Open pull request for fix/ledger-reconciliation-audit-trail and Merge in order for 2 parts, then Branches across ledger-core, notify-relay and payments-api, each with its pull request state and a closed one with Reopen">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Starred folders, descriptions and base branch
 
@@ -54,23 +54,21 @@ Point agents at the right repo without naming it. Star a folder and give it a on
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-light.webp" alt="The Projects tab of the Harborline workspace: the Terminal folder with Change, a Search projects field, Starred 4 with cascadia-web, ledger-core, notify-relay and payments-api, Other projects 6, each repository with its base branch main, an Add project button and Disconnect workspace at the foot">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Worktrees
 
 Let agents edit in parallel without touching your checkout. Each branch gets its own worktree, a separate folder with its own changes and pull request. Goodboy names it gb- and six characters, such as gb-7k2q9x, and shows the session and the branch next to it.
 
-- **New branch**, the **+** on a folder row of the session's **Projects** card, adds one.
+- **New branch**, in the head of **Branches**, adds one.
 - **Close branch** clears a merged one.
 - **Reopen** brings back one whose files were kept.
 
-#### The Projects card
+#### The branches of a session
 
-The card is one tree for every branch of the session. A branch is one line: its pull request state as a colored glyph, its pull request title (or the branch name when there is none) and, only when something needs you, one chip. The chip says failing checks, a conflict or how far the branch is behind.
+**Branches** on the Overview lists every branch of the session, with its project, the state of its pull request and its changes. **Mount a project** adds a project.
 
-Live branches come first. Merged and closed ones fold into one **finished** line.
-
-Click a branch to open its pages: pull request, comments, changes, commits and checks. A branch that is behind shows its **Rebase** line.
+Click a branch to open its pages: pull request, comments, changes, commits and checks.
 
 The branch menu opens from the dots on the row, a right click or ⇧F10, and holds the same rows everywhere, with Close branch at the end.
 
@@ -79,7 +77,7 @@ The branch menu opens from the dots on the row, a right click or ⇧F10, and hol
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-light.webp" alt="A session on its Overview: Next with Open pull request for hl/settlement-rounding in ledger-core, then Branches with hl/dedupe-load-test with no pull request, hl/fix-duplicate-credit with PR #318 open, hl/reconcile-settlement-export with draft PR #90, and hl/payout-hold-warning closed with its folder kept and Reopen, plus Mount a project">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Several branches per repo
 
@@ -100,19 +98,22 @@ Press **Edit details** in the head of **Workspace › Overview** or **Projects**
 
 ### Workspace switcher and Reconnect
 
-Jump between workspaces and folders from one search. The current workspace sits on top with its folder count, **Add project**, **Manage folders** and **Open Workspace**. **Open Workspace** opens the page on **Overview**, and **Manage folders** opens it on **Projects**. Home and Impact sit below it. Workflows is a tab of the page, not a row here.
+Press the name of the workspace at the top of the sidebar, or **⌘O**, to see your workspaces. The one you are in has a tick. The others follow, the last one you used first. When the sidebar is hidden, the tile of the workspace is in the top bar.
 
-- **Add project** opens the folder picker for a repository or a plain folder, then shows an undo toast.
-- **Move it here** moves a folder into the open workspace, or merges it, and adds the moved sessions without stopping any running agent. It is refused, with the number of agents running in the source, until you stop them.
-- The other workspaces follow in one list. A click opens the new workspace at once and its sessions fill in right after. A failed load stays there with **Retry**. The window icon opens one in a new window.
+- A click or **Enter** opens a workspace, and its sessions fill in right after. A failed load stays there with **Retry**.
+- **⌘Enter**, or the window icon of a row, opens it in a new window.
+- The arrows move through the list. Start typing to search by name or folder. From seven workspaces up a search field shows. **Esc** closes the list.
+- When agents are at work here, choosing another workspace asks first. **Open in a new window** keeps them going, **Stop them and switch** stops them.
 - A disconnected workspace keeps its place with **Reconnect**. Disconnecting keeps its history, and adding its folder again offers **Reconnect** too.
-- **New workspace** closes the list and opens the one form.
+- **New workspace** opens the one form. **Workspace settings** opens the [Workspace page](#the-workspace-page), where you add and manage projects.
+
+**Move it here** moves a folder into the open workspace, or merges it, and adds the moved sessions without stopping any running agent. It is refused, with the number of agents running in the source, until you stop them.
 
 #### Workspaces that need you
 
-A workspace you aren't looking at can still need you. Its row in the list says **2 need you** in amber, or red when one of them is broken, with the reasons in place of the folder line.
+A workspace you aren't looking at can still need you. A yellow dot shows on the name at the top of the sidebar. In the list, the row of that workspace says what waits, such as **Question for you**.
 
-The same count shows on the workspace mark at the top of the left rail, and the bell can widen to **All workspaces**. It counts an open question, a fix run waiting for your answer, a failed push, failing checks and an errored session.
+It counts an open question, a fix run waiting for your answer, a failed push, failing checks and an errored session. The bell can widen to **All workspaces**.
 
 ### Sessions in the bar
 
@@ -168,20 +169,20 @@ When a session creates a worktree, the overview shows **Worktree payments-api/re
 
 ### Repo status across folders
 
-See which repos have something to pull, in the workspace switcher at the top of the sidebar.
+See which repos have something to pull, on **Workspace › Projects**.
 
 Every 5 minutes Goodboy fetches origin for each repo. It compares the local base branch (the folder's base branch, else the remote default branch) with its upstream. Fetching never moves a local branch.
 
-- A repo that is behind adds to a small count on the workspace switcher. Its row in the **Projects** section reads **3 behind**.
+- A repo that is behind adds to a small count on **Workspace** in the sidebar. The **Projects** card of the Overview says it too. Its row reads **3 behind**.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
-Click the workspace switcher to open **Projects**. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. A pull says **Pulling** on its own button, and **Pull all** stays and says it until every pull ends. From seven repos a filter field sits under it. The list scrolls inside the popover, with the repos that need attention first.
+The line on top of **Workspace › Projects** says how many projects are behind and when origin was last checked. **Check now** checks again. **Pull all** shows once two or more can pull. It says **Pulling** until every pull ends.
 
-- A behind repo has **Pull**.
-- A diverged repo has the reason in words.
+- A behind project has **Pull** on its row.
+- A diverged one says why under its row.
 - A failed check has **Retry**.
-- The repos with nothing to pull fold into one quiet line, **18 up to date**.
+- The projects that need something come first in their group. One that is up to date shows nothing. Click its row to read its git state.
 
 A pull leaves a checkout on a feature branch where it is. A base branch with uncommitted files says so instead of offering **Pull**, and one that wouldn't fast-forward is skipped.
 
@@ -191,10 +192,10 @@ A pull leaves a checkout on a feature branch where it is. A base branch with unc
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" width="408" alt="The Harborline workspace menu: Projects Checked 4m ago with Pull all, payments-api 3 behind and ledger-core 1 behind each with Pull, notify-relay Diverged with the reason in words, and risk-models Couldn't reach origin with Retry">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" alt="The Projects tab: 3 projects are behind with Pull all, two rows with Pull, one Diverged and one that couldn't reach origin with Retry">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Locate moved folders
 
@@ -324,7 +325,7 @@ This part is for contributors and agents who change the feature.
 - Projects tab: `ProjectsTab` renders `WorkspaceProjectsSection`, with `WorkspaceDetailsForm` above it on the `details` section, and `WorkspaceDisconnectBand`. The `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`. `WorkspaceActions` is the menu of the page (kind `workspacePage`): copy settings, and put every rule back. `WorkspaceTabs` puts `openFindingsCountOf` and `missingFoldersCountOf` (`workspaceTabBadges.ts`) on the Rules and Projects tabs. Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
 - Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_SECTIONS` (`rulesSection.ts`, with the old ids in `FORMER_RULES_SECTIONS`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each workspace row its tab and, on Rules, its section. `workspaceAddressOf` (`features/workspace/`) is the one mapper from an old section id to a tab and section, and `apps/desktop/src/features/workspace/workspaceAddressOf.test.ts` walks every id and row. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
 
-- Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
+- Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens under the name; `CompactWorkspace` puts the same mark in the top bar while the sidebar is hidden. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 
 - Attention count of an open workspace: the window that shows it sends its count to the other windows on `goodboy:attention`.
 - Attention count of another workspace: `loadOtherWorkspaceScope` loads each live session's mounts (removed ones too), their stored pull request links and its review threads. So `stageInfoOf` settles a merged branch there as it does in the open workspace (`loadOtherWorkspaceScope.sqlite.test.ts`).

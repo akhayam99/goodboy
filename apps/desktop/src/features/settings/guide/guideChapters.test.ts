@@ -92,7 +92,7 @@ describe('the chapter list', () => {
         'Chat',
         'Calendar',
         'Workspace',
-        'Voice',
+        'Fido',
         'Workflows',
         'Impact',
         'Accounts',
@@ -291,13 +291,13 @@ describe('the shell chapter', () => {
   it('lists every page of the session pages by its registry label', () => {
     const rail = pointOf('shell', 'Session pages');
     columnPagesOf().forEach((page) => expect(rail).toContain(page.label));
-    [NAMES.projects, 'Linked'].forEach((word) => expect(rail).toContain(word));
+    expect(rail).toContain('links another');
   });
 
-  it('names Mount a project and Unmount and puts Archive and Delete in the session menu', () => {
+  it('names Mount a project and Remove from session and puts Archive and Delete in the session menu', () => {
     const actions = pointOf('shell', 'Session actions');
     expect(actions).toContain('Mount a project');
-    expect(actions).toContain(NAMES.unmount);
+    expect(actions).toContain(NAMES.removeFromSession);
     expect(actions).toContain('More session actions');
     expect(actions).toContain('Archive and Delete');
   });

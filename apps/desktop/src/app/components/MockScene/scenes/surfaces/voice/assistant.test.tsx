@@ -61,7 +61,7 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['assistant-interrupted', 'Replaced by a newer phrase.'],
 ];
 
-describe('the Goodboy pane scenes', () => {
+describe('the Fido pane scenes', () => {
   it('registers one scene per state of the pane', () => {
     expect(Object.keys(ASSISTANT_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
   });
@@ -72,7 +72,7 @@ describe('the Goodboy pane scenes', () => {
 
     const matches = await screen.findAllByText(text, { exact: false }, WAIT);
     expect(matches.length).toBeGreaterThan(0);
-    screen.getByRole('textbox', { name: 'Talk to Goodboy' });
+    screen.getByRole('textbox', { name: 'Talk to Fido' });
   });
 
   it.each(['assistant-answer', 'assistant-wide'] as const)(
@@ -104,7 +104,7 @@ describe('the Goodboy pane scenes', () => {
     const Scene = ASSISTANT_SCENES[id];
     render(<Scene />);
 
-    await screen.findByRole('textbox', { name: 'Talk to Goodboy' }, WAIT);
+    await screen.findByRole('textbox', { name: 'Talk to Fido' }, WAIT);
     const mics = [...document.querySelectorAll('[data-listen-button]')];
     expect(mics.map((mic) => mic.getAttribute('data-listen-place')).sort()).toEqual([
       'bar',

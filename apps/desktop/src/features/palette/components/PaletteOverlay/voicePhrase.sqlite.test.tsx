@@ -98,31 +98,29 @@ describe('typed phrases in Search or run', () => {
     expect(entry?.source).toBe('typed');
   });
 
-  it('puts Ask first and makes it the Enter default for a question Goodboy answers', () => {
+  it('puts Ask first and makes it the Enter default for a question Fido answers', () => {
     const { input } = renderPalette();
 
     type(input, 'which agents are running?');
 
-    expect(optionNames()[0]).toBe('Ask Goodboy: which agents are running?');
-    expect(selectedName()).toBe('Ask Goodboy: which agents are running?');
+    expect(optionNames()[0]).toBe('Ask Fido: which agents are running?');
+    expect(selectedName()).toBe('Ask Fido: which agents are running?');
   });
 
-  it('puts Ask Goodboy first for the owner status phrase with the thing first', () => {
+  it('puts Ask Fido first for the owner status phrase with the thing first', () => {
     const { input } = renderPalette();
 
     type(input, 'ma la card nuova degli appuntamenti a che stato è?');
 
-    expect(optionNames()[0]).toBe(
-      'Ask Goodboy: ma la card nuova degli appuntamenti a che stato è?',
-    );
+    expect(optionNames()[0]).toBe('Ask Fido: ma la card nuova degli appuntamenti a che stato è?');
   });
 
-  it('labels an answerable question Ask Goodboy even without a question word', () => {
+  it('labels an answerable question Ask Fido even without a question word', () => {
     const { input } = renderPalette();
 
     type(input, 'la PR aperta è verde');
 
-    expect(optionNames()[0]).toBe('Ask Goodboy: la PR aperta è verde');
+    expect(optionNames()[0]).toBe('Ask Fido: la PR aperta è verde');
   });
 
   it('keeps a question about the code for the chat', () => {
@@ -131,8 +129,8 @@ describe('typed phrases in Search or run', () => {
 
     type(input, 'where do we validate IBANs?');
 
-    expect(optionNames().some((name) => name?.startsWith('Ask Goodboy') === true)).toBe(true);
-    expect(optionNames()[0]?.startsWith('Ask Goodboy')).toBe(false);
+    expect(optionNames().some((name) => name?.startsWith('Ask Fido') === true)).toBe(true);
+    expect(optionNames()[0]?.startsWith('Ask Fido')).toBe(false);
   });
 
   it('keeps a pure search term as search', () => {
@@ -193,7 +191,7 @@ describe('typed phrases in Search or run', () => {
     expect(store.getState().voiceHeard).toBeNull();
   });
 
-  it('opens the Goodboy chat for a phrase run while it is closed', async () => {
+  it('opens the Fido chat for a phrase run while it is closed', async () => {
     const { input } = renderPalette();
     expect(store.getState().drawer).toBeNull();
 

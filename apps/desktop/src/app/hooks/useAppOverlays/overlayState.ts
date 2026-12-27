@@ -15,7 +15,6 @@ export const isAppScopeOverlay = ({ overlay }: { readonly overlay: StudioPlace }
     case 'mail':
     case 'calendar':
     case 'workspace':
-    case 'yourList':
     case 'calendarMeeting':
     case 'connections':
       return false;

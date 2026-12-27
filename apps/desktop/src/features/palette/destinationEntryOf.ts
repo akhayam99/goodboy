@@ -22,7 +22,7 @@ const phraseNameOf = ({ name }: PhraseNameParams): string =>
 export const destinationEntryOf = ({ sessionId, destination }: Params): PaletteEntry => {
   const name =
     destination.shortcut === undefined ? destination.label : SHORTCUTS[destination.shortcut].label;
-  const verb = isProviderListLens({ lens: destination.lens }) ? 'Link work from' : 'Open';
+  const verb = isProviderListLens({ lens: destination.lens }) ? 'Link a task from' : 'Open';
   return {
     key: `lens:${destination.pane ?? destination.lens ?? 'overview'}`,
     label: `${verb} ${phraseNameOf({ name })}`,

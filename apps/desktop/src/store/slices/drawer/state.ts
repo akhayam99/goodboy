@@ -10,8 +10,6 @@ export type ContextDrawerView = 'current' | 'versions';
 
 export type NewDrawerForm = 'report' | 'wireframe';
 
-export type CalendarNotesTab = 'meetings' | 'yourList';
-
 export type NewDrawerPayload = {
   readonly form: NewDrawerForm;
   readonly note?: string;
@@ -128,8 +126,8 @@ export type DrawerContent =
       readonly payload: null;
     }
   | {
-      readonly kind: 'calendar-notes';
-      readonly payload: { readonly tab: CalendarNotesTab };
+      readonly kind: 'calendar-meetings';
+      readonly payload: null;
     }
   | {
       readonly kind: 'calendar-meeting';
@@ -209,7 +207,7 @@ export type DrawerGridTerminals = Readonly<Partial<Record<TerminalPanelKey, Draw
 type SessionlessToolKind = Exclude<WorkspaceToolKind, 'pull-request'>;
 
 export type CalendarDrawerKind =
-  'calendar-event' | 'calendar-add' | 'calendar-meeting' | 'calendar-notes';
+  'calendar-event' | 'calendar-add' | 'calendar-meeting' | 'calendar-meetings';
 
 export type DrawerRequest =
   | (Exclude<DrawerContent, { readonly kind: CalendarDrawerKind }> & {

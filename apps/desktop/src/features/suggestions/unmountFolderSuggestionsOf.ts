@@ -27,7 +27,7 @@ export const unmountFolderSuggestionsOf = ({
         kind: 'unmount-folder',
         priority: 53,
         band: 3,
-        title: `Unmount ${mount.projectName}`,
+        title: `Remove ${mount.projectName} from the session`,
         detail: `No turn touched it for ${idleDays} days`,
         sessionId,
         targetKey: `worktree:${mount.mountId}`,

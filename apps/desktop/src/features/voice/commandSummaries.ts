@@ -7,7 +7,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Show one named tab of a session: review, context, changes. To just open a session use session.open.',
   'settings.open': 'Open the settings page, optionally on a named section such as models.',
   'palette.open': 'Open Search or run to find or run anything.',
-  'assistant.open': 'Open the Goodboy chat pane beside the page; it stays open until closed.',
+  'assistant.open': 'Open the Fido chat pane beside the page; it stays open until closed.',
   'search.run':
     'Search the app or the code for the spoken text, never a website: that is browser.open.',
   'nav.up': 'Go up from this page, to the page of the session it was opened from or to its parent.',
@@ -64,7 +64,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open the session folder in the external terminal app, not the built-in terminal.',
   'session.openWorktreeTerminal':
     'Open a built-in terminal tab inside a worktree folder of a session.',
-  'session.linkIssue': 'Open the context tab of a session to link an issue or task to it.',
+  'session.linkIssue': 'Open the overview of a session to link an issue or task to it.',
   'lead.send':
     'Message the Lead of a session, after a yes. A commit is asked this way: the app never commits.',
   'lead.answer': 'Answer a question the Lead asked in a session.',
@@ -250,10 +250,17 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'ask.running': 'Answer: which agents and runs are running now.',
   'ask.today': 'Answer: what is on the schedule today.',
   'ask.budget': 'Answer: how much was spent and how much budget is left.',
+  'ask.happened': 'Answer: what was merged, stopped or done since the last day the user was here.',
+  'home.next': 'On Home, show the next request that waits: next request.',
+  'home.previous': 'On Home, show the request before this one: previous request.',
+  'home.read': 'On Home, read the open request aloud: read me the request.',
+  'home.answer':
+    'On Home, answer the open question with one of the answers on its card, by its number from 1.',
   'ask.lastChange': 'Answer: what changed most recently, or what an agent changed last.',
   'captureLine.edit': 'Rewrite the text of a captured reminder or note line.',
   'captureLine.startSession':
     'Start a session from a captured reminder; not for notes, and only in the current workspace.',
+  'captureLine.stopRepeat': 'Stop a reminder from repeating. The note and one last reminder stay.',
   'captureLine.delete': 'Delete a captured reminder or note line after confirmation.',
   'doneLane.archiveAll': 'Archive every session in the Done lane of the board after confirmation.',
   'doneLane.archiveOlder':
@@ -324,8 +331,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Close a mounted branch but leave its folder on disk, after confirmation.',
   'mount.cleanUp':
     'Delete the local branch and worktree of a mounted branch whose pull request merged.',
-  'mount.forget': 'Unmount a closed branch from the session, after confirmation.',
-  'mount.removeGone': 'Unmount a branch that was deleted on the remote, after confirmation.',
+  'mount.forget': 'Remove a closed branch from the session, after confirmation.',
+  'mount.removeGone':
+    'Remove a branch that was deleted on the remote from the session, after confirmation.',
   'mount.reopen': 'Reopen a branch that was closed.',
   'mount.restoreBranch':
     'Bring back a closed or deleted branch: recreate this branch. Needs no look.',
@@ -446,6 +454,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'terminalTab.splitRight': 'Split the focused shell into a new panel on the right.',
   'app.close': 'Close whatever is in front, like the escape key: close the top one. Needs no look.',
   'app.undo': 'Undo the last change in the app; offered only when something can be undone.',
-  'voice.clear': 'Clear the conversation with Goodboy in this workspace after confirmation.',
+  'voice.clear':
+    'Clear the conversation with Fido, or Goodboy, in this workspace after confirmation.',
   'ask.reset': 'Clear the Ask conversation of a session and start a new one.',
 };

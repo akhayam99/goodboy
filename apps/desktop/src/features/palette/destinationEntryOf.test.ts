@@ -25,12 +25,12 @@ describe('the lens rows of the palette', () => {
     expect(entry.label).toBe('Open Context');
   });
 
-  it('says Link work from for a list of an outside tool', () => {
+  it('says Link a task from for a list of an outside tool', () => {
     const entry = destinationEntryOf({
       sessionId: SESSION_ID,
       destination: { lens: 'linear', label: 'Linear' },
     });
 
-    expect(entry.label).toBe('Link work from Linear');
+    expect(entry.label).toBe('Link a task from Linear');
   });
 });

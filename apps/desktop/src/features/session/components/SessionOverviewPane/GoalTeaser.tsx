@@ -8,10 +8,12 @@ import { useGoalOffer } from '../../hooks/useGoalOffer';
 import { flatGoalOf } from '../../flatGoalOf';
 import { useGoalFromWork } from '../../hooks/useGoalFromWork';
 import { GoalFromWorkCard } from './GoalFromWorkCard';
+import { GoalLine } from './GoalLine';
 import { isGoalRepeated } from './isGoalRepeated';
 
 type Props = {
   readonly session: Session;
+  readonly isUnderStanding: boolean;
 };
 
 const ROW = cn(
@@ -19,7 +21,7 @@ const ROW = cn(
   FOCUS_RING,
 );
 
-export const GoalTeaser = ({ session }: Props) => {
+export const GoalTeaser = ({ session, isUnderStanding }: Props) => {
   const sessionId = session.id;
   const hint = useGoalHint({ sessionId });
   const offer = useGoalOffer({ sessionId });
@@ -97,7 +99,15 @@ export const GoalTeaser = ({ session }: Props) => {
   }
 
   const title = flatGoalOf({ text: sessionTitle({ session }) });
-  if (text === title || isGoalRepeated({ goal: text, said: [title] })) {
+  if (text === title) {
+    return null;
+  }
+
+  if (isUnderStanding) {
+    return <GoalLine text={text} />;
+  }
+
+  if (isGoalRepeated({ goal: text, said: [title] })) {
     return null;
   }
 

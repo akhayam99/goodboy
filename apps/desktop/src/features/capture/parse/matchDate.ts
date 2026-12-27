@@ -39,6 +39,17 @@ const monthOf = ({ token }: TokenParams): number | null =>
 const isVerbMay = ({ token }: TokenParams): boolean =>
   token?.key === 'may' && !token.text.startsWith('M');
 
+type CountParams = {
+  readonly day: CaptureToken | undefined;
+  readonly next: CaptureToken | undefined;
+};
+
+const BARE_NUMBER = /^\d{1,2}$/;
+const PLURAL = /[a-z]{2,}[^s]s$/;
+
+const isCountOf = ({ day, next }: CountParams): boolean =>
+  BARE_NUMBER.test(day?.key ?? '') && PLURAL.test(next?.key ?? '');
+
 const isRealDay = ({ month, dayOfMonth }: RealParams): boolean =>
   dayOfMonth >= 1 && new Date(LEAP_YEAR, month, dayOfMonth).getMonth() === month;
 
@@ -56,14 +67,21 @@ export const matchDate = ({ tokens, index }: Params): Matched<DayMatch> | null =
   if (month === null || dayOfMonth === null || !isRealDay({ month, dayOfMonth })) {
     return null;
   }
+  const end = (isMonthFirst ? dayAt : monthAt) + 1;
   if (isMonthFirst && isVerbMay({ token: tokens[cursor] })) {
     return null;
   }
-  const end = (isMonthFirst ? dayAt : monthAt) + 1;
+  const isLast = tokens[end] === undefined || tokens[end - 1]?.hasStop === true;
+  if (!isMonthFirst && isVerbMay({ token: tokens[monthAt] }) && !isLast) {
+    return null;
+  }
+  if (isMonthFirst && !isLast && isCountOf({ day: tokens[dayAt], next: tokens[end] })) {
+    return null;
+  }
   const yearKey = tokens[end]?.key ?? '';
   const year = YEAR_NUMBER.test(yearKey) ? Number(yearKey) : null;
   return {
     length: end - index + (year === null ? 0 : 1),
-    value: { kind: 'date', month, dayOfMonth, year },
+    value: { kind: 'date', month, dayOfMonth, year, part: null },
   };
 };

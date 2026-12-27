@@ -54,8 +54,9 @@ export const hearDictation = ({ transcript, getState }: Params): void => {
   const text = dictationTextOf({ text: transcript.committed });
   const error = transcript.error ?? '';
   if (error !== '' || text === '') {
+    const isAwaited = hold.settle !== null;
     cancelDictation({ getState });
-    if (error !== '') {
+    if (error !== '' && !isAwaited) {
       showFailure({ getState, error });
     }
     return;
@@ -67,5 +68,6 @@ export const hearDictation = ({ transcript, getState }: Params): void => {
   }
   applyDictation({ hold, text });
   dictationHoldPort.current = null;
+  hold.settle?.({ outcome: 'whole' });
   getState().voiceDictateEnd();
 };

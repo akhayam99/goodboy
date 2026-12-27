@@ -70,6 +70,6 @@ describe('Lead notes summarizer', () => {
       isLead: true,
     });
 
-    expect(result.delta).toEqual({ upserts: [], decisionOps: [] });
+    expect(result.delta).toEqual({ upserts: [], decisionOps: [], standing: null });
   });
 });
