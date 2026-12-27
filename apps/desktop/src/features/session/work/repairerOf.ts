@@ -15,12 +15,12 @@ type TaskParams = {
   readonly row: RunGraphRow;
 };
 
-const taskOf = ({ row }: TaskParams): string => row.title.trim().toLowerCase();
+const taskWordsOf = ({ row }: TaskParams): string => row.title.trim().toLowerCase();
 
 const isSameTask = ({ first, second }: SameParams): boolean =>
   first.role === second.role &&
-  taskOf({ row: first }) !== first.noun.toLowerCase() &&
-  taskOf({ row: first }) === taskOf({ row: second });
+  taskWordsOf({ row: first }) !== first.noun.toLowerCase() &&
+  taskWordsOf({ row: first }) === taskWordsOf({ row: second });
 
 export const repairerOf = ({ row, rows }: Params): RunGraphRow | null => {
   const seen = new Set<string>([row.key]);

@@ -31,7 +31,7 @@ type WhyParams = Pick<Params, 'row'> & {
 
 type AgainParams = Pick<Params, 'row' | 'graph' | 'repairedByKey'>;
 
-const lineOf = ({ text }: TextParams): AgentLine => ({
+const wordsLineOf = ({ text }: TextParams): AgentLine => ({
   parts: text === null ? [] : [{ kind: 'text', text }],
 });
 
@@ -47,7 +47,7 @@ const withoutWordOf = ({ text }: WordedParams): string =>
 const whyOf = ({ row, reason }: WhyParams): ReadonlyArray<AnswerPart> => {
   const own = row.refusal?.reason ?? reason;
   if (own !== null) {
-    return lineOf({ text: own }).parts;
+    return wordsLineOf({ text: own }).parts;
   }
   return row.replacedByKey !== null || row.story.firstLine === null
     ? []
@@ -75,7 +75,7 @@ export const agentLineOf = ({
   const condition = rowConditionOf({ row });
   switch (condition) {
     case 'needsYou':
-      return lineOf({ text: question?.text ?? reason });
+      return wordsLineOf({ text: question?.text ?? reason });
     case 'notOk': {
       const why = whyOf({ row, reason });
       const again = againTextOf({ row, graph, repairedByKey });
@@ -87,13 +87,13 @@ export const agentLineOf = ({
       };
     }
     case 'stopped':
-      return lineOf({
+      return wordsLineOf({
         text:
           stoppedBy == null ? reason : withoutWordOf({ text: stoppedTextOf({ by: stoppedBy }) }),
       });
     case 'running':
     case 'skipped':
-      return lineOf({ text: null });
+      return wordsLineOf({ text: null });
     case 'waiting':
     case 'done':
       return null;
