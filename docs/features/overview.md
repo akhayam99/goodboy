@@ -76,11 +76,13 @@ Follow what happened in a session in one list. **Activity** on the Overview show
 
 #### What a row shows
 
-- Each agent, workflow run or fix run gets one row on one line, with its time, its role glyph, its task, then a state and model column. The glyph is tinted by the state and is the row's only marker, with no node, no connector and no link icon. The role is the glyph's tooltip, and its number is for screen readers only. The cost sits in the card on the time.
-- Plain facts get a row too, such as context changes, branch events and links.
+- Each thing you asked is one row: your words, the answer of the Lead and what came out of it. Press a result, such as **#318** or **7 files**, to open it.
+- The agents that did the work are folded at the end of the row. Press **4 agents** to see each one, then press an agent to read its story.
+- What waits for you is on top, under **Needs you**: a question, a permission or a plan. Press it to go where you answer.
+- A run without a Lead is one row too, with its state and what it made.
+- Plain facts keep a small row of their own, such as a merge, a new branch, a linked task or a learning.
 - A script you ran gets a row with its result, such as `test:integration failed (exit 2) in payments-api`.
-- Done is a small green check, and only a row that waits on you or failed stands out.
-- Rows hold no buttons. A row that waits on your answer shows **Answer** in its state column, and the row opens the agent that asks. The next step for a row, such as **Push** or **Apply fix**, stays in **Next** above.
+- On the Overview the same rows take one line each. Work that runs or waits is in the sections above it.
 
 #### Find a row
 

@@ -222,8 +222,6 @@ When a guard moved the Lead's pick, the line says why and the Lead's own words f
 
 **Candidates it weighed** lists every model the agent weighed when it started. Each shows how much room was left and its agents in the last hour. The first row of a provider also says where that provider sits in your order. A model it couldn't use is struck through, with the reason.
 
-Hover an agent's role glyph to read its whole story. The card shows the task in full and its state with the time. Each model it ran on gets a line with the provider's mark and a small effort meter, followed by its start, its tokens and its cost.
-
 ### Questions in the chat
 
 Everything that needs you is a card in the chat, at the place where it came up. In a chat, a card means that you are needed, and nothing else is a card.
