@@ -256,12 +256,12 @@ describe('pulling the base branch from the repositories entry', () => {
         expect.objectContaining({ checkoutPath: PAYMENTS.rootPath, baseBranch: 'main' }),
       ],
     ]);
-    expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined();
+    await vi.waitFor(() => expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined());
     expect(useAppStore.getState().repoDivergence[PAYMENTS.id]?.state).toBe('up-to-date');
     expect(divergenceCalls().at(-1)?.maxAgeMs).toBe(0);
   });
 
-  it('keeps saying Pulling until the new count is read, never the old one with Pull again', async () => {
+  it('answers at once, and says Pulling until the new count is read', async () => {
     seed([PAYMENTS]);
     const pending = deferred();
     stubStoryInvoke({
@@ -270,15 +270,15 @@ describe('pulling the base branch from the repositories entry', () => {
       repo_base_divergence: () => pending.promise,
     });
 
-    const pull = useAppStore
+    const outcomes = await useAppStore
       .getState()
       .pullRepoBases({ workspaceId: WORKSPACE, projectIds: [PAYMENTS.id] });
-    await vi.waitFor(() => expect(divergenceCalls()).toHaveLength(1));
 
+    expect(outcomes).toEqual([expect.objectContaining({ kind: 'updated', commits: 3 })]);
+    expect(divergenceCalls()).toHaveLength(1);
     expect(useAppStore.getState().repoPull[PAYMENTS.id]?.kind).toBe('pulling');
     pending.resolve(reportOf({ state: 'up-to-date' }));
-    await pull;
-    expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined();
+    await vi.waitFor(() => expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined());
   });
 
   it('reads the git status of every pulled repo after the fast-forward', async () => {
@@ -293,6 +293,7 @@ describe('pulling the base branch from the repositories entry', () => {
       .getState()
       .pullRepoBases({ workspaceId: WORKSPACE, projectIds: [PAYMENTS.id, LEDGER.id] });
 
+    await vi.waitFor(() => expect(useAppStore.getState().repoPull).toEqual({}));
     const statePaths = storySpies.tauriInvoke.mock.calls
       .filter(([command]) => command === 'project_git_status')
       .flatMap(([, args]) => (isPathArgs(args) ? [args.projectPath] : []));
@@ -322,6 +323,8 @@ describe('pulling the base branch from the repositories entry', () => {
     expect(outcomes).toEqual([expect.objectContaining({ kind: 'skipped' })]);
     const pull = useAppStore.getState().repoPull[PAYMENTS.id];
     expect(pull?.kind === 'refused' ? pull.reason : null).toContain('uncommitted changes');
-    expect(useAppStore.getState().repoDivergence[PAYMENTS.id]).toEqual(dirty);
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().repoDivergence[PAYMENTS.id]).toEqual(dirty),
+    );
   });
 });
