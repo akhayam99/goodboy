@@ -78,6 +78,17 @@ const untilArmed = (): Promise<void> =>
     WAIT,
   );
 
+type LiveParams = {
+  readonly name: RegExp;
+};
+
+const liveButton = ({ name }: LiveParams): Promise<HTMLButtonElement> =>
+  waitFor(() => {
+    const button = screen.getByRole<HTMLButtonElement>('button', { name });
+    expect(button.disabled).toBe(false);
+    return button;
+  }, WAIT);
+
 beforeAll(async () => {
   store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -106,12 +117,10 @@ describe('SessionNeed', () => {
     });
     show({ reason: 'needs-approval' });
 
-    await screen.findByRole('button', { name: /^Allow/ }, WAIT);
-    await untilArmed();
-    fireEvent.click(await screen.findByRole('button', { name: /^Allow/ }, WAIT));
+    fireEvent.click(await liveButton({ name: /^Allow/ }));
 
-    await waitFor(() => expect(allowAndContinue).toHaveBeenCalledTimes(1), WAIT);
-    await screen.findByRole('button', { name: /^Allow/ }, WAIT);
+    expect(allowAndContinue).toHaveBeenCalledTimes(1);
+    await liveButton({ name: /^Allow/ });
     expect(store.getState().currentSessionId).toBeNull();
   });
 
