@@ -503,9 +503,10 @@ describe('connecting the mail of this Mac', () => {
     const work = useAppStore
       .getState()
       .mailAccounts?.find((account) => account.address === MAC_WORK.address);
-    await useAppStore
-      .getState()
-      .setWorkspaceMailAccounts({ workspaceId: harborline, accountIds: work ? [work.id] : [] });
+    await useAppStore.getState().setWorkspaceMailAccounts({
+      workspaceId: harborline,
+      accountIds: work == null ? [] : [work.id],
+    });
 
     expect(await connectMac()).toEqual({ kind: 'connected', count: 0 });
 

@@ -21,7 +21,9 @@ fn error_of(fault: TalkFault) -> MailError {
     match fault {
         TalkFault::Mail(number) => fault_of(number),
         TalkFault::TimedOut => MailError::Timeout("Mail".to_string()),
-        TalkFault::NotStarted => MailError::MacMail("Goodboy Mail didn't start".to_string()),
+        TalkFault::NotStarted => {
+            MailError::MacMail("macOS didn't start the mail helper".to_string())
+        }
         TalkFault::NoAnswer => silent(),
         TalkFault::Absent => absent(),
     }

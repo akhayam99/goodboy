@@ -2,11 +2,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::boxes::pick;
-use super::bridge::{closed, MacAccess, MacAsk, MacScript};
-use super::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::error::MailError;
 use crate::mail::list::list_with;
+use crate::mail::mac::boxes::pick;
+use crate::mail::mac::bridge::{closed, MacAccess, MacAsk, MacScript};
+use crate::mail::mac::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::mime::parts::parts_of;
 use crate::mail::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
 use crate::mail::wire::{MailAccount, MailBoxName, MailListRequest};
@@ -199,7 +199,7 @@ async fn a_hostile_page_opens_in_a_moment() {
         ("quotes", "<a href=\""),
         ("styles", "<style>"),
         ("closing", "</div>"),
-        ("links", "http://a.b/"),
+        ("links", "http://a.example/"),
         ("addresses", "a@b.c "),
         ("words", "=?utf-8?B?"),
     ] {

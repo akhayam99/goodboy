@@ -11,6 +11,8 @@ use crate::mail::list::list_with;
 use crate::mail::text::text_with;
 use crate::mail::wire::{MailBoxName, MailDraftRequest, MailListRequest};
 
+mod resilience;
+
 const FIRST: &str = "From: Mara Lin <mara@harborline.example>\nTo: robin@acme.example\nSubject: Sign the lease\nMessage-ID: <one@harborline.example>\nContent-Type: text/plain\n\nCan you sign by Friday?\n";
 const SENT: &str = "From: robin@acme.example\nTo: mara@harborline.example\nSubject: Re: Sign the lease\nMessage-ID: <two@acme.example>\n\nYes.\n";
 fn mailbox(ask: &MacAsk) -> Result<String, MailError> {

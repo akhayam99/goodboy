@@ -12,8 +12,6 @@ mod talk;
 pub(crate) mod text;
 
 #[cfg(test)]
-mod resilience_tests;
-#[cfg(test)]
 pub(crate) mod test_support;
 #[cfg(test)]
 mod tests;

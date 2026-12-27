@@ -1,5 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { Button, cn } from '@goodboy/ui';
+import { Button, cn, TruncatedText } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../store';
 import { countNoun } from '../../../shared/utils/countNoun';
@@ -50,9 +50,7 @@ export const MailWelcome = ({ workspaceId }: Props) => {
       >
         {accounts.map((account) => (
           <li key={account.id} className="flex min-w-0 items-center justify-between gap-default">
-            <span className="min-w-0 truncate text-ui text-foreground" title={account.address}>
-              {account.address}
-            </span>
+            <TruncatedText className="text-ui text-foreground">{account.address}</TruncatedText>
             <MailAccountSwitch account={account} workspaceId={workspaceId} />
           </li>
         ))}
