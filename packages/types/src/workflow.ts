@@ -43,7 +43,7 @@ export type AgentRole =
 export type AgentStatus =
   'pending' | 'running' | 'completed' | 'failed' | 'blocked' | 'skipped' | 'stopped';
 
-const AGENT_STOPPED_BY = ['you', 'app', 'auto', 'breaker'] as const;
+const AGENT_STOPPED_BY = ['you', 'app', 'auto', 'breaker', 'blocked'] as const;
 
 export type AgentStoppedBy = (typeof AGENT_STOPPED_BY)[number];
 

@@ -16,6 +16,7 @@ import {
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { readLaunchId } from '../../../shared/lib/readLaunchId';
+import { withStoredEnding } from './withStoredEnding';
 
 type ReconcileLoadedSessionsParams = Readonly<{
   sessions: ReadonlyArray<Session>;
@@ -132,19 +133,17 @@ export const reconcileLoadedAgent = async ({
     return { agent, waiting };
   }
   const nowMs = Date.now();
-  const isStopped = await stopGhostAgent({
+  const closed = await stopGhostAgent({
     ...admission,
     nowMs,
     hasCancelledRun: cancelledRunId !== null,
-  }).catch((error: unknown) => {
-    console.error('stop the agent left running failed', error);
-    return false;
-  });
-  if (!isStopped) {
-    return { agent, waiting: null };
-  }
-  const stoppedAt = new Date(nowMs).toISOString() as IsoDateTime;
-  return { agent: { ...agent, status: 'stopped', stoppedAt, stoppedBy: 'app' }, waiting: null };
+  })
+    .then((isClosed) => (isClosed ? withStoredEnding({ agent, nowMs }) : null))
+    .catch((error: unknown) => {
+      console.error('stop the agent left running failed', error);
+      return null;
+    });
+  return { agent: closed ?? agent, waiting: null };
 };
 
 export const readBackendRunIds = async (): Promise<ReadonlyArray<string> | null> => {

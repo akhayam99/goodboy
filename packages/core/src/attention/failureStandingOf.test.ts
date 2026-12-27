@@ -189,6 +189,17 @@ describe('failureStandingOf', () => {
     expect(standing.endedAgentIds.has(idOf('a'))).toBe(false);
   });
 
+  it('ends a blocked agent once its session settled, so it asks for nothing more', () => {
+    const standing = failureStandingOf({
+      agents: [
+        anAgent({ id: idOf('a'), status: 'stopped', stoppedBy: 'blocked', stoppedAt: T(8) }),
+      ],
+      settledAt: Date.parse(T(9)),
+    });
+
+    expect(standing.endedAgentIds.has(idOf('a'))).toBe(true);
+  });
+
   it('ends a stop by the app when its delegation was replaced', () => {
     const standing = failureStandingOf({
       agents: [anAgent({ id: idOf('a'), status: 'stopped', stoppedBy: 'app' })],
