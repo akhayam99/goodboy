@@ -458,6 +458,7 @@ export const NON_SESSION_STATE_KEYS = [
   'pendingUndoId',
   'startHintRevision',
   'limitStops',
+  'limitStopsWorkspaceId',
   'taskArrivals',
   'taskNewKeys',
   'taskNewRows',

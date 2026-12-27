@@ -43,6 +43,8 @@ export const clearedWorkspaceState = () => ({
   lightAgentSessions: {},
   sessionAgentsError: {},
   boardReady: false,
+  limitStops: {},
+  limitStopsWorkspaceId: null,
   workspaceDetailError: null,
   unplacedSessions: new Map<SessionId, UnplacedLane>(),
 });

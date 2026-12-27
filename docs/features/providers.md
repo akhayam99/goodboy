@@ -34,7 +34,9 @@ Keep a task moving when a provider runs out. With another eligible provider conn
 
 Small jobs, such as titles, summaries and briefs, move to the next provider in your order too. A provider that is out is skipped until it is back, and the notification list says who answered.
 
-When no provider can take the turn, because you pinned the model or only one provider is connected, the stopped turn offers **Continue at 18:40** (the reset time the provider gave) next to **Retry**. Nothing starts until you click it. After the click the turn waits and starts at that time, and **Cancel** takes it back. Goodboy has to stay open for it to start, and a new message to the same agent drops the offer.
+When no provider can take the turn, because you pinned the model or only one provider is connected, the stopped turn offers **Continue at 18:40** (the reset time the provider gave) next to **Retry**. Nothing starts until you click it, unless you turn on **Continue after a usage limit** in Settings. After the click the turn starts about a minute after that time, and **Cancel** takes it back. If Goodboy is closed or the computer sleeps, it starts when you are back in that workspace, up to a day late. After that you get a notice and the button again. A new message to the same agent drops the offer.
+
+With the setting on, a stopped agent starts again by itself up to 3 times in a row, then waits for you. A limit that resets more than a day later, the Lead and its helpers still wait for the click. Your spending limits apply to every start.
 
 #### A provider that stops
 

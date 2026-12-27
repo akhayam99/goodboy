@@ -4,6 +4,7 @@ import { DEFAULT_MODE_COPY } from '../../shared/copy/defaultModeCopy';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import type { WorkspaceSettingField } from './pageKeys';
+import { LIMIT_CONTINUE_COPY } from './limitContinueCopy';
 import { GLASS_HELP, GLASS_LABEL } from './glassHelp';
 import { CALL_CHIP_HELP, CALL_CHIP_LABEL } from './callChipHelp';
 import {
@@ -141,6 +142,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: GENERAL,
     band: 'When the app opens',
     formerNames: ['Reopen the last workspace on launch'],
+  }),
+  row({
+    key: 'continue-after-limit',
+    label: LIMIT_CONTINUE_COPY.label,
+    help: LIMIT_CONTINUE_COPY.help,
+    page: GENERAL,
+    band: LIMIT_CONTINUE_COPY.band,
   }),
   row({
     key: 'call-chip',

@@ -180,8 +180,8 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
     return await settleTurn({ set, get, ctx });
   };
   const run = async (input: SendTurnInput): Promise<SendTurnResult> => {
-    if (input.retry === undefined && input.agentId !== undefined) {
-      get().clearAgentLimitStops({ agentId: input.agentId });
+    if (input.agentId !== undefined) {
+      void get().clearAgentLimitStops({ agentId: input.agentId });
     }
     if (input.origin !== 'mount-continuation') {
       resetMountContinuationChain({ sessionId: input.sessionId });

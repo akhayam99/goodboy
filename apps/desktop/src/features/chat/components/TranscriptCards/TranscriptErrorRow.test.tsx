@@ -6,6 +6,7 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -23,7 +24,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { formatClock } from '../../../../shared/utils/time/formatClock';
+import { limitResetWordsOf } from '../../limitResetWordsOf';
 import { TranscriptErrorRow } from './TranscriptErrorRow';
 
 const NOW_MS = Date.UTC(2026, 9, 23, 12, 0, 0);
@@ -32,7 +33,7 @@ const RUN = brandId<ProviderRunId>({ value: 'run-harborline-1' });
 const SESSION = brandId<SessionId>({ value: 'session-harborline-1' });
 const AGENT = brandId<AgentId>({ value: 'agent-harborline-1' });
 const MESSAGE = "You've hit your usage limit. Try again at 18:40.";
-const AT = formatClock({ at: RESET_MS });
+const AT = limitResetWordsOf({ resetAtMs: RESET_MS, nowMs: NOW_MS });
 
 const sendTurn = vi.fn(async () => ({ blockedOverBudget: false }));
 
@@ -50,29 +51,40 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  useAppStore.getState().clearAgentLimitStops({ agentId: AGENT });
   cleanup();
   vi.useRealTimers();
 });
 
-const seedStop = () =>
-  useAppStore.getState().recordLimitStop({
-    stop: {
-      runId: RUN,
-      agentId: AGENT,
-      sessionId: SESSION,
-      provider: 'anthropic',
-      resetAtMs: RESET_MS,
-      isScheduled: false,
-      input: { sessionId: SESSION, agentId: AGENT, content: 'finish the export' },
+type SeedParams = {
+  readonly resetAtMs?: number;
+};
+
+const seedStop = ({ resetAtMs = RESET_MS }: SeedParams = {}) =>
+  useAppStore.setState({
+    limitStops: {
+      [RUN]: {
+        runId: RUN,
+        agentId: AGENT,
+        sessionId: SESSION,
+        provider: 'anthropic',
+        resetAtMs,
+        isScheduled: false,
+        input: { sessionId: SESSION, agentId: AGENT, content: 'finish the export' },
+      },
     },
   });
+
+const click = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name }));
+  });
+};
 
 describe('the limit panel in a stopped turn', () => {
   it('offers no continue button when no limit stop was recorded for the run', () => {
     render(<TranscriptErrorRow message={MESSAGE} runId={RUN} onRetry={() => undefined} />);
 
-    expect(screen.queryByRole('button', { name: /^Continue at/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Continue / })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeNull();
   });
 
@@ -80,39 +92,38 @@ describe('the limit panel in a stopped turn', () => {
     seedStop();
     render(<TranscriptErrorRow message={MESSAGE} runId={RUN} />);
 
-    expect(screen.queryByRole('button', { name: `Continue at ${AT}` })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: `Continue ${AT}` })).not.toBeNull();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(RESET_MS - NOW_MS + 60_000);
     });
     expect(sendTurn).not.toHaveBeenCalled();
   });
 
-  it('schedules on the click, says when, and continues at the reset time', async () => {
+  it('says on the click when it continues, and that the app may be closed', async () => {
     seedStop();
     render(<TranscriptErrorRow message={MESSAGE} runId={RUN} />);
 
-    fireEvent.click(screen.getByRole('button', { name: `Continue at ${AT}` }));
+    await click(`Continue ${AT}`);
 
-    expect(screen.queryByText(`Continues at ${AT} while the app stays open`)).not.toBeNull();
-    expect(screen.queryByRole('button', { name: `Continue at ${AT}` })).toBeNull();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(RESET_MS - NOW_MS + 1_000);
-    });
-    expect(sendTurn).toHaveBeenCalledOnce();
+    expect(screen.queryByText(`Continues ${AT}, or when you next open the app`)).not.toBeNull();
+    expect(screen.queryByRole('button', { name: `Continue ${AT}` })).toBeNull();
   });
 
   it('cancels a scheduled continue and offers the button again', async () => {
     seedStop();
     render(<TranscriptErrorRow message={MESSAGE} runId={RUN} />);
-    fireEvent.click(screen.getByRole('button', { name: `Continue at ${AT}` }));
+    await click(`Continue ${AT}`);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await click('Cancel');
 
-    expect(screen.queryByRole('button', { name: `Continue at ${AT}` })).not.toBeNull();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(RESET_MS - NOW_MS + 60_000);
-    });
-    expect(sendTurn).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: `Continue ${AT}` })).not.toBeNull();
+  });
+
+  it('offers to continue now once the limit has reset', () => {
+    seedStop({ resetAtMs: NOW_MS - 1 });
+    render(<TranscriptErrorRow message={MESSAGE} runId={RUN} />);
+
+    expect(screen.queryByRole('button', { name: 'Continue now' })).not.toBeNull();
   });
 
   it('keeps the plain Retry next to the continue button', () => {
@@ -120,7 +131,7 @@ describe('the limit panel in a stopped turn', () => {
     render(<TranscriptErrorRow message={MESSAGE} runId={RUN} onRetry={() => undefined} />);
 
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeNull();
-    expect(screen.queryByRole('button', { name: `Continue at ${AT}` })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: `Continue ${AT}` })).not.toBeNull();
   });
 });
 

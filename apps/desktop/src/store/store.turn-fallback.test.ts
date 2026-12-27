@@ -541,7 +541,7 @@ describe('sendTurn, provider failure fallback', () => {
       severity: 'warning',
       title: 'Provider at its usage limit',
     });
-    expect(notification?.body).toContain('Claude is at its usage limit. You can continue it at');
+    expect(notification?.body).toContain('Claude is at its usage limit. You can continue it ');
     const resetAtMs = parseUsageLimitResetAt({ message: USAGE_LIMIT_MESSAGE }) ?? 0;
     const untilReset = resetAtMs - Date.now();
     expect(scheduled.some((delay) => Math.abs(delay - untilReset) < 5_000)).toBe(false);

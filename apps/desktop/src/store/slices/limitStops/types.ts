@@ -1,4 +1,4 @@
-import type { AgentId, ProviderRunId } from '@goodboy/types';
+import type { AgentId, ProviderRunId, WorkspaceId } from '@goodboy/types';
 import type { LimitStop, LimitStopsState } from './state';
 
 export type { SliceDeps as LimitStopsDeps } from '../../slice-types';
@@ -6,6 +6,8 @@ export type { SliceDeps as LimitStopsDeps } from '../../slice-types';
 export type RecordLimitStopParams = {
   readonly stop: LimitStop;
 };
+
+export type LimitStopOutcome = 'offered' | 'scheduled' | 'failed';
 
 export type LimitStopRunParams = {
   readonly runId: ProviderRunId;
@@ -15,9 +17,15 @@ export type ClearAgentLimitStopsParams = {
   readonly agentId: AgentId;
 };
 
+export type OpenLimitStopsParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
 export type LimitStopsSlice = LimitStopsState & {
-  recordLimitStop(params: RecordLimitStopParams): void;
-  continueAfterLimit(params: LimitStopRunParams): void;
-  cancelLimitContinue(params: LimitStopRunParams): void;
-  clearAgentLimitStops(params: ClearAgentLimitStopsParams): void;
+  recordLimitStop(params: RecordLimitStopParams): Promise<LimitStopOutcome>;
+  continueAfterLimit(params: LimitStopRunParams): Promise<void>;
+  cancelLimitContinue(params: LimitStopRunParams): Promise<void>;
+  clearAgentLimitStops(params: ClearAgentLimitStopsParams): Promise<void>;
+  openLimitStops(params: OpenLimitStopsParams): Promise<void>;
+  startDueLimitStops(): Promise<void>;
 };

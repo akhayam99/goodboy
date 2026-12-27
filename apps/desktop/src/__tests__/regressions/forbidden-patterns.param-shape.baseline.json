@@ -1552,7 +1552,7 @@
     "apps/desktop/src/store/slices/turn/readTurnStream.ts": 1,
     "apps/desktop/src/store/slices/turn/reattachLiveTurn.ts": 2,
     "apps/desktop/src/store/slices/turn/recordUsageTelemetry.ts": 1,
-    "apps/desktop/src/store/slices/turn/recoverTurnFailure.ts": 2,
+    "apps/desktop/src/store/slices/turn/recoverTurnFailure.ts": 1,
     "apps/desktop/src/store/slices/turn/requestContextUpdate.ts": 1,
     "apps/desktop/src/store/slices/turn/restartMarker.ts": 5,
     "apps/desktop/src/store/slices/turn/resumeStoppedAgents.ts": 1,
