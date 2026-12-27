@@ -107,7 +107,7 @@ Each provider has its own page in **Accounts** with its usage first, then a mont
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-light.webp" alt="The Claude page in Accounts: a warning that Claude is about to run out, Usage with a 5-hour window at 85% used and a Weekly bar at 48% used, Models in the picker showing Haiku, Sonnet, Opus and Fable, and the Account group">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-light.webp" alt="The Claude page in Accounts: a warning that it's about to run out, both usage windows, the monthly limit, the models and the account">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
@@ -146,7 +146,7 @@ Where a tool is missing, the same steps open there: in a chat whose agent needs 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-light.webp" alt="The GitHub page in Accounts: what GitHub does in Harborline (Your pull requests, Reviews waiting on you and Issues in Tasks), the all workspaces account connected as harborline-bot with a personal API key, and Use a different key for Harborline">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-integrations-light.webp" alt="The GitHub page in Accounts: what it does in Harborline, the account connected with a token, and Use another account in Harborline">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
@@ -157,7 +157,7 @@ Tell agents once who you are and how you like to work, in four short fields. **S
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-light.webp" alt="The About you page in the workspace Rules tab: Your job (Tech Lead, Backend Engineer), About your work, How agents should work with you, Explain more when it touches (Rust, Database migrations, Idempotency), the Explanations count with Open and a See who reads what link">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-about-you-light.webp" alt="About you in the Rules tab: your name, your job, what you work on, the topics to explain more about, and See who reads what">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>

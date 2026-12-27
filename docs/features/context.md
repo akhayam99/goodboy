@@ -12,7 +12,7 @@ Click a decision to read it whole, with its reason. **Edit** and **Withdraw** ar
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-decisions-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-decisions-light.webp" alt="The Decisions card of the Context tab with 5 decisions and Mark as read: 7 Show the stuck-delivery banner after the third failed retry marked Added, 5 struck through and Replaced by 7, 8 struck through and Withdrawn, 1 marked Reworded with Show previous, then 6, 4 and 2, each with its reason, Replaced and removed 2 and Add a decision">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-decisions-light.webp" alt="The Decisions of the Context tab, five of them: one marked New, one marked Changed, and one open with its reason, Edit and Withdraw">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
@@ -29,7 +29,7 @@ A long path is shortened in the middle, and hovering shows it whole. Copied cont
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-summary-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-summary-light.webp" alt="The Summary card of the Context tab: Next 3, with Wire the retry state into notify-relay leading, and Learned 2, with The handler had no idempotency key first">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-summary-light.webp" alt="Where it stands on the Context tab: four lines on the state, three numbered steps under Next and two facts under Learned">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
@@ -46,7 +46,7 @@ The Goal can also write a title and goal from linked work, but nothing changes u
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-drawer-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-drawer-light.webp" alt="The session Stop retried webhooks posting a second credit on its Context tab, beside the places rail, at Decisions 5 with Mark as read, each decision carrying its own mark inline: Added, Replaced by 7, Withdrawn and Reworded, and Show previous">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-drawer-light.webp" alt="The Context tab of a session: a row of roles from Everything to Started by the Lead, then the goal, where it stands and the decisions">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>

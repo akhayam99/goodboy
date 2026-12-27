@@ -192,7 +192,7 @@ A pull leaves a checkout on a feature branch where it is. A base branch with unc
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" width="408" alt="The Harborline workspace menu: Projects Checked 4m ago with Pull all, payments-api 3 behind and ledger-core 1 behind each with Pull, notify-relay Diverged with the reason in words, and risk-models Couldn't reach origin with Retry">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" alt="The Projects tab: 3 projects are behind with Pull all, two rows with Pull, one Diverged and one that couldn't reach origin with Retry">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>

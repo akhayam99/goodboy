@@ -52,6 +52,6 @@ type Props = {
 
 export const HistoryStage = ({ commits = CTX_COMMITS, scope = CTX_HISTORY_SCOPE }: Props) => {
   const handlers = useMemo(() => handlersOf({ commits, scope }), [commits, scope]);
-  useFakeTauri({ handlers, holdMs: 4000 });
+  useFakeTauri({ handlers, holdMs: 30_000 });
   return <BranchPage session={scope.session} workingDir={scope.worktree} />;
 };

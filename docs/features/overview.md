@@ -59,7 +59,7 @@ An archived session keeps the same overview, read only. Its branches and their p
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-light.webp" alt="The overview of Stop retried webhooks posting a second credit: the goal, that payments-api credits a redelivered event once and ledger-core shows one posting per event id, the facts line with HBL-412, $3.47 and 5h 48m agent time, Needs you with a blocking question, Which failures should count toward a stuck delivery, with six choices and Answer, then Next with Review the payments-api worktree and Open Storage">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-light.webp" alt="A session on its Overview: one line on where it stands, the goal, a question with six choices, the next step and the branches">
 </picture>
 
 <sub>Screenshot from Goodboy 0.67.1</sub>
