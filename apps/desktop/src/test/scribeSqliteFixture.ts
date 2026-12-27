@@ -17,6 +17,7 @@ import {
   buildStoryWorkspace,
   connectedAnthropicState,
   emptyTurnStream,
+  lateCodeLanded,
   openStorySqlite,
   resetStoryStore,
   storySpies,
@@ -308,7 +309,9 @@ export const scribeAgentIdOf = ({ useAppStore }: { readonly useAppStore: StorySt
 };
 
 export const settleScribeWork = async ({ useAppStore }: { readonly useAppStore: StoryStore }) => {
+  await lateCodeLanded();
   await vi.waitFor(() => expect(scribeWorkOf({ useAppStore })?.status).not.toBe('writing'));
+  await lateCodeLanded();
   await vi.waitFor(() =>
     expect(['ready', 'creating']).not.toContain(scribeWorkOf({ useAppStore })?.status),
   );
