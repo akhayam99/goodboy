@@ -6,11 +6,17 @@ import {
   type WeekGridDay,
 } from '@goodboy/ui';
 import type { CalendarEvent, CalendarRoleEntry, ReminderEntry } from '@goodboy/types';
+import { formatDayMonth } from '../../shared/utils/time/formatDayMonth';
 import type { MeetingState } from '../meetings/meetingStateOf';
 import { calendarLinesOf } from './calendarLinesOf';
 import { calendarWeekOf } from './calendarWeekOf';
 import { calendarWindowOf, type CalendarWindow } from './calendarWindowOf';
 import type { CalendarView } from './calendarView';
+
+export type ShortRange = {
+  readonly start: string;
+  readonly end: string | null;
+};
 
 export type CalendarViewModel = {
   readonly fit: CalendarFit;
@@ -18,6 +24,7 @@ export type CalendarViewModel = {
   readonly window: CalendarWindow;
   readonly gridWidth: number;
   readonly rangeLabel: string;
+  readonly shortRange: ShortRange;
   readonly isEmpty: boolean;
   readonly scrollKey: string;
 };
@@ -46,6 +53,19 @@ const rangeLabelOf = ({ days }: LabelParams): string => {
   return `${first.label} to ${last.label}`;
 };
 
+const shortRangeOf = ({ days }: LabelParams): ShortRange => {
+  const from = new Date(Number(days[0]?.key));
+  const to = new Date(Number(days[days.length - 1]?.key));
+  const start = formatDayMonth({ at: from.getTime() });
+  if (days.length < 2) {
+    return { start, end: null };
+  }
+  if (from.getMonth() === to.getMonth()) {
+    return { start, end: `${to.getDate()}` };
+  }
+  return { start, end: formatDayMonth({ at: to.getTime() }) };
+};
+
 export const calendarViewOf = ({
   events,
   roles,
@@ -69,6 +89,7 @@ export const calendarViewOf = ({
     window: calendarWindowOf({ days, now }),
     gridWidth: span === 'day' ? Math.min(room, CAL_GUTTER_PX + CAL_DAY_MAX_PX) : room,
     rangeLabel: rangeLabelOf({ days }),
+    shortRange: shortRangeOf({ days }),
     isEmpty: week.isEmpty && days.every((day) => day.lines.length === 0),
     scrollKey: `${span}:${days[0]?.key ?? ''}`,
   };

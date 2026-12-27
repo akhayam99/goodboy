@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from '@goodboy/ui/icons';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView } from '../../calendarView';
+import type { ShortRange } from '../../calendarViewOf';
 import { CalendarMonth } from './CalendarMonth';
 import { CalendarMeetings } from './CalendarMeetings';
 
@@ -11,6 +12,7 @@ type Props = {
   readonly span: CalendarView;
   readonly onSpan: (span: CalendarView) => void;
   readonly rangeLabel: string;
+  readonly shortRange: ShortRange;
   readonly shown: number;
   readonly now: number;
   readonly onStep: (direction: StepDirection) => void;
@@ -31,6 +33,7 @@ export const CalendarToolbar = ({
   span,
   onSpan,
   rangeLabel,
+  shortRange,
   shown,
   now,
   onStep,
@@ -66,7 +69,13 @@ export const CalendarToolbar = ({
             onClick={month.toggle}
           >
             <span aria-live="polite" className="text-heading text-foreground">
-              {rangeLabel}
+              <span className="hidden @3xl/title:inline">{rangeLabel}</span>
+              <span className="@3xl/title:hidden">
+                {shortRange.start}
+                {shortRange.end === null ? null : (
+                  <span className="hidden @2xl/title:inline"> to {shortRange.end}</span>
+                )}
+              </span>
             </span>
           </Button>
         }

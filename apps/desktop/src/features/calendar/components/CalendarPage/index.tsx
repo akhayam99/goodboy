@@ -97,6 +97,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           span={span}
           onSpan={(next: CalendarView) => setSpan(next)}
           rangeLabel={model.rangeLabel}
+          shortRange={model.shortRange}
           shown={shown}
           now={now}
           onStep={step}
