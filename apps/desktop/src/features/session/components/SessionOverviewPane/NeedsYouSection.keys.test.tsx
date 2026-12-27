@@ -121,7 +121,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  useOpenQuestions.setState({ staged: [], drafts: {} });
+  useOpenQuestions.setState({ drafts: {} });
   store.setState({
     workspaces: [workspace],
     currentWorkspaceId: workspace.id,

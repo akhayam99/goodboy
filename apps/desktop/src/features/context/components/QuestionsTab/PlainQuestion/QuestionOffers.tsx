@@ -3,7 +3,7 @@ import type { OpenQuestion } from '@goodboy/types';
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
 import { canSendQuestionAsMessage } from '../../../hooks/useSendQuestionAsMessage';
 import { QUESTION_DELEGATE_COPY } from '../../../questionDelegate';
-import { SEND_AS_MESSAGE_HINT } from '../AnswerSubmitButton';
+import { SEND_AS_MESSAGE_HINT } from '../../../sendAsMessageHint';
 
 type Props = {
   readonly question: OpenQuestion;

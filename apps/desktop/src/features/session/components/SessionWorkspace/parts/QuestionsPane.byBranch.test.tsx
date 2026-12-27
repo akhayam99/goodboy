@@ -51,6 +51,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { useOpenQuestions } from '../../../../context/components/QuestionsTab/useOpenQuestions';
+import { heldAnswerFor } from '../../../../context/testing/heldAnswerFor';
 import { aMountView } from '../../../testing/aMountView';
 import { QuestionsPane } from './QuestionsPane';
 
@@ -141,7 +142,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
-  act(() => useOpenQuestions.setState({ staged: [] }));
+  act(() => useOpenQuestions.setState({ drafts: {} }));
   useAppStore.setState({
     currentSessionId: SESSION.id,
     sessions: [SESSION],
@@ -180,13 +181,17 @@ describe('Questions by branch', () => {
     expect(screen.getAllByRole('heading', { level: 2, name: DUP.branch })).toHaveLength(2);
   });
 
-  it('moves both copies when the question is staged from one of them', async () => {
+  it('moves both copies when the question is answered from one of them', async () => {
     render(<QuestionsPane session={SESSION} />);
     await waitFor(() =>
       expect(rowsTitled('Should the limit apply per endpoint\\?')).toHaveLength(2),
     );
 
-    act(() => useOpenQuestions.getState().stageAnswer(SHARED.id));
+    act(() =>
+      useAppStore.setState({
+        heldAnswers: [heldAnswerFor({ question: SHARED, answer: 'Per endpoint' })],
+      }),
+    );
 
     await waitFor(() =>
       expect(

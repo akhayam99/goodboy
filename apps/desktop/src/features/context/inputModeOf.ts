@@ -1,5 +1,5 @@
 import type { OpenQuestion } from '@goodboy/types';
-import type { AnswerInputMode } from '../AnswerSubmitButton/answerInputMode';
+import type { AnswerInputMode } from './answerInputMode';
 
 type Params = {
   readonly question: OpenQuestion;

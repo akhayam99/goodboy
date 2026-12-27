@@ -197,7 +197,7 @@ beforeEach(async () => {
     worktree_status: () => worktreeStatusOf({}),
     gh_run: () => ({ stdout: 'harborline/ledger-core', stderr: '', exitCode: 0 }),
   });
-  useOpenQuestions.setState({ staged: [], drafts: {} });
+  useOpenQuestions.setState({ drafts: {} });
   store.setState({
     currentWorkspaceId: harborline.id,
     boardReady: true,

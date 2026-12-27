@@ -64,6 +64,9 @@ export const useAskDecisions = ({
   );
   const below = useAgentAsks({ sessionId, agentIds: belowIds });
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY);
+  const sendingIds = useAppStore(
+    useShallow((state) => state.heldAnswers.map((held) => held.questionId)),
+  );
 
   return useMemo(() => {
     if (!isAskInChat) {
@@ -101,6 +104,7 @@ export const useAskDecisions = ({
         id: `question:${question.id}`,
         askedAtMs: Date.parse(question.createdAt),
         isBlocking: false,
+        isSending: sendingIds.includes(question.id),
         node: isInRowOf({ askerId: question.createdByAgentId }) ? null : (
           <OpenQuestionRow question={question} sessionId={sessionId} isDocked />
         ),
@@ -114,5 +118,17 @@ export const useAskDecisions = ({
           node: <AgentPush sessionId={sessionId} rows={[row]} />,
         })),
     ];
-  }, [agentId, agents, below, given, isAskInChat, owners, permissions, questions, sessionId, tree]);
+  }, [
+    agentId,
+    agents,
+    below,
+    given,
+    isAskInChat,
+    owners,
+    permissions,
+    questions,
+    sendingIds,
+    sessionId,
+    tree,
+  ]);
 };

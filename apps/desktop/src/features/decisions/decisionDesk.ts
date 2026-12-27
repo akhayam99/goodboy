@@ -8,6 +8,7 @@ type MarkParams = {
 
 export type DeskDecision = DecisionKeyFacts &
   Readonly<{
+    isHeardFromField?: boolean;
     mark: (params: MarkParams) => void;
     clear: () => void;
     answer: () => void;
@@ -80,6 +81,7 @@ type PressParams = {
   readonly key: string;
   readonly hasModifier: boolean;
   readonly isOnCard?: boolean;
+  readonly isFromField?: boolean;
 };
 
 type SubscribeParams = {
@@ -150,7 +152,7 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
         field = field === next ? null : field;
       };
     },
-    press: ({ key, hasModifier, isOnCard = false }) => {
+    press: ({ key, hasModifier, isOnCard = false, isFromField = false }) => {
       const place = current();
       if (
         place === null ||
@@ -159,6 +161,9 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
         return false;
       }
       const decision = place.read();
+      if (isFromField && decision.isHeardFromField === false) {
+        return false;
+      }
       const action = decisionKeyActionOf({
         key,
         hasModifier,

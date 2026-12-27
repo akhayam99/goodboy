@@ -4,7 +4,7 @@ type Params = {
   readonly held: NeedsYouItem | null;
   readonly first: NeedsYouItem | null;
   readonly items: ReadonlyArray<NeedsYouItem>;
-  readonly stagedIds: ReadonlyArray<string>;
+  readonly heldIds: ReadonlyArray<string>;
   readonly actedId: string | null;
   readonly isAway: boolean;
 };
@@ -16,21 +16,14 @@ type HeldNeed = Readonly<{
   next: NeedsYouItem | null;
 }>;
 
-export const heldNeedOf = ({
-  held,
-  first,
-  items,
-  stagedIds,
-  actedId,
-  isAway,
-}: Params): HeldNeed => {
+export const heldNeedOf = ({ held, first, items, heldIds, actedId, isAway }: Params): HeldNeed => {
   if (held === null) {
     const state = first !== null ? 'open' : isAway ? 'gone' : 'none';
     return { state, item: first, held: first, next: null };
   }
-  const isStaged = held.kind === 'question' && stagedIds.includes(held.question.id);
+  const isSending = held.kind === 'question' && heldIds.includes(held.question.id);
   const live = items.find((item) => item.id === held.id);
-  if (live !== undefined && !isStaged) {
+  if (live !== undefined && !isSending) {
     return { state: 'open', item: live, held, next: null };
   }
   const unsent = items.find(
@@ -42,7 +35,7 @@ export const heldNeedOf = ({
   if (unsent !== undefined) {
     return { state: 'open', item: unsent, held: unsent, next: null };
   }
-  if (isStaged || actedId === held.id) {
+  if (isSending || actedId === held.id) {
     return first === null
       ? { state: 'sent', item: null, held, next: null }
       : { state: 'open', item: first, held: first, next: null };

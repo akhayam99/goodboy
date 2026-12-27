@@ -29,7 +29,6 @@
   "apps/desktop/src/features/chat/queuedMessages/index.tsx": 1,
   "apps/desktop/src/features/context/components/QuestionsTab/DelegateAnswerRow/index.tsx": 2,
   "apps/desktop/src/features/context/components/QuestionsTab/DelegateWaitingRow.tsx": 2,
-  "apps/desktop/src/features/context/components/QuestionsTab/QuestionCard/QuestionAnswerDone.tsx": 1,
   "apps/desktop/src/features/diff/components/ChangeTree/FileRow.tsx": 1,
   "apps/desktop/src/features/diff/components/ChangeTree/FolderRow.tsx": 1,
   "apps/desktop/src/features/diff/components/ChangeTree/TreeHead.tsx": 1,

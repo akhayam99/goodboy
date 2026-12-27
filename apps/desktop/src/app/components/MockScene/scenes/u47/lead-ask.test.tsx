@@ -55,18 +55,14 @@ const mount = async (): Promise<HTMLElement> => {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(SETTLE_MS);
   });
-  return screen.getByRole('group', { name: 'Where should the payment retry live?' });
+  return screen.getByRole('article', { name: 'Where should the payment retry live?' });
 };
 
 describe('the u47 Lead asks scene', () => {
   it('asks the Lead question in the chat, over a composer that names the Lead', async () => {
     const card = await mount();
 
-    within(card).getAllByRole('button', { name: 'Answer' });
-    expect(
-      within(card).queryAllByRole('radio').length +
-        within(card).queryAllByRole('textbox', { name: 'Your answer' }).length,
-    ).toBeGreaterThan(0);
+    within(card).getByRole('textbox', { name: 'Your own answer' });
     const composer = document.querySelector<HTMLTextAreaElement>('[data-composer-field] textarea');
     expect(composer?.placeholder).toBe('Message the Lead');
     const chat = document.querySelector('[data-scroll-content]')?.textContent ?? '';

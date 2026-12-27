@@ -6,7 +6,7 @@ import { branchKeyedGroupsOf, NO_BRANCH_KEY, type BranchGroupHead } from '../../
 import type { WorkBranch, WorkBranchProject } from '../../../workBranchesOf';
 import { questionBranchesOf } from './questionBranchesOf';
 
-type QuestionRowKind = 'waiting' | 'delegated' | 'staged' | 'answered';
+type QuestionRowKind = 'waiting' | 'delegated' | 'sending' | 'answered';
 
 export type QuestionRow = {
   readonly question: OpenQuestion;
@@ -26,7 +26,7 @@ type Params = {
   readonly open: ReadonlyArray<OpenQuestion>;
   readonly answered: ReadonlyArray<OpenQuestion>;
   readonly agents: ReadonlyArray<Agent>;
-  readonly staged: ReadonlyArray<OpenQuestionId>;
+  readonly heldIds: ReadonlyArray<OpenQuestionId>;
 };
 
 const newestAnsweredFirst = (first: OpenQuestion, second: OpenQuestion): number =>
@@ -48,22 +48,22 @@ export const buildQuestionsLens = ({
   open,
   answered,
   agents,
-  staged,
+  heldIds,
 }: Params): QuestionsLensModel => {
   const partition = partitionDelegatedQuestions({ questions: open, agents });
   const waiting = partition.answerable
-    .filter((question) => !staged.includes(question.id))
+    .filter((question) => !heldIds.includes(question.id))
     .sort((first, second) => blockingThenOldest({ first, second }));
-  const stagedRows = partition.answerable
-    .filter((question) => staged.includes(question.id))
-    .map((question): QuestionRow => ({ question, kind: 'staged' }));
+  const sendingRows = partition.answerable
+    .filter((question) => heldIds.includes(question.id))
+    .map((question): QuestionRow => ({ question, kind: 'sending' }));
 
   return {
     waiting: waiting.map((question) => ({ question, kind: 'waiting' })),
     delegated: [...partition.waiting]
       .sort((first, second) => blockingThenOldest({ first, second }))
       .map((question) => ({ question, kind: 'delegated' })),
-    recent: stagedRows,
+    recent: sendingRows,
     answered: [...answered]
       .sort(newestAnsweredFirst)
       .map((question) => ({ question, kind: 'answered' })),

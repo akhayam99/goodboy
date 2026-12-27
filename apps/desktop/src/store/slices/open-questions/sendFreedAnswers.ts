@@ -10,21 +10,31 @@ import type { GetFn } from './types';
 type Params = {
   readonly get: GetFn;
   readonly sessionId: SessionId;
-  readonly freed: ReadonlyArray<AgentId | null>;
+  readonly before: ReadonlyArray<OpenQuestion>;
+  readonly open: ReadonlyArray<OpenQuestion>;
 };
 
 type AskerParams = {
   readonly agentId: AgentId | null;
 };
 
-export const sendFreedAnswers = async ({ get, sessionId, freed }: Params): Promise<void> => {
+type QuestionParams = {
+  readonly question: OpenQuestion;
+};
+
+const askerIdOf = ({ question }: QuestionParams): AgentId | null =>
+  question.createdByAgentId ?? null;
+
+export const sendFreedAnswers = async ({ get, sessionId, before, open }: Params): Promise<void> => {
+  const closed = before.filter((question) => !open.some(({ id }) => id === question.id));
+  const freed = [...new Set(closed.map((question) => askerIdOf({ question })))].filter(
+    (agentId) => !open.some((question) => askerIdOf({ question }) === agentId),
+  );
   if (freed.length === 0) {
     return;
   }
   const send = async ({ agentId }: AskerParams): Promise<void> => {
-    const questions = undelivered.filter(
-      (question) => (question.createdByAgentId ?? null) === agentId,
-    );
+    const questions = undelivered.filter((question) => askerIdOf({ question }) === agentId);
     if (questions.length === 0 || questions.some(({ answerClaim }) => answerClaim !== undefined)) {
       return;
     }

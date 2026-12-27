@@ -285,7 +285,7 @@ describe('comment and re-plan', () => {
     ]);
   });
 
-  it('shows the planner question at the top with Answer, and makes the bar wait', async () => {
+  it('shows the planner question at the top with its answer box, and makes the bar wait', async () => {
     seedPlanDrawer({
       run: 'held',
       drafts: [aPlanDraft()],
@@ -296,7 +296,7 @@ describe('comment and re-plan', () => {
 
     const question = await screen.findByTestId('plan-drawer-question');
     expect(question.textContent).toContain('Should refunds older than 90 days stay in the export?');
-    expect(within(question).getByRole('button', { name: 'Answer' })).toBeDefined();
+    expect(within(question).getByRole('textbox', { name: 'Your own answer' })).toBeDefined();
     const body = screen.getByTestId('plan-drawer');
     expect(body.firstElementChild).toBe(question);
     const send = screen.getByRole('button', { name: 'Send to planner' });

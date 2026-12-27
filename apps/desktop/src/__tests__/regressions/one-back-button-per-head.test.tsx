@@ -54,12 +54,7 @@ const TITLED_SCENES = [
   'u27-breadcrumbs-after-artifact-light',
 ] as const;
 
-const KEPT = [
-  'SettingsColumnNav.tsx',
-  'RepoEntryPanel.tsx',
-  'QuestionPager.tsx',
-  'HandoffPanel.tsx',
-];
+const KEPT = ['SettingsColumnNav.tsx', 'RepoEntryPanel.tsx', 'HandoffPanel.tsx'];
 
 beforeAll(async () => {
   await importStore();

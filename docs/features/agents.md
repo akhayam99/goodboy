@@ -228,22 +228,23 @@ Hover an agent's role glyph to read its whole story. The card shows the task in 
 
 Everything that needs you is a card in the chat, at the place where it came up. In a chat, a card means that you are needed, and nothing else is a card.
 
-- One card is open at a time. It says `1 of 2` when two wait, and the other is one line at its own place. Click that line to answer it first.
+- One card is open at a time, and each other one is one line at its own place. Click that line to answer it first.
 - What stops the whole run comes first: the limit, a held run, a merged branch, nothing that could start. Then the oldest.
 - Scroll away from the card, and one line over the message box says what waits. Click it to go back.
 - Your answer folds into one line, such as **You approved the plan**. A question somebody answered in another window says **not asked any more**.
 
-With an empty message box you can answer from the keyboard, once the card has been on screen for almost a second.
+With an empty message box you can answer a permission, a plan or a next step from the keyboard, once the card has been on screen for almost a second.
 
 - **1** to **9** marks an answer. Nothing is sent yet, and if you go on typing, the number starts your message.
 - **Enter** sends the marked answer, or the one main answer. A push, a pull request, a deletion and money always need a click.
 - **Esc** takes the mark away. It never says no for you.
+- A question is different, since one press sends. In the message box a number is always text. **1** to **9** answer when the focus is on the question, or after a panel over the chat closes, and only while the message box is empty.
 
 #### Permissions and questions
 
 - A permission asks with **Allow and continue**, **Always allow**, **Deny** and a `⋯` for the rarer answers. The button you press shows it is working at once, and the others wait. One line stays in the chat for each answer, such as "Allowed rm -rf node_modules".
 - The card shows the whole command, with its folder and branch. A command longer than 12 lines shows its start and its end, and you can allow it only after **Show all**. Characters you can't normally see are marked. A change to a file shows its changed lines. One that Changes can undo can be allowed without **Show all**.
-- A question asks with its options as numbered rows and **Something else** for your own words. **Undo** takes the answer back until the agent starts on it.
+- A question is the card of [Home](board.md#answer-a-request). Press an answer to send it, or write your own. **Undo** takes it back for five seconds. While the agent waits for another answer, the line says **sends with the rest** and keeps **Undo**. An answer you picked before and never sent says so under the answers. The question never takes the focus from the message box.
 - On a Lead, a permission, a question or a push of an agent opens in the row of that agent, and names it and its project. When two wait, one is open and the other is one line in its own row. An answer folds to one line there. **Open agent** goes to its page.
 - **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead. Where only the tool can be allowed, the button says so: "Allow reads in apps/billing until this turn ends".
 - Goodboy never offers **Always allow** for a command that can run any other, such as `bash` or `sudo`.

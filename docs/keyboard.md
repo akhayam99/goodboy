@@ -28,15 +28,17 @@ At any moment one thing hears 1 to 9 and Enter, and `keyOwnerOf`
    anywhere on the page, a marked choice of another card included. A text field
    keeps its keys, and a focused button is pressed by its own Enter.
 3. The card in view: a question, a request to allow or a Lead's plan, on Home, on
-   the Overview and in the chat.
+   the Overview and in the chat. In a chat the empty message box marks an answer of
+   a permission or a plan. For a question a number there is text, since one press
+   sends.
 
 A card asks `hearsKeys` with its own element before it reads a key. The decision
 desk does it for every card on it. Under an overlay Home also takes no focus, and
 `homeDeck.card` gives no card, so an answer said to Fido can't reach the agent
 behind it.
 
-When the last overlay closes, the card on Home or on the Overview hears the
-numbers without taking the focus, so Esc still gives it back to the button that
+When the last overlay closes, the card on Home or on the Overview, or the open
+question of a chat, hears the numbers without taking the focus, so Esc still gives it back to the button that
 opened the panel. It hears them 800 ms after the close, from that button or with
 the focus on nothing (`useKeysGivenBack`). Enter on the button presses the button.
 A text field, another control, Tab or a click ends it.

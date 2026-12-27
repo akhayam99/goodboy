@@ -173,11 +173,12 @@ answers apply.
   or taking it back, stops the delegate, and a delegate's own question is never
   delegated again.
 
-### Staged, saved, then delivered
+### Held, saved, then delivered
 
-1. Answering stages the answer, with Undo, while the same agent still has
-   another question waiting on you.
-2. Its last answer saves every staged answer of that agent at once.
+1. Answering holds the answer for five seconds, with Undo (`holdAnswer`), on
+   Home, the Overview and in a chat alike.
+2. Then it is saved. While the same agent still has another question waiting on
+   you, it says **sends with the rest** and can be taken back.
 3. The answers reach the agent in one turn once it has no open question left
    (one handed to a delegate still counts).
 4. They are marked delivered once that agent's process runs, one agent at a

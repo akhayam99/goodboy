@@ -1,6 +1,9 @@
 import type { Agent, OpenQuestion, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useAgentRouting } from '../../../../shared/hooks/useAgentRouting';
+import { useTakeAnswerBack } from '../../../context/questionCardSurfaces';
+import { SENDS_WITH_THE_REST } from '../../../context/sendsWithTheRest';
+import { AnsweredLine, groupedAnswersOf } from '../../../session/questionSurfaces';
 import { attributionOf } from '../../utils/attributionOf';
 import { AnswerDifferently } from './AnswerDifferently';
 import { AnsweredCard } from './AnsweredCard';
@@ -21,10 +24,35 @@ export const OpenQuestionInlineCard = ({ question, sessionId }: Props) => {
     return agents.find((agent) => agent.id === question.answeredByAgentId) ?? null;
   });
 
+  const isWaitingForTheRest = useAppStore((state) =>
+    groupedAnswersOf({
+      answered: state.sessionAnsweredQuestions[sessionId],
+      open: state.sessionOpenQuestions[sessionId],
+    }).some(({ id }) => id === question.id),
+  );
+  const takeBack = useTakeAnswerBack({ sessionId });
   const routing = useAgentRouting({ agent: answeredBy });
 
   if (question.status !== 'answered') {
     return null;
+  }
+
+  if (isWaitingForTheRest) {
+    return (
+      <div data-oq-anchor={question.id} className="min-w-0">
+        <AnsweredLine
+          question={question}
+          answer={question.userAnswer ?? ''}
+          note={SENDS_WITH_THE_REST}
+          look="page"
+          onUndo={
+            question.answerClaim === undefined
+              ? () => takeBack({ questionIds: [question.id] })
+              : null
+          }
+        />
+      </div>
+    );
   }
 
   const isAgentAnswer = question.answerSource === 'agent' && answeredBy !== null;

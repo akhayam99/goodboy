@@ -137,6 +137,7 @@ const seed = ({
     agentKindOverride: {},
     sessionPhaseRuns: { [SESSION_ID]: agents },
     sessionOpenQuestions: loaded ? { [SESSION_ID]: open } : {},
+    heldAnswers: [],
     sessionAnsweredQuestions: loaded ? { [SESSION_ID]: answered } : {},
     sessionQuestionsLoadError: {},
     groupBySession: {},
@@ -198,7 +199,6 @@ const ANSWERED_A2 = question('a2', 'Squash the commits before merge?', 'planner'
 beforeEach(() => {
   useOpenQuestions.setState({
     drafts: {},
-    staged: [],
   });
 });
 

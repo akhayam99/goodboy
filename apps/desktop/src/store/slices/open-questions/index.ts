@@ -4,9 +4,7 @@ import { clearOpenQuestionScroll } from './clearOpenQuestionScroll';
 import { clearQuestionFocus } from './clearQuestionFocus';
 import { delegateDoubts } from './delegateDoubts';
 import { dismissOpenQuestion } from './dismissOpenQuestion';
-import { answerNotAsked } from './held/answerNotAsked';
 import { holdAnswer } from './held/holdAnswer';
-import { holdStagedAnswers } from './held/holdStagedAnswers';
 import { sendHeldAnswer } from './held/sendHeldAnswer';
 import { sendWrittenAnswers } from './held/sendWrittenAnswers';
 import { settleHeldAnswers } from './held/settleHeldAnswers';
@@ -25,10 +23,6 @@ import { spawnQuestionDelegates } from './spawnQuestionDelegates';
 import { takeAnswerBack } from './takeAnswerBack';
 import { takeQuestionBack } from './takeQuestionBack';
 import type { SliceDeps } from '../../slice-types';
-
-type NoteAnswerLostParams = {
-  readonly ownText: string;
-};
 
 export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
   return {
@@ -52,10 +46,7 @@ export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
     resolveQuestionDelegate: resolveQuestionDelegate(set, get),
     takeAnswerBack: takeAnswerBack({ set, get }),
     takeQuestionBack: takeQuestionBack(set, get),
-    noteAnswerLost: ({ ownText }: NoteAnswerLostParams): void =>
-      answerNotAsked({ set, get, ownText }),
     holdAnswer: holdAnswer({ set, get }),
-    holdStagedAnswers: holdStagedAnswers({ get }),
     undoHeldAnswer: undoHeldAnswer({ set, get }),
     sendHeldAnswer: sendHeldAnswer({ set, get }),
     settleHeldAnswers: settleHeldAnswers({ get }),

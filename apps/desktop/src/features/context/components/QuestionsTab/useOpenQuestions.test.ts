@@ -9,7 +9,7 @@ const qid = 'q1' as OpenQuestionId;
 const other = 'q2' as OpenQuestionId;
 
 beforeEach(() => {
-  useOpenQuestions.setState({ drafts: {}, staged: [] });
+  useOpenQuestions.setState({ drafts: {} });
 });
 
 describe('useOpenQuestions.toggleSuggestion', () => {
@@ -57,20 +57,20 @@ describe('useOpenQuestions drafts as the staging area', () => {
     expect(useOpenQuestions.getState().drafts[other]?.selectedSuggestions).toEqual(['b']);
   });
 
-  it('keeps every staged draft when another question is submitted', () => {
+  it('keeps every other draft when a question is submitted', () => {
     const { setCustomAnswer, flashAnswered } = useOpenQuestions.getState();
-    setCustomAnswer(qid, 'staged');
+    setCustomAnswer(qid, 'mine');
     setCustomAnswer(other, 'submitted');
 
     flashAnswered([other]);
 
-    expect(useOpenQuestions.getState().drafts[qid]?.customAnswer).toBe('staged');
+    expect(useOpenQuestions.getState().drafts[qid]?.customAnswer).toBe('mine');
     expect(useOpenQuestions.getState().drafts[other]).toBeUndefined();
   });
 
   it('clears a draft only when clearing is asked for', () => {
     const { setCustomAnswer, clearDraft } = useOpenQuestions.getState();
-    setCustomAnswer(qid, 'staged');
+    setCustomAnswer(qid, 'mine');
 
     clearDraft(qid);
 
@@ -100,25 +100,6 @@ describe('deriveDraftAnswer', () => {
     setCustomAnswer(qid, 'and c');
     toggleCustomField(qid, 'many');
     expect(deriveDraftAnswer(useOpenQuestions.getState().drafts[qid])).toBe('a');
-  });
-});
-
-describe('useOpenQuestions staged answers', () => {
-  it('stages an answer once and unstages it on undo', () => {
-    const { stageAnswer, unstageAnswer } = useOpenQuestions.getState();
-    stageAnswer(qid);
-    stageAnswer(qid);
-    expect(useOpenQuestions.getState().staged).toEqual([qid]);
-    unstageAnswer(qid);
-    expect(useOpenQuestions.getState().staged).toEqual([]);
-  });
-
-  it('forgets the staged answers that were sent', () => {
-    const { stageAnswer, flashAnswered } = useOpenQuestions.getState();
-    stageAnswer(qid);
-    stageAnswer(other);
-    flashAnswered([qid]);
-    expect(useOpenQuestions.getState().staged).toEqual([other]);
   });
 });
 

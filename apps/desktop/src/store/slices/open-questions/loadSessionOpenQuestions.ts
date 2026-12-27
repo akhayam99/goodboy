@@ -4,7 +4,6 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { clearQuestionsLoadError, recordQuestionsLoadError } from './questionsLoadError';
 import type { SliceDeps } from '../../slice-types';
-import { freeClosedGroups } from './freeClosedGroups';
 import { sendFreedAnswers } from './sendFreedAnswers';
 import { dropAnswersNotAsked } from './held/dropAnswersNotAsked';
 
@@ -28,9 +27,8 @@ export const loadSessionOpenQuestions = ({ set, get, isFollowing = false }: Load
         sessionOpenQuestions: { ...state.sessionOpenQuestions, [sessionId]: questions },
       }));
       dropAnswersNotAsked({ set, get, sessionId, questions });
-      const freed = freeClosedGroups({ get, sessionId, before, open: questions });
       if (!isFollowing) {
-        await sendFreedAnswers({ get, sessionId, freed });
+        await sendFreedAnswers({ get, sessionId, before, open: questions });
       }
     } catch (error) {
       if (!claim.isCurrent()) {
