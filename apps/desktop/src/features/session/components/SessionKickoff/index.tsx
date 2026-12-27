@@ -7,6 +7,7 @@ import { useLaunchMount } from '../../../inbox/useLaunchMount';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import { useRunModel } from '../StartRun/useRunModel';
 import { useStartRun } from '../StartRun/useStartRun';
+import { useLastWords } from '../../../../shared/hooks/useLastWords';
 import { AUTO_AGENT_SLOT } from '../../startRun/runModelSlotOf';
 import { NewSessionStartForm } from '../StartForm/NewSessionStartForm';
 import { useDraftStartKind } from '../StartForm/useDraftStartKind';
@@ -81,6 +82,11 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
   const match = launch === null ? null : { projectId: launch.selectedId, reason: launch.reason };
   const isBusy = isStarting || shapeRun.isStarting || autoRun.isStarting;
   const hasGoal = autoRun.text.trim() !== '';
+  const lastWords = useLastWords<'start'>({
+    text: autoRun.text,
+    targetKey: workspaceId,
+    onSend: () => void (kind === null ? autoRun.start() : shapeRun.start()),
+  });
 
   return (
     <section aria-label="Kickoff" className="flex flex-col gap-section">
@@ -91,16 +97,18 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
         autoRun={autoRun}
         limit={limit}
         model={model}
+        onStart={() => lastWords.submit({ mode: 'start' })}
         field={(slots) => (
           <>
             <StartTaskField
               workspaceId={workspaceId}
               isDisabled={isBusy}
-              isSubmitBlocked={!hasGoal || isBusy}
+              isSubmitBlocked={(!hasGoal && !lastWords.isDictating) || isBusy}
               files={autoRun.files}
               filesNotice={autoRun.filesNotice}
               slots={slots}
-              onSubmit={() => void (kind === null ? autoRun.start() : shapeRun.start())}
+              lastWords={lastWords}
+              onSubmit={() => lastWords.submit({ mode: 'start' })}
             />
             <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />
           </>

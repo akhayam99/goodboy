@@ -36,6 +36,7 @@ type Props = {
   readonly autoRun: StartRunModel;
   readonly limit: AutoTreeLimitModel;
   readonly model: RunModelView;
+  readonly onStart: () => void;
   readonly field: (slots: StartFieldSlots) => ReactNode;
 };
 
@@ -53,6 +54,7 @@ export const NewSessionStartForm = ({
   autoRun,
   limit,
   model,
+  onStart,
   field,
 }: Props) => {
   const draft = useAppStore(
@@ -179,7 +181,7 @@ export const NewSessionStartForm = ({
             disabled={reason !== null || isDisabled}
             isBusy={isDisabled}
             busyLabel={START_KIND_COPY.starting}
-            onClick={() => void run.start()}
+            onClick={onStart}
           >
             {run.error === null ? NAMES.start : NAMES.retry}
           </Button>

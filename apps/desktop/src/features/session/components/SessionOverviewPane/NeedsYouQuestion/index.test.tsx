@@ -30,6 +30,7 @@ import {
   deriveDraftAnswer,
   useOpenQuestions,
 } from '../../../../context/components/QuestionsTab/useOpenQuestions';
+import { dictateInto } from '../../../../voice/testing/dictateInto';
 import { NeedsYouQuestion } from '.';
 
 type State = ReturnType<StoryStore['getState']>;
@@ -272,6 +273,48 @@ describe('NeedsYouQuestion', () => {
     expect(deriveDraftAnswer(useOpenQuestions.getState().drafts['oq-4'])).toBe(
       'payment.succeeded, payout.paid',
     );
+  });
+
+  it('sends an answer dictated and sent at once with its last words, by Enter and by Send', async () => {
+    await renderTiles({ questions: [DB_QUESTION, CACHE_QUESTION] });
+    const first = within(tile('oq-1')).getByRole('textbox', { name: 'Your own answer' });
+    const said = dictateInto({ element: first });
+    said.hear({ words: 'Postgres' });
+    fireEvent.keyDown(first, { key: 'Enter' });
+    expect(holdAnswer).not.toHaveBeenCalled();
+    said.hear({ words: 'Postgres, but not in tests', isFinal: true });
+    expect(holdAnswer).toHaveBeenCalledTimes(1);
+    expect(deriveDraftAnswer(useOpenQuestions.getState().drafts['oq-1'])).toBe(
+      'Postgres, but not in tests',
+    );
+
+    const second = within(tile('oq-2'));
+    const again = dictateInto({
+      element: second.getByRole('textbox', { name: 'Your own answer' }),
+    });
+    again.hear({ words: 'Redis' });
+    fireEvent.click(second.getByRole('button', { name: 'Send' }));
+    expect(holdAnswer).toHaveBeenCalledTimes(1);
+    again.hear({ words: 'Redis for now', isFinal: true });
+    expect(holdAnswer).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for the last words also from the Answer button of a multiple choice', async () => {
+    const multi = ask({
+      id: 'oq-6',
+      text: 'Which events should be retried?',
+      suggestedAnswers: ['payment.succeeded', 'refund.created'],
+      selectMode: 'many',
+    });
+    await renderTiles({ questions: [multi] });
+    const said = dictateInto({ element: screen.getByRole('textbox', { name: 'Your own answer' }) });
+    said.hear({ words: 'payout' });
+    fireEvent.click(answerButton());
+    expect(holdAnswer).not.toHaveBeenCalled();
+    said.hear({ words: 'payout.paid too', isFinal: true });
+
+    expect(holdAnswer).toHaveBeenCalledTimes(1);
+    expect(deriveDraftAnswer(useOpenQuestions.getState().drafts['oq-6'])).toBe('payout.paid too');
   });
 
   it('sends the picks with Enter from a row, and nothing while nothing is picked', async () => {

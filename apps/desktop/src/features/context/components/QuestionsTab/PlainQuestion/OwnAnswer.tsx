@@ -3,6 +3,7 @@ import { Button, useEscapeLayer } from '@goodboy/ui';
 import type { OpenQuestionId } from '@goodboy/types';
 import { AgentComposer } from '../../../../../shared/components/AgentComposer';
 import { withTalkHint } from '../../../../../shared/dictation/withTalkHint';
+import type { LastWordsField } from '../../../../../shared/dictation/lastWords';
 import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import { useAnswerFiles } from '../../../hooks/useAnswerFiles';
 
@@ -12,6 +13,7 @@ type Props = {
   readonly isOnly: boolean;
   readonly isDisabled: boolean;
   readonly isSendShown: boolean;
+  readonly lastWords: LastWordsField;
   readonly onChange: (text: string) => void;
   readonly onSend: () => void;
   readonly onLeave: () => void;
@@ -25,6 +27,7 @@ export const OwnAnswer = ({
   isOnly,
   isDisabled,
   isSendShown,
+  lastWords,
   onChange,
   onSend,
   onLeave,
@@ -43,6 +46,7 @@ export const OwnAnswer = ({
         isInline
         fieldRef={fieldRef}
         dictationTarget={DICTATION_TARGETS.agentAnswer}
+        lastWords={lastWords}
         label="Your own answer"
         placeholder={
           isWriting

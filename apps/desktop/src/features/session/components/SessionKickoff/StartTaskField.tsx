@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
+import type { LastWordsField } from '../../../../shared/dictation/lastWords';
 import { withTalkHint } from '../../../../shared/dictation/withTalkHint';
 import { useAppStore } from '../../../../store';
 import { selectSessionDraft } from '../../../../store/slices/sessionDraft/selectSessionDraft';
@@ -18,6 +19,7 @@ type Props = {
   readonly files: PromptFieldFiles;
   readonly filesNotice: string | null;
   readonly slots: StartFieldSlots;
+  readonly lastWords: LastWordsField;
   readonly onSubmit: () => void;
 };
 
@@ -28,6 +30,7 @@ export const StartTaskField = ({
   files,
   filesNotice,
   slots,
+  lastWords,
   onSubmit,
 }: Props) => {
   const goal = useAppStore((state) => selectSessionDraft({ state, workspaceId }).workflowGoal);
@@ -58,6 +61,7 @@ export const StartTaskField = ({
             : START_KIND_COPY.goalPlaceholder
         }
         dictationTarget={DICTATION_TARGETS.startTask}
+        lastWords={lastWords}
         disabled={isDisabled}
         files={files}
         notice={filesNotice}

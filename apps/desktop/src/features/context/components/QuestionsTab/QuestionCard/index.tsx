@@ -3,6 +3,7 @@ import { cn } from '@goodboy/ui';
 import type { OpenQuestion } from '@goodboy/types';
 
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
+import { useLastWords } from '../../../../../shared/hooks/useLastWords';
 import { AnswerSubmitButton } from '../AnswerSubmitButton';
 import { DelegateAnswerRow } from '../DelegateAnswerRow';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
@@ -129,12 +130,16 @@ export const QuestionCard = ({
 
   const focusCard = () => articleRef.current?.focus({ preventScroll: true });
 
-  const submit = () => {
-    if (!canAnswer) {
-      return;
-    }
-    onAnswer();
-  };
+  const lastWords = useLastWords<'answer'>({
+    text: draft?.customAnswer ?? '',
+    targetKey: question.id,
+    onSend: () => {
+      if (canAnswer) {
+        onAnswer();
+      }
+    },
+  });
+  const submit = () => lastWords.submit({ mode: 'answer' });
 
   const handleKeyDown = questionCardKeyDownOf({
     isActive: isOpen && !isWaiting,
@@ -157,6 +162,7 @@ export const QuestionCard = ({
       isSettled={state === 'staged'}
       isHandedOff={isHandedOff}
       isCompact={isCompact}
+      lastWords={lastWords}
       onToggleSuggestion={onToggleSuggestion}
       onToggleCustomField={onToggleCustomField}
       onSetCustomAnswer={onSetCustomAnswer}

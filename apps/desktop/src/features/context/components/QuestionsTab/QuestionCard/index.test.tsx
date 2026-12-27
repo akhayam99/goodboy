@@ -2,11 +2,12 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import type { OpenQuestion, ProviderId } from '@goodboy/types';
 import { QUESTION_DELEGATE_COPY, type DelegateRowState } from '../../../questionDelegate';
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
 import { PERSON_ANSWERS, type QuestionDraft } from '../useOpenQuestions';
+import { dictateInto } from '../../../../voice/testing/dictateInto';
 import { QuestionCard } from '.';
 
 afterEach(cleanup);
@@ -240,5 +241,39 @@ describe('QuestionCard', () => {
     });
     screen.getByText('Dedicated retry queue');
     screen.getByText('Answered · sent to Retry planner');
+  });
+
+  it('sends a dictated answer with its last words, like the other boxes', () => {
+    const answered = vi.fn<(text: string) => void>();
+    const Asked = () => {
+      const [text, setText] = useState('');
+      return (
+        <QuestionCard
+          question={{ ...QUESTION, suggestedAnswers: [], recommendedAnswer: '' }}
+          variant="compact"
+          state="open"
+          askerName="Retry planner"
+          age="4m ago"
+          draft={draftWith({ customAnswer: text, showCustomField: true })}
+          pager={null}
+          delegate={delegateWith('available')}
+          onToggleSuggestion={vi.fn()}
+          onToggleCustomField={vi.fn()}
+          onSetCustomAnswer={setText}
+          onAnswer={() => answered(text)}
+          onSkip={null}
+          onUndo={null}
+          onDismiss={null}
+        />
+      );
+    };
+    render(<Asked />);
+    const box = screen.getByRole('textbox', { name: 'Your answer' });
+    const said = dictateInto({ element: box });
+    said.hear({ words: 'The shared' });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(answered).not.toHaveBeenCalled();
+    said.hear({ words: 'The shared jobs queue', isFinal: true });
+    expect(answered.mock.calls).toEqual([['The shared jobs queue']]);
   });
 });

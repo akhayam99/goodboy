@@ -12,6 +12,7 @@ import { questionParts } from '../../../questionParts';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
 import { inputModeOf } from '../QuestionCard/inputModeOf';
 import { isDraftReady, PERSON_ANSWERS, useOpenQuestions } from '../useOpenQuestions';
+import { useLastWords } from '../../../../../shared/hooks/useLastWords';
 import { HandOff } from './HandOff';
 import { OwnAnswer } from './OwnAnswer';
 import { QuestionAnswers } from './QuestionAnswers';
@@ -84,11 +85,20 @@ export const PlainQuestion = ({
     }
     send();
   };
-  const answer = (): void => {
-    if (canSendMany) {
-      send();
-    }
-  };
+  const lastWords = useLastWords<'own' | 'answer'>({
+    text: own,
+    targetKey: question.id,
+    onSend: ({ mode: part }) => {
+      if (part === 'own') {
+        sendOwn();
+        return;
+      }
+      if (canSendMany) {
+        send();
+      }
+    },
+  });
+  const answer = (): void => lastWords.submit({ mode: 'answer' });
   const { cardRef } = useDeskDecision({
     id: `question:${question.id}`,
     short: 'A question waits for you',
@@ -161,7 +171,8 @@ export const PlainQuestion = ({
           isDisabled={false}
           isSendShown={mode !== 'many'}
           onChange={(text) => setCustomAnswer(question.id, text)}
-          onSend={sendOwn}
+          lastWords={lastWords}
+          onSend={() => lastWords.submit({ mode: 'own' })}
           onLeave={onLeave}
         />
       )}
