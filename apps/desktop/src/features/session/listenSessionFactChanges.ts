@@ -6,7 +6,7 @@ export const listenSessionFactChanges = (): Promise<() => void> =>
     onChange: ({ kind, sessionId }) => {
       const state = useAppStore.getState();
       if (kind === 'open-question') {
-        void state.loadSessionOpenQuestions(sessionId);
+        void state.followSessionOpenQuestions(sessionId);
         void (state.sessionAnsweredQuestions[sessionId] === undefined
           ? state.loadUnsentAnswers()
           : state.loadSessionAnsweredQuestions(sessionId));

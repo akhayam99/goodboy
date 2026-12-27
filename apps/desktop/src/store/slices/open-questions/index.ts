@@ -33,6 +33,7 @@ type NoteAnswerLostParams = {
 export const createOpenQuestionsSlice = ({ set, get }: SliceDeps) => {
   return {
     loadSessionOpenQuestions: loadSessionOpenQuestions({ set, get }),
+    followSessionOpenQuestions: loadSessionOpenQuestions({ set, get, isFollowing: true }),
     loadSessionAnsweredQuestions: loadSessionAnsweredQuestions(set),
     loadSessionDismissedQuestions: loadSessionDismissedQuestions(set),
     requestOpenQuestionScroll: requestOpenQuestionScroll(set),

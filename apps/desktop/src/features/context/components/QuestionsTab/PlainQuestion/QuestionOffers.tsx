@@ -1,30 +1,27 @@
-import { useState } from 'react';
 import { Button } from '@goodboy/ui';
-import type { OpenQuestion, SessionId } from '@goodboy/types';
+import type { OpenQuestion } from '@goodboy/types';
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
-import {
-  canSendQuestionAsMessage,
-  useSendQuestionAsMessage,
-} from '../../../hooks/useSendQuestionAsMessage';
+import { canSendQuestionAsMessage } from '../../../hooks/useSendQuestionAsMessage';
 import { QUESTION_DELEGATE_COPY } from '../../../questionDelegate';
 import { SEND_AS_MESSAGE_HINT } from '../AnswerSubmitButton';
 
 type Props = {
-  readonly sessionId: SessionId;
   readonly question: OpenQuestion;
   readonly delegate: QuestionDelegateControls;
   readonly hasAnswer: boolean;
+  readonly isSending: boolean;
+  readonly onSendAsMessage: () => void;
   readonly onDismiss: () => void;
 };
 
-export const QuestionOffers = ({ sessionId, question, delegate, hasAnswer, onDismiss }: Props) => {
-  const sendAsMessage = useSendQuestionAsMessage({ sessionId });
-  const [isSending, setIsSending] = useState(false);
-  const sendMessage = async (): Promise<void> => {
-    setIsSending(true);
-    await sendAsMessage(question);
-    setIsSending(false);
-  };
+export const QuestionOffers = ({
+  question,
+  delegate,
+  hasAnswer,
+  isSending,
+  onSendAsMessage,
+  onDismiss,
+}: Props) => {
   const { delegateState } = delegate;
   const isBlocked = delegateState === 'blocked';
   const isRetry = delegateState === 'retry';
@@ -37,7 +34,7 @@ export const QuestionOffers = ({ sessionId, question, delegate, hasAnswer, onDis
           isFlush
           title={SEND_AS_MESSAGE_HINT}
           isBusy={isSending}
-          onClick={() => void sendMessage()}
+          onClick={onSendAsMessage}
         >
           Send as message
         </Button>

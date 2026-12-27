@@ -1,5 +1,8 @@
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
+import { answersToTakeAlong } from './answersToTakeAlong';
+import type { ClaimedAnswers } from './claimAnswers';
+import { finishAnswers } from './finishAnswers';
 import { cancelQuestionDelegates } from './cancelQuestionDelegates';
 import { settleDismissedQuestion } from './dismissOpenQuestion';
 import { isReportedError } from '../notifications/reportedError';
@@ -14,6 +17,23 @@ type Params = {
   readonly text: string;
 };
 
+type SettleTakenParams = {
+  readonly get: GetFn;
+  readonly sessionId: SessionId;
+  readonly claimed: ClaimedAnswers | null;
+};
+
+const settleTaken = async ({ get, sessionId, claimed }: SettleTakenParams): Promise<void> => {
+  if (claimed === null) {
+    return;
+  }
+  if (claimed.hasStarted()) {
+    await finishAnswers({ get, sessionId, claimed });
+    return;
+  }
+  await claimed.giveBack({ move: 'waiting', error: '' });
+};
+
 export const sendQuestionAsMessage = (set: SetFn, get: GetFn) => {
   return async ({ sessionId, question, text }: Params): Promise<boolean> => {
     const agentId = question.createdByAgentId;
@@ -21,10 +41,20 @@ export const sendQuestionAsMessage = (set: SetFn, get: GetFn) => {
     if (agentId == null || content.length === 0) {
       return false;
     }
+    const claimed = await answersToTakeAlong({ get, sessionId, agentId, question });
     let result: SendTurnResult;
     try {
-      result = await get().sendTurn({ sessionId, agentId, content });
+      result = await get().sendTurn({
+        sessionId,
+        agentId,
+        content: claimed === null ? content : `${claimed.text}\n\n${content}`,
+        ...(claimed !== null && {
+          onStarted: claimed.start,
+          ...(claimed.attachments.length > 0 && { attachments: claimed.attachments }),
+        }),
+      });
     } catch (error) {
+      await settleTaken({ get, sessionId, claimed });
       if (!isReportedError(error)) {
         void get().reportError({
           recovery: CHECK_STATE,
@@ -37,6 +67,7 @@ export const sendQuestionAsMessage = (set: SetFn, get: GetFn) => {
     }
     const refusal = turnRefusalOf({ result });
     if (refusal !== null) {
+      await settleTaken({ get, sessionId, claimed });
       void get().emitNotification({
         kind: 'error',
         severity: 'warning',
@@ -46,6 +77,9 @@ export const sendQuestionAsMessage = (set: SetFn, get: GetFn) => {
         coalesceKey: `question-message-refused:${question.id}`,
       });
       return false;
+    }
+    if (claimed !== null) {
+      await finishAnswers({ get, sessionId, claimed });
     }
     await cancelQuestionDelegates({ set, get, sessionId, questionIds: [question.id] });
     const stillOpen = (get().sessionOpenQuestions[sessionId] ?? []).some(

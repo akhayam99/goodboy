@@ -6,7 +6,13 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../store/storyHarness')).dbModuleMock());
+const { listOpenQuestionsForSession } = vi.hoisted(() => ({
+  listOpenQuestionsForSession: vi.fn(async (): Promise<ReadonlyArray<unknown>> => []),
+}));
+
+vi.mock('@goodboy/db', async () =>
+  (await import('../../store/storyHarness')).dbModuleMock({ listOpenQuestionsForSession }),
+);
 vi.mock('../../shared/lib/db', async () =>
   (await import('../../store/storyHarness')).dbLibModuleMock(),
 );
@@ -94,5 +100,32 @@ describe('an answer given while the chat holds others of the same agent', () => 
     expect(sentTexts()).toEqual(['Only the total']);
     expect(useOpenQuestions.getState().staged).toEqual([]);
     expect(useOpenQuestions.getState().drafts[second.id]?.answerIntent.kind).toBe('agent');
+  });
+});
+
+describe('the last other question closes while the chat holds an answer', () => {
+  it('sends what the chat held, one time', async () => {
+    useOpenQuestions.getState().stageAnswer(first.id);
+    listOpenQuestionsForSession.mockResolvedValue([first]);
+
+    await store.getState().loadSessionOpenQuestions(session.id);
+    await store.getState().loadSessionOpenQuestions(session.id);
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+
+    expect(sentTexts()).toEqual(['Only the total']);
+    expect(useOpenQuestions.getState().staged).toEqual([]);
+  });
+
+  it('keeps it while another one is still without an answer', async () => {
+    const third = { ...second, id: brandId<OpenQuestionId>({ value: 'question-third' }) };
+    store.setState({ sessionOpenQuestions: { [session.id]: [first, second, third] } });
+    useOpenQuestions.getState().stageAnswer(first.id);
+    listOpenQuestionsForSession.mockResolvedValue([first, third]);
+
+    await store.getState().loadSessionOpenQuestions(session.id);
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+
+    expect(sentTexts()).toEqual([]);
+    expect(useOpenQuestions.getState().staged).toEqual([first.id]);
   });
 });

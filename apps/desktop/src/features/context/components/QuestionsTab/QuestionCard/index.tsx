@@ -3,7 +3,6 @@ import { cn } from '@goodboy/ui';
 import type { OpenQuestion } from '@goodboy/types';
 
 import type { QuestionDelegateControls } from '../../../hooks/useQuestionDelegateControls';
-import { useLastWords } from '../../../../voice/lastWordsSurface';
 import { AnswerSubmitButton } from '../AnswerSubmitButton';
 import { DelegateAnswerRow } from '../DelegateAnswerRow';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
@@ -20,6 +19,7 @@ import { questionCardKeyDownOf } from './questionCardKeyDownOf';
 import { questionDoneLabel } from './questionDoneLabel';
 import { questionMenuOf } from './questionMenuOf';
 import { RESOLVED_BY_AGENT } from './resolvedByAgent';
+import { useCardSends } from './useCardSends';
 
 export type QuestionCardState = 'open' | 'staged' | 'answered' | 'dismissed';
 
@@ -99,6 +99,14 @@ export const QuestionCard = ({
   const showsAnswerLine =
     state === 'answered' && answerText.length > 0 && answerText !== RESOLVED_BY_AGENT;
 
+  const { lastWords, submit, sendAsMessage } = useCardSends({
+    questionId: question.id,
+    text: draft?.customAnswer ?? '',
+    canAnswer,
+    onAnswer,
+    onSendAsMessage,
+  });
+
   const dismiss = isOpen && !question.isBlocking && !isWaiting ? onDismiss : null;
   const menuEntries =
     isCompact || !isOpen || isWaiting
@@ -106,7 +114,7 @@ export const QuestionCard = ({
       : questionMenuOf({
           delegateState: delegate.delegateState,
           onChooseDelegate: delegate.onChooseDelegate,
-          onSendAsMessage: isHandedOff ? null : onSendAsMessage,
+          onSendAsMessage: isHandedOff ? null : sendAsMessage,
           isSendReady: canAnswer,
           onDismiss: dismiss,
         });
@@ -129,17 +137,6 @@ export const QuestionCard = ({
   );
 
   const focusCard = () => articleRef.current?.focus({ preventScroll: true });
-
-  const lastWords = useLastWords<'answer'>({
-    text: draft?.customAnswer ?? '',
-    targetKey: question.id,
-    onSend: () => {
-      if (canAnswer) {
-        onAnswer();
-      }
-    },
-  });
-  const submit = () => lastWords.submit({ mode: 'answer' });
 
   const handleKeyDown = questionCardKeyDownOf({
     isActive: isOpen && !isWaiting,
@@ -190,7 +187,7 @@ export const QuestionCard = ({
         onToggleCustomField={onToggleCustomField}
         onClear={onClear}
         onAnswer={submit}
-        onSendAsMessage={onSendAsMessage}
+        onSendAsMessage={sendAsMessage}
         onUndo={onUndo}
         onDismiss={dismiss}
       />
@@ -240,7 +237,7 @@ export const QuestionCard = ({
             isHandOff={isHandedOff}
             onAnswer={submit}
             onSkip={onSkip}
-            onSendAsMessage={hasMenu ? null : onSendAsMessage}
+            onSendAsMessage={hasMenu ? null : sendAsMessage}
           />
         </>
       )}
