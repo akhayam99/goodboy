@@ -83,9 +83,9 @@ export const claimAnswers = async ({
   const claim = newAnswerClaim();
   const key = `${sessionId}:${agentId ?? ''}`;
   const before = claiming.get(key) ?? Promise.resolve();
-  const mine = before
-    .catch(() => undefined)
-    .then(() => claimedOf({ questions: candidates, freeClaims, claim }));
+  const claimNow = (): Promise<ReadonlyArray<OpenQuestion>> =>
+    claimedOf({ questions: candidates, freeClaims, claim });
+  const mine = before.then(claimNow, claimNow);
   claiming.set(key, mine);
   const questions = await mine.finally(() => {
     if (claiming.get(key) === mine) {
