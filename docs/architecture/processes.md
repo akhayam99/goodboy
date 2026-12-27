@@ -186,7 +186,7 @@ quiet for 5 minutes gets an **Ask the agent what blocks it** suggestion
   is 1 are stopped (`sweep_orphans`). Scripts and terminals are left alone. The
   count goes to the log and the `orphans-swept` event.
 - **Boot reconcile.** One statement marks every `running` agent row whose run
-  is not live as stopped (`reconcileGhostAgents`), in all workspaces. Runs the
+  is not live as stopped, or as done when its work was delivered (`reconcileGhostAgents`), in all workspaces. Runs the
   backend holds, runs this window can reattach to, and runs with an unanswered
   permission ask (a `NOT EXISTS` on `turn_events` in `stopGhostAgents`) are
   kept. If it fails it stops nothing, and each workspace load reconciles its

@@ -1,5 +1,6 @@
 import type { AgentId, ProviderRunId } from '@goodboy/types';
 import type { Database, PlainStatement, TransactionOutcome } from '../client';
+import { CLOSE_LEFT_RUNNING } from './agent-ending';
 
 export const TURN_ADMISSION_HOLD_MS = 120_000;
 
@@ -20,8 +21,6 @@ const HELD_FOR_AGENT_ROW = `EXISTS (
   SELECT 1 FROM turn_admissions held
   WHERE held.agent_id = agents.id AND held.run_id = agents.provider_run_id AND ${HELD_ADMISSION_SQL}
 )`;
-
-const STOP_RUNNING = `UPDATE agents SET status = 'stopped', stopped_at = ?, stopped_by = 'app'`;
 
 const NOT_LIVE_NOW = 'NOT turn_is_live(provider_run_id)';
 
@@ -100,7 +99,7 @@ export const stopGhostAgent = async ({
         params: [agentId, ...held],
       },
       {
-        sql: `${STOP_RUNNING}
+        sql: `${CLOSE_LEFT_RUNNING}
           WHERE id = ? AND status = 'running' AND provider_run_id IS ?
             AND NOT ${HELD_FOR_AGENT_ROW}
             AND (? = 1 OR ${NOT_LIVE_NOW})`,
@@ -130,7 +129,7 @@ export const stopGhostAgents = async ({
   const outcome = await db.transaction({
     statements: [
       {
-        sql: `${STOP_RUNNING}
+        sql: `${CLOSE_LEFT_RUNNING}
           WHERE status = 'running' AND provider_run_id IS NOT NULL${keep}
             AND NOT ${HELD_FOR_AGENT_ROW}
             AND ${NOT_LIVE_NOW}

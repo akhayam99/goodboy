@@ -26,6 +26,7 @@ const {
 vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
     findUndecidedPermissionAsk,
+    getAgentById: async () => null,
     isTurnAdmissionHeld,
     stopGhostAgent,
     updateSessionState,

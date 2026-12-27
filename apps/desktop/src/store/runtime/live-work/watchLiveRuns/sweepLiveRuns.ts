@@ -168,7 +168,7 @@ const settleGhosts = async ({ get, set, liveRunIds }: SettledParams): Promise<vo
       continue;
     }
     const { before } = entry;
-    const isWon = entry.after.agent.status === 'stopped';
+    const isWon = entry.after.agent.status !== 'running';
     const after =
       isWon || entry.after.waiting !== null
         ? entry.after

@@ -10,6 +10,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import type { Database } from '../client';
+import { settledStatusSql } from './agent-ending';
 import { AUTO_PHASES, type AutoPhase } from './auto-trees';
 import { autoLiveUsdSql, autoRemainingUsdSql, autoSettledUsdSql } from './auto-reservations';
 
@@ -148,10 +149,10 @@ steps_of AS (
 agents_of AS (
   SELECT ra.workflow_run_id,
          SUM(CASE WHEN a.status <> 'pending' THEN 1 ELSE 0 END) AS started_steps,
-         SUM(CASE WHEN a.status IN ('completed', 'skipped') THEN 1 ELSE 0 END) AS finished_steps,
+         SUM(CASE WHEN ${settledStatusSql({ alias: 'a' })} IN ('completed', 'skipped') THEN 1 ELSE 0 END) AS finished_steps,
          SUM(CASE WHEN a.status = 'running' THEN 1 ELSE 0 END) AS running_steps,
          SUM(CASE WHEN a.status IN ('failed', 'blocked') THEN 1 ELSE 0 END) AS failed_steps,
-         SUM(CASE WHEN a.status = 'stopped' THEN 1 ELSE 0 END) AS stopped_steps
+         SUM(CASE WHEN ${settledStatusSql({ alias: 'a' })} = 'stopped' THEN 1 ELSE 0 END) AS stopped_steps
     FROM run_agents ra
     JOIN live_agents a ON a.id = ra.agent_id
    GROUP BY ra.workflow_run_id
