@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../../../store';
 import type { AppState } from '../../../../../../store/types';
 import { autoChildRoutingOf } from '../../../../../../features/auto/autoChildRoutingOf';
 import { agentPlace } from '../../../../../../store/slices/navigation/place';
+import type { Place } from '../../../../../../store/slices/navigation/types';
 import type { AgentId, MeasuredTurnSpan, OpenQuestion } from '@goodboy/types';
 import { seedActivityRunScene } from '../../activityRunSeed';
 import { leadNextStepView } from './leadNextStepView';
@@ -35,6 +36,7 @@ type Props = {
   readonly turnSpans?: ReadonlyArray<MeasuredTurnSpan>;
   readonly paneWidth?: number;
   readonly patch?: Partial<AppState>;
+  readonly place?: Place;
 };
 
 const NO_SPANS: ReadonlyArray<MeasuredTurnSpan> = [];
@@ -54,6 +56,7 @@ export const RunPageScene = ({
   turnSpans = NO_SPANS,
   paneWidth,
   patch,
+  place,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -105,7 +108,7 @@ export const RunPageScene = ({
       ...patch,
     });
     useAppStore.getInitialState().navigate({
-      to: agentPlace({ sessionId: AUTO_SESSION.id, agentId: shownAgentId }),
+      to: place ?? agentPlace({ sessionId: AUTO_SESSION.id, agentId: shownAgentId }),
       mode: 'replace',
     });
     if (runView !== undefined) {
@@ -114,7 +117,7 @@ export const RunPageScene = ({
       });
     }
     setIsReady(true);
-  }, [state, theme, isLead, extend, shownAgentId, runView, openQuestions, turnSpans, patch]);
+  }, [state, theme, isLead, extend, shownAgentId, runView, openQuestions, turnSpans, patch, place]);
 
   if (!isReady) {
     return null;

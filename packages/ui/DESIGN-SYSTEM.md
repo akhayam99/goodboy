@@ -1402,44 +1402,18 @@ the outline look, `ghost` and `quiet` the quiet look.
   `primary-solid` rail. `brand-accent` has no consumer in
   the product today; the rail signature does not read it.
 
-### Run spine
+### Request entries
 
-The pieces below draw the Activity run lanes (`packages/ui/src/components/RunSpine/`,
-subpath `@goodboy/ui/run-spine`). All of them take data only: no store, no app type,
-and the state word arrives as text. The agents of a run are a list of requests, not a
-spine: see [lead-page.md](../../docs/auto/lead-page.md#the-lead-page).
+One piece draws what was asked and what came of it, on the Agents side of a run and on the
+Activity page: `WorkEntryRow` in `apps/desktop/src/features/session/components/`. It is one
+grid of two cells, `28px` for the mark and the rest for the text, with a 1px line between the
+marks. The head is one disclosure button: the request in `text-body text-strong`, two lines, and
+the answer under it, muted, two lines. The results are quiet buttons in one row, the agents a
+fold at its right end. Never put a second control inside the head.
 
-- **`SpineRing`** is the mark of a state in Activity, an icon only with no number
-  inside: done, failed, needs you, running, queued, refused, stopped, blocked,
-  needs approval, skipped, paused, timed out. The two states that ask you are a
-  bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
-  ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
-  progress (that is `Ring`).
-- **`ActivitySpine`** takes `items` (a day rule, a fact or a run), the `openIds`
-  of the runs that show their lane, and `onToggle`. Several runs may be open.
-  Use it for the Activity page. A lane forks at its parent row and merges back to the
-  next top-level row only when every child `isSettled`.
-- **Run head** is the row of a run: ring, the run's newest time, title, one
-  state word, a meta line and an unread dot. The head is a disclosure button
-  with `aria-expanded` and `aria-controls` for its lane. The `verbs` (Open run)
-  and the `action` (Answer) sit in a trailing cell outside the button, so the
-  head never holds a second control. Up, Down, Home and End move between heads;
-  Escape closes the run that holds focus and returns focus to its head.
-- **Event row** has a free `content` slot, a sentence that may hold inline agent
-  links, and the same trailing cell. A **fact row** is the same on the main
-  spine, with no author. Neither is a button: the controls are the links and the
-  trailing cell.
-- **`SpineDot`** is the one dot of the spine. A `fact` dot sits on the main
-  spine; `ok`, `bad`, `warn` and `neutral` sit on a lane; `question` is the
-  bare question ring on a lane. Do not draw a dot by hand in a feature.
-- **`SpineDayRule`** is the day label inside the spine, with a hairline. The
-  first day reads "Today, now": there is no separate Now head.
-- **Run lane.** An event lane forks at its run head and merges where the run
-  began (the last event), whether or not the run is over; a graph lane forks at
-  its parent and merges only when every child is settled. A lane takes the info
-  colour only while the run is Running, never for Needs you or Stopped.
-- **Verbs stay visible**, quiet beside the sentence: no action shows only on
-  hover (`no-hover-only-actions.test.ts`).
+Agents under a request are 24px rings on one 36px line. A second line stands only while an
+agent runs, waits or went wrong. The state sits on the ring and on its word, never on a fill or
+a side bar.
 
 ## Icon and tone vocabulary
 

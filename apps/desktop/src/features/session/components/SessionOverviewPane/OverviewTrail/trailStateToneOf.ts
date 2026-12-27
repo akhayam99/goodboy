@@ -1,5 +1,5 @@
 import type { Tone } from '@goodboy/ui';
-import type { SpineState } from '@goodboy/ui/run-spine';
+import type { SpineState } from '../../../timeline/sessionSpineTypes';
 import { WORK_STATE_TONE } from '../../../../../shared/utils/workStateTone';
 
 type Params = {

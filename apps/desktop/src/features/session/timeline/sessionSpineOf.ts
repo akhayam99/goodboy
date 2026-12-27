@@ -11,16 +11,20 @@ import type {
   TimelineEventEntry,
   TimelineLearningEntry,
   TimelinePlanEntry,
-  TimelineQuestionEntry,
   TimelineTopLevelEntry,
 } from './buildTimelineGroups';
 import type { ResolveActivityFacts } from './resolveActivity';
-import type { SpineEvent, SpineFact, SpineItem, SpineRun, SpineTone } from './sessionSpineTypes';
+import type { KnownRequest } from '../work/workResultsOf';
+import type { LeadSpeech } from '../work/workTypes';
+import type { SpineEvent, SpineFact, SpineItem, SpineRequest, SpineRun } from './sessionSpineTypes';
+import { answerEventOf } from './spine/answerEventOf';
 import { decisionsOf } from './spine/decisionsOf';
 import { factOf } from './spine/factOf';
 import { historyOf } from './spine/historyOf';
-import { leadRunOf } from './spine/leadRunOf';
 import { plainRunOf } from './spine/plainRunOf';
+import { outputEventOf } from './spine/outputEventOf';
+import { requestItemsOf } from './spine/requestItemsOf';
+import { withoutToldFactsOf } from './spine/withoutToldFactsOf';
 import type { SpineContext, SpineLeadRun } from './spine/spineContext';
 import { spineDayRulesOf } from './spine/spineDayRulesOf';
 import { spineStateOfRow } from './spine/spineStateOfRow';
@@ -38,6 +42,8 @@ type Params = {
   readonly endedAgentIds: ReadonlySet<string>;
   readonly unreadAgentIds: ReadonlySet<string>;
   readonly mounts: ReadonlyArray<SessionProjectMount>;
+  readonly speechByLeadId: ReadonlyMap<string, LeadSpeech>;
+  readonly known: ReadonlyArray<KnownRequest>;
   readonly now: number;
   readonly gitlabHosts?: ReadonlyArray<string>;
 };
@@ -52,29 +58,12 @@ type LaneRunParams = {
   readonly runIds: ReadonlySet<string>;
 };
 
-type ToneParams = {
-  readonly state: string;
-};
-
 const AGENT_PREFIX = 'agent:';
 
 const treeOf = ({ entry }: TreeParams): ReadonlyArray<TimelineAgentEntry> => [
   entry,
   ...entry.children.flatMap((child) => treeOf({ entry: child })),
 ];
-
-const toneOfState = ({ state }: ToneParams): SpineTone => {
-  if (state === 'done') {
-    return 'ok';
-  }
-  if (state === 'failed' || state === 'timedOut' || state === 'refused') {
-    return 'bad';
-  }
-  if (state === 'needsYou' || state === 'needsApproval' || state === 'stopped') {
-    return 'warn';
-  }
-  return 'neutral';
-};
 
 type RunIdOfEntryIdParams = {
   readonly id: string;
@@ -107,6 +96,10 @@ const laneRunOf = ({ entry, context, runIds }: LaneRunParams): string | null => 
     return id === undefined ? null : runIdOfEntryId({ id, context, runIds });
   }
   return null;
+};
+
+type LaneParams = {
+  readonly id: string;
 };
 
 type RowStateOfParams = {
@@ -159,6 +152,8 @@ export const sessionSpineOf = ({
   endedAgentIds,
   unreadAgentIds,
   mounts,
+  speechByLeadId,
+  known,
   now,
   gitlabHosts,
 }: Params): ReadonlyArray<SpineItem> => {
@@ -233,7 +228,7 @@ export const sessionSpineOf = ({
     events: eventEntries.map((entry) => entry.event),
     context,
   });
-  const questionsByRun = new Map<string, Array<TimelineQuestionEntry>>();
+  const answersByRun = new Map<string, Array<SpineEvent>>();
   const outputsByRun = new Map<
     string,
     Array<TimelinePlanEntry | TimelineArtifactEntry | TimelineLearningEntry>
@@ -251,14 +246,17 @@ export const sessionSpineOf = ({
     }
     const runId = laneRunOf({ entry, context, runIds });
     if (entry.kind === 'question') {
-      if (runId !== null) {
-        questionsByRun.set(runId, [...(questionsByRun.get(runId) ?? []), entry]);
-        continue;
-      }
       if (entry.questions.some((question) => question.status === 'open')) {
         continue;
       }
-      facts.push(factOf({ entry, context }));
+      if (runId === null) {
+        facts.push(factOf({ entry, context }));
+        continue;
+      }
+      answersByRun.set(runId, [
+        ...(answersByRun.get(runId) ?? []),
+        answerEventOf({ runId, entry }),
+      ]);
       continue;
     }
     if (entry.kind === 'plan' || entry.kind === 'artifact' || entry.kind === 'learning') {
@@ -276,7 +274,37 @@ export const sessionSpineOf = ({
     }
     facts.push(factOf({ entry, context }));
   }
-  const runs: Array<SpineRun> = agentEntries.map((entry) => {
+  const laneEventsOf = ({ id }: LaneParams) => [
+    ...(decisions.laneEventsByRunId.get(id) ?? []),
+    ...(history.laneEventsByRunId.get(id) ?? []),
+    ...(answersByRun.get(id) ?? []),
+  ];
+  const requests: Array<SpineRequest> = [];
+  const runs: Array<SpineRun> = [];
+  for (const entry of agentEntries) {
+    const lead = leadByRunId.get(entry.id);
+    if (lead !== undefined) {
+      requests.push(
+        ...requestItemsOf({
+          entry,
+          lead,
+          speech: speechByLeadId.get(entry.agent.id),
+          known,
+          laneEvents: [
+            ...laneEventsOf({ id: entry.id }),
+            ...(outputsByRun.get(entry.id) ?? []).map((output) =>
+              outputEventOf({ runId: entry.id, output }),
+            ),
+          ],
+          turnByAgentId,
+          openQuestions,
+          isEnded: endedAgentIds.has(entry.agent.id),
+          unreadAgentIds,
+          context,
+        }),
+      );
+      continue;
+    }
     const rowState = rowStateOf({
       entry,
       turn: turnByAgentId.get(entry.agent.id) ?? null,
@@ -285,63 +313,45 @@ export const sessionSpineOf = ({
       autoFacts: autoFactsByAgentId.get(entry.agent.id),
       isEnded: endedAgentIds.has(entry.agent.id),
     });
-    const runState = spineStateOfRow({
-      row: rowState,
-      isCompleted: entry.agent.status === 'completed',
-    });
-    const extraEvents: ReadonlyArray<SpineEvent> = [
-      ...(decisions.laneEventsByRunId.get(entry.id) ?? []),
-      ...(history.laneEventsByRunId.get(entry.id) ?? []),
-    ];
-    const lead = leadByRunId.get(entry.id);
-    const questions = questionsByRun.get(entry.id) ?? [];
-    if (lead !== undefined) {
-      return leadRunOf({
-        entry,
-        lead,
-        runState,
-        extraEvents,
-        questions,
-        spendUsd: spendByAgentId.get(entry.agent.id) ?? null,
-        isUnread: [entry.agent.id, ...lead.graph.rowKeyByAgentId.keys()].some((id) =>
-          unreadAgentIds.has(id),
-        ),
-        context,
-      });
-    }
     const isJob =
       jobFactsByAgentId.has(entry.agent.id) ||
       resolveFactsByAgentId.has(entry.agent.id) ||
       entry.agentKind === 'rewriter' ||
       entry.agentKind === 'scribe';
-    return plainRunOf({
-      entry,
-      runKind: isJob ? 'job' : 'agent',
-      runState,
-      title: titleOfRow({ row: rowState }),
-      outputs: outputsByRun.get(entry.id) ?? [],
-      questions,
-      extraEvents,
-      childStateOf: ({ entry: child }) => {
-        const childRow = rowStateOf({
-          entry: child,
-          turn: turnByAgentId.get(child.agent.id) ?? null,
-          resolveFacts: resolveFactsByAgentId.get(child.agent.id),
-          jobFacts: jobFactsByAgentId.get(child.agent.id),
-          autoFacts: autoFactsByAgentId.get(child.agent.id),
-          isEnded: endedAgentIds.has(child.agent.id),
-        });
-        const childState = spineStateOfRow({
-          row: childRow,
-          isCompleted: child.agent.status === 'completed',
-        });
-        return { word: childState.word, tone: toneOfState({ state: childState.state }) };
-      },
-      isUnread: unreadAgentIds.has(entry.agent.id),
-      context,
-    });
-  });
-  const top = [...runs, ...facts].sort((first, second) =>
+    runs.push(
+      plainRunOf({
+        entry,
+        runKind: isJob ? 'job' : 'agent',
+        runState: spineStateOfRow({
+          row: rowState,
+          isCompleted: entry.agent.status === 'completed',
+        }),
+        title: titleOfRow({ row: rowState }),
+        outputs: outputsByRun.get(entry.id) ?? [],
+        extraEvents: laneEventsOf({ id: entry.id }),
+        childStateOf: ({ entry: child }) => {
+          const childRow = rowStateOf({
+            entry: child,
+            turn: turnByAgentId.get(child.agent.id) ?? null,
+            resolveFacts: resolveFactsByAgentId.get(child.agent.id),
+            jobFacts: jobFactsByAgentId.get(child.agent.id),
+            autoFacts: autoFactsByAgentId.get(child.agent.id),
+            isEnded: endedAgentIds.has(child.agent.id),
+          });
+          return {
+            word: spineStateOfRow({
+              row: childRow,
+              isCompleted: child.agent.status === 'completed',
+            }).word,
+          };
+        },
+        isUnread: unreadAgentIds.has(entry.agent.id),
+        context,
+      }),
+    );
+  }
+  const shownFacts = withoutToldFactsOf({ facts, requests });
+  const top = [...requests, ...runs, ...shownFacts].sort((first, second) =>
     second.atMs === first.atMs ? first.id.localeCompare(second.id) : second.atMs - first.atMs,
   );
   return spineDayRulesOf({ items: top, now });

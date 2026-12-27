@@ -1,4 +1,4 @@
-import { countNoun } from '../../../../../shared/utils/countNoun';
+import { agentsCountOf } from '../../../work/agentsCountOf';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 import type { WorkEntry } from '../../../work/workTypes';
 import { RunFoldButton } from './RunFoldButton';
@@ -18,7 +18,7 @@ export const RunAgentsTail = ({ entry, isOpen, onToggle }: Props) => {
   return (
     <RunFoldButton isOpen={isOpen} onToggle={onToggle}>
       {isOpen ? null : <RunRings rows={rows.map(({ row }) => row)} />}
-      <span className="tabular-nums">{countNoun({ count: rows.length, one: 'agent' })}</span>
+      <span className="tabular-nums">{agentsCountOf({ entry })}</span>
       {wrong === 0 ? null : <span className="text-danger tabular-nums">{`${wrong} not ok`}</span>}
     </RunFoldButton>
   );

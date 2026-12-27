@@ -1,8 +1,10 @@
 type EntryParams = {
+  readonly scope?: string;
   readonly index: number;
 };
 
-type StepParams = EntryParams & {
+type StepParams = {
+  readonly entryKey: string;
   readonly stepKey: string;
 };
 
@@ -11,7 +13,7 @@ type DoneParams = {
 };
 
 export const runFoldKeys = {
-  entry: ({ index }: EntryParams): string => `request:${index}`,
-  step: ({ index, stepKey }: StepParams): string => `request:${index}/${stepKey}`,
+  entry: ({ scope = '', index }: EntryParams): string => `${scope}request:${index}`,
+  step: ({ entryKey, stepKey }: StepParams): string => `${entryKey}/${stepKey}`,
   done: ({ groupKey }: DoneParams): string => `${groupKey}/done`,
 } as const;

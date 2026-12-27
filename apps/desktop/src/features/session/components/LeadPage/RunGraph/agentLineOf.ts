@@ -4,6 +4,8 @@ import { delegationReasonTextOf } from '../../../../auto/delegationReasonTextOf'
 import type { RunGraph, RunGraphRow } from '../../../../auto/graph/runGraphTypes';
 import { plainSentenceOf } from '../../../work/plainSentenceOf';
 import { stoppedPhraseOf } from '../../../../live-state/stoppedPhraseOf';
+import { withFullStopOf } from '../../../../auto/chat/withFullStopOf';
+import { sentenceCase } from '../../../../../shared/utils/sentenceCase';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 
 type Params = {
@@ -61,7 +63,10 @@ export const agentLineOf = ({
     case 'needsYou':
       return { text: question?.text ?? reason };
     case 'notOk': {
-      const why = row.refusal?.reason ?? reason ?? plainReasonOf({ row });
+      const why =
+        row.refusal === null
+          ? (reason ?? plainReasonOf({ row }))
+          : withFullStopOf({ text: sentenceCase({ text: row.refusal.reason }) });
       const repair = repairTextOf({ row, graph, isRepaired });
       const text = [why, repair].filter((part) => part !== null).join(' ');
       return { text: text === '' ? null : text };

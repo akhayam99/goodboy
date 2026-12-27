@@ -19,9 +19,11 @@ import type {
   TimelineQuestionEntry,
   TimelineTopLevelEntry,
 } from '../timeline/buildTimelineGroups';
+import type { KnownRequest } from '../work/workResultsOf';
+import type { LeadSpeech } from '../work/workTypes';
 import { runIdentity } from '../timeline/runIdentity';
 import { sessionSpineOf } from '../timeline/sessionSpineOf';
-import type { SpineItem, SpineRun } from '../timeline/sessionSpineTypes';
+import type { SpineItem, SpineRequest, SpineRun } from '../timeline/sessionSpineTypes';
 
 export const SPINE_NOW = FIXTURE_NOW + 3_600_000;
 
@@ -129,6 +131,8 @@ type SpineParams = {
   readonly agents?: ReadonlyArray<Agent>;
   readonly now?: number;
   readonly unread?: ReadonlyArray<string>;
+  readonly speechByLeadId?: ReadonlyMap<string, LeadSpeech>;
+  readonly known?: ReadonlyArray<KnownRequest>;
 };
 
 export const spineOfFixture = ({
@@ -137,6 +141,8 @@ export const spineOfFixture = ({
   agents = [],
   now = SPINE_NOW,
   unread = [],
+  speechByLeadId = new Map(),
+  known = [],
 }: SpineParams): ReadonlyArray<SpineItem> =>
   sessionSpineOf({
     entries,
@@ -155,6 +161,8 @@ export const spineOfFixture = ({
     endedAgentIds: new Set(),
     unreadAgentIds: new Set(unread),
     mounts: [],
+    speechByLeadId,
+    known,
     now,
   });
 
@@ -164,6 +172,9 @@ type RunsOfParams = {
 
 export const runsOf = ({ items }: RunsOfParams): ReadonlyArray<SpineRun> =>
   items.flatMap((item): ReadonlyArray<SpineRun> => (item.kind === 'run' ? [item] : []));
+
+export const requestsOf = ({ items }: RunsOfParams): ReadonlyArray<SpineRequest> =>
+  items.flatMap((item): ReadonlyArray<SpineRequest> => (item.kind === 'request' ? [item] : []));
 
 export const bigSpineEntriesOf = (): ReadonlyArray<TimelineTopLevelEntry> => {
   const trees = Array.from({ length: 32 }, (_, index) =>

@@ -26,4 +26,8 @@ const newestOf = ({ agents }: AgentsParams): IsoDateTime | null => {
 };
 
 export const renderedUpToOf = ({ items }: Params): IsoDateTime | null =>
-  newestOf({ agents: items.flatMap((item) => (item.kind === 'run' ? [item.entry] : [])) });
+  newestOf({
+    agents: items.flatMap((item) =>
+      item.kind === 'run' || item.kind === 'request' ? [item.entry] : [],
+    ),
+  });

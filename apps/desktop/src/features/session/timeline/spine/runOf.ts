@@ -15,8 +15,6 @@ type Params = {
   readonly isUnread: boolean;
 };
 
-const OPEN_STATES = new Set<string>(['running', 'needsYou', 'needsApproval']);
-
 type ParsedOfParams = {
   readonly at: string | null | undefined;
 };
@@ -51,9 +49,7 @@ export const runOf = ({
     stateWord: runState.word,
     title,
     atMs: ordered[0]?.atMs ?? fallbackAt,
-    startedAtMs: parsedOf({ at: entry.agent.startedAt }) ?? parsedOf({ at: entry.at }),
     meta,
-    isOpenByDefault: OPEN_STATES.has(runState.state),
     isUnread,
     events: ordered,
     agentIds,

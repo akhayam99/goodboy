@@ -49,7 +49,6 @@ export const historyOf = ({ entries, events, context }: Params): SpineHistory =>
       spineEventOf({
         id: `${runId}:${entry.id}`,
         atMs: Date.parse(entry.at),
-        tone: entry.event.kind === 'history_stopped' ? 'warn' : 'neutral',
         parts: [part, { kind: 'text', text: `: ${label}` }],
         open: { kind: 'entry', entry },
         openLabel: null,

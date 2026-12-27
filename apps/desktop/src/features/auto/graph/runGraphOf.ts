@@ -2,7 +2,6 @@ import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import type { AgentRouting } from '../../../store/slices/turn/agentRouting/agentRoutingOf';
 import { countsByStateOf } from './countsByStateOf';
-import { foldsOf } from './foldsOf';
 import { graphNumbersOf } from './graphNumbersOf';
 import { nodesOf } from './nodesOf';
 import { numberOrderOf } from './numberOrderOf';
@@ -86,12 +85,9 @@ const buildOf = ({
       return row === null ? [] : [row];
     })
     .sort((first, second) => numberOrderOf({ first: first.number, second: second.number }));
-  const { items, folds } = foldsOf({ rows });
   const agentRows = rows.filter((row) => row.kind === 'agent');
   return {
     rows,
-    items,
-    folds,
     counts: {
       agents: agentRows.length,
       refused: rows.length - agentRows.length,

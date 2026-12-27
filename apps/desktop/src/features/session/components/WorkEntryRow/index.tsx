@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Reveal, SelectableRow, cn } from '@goodboy/ui';
+import { Reveal, SelectableRow, cn, type SelectableRowProps } from '@goodboy/ui';
 
 type Props = {
   readonly id: string;
@@ -14,6 +14,7 @@ type Props = {
   readonly tail: ReactNode;
   readonly isOpen: boolean;
   readonly isLast: boolean;
+  readonly menu?: SelectableRowProps['menu'];
   readonly children: ReactNode;
   readonly onToggle: () => void;
 };
@@ -33,6 +34,7 @@ export const WorkEntryRow = ({
   tail,
   isOpen,
   isLast,
+  menu,
   children,
   onToggle,
 }: Props) => {
@@ -63,6 +65,7 @@ export const WorkEntryRow = ({
             ariaLabel={label}
             onClick={onToggle}
             dataAttributes={{ 'data-run-head': id }}
+            {...(menu !== undefined && { menu })}
             className="group/entry flex-col gap-0.5 rounded-sm py-0.5 hover:bg-transparent"
           >
             <span className="flex min-w-0 items-baseline gap-default">

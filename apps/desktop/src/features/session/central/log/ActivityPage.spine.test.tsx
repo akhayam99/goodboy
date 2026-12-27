@@ -10,7 +10,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { SESSION } from '../../../../app/components/MockScene/scenes/activityRunSeed';
+import {
+  SESSION,
+  seedActivityRunScene,
+} from '../../../../app/components/MockScene/scenes/activityRunSeed';
+import { seedActivityAutoRun } from '../../../../app/components/MockScene/scenes/activity/seedActivityAutoRun';
 import { seedC07 } from '../../../../app/components/MockScene/scenes/u25/c07/c07AutoSeed';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -54,8 +58,7 @@ const settle = async () => {
   });
 };
 
-const mountSpine = async () => {
-  seedC07({ state: 'done', place: 'session' });
+const renderPage = () =>
   render(
     <ToastProvider>
       <ObjectMenuProvider>
@@ -63,33 +66,39 @@ const mountSpine = async () => {
       </ObjectMenuProvider>
     </ToastProvider>,
   );
+
+const mountSpine = async () => {
+  seedC07({ state: 'done', place: 'session' });
+  renderPage();
   await settle();
 };
 
 const focusLinks = (): ReadonlyArray<HTMLElement> =>
   Array.from(document.querySelectorAll<HTMLElement>('button[title^="Everything"]'));
 
-describe('the Activity page as one spine', () => {
-  it('draws the session as run heads with state words and no kind filter', async () => {
+describe('the Activity page as a list of requests', () => {
+  it('draws what was asked, and no kind filter', async () => {
     await mountSpine();
 
-    expect(document.querySelectorAll('[data-spine-run]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('[data-work-entry]').length).toBeGreaterThan(0);
     expect(screen.queryByRole('combobox', { name: 'Show activity of one kind' })).toBeNull();
   });
 
-  it('keeps each run head a disclosure with its verbs outside it', async () => {
+  it('keeps each head a disclosure with its verbs outside it', async () => {
     await mountSpine();
 
-    const head = document.querySelector<HTMLElement>('[data-spine-head]');
+    const head = document.querySelector<HTMLElement>('[data-run-head]');
     expect(head?.getAttribute('aria-expanded')).not.toBeNull();
     expect(head?.getAttribute('aria-controls')).not.toBeNull();
     expect(head?.querySelector('button')).toBeNull();
   });
 
-  it('narrows the spine to one agent and clears the focus again', async () => {
-    await mountSpine();
-    const head = document.querySelector<HTMLElement>('[data-spine-head]');
-    if (head !== null) {
+  it('narrows the list to one agent and clears the focus again', async () => {
+    seedActivityRunScene();
+    seedActivityAutoRun({ sessionId: SESSION.id });
+    renderPage();
+    await settle();
+    for (const head of document.querySelectorAll('[data-run-head][aria-expanded="false"]')) {
       fireEvent.click(head);
     }
     await settle();

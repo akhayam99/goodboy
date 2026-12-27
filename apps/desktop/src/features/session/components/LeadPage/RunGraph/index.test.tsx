@@ -227,7 +227,7 @@ describe('the Agents side of a run', () => {
     const heads = screen.getAllByRole('button', { name: /^Request, / });
     expect(heads.map((head) => head.getAttribute('aria-label'))).toEqual([
       'Request, 1 agent, done. Why does a retried webhook post a second credit?',
-      'Request, 5 agents, running. Fix it and add a test',
+      'Request, 4 agents, running. Fix it and add a test',
     ]);
     expect(numbers()).toEqual([...numbers()].sort((a, b) => a.localeCompare(b, 'en')));
     expect(numbers()).toHaveLength(5);

@@ -1,7 +1,14 @@
-import type { SpineState } from '@goodboy/ui/run-spine';
 import { dayLabelOf } from '../../../../../shared/utils/time/dayLabelOf';
 import type { TimelineTopLevelEntry } from '../../../timeline/buildTimelineGroups';
-import type { SpineEvent, SpineItem, SpineRun } from '../../../timeline/sessionSpineTypes';
+import type {
+  SpineEvent,
+  SpineItem,
+  SpineRequest,
+  SpineRun,
+  SpineState,
+} from '../../../timeline/sessionSpineTypes';
+import { entryFallbackOf } from '../../../work/entryFallbackOf';
+import type { WorkEntry } from '../../../work/workTypes';
 import { trailMarkOfEntry, trailMarkOfResult, type TrailMark } from './trailMarkOf';
 
 type TrailBase = Readonly<{
@@ -25,8 +32,12 @@ export type TrailRunRow = TrailBase &
 export type TrailFactRow = TrailBase &
   Readonly<{ kind: 'fact'; mark: TrailMark; entry: TimelineTopLevelEntry | null }>;
 
-export type TrailRow =
-  TrailRunRow | TrailFactRow | Readonly<{ kind: 'day'; id: string; label: string }>;
+export type TrailRequestRow = TrailBase &
+  Readonly<{ kind: 'request'; work: WorkEntry; leadAgentId: string }>;
+
+export type TrailItemRow = TrailRunRow | TrailFactRow | TrailRequestRow;
+
+export type TrailRow = TrailItemRow | Readonly<{ kind: 'day'; id: string; label: string }>;
 
 type Told = Readonly<{
   isWorkTold: boolean;
@@ -48,7 +59,7 @@ type EventParams = {
 };
 
 type RowsParams = Pick<Params, 'limit' | 'now'> & {
-  readonly rows: ReadonlyArray<TrailRunRow | TrailFactRow>;
+  readonly rows: ReadonlyArray<TrailItemRow>;
 };
 
 const NOISE: ReadonlySet<string> = new Set(['worktree_created', 'write_destination_changed']);
@@ -68,11 +79,6 @@ const isRoleTitle = ({ run }: Pick<RunParams, 'run'>): boolean => {
   }
   return first === role && (number === undefined || Number.isFinite(Number(number)));
 };
-
-const withHidden = ({ event }: EventParams): ReadonlyArray<SpineEvent> =>
-  event.fold === null
-    ? [event]
-    : event.fold.hidden.flatMap((hidden) => withHidden({ event: hidden }));
 
 const eventRowOf = ({ event }: EventParams): ReadonlyArray<TrailFactRow> => {
   if (event.result === null) {
@@ -101,11 +107,9 @@ const eventRowOf = ({ event }: EventParams): ReadonlyArray<TrailFactRow> => {
 };
 
 const runRowsOf = ({ run, ...told }: RunParams): ReadonlyArray<TrailRunRow | TrailFactRow> => {
-  const results = run.events
-    .flatMap((event) => withHidden({ event }))
-    .flatMap((event) => eventRowOf({ event }));
+  const results = run.events.flatMap((event) => eventRowOf({ event }));
   const isTold = isToldAbove({ run, ...told });
-  const isOne = run.runKind !== 'lead' && !isTold;
+  const isOne = !isTold;
   const head: ReadonlyArray<TrailRunRow> = isTold
     ? []
     : [
@@ -126,6 +130,37 @@ const runRowsOf = ({ run, ...told }: RunParams): ReadonlyArray<TrailRunRow | Tra
   return isOne ? head : [...head, ...results];
 };
 
+type RequestParams = Told & {
+  readonly request: SpineRequest;
+};
+
+const requestRowsOf = ({
+  request,
+  isWorkTold,
+  isAskTold,
+}: RequestParams): ReadonlyArray<TrailRequestRow> => {
+  const { work, entry } = request;
+  const isToldAlready =
+    (work.state === 'running' && isWorkTold) || (work.state === 'needsYou' && isAskTold);
+  if (isToldAlready) {
+    return [];
+  }
+  return [
+    {
+      kind: 'request',
+      id: request.id,
+      atMs: request.atMs,
+      text: work.request ?? entry.agent.name,
+      outcome:
+        work.answer?.line ?? entryFallbackOf({ entry: work, leadPhrase: null, lead: entry.agent }),
+      agentId: request.leadAgentId,
+      who: null,
+      work,
+      leadAgentId: request.leadAgentId,
+    },
+  ];
+};
+
 const withDaysOf = ({ rows, limit, now }: RowsParams): ReadonlyArray<TrailRow> => {
   const shown = [...rows].sort((first, second) => second.atMs - first.atMs).slice(0, limit);
   return shown.flatMap((row, index): ReadonlyArray<TrailRow> => {
@@ -143,9 +178,12 @@ export const trailRowsOf = ({ items, limit, now, ...told }: Params): ReadonlyArr
   withDaysOf({
     limit,
     now,
-    rows: items.flatMap((item): ReadonlyArray<TrailRunRow | TrailFactRow> => {
+    rows: items.flatMap((item): ReadonlyArray<TrailItemRow> => {
       if (item.kind === 'day') {
         return [];
+      }
+      if (item.kind === 'request') {
+        return requestRowsOf({ request: item, ...told });
       }
       if (item.kind === 'run') {
         return runRowsOf({ run: item, ...told });

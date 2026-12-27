@@ -130,9 +130,9 @@ const factOf = ({ id, parts, entries, details = [] }: FactOfParams): SpineFact =
     parts,
     text: spineTextOf({ parts }),
     entry: newest,
+    agentIds: [],
     mountIds: [],
     details,
-    isUnread: false,
   };
 };
 
@@ -189,7 +189,6 @@ export const decisionsOf = ({ entries, context }: Params): SpineDecisions => {
             id: `${runId}:decisions-finished:${entry.id}`,
             atMs: Date.parse(entry.at),
             parts: [{ kind: 'text', text: 'Context consolidated after the run finished' }],
-            requestIndex: requestIndexOfEntry({ runId, entry, context }),
             open: { kind: 'entry', entry },
             openLabel: 'Open in Context',
           }),
@@ -201,7 +200,7 @@ export const decisionsOf = ({ entries, context }: Params): SpineDecisions => {
   }
   const facts: Array<SpineFact> = [];
   for (const group of signed.values()) {
-    const [runId, agentId, requestKey] = group.key.split('|');
+    const [runId, agentId] = group.key.split('|');
     const first = group.entries[0];
     const part =
       agentId === undefined ? null : agentPartOfId({ agentId, context, isSubject: true });
@@ -221,7 +220,6 @@ export const decisionsOf = ({ entries, context }: Params): SpineDecisions => {
             text: ` changed ${countNoun({ count: Math.max(1, totalOf({ entries: group.entries })), one: 'decision' })}`,
           },
         ],
-        requestIndex: requestKey === 'x' || requestKey === undefined ? null : Number(requestKey),
         open: { kind: 'entry', entry: newest },
         openLabel: 'Open in Context',
       }),

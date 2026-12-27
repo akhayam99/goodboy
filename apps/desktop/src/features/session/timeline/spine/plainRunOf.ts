@@ -5,11 +5,9 @@ import type {
   TimelineArtifactEntry,
   TimelineLearningEntry,
   TimelinePlanEntry,
-  TimelineQuestionEntry,
 } from '../buildTimelineGroups';
 import type { SpineEvent, SpineRun, SpineRunKind } from '../sessionSpineTypes';
 import { agentLaneOf, type SpineChildParams, type SpineChildState } from './agentLaneOf';
-import { laneQuestionsOf } from './laneQuestionsOf';
 import { runOf } from './runOf';
 import type { SpineContext } from './spineContext';
 import type { SpineRunState } from './spineStateOfRow';
@@ -22,7 +20,6 @@ type Params = {
   readonly outputs: ReadonlyArray<
     TimelinePlanEntry | TimelineArtifactEntry | TimelineLearningEntry
   >;
-  readonly questions: ReadonlyArray<TimelineQuestionEntry>;
   readonly extraEvents: ReadonlyArray<SpineEvent>;
   readonly childStateOf: (params: SpineChildParams) => SpineChildState;
   readonly isUnread: boolean;
@@ -44,7 +41,6 @@ export const plainRunOf = ({
   runState,
   title,
   outputs,
-  questions,
   extraEvents,
   childStateOf,
   isUnread,
@@ -59,12 +55,7 @@ export const plainRunOf = ({
     runState,
     title: title ?? agentDisplayName({ name: entry.agent.name, kind: entry.agentKind }),
     meta: [AGENT_KIND_META[entry.agentKind].noun],
-    events: laneQuestionsOf({
-      runId: entry.id,
-      questions,
-      events: [...lane, ...extraEvents],
-      context,
-    }),
+    events: [...lane, ...extraEvents],
     agentIds,
     mountIds: [...new Set(agentIds.flatMap((id) => context.mountIdByAgentId.get(id) ?? []))],
     isUnread,

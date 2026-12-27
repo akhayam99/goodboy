@@ -1,5 +1,5 @@
 import type { Agent } from '@goodboy/types';
-import type { WorkAnswerGap, WorkEntry } from '../../../work/workTypes';
+import type { WorkAnswerGap, WorkEntry } from './workTypes';
 
 type Params = {
   readonly entry: Pick<WorkEntry, 'answerGap' | 'isLive' | 'state' | 'rows'>;
