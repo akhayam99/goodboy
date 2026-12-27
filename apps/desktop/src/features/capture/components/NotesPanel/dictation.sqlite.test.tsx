@@ -65,6 +65,7 @@ const press = ({ key }: KeyParams): void => {
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  await import('./index');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -110,11 +111,14 @@ const WAITING = 'Waiting for the last words';
 
 const dictate = async (): Promise<HTMLTextAreaElement> => {
   const box = await open();
-  act(() => box.focus());
-  const target = dictationTargetOf({ element: document.activeElement });
-  if (target === null) {
-    throw new Error('the box takes no dictation');
-  }
+  const target = await waitFor(() => {
+    const heard = dictationTargetOf({ element: document.activeElement });
+    if (heard === null) {
+      throw new Error('the box takes no dictation');
+    }
+    return heard;
+  });
+  expect(target.element).toBe(box);
   act(() => beginDictation({ target, getState: useAppStore.getState }));
   return box;
 };

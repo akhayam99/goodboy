@@ -46,7 +46,9 @@ Where code runs:
   the one head every page shares.
 - `scripts/`: `prerender.mjs` is the build, `sync-*.mjs` write generated files,
   `check-page.mjs` and `*.test.mjs` check the site (`check-page/` holds its
-  probes, its per-page checks and the browser launcher), `build-brand-assets.mjs`
+  probes, its per-page checks and the browser launcher, and
+  `pictures/`, which asks goodboy-media for each picture once per run and tries again
+  before it says one did not load), `build-brand-assets.mjs`
   writes `public/` images (`brand-assets/` holds its icon, OG image and social renderers).
 
 ## Install and run
