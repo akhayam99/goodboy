@@ -13096,7 +13096,7 @@
             "session": {
               "spoken": "current"
             },
-            "text": "aggiornare il changelog"
+            "text": "se il Lead ha finito digli di aggiornare il changelog"
           }
         }
       ],
@@ -13115,7 +13115,7 @@
             "session": {
               "spoken": "current"
             },
-            "text": "fix them"
+            "text": "check why the checks fail and tell the lead to fix them"
           }
         }
       ],

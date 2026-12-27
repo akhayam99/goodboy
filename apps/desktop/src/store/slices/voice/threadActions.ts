@@ -357,6 +357,7 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     if (saved === null) {
       return false;
     }
+    set({ voiceAskedAbout: null });
     void closeVoiceThread({ workspaceId, thread: before.thread, nextId: saved.id });
     return true;
   };

@@ -1,4 +1,5 @@
 import { SEEN_CHANGED } from '../../../features/commands/map/seenChanged';
+import { messageAboutOf } from './askedAbout/messageAboutOf';
 import type { CoveredStep, PendingConfirm, PlanStep } from '../../../features/commands/plan';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import { riskOf } from '../../../features/commands/riskOf';
@@ -259,7 +260,9 @@ const gateStep = ({
       },
     },
   });
+  const messageAbout = messageAboutOf({ command, args, workspaceId: voiceWorkspaceOf({ state }) });
   set({
+    ...(messageAbout === null ? {} : { voiceAskedAbout: messageAbout }),
     voiceConfirmWait: {
       planId,
       stepIndex: index,
