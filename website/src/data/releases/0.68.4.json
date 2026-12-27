@@ -1,7 +1,7 @@
 {
   "version": "0.68.4",
   "date": "2026-12-27",
-  "summary": "This release fixes an answer from a provider that could close the app.",
+  "summary": "This release fixes an answer that could close the app, and the chat of a Lead that stopped short of its end.",
   "new": [],
   "groups": [
     {
