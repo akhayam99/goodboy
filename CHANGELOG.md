@@ -12,6 +12,13 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.4
+
+This release fixes an answer from a provider that could close the app.
+
+### Fixed
+- Fixed an answer from a provider that could close the app. <!-- gb area=providers -->
+
 ## Goodboy v0.68.3
 
 This release fixes the page of a pull request, which squeezed its description at some widths of the window.
