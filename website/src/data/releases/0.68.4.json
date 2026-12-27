@@ -1,7 +1,7 @@
 {
   "version": "0.68.4",
   "date": "2026-12-27",
-  "summary": "This release fixes an answer that could close the app, and the chat of a Lead that stopped short of its end.",
+  "summary": "This release keeps a question in a chat still under your pointer, and fixes an answer that could close the app.",
   "new": [],
   "groups": [
     {

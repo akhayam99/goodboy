@@ -59,8 +59,6 @@ A card you can press must not move. A question once slid one line down 0.8 s aft
 - After your own message the room under the turn stops shrinking and the chat follows its end (`holdForAsk`), so a sentence that arrives late goes up, not the card down.
 - The follow survives rows that are swapped (above).
 
-Below that is a net, `createPlaceWatch`: a pointer press counts only if the control was in the same place, within 4 px, for the last 300 ms. If not, it does nothing and the card dims for a moment (`PRESS_AGAIN`). The keyboard is never held back, and neither is a press right after your own scroll. `DecisionAsk` has it, so has `usePressGuard`, and any other card with a consequence goes in `StillPress`.
-
 ### A scroll decision never keys on an item key
 
 Transcript item keys carry the event index (`user-12`), and every read of the transcript from the database (the full read after the first 50 events, `refreshAgentAsks`) can shift them. The send anchor keyed on the last user item's key, so an idle read pulled a reader who had scrolled up back to the last turn, then jittered while the anchor re-applied. Key anything that moves the view on the message's own time (`anchorKeyOf` returns `at`) and act only on a later one.
