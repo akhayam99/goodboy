@@ -17,8 +17,8 @@ onto its own paragraph.
 This release fixes an answer that could close the app, and the chat of a Lead that stopped short of its end.
 
 ### Fixed
-- Fixed an answer from a provider that could close the app. <!-- gb area=providers -->
-- Fixed the chat of a Lead stopping short of its end on a Mac, which could leave a plan to approve below the screen. <!-- gb area=agents -->
+- Fixed an answer from a provider that could close the app. <!-- gb area=providers pr=2988 -->
+- Fixed the chat of a Lead stopping short of its end on a Mac, which could leave a plan to approve below the screen. <!-- gb area=agents pr=2988 -->
 
 ## Goodboy v0.68.3
 
