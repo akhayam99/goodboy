@@ -466,6 +466,19 @@ describe('loading mail', () => {
     expect(useAppStore.getState().mailInboxes[harborline]?.list?.isPartial).toBe(false);
   });
 
+  it('drops a queued read, and never opens Mail for it, when the workspace is left', async () => {
+    const opens = fillIn({ rounds: 3 });
+    const reading = useAppStore
+      .getState()
+      .loadMail({ workspaceId: harborline, canOpenMail: false });
+    await vi.waitFor(() => expect(opens).toHaveLength(1));
+    const queued = load();
+    useAppStore.getState().leaveMail({ workspaceId: harborline });
+    await Promise.all([reading, queued]);
+
+    expect(opens).toEqual([false]);
+  });
+
   it('goes on without a second filling when the page opens during a round', async () => {
     const opens = fillIn({ rounds: 3 });
     const reading = useAppStore

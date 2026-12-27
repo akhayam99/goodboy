@@ -113,8 +113,8 @@ export const loadMail =
           if (hasMore && !next.isLeft && read < MAX_READS) {
             await breathe();
           }
-          const isGoingOn = hasMore && !next.isLeft && read < MAX_READS;
-          if (!isGoingOn && !next.isAgain) {
+          const isGoingOn = next.isAgain || (hasMore && read < MAX_READS);
+          if (next.isLeft || !isGoingOn) {
             return;
           }
         }

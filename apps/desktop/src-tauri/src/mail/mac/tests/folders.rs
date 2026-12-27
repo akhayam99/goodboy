@@ -305,3 +305,51 @@ async fn the_watcher_follows_the_inbox_while_sent_fails_and_tells_when_sent_is_b
     until(|| mac.count(MacScript::Newest) >= asked + 4).await;
     assert_eq!(*heard.lock().unwrap(), 1);
 }
+
+#[tokio::test]
+async fn an_inbox_that_fails_at_the_first_mails_does_not_hide_the_sent_mail() {
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(|ask| match ask.script {
+            MacScript::Newest if ask.args[2] == "INBOX" => {
+                let uids: Vec<String> = (11..=40).map(|uid| uid.to_string()).collect();
+                let mut rows: Vec<Vec<&str>> = vec![vec!["30"]];
+                rows.extend(
+                    uids.iter()
+                        .map(|uid| vec![uid.as_str(), "2026-12-26T09:00:00", "900"]),
+                );
+                let rows: Vec<&[&str]> = rows.iter().map(Vec::as_slice).collect();
+                Ok(joined(ask, &rows))
+            }
+            MacScript::Mails if ask.args[2] == "INBOX" => Err(fault_of(ask.script, -1728)),
+            _ => account(ask),
+        }),
+    );
+    let list = list_with(request(), &deps_of(mac)).await;
+    assert_eq!(list.failed_accounts[0].kind, "mac_folder");
+    assert_eq!(list.items.len(), 1);
+    assert_eq!(list.items[0].mailbox, MailBoxName::Sent);
+}
+
+#[tokio::test]
+async fn a_folder_that_comes_back_unchanged_is_news() {
+    let is_lost = Arc::new(AtomicBool::new(false));
+    let lost = is_lost.clone();
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(move |ask| match ask.script {
+            MacScript::Newest if ask.args[2] != "INBOX" && lost.load(Ordering::SeqCst) => {
+                Err(fault_of(ask.script, -1728))
+            }
+            _ => account(ask),
+        }),
+    );
+    let deps = deps_of(mac);
+    let robin = mac_account("robin@acme.example");
+    let mut seen = News::default();
+    for (is_away, has_news) in [(false, false), (true, false), (false, true), (false, false)] {
+        is_lost.store(is_away, Ordering::SeqCst);
+        let next = newest_of(&deps, &robin).await.unwrap().unwrap();
+        assert_eq!(seen.follow(next), has_news);
+    }
+}

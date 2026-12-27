@@ -431,6 +431,23 @@ describe('the Mail app behind the page', () => {
     },
   );
 
+  it('never says that nothing needs you while a mail is missing beside a read one', async () => {
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: () => ({
+          ...listed({ items: [{ ...CODE(), accountId: macAccountId() }] }),
+          missed: 1,
+        }),
+      },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+
+    await screen.findByText('1 mail not here yet. The next read asks again.', undefined, WAIT);
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+  });
+
   it('watches the new account of Mail after a reconnect', async () => {
     const watched: Array<string | null> = [];
     const handlers = {

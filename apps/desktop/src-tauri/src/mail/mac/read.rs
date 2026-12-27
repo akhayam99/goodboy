@@ -474,10 +474,14 @@ impl Reading<'_> {
             if let Some(plan) = plans.first_mut().filter(is_long) {
                 plan.rows.truncate(FIRST_LOOK);
                 let batch = self.next_of(plan);
-                if !self.must_rest() {
-                    self.take(mac_id, plan, &batch).await?;
+                if self.must_rest() {
+                    return Ok(());
                 }
-                return Ok(());
+                let Err(error) = self.take(mac_id, plan, &batch).await else {
+                    return Ok(());
+                };
+                plan.rows.clear();
+                self.set_aside(mailbox, error)?;
             }
         }
         self.rounds(mac_id, plans).await?;

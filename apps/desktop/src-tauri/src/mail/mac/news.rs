@@ -26,8 +26,7 @@ impl Look {
             (Self::Lost, Self::Read(_)) => true,
             _ => false,
         };
-        let is_worth_keeping = matches!(next, Self::Read(_)) || *self == Self::Never;
-        if is_worth_keeping {
+        if next != Self::Never {
             *self = next;
         }
         has_news

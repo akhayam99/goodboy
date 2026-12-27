@@ -17,6 +17,7 @@ type Params = { readonly workspaceId: WorkspaceId };
 type Computed = {
   readonly workspaceId: WorkspaceId;
   readonly view: MailView;
+  readonly isListWhole: boolean;
 };
 
 export type MailInboxRead = {
@@ -80,6 +81,12 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   );
   const isListRead = inbox !== undefined && inbox.list !== null;
 
+  const missed = inbox?.list?.isPartial === false ? inbox.list.missed : 0;
+  const hasFailed =
+    (inbox?.error ?? null) !== null || (inbox?.list?.failedAccounts.length ?? 0) > 0;
+  const isListWhole =
+    !hasFailed && inbox?.list?.isPartial === false && !inbox.list.isWaking && missed === 0;
+
   const [computed, setComputed] = useState<Computed | null>(null);
   const imitated = useMemo(() => imitatedMailsOf({ messages }), [messages]);
   const context = useMemo(
@@ -101,17 +108,14 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     let isLatest = true;
     void mailViewOf({ messages, context, marks, hides, now, imitated }).then((view) => {
       if (isLatest) {
-        setComputed({ workspaceId, view });
+        setComputed({ workspaceId, view, isListWhole });
       }
     });
     return () => {
       isLatest = false;
     };
-  }, [workspaceId, isListRead, messages, context, marks, hides, now, imitated]);
+  }, [workspaceId, isListRead, isListWhole, messages, context, marks, hides, now, imitated]);
 
-  const missed = inbox?.list?.isPartial === false ? inbox.list.missed : 0;
-  const hasFailed =
-    (inbox?.error ?? null) !== null || (inbox?.list?.failedAccounts.length ?? 0) > 0;
   const hasInboxMail = messages.some((message) => message.box === 'inbox');
 
   return {
@@ -124,11 +128,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
     isWaking: inbox?.list?.isWaking === true && !hasInboxMail && !hasFailed,
     isBusy: inbox?.list?.isBusy === true,
-    isReadWhole:
-      !hasFailed &&
-      inbox?.list?.isPartial === false &&
-      !inbox.list.isWaking &&
-      (missed === 0 || hasInboxMail),
+    isReadWhole: isListWhole && computed?.workspaceId === workspaceId && computed.isListWhole,
     isPartial: inbox?.list?.isPartial === true,
     hasFailed,
     sentMissing: inbox?.list?.sentMissing ?? NO_ACCOUNTS,
