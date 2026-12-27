@@ -177,6 +177,22 @@ describe('StillPress', () => {
     expect(onAllow).not.toHaveBeenCalled();
   });
 
+  it('waits before it takes a press where the control has grown, once it was seen to grow', () => {
+    const element = draw();
+    wait({ ms: 1000 });
+    width = 200;
+    document.dispatchEvent(new Event('scroll'));
+    wait({ ms: 100 });
+    press({ element, x: 180 });
+    expect(onAllow).not.toHaveBeenCalled();
+    press({ element, x: 60 });
+    expect(onAllow).toHaveBeenCalledTimes(1);
+
+    wait({ ms: 250 });
+    press({ element, x: 180 });
+    expect(onAllow).toHaveBeenCalledTimes(2);
+  });
+
   it('takes the third of three fast presses while the page keeps moving', () => {
     const element = draw();
     wait({ ms: 1000 });

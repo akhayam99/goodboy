@@ -15,7 +15,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { STANDING_SLOT } from '@goodboy/core/context';
 import type { WorkspaceTraceEntry } from '@goodboy/db';
-import type { ContextSlot, Session } from '@goodboy/types';
+import { brandId, type ContextSlot, type IsoDateTime, type Session } from '@goodboy/types';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../../test/fakeResizeObserver';
 import { worktreeStatusOf } from '../../../test/worktreeStatusOf';
@@ -298,6 +298,33 @@ describe('Pick up where you left off', () => {
     await screen.findByText("Where the sessions stand can't be read.", undefined, WAIT);
     screen.getByText('Both secrets work.');
     expect(document.querySelector('[data-pick-up-line="reading"]')).toBeNull();
+  });
+
+  it('keeps the line it has and says so when it could not be read again', async () => {
+    const known = leftOf({ goal: 'Rotate the signing secret', minutes: 12 });
+    storySpies.listSlotsOfSessions.mockResolvedValueOnce(
+      new Map([[known.id, [standingSlot({ value: 'Both secrets work.' })]]]),
+    );
+    storySpies.listSlotsOfSessions.mockRejectedValueOnce(new Error('the database is locked'));
+    seedColumn({ store, sessions: [known] });
+    mount();
+    await screen.findByText('Both secrets work.', undefined, WAIT);
+
+    act(() =>
+      store.setState({
+        summarizerStatus: {
+          [known.id]: {
+            status: 'idle',
+            lastUpdate: brandId<IsoDateTime>({ value: '2026-12-27T10:00:00.000Z' }),
+            error: null,
+            lastAttempt: null,
+          },
+        },
+      }),
+    );
+
+    await screen.findByText("Where the sessions stand can't be read.", undefined, WAIT);
+    screen.getByText('Both secrets work.');
   });
 
   it('asks for five lines in a workspace of 300 sessions', async () => {

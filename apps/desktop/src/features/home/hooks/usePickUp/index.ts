@@ -115,9 +115,8 @@ export const usePickUp = ({
     ].join('|'),
   });
   const lines = read.status === 'ready' ? read.value : NO_LINES;
-  const hasUnknown = missing.some(({ session }) => !lines.has(session.id));
   const hasFailed =
-    read.status === 'failed' || (read.status === 'ready' && read.isStale && hasUnknown);
+    read.status === 'failed' || (read.status === 'ready' && read.isStale && missing.length > 0);
   return {
     hasMore,
     hasFailed,

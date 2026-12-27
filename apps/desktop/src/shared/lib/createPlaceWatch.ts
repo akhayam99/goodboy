@@ -13,6 +13,7 @@ type Place = Readonly<{
   box: DOMRect;
   since: number;
   movedAt: number | null;
+  sizedAt: number | null;
 }>;
 
 type Refused = Readonly<{
@@ -85,14 +86,17 @@ export const createPlaceWatch = ({ root }: Params): PlaceWatch => {
       const box = control.getBoundingClientRect();
       const was = places.get(control);
       if (was === undefined) {
-        places.set(control, { box, since: now, movedAt: null });
+        places.set(control, { box, since: now, movedAt: null, sizedAt: null });
         continue;
       }
       if (!hasMoved({ from: was.box, to: box })) {
+        const sizedAt = isSameBox({ from: was.box, to: box }) ? null : (was.sizedAt ?? now);
+        const isSizeKept = sizedAt === null || now - sizedAt >= STILL_MS;
         places.set(control, {
-          box: resized({ from: was.box, to: box }),
+          box: isSizeKept ? resized({ from: was.box, to: box }) : was.box,
           since: was.since,
           movedAt: null,
+          sizedAt: isSizeKept ? null : sizedAt,
         });
         continue;
       }
@@ -101,7 +105,12 @@ export const createPlaceWatch = ({ root }: Params): PlaceWatch => {
         hasNews = true;
         continue;
       }
-      places.set(control, { box, since: isOwnScroll ? was.since : was.movedAt, movedAt: null });
+      places.set(control, {
+        box,
+        since: isOwnScroll ? was.since : was.movedAt,
+        movedAt: null,
+        sizedAt: null,
+      });
     }
     if (hasNews) {
       lookOncePainted();
@@ -152,10 +161,14 @@ export const createPlaceWatch = ({ root }: Params): PlaceWatch => {
           : now;
       const isSecondTry = now - firstRefusedAt >= STILL_MS;
       lookOncePainted();
+      const to = control.getBoundingClientRect();
       const isAimed =
         place !== undefined &&
         (isWhereSeen({ box: place.box, press }) ||
-          isSameBox({ from: place.box, to: control.getBoundingClientRect() }));
+          isSameBox({ from: place.box, to }) ||
+          (place.sizedAt !== null &&
+            now - place.sizedAt >= STILL_MS &&
+            !hasMoved({ from: place.box, to })));
       const isTaken = isAimed && (isSecondTry || now - place.since >= STILL_MS);
       refused = isTaken ? null : { control, at: firstRefusedAt };
       return isTaken;
