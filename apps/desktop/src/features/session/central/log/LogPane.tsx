@@ -11,6 +11,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useWorkEvents } from '../../hooks/useWorkEvents';
 import { entryTitleOf } from '../../work/entryTitleOf';
+import type { SpineRequest } from '../../timeline/sessionSpineTypes';
 import { ActivityFocusChip } from '../activity/ActivityFocusChip';
 import { ActivityNeeds } from '../activity/ActivityNeeds';
 import { ActivityList } from '../activity/ActivityList';
@@ -19,8 +20,9 @@ import { useAgentFocus } from '../activity/hooks/useAgentFocus';
 import { ActivityProjectFilter } from './ActivityProjectFilter';
 import { LOG_PAGE_ROWS, logPageOf } from './logPageOf';
 import { renderedUpToOf } from './renderedUpToOf';
-import { shownAgentIdsOf } from './shownAgentIdsOf';
+import { shownFinishesOf } from './shownFinishesOf';
 import { spinePageOf } from './spinePageOf';
+import { spinePositionOf } from './spinePositionOf';
 import { workEntriesOf } from './workEntriesOf';
 
 const MARK_SEEN_KEY = 'mark-all-seen';
@@ -32,6 +34,10 @@ const NO_MOUNTS: ReadonlyArray<SessionProjectMount> = [];
 
 type Props = {
   readonly session: Session;
+};
+
+type ReachParams = {
+  readonly itemId: string;
 };
 
 type MountIdsParams = {
@@ -97,6 +103,22 @@ export const LogPane = ({ session }: Props) => {
     clearFocus();
   }, [clearFocus]);
 
+  const { all } = spine;
+  const reach = useCallback(
+    ({ itemId }: ReachParams): SpineRequest | null => {
+      const listed = spinePositionOf({ items, itemId });
+      if (listed === null) {
+        setQuery('');
+        clearFilters();
+      }
+      const position = listed ?? spinePositionOf({ items: all, itemId }) ?? 0;
+      setLimit((current) => Math.max(current, position));
+      const found = all.find(({ id }) => id === itemId);
+      return found?.kind === 'request' ? found : null;
+    },
+    [all, clearFilters, items],
+  );
+
   const shouldLoadOlder = work.hasOlder && spine.isLoaded && pageInfo.nextCount === 0;
   const { loadOlder } = work;
   useEffect(() => {
@@ -135,6 +157,7 @@ export const LogPane = ({ session }: Props) => {
           items={page.items}
           forcedOpenIds={forcedOpenIds}
           onFocusAgent={focusAgent}
+          onReach={reach}
         />
         {pageInfo.nextCount > 0 ? (
           <Button
@@ -170,7 +193,9 @@ export const LogPane = ({ session }: Props) => {
                   : markAllAgentsSeen({
                       sessionId,
                       seenUpTo: renderedUpTo,
-                      ...((isFiltered || isSearching) && { onlyIds: shownAgentIdsOf({ items }) }),
+                      ...((isFiltered || isSearching) && {
+                        shown: shownFinishesOf({ items: page.items }),
+                      }),
                     }),
             })
           }

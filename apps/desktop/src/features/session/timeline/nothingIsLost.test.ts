@@ -13,6 +13,7 @@ import {
   agentEntryOf,
   eventEntryOf,
   isoOf,
+  questionEntryOf,
   requestsOf,
   spineOfFixture,
 } from '../testing/spineFixtures';
@@ -238,5 +239,57 @@ describe('a request with no words of its own', () => {
     });
     const [, row] = trailRowsOf({ ...TRAIL, items });
     expect(row !== undefined && 'text' in row ? row.text : null).not.toBe('Robin Hale');
+  });
+});
+
+describe('which request a thing belongs to', () => {
+  const twoAgents = [gRootAgent(), gAgent({ key: 'a' }), gAgent({ key: 'b' })];
+  const twoRequests = gView({
+    delegations: [
+      gDelegation({ key: 'a', at: AT + 1_000 }),
+      gDelegation({ key: 'b', at: AT + 20_000 }),
+    ],
+    messageTimes: [AT + 10_000],
+  });
+  const answered = { status: 'answered', answer: 'Yes', laneRootId: LEAD.id } as const;
+
+  type LinesParams = {
+    readonly entry: Parameters<typeof spineOfFixture>[0]['entries'][number];
+  };
+
+  const linesOf = ({ entry }: LinesParams) =>
+    [
+      ...requestsOf({
+        items: spineOfFixture({ entries: [LEAD, entry], views: [twoRequests], agents: twoAgents }),
+      }),
+    ]
+      .sort((first, second) => first.work.index - second.work.index)
+      .map(({ extras }) => extras.map(({ text, atMs }) => [text, atMs]));
+
+  it.each([
+    { who: 'an agent', byAgentId: gAgent({ key: 'a' }).id, askedAtMs: AT + 12_000 },
+    { who: 'the Lead', byAgentId: gRootAgent().id, askedAtMs: AT + 5_000 },
+  ])('keeps your answer under the request that asked, by $who', ({ byAgentId, askedAtMs }) => {
+    const entry = questionEntryOf({
+      id: 'q',
+      atMs: AT + 30_000,
+      text: 'Keep the export?',
+      askedAtMs,
+      byAgentId,
+      ...answered,
+    });
+
+    expect(linesOf({ entry })).toEqual([[['You answered: Keep the export?', AT + 30_000]], []]);
+  });
+
+  it('keeps a push under the request of the agent that made it, however late', () => {
+    const entry = eventEntryOf({
+      id: 'push',
+      kind: 'history_pushed',
+      atMs: AT + 30_000,
+      payload: { agentId: 'agent-a', branch: 'hl/fix' },
+    });
+
+    expect(linesOf({ entry }).map((lines) => lines.length)).toEqual([1, 0]);
   });
 });

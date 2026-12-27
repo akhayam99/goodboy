@@ -61,6 +61,9 @@ const runOf = ({ entry }: { readonly entry: TimelineAgentEntry }): SpineRun => (
   isUnread: false,
   events: [],
   agentIds: [entry.agent.id, ...entry.children.map(({ agent }) => agent.id)],
+  finishes: [entry, ...entry.children].flatMap(({ agent }) =>
+    agent.lastFinishedAt == null ? [] : [[agent.id, agent.lastFinishedAt] as const],
+  ),
   mountIds: [],
   text: entry.agent.name,
 });

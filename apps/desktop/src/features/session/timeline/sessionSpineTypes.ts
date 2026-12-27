@@ -1,3 +1,4 @@
+import type { IsoDateTime } from '@goodboy/types';
 import type { WorkEntry } from '../work/workTypes';
 import type { TimelineAgentEntry, TimelineTopLevelEntry } from './buildTimelineGroups';
 import type { SpineLeadRun } from './spine/spineContext';
@@ -39,6 +40,8 @@ export type SpineEvent = Readonly<{
   parts: ReadonlyArray<SpinePart>;
   text: string;
   subjectAgentId: string | null;
+  ownerAgentId: string | null;
+  ownerAtMs: number;
   agentIds: ReadonlyArray<string>;
   mountIds: ReadonlyArray<string>;
   open: SpineOpen | null;
@@ -59,6 +62,8 @@ export type SpineFact = Readonly<{
   details: ReadonlyArray<string>;
 }>;
 
+export type AgentFinish = readonly [agentId: string, finishedAt: IsoDateTime];
+
 export type SpineRunKind = 'job' | 'agent';
 
 export type SpineRun = Readonly<{
@@ -76,6 +81,7 @@ export type SpineRun = Readonly<{
   isUnread: boolean;
   events: ReadonlyArray<SpineEvent>;
   agentIds: ReadonlyArray<string>;
+  finishes: ReadonlyArray<AgentFinish>;
   mountIds: ReadonlyArray<string>;
   text: string;
 }>;
@@ -92,7 +98,7 @@ export type SpineRequest = Readonly<{
   atMs: number;
   isUnread: boolean;
   agentIds: ReadonlyArray<string>;
-  ownAgentIds: ReadonlyArray<string>;
+  finishes: ReadonlyArray<AgentFinish>;
   mountIds: ReadonlyArray<string>;
   text: string;
 }>;

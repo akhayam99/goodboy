@@ -10,6 +10,7 @@ import type {
 } from '../buildTimelineGroups';
 import type { SpineEvent, SpineRun, SpineRunKind } from '../sessionSpineTypes';
 import { agentLaneOf, type SpineChildParams, type SpineChildState } from './agentLaneOf';
+import { finishesOf } from './finishesOf';
 import { runOf } from './runOf';
 import type { SpineContext } from './spineContext';
 import type { SpineRunState } from './spineStateOfRow';
@@ -66,6 +67,7 @@ export const plainRunOf = ({
     meta: [AGENT_KIND_META[entry.agentKind].noun],
     events: [...lane, ...extraEvents],
     agentIds,
+    finishes: finishesOf({ agentIds, context }),
     mountIds: [...new Set(agentIds.flatMap((id) => context.mountIdByAgentId.get(id) ?? []))],
     isUnread,
   });

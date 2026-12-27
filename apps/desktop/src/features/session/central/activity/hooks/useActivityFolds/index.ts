@@ -21,6 +21,8 @@ export type ActivityFolds = Readonly<{
   folds: RunFoldsApi;
 }>;
 
+const NOTHING_SHUT: ReadonlySet<string> = new Set();
+
 const NOTHING_OPEN: OpenState = { openKey: null, folds: {} };
 
 export const useActivityFolds = ({ items, forcedOpenIds }: Params): ActivityFolds => {
@@ -38,12 +40,28 @@ export const useActivityFolds = ({ items, forcedOpenIds }: Params): ActivityFold
     storyKey: open.openKey,
   });
   const forced = useMemo(() => new Set(forcedOpenIds), [forcedOpenIds]);
+  const [shut, setShut] = useState(NOTHING_SHUT);
+  const stillShut = [...shut].filter((key) => forced.has(key));
+  if (stillShut.length !== shut.size) {
+    setShut(new Set(stillShut));
+  }
   const folds = useMemo(
     (): RunFoldsApi => ({
       ...own,
-      isOpenOf: ({ key }) => own.chosenOf({ key }) ?? (forced.has(key) || own.isOpenOf({ key })),
+      isOpenOf: ({ key }) => (forced.has(key) ? !shut.has(key) : own.isOpenOf({ key })),
+      setFold: ({ key, isOpen }) => {
+        if (!forced.has(key)) {
+          own.setFold({ key, isOpen });
+          return;
+        }
+        setShut(new Set(isOpen ? [...shut].filter((other) => other !== key) : [...shut, key]));
+      },
+      show: ({ storyKey, foldKeys }) => {
+        setShut(new Set([...shut].filter((key) => !foldKeys.includes(key))));
+        own.show({ storyKey, foldKeys });
+      },
     }),
-    [forced, own],
+    [forced, own, shut],
   );
   return { storyKey: open.openKey, folds };
 };

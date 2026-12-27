@@ -15,6 +15,7 @@ import type { KnownRequest } from '../../work/workResultsOf';
 import type { LeadSpeech, WorkEntry } from '../../work/workTypes';
 import type { TimelineAgentEntry } from '../buildTimelineGroups';
 import type { SpineEvent, SpineRequest } from '../sessionSpineTypes';
+import { finishesOf } from './finishesOf';
 import { outputEventOf, type OutputEntry } from './outputEventOf';
 import type { SpineContext, SpineLeadRun } from './spineContext';
 
@@ -139,11 +140,19 @@ export const requestItemsOf = ({
   });
   const happenedByIndex = groupedBy({
     items: agentEventsOf({ view, graph }),
-    keyOf: ({ item }) => item.requestIndex,
+    keyOf: ({ item }) =>
+      (item.subjectKey === null ? undefined : graph.rowByKey.get(item.subjectKey))?.requestIndex ??
+      item.requestIndex,
   });
+  const indexByAgentId = new Map<string | null, number>(
+    graph.rows.flatMap(({ agentId, requestIndex }) =>
+      agentId === null ? [] : [[agentId, requestIndex]],
+    ),
+  );
   const extrasByIndex = groupedBy({
     items: [...laneEvents, ...untold],
-    keyOf: ({ item }) => requestIndexOf({ boundaries, at: item.atMs }),
+    keyOf: ({ item }) =>
+      indexByAgentId.get(item.ownerAgentId) ?? requestIndexOf({ boundaries, at: item.ownerAtMs }),
   });
   return works.map((work, index): SpineRequest => {
     const agentIds = work.rows.flatMap(({ row }) => row.agentId ?? []);
@@ -167,7 +176,10 @@ export const requestItemsOf = ({
         agentIds.some((id) => unreadAgentIds.has(id)) ||
         (isLast && unreadAgentIds.has(rootAgentId)),
       agentIds: [rootAgentId, ...agentIds],
-      ownAgentIds: isLast ? [rootAgentId, ...agentIds] : agentIds,
+      finishes: finishesOf({
+        agentIds: isLast ? [rootAgentId, ...agentIds] : agentIds,
+        context,
+      }),
       mountIds: [...new Set(own.length === 0 ? allMountIds : own)],
       text: requestTextOf({
         work,

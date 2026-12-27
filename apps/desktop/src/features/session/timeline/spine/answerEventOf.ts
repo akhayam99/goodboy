@@ -9,11 +9,14 @@ type Params = {
 
 export const answerEventOf = ({ runId, entry }: Params): SpineEvent => {
   const isDismissed = entry.questions.every((question) => question.status === 'dismissed');
-  const text = entry.questions[0]?.text ?? '';
-  const answer = entry.questions[0]?.userAnswer?.trim() ?? '';
+  const [question] = entry.questions;
+  const text = question?.text ?? '';
+  const answer = question?.userAnswer?.trim() ?? '';
   return spineEventOf({
     id: `${runId}:${entry.id}`,
     atMs: Date.parse(entry.at),
+    ownerAgentId: question?.createdByAgentId ?? null,
+    ownerAtMs: Date.parse(question?.createdAt ?? entry.at),
     parts: [{ kind: 'text', text: `You ${isDismissed ? 'dismissed' : 'answered'}: ${text}` }],
     ...(isDismissed || answer === '' ? {} : { details: [answer] }),
   });

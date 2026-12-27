@@ -21,6 +21,7 @@ type TrailBase = Readonly<{
   outcome: string | null;
   agentId: string | null;
   who: string | null;
+  isUnread: boolean;
 }>;
 
 export type TrailRunRow = TrailBase &
@@ -102,6 +103,7 @@ const eventRowOf = ({ event }: EventParams): ReadonlyArray<TrailFactRow> => {
       outcome: null,
       agentId: event.subjectAgentId,
       who: subject?.kind === 'agent' ? subject.label : null,
+      isUnread: false,
       mark: trailMarkOfResult({ result: event.result }),
       entry: event.open?.kind === 'entry' ? event.open.entry : null,
     },
@@ -123,6 +125,7 @@ const runRowsOf = ({ run, ...told }: RunParams): ReadonlyArray<TrailRunRow | Tra
           outcome: run.question ?? (isOne ? (results[0]?.text ?? null) : null),
           agentId: run.agentId,
           who: run.meta[0] ?? null,
+          isUnread: run.isUnread,
           state: run.state,
           stateWord: run.stateWord,
           isRoleTitle: isRoleTitle({ run }),
@@ -160,6 +163,7 @@ const requestRowsOf = ({
         entryFallbackOf({ entry: work, leadPhrase: null, lead: entry.agent }),
       agentId: request.leadAgentId,
       who: null,
+      isUnread: request.isUnread,
       work,
       results,
       leadAgentId: request.leadAgentId,
@@ -206,6 +210,7 @@ export const trailRowsOf = ({ items, limit, now, ...told }: Params): ReadonlyArr
           outcome: null,
           agentId: null,
           who: null,
+          isUnread: false,
           mark: trailMarkOfEntry({ entry: item.entry }),
           entry: item.entry,
         },

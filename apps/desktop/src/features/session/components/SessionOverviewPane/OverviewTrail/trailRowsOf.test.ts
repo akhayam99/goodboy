@@ -146,6 +146,27 @@ describe('trailRowsOf', () => {
     expect(row({ state: 'notOk' })).toHaveLength(1);
   });
 
+  it('marks the row of a request, and of a run, that has something new', () => {
+    const request = items.find((item) => item.kind === 'request');
+    const run = runIn({ state: 'done', stateWord: 'Done', runKind: 'agent', events: [] });
+    if (run.kind !== 'run') {
+      throw new Error('a run was expected');
+    }
+    const unreadOf = (isUnread: boolean) =>
+      trailRowsOf({
+        ...BASE,
+        isWorkTold: false,
+        isAskTold: false,
+        items: [
+          { ...run, isUnread },
+          ...(request?.kind === 'request' ? [{ ...request, isUnread }] : []),
+        ],
+      }).flatMap((row) => (row.kind === 'day' ? [] : [row.isUnread]));
+
+    expect(unreadOf(true)).toEqual([true, true]);
+    expect(unreadOf(false)).toEqual([false, false]);
+  });
+
   it('puts what a single agent made on its own row', () => {
     const rows = trailRowsOf({
       ...BASE,

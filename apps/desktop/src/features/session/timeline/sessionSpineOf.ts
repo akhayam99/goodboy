@@ -218,6 +218,11 @@ export const sessionSpineOf = ({
   const context: SpineContext = {
     runIdByAgentId,
     mountIdByAgentId,
+    finishedAtByAgentId: new Map(
+      agents.flatMap(({ id, lastFinishedAt }) =>
+        lastFinishedAt == null ? [] : [[id, lastFinishedAt]],
+      ),
+    ),
     nameByAgentId,
     kindByAgentId,
     leadByRunId,

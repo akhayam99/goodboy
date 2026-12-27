@@ -1,12 +1,15 @@
 import { useCallback, useMemo, useRef } from 'react';
+import { useEscapeLayer } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useHeldValue } from '../../../../shared/hooks/useHeldValue';
 import { usePointerHold } from '../../../../shared/hooks/usePointerHold';
 import { useRowFocusKeys } from '../../../../shared/hooks/useRowFocusKeys';
 import { AutoWorkTime } from '../../../auto/chat/AutoWorkTime';
 import { RunEntry } from '../../components/LeadPage/RunGraph/RunEntry';
+import { foldKeysOfRow } from '../../components/LeadPage/RunGraph/foldKeysOfRow';
+import { useHeadJump } from '../../components/LeadPage/RunGraph/useHeadJump';
 import { settledKeysOf } from '../../components/LeadPage/RunGraph/settledKeysOf';
-import type { SpineItem } from '../../timeline/sessionSpineTypes';
+import type { SpineItem, SpineRequest } from '../../timeline/sessionSpineTypes';
 import { ActivityFactRow } from './ActivityFactRow';
 import { ActivityLines } from './ActivityLines';
 import { ActivityRunRow } from './ActivityRunRow';
@@ -18,18 +21,27 @@ type FocusParams = {
   readonly label: string;
 };
 
+type ReachParams = {
+  readonly itemId: string;
+};
+
+type ShowRowParams = ReachParams & {
+  readonly rowKey: string;
+};
+
 type Props = {
   readonly session: Session;
   readonly items: ReadonlyArray<SpineItem>;
   readonly forcedOpenIds: ReadonlyArray<string>;
   readonly onFocusAgent: (params: FocusParams) => void;
+  readonly onReach: (params: ReachParams) => SpineRequest | null;
 };
 
 type LastParams = {
   readonly index: number;
 };
 
-export const ActivityList = ({ session, items, forcedOpenIds, onFocusAgent }: Props) => {
+export const ActivityList = ({ session, items, forcedOpenIds, onFocusAgent, onReach }: Props) => {
   const listRef = useRef<HTMLDivElement>(null);
   const hold = usePointerHold();
   const { storyKey, folds } = useActivityFolds({ items, forcedOpenIds });
@@ -41,7 +53,37 @@ export const ActivityList = ({ session, items, forcedOpenIds, onFocusAgent }: Pr
     [items],
   );
   const settledKeys = useHeldValue({ value: settled, isHeld: hold.isHeld });
-  const pageOf = useActivityPages({ session, items, storyKey, folds, settledKeys });
+  const { hitKey, jumpTo } = useHeadJump({ rootRef: listRef, items, folds });
+  const onShowRow = useCallback(
+    ({ itemId, rowKey }: ShowRowParams) => {
+      const request = onReach({ itemId });
+      if (request === null) {
+        return;
+      }
+      folds.show({
+        storyKey: rowKey,
+        foldKeys: foldKeysOfRow({ entry: request.work, entryKey: itemId, rowKey }),
+      });
+      jumpTo({ key: rowKey });
+    },
+    [folds, jumpTo, onReach],
+  );
+  const pageOf = useActivityPages({
+    session,
+    items,
+    storyKey,
+    folds,
+    settledKeys,
+    hitKey,
+    onShowRow,
+  });
+  const isStoryShown = items.some(
+    (item) =>
+      item.kind === 'request' &&
+      item.work.rows.some(({ row }) => row.key === storyKey) &&
+      folds.isOpenOf({ key: item.id }),
+  );
+  useEscapeLayer(() => folds.setStory({ storyKey: null }), isStoryShown);
   useRowFocusKeys({ containerRef: listRef, rowSelector: '[data-run-head]' });
   const isLastOf = useCallback(
     ({ index }: LastParams): boolean => {

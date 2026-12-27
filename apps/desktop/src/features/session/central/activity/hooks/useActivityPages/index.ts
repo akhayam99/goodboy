@@ -5,10 +5,16 @@ import { agentPlace } from '../../../../../../store/slices/navigation/place';
 import { agentEventsOf } from '../../../../../auto/graph/agentEventsOf';
 import { groupedBy } from '../../../../work/groupedBy';
 import { questionsByAgentOf } from '../../../../work/questionsByAgentOf';
+import { runFoldKeys } from '../../../../components/LeadPage/RunGraph/runFoldKeys';
 import type { RunPage } from '../../../../components/LeadPage/RunGraph/runPageTypes';
 import type { RunFoldsApi } from '../../../../components/LeadPage/RunGraph/useRunFolds';
 import { usualModelOf } from '../../../../components/LeadPage/RunGraph/usualModelOf';
 import type { SpineItem, SpineRequest } from '../../../../timeline/sessionSpineTypes';
+
+type ShowRowParams = {
+  readonly itemId: string;
+  readonly rowKey: string;
+};
 
 type Params = {
   readonly session: Session;
@@ -16,6 +22,8 @@ type Params = {
   readonly storyKey: string | null;
   readonly folds: RunFoldsApi;
   readonly settledKeys: ReadonlySet<string>;
+  readonly hitKey: string | null;
+  readonly onShowRow: (params: ShowRowParams) => void;
 };
 
 type PageParams = {
@@ -41,6 +49,8 @@ export const useActivityPages = ({
   storyKey,
   folds,
   settledKeys,
+  hitKey,
+  onShowRow,
 }: Params): ((params: PageParams) => RunPage) => {
   const agents = useAppStore((state) => state.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
   const questions = useSessionOpenQuestions(session.id);
@@ -80,11 +90,11 @@ export const useActivityPages = ({
       firstAskerId: null,
       leadPhrase: null,
       storyKey,
-      hitKey: null,
+      hitKey,
       settledKeys,
       folds,
     }),
-    [agents, folds, questions, session, settledKeys, storyKey],
+    [agents, folds, hitKey, questions, session, settledKeys, storyKey],
   );
   const pages = useMemo(
     () =>
@@ -94,11 +104,18 @@ export const useActivityPages = ({
           {
             ...shared,
             ...facts,
-            onShowRow: ({ rowKey }) => shared.folds.setStory({ storyKey: rowKey }),
+            onShowRow: ({ rowKey }) => {
+              const row = facts.graph.rowByKey.get(rowKey);
+              if (row !== undefined) {
+                const { scope } = facts;
+                const itemId = runFoldKeys.entry({ scope, index: row.requestIndex });
+                onShowRow({ itemId, rowKey });
+              }
+            },
           },
         ]),
       ),
-    [factsByRunId, shared],
+    [factsByRunId, onShowRow, shared],
   );
   return ({ request }) => {
     const page = pages.get(request.lead.runId);

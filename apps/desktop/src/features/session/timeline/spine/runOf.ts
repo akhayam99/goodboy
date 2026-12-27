@@ -1,5 +1,5 @@
 import type { TimelineAgentEntry } from '../buildTimelineGroups';
-import type { SpineEvent, SpineRun, SpineRunKind } from '../sessionSpineTypes';
+import type { AgentFinish, SpineEvent, SpineRun, SpineRunKind } from '../sessionSpineTypes';
 import type { SpineRunState } from './spineStateOfRow';
 
 type Params = {
@@ -12,6 +12,7 @@ type Params = {
   readonly meta: ReadonlyArray<string>;
   readonly events: ReadonlyArray<SpineEvent>;
   readonly agentIds: ReadonlyArray<string>;
+  readonly finishes: ReadonlyArray<AgentFinish>;
   readonly mountIds: ReadonlyArray<string>;
   readonly isUnread: boolean;
 };
@@ -33,6 +34,7 @@ export const runOf = ({
   meta,
   events,
   agentIds,
+  finishes,
   mountIds,
   isUnread,
 }: Params): SpineRun => {
@@ -56,6 +58,7 @@ export const runOf = ({
     isUnread,
     events: ordered,
     agentIds,
+    finishes,
     mountIds,
     text: [title, runState.word, question ?? '', ...meta].join(' '),
   };

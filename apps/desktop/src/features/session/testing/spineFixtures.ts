@@ -93,6 +93,7 @@ type QuestionEntryParams = {
   readonly atMs: number;
   readonly status?: OpenQuestion['status'];
   readonly text?: string;
+  readonly askedAtMs?: number;
   readonly answer?: string;
   readonly byAgentId?: Agent['id'];
   readonly laneRootId?: string;
@@ -103,6 +104,7 @@ export const questionEntryOf = ({
   atMs,
   status = 'open',
   text = 'How many retries count as stuck?',
+  askedAtMs = atMs,
   answer,
   byAgentId,
   laneRootId,
@@ -115,6 +117,7 @@ export const questionEntryOf = ({
       id: brandId<OpenQuestionId>({ value: id }),
       status,
       text,
+      createdAt: isoOf({ atMs: askedAtMs }),
       ...(answer === undefined ? {} : { userAnswer: answer }),
       ...(byAgentId === undefined ? {} : { createdByAgentId: byAgentId }),
     }),

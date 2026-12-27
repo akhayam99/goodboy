@@ -1,4 +1,4 @@
-import { cn, SelectableRow, TruncatedText, tintClasses } from '@goodboy/ui';
+import { cn, SelectableRow, StatusDot, TruncatedText, tintClasses } from '@goodboy/ui';
 import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import { RelativeTime } from '../../../../../shared/components/RelativeTime';
 import { ActivityRunMenu } from '../../../central/activity/ActivityRunMenu';
@@ -85,7 +85,8 @@ export const TrailRowView = ({ sessionId, row, isFirst, isLast, label, onOpen }:
               />
             </span>
           )}
-          <span className="w-16 shrink-0 text-right text-meta tabular-nums text-faint-foreground">
+          <span className="flex w-16 shrink-0 items-center justify-end gap-1 text-meta tabular-nums text-faint-foreground">
+            {row.isUnread ? <StatusDot tone="unread" size="sm" ariaLabel="Unread" /> : null}
             {row.atMs > 0 ? <RelativeTime iso={new Date(row.atMs).toISOString()} /> : null}
           </span>
         </SelectableRow>

@@ -504,25 +504,32 @@ describe('markAllAgentsSeen', () => {
     expect(unreadSpy).toHaveBeenCalledOnce();
   });
 
-  it('marks only the agents it is given, however old the others are', async () => {
+  it('marks only what was shown of the agents it is given', async () => {
     const hiddenId = brandId<AgentId>({ value: 'agent-hidden' });
+    const againId = brandId<AgentId>({ value: 'agent-again' });
     useAppStore.setState({
       sessions: [buildSession()],
       sessionPhaseRuns: {
         [SESSION_ID]: [
           buildAgent({ lastFinishedAt: T3 }),
-          buildAgent({ id: hiddenId, lastFinishedAt: T2 }),
+          buildAgent({ id: hiddenId, lastFinishedAt: T1 }),
+          buildAgent({ id: againId, lastFinishedAt: T2 }),
         ],
       },
     });
 
-    await useAppStore
-      .getState()
-      .markAllAgentsSeen({ sessionId: SESSION_ID, seenUpTo: T3, onlyIds: new Set([AGENT_ID]) });
+    await useAppStore.getState().markAllAgentsSeen({
+      sessionId: SESSION_ID,
+      shown: new Map([
+        [AGENT_ID, T3],
+        [againId, T1],
+      ]),
+    });
 
     const runs = useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [];
     expect(runs.filter((agent) => agentHasUnread(agent, false)).map(({ id }) => id)).toEqual([
       hiddenId,
+      againId,
     ]);
   });
 

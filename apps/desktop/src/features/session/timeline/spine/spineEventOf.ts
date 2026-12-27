@@ -11,6 +11,8 @@ type Params = {
   readonly openLabel?: string | null;
   readonly result?: SpineResult | null;
   readonly details?: ReadonlyArray<string>;
+  readonly ownerAgentId?: string | null;
+  readonly ownerAtMs?: number;
 };
 
 const NONE: ReadonlyArray<string> = [];
@@ -53,12 +55,16 @@ export const spineEventOf = ({
   openLabel = null,
   result = null,
   details = NONE,
+  ownerAgentId = subjectIdOf({ parts }),
+  ownerAtMs = atMs,
 }: Params): SpineEvent => ({
   id,
   atMs,
   parts,
   text: spineTextOf({ parts }),
   subjectAgentId: subjectIdOf({ parts }),
+  ownerAgentId,
+  ownerAtMs,
   agentIds: agentIdsOf({ parts, extra: extraAgentIds }),
   mountIds,
   open,

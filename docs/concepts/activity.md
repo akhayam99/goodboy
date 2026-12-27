@@ -35,7 +35,9 @@ search. What waits for you sits above the list (`ActivityNeeds`).
   an entry already shows is not said again when it opens (`withoutToldFactsOf`). Its merge,
   close or approval is a row on its own day.
 - What belongs to a request stands inside its open entry: the decisions its agents changed,
-  the questions you answered, a learning, a branch step.
+  the questions you answered, a learning, a branch step. It goes to the request of the agent
+  that did it or asked, and to the one current at that time when no agent signed it
+  (`requestItemsOf`).
 - The Overview row of a request shows what it made too (`trailResultsOf`): pull requests,
   reports, plans, wireframes, files, a push, a rewrite, a learning. The first has its name,
   the next two an icon.
@@ -49,11 +51,15 @@ search. What waits for you sits above the list (`ActivityNeeds`).
   in <title>", with an x to clear it. The choice lives in `Focus.activityAgent`, so reload
   restores it.
 - Search reads the state, your words, the answers (yours too), and each agent by role, number and task. It opens the
-  entry that holds the hit. The project filter shows only with two or more projects. An entry
+  entry that holds the hit, even one you closed, and after the search it is as you left it
+  (`useActivityFolds`). The project filter shows only with two or more projects. An entry
   whose agents all work in other projects hides.
 - A closed entry that waits for you says the question (`entryQuestionOf`). A dot beside its
   time says an agent in it finished since you last looked. **Mark as read** clears it. Under
-  a search or a filter it marks only what is shown (`shownAgentIdsOf`).
+  a search or a filter it marks only what is shown (`shownFinishesOf`). The Overview
+  row has the dot too.
+- **Escape** closes an opened agent before it leaves the page. **Show Planner 2** in a story
+  opens the request of that agent, on a further page too, and clears a search that hides it.
 
 The answer of a Lead is read with one query over the index of its events
 (`listLeadSpeech`), never by loading its chat. `useLeadSpeeches` reads it again when the
