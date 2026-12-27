@@ -1,18 +1,19 @@
 import './Models.css';
 import { SITE } from '../../../lib/site';
+import { Landscape } from '../../../components/Landscape';
 import { Shot } from '../../../components/Shot';
 import { SectionCta } from './SectionCta';
 import { SectionHead } from './SectionHead';
 
 export const Models = () => (
-  <section className="models" id="weight" aria-labelledby="weight-title">
+  <section className="models scape" id="weight" aria-labelledby="weight-title">
+    <Landscape time="morn" />
     <div className="shell modelsShell">
       <div className="modelsHead">
         <SectionHead
           headingId="weight-title"
-          title="The Lead weighs every step"
-          rest="and sends it to the model that fits"
-          lead="Hard design goes to heavy models and small edits to light ones, and you see what every task costs."
+          title="Control what every task costs"
+          lead="The Lead weighs each step: hard design goes to heavy models and small edits to light ones."
           href={`${SITE.features}#providers`}
           about="models by weight"
           guide={{ label: 'How to control coding agent costs', href: SITE.guides.costs }}

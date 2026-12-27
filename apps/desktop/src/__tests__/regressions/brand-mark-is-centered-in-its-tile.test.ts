@@ -500,13 +500,11 @@ describe('brand mark is centered in its tile', () => {
     expect(margins.top).toBe(margins.bottom);
   });
 
-  it('centers the site mark with the box model inside a circle', () => {
+  it('draws the site mark bare, in the same pill as its word', () => {
     expect(LOGO_SOURCE).not.toContain('absolute');
     expect(LOGO_SOURCE).not.toMatch(/MARK_(LEFT|TOP)/);
-    expect(ratioOf({ source: LOGO_SOURCE, name: 'MARK_SCALE' })).toBeLessThan(MARK_SCALE);
-    expect(readFileSync(SITE_STYLES, 'utf8')).toMatch(
-      /\.logoMark \{[^}]*place-items: center;[^}]*border-radius: 50%;/,
-    );
+    expect(LOGO_SOURCE).toMatch(/<DogMascot [^>]*color="#fff"/);
+    expect(LOGO_SOURCE).not.toMatch(/tile/i);
   });
 
   it('centers the app tile with the box model and the shared tile ratios', () => {
