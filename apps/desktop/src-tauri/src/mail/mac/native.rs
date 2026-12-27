@@ -9,7 +9,6 @@ use crate::proc::probe;
 
 const OPEN_WAIT: Duration = Duration::from_secs(15);
 const OPEN_POLL: Duration = Duration::from_millis(200);
-const ALLOWED: i32 = 0;
 const STATUS_WAIT: Duration = Duration::from_secs(5);
 
 pub(crate) struct NativeMail;
@@ -28,13 +27,37 @@ fn error_of(fault: TalkFault) -> MailError {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OwnVerdict {
+    Clean,
+    Exposed,
+    Unknown,
+}
+
+fn own_verdict(status: Option<i32>) -> OwnVerdict {
+    match status {
+        Some(-1743 | -1744 | -600) => OwnVerdict::Clean,
+        Some(0) => OwnVerdict::Exposed,
+        _ => OwnVerdict::Unknown,
+    }
+}
+
 fn access_now() -> Result<MacAccess, MailError> {
     if !is_offered() {
         return Ok(MacAccess::Unsupported);
     }
-    if own_status(STATUS_WAIT) == Some(ALLOWED) {
-        end();
-        return Ok(MacAccess::Exposed);
+    match own_verdict(own_status(STATUS_WAIT)) {
+        OwnVerdict::Clean => {}
+        OwnVerdict::Exposed => {
+            end();
+            return Ok(MacAccess::Exposed);
+        }
+        OwnVerdict::Unknown => {
+            end();
+            return Err(MailError::MacUnchecked(
+                "the check of who may use Mail gave no answer".to_string(),
+            ));
+        }
     }
     status(STATUS_WAIT)
         .map(|status| access_of(Some(status)))
@@ -79,5 +102,21 @@ impl MacMail for NativeMail {
         run(ask.script, &ask.args, ask.limit)
             .map(|answer| answer.trim().to_string())
             .map_err(error_of)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_unknown_answer_about_goodboy_itself_stops_the_reading() {
+        for known in [-1743, -1744, -600] {
+            assert_eq!(own_verdict(Some(known)), OwnVerdict::Clean);
+        }
+        assert_eq!(own_verdict(Some(0)), OwnVerdict::Exposed);
+        for unknown in [None, Some(-1), Some(1), Some(-1712)] {
+            assert_eq!(own_verdict(unknown), OwnVerdict::Unknown, "{unknown:?}");
+        }
     }
 }

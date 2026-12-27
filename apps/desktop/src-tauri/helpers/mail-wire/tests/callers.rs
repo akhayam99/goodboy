@@ -5,7 +5,7 @@ use std::process::{Child, Command};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use goodboy_mail_wire::caller::{is_sent_by, is_signed_as, seal_of};
+use goodboy_mail_wire::caller::{is_program_of, is_sent_by, is_signed_as, seal_of};
 use goodboy_mail_wire::port::{Inbox, Letter};
 use goodboy_mail_wire::rule::{app_rule, line_name, mail_rule};
 
@@ -83,6 +83,8 @@ fn the_program_we_expect_is_known_by_the_message_it_sent() {
     let (letter, child) = letter_from(&sender, None);
     assert!(is_sent_by(&letter.token, &seal_rule(&sender)));
     assert_eq!(letter.token.pid(), child.0.id() as i32);
+    assert!(is_program_of(letter.token.pid(), &seal_rule(&sender)));
+    assert!(!is_program_of(letter.token.pid(), "anchor apple"));
 }
 
 #[test]

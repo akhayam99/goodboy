@@ -4,7 +4,7 @@ on run argv
 	set textMost to (item 5 of argv) as integer
 	set wanted to item 6 of argv
 	with timeout of 35 seconds
-		tell application "Mail"
+		tell application id "com.apple.mail"
 			set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
 			set m to «class mssg» id (wanted as integer) of box
 			if (message size of m) ≤ most then return wanted & mark & "f" & "source" & mark & "f" & (source of m)

@@ -1,3 +1,4 @@
+use crate::app_paths::{data_dir_under, DataDirUnderParams};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -10,7 +11,6 @@ use crate::util::MessageError;
 const REPO_SLUG: &str = "akhayam99/goodboy";
 const PRIMARY_REF: &str = "main";
 const CLIENT_USER_AGENT: &str = "goodboy-desktop";
-const CACHE_ROOT_SEGMENTS: [&str; 2] = [".goodboy", "cache"];
 const CACHE_DIR: &str = "changelog";
 const CACHE_BUDGET_BYTES: u64 = 30 * 1024 * 1024;
 
@@ -50,11 +50,9 @@ fn is_valid_file_name(file: &str) -> bool {
 }
 
 fn cache_root(home: &Path) -> PathBuf {
-    let mut root = home.to_path_buf();
-    for segment in CACHE_ROOT_SEGMENTS {
-        root = root.join(segment);
-    }
-    root.join(CACHE_DIR)
+    data_dir_under(DataDirUnderParams { home })
+        .join("cache")
+        .join(CACHE_DIR)
 }
 
 fn cache_file_path(home: &Path, version: &str, file: &str) -> PathBuf {

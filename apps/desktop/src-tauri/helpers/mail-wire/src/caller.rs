@@ -8,6 +8,7 @@ use core_foundation_sys::dictionary::{
     kCFTypeDictionaryKeyCallBacks, kCFTypeDictionaryValueCallBacks, CFDictionaryCreate,
     CFDictionaryGetValue, CFDictionaryRef,
 };
+use core_foundation_sys::number::{kCFNumberSInt32Type, CFNumberCreate};
 use core_foundation_sys::string::{kCFStringEncodingUTF8, CFStringCreateWithBytes, CFStringRef};
 use core_foundation_sys::url::{CFURLCreateFromFileSystemRepresentation, CFURLRef};
 
@@ -20,6 +21,7 @@ const NESTED: u32 = 1 << 3;
 #[link(name = "Security", kind = "framework")]
 extern "C" {
     static kSecGuestAttributeAudit: CFStringRef;
+    static kSecGuestAttributePid: CFStringRef;
     static kSecCodeInfoUnique: CFStringRef;
     fn SecCodeCopyGuestWithAttributes(
         host: CFTypeRef,
@@ -76,17 +78,9 @@ fn requirement(rule: &str) -> Option<Owned> {
     (status == 0).then(|| Owned::new(made)).flatten()
 }
 
-fn running(token: &Token) -> Option<Owned> {
-    let bytes = unsafe {
-        CFDataCreate(
-            kCFAllocatorDefault,
-            std::ptr::from_ref(token).cast(),
-            size_of::<Token>() as isize,
-        )
-    };
-    let bytes = Owned::new(bytes.cast())?;
-    let mut key: *const c_void = unsafe { kSecGuestAttributeAudit }.cast();
-    let mut value: *const c_void = bytes.0;
+fn guest(key: CFStringRef, value: &Owned) -> Option<Owned> {
+    let mut key: *const c_void = key.cast();
+    let mut value: *const c_void = value.0;
     let attributes = Owned::new(unsafe {
         CFDictionaryCreate(
             kCFAllocatorDefault,
@@ -104,11 +98,44 @@ fn running(token: &Token) -> Option<Owned> {
     (status == 0).then(|| Owned::new(guest)).flatten()
 }
 
-pub fn is_sent_by(token: &Token, rule: &str) -> bool {
-    let (Some(code), Some(rule)) = (running(token), requirement(rule)) else {
+fn running(token: &Token) -> Option<Owned> {
+    let bytes = Owned::new(
+        unsafe {
+            CFDataCreate(
+                kCFAllocatorDefault,
+                std::ptr::from_ref(token).cast(),
+                size_of::<Token>() as isize,
+            )
+        }
+        .cast(),
+    )?;
+    guest(unsafe { kSecGuestAttributeAudit }, &bytes)
+}
+
+fn holds(code: Option<Owned>, rule: &str) -> bool {
+    let (Some(code), Some(rule)) = (code, requirement(rule)) else {
         return false;
     };
     unsafe { SecCodeCheckValidity(code.0, 0, rule.0) == 0 }
+}
+
+pub fn is_program_of(pid: i32, rule: &str) -> bool {
+    let number = Owned::new(
+        unsafe {
+            CFNumberCreate(
+                kCFAllocatorDefault,
+                kCFNumberSInt32Type,
+                std::ptr::from_ref(&pid).cast(),
+            )
+        }
+        .cast(),
+    );
+    let code = number.and_then(|number| guest(unsafe { kSecGuestAttributePid }, &number));
+    holds(code, rule)
+}
+
+pub fn is_sent_by(token: &Token, rule: &str) -> bool {
+    holds(running(token), rule)
 }
 
 fn on_disk(path: &Path) -> Option<Owned> {

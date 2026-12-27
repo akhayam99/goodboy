@@ -17,6 +17,8 @@ pub(crate) enum MailError {
     #[error("{0}")]
     MacExposed(String),
     #[error("{0}")]
+    MacUnchecked(String),
+    #[error("{0}")]
     MacMail(String),
     #[error("{0}")]
     MacClosed(String),
@@ -38,6 +40,7 @@ impl MailError {
             MailError::Keychain(_) => "keychain",
             MailError::MacDenied(_) => "mac_denied",
             MailError::MacExposed(_) => "mac_exposed",
+            MailError::MacUnchecked(_) => "mac_unchecked",
             MailError::MacMail(_) => "mac_mail",
             MailError::MacClosed(_) => "mac_closed",
             MailError::MacGone(_) => "mac_gone",
@@ -71,6 +74,10 @@ mod tests {
             (MailError::Keychain("locked".to_string()), "keychain"),
             (MailError::MacDenied("no".to_string()), "mac_denied"),
             (MailError::MacExposed("open".to_string()), "mac_exposed"),
+            (
+                MailError::MacUnchecked("unknown".to_string()),
+                "mac_unchecked",
+            ),
             (MailError::MacMail("slow".to_string()), "mac_mail"),
             (MailError::MacClosed("closed".to_string()), "mac_closed"),
             (MailError::MacGone("gone".to_string()), "mac_gone"),

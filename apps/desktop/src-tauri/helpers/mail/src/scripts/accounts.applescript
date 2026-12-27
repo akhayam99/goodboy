@@ -2,7 +2,7 @@ on run argv
 	set mark to item 1 of argv
 	set out to {}
 	with timeout of 100 seconds
-		tell application "Mail"
+		tell application id "com.apple.mail"
 			repeat with a in every account
 				if enabled of a then
 					set hostName to ""

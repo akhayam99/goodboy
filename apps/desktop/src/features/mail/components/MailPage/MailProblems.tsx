@@ -19,6 +19,7 @@ const REASONS: Readonly<Partial<Record<MailFailureKind, string>>> = {
   timeout: 'The server took too long to answer.',
   refused: 'The server refused the request.',
   mac_denied: "macOS doesn't let Goodboy Mail use Mail. Turn it on in System Settings.",
+  mac_unchecked: MAIL_MAC_COPY.unchecked,
   mac_exposed: `${MAIL_MAC_COPY.exposedTitle} ${MAIL_MAC_COPY.exposedBody}`,
   mac_mail: "Mail didn't answer. It may still be bringing in your mail.",
   mac_closed: 'Mail is closed on this Mac. Retry opens it.',

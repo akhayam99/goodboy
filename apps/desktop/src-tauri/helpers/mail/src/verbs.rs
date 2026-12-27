@@ -79,7 +79,10 @@ mod tests {
             let is_writing = writes.iter().any(|write| text.contains(write));
             assert_eq!(is_writing, verb == Verb::Draft, "{verb:?}");
             assert_eq!(text.matches("tell application").count(), 1, "{verb:?}");
-            assert!(text.contains("tell application \"Mail\""), "{verb:?}");
+            assert!(
+                text.contains("tell application id \"com.apple.mail\""),
+                "{verb:?}"
+            );
         }
     }
 

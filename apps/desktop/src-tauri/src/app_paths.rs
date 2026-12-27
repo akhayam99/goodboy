@@ -43,4 +43,28 @@ mod tests {
 
         assert_eq!(data_dir().unwrap(), home.join(APP_DIR));
     }
+
+    #[test]
+    fn nobody_else_builds_the_path_of_the_data_dir() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut files = Vec::new();
+        crate::util::source_scan::rust_files(&root, &mut files);
+        let offenders: Vec<String> = files
+            .iter()
+            .filter(|path| !path.ends_with("app_paths.rs") && !path.ends_with("tests.rs"))
+            .filter(|path| {
+                let text = std::fs::read_to_string(path).unwrap();
+                let product = text.split("#[cfg(test)]").next().unwrap_or_default();
+                [
+                    "home.join(\".goodboy\")",
+                    "home.join(APP_DIR)",
+                    "[\".goodboy\", \"cache\"]",
+                ]
+                .iter()
+                .any(|shape| product.contains(shape))
+            })
+            .map(|path| path.display().to_string())
+            .collect();
+        assert!(offenders.is_empty(), "{offenders:?}");
+    }
 }

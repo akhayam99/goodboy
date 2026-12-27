@@ -3,7 +3,7 @@ on run argv
 	set most to (item 4 of argv) as integer
 	set out to {}
 	with timeout of 25 seconds
-		tell application "Mail"
+		tell application id "com.apple.mail"
 			set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
 			set total to count of messages of box
 			set end of out to total as text

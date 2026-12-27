@@ -10,6 +10,7 @@ export const MAIL_MAC_COPY = {
   denied: "macOS didn't allow the use of Mail.",
   exposedTitle: 'Agents can control Mail too.',
   exposedBody: 'Turn off Mail under Goodboy. Under Goodboy Mail it stays on.',
+  unchecked: "Couldn't check who may use Mail, so nothing was read.",
   unread: "Couldn't check the Mail app of this Mac.",
   server: 'Mail on this Mac',
   kept: 'Your account stays in Mail.',

@@ -3,7 +3,7 @@ on run argv
 	set most to (item 4 of argv) as integer
 	set out to {}
 	set startedAt to current date
-	tell application "Mail"
+	tell application id "com.apple.mail"
 		set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
 		repeat with place from 6 to count of argv
 			if (current date) - startedAt > 12 then exit repeat

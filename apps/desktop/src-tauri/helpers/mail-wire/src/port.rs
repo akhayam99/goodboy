@@ -103,6 +103,7 @@ pub enum PortError {
     TooLong,
     Kernel(i32),
     BadShape,
+    Stranger,
 }
 
 fn done(status: Kern) -> Result<(), PortError> {
@@ -239,6 +240,15 @@ impl Inbox {
     }
 
     pub fn receive(&self, limit: Duration) -> Result<Letter, PortError> {
+        self.receive_from(limit, MAX_BYTES, |_| true)
+    }
+
+    pub fn receive_from(
+        &self,
+        limit: Duration,
+        most: usize,
+        is_known: impl FnOnce(&Token) -> bool,
+    ) -> Result<Letter, PortError> {
         let mut message: Received = unsafe { zeroed() };
         let status = unsafe {
             mach_msg(
@@ -252,11 +262,15 @@ impl Inbox {
             )
         };
         done(status)?;
-        read(message)
+        read(message, most, is_known)
     }
 }
 
-fn read(mut message: Received) -> Result<Letter, PortError> {
+fn read(
+    mut message: Received,
+    most: usize,
+    is_known: impl FnOnce(&Token) -> bool,
+) -> Result<Letter, PortError> {
     let header = &message.sent.header;
     let memory = &message.sent.memory;
     let (flags, length, address) = (memory.flags, memory.size, memory.address);
@@ -264,11 +278,15 @@ fn read(mut message: Received) -> Result<Letter, PortError> {
         && header.size as usize == size_of::<Sent>()
         && message.sent.count == 1
         && flags >> 24 == OOL
-        && length as usize <= MAX_BYTES
+        && length as usize <= most
         && message.trailer.size >= TOKEN_TRAILER_BYTES;
     if !is_ours {
         unsafe { mach_msg_destroy((&raw mut message).cast()) };
         return Err(PortError::BadShape);
+    }
+    if !is_known(&message.trailer.token) {
+        unsafe { mach_msg_destroy((&raw mut message).cast()) };
+        return Err(PortError::Stranger);
     }
     let bytes = match length {
         0 => Vec::new(),
@@ -336,6 +354,21 @@ mod tests {
         );
         assert!(started.elapsed() < SOON);
         assert!(Outbox::find(&fresh_name()).is_err());
+    }
+
+    #[test]
+    fn a_stranger_or_a_message_too_long_is_dropped_before_it_is_read() {
+        let name = fresh_name();
+        let door = Inbox::named(&name).unwrap();
+        let mut out = Outbox::find(&name).unwrap();
+        out.send(b"hello", None, SOON).unwrap();
+        let refused = door.receive_from(SOON, 1_024, |_| false);
+        assert_eq!(refused.unwrap_err(), PortError::Stranger);
+        out.send(&[7; 2_000], None, SOON).unwrap();
+        let long = door.receive_from(SOON, 1_024, |_| panic!("asked about a long message"));
+        assert_eq!(long.unwrap_err(), PortError::BadShape);
+        out.send(b"hello", None, SOON).unwrap();
+        assert!(door.receive_from(SOON, 1_024, |_| true).is_ok());
     }
 
     #[test]

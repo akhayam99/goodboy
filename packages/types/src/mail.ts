@@ -39,6 +39,7 @@ export const MAIL_FAILURE_KINDS = [
   'refused',
   'mac_denied',
   'mac_exposed',
+  'mac_unchecked',
   'mac_mail',
   'mac_closed',
   'mac_gone',

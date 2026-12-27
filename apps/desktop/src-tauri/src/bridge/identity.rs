@@ -106,8 +106,8 @@ fn b64() -> base64::engine::GeneralPurpose {
 }
 
 fn identity_path() -> Result<PathBuf, BridgeError> {
-    let home = dirs::home_dir().ok_or(BridgeError::NoHomeDir)?;
-    Ok(home.join(".goodboy").join(IDENTITY_FILE))
+    let data = crate::app_paths::data_dir().map_err(|_| BridgeError::NoHomeDir)?;
+    Ok(data.join(IDENTITY_FILE))
 }
 
 fn is_format_char(c: char) -> bool {

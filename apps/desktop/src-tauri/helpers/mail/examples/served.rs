@@ -5,6 +5,10 @@ mod stand_in {
     struct StandIn;
 
     impl Mail for StandIn {
+        fn is_apples(&self) -> bool {
+            true
+        }
+
         fn status(&self) -> i32 {
             0
         }

@@ -13,7 +13,7 @@ pub(crate) enum TalkFault {
 }
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-const TRIED_ON: [u32; 1] = [27];
+const TRIED_ON: &[u32] = &[];
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn major_of(version: &str) -> Option<u32> {
@@ -188,10 +188,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_button_shows_only_where_the_hand_test_passed() {
+    fn the_major_version_is_the_first_number() {
         assert_eq!(major_of("27.2"), Some(27));
         assert_eq!(major_of("27"), Some(27));
-        assert!(!TRIED_ON.contains(&major_of("26.4.1").unwrap()));
+        assert_eq!(major_of("26.4.1"), Some(26));
         assert_eq!(major_of(""), None);
     }
 

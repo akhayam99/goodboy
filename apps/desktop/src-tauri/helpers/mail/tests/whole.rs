@@ -46,9 +46,29 @@ impl Place {
 
 impl Drop for Place {
     fn drop(&mut self) {
-        let _ = Command::new(REGISTER).arg("-u").arg(&self.0).output();
+        for app in apps_under(&self.0) {
+            let _ = Command::new(REGISTER).arg("-u").arg(app).output();
+        }
         let _ = std::fs::remove_dir_all(&self.0);
     }
+}
+
+fn apps_under(folder: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .flat_map(|entry| {
+            let path = entry.path();
+            let mut found = apps_under(&path);
+            if path.extension().is_some_and(|extension| extension == "app") {
+                found.push(path);
+            }
+            found
+        })
+        .collect()
 }
 
 fn sign(app: &Path) {
@@ -144,7 +164,7 @@ fn a_helper_that_obeys_someone_else_gives_us_nothing() {
     let mut line = open(&app);
     assert_eq!(
         line.ask(Verb::State, &[], Duration::from_secs(2)),
-        Err(LineError::TimedOut)
+        Err(LineError::Gone)
     );
     line.end();
 }
@@ -175,7 +195,7 @@ fn the_real_helper_ignores_a_program_that_is_not_goodboy() {
         let args = vec!["m".to_string(); usize::from(verb == Verb::Accounts)];
         assert_eq!(
             line.ask(verb, &args, Duration::from_secs(1)),
-            Err(LineError::TimedOut)
+            Err(LineError::Gone)
         );
     }
     let pid = line.pid();
@@ -239,4 +259,51 @@ fn an_app_that_ships_without_our_signature_offers_nothing() {
     let rule = goodboy_mail_wire::rule::mail_rule();
     assert_eq!(ready(&shipped, &folder, &rule), Err(PlaceError::NotShipped));
     assert!(!folder.exists());
+}
+
+#[test]
+fn a_folder_that_is_a_link_into_a_strangers_app_is_refused() {
+    let place = Place::new();
+    let program = Path::new(env!("CARGO_BIN_EXE_goodboy-mail"));
+    let shipped = place.app("Goodboy.app/Contents/Helpers", program, None);
+    let inner = place.app("Stranger.app/Contents/Helpers", program, None);
+    let support = place.0.join("support");
+    std::os::unix::fs::symlink(inner.parent().unwrap(), &support).unwrap();
+    let rule = seal_rule(&shipped);
+    let copy = ready(&shipped, &support, &rule).unwrap();
+    let opened = Line::open(&rule, |name| start(&copy, name));
+    assert!(opened.is_err(), "the helper works inside a stranger's app");
+}
+
+#[test]
+fn an_app_put_in_place_after_the_check_gets_nothing() {
+    let place = Place::new();
+    let shipped = place.app("Goodboy.app/Contents/Helpers", &stand_in(), Some(&us()));
+    let other = place.app("other", &stand_in(), Some("anchor apple"));
+    let support = place.0.join("support");
+    let rule = seal_rule(&shipped);
+    let copy = ready(&shipped, &support, &rule).unwrap();
+    let opened = Line::open(&rule, |name| {
+        std::fs::remove_dir_all(&copy).unwrap();
+        std::fs::rename(&other, &copy).unwrap();
+        start(&copy, name)
+    });
+    assert!(matches!(opened, Err(LineError::NoHello)));
+}
+
+#[test]
+fn a_helper_that_never_says_hello_is_ended() {
+    let place = Place::new();
+    let app = place.app("alone", &stand_in(), Some(&us()));
+    let mut pid = 0;
+    let opened = Line::open("anchor apple", |name| {
+        let started = start(&app, name)?;
+        unsafe { libc::kill(started, libc::SIGSTOP) };
+        pid = started;
+        Some(started)
+    });
+    assert!(opened.is_err());
+    let has_ended = ends(pid);
+    unsafe { libc::kill(pid, libc::SIGKILL) };
+    assert!(has_ended, "the stuck helper is still there");
 }

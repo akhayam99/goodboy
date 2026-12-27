@@ -1,13 +1,14 @@
 use std::time::{Duration, Instant};
 
 use crate::caller::is_sent_by;
-use crate::message::{decode, encode, Answer, Hello, Reply, Request, Verb, PROTOCOL};
-use crate::port::{Inbox, Outbox, PortError};
+use crate::message::{decode, encode, Answer, Hello, Reply, Request, Verb, MAX_BYTES, PROTOCOL};
+use crate::port::{Inbox, Outbox, PortError, Token};
 use crate::rule::line_name;
 
 const HELLO_WAIT: Duration = Duration::from_secs(15);
 const LOOK: Duration = Duration::from_millis(200);
 const SEND: Duration = Duration::from_secs(5);
+const HELLO_BYTES: usize = 1_024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LineError {
@@ -21,7 +22,7 @@ pub enum LineError {
 pub struct Line {
     _door: Inbox,
     out: Outbox,
-    pid: i32,
+    helper: Started,
     rule: String,
 }
 
@@ -31,44 +32,86 @@ fn secret() -> u128 {
     u128::from_ne_bytes(bytes)
 }
 
+struct Started {
+    pid: i32,
+    born: Option<(u64, u64)>,
+}
+
+fn birth_of(pid: i32) -> Option<(u64, u64)> {
+    let mut found: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
+    let size = size_of::<libc::proc_bsdinfo>() as i32;
+    let read = unsafe {
+        libc::proc_pidinfo(
+            pid,
+            libc::PROC_PIDTBSDINFO,
+            0,
+            (&raw mut found).cast(),
+            size,
+        )
+    };
+    (read == size).then_some((found.pbi_start_tvsec, found.pbi_start_tvusec))
+}
+
+impl Started {
+    fn new(pid: i32) -> Self {
+        Self {
+            pid,
+            born: birth_of(pid),
+        }
+    }
+
+    fn end(&self) {
+        let is_the_same = self.born.is_some() && birth_of(self.pid) == self.born;
+        if self.pid > 1 && is_the_same {
+            unsafe { libc::kill(self.pid, libc::SIGKILL) };
+        }
+    }
+}
+
 fn is_running(pid: i32) -> bool {
     pid > 1 && unsafe { libc::kill(pid, 0) == 0 }
+}
+
+fn hello_from(door: &Inbox, pid: i32, rule: &str) -> Result<Outbox, LineError> {
+    let is_ours = |token: &Token| token.pid() == pid && is_sent_by(token, rule);
+    let deadline = Instant::now() + HELLO_WAIT;
+    while Instant::now() < deadline {
+        let letter = match door.receive_from(LOOK, HELLO_BYTES, is_ours) {
+            Ok(letter) => letter,
+            Err(PortError::TimedOut) if !is_running(pid) => return Err(LineError::NoHello),
+            Err(_) => continue,
+        };
+        decode::<Hello>(&letter.bytes).map_err(|_| LineError::OtherVersion)?;
+        return letter.answer_to.ok_or(LineError::NoHello);
+    }
+    Err(LineError::NoHello)
 }
 
 impl Line {
     pub fn open(rule: &str, start: impl FnOnce(&str) -> Option<i32>) -> Result<Self, LineError> {
         let name = line_name(secret());
         let door = Inbox::named(&name).map_err(|_| LineError::NotStarted)?;
-        let pid = start(&name).ok_or(LineError::NotStarted)?;
-        let deadline = Instant::now() + HELLO_WAIT;
-        while Instant::now() < deadline {
-            let letter = match door.receive(LOOK) {
-                Ok(letter) => letter,
-                Err(PortError::TimedOut) if is_running(pid) => continue,
-                Err(PortError::TimedOut) => return Err(LineError::NoHello),
-                Err(_) => continue,
-            };
-            let is_ours = letter.token.pid() == pid && is_sent_by(&letter.token, rule);
-            let (true, Some(out)) = (is_ours, letter.answer_to) else {
-                continue;
-            };
-            decode::<Hello>(&letter.bytes).map_err(|_| LineError::OtherVersion)?;
-            return Ok(Self {
+        let helper = Started::new(start(&name).ok_or(LineError::NotStarted)?);
+        match hello_from(&door, helper.pid, rule) {
+            Ok(out) => Ok(Self {
                 _door: door,
                 out,
-                pid,
+                helper,
                 rule: rule.to_string(),
-            });
+            }),
+            Err(error) => {
+                helper.end();
+                Err(error)
+            }
         }
-        Err(LineError::NoHello)
     }
 
     pub fn pid(&self) -> i32 {
-        self.pid
+        self.helper.pid
     }
 
     pub fn is_gone(&self) -> bool {
-        self.out.is_dead() || !is_running(self.pid)
+        self.out.is_dead() || !is_running(self.helper.pid)
     }
 
     pub fn ask(
@@ -87,17 +130,17 @@ impl Line {
         self.out
             .send(&bytes, Some(&back), SEND)
             .map_err(|_| LineError::Gone)?;
+        let pid = self.helper.pid;
+        let rule = self.rule.clone();
+        let is_theirs = |token: &Token| token.pid() == pid && is_sent_by(token, &rule);
         let deadline = Instant::now() + limit;
         while Instant::now() < deadline {
-            let letter = match back.receive(LOOK) {
+            let letter = match back.receive_from(LOOK, MAX_BYTES, is_theirs) {
                 Ok(letter) => letter,
                 Err(PortError::TimedOut) if self.is_gone() => return Err(LineError::Gone),
-                Err(_) => continue,
+                Err(PortError::TimedOut) => continue,
+                Err(_) => return Err(LineError::Gone),
             };
-            let is_theirs = letter.token.pid() == self.pid && is_sent_by(&letter.token, &self.rule);
-            if !is_theirs {
-                return Err(LineError::Gone);
-            }
             let reply: Reply = decode(&letter.bytes).map_err(|_| LineError::OtherVersion)?;
             return Ok(reply.answer);
         }
@@ -105,8 +148,6 @@ impl Line {
     }
 
     pub fn end(self) {
-        if self.pid > 1 {
-            unsafe { libc::kill(self.pid, libc::SIGKILL) };
-        }
+        self.helper.end();
     }
 }

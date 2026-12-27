@@ -10,6 +10,10 @@ fn signed_by_us(id: &str) -> String {
     format!("identifier \"{id}\" and {DEVELOPER_ID} and certificate leaf[subject.OU] = \"{TEAM}\"")
 }
 
+pub fn apples_mail_rule() -> String {
+    "identifier \"com.apple.mail\" and anchor apple".to_string()
+}
+
 pub fn app_rule() -> String {
     signed_by_us(APP_ID)
 }

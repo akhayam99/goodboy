@@ -16,7 +16,7 @@ on run argv
 	set answeredId to item 9 of argv
 	set most to 500
 	with timeout of 25 seconds
-		tell application "Mail"
+		tell application id "com.apple.mail"
 			set answer to missing value
 			if answeredId is not "" then
 				set box to mailbox (item 3 of argv) of (account id (item 2 of argv))

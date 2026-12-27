@@ -12,14 +12,19 @@ const SEND: Duration = Duration::from_secs(10);
 const LOOK: Duration = Duration::from_millis(500);
 const IDLE: Duration = Duration::from_secs(5 * 60);
 const ALLOWED: i32 = 0;
+const REQUEST_BYTES: usize = 1024 * 1024;
 
 pub trait Mail {
+    fn is_apples(&self) -> bool;
     fn status(&self) -> i32;
     fn run(&self, script: &str, args: &[String]) -> Result<String, i32>;
 }
 
 fn answer_to(request: &Request, mail: &dyn Mail) -> Answer {
     if !args_of(request.verb).contains(&request.args.len()) {
+        return Answer::Refused;
+    }
+    if !mail.is_apples() {
         return Answer::Refused;
     }
     let status = mail.status();
@@ -35,10 +40,7 @@ fn answer_to(request: &Request, mail: &dyn Mail) -> Answer {
     }
 }
 
-fn reply_to(letter: Letter, rule: &str, mail: &dyn Mail) -> bool {
-    if !is_sent_by(&letter.token, rule) {
-        return false;
-    }
+fn reply_to(letter: Letter, mail: &dyn Mail) -> bool {
     let Some(mut back) = letter.answer_to else {
         return false;
     };
@@ -71,14 +73,15 @@ pub fn serve(name: &str, rule: &str, mail: &dyn Mail) -> Result<(), PortError> {
     door.introduce(&hello, &inbox, SEND)?;
     let mut last = Instant::now();
     while last.elapsed() < IDLE {
-        match inbox.receive(LOOK) {
+        let letter = inbox.receive_from(LOOK, REQUEST_BYTES, |token| is_sent_by(token, rule));
+        match letter {
             Ok(letter) => {
-                if reply_to(letter, rule, mail) {
+                if reply_to(letter, mail) {
                     last = Instant::now();
                 }
             }
             Err(PortError::TimedOut) => {}
-            Err(PortError::BadShape | PortError::TooLong) => {}
+            Err(PortError::BadShape | PortError::TooLong | PortError::Stranger) => {}
             Err(PortError::Kernel(_)) => {}
         }
         if door.is_dead() {
@@ -96,10 +99,15 @@ mod tests {
 
     struct Fake {
         status: i32,
+        is_apples: bool,
         ran: RefCell<Vec<Vec<String>>>,
     }
 
     impl Mail for Fake {
+        fn is_apples(&self) -> bool {
+            self.is_apples
+        }
+
         fn status(&self) -> i32 {
             self.status
         }
@@ -113,6 +121,7 @@ mod tests {
     fn fake(status: i32) -> Fake {
         Fake {
             status,
+            is_apples: true,
             ran: RefCell::default(),
         }
     }
@@ -147,6 +156,18 @@ mod tests {
                 Answer::Text("done".to_string())
             );
         }
+    }
+
+    #[test]
+    fn an_app_that_only_calls_itself_mail_gets_nothing() {
+        let mail = Fake {
+            is_apples: false,
+            ..fake(0)
+        };
+        for (verb, count) in [(Verb::State, 0), (Verb::Accounts, 1), (Verb::Draft, 9)] {
+            assert_eq!(answer_to(&request(verb, count), &mail), Answer::Refused);
+        }
+        assert!(mail.ran.borrow().is_empty());
     }
 
     #[test]

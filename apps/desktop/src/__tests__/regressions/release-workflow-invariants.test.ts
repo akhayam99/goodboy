@@ -249,6 +249,7 @@ describe('release workflow guardrails', () => {
     expect([...mail.matchAll(/<key>([^<]+)<\/key>/g)].map((match) => match[1])).toEqual([right]);
     const config: unknown = JSON.parse(readFileSync(TAURI_CONFIG, 'utf8'));
     expect(config).toHaveProperty('bundle.macOS.files');
+    expect(config).toHaveProperty('bundle.macOS.entitlements', './Entitlements.plist');
     expect(readFileSync(TAURI_CONFIG, 'utf8')).toContain(
       '"Helpers/Goodboy Mail.app": "helpers/mail/dist/Goodboy Mail.app"',
     );
