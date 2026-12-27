@@ -564,10 +564,13 @@ describe('connecting the mail of this Mac', () => {
 
     expect(await connectMac()).toEqual({ kind: 'connected', count: 1 });
 
-    expect(useAppStore.getState().mailAccounts).toMatchObject([
-      { id: work, macId: MAC_WORK.macId, address: renamed.address },
-      { macId: MAC_HOME.macId, address: MAC_WORK.address },
-    ]);
+    const accounts = useAppStore.getState().mailAccounts ?? [];
+    expect(accounts).toHaveLength(2);
+    expect(accounts.find(({ macId }) => macId === MAC_WORK.macId)).toMatchObject({
+      id: work,
+      address: renamed.address,
+    });
+    expect(accounts.find(({ macId }) => macId === MAC_HOME.macId)?.address).toBe(MAC_WORK.address);
   });
 
   it('keeps the old address when another mailbox already has the new one', async () => {
