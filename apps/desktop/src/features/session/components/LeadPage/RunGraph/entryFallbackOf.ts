@@ -10,7 +10,7 @@ type Params = {
 const GAP_TEXT = {
   below: 'Answered with the next request.',
   reading: 'Reading the answer.',
-  failed: 'The chat could not be read.',
+  failed: "The chat couldn't be read.",
   gone: 'This part of the chat is no longer kept.',
 } as const satisfies Readonly<Record<WorkAnswerGap, string>>;
 

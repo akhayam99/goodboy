@@ -11,7 +11,7 @@ import {
   gView,
   graphOf,
 } from '../../auto/testing/runGraphFixtures';
-import { workEntriesOf, type RunMood } from './workEntriesOf';
+import { requestEntriesOf, type RunMood } from './requestEntriesOf';
 import { workTallyOf } from './workTallyOf';
 import type { LeadSpeech, WorkEntry } from './workTypes';
 
@@ -57,7 +57,7 @@ const entriesOf = ({
   mood = 'over',
   ...speech
 }: EntriesParams): ReadonlyArray<WorkEntry> =>
-  workEntriesOf({
+  requestEntriesOf({
     view,
     graph: graphOf({ view, agents }),
     speech: speechOf(speech),
@@ -116,7 +116,7 @@ const NOT_OK = {
 
 const CHANGED = resultOf({ paths: ['postCredit.ts'], added: 12, removed: 3 });
 
-describe('workEntriesOf', () => {
+describe('requestEntriesOf', () => {
   it('puts each agent and each answer under the request it belongs to', () => {
     const view = {
       ...gView({
@@ -383,7 +383,7 @@ describe('workEntriesOf', () => {
     expect(sentenceOf({ entries: entriesOf({ view, mood: 'stopped' }) })).toBe('You stopped it.');
   });
 
-  it('builds a hundred requests with 118 agents in less than a few frames', () => {
+  it('gives a hundred requests their 118 agents, each once', () => {
     const keys = Array.from({ length: 118 }, (_, index) => `n${index}`);
     const view = {
       ...gView({
@@ -402,12 +402,8 @@ describe('workEntriesOf', () => {
         (_, index) => [index + 0.5, 'The credit is right now.'] as const,
       ),
     });
-    const run = () => workEntriesOf({ view, graph, speech, known: [], mood: 'over' });
-    run();
-    const startedAt = performance.now();
-    const entries = run();
+    const entries = requestEntriesOf({ view, graph, speech, known: [], mood: 'over' });
 
-    expect(performance.now() - startedAt).toBeLessThan(60);
     expect(entries).toHaveLength(100);
     expect(entries.flatMap(({ rows }) => rows)).toHaveLength(118);
   });

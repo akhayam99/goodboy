@@ -1,5 +1,6 @@
 import { brandId, type AgentId, type AutoTreeId } from '@goodboy/types';
 import type { Database } from '../client';
+import { isJsonRecord, parseJsonColumn } from '../shared/parseJsonColumn';
 
 export type UnansweredRequest = Readonly<{
   agentId: AgentId;
@@ -25,14 +26,13 @@ type RequestEvent = {
 };
 
 const requestOf = ({ request }: Row): RequestEvent | null => {
-  const parsed: unknown = JSON.parse(request);
-  if (typeof parsed !== 'object' || parsed === null) {
-    return null;
-  }
-  const toolUseId: unknown = Reflect.get(parsed, 'toolUseId');
-  const toolName: unknown = Reflect.get(parsed, 'toolName');
+  const { toolUseId, toolName, input } = parseJsonColumn({
+    value: request,
+    isValid: isJsonRecord,
+    fallback: {},
+  });
   return typeof toolUseId === 'string' && typeof toolName === 'string'
-    ? { toolUseId, toolName, input: Reflect.get(parsed, 'input') }
+    ? { toolUseId, toolName, input }
     : null;
 };
 

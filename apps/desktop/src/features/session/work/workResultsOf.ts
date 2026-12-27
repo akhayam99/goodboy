@@ -35,7 +35,7 @@ type MentionParams = {
 
 const REQUEST_NUMBER = /\/(?:pull|pulls|merge_requests|pull-requests)\/(\d+)/;
 
-const filesOf = ({ rows }: RowsParams): WorkFiles | null => {
+const changedFilesOf = ({ rows }: RowsParams): WorkFiles | null => {
   const writers = rows.filter((row) => row.story.made.changedFileCount > 0);
   if (writers.length === 0) {
     return null;
@@ -117,7 +117,7 @@ export const workResultsOf = ({
   ownedUrls,
 }: Params): WorkResults => ({
   requests: requestsOf({ rows, known, leadText, takenUrls, ownedUrls }),
-  files: filesOf({ rows }),
+  files: changedFilesOf({ rows }),
   reports: reportsOf({ rows, artifacts }),
   isPushed: rows.some((row) => row.story.made.isPushed),
 });

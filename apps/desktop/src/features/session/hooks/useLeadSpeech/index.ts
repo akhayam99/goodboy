@@ -1,8 +1,8 @@
 import { useDeferredValue, useMemo } from 'react';
 import type { AgentId } from '@goodboy/types';
 import { useAppStore, useTranscript } from '../../../../store';
-import { leadSpeechOf } from '../leadSpeechOf';
-import type { LeadSpeech } from '../workTypes';
+import { leadSpeechOf } from '../../work/leadSpeechOf';
+import type { LeadSpeech } from '../../work/workTypes';
 
 type Params = {
   readonly agentId: AgentId;

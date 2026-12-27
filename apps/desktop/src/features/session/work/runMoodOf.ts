@@ -1,5 +1,5 @@
 import type { AutoTreeState } from '../../auto/autoTreeWordOf';
-import type { RunMood } from './workEntriesOf';
+import type { RunMood } from './requestEntriesOf';
 
 type Params = {
   readonly state: AutoTreeState;

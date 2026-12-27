@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useSessionMountHosts } from '../../../../shared/hooks/useSessionMountHosts';
-import { knownRequestsOf } from '../knownRequestsOf';
-import type { KnownRequest } from '../workResultsOf';
+import { knownRequestsOf } from '../../work/knownRequestsOf';
+import type { KnownRequest } from '../../work/workResultsOf';
 
 type Params = {
   readonly sessionId: SessionId;

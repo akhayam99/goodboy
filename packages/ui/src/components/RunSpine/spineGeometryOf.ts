@@ -21,27 +21,22 @@ export type SpinePath = {
   readonly d: string;
 };
 
-type LaneXs = readonly [number, number];
-
 type GeometryParams = {
   readonly nodes: ReadonlyArray<SpineMeasuredNode>;
-  readonly laneXs?: LaneXs;
 };
 
 type TrunkParams = {
   readonly nodes: ReadonlyArray<SpineMeasuredNode>;
-  readonly laneXs: LaneXs;
 };
 
 type LaneParams = {
   readonly nodes: ReadonlyArray<SpineMeasuredNode>;
   readonly parent: SpineMeasuredNode;
   readonly parentIndex: number;
-  readonly laneXs: LaneXs;
 };
 
-const trunkPathsOf = ({ nodes, laneXs }: TrunkParams): ReadonlyArray<SpinePath> => {
-  const [trunkX] = laneXs;
+const trunkPathsOf = ({ nodes }: TrunkParams): ReadonlyArray<SpinePath> => {
+  const [trunkX] = SPINE_LANE_X_PX;
   const tops = nodes.filter((node) => node.lane === 0);
   return tops.flatMap((upper, index) => {
     const node = tops[index + 1];
@@ -62,13 +57,8 @@ const trunkPathsOf = ({ nodes, laneXs }: TrunkParams): ReadonlyArray<SpinePath> 
   });
 };
 
-const lanePathsOf = ({
-  nodes,
-  parent,
-  parentIndex,
-  laneXs,
-}: LaneParams): ReadonlyArray<SpinePath> => {
-  const [trunkX, laneX] = laneXs;
+const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<SpinePath> => {
+  const [trunkX, laneX] = SPINE_LANE_X_PX;
   const children = nodes
     .map((node, index) => ({ node, index }))
     .filter(({ node }) => node.lane === 1 && node.parentId === parent.id);
@@ -137,15 +127,12 @@ const lanePathsOf = ({
   ];
 };
 
-export const spineGeometryOf = ({
-  nodes,
-  laneXs = SPINE_LANE_X_PX,
-}: GeometryParams): ReadonlyArray<SpinePath> => {
+export const spineGeometryOf = ({ nodes }: GeometryParams): ReadonlyArray<SpinePath> => {
   const lanes = nodes.flatMap((node, index) => {
     if (node.lane !== 0) {
       return [];
     }
-    return lanePathsOf({ nodes, parent: node, parentIndex: index, laneXs });
+    return lanePathsOf({ nodes, parent: node, parentIndex: index });
   });
-  return [...trunkPathsOf({ nodes, laneXs }), ...lanes];
+  return [...trunkPathsOf({ nodes }), ...lanes];
 };

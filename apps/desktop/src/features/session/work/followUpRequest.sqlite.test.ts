@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { brandId, type SessionId } from '@goodboy/types';
 import { agentFixture } from '../../../__tests__/helpers/actionFixtures';
 import { graphOf } from '../../auto/testing/runGraphFixtures';
-import { workEntriesOf } from './workEntriesOf';
+import { requestEntriesOf } from './requestEntriesOf';
 import { readAutoTreeViews } from '../../../store/slices/auto-view/readAutoTreeViews';
 import { addUserRow } from '../../../store/runtime/auto/testing/deliveryWorld';
 import {
@@ -56,7 +56,7 @@ describe('a follow-up sent while no agent works', () => {
     if (view === undefined) {
       throw new Error('the Lead tree was expected');
     }
-    const entries = workEntriesOf({
+    const entries = requestEntriesOf({
       view,
       graph: graphOf({
         view,
