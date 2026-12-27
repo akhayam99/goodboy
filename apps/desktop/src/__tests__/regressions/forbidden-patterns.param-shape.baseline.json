@@ -289,7 +289,7 @@
     "apps/desktop/src/features/companion/commandExecutor.ts": 18,
     "apps/desktop/src/features/companion/mobileConfinement.ts": 9,
     "apps/desktop/src/features/context/components/ContextPanel/strips/GoalAttachmentsStrip.tsx": 1,
-    "apps/desktop/src/features/context/components/QuestionsTab/deriveSuggestions/index.ts": 5,
+    "apps/desktop/src/features/context/components/QuestionsTab/deriveSuggestions/index.ts": 4,
     "apps/desktop/src/features/context/components/QuestionsTab/useOpenQuestions.ts": 9,
     "apps/desktop/src/features/context/hooks/useSendQuestionAsMessage/index.ts": 1,
     "apps/desktop/src/features/context/questionDelegate.ts": 2,
