@@ -63,14 +63,21 @@ A page in a browser tab is not a Goodboy request. It talks to its own site, like
 
 Mail is off until you connect a mailbox. Goodboy reads your inbox and sent mail of the last 30 days without marking anything read, in one of two ways:
 
-- **The Mail app of your Mac.** macOS asks once if Goodboy can control Mail. That permission has no read only form, so in theory it covers sending and deleting too. Goodboy uses six fixed scripts that read accounts and mails and save a draft, and a test in the repository fails if one of them learns another verb. Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page or press **Retry**. You can take the permission back in System Settings, Privacy & Security, Automation
+- **The Mail app of your Mac.** A small app of its own, **Goodboy Mail**, reads for Goodboy. macOS asks once if Goodboy Mail can control Mail, and the yes counts for that app alone. Agents, shells and terminals in Goodboy don't inherit it, because Goodboy itself has no right to control other apps.
+  - macOS has no read only form of this permission. Goodboy Mail knows six fixed scripts that read accounts and mails and save a draft, and a test in the repository fails if one of them learns to send, move, flag or delete
+  - It is signed by us, and it checks the signature of the sender on every message. It obeys the signed Goodboy and nobody else, and Goodboy checks its answers the same way
+  - Goodboy keeps a copy of it in `~/Library/Application Support/com.goodboy.desktop`, checks the signature of the copy before each start and replaces a copy that was touched
+  - Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page or press **Retry**
+  - You can take the permission back in System Settings, Privacy & Security, Automation, under Goodboy Mail
 - **An app password.** Goodboy signs in over IMAP with TLS and checks the certificate
 
 For both:
 
 - An app password lives in your system's password store, never in the database, a log, an error or an event
 - Subjects and texts stay in memory. The database keeps the address and server of each mailbox, what you marked done or later, and what you hid, including the address of a hidden sender. What you make from a mail is kept like the rest of your work: a note holds the sender and the subject or amount, and a session or a check holds its goal or question, plus the mail when you add it
-- Nothing in your mailbox is sent, moved, flagged or deleted. The one write is a draft, saved to your drafts folder when you ask for it. Through the Mail app, its text is an argument of the call, which other programs of your user can see while it runs
+- Nothing in your mailbox is sent, moved, flagged or deleted. The one write is a draft, saved to your drafts folder when you ask for it
+- An agent can still make macOS ask if **Goodboy** may control Mail. Say no: a yes there would let every program in Goodboy use Mail. Goodboy looks for such a yes before it reads, stops reading when it finds one and tells you where to turn it off
+- Full Disk Access, Accessibility or Screen Recording given to Goodboy reach further than any of this, mail included. Goodboy doesn't need them to read your mail
 - No image, link or attachment of a mail is loaded. A link opens only after you confirm it
 - A mail with a code or a sign-in link stays closed until you press **Show text**, keeps its subject out of the lists and never reaches a provider
 - Sorting and the sender check run on your computer. Opening a mail sends nothing to a provider

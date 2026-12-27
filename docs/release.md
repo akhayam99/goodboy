@@ -30,7 +30,9 @@ There are two targets, both attached to the same draft release:
   pull request, and a second `tsc` on the release runner ran out of the default
   Node heap.
 - The `sign` job compiles nothing and installs no package. It checks the digest,
-  takes the three binaries out of the tar and signs the helpers. Then
+  takes the binaries out of the tar and signs the helpers. Goodboy Mail is signed as
+  an app of its own, with the only entitlements file that names Apple events, and a
+  later step fails when any other program of the bundle has that right. Then
   `tauri bundle` puts the app together again from the checkout, signs it with
   `Entitlements.plist`, notarizes and staples it, and makes the `.dmg`, the
   updater archive and its signature. `scripts/fetch-tauri-cli.mjs` downloads the CLI at the version of

@@ -50,9 +50,11 @@ It runs only when you press it. It answers with **This is** a company when the s
 
 Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.
 
-Press **Use the mail of this Mac**. macOS asks once if Goodboy can control Mail, and you press OK. Every account that is on in Mail shows up, work accounts included, with no password to type. With more than one account, the page lists them with a switch each, so you can turn off the ones this workspace doesn't need.
+Press **Use the mail of this Mac**. macOS asks once if **Goodboy Mail** can control Mail, and you press OK. Goodboy Mail is a small app that comes with Goodboy and only reads mail and saves drafts, so your yes doesn't reach the agents. Every account that is on in Mail shows up, work accounts included, with no password to type. With more than one account, the page lists them with a switch each, so you can turn off the ones this workspace doesn't need.
 
 If Mail has no account yet, **Open Internet Accounts** takes you to System Settings. Turn on Mail next to your account, and Goodboy goes on by itself. If you said no to macOS, **Open System Settings** opens the right page and **Retry** asks again.
+
+If the page says **Agents can control Mail too**, a permission went to Goodboy itself. Turn off Mail under Goodboy in System Settings and press **Retry**. Goodboy reads no mail until then.
 
 Mail has to be open for new mail to arrive. When it is closed and you open this page, Goodboy opens it in the background, with no window. If you quit Mail while the page is open, it stays closed until you press **Retry** or come back to the page.
 
@@ -68,5 +70,6 @@ The plug button in Mail opens **Mail accounts**, where you choose which mailboxe
 - **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
 - **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
 - **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail, and by itself only for a listed brand or a domain written to (`useSenderLogo`). The domain age is asked only on the press (`useSenderCheck`).
-- **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailMacConnect.tsx` over `connectMacMail`. The Mac side is `apps/desktop/src-tauri/src/mail/mac/`: six fixed scripts talk to the Mail app through `osascript`. A test fails if one of them learns to send, move, flag or remove a mail. `mail_mac_state` reads the permission without a question, and only the button makes macOS ask.
+- **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailMacConnect.tsx` over `connectMacMail`. The Mac side is `apps/desktop/src-tauri/src/mail/mac/`, and `MacMail` in `bridge.rs` is its only door.
+- **Connect a mailbox**, Goodboy Mail: `apps/desktop/src-tauri/helpers/mail` holds the six scripts, and `no_script_can_send_move_flag_or_remove_a_mail` guards their verbs. `apps/desktop/src-tauri/helpers/mail-wire` holds the messages and `is_sent_by`, the check of who wrote one. The app inside Goodboy.app would count as Goodboy for macOS, so `ready` copies it out. The button shows only on the macOS versions of `TRIED_ON` in `talk.rs`, where a person tried it on a signed build.
 - **Connect a mailbox**, IMAP: `apps/desktop/src/features/mail/connect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.
