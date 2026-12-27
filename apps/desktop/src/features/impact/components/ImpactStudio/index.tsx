@@ -10,6 +10,7 @@ import { SessionPanel } from '../../../budget/components/spend/SessionPanel';
 import { useWorkspaceSpend } from '../../../budget/hooks/useWorkspaceSpend';
 import { useImpactMetrics } from '../../hooks/useImpactMetrics';
 import { useImpactRouting } from '../../hooks/useImpactRouting';
+import { useModelOutcomes } from '../../hooks/useModelOutcomes';
 import { useWorkspaceRequestNoun } from '../../hooks/useWorkspaceRequestNoun';
 import {
   IMPACT_WINDOW_OPTIONS,
@@ -52,6 +53,7 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
   const navigate = useAppStore((state) => state.navigate);
   const metrics = useImpactMetrics({ workspaceId, windowId });
   const routing = useImpactRouting({ workspaceId, windowId, isOpen: scope.kind === 'agents' });
+  const outcomes = useModelOutcomes({ workspaceId, windowId, isOpen: scope.kind === 'agents' });
   const requestNoun = useWorkspaceRequestNoun({ workspaceId });
   const sinceMs = useMemo(() => impactWindowStart({ windowId, nowMs: Date.now() }), [windowId]);
   const spend = useWorkspaceSpend({ sinceMs });
@@ -127,7 +129,15 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
           />
         );
       case 'agents':
-        return <AgentsPanel frame={frame} routing={routing} historyStartMs={turnsStartMs} />;
+        return (
+          <AgentsPanel
+            frame={frame}
+            windowId={windowId}
+            routing={routing}
+            outcomes={outcomes}
+            historyStartMs={turnsStartMs}
+          />
+        );
       case 'provider':
         return (
           <div data-record-view="" className="flex min-h-0 min-w-0 flex-1 flex-col">

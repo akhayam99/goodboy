@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { TurnRoleInsight } from '@goodboy/db';
+import type { ModelOutcomes as Outcomes } from '@goodboy/db/model-outcomes';
 import {
   EmptyState,
   ErrorStrip,
@@ -13,9 +14,11 @@ import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import type { PaneFrame } from '../../../../shared/types/paneFrame';
 import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
+import type { ImpactRead } from '../../hooks/useImpactRead';
 import type { ImpactRouting } from '../../hooks/useImpactRouting';
-import { turnShareOf } from '../../lib';
+import { turnShareOf, type ImpactWindowId } from '../../lib';
 import { AgentRoleRow } from './AgentRoleRow';
+import { ModelOutcomes } from './ModelOutcomes';
 
 type CostHintParams = {
   readonly insight: TurnRoleInsight;
@@ -48,11 +51,13 @@ const HEAD_RIGHT = 'px-2 py-2 text-right';
 
 type Props = {
   readonly frame: PaneFrame;
+  readonly windowId: ImpactWindowId;
   readonly routing: ImpactRouting;
+  readonly outcomes: ImpactRead<Outcomes>;
   readonly historyStartMs: number | null;
 };
 
-export const AgentsPanel = ({ frame, routing, historyStartMs }: Props) => {
+export const AgentsPanel = ({ frame, windowId, routing, outcomes, historyStartMs }: Props) => {
   const [openRole, setOpenRole] = useState<string | null>(null);
   const insight = routing.insight.data;
   return (
@@ -127,6 +132,12 @@ export const AgentsPanel = ({ frame, routing, historyStartMs }: Props) => {
           Picked is shown only where the model choice is known. Other turns stay not known.
         </p>
       ) : null}
+      {windowId === 'all' ? (
+        <p className="text-meta text-faint-foreground">
+          Agent turns are kept for 30 days. Job results are kept for longer.
+        </p>
+      ) : null}
+      <ModelOutcomes outcomes={outcomes} />
     </PaneShell>
   );
 };

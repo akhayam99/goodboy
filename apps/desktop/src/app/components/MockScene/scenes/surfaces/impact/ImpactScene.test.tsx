@@ -45,6 +45,7 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 describe('the secondary Impact scenes', () => {
   it('registers every scene for the capture', () => {
     expect(Object.keys(U26S_IMPACT_SCENES).sort()).toEqual([
+      'u26s-impact-agents',
       'u26s-impact-empty',
       'u26s-impact-overview',
       'u26s-impact-spend',
@@ -74,6 +75,16 @@ describe('the secondary Impact scenes', () => {
     expect(screen.getByText('By model')).toBeDefined();
     expect(screen.queryByRole('button', { name: 'How cost is counted, in the Guide' })).toBeNull();
     expect(screen.queryByText(/\bcap\b/i)).toBeNull();
+  });
+
+  it('agents shows the job results, with too few jobs said in words', async () => {
+    mount({ id: 'u26s-impact-agents' });
+
+    const table = await screen.findByRole('table', { name: 'Job results by model' }, WAIT);
+    within(table).getByText('77%');
+    within(table).getByText('24 of 31, likely 60% to 89%');
+    expect(within(table).getAllByText('Not enough data').length).toBeGreaterThan(0);
+    screen.getByText(/Checks count for 58 of 87 jobs\. 3 jobs moved between models/);
   });
 
   it('empty is one EmptyState that says what fills Impact', async () => {

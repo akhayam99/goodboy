@@ -109,6 +109,12 @@ See what Goodboy got done and what it cost over **7 days**, **30 days** or **All
 
 **Agents** shows which roles did the work, on which models, at which effort and for what cost. Open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
 
+Under it, **Results by model** says how the jobs the Lead gave out ended, for each role and model. It counts agents that change files: the implementer, the tester, the CI fixer and docs. You see how often your Auto checks were green the first time, how often the agent was continued, and how many jobs did not finish. The last column is what a green job cost, with the red ones included. When another model redoes a red job, the first one still pays for its part.
+
+A share shows only from ten jobs, with its count, and the checks add the range the real value likely sits in. Below that it reads **Not enough data**. It isn't a ranking, because the Lead gives harder jobs to stronger models.
+
+The checks count a job only when it changed files, didn't take over from another agent and the branch wasn't already red. Tick scripts as Auto checks in the project settings to get a result. Running **Retry checks** replaces the first result of a job. A cost counts only when Goodboy knows all of it, and a provider error or a blocked agent counts as a job that did not finish. The cost of a job that did not finish isn't in the last column.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-impact-overview-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-impact-overview-light.webp" alt="Impact, Overview, over 30 days: the tiles Sessions 24, Merged pull requests 17 and Median session 1.4h, then Shipped with Open pull requests 3 and Median resolve 36m">
@@ -126,3 +132,12 @@ Set a monthly cap per provider and hear about it before you reach it. In **Spend
 </picture>
 
 <sub>Screenshot from Goodboy 0.68.0</sub>
+
+## Under the hood
+
+This part is for contributors and agents who change the feature.
+
+- Results by model: `getModelOutcomes` (`packages/db/src/queries/model-outcomes.ts`) reads `auto_delegations` and `auto_attempts` and returns counts only. A job is the first delegation that ran plus everything that reaches it through `retry_of`. A start that never got a run id is not a job.
+- What it leaves out: stopped jobs, revisions, adopted chats, and every job a provider failover moved, which `movedJobs` counts apart. `MODEL_OUTCOME_ROLES` equals the jobs with `set: 'write'`, pinned by `modelOutcomeRoles.test.ts`.
+- A branch already red: the last verdict on the same mount and branch whose attempt ended before the job started. It compares attempts, because the delegations of one batch settle together.
+- Its figures: `modelOutcomeFigures` (`features/impact/utils/`) owns the ten job minimum, the shares and the cost, and `wilsonInterval` the 95% range. `useImpactRead` reads once per window and drops a late answer, for this table and for **By role**.
