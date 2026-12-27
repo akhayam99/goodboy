@@ -3,6 +3,7 @@ import type { Agent, OpenQuestion } from '@goodboy/types';
 import { delegationReasonTextOf } from '../../../../auto/delegationReasonTextOf';
 import type { RunGraph, RunGraphRow } from '../../../../auto/graph/runGraphTypes';
 import { plainSentenceOf } from '../../../work/plainSentenceOf';
+import { stoppedPhraseOf } from '../../../../live-state/stoppedPhraseOf';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 
 type Params = {
@@ -17,6 +18,17 @@ type Params = {
 export type AgentLine = Readonly<{
   text: string | null;
 }>;
+
+type StoppedParams = Pick<Params, 'stoppedBy'> & {
+  readonly reason: string | null;
+};
+
+const stoppedTextOf = ({ stoppedBy, reason }: StoppedParams): string | null => {
+  if (stoppedBy === 'you') {
+    return 'You stopped it.';
+  }
+  return stoppedBy == null ? reason : stoppedPhraseOf({ by: stoppedBy, isLong: true });
+};
 
 type SaidParams = Pick<Params, 'row'>;
 
@@ -55,7 +67,7 @@ export const agentLineOf = ({
       return { text: text === '' ? null : text };
     }
     case 'stopped':
-      return { text: stoppedBy === 'you' ? 'You stopped it.' : reason };
+      return { text: stoppedTextOf({ stoppedBy, reason }) };
     case 'running':
     case 'skipped':
       return { text: null };
