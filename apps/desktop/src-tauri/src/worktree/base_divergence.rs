@@ -145,6 +145,17 @@ fn remote_of(p: &Path, base: &str) -> Option<String> {
         .or_else(|| crate::remote::resolve(p))
 }
 
+pub(super) struct BaseUpstream {
+    pub(super) remote: String,
+    pub(super) upstream: String,
+}
+
+pub(super) fn base_upstream_of(p: &Path, base: &str) -> Option<BaseUpstream> {
+    let remote = remote_of(p, base)?;
+    let upstream = configured_upstream(p, base).unwrap_or_else(|| format!("{remote}/{base}"));
+    Some(BaseUpstream { remote, upstream })
+}
+
 fn uncommitted_of(p: &Path) -> u32 {
     match read_working_tree(p) {
         GitWorkingTree::Known { changed, .. } => changed,
@@ -175,7 +186,7 @@ pub(super) fn base_divergence_with(
     if !commit_ref_exists(p, &local) {
         return shell(DivergenceState::NoBase, Some(base));
     }
-    let Some(remote) = remote_of(p, &base) else {
+    let Some(BaseUpstream { remote, upstream }) = base_upstream_of(p, &base) else {
         return shell(DivergenceState::NoUpstream, Some(base));
     };
     if let Err(message) = fetch(&remote) {
@@ -184,7 +195,6 @@ pub(super) fn base_divergence_with(
             ..shell(DivergenceState::FetchFailed, Some(base))
         };
     }
-    let upstream = configured_upstream(p, &base).unwrap_or_else(|| format!("{remote}/{base}"));
     if !commit_ref_exists(p, &format!("refs/remotes/{upstream}")) {
         return shell(DivergenceState::NoUpstream, Some(base));
     }
