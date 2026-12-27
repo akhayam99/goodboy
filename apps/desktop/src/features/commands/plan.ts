@@ -59,6 +59,7 @@ export type PlanInputStep = {
   readonly args: RawArgs;
   readonly onlyIf?: StepCondition;
   readonly resolved?: ResolvedArgs;
+  readonly isReworded?: boolean;
 };
 
 export type StepInverse = {
@@ -88,6 +89,7 @@ export type PlanStep = {
   readonly inverse: StepInverse | null;
   readonly seen: ResolvedArgs | null;
   readonly onlyIf?: StepCondition;
+  readonly isReworded?: boolean;
   readonly restoredText?: string;
   readonly keptNoun?: string;
   readonly fromEarlier?: ReadonlyArray<string>;

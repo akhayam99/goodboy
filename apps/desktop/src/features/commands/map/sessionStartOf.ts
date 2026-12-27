@@ -58,7 +58,7 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
       args: {
         project: { kind: 'project', isOptional: true },
         workspace: { kind: 'workspace', isOptional: true, isScreenDefault: true },
-        goal: { kind: 'text' },
+        goal: { kind: 'text', ownWords: 'goal' },
         workflow: { kind: 'workflow', isOptional: true },
       },
       effect: 'spend',

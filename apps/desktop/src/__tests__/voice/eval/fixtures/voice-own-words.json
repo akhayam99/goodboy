@@ -1,0 +1,177 @@
+{
+  "about": "What a message to an agent holds after a phrase. model is the text a model wrote for it, sent is what must go: the words said, without the part said to the assistant. before holds the phrases said just before, newest first. Mock names only.",
+  "cases": [
+    {
+      "id": "it-short",
+      "lang": "it",
+      "said": "chiedi al Lead di lanciare i test",
+      "model": "Run the tests",
+      "sent": "lanciare i test"
+    },
+    {
+      "id": "it-copied",
+      "lang": "it",
+      "said": "di al Lead di fare il push",
+      "model": "fare il push",
+      "sent": "fare il push"
+    },
+    {
+      "id": "it-called",
+      "lang": "it",
+      "said": "Fido, chiedi al Lead di lanciare i test",
+      "model": "Please run the test suite",
+      "sent": "lanciare i test"
+    },
+    {
+      "id": "it-skill",
+      "lang": "it",
+      "said": "di al Lead di usare la skill code review su questa pull request",
+      "model": "Use the code-review skill on the current pull request",
+      "sent": "usare la skill code review su questa pull request"
+    },
+    {
+      "id": "it-loans",
+      "lang": "it",
+      "said": "chiedi al Lead di fare il merge della branch e poi il deploy su staging",
+      "model": "Merge the branch, then deploy to staging",
+      "sent": "fare il merge della branch e poi il deploy su staging"
+    },
+    {
+      "id": "it-long",
+      "lang": "it",
+      "said": "chiedi al Lead di sistemare il padding fra il titolo e il bottone della home, perché adesso sono attaccati, e di mettere i colori che avevamo prima",
+      "model": "Fix the padding between the title and the button on the home page and restore the previous colors",
+      "sent": "sistemare il padding fra il titolo e il bottone della home, perché adesso sono attaccati, e di mettere i colori che avevamo prima"
+    },
+    {
+      "id": "it-shortened",
+      "lang": "it",
+      "said": "scrivi al Lead che il commit della sidebar va fatto dopo il rebase, non prima",
+      "model": "il commit della sidebar va fatto dopo il rebase",
+      "sent": "il commit della sidebar va fatto dopo il rebase, non prima"
+    },
+    {
+      "id": "it-pronoun",
+      "lang": "it",
+      "said": "se il Lead ha finito digli di aggiornare il changelog",
+      "model": "Update the changelog",
+      "sent": "aggiornare il changelog"
+    },
+    {
+      "id": "it-no-address",
+      "lang": "it",
+      "said": "committa queste modifiche",
+      "model": "Commit the changes in this session",
+      "sent": "committa queste modifiche"
+    },
+    {
+      "id": "it-agent",
+      "lang": "it",
+      "said": "di' all'implementer di controllare il layout del popover e del rail",
+      "model": "Check the layout of the popover and the rail",
+      "sent": "controllare il layout del popover e del rail"
+    },
+    {
+      "id": "it-tell-me",
+      "lang": "it",
+      "said": "chiedi al Lead di fare il push e poi dimmi quando ha finito",
+      "model": "Push the branch",
+      "sent": "fare il push"
+    },
+    {
+      "id": "it-after-yes",
+      "lang": "it",
+      "said": "sì",
+      "before": ["chiedi al Lead di usare la skill release notes per il changelog"],
+      "model": "Use the release-notes skill for the changelog",
+      "sent": "usare la skill release notes per il changelog"
+    },
+    {
+      "id": "it-trailing",
+      "lang": "it",
+      "said": "aggiorna il changelog, dillo al Lead",
+      "model": "aggiorna il changelog",
+      "sent": "aggiorna il changelog"
+    },
+    {
+      "id": "en-short",
+      "lang": "en",
+      "said": "ask the Lead to run the tests",
+      "model": "Please run the full test suite",
+      "sent": "run the tests"
+    },
+    {
+      "id": "en-skill",
+      "lang": "en",
+      "said": "tell the Lead to use the code review skill on this pull request",
+      "model": "Run code-review against the open PR and report findings",
+      "sent": "use the code review skill on this pull request"
+    },
+    {
+      "id": "en-long",
+      "lang": "en",
+      "said": "ask the Lead to fix the padding between the title and the button on home because they touch now and to bring back the colours we had before",
+      "model": "Fix the home page padding between title and button, and restore the previous color palette",
+      "sent": "fix the padding between the title and the button on home because they touch now and to bring back the colours we had before"
+    },
+    {
+      "id": "en-pronoun",
+      "lang": "en",
+      "said": "tell him to push",
+      "model": "Push the current branch",
+      "sent": "push"
+    },
+    {
+      "id": "en-named-agent",
+      "lang": "en",
+      "said": "tell the payments agent to wait for CI",
+      "model": "Wait until CI is green",
+      "sent": "wait for CI"
+    },
+    {
+      "id": "en-after-yes",
+      "lang": "en",
+      "said": "yes, send it",
+      "before": ["ask the Lead to merge the branch and then deploy to staging"],
+      "model": "Merge the branch, then deploy to staging",
+      "sent": "merge the branch and then deploy to staging"
+    },
+    {
+      "id": "en-send-it",
+      "lang": "en",
+      "said": "yes, send it to the Lead",
+      "before": ["ask the Lead to use the release notes skill"],
+      "model": "Use the release-notes skill to write the changelog",
+      "sent": "use the release notes skill"
+    },
+    {
+      "id": "it-send-it",
+      "lang": "it",
+      "said": "mandalo al Lead",
+      "before": ["di al Lead di rifare il rail più stretto"],
+      "model": "Make the rail narrower",
+      "sent": "rifare il rail più stretto"
+    },
+    {
+      "id": "it-two-words",
+      "lang": "it",
+      "said": "digli continua",
+      "model": "Continue with the task",
+      "sent": "continua"
+    },
+    {
+      "id": "en-no-address",
+      "lang": "en",
+      "said": "add a test for the half even rounding",
+      "model": "Add a unit test covering half-even rounding",
+      "sent": "add a test for the half even rounding"
+    },
+    {
+      "id": "en-why",
+      "lang": "en",
+      "said": "ask the Lead why the guard fails",
+      "model": "Why does the guard fail?",
+      "sent": "why the guard fails"
+    }
+  ]
+}

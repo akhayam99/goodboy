@@ -94,3 +94,26 @@ describe('UserText attachments', () => {
     await waitFor(() => expect(reads).toEqual([{ dir: SCRATCH, relPath: SHOT.relPath }]));
   });
 });
+
+describe('UserText author', () => {
+  it('shows what Fido added apart from the words said', () => {
+    render(
+      <UserText text={'sistemali\n\n(Added by Fido: Lint is red)'} at="2026-10-03T09:00:00.000Z" />,
+    );
+
+    expect(screen.queryAllByText('sistemali')).toHaveLength(1);
+    expect(screen.queryAllByText('Added by Fido: Lint is red')).toHaveLength(1);
+  });
+
+  it('says when Fido wrote the whole message', () => {
+    render(
+      <UserText
+        text={'(Written by Fido)\n\nWebhooks retry twice.'}
+        at="2026-10-03T09:00:00.000Z"
+      />,
+    );
+
+    expect(screen.queryAllByText('Webhooks retry twice.')).toHaveLength(1);
+    expect(screen.queryAllByText('Written by Fido')).toHaveLength(1);
+  });
+});
