@@ -8,8 +8,15 @@ type Props = {
 };
 
 export const CalendarMeetings = ({ isOpen, onToggle }: Props) => (
-  <Button size="xs" variant="quiet" aria-expanded={isOpen} onClick={onToggle}>
+  <Button
+    size="xs"
+    variant="quiet"
+    title={NAMES.meetings}
+    aria-label={NAMES.meetings}
+    aria-expanded={isOpen}
+    onClick={onToggle}
+  >
     <CONCEPT_ICONS.meetings size={ICON_SIZE.row} aria-hidden />
-    {NAMES.meetings}
+    <span className="hidden @2xl/title:inline">{NAMES.meetings}</span>
   </Button>
 );

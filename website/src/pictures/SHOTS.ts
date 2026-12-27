@@ -30,21 +30,21 @@ export const SHOTS = {
   },
   run: {
     width: 2080,
-    height: 1216,
-    phone: { width: 800, height: 818 },
-    alt: 'Six agents of one task on their own models: an Implementer started two of them, and a Debugger fixes the test that failed',
+    height: 1238,
+    phone: { width: 800, height: 800 },
+    alt: 'The agents of one task at work, with two helpers under the Implementer that started them',
   },
   fix: {
     width: 2080,
-    height: 1310,
-    phone: { width: 800, height: 734 },
+    height: 1362,
+    phone: { width: 800, height: 796 },
     alt: 'A comment on a line of the change, with the fix ready to apply under it',
   },
   board: {
     width: 2080,
-    height: 1320,
-    phone: { width: 800, height: 1002 },
-    alt: 'The board with open, running, in review and done tasks',
+    height: 1304,
+    phone: { width: 800, height: 852 },
+    alt: 'The board, with every task under its stage',
   },
   models: {
     width: 2080,
@@ -54,15 +54,15 @@ export const SHOTS = {
   },
   order: {
     width: 2080,
-    height: 1650,
-    phone: { width: 800, height: 1012 },
+    height: 1322,
+    phone: { width: 800, height: 742 },
     alt: 'Eight providers in order, with the first one at its limit',
   },
   meeting: {
     width: 2080,
-    height: 1368,
+    height: 1362,
     phone: { width: 800, height: 1424 },
-    alt: 'A week in the calendar beside the report of a call',
+    alt: 'The report of a call in the calendar, with its summary, decisions and actions',
   },
   browser: {
     width: 2080,
@@ -72,19 +72,19 @@ export const SHOTS = {
   },
   context: {
     width: 2080,
-    height: 1462,
-    phone: { width: 800, height: 400 },
-    alt: 'The goal and the decisions every agent of a session reads',
+    height: 1572,
+    phone: { width: 800, height: 640 },
+    alt: 'The Context page every agent of a session reads, with the goal and where it stands',
   },
   storage: {
     width: 2080,
-    height: 1560,
+    height: 1480,
     alt: 'Old worktrees and merged branches that are safe to remove',
   },
   graph: {
     width: 2080,
-    height: 1170,
-    phone: { width: 800, height: 864 },
+    height: 1456,
+    phone: { width: 800, height: 728 },
     alt: 'The agents of a run in order, with the one that failed open to show why',
   },
   spend: {
@@ -94,9 +94,9 @@ export const SHOTS = {
   },
   voice: {
     width: 800,
-    height: 1376,
+    height: 1324,
     isPhoneOnly: true,
-    alt: 'A spoken request to merge a pull request, waiting for a yes',
+    alt: 'Fido, the assistant, asks for a yes before it merges a pull request',
   },
 } as const satisfies Record<string, ShotData>;
 

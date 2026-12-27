@@ -339,9 +339,9 @@ banner that arrives lays out with its inset in the same frame) and on every resi
 `ScrollFade` uses, never a margin) and its `RevealRegion` pads the pinned overlay by it, so
 content scrolls under the title row, the tabs and the pinned rows alike, behind
 one opaque `sticky-surface-head`. `RevealRegion` clips only on the vertical axis, so the title row's actions, nudged 8px right to put the last glyph on the content edge, are never cut. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through two tokens, never per page: `PANE_RHYTHM.head.rows` (8px between the title row
-and the tabs) and `PANE_RHYTHM.head.inset` (8px above and the same 8px below a session head, on the band). The
+and the tabs) and `PANE_RHYTHM.head.inset` (24px above and 8px below a session head, on the band; 8px and 8px once it condenses). The
 page is named once, by its title row.
-The open head is 88px on the Lead page and on an agent page, at every width and title length, 128px on the branch page with its tabs and 88px on the
+The open head is 104px on the Lead page and on an agent page, at every width and title length, 144px on the branch page with its tabs and 104px on the
 Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
 whose text is off its centre or a head off the left edge of the page's content. Inside a page header the blocks (the title with its meta
 line, the tabs, the toolbar) sit `PANE_RHYTHM.head.block` (8px) apart; a title and its meta line
@@ -349,6 +349,11 @@ stay one block. The gutter is 24px a side, 16px once the
 pane is under 720px wide. The gutter switch is a container query on the pane
 (`@container` on the `PaneShell` root, `@max-[720px]:` on the column), never a
 media query on the window, because the space that counts is the pane's.
+
+An element with `@container` never carries an `@[...]:` class for that container:
+it follows the container outside it, while its children follow this one, and
+between the two widths they disagree. Put `@container` on a wrapper.
+`container-never-asks-itself.test.ts` finds the pair.
 
 The reading column is 960 wide (`--column-max`) plus its two gutters, centred,
 one column for every reading page. The title's left edge is the
@@ -362,12 +367,12 @@ pane fails.
 
 One primitive draws the top of every page: `PageHeader`
 (`packages/ui/src/components/PaneShell/PageHeader.tsx`). It owns the top inset
-(`PANE_RHYTHM.headerInset`, 8px, none under a studio band), the 32px title
-row (`PaneTitleRow`, the only title row), the 8px under it (`PANE_RHYTHM.below`,
-so the band is 48px, or 64px with a meta line), a `badge` beside the title (a
+(`PANE_RHYTHM.headerInset`, 24px, none under a studio band), the 32px title
+row (`PaneTitleRow`, the only title row), the space under it (`PANE_RHYTHM.below`,
+so the band is 64px, or 80px with a meta line), a `badge` beside the title (a
 quiet count chip, as Tasks shows "1,024 open"), a `toolbar` row of 36px under
 the band for the controls of a list (Tasks: scope, search, filters, grouping, menu;
-84px in all, no meta line), the title's left edge (its
+100px in all, no meta line), the title's left edge (its
 `PageColumn`) and the Close a studio frame hands down. `PaneShell` draws it, and a
 page with its own frame (the Board, the Terminal, the chat room header)
 mounts it directly. No page sets its own header padding: the Settings detail,
@@ -379,24 +384,24 @@ underline and no hairline, that adds 36 to the band. A
 segmented control (`SegmentedTabs`) is a filter on a list, such as Open and Resolved, and sits in
 the body toolbar. A page never stacks two boxed groups.
 
-The columns beside the page share that header line: the session rail top row
+The columns beside the page do not take the page inset: the session rail top row
 (`data-rail-top`, `data-header-line`), the first icon of the right rail
-and every drawer header row (`DrawerFrame`) take `PANE_RHYTHM.headerInset` and
-`PANE_RHYTHM.headerRow` (`h-8`), so their tops and centres match the page title
-row. `validate-scenes --only header-line` measures all four on
+and every drawer header row (`DrawerFrame`, `PANE_RHYTHM.drawerInset`) start 8px
+down, 32px tall (`headerRow`), and the page title sits 16px lower.
+`validate-scenes --only header-line` measures all four on
 `r4-rail-tools-open` at 1100, 1440 and 1920 and fails a drift over 1px.
 `validate-scenes --only title-band` measures the band of the Board, the
-session overview and the agent transcript and fails a height outside 40, 48 and
-64 (plus 36 per tab row or toolbar, which it does not count).
+session overview and the agent transcript and fails a height outside 40, 56, 64
+and 80 (plus 36 per tab row or toolbar, which it does not count).
 
 The columns of a split page (`StudioRailLayout`) start on one row grid: the
 first row is 40px in every column (`data-grid-row="1"`: the rail toggle and the
 page toolbar, drawn with `PANE_RHYTHM.firstRow`, so its controls centre 24px
-down like a title row), the next rows are marked `data-grid-row="2"` and `"3"`
+down), the next rows are marked `data-grid-row="2"` and `"3"`
 and never take a top offset or a sibling gap of their own. The panel head is
 the model: one row for the title, the switcher and the head actions. `validate-scenes --only row-start` measures the scenes in
 `validateScenesRowStart.mjs` at 1440 and fails a first row whose center line
-drifts over 1px between columns, a toolbar whose controls share no center line,
+drifts over 1px between columns (a page head is left out: it starts lower), a toolbar whose controls share no center line,
 a grid row whose top or bottom differs between columns, and a list heading
 (`data-list-heading`) whose left edge is more than 1px off the title row above
 it; its line names how many list headings it compared, so Runs and Questions
@@ -439,7 +444,7 @@ A page with no entry fails typecheck. Four frame types:
 | stage  | Board, Calendar, Terminal, Browser                                                                                                                          | fluid                | 24                                 |
 | split  | Chat, Branch, Changes, Guide, What's new, Tasks, Notifications, Settings                                                                                    | `[rail 288][detail]` | the detail's column, in its detail |
 
-`frameGeometryOf({ page })` returns the type, the space above the title (the 8px
+`frameGeometryOf({ page })` returns the type, the space above the title (the 24px
 header inset), the title row (32px), the title centre (24px), the drawer row
 (32px) and `titleLeft` read from the type.
 `STUDIO_META[kind].page` names the page of a studio and `frameTierOf` gives the tier its band
@@ -461,8 +466,8 @@ Five rules:
    as a full height column so the session head and the page keep their centred column. An
    Auto run has no rail.
 3. **Stage pages are only the Board, the Terminal and the Browser.** Nothing else is fluid.
-4. **The page title row and the drawer header share one line.** `DrawerFrame` draws its
-   header row on the page header line (`PANE_RHYTHM.headerInset` and `headerRow`: 8px
+4. **The drawer header is as tall as the page title row.** `DrawerFrame` draws its
+   header row as tall as the page title row (`PANE_RHYTHM.drawerInset` and `headerRow`: 8px
    inset, 32px row), with one close control.
 5. **First-time states sit at the top left of the page column**, in one `EmptyState`
    layout; only the empty chat stage centres.
@@ -727,8 +732,7 @@ instead, the opaque `background` with no blur, and the pinned row adds none of i
 own, so the transcript never reads through the head controls and the head ends on
 one hairline. The two frosts are opaque under `prefers-reduced-transparency: reduce`. No `shadow-*`, no gradient band, no
 `bg-background` on the header itself. Its block padding leans down: the pinned zone
-is `pt-3 pb-5` (`PANE_RHYTHM.pinnedInset`), more room below than above, because
-the back row's 24px line already holds 4px above its text, and a header under or inside it adds no
+is `pt-inset pb-default` (`PANE_RHYTHM.pinnedInset`), the page inset above, and a header under or inside it adds no
 inset of its own. Page content scrolls under the pinned zone, so the blur is
 what the reader sees there, and the scroller's top fade is off under it. A
 drawer's back link sits in the frame above its scroller, so nothing passes

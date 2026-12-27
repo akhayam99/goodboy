@@ -93,10 +93,10 @@ describe('useAutoLiveRow', () => {
       delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
     });
 
-    expect(rowOf({ view })).toBeNull();
+    expect(textOf({ row: rowOf({ view }) })).toBe('');
   });
 
   it('goes away when the phase ends', () => {
-    expect(rowOf({ view: aView({ phase: 'answering' }) })).toBeNull();
+    expect(textOf({ row: rowOf({ view: aView({ phase: 'answering' }) }) })).toBe('');
   });
 });

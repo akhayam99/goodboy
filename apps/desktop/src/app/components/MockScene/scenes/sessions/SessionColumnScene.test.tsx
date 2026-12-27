@@ -54,7 +54,10 @@ describe('the session column scenes render the open session', () => {
       });
       await waitFor(() => expect(document.body.textContent).toContain('Fix webhook retries'));
       expect(main.querySelector('h1 [data-testid="overview-title"]')).not.toBeNull();
-      expect(screen.queryByLabelText('Loading session overview')).toBeNull();
+      await waitFor(() => expect(screen.queryByLabelText('Loading session overview')).toBeNull(), {
+        timeout: STORE_IMPORT_TIMEOUT_MS,
+      });
     },
+    STORE_IMPORT_TIMEOUT_MS * 2,
   );
 });

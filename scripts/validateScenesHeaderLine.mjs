@@ -1,6 +1,7 @@
 export const HEADER_LINE_SCENES = ['r4-rail-tools-open'];
 export const HEADER_LINE_WIDTHS = [1100, 1440, 1920];
 export const HEADER_LINE_TOLERANCE_PX = 1;
+export const HEADER_LINE_TITLE_DROP_PX = 16;
 export const HEADER_LINE_READY = '[data-drawer-header-row]';
 
 export const headerLineProbe = () => {
@@ -37,13 +38,15 @@ export const headerLineFailures = ({
   }
   const failures = [];
   for (const key of ['top', 'centre']) {
-    const values = names.map((name) => measured[name][key]);
+    const values = names.map(
+      (name) => measured[name][key] - (name === 'title' ? HEADER_LINE_TITLE_DROP_PX : 0),
+    );
     const spread = Math.max(...values) - Math.min(...values);
     if (spread > tolerance) {
       failures.push({
         scene,
         width,
-        check: `rail top row, page title row, first tool and drawer header share one ${key}`,
+        check: `rail top row, first tool and drawer header share one ${key}, the page title ${HEADER_LINE_TITLE_DROP_PX}px lower`,
         ...Object.fromEntries(names.map((name) => [name, round(measured[name][key])])),
       });
     }

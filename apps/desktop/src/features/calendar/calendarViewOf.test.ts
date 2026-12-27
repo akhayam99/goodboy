@@ -222,6 +222,23 @@ describe('calendarViewOf', () => {
     expect(viewOf({ contentWidth: 1546, span: 'day' }).rangeLabel).toBe('Wed Dec 2');
   });
 
+  it('has a short name for the range, with the second month only when it changes', () => {
+    expect(viewOf({ contentWidth: 650 }).shortRange).toEqual({ start: 'Dec 2', end: '6' });
+    expect(viewOf({ contentWidth: 1546, span: 'day' }).shortRange).toEqual({
+      start: 'Dec 2',
+      end: null,
+    });
+    const acrossMonths = calendarViewOf({
+      events: [],
+      roles: ROLES,
+      now: NOW,
+      shown: new Date(2026, 10, 28).getTime(),
+      span: 'week',
+      contentWidth: 1546,
+    });
+    expect(acrossMonths.shortRange).toEqual({ start: 'Nov 28', end: 'Dec 4' });
+  });
+
   it('shows the weekend as plain days in the row, never a note', () => {
     const days = viewOf({ contentWidth: 650 }).days;
 

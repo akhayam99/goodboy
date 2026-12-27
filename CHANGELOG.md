@@ -25,9 +25,64 @@ This version updates your data in one direction. To go back to 0.68, restore the
 
 You can now connect your mail with one button. Press ⌘K, type Mail and press **Use the mail of this Mac**. macOS asks once, then every account that is on in Mail shows up, work accounts included, with no password to type. The button shows on macOS 27.
 
-macOS asks for Goodboy Mail, a small app inside Goodboy that only reads mail and saves the drafts you ask for. Your yes stays with it, away from your agents.
+macOS asks for Goodboy Mail, a small app inside Goodboy that only reads mail and saves the drafts you ask for. You can take your yes back in System Settings, Privacy & Security, Automation.
 
-We wanted mail to connect the way your calendar does. On other versions of macOS and on Linux, connect with an app password.
+This is a first version, so Mail opens only from ⌘K for now. We wanted mail to connect the way your calendar does. On other versions of macOS and on Linux, connect with an app password.
+
+## Goodboy v0.68.6
+
+This release updates the libraries Goodboy is built on and closes known security issues in them.
+
+### Fixed
+- Fixed known security issues in the libraries behind your local database, the connection to your iPhone and web addresses. <!-- gb area=app pr=2991 -->
+- Fixed the list of certificate authorities Goodboy trusts, which still had one that is no longer safe. A server that uses a retired authority is now refused. <!-- gb area=app pr=2991 -->
+
+## Goodboy v0.68.5
+
+This release shows on Home what you left when nothing waits for you, and gives every page more room above its title.
+
+### Improved
+
+#### Home on a quiet day
+<!-- gb area=app image=home pr=2990 -->
+
+When nothing waits for you, **Home** lists the last five sessions you left open. Each one says where it stands, with its pull requests and how long ago it moved. One press opens it.
+
+To start something new, write in the line above the list or hold its microphone and say it. **Today** shows your next meeting and your reminders.
+
+We wanted a quiet day to start from where you stopped.
+
+#### More room above every page
+<!-- gb area=app pr=2990 -->
+
+Every main page has more room above its title, and the title stands at the same height from page to page.
+
+#### A press that counts only on a still button
+<!-- gb area=agents pr=2990 -->
+
+A press on a question, a plan or a command counts only when the button kept its place. If it moved just before, the card dims for a moment and nothing is sent. Press again and it counts.
+
+### Fixed
+- Fixed the rows of the chat list, which ended before the search field. <!-- gb area=sessions pr=2990 -->
+- Fixed a shorter next question in a chat that slid down under your pointer. <!-- gb area=sessions pr=2990 -->
+- Fixed the title of the Calendar, which was cut in a narrow window. <!-- gb area=app pr=2990 -->
+
+## Goodboy v0.68.4
+
+This release keeps a question in a chat still under your pointer, and fixes an answer that could close the app.
+
+### Fixed
+- Fixed a question in a chat that moved just after it appeared, so a press could land on another answer. <!-- gb area=sessions pr=2988 -->
+- Fixed an answer from a provider that could close the app. <!-- gb area=providers pr=2988 -->
+- Fixed the chat of a Lead stopping short of its end on a Mac, which could leave a plan to approve below the screen. <!-- gb area=agents pr=2988 -->
+- Fixed a jump to a tool call in a chat that sometimes stayed at the end. <!-- gb area=sessions pr=2988 -->
+
+## Goodboy v0.68.3
+
+This release fixes the page of a pull request, which squeezed its description at some widths of the window.
+
+### Fixed
+- Fixed a pull request page that squeezed its description at some widths of the window. <!-- gb area=review pr=2987 -->
 
 ## Goodboy v0.68.2
 

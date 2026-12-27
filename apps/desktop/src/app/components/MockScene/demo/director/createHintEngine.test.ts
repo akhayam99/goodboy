@@ -405,7 +405,9 @@ describe('the hint engine', () => {
     });
     const { engine, reports } = engineFor({ hints: STORY });
     engine.setTrack({ chapterId: 'test', settledIds: [] });
-    await frame();
+    for (let count = 0; count < 8; count += 1) {
+      await frame();
+    }
     expect(reports.at(-1)).toMatchObject({
       type: 'anchor',
       hintId: 'open',
@@ -655,6 +657,12 @@ describe('the hint engine', () => {
       engine.dispose();
     });
 
+    const settled = async (): Promise<void> => {
+      for (let count = 0; count < 8; count += 1) {
+        await frame();
+      }
+    };
+
     it('scrolls a control that is cut by the edge into view once, then leaves the scroll alone', async () => {
       const edge = window.innerHeight - 20;
       document.body.innerHTML = `<button id="go" data-box="100,${edge},40,24"></button>`;
@@ -663,11 +671,11 @@ describe('the hint engine', () => {
       boxed();
       const { engine } = engineFor({ hints: [probeHint({})] });
       engine.setTrack({ chapterId: 'test', settledIds: [] });
-      await frame();
+      await settled();
       expect(scrolled).toHaveBeenCalledTimes(1);
       expect(scrolled).toHaveBeenCalledWith({ block: 'center', inline: 'nearest' });
       document.body.dispatchEvent(new Event('scroll'));
-      await frame();
+      await settled();
       expect(scrolled).toHaveBeenCalledTimes(1);
       engine.dispose();
     });
@@ -681,20 +689,79 @@ describe('the hint engine', () => {
       boxed();
       const { engine, reports } = engineFor({ hints: [probeHint({})] });
       engine.setTrack({ chapterId: 'test', settledIds: [] });
-      await frame();
+      await settled();
       expect(scrolled).toHaveBeenCalledTimes(1);
 
       button?.setAttribute('data-box', below);
       document.body.dispatchEvent(new Event('scroll'));
-      await frame();
+      await settled();
+      vi.advanceTimersByTime(200);
       expect(scrolled).toHaveBeenCalledTimes(2);
 
       window.dispatchEvent(new Event('wheel'));
       button?.setAttribute('data-box', below);
       document.body.dispatchEvent(new Event('scroll'));
-      await frame();
+      await settled();
       expect(scrolled).toHaveBeenCalledTimes(2);
       expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', isOffscreen: true });
+      engine.dispose();
+    });
+
+    it('lets a page that is still finding its own place finish, then scrolls once more', async () => {
+      const below = `100,${window.innerHeight + 400},40,24`;
+      document.body.innerHTML = `<button id="go" data-box="${below}"></button>`;
+      const button = document.querySelector('#go');
+      const scrolled = vi.fn(() => button?.setAttribute('data-box', '100,100,40,24'));
+      Element.prototype.scrollIntoView = scrolled;
+      boxed();
+      let restFrames = 0;
+      const holdPlace = (): void => {
+        const isInPlace = button?.getAttribute('data-box') === below;
+        restFrames = isInPlace ? restFrames + 1 : 0;
+        button?.setAttribute('data-box', below);
+        if (!isInPlace) {
+          document.body.dispatchEvent(new Event('scroll'));
+        }
+        if (restFrames < 3) {
+          window.requestAnimationFrame(holdPlace);
+        }
+      };
+      const { engine, reports } = engineFor({ hints: [probeHint({})] });
+      engine.setTrack({ chapterId: 'test', settledIds: [] });
+      await settled();
+      window.requestAnimationFrame(holdPlace);
+      for (let count = 0; count < 25; count += 1) {
+        await settled();
+      }
+      expect(scrolled).toHaveBeenCalledTimes(2);
+      expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', isOffscreen: false });
+      expect(reports.some((report) => report.type === 'anchor' && report.isOffscreen)).toBe(false);
+      engine.dispose();
+    });
+
+    it('stops scrolling back to a control the page keeps away', async () => {
+      const below = `100,${window.innerHeight + 400},40,24`;
+      document.body.innerHTML = `<button id="go" data-box="${below}"></button>`;
+      const button = document.querySelector('#go');
+      const scrolled = vi.fn();
+      scrolled.mockImplementationOnce(() => button?.setAttribute('data-box', '100,100,40,24'));
+      Element.prototype.scrollIntoView = scrolled;
+      boxed();
+      const { engine, reports } = engineFor({ hints: [probeHint({})] });
+      engine.setTrack({ chapterId: 'test', settledIds: [] });
+      await settled();
+      expect(scrolled).toHaveBeenCalledTimes(1);
+
+      button?.setAttribute('data-box', below);
+      document.body.dispatchEvent(new Event('scroll'));
+      vi.advanceTimersByTime(1000);
+      expect(scrolled.mock.calls.length).toBeGreaterThan(1);
+
+      vi.advanceTimersByTime(1500);
+      const tries = scrolled.mock.calls.length;
+      vi.advanceTimersByTime(5000);
+      expect(scrolled).toHaveBeenCalledTimes(tries);
+      expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', rect: null, isOffscreen: true });
       engine.dispose();
     });
 
@@ -705,7 +772,7 @@ describe('the hint engine', () => {
       boxed();
       const { engine, reports } = engineFor({ hints: [probeHint({})] });
       engine.setTrack({ chapterId: 'test', settledIds: [] });
-      await frame();
+      await settled();
       expect(scrolled).toHaveBeenCalledTimes(1);
       expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', rect: null, isOffscreen: true });
       engine.dispose();

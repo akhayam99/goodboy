@@ -67,7 +67,11 @@ const actionsFor: ActionCardActions['actionsFor'] = () => ({
   foldedTarget: null,
 });
 
-const Probe = () => {
+type ProbeProps = {
+  readonly isGone?: boolean;
+};
+
+const Probe = ({ isGone = false }: ProbeProps) => {
   const permission = useSessionPermissionAsk({ sessionId: SESSION_ID, isEnabled: true });
   return (
     <NeedsYouSection
@@ -78,7 +82,7 @@ const Probe = () => {
         permission,
         leadWaits: [],
         browserAsk: null,
-      }).map((item) => ({ item, isGone: false }))}
+      }).map((item) => ({ item, isGone }))}
       mode="free"
       noteById={new Map()}
       actionsFor={actionsFor}
@@ -111,7 +115,10 @@ beforeEach(async () => {
   await resetStoryStore();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('Needs you for a Lead waiting on a permission', () => {
   it('shows exactly one tile with one action that allows the call', () => {
@@ -172,6 +179,28 @@ describe('Needs you for a Lead waiting on a permission', () => {
     });
     render(<Probe />);
     expect(loadAgentTranscript).toHaveBeenCalledWith(SESSION_ID, lead.id, { isSelecting: false });
+  });
+
+  it.each([
+    { name: 'keeps the row when the press was refused', afterMs: 50, denied: 0, rows: 1 },
+    { name: 'drops the row when the press counted', afterMs: 1000, denied: 1, rows: 0 },
+  ])('$name and another window answers', async ({ afterMs, denied, rows }) => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const denyWithReason = vi.fn(async () => undefined);
+    waits({ isBlocked: true });
+    useAppStore.setState({ denyWithReason });
+    const page = render(<Probe />);
+    const deny = screen.getByRole('button', { name: 'Deny' });
+    clock.mockReturnValue(1000 + afterMs);
+    await act(async () => {
+      fireEvent.pointerDown(deny);
+      fireEvent.click(deny, { detail: 1 });
+    });
+    expect(denyWithReason).toHaveBeenCalledTimes(denied);
+
+    page.rerender(<Probe isGone />);
+
+    expect(document.querySelectorAll('[data-needs-you-item="permission"]')).toHaveLength(rows);
   });
 
   it('shows no tile when nothing waits', () => {

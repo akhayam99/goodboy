@@ -6,7 +6,7 @@ const isCi = process.env.CI !== undefined;
 const isWebkit = process.env.GOODBOY_E2E_WEBKIT === '1';
 
 const browser = isWebkit
-  ? { name: 'webkit', use: { ...devices['Desktop Safari'] } }
+  ? { name: 'webkit', use: { ...devices['Desktop Safari'], deviceScaleFactor: 1 } }
   : { name: 'chrome', use: { channel: 'chrome' } };
 
 export default defineConfig({

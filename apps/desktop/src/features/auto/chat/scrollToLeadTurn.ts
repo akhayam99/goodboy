@@ -1,3 +1,5 @@
+import { jumpToChatRow } from '../../chat/jumpToChatRow';
+
 const MAX_FRAMES = 90;
 
 type Params = {
@@ -16,7 +18,7 @@ const findTurn = ({ runId }: Params): Element | null =>
 const tryScroll = ({ runId, frame }: FrameParams): void => {
   const target = findTurn({ runId });
   if (target !== null) {
-    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    jumpToChatRow({ element: target });
     return;
   }
   if (frame >= MAX_FRAMES) {

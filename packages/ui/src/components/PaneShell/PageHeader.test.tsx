@@ -22,13 +22,13 @@ const headerOf = (title: string): HTMLElement => {
 };
 
 describe('PageHeader', () => {
-  it('owns the 8px top inset, the 32px title row and the 32px under the title of every page', () => {
+  it('owns the 24px top inset, the 32px title row and the 32px under the title of every page', () => {
     render(<PageHeader page="board" title="Sessions" />);
 
     const header = headerOf('Sessions');
-    expect(PANE_RHYTHM.headerInset).toBe('pt-2');
+    expect(PANE_RHYTHM.headerInset).toBe('pt-inset');
     expect(PANE_RHYTHM.headerRow).toBe('h-8');
-    expect(header.className.split(' ')).toContain('pt-2');
+    expect(header.className.split(' ')).toContain('pt-inset');
     expect(header.className.split(' ')).toContain('pb-section');
     expect(header.getAttribute('data-page')).toBe('board');
     expect(header.querySelector('[data-slot="pane-title-row"]')?.className).toContain('h-8');
@@ -86,7 +86,7 @@ describe('PageHeader', () => {
       </UnderTrailContext.Provider>,
     );
 
-    expect(headerOf('Scripts').className.split(' ')).not.toContain('pt-2');
+    expect(headerOf('Scripts').className.split(' ')).not.toContain('pt-inset');
   });
 
   it('ends the title row with the Close the frame hands down', () => {

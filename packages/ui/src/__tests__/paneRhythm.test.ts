@@ -57,16 +57,31 @@ describe('PANE_RHYTHM', () => {
     it('leaves 32 under the title of a reading page and 16 under a tool page', () => {
       expect(spaceOf(PANE_RHYTHM.below.title)).toBe(32);
       expect(spaceOf(PANE_RHYTHM.below.section)).toBe(16);
-      expect(PANE_RHYTHM.headerInset).toBe('pt-2');
+      expect(PANE_RHYTHM.headerInset).toBe('pt-inset');
+      expect(spaceOf(PANE_RHYTHM.headerInset)).toBe(24);
       expect(PANE_RHYTHM.headerRow).toBe('h-8');
     });
 
-    it('puts 8 between the blocks of a head and the same 8 above and below a session head', () => {
+    it('puts 8 between the blocks of a head, and takes a condensed session head back to 8', () => {
       expect(spaceOf(PANE_RHYTHM.head.block)).toBe(8);
       expect(spaceOf(PANE_RHYTHM.head.rows)).toBe(8);
-      expect(PANE_RHYTHM.head.inset).toBe('py-tight');
-      expect(spaceOf(PANE_RHYTHM.head.inset)).toBe(8);
-      expect(Object.keys(PANE_RHYTHM.head)).toEqual(['block', 'rows', 'inset']);
+      expect(PANE_RHYTHM.head.inset).toBe('pt-inset pb-tight');
+      expect(PANE_RHYTHM.head.condensedInset).toBe('py-tight');
+      expect(Object.keys(PANE_RHYTHM.head)).toEqual(['block', 'rows', 'inset', 'condensedInset']);
+    });
+
+    it('starts every page head 24 below the page, and leaves rails and drawers at 8', () => {
+      const pageHeads = [
+        PANE_RHYTHM.headerInset,
+        PANE_RHYTHM.head.inset,
+        PANE_RHYTHM.pinnedInset,
+        PANE_RHYTHM.pageBand,
+      ];
+      for (const inset of pageHeads) {
+        expect(inset.split(' ')).toContain(PANE_RHYTHM.headerInset);
+      }
+      expect(PANE_RHYTHM.firstRow).toBe('h-10 pt-2');
+      expect(PANE_RHYTHM.drawerInset).toBe('pt-tight');
     });
 
     it('gives a skeleton the same gaps as the content it stands for', () => {
@@ -90,8 +105,8 @@ describe('PANE_RHYTHM', () => {
       );
     });
 
-    it('pads the pinned row 16 above and below', () => {
-      expect(PANE_RHYTHM.pinnedInset).toBe('pt-default pb-default');
+    it('pads the pinned row 24 above and 16 below', () => {
+      expect(PANE_RHYTHM.pinnedInset).toBe('pt-inset pb-default');
       expect(PANE_RHYTHM.pinnedUnderBand).toBe('pb-default');
     });
   });

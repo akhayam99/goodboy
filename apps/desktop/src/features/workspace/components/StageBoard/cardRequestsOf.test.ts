@@ -32,7 +32,12 @@ describe('cardRequestsOf', () => {
         request: NONE,
         host: 'github',
       }),
-    ).toEqual({ shown: [{ key: '0-57', text, state: 'open' }], hiddenCount: 0, label });
+    ).toEqual({
+      shown: [{ key: '0-57', text, state: 'open' }],
+      hiddenCount: 0,
+      names: label.replace('Open ', ''),
+      label,
+    });
   });
 
   it('writes every number in full up to three with its own state, then how many more', () => {
@@ -67,6 +72,7 @@ describe('cardRequestsOf', () => {
     ).toEqual({
       shown: [{ key: '0-12', text: '!12', state: 'merged' }],
       hiddenCount: 0,
+      names: 'merge request 12 merged',
       label: 'Open merge request 12 merged',
     });
   });

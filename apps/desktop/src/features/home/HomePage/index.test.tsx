@@ -214,6 +214,25 @@ afterEach(async () => {
 });
 
 describe('HomePage', () => {
+  it('keeps Help on the line of the first sentence, with no row of its own above it', async () => {
+    seed();
+    mount();
+
+    const help = await screen.findByRole('button', { name: /^Help/ });
+
+    await waitFor(() => expect(help.closest('[data-home-briefing]')).not.toBeNull(), WAIT);
+    expect(document.querySelector('[data-page-header]')).toBeNull();
+  });
+
+  it('ends Help on the content edge, as the title row of every other page does', async () => {
+    seed();
+    mount();
+
+    const help = await screen.findByRole('button', { name: /^Help/ });
+
+    await waitFor(() => expect(help.closest('.translate-x-2')).not.toBeNull(), WAIT);
+  });
+
   it('says how many wait and how many work, and stays Home for a screen reader', async () => {
     seed();
     mount();
@@ -599,7 +618,7 @@ describe('HomePage', () => {
     door('wait for you').focus();
 
     const seen: Array<string> = [];
-    for (let index = 0; index < 7; index += 1) {
+    for (let index = 0; index < 8; index += 1) {
       await user.tab();
       const active = document.activeElement;
       seen.push(active?.getAttribute('aria-label') ?? active?.textContent ?? '');
@@ -609,6 +628,7 @@ describe('HomePage', () => {
       'Previous request',
       '1 of 2, show all requests',
       'Next request',
+      'Help',
       `Open ${older.goal}, where it waits`,
       'Only the total',
       'Each line',
@@ -621,9 +641,7 @@ describe('HomePage', () => {
     mount();
 
     await waitFor(() => expect(sentence()).toBe('Home. Nothing needs you now.'), WAIT);
-    within(screen.getByRole('region', { name: 'Start the next thing' })).getByRole('button', {
-      name: 'Start',
-    });
+    within(screen.getByRole('region', { name: 'Start the next thing' })).getByRole('textbox');
     expect(screen.queryByRole('button', { name: 'Next request' })).toBeNull();
   });
 

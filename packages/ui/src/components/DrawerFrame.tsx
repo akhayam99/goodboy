@@ -179,7 +179,7 @@ export const DrawerFrame = ({
       data-drawer-header=""
       className={cn(
         'flex shrink-0 flex-col',
-        !isDock && PANE_RHYTHM.headerInset,
+        !isDock && PANE_RHYTHM.drawerInset,
         !hasStepAside && 'pb-2',
       )}
     >

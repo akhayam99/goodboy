@@ -36,7 +36,7 @@ the content sheet over the page it replaces.
   session key (⌃Tab, ⌥⌘↓, ⌘⇧[) and any column row close it too.
 - **One frame for every studio.** `StudioFrame` (`app/components/StudioFrame`)
   mounts only while a studio is open and stays mounted across switches. It owns
-  the 40px band, the Esc layer and the motion: `studio-in` on open, `studio-out`
+  the 48px band, the Esc layer and the motion: `studio-in` on open, `studio-out`
   on close, and on a switch only the band's name fades while the new body enters
   in 160ms. With no studio open, no frame node exists.
 - A studio body still renders `StudioShell`, which hands its chrome to the band.
@@ -57,8 +57,8 @@ the one title. `STUDIO_META[kind].close` places the exit:
 | `back`  | Settings, Help, Add workspace                                  | 40px, only `Back to app` and the Esc chip, in a `PageColumn` |
 
 - A band also appears when the body passes a header accessory. While a band
-  shows, the frame hands its body `UnderTrailContext`, so the title adds no 8px;
-  a bandless page sits on the 8px header inset (`frameGeometryOf`), like a
+  shows, the frame hands its body `UnderTrailContext`, so the title adds no inset;
+  a bandless page sits on the 24px header inset (`frameGeometryOf`), like a
   session page. The provider wraps the body whether or not the band is drawn, so
   the page never remounts.
 - The frame root carries `data-studio-title` for the journey tests.

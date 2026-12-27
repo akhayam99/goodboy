@@ -51,7 +51,7 @@ export const ChatListGroup = ({
   }
   return (
     <section aria-label={title} className="flex flex-col gap-0.5">
-      <div className="flex h-7 items-end justify-between px-2 pb-1">
+      <div className="flex h-7 items-end justify-between pb-1 pl-2 pr-1">
         <Eyebrow label={title} muted />
         {action === null ? null : (
           <button

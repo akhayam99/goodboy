@@ -575,6 +575,10 @@ home-limit
 home-no-calendar
 home-quiet
 home-quiet-light
+home-quiet-one
+home-quiet-one-light
+home-quiet-open
+home-quiet-open-light
 image-lightbox
 impact
 impact-deleted

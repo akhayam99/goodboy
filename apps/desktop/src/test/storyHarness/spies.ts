@@ -9,6 +9,7 @@ import { attachmentSpies } from './attachmentSpies';
 import { EMPTY_CHANGED_FILES } from './emptyChangedFiles';
 import { warmVoiceHandlersOf } from './warmVoiceHandlersOf';
 import { createInvokeMock, createInvokeRouter, type InvokeHandlers } from '../invokeMock';
+import { sessionLinesSpy } from './sessionLinesSpy';
 import { storedRuleOf } from './storedRuleOf';
 import type { worktreeBranchHolder } from '../../features/worktree/worktree';
 import { createResolveQueryMocks } from '../../store/slices/resolve/testing/createResolveQueryMocks';
@@ -262,6 +263,7 @@ export const storySpies = {
   updateSessionMountLifecycle: vi.fn(async () => true),
   insertNotification: vi.fn(async () => undefined),
   listWorkspaceTrace: vi.fn<typeof listWorkspaceTrace>(async () => []),
+  listSlotsOfSessions: sessionLinesSpy,
   listNotifications: vi.fn(async () => [] as ReadonlyArray<Notification>),
   countNotifications,
   markNotificationRead: vi.fn(async () => undefined),

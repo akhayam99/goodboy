@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { openScene } from '../support/openScene';
+import { pressReady } from '../support/pressReady';
 import { test } from '../support/test';
 
 const SESSION = 'Retried webhooks post a second credit';
@@ -11,10 +12,10 @@ test('start a run from an issue and follow it to its first question', async ({ p
   await openScene({ page, scene: 'story-start', isPlayed: true });
   const main = page.getByRole('main').first();
 
-  await main.getByRole('button', { name: 'Start', exact: true }).click();
+  await pressReady({ control: main.getByRole('button', { name: 'Start', exact: true }) });
   await expect(main.getByRole('heading', { name: 'New session' })).toBeVisible();
   await expect(main.getByRole('textbox', { name: 'Goal' })).toHaveValue(/post(s)? the credit/);
-  await main.getByRole('button', { name: 'Start', exact: true }).click();
+  await pressReady({ control: main.getByRole('button', { name: 'Start', exact: true }) });
 
   await expect(main.getByRole('heading', { name: SESSION, level: 1 })).toBeVisible();
   await expect(main.getByRole('article', { name: QUESTION })).toBeVisible();
@@ -46,11 +47,11 @@ test('read a plan, approve it and see the agents finish the work', async ({ page
     .click();
   const card = page.getByRole('group', { name: 'Approve the plan?' });
 
-  await card.getByRole('button', { name: 'Read the plan' }).click();
+  await pressReady({ control: card.getByRole('button', { name: 'Read the plan' }) });
   await expect(
     page.getByRole('region', { name: 'Credit every event once' }).getByText(PLAN_LINE).first(),
   ).toBeVisible();
-  await card.getByRole('button', { name: /^Approve and build/ }).click();
+  await pressReady({ control: card.getByRole('button', { name: /^Approve and build/ }) });
 
   await expect(page.getByText('Each credit keeps its event id, under a unique key.')).toBeVisible();
   await expect(
@@ -64,6 +65,6 @@ test('allow the command an agent asks for', async ({ page }) => {
   const allow = page.getByRole('button', { name: 'Allow and continue' });
 
   await expect(page.getByText('pnpm test in ledger-core')).toBeVisible();
-  await allow.click();
+  await pressReady({ control: allow });
   await expect(allow).toHaveCount(0);
 });

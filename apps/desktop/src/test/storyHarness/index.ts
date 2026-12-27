@@ -22,6 +22,7 @@ export {
 } from './spies';
 export { resetStoryStore } from './resetStoryStore';
 export { delayReads } from './delayReads';
+export { lateCodeLanded } from './lateCodeLanded';
 export { resolveArgsDouble } from './resolveArgsDouble';
 export { scriptedVoiceModel } from './scriptedVoiceModel';
 export { warmVoiceHandlersOf } from './warmVoiceHandlersOf';

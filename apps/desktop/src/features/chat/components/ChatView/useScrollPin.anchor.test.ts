@@ -228,7 +228,7 @@ type TurnBox = {
   turnTop: number;
   turnHeight: number;
   scrollTop: number;
-  readonly clientHeight: number;
+  clientHeight: number;
 };
 
 type TurnKeys = {
@@ -304,7 +304,54 @@ const sendOn = ({ rerender }: SendParams) => {
   act(() => rerender({ key: 'c', anchorKey: '2026-03-04T09:02:00.000Z' }));
 };
 
+const openCard = () => {
+  const card = { above: 100, height: 200 };
+  const box = { turnTop: 900, turnHeight: 300, scrollTop: 700, clientHeight: 700 };
+  const hook = openTurn({ box });
+  const content = hook.el.querySelector<HTMLElement>('[data-scroll-content]');
+  if (content === null) {
+    throw new Error('the scroller has no content');
+  }
+  const cardTop = () => box.turnTop + card.above - box.scrollTop;
+  content.getBoundingClientRect = () =>
+    rect({ top: -box.scrollTop, bottom: box.turnTop + box.turnHeight - box.scrollTop });
+  const element = document.createElement('section');
+  element.dataset['decision'] = 'question:1';
+  element.getBoundingClientRect = () => rect({ top: cardTop(), bottom: cardTop() + card.height });
+  content.appendChild(element);
+  sendOn({ rerender: hook.rerender });
+  return { ...hook, box, card, cardTop };
+};
+
+const noticed = (): Promise<void> =>
+  new Promise((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      resolve();
+    };
+    channel.port2.postMessage(null);
+  });
+
 describe('useScrollPin send anchor', () => {
+  it('keeps following when rows are swapped and the height ends up the same', async () => {
+    const box = { turnTop: 900, turnHeight: 600, scrollTop: 0, clientHeight: 500 };
+    const { result, el } = openTurn({ box });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    const end = box.scrollTop;
+    expect(end).toBe(1060);
+
+    el.querySelector('[data-turn]')?.append(document.createElement('p'));
+    await noticed();
+    box.scrollTop = end - 48;
+    act(() => result.current.onScroll());
+
+    expect(result.current.pinned).toBe(true);
+    expect(box.scrollTop).toBe(end);
+  });
+
   it('puts the sent message 40px under the top and leaves room below it', () => {
     const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
     const { rerender, result, tail } = openTurn({ box });
@@ -439,6 +486,124 @@ describe('useScrollPin send anchor', () => {
 
     expect(tailPx({ tail })).toBe(TAIL_FLOOR);
     expect(result.current.pinned).toBe(true);
+  });
+
+  it('keeps an open ask where it landed when a sentence arrives above it', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    box.turnHeight = 200;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
+    const landed = cardBottom();
+
+    box.turnHeight = 240;
+    act(() => growth());
+
+    expect(cardBottom()).toBe(landed);
+    expect(result.current.isBehind).toBe(false);
+  });
+
+  it('keeps the sent message in place after a group folds above it', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    box.turnTop = 880;
+    box.scrollTop = 840;
+    act(() => result.current.onScroll());
+
+    box.turnHeight = 900;
+    act(() => growth());
+
+    expect(box.scrollTop).toBe(880 - ANCHOR_TOP);
+    expect(result.current.pinned).toBe(false);
+  });
+
+  it('keeps an open ask where it landed when a group folded above the sent message', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    box.turnTop = 880;
+    box.scrollTop = 840;
+    act(() => result.current.onScroll());
+    box.turnHeight = 200;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
+    const landed = cardBottom();
+
+    box.turnHeight = 240;
+    act(() => growth());
+
+    expect(cardBottom()).toBe(landed);
+  });
+
+  it('keeps an open ask where it landed for a reader who went up and came back', () => {
+    const box = { turnTop: 900, turnHeight: 60, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result } = openTurn({ box });
+    sendOn({ rerender });
+    for (const top of [500, 860]) {
+      act(() => result.current.onUserScroll());
+      box.scrollTop = top;
+      act(() => result.current.onScroll());
+    }
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.pinned).toBe(true);
+    box.turnHeight = 200;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    const cardBottom = () => box.turnTop + box.turnHeight - box.scrollTop;
+    const landed = cardBottom();
+
+    box.turnHeight = 240;
+    act(() => growth());
+
+    expect(cardBottom()).toBe(landed);
+  });
+
+  it.each([
+    { name: 'grows', after: { cardHeight: 440, clientHeight: 700 }, top: 40 },
+    { name: 'is seen in a shorter view', after: { cardHeight: 200, clientHeight: 400 }, top: 40 },
+    { name: 'gets shorter', after: { cardHeight: 100 }, top: 140 },
+    { name: 'gets a sentence above it', after: { sentence: 40 }, top: 140 },
+  ])('keeps an open card in the view when it $name', ({ after, top }) => {
+    const { box, card, result, cardTop } = openCard();
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    expect(cardTop()).toBe(140);
+
+    card.above += after.sentence ?? 0;
+    card.height = after.cardHeight ?? card.height;
+    box.turnHeight = card.above + card.height;
+    box.clientHeight = after.clientHeight ?? box.clientHeight;
+    act(() => growth());
+
+    expect(cardTop()).toBe(top);
+  });
+
+  it('puts an open card back once the view is as tall as before', () => {
+    const { box, result, cardTop } = openCard();
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    box.clientHeight = 400;
+    act(() => growth());
+    box.clientHeight = 700;
+    act(() => growth());
+
+    expect(cardTop()).toBe(140);
+  });
+
+  it('gives the room back once the ask is answered', () => {
+    const box = { turnTop: 900, turnHeight: 200, scrollTop: 700, clientHeight: 500 };
+    const { rerender, result, tail } = openTurn({ box });
+    sendOn({ rerender });
+    act(() => result.current.holdForAsk({ isAskOpen: true }));
+    box.turnHeight = 240;
+    act(() => growth());
+    act(() => result.current.holdForAsk({ isAskOpen: false }));
+
+    expect(tailPx({ tail })).toBe(500 - ANCHOR_TOP - 240);
   });
 
   it('anchors a second send on its own turn', () => {

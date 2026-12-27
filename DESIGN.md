@@ -162,6 +162,9 @@ one of these rules reads as a different product. Tokens are in
 [packages/ui/DESIGN-SYSTEM.md](./packages/ui/DESIGN-SYSTEM.md), the navigation
 model in [docs/navigation/model.md](./docs/navigation/model.md).
 
+- **Air on top.** Every page head starts 24px below its page, so the title sits
+  on one line from page to page. A condensed head, a drawer and a side rail stay
+  at 8px.
 - **One session head.** A session page draws one head: the title row (title on
   the left, its actions on the right) and under it the tab strip. No page draws
   a title of its own; the tab names the page. A tool opened from the right rail

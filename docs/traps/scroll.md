@@ -39,10 +39,29 @@ Wrapped lines and threads still miss the estimate, so `DiffView` also runs `useS
 `onScroll` reads a move within 2 px of `ownTopRef` as the follow's own, so a trackpad's first 1 px steps were swallowed while streaming and the follow pulled the view back. A reader gesture now stays the reader's for its whole length:
 
 - `onUserScroll` (wheel, touch, key, on the chat host) holds until input and scroll go quiet for `GESTURE_IDLE_MS`.
-- `onPointerDown` holds from a press on the scrollbar or overlay thumb until `pointerup` or `pointercancel`; a press on a row is a click.
+- `onPointerDown` holds from a press on the scrollbar or overlay thumb until `pointerup` or `pointercancel`; a press on a row is no scroll gesture.
 - During a gesture `applyFollow` writes nothing, and an upward scroll unpins before the own-move test.
 
-`pinned` changes only through `writePinned`, on reader movement, never content size: up unpins, the bottom repins. Landing at the bottom because content shrank (a collapsing tool card clamps `scrollTop`) keeps the pin. A gesture's end unpins on a move up not yet reported, then follows if still pinned, and growth during a hold is followed when it ends. A new input path feeds `onUserScroll` or `onPointerDown`.
+`pinned` changes only through `writePinned`, on reader movement, never content size: up unpins, coming down to the bottom repins. Landing at the bottom because content shrank (a collapsing tool card clamps `scrollTop`) keeps the pin. A gesture's end unpins on a move up not yet reported, then follows if still pinned, and growth during a hold is followed when it ends. A new input path feeds `onUserScroll` or `onPointerDown`.
+
+### The engine moves the view up too
+
+WebKit, the engine of the app on a Mac, reports a scroll the reader never made: when rows are swapped it lowers `scrollTop` for the shorter content, and tells the page once the content has grown again, at times to the very same height. The pin read that as the reader going up and stopped following, so a plan to approve landed below the screen. An upward move with no gesture behind it, while the content height changed or rows were swapped in the last frame (`createSwapWatch`), is now the engine's: `onScroll` follows again (`isLayoutMove`). A pointer pressed on text is the exception: it may drag a selection past the top edge, so a move up stays the reader's until the release. The same walk in Chrome kept its place, so check a change here in WebKit or in the unit test.
+
+So a jump the app makes to an earlier row goes through `jumpToChatRow`, which lets go of the end first. Without it a height change halfway through the jump pulls the view back to the end. The first frames of a smooth jump are still within 32 px of the end, so once released the pin comes back only on a move down. A fake scroller that jumps in one step cannot show this: `apps/desktop/e2e/flows/chatScroll.spec.ts` does.
+
+The browser also lowers `scrollTop` when a group of agents folds above your own message. That is not the reader either: `onScroll` keeps the message in place. It once let go there, and the next plan slid down 33 px when the Lead's sentence arrived above it.
+
+### An open ask keeps its place
+
+A card you can press must not move. A question once slid one line down 0.8 s after it landed, and a press meant for the second answer would have sent the first. Four things keep it still, and `apps/desktop/e2e/demo/still.spec.ts` watches the card for two seconds in both engines:
+
+- The sentence above it is written out at once (`useRevealedMarkdown` finishes when `DecisionListContext` counts an ask).
+- The line that says what runs keeps its empty place under the card when it goes away (`useKeptPlace`).
+- After your own message the room under the turn stops shrinking and the chat follows its end (`holdForAsk`), so a sentence that arrives late goes up, not the card down. This holds for a chat that keeps your message in place and for one that follows its end. When the next question is shorter, the room grows by what the card lost. The room still gives way when the card grows or the view gets shorter, or the top of the card would leave the view above an empty gap.
+- The follow survives rows that are swapped (above).
+
+Below that is a net, `createPlaceWatch`: a pointer press counts only if the control was in the same place, within 4 px, for the last 300 ms. If not, it does nothing and the card dims for a moment (`PRESS_AGAIN`). A flush control draws its press area wider than its box, and a press on that edge counts when the control has not moved. The first refusal is remembered for 3 s: a press on the same control counts once 300 ms have passed since it, so a page that never stops moving cannot lock you out, however fast you press. A parent that notes the press uses `onClick`, not `onClickCapture`, or it notes a refused one too. The keyboard is never held back, and neither is a press right after your own scroll. `DecisionAsk` has it, so has `usePressGuard`, and any other card with a consequence goes in `StillPress`.
 
 ### A scroll decision never keys on an item key
 

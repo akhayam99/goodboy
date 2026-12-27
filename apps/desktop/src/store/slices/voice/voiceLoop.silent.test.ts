@@ -16,6 +16,7 @@ import type { ProviderDisplayInfo } from '../../../features/providers/providers'
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  lateCodeLanded,
   northwindFixture,
   resetStoryStore,
   storySpies,
@@ -84,7 +85,10 @@ const cancelled = (): ReadonlyArray<unknown> =>
     .filter(([command]) => command === 'summarize_cancel')
     .map(([, args]) => args);
 
-const untilCalls = (count: number) => vi.waitFor(() => expect(calls).toHaveLength(count));
+const untilCalls = async (count: number): Promise<void> => {
+  await lateCodeLanded();
+  await vi.waitFor(() => expect(calls).toHaveLength(count));
+};
 
 beforeAll(async () => {
   store = await importStore();

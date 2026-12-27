@@ -38,7 +38,10 @@ export const SessionHeadFrame = ({ head, children }: Props) => {
             <div
               ref={headRef}
               data-session-head-band=""
-              className={cn('relative z-40 shrink-0', PANE_RHYTHM.head.inset)}
+              className={cn(
+                'relative z-40 shrink-0',
+                isCondensed ? PANE_RHYTHM.head.condensedInset : PANE_RHYTHM.head.inset,
+              )}
             >
               {head}
             </div>

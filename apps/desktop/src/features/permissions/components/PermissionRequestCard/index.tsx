@@ -12,6 +12,7 @@ import {
 import type { AgentId, SessionId } from '@goodboy/types';
 import { TranscriptShell } from '../../../chat/components/TranscriptShell';
 import { AppMenuList } from '../../../actions/AppMenuList';
+import { StillPress } from '../../../../shared/components/StillPress';
 import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
@@ -172,74 +173,76 @@ export const PermissionRequestCard = ({
   }
 
   return (
-    <TranscriptShell
-      tone="warning"
-      variant="boxed"
-      emphasis
-      className="flex flex-col gap-2 text-meta"
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <Lock size={ICON_SIZE.control} aria-hidden className={warningTint.icon} />
-        <span className="text-heading text-foreground">{ask.title}</span>
-        {ask.resolvedLine === null ? null : (
-          <span className="ml-auto text-meta text-muted-foreground">{ask.resolvedLine}</span>
-        )}
-      </div>
-      <CommandToAllow reading={reading} />
-      {ask.modeLabel !== null && (
-        <span className="text-muted-foreground">
-          <span className="font-medium text-foreground">{ask.modeLabel}</span> is on
-        </span>
-      )}
-      {ask.canAct && ask.allowRefusal !== null && (
-        <span className="text-muted-foreground">{ask.allowRefusal}</span>
-      )}
-      {ask.canAct && ask.allowRefusal === null && reading.note !== null && (
-        <span className="text-muted-foreground">{reading.note}</span>
-      )}
-      {ask.canAct && (
+    <StillPress>
+      <TranscriptShell
+        tone="warning"
+        variant="boxed"
+        emphasis
+        className="flex flex-col gap-2 text-meta"
+      >
         <div className="flex flex-wrap items-center gap-2">
-          {ask.allowRefusal === null && reading.showAllLabel !== null && (
-            <Button size="sm" onClick={reading.showAll}>
-              {reading.showAllLabel}
-            </Button>
+          <Lock size={ICON_SIZE.control} aria-hidden className={warningTint.icon} />
+          <span className="text-heading text-foreground">{ask.title}</span>
+          {ask.resolvedLine === null ? null : (
+            <span className="ml-auto text-meta text-muted-foreground">{ask.resolvedLine}</span>
           )}
-          {ask.canAllow && (
-            <Button
-              size="sm"
-              variant={reading.hasUnseen ? 'secondary' : 'primary'}
-              disabled={ask.isAllowHeld}
-              isBusy={ask.pending === 'allow'}
-              onClick={ask.allow}
-            >
-              {ask.allowLabel}
-            </Button>
-          )}
-          {ask.canAlwaysAllow && (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={ask.isAllowHeld}
-              isBusy={ask.pending === 'alwaysAllow'}
-              onClick={() => void ask.alwaysAllow({ scope: 'workspace' })}
-            >
-              {ask.alwaysAllowLabel}
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={ask.isBusy}
-            isBusy={ask.pending === 'deny'}
-            onClick={() => ask.deny({ reason: '' })}
-            className="text-danger hover:text-danger"
-          >
-            Deny
-          </Button>
-          <span className="ml-auto" />
-          {moreActions}
         </div>
-      )}
-    </TranscriptShell>
+        <CommandToAllow reading={reading} />
+        {ask.modeLabel !== null && (
+          <span className="text-muted-foreground">
+            <span className="font-medium text-foreground">{ask.modeLabel}</span> is on
+          </span>
+        )}
+        {ask.canAct && ask.allowRefusal !== null && (
+          <span className="text-muted-foreground">{ask.allowRefusal}</span>
+        )}
+        {ask.canAct && ask.allowRefusal === null && reading.note !== null && (
+          <span className="text-muted-foreground">{reading.note}</span>
+        )}
+        {ask.canAct && (
+          <div className="flex flex-wrap items-center gap-2">
+            {ask.allowRefusal === null && reading.showAllLabel !== null && (
+              <Button size="sm" onClick={reading.showAll}>
+                {reading.showAllLabel}
+              </Button>
+            )}
+            {ask.canAllow && (
+              <Button
+                size="sm"
+                variant={reading.hasUnseen ? 'secondary' : 'primary'}
+                disabled={ask.isAllowHeld}
+                isBusy={ask.pending === 'allow'}
+                onClick={ask.allow}
+              >
+                {ask.allowLabel}
+              </Button>
+            )}
+            {ask.canAlwaysAllow && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={ask.isAllowHeld}
+                isBusy={ask.pending === 'alwaysAllow'}
+                onClick={() => void ask.alwaysAllow({ scope: 'workspace' })}
+              >
+                {ask.alwaysAllowLabel}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={ask.isBusy}
+              isBusy={ask.pending === 'deny'}
+              onClick={() => ask.deny({ reason: '' })}
+              className="text-danger hover:text-danger"
+            >
+              Deny
+            </Button>
+            <span className="ml-auto" />
+            {moreActions}
+          </div>
+        )}
+      </TranscriptShell>
+    </StillPress>
   );
 };

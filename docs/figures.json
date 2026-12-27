@@ -44,8 +44,8 @@
     "recipe": "--scene 'board-shell&brand=1' --clip 688,90,768,500 --window 1920x700 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/board-home": {
-    "version": "0.68.0",
-    "recipe": "--scene 'home-full&brand=1' --selector '[data-home-briefing]' --pad 32 --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.68.5",
+    "recipe": "--scene 'home-full&brand=1' --clip 360,41,784,776 --window 1280x1400 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/board-stage": {
     "version": "0.68.0",

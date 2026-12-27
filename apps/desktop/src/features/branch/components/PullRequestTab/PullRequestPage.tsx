@@ -130,88 +130,90 @@ export const PullRequestPage = ({
   );
 
   return (
-    <div
-      data-slot="overview-grid"
-      className="@container grid min-w-0 grid-cols-1 gap-section @[880px]:grid-cols-[minmax(0,1fr)_17.5rem]"
-    >
-      <div className="min-w-0 @[880px]:col-start-2 @[880px]:row-start-1">
-        <PullRequestProperties
-          sessionId={sessionId}
-          mountId={mountId}
-          pr={pr}
-          view={view}
-          port={port}
-          request={request}
-          reviewers={reviewers}
-          isLoaded={matched !== null || view !== null}
-          canEdit={canEdit}
-          onMutated={onMutated}
-        />
-      </div>
+    <div className="@container min-w-0">
       <div
-        data-slot="reading-column"
-        className="flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
+        data-slot="overview-grid"
+        className="grid min-w-0 grid-cols-1 gap-section @[880px]:grid-cols-[minmax(0,1fr)_17.5rem]"
       >
-        {pr.state === 'merged' && (
-          <WhatIsLeft session={session} mount={mount} controls={controls} />
-        )}
-        {pr.state === 'closed' && <ClosedBranch controls={controls} />}
-        <MergeBox
-          sessionId={sessionId}
-          mountId={mountId}
-          pr={pr}
-          box={box}
-          controls={controls}
-          isOffline={verdictFacts?.isReachable === false}
-          onStop={onStop}
-          onOpen={({ tab }) => onSelectTab(tab)}
-        />
-        <PullRequestDescription
-          sessionId={sessionId}
-          workspaceId={session.workspaceId}
-          pr={pr}
-          canEdit={canEdit}
-          hostName={REVIEW_SOURCE_LABEL[host]}
-          openedAt={view?.createdAt ?? null}
-          onSaved={onMutated}
-        />
-        {view === null && viewError !== null ? (
-          <ViewErrorNotice
-            workspaceId={session.workspaceId}
-            host={host}
-            kind={viewErrorKind}
-            error={viewError}
-            onReload={onReload}
+        <div className="min-w-0 @[880px]:col-start-2 @[880px]:row-start-1">
+          <PullRequestProperties
+            sessionId={sessionId}
+            mountId={mountId}
+            pr={pr}
+            view={view}
+            port={port}
+            request={request}
+            reviewers={reviewers}
+            isLoaded={matched !== null || view !== null}
+            canEdit={canEdit}
+            onMutated={onMutated}
           />
-        ) : (
-          <SkeletonSwap
-            gateKey={`pr-activity:${sessionId}:${pr.number}`}
-            isLoaded={view !== null}
-            skeleton={<PullRequestActivitySkeleton label={ACTIVITY_LOADING} />}
-          >
-            {view !== null && mountId === null ? (
-              <PullRequestActivity
-                items={items}
-                nouns={PULL_REQUEST_NOUNS[host]}
-                baseBranch={pr.baseBranch}
-                onOpenComments={() => onSelectTab('comments')}
-                onOpenChecks={() => onSelectTab('checks')}
-              />
-            ) : null}
-            {view === null || mountId === null ? null : (
-              <Conversation
-                session={session}
-                mountId={mountId}
-                host={host}
-                pr={pr}
-                activity={items}
-                isOffline={verdictFacts?.isReachable === false}
-                onOpenComments={() => onSelectTab('comments')}
-                onOpenChecks={() => onSelectTab('checks')}
-              />
-            )}
-          </SkeletonSwap>
-        )}
+        </div>
+        <div
+          data-slot="reading-column"
+          className="flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
+        >
+          {pr.state === 'merged' && (
+            <WhatIsLeft session={session} mount={mount} controls={controls} />
+          )}
+          {pr.state === 'closed' && <ClosedBranch controls={controls} />}
+          <MergeBox
+            sessionId={sessionId}
+            mountId={mountId}
+            pr={pr}
+            box={box}
+            controls={controls}
+            isOffline={verdictFacts?.isReachable === false}
+            onStop={onStop}
+            onOpen={({ tab }) => onSelectTab(tab)}
+          />
+          <PullRequestDescription
+            sessionId={sessionId}
+            workspaceId={session.workspaceId}
+            pr={pr}
+            canEdit={canEdit}
+            hostName={REVIEW_SOURCE_LABEL[host]}
+            openedAt={view?.createdAt ?? null}
+            onSaved={onMutated}
+          />
+          {view === null && viewError !== null ? (
+            <ViewErrorNotice
+              workspaceId={session.workspaceId}
+              host={host}
+              kind={viewErrorKind}
+              error={viewError}
+              onReload={onReload}
+            />
+          ) : (
+            <SkeletonSwap
+              gateKey={`pr-activity:${sessionId}:${pr.number}`}
+              isLoaded={view !== null}
+              skeleton={<PullRequestActivitySkeleton label={ACTIVITY_LOADING} />}
+            >
+              {view !== null && mountId === null ? (
+                <PullRequestActivity
+                  items={items}
+                  nouns={PULL_REQUEST_NOUNS[host]}
+                  baseBranch={pr.baseBranch}
+                  onOpenComments={() => onSelectTab('comments')}
+                  onOpenChecks={() => onSelectTab('checks')}
+                />
+              ) : null}
+              {view === null || mountId === null ? null : (
+                <Conversation
+                  session={session}
+                  mountId={mountId}
+                  host={host}
+                  pr={pr}
+                  activity={items}
+                  isOffline={verdictFacts?.isReachable === false}
+                  onOpenComments={() => onSelectTab('comments')}
+                  onOpenChecks={() => onSelectTab('checks')}
+                />
+              )}
+            </SkeletonSwap>
+          )}
+        </div>
       </div>
     </div>
   );

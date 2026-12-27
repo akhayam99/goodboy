@@ -14,10 +14,10 @@ Home is the first page of a workspace: what waits for you, what works now, what 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-light.webp" width="808" alt="Home: two things wait for you, one question open with three answers and a box, and one sentence on the rest of the day">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-light.webp" width="808" alt="Home: two things wait for you, one question open with three answers and a box, one sentence on the rest of the day, and the last five open sessions">
 </picture>
 
-<sub>Screenshot from Goodboy 0.68.0</sub>
+<sub>Screenshot from Goodboy 0.68.5</sub>
 
 #### Answer a request
 
@@ -31,7 +31,7 @@ Home is the first page of a workspace: what waits for you, what works now, what 
 - If you change workspace, close the window or quit in those seconds, the answer goes out first. The agent it starts counts as at work, so Goodboy asks before it stops it.
 - If the question ends elsewhere in those seconds, your answer is not sent. Goodboy says so and offers **Copy your answer**.
 - If the app or a window dies in those seconds, another window sends the answer, or Goodboy does when it opens again.
-- A press counts only once the request was in view for a moment, so a double click on an answer never presses the next card.
+- A press counts only once the request was in view for a moment, so a double click on an answer never presses the next card. It counts only on a button that kept its place: if it moved just before, the card dims, nothing is sent and you press again.
 - **Allow**, a merge and a plan act at once and have no Undo.
 - By voice, hold the talk key and say an answer of the card, or "the first one". It goes out without a question, with the same five seconds of Undo. If the words fit only in part, Fido asks.
 - "Next" and "previous" go through the requests, and "read it to me" reads the open one aloud. "What happened since yesterday" says the sentence of Home, from any page.
@@ -48,7 +48,12 @@ Home is the first page of a workspace: what waits for you, what works now, what 
 - What happened counts from yesterday in the morning and from midnight after noon. When you were away longer it counts from the last day you were here, such as "since Monday", for the whole day.
 - The second sentence takes four lines at most. On a narrow page its words get shorter, then what merged goes, then the day. What stopped, what works and a limit always stay.
 - Reminders that are late or due today have their own words. Press **late** to open them.
-- When nothing waits, the card is the place to start the next thing.
+- When nothing waits, Home shows where things stand. **New session** stays the page of the whole form.
+- The box is one line with a microphone. Press it or write in it, and it opens into the form of **New session**, with the same draft. Leave it empty, or press Esc, and it is one line again.
+- Hold the microphone to dictate into the box.
+- **Pick up where you left off** lists the last five sessions that are not finished. Each row says where the session stands, its pull request and how long ago it moved. It names a state only when there is one to know, such as **Running** or **In review**. One press opens it. **All sessions** goes to the Board when there are more.
+- **Today** shows the next meeting and the reminders, when there are any.
+- On a day with a request, the same list sits under the second sentence. A request that arrives while you write waits until you leave the box.
 - On the first day Home asks one question: "What should get done first?"
 - When every account is at its limit, the second sentence says when an agent can work again. What waits stays open, since an answer needs no agent.
 - What can't be read has its own line with **Retry**. Home never says "Nothing needs you now" while something could not be read.
@@ -197,7 +202,9 @@ This part is for contributors and agents who change the feature.
 - Home, drafts: `useOpenQuestions` keeps a draft for each question and `storedQuestionDrafts` writes it to local storage.
 - Home, what happened: `listWorkspaceTrace` (`packages/db`) reads the pull request events, the merged links, the failed runs and the reports of a workspace since a time, 200 at most. Its plan is tested with 500 sessions. `traceOf` keeps the last step of each pull request and leaves out a failed run that waits for you. `sinceOf` picks the start from the last day before today: `homeDays` keeps it in local storage for each workspace, and `openedDayOf` adds the last day a session was opened.
 - Home, the day: `aheadOf` joins `nextMeetingsOf`, the reminders and `providerReturnsOf`. `useNextUpEvents` reads the events of the next three days, keeps only the latest answer and never writes the Calendar page's `calendarDay`. `useProviderOutages` asks `providerOutageOf` for every connected account.
-- Home scenes: `home-life` holds the longest texts, then `home-full`, `home-crowd`, `home-quiet`, `home-first`, `home-limit` and `home-no-calendar`. A new task still counts through `isNewTaskCandidate`, which `useInboxRecords` hands to `noteTaskRecords`; `TrackerFeed` runs it whatever page shows, so Home never imports the inbox hook.
+- Home, pick up: `pickUpOf` picks the rows, without the ones that wait above, and puts an unread one first among those of the same age. The state is `describeSessionStage`, as on the Overview; `pickUpStateOf` leaves it out for a session that is only open. `usePickUp` also leaves out the request open above, which stays after its question is gone. The marks are `CardRequestMarks` of the Board card. `standingViewOf` gives the line, shared with `useStanding`; without one `lastThingOf` says the last thing that happened. `readSessionLines` reads the lines of the sessions not in memory in one query and loads no transcript. Tested in `HomePage/pickUp.test.tsx`.
+- Home, the start box: `HomeStart` renders `SessionKickoff` with `fold`, so there is one form and one field, which never mounts again. `useStartOpen` holds open and folded. `isStartDraftHeld` keeps the form open while the draft holds something. `holdMicrophone` presses the talk key through `voiceTalkPort`; `StartMicrophone` is not drawn while macOS blocks the microphone. Tested in `HomePage/startBox.test.tsx`.
+- Home scenes: `home-life` holds the longest texts, then `home-full`, `home-crowd`, `home-quiet`, `home-quiet-one`, `home-quiet-open`, `home-first`, `home-limit` and `home-no-calendar`. A new task still counts through `isNewTaskCandidate`, which `useInboxRecords` hands to `noteTaskRecords`; `TrackerFeed` runs it whatever page shows, so Home never imports the inbox hook.
 - First paint: `setCurrentWorkspace` shows the sessions before `openWorkspaceDetail` reads the folders, the saved requests and the agents left running. `unplacedSessionsOf` names the sessions whose lane that read can still change, with the lane they most likely land in, from the agents, the open questions and `listSessionBranchMarks`. `boardByStageOf` puts them there as `CardPlaceholder`, and the badge and Needs you leave them out. The list empties when the read ends, a failed one too. `firstPaint.sqlite.test.tsx` holds the late read on a real database and checks that no card changes lane.
 - Deleted branch: `sessionStageRequestOf` reads the request of every branch (`branchRequestsOf`, the live one or the stored one from `mountPrLinks`), so `deriveSessionStage` derives Done from a merged request with nothing live. A detached branch counts only once merged. `loadWorkspaceMountHistory` reads the detached mounts, any disk state, and the links of every branch for every session on open or reload, so a cold board sees each branch's request.
 - Several branches: `sessionStageRequestOf` also returns `requests`, live first, then merged, then closed, and drops a detached branch unless it merged. `deriveSessionStage` owns the share: `mergedRequests` over `countedRequests` (merged plus live, closed left out) and `shareWords` from `mergedShareWordsOf`.

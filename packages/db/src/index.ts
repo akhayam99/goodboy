@@ -187,14 +187,7 @@ export {
   type StoredTurnEvent,
 } from './queries/turn-event';
 export { getDatabaseSizeBytes } from './queries/storage';
-export {
-  upsertContextSlot,
-  listContextSlotsForSession,
-  insertContextSlotHistory,
-  listContextSlotHistory,
-  countContextSlotHistoryForSession,
-  lastContextUpdateAt,
-} from './queries/context-slot';
+export * from './queries/context-slot';
 export {
   insertFileVersion,
   listFileVersionsForSession,
@@ -369,6 +362,7 @@ export * from './queries/session-branch-mark';
 export * from './queries/worktree-root';
 export { insertSessionEvent, listSessionEvents } from './queries/session-event';
 export { listWorkspaceTrace, type WorkspaceTraceEntry } from './queries/workspace-trace';
+export { listSlotsOfSessions } from './queries/slots-of-sessions';
 export {
   listProviderCredentials,
   insertProviderCredential,
