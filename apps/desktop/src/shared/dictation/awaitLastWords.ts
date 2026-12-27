@@ -1,4 +1,4 @@
-import type { DictationSettled } from '../../shared/dictation/dictationTypes';
+import type { DictationSettled } from './dictationTypes';
 import { useAppStore } from '../../store';
 import { cancelDictation } from './cancelDictation';
 import { dictationHoldPort } from './dictationHoldPort';

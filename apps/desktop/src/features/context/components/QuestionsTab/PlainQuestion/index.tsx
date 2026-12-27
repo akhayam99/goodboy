@@ -13,7 +13,7 @@ import { questionParts } from '../../../questionParts';
 import { DelegateWaitingRow } from '../DelegateWaitingRow';
 import { inputModeOf } from '../QuestionCard/inputModeOf';
 import { isDraftReady, PERSON_ANSWERS, useOpenQuestions } from '../useOpenQuestions';
-import { useLastWords } from '../../../../voice/lastWordsSurface';
+import { useLastWords } from '../../../../../shared/hooks/useLastWords';
 import { HandOff } from './HandOff';
 import { OwnAnswer } from './OwnAnswer';
 import { QuestionAnswers } from './QuestionAnswers';

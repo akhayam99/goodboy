@@ -1,10 +1,10 @@
 import type { AppStore } from '../../store/store';
 import { NOTHING_CHANGED } from '../../store/slices/notifications/errorRecovery';
 import { applyDictation } from './applyDictation';
-import { cancelDictation } from './cancelDictation';
+import { cancelDictation } from '../../shared/dictation/cancelDictation';
 import { DICTATION_CLOSED_ERROR } from './dictationClosedError';
 import { dictationFields } from '../../shared/dictation/dictationFields';
-import { dictationHoldPort } from './dictationHoldPort';
+import { dictationHoldPort } from '../../shared/dictation/dictationHoldPort';
 import { dictationTextOf } from './dictationTextOf';
 import type { VoiceTranscript } from './voiceTypes';
 

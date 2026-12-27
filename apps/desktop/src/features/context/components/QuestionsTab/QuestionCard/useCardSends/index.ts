@@ -1,6 +1,6 @@
 import type { OpenQuestionId } from '@goodboy/types';
 import type { LastWordsField } from '../../../../../../shared/dictation/lastWords';
-import { useLastWords } from '../../../../../voice/lastWordsSurface';
+import { useLastWords } from '../../../../../../shared/hooks/useLastWords';
 
 type Params = {
   readonly questionId: OpenQuestionId;
