@@ -3,6 +3,7 @@ import { Behind } from './Behind';
 import { BriefSentence } from './BriefSentence';
 import { homeNotes } from './homeNotes';
 import type { useHomeModel } from './hooks/useHomeModel';
+import type { PickUpModel } from './hooks/usePickUp';
 import { useJoinMeeting } from './hooks/useJoinMeeting';
 import type { HomeDoor } from './model/briefPart';
 import { homeFailuresOf } from './model/homeFailuresOf';
@@ -10,6 +11,7 @@ import { ReadFailures } from './ReadFailures';
 
 type Props = {
   readonly model: ReturnType<typeof useHomeModel>;
+  readonly pickUp: PickUpModel;
   readonly isDayShown: boolean;
 };
 
@@ -17,7 +19,7 @@ type BehindDoor = Exclude<HomeDoor, 'waiting'>;
 
 const SHUT_DAY: ReadonlyArray<HomeDoor> = ['day'];
 
-export const HomeRest = ({ model, isDayShown }: Props) => {
+export const HomeRest = ({ model, pickUp, isDayShown }: Props) => {
   const { rest, restRef, ahead } = model;
   const { join, isJoining } = useJoinMeeting({});
   const [behind, setBehind] = useState<BehindDoor | null>(null);
@@ -52,7 +54,7 @@ export const HomeRest = ({ model, isDayShown }: Props) => {
         </p>
       )}
       {isBehindShown ? <Behind key={behind} id={behindId} door={behind} model={model} /> : null}
-      <ReadFailures failures={homeFailuresOf({ model })} />
+      <ReadFailures failures={homeFailuresOf({ model, pickUp })} />
     </div>
   );
 };

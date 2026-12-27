@@ -120,6 +120,24 @@ describe('the start box of Home', () => {
     expect(isFormOpen()).toBe(false);
   });
 
+  it('does not ask for the next goal before there is a first one', async () => {
+    seedColumn({ store, sessions: [] });
+    mount();
+
+    expect((await boxOf()).placeholder).toBe('Describe the goal');
+  });
+
+  it('shows no microphone while macOS blocks it', async () => {
+    store.setState({ voiceMic: 'blocked' });
+    mount();
+    await boxOf();
+    expect(screen.queryByRole('button', { name: 'Hold to dictate' })).toBeNull();
+
+    act(() => store.setState({ voiceMic: 'ready' }));
+
+    screen.getByRole('button', { name: 'Hold to dictate' });
+  });
+
   it('becomes the whole form in place, in the same field, and folds when left empty', async () => {
     mount();
 

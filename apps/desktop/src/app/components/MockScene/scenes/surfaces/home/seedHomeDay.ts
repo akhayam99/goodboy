@@ -14,6 +14,7 @@ import type { NewTaskRow } from '../../../../../../features/inbox/newTaskRow';
 import { sessionById } from '../../../../../../store/slices/sessions/sessionIndex';
 import { WORKSPACE_ID } from '../../BoardScene';
 import type { HomeDay } from './homeDay';
+import { homeTodayOf } from './homeTodayOf';
 import { seedHomeLife } from './seedHomeLife';
 
 type Params = {
@@ -313,16 +314,27 @@ const LONG_TITLES: Readonly<Record<string, string>> = {
     'Warn every merchant of Northwind and Cascadia before a payout hold starts, by email and in the console',
 };
 
+const QUIET_AGES: Readonly<Record<string, number>> = {
+  'admin-pagination': 70 * 60_000,
+  'rate-limit': 6 * HOUR_MS,
+};
+
 const seedQuiet = ({ day }: Params): void => {
   useAppStore.setState((state) => ({
+    captureEntries: day === 'quiet' ? [homeTodayOf({ now: Date.now() }).reminder] : [],
     sessionOpenQuestions: {},
     sessions: state.sessions
       .filter((session) => session.state.kind !== 'running')
       .filter((session) => day !== 'one' || session.id === sessionIdOf({ name: 'signing-secret' }))
-      .map((session) => ({
-        ...session,
-        goal: LONG_TITLES[session.id.replace('mock-board-session-', '')] ?? session.goal,
-      })),
+      .map((session) => {
+        const name = session.id.replace('mock-board-session-', '');
+        const age = QUIET_AGES[name];
+        return {
+          ...session,
+          goal: LONG_TITLES[name] ?? session.goal,
+          ...(age !== undefined && { updatedAt: isoIn({ ms: -age }) }),
+        };
+      }),
   }));
 };
 

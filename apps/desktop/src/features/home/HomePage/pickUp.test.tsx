@@ -29,7 +29,10 @@ import {
 } from '../../../store/storyHarness';
 import {
   harborline,
+  mountGithubOf,
+  mountOf,
   openQuestionFor,
+  paymentsApi,
   runningState,
   seedColumn,
   sessionOf,
@@ -38,7 +41,7 @@ import { HomePage } from './index';
 
 const WAIT = { timeout: 5_000 };
 
-const TITLE = 'Pick up where you left';
+const TITLE = 'Pick up where you left off';
 
 const ITALIAN_LINE =
   "L'arrotondamento è corretto in ledger-core e i totali tornano al centesimo. Resta da capire perché l'esportazione mensile di Northwind somma due volte le commissioni dei bonifici respinti a fine mese, sì.";
@@ -122,7 +125,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Pick up where you left', () => {
+describe('Pick up where you left off', () => {
   it('lists the last five, newest first, and sends the rest to the Board', async () => {
     seedColumn({ store, sessions: sixLeft() });
     mount();
@@ -155,8 +158,9 @@ describe('Pick up where you left', () => {
 
     await screen.findByText('The old one is valid to Friday.', undefined, WAIT);
     const [row] = await rows();
-    expect(row?.textContent).toContain('Open');
     expect(row?.textContent).toContain('12m ago');
+    expect(row?.textContent).not.toContain('Open');
+    expect(row?.querySelector('svg')).toBeNull();
   });
 
   it('draws no section and no title without a session', async () => {
@@ -233,6 +237,81 @@ describe('Pick up where you left', () => {
 
     await screen.findByText('Both secrets work.', undefined, WAIT);
     expect(screen.queryByText("Where the sessions stand can't be read.")).toBeNull();
+  });
+
+  it('names the pull request and its state, on screen and for a screen reader', async () => {
+    const session = leftOf({ goal: 'Replay the refunds', minutes: 5 });
+    const mount318 = mountOf({ session, project: paymentsApi });
+    seedColumn({ store, sessions: [session], mounts: [[session, paymentsApi]] });
+    store.setState({
+      mountGithub: { [mount318.mountId]: mountGithubOf({ mount: mount318, number: 318 }) },
+    });
+    mount();
+
+    await screen.findByRole(
+      'button',
+      { name: 'Open Replay the refunds, pull request 318 open, In review' },
+      WAIT,
+    );
+    const [row] = await rows();
+    expect(row?.querySelector('[data-request-state="open"]')?.textContent).toBe('#318');
+    expect(row?.querySelectorAll('svg')).toHaveLength(1);
+  });
+
+  it('shows words, not markdown, in the line of a row', async () => {
+    const session = leftOf({ goal: 'Rotate the signing secret', minutes: 12 });
+    storySpies.listSlotsOfSessions.mockResolvedValue(
+      new Map([[session.id, [standingSlot({ value: '**Fixed** in `ledger-core`.' })]]]),
+    );
+    seedColumn({ store, sessions: [session] });
+    mount();
+
+    await screen.findByText('Fixed in ledger-core.', undefined, WAIT);
+  });
+
+  it('leaves out the session whose request is still open above', async () => {
+    const asked = leftOf({ goal: 'Rotate the signing secret', minutes: 12 });
+    const other = leftOf({ goal: 'Replay the refunds', minutes: 20 });
+    seedColumn({ store, sessions: [asked, other], questions: [asked] });
+    mount();
+    await screen.findByRole('group', { name: 'Which retry window should the webhook use?' }, WAIT);
+
+    act(() => store.setState({ sessionOpenQuestions: {} }));
+
+    await screen.findByText('This no longer waits for you.', undefined, WAIT);
+    expect(titlesOf(await rows())).toEqual(['Open Replay the refunds']);
+  });
+
+  it('says so when the line of a new session could not be read after a good first read', async () => {
+    const known = leftOf({ goal: 'Rotate the signing secret', minutes: 12 });
+    const fresh = leftOf({ goal: 'Replay the refunds', minutes: 1 });
+    storySpies.listSlotsOfSessions.mockResolvedValueOnce(
+      new Map([[known.id, [standingSlot({ value: 'Both secrets work.' })]]]),
+    );
+    storySpies.listSlotsOfSessions.mockRejectedValueOnce(new Error('the database is locked'));
+    seedColumn({ store, sessions: [known] });
+    mount();
+    await screen.findByText('Both secrets work.', undefined, WAIT);
+
+    act(() => store.setState({ sessions: [known, fresh] }));
+
+    await screen.findByText("Where the sessions stand can't be read.", undefined, WAIT);
+    screen.getByText('Both secrets work.');
+    expect(document.querySelector('[data-pick-up-line="reading"]')).toBeNull();
+  });
+
+  it('asks for five lines in a workspace of 300 sessions', async () => {
+    seedColumn({
+      store,
+      sessions: Array.from({ length: 300 }, (_, index) =>
+        leftOf({ goal: `Goal ${index}`, minutes: index + 1 }),
+      ),
+    });
+    mount();
+    expect(await rows()).toHaveLength(5);
+
+    await waitFor(() => expect(storySpies.listSlotsOfSessions).toHaveBeenCalledTimes(1), WAIT);
+    expect(storySpies.listSlotsOfSessions.mock.calls[0]?.[0].sessionIds).toHaveLength(5);
   });
 
   it('opens the session with one press', async () => {

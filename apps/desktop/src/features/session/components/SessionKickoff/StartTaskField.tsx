@@ -13,6 +13,10 @@ import { StartPlusMenu } from '../StartForm/StartPlusMenu';
 import { DraftTasks } from './DraftTasks';
 import { TaskPicker } from './TaskPicker';
 
+type Fold = PromptFieldFold & {
+  readonly placeholder: string;
+};
+
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly isDisabled: boolean;
@@ -22,7 +26,7 @@ type Props = {
   readonly slots: StartFieldSlots;
   readonly lastWords: LastWordsField;
   readonly onSubmit: () => void;
-  readonly fold?: PromptFieldFold;
+  readonly fold?: Fold;
 };
 
 export const StartTaskField = ({
@@ -61,7 +65,7 @@ export const StartTaskField = ({
         onChange={(next) => patchSessionDraft({ workspaceId, patch: { workflowGoal: next } })}
         onSubmit={onSubmit}
         isSubmitBlocked={isSubmitBlocked}
-        placeholder={fold?.isFolded === true ? START_KIND_COPY.goalSlim : openPlaceholder}
+        placeholder={fold?.isFolded === true ? fold.placeholder : openPlaceholder}
         dictationTarget={DICTATION_TARGETS.startTask}
         lastWords={lastWords}
         disabled={isDisabled}

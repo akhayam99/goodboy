@@ -20,6 +20,7 @@ import { useStartShape } from './useStartShape';
 type Fold = {
   readonly isOpen: boolean;
   readonly action: ReactNode;
+  readonly placeholder: string;
 };
 
 type Props = {
@@ -126,7 +127,9 @@ export const SessionKickoff = ({ workspaceId, notice, fold }: Props) => {
               filesNotice={autoRun.filesNotice}
               slots={slots}
               lastWords={lastWords}
-              {...(fold !== undefined && { fold: { isFolded, action: fold.action } })}
+              {...(fold !== undefined && {
+                fold: { isFolded, action: fold.action, placeholder: fold.placeholder },
+              })}
               onSubmit={() => lastWords.submit({ mode: 'start' })}
             />
             <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />

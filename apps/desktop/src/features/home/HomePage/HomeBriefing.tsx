@@ -16,6 +16,7 @@ import { HomeRest } from '../HomeRest';
 import { HomeStart } from '../HomeStart';
 import { HomeToday } from '../HomeToday';
 import { useHomeModel } from '../hooks/useHomeModel';
+import { usePickUp } from '../hooks/usePickUp';
 import { useRequestPager } from '../hooks/useRequestPager';
 import { useStartOpen } from '../hooks/useStartOpen';
 import type { HomeDoor } from '../model/briefPart';
@@ -59,6 +60,16 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
   );
   const pager = useRequestPager({ items: waiting, keptIds });
   const { open, go } = pager;
+  const pickUp = usePickUp({
+    workspaceId,
+    sessions: model.placed,
+    infos: model.infos,
+    waiting,
+    openId: open?.sessionId ?? null,
+    trace: model.trace,
+    isTraceReading: model.traceRead.status === 'loading',
+    now: model.now,
+  });
   const undone = useAppStore((state) => state.undoneAnswer);
   const shownUndoAt = useRef(undone?.atMs ?? 0);
   useEffect(() => {
@@ -170,7 +181,9 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                     onPick={({ item }) => pager.go({ sessionId: item.sessionId })}
                   />
                 ) : null}
-                {isRequestShown ? null : <HomeRest model={model} isDayShown={isDayShown} />}
+                {isRequestShown ? null : (
+                  <HomeRest model={model} pickUp={pickUp} isDayShown={isDayShown} />
+                )}
                 <div ref={cardRef} className="min-w-0 scroll-mt-default">
                   {isRequestShown ? (
                     <RequestCard
@@ -184,12 +197,18 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                       onStep={pager.step}
                     />
                   ) : (
-                    <HomeStart workspaceId={workspaceId} start={start} />
+                    <HomeStart
+                      workspaceId={workspaceId}
+                      start={start}
+                      isFirst={!model.hasSessions}
+                    />
                   )}
                 </div>
               </div>
-              {isRequestShown ? <HomeRest model={model} isDayShown={false} /> : null}
-              <PickUp pickUp={model.pickUp} />
+              {isRequestShown ? (
+                <HomeRest model={model} pickUp={pickUp} isDayShown={false} />
+              ) : null}
+              <PickUp pickUp={pickUp} />
               {isDayShown ? <HomeToday model={model} /> : null}
             </div>
           )}

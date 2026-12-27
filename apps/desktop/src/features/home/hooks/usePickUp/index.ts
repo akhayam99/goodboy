@@ -1,6 +1,13 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { ContextSlot, Session, SessionStageInfo, WorkspaceId } from '@goodboy/types';
+import type {
+  ContextSlot,
+  Session,
+  SessionId,
+  SessionStageInfo,
+  WorkspaceId,
+} from '@goodboy/types';
+import { plainText } from '../../../../shared/utils/plainText';
 import { useAppStore } from '../../../../store';
 import { lastTurnBySessionOf } from '../../../../store/slices/session-view/lastTurnBySessionOf';
 import { readSessionLines } from '../../../../store/slices/slots/readSessionLines';
@@ -9,13 +16,14 @@ import { lastThingOf } from '../../model/lastThingOf';
 import { pickUpOf, type PickUpItem } from '../../model/pickUpOf';
 import type { TraceRow } from '../../model/traceOf';
 import type { WaitingItem } from '../../model/waitingOf';
-import { useHomeRead, type HomeRead } from '../useHomeRead';
+import { useHomeRead } from '../useHomeRead';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
   readonly sessions: ReadonlyArray<Session>;
   readonly infos: Readonly<Record<string, SessionStageInfo>>;
   readonly waiting: ReadonlyArray<WaitingItem>;
+  readonly openId: SessionId | null;
   readonly trace: ReadonlyArray<TraceRow>;
   readonly isTraceReading: boolean;
   readonly now: number;
@@ -29,7 +37,8 @@ export type PickUpRowItem = PickUpItem & Readonly<{ line: SessionLine }>;
 export type PickUpModel = Readonly<{
   items: ReadonlyArray<PickUpRowItem>;
   hasMore: boolean;
-  read: HomeRead<unknown>;
+  hasFailed: boolean;
+  retry: () => void;
 }>;
 
 type LineParams = {
@@ -38,12 +47,16 @@ type LineParams = {
   readonly isReading: boolean;
 };
 
+const NO_LINES: ReadonlyMap<SessionId, ReadonlyArray<ContextSlot>> = new Map();
+
 const sessionLineOf = ({ slots, last, isReading }: LineParams): SessionLine => {
   const standing = slots === undefined ? null : standingViewOf({ slots, updatedAt: null });
   if (standing !== null) {
-    return { status: 'known', text: standing.text };
+    return { status: 'known', text: plainText({ text: standing.text }) };
   }
-  return isReading ? { status: 'reading' } : { status: 'known', text: last };
+  return isReading
+    ? { status: 'reading' }
+    : { status: 'known', text: last === null ? null : plainText({ text: last }) };
 };
 
 export const usePickUp = ({
@@ -51,6 +64,7 @@ export const usePickUp = ({
   sessions,
   infos,
   waiting,
+  openId,
   trace,
   isTraceReading,
   now,
@@ -64,10 +78,13 @@ export const usePickUp = ({
         sessions,
         infos,
         lastTurnBySession,
-        waitingIds: new Set(waiting.map((item) => item.sessionId)),
+        waitingIds: new Set([
+          ...waiting.map((item) => item.sessionId),
+          ...(openId === null ? [] : [openId]),
+        ]),
         now,
       }),
-    [infos, lastTurnBySession, now, sessions, waiting],
+    [infos, lastTurnBySession, now, openId, sessions, waiting],
   );
   const held = useAppStore(
     useShallow((state) =>
@@ -97,19 +114,23 @@ export const usePickUp = ({
       ...written,
     ].join('|'),
   });
+  const lines = read.status === 'ready' ? read.value : NO_LINES;
+  const hasUnknown = missing.some(({ session }) => !lines.has(session.id));
+  const hasFailed =
+    read.status === 'failed' || (read.status === 'ready' && read.isStale && hasUnknown);
   return {
     hasMore,
-    read,
+    hasFailed,
+    retry: read.retry,
     items: items.map((item, index) => {
       const sessionId = item.session.id;
-      const stored = read.status === 'ready' ? read.value.get(sessionId) : undefined;
-      const slots = held[index] ?? stored;
+      const slots = held[index] ?? lines.get(sessionId);
       return {
         ...item,
         line: sessionLineOf({
           slots,
           last: lastThingOf({ sessionId, trace, agents: agents[index] }),
-          isReading: isTraceReading || (slots === undefined && read.status !== 'failed'),
+          isReading: isTraceReading || (slots === undefined && !hasFailed),
         }),
       };
     }),

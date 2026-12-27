@@ -1,14 +1,15 @@
-import { cn, ICON_SIZE, InlineMarkdown, tintClasses, TruncatedText } from '@goodboy/ui';
+import { InlineMarkdown, TruncatedText } from '@goodboy/ui';
 import { distinctTasks } from '../../../shared/utils/distinctTasks';
 import { plainText } from '../../../shared/utils/plainText';
 import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import { sessionRowTitle } from '../../../shared/utils/sessionTitle';
 import { EMPTY_ARRAY, useAppStore } from '../../../store';
-import { describeSessionStage } from '../../session/session-stage';
 import { CardRequestMarks, useCardRequests } from '../../workspace/cardSurfaces';
 import { HomeRow } from '../Behind/HomeRow';
 import type { PickUpRowItem } from '../hooks/usePickUp';
+import { pickUpStateOf } from '../model/pickUpStateOf';
 import { openSessionPlace } from '../openSessionPlace';
+import { PickUpState } from './PickUpState';
 
 type Props = {
   readonly item: PickUpRowItem;
@@ -19,15 +20,18 @@ export const PickUpRow = ({ item }: Props) => {
   const sessionId = session.id;
   const links = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? EMPTY_ARRAY);
   const requests = useCardRequests({ sessionId, info });
-  const { icon: Icon, label, tone } = describeSessionStage(info);
+  const state = pickUpStateOf({ info });
   const tasks = distinctTasks({ tasks: links }).map((entry) => entry.task);
   const { keys, title } = sessionRowTitle({ session, tasks });
   const name = [...keys, plainText({ text: title })].join(' ');
-  const word = sentenceCase({ text: label });
-  const ink = tone === 'neutral' ? 'text-muted-foreground' : tintClasses(tone).text;
+  const label = [
+    `Open ${name}`,
+    ...(requests === null ? [] : [requests.names]),
+    ...(state === null ? [] : [sentenceCase({ text: state.label })]),
+  ].join(', ');
   return (
     <HomeRow
-      lead={<Icon size={ICON_SIZE.row} aria-hidden className={ink} />}
+      isTall
       title={
         <>
           {keys.length === 0 ? null : (
@@ -44,12 +48,14 @@ export const PickUpRow = ({ item }: Props) => {
           </TruncatedText>
         )
       }
-      label={`Open ${name}, ${word}`}
+      label={label}
       onOpen={() => openSessionPlace({ sessionId })}
       aside={
         <span className="flex items-center gap-default">
           {requests === null ? null : <CardRequestMarks requests={requests} />}
-          <span className={cn('whitespace-nowrap', ink)}>{word}</span>
+          {state === null ? null : (
+            <PickUpState state={state} hasIcon={requests === null || info.stage === 'running'} />
+          )}
           <span className="min-w-14 text-right whitespace-nowrap">{age}</span>
         </span>
       }

@@ -42,6 +42,17 @@ describe('listSlotsOfSessions', () => {
     ]);
   });
 
+  it('finds the slots through the key, without a scan of the table', async () => {
+    const db = await seed();
+    const plan = await db.select<{ readonly detail: string }>(
+      `EXPLAIN QUERY PLAN SELECT session_id, key, value, enabled FROM context_slots
+        WHERE session_id IN (?, ?) AND key IN (?) ORDER BY session_id, key`,
+      [credit, silent, 'standing'],
+    );
+
+    expect(plan.map((row) => row.detail).join(' ')).toMatch(/SEARCH context_slots USING INDEX/);
+  });
+
   it('answers with nothing when no session is asked for', async () => {
     const slots = await listSlotsOfSessions({
       db: await seed(),

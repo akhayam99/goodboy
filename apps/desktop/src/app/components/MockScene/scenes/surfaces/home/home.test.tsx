@@ -148,18 +148,22 @@ describe('the Home scenes', () => {
     const box = within(screen.getByRole('region', { name: 'Start the next thing' })).getByRole(
       'textbox',
     );
-    const list = await screen.findByRole('list', { name: 'Pick up where you left' }, WAIT);
+    const list = await screen.findByRole('list', { name: 'Pick up where you left off' }, WAIT);
     expect(within(list).getAllByRole('listitem')).toHaveLength(5);
     expect(box.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     screen.getByRole('button', { name: 'All sessions' });
+    within(list).getByRole('button', { name: /pull requests 318 open, 57 open, In review$/ });
+    const today = await screen.findByRole('region', { name: 'Today' }, WAIT);
+    await within(today).findByText('Northwind sync: payments-api rollout', undefined, WAIT);
+    within(today).getByText('Reply to Mara about the rollout');
   });
 
   it('keeps one session alone on its list', async () => {
     show({ id: 'home-quiet-one' });
 
     await says('Nothing needs you now.');
-    const list = await screen.findByRole('list', { name: 'Pick up where you left' }, WAIT);
+    const list = await screen.findByRole('list', { name: 'Pick up where you left off' }, WAIT);
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'All sessions' })).toBeNull();
   });

@@ -8,7 +8,7 @@ type Props = {
   readonly pickUp: PickUpModel;
 };
 
-const TITLE = 'Pick up where you left';
+const TITLE = 'Pick up where you left off';
 
 export const PickUp = ({ pickUp }: Props) => {
   const { items, hasMore } = pickUp;
