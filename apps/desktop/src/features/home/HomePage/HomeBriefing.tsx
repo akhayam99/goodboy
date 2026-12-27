@@ -15,6 +15,7 @@ import { HomeSkeleton } from '../HomeSkeleton';
 import { HomeStart } from '../HomeStart';
 import { homeNotes } from '../homeNotes';
 import { useHomeModel } from '../hooks/useHomeModel';
+import { useKeysGivenBack } from '../hooks/useKeysGivenBack';
 import { useJoinMeeting } from '../hooks/useJoinMeeting';
 import { useRequestPager } from '../hooks/useRequestPager';
 import { homeFailuresOf } from '../model/homeFailuresOf';
@@ -37,7 +38,18 @@ type StepParams = {
 };
 
 type KeyParams = {
-  readonly event: KeyboardEvent<HTMLElement>;
+  readonly event: Pick<
+    KeyboardEvent<HTMLElement> | globalThis.KeyboardEvent,
+    | 'key'
+    | 'target'
+    | 'repeat'
+    | 'metaKey'
+    | 'ctrlKey'
+    | 'altKey'
+    | 'shiftKey'
+    | 'defaultPrevented'
+    | 'preventDefault'
+  >;
 };
 
 const SHUT_ALONE: ReadonlyArray<HomeDoor> = ['waiting'];
@@ -113,6 +125,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
       event.preventDefault();
     }
   };
+  useKeysGivenBack({ onKeyDown });
   const isBehindShown =
     behind !== null && model.rest.some((part) => part.kind === 'door' && part.door === behind);
   const now = ahead.rows.find((row) => row.kind === 'meeting' && row.meeting.isNow);

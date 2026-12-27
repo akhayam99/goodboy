@@ -33,7 +33,15 @@ At any moment one thing hears 1 to 9 and Enter, and `keyOwnerOf`
 A card asks `hearsKeys` with its own element before it reads a key. The decision
 desk does it for every card on it. Under an overlay Home also takes no focus, and
 `homeDeck.card` gives no card, so an answer said to Fido can't reach the agent
-behind it. A card of the app that arrives by itself (an update) and a list in
+behind it.
+
+When the last overlay closes, the card on Home hears the numbers without taking
+the focus, so Esc still gives it back to the button that opened the panel. It
+hears them 800 ms after the close, from that button or with the focus on nothing
+(`useKeysGivenBack`). Enter on the button presses the button. A text field, another
+control, Tab or a click ends it.
+
+A card of the app that arrives by itself (an update) and a list in
 Fido's chat are not overlays here (`topOverlayOf`).
 `one-thing-hears-the-numbers.test.ts` fails on a file that reads a number key, or a
 card of a request that reads Enter, and doesn't ask.

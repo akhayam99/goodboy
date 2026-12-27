@@ -262,6 +262,133 @@ describe('any other overlay over Home', () => {
   });
 });
 
+describe('a request that came while a panel was open', () => {
+  const askBelow = (): void =>
+    ask({
+      session: older,
+      text: ROUND,
+      day: '2026-10-01',
+      answers: ['Only the total', 'Each line'],
+    });
+
+  const later = (): void => {
+    const now = performance.now();
+    vi.spyOn(performance, 'now').mockReturnValue(now + 900);
+  };
+
+  const mountWithPanel = async (): Promise<HTMLElement> => {
+    store.setState({ sessionOpenQuestions: {} });
+    render(
+      <ToastProvider>
+        <HomePage workspaceId={harborline.id} />
+        <PenButton />
+        <input aria-label="Search" />
+        <button type="button" aria-expanded={false}>
+          Filters
+        </button>
+      </ToastProvider>,
+    );
+    await waitFor(() => expect(document.querySelector('[data-home-start]')).not.toBeNull(), WAIT);
+    const opener = screen.getByRole('button', { name: /^Notes/ });
+    await userEvent.click(opener);
+    expect(store.getState().notesPanel.isOpen).toBe(true);
+    act(askBelow);
+    await screen.findByRole('group', { name: ROUND }, WAIT);
+    later();
+    return opener;
+  };
+
+  const closeWithEscape = async (): Promise<void> => {
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+    expect(store.getState().notesPanel.isOpen).toBe(false);
+  };
+
+  it('hears the numbers once it closed, and Esc still gives the focus to the opener', async () => {
+    const opener = await mountWithPanel();
+    await closeWithEscape();
+    expect(document.activeElement).toBe(opener);
+    later();
+
+    await userEvent.keyboard('2');
+
+    expect(heldTexts()).toEqual(['Each line']);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('leaves Enter to the opener', async () => {
+    await mountWithPanel();
+    await closeWithEscape();
+    later();
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(store.getState().notesPanel.isOpen).toBe(true);
+    expect(heldTexts()).toEqual([]);
+  });
+
+  it('hears them with the focus on nothing after a press beside the panel', async () => {
+    await mountWithPanel();
+    await userEvent.click(document.body);
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+    expect(document.activeElement).toBe(document.body);
+    later();
+
+    await userEvent.keyboard('2');
+
+    expect(heldTexts()).toEqual(['Each line']);
+  });
+
+  it('waits as long as for a request that just arrived', async () => {
+    await mountWithPanel();
+    await closeWithEscape();
+
+    await userEvent.keyboard('2');
+
+    expect(heldTexts()).toEqual([]);
+  });
+
+  it('takes nothing from a text field', async () => {
+    await mountWithPanel();
+    await closeWithEscape();
+    act(() => screen.getByRole('textbox', { name: 'Search' }).focus());
+    later();
+
+    await userEvent.keyboard('2');
+
+    expect(heldTexts()).toEqual([]);
+  });
+
+  it('takes nothing from a control the person moved to', async () => {
+    await mountWithPanel();
+    await closeWithEscape();
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Filters' }));
+    later();
+
+    await userEvent.keyboard('2');
+
+    expect(heldTexts()).toEqual([]);
+  });
+
+  it('takes nothing from the page after a press that closed no panel', async () => {
+    await mountWithPanel();
+    await closeWithEscape();
+    await userEvent.click(document.body);
+    act(() => {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    });
+    later();
+
+    await userEvent.keyboard('2');
+
+    expect(heldTexts()).toEqual([]);
+  });
+});
+
 describe('a question of Fido over a question of an agent', () => {
   it('gives the number key to Fido, which is the one that asks now', async () => {
     await mountHome();

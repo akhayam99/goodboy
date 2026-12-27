@@ -1,7 +1,5 @@
-import type { KeyboardEvent } from 'react';
-
 type Params = {
-  readonly event: KeyboardEvent<HTMLElement>;
+  readonly event: { readonly target: EventTarget | null };
 };
 
 const WRITING =
