@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
@@ -48,6 +48,9 @@ pub(crate) trait MacMail: Send + Sync {
     fn access(&self) -> Result<MacAccess, MailError>;
     fn wake(&self) -> Result<bool, MailError>;
     fn run(&self, ask: &MacAsk) -> Result<String, MailError>;
+    fn now(&self) -> Instant {
+        Instant::now()
+    }
 }
 
 pub(crate) fn denied() -> MailError {

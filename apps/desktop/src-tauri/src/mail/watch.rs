@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -108,11 +109,16 @@ impl Watcher {
     }
 
     async fn mac(&mut self) -> Result<(), MailError> {
+        let slot = self.deps.cache.slot(&self.account.id);
+        drop(slot.state.lock().await);
         let mut seen = News::default();
         loop {
             if let Some(next) = newest_of(&self.deps, &self.account).await? {
-                let has_news = seen.follow(next);
-                self.pace.mark(self.has_failed || has_news);
+                let has_news = seen.follow(next) || self.has_failed;
+                if has_news {
+                    slot.has_news.store(true, Ordering::SeqCst);
+                }
+                self.pace.mark(has_news);
                 self.recovered();
             }
             self.pace.rest(Instant::now() + self.timings.noop).await;

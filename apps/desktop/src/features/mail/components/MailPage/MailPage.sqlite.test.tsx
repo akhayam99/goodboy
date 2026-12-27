@@ -415,6 +415,42 @@ describe('the mail page', () => {
     screen.getByRole('button', { name: /^Notices/ });
   });
 
+  it('says that it is still reading, and that nothing needs you only at the end', async () => {
+    const answers: Array<(value: MailList) => void> = [];
+    let isLast = false;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          if (isLast) {
+            return listed({ items: [CODE()] });
+          }
+          return new Promise<MailList>((resolve) => {
+            answers.push(resolve);
+          });
+        },
+      },
+    });
+    await connectBox();
+    render(<Page workspaceId={harborline} />);
+    await waitFor(() => expect(answers).toHaveLength(1), WAIT);
+    await act(async () => answers[0]?.({ ...listed({ items: [CODE()] }), isPartial: true }));
+
+    await screen.findByRole('button', { name: /^Notices/ }, WAIT);
+    screen.getByText('Reading the last 30 days');
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+    const scroller = document
+      .querySelector('[data-mail-page]')
+      ?.closest<HTMLElement>('[data-scroll-viewport]');
+    expect(scroller?.style.overflowAnchor).toBe('none');
+
+    await waitFor(() => expect(answers).toHaveLength(2), WAIT);
+    isLast = true;
+    await act(async () => answers[1]?.(listed({ items: [CODE()] })));
+
+    await screen.findByText('Nothing needs you', undefined, WAIT);
+    expect(screen.queryByText('Reading the last 30 days')).toBeNull();
+  });
+
   it('says when the mailbox holds more than the list', async () => {
     stubMail({ handlers: { mail_list: { ...listed({ items: [ASK()] }), isCut: true } } });
     await connectBox();

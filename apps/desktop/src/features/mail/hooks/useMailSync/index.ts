@@ -34,6 +34,7 @@ export const useMailSync = ({ workspaceId, shownKey }: Params): void => {
 
   useEffect(() => {
     void useAppStore.getState().loadMail({ workspaceId, canOpenMail: false });
+    return () => useAppStore.getState().leaveMail({ workspaceId });
   }, [workspaceId, shownKey]);
 
   useEffect(() => {

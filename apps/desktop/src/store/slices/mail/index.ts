@@ -5,6 +5,7 @@ import { disconnectMailAccount } from './disconnectMailAccount';
 import { dismissMailWelcome } from './dismissMailWelcome';
 import { eraseMailData } from './eraseMailData';
 import { hideMail } from './hideMail';
+import { leaveMail } from './leaveMail';
 import { loadMail } from './loadMail';
 import { loadMailAccounts } from './loadMailAccounts';
 import { markMailRow } from './markMailRow';
@@ -20,6 +21,7 @@ export const createMailSlice = ({ set, get }: SliceDeps) => ({
   disconnectMailAccount: disconnectMailAccount({ set, get }),
   dismissMailWelcome: dismissMailWelcome({ set }),
   showMailAccount: showMailAccount({ set, get }),
+  leaveMail: leaveMail(),
   loadMail: loadMail({ set, get }),
   markMailRow: markMailRow({ set, get }),
   undoMailMark: undoMailMark({ set, get }),

@@ -1,9 +1,10 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use super::error::MailError;
+use super::mac::kept::Kept;
 use super::wire::{MailAccount, MailBoxName, MailMessage};
 use crate::util::lock_or_recover;
 
@@ -13,6 +14,7 @@ const WAKING: Duration = Duration::from_secs(60);
 const TRUSTED_LOOKS: u8 = 2;
 const TRY_AGAIN: Duration = Duration::from_secs(5 * 60);
 const REST: Duration = Duration::from_secs(60);
+const MAX_FAULTS: u8 = 3;
 const FIXED_WEIGHT: usize = 256;
 
 static SHARED: LazyLock<Arc<MailCache>> = LazyLock::new(Arc::default);
@@ -26,6 +28,7 @@ pub(crate) struct MailCache {
 #[derive(Default)]
 pub(crate) struct Slot {
     pub finished: AtomicU64,
+    pub has_news: AtomicBool,
     pub state: tokio::sync::Mutex<AccountCache>,
 }
 
@@ -172,6 +175,8 @@ pub(crate) struct AccountCache {
     inbox: BoxCache,
     sent: BoxCache,
     pub last: Option<LastRead>,
+    pub kept: Option<Kept>,
+    faults: u8,
     empty_looks: u8,
 }
 
@@ -226,6 +231,25 @@ impl AccountCache {
 
     pub(crate) fn is_empty(&self) -> bool {
         self.inbox.mails.is_empty() && self.sent.mails.is_empty()
+    }
+
+    pub(crate) fn is_filling(&self) -> bool {
+        self.last.as_ref().is_some_and(|last| last.is_partial)
+    }
+
+    pub(crate) fn went_well(&mut self) {
+        self.faults = 0;
+    }
+
+    pub(crate) fn can_go_on_after(&mut self, error: &MailError, has_gained: bool) -> bool {
+        if !self.is_filling() || self.is_empty() || !error.is_of_one_folder() {
+            return false;
+        }
+        self.faults = match has_gained {
+            true => 1,
+            false => self.faults.saturating_add(1),
+        };
+        self.faults < MAX_FAULTS
     }
 
     pub(crate) fn forget_tries(&mut self) {

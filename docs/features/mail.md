@@ -12,7 +12,7 @@ Mail sorts the last 30 days into what waits for you, what is worth a glance and 
 
 **Put away** holds newsletters, receipts, notices and what you are waiting for, each in one closed group. **Hide from Mail** hides a group, and you can show it again. You can also hide a sender.
 
-Open Mail from Search or run (**⌘K**). The list follows new mail while Goodboy is open.
+Open Mail from Search or run (**⌘K**). The newest mails show first, and the rest comes in while you look. The title says **Reading the last 30 days** until all of it is here. The list follows new mail while Goodboy is open.
 
 Zones two and three fold from their title, and Goodboy remembers it. The search button filters the list by sender and subject.
 
@@ -66,10 +66,11 @@ The plug button in Mail opens **Mail accounts**, where you choose which mailboxe
 
 ## Under the hood
 
-- **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days, and reads again while there is more to bring (`apps/desktop/src/store/slices/mail/loadMail.ts`). Marks and hides live in the database, the mail itself only in memory.
+- **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days in rounds with a short breath between them (`apps/desktop/src/store/slices/mail/loadMail.ts`), and `leaveMail` stops the rounds when the workspace is left. Marks and hides live in the database, the mail itself only in memory, so a restart of Goodboy reads the 30 days again.
 - **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
 - **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
 - **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail, and by itself only for a listed brand or a domain written to (`useSenderLogo`). The domain age is asked only on the press (`useSenderCheck`).
 - **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailMacConnect.tsx` over `connectMacMail`. The Mac side is `apps/desktop/src-tauri/src/mail/mac/`, and `MacMail` in `bridge.rs` is its only door.
 - **Connect a mailbox**, Goodboy Mail: `apps/desktop/src-tauri/helpers/mail` holds the six scripts, and `no_script_can_send_move_flag_or_remove_a_mail` guards their verbs. `apps/desktop/src-tauri/helpers/mail-wire` holds the messages and `is_sent_by`, the check of who wrote one. The app inside Goodboy.app would count as Goodboy for macOS, so `ready` copies it out. The button shows only on the macOS versions of `TRIED_ON` in `talk.rs`. `Folders` in `boxes.rs` names a mailbox by its whole path, because Mail finds a nested one no other way. A script asks for `every message` and cuts the list itself, because Mail answers a range or a filter one mail at a time (`big_box.rs`). `fault_log.rs` writes the script and the error number of a failure.
+- **Connect a mailbox**, the rounds: `Kept` in `kept.rs` holds the folders and the list for two minutes at most. A failure, news from the watcher, **Retry** or opening the page asks for them again. A round reads texts for two seconds, and the first one reads twelve mails.
 - **Connect a mailbox**, IMAP: `apps/desktop/src/features/mail/connect/MailConnectForm.tsx`. The password goes to the system password store and is never kept by the page.

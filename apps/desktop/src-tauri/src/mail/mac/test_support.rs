@@ -1,4 +1,5 @@
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use super::bridge::{fault_of, MacAccess, MacAsk, MacMail, MacScript};
 use super::line::MacLine;
@@ -11,6 +12,8 @@ use crate::mail::wire::{MailAccount, MailSource};
 
 pub(crate) type Answer = Box<dyn Fn(&MacAsk) -> Result<String, MailError> + Send + Sync>;
 
+pub(crate) type Cost = fn(&MacAsk) -> Duration;
+
 pub(crate) struct FakeMail {
     pub access: Mutex<MacAccess>,
     pub after_wake: MacAccess,
@@ -18,6 +21,9 @@ pub(crate) struct FakeMail {
     pub asked: Mutex<Vec<(MacScript, Vec<String>)>>,
     pub answer: Answer,
     pub paths: Mutex<Vec<String>>,
+    pub cost: Mutex<Option<Cost>>,
+    pub started: Instant,
+    pub passed: Mutex<Duration>,
 }
 
 impl FakeMail {
@@ -29,7 +35,14 @@ impl FakeMail {
             asked: Mutex::new(Vec::new()),
             answer,
             paths: Mutex::new(Vec::new()),
+            cost: Mutex::new(None),
+            started: Instant::now(),
+            passed: Mutex::new(Duration::ZERO),
         })
+    }
+
+    pub(crate) fn pass(&self, time: Duration) {
+        *self.passed.lock().unwrap() += time;
     }
 
     fn is_a_folder_mail_does_not_know(&self, ask: &MacAsk) -> bool {
@@ -63,7 +76,18 @@ impl MacMail for FakeMail {
         Ok(false)
     }
 
+    fn now(&self) -> Instant {
+        match *self.cost.lock().unwrap() {
+            Some(_) => self.started + *self.passed.lock().unwrap(),
+            None => Instant::now(),
+        }
+    }
+
     fn run(&self, ask: &MacAsk) -> Result<String, MailError> {
+        let cost = *self.cost.lock().unwrap();
+        if let Some(cost) = cost {
+            self.pass(cost(ask));
+        }
         self.asked
             .lock()
             .unwrap()

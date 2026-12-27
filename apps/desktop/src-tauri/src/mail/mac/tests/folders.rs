@@ -167,7 +167,7 @@ async fn a_sent_folder_that_fails_leaves_the_inbox_on_the_page() {
         assert_eq!(list.sent_missing, [mac_account("").id], "{number}");
         let asked = mac.count(MacScript::Newest);
         list_with(request(), &deps).await;
-        assert_eq!(mac.count(MacScript::Newest), asked + 1, "{number}");
+        assert_eq!(mac.count(MacScript::Newest), asked, "{number}");
     }
 }
 

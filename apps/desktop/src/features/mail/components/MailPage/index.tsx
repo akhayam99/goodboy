@@ -155,6 +155,13 @@ export const MailPage = ({ workspaceId }: Props) => {
       <PaneShell
         page="mail"
         title={NAMES.mail}
+        badge={
+          read.isPartial && !isLoading ? (
+            <span role="status" className="min-w-0 truncate text-meta text-muted-foreground">
+              Reading the last 30 days
+            </span>
+          ) : null
+        }
         guide={<PageGuideButton />}
         actions={
           isUnconnected ? null : (

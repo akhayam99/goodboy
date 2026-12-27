@@ -334,10 +334,21 @@ async fn refresh(
     if is_nothing_read {
         cache.forget_tries();
     }
+    let Some(error) = failure else {
+        cache.went_well();
+        return LastRead {
+            since,
+            is_partial: !read.is_complete,
+            failure: None,
+        };
+    };
+    cache.kept = None;
+    let can_go_on =
+        account.source == MailSource::Mac && cache.can_go_on_after(&error, read.gained > 0);
     LastRead {
         since,
-        is_partial: failure.is_none() && !read.is_complete,
-        failure,
+        is_partial: can_go_on,
+        failure: (!can_go_on).then_some(error),
     }
 }
 
@@ -367,6 +378,10 @@ async fn read_account(
     let is_waking = deps.cache.is_mail_waking();
     if let Some(last) = shared {
         return Ok(snapshot(&cache, last, want, account.source, is_waking));
+    }
+    let has_news = slot.has_news.swap(false, Ordering::SeqCst);
+    if has_news || (want.can_open_mail && !cache.is_filling()) {
+        cache.kept = None;
     }
     let last = refresh(&deps, &account, &mut cache, want).await;
     let is_waking = deps.cache.is_mail_waking();

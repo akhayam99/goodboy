@@ -18,6 +18,7 @@ const STEP: Duration = Duration::from_secs(10);
 const ACCOUNT: Duration = Duration::from_secs(30);
 const MAC_ACCOUNT: Duration = Duration::from_secs(60);
 const MAC_WAIT: Duration = Duration::from_secs(90);
+const MAC_LIST: Duration = Duration::from_secs(2 * 60);
 const SLICE: Duration = Duration::from_millis(2_000);
 const CACHE_BYTES: usize = 48 * 1024 * 1024;
 
@@ -27,6 +28,7 @@ pub(crate) struct Limits {
     pub account: Duration,
     pub mac_account: Duration,
     pub mac_wait: Duration,
+    pub mac_list: Duration,
     pub slice: Duration,
     pub cache_bytes: usize,
 }
@@ -38,6 +40,7 @@ impl Default for Limits {
             account: ACCOUNT,
             mac_account: MAC_ACCOUNT,
             mac_wait: MAC_WAIT,
+            mac_list: MAC_LIST,
             slice: SLICE,
             cache_bytes: CACHE_BYTES,
         }
@@ -96,9 +99,9 @@ pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailErro
         if !is_asking && access == MacAccess::Unasked {
             return Err(denied());
         }
-        let started = std::time::Instant::now();
+        let started = mac.now();
         let answer = mac.run(&ask);
-        line.add(started.elapsed());
+        line.add(mac.now().saturating_duration_since(started));
         answer
     })
     .await

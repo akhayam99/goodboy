@@ -57,6 +57,21 @@ describe('reading outside the mail page', () => {
   });
 });
 
+describe('leaving the workspace', () => {
+  it('stops the rounds of the workspace that was left', () => {
+    const loadMail = vi.fn(async () => undefined);
+    const leaveMail = vi.fn();
+    useAppStore.setState({ loadMail, leaveMail });
+    const workspaceId = nextWorkspaceId();
+    const view = renderHook(() => useMailSync({ workspaceId, shownKey: '' }));
+    expect(leaveMail).not.toHaveBeenCalled();
+
+    view.unmount();
+
+    expect(leaveMail.mock.calls).toEqual([[{ workspaceId }]]);
+  });
+});
+
 describe('reading on focus', () => {
   it('reads at most every 30 seconds', () => {
     const loadMail = vi.fn(async () => undefined);
