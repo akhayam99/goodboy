@@ -180,13 +180,16 @@ a chat the message box keeps the focus, and a number typed there is text
 `restoreDismissedOpenQuestion`; a failed dismiss shows no Undo.
 
 An answer is held for five seconds with **Undo** (`holdAnswer`), then saved. Undo
-drops the picked answers from the draft and keeps your own words
-(`answerDraft.dropPicks`), so nothing sent later carries them. While
+drops the picked answer and keeps your own words (`answerDraft.takeBack`). On a
+question with several choices the ticks come back too, and **Send as message**
+leaves them out until you change one (`messageTextOf`). While
 it waits for the other answers of its agent, its line keeps **Undo**, which calls
 `takeAnswerBack`. That reopens the question
 while the agent has not started on the answer (`answer_delivered_at` is still
 empty) and says "The agent already started on your answer" when it has; the
 reopen is one conditional update, so a turn that starts at the same moment wins.
+An old answer its agent went past never goes out (`isAnswerLeftBehind`, read with
+the answers), so it shows as answered, with no **sends with the rest**.
 A question an agent is answering reads **Handed off**, and an archived session
 shows the text with no field. Every other door (the run header and next action **Answer**, an Activity row,
 a search hit, a notification) calls `openQuestion`, which sets

@@ -38,6 +38,7 @@ type OpenQuestionRow = {
   answer_claimed_by: string | null;
   answer_error: string | null;
   dismissed_at: number | null;
+  is_left_behind?: number;
 };
 
 const toSelectMode = (raw: string | null): OpenQuestionSelectMode | undefined => {
@@ -83,6 +84,7 @@ const toOpenQuestion = (row: OpenQuestionRow): OpenQuestion => {
         answerClaim: { atMs: row.answer_claimed_at, by: row.answer_claimed_by },
       }),
     ...(row.answer_error !== null && { answerError: row.answer_error }),
+    ...(row.is_left_behind === 1 && { isAnswerLeftBehind: true }),
     dismissedAt: row.dismissed_at
       ? (new Date(row.dismissed_at).toISOString() as IsoDateTime)
       : undefined,
@@ -155,6 +157,19 @@ export const insertOpenQuestion = async (
   return { question: toOpenQuestion(existing), inserted: false };
 };
 
+const STILL_GOES_OUT = `(
+         q.id IN (SELECT id FROM undelivered_answers)
+         OR (
+           q.status = 'answered'
+           AND q.answer_delivered_at IS NULL
+           AND q.answer_claimed_at IS NULL
+           AND q.answer_waited_at >= COALESCE(q.answer_failed_at, 0)
+         )
+       )`;
+
+const LEFT_BEHIND = `(q.status = 'answered' AND q.user_answer IS NOT NULL
+       AND q.answer_delivered_at IS NULL AND ${STILL_GOES_OUT} IS NOT TRUE)`;
+
 export const listOpenQuestionsForSession = async (
   db: Database,
   sessionId: SessionId,
@@ -162,7 +177,8 @@ export const listOpenQuestionsForSession = async (
 ): Promise<ReadonlyArray<OpenQuestion>> => {
   const rows = status
     ? await db.select<OpenQuestionRow>(
-        `SELECT * FROM open_questions WHERE session_id = ? AND status = ? ORDER BY created_at ASC`,
+        `SELECT q.*, ${LEFT_BEHIND} AS is_left_behind FROM open_questions q
+         WHERE q.session_id = ? AND q.status = ? ORDER BY q.created_at ASC`,
         [sessionId, status],
       )
     : await db.select<OpenQuestionRow>(
@@ -385,15 +401,7 @@ export const listUndeliveredAnswersOfAgent = async ({
   const rows = await db.select<OpenQuestionRow>(
     `SELECT q.* FROM open_questions q
      WHERE q.session_id = ? AND q.created_by_agent_id IS ?
-       AND (
-         q.id IN (SELECT id FROM undelivered_answers)
-         OR (
-           q.status = 'answered'
-           AND q.answer_delivered_at IS NULL
-           AND q.answer_claimed_at IS NULL
-           AND q.answer_waited_at >= COALESCE(q.answer_failed_at, 0)
-         )
-       )
+       AND ${STILL_GOES_OUT}
      ORDER BY q.answered_at ASC, q.id ASC`,
     [sessionId, agentId],
   );

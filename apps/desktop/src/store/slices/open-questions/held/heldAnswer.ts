@@ -7,6 +7,7 @@ export type HeldAnswer = Readonly<{
   questionText: string;
   answer: string;
   ownText: string;
+  ticks: ReadonlyArray<string>;
   heldAtMs: number;
   phase: 'held' | 'sending';
 }>;

@@ -38,6 +38,7 @@ export const holdAnswer = ({ set, get }: SliceDeps) => {
       questionText: question.text,
       answer,
       ownText,
+      ticks: question.selectMode === 'many' ? draft.picks : [],
       heldAtMs: Date.now(),
       phase: 'held',
     };
