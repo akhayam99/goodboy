@@ -113,8 +113,14 @@ because it runs in another directory.
   ([auto/providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
 
 The block (`buildPriorTurnsBlock`) is capped at
-`PRIOR_TURNS_BUDGET_TOKENS` (8,000 estimated tokens, `preamble.ts`) and walked
-newest first.
+`PRIOR_TURNS_BUDGET_TOKENS` (`preamble.ts`) and walked newest first. The cap is
+32,000 characters on purpose, not a token count: a truer count of tokens would
+only send less of the chat.
+
+**Context near the limit.** On a turn that resumes a chat the provider holds,
+`contextWarningOf` adds the new prompt to the real count of the last turn
+(`lastTurnTokensOf`). With no count, after a change of provider or on a provider
+that gets the prior turns as text, it estimates the prompt alone.
 
 - The first user message is always carried, shortened to a quarter of the
   budget when longer.
