@@ -311,8 +311,9 @@ WebKit has no permission for it.
 There are no retries: a test that fails now and then is a defect of the app or
 of the test, and both get fixed. `browser-tests.yml` runs the walk and the rest as two
 jobs on a pull request that touches the app, and keeps the trace of a failure
-for seven days. Every night it also runs all of it in WebKit, the engine of the
-real app on macOS, and opens one issue labeled `e2e` when something fails.
+for seven days. In WebKit, the engine of the real app on macOS, it runs all of it on
+the pull request of a release (a branch that starts with `ak/rel-`) and every night.
+The nightly run opens one issue labeled `e2e` when something fails.
 
 A quit of the app, a real provider and the native windows are out of its
 reach: they have no scene.
