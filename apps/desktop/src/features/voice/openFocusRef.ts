@@ -1,4 +1,4 @@
-import type { VoiceFocusRef } from '@goodboy/types';
+import { brandId, type ReminderId, type VoiceFocusRef } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 import { openDestination } from '../../shared/navigation/openDestination';
@@ -34,6 +34,10 @@ export const openFocusRef = ({ ref }: Params): void => {
   if (kind === undefined) {
     return;
   }
+  if (kind === 'reminder') {
+    state.openNotes({ entryId: brandId<ReminderId>({ value: ref.id }) });
+    return;
+  }
   const entry = entriesOf({ kind, state, now: Date.now(), choices: [], agentId: null }).find(
     (candidate) => valueKeyOf({ value: candidate.value }) === ref.id,
   );
@@ -50,7 +54,7 @@ export const openFocusRef = ({ ref }: Params): void => {
     openDestination({ id: 'inbox' });
     return;
   }
-  if (kind === 'meeting' || kind === 'reminder') {
+  if (kind === 'meeting') {
     openDestination({ id: 'calendar' });
     return;
   }

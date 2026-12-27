@@ -19,6 +19,7 @@ import { restSentenceOf } from '../../model/restSentenceOf';
 import { sinceOf } from '../../model/sinceOf';
 import { openedDayOf } from '../../model/openedDayOf';
 import { homeDays } from '../../homeDays';
+import { DUE_CLOCK_MS } from '../../../capture/dueClock';
 import { homeNotes } from '../../homeNotes';
 import { TRANSCRIPT_LIMIT } from '../../model/transcriptLimit';
 import { traceOf } from '../../model/traceOf';
@@ -68,6 +69,7 @@ const readyItemOf = ({ session, info }: ItemParams): ReadonlyArray<WaitingItem> 
 
 export const useHomeModel = ({ workspaceId }: Params) => {
   const now = useNow(CLOCK_MS);
+  const dueNow = useNow(DUE_CLOCK_MS);
   const today = dayStartOf({ at: now });
   const sessions = useSessions();
   const unplaced = useAppStore((state) => state.unplacedSessions);
@@ -200,7 +202,7 @@ export const useHomeModel = ({ workspaceId }: Params) => {
         ? { status: 'reading' }
         : { status: 'known', value: doneCountsOf({ rows: trace }) },
     since: since.words,
-    notes: homeNotes.countsOf({ entries: reminders, now }),
+    notes: homeNotes.countsOf({ entries: reminders, now: dueNow }),
     day: !hasSessions
       ? { status: 'known', value: null }
       : isDayReading

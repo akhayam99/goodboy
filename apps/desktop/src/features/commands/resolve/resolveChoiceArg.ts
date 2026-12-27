@@ -3,6 +3,7 @@ import type { RawArg } from '../rawArgs';
 import type { ResolveRequest } from '../resolveArgs';
 import type { ArgResult } from './argResult';
 import { choiceEntries } from './entries/choiceEntries';
+import { namedChoiceOf } from './namedChoiceOf';
 import { resolveEntryArg } from './resolveEntryArg';
 
 type Params = {
@@ -25,12 +26,15 @@ export const resolveChoiceArg = ({ argName, kind, choices, raw, request }: Param
   if (exact !== undefined) {
     return { kind: 'value', value: exact };
   }
-  return resolveEntryArg({
+  const entries = choiceEntries({ choices });
+  const result = resolveEntryArg({
     argName,
     spoken,
     noun: kind === 'choice' ? 'option' : kind,
-    entries: choiceEntries({ choices }),
+    entries,
     risk: request.risk,
     isNumeric: false,
   });
+  const named = result.kind === 'notFound' ? namedChoiceOf({ spoken, entries }) : null;
+  return named === null ? result : { kind: 'value', value: named.value };
 };

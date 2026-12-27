@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useAppStore } from '../../../../store';
 import { useNow } from '../../../../shared/hooks/useNow';
+import { DUE_CLOCK_MS } from '../../dueClock';
 import { dueCapturesOf } from '../../dueCapturesOf';
 
 type Params = Record<never, never>;
@@ -10,11 +11,9 @@ type LateNotes = Readonly<{
   words: string;
 }>;
 
-const LATE_CLOCK_MS = 15_000;
-
 export const useLateNotes = ({}: Params): LateNotes => {
   const entries = useAppStore((state) => state.captureEntries);
-  const now = useNow(LATE_CLOCK_MS);
+  const now = useNow(DUE_CLOCK_MS);
   const late = useMemo(() => dueCapturesOf({ entries, now }).length, [entries, now]);
   return {
     isLate: late > 0,

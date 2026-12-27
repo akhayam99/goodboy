@@ -4,6 +4,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { captureDoneSinceOf } from '../../captureDoneSinceOf';
+import { DUE_CLOCK_MS } from '../../dueClock';
 import { dueEverywhereOf } from '../../dueEverywhereOf';
 import { NoteBox } from './NoteBox';
 import { NoteFound } from './NoteFound';
@@ -22,10 +23,8 @@ type KeyParams = {
   readonly event: KeyboardEvent<HTMLDivElement>;
 };
 
-const CLOCK_MS = 15_000;
-
 export const NotesPanel = ({ workspaceId }: Props) => {
-  const now = useNow(CLOCK_MS);
+  const now = useNow(DUE_CLOCK_MS);
   const rootRef = useRef<HTMLDivElement>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const all = useAppStore((state) => state.captureEntries);
