@@ -31,15 +31,10 @@ export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
       if (board === null) {
         throw new Error('the overview has no column');
       }
-      const boxes = screen.getAllByRole('textbox', { name: 'Your own answer' });
-      for (const box of boxes) {
-        expect(board.contains(box)).toBe(true);
-      }
-      const [box] = boxes;
-      if (box === undefined) {
-        throw new Error('the question row has no box for an answer');
-      }
-      await click(box);
+      const fields = screen.getAllByRole('textbox', { name: 'Your own answer' });
+      expect(fields).toHaveLength(1);
+      expect(board.contains(fields[0] ?? null)).toBe(true);
+      await click(within(board).getByRole('button', { name: 'Let an agent decide' }));
 
       await lens(null)(ctx);
     },
