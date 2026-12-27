@@ -17,8 +17,8 @@ onto its own paragraph.
 This release updates the libraries Goodboy is built on and closes known security issues in them.
 
 ### Fixed
-- Fixed known security issues in the libraries behind your local database, the connection to your iPhone and web addresses. <!-- gb area=app pr=0 -->
-- Fixed the list of certificate authorities Goodboy trusts, which still had one that is no longer safe. A server that uses a retired authority is now refused. <!-- gb area=app pr=0 -->
+- Fixed known security issues in the libraries behind your local database, the connection to your iPhone and web addresses. <!-- gb area=app pr=2991 -->
+- Fixed the list of certificate authorities Goodboy trusts, which still had one that is no longer safe. A server that uses a retired authority is now refused. <!-- gb area=app pr=2991 -->
 
 ## Goodboy v0.68.5
 
