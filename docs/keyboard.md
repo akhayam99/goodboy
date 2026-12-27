@@ -16,6 +16,28 @@ precedence over the global handler for the same chord while its surface is
 mounted, and unregistering it restores global handling. Undo and Redo yield
 while a text field, editable surface or terminal owns input.
 
+## Who hears the numbers and Enter
+
+At any moment one thing hears 1 to 9 and Enter, and `keyOwnerOf`
+(`shared/keyboard/keyOwnerOf.ts`) says which, in this order:
+
+1. An open overlay: a popover, a menu, a dialog, or the notes panel from the
+   press on, before its code is loaded. A card behind it is deaf. A card inside
+   the top one hears.
+2. Fido, while it waits for a pick or a yes (`isFidoAsking`). Enter confirms from
+   anywhere on the page, a marked choice of another card included. A text field
+   keeps its keys, and a focused button is pressed by its own Enter.
+3. The card in view: a question, a request to allow or a Lead's plan, on Home, on
+   the Overview and in the chat.
+
+A card asks `hearsKeys` with its own element before it reads a key. The decision
+desk does it for every card on it. Under an overlay Home also takes no focus, and
+`homeDeck.card` gives no card, so an answer said to Fido can't reach the agent
+behind it. A card of the app that arrives by itself (an update) and a list in
+Fido's chat are not overlays here (`topOverlayOf`).
+`one-thing-hears-the-numbers.test.ts` fails on a file that reads a number key, or a
+card of a request that reads Enter, and doesn't ask.
+
 ## Close and focus keys
 
 ⌘W (Close or go back) closes one level and never quits the app (⌘Q quits). On macOS the

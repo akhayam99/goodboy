@@ -10,6 +10,9 @@ import {
 } from 'react';
 import { useEscapeLayer } from '@goodboy/ui';
 import type { DeskDecision } from '../../decisionDesk';
+import { hearsKeys } from '../../../../shared/keyboard/hearsKeys';
+import { useAppStore } from '../../../../store';
+import { isFidoAsking } from '../../../../store/slices/voice/card/isFidoAsking';
 import { DecisionDeskContext } from '../../decisionDeskContext';
 
 type Params = {
@@ -79,6 +82,9 @@ export const useDeskDecision = ({ id, short, isOpen, hasMark, decision }: Params
       if (desk === null || event.defaultPrevented || isWritingIn({ event })) {
         return;
       }
+      if (!hearsKeys({ state: useAppStore.getState(), element: event.currentTarget })) {
+        return;
+      }
       if (event.key === 'Enter' && event.repeat) {
         event.preventDefault();
         event.stopPropagation();
@@ -100,5 +106,7 @@ export const useDeskDecision = ({ id, short, isOpen, hasMark, decision }: Params
     [desk],
   );
 
-  return { cardRef, isKeyLive: desk !== null && isFieldEmpty, onKeyDown };
+  const isFidoFirst = useAppStore((state) => isFidoAsking({ state }));
+
+  return { cardRef, isKeyLive: desk !== null && isFieldEmpty && !isFidoFirst, onKeyDown };
 };

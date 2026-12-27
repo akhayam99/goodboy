@@ -85,7 +85,7 @@ You stay where you are. Hold **fn** on any page. A card shows your words as you 
 - Esc or **Close** shuts the card. It stops listening and cancels a confirm. It never stops work that runs.
 - A click on the card opens the chat. With the chat open there is no card.
 - On a page narrower than 420, or with a dock tool at full width, there is no card. The top bar pill shows as before, and the chat opens for the answer.
-- A question or a confirm is on the card. Enter confirms, Esc cancels, and **1**, **2** or **3** picks a choice. The buttons show those keys. While you type in a field, the keys stay with the field and the buttons do not show them. Enter on a focused control presses that control. Only one confirm is open at a time.
+- A question or a confirm is on the card. Enter confirms, Esc cancels, and **1**, **2** or **3** picks a choice. The buttons show those keys. While you type in a field, the keys stay with the field and the buttons do not show them. Enter on a focused control presses that control. While Fido asks, no other card takes the numbers or Enter. An open panel comes before both. Only one confirm is open at a time.
 - If you hold and Fido hears nothing, the card says so.
 - When a step opens a page, you go there and the chat stays in the dock.
 - If voice cannot load, the chat says **Voice couldn't load** with your phrase and **Retry**. Retry runs that phrase once. A new hold clears it and runs nothing. In **⌘K** the phrase row steps aside and a line says only search results show.
@@ -142,6 +142,7 @@ Ask Fido about your work and it answers in one short line.
 
 - Ask "what are my open tasks", "what needs me", "is the open PR green" or "a che punto è la card degli appuntamenti". Ask for the status of a project by its name and you get its open sessions.
 - Ask "what is running", "what do I have today", "how much did I spend" or "what changed".
+- "What needs me" opens with the same number as Home, one for each session that waits. Then it counts the questions and the reviews asked of you.
 - "Cosa mi aspetta adesso" answers like "cosa mi aspetta". "Portami alla prossima" opens the next session that needs you.
 - The answer starts with one sentence, such as "New appointments card is in progress; its pull request is failing checks". Up to four facts sit under it, such as the review state or whether it can merge.
 - A green question gets yes or no. Yes needs at least one finished check and none failing or running. With no checks it says **No checks reported**.

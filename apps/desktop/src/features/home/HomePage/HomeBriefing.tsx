@@ -4,6 +4,7 @@ import { PageSentence, PaneShell, appScrollIntoView, useEscapeLayer } from '@goo
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { keyOwnerOf } from '../../../shared/keyboard/keyOwnerOf';
 import { NAMES } from '../../../shared/utils/names';
 import { PageGuideButton } from '../../help/PageGuideButton';
 import type { PressNeedKey } from '../../session/sessionNeedSurfaces';
@@ -89,7 +90,11 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
     pager.step({ by });
   };
   const onKeyDown = ({ event }: KeyParams): void => {
-    if (event.defaultPrevented || isWritingEvent({ event })) {
+    if (
+      event.defaultPrevented ||
+      isWritingEvent({ event }) ||
+      keyOwnerOf({ state: useAppStore.getState() }) === 'overlay'
+    ) {
       return;
     }
     const by = stepKeyOf({ event });

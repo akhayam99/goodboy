@@ -1,5 +1,6 @@
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
+import { keyOwnerOf } from '../../../shared/keyboard/keyOwnerOf';
 import { selectColumnPlace } from '../../../shared/navigation/selectColumnPlace';
 
 type StepParams = {
@@ -33,5 +34,7 @@ export const homeDeck = {
     };
   },
   card: ({ state }: CardParams): HomeCard | null =>
-    selectColumnPlace({ state }) === 'home' ? shown : null,
+    shown !== null && selectColumnPlace({ state }) === 'home' && keyOwnerOf({ state }) !== 'overlay'
+      ? shown
+      : null,
 };
