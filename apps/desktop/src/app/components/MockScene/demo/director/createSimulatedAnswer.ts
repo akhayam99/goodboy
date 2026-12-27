@@ -24,7 +24,7 @@ const promptOf = ({ questions }: PromptParams): string =>
 
 export const createSimulatedAnswer =
   ({ store, send, now }: Params): AppStore['answerOpenQuestions'] =>
-  async (sessionId, pairs, targetAgentId) => {
+  async (sessionId, pairs, targetAgentId, onPersisted) => {
     const answers = new Map(
       pairs.filter((pair) => pair.answer.trim().length > 0).map((pair) => [pair.id, pair.answer]),
     );
@@ -64,6 +64,7 @@ export const createSimulatedAnswer =
         [sessionId]: [...(current.sessionAnsweredQuestions[sessionId] ?? []), ...answered],
       },
     }));
+    onPersisted?.({ questionIds: answered.map((question) => question.id) });
     await send({
       sessionId,
       agentId: first.createdByAgentId ?? targetAgentId ?? undefined,

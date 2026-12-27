@@ -4,8 +4,13 @@ import { useAppStore } from '../../../../../store';
 import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 import type { ConversationDecision } from '../../../../decisions/conversationDecision';
 import type { DecisionDesk } from '../../../../decisions/decisionDesk';
+import { deskKeyOf } from '../../../../decisions/deskKeyOf';
 import type { DecisionList } from '../../../../decisions/decisionListContext';
-import { useDecisionDesk, useDecisionRows } from '../../../../decisions/decisionSurfaces';
+import {
+  useDecisionDesk,
+  useDecisionRows,
+  useKeysGivenBack,
+} from '../../../../decisions/decisionSurfaces';
 import { useAskDecisions } from '../useAskDecisions';
 
 type Params = {
@@ -37,6 +42,18 @@ export const useConversationDecisions = ({
     target === null || target.agentId !== agentId ? null : `question:${target.questionId}`,
   );
   const rows = useDecisionRows({ desk, decisions, wantedId });
+  const { openId } = rows.list;
+  useKeysGivenBack({
+    canHear: ({ event }) =>
+      openId?.startsWith('question:') === true &&
+      !event.repeat &&
+      desk.canHear(deskKeyOf({ event })),
+    onKeyDown: ({ event }) => {
+      if (desk.press(deskKeyOf({ event }))) {
+        event.preventDefault();
+      }
+    },
+  });
   const shown = useMemo(
     () => (rows.insertions.length === 0 ? insertions : [...(insertions ?? []), ...rows.insertions]),
     [insertions, rows.insertions],

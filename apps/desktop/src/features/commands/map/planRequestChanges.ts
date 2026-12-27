@@ -22,7 +22,11 @@ export const PLAN_REQUEST_CHANGES: AnyVoiceCommand = commandFromStoreWrite<Chang
     id: 'plan.requestChanges',
     area: 'lead',
     page: 'anywhere',
-    args: { session: { kind: 'session' }, lead: { kind: 'lead' }, text: { kind: 'text' } },
+    args: {
+      session: { kind: 'session' },
+      lead: { kind: 'lead' },
+      text: { kind: 'text', ownWords: 'message' },
+    },
     effect: 'send',
     risk: 'confirm',
     undo: 'none',

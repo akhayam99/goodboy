@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { SessionWorkspace } from '../../../../../../features/session/components/SessionWorkspace';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
+import type { AppState } from '../../../../../../store/types';
 import { autoChildRoutingOf } from '../../../../../../features/auto/autoChildRoutingOf';
 import { agentPlace } from '../../../../../../store/slices/navigation/place';
 import type { AgentId, MeasuredTurnSpan, OpenQuestion } from '@goodboy/types';
@@ -33,6 +34,7 @@ type Props = {
   readonly openQuestions?: ReadonlyArray<OpenQuestion>;
   readonly turnSpans?: ReadonlyArray<MeasuredTurnSpan>;
   readonly paneWidth?: number;
+  readonly patch?: Partial<AppState>;
 };
 
 const NO_SPANS: ReadonlyArray<MeasuredTurnSpan> = [];
@@ -51,6 +53,7 @@ export const RunPageScene = ({
   openQuestions = NO_QUESTIONS,
   turnSpans = NO_SPANS,
   paneWidth,
+  patch,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -99,6 +102,7 @@ export const RunPageScene = ({
       sessionTurnSpans: { [AUTO_SESSION.id]: turnSpans },
       drawer: null,
       navigate: useAppStore.getInitialState().navigate,
+      ...patch,
     });
     useAppStore.getInitialState().navigate({
       to: agentPlace({ sessionId: AUTO_SESSION.id, agentId: shownAgentId }),
@@ -110,7 +114,7 @@ export const RunPageScene = ({
       });
     }
     setIsReady(true);
-  }, [state, theme, isLead, extend, shownAgentId, runView, openQuestions, turnSpans]);
+  }, [state, theme, isLead, extend, shownAgentId, runView, openQuestions, turnSpans, patch]);
 
   if (!isReady) {
     return null;

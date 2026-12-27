@@ -20,6 +20,7 @@ import {
   importStore,
   resetStorySpies,
   storySpies,
+  stubStoryInvoke,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from './storyHarness';
@@ -75,18 +76,39 @@ type MovedProvider = keyof typeof MODELS;
 
 type Spawned = Readonly<{ runId: ProviderRunId }>;
 
-type ReplyParams = Readonly<{ sessionId: string; text: string }>;
+type ReplyParams = Readonly<{ sessionId: string; text: string; contextTokens?: number }>;
 
 let useAppStore: StoryStore;
 
-const replyOf = ({ runId, sessionId, text }: Spawned & ReplyParams): ReadonlyArray<TurnEvent> => [
+const replyOf = ({
+  runId,
+  sessionId,
+  text,
+  contextTokens,
+}: Spawned & ReplyParams): ReadonlyArray<TurnEvent> => [
   { kind: 'provider_session_init', runId, providerSessionId: sessionId, at: NOW },
   { kind: 'assistant_text', runId, delta: text, at: NOW },
+  ...(contextTokens === undefined
+    ? []
+    : [
+        {
+          kind: 'usage' as const,
+          runId,
+          usage: {
+            inputTokens: 10,
+            outputTokens: 10,
+            cachedInputTokens: 0,
+            contextTokens,
+            estimatedCostUsd: 0,
+          },
+          at: NOW,
+        },
+      ]),
 ];
 
-const answerOnce = ({ sessionId, text }: ReplyParams) => {
+const answerOnce = (reply: ReplyParams) => {
   storySpies.runTurn.mockImplementationOnce(async function* ({ runId }: Spawned) {
-    yield* replyOf({ runId, sessionId, text });
+    yield* replyOf({ runId, ...reply });
   });
 };
 
@@ -465,6 +487,56 @@ describe('sendTurn, a conversation that moves to a provider with a session of it
 
       expect(lastSpawn()).toMatchObject({ provider: 'codex' });
       expect(lastPrompt()).toContain(`assistant: ${PLAN_REPLY}`);
+    });
+  });
+
+  describe('the warning near the context limit', () => {
+    const NEARLY_FULL = 950_000;
+
+    const warnings = () =>
+      useAppStore
+        .getState()
+        .notifications.filter(({ title }) => title === 'Context near the limit');
+
+    beforeEach(() => {
+      useAppStore.setState({ notifications: [], sessionTelemetry: {} });
+    });
+
+    it('counts what the provider said the chat holds, however short the message', async () => {
+      answerOnce({ sessionId: 'claude-session', text: PLAN_REPLY, contextTokens: NEARLY_FULL });
+      await sendOn({ provider: 'anthropic', content: PLAN_REQUEST });
+      expect(warnings()).toEqual([]);
+
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+
+      await vi.waitFor(() => expect(warnings()).toHaveLength(1));
+      expect(warnings()[0]?.body).toContain('(95%)');
+    });
+
+    it('estimates the message alone when the provider gave no count', async () => {
+      await planOn({ provider: 'anthropic', sessionId: 'claude-session' });
+      await sendOn({ provider: 'anthropic', content: GO_AHEAD });
+      expect(warnings()).toEqual([]);
+
+      await sendOn({ provider: 'anthropic', content: 'x'.repeat(2_000_000) });
+
+      await vi.waitFor(() => expect(warnings()).toHaveLength(1));
+      expect(warnings()[0]?.body).toContain('(91%)');
+    });
+
+    it('drops the count of the old provider when the chat moves, there and back', async () => {
+      stubStoryInvoke({ codex_rollout_context: null });
+      answerOnce({ sessionId: 'claude-old', text: PLAN_REPLY, contextTokens: NEARLY_FULL });
+      await sendOn({ provider: 'anthropic', content: PLAN_REQUEST });
+      answerOnce({ sessionId: 'codex-thread', text: 'The cap is in.', contextTokens: 20_000 });
+      await sendOn({ provider: 'codex', content: GO_AHEAD });
+      answerOnce({ sessionId: 'claude-new', text: 'Done.', contextTokens: 30_000 });
+      await sendOn({ provider: 'anthropic', content: 'now add the jitter' });
+
+      await sendOn({ provider: 'anthropic', content: 'and a test' });
+
+      expect(lastSpawn()).toMatchObject({ resumeSessionId: 'claude-new' });
+      expect(warnings()).toEqual([]);
     });
   });
 

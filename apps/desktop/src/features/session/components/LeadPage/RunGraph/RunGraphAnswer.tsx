@@ -8,9 +8,10 @@ import { openQuestion } from '../../../openQuestion';
 type Props = {
   readonly sessionId: SessionId;
   readonly agentId: AgentId;
+  readonly isFirst: boolean;
 };
 
-export const RunGraphAnswer = ({ sessionId, agentId }: Props) => {
+export const RunGraphAnswer = ({ sessionId, agentId, isFirst }: Props) => {
   const questions = useSessionOpenQuestions(sessionId);
   const question = questions.find(
     (candidate) => candidate.status === 'open' && candidate.createdByAgentId === agentId,
@@ -20,9 +21,9 @@ export const RunGraphAnswer = ({ sessionId, agentId }: Props) => {
   }
   return (
     <Button
-      variant="secondary"
+      variant={isFirst ? 'primary' : 'secondary'}
       size="sm"
-      intent={actionIntentOf({ verb: 'answer' })}
+      {...(!isFirst && { intent: actionIntentOf({ verb: 'answer' }) })}
       onClick={() =>
         openQuestion({ state: useAppStore.getState(), sessionId, questionId: question.id })
       }

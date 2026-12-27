@@ -52,6 +52,7 @@ export type RunGraphNote = Readonly<{
 
 export type RunGraphMade = Readonly<{
   changedFileCount: number;
+  changedPaths: ReadonlyArray<string>;
   changedTotals: Readonly<{ files: number; added: number; removed: number }> | null;
   isPushed: boolean;
   pullRequest: Readonly<{ host: PullRequestHost | null; url: string | null }> | null;

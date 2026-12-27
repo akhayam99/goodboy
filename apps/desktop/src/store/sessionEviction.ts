@@ -511,6 +511,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceThread',
   'voiceTopics',
   'voiceConfirmWait',
+  'voiceAskedAbout',
   'voiceLoop',
   'voiceAnsweredBy',
   'voiceWorkingBy',

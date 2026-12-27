@@ -17,6 +17,7 @@ type Side = 'above' | 'below';
 export const useDecisionOffscreen = ({ desk, scrollerRef }: Params): OffscreenDecision | null => {
   const subscribe = useCallback((listener: () => void) => desk.subscribe({ listener }), [desk]);
   const view = useSyncExternalStore(subscribe, desk.view);
+  const views = useSyncExternalStore(subscribe, desk.views);
   const element = view?.element ?? null;
   const [side, setSide] = useState<Side | null>(null);
 
@@ -27,11 +28,15 @@ export const useDecisionOffscreen = ({ desk, scrollerRef }: Params): OffscreenDe
       return undefined;
     }
     const measure = (): void => {
-      const card = element.getBoundingClientRect();
       const box = scroller.getBoundingClientRect();
-      const isInView = isDecisionInView({ card, view: box });
-      desk.setInView({ isInView });
-      setSide(isInView ? null : card.top < box.top ? 'above' : 'below');
+      for (const { id, element: each } of views) {
+        const card = each.getBoundingClientRect();
+        const isInView = isDecisionInView({ card, view: box });
+        desk.setInView({ id, isInView });
+        if (each === element) {
+          setSide(isInView ? null : card.top < box.top ? 'above' : 'below');
+        }
+      }
     };
     let frame: number | null = null;
     const schedule = (): void => {
@@ -44,7 +49,7 @@ export const useDecisionOffscreen = ({ desk, scrollerRef }: Params): OffscreenDe
     scroller.addEventListener('scroll', schedule, { passive: true });
     const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
     resized?.observe(scroller);
-    resized?.observe(element);
+    views.forEach((each) => resized?.observe(each.element));
     const content = scroller.querySelector('[data-scroll-content]');
     if (content !== null) {
       resized?.observe(content);
@@ -56,7 +61,7 @@ export const useDecisionOffscreen = ({ desk, scrollerRef }: Params): OffscreenDe
       scroller.removeEventListener('scroll', schedule);
       resized?.disconnect();
     };
-  }, [desk, element, scrollerRef]);
+  }, [desk, element, scrollerRef, views]);
 
   return view === null || side === null ? null : { view, isAbove: side === 'above' };
 };

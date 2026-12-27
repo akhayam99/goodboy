@@ -133,7 +133,23 @@ describe('a child ask that nobody answers when the run moves on', () => {
     expect(decision?.decision).toBe('deny');
     expect(decision?.reason).toContain('not run');
     expect(decision?.reason).not.toContain('granted outside');
+    expect(decision?.isUnanswered).toBeUndefined();
     expect(denied.map((ask) => ask.fact)).toEqual([expect.stringContaining('Continue the agent')]);
+  });
+
+  it('marks only the card nobody answered as unanswered', () => {
+    askOf({
+      toolUseId: 'toolu-migrate',
+      toolName: 'Bash',
+      input: { command: 'pnpm db:migrate' },
+    });
+
+    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'scout' });
+
+    expect(decisionOf({ toolUseId: 'toolu-migrate' })).toMatchObject({
+      decision: 'deny',
+      isUnanswered: true,
+    });
   });
 
   it('never marks a command its row covers as allowed, and says it was not run', () => {

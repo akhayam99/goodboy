@@ -12,6 +12,50 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.1
+
+This release makes the agents of a run easy to read: one entry for each thing you asked, with the answer and who did the work.
+
+### Improved
+
+#### The agents of a run, as what you asked and got
+<!-- gb area=agents image=agents pr=2982 -->
+
+**Agents** has one entry for each thing you asked, in the order you asked it. An entry shows your request, the answer of the Lead and what came out: pull requests, files and reports. Press it to see who did the work.
+
+One sentence on top says who needs you, what is at work and what is ready. A problem that was solved later isn't red there.
+
+We wanted you to understand a run without opening every agent.
+
+#### One card for a question, in the chat too
+<!-- gb area=agents pr=2982 -->
+
+A question in a chat is the same card as on **Home**. One press sends your answer, and **Undo** takes it back for five seconds. You can still write your own, or press **Let an agent decide**.
+
+#### What you say to Fido, in your own words
+<!-- gb area=app pr=2982 -->
+
+What you say to Fido reaches the agent in your own words and language. When Fido adds something, or writes a message for you, the chat says so.
+
+If you send while you dictate, every box waits for your last words.
+
+#### What an agent did not run
+<!-- gb area=agents pr=2982 -->
+
+An agent tells you what it asked to run and nobody answered, so you know the result came without it.
+
+#### A closer count of the context
+<!-- gb area=sessions pr=2982 -->
+
+The **Context** page counts tokens closer to what your agents really read. The warning near the limit uses the count your provider gave for the last turn.
+
+### Fixed
+- Fixed agents that finished their work and still showed as stopped. <!-- gb area=agents pr=2982 -->
+- Fixed a saved answer that never reached its agent when you marked the agent done before you answered its last question. <!-- gb area=agents pr=2982 -->
+- Fixed answers guessed from the words of a question that made no sense as an answer. <!-- gb area=agents pr=2982 -->
+- Fixed the number keys on the Overview, which did nothing after a panel closed. <!-- gb area=sessions pr=2982 -->
+- Fixed Italian words that dictation could write in English. <!-- gb area=app pr=2982 -->
+
 ## Goodboy v0.68.0
 
 This release opens your workspace on a Home that says what waits for you, and keeps every note and reminder under the pen.

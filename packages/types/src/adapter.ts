@@ -187,6 +187,7 @@ export type TurnEvent =
       ruleId: PermissionRuleId | null;
       decidedBy: 'engine' | 'user' | 'default';
       reason?: string;
+      isUnanswered?: boolean;
       at: IsoDateTime;
     }
   | {

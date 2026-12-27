@@ -13,7 +13,7 @@ export const questionAnswerLine = ({ row }: Params): string => {
   if (row.kind === 'delegated') {
     return 'An agent is answering';
   }
-  if (row.kind === 'staged') {
+  if (row.kind === 'sending') {
     return 'Sending your answer';
   }
   const answer = (row.question.userAnswer ?? '').replace(/\s+/g, ' ').trim();

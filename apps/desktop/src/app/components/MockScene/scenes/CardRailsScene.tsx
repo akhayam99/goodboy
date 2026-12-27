@@ -10,7 +10,6 @@ import { TurnFooter } from '../../../../features/chat/components/TurnFooter';
 import { UserText } from '../../../../features/chat/UserText';
 import { PermissionDecisionCard } from '../../../../features/permissions/components/PermissionDecisionCard';
 import { PermissionRequestCard } from '../../../../features/permissions/components/PermissionRequestCard';
-import { QuestionCard } from '../../../../features/context/components/QuestionsTab/QuestionCard';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
 import { sceneClock } from '../sceneClock';
@@ -71,43 +70,6 @@ const PERMISSION_DECISION = {
   at: NOW,
 } as Extract<TranscriptItem, { kind: 'permission_decision' }>;
 
-const questionProps = {
-  variant: 'compact' as const,
-  state: 'open' as const,
-  askerName: 'implementer',
-  age: '4m ago',
-  draft: {
-    selectedSuggestions: ['cache only a resolved lookup'],
-    customAnswer: '',
-    showCustomField: false,
-    answerIntent: { kind: 'person' as const },
-  },
-  pager: null,
-  delegate: {
-    delegateState: 'available' as const,
-    delegateHints: '',
-    delegateRouting: {
-      provider: 'anthropic' as const,
-      model: 'claude-opus-5',
-      effort: 'high' as const,
-    },
-    connectedProviders: ['anthropic' as const],
-    onChooseDelegate: noop,
-    onCancelDelegate: noop,
-    onDelegateHints: noop,
-    onDelegateRouting: noop,
-    onOpenDelegate: null,
-    onTakeBackDelegate: noop,
-  },
-  onToggleSuggestion: noop,
-  onToggleCustomField: noop,
-  onSetCustomAnswer: noop,
-  onAnswer: noop,
-  onSkip: noop,
-  onUndo: null,
-  onDismiss: noop,
-};
-
 type RowProps = {
   readonly label: string;
   readonly children: ReactNode;
@@ -133,9 +95,6 @@ export const CardRailsScene = () => {
     <main className="h-screen bg-background text-foreground">
       <ScrollFade className="h-full">
         <PageColumn className="gap-6 py-5">
-          <Row label="question, blocking">
-            <QuestionCard {...questionProps} question={OPEN_QUESTION} />
-          </Row>
           <Row label="question, answered by an agent">
             <AnsweredCard
               question={ANSWERED_QUESTION}

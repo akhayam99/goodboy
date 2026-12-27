@@ -10,6 +10,11 @@ use crate::prior::{vocabulary_hits, Prior};
 use crate::vad::{has_voice, voiced_ms, SAMPLE_RATE};
 
 pub const COMMAND_LANGUAGES: [&str; 5] = ["it", "en", "es", "fr", "de"];
+const HEARD_ELSEWHERE_MASS: f32 = 0.25;
+const LANGUAGE_FAMILIES: [&[&str]; 2] = [
+    &["it", "es", "fr", "pt", "gl", "ca", "oc", "ro", "la"],
+    &["en", "de", "nl", "af", "lb", "da", "sv", "no", "nn"],
+];
 pub const FIRST_PASS_LANGUAGE: &str = "en";
 pub const MIN_CONFIDENCE: f32 = 0.6;
 pub const SURE_DETECTION: f32 = 0.9;
@@ -241,11 +246,26 @@ impl Ranked {
     }
 }
 
+fn closest_offered<'a>(language: &str, kept: &'a mut [Guess]) -> Option<&'a mut Guess> {
+    let family = LANGUAGE_FAMILIES
+        .iter()
+        .find(|family| family.contains(&language))?;
+    kept.iter_mut()
+        .filter(|guess| family.contains(&guess.language.as_str()))
+        .max_by(|a, b| a.probability.total_cmp(&b.probability))
+}
+
 fn ranked_offered(guesses: Vec<Guess>, offered: &[String]) -> Option<Ranked> {
-    let kept: Vec<Guess> = guesses
+    let (mut kept, others): (Vec<Guess>, Vec<Guess>) = guesses
         .into_iter()
-        .filter(|guess| is_offered(&guess.language, offered))
-        .collect();
+        .partition(|guess| is_offered(&guess.language, offered));
+    let heard: f32 = kept.iter().map(|guess| guess.probability).sum();
+    let borrowed = others.into_iter().filter(|_| heard < HEARD_ELSEWHERE_MASS);
+    for other in borrowed {
+        if let Some(near) = closest_offered(&other.language, &mut kept) {
+            near.probability += other.probability;
+        }
+    }
     let mass: f32 = kept.iter().map(|guess| guess.probability).sum();
     if mass <= 0.0 {
         return None;
@@ -1204,6 +1224,40 @@ mod tests {
         let answer = auto(&mut decoder, &mut Prior::default(), &[]);
         assert_eq!(answer.language.as_deref(), Some("de"));
         assert!(answer.probability > 0.6);
+    }
+
+    #[test]
+    fn italian_heard_as_a_near_language_is_written_in_italian_and_not_put_into_english() {
+        let mut decoder = Fake::new(
+            vec![
+                ("en", "send a message to the lead"),
+                ("it", "manda un messaggio al lead"),
+            ],
+            Some(vec![
+                guess("pt", 0.97),
+                guess("en", 0.02),
+                guess("it", 0.005),
+            ]),
+        );
+        let answer = answer_command(
+            &mut decoder,
+            &mut Prior::default(),
+            &spoken_only(&["it", "en"], None),
+        )
+        .expect("answer");
+        assert_eq!(answer.text, "manda un messaggio al lead");
+        assert_eq!(answer.settled.as_deref(), Some("it"));
+    }
+
+    #[test]
+    fn a_near_language_that_is_offered_keeps_its_own_weight() {
+        let mut decoder = Fake::new(
+            vec![("it", "apri il calendario"), ("es", "abre el calendario")],
+            Some(vec![guess("es", 0.95), guess("it", 0.04)]),
+        );
+        let request = spoken_only(&["it", "en", "es"], None);
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).expect("answer");
+        assert_eq!(answer.language.as_deref(), Some("es"));
     }
 
     #[test]

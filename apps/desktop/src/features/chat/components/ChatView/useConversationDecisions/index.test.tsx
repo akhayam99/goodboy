@@ -169,7 +169,8 @@ describe('the decisions of a chat', () => {
       useAppStore.getState().requestOpenQuestionScroll({ questionId: question.id, agentId: LEAD });
     });
 
-    expect(openCards()).toEqual(['How many attempts before it stops?']);
+    expect(openCards()).toEqual([]);
+    screen.getByRole('article', { name: 'How many attempts before it stops?' });
   });
 
   it('puts what stops the whole run first, however late it came', () => {

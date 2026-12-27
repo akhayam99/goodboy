@@ -1,4 +1,5 @@
 import { SEEN_CHANGED } from '../../../features/commands/map/seenChanged';
+import { messageAboutOf } from './askedAbout/messageAboutOf';
 import type { CoveredStep, PendingConfirm, PlanStep } from '../../../features/commands/plan';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import { riskOf } from '../../../features/commands/riskOf';
@@ -206,7 +207,9 @@ const gateStep = ({
   const risk = riskOf({ command });
   const isLeaving = command.isLeaving?.({ args, state }) === true;
   const isSaid =
-    run.said !== undefined && command.isSaid?.({ args, state, said: run.said }) === true;
+    step.isReworded !== true &&
+    run.said !== undefined &&
+    command.isSaid?.({ args, state, said: run.said }) === true;
   const isFree = risk === 'read' || command.canRunAfterOutsideText === true;
   const isForcedNow = run.isTainted?.() === true && (!isFree || isLeaving);
   const isForcedByMemory =
@@ -257,7 +260,9 @@ const gateStep = ({
       },
     },
   });
+  const messageAbout = messageAboutOf({ command, args, workspaceId: voiceWorkspaceOf({ state }) });
   set({
+    ...(messageAbout === null ? {} : { voiceAskedAbout: messageAbout }),
     voiceConfirmWait: {
       planId,
       stepIndex: index,

@@ -78,10 +78,11 @@ type UserRowParams = {
   readonly id: string;
   readonly text: string;
   readonly atMs?: number;
+  readonly generation?: number;
   readonly isNote?: boolean;
 };
 
-export const addUserRow = ({ world, id, text, atMs, isNote = false }: UserRowParams) =>
+export const addUserRow = ({ world, id, text, atMs, generation, isNote = false }: UserRowParams) =>
   addOutboxRow({
     world,
     id,
@@ -93,6 +94,7 @@ export const addUserRow = ({ world, id, text, atMs, isNote = false }: UserRowPar
       ...(isNote ? { origin: 'operator', userText: text } : {}),
     },
     ...(atMs === undefined ? {} : { atMs }),
+    ...(generation === undefined ? {} : { generation }),
   });
 
 type QuestionRowParams = {

@@ -1,4 +1,9 @@
-import { autoBudgetOf, autoTreeSpendOf, type OutcomeLine } from '@goodboy/core/auto';
+import {
+  autoBudgetOf,
+  autoTreeSpendOf,
+  type OutcomeLine,
+  leadPlanOwnerIdOf,
+} from '@goodboy/core/auto';
 import type {
   AutoArtifactLedgerRow,
   AutoDelegation,
@@ -189,6 +194,30 @@ export const anArtifactRow = ({
     ...base,
     artifact: { ...base.artifact, artifactId: brandId<ArtifactId>({ value: id }), kind },
     sourceText,
+  };
+};
+
+type LeadPlanParams = {
+  readonly steps: ReadonlyArray<string>;
+  readonly title?: string;
+};
+
+export const aLeadPlan = ({ steps, title = 'The plan' }: LeadPlanParams): AutoArtifactLedgerRow => {
+  const base = anArtifactRow({
+    id: 'artifact-lead-plan',
+    kind: 'plan',
+    title,
+    sourceText: steps.map((step, index) => `- ${index + 1} ${step}: done`).join('\n'),
+  });
+  return {
+    ...base,
+    artifact: {
+      ...base.artifact,
+      approvalState: 'approved',
+      ownerDelegationId: brandId<AutoDelegationId>({
+        value: leadPlanOwnerIdOf({ artifactId: base.artifact.artifactId }),
+      }),
+    },
   };
 };
 

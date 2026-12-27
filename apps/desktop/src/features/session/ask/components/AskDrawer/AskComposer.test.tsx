@@ -18,6 +18,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import { SESSION } from '../../../../../app/components/MockScene/scenes/activityRunSeed';
+import { dictateInto } from '../../../../voice/testing/dictateInto';
 import { AskComposer } from './AskComposer';
 
 let useAppStore: StoryStore;
@@ -190,5 +191,31 @@ describe('the Ask draft', () => {
       useAppStore.setState({ askThreadId: { [SESSION.id]: null } });
     });
     expect(field().value).toBe('first thread draft');
+  });
+});
+
+describe('a question dictated and sent at once', () => {
+  it('is asked once, with its last words', async () => {
+    const asked = vi.fn(async (_question: string) => true);
+    render(
+      <ToastProvider>
+        <AskComposer
+          sessionId={SESSION.id}
+          isStreaming={false}
+          isStopping={false}
+          onSend={asked}
+          onStop={() => undefined}
+        />
+      </ToastProvider>,
+    );
+    const box = screen.getByRole('textbox', { name: 'Ask about this session' });
+    const said = dictateInto({ element: box });
+    said.hear({ words: 'Why did' });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(asked).not.toHaveBeenCalled();
+    screen.getByText('Waiting for the last words');
+    said.hear({ words: 'Why did the build fail', isFinal: true });
+
+    await waitFor(() => expect(asked.mock.calls).toEqual([['Why did the build fail']]));
   });
 });

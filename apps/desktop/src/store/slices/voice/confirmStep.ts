@@ -26,6 +26,7 @@ export const confirmStep =
       await expirePlan({ get, planId });
       return;
     }
+    set({ voiceAskedAbout: null });
     if (isOwnWait) {
       set({ voiceConfirmWait: null });
     }

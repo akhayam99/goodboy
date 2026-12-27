@@ -7,6 +7,7 @@ import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { keyOwnerOf } from '../../../shared/keyboard/keyOwnerOf';
 import { NAMES } from '../../../shared/utils/names';
 import { PageGuideButton } from '../../help/PageGuideButton';
+import { useKeysGivenBack } from '../../decisions/decisionSurfaces';
 import type { PressNeedKey } from '../../session/sessionNeedSurfaces';
 import { BoardFactsFrame } from '../../workspace/cardSurfaces';
 import { Behind } from '../Behind';
@@ -15,7 +16,6 @@ import { HomeSkeleton } from '../HomeSkeleton';
 import { HomeStart } from '../HomeStart';
 import { homeNotes } from '../homeNotes';
 import { useHomeModel } from '../hooks/useHomeModel';
-import { useKeysGivenBack } from '../hooks/useKeysGivenBack';
 import { useJoinMeeting } from '../hooks/useJoinMeeting';
 import { useRequestPager } from '../hooks/useRequestPager';
 import { homeFailuresOf } from '../model/homeFailuresOf';
@@ -125,7 +125,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
       event.preventDefault();
     }
   };
-  useKeysGivenBack({ onKeyDown });
+  useKeysGivenBack({ canHear: () => open !== null, onKeyDown });
   const isBehindShown =
     behind !== null && model.rest.some((part) => part.kind === 'door' && part.door === behind);
   const now = ahead.rows.find((row) => row.kind === 'meeting' && row.meeting.isNow);

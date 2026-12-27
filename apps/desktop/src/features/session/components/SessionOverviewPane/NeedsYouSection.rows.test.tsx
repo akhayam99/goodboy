@@ -27,6 +27,7 @@ import type { ActionCardActions } from '../../central/next/useActionCardActions'
 import type { NeedsYouOwner } from '../../timeline/needsYou';
 import { IDLE_HOLD } from '../../testing/idleHold';
 import { useOpenQuestions } from '../../../context/components/QuestionsTab/useOpenQuestions';
+import { heldAnswerFor } from '../../../context/testing/heldAnswerFor';
 import { NeedsYouSection } from './NeedsYouSection';
 import { needsYouItemsOf } from './needsYouItemsOf';
 
@@ -40,7 +41,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  useOpenQuestions.setState({ staged: [] });
+  useOpenQuestions.setState({ drafts: {} });
 });
 
 afterEach(cleanup);
@@ -237,17 +238,21 @@ describe('NeedsYouSection with several questions', () => {
     expect(cardsShown()).toEqual(['oq-2']);
   });
 
-  it('goes on to the next question once one is answered, and the answer can still change', () => {
+  it('goes on to the next question while an answer is on its way, and comes back when it returns', () => {
     showQuestions({ hasMove: false });
 
     act(() => {
-      useOpenQuestions.setState({ staged: QUESTIONS.slice(0, 1).map((question) => question.id) });
+      store.setState({
+        heldAnswers: QUESTIONS.slice(0, 1).map((question) =>
+          heldAnswerFor({ question, answer: 'payments-api' }),
+        ),
+      });
     });
     expect(cardsShown()).toEqual(['oq-2']);
     const answered = document.querySelector<HTMLElement>('[data-needs-you-question="oq-1"]');
-    expect(answered?.textContent).toContain('sends with the rest');
+    expect(answered?.textContent).toContain('sends in a moment');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    act(() => store.setState({ heldAnswers: [] }));
     expect(cardsShown()).toEqual(['oq-1']);
   });
 });

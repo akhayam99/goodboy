@@ -200,8 +200,8 @@ the component instead of a gap in the mock.
   catalog.
 - **Fan-out / sub-agents** in the workflow detail come from
   `sessionPhaseRuns`: an agent with `parentAgentId` set is a child of that
-  step. `RunGraph` numbers it (`2.1`, `2.2`) and draws it on its own lane one
-  column right. You don't compute or render that yourself.
+  step. `RunGraph` numbers it (`2.1`, `2.2`) and draws it one step in under its
+  parent. You don't compute or render that yourself.
 - **Mounting anything that calls `useToast` on its own throws `useToast must
 be used inside ToastProvider`.** `main.tsx` renders `MockScene` in place of
   `App` under the `MOCK_ENABLED` gate, so a scene never inherits `App`'s

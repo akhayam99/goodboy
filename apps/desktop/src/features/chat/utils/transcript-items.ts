@@ -18,6 +18,7 @@ import { type ArtifactScanState } from '@goodboy/core/artifacts';
 import type { AuthRequiredItem } from '../providerMoves/authRequiredItem';
 import type { ProviderMovedItem } from '../providerMoves/providerMovedItem';
 import { permissionSubjectOf } from '../../permissions/permissionSubjectOf';
+import { requestedCallOf } from '../../permissions/requestedCallOf';
 import { decodeAuthRequiredMessage, decodeCliTooOldMessage, type CliTooOldPayload } from '../turn';
 import { failedToolUseIdOf } from './failedToolUseIdOf';
 import { eventStampOf } from './eventStampOf';
@@ -169,11 +170,13 @@ export type TranscriptItem =
       toolName: string;
       runId: ProviderRunId;
       subject: string | null;
+      call?: string | null;
       decision: 'allow' | 'deny';
       scope?: PermissionScope;
       ruleId: PermissionRuleId | null;
       decidedBy: 'engine' | 'user' | 'default';
       reason?: string;
+      isUnanswered?: boolean;
       isRecordLine?: boolean;
       at: IsoDateTime;
     };
@@ -209,13 +212,14 @@ const sumUsage = ({ first, second }: SumUsageParams): ProviderUsage => ({
   estimatedCostUsd: first.estimatedCostUsd + second.estimatedCostUsd,
 });
 
+type PermissionAskFacts = Readonly<{ toolName: string; input: unknown }>;
+
 type ReduceSnapshot = {
   readonly lastEvent: TurnEvent;
   readonly length: number;
   readonly items: ReadonlyArray<TranscriptItem>;
   readonly callIndex: ReadonlyMap<string, number>;
-  readonly permToolNames: ReadonlyMap<string, string>;
-  readonly permSubjects: ReadonlyMap<string, string | null>;
+  readonly permAsks: ReadonlyMap<string, PermissionAskFacts>;
   readonly textBuffer: string;
   readonly textKey: string | null;
   readonly textScan: ArtifactScanState | null;
@@ -299,12 +303,7 @@ export const reduceTranscript = (
   const items: TranscriptItem[] = resumed !== null ? resumed.items.slice() : [];
   const callIndex =
     resumed !== null ? new Map<string, number>(resumed.callIndex) : new Map<string, number>();
-  const permToolNames =
-    resumed !== null ? new Map<string, string>(resumed.permToolNames) : new Map<string, string>();
-  const permSubjects =
-    resumed !== null
-      ? new Map<string, string | null>(resumed.permSubjects)
-      : new Map<string, string | null>();
+  const permAsks = new Map<string, PermissionAskFacts>(resumed?.permAsks ?? []);
   let textBuffer = resumed !== null ? resumed.textBuffer : '';
   let textKey: string | null = resumed !== null ? resumed.textKey : null;
   let textScan: ArtifactScanState | null = resumed !== null ? resumed.textScan : null;
@@ -549,11 +548,7 @@ export const reduceTranscript = (
         items.push({ kind: 'done', key: `done-${stampOf()}`, runId: event.runId });
         break;
       case 'permission_request':
-        permToolNames.set(event.toolUseId, event.toolName);
-        permSubjects.set(
-          event.toolUseId,
-          permissionSubjectOf({ toolName: event.toolName, input: event.input }),
-        );
+        permAsks.set(event.toolUseId, { toolName: event.toolName, input: event.input });
         items.push({
           kind: 'permission_request',
           key: `perm-req-${event.toolUseId}-${stampOf()}`,
@@ -564,22 +559,26 @@ export const reduceTranscript = (
           at: event.at,
         });
         break;
-      case 'permission_decision':
+      case 'permission_decision': {
+        const ask = permAsks.get(event.toolUseId);
         items.push({
           kind: 'permission_decision',
           key: `perm-dec-${event.toolUseId}-${stampOf()}`,
           toolUseId: event.toolUseId,
-          toolName: permToolNames.get(event.toolUseId) ?? event.toolUseId,
-          subject: permSubjects.get(event.toolUseId) ?? null,
+          toolName: ask?.toolName ?? event.toolUseId,
+          subject: ask === undefined ? null : permissionSubjectOf(ask),
+          call: ask === undefined ? null : requestedCallOf(ask),
           runId: event.runId,
           decision: event.decision,
           ...(event.scope !== undefined && { scope: event.scope }),
           ruleId: event.ruleId,
           decidedBy: event.decidedBy,
           ...(event.reason !== undefined && { reason: event.reason }),
+          ...(event.isUnanswered === true && { isUnanswered: true }),
           at: event.at,
         });
         break;
+      }
     }
   }
 
@@ -597,8 +596,7 @@ export const reduceTranscript = (
       length: events.length,
       items,
       callIndex,
-      permToolNames,
-      permSubjects,
+      permAsks,
       textBuffer,
       textKey,
       textScan,

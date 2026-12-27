@@ -53,7 +53,7 @@ type ViewParams = {
 };
 
 const rowOf = ({ view }: ViewParams): TranscriptInsertion | null =>
-  renderHook(() => useAutoLiveRow({ agent: AGENT, view })).result.current;
+  renderHook(() => useAutoLiveRow({ agent: AGENT, view })).result.current?.insertion ?? null;
 
 type RowParams = {
   readonly row: TranscriptInsertion | null;

@@ -119,14 +119,13 @@ const answer = async (): Promise<void> => {
     throw new Error('no question');
   }
   await act(async () => {
-    await store
-      .getState()
-      .answerOpenQuestions(
-        STORY_SESSION_ID,
-        [{ id: question.id, text: question.text, answer: STORY_QUESTION.recommended }],
-        STORY_ROOT_ID,
-      );
+    store.getState().holdAnswer({
+      sessionId: STORY_SESSION_ID,
+      question,
+      answer: STORY_QUESTION.recommended,
+    });
   });
+  expect(store.getState().heldAnswers).toEqual([]);
 };
 
 type SayParams = {

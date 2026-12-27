@@ -50,6 +50,7 @@ export const useDeskField = ({ fieldRef, isEmpty, onWrite }: Params): KeyHandler
       return desk.press({
         key: event.key,
         hasModifier: event.metaKey || event.ctrlKey || event.altKey,
+        isFromField: true,
       });
     },
     [desk],

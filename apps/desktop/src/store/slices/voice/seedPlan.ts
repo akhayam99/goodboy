@@ -23,6 +23,7 @@ export const seedPlan = ({
   screen,
 }: Params): void => {
   set({
+    voiceAskedAbout: null,
     voicePlan: {
       id: planId,
       utterance,

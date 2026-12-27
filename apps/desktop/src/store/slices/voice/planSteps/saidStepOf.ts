@@ -20,6 +20,8 @@ export const saidStepOf = ({ step, command, args, run, state }: Params): PlanSte
     return step;
   }
   const isSaid =
-    run.said !== undefined && command.isSaid?.({ args, state, said: run.said }) === true;
+    step.isReworded !== true &&
+    run.said !== undefined &&
+    command.isSaid?.({ args, state, said: run.said }) === true;
   return isSaid ? { ...step, isConfirmed: true } : step;
 };

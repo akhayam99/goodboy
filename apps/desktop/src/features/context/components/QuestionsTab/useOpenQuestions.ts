@@ -29,9 +29,12 @@ export type QuestionDraft = {
 const isDelegatedDraft = (draft: QuestionDraft | undefined): boolean =>
   draft?.answerIntent.kind === 'agent';
 
+type DropPicksParams = {
+  readonly questionId: OpenQuestionId;
+};
+
 type OpenQuestionsUiState = {
   drafts: Record<string, QuestionDraft>;
-  staged: ReadonlyArray<OpenQuestionId>;
   toggleSuggestion: (
     questionId: OpenQuestionId,
     suggestion: string,
@@ -39,10 +42,9 @@ type OpenQuestionsUiState = {
   ) => void;
   setCustomAnswer: (questionId: OpenQuestionId, text: string) => void;
   toggleCustomField: (questionId: OpenQuestionId, mode?: OpenQuestionSelectMode) => void;
+  dropPicks: (params: DropPicksParams) => void;
   setAnswerIntent: (questionId: OpenQuestionId, intent: AnswerIntent) => void;
   clearDraft: (questionId: OpenQuestionId) => void;
-  stageAnswer: (questionId: OpenQuestionId) => void;
-  unstageAnswer: (questionId: OpenQuestionId) => void;
   flashAnswered: (ids: ReadonlyArray<OpenQuestionId>) => void;
 };
 
@@ -83,7 +85,6 @@ const withStored = ({ drafts, questionId }: StoredParams): Pick<StoredParams, 'd
 
 export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
   drafts: { ...storedQuestionDrafts.read() },
-  staged: [],
 
   toggleSuggestion: (questionId, suggestion, mode = 'one') => {
     const drafts = { ...get().drafts };
@@ -120,6 +121,20 @@ export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
     set(withStored({ drafts, questionId }));
   },
 
+  dropPicks: ({ questionId }) => {
+    const drafts = { ...get().drafts };
+    const draft = drafts[questionId];
+    if (draft === undefined) {
+      return;
+    }
+    drafts[questionId] = {
+      ...draft,
+      selectedSuggestions: [],
+      showCustomField: draft.customAnswer !== '',
+    };
+    set(withStored({ drafts, questionId }));
+  },
+
   setAnswerIntent: (questionId, intent) => {
     const drafts = { ...get().drafts };
     const draft = drafts[questionId] ?? emptyDraft();
@@ -131,24 +146,13 @@ export const useOpenQuestions = create<OpenQuestionsUiState>((set, get) => ({
     const drafts = { ...get().drafts };
     delete drafts[questionId];
     storedQuestionDrafts.drop({ questionIds: [questionId] });
-    set((s) => ({ drafts, staged: s.staged.filter((id) => id !== questionId) }));
-  },
-
-  stageAnswer: (questionId) => {
-    set((s) => (s.staged.includes(questionId) ? {} : { staged: [...s.staged, questionId] }));
-  },
-
-  unstageAnswer: (questionId) => {
-    set((s) => ({ staged: s.staged.filter((id) => id !== questionId) }));
+    set({ drafts });
   },
 
   flashAnswered: (ids) => {
     const drafts = { ...get().drafts };
     for (const id of ids) delete drafts[id];
     storedQuestionDrafts.drop({ questionIds: ids });
-    set((s) => ({
-      drafts,
-      staged: s.staged.filter((id) => !ids.includes(id)),
-    }));
+    set({ drafts });
   },
 }));

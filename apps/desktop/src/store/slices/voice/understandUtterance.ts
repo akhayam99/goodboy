@@ -19,6 +19,7 @@ export const understandUtterance = async ({
   ports,
   context,
   focus = [],
+  answerTo,
   coordinate,
 }: Params): Promise<UtteranceRoute> => {
   const verdict = matchFastLane({ text, commands: ports.commands });
@@ -61,6 +62,7 @@ export const understandUtterance = async ({
     steps: route.steps,
     commands: ports.commands,
     state: ports.env.getState(),
+    answerTo,
   });
   return settled === null
     ? { kind: 'notUnderstood' }

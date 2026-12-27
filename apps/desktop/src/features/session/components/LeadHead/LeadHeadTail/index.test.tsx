@@ -35,7 +35,8 @@ const runViewOf = ({ isAgents }: { readonly isAgents: boolean }): RunView => ({
   storyAgentId: null,
   showChat: vi.fn(),
   showAgents: vi.fn(),
-  setOpenKey: vi.fn(),
+  folds: {},
+  setOpen: vi.fn(),
 });
 
 let useAppStore: StoryStore;

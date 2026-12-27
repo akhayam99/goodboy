@@ -3,6 +3,8 @@ import type { PlanInputStep } from './plan';
 import { currentStepOf } from './currentStepOf';
 import { retargetIssueStep } from './retargetIssueStep';
 import { retargetSiteSteps } from './site/retargetSiteSteps';
+import type { AnswerTo } from './ownWords/askedAbout';
+import { withOwnWords } from './ownWords/withOwnWords';
 import type { AnyVoiceCommand } from './voiceCommand';
 import type { AppStore } from '../../store/store';
 
@@ -12,6 +14,7 @@ type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
   readonly state: AppStore;
   readonly shouldDedupe?: boolean;
+  readonly answerTo?: AnswerTo | undefined;
 };
 
 type StepParams = {
@@ -27,6 +30,7 @@ export const settleGuessedSteps = ({
   commands,
   state,
   shouldDedupe = true,
+  answerTo,
 }: Params): ReadonlyArray<PlanInputStep> | null => {
   const once = retargetSiteSteps({
     text,
@@ -40,5 +44,7 @@ export const settleGuessedSteps = ({
         stepIdentityOf({ step }) !== stepIdentityOf({ step: all[index - 1] ?? step }),
     )
     .map((step) => retargetIssueStep({ step, state, text }));
-  return isConfirmVerbMiss({ text, steps: once, commands }) ? null : once;
+  return isConfirmVerbMiss({ text, steps: once, commands })
+    ? null
+    : withOwnWords({ steps: once, commands, said: text, answerTo });
 };

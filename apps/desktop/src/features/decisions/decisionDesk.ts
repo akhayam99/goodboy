@@ -1,6 +1,10 @@
 import { hearsKeys } from '../../shared/keyboard/hearsKeys';
 import { useAppStore } from '../../store';
-import { decisionKeyActionOf, type DecisionKeyFacts } from './decisionKeyActionOf';
+import {
+  decisionKeyActionOf,
+  type DecisionKeyAction,
+  type DecisionKeyFacts,
+} from './decisionKeyActionOf';
 
 type MarkParams = {
   readonly index: number;
@@ -8,6 +12,7 @@ type MarkParams = {
 
 export type DeskDecision = DecisionKeyFacts &
   Readonly<{
+    isHeardFromField?: boolean;
     mark: (params: MarkParams) => void;
     clear: () => void;
     answer: () => void;
@@ -68,19 +73,47 @@ type SettleParams = {
   readonly previousId: string | undefined;
 };
 
+type PlacesParams = {
+  readonly next: ReadonlyArray<PlaceParams>;
+};
+
+type Typed = Readonly<{
+  id: string | null;
+  text: string;
+}>;
+
+const NOTHING_TYPED: Typed = { id: null, text: '' };
+
 type FieldParams = {
   readonly field: DeskField;
 };
 
 type InViewParams = {
+  readonly id?: string;
   readonly isInView: boolean;
 };
 
-type PressParams = {
+type PlaceIdParams = {
+  readonly id?: string;
+};
+
+type HearParams = Readonly<{
+  key: string;
+  hasModifier: boolean;
+}>;
+
+type PressParams = PlaceIdParams & {
   readonly key: string;
   readonly hasModifier: boolean;
   readonly isOnCard?: boolean;
+  readonly isFromField?: boolean;
 };
+
+type Heard = Readonly<{
+  id: string;
+  decision: DeskDecision;
+  action: DecisionKeyAction;
+}>;
 
 type SubscribeParams = {
   readonly listener: () => void;
@@ -90,8 +123,9 @@ export type DecisionDesk = Readonly<{
   scope: string;
   place: (params: PlaceParams) => () => void;
   attachField: (params: FieldParams) => () => void;
+  canHear: (params: HearParams) => boolean;
   press: (params: PressParams) => boolean;
-  clear: () => void;
+  clear: (params?: PlaceIdParams) => void;
   focusField: () => void;
   tell: (params: TellParams) => void;
   note: (params: NoteParams) => void;
@@ -100,6 +134,7 @@ export type DecisionDesk = Readonly<{
   setInView: (params: InViewParams) => void;
   inViewSinceMs: () => number | null;
   view: () => DeskView | null;
+  views: () => ReadonlyArray<DeskView>;
   isFieldEmpty: () => boolean;
   notify: () => void;
   subscribe: (params: SubscribeParams) => () => void;
@@ -109,23 +144,62 @@ type CreateParams = {
   readonly scope?: string;
 };
 
+const NO_VIEWS: ReadonlyArray<DeskView> = [];
+
 export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionDesk => {
   const listeners = new Set<() => void>();
   let places: ReadonlyArray<PlaceParams> = [];
   const recalled = new Map<string, RecalledDecision>();
   let field: DeskField | null = null;
-  let inViewSince: number | null = null;
-  let typed = '';
+  let views = NO_VIEWS;
+  const inViewSince = new Map<string, number>();
+  let typed: Typed = NOTHING_TYPED;
 
   const notify = (): void => listeners.forEach((listener) => listener());
   const isFieldEmpty = (): boolean => field?.isEmpty() ?? true;
-  const current = (): PlaceParams | null => places[0] ?? null;
+  const placeOf = ({ id }: PlaceIdParams): PlaceParams | null =>
+    (id === undefined ? places[0] : places.find((place) => place.view.id === id)) ?? null;
+  const current = (): PlaceParams | null => placeOf({});
+  const setPlaces = ({ next }: PlacesParams): void => {
+    places = next;
+    views = next.map((place) => place.view);
+  };
   const settle = ({ previousId }: SettleParams): void => {
     if (current()?.view.id !== previousId) {
-      inViewSince = null;
-      typed = '';
+      inViewSince.clear();
+      typed = NOTHING_TYPED;
     }
     notify();
+  };
+  const heardOf = ({
+    id,
+    key,
+    hasModifier,
+    isOnCard = false,
+    isFromField = false,
+  }: PressParams): Heard | null => {
+    const place = placeOf({ id });
+    if (
+      place === null ||
+      !hearsKeys({ state: useAppStore.getState(), element: place.view.element })
+    ) {
+      return null;
+    }
+    const decision = place.read();
+    if (isFromField && decision.isHeardFromField === false) {
+      return null;
+    }
+    const since = inViewSince.get(place.view.id);
+    const action = decisionKeyActionOf({
+      key,
+      hasModifier,
+      isOnCard,
+      isFieldEmpty: isFieldEmpty(),
+      typed: typed.id === place.view.id ? typed.text : '',
+      inViewMs: since === undefined ? null : performance.now() - since,
+      decision,
+    });
+    return action.kind === 'none' ? null : { id: place.view.id, decision, action };
   };
 
   return {
@@ -134,13 +208,18 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
       const next: PlaceParams = { view, read };
       const previousId = current()?.view.id;
       const isKnown = places.some((place) => place.view.id === view.id);
-      places = isKnown
-        ? places.map((place) => (place.view.id === view.id ? next : place))
-        : [...places, next];
+      setPlaces({
+        next: isKnown
+          ? places.map((place) => (place.view.id === view.id ? next : place))
+          : [...places, next],
+      });
       settle({ previousId });
       return () => {
         const leavingId = current()?.view.id;
-        places = places.filter((place) => place !== next);
+        setPlaces({ next: places.filter((place) => place !== next) });
+        if (placeOf({ id: view.id }) === null) {
+          inViewSince.delete(view.id);
+        }
         settle({ previousId: leavingId });
       };
     },
@@ -150,41 +229,30 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
         field = field === next ? null : field;
       };
     },
-    press: ({ key, hasModifier, isOnCard = false }) => {
-      const place = current();
-      if (
-        place === null ||
-        !hearsKeys({ state: useAppStore.getState(), element: place.view.element })
-      ) {
+    canHear: ({ key, hasModifier }) => heardOf({ key, hasModifier }) !== null,
+    press: ({ id: pressedId, key, hasModifier, isOnCard, isFromField }) => {
+      const heard = heardOf({ id: pressedId, key, hasModifier, isOnCard, isFromField });
+      if (heard === null) {
         return false;
       }
-      const decision = place.read();
-      const action = decisionKeyActionOf({
-        key,
-        hasModifier,
-        isOnCard,
-        isFieldEmpty: isFieldEmpty(),
-        typed,
-        inViewMs: inViewSince === null ? null : performance.now() - inViewSince,
-        decision,
-      });
+      const { id, decision, action } = heard;
       switch (action.kind) {
         case 'none':
           return false;
         case 'mark':
-          typed = action.typed;
+          typed = { id, text: action.typed };
           decision.mark({ index: action.index });
           return true;
         case 'answer':
-          typed = '';
+          typed = NOTHING_TYPED;
           decision.answer();
           return true;
         case 'clear':
-          typed = '';
+          typed = NOTHING_TYPED;
           decision.clear();
           return true;
         case 'write':
-          typed = '';
+          typed = NOTHING_TYPED;
           decision.clear();
           field?.write({ text: action.text });
           field?.focus();
@@ -195,9 +263,9 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
         }
       }
     },
-    clear: () => {
-      typed = '';
-      current()?.read().clear();
+    clear: ({ id } = {}) => {
+      typed = NOTHING_TYPED;
+      placeOf({ id })?.read().clear();
     },
     focusField: () => field?.focus(),
     tell: ({ decision }) => {
@@ -218,16 +286,22 @@ export const createDecisionDesk = ({ scope = '' }: CreateParams = {}): DecisionD
       recalled.delete(id);
     },
     recall: ({ id }) => recalled.get(id) ?? null,
-    setInView: ({ isInView }) => {
-      if (!isInView) {
-        inViewSince = null;
+    setInView: ({ id = current()?.view.id, isInView }) => {
+      if (id === undefined) {
         return;
       }
-      inViewSince = inViewSince ?? performance.now();
+      if (!isInView) {
+        inViewSince.delete(id);
+        return;
+      }
+      inViewSince.set(id, inViewSince.get(id) ?? performance.now());
     },
-    inViewSinceMs: () =>
-      inViewSince === null ? null : Date.now() - (performance.now() - inViewSince),
+    inViewSinceMs: () => {
+      const since = inViewSince.get(current()?.view.id ?? '');
+      return since === undefined ? null : Date.now() - (performance.now() - since);
+    },
     view: () => current()?.view ?? null,
+    views: () => views,
     isFieldEmpty,
     notify,
     subscribe: ({ listener }) => {

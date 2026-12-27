@@ -3,7 +3,7 @@ import { formatClock } from '../../../shared/utils/time/formatClock';
 import { WORK_STATE_TONE } from '../../../shared/utils/workStateTone';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import type { BriefPart } from './briefPart';
-import { countWordOf } from './countWordOf';
+import { numberWordOf } from '../../../shared/utils/numberWordOf';
 import type { DayFact } from './dayFactOf';
 import type { NoteCounts } from '../homeNotes';
 import { notesSentenceOf } from './notesSentenceOf';
@@ -58,7 +58,7 @@ const clauseOf = ({ count, one, many, door }: ClauseParams): ReadonlyArray<Claus
         [
           {
             kind: 'text',
-            text: `${[countWordOf({ count }), count === 1 ? one : many].filter((word) => word !== '').join(' ')} `,
+            text: `${[numberWordOf({ count }), count === 1 ? one : many].filter((word) => word !== '').join(' ')} `,
           },
           door,
         ],

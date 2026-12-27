@@ -49,6 +49,10 @@
       "types": "./src/queries/session-error-repair.ts",
       "default": "./src/queries/session-error-repair.ts"
     },
+    "./unanswered-request": {
+      "types": "./src/queries/unanswered-request.ts",
+      "default": "./src/queries/unanswered-request.ts"
+    },
     "./turn-role-insight": {
       "types": "./src/queries/turn-role-insight.ts",
       "default": "./src/queries/turn-role-insight.ts"

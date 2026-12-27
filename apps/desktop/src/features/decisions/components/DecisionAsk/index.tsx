@@ -15,11 +15,6 @@ type MarkParams = {
   readonly index: number;
 };
 
-type DecisionKeys = Readonly<{
-  count: number;
-  onMark: (params: MarkParams) => void;
-}>;
-
 type Props = {
   readonly id: string;
   readonly asker: string;
@@ -31,7 +26,6 @@ type Props = {
   readonly preset?: string | null;
   readonly noValue?: string;
   readonly picked?: string | null;
-  readonly keys?: DecisionKeys;
   readonly main: DecisionMain | null;
   readonly quiet?: ReadonlyArray<DecisionQuiet>;
   readonly menu?: ReactNode;
@@ -61,7 +55,6 @@ export const DecisionAsk = ({
   preset = null,
   noValue,
   picked: given,
-  keys,
   main,
   quiet = NO_QUIET,
   menu = null,
@@ -137,13 +130,10 @@ export const DecisionAsk = ({
     isOpen,
     hasMark: picked !== null,
     decision: {
-      choiceCount: isBusy ? 0 : (keys?.count ?? choices.length),
+      choiceCount: isBusy ? 0 : choices.length,
       isKeyAllowed,
       canAnswer,
-      mark: ({ index }) =>
-        keys === undefined
-          ? pick({ value: choices[index]?.value ?? null })
-          : keys.onMark({ index }),
+      mark: ({ index }) => pick({ value: choices[index]?.value ?? null }),
       clear: () => pick({ value: null }),
       answer,
     },

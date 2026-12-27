@@ -3,7 +3,7 @@ import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
 import { Markdown } from './Markdown';
 
-export type ClampLines = 1 | 2 | 3 | 4 | 5 | 6;
+export type ClampLines = 1 | 2 | 3 | 4 | 5 | 6 | 8;
 
 export type ClampedProseProps = {
   readonly text: string;
@@ -18,6 +18,7 @@ const CLAMP_CLASS: Record<ClampLines, string> = {
   4: 'line-clamp-4',
   5: 'line-clamp-5',
   6: 'line-clamp-6',
+  8: 'line-clamp-8',
 };
 
 export const CLAMP_CHILD_CLASS = '[&>*]:block';

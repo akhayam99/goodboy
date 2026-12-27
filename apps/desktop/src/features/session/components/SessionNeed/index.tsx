@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Button, SkeletonRow } from '@goodboy/ui';
 import type { Session, SessionAttentionReason } from '@goodboy/types';
-import { useStagedQuestionIds } from '../../../context/questionCardSurfaces';
 import { useAppStore } from '../../../../store';
 import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
 import type { DecisionList } from '../../../decisions/decisionListContext';
@@ -55,15 +54,11 @@ export const SessionNeed = ({
   const sessionId = session.id;
   const { entryRead } = useSessionEntryReads({ sessionId });
   const { needsYou, moves, actionsFor, kickerById, isReading } = useOverviewModel({ session });
-  const staged = useStagedQuestionIds({});
   const heldAnswers = useAppStore((state) => state.heldAnswers);
   const undone = useAppStore((state) =>
     state.undoneAnswer?.sessionId === sessionId ? state.undoneAnswer : null,
   );
-  const stagedIds = useMemo(
-    () => [...staged, ...heldAnswers.map((entry) => entry.questionId)],
-    [heldAnswers, staged],
-  );
+  const heldIds = useMemo(() => heldAnswers.map((entry) => entry.questionId), [heldAnswers]);
   const desk = useDecisionDesk({ scope: `home:${sessionId}` });
   const frameRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLElement | null>(null);
@@ -90,9 +85,9 @@ export const SessionNeed = ({
     heldAnswers.some((entry) => entry.questionId === shownBefore.question.id);
   const need = heldNeedOf({
     held: back ?? held,
-    first: firstNeedOf({ items, stagedIds, reason, isRead }),
+    first: firstNeedOf({ items, heldIds, reason, isRead }),
     items,
-    stagedIds,
+    heldIds,
     actedId: isHeldNow ? (shownBefore?.id ?? actedId) : actedId,
     isAway,
   });

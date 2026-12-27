@@ -23,7 +23,7 @@ export const LEAD_DENY: AnyVoiceCommand = commandFromStoreWrite<DenyArgs>({
     args: {
       session: { kind: 'session' },
       request: { kind: 'ask' },
-      reason: { kind: 'text', isOptional: true },
+      reason: { kind: 'text', isOptional: true, ownWords: 'message' },
     },
     effect: 'write',
     risk: 'act',

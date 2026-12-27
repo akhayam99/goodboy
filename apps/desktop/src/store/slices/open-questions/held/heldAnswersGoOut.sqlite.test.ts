@@ -555,6 +555,36 @@ describe('an answer that waits for its group goes out once, however the rest clo
     },
   );
 
+  const markDone = (): Promise<unknown> =>
+    shared.db.execute('UPDATE agents SET done_at = ? WHERE id = ?', [Date.now(), ASKER]);
+
+  it.each(['message', 'answer'])(
+    'goes along with the %s to its agent, marked done meanwhile',
+    async (way) => {
+      await firstWaits();
+      await markDone();
+      if (way === 'message') {
+        void sendSecondAsMessage();
+        await pass(0);
+      } else {
+        hold({ id: Q2, text: 'January' });
+        await pass(HOLD);
+      }
+
+      expect(turns).toHaveLength(1);
+      expect(turns[0]?.input.content).toContain(way === 'message' ? 'Ask Robin' : 'January');
+      await expectSentOnce();
+    },
+  );
+
+  it('stays when its agent is marked done and nobody writes to it again', async () => {
+    await firstWaits();
+    await markDone();
+    await dismissSecond();
+
+    expect(turns).toHaveLength(0);
+  });
+
   it('an answer just given to an agent marked done still goes', async () => {
     await shared.db.execute('UPDATE agents SET done_at = ? WHERE id = ?', [Date.now(), ASKER]);
     hold({ id: Q1, text: 'Only the total' });

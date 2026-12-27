@@ -119,7 +119,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
-  useOpenQuestions.setState({ staged: [] });
+  useOpenQuestions.setState({ drafts: {} });
   useAppStore.setState({
     currentSessionId: SESSION.id,
     sessions: [SESSION],

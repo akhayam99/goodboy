@@ -13,7 +13,7 @@ import { NO_NOTE_CHOICE } from '../../../noteChoice';
 import type { NoteDue } from '../../../noteDueOf';
 import { dayMinutesOf } from '../../../dayMinutesOf';
 import { noteReadingOf, type NoteReading } from '../../../noteReadingOf';
-import { awaitLastWords, type LastWordsWait } from '../../../../voice/awaitLastWords';
+import { awaitLastWords, type LastWordsWait } from '../../../../../shared/dictation/awaitLastWords';
 import type { DictationSettled } from '../../../../../shared/dictation/dictationTypes';
 
 type Params = {

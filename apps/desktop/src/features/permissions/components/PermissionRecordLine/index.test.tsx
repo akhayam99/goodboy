@@ -66,6 +66,8 @@ const decisionEvent: TurnEvent = {
 
 let store: StoryStore;
 
+const LONG_CALL = `pnpm db:migrate ${'--dry-run '.repeat(60)}`.trim();
+
 const renderLine = (item: DecisionItem) =>
   render(<PermissionRecordLine item={item} sessionId={SESSION_ID} agentId={AGENT_ID} />);
 
@@ -118,5 +120,52 @@ describe('PermissionRecordLine', () => {
 
     screen.getByText('Allowed pnpm test --filter ledger-core');
     expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+  });
+
+  it('says what was not run when nobody answered, never that you denied it', () => {
+    renderLine(
+      makeItem({
+        decision: 'deny',
+        scope: 'once',
+        decidedBy: 'engine',
+        subject: 'pnpm db:migrate',
+        call: 'pnpm db:migrate',
+        isUnanswered: true,
+        reason: 'Not run, nobody answered: pnpm db:migrate',
+      }),
+    );
+
+    const record = document.querySelector('[data-permission-record="unanswered"]');
+    expect(record?.textContent).toBe(
+      'Asked to run pnpm db:migrate. Nobody answered, so it was not run.',
+    );
+    expect(screen.queryByText(/Denied/)).toBeNull();
+  });
+
+  it('says the reason of a denial by the app that has one, whole', () => {
+    const reason =
+      'A read outside the mounts is not granted yet, so it was not run: /work/payments-api/src/refunds/total.ts. Continue the agent without it.';
+    renderLine(
+      makeItem({
+        toolName: 'Read',
+        decision: 'deny',
+        scope: 'once',
+        decidedBy: 'engine',
+        subject: '/work/payments-api/src/refunds/total.ts',
+        call: '/work/payments-api/src/refunds/total.ts',
+        reason,
+      }),
+    );
+
+    expect(document.querySelector('[data-permission-record]')?.textContent).toBe(
+      `Asked to read /work/payments-api/src/refunds/total.ts. ${reason}`,
+    );
+    expect(screen.queryByText(/Nobody answered/)).toBeNull();
+  });
+
+  it('shows a long command whole under the line', () => {
+    renderLine(makeItem({ decision: 'deny', scope: 'once', decidedBy: 'engine', call: LONG_CALL }));
+
+    expect(document.querySelector('[data-decision-command]')?.textContent).toBe(LONG_CALL);
   });
 });

@@ -80,6 +80,16 @@ const runGroupOf = ({ value }: PlaceParams): RunGroupFocus | null => {
   return { groupKey: value.groupKey, mountPath };
 };
 
+const foldsOf = ({ value }: PlaceParams): Readonly<Record<string, boolean>> | null => {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const folds = Object.entries(value).filter(
+    (entry): entry is [string, boolean] => typeof entry[1] === 'boolean',
+  );
+  return folds.length === 0 ? null : Object.fromEntries(folds);
+};
+
 const runViewOf = ({ value }: PlaceParams): RunViewFocus | null => {
   if (!isRecord(value) || typeof value.agentId !== 'string' || value.agentId === '') {
     return null;
@@ -90,12 +100,14 @@ const runViewOf = ({ value }: PlaceParams): RunViewFocus | null => {
   }
   const story = value.storyAgentId;
   const requestIndex = value.requestIndex;
+  const folds = foldsOf({ value: value.folds });
   return {
     agentId: brandId<AgentId>({ value: value.agentId }),
     openKey,
     ...(typeof story === 'string' &&
       story !== '' && { storyAgentId: brandId<AgentId>({ value: story }) }),
     ...(typeof requestIndex === 'number' && Number.isInteger(requestIndex) && { requestIndex }),
+    ...(folds !== null && { folds }),
   };
 };
 

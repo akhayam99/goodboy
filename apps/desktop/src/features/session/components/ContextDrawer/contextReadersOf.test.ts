@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { LEAD_SLOT_KEYS, SLOT_KEYS } from '@goodboy/core/context';
 import type { ContextSlot } from '@goodboy/types';
 import { contextPreambleParts } from '../../../../store/slices/turn/preamble';
-import { estimateTokens } from '../../../../shared/utils/estimate-tokens';
+import { shownTokensOf } from '../../../../shared/utils/shownTokensOf';
 import { ROLE_SLOTS } from '../../../context/slotRouting';
 import { SHOWN_ROLES } from '../../roleVisibility';
 import { contextReadOf } from './contextReadOf';
@@ -71,7 +71,9 @@ describe('what a reader gets', () => {
     });
     expect(shared?.name).toBe('shared');
 
-    expect(contextReadOf({ reader, slots: SLOTS }).tokens).toBe(estimateTokens(shared?.text ?? ''));
+    expect(contextReadOf({ reader, slots: SLOTS }).tokens).toBe(
+      shownTokensOf({ text: shared?.text ?? '' }),
+    );
   });
 
   it.each(READERS.filter((reader) => reader.slots.includes('decisions')))(

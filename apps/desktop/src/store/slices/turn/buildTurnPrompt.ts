@@ -20,7 +20,8 @@ import { workspacePolicyAvailability } from '../providerLimits/workspacePolicyAv
 import { runProviderPool } from '../../../features/workflows/runProviderPool';
 import { verbosityDirective } from '../../../features/settings/verbosity';
 import { KIND_TO_ROLE } from '../../../features/session/agent-kind';
-import { estimateTokens } from '../../../shared/utils/estimate-tokens';
+import { contextWarningOf } from './contextLoad/contextWarningOf';
+import { lastTurnTokensOf } from './contextLoad/lastTurnTokensOf';
 import { joinDeliveryParts } from '@goodboy/core/auto';
 import {
   buildPriorTurnsBlock,
@@ -264,13 +265,14 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     isLeadResume,
     isSessionLost,
   });
-  const priorTurns = isHistoryReplayed({
+  const isReplayed = isHistoryReplayed({
     provider,
     origin,
     kind: earlyAgentKind,
     resumeSessionId,
     isSessionLost,
-  })
+  });
+  const priorTurns = isReplayed
     ? buildPriorTurnsBlock({
         transcripts: replayedEventsOf({
           provider,
@@ -329,24 +331,30 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     });
   }
 
-  const estimated = estimateTokens(resolvedPrompt);
-  const ctxWindow = getModelContextWindow(model);
-  if (ctxWindow !== null) {
-    const ratio = estimated / ctxWindow;
-    if (ratio >= 0.85) {
-      const pct = Math.round(ratio * 100);
-      void get()
-        .emitNotification({
-          kind: 'error',
-          severity: 'warning',
-          title: 'Context near the limit',
-          body: `This turn is estimated at ${estimated.toLocaleString()} of ${ctxWindow.toLocaleString()} tokens (${pct}%). Consider /compact.`,
-          sessionId,
-          workspaceId: session.workspaceId,
-          coalesceKey: `context-soft-cap:${sessionId}`,
-        })
-        .catch(() => undefined);
-    }
+  const warning = contextWarningOf({
+    prompt: resolvedPrompt,
+    heldTokens:
+      resumeSessionId === undefined || isReplayed
+        ? null
+        : lastTurnTokensOf({
+            telemetry: get().sessionTelemetry[sessionId] ?? [],
+            runIds: get().agentRunHistory[activeAgentId] ?? [],
+            provider,
+          }),
+    window: getModelContextWindow(model),
+  });
+  if (warning !== null) {
+    void get()
+      .emitNotification({
+        kind: 'error',
+        severity: 'warning',
+        title: 'Context near the limit',
+        body: warning,
+        sessionId,
+        workspaceId: session.workspaceId,
+        coalesceKey: `context-soft-cap:${sessionId}`,
+      })
+      .catch(() => undefined);
   }
   return {
     providerInfo,

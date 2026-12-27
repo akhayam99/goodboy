@@ -14,6 +14,7 @@ type Props = {
   readonly question: OpenQuestion;
   readonly note: string;
   readonly isGone: boolean;
+  readonly headingLevel: 3 | null;
   readonly onOpen: () => void;
   readonly onSent: () => void;
   readonly onDismiss: () => void;
@@ -30,6 +31,7 @@ export const QuestionTurn = ({
   question,
   note,
   isGone,
+  headingLevel,
   onOpen,
   onSent,
   onDismiss,
@@ -64,7 +66,8 @@ export const QuestionTurn = ({
       return;
     }
     const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
-    if (desk?.press({ key: event.key, hasModifier }) === true) {
+    const id = `question:${question.id}`;
+    if (desk?.press({ id, key: event.key, hasModifier }) === true) {
       event.preventDefault();
     }
   };
@@ -92,7 +95,7 @@ export const QuestionTurn = ({
         sessionId={sessionId}
         question={question}
         isGone={isGone}
-        headingLevel={3}
+        headingLevel={headingLevel}
         onDismiss={onDismiss}
         onSent={onSent}
         onLeave={() => rootRef.current?.focus({ preventScroll: true })}

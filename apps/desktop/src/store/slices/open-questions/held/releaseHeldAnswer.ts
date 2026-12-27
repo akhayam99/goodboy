@@ -1,3 +1,4 @@
+import { answerDraft } from '../../../../features/context/answerDraft';
 import type { SliceDeps } from '../../../slice-types';
 import type { HeldAnswer } from './heldAnswer';
 import { removeHeldAnswer } from './removeHeldAnswer';
@@ -13,6 +14,7 @@ export const releaseHeldAnswer = ({ set, get, entry }: Params): boolean => {
     return false;
   }
   removeHeldAnswer({ set, questionId });
+  answerDraft.dropPicks({ questionId });
   set({ undoneAnswer: { questionId, sessionId, atMs: Date.now() } });
   return true;
 };

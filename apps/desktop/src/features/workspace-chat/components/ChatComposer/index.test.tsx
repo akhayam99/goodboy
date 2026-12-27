@@ -21,6 +21,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { SETTING_CHAT_IMAGES } from '../../../settings/settings';
+import { dictateInto } from '../../../voice/testing/dictateInto';
 import { ChatComposer, type ChatComposerMessage } from '.';
 
 const WORKSPACE_ID = 'ws-harborline' as WorkspaceId;
@@ -158,5 +159,24 @@ describe('ChatComposer', () => {
     await paste([png('acme-trace.png')]);
     expect(screen.queryByRole('button', { name: 'Remove acme-trace.png' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Send' }).hasAttribute('disabled')).toBe(true);
+  });
+});
+
+describe('a message dictated and sent at once', () => {
+  it('goes out once with its last words, by Enter and by Send', async () => {
+    const { sent } = mount();
+    const first = dictateInto({ element: field() });
+    first.hear({ words: 'Which repo' });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(sent).toEqual([]);
+    first.hear({ words: 'Which repo owns the export', isFinal: true });
+    await waitFor(() => expect(sent).toEqual(['Which repo owns the export']));
+
+    const second = dictateInto({ element: field() });
+    second.hear({ words: 'And who' });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(sent).toHaveLength(1);
+    second.hear({ words: 'And who wrote it', isFinal: true });
+    await waitFor(() => expect(sent).toEqual(['Which repo owns the export', 'And who wrote it']));
   });
 });

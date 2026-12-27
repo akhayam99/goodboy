@@ -11,11 +11,13 @@ const SHORT = {
   app: 'Stopped by restart',
   auto: 'Stopped by the Lead',
   breaker: 'Stopped with no limit set',
+  blocked: 'Stopped, it was blocked',
 } as const satisfies Record<AgentStoppedBy, string>;
 
 const LONG = {
   ...SHORT,
   app: 'Stopped by a restart of the app',
+  blocked: 'Stopped because it was blocked',
 } as const satisfies Record<AgentStoppedBy, string>;
 
 export const stoppedPhraseOf = ({ by = 'you', reason = '', isLong = false }: Params): string => {

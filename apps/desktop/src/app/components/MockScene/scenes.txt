@@ -815,6 +815,14 @@ resolve-transcript-drawer-multi-done
 review-modes
 rules-no-limits
 rules-teleport
+run-agents-finished
+run-agents-finished-light
+run-agents-forty
+run-agents-forty-light
+run-agents-running
+run-agents-running-light
+run-agents-small
+run-agents-small-light
 run-box-idle
 run-box-limit
 run-box-limit-420
@@ -864,10 +872,8 @@ run-page-subagent
 run-page-trace
 run-page-trace-light
 run-page-working
-run-spine
 run-spine-activity
 run-spine-activity-light
-run-spine-light
 scribe-proposal-creating
 scribe-proposal-failed
 scribe-proposal-transcript
@@ -1112,7 +1118,6 @@ u34-help-search
 u34-peek-drawer-changed
 u34-peek-drawer-unchanged
 u34-peek-popover-order
-u34-question-card-states
 u34-t26-lane-window
 u34-t26-pr-slot
 u34-t33-overview-loading

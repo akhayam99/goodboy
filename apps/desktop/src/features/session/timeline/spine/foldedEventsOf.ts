@@ -1,5 +1,6 @@
 import { countNoun } from '../../../../shared/utils/countNoun';
 import type { RunGraph, RunGraphFold } from '../../../auto/graph/runGraphTypes';
+import { messageAuthorOf } from '../../../../shared/utils/assistantPart/messageAuthorOf';
 import type { SpineEvent } from '../sessionSpineTypes';
 import { spineEventOf } from './spineEventOf';
 
@@ -39,7 +40,7 @@ const requestTitleOf = ({
   if (text === null) {
     return null;
   }
-  const clean = text.trim().replace(/\s+/g, ' ');
+  const clean = messageAuthorOf({ text }).words.trim().replace(/\s+/g, ' ');
   if (clean === '') {
     return null;
   }

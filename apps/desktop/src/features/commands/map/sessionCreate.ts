@@ -23,7 +23,10 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
     id: 'session.create',
     area: 'sessions',
     page: 'anywhere',
-    args: { project: { kind: 'project' }, goal: { kind: 'text', isOptional: true } },
+    args: {
+      project: { kind: 'project' },
+      goal: { kind: 'text', isOptional: true, ownWords: 'goal' },
+    },
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'session.archive' },
