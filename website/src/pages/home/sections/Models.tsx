@@ -1,11 +1,13 @@
 import './Models.css';
 import { SITE } from '../../../lib/site';
+import { Landscape } from '../../../components/Landscape';
 import { Shot } from '../../../components/Shot';
 import { SectionCta } from './SectionCta';
 import { SectionHead } from './SectionHead';
 
 export const Models = () => (
-  <section className="models" id="weight" aria-labelledby="weight-title">
+  <section className="models scape" id="weight" aria-labelledby="weight-title">
+    <Landscape time="morn" />
     <div className="shell modelsShell">
       <div className="modelsHead">
         <SectionHead

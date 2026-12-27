@@ -140,7 +140,7 @@
 @media (min-width: 760px) {
   .levelsShell {
     gap: 56px;
-    padding-block: 0;
+    padding-block: 96px 0;
   }
 
   .levelsBoard {
@@ -200,6 +200,7 @@
     width: auto;
     height: auto;
     clip-path: none;
+    text-align: left;
     white-space: normal;
     font: 600 19px/26px var(--sans);
     letter-spacing: -0.025em;
@@ -233,5 +234,56 @@
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .levelsShell {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    align-items: center;
+    padding-block: 128px 0;
+  }
+
+  .levelsShell .sectionHead {
+    order: 1;
+  }
+
+  .levelsShell .sectionTitle {
+    font-size: 46px;
+    line-height: 51px;
+    letter-spacing: -0.04em;
+  }
+
+  .levelsBoard {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  }
+
+  .levelsPick {
+    padding: 16px 12px 16px 4px;
+  }
+
+  .levelsPick::before {
+    right: 12px;
+    left: 4px;
+  }
+
+  .levelsOption {
+    grid-template-columns: 20px minmax(0, 1fr);
+    padding: 0 14px;
+  }
+
+  .levelsName {
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.02em;
+  }
+
+  .levelsPanel {
+    padding: 32px;
+  }
+
+  .levelsText {
+    font-size: 19px;
+    line-height: 27px;
   }
 }
