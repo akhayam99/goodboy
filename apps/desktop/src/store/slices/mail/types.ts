@@ -11,6 +11,7 @@ import type {
 
 export type LoadMailParams = {
   readonly workspaceId: WorkspaceId;
+  readonly canOpenMail: boolean;
 };
 
 export type ConnectMailAccountParams = {

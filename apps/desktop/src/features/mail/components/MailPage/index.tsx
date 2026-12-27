@@ -4,6 +4,7 @@ import { Search } from '@goodboy/ui/icons';
 import { useCallback, useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
+import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
@@ -203,6 +204,11 @@ export const MailPage = ({ workspaceId }: Props) => {
                         setOpenPile((current) => (current === name ? null : name))
                       }
                     />
+                    {read.missed > 0 ? (
+                      <p role="status" className="text-meta text-muted-foreground">
+                        {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}
+                      </p>
+                    ) : null}
                     {read.isCut ? (
                       <p className="text-meta text-muted-foreground">
                         Older mail of the last 30 days isn't shown

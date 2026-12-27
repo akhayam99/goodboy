@@ -1,0 +1,279 @@
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use super::boxes::pick;
+use super::bridge::{closed, MacAccess, MacAsk, MacScript};
+use super::test_support::{deps_of, joined, mac_account, FakeMail};
+use crate::mail::error::MailError;
+use crate::mail::list::list_with;
+use crate::mail::mime::parts::parts_of;
+use crate::mail::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
+use crate::mail::wire::{MailAccount, MailBoxName, MailListRequest};
+
+const LEASE: &str = "From: Mara Lin <mara@harborline.example>\nSubject: Sign the lease\nMessage-ID: <one@harborline.example>\n\nCan you sign by Friday?\n";
+
+fn request(accounts: Vec<MailAccount>) -> MailListRequest {
+    MailListRequest {
+        accounts,
+        since: 1_750_000_000_000,
+        can_open_mail: true,
+    }
+}
+
+fn one_mail(ask: &MacAsk) -> Result<String, MailError> {
+    Ok(match ask.script {
+        MacScript::Boxes => joined(ask, &[&["INBOX"]]),
+        MacScript::Newest => joined(ask, &[&["1"], &["11", "2026-12-26T09:00:00", "900"]]),
+        MacScript::Mails => joined(ask, &[&["11", "source", LEASE]]),
+        _ => String::new(),
+    })
+}
+
+fn second_account() -> MailAccount {
+    MailAccount {
+        id: "fedcba9876543210fedcba9876543210".to_string(),
+        mac_id: Some("BBBB-2".to_string()),
+        ..mac_account("robin@northwind.example")
+    }
+}
+
+#[tokio::test]
+async fn a_mail_missed_twice_comes_when_mail_can_give_it() {
+    let asked = Arc::new(AtomicUsize::new(0));
+    let count = asked.clone();
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(move |ask| match ask.script {
+            MacScript::Mails if count.fetch_add(1, Ordering::SeqCst) < 2 => {
+                Ok(joined(ask, &[&["11", "missed"]]))
+            }
+            _ => one_mail(ask),
+        }),
+    );
+    let deps = deps_of(mac);
+    let account = mac_account("robin@acme.example");
+    let mut last = 0;
+    for _ in 0..5 {
+        last = list_with(request(vec![account.clone()]), &deps)
+            .await
+            .items
+            .len();
+    }
+    assert_eq!(last, 1);
+}
+
+#[tokio::test]
+async fn a_mailbox_whose_mails_never_come_is_not_shown_as_an_empty_one() {
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(|ask| match ask.script {
+            MacScript::Mails => Ok(joined(ask, &[&["11", "missed"]])),
+            _ => one_mail(ask),
+        }),
+    );
+    let deps = deps_of(mac);
+    let account = mac_account("robin@acme.example");
+    for _ in 0..3 {
+        list_with(request(vec![account.clone()]), &deps).await;
+    }
+    let list = list_with(request(vec![account]), &deps).await;
+    assert!(!list.failed_accounts.is_empty() || list.is_cut || list.is_partial);
+}
+
+#[tokio::test]
+async fn one_slow_account_does_not_fail_the_other() {
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(|ask| {
+            if ask.args.get(1).is_some_and(|id| id == "BBBB-2") {
+                std::thread::sleep(Duration::from_millis(250));
+            }
+            one_mail(ask)
+        }),
+    );
+    let mut deps = deps_of(mac);
+    deps.limits.mac_account = Duration::from_millis(600);
+    let accounts = vec![second_account(), mac_account("robin@acme.example")];
+    let list = list_with(request(accounts), &deps).await;
+    let failed: Vec<&str> = list
+        .failed_accounts
+        .iter()
+        .map(|failure| failure.account_id.as_str())
+        .collect();
+    assert!(
+        !failed.contains(&mac_account("robin@acme.example").id.as_str()),
+        "{failed:?}"
+    );
+}
+
+#[tokio::test]
+async fn quitting_mail_during_a_look_does_not_ask_for_a_new_read() {
+    let mac = FakeMail::new(MacAccess::Ready, Box::new(|_| Err(closed())));
+    let heard = Arc::new(Mutex::new(0usize));
+    let told = heard.clone();
+    let notify: Notify = Arc::new(move |_: &str| *told.lock().unwrap() += 1);
+    let set = WatchSet::default();
+    set.replace(WatchPlan {
+        accounts: vec![mac_account("robin@acme.example")],
+        deps: deps_of(mac.clone()),
+        timings: WatchTimings {
+            noop: Duration::from_millis(20),
+            backoff_first: Duration::from_millis(40),
+            backoff_most: Duration::from_millis(80),
+            throttle: Duration::from_millis(1),
+            ..WatchTimings::default()
+        },
+        notify,
+    })
+    .unwrap();
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    *mac.access.lock().unwrap() = MacAccess::Closed;
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert_eq!(*heard.lock().unwrap(), 0);
+}
+
+#[test]
+fn the_inbox_is_the_one_of_the_account_and_not_a_folder_with_its_name() {
+    let names = |names: &[&str]| -> Vec<String> { names.iter().map(ToString::to_string).collect() };
+    assert_eq!(
+        pick(&names(&["Clients/Inbox", "INBOX"]), MailBoxName::Inbox).as_deref(),
+        Some("INBOX")
+    );
+    assert_eq!(
+        pick(
+            &names(&["Vecchia posta/Inbox", "Posta in arrivo"]),
+            MailBoxName::Inbox
+        )
+        .as_deref(),
+        Some("Posta in arrivo")
+    );
+    assert_eq!(
+        pick(
+            &names(&["Archive/Sent", "[Gmail]/Sent Mail"]),
+            MailBoxName::Sent
+        )
+        .as_deref(),
+        Some("[Gmail]/Sent Mail")
+    );
+}
+
+#[test]
+fn the_list_never_asks_mail_to_draw_the_text() {
+    assert!(!MacScript::Mails.text().contains("content of"));
+}
+
+#[test]
+fn a_hostile_mail_is_parsed_in_a_moment() {
+    let deep = (0..5_000).fold(String::new(), |mail, level| {
+        format!("{mail}Content-Type: multipart/mixed; boundary=b{level}\n\n--b{level}\n")
+    });
+    let same = "Content-Type: multipart/mixed; boundary=b\n\n--b\n".repeat(60_000);
+    let many = format!(
+        "Content-Type: multipart/mixed; boundary=b\n\n{}",
+        "--b\nContent-Type: multipart/mixed; boundary=c\n\n--c\n".repeat(50_000)
+    );
+    let params = format!("Content-Type: text/plain{}\n\nx", ";a=b".repeat(700_000));
+    let folded = format!("Content-Type: text/plain\n{}\nx", " a\n".repeat(900_000));
+    let headers = format!("{}\nx", "A: b\n".repeat(600_000));
+    let quoted = format!("Content-Type: text/plain; a=\"{}", "\\\"".repeat(1_400_000));
+    for (name, mail) in [
+        ("deep", deep),
+        ("same", same),
+        ("many", many),
+        ("params", params),
+        ("folded", folded),
+        ("headers", headers),
+        ("quoted", quoted),
+    ] {
+        let started = Instant::now();
+        let (_, parts) = parts_of(mail.as_bytes());
+        assert!(parts.len() <= 100, "{name}");
+        assert!(started.elapsed() < Duration::from_secs(3), "{name}");
+    }
+}
+
+#[tokio::test]
+async fn a_hostile_page_opens_in_a_moment() {
+    for (name, piece) in [
+        ("open", "<"),
+        ("tags", "<a "),
+        ("nested", "<div>"),
+        ("entities", "&"),
+        ("comments", "<!--"),
+        ("quotes", "<a href=\""),
+        ("styles", "<style>"),
+        ("closing", "</div>"),
+        ("links", "http://a.b/"),
+        ("addresses", "a@b.c "),
+        ("words", "=?utf-8?B?"),
+    ] {
+        let page = piece.repeat(2_900_000 / piece.len());
+        let mac = FakeMail::new(
+            MacAccess::Ready,
+            Box::new(move |ask| match ask.script {
+                MacScript::Open => Ok(joined(
+                    ask,
+                    &[&[
+                        "11",
+                        "source",
+                        &format!("Content-Type: text/html\n\n{page}"),
+                    ]],
+                )),
+                _ => one_mail(ask),
+            }),
+        );
+        let account = mac_account("robin@acme.example");
+        let started = Instant::now();
+        let deps = deps_of(mac);
+        let text = crate::mail::text::text_with(&account, MailBoxName::Inbox, 11, &deps).await;
+        assert!(text.is_ok(), "{name}");
+        assert!(started.elapsed() < Duration::from_secs(3), "{name}");
+    }
+}
+
+#[tokio::test]
+async fn a_read_nobody_asked_for_never_can_open_mail() {
+    let mac = FakeMail::new(MacAccess::Closed, Box::new(one_mail));
+    let deps = deps_of(mac.clone());
+    let mut quiet = request(vec![mac_account("robin@acme.example")]);
+    quiet.can_open_mail = false;
+    let list = list_with(quiet, &deps).await;
+    assert_eq!(list.failed_accounts[0].kind, "mac_closed");
+    assert_eq!(*mac.wakes.lock().unwrap(), 0);
+    let asked = request(vec![mac_account("robin@acme.example")]);
+    assert_eq!(list_with(asked, &deps).await.items.len(), 1);
+    assert_eq!(*mac.wakes.lock().unwrap(), 1);
+}
+
+#[tokio::test]
+async fn what_the_person_pressed_goes_before_the_reads_in_line() {
+    let order = Arc::new(Mutex::new(Vec::new()));
+    let told = order.clone();
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(move |ask| {
+            told.lock().unwrap().push(ask.script);
+            std::thread::sleep(Duration::from_millis(60));
+            match ask.script {
+                MacScript::Open => Ok(joined(ask, &[&["11", "source", LEASE]])),
+                _ => one_mail(ask),
+            }
+        }),
+    );
+    let deps = deps_of(mac);
+    let account = mac_account("robin@acme.example");
+    let reads = tokio::spawn({
+        let deps = deps.clone();
+        let accounts = vec![second_account(), account.clone()];
+        async move { list_with(request(accounts), &deps).await }
+    });
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    let text = crate::mail::text::text_with(&account, MailBoxName::Inbox, 11, &deps).await;
+    assert!(text.is_ok());
+    assert!(!reads.is_finished());
+    reads.await.unwrap();
+    let order = order.lock().unwrap();
+    let place = order.iter().position(|script| *script == MacScript::Open);
+    assert!(place.is_some_and(|place| place <= 4), "{order:?}");
+}

@@ -8,6 +8,7 @@ use super::endpoint::checked_address;
 use super::error::MailError;
 use super::imap::session::{Part, Status};
 use super::mac::draft::put_draft;
+use super::mac::line::MacLine;
 use super::mime::address::domain_of;
 use super::wire::{MailAccount, MailDraftRequest, MailSource};
 use crate::util::now_ms;
@@ -188,7 +189,7 @@ pub(crate) async fn put_draft_with(
     };
     let message = composed(&request.account.address, &request, &stamp)?;
     if is_mac {
-        return put_draft(deps, &request).await;
+        return put_draft(&deps.on(MacLine::press()), &request).await;
     }
     let endpoint = checked_account(&request.account)?;
     timeout(

@@ -52,7 +52,13 @@ pub(crate) async fn put_draft(deps: &Deps, request: &MailDraftRequest) -> Result
         ],
         limit: LIMIT,
     };
-    match mac_run(deps, ask).await?.as_str() {
+    let said = mac_run(deps, ask).await.map_err(|error| match error {
+        MailError::Timeout(_) => {
+            MailError::MacMail("Mail is slow. Look in your drafts before you retry".to_string())
+        }
+        other => other,
+    })?;
+    match said.as_str() {
         "saved" => Ok(()),
         "gone" => Err(gone()),
         "other" => Err(MailError::MacMail(

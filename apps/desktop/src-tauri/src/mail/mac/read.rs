@@ -2,11 +2,10 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use chrono::{Local, NaiveDateTime, TimeZone};
-use tokio::time::Instant;
 
-use super::accounts::wake_with;
+use super::accounts::{access_with, wake_with};
 use super::boxes::{mailboxes, pick};
-use super::bridge::{MacAsk, MacScript};
+use super::bridge::{closed, silent, MacAccess, MacAsk, MacScript};
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
 use crate::mail::cache::AccountCache;
@@ -22,6 +21,7 @@ const MAX_BATCH: usize = 25;
 const BATCH_BYTES: u64 = 2_000_000;
 const SOURCE_BYTES: u64 = 3_000_000;
 const PART_BYTES: usize = 16 * 1024;
+const HEAVY_BYTES: usize = 3_000_000;
 const LISTED_CHARS: usize = 20 * 1000;
 
 #[derive(Default)]
@@ -45,6 +45,7 @@ struct Listed {
 pub(crate) struct Place<'a> {
     pub mac_id: &'a str,
     pub name: &'a str,
+    pub script: MacScript,
 }
 
 fn local_ms(moment: &str) -> Option<i64> {
@@ -67,7 +68,7 @@ fn listed_of(records: &[Vec<&str>], since: i64) -> Result<Listed, MailError> {
         .first()
         .and_then(|fields| fields.first())
         .and_then(|count| count.trim().parse().ok())
-        .ok_or_else(super::bridge::silent)?;
+        .ok_or_else(silent)?;
     let mut rows: Vec<Row> = records
         .iter()
         .skip(1)
@@ -83,7 +84,7 @@ fn listed_of(records: &[Vec<&str>], since: i64) -> Result<Listed, MailError> {
         })
         .collect();
     if rows.is_empty() && total > 0 {
-        return Err(super::bridge::silent());
+        return Err(silent());
     }
     let is_cut = total > rows.len() && rows.iter().all(|row| row.at >= since);
     rows.retain(|row| row.at >= since);
@@ -120,8 +121,15 @@ async fn newest(deps: &Deps, place: &Place<'_>, since: i64) -> Result<Listed, Ma
         ],
         limit: LIMIT,
     };
-    let answer = mac_run(deps, ask).await?;
+    let answer = mac_run(deps, ask).await.map_err(not_gone)?;
     listed_of(&mark.records(&answer), since)
+}
+
+fn not_gone(error: MailError) -> MailError {
+    match error {
+        MailError::MacGone(_) => silent(),
+        other => other,
+    }
 }
 
 fn capped(part: &Part) -> &[u8] {
@@ -158,9 +166,13 @@ pub(crate) fn parts_from(fields: &[&str]) -> Option<(Vec<u8>, Vec<Part>)> {
             let (header, parts) = parts_of(source.as_bytes());
             Some((header.to_vec(), parts))
         }
-        [_, "parts", header, text, files @ ..] => {
+        [_, kind @ ("parts" | "heavy"), header, text, files @ ..] => {
+            let size = match *kind {
+                "heavy" => HEAVY_BYTES,
+                _ => text.len(),
+            };
             let mut parts = vec![Part {
-                leaf: plain_leaf(text.len()),
+                leaf: plain_leaf(size),
                 bytes: text.as_bytes().to_vec(),
             }];
             parts.extend(files.iter().enumerate().map(|(index, name)| Part {
@@ -224,11 +236,11 @@ pub(crate) async fn mails_ask(
     ];
     args.extend(uids.iter().map(u32::to_string));
     let ask = MacAsk {
-        script: MacScript::Mails,
+        script: place.script,
         args,
         limit: LIMIT,
     };
-    let answer = mac_run(deps, ask).await?;
+    let answer = mac_run(deps, ask).await.map_err(not_gone)?;
     Ok((mark, answer))
 }
 
@@ -244,6 +256,7 @@ pub(crate) struct Reading<'a> {
     pub cache: &'a mut AccountCache,
     pub gained: &'a mut Gained,
     pub since: i64,
+    pub can_open_mail: bool,
 }
 
 impl Reading<'_> {
@@ -258,6 +271,7 @@ impl Reading<'_> {
             let place = Place {
                 mac_id,
                 name: &name,
+                script: MacScript::Newest,
             };
             let listed = newest(self.deps, &place, self.since).await?;
             let cache = self.cache.mailbox(mailbox);
@@ -265,11 +279,12 @@ impl Reading<'_> {
             let uids: Vec<u32> = listed.rows.iter().map(|row| row.uid).collect();
             cache.retain(&uids);
             cache.is_cut = listed.is_cut;
-            let wanted: Vec<Row> = listed
+            let mut wanted: Vec<Row> = listed
                 .rows
                 .into_iter()
-                .filter(|row| cache.is_wanted(row.uid))
+                .filter(|row| cache.is_due(row.uid))
                 .collect();
+            wanted.sort_by_key(|row| cache.tries_of(row.uid));
             plans.push(Plan {
                 mailbox,
                 name,
@@ -288,6 +303,7 @@ impl Reading<'_> {
         let place = Place {
             mac_id,
             name: &plan.name,
+            script: MacScript::Mails,
         };
         let uids: Vec<u32> = batch.iter().map(|row| row.uid).collect();
         let (mark, answer) = mails_ask(self.deps, &place, &uids, LISTED_CHARS).await?;
@@ -320,9 +336,13 @@ impl Reading<'_> {
     }
 
     pub(crate) async fn run(&mut self) -> Result<(), MailError> {
-        let started = Instant::now();
         let mac_id = mac_id_of(self.account)?;
-        wake_with(self.deps).await?;
+        if !self.can_open_mail && access_with(self.deps).await? == MacAccess::Closed {
+            return Err(closed());
+        }
+        if wake_with(self.deps).await? {
+            self.cache.forget_tries();
+        }
         let plans = self.plans(mac_id).await?;
         let most = plans
             .iter()
@@ -335,7 +355,11 @@ impl Reading<'_> {
                 let Some(batch) = plan.batches.get(round) else {
                     continue;
                 };
-                if self.gained.count > 0 && started.elapsed() >= self.deps.limits.slice {
+                let spent = self.deps.mac_line.spent();
+                if self.gained.count == 0 && spent >= self.deps.limits.mac_account {
+                    return Err(MailError::Timeout("Mail".to_string()));
+                }
+                if self.gained.count > 0 && spent >= self.deps.limits.slice {
                     return Ok(());
                 }
                 has_all &= self.take(mac_id, plan, batch).await?;

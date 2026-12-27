@@ -1,12 +1,15 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, Instant};
 
 use super::error::MailError;
 use super::wire::{MailAccount, MailBoxName, MailMessage};
 use crate::util::lock_or_recover;
 
 const MAX_TRIES: u8 = 2;
+const QUICK_TRIES: u8 = 3;
+const TRY_AGAIN: Duration = Duration::from_secs(5 * 60);
 const FIXED_WEIGHT: usize = 256;
 
 static SHARED: LazyLock<Arc<MailCache>> = LazyLock::new(Arc::default);
@@ -46,12 +49,17 @@ pub(crate) struct LastRead {
     pub is_partial: bool,
 }
 
+struct Tried {
+    count: u8,
+    last: Instant,
+}
+
 #[derive(Default)]
 pub(crate) struct BoxCache {
     validity: Option<u32>,
     mails: BTreeMap<u32, MailMessage>,
     over: HashSet<u32>,
-    tries: HashMap<u32, u8>,
+    tries: HashMap<u32, Tried>,
     pub is_cut: bool,
 }
 
@@ -76,7 +84,23 @@ impl BoxCache {
     pub(crate) fn is_wanted(&self, uid: u32) -> bool {
         !self.mails.contains_key(&uid)
             && !self.over.contains(&uid)
-            && self.tries.get(&uid).is_none_or(|tries| *tries < MAX_TRIES)
+            && self
+                .tries
+                .get(&uid)
+                .is_none_or(|tried| tried.count < MAX_TRIES)
+    }
+
+    pub(crate) fn is_due(&self, uid: u32) -> bool {
+        !self.mails.contains_key(&uid)
+            && !self.over.contains(&uid)
+            && self
+                .tries
+                .get(&uid)
+                .is_none_or(|tried| tried.count < QUICK_TRIES || tried.last.elapsed() >= TRY_AGAIN)
+    }
+
+    pub(crate) fn tries_of(&self, uid: u32) -> u8 {
+        self.tries.get(&uid).map_or(0, |tried| tried.count)
     }
 
     pub(crate) fn uid_of(&self, id: &str) -> Option<u32> {
@@ -92,8 +116,9 @@ impl BoxCache {
     }
 
     pub(crate) fn skip(&mut self, uid: u32) {
-        let tries = self.tries.entry(uid).or_default();
-        *tries = tries.saturating_add(1);
+        let count = self.tries_of(uid).saturating_add(1);
+        let last = Instant::now();
+        self.tries.insert(uid, Tried { count, last });
     }
 }
 
@@ -200,6 +225,10 @@ impl AccountCache {
             .filter(|mail| mail.at >= since)
             .cloned()
             .collect()
+    }
+
+    pub(crate) fn missed(&self) -> usize {
+        self.inbox.tries.len() + self.sent.tries.len()
     }
 
     pub(crate) fn is_cut(&self) -> bool {

@@ -1,4 +1,4 @@
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::time::timeout;
@@ -9,6 +9,7 @@ use super::endpoint::{checked_endpoint, Endpoint};
 use super::error::MailError;
 use super::imap::session::Session;
 use super::mac::bridge::{denied, MacAccess, MacAsk, MacMail, MacScript};
+use super::mac::line::MacLine;
 use super::mac::native::NativeMail;
 use super::vault::{key_of, read_secret, Keychain, PasswordVault};
 use super::wire::{MailAccount, MailSource};
@@ -18,8 +19,6 @@ const ACCOUNT: Duration = Duration::from_secs(30);
 const MAC_ACCOUNT: Duration = Duration::from_secs(60);
 const SLICE: Duration = Duration::from_millis(2_000);
 const CACHE_BYTES: usize = 48 * 1024 * 1024;
-
-static MAC_TURN: LazyLock<Arc<tokio::sync::Mutex<()>>> = LazyLock::new(Arc::default);
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Limits {
@@ -47,16 +46,25 @@ pub(crate) struct Deps {
     pub vault: Arc<dyn PasswordVault>,
     pub dialer: Arc<dyn Dialer>,
     pub mac: Arc<dyn MacMail>,
+    pub mac_line: MacLine,
     pub limits: Limits,
     pub cache: Arc<MailCache>,
 }
 
 impl Deps {
+    pub(crate) fn on(&self, mac_line: MacLine) -> Self {
+        Self {
+            mac_line,
+            ..self.clone()
+        }
+    }
+
     pub(crate) fn native() -> Self {
         Self {
             vault: Arc::new(Keychain),
             dialer: Arc::new(TlsDialer),
             mac: Arc::new(NativeMail),
+            mac_line: MacLine::default(),
             limits: Limits::default(),
             cache: MailCache::shared(),
         }
@@ -74,17 +82,19 @@ where
 }
 
 pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailError> {
-    let turn = timeout(ask.limit, MAC_TURN.clone().lock_owned())
-        .await
-        .map_err(|_| MailError::Timeout("Mail".to_string()))?;
+    let turn = deps.mac_line.turn().await?;
     let mac = deps.mac.clone();
+    let line = deps.mac_line.clone();
     blocking(move || {
         let _turn = turn;
         let is_asking = ask.script == MacScript::Accounts;
         if !is_asking && mac.access() == MacAccess::Unasked {
             return Err(denied());
         }
-        mac.run(&ask)
+        let started = std::time::Instant::now();
+        let answer = mac.run(&ask);
+        line.add(started.elapsed());
+        answer
     })
     .await
 }

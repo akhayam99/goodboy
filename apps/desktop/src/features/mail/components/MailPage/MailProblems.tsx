@@ -18,7 +18,10 @@ const REASONS: Readonly<Partial<Record<MailFailureKind, string>>> = {
   refused: 'The server refused the request.',
   mac_denied:
     "macOS doesn't let Goodboy use Mail. Open Mail accounts and press Use the mail of this Mac.",
-  mac_mail: "Mail didn't answer. Open Mail on this Mac and retry.",
+  mac_mail: "Mail didn't answer. It may still be bringing in your mail.",
+  mac_closed: 'Mail is closed on this Mac. Retry opens it.',
+  mac_gone:
+    'This account is off or gone in Mail. Turn it on there, or disconnect it in Mail accounts.',
 };
 
 export const MailProblems = ({ workspaceId, now, onRetry }: Props) => {

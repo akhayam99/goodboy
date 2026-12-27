@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use super::bridge::{MacAccess, MacAsk, MacMail, MacScript};
+use super::line::MacLine;
 use crate::mail::account::{Deps, Limits};
 use crate::mail::cache::MailCache;
 use crate::mail::dial::TlsDialer;
@@ -44,13 +45,14 @@ impl MacMail for FakeMail {
         *self.access.lock().unwrap()
     }
 
-    fn wake(&self) -> Result<(), MailError> {
+    fn wake(&self) -> Result<bool, MailError> {
         let mut access = self.access.lock().unwrap();
         if *access == MacAccess::Closed {
             *self.wakes.lock().unwrap() += 1;
             *access = self.after_wake;
+            return Ok(true);
         }
-        Ok(())
+        Ok(false)
     }
 
     fn run(&self, ask: &MacAsk) -> Result<String, MailError> {
@@ -67,6 +69,7 @@ pub(crate) fn deps_of(mac: Arc<FakeMail>) -> Deps {
         vault: Arc::new(FakeVault::default()),
         dialer: Arc::new(TlsDialer),
         mac,
+        mac_line: MacLine::default(),
         limits: Limits::default(),
         cache: Arc::new(MailCache::default()),
     }

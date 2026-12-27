@@ -219,6 +219,7 @@ describe('mailReplyDraftOf', () => {
             failedAccounts: [],
             isCut: false,
             isPartial: false,
+            missed: 0,
           },
           readAt: 1,
           error: null,

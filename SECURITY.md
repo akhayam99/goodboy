@@ -63,7 +63,7 @@ A page in a browser tab is not a Goodboy request. It talks to its own site, like
 
 Mail is off until you connect a mailbox. Goodboy reads your inbox and sent mail of the last 30 days without marking anything read, in one of two ways:
 
-- **The Mail app of your Mac.** macOS asks once if Goodboy can control Mail. That permission has no read only form, so in theory it covers sending and deleting too. Goodboy uses five fixed scripts that read accounts and mails and save a draft, and a test in the repository fails if one of them learns another verb. Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you look at your mail. You can take the permission back in System Settings, Privacy & Security, Automation
+- **The Mail app of your Mac.** macOS asks once if Goodboy can control Mail. That permission has no read only form, so in theory it covers sending and deleting too. Goodboy uses six fixed scripts that read accounts and mails and save a draft, and a test in the repository fails if one of them learns another verb. Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page or press **Retry**. You can take the permission back in System Settings, Privacy & Security, Automation
 - **An app password.** Goodboy signs in over IMAP with TLS and checks the certificate
 
 For both:

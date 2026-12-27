@@ -71,6 +71,7 @@ const listed = ({ items = [], failed = [], isPartial = false }: ListedParams = {
   items,
   isCut: false,
   isPartial,
+  missed: 0,
   failedAccounts: failed.map((accountId) => ({
     accountId,
     kind: 'network',
@@ -120,7 +121,7 @@ const connect = ({ account = WORK, workspaceId = harborline }: AddressParams = {
     request: { address: account.address, host: account.host, port: 993, password: PASSWORD },
   });
 
-const load = () => useAppStore.getState().loadMail({ workspaceId: harborline });
+const load = () => useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: true });
 
 const inboxItems = () => useAppStore.getState().mailInboxes[harborline]?.list?.items ?? [];
 
@@ -434,6 +435,31 @@ describe('connecting the mail of this Mac', () => {
       harborline,
       harborline,
     ]);
+  });
+
+  it('opens Mail once for a press, and never for a quiet read', async () => {
+    const opens: Array<boolean> = [];
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC_WORK],
+        mail_list: (args: { readonly request: { readonly canOpenMail: boolean } }) => {
+          opens.push(args.request.canOpenMail);
+          return {
+            items: [],
+            failedAccounts: [],
+            isCut: false,
+            isPartial: opens.length === 1,
+            missed: 0,
+          };
+        },
+      },
+    });
+    await connectMac();
+
+    await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: true });
+    await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
+
+    expect(opens).toEqual([true, false, false]);
   });
 
   it('leaves an account that is already connected as it is', async () => {

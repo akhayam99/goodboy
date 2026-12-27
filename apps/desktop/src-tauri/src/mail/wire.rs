@@ -108,6 +108,7 @@ pub(crate) struct MailMessage {
 pub(crate) struct MailListRequest {
     pub accounts: Vec<MailAccount>,
     pub since: i64,
+    pub can_open_mail: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -117,6 +118,7 @@ pub(crate) struct MailList {
     pub failed_accounts: Vec<MailAccountFailure>,
     pub is_cut: bool,
     pub is_partial: bool,
+    pub missed: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -119,6 +119,7 @@ const listed = ({ items }: ListParams): MailList => ({
   failedAccounts: [],
   isCut: false,
   isPartial: false,
+  missed: 0,
 });
 
 type Handlers = Readonly<Record<string, unknown>>;
@@ -302,7 +303,9 @@ describe('the mail page', () => {
       },
     });
 
-    await act(() => useAppStore.getState().loadMail({ workspaceId: harborline }));
+    await act(() =>
+      useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: true }),
+    );
 
     await screen.findByText("Couldn't read your mail", undefined, WAIT);
     screen.getByRole('button', { name: /^Open Nora Vale/ });

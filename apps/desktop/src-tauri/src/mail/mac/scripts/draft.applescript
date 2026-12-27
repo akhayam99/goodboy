@@ -45,7 +45,12 @@ on run argv
 				set m to «class mssg» id wanted of box
 				if my isOnePerson(reply to of m) then
 					set answer to reply m opening window no reply to all no
-					if (count of to recipients of answer) is not 1 or (address of to recipient 1 of answer) is not toAddress then return "other"
+					if (count of to recipients of answer) is not 1 or (address of to recipient 1 of answer) is not toAddress then
+						try
+							close answer saving no
+						end try
+						return "other"
+					end if
 				end if
 			end if
 			if answer is missing value then

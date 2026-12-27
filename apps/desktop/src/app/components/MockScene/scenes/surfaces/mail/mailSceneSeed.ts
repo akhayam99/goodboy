@@ -403,6 +403,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
               : [],
           isCut: false,
           isPartial: false,
+          missed: 0,
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,

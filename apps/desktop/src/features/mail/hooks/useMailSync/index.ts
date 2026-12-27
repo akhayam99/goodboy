@@ -17,7 +17,7 @@ export const useMailSync = ({ workspaceId, shownKey }: Params): void => {
   const [isMain] = useState(isMainOrOnlyWindow);
 
   useEffect(() => {
-    void useAppStore.getState().loadMail({ workspaceId });
+    void useAppStore.getState().loadMail({ workspaceId, canOpenMail: true });
   }, [workspaceId, shownKey]);
 
   useEffect(() => {
@@ -43,7 +43,8 @@ export const useMailSync = ({ workspaceId, shownKey }: Params): void => {
   useEffect(() => {
     let isLive = true;
     let unlisten: (() => void) | null = null;
-    const reload = (): void => void useAppStore.getState().loadMail({ workspaceId });
+    const reload = (): void =>
+      void useAppStore.getState().loadMail({ workspaceId, canOpenMail: false });
     void mailCommands.listenChanged({ onChanged: reload }).then((stop) => {
       if (!isLive) {
         stop();

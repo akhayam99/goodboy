@@ -2,7 +2,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use super::access::mail_access;
-use super::bridge::{fault_of, silent, MacAccess, MacAsk, MacMail};
+use super::bridge::{closed, fault_of, silent, MacAccess, MacAsk, MacMail};
 use crate::mail::error::MailError;
 use crate::proc::probe;
 
@@ -30,11 +30,11 @@ impl MacMail for NativeMail {
         mail_access()
     }
 
-    fn wake(&self) -> Result<(), MailError> {
+    fn wake(&self) -> Result<bool, MailError> {
         match mail_access() {
             MacAccess::Closed => open_hidden()?,
             MacAccess::Unsupported => return Err(absent()),
-            _ => return Ok(()),
+            _ => return Ok(false),
         }
         let deadline = Instant::now() + OPEN_WAIT;
         while mail_access() == MacAccess::Closed {
@@ -43,13 +43,13 @@ impl MacMail for NativeMail {
             }
             std::thread::sleep(OPEN_POLL);
         }
-        Ok(())
+        Ok(true)
     }
 
     fn run(&self, ask: &MacAsk) -> Result<String, MailError> {
         match mail_access() {
             MacAccess::Closed => {
-                return Err(MailError::MacMail("Mail is closed".to_string()));
+                return Err(closed());
             }
             MacAccess::Unsupported => return Err(absent()),
             _ => {}

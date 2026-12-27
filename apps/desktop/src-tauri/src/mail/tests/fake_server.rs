@@ -449,6 +449,7 @@ impl FakeServer {
                 address: self.address,
             }),
             mac: Arc::new(crate::mail::mac::native::NativeMail),
+            mac_line: crate::mail::mac::line::MacLine::default(),
             limits: Limits {
                 step: Duration::from_millis(800),
                 account: Duration::from_millis(2_500),

@@ -1,5 +1,6 @@
 use super::accounts::wake_with;
 use super::boxes::{mailboxes, pick};
+use super::bridge::MacScript;
 use super::read::{mails_ask, parts_from, Place};
 use crate::mail::account::{mac_id_of, Deps};
 use crate::mail::error::MailError;
@@ -25,6 +26,7 @@ pub(crate) async fn mac_text(
     let place = Place {
         mac_id,
         name: &name,
+        script: MacScript::Open,
     };
     let (mark, answer) = mails_ask(deps, &place, &[uid], max_bytes).await?;
     let records = mark.records(&answer);

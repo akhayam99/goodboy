@@ -90,7 +90,7 @@ const show = async ({ items }: OpenParams) => {
   stubStoryInvoke({
     mail_connect: BOX,
     mail_watch: undefined,
-    mail_list: { items, failedAccounts: [], isCut: false, isPartial: false },
+    mail_list: { items, failedAccounts: [], isCut: false, isPartial: false, missed: 0 },
     mail_sender_logo: { domain: 'x', logo: null },
     mail_put_draft: (args: unknown) => {
       drafts.push(args);

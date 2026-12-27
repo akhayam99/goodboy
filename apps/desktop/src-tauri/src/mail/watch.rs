@@ -105,11 +105,12 @@ impl Watcher {
         let mut seen: Option<String> = None;
         loop {
             let newest = newest_of(&self.deps, &self.account).await?;
-            let is_first = seen.is_none();
-            let has_news = newest.is_some() && newest != seen;
-            self.pace.mark(self.has_failed || (has_news && !is_first));
-            self.has_failed = false;
-            seen = newest.or(seen);
+            if newest.is_some() {
+                let has_news = seen.is_some() && newest != seen;
+                self.pace.mark(self.has_failed || has_news);
+                self.has_failed = false;
+                seen = newest;
+            }
             self.pace.rest(Instant::now() + self.timings.noop).await;
         }
     }

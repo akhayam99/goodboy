@@ -2,6 +2,7 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use super::bridge::{denied, MacAccess, MacAsk, MacScript};
+use super::line::MacLine;
 use super::records::Mark;
 use crate::mail::account::{blocking, mac_run, Deps};
 use crate::mail::endpoint::{checked_address, checked_endpoint};
@@ -17,13 +18,13 @@ pub(crate) async fn access_with(deps: &Deps) -> Result<MacAccess, MailError> {
     blocking(move || Ok(mac.access())).await
 }
 
-pub(crate) async fn wake_with(deps: &Deps) -> Result<(), MailError> {
+pub(crate) async fn wake_with(deps: &Deps) -> Result<bool, MailError> {
     let mac = deps.mac.clone();
     blocking(move || {
-        mac.wake()?;
+        let has_opened = mac.wake()?;
         match mac.access() {
             MacAccess::Denied => Err(denied()),
-            _ => Ok(()),
+            _ => Ok(has_opened),
         }
     })
     .await
@@ -46,6 +47,7 @@ fn account_of(fields: &[&str]) -> Option<MailMacAccount> {
 
 pub(crate) async fn mac_accounts_with(deps: &Deps) -> Result<Vec<MailMacAccount>, MailError> {
     wake_with(deps).await?;
+    let deps = &deps.on(MacLine::press());
     let mark = Mark::fresh();
     let ask = MacAsk {
         script: MacScript::Accounts,

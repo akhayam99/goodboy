@@ -11,6 +11,7 @@ async fn listed(account: &MailAccount, deps: &Deps) -> MailList {
     let request = MailListRequest {
         accounts: vec![account.clone()],
         since: 0,
+        can_open_mail: true,
     };
     list_with(request, deps).await
 }

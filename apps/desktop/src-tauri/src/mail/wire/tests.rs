@@ -93,12 +93,14 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
             }],
             is_cut: false,
             is_partial: true,
+            missed: 2,
         },
         json!({
             "items": [message_json()],
             "failedAccounts": [{"accountId": "a2", "kind": "network", "message": "down"}],
             "isCut": false,
             "isPartial": true,
+            "missed": 2,
         }),
     );
 }
@@ -143,8 +145,10 @@ fn wire_shape_of_the_requests() {
     }))
     .unwrap();
     assert_eq!((connect.port, connect.password.as_str()), (993, "p"));
-    let list: MailListRequest =
-        serde_json::from_value(json!({"accounts": [account_json()], "since": 4})).unwrap();
+    let list: MailListRequest = serde_json::from_value(
+        json!({"accounts": [account_json()], "since": 4, "canOpenMail": true}),
+    )
+    .unwrap();
     assert_eq!((list.accounts.len(), list.since), (1, 4));
     let draft: MailDraftRequest = serde_json::from_value(json!({
         "account": account_json(),

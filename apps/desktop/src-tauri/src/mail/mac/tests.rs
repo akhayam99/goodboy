@@ -13,11 +13,12 @@ use crate::mail::wire::{MailBoxName, MailDraftRequest, MailListRequest};
 
 const FIRST: &str = "From: Mara Lin <mara@harborline.example>\nTo: robin@acme.example\nSubject: Sign the lease\nMessage-ID: <one@harborline.example>\nContent-Type: text/plain\n\nCan you sign by Friday?\n";
 const SENT: &str = "From: robin@acme.example\nTo: mara@harborline.example\nSubject: Re: Sign the lease\nMessage-ID: <two@acme.example>\n\nYes.\n";
-const ALL: [MacScript; 5] = [
+const ALL: [MacScript; 6] = [
     MacScript::Accounts,
     MacScript::Boxes,
     MacScript::Newest,
     MacScript::Mails,
+    MacScript::Open,
     MacScript::Draft,
 ];
 
@@ -50,15 +51,16 @@ fn mailbox(ask: &MacAsk) -> Result<String, MailError> {
                 &["11", "source", FIRST],
                 &[
                     "12",
-                    "parts",
+                    "heavy",
                     "From: files@acme.example\nSubject: Photos",
-                    "See the files",
+                    "",
                     "roof.jpg",
                 ],
                 &["99", "source", FIRST],
             ],
         ),
         MacScript::Mails => joined(ask, &[&["21", "source", SENT]]),
+        MacScript::Open => joined(ask, &[&["21", "source", SENT]]),
         MacScript::Draft => "saved".to_string(),
     })
 }
@@ -67,6 +69,7 @@ fn request() -> MailListRequest {
     MailListRequest {
         accounts: vec![mac_account("robin@acme.example")],
         since: 1_750_000_000_000,
+        can_open_mail: true,
     }
 }
 
@@ -154,7 +157,7 @@ async fn both_boxes_are_read_and_a_second_look_asks_only_what_is_new() {
     assert_eq!(subjects, ["Re: Sign the lease", "Photos", "Sign the lease"]);
     assert_eq!(list.items[2].id, "one@harborline.example");
     assert_eq!(list.items[2].text, "Can you sign by Friday?");
-    assert_eq!(list.items[1].text, "See the files");
+    assert!(list.items[1].text.is_empty() && list.items[1].is_text_cut);
     assert_eq!(list.items[1].attachments[0].name, "roof.jpg");
     let asked = mac.count(MacScript::Mails);
     list_with(request(), &deps).await;
@@ -162,21 +165,26 @@ async fn both_boxes_are_read_and_a_second_look_asks_only_what_is_new() {
 }
 
 #[tokio::test]
-async fn a_mail_that_never_answers_is_tried_twice_and_the_rest_stays() {
+async fn a_few_missed_mails_are_counted_and_do_not_fail_the_rest() {
     let mac = FakeMail::new(
         MacAccess::Ready,
         Box::new(|ask| match ask.script {
-            MacScript::Mails => Ok(String::new()),
+            MacScript::Mails if ask.args[2] == "INBOX" => {
+                Ok(joined(ask, &[&["11", "missed"], &["12", "missed"]]))
+            }
             _ => mailbox(ask),
         }),
     );
     let deps = deps_of(mac.clone());
-    for _ in 0..4 {
+    for _ in 0..6 {
         let list = list_with(request(), &deps).await;
-        assert!(list.items.is_empty() && list.failed_accounts.is_empty());
+        assert!(list.failed_accounts.is_empty() && !list.is_partial);
+        assert_eq!((list.items.len(), list.missed), (1, 2));
     }
-    let batches = 3;
-    assert_eq!(mac.count(MacScript::Mails), batches * 2);
+    let sent = 1;
+    let quick_tries = 3;
+    let batches = 2;
+    assert_eq!(mac.count(MacScript::Mails), sent + quick_tries * batches);
 }
 
 fn big_box(ask: &MacAsk) -> Result<String, MailError> {
@@ -226,7 +234,7 @@ async fn a_box_of_thousands_gives_its_newest_five_hundred_and_says_it_is_cut() {
         }
     };
     assert!(list.is_cut && list.failed_accounts.is_empty());
-    assert_eq!(list.items.len(), 499);
+    assert_eq!((list.items.len(), list.missed), (499, 1));
     assert!(list.items.iter().all(|mail| mail.uid != 8_900));
 }
 
@@ -390,9 +398,9 @@ async fn a_forged_report_is_not_believed_when_the_server_is_unknown() {
 fn a_fault_of_mail_says_what_happened() {
     for (stderr, kind) in [
         ("execution error: Not authorized (-1743)", "mac_denied"),
-        ("execution error: isn't running (-600)", "mac_mail"),
+        ("execution error: isn't running (-600)", "mac_closed"),
         ("execution error: AppleEvent timed out (-1712)", "timeout"),
-        ("execution error: Can't get account (-1728)", "mac_mail"),
+        ("execution error: Can't get account (-1728)", "mac_gone"),
         ("", "mac_mail"),
     ] {
         assert_eq!(fault_of(stderr).kind(), kind, "{stderr}");

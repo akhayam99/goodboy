@@ -1,7 +1,6 @@
 on run argv
 	set mark to item 1 of argv
 	set most to (item 4 of argv) as integer
-	set textMost to (item 5 of argv) as integer
 	set out to {}
 	set startedAt to current date
 	tell application "Mail"
@@ -15,18 +14,13 @@ on run argv
 					if (message size of m) ≤ most then
 						set end of out to wanted & mark & "f" & "source" & mark & "f" & (source of m)
 					else
-						set body to ""
-						try
-							set body to (content of m) as text
-							if (length of body) > textMost then set body to text 1 thru textMost of body
-						end try
 						set files to ""
 						try
 							repeat with f in (every mail attachment of m)
 								set files to files & mark & "f" & (name of f)
 							end repeat
 						end try
-						set end of out to wanted & mark & "f" & "parts" & mark & "f" & (all headers of m) & mark & "f" & body & files
+						set end of out to wanted & mark & "f" & "heavy" & mark & "f" & (all headers of m) & mark & "f" & files
 					end if
 				end timeout
 			on error number problem

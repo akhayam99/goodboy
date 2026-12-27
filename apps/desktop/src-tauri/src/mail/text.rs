@@ -5,6 +5,7 @@ use super::boxes::find_boxes;
 use super::error::MailError;
 use super::imap::bodystructure::{leaves, text_leaf};
 use super::imap::fetch::fetch;
+use super::mac::line::MacLine;
 use super::mac::text::mac_text;
 use super::message::body_text;
 use super::wire::{MailAccount, MailBoxName, MailSource};
@@ -56,7 +57,14 @@ pub(crate) async fn text_with(
         return Err(gone());
     }
     if account.source == MailSource::Mac {
-        return mac_text(deps, account, mailbox, uid, MAX_TEXT_BYTES).await;
+        return mac_text(
+            &deps.on(MacLine::press()),
+            account,
+            mailbox,
+            uid,
+            MAX_TEXT_BYTES,
+        )
+        .await;
     }
     let endpoint = checked_account(account)?;
     timeout(deps.limits.account, read(account, mailbox, uid, deps))
