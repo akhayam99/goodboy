@@ -19,9 +19,9 @@ reads only the three files a `load` names.
 
 | Crate         | Version                  | Licence           | Why                                                        |
 | ------------- | ------------------------ | ----------------- | ---------------------------------------------------------- |
-| `candle-core` | 0.9.2 (pinned with `=`)  | MIT OR Apache-2.0 | tensors and their math, pure Rust                          |
-| `candle-nn`   | 0.9.2 (pinned with `=`)  | MIT OR Apache-2.0 | layer norm, linear, convolution and softmax over candle    |
-| `tokenizers`  | 0.21.4 (pinned with `=`) | Apache-2.0        | reads `tokenizer.json`, with `fancy-regex` and no defaults |
+| `candle-core` | 0.11.1 (pinned with `=`) | MIT OR Apache-2.0 | tensors and their math, pure Rust                          |
+| `candle-nn`   | 0.11.1 (pinned with `=`) | MIT OR Apache-2.0 | layer norm, linear, convolution and softmax over candle    |
+| `tokenizers`  | 0.23.1 (pinned with `=`) | Apache-2.0        | reads `tokenizer.json`, with `fancy-regex` and no defaults |
 | `rand`        | 0.9                      | MIT OR Apache-2.0 | the seed of each line's noise                              |
 | `rand_distr`  | 0.5                      | MIT OR Apache-2.0 | the normal noise the flow step starts from                 |
 | `rayon`       | 1                        | MIT OR Apache-2.0 | threads of the half precision product                      |
@@ -36,7 +36,14 @@ candle takes its `accelerate` feature, which links the system Accelerate
 framework through `accelerate-src` (Apache-2.0 or MIT). On other systems candle
 uses its own Rust math.
 
-The lockfile resolves 124 crates for Apple silicon. Every licence is MIT,
+candle also brings `zip`, for the PyTorch and NumPy files it can read. The
+helper never calls that part: `src/model/weights.rs` reads the safetensors
+files itself. The app checks the SHA-256 of all three files after the download,
+and again before a `load` when a file changed. The locked `zip` stays at 9.0.5 or later, the first version with no
+known advisory. `tokenizers` stays on the minor candle uses, so the tree holds
+one copy.
+
+The lockfile resolves 139 crates for Apple silicon. Every licence is MIT,
 Apache-2.0 or a choice that includes one of them, with these exceptions, all
 permissive and none copyleft: `foldhash` is Zlib only, `yoke`, `zerofrom` and
 their derive crates are Unicode-3.0 only, and `unicode-ident` adds Unicode-3.0
@@ -229,7 +236,7 @@ cargo run --release --example measure_speak -- <model.safetensors> <tokenizer.js
 | Memory after load                               | 750 MB         |
 | Memory after ten lines, and the peak            | 870 MB         |
 | A `stop` until `done`                           | 10 ms          |
-| Program size, stripped, Apple silicon           | 3.9 MB         |
+| Program size, stripped, Apple silicon           | 4.1 MB         |
 
 The weights hold 336 million numbers in half precision. The 96 large matrices
 of the language model stay in half precision in memory and are widened to
@@ -244,6 +251,12 @@ to 1.000 with its sound:
 ```
 cargo run --release --example measure_speak -- <model> <tokenizer> <voice> <lines.json> temperature=0 as_written=1 reference=<folder of the Python WAV files>
 ```
+
+An upgrade of candle is checked the same way against the version before it, with
+28 lines in each of the five languages. From 0.9.2 to 0.11.1 every line kept its
+number of samples, and with the noise off the correlation was 0.997 or more. With
+the noise on and a fixed seed, one French line of 140 drifted in its last second
+(0.79).
 
 It prints PASS or FAIL. The weights are not in the repository and CI does not
 download them, so CI runs the protocol, the stop, the text rules, the split,
