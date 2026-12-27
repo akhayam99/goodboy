@@ -30,8 +30,9 @@ export const WorkEntryMark = ({ entry }: Props) => {
     const { icon: Icon, iconClass } = pullRequestStateToneOf({ state: request.state ?? 'open' });
     return <Icon size={ICON_SIZE.notice} className={cn(iconClass)} />;
   }
-  if (results.reports.length > 0) {
-    const Icon = CONCEPT_ICONS.report;
+  const artifact = results.artifacts.at(-1);
+  if (artifact !== undefined) {
+    const Icon = CONCEPT_ICONS[artifact.kind];
     return <Icon size={ICON_SIZE.notice} className="text-muted-foreground" />;
   }
   if (rows.length > 0) {

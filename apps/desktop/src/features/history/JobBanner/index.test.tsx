@@ -15,6 +15,7 @@ import {
   render,
   renderHook,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import type {
@@ -177,6 +178,7 @@ let useAppStore: Awaited<ReturnType<typeof importStore>>;
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  await import('../../../store/slices/history/historyActions');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -386,8 +388,8 @@ describe('the job banner', () => {
       stop: { reason: 'origin-moved', message: 'Origin moved.', files: [], sha: null },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Rebase on their commits' }));
-    await settle();
+    fireEvent.click(await screen.findByRole('button', { name: 'Rebase on their commits' }));
+    await waitFor(() => expect(pushHistoryRewrite).toHaveBeenCalled());
 
     expect(bringOriginIntoHistory).toHaveBeenCalledWith({
       sessionId: A_REBASE_SESSION_ID,
@@ -411,18 +413,17 @@ describe('the job banner', () => {
       stop: { reason: 'head-moved', message: 'moved', files: [], sha: null },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Retry rebase' }));
-    await settle();
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry rebase' }));
 
+    await screen.findByText('git is busy');
     const panel = screen.getByRole('region', { name: 'Rebase' });
     within(panel).getByText('git is busy');
     expect(reportError).not.toHaveBeenCalled();
 
-    fireEvent.click(within(panel).getByRole('button', { name: 'Retry' }));
-    await settle();
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Retry' }));
 
-    expect(rebaseBranch).toHaveBeenCalledTimes(2);
-    expect(screen.queryByText('git is busy')).toBeNull();
+    await waitFor(() => expect(rebaseBranch).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByText('git is busy')).toBeNull());
   });
 
   it('retries a stuck rewrite with the typed note and the same plan', async () => {

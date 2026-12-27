@@ -181,6 +181,6 @@ language.
 The helper's lockfile (`apps/desktop/src-tauri/helpers/speak/Cargo.lock`)
 lists every crate. `candle-core` and `candle-nn` by Hugging Face are MIT or
 Apache-2.0, and `tokenizers` by Hugging Face is Apache-2.0. Their dependencies
-are MIT, Apache-2.0, Zlib, BSD-2-Clause, Unlicense or Unicode-3.0, alone or as
-a choice with MIT or Apache-2.0. Each crate's licence text is in its source
+are MIT, Apache-2.0, Zlib, BSD-2-Clause, BSL-1.0, CC0-1.0, Unlicense or
+Unicode-3.0, alone or as a choice with MIT or Apache-2.0. Each crate's licence text is in its source
 package.

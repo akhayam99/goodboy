@@ -5,20 +5,24 @@ import type { MountId, Session, SessionId, SessionProjectMount } from '@goodboy/
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { agentHasUnread } from '../../../../store/slices/agents/agentHasUnread';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
-import { QuestionsPane } from '../../components/SessionWorkspace/parts/QuestionsPane';
 import { TimelineEmpty } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineEmpty';
 import { TimelineSkeleton } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineSkeleton';
 import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useWorkEvents } from '../../hooks/useWorkEvents';
+import { entryTitleOf } from '../../work/entryTitleOf';
+import type { SpineRequest } from '../../timeline/sessionSpineTypes';
 import { ActivityFocusChip } from '../activity/ActivityFocusChip';
-import { ActivitySpine } from '../activity/ActivitySpine';
+import { ActivityNeeds } from '../activity/ActivityNeeds';
+import { ActivityList } from '../activity/ActivityList';
 import { useActivitySpine } from '../activity/hooks/useActivitySpine';
 import { useAgentFocus } from '../activity/hooks/useAgentFocus';
 import { ActivityProjectFilter } from './ActivityProjectFilter';
 import { LOG_PAGE_ROWS, logPageOf } from './logPageOf';
 import { renderedUpToOf } from './renderedUpToOf';
+import { shownFinishesOf } from './shownFinishesOf';
 import { spinePageOf } from './spinePageOf';
+import { spinePositionOf } from './spinePositionOf';
 import { workEntriesOf } from './workEntriesOf';
 
 const MARK_SEEN_KEY = 'mark-all-seen';
@@ -30,6 +34,10 @@ const NO_MOUNTS: ReadonlyArray<SessionProjectMount> = [];
 
 type Props = {
   readonly session: Session;
+};
+
+type ReachParams = {
+  readonly itemId: string;
 };
 
 type MountIdsParams = {
@@ -78,8 +86,15 @@ export const LogPane = ({ session }: Props) => {
     if (focus === null) {
       return null;
     }
-    const run = items.find((item) => item.kind === 'run' && item.agentIds.includes(focus.agentId));
-    return run?.kind === 'run' ? run.title : null;
+    for (const item of items) {
+      if (item.kind === 'request') {
+        return entryTitleOf({ entry: item.work });
+      }
+      if (item.kind === 'run') {
+        return item.title;
+      }
+    }
+    return null;
   }, [focus, items]);
   const isFiltered = knownMountIds.size > 0 || focus !== null;
   const isSearching = query.trim() !== '';
@@ -87,6 +102,22 @@ export const LogPane = ({ session }: Props) => {
     setMountIds(NO_MOUNT_IDS);
     clearFocus();
   }, [clearFocus]);
+
+  const { all } = spine;
+  const reach = useCallback(
+    ({ itemId }: ReachParams): SpineRequest | null => {
+      const listed = spinePositionOf({ items, itemId });
+      if (listed === null) {
+        setQuery('');
+        clearFilters();
+      }
+      const position = listed ?? spinePositionOf({ items: all, itemId }) ?? 0;
+      setLimit((current) => Math.max(current, position));
+      const found = all.find(({ id }) => id === itemId);
+      return found?.kind === 'request' ? found : null;
+    },
+    [all, clearFilters, items],
+  );
 
   const shouldLoadOlder = work.hasOlder && spine.isLoaded && pageInfo.nextCount === 0;
   const { loadOlder } = work;
@@ -121,11 +152,12 @@ export const LogPane = ({ session }: Props) => {
     }
     return (
       <>
-        <ActivitySpine
-          sessionId={sessionId}
+        <ActivityList
+          session={session}
           items={page.items}
           forcedOpenIds={forcedOpenIds}
           onFocusAgent={focusAgent}
+          onReach={reach}
         />
         {pageInfo.nextCount > 0 ? (
           <Button
@@ -136,7 +168,7 @@ export const LogPane = ({ session }: Props) => {
             aria-busy={isShowingMore}
             onClick={() => startShowingMore(() => setLimit(pageInfo.shownCount + LOG_PAGE_ROWS))}
           >
-            {`${isShowingMore ? 'Showing' : 'Show'} ${countNoun({ count: pageInfo.nextCount, one: 'older run' })}`}
+            {`${isShowingMore ? 'Showing' : 'Show'} ${countNoun({ count: pageInfo.nextCount, one: 'older entry', many: 'older entries' })}`}
           </Button>
         ) : null}
       </>
@@ -144,7 +176,7 @@ export const LogPane = ({ session }: Props) => {
   };
 
   const controls = (
-    <>
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
       {hasUnread ? (
         <Button
           variant="quiet"
@@ -158,7 +190,13 @@ export const LogPane = ({ session }: Props) => {
               task: () =>
                 renderedUpTo === null
                   ? Promise.resolve()
-                  : markAllAgentsSeen({ sessionId, seenUpTo: renderedUpTo }),
+                  : markAllAgentsSeen({
+                      sessionId,
+                      seenUpTo: renderedUpTo,
+                      ...((isFiltered || isSearching) && {
+                        shown: shownFinishesOf({ items: page.items }),
+                      }),
+                    }),
             })
           }
         >
@@ -180,14 +218,13 @@ export const LogPane = ({ session }: Props) => {
         onChange={setQuery}
         className="w-56"
       />
-    </>
+    </div>
   );
 
   return (
-    <PaneShell page="activity" title={NAMES.activitySection}>
+    <PaneShell page="activity" title={NAMES.activitySection} actions={controls}>
       <div className="flex min-w-0 flex-col gap-default">
-        <div className="flex min-w-0 flex-wrap items-center gap-tight">{controls}</div>
-        <QuestionsPane session={session} />
+        <ActivityNeeds session={session} />
         <section aria-label="Log entries" className="@container/activity flex flex-col gap-tight">
           {focus !== null && focusRunTitle !== null ? (
             <ActivityFocusChip

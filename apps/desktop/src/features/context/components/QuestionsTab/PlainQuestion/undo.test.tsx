@@ -41,6 +41,12 @@ const question: OpenQuestion = {
 
 type StoryState = ReturnType<StoryStore['getState']>;
 
+const several: OpenQuestion = {
+  ...question,
+  selectMode: 'many',
+  suggestedAnswers: ['Each line', 'Only the total', 'The tax', 'The refund'],
+};
+
 let store: StoryStore;
 
 const sendQuestionAsMessage = vi.fn<StoryState['sendQuestionAsMessage']>(async () => true);
@@ -51,12 +57,16 @@ const sentTexts = (): ReadonlyArray<string> =>
 const heldTexts = (): ReadonlyArray<string> =>
   store.getState().heldAnswers.map((entry) => entry.answer);
 
-const show = (): void => {
+type ShowParams = {
+  readonly shown?: OpenQuestion;
+};
+
+const show = ({ shown = question }: ShowParams = {}): void => {
   render(
     <ToastProvider>
       <PlainQuestion
         sessionId={session.id}
-        question={question}
+        question={shown}
         isGone={false}
         headingLevel={3}
         onDismiss={() => undefined}
@@ -131,6 +141,54 @@ describe('an answer taken back with Undo', () => {
     await press('Send as message');
 
     await waitFor(() => expect(sentTexts()).toEqual(['Ask Robin']));
+  });
+});
+
+describe('several answers taken back with Undo', () => {
+  const ticked = (): ReadonlyArray<string> =>
+    several.suggestedAnswers.filter(
+      (name) => screen.getByRole('checkbox', { name }).getAttribute('aria-checked') === 'true',
+    );
+  const tick = (name: string): Promise<void> =>
+    userEvent.click(screen.getByRole('checkbox', { name }));
+  const answerAndUndo = async (): Promise<void> => {
+    show({ shown: several });
+    await tick('Each line');
+    await tick('The tax');
+    await userEvent.click(screen.getByRole('button', { name: /^Answer/ }));
+    expect(heldTexts()).toEqual(['Each line, The tax']);
+    await undo();
+    expect(heldTexts()).toEqual([]);
+  };
+
+  it('are ticked again, so you change one of them and answer', async () => {
+    await answerAndUndo();
+    expect(ticked()).toEqual(['Each line', 'The tax']);
+
+    await tick('The tax');
+    await tick('The refund');
+    await userEvent.click(screen.getByRole('button', { name: /^Answer/ }));
+
+    expect(heldTexts()).toEqual(['Each line, The refund']);
+  });
+
+  it('do not travel with a message of your own words', async () => {
+    await answerAndUndo();
+    expect(screen.queryByRole('button', { name: 'Send as message' })).toBeNull();
+
+    await userEvent.type(ownWords(), 'Ask Robin');
+    await press('Send as message');
+
+    await waitFor(() => expect(sentTexts()).toEqual(['Ask Robin']));
+  });
+
+  it('travel with a message again once you change them', async () => {
+    await answerAndUndo();
+
+    await tick('The refund');
+    await press('Send as message');
+
+    await waitFor(() => expect(sentTexts()).toEqual(['Each line, The tax, The refund']));
   });
 });
 

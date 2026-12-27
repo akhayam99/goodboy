@@ -5,26 +5,42 @@ type Params = {
   readonly limit: number;
 };
 
+type ItemParams = {
+  readonly item: SpineItem;
+};
+
 export type SpinePage = {
   readonly items: ReadonlyArray<SpineItem>;
   readonly count: number;
 };
 
+const isWaitingItem = ({ item }: ItemParams): boolean => {
+  if (item.kind === 'request') {
+    return item.work.state === 'needsYou';
+  }
+  return item.kind === 'run' && (item.state === 'needsYou' || item.state === 'needsApproval');
+};
+
 export const spinePageOf = ({ items, limit }: Params): SpinePage => {
-  const count = items.filter((item) => item.kind !== 'day').length;
   const kept: SpineItem[] = [];
+  let day: SpineItem | null = null;
   let seen = 0;
   for (const item of items) {
-    if (item.kind !== 'day') {
-      if (seen >= limit) {
-        break;
-      }
-      seen += 1;
+    if (item.kind === 'day') {
+      day = item;
+      continue;
     }
-    kept.push(item);
+    if (seen >= limit && isWaitingItem({ item })) {
+      kept.push(...(day === null ? [] : [day]), item);
+      day = null;
+      continue;
+    }
+    seen += 1;
+    if (seen > limit) {
+      continue;
+    }
+    kept.push(...(day === null ? [] : [day]), item);
+    day = null;
   }
-  while (kept.length > 0 && kept[kept.length - 1]?.kind === 'day') {
-    kept.pop();
-  }
-  return { items: kept, count };
+  return { items: kept, count: seen };
 };

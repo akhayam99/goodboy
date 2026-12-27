@@ -9,48 +9,55 @@ import { seenReads } from './seenReads';
 type Params = {
   readonly sessionId: SessionId;
   readonly seenUpTo?: IsoDateTime;
+  readonly shown?: ReadonlyMap<string, IsoDateTime>;
+};
+
+type AgentParams = {
+  readonly agentId: string;
 };
 
 export const markAllAgentsSeen = (set: SetFn, get: GetFn) => {
-  return async ({ sessionId, seenUpTo }: Params): Promise<void> => {
+  return async ({ sessionId, seenUpTo, shown }: Params): Promise<void> => {
     const unreadAgents = (get().sessionPhaseRuns[sessionId] ?? []).filter((agent) =>
       agentHasUnread(agent, false),
     );
-    const upTo = seenUpTo ?? newestFinishedAtOf({ agents: unreadAgents });
-    if (upTo === null) {
-      return;
-    }
-    const targets = unreadAgents.filter(
-      (agent) => agent.lastFinishedAt != null && agent.lastFinishedAt <= upTo,
-    );
+    const newest = seenUpTo ?? newestFinishedAtOf({ agents: unreadAgents });
+    const upToOf = ({ agentId }: AgentParams): IsoDateTime | null =>
+      shown === undefined ? newest : (shown.get(agentId) ?? null);
+    const targets = unreadAgents.flatMap((agent) => {
+      const upTo = upToOf({ agentId: agent.id });
+      return upTo !== null && agent.lastFinishedAt != null && agent.lastFinishedAt <= upTo
+        ? [{ agent, upTo }]
+        : [];
+    });
     if (targets.length === 0) {
       return;
     }
 
     const outcomes = await Promise.allSettled(
-      targets.map((agent) => invokeAgentMarkViewed(agent.id, upTo)),
+      targets.map(({ agent, upTo }) => invokeAgentMarkViewed(agent.id, upTo)),
     );
-    const seenIds = new Set(
+    const seen = new Map(
       targets
         .filter((_, index) => outcomes[index]?.status === 'fulfilled')
-        .map((agent) => agent.id),
+        .map(({ agent, upTo }) => [agent.id, upTo]),
     );
-    if (seenIds.size > 0) {
+    if (seen.size > 0) {
       seenReads.cancel({ key: sessionId });
       set((state) => ({
         sessionPhaseRuns: {
           ...state.sessionPhaseRuns,
-          [sessionId]: (state.sessionPhaseRuns[sessionId] ?? []).map((agent) =>
-            seenIds.has(agent.id) && agent.lastFinishedAt != null && agent.lastFinishedAt <= upTo
-              ? {
-                  ...agent,
-                  lastViewedAt:
-                    agent.lastViewedAt === undefined || agent.lastViewedAt < upTo
-                      ? upTo
-                      : agent.lastViewedAt,
-                }
-              : agent,
-          ),
+          [sessionId]: (state.sessionPhaseRuns[sessionId] ?? []).map((agent) => {
+            const upTo = seen.get(agent.id);
+            if (upTo === undefined || agent.lastFinishedAt == null || agent.lastFinishedAt > upTo) {
+              return agent;
+            }
+            const { lastViewedAt } = agent;
+            return {
+              ...agent,
+              lastViewedAt: lastViewedAt == null || lastViewedAt < upTo ? upTo : lastViewedAt,
+            };
+          }),
         },
       }));
       announceSessionFact({ kind: 'agent-seen', sessionId });

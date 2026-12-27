@@ -1,5 +1,5 @@
 import type { TimelineAgentEntry } from '../buildTimelineGroups';
-import type { SpineEvent, SpineRun, SpineRunKind } from '../sessionSpineTypes';
+import type { AgentFinish, SpineEvent, SpineRun, SpineRunKind } from '../sessionSpineTypes';
 import type { SpineRunState } from './spineStateOfRow';
 
 type Params = {
@@ -7,15 +7,15 @@ type Params = {
   readonly runKind: SpineRunKind;
   readonly entry: TimelineAgentEntry;
   readonly runState: SpineRunState;
+  readonly question: string | null;
   readonly title: string;
   readonly meta: ReadonlyArray<string>;
   readonly events: ReadonlyArray<SpineEvent>;
   readonly agentIds: ReadonlyArray<string>;
+  readonly finishes: ReadonlyArray<AgentFinish>;
   readonly mountIds: ReadonlyArray<string>;
   readonly isUnread: boolean;
 };
-
-const OPEN_STATES = new Set<string>(['running', 'needsYou', 'needsApproval']);
 
 type ParsedOfParams = {
   readonly at: string | null | undefined;
@@ -29,10 +29,12 @@ export const runOf = ({
   runKind,
   entry,
   runState,
+  question,
   title,
   meta,
   events,
   agentIds,
+  finishes,
   mountIds,
   isUnread,
 }: Params): SpineRun => {
@@ -49,15 +51,15 @@ export const runOf = ({
     agentId: entry.agent.id,
     state: runState.state,
     stateWord: runState.word,
+    question,
     title,
     atMs: ordered[0]?.atMs ?? fallbackAt,
-    startedAtMs: parsedOf({ at: entry.agent.startedAt }) ?? parsedOf({ at: entry.at }),
     meta,
-    isOpenByDefault: OPEN_STATES.has(runState.state),
     isUnread,
     events: ordered,
     agentIds,
+    finishes,
     mountIds,
-    text: [title, runState.word, ...meta].join(' '),
+    text: [title, runState.word, question ?? '', ...meta].join(' '),
   };
 };

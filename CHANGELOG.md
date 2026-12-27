@@ -12,6 +12,37 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.2
+
+This release shows a session as what you asked and what came of it, on the Activity page and on the Overview.
+
+### Improved
+
+#### The activity of a session, as what you asked and got
+<!-- gb area=sessions image=activity pr=2983 -->
+
+**Activity** shows each thing you asked, with the answer and what came out of it: pull requests, files and reports. What waits for you is on top, and a dot marks what is new.
+
+The Overview shows the newest ones in one line each, with plans, pushes and learnings too. Press one to open it among the agents of the run.
+
+We wanted you to see what happened without opening a chat.
+
+#### Why a request of an agent was stopped
+<!-- gb area=agents pr=2983 -->
+
+When Goodboy doesn't run what an agent asked, you read why and what you can do. For a file outside the session's projects, mount that project or tell the Lead to go on without it.
+
+#### Undo brings your ticks back
+<!-- gb area=agents pr=2983 -->
+
+On a question that takes more than one answer, **Undo** brings back everything you ticked, so you change one and send again.
+
+### Fixed
+- Fixed a session that didn't say why it couldn't load its agents. <!-- gb area=sessions pr=2983 -->
+- Fixed a question that stood above the request it came from in a chat. <!-- gb area=agents pr=2983 -->
+- Fixed **sends with the rest** on an answer that was no longer going out. <!-- gb area=agents pr=2983 -->
+- Fixed the search box of a page, which ended past the edge of its content. <!-- gb area=app pr=2983 -->
+
 ## Goodboy v0.68.1
 
 This release makes the agents of a run easy to read: one entry for each thing you asked, with the answer and who did the work.

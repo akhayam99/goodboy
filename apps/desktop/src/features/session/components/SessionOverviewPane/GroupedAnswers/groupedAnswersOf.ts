@@ -13,6 +13,7 @@ export const groupedAnswersOf = ({
   return answered.filter(
     (question) =>
       question.answerDeliveredAt === undefined &&
+      question.isAnswerLeftBehind !== true &&
       question.userAnswer !== null &&
       askers.has(question.createdByAgentId ?? null),
   );

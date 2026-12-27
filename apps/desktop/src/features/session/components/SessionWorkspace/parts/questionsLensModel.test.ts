@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Agent, AgentId, OpenQuestion, OpenQuestionId } from '@goodboy/types';
-import { buildQuestionsLens, questionGroupsOf, questionRowsOf } from './questionsLensModel';
+import { buildQuestionsLens, questionGroupsOf } from './questionsLensModel';
 
 type QuestionPatch = {
   readonly id: string;
@@ -63,6 +63,5 @@ describe('buildQuestionsLens', () => {
     const groups = questionGroupsOf({ model });
     expect(ids(groups.waiting)).toEqual(['q1', 'q3']);
     expect(ids(groups.answered)).toEqual(['q2', 'a2', 'a1']);
-    expect(ids(questionRowsOf({ model }))).toEqual(['q1', 'q3', 'q2', 'a2', 'a1']);
   });
 });

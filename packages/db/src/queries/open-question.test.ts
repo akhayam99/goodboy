@@ -40,6 +40,23 @@ async function seed() {
 }
 
 describe('open_questions queries', () => {
+  it.each([
+    { shift: 0, name: 'at the same millisecond as' },
+    { shift: 60_000, name: 'a minute before, on a clock that went back,' },
+  ])('never dates a question $name the request it answers', async ({ shift }) => {
+    const db = await seed();
+    const askedAfterMs = Date.now() + shift;
+    const { question } = await insertOpenQuestion(db, {
+      id: brandId<OpenQuestionId>({ value: 'oq_after' }),
+      sessionId,
+      text: 'keep the alias',
+      suggestedAnswers: [],
+      askedAfterMs,
+    });
+
+    expect(Date.parse(question.createdAt)).toBeGreaterThan(askedAfterMs);
+  });
+
   it('isBlocking round-trips and defaults to false', async () => {
     const db = await seed();
     await insertOpenQuestion(db, {
@@ -269,6 +286,43 @@ describe('open_questions queries', () => {
 
     expect(answers.map(({ id }) => id)).toEqual([waited]);
     expect(await listUndeliveredAnswersForSessions({ db, sessionIds: [sessionId] })).toEqual([]);
+  });
+
+  it('says which saved answer its agent went past, so it never goes out', async () => {
+    const db = await seed();
+    const agentId = brandId<AgentId>({ value: 'agent-asker' });
+    const minute = 60_000;
+    const now = Date.now();
+    await db.execute(
+      'INSERT INTO agents (id, session_id, ordinal, name, status, started_at, last_finished_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [agentId, sessionId, 0, 'Asker', 'completed', now - 5 * minute, now - minute],
+    );
+    const past = brandId<OpenQuestionId>({ value: 'oq_past' });
+    const waits = brandId<OpenQuestionId>({ value: 'oq_waits' });
+    const got = brandId<OpenQuestionId>({ value: 'oq_got' });
+    for (const id of [past, waits, got]) {
+      await insertOpenQuestion(db, {
+        id,
+        sessionId,
+        createdByAgentId: agentId,
+        text: id,
+        suggestedAnswers: [],
+      });
+      await markOpenQuestionAnswered(db, id, 'yes');
+    }
+    await db.execute(
+      'UPDATE open_questions SET answer_waited_at = NULL, answered_at = ? WHERE id = ?',
+      [now - 10 * minute, past],
+    );
+    await markOpenQuestionAnswersDelivered({ db, ids: [got] });
+
+    const answered = await listOpenQuestionsForSession(db, sessionId, 'answered');
+
+    expect(
+      answered.filter(({ isAnswerLeftBehind }) => isAnswerLeftBehind === true).map(({ id }) => id),
+    ).toEqual([past]);
+    const goOut = await listUndeliveredAnswersOfAgent({ db, sessionId, agentId });
+    expect(goOut.map(({ id }) => id)).toEqual([waits]);
   });
 
   it('dismisses only an open question, and restores only a dismissed one', async () => {

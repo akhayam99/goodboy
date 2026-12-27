@@ -263,8 +263,8 @@ Apple silicon only, so no other target takes it. The standard library has no
 audio output, and a raw CoreAudio binding would be an unsafe copy of what
 `cpal` maintains.
 
-Its direct crates are `candle-core` and `candle-nn` 0.9.2 (MIT OR Apache-2.0),
-`tokenizers` 0.21.4 (Apache-2.0), `rand`, `rand_distr`, `rayon`, `regex`,
+Its direct crates are `candle-core` and `candle-nn` 0.11.1 (MIT OR Apache-2.0),
+`tokenizers` 0.23.1 (Apache-2.0), `rand`, `rand_distr`, `rayon`, `regex`,
 `serde` and `serde_json` (MIT OR Apache-2.0). It has no native library, no C or
 C++ and no network client. Three licences in its lockfile are outside the
 rule above and wait for the owner before a release ships the helper:

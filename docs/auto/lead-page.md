@@ -55,7 +55,7 @@ request to the last, like the chat.
 - **A request nobody answered** has its own line under the state (`RunAgentUnanswered`) and
   its own part in the story (`StoryUnanswered`). `listUnansweredRequests` reads the denials
   `retireAsks` wrote, for the last run of each agent, once with the tree view. A card nobody answered
-  carries `isUnanswered`; any other denial says its own reason. The chat of
+  carries `isUnanswered`; any other denial says its own reason, which `denialReasonOf` words for the person: the Lead keeps the text of `childAskVerdictOf`. The chat of
   the agent keeps the same sentence where the card was (`UnansweredRecord`). Overview and
   Board don't show it, and it changes no count.
 - **Not ok** leaves the sentence and the mark of an entry only when the same work was done

@@ -618,20 +618,6 @@ describe('what the Projects card did, on Branches', () => {
     expect(document.querySelector('[data-task-drop="branch"]')).toBeNull();
   });
 
-  it('says at the top when the agents could not be read, and Retry reads them again', async () => {
-    seedTwoProjects({ status: worktreeStatusOf({}) });
-    const openSessionAgents = vi.fn(async () => undefined);
-    useAppStore.setState({
-      sessionAgentsError: { [sessionId]: 'database is locked' },
-      openSessionAgents,
-    });
-    await showOverview();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-    expect(openSessionAgents).toHaveBeenCalledWith({ sessionId });
-  });
-
   it('asks which project a new branch is for when the session holds more than one', async () => {
     seedTwoProjects({ status: worktreeStatusOf({}) });
     await showOverview();

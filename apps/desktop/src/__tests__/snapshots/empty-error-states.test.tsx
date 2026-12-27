@@ -131,7 +131,7 @@ describe('error states', () => {
 
   it('SessionOverviewLoading: silent skeleton before the settle window', () => {
     vi.useFakeTimers();
-    render(<SessionOverviewLoading isFreshLayout={false} onRetry={vi.fn()} />);
+    render(<SessionOverviewLoading isFreshLayout={false} agentsError={null} onRetry={vi.fn()} />);
     expect(screen.getByRole('status', { name: 'Loading session overview' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
     vi.useRealTimers();
@@ -140,7 +140,7 @@ describe('error states', () => {
   it('SessionOverviewLoading: retryable failure after the settle window', () => {
     vi.useFakeTimers();
     const onRetry = vi.fn();
-    render(<SessionOverviewLoading isFreshLayout={false} onRetry={onRetry} />);
+    render(<SessionOverviewLoading isFreshLayout={false} agentsError={null} onRetry={onRetry} />);
     act(() => {
       vi.advanceTimersByTime(10_000);
     });

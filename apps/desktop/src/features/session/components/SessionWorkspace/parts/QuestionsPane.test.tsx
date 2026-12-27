@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { heldAnswerFor } from '../../../../context/testing/heldAnswerFor';
 import type { ReactNode } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId } from '@goodboy/types';
@@ -185,6 +186,8 @@ const row = (name: string) =>
     name: (accessibleName) => accessibleName === name || accessibleName.startsWith(`${name}, `),
   });
 const group = (name: string) => screen.getByRole('list', { name });
+const answeredList = () =>
+  document.querySelector<HTMLElement>('#answered-questions') ?? document.body;
 const ANSWERED_A1 = question('a1', 'Which branch should the fix land on?', 'reviewer', {
   status: 'answered',
   userAnswer: 'main',
@@ -220,66 +223,31 @@ describe('QuestionsPane', () => {
     expect(screen.queryByText('No questions yet')).toBeNull();
   });
 
-  it('shows the answered questions in the Activity as a section of its own', () => {
-    setup({ open: [], answered: [ANSWERED_A1] });
-    const section = screen.getByRole('region', { name: 'Questions' });
-    expect(within(section).getAllByRole('heading', { level: 2 })).toHaveLength(2);
-    expect(section.hasAttribute('data-activity-questions')).toBe(true);
-    expect(within(section).getByRole('status').textContent).toBe(
-      'Nothing waits for you. 1 answered.',
-    );
-  });
-
-  it('lists Needs you then Answered on one grid, each counted from one', () => {
-    setup({ answered: [ANSWERED_A1] });
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
-    expect(headings).toEqual(['Questions', 'Needs you', 'Answered']);
-    expect(
-      Array.from(document.querySelectorAll('[data-list-grid-count]')).map(
-        (node) => node.textContent,
-      ),
-    ).toEqual(['3', '1']);
-    expect(document.querySelectorAll('[data-list-grid]')).toHaveLength(2);
-    expect(within(group('Needs you')).getAllByRole('button')).toHaveLength(3);
-    expect(within(group('Answered')).queryAllByRole('button')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
-    expect(within(group('Answered')).getAllByRole('button')).toHaveLength(1);
-    expect(screen.queryByRole('article')).toBeNull();
-    expect(screen.queryByText('No questions')).toBeNull();
-  });
-
-  it('folds Answered behind its count once nothing waits, and Show opens it', () => {
+  it('says only how many were answered when nothing waits, and opens them in place', () => {
     setup({ open: [], answered: [ANSWERED_A1, ANSWERED_A2] });
-    expect(screen.queryByText('No questions yet')).toBeNull();
-    expect(screen.getByRole('status').textContent).toBe('Nothing waits for you. 2 answered.');
-    expect(screen.queryByTestId('questions-filter-all')).toBeNull();
-    expect(screen.getAllByRole('heading', { level: 2 })[1]?.textContent).toBe('Answered');
-    expect(document.querySelector('[data-list-grid-count]')?.textContent).toBe('2');
-    expect(within(group('Answered')).queryAllByRole('button')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
-    expect(within(group('Answered')).getAllByRole('button')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
-    expect(within(group('Answered')).queryAllByRole('button')).toHaveLength(0);
+    const section = screen.getByRole('region', { name: 'Questions' });
+    expect(section.hasAttribute('data-activity-questions')).toBe(true);
+    expect(section.textContent).toBe('2 questions answered');
+    expect(within(section).queryByRole('heading')).toBeNull();
+    const line = screen.getByRole('button', { name: '2 questions answered' });
+    expect(line.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(line);
+    expect(line.getAttribute('aria-expanded')).toBe('true');
+    expect(within(answeredList()).getAllByRole('button')).toHaveLength(2);
+
+    fireEvent.click(line);
+    expect(within(answeredList()).queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('keeps Answered folded while something waits, and Show opens it', () => {
-    setup({ answered: [ANSWERED_A1, ANSWERED_A2] });
-    expect(within(group('Answered')).queryAllByRole('button')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
-    expect(within(group('Answered')).getAllByRole('button')).toHaveLength(2);
-  });
-
-  it('searches the answered questions by question and by answer', () => {
-    setup({ answered: [ANSWERED_A1, ANSWERED_A2] });
-    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
-    const search = screen.getByRole('searchbox', { name: 'Search answered questions' });
-    fireEvent.change(search, { target: { value: 'squash' } });
-    expect(within(group('Answered')).getAllByRole('button')).toHaveLength(1);
-    fireEvent.change(search, { target: { value: 'main' } });
-    within(group('Answered')).getByRole('button', {
-      name: (name) => name.startsWith('Which branch should the fix land on?'),
-    });
-    expect(within(group('Answered')).getAllByRole('button')).toHaveLength(1);
+  it('shows what waits, then one quiet line for the answered, with no title and no chips', () => {
+    setup({ answered: [ANSWERED_A1] });
+    const headings = screen.getAllByRole('heading').map((node) => node.textContent);
+    expect(headings).toEqual(['Needs you']);
+    expect(document.querySelector('[data-list-grid-count]')?.textContent).toBe('3');
+    expect(within(group('Needs you')).getAllByRole('button')).toHaveLength(3);
+    expect(screen.queryByText('Blocking')).toBeNull();
+    expect(screen.getAllByRole('button').at(-1)?.textContent).toBe('1 question answered');
   });
 
   it('orders what waits with a blocking ask first, then the oldest', () => {
@@ -295,18 +263,6 @@ describe('QuestionsPane', () => {
       'Is the old question first?',
       'Which events should be retried?',
     ]);
-  });
-
-  it('filters what waits by chip, and each chip counts the rows it shows', () => {
-    setup();
-    const all = screen.getByTestId('questions-filter-all');
-    const blocking = screen.getByTestId('questions-filter-blocking');
-    expect(all.textContent).toBe('All open3');
-    expect(blocking.textContent).toBe('Blocking1');
-    fireEvent.click(blocking);
-    expect(within(group('Needs you')).getAllByRole('button')).toHaveLength(1);
-    fireEvent.click(all);
-    expect(within(group('Needs you')).getAllByRole('button')).toHaveLength(3);
   });
 
   it('opens a waiting question on its asker page and holds no answer box of its own', () => {
@@ -362,7 +318,7 @@ describe('QuestionsPane', () => {
 
   it('reads a row as the question with its answer and the asker on a second line, and the age', () => {
     setup({ answered: [ANSWERED_A1] });
-    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    fireEvent.click(screen.getByRole('button', { name: '1 question answered' }));
     const answered = row('Which branch should the fix land on?');
     const cells = Array.from(answered.querySelectorAll<HTMLElement>('[data-list-grid-cell]'));
     expect(cells.map((cell) => cell.getAttribute('data-list-grid-cell'))).toEqual([
@@ -392,7 +348,7 @@ describe('QuestionsPane', () => {
 
   it('opens an answered question from its row on the Overview, one step after the list', () => {
     setup({ answered: [ANSWERED_A1] });
-    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    fireEvent.click(screen.getByRole('button', { name: '1 question answered' }));
     fireEvent.click(row('Which branch should the fix land on?'));
     expect(actions.navigate).toHaveBeenCalledWith({
       to: sessionPlace({ sessionId: SESSION_ID }),
@@ -411,5 +367,17 @@ describe('QuestionsPane', () => {
         name: 'Keep the old dispatch path?, An agent is answering · Reviewer',
       }),
     ).toBeDefined();
+  });
+
+  it('takes a question out of Needs you while its answer is on its way', () => {
+    seed();
+    store.state = {
+      ...store.state,
+      heldAnswers: [heldAnswerFor({ question: Q2, answer: 'Only failures' })],
+    };
+    render(<QuestionsPane session={SESSION} />);
+
+    expect(within(group('Needs you')).getAllByRole('button')).toHaveLength(2);
+    screen.getByRole('button', { name: '1 question answered' });
   });
 });

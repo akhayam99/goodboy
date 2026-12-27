@@ -808,6 +808,11 @@ resolve-transcript-drawer-multi-done
 review-modes
 rules-no-limits
 rules-teleport
+run-activity-finished
+run-activity-finished-light
+run-activity-running
+run-activity-running-light
+run-activity-waiting
 run-agents-finished
 run-agents-finished-light
 run-agents-forty
@@ -850,6 +855,9 @@ run-head-long-420
 run-head-long-800
 run-head-menu
 run-head-menu-light
+run-overview-finished
+run-overview-finished-light
+run-overview-waiting
 run-page-agent
 run-page-agent-light
 run-page-done
@@ -865,8 +873,6 @@ run-page-subagent
 run-page-trace
 run-page-trace-light
 run-page-working
-run-spine-activity
-run-spine-activity-light
 scribe-proposal-creating
 scribe-proposal-failed
 scribe-proposal-transcript

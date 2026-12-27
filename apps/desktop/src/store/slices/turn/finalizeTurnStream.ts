@@ -6,6 +6,7 @@ import {
   updateSessionState,
   upsertContextSlot,
 } from '@goodboy/db';
+import { turnAskedAtMsOf } from './askedAt/turnAskedAtMsOf';
 import type { TurnState } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { landingLiveKey } from '../../../features/chat/reveal/landingLiveKey';
@@ -203,6 +204,7 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
         }),
         stepOrdinal: stepLookup?.ordinal,
         turnOrdinal,
+        askedAfterMs: turnAskedAtMsOf({ events: get().transcripts[activeAgentId] ?? [] }),
       },
     });
     if (result.updatedSlots.length > 0) {

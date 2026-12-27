@@ -38,7 +38,7 @@ import { AgentHeaderActions } from './components/AgentHeaderActions';
 import { AgentTitle } from './components/AgentDetailPane/AgentTitle';
 import { agentHeaderOmitOf } from './components/AgentDetailPane/agentHeaderOmitOf';
 import { leadLinksOf } from './components/AgentDetailPane/leadLinksOf';
-import { graphEventsOf } from './timeline/spine/graphEventsOf';
+import { agentEntryOf, requestsOf, spineOfFixture } from './testing/spineFixtures';
 
 const session = aSession({ id: FIXTURE_SESSION });
 const root = gRootAgent();
@@ -121,14 +121,15 @@ describe('one address for one agent in every reader', () => {
     );
     const card = container.textContent ?? '';
 
-    const activity = graphEventsOf({
-      runId: 'run-2',
-      graph: GRAPH,
-      events: agentEventsOf({ view: VIEW, graph: GRAPH }),
-      mountIdByAgentId: new Map(),
+    const activity = requestsOf({
+      items: spineOfFixture({
+        entries: [agentEntryOf({ agent: root, kind: 'auto' })],
+        views: [VIEW],
+        agents: AGENTS,
+      }),
     })
-      .flatMap((event) => event.parts)
-      .flatMap((part) => (part.kind === 'agent' ? [part.label] : []));
+      .map((request) => request.text)
+      .join(' ');
 
     cleanup();
     const title = render(<AgentTitle agent={reviewer} sessionId={FIXTURE_SESSION} />);

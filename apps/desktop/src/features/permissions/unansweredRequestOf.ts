@@ -1,4 +1,5 @@
 import { toolClassOf, type ToolClass } from '@goodboy/core/permissions';
+import { denialReasonOf } from './denialReasonOf';
 
 type Request = Readonly<{
   toolName: string;
@@ -40,7 +41,7 @@ export const unansweredRequestOf = ({ requests }: Params): UnansweredWords | nul
       return `Nobody answered, so ${it} ${notDone}`;
     }
     return more === 0 && first.reason !== null
-      ? first.reason
+      ? denialReasonOf({ reason: first.reason })
       : `${more === 0 ? 'It' : 'They'} ${notDone}`;
   };
   return {

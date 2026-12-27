@@ -5,7 +5,8 @@ import { agentPlace, useAppStore } from '../../../../../store';
 import { useDayClock } from '../../../../../shared/hooks/useDayClock';
 import { useActivitySpine } from '../../../central/activity/hooks/useActivitySpine';
 import { useTimelineOpen } from '../../../hooks/useTimelineOpen';
-import { trailRowsOf, type TrailFactRow, type TrailRunRow } from './trailRowsOf';
+import { openAgentStory } from '../../../openAgentStory';
+import { trailRowsOf, type TrailItemRow } from './trailRowsOf';
 import { TrailRowView } from './TrailRowView';
 
 type Props = {
@@ -15,7 +16,7 @@ type Props = {
 };
 
 type OpenParams = {
-  readonly row: TrailRunRow | TrailFactRow;
+  readonly row: TrailItemRow;
 };
 
 const TRAIL_ROWS = 8;
@@ -47,6 +48,18 @@ export const OverviewTrail = ({ session, isWorkTold, isAskTold }: Props) => {
     return <SkeletonRows label="Loading the activity" count={SKELETON_ROWS} />;
   }
   const openOf = ({ row }: OpenParams) => {
+    if (row.kind === 'request') {
+      return {
+        label: 'Open run',
+        open: () =>
+          openAgentStory({
+            sessionId,
+            leadAgentId: brandId<AgentId>({ value: row.leadAgentId }),
+            storyAgentId: null,
+            requestIndex: row.work.index,
+          }),
+      };
+    }
     const target = row.entry === null ? null : targetOf({ entry: row.entry });
     if (target !== null) {
       return target;

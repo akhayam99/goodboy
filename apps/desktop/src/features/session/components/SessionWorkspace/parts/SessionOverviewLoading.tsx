@@ -8,10 +8,11 @@ const RETRY_SENTENCE = 'Retry, or reopen it from the board.';
 
 type Props = {
   readonly isFreshLayout: boolean;
+  readonly agentsError: string | null;
   readonly onRetry: () => void;
 };
 
-export const SessionOverviewLoading = ({ isFreshLayout, onRetry }: Props) => {
+export const SessionOverviewLoading = ({ isFreshLayout, agentsError, onRetry }: Props) => {
   const hasSettleElapsed = useSettleElapsed({ ms: OVERVIEW_SETTLE_MS });
 
   if (!hasSettleElapsed) {
@@ -27,7 +28,11 @@ export const SessionOverviewLoading = ({ isFreshLayout, onRetry }: Props) => {
   return (
     <div className="flex h-full flex-col">
       <PageColumn width={PAGE_MEASURE.overview} className={PANE_RHYTHM.headerInset}>
-        <ErrorStrip labels={['this session']} error={new Error(RETRY_SENTENCE)} onRetry={onRetry} />
+        <ErrorStrip
+          labels={[agentsError === null ? 'this session' : "this session's agents"]}
+          error={new Error(agentsError ?? RETRY_SENTENCE)}
+          onRetry={onRetry}
+        />
       </PageColumn>
     </div>
   );

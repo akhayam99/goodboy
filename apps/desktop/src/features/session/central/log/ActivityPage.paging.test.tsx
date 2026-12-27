@@ -26,8 +26,8 @@ import { ActivityPage } from './ActivityPage';
 import { LOG_PAGE_ROWS } from './logPageOf';
 
 const SETTLE_MS = 2_000;
-const OLDER = `Show ${LOG_PAGE_ROWS} older runs`;
-const SPINE_ROW = '[data-spine-run], [data-spine-fact]';
+const OLDER = `Show ${LOG_PAGE_ROWS} older entries`;
+const SPINE_ROW = '[data-work-entry], [data-activity-fact]';
 
 let useAppStore: Awaited<ReturnType<typeof importStore>>;
 

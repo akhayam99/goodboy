@@ -99,23 +99,6 @@ export type RunGraphRow = Readonly<{
   story: RunGraphStory;
 }>;
 
-export type RunGraphFold = Readonly<{
-  key: string;
-  requestIndex: number;
-  rowKeys: ReadonlyArray<string>;
-  agentCount: number;
-  refusedCount: number;
-  countsByState: Readonly<Partial<Record<RunGraphStateKey, number>>>;
-  reportCount: number;
-  startedAtMs: number;
-  endedAtMs: number;
-  firstNumber: string;
-  lastNumber: string;
-}>;
-
-export type RunGraphItem =
-  Readonly<{ kind: 'row'; row: RunGraphRow }> | Readonly<{ kind: 'fold'; fold: RunGraphFold }>;
-
 export type RunGraphCounts = Readonly<{
   agents: number;
   refused: number;
@@ -124,8 +107,6 @@ export type RunGraphCounts = Readonly<{
 
 export type RunGraph = Readonly<{
   rows: ReadonlyArray<RunGraphRow>;
-  items: ReadonlyArray<RunGraphItem>;
-  folds: ReadonlyArray<RunGraphFold>;
   counts: RunGraphCounts;
   rowByKey: ReadonlyMap<string, RunGraphRow>;
   rowKeyByAgentId: ReadonlyMap<AgentId, string>;

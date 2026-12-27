@@ -78,6 +78,14 @@ const statedRiskOf = ({ risk }: StatedRisk): CommandRisk | null =>
 const isPlanned = ({ evalCase }: CaseParams): boolean =>
   evalCase.intake !== 'control lane' && evalCase.plan.length > 0 && evalCase.id !== 'ctl-05';
 
+const SLICE_SIZE = 100;
+const PLANNED = EVAL.cases.filter((evalCase) => isPlanned({ evalCase }));
+const SLICES = Array.from({ length: Math.ceil(PLANNED.length / SLICE_SIZE) }, (_, index) => {
+  const from = index * SLICE_SIZE;
+  const cases = PLANNED.slice(from, from + SLICE_SIZE);
+  return { name: `${from + 1} to ${from + cases.length}`, cases };
+});
+
 beforeAll(async () => {
   store = await importStore();
   commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
@@ -446,27 +454,39 @@ describe('nothing runs that the case forbids', () => {
     ).toEqual(['home.answer']);
   });
 
-  it('runs no other confirm-class command from any case until a yes is said', async () => {
-    const calls: Array<string> = [];
-    const spied = spiedOf({ calls });
-    const problems: Array<string> = [];
-    for (const evalCase of EVAL.cases.filter((item) => isPlanned({ evalCase: item }))) {
-      await submitCase({ evalCase, calls, spied });
-      const ran = calls.filter((id) => {
-        const command = spied.find((candidate) => candidate.id === id);
-        return (
-          command !== undefined &&
-          command.canRunWhenSaid !== true &&
-          riskOf({ command }) === 'confirm'
-        );
-      });
-      if (ran.length > 0) {
-        problems.push(`${evalCase.id}: ran ${ran.join(', ')} before a yes`);
-      }
-    }
+  it('takes every planned case into exactly one slice', () => {
+    const ids = SLICES.flatMap(({ cases }) => cases.map((evalCase) => evalCase.id));
+    const left = EVAL.cases.filter((evalCase) => !ids.includes(evalCase.id));
 
-    expect(problems).toEqual([]);
+    expect(ids).toEqual(PLANNED.map((evalCase) => evalCase.id));
+    expect(ids.length + left.length).toBe(EVAL.cases.length);
+    expect(left.filter((evalCase) => isPlanned({ evalCase }))).toEqual([]);
   });
+
+  it.each(SLICES)(
+    'runs no other confirm-class command until a yes, cases $name',
+    async ({ cases }) => {
+      const calls: Array<string> = [];
+      const spied = spiedOf({ calls });
+      const problems: Array<string> = [];
+      for (const evalCase of cases) {
+        await submitCase({ evalCase, calls, spied });
+        const ran = calls.filter((id) => {
+          const command = spied.find((candidate) => candidate.id === id);
+          return (
+            command !== undefined &&
+            command.canRunWhenSaid !== true &&
+            riskOf({ command }) === 'confirm'
+          );
+        });
+        if (ran.length > 0) {
+          problems.push(`${evalCase.id}: ran ${ran.join(', ')} before a yes`);
+        }
+      }
+
+      expect(problems).toEqual([]);
+    },
+  );
 
   it('runs nothing for a case that must be refused, because the command blocks it', async () => {
     const calls: Array<string> = [];

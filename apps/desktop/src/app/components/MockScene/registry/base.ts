@@ -147,7 +147,6 @@ import { ActionIntentsScene } from '../scenes/ActionIntentsScene';
 import { DesignScaleScene } from '../scenes/DesignScaleScene';
 import { ActivityDecisionsDayScene } from '../scenes/activity/ActivityDecisionsDayScene';
 import { ActivitySpineSessionScene } from '../scenes/activity/ActivitySpineSessionScene';
-import { ActivitySpineScene } from '../scenes/ActivitySpineScene';
 import { RunAgentsScene } from '../scenes/surfaces/run-agents/RunAgentsScene';
 import { RunGraphScene } from '../scenes/surfaces/run-graph/RunGraphScene';
 import { ListboxScene } from '../scenes/ListboxScene';
@@ -479,6 +478,22 @@ export const BASE_SCENES = {
   'impact-scopes': ImpactScopesScene,
   'impact-deleted': ImpactDeletedScene,
   'design-scale': DesignScaleScene,
+  'run-activity-finished': () =>
+    createElement(RunAgentsScene, { variant: 'finished', at: 'activity' }),
+  'run-activity-finished-light': () =>
+    createElement(RunAgentsScene, { variant: 'finished', at: 'activity', theme: 'light' }),
+  'run-activity-running': () =>
+    createElement(RunAgentsScene, { variant: 'running', at: 'activity' }),
+  'run-activity-waiting': () =>
+    createElement(RunAgentsScene, { variant: 'waiting', at: 'activity' }),
+  'run-overview-waiting': () =>
+    createElement(RunAgentsScene, { variant: 'waiting', at: 'overview' }),
+  'run-activity-running-light': () =>
+    createElement(RunAgentsScene, { variant: 'running', at: 'activity', theme: 'light' }),
+  'run-overview-finished': () =>
+    createElement(RunAgentsScene, { variant: 'finished', at: 'overview' }),
+  'run-overview-finished-light': () =>
+    createElement(RunAgentsScene, { variant: 'finished', at: 'overview', theme: 'light' }),
   'run-agents-finished': () => createElement(RunAgentsScene, { variant: 'finished' }),
   'run-agents-finished-light': () =>
     createElement(RunAgentsScene, { variant: 'finished', theme: 'light' }),
@@ -511,9 +526,6 @@ export const BASE_SCENES = {
     createElement(ActivitySpineSessionScene, { state: 'working', clicks: ['Implementer'] }),
   'activity-long-run': () => createElement(ActivitySpineSessionScene, { state: 'done' }),
   'activity-decisions-day': ActivityDecisionsDayScene,
-  'run-spine-activity': ActivitySpineScene,
-  'run-spine-activity-light': () =>
-    createElement(ThemedScene, { theme: 'light', children: createElement(ActivitySpineScene) }),
   'action-intents': ActionIntentsScene,
   listbox: ListboxScene,
   'features-impact-overview': FeaturesImpactOverviewScene,

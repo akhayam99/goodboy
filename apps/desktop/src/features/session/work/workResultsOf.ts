@@ -1,6 +1,6 @@
 import type { AutoArtifactLedgerRow } from '@goodboy/db';
 import type { RunGraphRow } from '../../auto/graph/runGraphTypes';
-import type { WorkFiles, WorkReport, WorkRequest, WorkResults } from './workTypes';
+import type { WorkArtifact, WorkFiles, WorkRequest, WorkResults } from './workTypes';
 
 export type KnownRequest = WorkRequest & {
   readonly number: number;
@@ -10,7 +10,7 @@ type RowsParams = {
   readonly rows: ReadonlyArray<RunGraphRow>;
 };
 
-type ReportParams = RowsParams & {
+type ArtifactParams = RowsParams & {
   readonly artifacts: ReadonlyArray<AutoArtifactLedgerRow>;
 };
 
@@ -21,7 +21,7 @@ type RequestParams = RowsParams & {
   readonly ownedUrls: ReadonlySet<string>;
 };
 
-type Params = ReportParams & RequestParams;
+type Params = ArtifactParams & RequestParams;
 
 type UrlParams = {
   readonly url: string;
@@ -56,13 +56,13 @@ const changedFilesOf = ({ rows }: RowsParams): WorkFiles | null => {
   };
 };
 
-const reportsOf = ({ rows, artifacts }: ReportParams): ReadonlyArray<WorkReport> => {
+const artifactsOf = ({ rows, artifacts }: ArtifactParams): ReadonlyArray<WorkArtifact> => {
   const owners = new Set(
     rows.flatMap((row) => row.story.tries.map((attempt) => attempt.delegationId)),
   );
   return artifacts
-    .filter(({ artifact }) => artifact.kind === 'report' && owners.has(artifact.ownerDelegationId))
-    .map(({ artifact, title }) => ({ id: artifact.artifactId, title }));
+    .filter(({ artifact }) => owners.has(artifact.ownerDelegationId))
+    .map(({ artifact, title }) => ({ id: artifact.artifactId, kind: artifact.kind, title }));
 };
 
 const unknownRequestOf = ({ url }: UrlParams): WorkRequest => {
@@ -118,6 +118,6 @@ export const workResultsOf = ({
 }: Params): WorkResults => ({
   requests: requestsOf({ rows, known, leadText, takenUrls, ownedUrls }),
   files: changedFilesOf({ rows }),
-  reports: reportsOf({ rows, artifacts }),
+  artifacts: artifactsOf({ rows, artifacts }),
   isPushed: rows.some((row) => row.story.made.isPushed),
 });

@@ -1,6 +1,8 @@
 import { PROVIDER_CAPABILITIES } from '@goodboy/core/providers';
 import type { ProviderId, SessionId } from '@goodboy/types';
 import { invokeAgentList } from '../../../features/workflows/workflows';
+import { formatError } from '@goodboy/ui';
+import { withAgentsError } from '../sessions/withAgentsError';
 import { sessionReads } from '../../runtime/state-writes/sessionReads';
 import type { SetFn } from './types';
 
@@ -11,7 +13,22 @@ const PROVIDER_IDS: ReadonlyArray<ProviderId> = Object.keys(PROVIDER_CAPABILITIE
 export const loadPhaseRunsForSession = (set: SetFn) => {
   return async (sessionId: SessionId) => {
     const claim = sessionReads.picks({ sessionId });
-    const runs = await invokeAgentList(sessionId);
+    const runs = await invokeAgentList(sessionId).catch((error: unknown) => {
+      if (claim.isCurrent()) {
+        set((state) =>
+          state.sessionPhaseRuns[sessionId] === undefined
+            ? {
+                sessionAgentsError: withAgentsError({
+                  errors: state.sessionAgentsError,
+                  sessionId,
+                  error: formatError(error),
+                }),
+              }
+            : {},
+        );
+      }
+      throw error;
+    });
     if (!claim.isCurrent()) {
       return;
     }
@@ -33,6 +50,11 @@ export const loadPhaseRunsForSession = (set: SetFn) => {
       }
       return {
         sessionPhaseRuns: { ...state.sessionPhaseRuns, [sessionId]: runs },
+        sessionAgentsError: withAgentsError({
+          errors: state.sessionAgentsError,
+          sessionId,
+          error: null,
+        }),
         agentModelOverride: modelOverrides,
         agentProviderOverride: providerOverrides,
         agentEffortOverride: effortOverrides,

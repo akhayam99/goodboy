@@ -13,6 +13,7 @@ export const heldAnswerFor = ({ question, answer }: Params): HeldAnswer => ({
   questionText: question.text,
   answer,
   ownText: '',
+  ticks: [],
   heldAtMs: 1,
   phase: 'held',
 });

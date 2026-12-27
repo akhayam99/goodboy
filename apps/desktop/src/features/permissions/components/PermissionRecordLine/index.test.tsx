@@ -142,7 +142,7 @@ describe('PermissionRecordLine', () => {
     expect(screen.queryByText(/Denied/)).toBeNull();
   });
 
-  it('says the reason of a denial by the app that has one, whole', () => {
+  it('says why the app denied it, in words for the person', () => {
     const reason =
       'A read outside the mounts is not granted yet, so it was not run: /work/payments-api/src/refunds/total.ts. Continue the agent without it.';
     renderLine(
@@ -158,7 +158,7 @@ describe('PermissionRecordLine', () => {
     );
 
     expect(document.querySelector('[data-permission-record]')?.textContent).toBe(
-      `Asked to read /work/payments-api/src/refunds/total.ts. ${reason}`,
+      "Asked to read /work/payments-api/src/refunds/total.ts. It is outside this session's projects, so it wasn't read. Mount that project, or tell the Lead to go on without it.",
     );
     expect(screen.queryByText(/Nobody answered/)).toBeNull();
   });

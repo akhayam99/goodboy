@@ -11,6 +11,7 @@ type RowParams = {
 };
 
 export type RunPage = Readonly<{
+  scope: string;
   session: Session;
   lead: Agent;
   view: AutoTreeView;
