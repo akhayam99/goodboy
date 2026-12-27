@@ -29,6 +29,7 @@ import {
 
 let useAppStore: Awaited<ReturnType<typeof importStore>>;
 let CentralColumn: typeof import('./CentralColumn').CentralColumn;
+let unansweredCalls = 0;
 
 beforeAll(async () => {
   installFakeResizeObserver();
@@ -41,11 +42,15 @@ beforeEach(async () => {
   await resetStoryStore();
   resetWorktreeStatusCache();
   clearSceneInvoke();
+  unansweredCalls = 0;
   storySpies.tauriInvoke.mockImplementation((command, args) => {
     if (typeof command !== 'string') {
       throw new Error('The scene command must be a string.');
     }
-    return sceneInvoke({ command, args });
+    unansweredCalls += 1;
+    return sceneInvoke({ command, args }).finally(() => {
+      unansweredCalls -= 1;
+    });
   });
 });
 
@@ -56,11 +61,23 @@ afterEach(() => {
 
 const STRANGER_MOUNT = brandId<MountId>({ value: 'mount-of-another-session' });
 
-const settle = async () => {
-  for (let round = 0; round < 3; round += 1) {
-    await act(async () => {
-      await Promise.resolve();
+const STILL_ARRIVING =
+  '[data-question-turn]:not([data-armed]), [data-height-motion="moving"], [aria-busy="true"]';
+
+const isSettled = (): boolean =>
+  unansweredCalls === 0 && document.querySelector(STILL_ARRIVING) === null;
+
+const nextRound = (): Promise<void> =>
+  act(async () => {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
     });
+  });
+
+const settle = async (): Promise<void> => {
+  await nextRound();
+  while (!isSettled()) {
+    await nextRound();
   }
 };
 
@@ -112,16 +129,18 @@ describe('the central column does not render for what is not its own', () => {
   });
 
   it('stays still across clock ticks when no Auto agent can change the output', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
     const column = await showColumn({ kind: 'finished' });
     expect(useAppStore.getState().autoTreeViews[COLUMN_SESSION_ID] ?? []).toHaveLength(0);
     const before = column.commitsSince();
+    storySpies.tauriInvoke.mockClear();
 
     await act(async () => {
       vi.advanceTimersByTime(15_000);
     });
     await settle();
 
+    expect(storySpies.tauriInvoke.mock.calls.map(([command]) => command)).toContain('live_work');
     expect(column.commitsSince()).toBe(before);
   });
 });
