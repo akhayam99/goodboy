@@ -87,6 +87,18 @@ mod tests {
     }
 
     #[test]
+    fn a_mail_of_its_own_is_made_only_when_nothing_is_answered() {
+        let text = script_of(Verb::Draft).unwrap();
+        let (alone, answering) = text
+            .split_once("if answeredId is \"\" then")
+            .and_then(|(_, rest)| rest.split_once("\t\t\telse\n"))
+            .unwrap();
+        assert!(alone.contains("make new outgoing message"));
+        assert!(!answering.contains("make new"));
+        assert!(answering.contains("if not my isOnePerson(reply to of m) then return \"other\""));
+    }
+
+    #[test]
     fn a_list_never_asks_mail_to_draw_the_text() {
         assert!(!script_of(Verb::Mails).unwrap().contains("content of"));
         assert!(script_of(Verb::State).is_none());

@@ -8,8 +8,11 @@ export const MailBridge = () => {
   const shownKey = useAppStore((state) =>
     state.mailWorkspaceAccounts
       .filter((row) => row.workspaceId === state.currentWorkspaceId)
-      .map((row) => row.accountId)
-      .join(' '),
+      .map(({ accountId }) => {
+        const account = state.mailAccounts?.find((entry) => entry.id === accountId);
+        return [accountId, account?.macId ?? '', account?.address ?? ''].join(' ');
+      })
+      .join('\n'),
   );
 
   useEffect(() => {

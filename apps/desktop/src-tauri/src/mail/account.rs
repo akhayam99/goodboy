@@ -17,6 +17,7 @@ use super::wire::{MailAccount, MailSource};
 const STEP: Duration = Duration::from_secs(10);
 const ACCOUNT: Duration = Duration::from_secs(30);
 const MAC_ACCOUNT: Duration = Duration::from_secs(60);
+const MAC_WAIT: Duration = Duration::from_secs(90);
 const SLICE: Duration = Duration::from_millis(2_000);
 const CACHE_BYTES: usize = 48 * 1024 * 1024;
 
@@ -25,6 +26,7 @@ pub(crate) struct Limits {
     pub step: Duration,
     pub account: Duration,
     pub mac_account: Duration,
+    pub mac_wait: Duration,
     pub slice: Duration,
     pub cache_bytes: usize,
 }
@@ -35,6 +37,7 @@ impl Default for Limits {
             step: STEP,
             account: ACCOUNT,
             mac_account: MAC_ACCOUNT,
+            mac_wait: MAC_WAIT,
             slice: SLICE,
             cache_bytes: CACHE_BYTES,
         }

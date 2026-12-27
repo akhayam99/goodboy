@@ -65,7 +65,7 @@ Mail is off until you connect a mailbox. Goodboy reads your inbox and sent mail 
 
 - **The Mail app of your Mac.** A small app of its own, **Goodboy Mail**, reads for Goodboy. macOS asks once if Goodboy Mail can control Mail. Agents, shells and terminals count as Goodboy for macOS, so Goodboy Mail runs outside Goodboy to keep the yes apart from them. This is new, and we are still checking it by hand on macOS 27.
   - macOS has no read only form of this permission. Goodboy Mail knows six fixed scripts that read accounts and mails and save a draft, and a test in the repository fails if one of them learns to send, move, flag or delete
-  - It is signed by us, and it checks the signature of the sender on every message. It obeys the signed Goodboy and nobody else, and Goodboy checks its answers the same way
+  - It is signed by us, and Goodboy checks that before it runs it. It checks the signature of the sender on every message, and it runs a script only while Apple's own Mail is open. It obeys the signed Goodboy and nobody else, and Goodboy checks its answers the same way
   - Goodboy keeps a copy of it in `~/Library/Application Support/com.goodboy.desktop`, checks the signature of the copy before each start and replaces a copy that was touched
   - Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page or press **Retry**
   - You can take the permission back in System Settings › Privacy & Security › Automation, under Goodboy Mail
@@ -74,7 +74,7 @@ Mail is off until you connect a mailbox. Goodboy reads your inbox and sent mail 
 For both:
 
 - An app password lives in your system's password store, never in the database, a log, an error or an event
-- Subjects and texts stay in memory. The database keeps the address and server of each mailbox, what you marked done or later, and what you hid, including the address of a hidden sender. What you make from a mail is kept like the rest of your work: a note holds the sender and the subject or amount, and a session or a check holds its goal or question, plus the mail when you add it
+- Subjects and texts stay in memory. The database keeps the address and server of each mailbox, which workspaces show it, what you marked done or later, and what you hid, including the address of a hidden sender. What you make from a mail is kept like the rest of your work: a note holds the sender and the subject or amount, and a session or a check holds its goal or question, plus the mail when you add it
 - Nothing in your mailbox is sent, moved, flagged or deleted. The one write is a draft, saved to your drafts folder when you ask for it
 - An agent can still make macOS ask if **Goodboy** may control Mail. Say no: a yes there would let every program in Goodboy use Mail. Goodboy looks for such a yes before it reads, stops reading when it finds one and tells you where to turn it off
 - Full Disk Access, Accessibility or Screen Recording given to Goodboy reach further than any of this, mail included. Goodboy doesn't need them to read your mail

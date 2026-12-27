@@ -56,13 +56,13 @@ If Mail has no account yet, **Open Internet Accounts** takes you to System Setti
 
 If the page says **Agents can control Mail too**, a permission went to Goodboy itself. Turn off Mail under Goodboy in System Settings and press **Retry**. Goodboy reads no mail until then.
 
-Mail has to be open for new mail to arrive. When it is closed and you open this page, Goodboy opens it in the background, with no window. If you quit Mail while the page is open, it stays closed until you press **Retry** or come back to the page.
+Mail has to be open for new mail to arrive. When it is closed and you open this page, Goodboy opens it in the background, with no window. Nothing else opens it, not the start of Goodboy and not a change of workspace. If you quit Mail while the page is open, it stays closed until you press **Retry** or come back to the page.
 
 While Mail is still starting, the page says it is loading and looks again. A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
 
 The button shows on macOS 27. **Connect another way** is for Linux, for other versions of macOS, or for an account that is not in Mail. It takes the address, an app password and the server, over IMAP. The page says where to make an app password for Google and Apple, and fills in the server for Gmail and iCloud. Microsoft accounts and work Google accounts connect through Mail only.
 
-The plug button in Mail opens **Mail accounts**, where you choose which mailboxes each workspace shows. **Disconnect** removes one from Goodboy, and an account of the Mac stays in Mail. **Erase mail data** removes all of them with your marks.
+The plug button in Mail opens **Mail accounts**, where you choose which mailboxes each workspace shows. A mailbox you turn off stays off when you press **Use the mail of this Mac** again. **Disconnect** removes one from Goodboy, and an account of the Mac stays in Mail. **Erase mail data** removes all of them with your marks.
 
 ## Under the hood
 

@@ -432,7 +432,8 @@ export const installMailScene = ({ variant }: VariantParams): void => {
       workspaceId: WORKSPACE_ID,
       accountId: account.id,
     })),
-    mailWelcomes: accounts.length > 1 ? [WORKSPACE_ID] : [],
+    mailWelcomes:
+      accounts.length > 1 ? { [WORKSPACE_ID]: accounts.map((account) => account.id) } : {},
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {

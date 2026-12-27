@@ -5,7 +5,7 @@ use chrono::{Local, NaiveDateTime, TimeZone};
 
 use super::accounts::{access_with, wake_with};
 use super::boxes::{mailboxes, pick};
-use super::bridge::{closed, silent, MacAccess, MacAsk, MacScript};
+use super::bridge::{blocked_by, closed, silent, MacAccess, MacAsk, MacScript};
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
 use crate::mail::cache::AccountCache;
@@ -343,14 +343,22 @@ impl Reading<'_> {
         Ok(is_silent || waiting.is_empty())
     }
 
-    pub(crate) async fn run(&mut self) -> Result<(), MailError> {
-        let mac_id = mac_id_of(self.account)?;
-        if !self.can_open_mail && access_with(self.deps).await? == MacAccess::Closed {
-            return Err(closed());
+    async fn reach_mail(&mut self) -> Result<(), MailError> {
+        if !self.can_open_mail {
+            return match access_with(self.deps).await? {
+                MacAccess::Closed => Err(closed()),
+                access => blocked_by(access),
+            };
         }
         if wake_with(self.deps).await? {
             self.cache.forget_tries();
         }
+        Ok(())
+    }
+
+    pub(crate) async fn run(&mut self) -> Result<(), MailError> {
+        let mac_id = mac_id_of(self.account)?;
+        self.reach_mail().await?;
         let plans = self.plans(mac_id).await?;
         let most = plans
             .iter()

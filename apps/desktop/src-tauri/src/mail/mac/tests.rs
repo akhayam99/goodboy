@@ -273,6 +273,39 @@ async fn a_draft_answers_the_mail_it_was_written_for() {
 }
 
 #[tokio::test]
+async fn a_reply_to_a_mail_without_an_id_names_its_place_in_mail() {
+    let mac = FakeMail::new(MacAccess::Ready, Box::new(mailbox));
+    let mut reply = answer("mara@harborline.example");
+    reply.in_reply_to = Some("uid:inbox:41".to_string());
+    put_draft_with(reply, &deps_of(mac.clone())).await.unwrap();
+    let asked = mac.asked.lock().unwrap();
+    let (_, args) = asked.last().unwrap();
+    assert_eq!((args[3].as_str(), args[8].as_str()), ("41", "uid:inbox:41"));
+}
+
+#[tokio::test]
+async fn a_reply_without_a_place_in_mail_is_not_saved_on_its_own() {
+    let mac = FakeMail::new(MacAccess::Ready, Box::new(mailbox));
+    let mut reply = answer("mara@harborline.example");
+    reply.in_reply_to = Some("uid:sent:21".to_string());
+    let failed = put_draft_with(reply, &deps_of(mac.clone())).await;
+    assert_eq!(failed.unwrap_err().kind(), "mac_mail");
+    assert_eq!(mac.count(MacScript::Draft), 0);
+
+    let mac = FakeMail::new(
+        MacAccess::Ready,
+        Box::new(|ask| match ask.script {
+            MacScript::Draft => Err(fault_of(-1728)),
+            _ => mailbox(ask),
+        }),
+    );
+    let mut reply = answer("mara@harborline.example");
+    reply.in_reply_to = Some("uid:inbox:41".to_string());
+    let failed = put_draft_with(reply, &deps_of(mac)).await.unwrap_err();
+    assert_eq!(failed.kind(), "mac_mail");
+}
+
+#[tokio::test]
 async fn a_draft_with_two_recipients_in_one_field_never_reaches_mail() {
     let mac = FakeMail::new(MacAccess::Ready, Box::new(mailbox));
     let refused = put_draft_with(

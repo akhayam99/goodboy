@@ -46,9 +46,10 @@ export type DisconnectMailAccountParams = {
   readonly accountId: MailAccountId;
 };
 
-export type SetWorkspaceMailAccountsParams = {
+export type ShowMailAccountParams = {
   readonly workspaceId: WorkspaceId;
-  readonly accountIds: ReadonlyArray<MailAccountId>;
+  readonly accountId: MailAccountId;
+  readonly isShown: boolean;
 };
 
 export type MarkMailRowParams = {

@@ -9,6 +9,7 @@ import { useAppStore } from '../../../../store';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly now: number;
+  readonly isReading: boolean;
   readonly onRetry: () => Promise<void>;
 };
 
@@ -27,7 +28,7 @@ const REASONS: Readonly<Partial<Record<MailFailureKind, string>>> = {
     'This account is off or gone in Mail. Turn it on there, or disconnect it in Mail accounts.',
 };
 
-export const MailProblems = ({ workspaceId, now, onRetry }: Props) => {
+export const MailProblems = ({ workspaceId, now, isReading, onRetry }: Props) => {
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
   const accounts = useAppStore((state) => state.mailAccounts);
   const failures = inbox?.list?.failedAccounts ?? [];
@@ -35,7 +36,7 @@ export const MailProblems = ({ workspaceId, now, onRetry }: Props) => {
   const retry = (
     <Button
       variant="secondary"
-      isBusy={pressedKey === 'retry'}
+      isBusy={isReading || pressedKey === 'retry'}
       busyLabel="Retrying"
       onClick={() => void press({ key: 'retry', task: onRetry })}
     >

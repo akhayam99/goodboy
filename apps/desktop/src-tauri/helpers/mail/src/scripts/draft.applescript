@@ -17,8 +17,10 @@ on run argv
 	set most to 500
 	with timeout of 25 seconds
 		tell application id "com.apple.mail"
-			set answer to missing value
-			if answeredId is not "" then
+			if answeredId is "" then
+				set answer to make new outgoing message with properties {visible:false}
+				tell answer to make new to recipient at end of to recipients with properties {address:toAddress}
+			else
 				set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
 				if wanted is 0 then
 					set total to count of messages of box
@@ -43,19 +45,14 @@ on run argv
 				end if
 				if wanted is 0 then return "gone"
 				set m to «class mssg» id wanted of box
-				if my isOnePerson(reply to of m) then
-					set answer to reply m opening window no reply to all no
-					if (count of to recipients of answer) is not 1 or (address of to recipient 1 of answer) is not toAddress then
-						try
-							close answer saving no
-						end try
-						return "other"
-					end if
+				if not my isOnePerson(reply to of m) then return "other"
+				set answer to reply m opening window no reply to all no
+				if (count of to recipients of answer) is not 1 or (address of to recipient 1 of answer) is not toAddress then
+					try
+						close answer saving no
+					end try
+					return "other"
 				end if
-			end if
-			if answer is missing value then
-				set answer to make new outgoing message with properties {visible:false}
-				tell answer to make new to recipient at end of to recipients with properties {address:toAddress}
 			end if
 			set sender of answer to fromAddress
 			set subject of answer to theSubject

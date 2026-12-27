@@ -454,6 +454,7 @@ impl FakeServer {
                 step: Duration::from_millis(800),
                 account: Duration::from_millis(2_500),
                 mac_account: Duration::from_millis(2_500),
+                mac_wait: Duration::from_millis(2_500),
                 slice: Duration::from_secs(30),
                 cache_bytes: 16 * 1024 * 1024,
             },

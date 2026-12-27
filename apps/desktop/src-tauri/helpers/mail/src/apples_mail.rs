@@ -6,6 +6,13 @@ use objc2::{class, msg_send};
 
 const MAIL: &std::ffi::CStr = c"com.apple.mail";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Running {
+    Nobody,
+    ApplesMail,
+    Stranger,
+}
+
 fn running_with_the_id_of_mail() -> Vec<i32> {
     autoreleasepool(|_| unsafe {
         let id: Option<Retained<AnyObject>> =
@@ -27,9 +34,31 @@ fn running_with_the_id_of_mail() -> Vec<i32> {
     })
 }
 
-pub fn only_apples_mail_answers() -> bool {
+fn running_of(pids: &[i32], is_apples: impl Fn(i32) -> bool) -> Running {
+    if pids.is_empty() {
+        return Running::Nobody;
+    }
+    match pids.iter().all(|pid| is_apples(*pid)) {
+        true => Running::ApplesMail,
+        false => Running::Stranger,
+    }
+}
+
+pub fn who_answers_as_mail() -> Running {
     let rule = apples_mail_rule();
-    running_with_the_id_of_mail()
-        .into_iter()
-        .all(|pid| is_program_of(pid, &rule))
+    running_of(&running_with_the_id_of_mail(), |pid| {
+        is_program_of(pid, &rule)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_closed_mail_is_not_a_checked_one() {
+        assert_eq!(running_of(&[], |_| true), Running::Nobody);
+        assert_eq!(running_of(&[7], |_| true), Running::ApplesMail);
+        assert_eq!(running_of(&[7, 8], |pid| pid == 7), Running::Stranger);
+    }
 }

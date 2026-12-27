@@ -38,6 +38,25 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('reading outside the mail page', () => {
+  it('never may open Mail, at start or on a change of workspace', () => {
+    const loadMail = vi.fn(async () => undefined);
+    useAppStore.setState({ loadMail });
+    const first = nextWorkspaceId();
+    const second = nextWorkspaceId();
+    const view = renderHook(({ workspaceId }) => useMailSync({ workspaceId, shownKey: '' }), {
+      initialProps: { workspaceId: first },
+    });
+    view.rerender({ workspaceId: second });
+    view.unmount();
+
+    expect(loadMail.mock.calls).toEqual([
+      [{ workspaceId: first, canOpenMail: false }],
+      [{ workspaceId: second, canOpenMail: false }],
+    ]);
+  });
+});
+
 describe('reading on focus', () => {
   it('reads at most every 30 seconds', () => {
     const loadMail = vi.fn(async () => undefined);

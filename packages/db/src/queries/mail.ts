@@ -13,6 +13,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import type { Database } from '../client';
+import { getSetting, setSettingStatement } from './settings';
 
 export type MailWorkspaceAccount = {
   readonly workspaceId: WorkspaceId;
@@ -52,6 +53,7 @@ type HideRow = {
   readonly created_at: number;
 };
 
+const CHOSEN_PREFIX = 'mail.chosen.';
 const MARK_KEPT_MS = 60 * 24 * 60 * 60 * 1000;
 
 type ValueParams = {
@@ -100,6 +102,7 @@ export const listMailWorkspaceAccounts = async ({
 export type KnownMacMail = {
   readonly accountId: MailAccountId;
   readonly macId: string;
+  readonly address: string;
   readonly host: string;
 };
 
@@ -139,17 +142,17 @@ export const addMailAccounts = async ({
       params: [crypto.randomUUID(), workspaceId, account.id, account.createdAt, account.createdAt],
     },
   ]);
-  const renamed = known.map(({ accountId, macId, host }) => ({
-    sql: `UPDATE mail_accounts SET mac_id = ?, host = ?, updated_at = ?
-         WHERE id = ? AND source = 'mac' AND (mac_id IS NOT ? OR host <> ?)`,
-    params: [macId, host, now, accountId, macId, host],
+  const renamed = known.map(({ accountId, macId, address, host }) => ({
+    sql: `UPDATE mail_accounts SET mac_id = ?, address = ?, host = ?, updated_at = ?
+         WHERE id = ? AND source = 'mac' AND (mac_id IS NOT ? OR address <> ? OR host <> ?)`,
+    params: [macId, address, host, now, accountId, macId, address, host],
   }));
   const shown = (isKnownShown ? known : []).map(({ accountId }) => ({
     sql: `INSERT INTO mail_workspace_accounts (id, workspace_id, account_id, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?) ON CONFLICT (workspace_id, account_id) DO NOTHING`,
     params: [crypto.randomUUID(), workspaceId, accountId, now, now],
   }));
-  await db.transaction({ statements: [...added, ...renamed, ...shown] });
+  await db.transaction({ statements: [...renamed, ...added, ...shown] });
 };
 
 type AddAccountParams = DatabaseParams & {
@@ -173,26 +176,43 @@ export const removeMailAccount = async ({ db, accountId }: AccountParams): Promi
   });
 };
 
-type SetWorkspaceParams = DatabaseParams & {
+type WorkspaceParams = DatabaseParams & {
   readonly workspaceId: WorkspaceId;
-  readonly accountIds: ReadonlyArray<MailAccountId>;
 };
 
-export const setMailWorkspaceAccounts = async ({
+export const hasChosenMailAccounts = async ({
   db,
   workspaceId,
-  accountIds,
-}: SetWorkspaceParams): Promise<void> => {
+}: WorkspaceParams): Promise<boolean> =>
+  (await getSetting(db, `${CHOSEN_PREFIX}${workspaceId}`)) !== null;
+
+type ShowAccountParams = WorkspaceParams & {
+  readonly accountId: MailAccountId;
+  readonly isShown: boolean;
+};
+
+export const showMailAccount = async ({
+  db,
+  workspaceId,
+  accountId,
+  isShown,
+}: ShowAccountParams): Promise<void> => {
   const writtenAt = Date.now();
-  await db.transaction({
-    statements: [
-      { sql: 'DELETE FROM mail_workspace_accounts WHERE workspace_id = ?', params: [workspaceId] },
-      ...accountIds.map((accountId) => ({
+  const link = isShown
+    ? {
         sql: `INSERT OR IGNORE INTO mail_workspace_accounts
            (id, workspace_id, account_id, created_at, updated_at)
          SELECT ?, ?, id, ?, ? FROM mail_accounts WHERE id = ?`,
         params: [crypto.randomUUID(), workspaceId, writtenAt, writtenAt, accountId],
-      })),
+      }
+    : {
+        sql: 'DELETE FROM mail_workspace_accounts WHERE workspace_id = ? AND account_id = ?',
+        params: [workspaceId, accountId],
+      };
+  await db.transaction({
+    statements: [
+      link,
+      setSettingStatement({ key: `${CHOSEN_PREFIX}${workspaceId}`, value: 'true' }),
     ],
   });
 };
@@ -305,6 +325,10 @@ export const eraseMailData = async ({ db }: DatabaseParams): Promise<void> => {
       { sql: 'DELETE FROM mail_accounts' },
       { sql: 'DELETE FROM mail_marks' },
       { sql: 'DELETE FROM mail_hides' },
+      {
+        sql: 'DELETE FROM settings WHERE substr(key, 1, ?) = ?',
+        params: [CHOSEN_PREFIX.length, CHOSEN_PREFIX],
+      },
     ],
   });
 };

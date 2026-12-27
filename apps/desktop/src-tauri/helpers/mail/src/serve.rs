@@ -6,16 +6,18 @@ use goodboy_mail_wire::message::{
 };
 use goodboy_mail_wire::port::{Inbox, Letter, Outbox, PortError};
 
+use crate::apples_mail::Running;
 use crate::verbs::{args_of, script_of};
 
 const SEND: Duration = Duration::from_secs(10);
 const LOOK: Duration = Duration::from_millis(500);
 const IDLE: Duration = Duration::from_secs(5 * 60);
 const ALLOWED: i32 = 0;
+const NOT_RUNNING: i32 = -600;
 const REQUEST_BYTES: usize = 1024 * 1024;
 
 pub trait Mail {
-    fn is_apples(&self) -> bool;
+    fn running(&self) -> Running;
     fn status(&self) -> i32;
     fn run(&self, script: &str, args: &[String]) -> Result<String, i32>;
 }
@@ -24,13 +26,17 @@ fn answer_to(request: &Request, mail: &dyn Mail) -> Answer {
     if !args_of(request.verb).contains(&request.args.len()) {
         return Answer::Refused;
     }
-    if !mail.is_apples() {
+    let running = mail.running();
+    if running == Running::Stranger {
         return Answer::Refused;
     }
     let status = mail.status();
     let Some(script) = script_of(request.verb) else {
         return Answer::Status(status);
     };
+    if running == Running::Nobody {
+        return Answer::Fault(NOT_RUNNING);
+    }
     if request.verb != Verb::Accounts && status != ALLOWED {
         return Answer::Fault(status);
     }
@@ -99,13 +105,13 @@ mod tests {
 
     struct Fake {
         status: i32,
-        is_apples: bool,
+        running: Running,
         ran: RefCell<Vec<Vec<String>>>,
     }
 
     impl Mail for Fake {
-        fn is_apples(&self) -> bool {
-            self.is_apples
+        fn running(&self) -> Running {
+            self.running
         }
 
         fn status(&self) -> i32 {
@@ -121,7 +127,7 @@ mod tests {
     fn fake(status: i32) -> Fake {
         Fake {
             status,
-            is_apples: true,
+            running: Running::ApplesMail,
             ran: RefCell::default(),
         }
     }
@@ -161,13 +167,29 @@ mod tests {
     #[test]
     fn an_app_that_only_calls_itself_mail_gets_nothing() {
         let mail = Fake {
-            is_apples: false,
+            running: Running::Stranger,
             ..fake(0)
         };
         for (verb, count) in [(Verb::State, 0), (Verb::Accounts, 1), (Verb::Draft, 9)] {
             assert_eq!(answer_to(&request(verb, count), &mail), Answer::Refused);
         }
         assert!(mail.ran.borrow().is_empty());
+    }
+
+    #[test]
+    fn no_script_runs_while_mail_is_closed() {
+        let mail = Fake {
+            running: Running::Nobody,
+            ..fake(-600)
+        };
+        for (verb, count) in [(Verb::Accounts, 1), (Verb::Mails, 6), (Verb::Draft, 9)] {
+            assert_eq!(answer_to(&request(verb, count), &mail), Answer::Fault(-600));
+        }
+        assert!(mail.ran.borrow().is_empty());
+        assert_eq!(
+            answer_to(&request(Verb::State, 0), &mail),
+            Answer::Status(-600)
+        );
     }
 
     #[test]

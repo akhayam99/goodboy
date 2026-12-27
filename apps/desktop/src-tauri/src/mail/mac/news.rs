@@ -22,16 +22,19 @@ pub(crate) async fn newest_of(
     }
     let mac_id = mac_id_of(account)?;
     let names = mailboxes(deps, mac_id).await?;
-    let Some(inbox) = pick(&names, MailBoxName::Inbox) else {
-        return Ok(None);
-    };
-    let mark = Mark::fresh();
-    let ask = MacAsk {
-        script: MacScript::Newest,
-        args: vec![mark.word(), mac_id.to_string(), inbox, "1".to_string()],
-        limit: LIMIT,
-    };
-    let answer = mac_run(deps, ask).await?;
-    let word = mark.word();
-    Ok(Some(answer.replace(&word, " ")))
+    let mut newest = Vec::new();
+    for mailbox in [MailBoxName::Inbox, MailBoxName::Sent] {
+        let Some(name) = pick(&names, mailbox) else {
+            continue;
+        };
+        let mark = Mark::fresh();
+        let ask = MacAsk {
+            script: MacScript::Newest,
+            args: vec![mark.word(), mac_id.to_string(), name, "1".to_string()],
+            limit: LIMIT,
+        };
+        let answer = mac_run(deps, ask).await?;
+        newest.push(answer.replace(&mark.word(), " "));
+    }
+    Ok((!newest.is_empty()).then(|| newest.join("\n")))
 }
