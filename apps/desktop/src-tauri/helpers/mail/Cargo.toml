@@ -1,0 +1,30 @@
+[package]
+name = "goodboy-mail"
+version = "0.1.0"
+description = "Goodboy Mail: the only program of Goodboy that may talk to the Mail app"
+license = "MIT"
+edition = "2021"
+rust-version = "1.95"
+publish = false
+
+[lib]
+name = "goodboy_mail"
+
+[[bin]]
+name = "goodboy-mail"
+path = "src/main.rs"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+goodboy-mail-wire = { path = "../mail-wire" }
+libc = "0.2"
+objc2 = { version = "0.6", features = ["exception"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+goodboy-mail-wire = { path = "../mail-wire", features = ["goodboy"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

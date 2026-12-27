@@ -1,0 +1,91 @@
+use goodboy_mail_wire::message::Verb;
+
+pub fn script_of(verb: Verb) -> Option<&'static str> {
+    match verb {
+        Verb::State => None,
+        Verb::Accounts => Some(include_str!("scripts/accounts.applescript")),
+        Verb::Boxes => Some(include_str!("scripts/boxes.applescript")),
+        Verb::Newest => Some(include_str!("scripts/newest.applescript")),
+        Verb::Mails => Some(include_str!("scripts/mails.applescript")),
+        Verb::Open => Some(include_str!("scripts/open.applescript")),
+        Verb::Draft => Some(include_str!("scripts/draft.applescript")),
+    }
+}
+
+pub fn args_of(verb: Verb) -> std::ops::RangeInclusive<usize> {
+    match verb {
+        Verb::State => 0..=0,
+        Verb::Accounts => 1..=1,
+        Verb::Boxes => 2..=2,
+        Verb::Newest => 4..=4,
+        Verb::Mails => 6..=60,
+        Verb::Open => 6..=6,
+        Verb::Draft => 9..=9,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ALL: [Verb; 6] = [
+        Verb::Accounts,
+        Verb::Boxes,
+        Verb::Newest,
+        Verb::Mails,
+        Verb::Open,
+        Verb::Draft,
+    ];
+
+    #[test]
+    fn no_script_can_send_move_flag_or_remove_a_mail() {
+        let never = [
+            "send",
+            "delete",
+            "move",
+            "duplicate",
+            "bounce",
+            "redirect",
+            "forward",
+            "quit",
+            "synchronize",
+            "import",
+            "shell",
+            "load",
+            "run script",
+        ];
+        for verb in ALL {
+            let text = script_of(verb).unwrap();
+            let words: Vec<String> = text
+                .split(|character: char| !character.is_alphanumeric())
+                .map(str::to_lowercase)
+                .collect();
+            for word in never {
+                let is_there = match word.contains(' ') {
+                    true => text.to_lowercase().contains(word),
+                    false => words.iter().any(|found| found == word),
+                };
+                assert!(!is_there, "{verb:?} {word}");
+            }
+            for state in [
+                "read status of",
+                "flagged status",
+                "junk mail status",
+                "deleted status",
+            ] {
+                assert!(!text.contains(state), "{verb:?} {state}");
+            }
+            let writes = ["make new", "save ", "set subject", "set content", "reply m"];
+            let is_writing = writes.iter().any(|write| text.contains(write));
+            assert_eq!(is_writing, verb == Verb::Draft, "{verb:?}");
+            assert_eq!(text.matches("tell application").count(), 1, "{verb:?}");
+            assert!(text.contains("tell application \"Mail\""), "{verb:?}");
+        }
+    }
+
+    #[test]
+    fn a_list_never_asks_mail_to_draw_the_text() {
+        assert!(!script_of(Verb::Mails).unwrap().contains("content of"));
+        assert!(script_of(Verb::State).is_none());
+    }
+}
