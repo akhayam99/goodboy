@@ -23,7 +23,7 @@ This release shows a session as what you asked and what came of it, on the Activ
 
 **Activity** shows each thing you asked, with the answer and what came out of it: pull requests, files and reports. What waits for you is on top, and a dot marks what is new.
 
-The Overview shows the newest ones in one line each. Press one to open it among the agents of the run.
+The Overview shows the newest ones in one line each, with plans, pushes and learnings too. Press one to open it among the agents of the run.
 
 We wanted you to see what happened without opening a chat.
 
