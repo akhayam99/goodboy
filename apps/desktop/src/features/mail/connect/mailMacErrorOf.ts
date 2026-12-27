@@ -5,11 +5,8 @@ type Failed = Extract<MacMailOutcome, { readonly kind: 'failed' }>;
 
 type Params = { readonly outcome: Failed };
 
-const UNANSWERED = "Mail didn't answer. Open Mail on this Mac and retry.";
-
 const SENTENCES: Readonly<Partial<Record<Failed['reason'], string>>> = {
-  mac_mail: UNANSWERED,
-  timeout: UNANSWERED,
+  timeout: MAIL_MAC_COPY.slow,
   mac_unchecked: MAIL_MAC_COPY.unchecked,
 };
 

@@ -18,13 +18,14 @@ export const mailInboxesKeptOf = ({ inboxes, isKept }: Params): MailState['mailI
       if (inbox === undefined || inbox.list === null) {
         return [workspaceId, inbox];
       }
-      const { items, failedAccounts } = inbox.list;
+      const { items, failedAccounts, sentMissing } = inbox.list;
       const list = {
         ...inbox.list,
         items: items.filter(({ accountId }) => isKept({ workspaceId, accountId })),
         failedAccounts: failedAccounts.filter(({ accountId }) =>
           isKept({ workspaceId, accountId }),
         ),
+        sentMissing: sentMissing.filter((accountId) => isKept({ workspaceId, accountId })),
       };
       return [workspaceId, { ...inbox, list }];
     }),

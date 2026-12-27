@@ -43,6 +43,8 @@ export const MAIL_FAILURE_KINDS = [
   'mac_mail',
   'mac_closed',
   'mac_gone',
+  'mac_folder',
+  'mac_loading',
   'failed',
 ] as const;
 export type MailFailureKind = (typeof MAIL_FAILURE_KINDS)[number];
@@ -98,6 +100,7 @@ export type MailListRequest = Readonly<{
 export type MailList = Readonly<{
   items: ReadonlyArray<MailMessage>;
   failedAccounts: ReadonlyArray<MailAccountFailure>;
+  sentMissing: ReadonlyArray<MailAccountId>;
   isCut: boolean;
   isPartial: boolean;
   missed: number;

@@ -96,6 +96,7 @@ const show = async ({ items }: OpenParams) => {
       isCut: false,
       isPartial: false,
       missed: 0,
+      sentMissing: [],
       isWaking: false,
     },
     mail_sender_logo: { domain: 'x', logo: null },

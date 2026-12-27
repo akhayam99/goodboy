@@ -8,6 +8,7 @@ import { MailKnow } from './MailKnow';
 
 type Props = {
   readonly board: MailBoard;
+  readonly isReadWhole: boolean;
   readonly folded: ReadonlyArray<MailZone>;
   readonly openPile: MailPileName | null;
   readonly cursor: string | null;
@@ -19,6 +20,7 @@ type Props = {
 
 export const MailHome = ({
   board,
+  isReadWhole,
   folded,
   openPile,
   cursor,
@@ -28,13 +30,16 @@ export const MailHome = ({
   onTogglePile,
 }: Props) => (
   <div className="flex min-w-0 flex-col gap-section">
-    <MailForYou
-      entries={board.you}
-      warnings={board.warnings}
-      cursor={cursor}
-      actions={actions}
-      onOpen={onOpen}
-    />
+    {isReadWhole || board.you.length > 0 || board.warnings.length > 0 ? (
+      <MailForYou
+        entries={board.you}
+        warnings={board.warnings}
+        isReadWhole={isReadWhole}
+        cursor={cursor}
+        actions={actions}
+        onOpen={onOpen}
+      />
+    ) : null}
     {board.know.length === 0 ? null : (
       <MailKnow
         entries={board.know}

@@ -3,6 +3,7 @@ pub(crate) mod accounts;
 mod boxes;
 pub(crate) mod bridge;
 pub(crate) mod draft;
+mod fault_log;
 pub(crate) mod line;
 pub(crate) mod native;
 pub(crate) mod news;

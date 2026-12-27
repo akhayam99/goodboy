@@ -13,6 +13,7 @@ const MAX_READS = 40;
 const NOTHING_LISTED: MailList = {
   items: [],
   failedAccounts: [],
+  sentMissing: [],
   isCut: false,
   isPartial: false,
   missed: 0,

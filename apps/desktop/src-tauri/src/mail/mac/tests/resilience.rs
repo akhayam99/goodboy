@@ -6,9 +6,8 @@ use crate::mail::account::Deps;
 use crate::mail::cache::LastRead;
 use crate::mail::error::MailError;
 use crate::mail::list::list_with;
-use crate::mail::mac::boxes::pick;
 use crate::mail::mac::bridge::{closed, MacAccess, MacAsk, MacMail, MacScript};
-use crate::mail::mac::news::newest_of;
+use crate::mail::mac::news::{newest_of, News};
 use crate::mail::mac::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::mime::parts::parts_of;
 use crate::mail::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
@@ -26,7 +25,7 @@ fn request(accounts: Vec<MailAccount>) -> MailListRequest {
 
 fn one_mail(ask: &MacAsk) -> Result<String, MailError> {
     Ok(match ask.script {
-        MacScript::Boxes => joined(ask, &[&["INBOX"]]),
+        MacScript::Boxes => joined(ask, &[&["box", "INBOX"]]),
         MacScript::Newest => joined(ask, &[&["1"], &["11", "2026-12-26T09:00:00", "900"]]),
         MacScript::Mails => joined(ask, &[&["11", "source", LEASE]]),
         _ => String::new(),
@@ -134,31 +133,6 @@ async fn quitting_mail_during_a_look_does_not_ask_for_a_new_read() {
     *mac.access.lock().unwrap() = MacAccess::Closed;
     tokio::time::sleep(Duration::from_millis(400)).await;
     assert_eq!(*heard.lock().unwrap(), 0);
-}
-
-#[test]
-fn the_inbox_is_the_one_of_the_account_and_not_a_folder_with_its_name() {
-    let names = |names: &[&str]| -> Vec<String> { names.iter().map(ToString::to_string).collect() };
-    assert_eq!(
-        pick(&names(&["Clients/Inbox", "INBOX"]), MailBoxName::Inbox).as_deref(),
-        Some("INBOX")
-    );
-    assert_eq!(
-        pick(
-            &names(&["Vecchia posta/Inbox", "Posta in arrivo"]),
-            MailBoxName::Inbox
-        )
-        .as_deref(),
-        Some("Posta in arrivo")
-    );
-    assert_eq!(
-        pick(
-            &names(&["Archive/Sent", "[Gmail]/Sent Mail"]),
-            MailBoxName::Sent
-        )
-        .as_deref(),
-        Some("[Gmail]/Sent Mail")
-    );
 }
 
 #[test]
@@ -399,7 +373,7 @@ async fn a_mail_sent_from_somewhere_else_is_news_too() {
     let mac = FakeMail::new(
         MacAccess::Ready,
         Box::new(move |ask| match ask.script {
-            MacScript::Boxes => Ok(joined(ask, &[&["INBOX"], &["Sent"]])),
+            MacScript::Boxes => Ok(joined(ask, &[&["box", "INBOX"], &["box", "Sent"]])),
             MacScript::Newest if ask.args[2] == "Sent" => {
                 Ok(count.load(Ordering::SeqCst).to_string())
             }
@@ -408,8 +382,9 @@ async fn a_mail_sent_from_somewhere_else_is_news_too() {
     );
     let deps = deps_of(mac);
     let account = mac_account("robin@acme.example");
-    let first = newest_of(&deps, &account).await.unwrap();
-    assert_eq!(newest_of(&deps, &account).await.unwrap(), first);
+    let mut seen = News::default();
+    assert!(!seen.follow(newest_of(&deps, &account).await.unwrap().unwrap()));
+    assert!(!seen.follow(newest_of(&deps, &account).await.unwrap().unwrap()));
     sent.store(2, Ordering::SeqCst);
-    assert_ne!(newest_of(&deps, &account).await.unwrap(), first);
+    assert!(seen.follow(newest_of(&deps, &account).await.unwrap().unwrap()));
 }

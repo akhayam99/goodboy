@@ -72,6 +72,7 @@ const listed = ({ items = [], failed = [], isPartial = false }: ListedParams = {
   isCut: false,
   isPartial,
   missed: 0,
+  sentMissing: [],
   isWaking: false,
   failedAccounts: failed.map((accountId) => ({
     accountId,
@@ -474,6 +475,7 @@ describe('connecting the mail of this Mac', () => {
             isCut: false,
             isPartial: opens.length === 1,
             missed: 0,
+            sentMissing: [],
             isWaking: false,
           };
         },

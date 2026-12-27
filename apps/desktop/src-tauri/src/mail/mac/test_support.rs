@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use super::bridge::{MacAccess, MacAsk, MacMail, MacScript};
+use super::bridge::{fault_of, MacAccess, MacAsk, MacMail, MacScript};
 use super::line::MacLine;
 use crate::mail::account::{Deps, Limits};
 use crate::mail::cache::MailCache;
@@ -17,6 +17,7 @@ pub(crate) struct FakeMail {
     pub wakes: Mutex<usize>,
     pub asked: Mutex<Vec<(MacScript, Vec<String>)>>,
     pub answer: Answer,
+    pub paths: Mutex<Vec<String>>,
 }
 
 impl FakeMail {
@@ -27,7 +28,14 @@ impl FakeMail {
             wakes: Mutex::new(0),
             asked: Mutex::new(Vec::new()),
             answer,
+            paths: Mutex::new(Vec::new()),
         })
+    }
+
+    fn is_a_folder_mail_does_not_know(&self, ask: &MacAsk) -> bool {
+        let has_folder = !matches!(ask.script, MacScript::Accounts | MacScript::Boxes);
+        let paths = self.paths.lock().unwrap();
+        has_folder && !ask.args[2].is_empty() && !paths.contains(&ask.args[2])
     }
 
     pub(crate) fn count(&self, script: MacScript) -> usize {
@@ -60,8 +68,23 @@ impl MacMail for FakeMail {
             .lock()
             .unwrap()
             .push((ask.script, ask.args.clone()));
-        (self.answer)(ask)
+        if self.is_a_folder_mail_does_not_know(ask) {
+            return Err(fault_of(ask.script, -1728));
+        }
+        let said = (self.answer)(ask)?;
+        if ask.script == MacScript::Boxes {
+            *self.paths.lock().unwrap() = paths_in(ask, &said);
+        }
+        Ok(said)
     }
+}
+
+fn paths_in(ask: &MacAsk, said: &str) -> Vec<String> {
+    let mark = &ask.args[0];
+    said.split(&format!("{mark}r"))
+        .filter_map(|record| record.split_once(&format!("{mark}f")))
+        .map(|(_, parts)| parts.replace(&format!("{mark}f"), "/"))
+        .collect()
 }
 
 pub(crate) fn deps_of(mac: Arc<FakeMail>) -> Deps {

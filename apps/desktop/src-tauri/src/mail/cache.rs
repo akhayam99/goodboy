@@ -12,6 +12,7 @@ const QUICK_TRIES: u8 = 3;
 const WAKING: Duration = Duration::from_secs(60);
 const TRUSTED_LOOKS: u8 = 2;
 const TRY_AGAIN: Duration = Duration::from_secs(5 * 60);
+const REST: Duration = Duration::from_secs(60);
 const FIXED_WEIGHT: usize = 256;
 
 static SHARED: LazyLock<Arc<MailCache>> = LazyLock::new(Arc::default);
@@ -77,6 +78,7 @@ pub(crate) struct BoxCache {
     mails: BTreeMap<u32, MailMessage>,
     over: HashSet<u32>,
     tries: HashMap<u32, Tried>,
+    unread_since: Option<Instant>,
     pub is_cut: bool,
 }
 
@@ -89,6 +91,23 @@ impl BoxCache {
             validity,
             ..Self::default()
         };
+    }
+
+    pub(crate) fn fail(&mut self) {
+        self.unread_since = Some(Instant::now());
+    }
+
+    pub(crate) fn succeed(&mut self) {
+        self.unread_since = None;
+    }
+
+    pub(crate) fn is_unread(&self) -> bool {
+        self.unread_since.is_some()
+    }
+
+    pub(crate) fn is_resting(&self) -> bool {
+        self.unread_since
+            .is_some_and(|since| since.elapsed() < REST)
     }
 
     pub(crate) fn retain(&mut self, uids: &[u32]) {
@@ -254,6 +273,10 @@ impl AccountCache {
 
     pub(crate) fn is_waking(&self, is_mail_waking: bool) -> bool {
         self.empty_looks > 0 && (is_mail_waking || self.empty_looks < TRUSTED_LOOKS)
+    }
+
+    pub(crate) fn is_sent_missing(&self) -> bool {
+        self.sent.is_unread()
     }
 
     pub(crate) fn missed(&self) -> usize {

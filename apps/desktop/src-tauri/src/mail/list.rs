@@ -14,7 +14,7 @@ use super::imap::date::search_date;
 use super::imap::fetch::search_since;
 use super::imap::session::Session;
 use super::load::{load, Chunk, Loaded};
-use super::mac::bridge::silent;
+use super::mac::bridge::loading;
 use super::mac::line::MacLine;
 use super::mac::read::{Gained, Reading as MacReading};
 use super::wire::{
@@ -217,6 +217,7 @@ struct AccountRead {
     is_cut: bool,
     missed: usize,
     is_waking: bool,
+    is_sent_missing: bool,
 }
 
 fn snapshot(
@@ -236,6 +237,7 @@ fn snapshot(
             MailSource::Mac => cache.missed(),
         },
         is_waking: cache.is_waking(is_mail_waking),
+        is_sent_missing: cache.is_sent_missing(),
     }
 }
 
@@ -297,9 +299,10 @@ async fn read_mac(
         gained: &mut gained,
         since: want.since,
         can_open_mail: want.can_open_mail,
+        inbox_trouble: None,
     };
     let ended = timeout(deps.limits.mac_wait, reading.run()).await;
-    let trouble = (cache.missed() > 0).then(silent);
+    let trouble = (cache.missed() > 0).then(loading);
     Outcome {
         ended,
         gained: gained.count,
@@ -409,6 +412,7 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
     let mut list = MailList {
         items: Vec::new(),
         failed_accounts: Vec::new(),
+        sent_missing: Vec::new(),
         is_cut: false,
         is_partial: false,
         missed: 0,
@@ -425,6 +429,10 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
                 list.is_waking = list.is_waking || read.is_waking;
                 if let Some(error) = read.failure {
                     list.failed_accounts.push(failure_of(account, &error));
+                    continue;
+                }
+                if read.is_sent_missing {
+                    list.sent_missing.push(account.id.clone());
                 }
             }
             Err(error) => list.failed_accounts.push(failure_of(account, &error)),

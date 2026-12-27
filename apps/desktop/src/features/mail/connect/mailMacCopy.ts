@@ -12,6 +12,7 @@ export const MAIL_MAC_COPY = {
   exposedBody: 'Turn off Mail under Goodboy. Under Goodboy Mail it stays on.',
   unchecked: "Couldn't check who may use Mail, so nothing was read.",
   unread: "Couldn't check the Mail app of this Mac.",
+  slow: 'Mail took too long to answer. Leave it open and retry in a minute.',
   server: 'Mail on this Mac',
   kept: 'Your account stays in Mail.',
 } as const;

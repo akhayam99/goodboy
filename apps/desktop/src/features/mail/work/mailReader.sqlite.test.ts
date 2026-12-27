@@ -220,6 +220,7 @@ describe('mailReplyDraftOf', () => {
             isCut: false,
             isPartial: false,
             missed: 0,
+            sentMissing: [],
             isWaking: false,
           },
           readAt: 1,

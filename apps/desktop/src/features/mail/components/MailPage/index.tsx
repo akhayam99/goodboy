@@ -24,6 +24,7 @@ import { MailReader } from '../MailReader';
 import { mailGroupsOf } from '../../view/mailGroupsOf';
 import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
 import { MailProblems } from './MailProblems';
+import { MailSentMissing } from './MailSentMissing';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -113,6 +114,10 @@ export const MailPage = ({ workspaceId }: Props) => {
   });
 
   const isUnconnected = read.accounts !== null && read.accounts.length === 0;
+  const isUnread = read.hasFailed && read.messages.length === 0;
+  const isLoading =
+    !isUnread &&
+    (board === null || read.isWaking || (read.isPartial && read.messages.length === 0));
   const isUnshown = !isUnconnected && read.accounts !== null && read.shownCount === 0;
 
   const toggleZone = useCallback(
@@ -202,13 +207,13 @@ export const MailPage = ({ workspaceId }: Props) => {
                     Mail is still loading your messages.
                   </p>
                 ) : null}
-                {board === null || read.isWaking ? (
-                  <SkeletonRows label="Reading your mail" count={4} />
-                ) : (
+                {isLoading ? <SkeletonRows label="Reading your mail" count={4} /> : null}
+                {board === null || isLoading || isUnread ? null : (
                   <MailWrittenDomainsContext.Provider value={writtenDomains}>
                     <>
                       <MailHome
                         board={board}
+                        isReadWhole={read.isReadWhole}
                         folded={folded}
                         openPile={openPile}
                         cursor={cursor}
@@ -219,6 +224,7 @@ export const MailPage = ({ workspaceId }: Props) => {
                           setOpenPile((current) => (current === name ? null : name))
                         }
                       />
+                      <MailSentMissing accountIds={read.sentMissing} />
                       {read.missed > 0 ? (
                         <p role="status" className="text-meta text-muted-foreground">
                           {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}

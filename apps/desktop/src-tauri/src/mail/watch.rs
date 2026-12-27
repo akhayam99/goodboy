@@ -7,7 +7,7 @@ use tokio::time::{sleep, sleep_until, timeout, Instant};
 
 use super::account::{checked_account, mac_id_of, open, Deps};
 use super::error::MailError;
-use super::mac::news::newest_of;
+use super::mac::news::{newest_of, News};
 use super::wire::{MailAccount, MailSource};
 use crate::util::lock_or_recover;
 
@@ -98,18 +98,22 @@ struct Watcher {
     has_failed: bool,
     has_signed_in: bool,
     refusals: u32,
+    logged: Option<&'static str>,
 }
 
 impl Watcher {
+    fn recovered(&mut self) {
+        self.has_failed = false;
+        self.logged = None;
+    }
+
     async fn mac(&mut self) -> Result<(), MailError> {
-        let mut seen: Option<String> = None;
+        let mut seen = News::default();
         loop {
-            let newest = newest_of(&self.deps, &self.account).await?;
-            if newest.is_some() {
-                let has_news = seen.is_some() && newest != seen;
+            if let Some(next) = newest_of(&self.deps, &self.account).await? {
+                let has_news = seen.follow(next);
                 self.pace.mark(self.has_failed || has_news);
-                self.has_failed = false;
-                seen = newest;
+                self.recovered();
             }
             self.pace.rest(Instant::now() + self.timings.noop).await;
         }
@@ -132,7 +136,7 @@ impl Watcher {
         self.has_signed_in = true;
         self.refusals = 0;
         self.pace.mark(self.has_failed);
-        self.has_failed = false;
+        self.recovered();
         if !has_idle {
             loop {
                 self.pace.rest(Instant::now() + self.timings.noop).await;
@@ -164,7 +168,10 @@ impl Watcher {
             let Err(error) = self.connection().await else {
                 return;
             };
-            log::warn!("[mail] {} while watching", error.kind());
+            if self.logged != Some(error.kind()) {
+                log::warn!("[mail] {} while watching", error.kind());
+                self.logged = Some(error.kind());
+            }
             if matches!(error, MailError::Refused(_)) {
                 return;
             }
@@ -250,6 +257,7 @@ impl WatchSet {
                 has_failed: false,
                 has_signed_in: false,
                 refusals: 0,
+                logged: None,
             };
             let task = tokio::spawn(watcher.run());
             watched.insert(account.id.clone(), Watched { account, task });

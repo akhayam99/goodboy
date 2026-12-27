@@ -15,7 +15,7 @@ pub(crate) enum MacAccess {
     Unsupported,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum MacScript {
     Accounts,
     Boxes,
@@ -23,6 +23,19 @@ pub(crate) enum MacScript {
     Mails,
     Open,
     Draft,
+}
+
+impl MacScript {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            MacScript::Accounts => "accounts",
+            MacScript::Boxes => "boxes",
+            MacScript::Newest => "newest",
+            MacScript::Mails => "mails",
+            MacScript::Open => "open",
+            MacScript::Draft => "draft",
+        }
+    }
 }
 
 pub(crate) struct MacAsk {
@@ -54,19 +67,34 @@ pub(crate) fn blocked_by(access: MacAccess) -> Result<(), MailError> {
 }
 
 pub(crate) fn silent() -> MailError {
-    MailError::MacMail("Mail didn't answer".to_string())
+    MailError::MacMail("Mail didn't answer. Open Mail on this Mac and try again.".to_string())
+}
+
+pub(crate) fn loading() -> MailError {
+    MailError::MacLoading("Mail is still bringing in your mail".to_string())
+}
+
+pub(crate) fn folder_gone() -> MailError {
+    MailError::MacFolder("Mail didn't find this folder".to_string())
 }
 
 pub(crate) fn closed() -> MailError {
     MailError::MacClosed("Mail is closed".to_string())
 }
 
-pub(crate) fn fault_of(number: i32) -> MailError {
+pub(crate) fn fault_of(script: MacScript, number: i32) -> MailError {
+    let is_about_the_account = matches!(script, MacScript::Accounts | MacScript::Boxes);
     match number {
         -1743 | -1744 => denied(),
         -600 | -609 => closed(),
         -1712 => MailError::Timeout("Mail".to_string()),
-        -1728 | -1719 => MailError::MacGone("Mail doesn't have this account any more".to_string()),
-        _ => silent(),
+        -1728 | -1719 if is_about_the_account => {
+            MailError::MacGone("Mail doesn't have this account any more".to_string())
+        }
+        -1728 => folder_gone(),
+        -1719 => loading(),
+        _ => MailError::MacMail(
+            "Mail answered with an error. Quit Mail, open it and try again.".to_string(),
+        ),
     }
 }

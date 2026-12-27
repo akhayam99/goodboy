@@ -311,14 +311,18 @@ describe('the first run of Mail on a Mac', () => {
   it('says why Mail did not answer and offers to try again', async () => {
     stubMac({
       handlers: {
-        mail_mac_accounts: () => Promise.reject({ kind: 'mac_mail', message: 'no reply' }),
+        mail_mac_accounts: () =>
+          Promise.reject({
+            kind: 'mac_mail',
+            message: "Mail didn't answer. Open Mail on this Mac and try again.",
+          }),
       },
     });
     firstRun();
 
     await press();
 
-    await screen.findByText("Mail didn't answer. Open Mail on this Mac and retry.");
+    await screen.findByText("Mail didn't answer. Open Mail on this Mac and try again.");
     screen.getByRole('button', { name: 'Retry' });
   });
 });

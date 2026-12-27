@@ -35,35 +35,75 @@ const INBOX_NAMES: [&str; 24] = [
     "받은 편지함",
 ];
 
-fn place_of(name: &str) -> (usize, String) {
-    let name = name.to_lowercase();
-    let inner = match name.split_once('/') {
-        Some((first, rest)) if first.starts_with('[') || first == "inbox" => rest,
-        _ => name.as_str(),
-    };
-    let leaf = inner.rsplit('/').next().unwrap_or_default().to_string();
-    (inner.matches('/').count(), leaf)
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Folders {
+    all: Vec<Vec<String>>,
+    inboxes: Vec<Vec<String>>,
+    sent: Vec<Vec<String>>,
+    pub is_cut: bool,
 }
 
-pub(crate) fn pick(names: &[String], wanted: MailBoxName) -> Option<String> {
-    let known: &[&str] = match wanted {
-        MailBoxName::Inbox => &INBOX_NAMES,
-        MailBoxName::Sent => &SENT_NAMES,
-    };
-    let is_inbox = wanted == MailBoxName::Inbox;
-    names
-        .iter()
-        .filter(|name| !is_inbox || !name.contains('/'))
-        .filter_map(|name| {
-            let (depth, leaf) = place_of(name);
-            let order = known.iter().position(|known| *known == leaf)?;
-            Some(((depth, order), name))
-        })
-        .min_by_key(|(rank, _)| *rank)
-        .map(|(_, name)| name.clone())
+fn depth_of(parts: &[String]) -> usize {
+    let is_shell = parts
+        .first()
+        .is_some_and(|first| first.starts_with('[') || first.eq_ignore_ascii_case("inbox"));
+    match is_shell {
+        true => parts.len().saturating_sub(2),
+        false => parts.len().saturating_sub(1),
+    }
 }
 
-pub(crate) async fn mailboxes(deps: &Deps, mac_id: &str) -> Result<Vec<String>, MailError> {
+fn order_of(parts: &[String], known: &[&str]) -> Option<usize> {
+    let leaf = parts.last()?.to_lowercase();
+    known.iter().position(|known| *known == leaf)
+}
+
+impl Folders {
+    pub(crate) fn of(records: &[Vec<&str>]) -> Self {
+        let mut folders = Self::default();
+        for fields in records {
+            let [role, parts @ ..] = fields.as_slice() else {
+                continue;
+            };
+            let parts: Vec<String> = parts.iter().map(ToString::to_string).collect();
+            match *role {
+                "cut" => folders.is_cut = true,
+                _ if parts.is_empty() => {}
+                "inbox" => folders.inboxes.push(parts),
+                "sent" => folders.sent.push(parts),
+                "box" => folders.all.push(parts),
+                _ => {}
+            }
+        }
+        folders
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.all.is_empty()
+    }
+
+    pub(crate) fn path_of(&self, wanted: MailBoxName) -> Option<String> {
+        let (told, known): (&[Vec<String>], &[&str]) = match wanted {
+            MailBoxName::Inbox => (&self.inboxes, &INBOX_NAMES),
+            MailBoxName::Sent => (&self.sent, &SENT_NAMES),
+        };
+        let by_mail = told
+            .iter()
+            .filter(|parts| self.all.contains(parts))
+            .min_by_key(|parts| (order_of(parts, known).is_none(), depth_of(parts)));
+        let by_name = || {
+            self.all
+                .iter()
+                .filter(|parts| wanted == MailBoxName::Sent || parts.len() == 1)
+                .filter_map(|parts| Some(((depth_of(parts), order_of(parts, known)?), parts)))
+                .min_by_key(|(rank, _)| *rank)
+                .map(|(_, parts)| parts)
+        };
+        by_mail.or_else(by_name).map(|parts| parts.join("/"))
+    }
+}
+
+pub(crate) async fn folders_of(deps: &Deps, mac_id: &str) -> Result<Folders, MailError> {
     let mark = Mark::fresh();
     let ask = MacAsk {
         script: MacScript::Boxes,
@@ -71,9 +111,5 @@ pub(crate) async fn mailboxes(deps: &Deps, mac_id: &str) -> Result<Vec<String>, 
         limit: LIMIT,
     };
     let answer = mac_run(deps, ask).await?;
-    Ok(mark
-        .records(&answer)
-        .into_iter()
-        .filter_map(|fields| fields.first().map(|name| name.to_string()))
-        .collect())
+    Ok(Folders::of(&mark.records(&answer)))
 }

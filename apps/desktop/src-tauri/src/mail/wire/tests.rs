@@ -91,6 +91,7 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
                 kind: "network".to_string(),
                 message: "down".to_string(),
             }],
+            sent_missing: vec!["a1".to_string()],
             is_cut: false,
             is_partial: true,
             missed: 2,
@@ -99,6 +100,7 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
         json!({
             "items": [message_json()],
             "failedAccounts": [{"accountId": "a2", "kind": "network", "message": "down"}],
+            "sentMissing": ["a1"],
             "isCut": false,
             "isPartial": true,
             "missed": 2,

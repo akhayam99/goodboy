@@ -99,6 +99,25 @@ mod tests {
     }
 
     #[test]
+    fn a_mailbox_is_told_with_every_folder_that_holds_it() {
+        let text = script_of(Verb::Boxes).unwrap();
+        assert!(text.contains("name of container of b"));
+        assert!(text.contains("container of holder"));
+        for role in ["every mailbox of inbox", "every mailbox of sent mailbox"] {
+            assert!(text.contains(role), "{role}");
+        }
+    }
+
+    #[test]
+    fn a_mail_that_arrives_during_a_script_never_gives_its_place_to_another() {
+        let newest = script_of(Verb::Newest).unwrap();
+        assert!(newest.contains("set isSteady to idsAfter is allIds"));
+        let draft = script_of(Verb::Draft).unwrap();
+        let (before, _) = draft.split_once("set answer to reply m").unwrap();
+        assert!(before.contains("(message id of m) is not answeredId then return \"gone\""));
+    }
+
+    #[test]
     fn a_list_never_asks_mail_to_draw_the_text() {
         assert!(!script_of(Verb::Mails).unwrap().contains("content of"));
         assert!(script_of(Verb::State).is_none());

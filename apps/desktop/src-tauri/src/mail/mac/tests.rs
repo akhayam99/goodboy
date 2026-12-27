@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use super::accounts::mac_accounts_with;
-use super::boxes::pick;
 use super::bridge::{fault_of, MacAccess, MacAsk, MacScript};
 use super::read::{batches_of, receiver_of, Row};
 use super::test_support::{deps_of, joined, mac_account, FakeMail};
@@ -11,6 +10,7 @@ use crate::mail::list::list_with;
 use crate::mail::text::text_with;
 use crate::mail::wire::{MailBoxName, MailDraftRequest, MailListRequest};
 
+mod folders;
 mod resilience;
 
 const FIRST: &str = "From: Mara Lin <mara@harborline.example>\nTo: robin@acme.example\nSubject: Sign the lease\nMessage-ID: <one@harborline.example>\nContent-Type: text/plain\n\nCan you sign by Friday?\n";
@@ -27,7 +27,14 @@ fn mailbox(ask: &MacAsk) -> Result<String, MailError> {
                 &["DDDD-4", "not an address", "imap.acme.example"],
             ],
         ),
-        MacScript::Boxes => joined(ask, &[&["INBOX"], &["[Gmail]/Sent Mail"], &["Notes"]]),
+        MacScript::Boxes => joined(
+            ask,
+            &[
+                &["box", "INBOX"],
+                &["box", "[Gmail]", "Sent Mail"],
+                &["box", "Notes"],
+            ],
+        ),
         MacScript::Newest if is_inbox => joined(
             ask,
             &[
@@ -220,7 +227,7 @@ async fn a_count_without_its_mails_is_a_failure_and_never_an_empty_inbox() {
         }),
     );
     let list = list_with(request(), &deps_of(mac)).await;
-    assert_eq!(list.failed_accounts[0].kind, "mac_mail");
+    assert_eq!(list.failed_accounts[0].kind, "mac_loading");
 }
 
 #[tokio::test]
@@ -295,7 +302,7 @@ async fn a_reply_without_a_place_in_mail_is_not_saved_on_its_own() {
     let mac = FakeMail::new(
         MacAccess::Ready,
         Box::new(|ask| match ask.script {
-            MacScript::Draft => Err(fault_of(-1728)),
+            MacScript::Draft => Err(fault_of(ask.script, -1728)),
             _ => mailbox(ask),
         }),
     );
@@ -394,38 +401,19 @@ async fn nothing_is_read_while_agents_could_use_mail_too() {
 
 #[test]
 fn a_fault_of_mail_says_what_happened() {
-    for (number, kind) in [
-        (-1743, "mac_denied"),
-        (-600, "mac_closed"),
-        (-1712, "timeout"),
-        (-1728, "mac_gone"),
-        (-1, "mac_mail"),
+    for (script, number, kind) in [
+        (MacScript::Newest, -1743, "mac_denied"),
+        (MacScript::Newest, -600, "mac_closed"),
+        (MacScript::Newest, -1712, "timeout"),
+        (MacScript::Boxes, -1728, "mac_gone"),
+        (MacScript::Newest, -1728, "mac_folder"),
+        (MacScript::Newest, -1719, "mac_loading"),
+        (MacScript::Newest, -1, "mac_mail"),
     ] {
-        assert_eq!(fault_of(number).kind(), kind, "{number}");
+        assert_eq!(fault_of(script, number).kind(), kind, "{number}");
     }
-}
-
-#[test]
-fn a_box_is_found_by_the_last_word_of_its_name() {
-    let names: Vec<String> = ["Archive", "Posta in arrivo", "[Gmail]/Sent Mail"]
-        .iter()
-        .map(ToString::to_string)
-        .collect();
-    assert_eq!(
-        pick(&names, MailBoxName::Inbox).as_deref(),
-        Some("Posta in arrivo")
-    );
-    assert_eq!(
-        pick(&names, MailBoxName::Sent).as_deref(),
-        Some("[Gmail]/Sent Mail")
-    );
-    for sent in ["Envoyés", "[Gmail]/Gesendet", "Elementos enviados"] {
-        assert_eq!(
-            pick(&[sent.to_string()], MailBoxName::Sent).as_deref(),
-            Some(sent)
-        );
-    }
-    assert_eq!(pick(&names[..1], MailBoxName::Inbox), None);
+    let refused = fault_of(MacScript::Newest, -10_000).to_string();
+    assert!(!refused.contains("didn't answer"));
 }
 
 #[test]

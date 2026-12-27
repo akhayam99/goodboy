@@ -17,6 +17,7 @@ import {
   brandId,
   type MailAccount,
   type MailAccountId,
+  type MailFailureKind,
   type MailList,
   type MailMessage,
   type WorkspaceId,
@@ -120,6 +121,7 @@ const listed = ({ items }: ListParams): MailList => ({
   isCut: false,
   isPartial: false,
   missed: 0,
+  sentMissing: [],
   isWaking: false,
 });
 
@@ -286,6 +288,96 @@ describe('the Mail app behind the page', () => {
     expect(screen.queryByRole('button', { name: /Retry/ })).toBeNull();
   });
 
+  type FailedParams = {
+    readonly kind: MailFailureKind;
+    readonly items?: ReadonlyArray<MailMessage>;
+    readonly message?: string;
+  };
+
+  const failMac = async ({ kind, items = [], message = kind }: FailedParams) => {
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: () => ({
+          ...listed({ items: items.map((item) => ({ ...item, accountId: macAccountId() })) }),
+          failedAccounts: [{ accountId: macAccountId(), kind, message }],
+        }),
+      },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByText(`Couldn't read ${MAC.address}`, undefined, WAIT);
+    await screen.findByRole('button', { name: 'Retry' }, WAIT);
+  };
+
+  it('shows the problem alone when no mail was read', async () => {
+    await failMac({ kind: 'mac_loading' });
+
+    screen.getByText('Mail is still bringing in your mail. Leave it open and retry in a minute.');
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'For you' })).toBeNull();
+    expect(screen.queryByLabelText('Reading your mail')).toBeNull();
+  });
+
+  it('shows the mail it has beside the problem, and never that nothing needs you', async () => {
+    await failMac({ kind: 'mac_folder', items: [CODE()] });
+
+    await screen.findByRole('button', { name: /^Notices/ }, WAIT);
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+  });
+
+  it('gives each cause its own sentence', async () => {
+    const cases: ReadonlyArray<readonly [MailFailureKind, string]> = [
+      ['mac_folder', "The incoming mail of this account wasn't found in Mail."],
+      ['mac_closed', 'Mail is closed on this Mac.'],
+      ['timeout', 'Mail took too long to answer.'],
+      ['mac_loading', 'Mail is still bringing in your mail.'],
+      ['mac_mail', 'Mail answered with an error.'],
+    ];
+    for (const [kind, sentence] of cases) {
+      const message = 'Mail answered with an error. Quit Mail, open it and try again.';
+      await failMac({ kind, message });
+      screen.getByText((text) => text.startsWith(sentence));
+      expect(screen.queryByText(/didn't answer/)).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('says in a quiet line that sent mail is missing', async () => {
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: () => ({
+          ...listed({ items: [{ ...ASK(), accountId: macAccountId() }] }),
+          sentMissing: [macAccountId()],
+        }),
+      },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    screen.getByText(`Sent mail of ${MAC.address} isn't here. The next read asks again.`);
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  });
+
+  it('never says that nothing needs you while the inbox did not come', async () => {
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: () => ({
+          ...listed({ items: [{ ...SENT(), accountId: macAccountId() }] }),
+          missed: 2,
+        }),
+      },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+
+    await screen.findByText('2 mails not here yet. The next read asks again.', undefined, WAIT);
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+  });
+
   it('watches the new account of Mail after a reconnect', async () => {
     const watched: Array<string | null> = [];
     const handlers = {
@@ -397,6 +489,20 @@ describe('the mail page', () => {
     );
 
     expect(screen.queryByText('Refund rounding on two invoices')).toBeNull();
+  });
+
+  it('shows only the problem when the first read fails', async () => {
+    await connectBox();
+    stubMail({
+      handlers: {
+        mail_list: () => Promise.reject({ kind: 'network', message: 'No route to the host' }),
+      },
+    });
+    render(<Page workspaceId={harborline} />);
+
+    await screen.findByText("Couldn't read your mail", undefined, WAIT);
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+    expect(screen.queryByLabelText('Reading your mail')).toBeNull();
   });
 
   it('keeps the list when a read fails', async () => {

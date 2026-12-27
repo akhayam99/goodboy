@@ -22,7 +22,8 @@ on run argv
 				tell answer to make new to recipient at end of to recipients with properties {address:toAddress}
 			else
 				set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
-				if wanted is 0 then
+				set isSearched to wanted is 0
+				if isSearched then
 					set total to count of messages of box
 					set firstPlace to 1
 					set lastPlace to total
@@ -45,6 +46,7 @@ on run argv
 				end if
 				if wanted is 0 then return "gone"
 				set m to «class mssg» id wanted of box
+				if isSearched and (message id of m) is not answeredId then return "gone"
 				if not my isOnePerson(reply to of m) then return "other"
 				set answer to reply m opening window no reply to all no
 				if (count of to recipients of answer) is not 1 or (address of to recipient 1 of answer) is not toAddress then

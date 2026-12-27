@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use super::accounts::wake_with;
-use super::boxes::{mailboxes, pick};
+use super::boxes::folders_of;
 use super::bridge::{silent, MacAsk, MacScript};
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
@@ -35,8 +35,8 @@ async fn answered_uid(deps: &Deps, request: &MailDraftRequest) -> u32 {
 pub(crate) async fn put_draft(deps: &Deps, request: &MailDraftRequest) -> Result<(), MailError> {
     wake_with(deps).await?;
     let mac_id = mac_id_of(&request.account)?;
-    let names = mailboxes(deps, mac_id).await?;
-    let inbox = pick(&names, MailBoxName::Inbox).unwrap_or_default();
+    let folders = folders_of(deps, mac_id).await?;
+    let inbox = folders.path_of(MailBoxName::Inbox).unwrap_or_default();
     let answered = request.in_reply_to.clone().unwrap_or_default();
     if inbox.is_empty() && !answered.is_empty() {
         return Err(gone());
@@ -64,7 +64,7 @@ pub(crate) async fn put_draft(deps: &Deps, request: &MailDraftRequest) -> Result
         MailError::Timeout(_) => {
             MailError::MacMail("Mail is slow. Look in your drafts before you retry".to_string())
         }
-        MailError::MacGone(_) => gone(),
+        MailError::MacFolder(_) | MailError::MacLoading(_) => gone(),
         other => other,
     })?;
     match said.as_str() {
