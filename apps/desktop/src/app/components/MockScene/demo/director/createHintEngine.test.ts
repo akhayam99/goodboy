@@ -739,6 +739,32 @@ describe('the hint engine', () => {
       engine.dispose();
     });
 
+    it('stops scrolling back to a control the page keeps away', async () => {
+      const below = `100,${window.innerHeight + 400},40,24`;
+      document.body.innerHTML = `<button id="go" data-box="${below}"></button>`;
+      const button = document.querySelector('#go');
+      const scrolled = vi.fn();
+      scrolled.mockImplementationOnce(() => button?.setAttribute('data-box', '100,100,40,24'));
+      Element.prototype.scrollIntoView = scrolled;
+      boxed();
+      const { engine, reports } = engineFor({ hints: [probeHint({})] });
+      engine.setTrack({ chapterId: 'test', settledIds: [] });
+      await settled();
+      expect(scrolled).toHaveBeenCalledTimes(1);
+
+      button?.setAttribute('data-box', below);
+      document.body.dispatchEvent(new Event('scroll'));
+      vi.advanceTimersByTime(1000);
+      expect(scrolled.mock.calls.length).toBeGreaterThan(1);
+
+      vi.advanceTimersByTime(1500);
+      const tries = scrolled.mock.calls.length;
+      vi.advanceTimersByTime(5000);
+      expect(scrolled).toHaveBeenCalledTimes(tries);
+      expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', rect: null, isOffscreen: true });
+      engine.dispose();
+    });
+
     it('scrolls a control below the fold in before offering Show control', async () => {
       document.body.innerHTML = `<button id="go" data-box="100,${window.innerHeight + 400},40,24"></button>`;
       const scrolled = vi.fn();
